@@ -1,0 +1,257 @@
+{
+  "key": "ed04d17f2205",
+  "fixture": "baseline",
+  "selection": {
+    "python/poetry": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/node /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0035 --id-label aibox.v1-05.run=20261114t160937-0035 --log-format text
+exit 0 (46.3s)
+--- stdout
+{"outcome":"success","containerId":"9e14d353ceddf7e6448f238711021c416ae4983a755f75c2dbfcc5244ae01bdd","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t160937-0035","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T16:29:50.737Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T16:29:53.766Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/poetry:1'...
+[2026-11-14T16:29:53.782Z] Sending as plain HTTP request
+[2026-11-14T16:29:53.915Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-14T16:29:53.916Z] Sending as plain HTTP request
+[2026-11-14T16:29:54.011Z] Sending as plain HTTP request
+[2026-11-14T16:29:54.042Z] Files to omit: ''
+[2026-11-14T16:29:54.069Z] Sending as plain HTTP request
+[2026-11-14T16:29:54.091Z] Files to omit: ''
+[2026-11-14T16:29:54.123Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t160937-jq90mtlu/worker-4/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794673793759/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t160937-0035-2b62ff7deba790acea30e743c43af1a6bf7f3604ad0f12125c0cc14a5729b6e9 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t160937-jq90mtlu/worker-4/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794673793759 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0035/.devcontainer
+[2026-11-14T16:29:57.426Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-14T16:29:57.430Z] #1 transferring dockerfile: 3.55kB 0.1s done
+
+[2026-11-14T16:29:57.591Z] #1 DONE 0.2s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+
+[2026-11-14T16:29:57.598Z] #3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.1s
+
+[2026-11-14T16:29:57.706Z] 
+#4 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+[2026-11-14T16:29:57.828Z] 
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 1.25kB done
+
+[2026-11-14T16:29:57.937Z] #6 DONE 0.1s
+
+#7 [internal] load build context
+#7 transferring context: 38B 0.0s done
+#7 DONE 0.2s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 101B done
+
+[2026-11-14T16:29:58.052Z] #8 DONE 0.2s
+
+#9 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=uv_0,target=/tmp/build-features-src/uv_0     cp -ar /tmp/build-features-src/uv_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/uv_0  && cd /tmp/dev-container-features/uv_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/uv_0
+#9 CACHED
+
+#10 [context dev_containers_feature_content_source] load from client
+#10 transferring dev_containers_feature_content_source: 18.07kB done
+#10 DONE 0.3s
+
+[2026-11-14T16:29:58.212Z] 
+#11 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#11 CACHED
+
+#12 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#12 CACHED
+
+#13 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#13 CACHED
+
+#14 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#14 CACHED
+
+#15 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#15 CACHED
+
+#16 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#16 CACHED
+
+#17 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#17 CACHED
+
+#18 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=uv_0,target=/tmp/build-features-src/uv_0     cp -ar /tmp/build-features-src/uv_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/uv_0  && cd /tmp/dev-container-features/uv_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/uv_0
+#18 CACHED
+
+#19 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+#19 CACHED
+
+#20 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=poetry_1,target=/tmp/build-features-src/poetry_1     cp -ar /tmp/build-features-src/poetry_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/poetry_1  && cd /tmp/dev-container-features/poetry_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/poetry_1
+
+[2026-11-14T16:29:59.743Z] #20 1.653 ===========================================================================
+#20 1.653 Feature       : poetry
+#20 1.653 Description   : Installs poetry (aibox catalog ID python/poetry).
+#20 1.653 Id            : localhost:5000/aibox-features/python/poetry
+#20 1.653 Version       : 1.0.0
+
+[2026-11-14T16:29:59.886Z] #20 1.656 Documentation : https://python-poetry.org/docs/#installation
+#20 1.656 Options       :
+#20 1.656     VERSION="2.4.1"
+#20 1.656 ===========================================================================
+
+[2026-11-14T16:30:01.984Z] #20 3.918 Downloading cpython-3.14.7-linux-x86_64-gnu (download) (34.2MiB)
+
+[2026-11-14T16:30:07.218Z] #20 9.136  Downloaded cpython-3.14.7-linux-x86_64-gnu (download)
+
+[2026-11-14T16:30:09.194Z] #20 11.12 Resolved 46 packages in 1.18s
+
+[2026-11-14T16:30:09.479Z] #20 11.42 Downloading virtualenv (5.3MiB)
+
+[2026-11-14T16:30:09.675Z] #20 11.46 Downloading cryptography (4.5MiB)
+#20 11.46 Downloading dulwich (1.5MiB)
+#20 11.46 Downloading rapidfuzz (3.0MiB)
+
+[2026-11-14T16:30:10.049Z] #20 11.99  Downloaded rapidfuzz
+
+[2026-11-14T16:30:10.284Z] #20 12.22  Downloaded dulwich
+
+[2026-11-14T16:30:10.475Z] #20 12.24  Downloaded virtualenv
+#20 12.26  Downloaded cryptography
+#20 12.26 Prepared 46 packages in 1.11s
+
+[2026-11-14T16:30:10.835Z] #20 12.78 Installed 46 packages in 513ms
+
+[2026-11-14T16:30:11.029Z] #20 12.79  + anyio==4.15.1
+#20 12.79  + build==1.6.1
+#20 12.79  + cachecontrol==0.14.4
+#20 12.79  + certifi==2026.10.23
+#20 12.79  + cffi==2.1.1
+#20 12.79  + charset-normalizer==3.5.2
+#20 12.79  + cleo==2.1.0
+#20 12.79  + crashtest==0.4.1
+#20 12.79  + cryptography==50.0.2
+#20 12.79  + distlib==0.4.4
+#20 12.79  + dulwich==1.2.20
+#20 12.79  + fastjsonschema==2.22.2
+#20 12.79  + filelock==4.2.4
+#20 12.79  + findpython==0.8.0
+#20 12.79  + h11==0.16.0
+#20 12.79  + httpcore2==2.16.0
+#20 12.79  + httpx2==2.16.0
+#20 12.79  + idna==3.20
+#20 12.79  + installer==1.1.0
+#20 12.79  + jaraco-classes==3.4.0
+#20 12.79  + jaraco-context==6.1.2
+#20 12.79  + jaraco-functools==4.6.0
+#20 12.79  + jeepney==0.9.0
+#20 12.79  + keyring==25.7.0
+#20 12.79  + more-itertools==11.2.1
+#20 12.79  + msgpack==1.2.4
+#20 12.79  + packaging==26.3
+#20 12.79  + pbs-installer==2026.10.25
+#20 12.79  + pkginfo==1.13.3
+#20 12.79  + platformdirs==4.14.0
+#20 12.79  + poetry==2.4.1
+#20 12.79  + poetry-core==2.4.0
+#20 12.79  + pycparser==3.12
+#20 12.79  + pyproject-hooks==1.3.3
+#20 12.79  + python-discovery==1.6.7
+#20 12.79  + rapidfuzz==3.14.6
+#20 12.79  + requests==2.34.2
+#20 12.79  + requests-toolbelt==1.0.0
+#20 12.79  + secretstorage==3.5.0
+#20 12.79  + shellingham==1.5.4
+#20 12.79  + tomlkit==0.15.2
+#20 12.79  + trove-classifiers==2026.9.21.13
+#20 12.79  + truststore==0.10.5
+#20 12.79  + typing-extensions==4.16.0
+#20 12.79  + urllib3==2.8.0
+#20 12.79  + virtualenv==21.15.1
+#20 12.82 Installed 1 executable: poetry
+#20 12.97 aibox-feature python/poetry: installed 2.4.1 for debian-13-amd64
+
+[2026-11-14T16:30:13.413Z] #20 DONE 15.3s
+
+[2026-11-14T16:30:13.566Z] 
+
+[2026-11-14T16:30:13.568Z] #21 exporting to image
+#21 exporting layers
+
+[2026-11-14T16:30:18.613Z] #21 exporting layers 5.2s done
+
+[2026-11-14T16:30:18.760Z] #21 preparing layers for inline cache 0.0s done
+#21 writing image sha256:51b125be10367b07ef3c90cf2f35f1634f097e6cce0396d25326c6759aa4f44b 0.0s done
+#21 naming to docker.io/library/vsc-aibox-v1-05-20261114t160937-0035-2b62ff7deba790acea30e743c43af1a6bf7f3604ad0f12125c0cc14a5729b6e9 done
+#21 DONE 5.4s
+
+[2026-11-14T16:30:28.116Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0035,target=/workspaces/aibox-v1-05-20261114t160937-0035 -l aibox.v1-05.run=20261114t160937-0035 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t160937-0035-2b62ff7deba790acea30e743c43af1a6bf7f3604ad0f12125c0cc14a5729b6e9-uid -c echo Container started
+[2026-11-14T16:30:31.842Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/node /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0035 --id-label aibox.v1-05.run=20261114t160937-0035 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 poetry --version
+probe 1 sh -c 'command -v "$1"' sh poetry
+probe 2 sh -c 'command -v "$1"' sh python
+probe 3 sh -c 'command -v "$1"' sh python3
+probe 4 python -m pip --version
+probe 5 sh -c 'command -v "$1"' sh pdm
+probe 6 uv --version
+probe 7 sh -c 'command -v "$1"' sh uv
+probe 8 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (10.6s)
+--- stdout
+@@aibox-v1-05-probe 0 0 UG9ldHJ5ICh2ZXJzaW9uIDIuNC4xKQ==
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vcG9ldHJ5
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 dGltZW91dDogZmFpbGVkIHRvIHJ1biBjb21tYW5kICdweXRob24nOiBObyBzdWNoIGZpbGUgb3IgZGlyZWN0b3J5
+@@aibox-v1-05-probe 5 127 
+@@aibox-v1-05-probe 6 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 7 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 8 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root 9e14d353ceddf7e6448f238711021c416ae4983a755f75c2dbfcc5244ae01bdd sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 poetry --version
+probe 1 sh -c 'command -v "$1"' sh poetry
+probe 2 sh -c 'command -v "$1"' sh python
+probe 3 sh -c 'command -v "$1"' sh python3
+probe 4 python -m pip --version
+probe 5 sh -c 'command -v "$1"' sh pdm
+probe 6 uv --version
+probe 7 sh -c 'command -v "$1"' sh uv
+probe 8 sh -c 'command -v "$1"' sh uvx
+
+exit -9 (225.7s)
+--- stdout
+
+--- stderr
+
+killed because the run was aborted: the container engine did not answer `/usr/bin/docker info` 3 times in a row (30s limit, every 60s)
+

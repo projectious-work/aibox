@@ -1,0 +1,218 @@
+{
+  "key": "4d35e87ac7fc",
+  "fixture": "debian-12",
+  "selection": {
+    "go/all": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js build --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0154 --image-name aibox-v1-05-20261114t170944-0154 --log-format text
+exit 1 (5.8s)
+--- stdout
+{"outcome":"error","message":"Command failed: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679857598/Dockerfile-with-features -t aibox-v1-05-20261114t170944-0154 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679857598 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=root --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0154/.devcontainer","description":"An error occurred building the image."}
+
+--- stderr
+[2026-11-14T18:10:56.512Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T18:10:57.601Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/go/all:1'...
+[2026-11-14T18:10:57.604Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.657Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/go/go:1'...
+[2026-11-14T18:10:57.658Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.692Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/go/goimports:1'...
+[2026-11-14T18:10:57.693Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.701Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.712Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/go/golangci-lint:1'...
+[2026-11-14T18:10:57.713Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.718Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.723Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/go/goreleaser:1'...
+[2026-11-14T18:10:57.723Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.731Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.737Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/go/gosec:1'...
+[2026-11-14T18:10:57.737Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.746Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.757Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/go/govulncheck:1'...
+[2026-11-14T18:10:57.758Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.769Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.779Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/go/staticcheck:1'...
+[2026-11-14T18:10:57.779Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.788Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.803Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.819Z] Files to omit: ''
+[2026-11-14T18:10:57.840Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.851Z] Files to omit: ''
+[2026-11-14T18:10:57.859Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.876Z] Files to omit: ''
+[2026-11-14T18:10:57.886Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.897Z] Files to omit: ''
+[2026-11-14T18:10:57.904Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.912Z] Files to omit: ''
+[2026-11-14T18:10:57.917Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.924Z] Files to omit: ''
+[2026-11-14T18:10:57.931Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.939Z] Files to omit: ''
+[2026-11-14T18:10:57.943Z] Sending as plain HTTP request
+[2026-11-14T18:10:57.951Z] Files to omit: ''
+[2026-11-14T18:10:57.980Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679857598/Dockerfile-with-features -t aibox-v1-05-20261114t170944-0154 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679857598 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=root --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0154/.devcontainer
+[2026-11-14T18:10:59.536Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-14T18:10:59.543Z] #1 transferring dockerfile: 5.55kB 0.0s done
+
+[2026-11-14T18:10:59.544Z] #1 DONE 0.1s
+
+[2026-11-14T18:10:59.545Z] 
+#2 [internal] load metadata for docker.io/library/debian:bookworm-slim@sha256:99c0b25c46d0214d5a2091092e7908907dcaecd6a962cde0ac700acee222b6f3
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+#3 transferring dev_containers_feature_content_source:
+
+[2026-11-14T18:10:59.635Z] #3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [context dev_containers_feature_content_source] load from client
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 DONE 0.0s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 DONE 0.0s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 DONE 0.0s
+
+#9 [dev_container_auto_added_stage_label 1/1] FROM docker.io/library/debian:bookworm-slim@sha256:99c0b25c46d0214d5a2091092e7908907dcaecd6a962cde0ac700acee222b6f3
+#9 DONE 0.0s
+
+#10 [context dev_containers_feature_content_source] load from client
+#10 DONE 0.0s
+
+#11 [context dev_containers_feature_content_source] load from client
+#11 DONE 0.0s
+
+#12 [context dev_containers_feature_content_source] load from client
+#12 DONE 0.0s
+
+#13 [context dev_containers_feature_content_source] load from client
+#13 DONE 0.0s
+
+#14 [context dev_containers_feature_content_source] load from client
+
+[2026-11-14T18:10:59.764Z] #14 transferring dev_containers_feature_content_source: 17.92kB 0.0s done
+
+[2026-11-14T18:10:59.765Z] #14 DONE 0.1s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 99B done
+#8 DONE 0.0s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 18.51kB done
+#7 DONE 0.0s
+
+#10 [context dev_containers_feature_content_source] load from client
+#10 transferring dev_containers_feature_content_source: 18.59kB done
+#10 DONE 0.1s
+
+#5 [context dev_containers_feature_content_source] load from client
+#5 transferring dev_containers_feature_content_source: 18.13kB 0.0s done
+#5 DONE 0.1s
+
+#11 [context dev_containers_feature_content_source] load from client
+
+[2026-11-14T18:10:59.866Z] #11 transferring dev_containers_feature_content_source: 19.02kB done
+#11 DONE 0.2s
+
+#13 [context dev_containers_feature_content_source] load from client
+#13 transferring dev_containers_feature_content_source: 18.80kB done
+
+[2026-11-14T18:10:59.984Z] #13 DONE 0.3s
+
+#12 [context dev_containers_feature_content_source] load from client
+#12 transferring dev_containers_feature_content_source: 18.09kB done
+#12 DONE 0.3s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 18.13kB done
+#6 DONE 0.3s
+
+#15 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#15 CACHED
+
+#16 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#16 CACHED
+
+#17 [dev_containers_target_stage  2/11] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#17 CACHED
+
+#18 [dev_containers_target_stage  1/11] RUN mkdir -p /tmp/dev-container-features
+#18 CACHED
+
+#19 [dev_containers_target_stage  3/11] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'root' || grep -E '^root|^[^:]*:[^:]*:root:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'root' || grep -E '^root|^[^:]*:[^:]*:root:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#19 CACHED
+
+#20 [dev_containers_target_stage  4/11] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=go_0,target=/tmp/build-features-src/go_0     cp -ar /tmp/build-features-src/go_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/go_0  && cd /tmp/dev-container-features/go_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/go_0
+
+[2026-11-14T18:11:00.846Z] #20 0.860 ===========================================================================
+#20 0.860 Feature       : go
+#20 0.860 Description   : Installs go (aibox catalog ID go/go).
+#20 0.860 Id            : localhost:5000/aibox-features/go/go
+#20 0.860 Version       : 1.0.0
+#20 0.860 Documentation : https://go.dev/doc/install
+#20 0.860 Options       :
+#20 0.860     VERSION="1.27.0"
+#20 0.860 ===========================================================================
+
+[2026-11-14T18:11:01.152Z] #20 1.165 aibox-feature error AIBOX_FEATURE_UNSUPPORTED_TARGET feature=go/go target=debian-12-amd64 supported=debian-13-amd64,debian-13-arm64
+
+[2026-11-14T18:11:01.305Z] #20 1.170 ERROR: Feature "go" (localhost:5000/aibox-features/go/go) failed to install! Look at the documentation at https://go.dev/doc/install for help troubleshooting this error.
+
+[2026-11-14T18:11:01.588Z] #20 ERROR: process "/bin/sh -c cp -ar /tmp/build-features-src/go_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/go_0  && cd /tmp/dev-container-features/go_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/go_0" did not complete successfully: exit code: 1
+
+[2026-11-14T18:11:01.760Z] ------
+ > [dev_containers_target_stage  4/11] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=go_0,target=/tmp/build-features-src/go_0     cp -ar /tmp/build-features-src/go_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/go_0  && cd /tmp/dev-container-features/go_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/go_0:
+0.860 Feature       : go
+0.860 Description   : Installs go (aibox catalog ID go/go).
+0.860 Id            : localhost:5000/aibox-features/go/go
+0.860 Version       : 1.0.0
+0.860 Documentation : https://go.dev/doc/install
+0.860 Options       :
+0.860     VERSION="1.27.0"
+0.860 ===========================================================================
+1.165 aibox-feature error AIBOX_FEATURE_UNSUPPORTED_TARGET feature=go/go target=debian-12-amd64 supported=debian-13-amd64,debian-13-arm64
+1.170 ERROR: Feature "go" (localhost:5000/aibox-features/go/go) failed to install! Look at the documentation at https://go.dev/doc/install for help troubleshooting this error.
+------
+
+[2026-11-14T18:11:01.783Z] Dockerfile-with-features:30
+--------------------
+
+[2026-11-14T18:11:01.784Z]   29 |     
+
+[2026-11-14T18:11:01.784Z]   30 | >>> RUN --mount=type=bind,from=dev_containers_feature_content_source,source=go_0,target=/tmp/build-features-src/go_0 \
+
+[2026-11-14T18:11:01.787Z]   31 | >>>     cp -ar /tmp/build-features-src/go_0 /tmp/dev-container-features \
+  32 | >>>  && chmod -R 0755 /tmp/dev-container-features/go_0 \
+  33 | >>>  && cd /tmp/dev-container-features/go_0 \
+  34 | >>>  && chmod +x ./devcontainer-features-install.sh \
+  35 | >>>  && ./devcontainer-features-install.sh \
+  36 | >>>  && rm -rf /tmp/dev-container-features/go_0
+  37 |     
+--------------------
+ERROR: failed to solve: process "/bin/sh -c cp -ar /tmp/build-features-src/go_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/go_0  && cd /tmp/dev-container-features/go_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/go_0" did not complete successfully: exit code: 1
+
+[2026-11-14T18:11:01.796Z] Exit code 1
+Error: Command failed: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679857598/Dockerfile-with-features -t aibox-v1-05-20261114t170944-0154 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679857598 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=root --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0154/.devcontainer
+    at IW (/tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:470:2009)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Sp (/tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:469:1910)
+    at async f9 (/tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:671:2524)
+    at async h9 (/tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:670:5791)
+    at async /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:488:1917
+
+

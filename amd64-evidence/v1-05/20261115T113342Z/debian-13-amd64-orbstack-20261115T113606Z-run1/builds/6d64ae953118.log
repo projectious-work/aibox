@@ -1,0 +1,1973 @@
+{
+  "key": "6d64ae953118",
+  "fixture": "baseline",
+  "selection": {
+    "ai/aider": {},
+    "ai/hermes": {},
+    "ai/tau": {},
+    "ai/vibe": {},
+    "cloud/azure": {},
+    "data/preview/csvkit": {},
+    "docs/zensical": {},
+    "infrastructure/ansible": {},
+    "python/all": {},
+    "python/pdm": {},
+    "python/poetry": {},
+    "security/scan/semgrep": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261115t113606-3xu5b5ve/devcontainer-cli/node /tmp/aibox-v1-05-20261115t113606-3xu5b5ve/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261115t113606-3xu5b5ve/aibox-v1-05-20261115t113606-0180 --id-label aibox.v1-05.run=20261115t113606-0180 --log-format text
+exit 0 (93.5s)
+--- stdout
+{"outcome":"success","containerId":"c130c53aa33b217ab1ffb3569dfe0a74ea753466d69cbc578fe2f13fe4aff04f","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261115t113606-0180","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-15T11:41:51.112Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-15T11:41:52.337Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/ai/aider:1'...
+[2026-11-15T11:41:52.341Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.397Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/ai/hermes:1'...
+[2026-11-15T11:41:52.398Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.440Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/ai/tau:1'...
+[2026-11-15T11:41:52.441Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.450Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/ai/vibe:1'...
+[2026-11-15T11:41:52.451Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.459Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/cloud/azure:1'...
+[2026-11-15T11:41:52.460Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.473Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/data/preview/csvkit:1'...
+[2026-11-15T11:41:52.473Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.487Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/docs/zensical:1'...
+[2026-11-15T11:41:52.488Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.516Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/infrastructure/ansible:1'...
+[2026-11-15T11:41:52.516Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.526Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/all:1'...
+[2026-11-15T11:41:52.526Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.535Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/pdm:1'...
+[2026-11-15T11:41:52.535Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.543Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/poetry:1'...
+[2026-11-15T11:41:52.544Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.550Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/security/scan/semgrep:1'...
+[2026-11-15T11:41:52.550Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.555Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-15T11:41:52.555Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.558Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-15T11:41:52.559Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.564Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-15T11:41:52.565Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.568Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-15T11:41:52.568Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.571Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-15T11:41:52.571Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.578Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-15T11:41:52.578Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.581Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-15T11:41:52.581Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.585Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-15T11:41:52.585Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.589Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/pdm:1'...
+[2026-11-15T11:41:52.589Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.592Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/poetry:1'...
+[2026-11-15T11:41:52.593Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.600Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/python:1'...
+[2026-11-15T11:41:52.600Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.604Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-15T11:41:52.604Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.606Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-15T11:41:52.606Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.609Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-15T11:41:52.609Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.613Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-15T11:41:52.613Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.616Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-15T11:41:52.616Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.623Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.629Z] Files to omit: ''
+[2026-11-15T11:41:52.645Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.649Z] Files to omit: ''
+[2026-11-15T11:41:52.656Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.661Z] Files to omit: ''
+[2026-11-15T11:41:52.668Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.672Z] Files to omit: ''
+[2026-11-15T11:41:52.678Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.681Z] Files to omit: ''
+[2026-11-15T11:41:52.686Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.689Z] Files to omit: ''
+[2026-11-15T11:41:52.692Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.696Z] Files to omit: ''
+[2026-11-15T11:41:52.699Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.702Z] Files to omit: ''
+[2026-11-15T11:41:52.706Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.711Z] Files to omit: ''
+[2026-11-15T11:41:52.714Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.717Z] Files to omit: ''
+[2026-11-15T11:41:52.720Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.724Z] Files to omit: ''
+[2026-11-15T11:41:52.726Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.730Z] Files to omit: ''
+[2026-11-15T11:41:52.734Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.738Z] Files to omit: ''
+[2026-11-15T11:41:52.741Z] Sending as plain HTTP request
+[2026-11-15T11:41:52.745Z] Files to omit: ''
+[2026-11-15T11:41:52.763Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261115t113606-3xu5b5ve/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794742912331/Dockerfile-with-features -t vsc-aibox-v1-05-20261115t113606-0180-30bb9d9b7749d9d5861ad008e09857f43b0d7e9cf2c46c33516910d909e69681 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261115t113606-3xu5b5ve/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794742912331 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261115t113606-3xu5b5ve/aibox-v1-05-20261115t113606-0180/.devcontainer
+[2026-11-15T11:41:53.722Z] #0 building with "default" instance using docker driver
+
+#1 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#1 DONE 0.1s
+
+#2 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#2 0.789 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie InRelease [140 kB]
+#2 0.824 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates InRelease [47.3 kB]
+#2 0.832 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security InRelease [43.4 kB]
+#2 0.939 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 Packages [9678 kB]
+#2 1.174 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates/main amd64 Packages [720 B]
+#2 1.185 Get:6 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 Packages [270 kB]
+#2 1.941 Fetched 10.2 MB in 1s (7735 kB/s)
+#2 1.941 Reading package lists...
+#2 2.512 Reading package lists...
+#2 2.994 Building dependency tree...
+#2 3.138 Reading state information...
+#2 3.515 bash is already the newest version (5.2.37-2+b10).
+#2 3.515 bash set to manually installed.
+#2 3.515 The following additional packages will be installed:
+#2 3.515   git-man libbrotli1 libcom-err2 libcurl3t64-gnutls libcurl4t64 liberror-perl
+#2 3.515   libevent-core-2.1-7t64 libexpat1 libffi8 libgdbm-compat4t64 libgdbm6t64
+#2 3.515   libgnutls30t64 libgssapi-krb5-2 libidn2-0 libjemalloc2 libk5crypto3
+#2 3.515   libkeyutils1 libkrb5-3 libkrb5support0 libldap2 libncursesw6 libnghttp2-14
+#2 3.515   libnghttp3-9 libngtcp2-16 libngtcp2-crypto-gnutls8 libp11-kit0 libperl5.40
+#2 3.515   libproc2-0 libpsl5t64 librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1t64
+#2 3.515   libssl3t64 libtasn1-6 libunistring5 openssl openssl-provider-legacy perl
+#2 3.516   perl-modules-5.40
+#2 3.517 Suggested packages:
+#2 3.517   gettext-base git-doc git-email git-gui gitk gitweb git-cvs git-mediawiki
+#2 3.517   git-svn gdbm-l10n gnutls-bin krb5-doc krb5-user sensible-utils perl-doc
+#2 3.517   libterm-readline-gnu-perl | libterm-readline-perl-perl make
+#2 3.517   libtap-harness-archive-perl zip
+#2 3.517 Recommended packages:
+#2 3.517   bash-completion patch less ssh-client krb5-locales libldap-common libgpm2
+#2 3.517   publicsuffix libsasl2-modules netbase psmisc linux-sysctl-defaults
+#2 3.719 The following NEW packages will be installed:
+#2 3.719   ca-certificates curl git git-man libbrotli1 libcom-err2 libcurl3t64-gnutls
+#2 3.719   libcurl4t64 liberror-perl libevent-core-2.1-7t64 libexpat1 libffi8
+#2 3.719   libgdbm-compat4t64 libgdbm6t64 libgnutls30t64 libgssapi-krb5-2 libidn2-0
+#2 3.719   libjemalloc2 libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0 libldap2
+#2 3.719   libncursesw6 libnghttp2-14 libnghttp3-9 libngtcp2-16
+#2 3.719   libngtcp2-crypto-gnutls8 libp11-kit0 libperl5.40 libproc2-0 libpsl5t64
+#2 3.719   librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1t64 libtasn1-6
+#2 3.719   libunistring5 openssl perl perl-modules-5.40 procps tmux unzip
+#2 3.720 The following packages will be upgraded:
+#2 3.721   libssl3t64 openssl-provider-legacy
+#2 4.720 2 upgraded, 44 newly installed, 0 to remove and 3 not upgraded.
+#2 4.720 Need to get 31.0 MB of archives.
+#2 4.720 After this operation, 130 MB of additional disk space will be used.
+#2 4.720 Get:1 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libexpat1 amd64 2.9.0-1~deb13u1 [126 kB]
+#2 4.724 Get:2 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 openssl-provider-legacy amd64 3.5.7-1~deb13u3 [316 kB]
+#2 4.737 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libssl3t64 amd64 3.5.7-1~deb13u3 [2458 kB]
+#2 4.787 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libncursesw6 amd64 6.5+20250216-2 [135 kB]
+#2 4.788 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libproc2-0 amd64 2:4.0.4-9 [65.6 kB]
+#2 4.789 Get:6 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 procps amd64 2:4.0.4-9 [882 kB]
+#2 4.802 Get:7 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 openssl amd64 3.5.7-1~deb13u3 [1508 kB]
+#2 4.825 Get:8 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 ca-certificates all 20250419+deb13u1 [161 kB]
+#2 4.828 Get:9 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 perl-modules-5.40 all 5.40.1-6+deb13u1 [3014 kB]
+#2 4.868 Get:10 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgdbm6t64 amd64 1.24-2 [75.2 kB]
+#2 4.870 Get:11 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgdbm-compat4t64 amd64 1.24-2 [50.3 kB]
+#2 4.870 Get:12 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libperl5.40 amd64 5.40.1-6+deb13u1 [4326 kB]
+#2 4.943 Get:13 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 perl amd64 5.40.1-6+deb13u1 [268 kB]
+#2 4.948 Get:14 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libbrotli1 amd64 1.1.0-2+deb13u1 [304 kB]
+#2 4.952 Get:15 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libkrb5support0 amd64 1.21.3-5+deb13u1 [33.1 kB]
+#2 4.952 Get:16 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libcom-err2 amd64 1.47.2-3+b12 [25.0 kB]
+#2 4.953 Get:17 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libk5crypto3 amd64 1.21.3-5+deb13u1 [81.2 kB]
+#2 4.955 Get:18 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libkeyutils1 amd64 1.6.3-6 [9456 B]
+#2 4.955 Get:19 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libkrb5-3 amd64 1.21.3-5+deb13u1 [326 kB]
+#2 4.959 Get:20 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgssapi-krb5-2 amd64 1.21.3-5+deb13u1 [138 kB]
+#2 4.960 Get:21 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libunistring5 amd64 1.3-2 [477 kB]
+#2 4.967 Get:22 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libidn2-0 amd64 2.3.8-2 [109 kB]
+#2 4.968 Get:23 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libsasl2-modules-db amd64 2.1.28+dfsg1-9 [19.8 kB]
+#2 4.968 Get:24 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libsasl2-2 amd64 2.1.28+dfsg1-9 [57.5 kB]
+#2 4.969 Get:25 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libldap2 amd64 2.6.10+dfsg-1 [194 kB]
+#2 4.973 Get:26 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libnghttp2-14 amd64 1.64.0-1.1+deb13u1 [76.2 kB]
+#2 4.975 Get:27 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libnghttp3-9 amd64 1.8.0-1 [67.7 kB]
+#2 4.976 Get:28 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libpsl5t64 amd64 0.21.2-1.1+b1 [57.2 kB]
+#2 4.977 Get:29 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libffi8 amd64 3.4.8-2 [24.1 kB]
+#2 4.979 Get:30 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libp11-kit0 amd64 0.25.5-3 [425 kB]
+#2 4.987 Get:31 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libtasn1-6 amd64 4.20.0-2+deb13u1 [50.1 kB]
+#2 4.987 Get:32 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgnutls30t64 amd64 3.8.9-3+deb13u4 [1469 kB]
+#2 5.013 Get:33 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-2+b5 [58.8 kB]
+#2 5.014 Get:34 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libssh2-1t64 amd64 1.11.1-1+deb13u2 [245 kB]
+#2 5.056 Get:35 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libcurl4t64 amd64 8.14.1-2+deb13u7 [392 kB]
+#2 5.059 Get:36 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 curl amd64 8.14.1-2+deb13u7 [270 kB]
+#2 5.062 Get:37 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libngtcp2-16 amd64 1.11.0-1+deb13u1 [132 kB]
+#2 5.062 Get:38 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libngtcp2-crypto-gnutls8 amd64 1.11.0-1+deb13u1 [29.5 kB]
+#2 5.062 Get:39 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libcurl3t64-gnutls amd64 8.14.1-2+deb13u7 [385 kB]
+#2 5.063 Get:40 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 liberror-perl all 0.17030-1 [26.9 kB]
+#2 5.064 Get:41 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 git-man all 1:2.47.3-0+deb13u1 [2205 kB]
+#2 5.076 Get:42 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 git amd64 1:2.47.3-0+deb13u1 [8862 kB]
+#2 5.191 Get:43 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libevent-core-2.1-7t64 amd64 2.1.13-stable-1~deb13u1 [133 kB]
+#2 5.192 Get:44 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libjemalloc2 amd64 5.3.0-3 [274 kB]
+#2 5.197 Get:45 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 tmux amd64 3.5a-3 [490 kB]
+#2 5.206 Get:46 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 unzip amd64 6.0-29+deb13u1 [173 kB]
+#2 5.509 debconf: unable to initialize frontend: Dialog
+#2 5.509 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#2 5.509 debconf: falling back to frontend: Readline
+#2 5.510 debconf: unable to initialize frontend: Readline
+#2 5.510 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 46.)
+#2 5.510 debconf: falling back to frontend: Teletype
+#2 5.561 debconf: unable to initialize frontend: Teletype
+#2 5.561 debconf: (This frontend requires a controlling tty.)
+#2 5.562 debconf: falling back to frontend: Noninteractive
+#2 6.659 Preconfiguring packages ...
+#2 6.843 Fetched 31.0 MB in 1s (21.2 MB/s)
+#2 6.928 Selecting previously unselected package libexpat1:amd64.
+#2 6.928 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 4951 files and directories currently installed.)
+#2 6.934 Preparing to unpack .../libexpat1_2.9.0-1~deb13u1_amd64.deb ...
+#2 7.038 Unpacking libexpat1:amd64 (2.9.0-1~deb13u1) ...
+#2 7.154 Preparing to unpack .../openssl-provider-legacy_3.5.7-1~deb13u3_amd64.deb ...
+#2 7.163 Unpacking openssl-provider-legacy (3.5.7-1~deb13u3) over (3.5.7-1~deb13u2) ...
+#2 7.248 Setting up openssl-provider-legacy (3.5.7-1~deb13u3) ...
+#2 7.356 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 4960 files and directories currently installed.)
+#2 7.360 Preparing to unpack .../libssl3t64_3.5.7-1~deb13u3_amd64.deb ...
+#2 7.372 Unpacking libssl3t64:amd64 (3.5.7-1~deb13u3) over (3.5.7-1~deb13u2) ...
+#2 7.564 Setting up libssl3t64:amd64 (3.5.7-1~deb13u3) ...
+#2 7.677 Selecting previously unselected package libncursesw6:amd64.
+#2 7.677 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 4960 files and directories currently installed.)
+#2 7.680 Preparing to unpack .../00-libncursesw6_6.5+20250216-2_amd64.deb ...
+#2 7.686 Unpacking libncursesw6:amd64 (6.5+20250216-2) ...
+#2 7.799 Selecting previously unselected package libproc2-0:amd64.
+#2 7.800 Preparing to unpack .../01-libproc2-0_2%3a4.0.4-9_amd64.deb ...
+#2 7.803 Unpacking libproc2-0:amd64 (2:4.0.4-9) ...
+#2 7.917 Selecting previously unselected package procps.
+#2 7.918 Preparing to unpack .../02-procps_2%3a4.0.4-9_amd64.deb ...
+#2 7.981 Unpacking procps (2:4.0.4-9) ...
+#2 8.117 Selecting previously unselected package openssl.
+#2 8.118 Preparing to unpack .../03-openssl_3.5.7-1~deb13u3_amd64.deb ...
+#2 8.122 Unpacking openssl (3.5.7-1~deb13u3) ...
+#2 8.272 Selecting previously unselected package ca-certificates.
+#2 8.274 Preparing to unpack .../04-ca-certificates_20250419+deb13u1_all.deb ...
+#2 8.277 Unpacking ca-certificates (20250419+deb13u1) ...
+#2 8.412 Selecting previously unselected package perl-modules-5.40.
+#2 8.413 Preparing to unpack .../05-perl-modules-5.40_5.40.1-6+deb13u1_all.deb ...
+#2 8.416 Unpacking perl-modules-5.40 (5.40.1-6+deb13u1) ...
+#2 8.712 Selecting previously unselected package libgdbm6t64:amd64.
+#2 8.714 Preparing to unpack .../06-libgdbm6t64_1.24-2_amd64.deb ...
+[2026-11-15T11:41:53.722Z] 
+#2 8.718 Unpacking libgdbm6t64:amd64 (1.24-2) ...
+#2 8.828 Selecting previously unselected package libgdbm-compat4t64:amd64.
+#2 8.829 Preparing to unpack .../07-libgdbm-compat4t64_1.24-2_amd64.deb ...
+#2 8.832 Unpacking libgdbm-compat4t64:amd64 (1.24-2) ...
+#2 8.937 Selecting previously unselected package libperl5.40:amd64.
+#2 8.938 Preparing to unpack .../08-libperl5.40_5.40.1-6+deb13u1_amd64.deb ...
+#2 8.941 Unpacking libperl5.40:amd64 (5.40.1-6+deb13u1) ...
+#2 9.226 Selecting previously unselected package perl.
+#2 9.227 Preparing to unpack .../09-perl_5.40.1-6+deb13u1_amd64.deb ...
+#2 9.231 Unpacking perl (5.40.1-6+deb13u1) ...
+#2 9.348 Selecting previously unselected package libbrotli1:amd64.
+#2 9.350 Preparing to unpack .../10-libbrotli1_1.1.0-2+deb13u1_amd64.deb ...
+#2 9.355 Unpacking libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#2 9.472 Selecting previously unselected package libkrb5support0:amd64.
+#2 9.473 Preparing to unpack .../11-libkrb5support0_1.21.3-5+deb13u1_amd64.deb ...
+#2 9.478 Unpacking libkrb5support0:amd64 (1.21.3-5+deb13u1) ...
+#2 9.584 Selecting previously unselected package libcom-err2:amd64.
+#2 9.584 Preparing to unpack .../12-libcom-err2_1.47.2-3+b12_amd64.deb ...
+#2 9.588 Unpacking libcom-err2:amd64 (1.47.2-3+b12) ...
+#2 9.695 Selecting previously unselected package libk5crypto3:amd64.
+#2 9.696 Preparing to unpack .../13-libk5crypto3_1.21.3-5+deb13u1_amd64.deb ...
+#2 9.700 Unpacking libk5crypto3:amd64 (1.21.3-5+deb13u1) ...
+#2 9.814 Selecting previously unselected package libkeyutils1:amd64.
+#2 9.816 Preparing to unpack .../14-libkeyutils1_1.6.3-6_amd64.deb ...
+#2 9.818 Unpacking libkeyutils1:amd64 (1.6.3-6) ...
+#2 9.929 Selecting previously unselected package libkrb5-3:amd64.
+#2 9.930 Preparing to unpack .../15-libkrb5-3_1.21.3-5+deb13u1_amd64.deb ...
+#2 9.934 Unpacking libkrb5-3:amd64 (1.21.3-5+deb13u1) ...
+#2 10.06 Selecting previously unselected package libgssapi-krb5-2:amd64.
+#2 10.06 Preparing to unpack .../16-libgssapi-krb5-2_1.21.3-5+deb13u1_amd64.deb ...
+#2 10.06 Unpacking libgssapi-krb5-2:amd64 (1.21.3-5+deb13u1) ...
+#2 10.17 Selecting previously unselected package libunistring5:amd64.
+#2 10.17 Preparing to unpack .../17-libunistring5_1.3-2_amd64.deb ...
+#2 10.18 Unpacking libunistring5:amd64 (1.3-2) ...
+#2 10.30 Selecting previously unselected package libidn2-0:amd64.
+#2 10.30 Preparing to unpack .../18-libidn2-0_2.3.8-2_amd64.deb ...
+#2 10.31 Unpacking libidn2-0:amd64 (2.3.8-2) ...
+#2 10.41 Selecting previously unselected package libsasl2-modules-db:amd64.
+#2 10.41 Preparing to unpack .../19-libsasl2-modules-db_2.1.28+dfsg1-9_amd64.deb ...
+#2 10.42 Unpacking libsasl2-modules-db:amd64 (2.1.28+dfsg1-9) ...
+#2 10.52 Selecting previously unselected package libsasl2-2:amd64.
+#2 10.52 Preparing to unpack .../20-libsasl2-2_2.1.28+dfsg1-9_amd64.deb ...
+#2 10.53 Unpacking libsasl2-2:amd64 (2.1.28+dfsg1-9) ...
+#2 10.63 Selecting previously unselected package libldap2:amd64.
+#2 10.64 Preparing to unpack .../21-libldap2_2.6.10+dfsg-1_amd64.deb ...
+#2 10.64 Unpacking libldap2:amd64 (2.6.10+dfsg-1) ...
+#2 10.76 Selecting previously unselected package libnghttp2-14:amd64.
+#2 10.76 Preparing to unpack .../22-libnghttp2-14_1.64.0-1.1+deb13u1_amd64.deb ...
+#2 10.76 Unpacking libnghttp2-14:amd64 (1.64.0-1.1+deb13u1) ...
+#2 10.87 Selecting previously unselected package libnghttp3-9:amd64.
+#2 10.87 Preparing to unpack .../23-libnghttp3-9_1.8.0-1_amd64.deb ...
+#2 10.88 Unpacking libnghttp3-9:amd64 (1.8.0-1) ...
+#2 10.99 Selecting previously unselected package libpsl5t64:amd64.
+#2 10.99 Preparing to unpack .../24-libpsl5t64_0.21.2-1.1+b1_amd64.deb ...
+#2 10.99 Unpacking libpsl5t64:amd64 (0.21.2-1.1+b1) ...
+#2 11.10 Selecting previously unselected package libffi8:amd64.
+#2 11.10 Preparing to unpack .../25-libffi8_3.4.8-2_amd64.deb ...
+#2 11.10 Unpacking libffi8:amd64 (3.4.8-2) ...
+#2 11.21 Selecting previously unselected package libp11-kit0:amd64.
+#2 11.21 Preparing to unpack .../26-libp11-kit0_0.25.5-3_amd64.deb ...
+#2 11.21 Unpacking libp11-kit0:amd64 (0.25.5-3) ...
+#2 11.34 Selecting previously unselected package libtasn1-6:amd64.
+#2 11.34 Preparing to unpack .../27-libtasn1-6_4.20.0-2+deb13u1_amd64.deb ...
+#2 11.34 Unpacking libtasn1-6:amd64 (4.20.0-2+deb13u1) ...
+#2 11.45 Selecting previously unselected package libgnutls30t64:amd64.
+#2 11.45 Preparing to unpack .../28-libgnutls30t64_3.8.9-3+deb13u4_amd64.deb ...
+#2 11.46 Unpacking libgnutls30t64:amd64 (3.8.9-3+deb13u4) ...
+#2 11.60 Selecting previously unselected package librtmp1:amd64.
+#2 11.60 Preparing to unpack .../29-librtmp1_2.4+20151223.gitfa8646d.1-2+b5_amd64.deb ...
+#2 11.60 Unpacking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b5) ...
+#2 11.71 Selecting previously unselected package libssh2-1t64:amd64.
+#2 11.71 Preparing to unpack .../30-libssh2-1t64_1.11.1-1+deb13u2_amd64.deb ...
+#2 11.71 Unpacking libssh2-1t64:amd64 (1.11.1-1+deb13u2) ...
+#2 11.93 Selecting previously unselected package libcurl4t64:amd64.
+#2 11.93 Preparing to unpack .../31-libcurl4t64_8.14.1-2+deb13u7_amd64.deb ...
+#2 11.93 Unpacking libcurl4t64:amd64 (8.14.1-2+deb13u7) ...
+#2 12.05 Selecting previously unselected package curl.
+#2 12.05 Preparing to unpack .../32-curl_8.14.1-2+deb13u7_amd64.deb ...
+#2 12.06 Unpacking curl (8.14.1-2+deb13u7) ...
+#2 12.18 Selecting previously unselected package libngtcp2-16:amd64.
+#2 12.18 Preparing to unpack .../33-libngtcp2-16_1.11.0-1+deb13u1_amd64.deb ...
+#2 12.18 Unpacking libngtcp2-16:amd64 (1.11.0-1+deb13u1) ...
+#2 12.31 Selecting previously unselected package libngtcp2-crypto-gnutls8:amd64.
+#2 12.31 Preparing to unpack .../34-libngtcp2-crypto-gnutls8_1.11.0-1+deb13u1_amd64.deb ...
+#2 12.31 Unpacking libngtcp2-crypto-gnutls8:amd64 (1.11.0-1+deb13u1) ...
+#2 12.42 Selecting previously unselected package libcurl3t64-gnutls:amd64.
+#2 12.42 Preparing to unpack .../35-libcurl3t64-gnutls_8.14.1-2+deb13u7_amd64.deb ...
+#2 12.43 Unpacking libcurl3t64-gnutls:amd64 (8.14.1-2+deb13u7) ...
+#2 12.55 Selecting previously unselected package liberror-perl.
+#2 12.55 Preparing to unpack .../36-liberror-perl_0.17030-1_all.deb ...
+#2 12.55 Unpacking liberror-perl (0.17030-1) ...
+#2 12.66 Selecting previously unselected package git-man.
+#2 12.66 Preparing to unpack .../37-git-man_1%3a2.47.3-0+deb13u1_all.deb ...
+#2 12.66 Unpacking git-man (1:2.47.3-0+deb13u1) ...
+#2 12.81 Selecting previously unselected package git.
+#2 12.81 Preparing to unpack .../38-git_1%3a2.47.3-0+deb13u1_amd64.deb ...
+#2 12.88 Unpacking git (1:2.47.3-0+deb13u1) ...
+#2 13.22 Selecting previously unselected package libevent-core-2.1-7t64:amd64.
+#2 13.22 Preparing to unpack .../39-libevent-core-2.1-7t64_2.1.13-stable-1~deb13u1_amd64.deb ...
+#2 13.23 Unpacking libevent-core-2.1-7t64:amd64 (2.1.13-stable-1~deb13u1) ...
+#2 13.34 Selecting previously unselected package libjemalloc2:amd64.
+#2 13.34 Preparing to unpack .../40-libjemalloc2_5.3.0-3_amd64.deb ...
+#2 13.35 Unpacking libjemalloc2:amd64 (5.3.0-3) ...
+#2 13.47 Selecting previously unselected package tmux.
+#2 13.47 Preparing to unpack .../41-tmux_3.5a-3_amd64.deb ...
+#2 13.47 Unpacking tmux (3.5a-3) ...
+#2 13.60 Selecting previously unselected package unzip.
+#2 13.60 Preparing to unpack .../42-unzip_6.0-29+deb13u1_amd64.deb ...
+#2 13.60 Unpacking unzip (6.0-29+deb13u1) ...
+#2 13.70 Setting up libexpat1:amd64 (2.9.0-1~deb13u1) ...
+#2 13.72 Setting up libkeyutils1:amd64 (1.6.3-6) ...
+#2 13.73 Setting up libgdbm6t64:amd64 (1.24-2) ...
+#2 13.74 Setting up libgdbm-compat4t64:amd64 (1.24-2) ...
+#2 13.75 Setting up unzip (6.0-29+deb13u1) ...
+#2 13.76 Setting up libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#2 13.77 Setting up libnghttp2-14:amd64 (1.64.0-1.1+deb13u1) ...
+#2 13.78 Setting up libcom-err2:amd64 (1.47.2-3+b12) ...
+#2 13.79 Setting up libjemalloc2:amd64 (5.3.0-3) ...
+#2 13.81 Setting up libkrb5support0:amd64 (1.21.3-5+deb13u1) ...
+#2 13.82 Setting up libsasl2-modules-db:amd64 (2.1.28+dfsg1-9) ...
+#2 13.83 Setting up libproc2-0:amd64 (2:4.0.4-9) ...
+#2 13.84 Setting up libunistring5:amd64 (1.3-2) ...
+#2 13.85 Setting up libncursesw6:amd64 (6.5+20250216-2) ...
+#2 13.86 Setting up libk5crypto3:amd64 (1.21.3-5+deb13u1) ...
+#2 13.87 Setting up libsasl2-2:amd64 (2.1.28+dfsg1-9) ...
+#2 13.88 Setting up libnghttp3-9:amd64 (1.8.0-1) ...
+#2 13.89 Setting up libffi8:amd64 (3.4.8-2) ...
+#2 13.90 Setting up perl-modules-5.40 (5.40.1-6+deb13u1) ...
+#2 13.91 Setting up procps (2:4.0.4-9) ...
+#2 14.08 Setting up libtasn1-6:amd64 (4.20.0-2+deb13u1) ...
+#2 14.09 Setting up git-man (1:2.47.3-0+deb13u1) ...
+#2 14.10 Setting up libngtcp2-16:amd64 (1.11.0-1+deb13u1) ...
+#2 14.11 Setting up libkrb5-3:amd64 (1.21.3-5+deb13u1) ...
+#2 14.11 Setting up libevent-core-2.1-7t64:amd64 (2.1.13-stable-1~deb13u1) ...
+#2 14.12 Setting up libssh2-1t64:amd64 (1.11.1-1+deb13u2) ...
+#2 14.13 Setting up openssl (3.5.7-1~deb13u3) ...
+#2 14.16 Setting up tmux (3.5a-3) ...
+#2 14.19 Setting up libldap2:amd64 (2.6.10+dfsg-1) ...
+#2 14.19 Setting up libidn2-0:amd64 (2.3.8-2) ...
+#2 14.20 Setting up libperl5.40:amd64 (5.40.1-6+deb13u1) ...
+#2 14.21 Setting up ca-certificates (20250419+deb13u1) ...
+#2 14.53 debconf: unable to initialize frontend: Dialog
+#2 14.53 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#2 14.53 debconf: falling back to frontend: Readline
+#2 14.59 debconf: unable to initialize frontend: Readline
+#2 14.59 debconf: (This frontend requires a controlling tty.)
+#2 14.59 debconf: falling back to frontend: Teletype
+#2 14.64 debconf: unable to initialize frontend: Teletype
+#2 14.64 debconf: (This frontend requires a controlling tty.)
+
+[2026-11-15T11:41:53.723Z] #2 14.64 debconf: falling back to frontend: Noninteractive
+#2 19.82 Updating certificates in /etc/ssl/certs...
+#2 28.42 148 added, 0 removed; done.
+#2 28.56 Setting up perl (5.40.1-6+deb13u1) ...
+#2 28.62 Setting up libp11-kit0:amd64 (0.25.5-3) ...
+#2 28.63 Setting up libgssapi-krb5-2:amd64 (1.21.3-5+deb13u1) ...
+#2 28.66 Setting up libgnutls30t64:amd64 (3.8.9-3+deb13u4) ...
+#2 28.67 Setting up libpsl5t64:amd64 (0.21.2-1.1+b1) ...
+#2 28.68 Setting up liberror-perl (0.17030-1) ...
+#2 28.70 Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b5) ...
+#2 28.71 Setting up libngtcp2-crypto-gnutls8:amd64 (1.11.0-1+deb13u1) ...
+#2 28.72 Setting up libcurl4t64:amd64 (8.14.1-2+deb13u7) ...
+#2 28.73 Setting up libcurl3t64-gnutls:amd64 (8.14.1-2+deb13u7) ...
+#2 28.74 Setting up git (1:2.47.3-0+deb13u1) ...
+#2 28.81 Setting up curl (8.14.1-2+deb13u7) ...
+#2 28.82 Processing triggers for debianutils (5.23.2) ...
+#2 29.46 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+#2 29.50 Processing triggers for ca-certificates (20250419+deb13u1) ...
+#2 29.56 Updating certificates in /etc/ssl/certs...
+#2 36.58 0 added, 0 removed; done.
+#2 36.58 Running hooks in /etc/ca-certificates/update.d...
+#2 36.59 done.
+#2 DONE 36.8s
+
+#3 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-15T11:41:53.723Z] #3 transferring dockerfile: 9.55kB 0.0s done
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#4 DONE 0.0s
+
+#5 [context dev_containers_feature_content_source] load .dockerignore
+
+[2026-11-15T11:41:53.724Z] #5 transferring dev_containers_feature_content_source: 2B done
+#5 DONE 0.0s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 2B done
+#6 DONE 0.0s
+
+[2026-11-15T11:41:53.826Z] 
+#7 [internal] load build context
+#7 transferring context: 38B done
+#7 DONE 0.0s
+
+[2026-11-15T11:41:53.827Z] 
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 17.90kB done
+#8 DONE 0.0s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 17.81kB done
+#9 DONE 0.0s
+
+#10 [context dev_containers_feature_content_source] load from client
+#10 transferring dev_containers_feature_content_source: 18.16kB done
+#10 DONE 0.1s
+
+#11 [context dev_containers_feature_content_source] load from client
+#11 transferring dev_containers_feature_content_source: 18.49kB done
+#11 DONE 0.1s
+
+#12 [context dev_containers_feature_content_source] load from client
+
+[2026-11-15T11:41:53.942Z] #12 transferring dev_containers_feature_content_source: 18.16kB done
+
+[2026-11-15T11:41:54.045Z] #12 DONE 0.3s
+
+#13 [context dev_containers_feature_content_source] load from client
+#13 transferring dev_containers_feature_content_source: 18.37kB done
+#13 DONE 0.2s
+
+#14 [context dev_containers_feature_content_source] load from client
+#14 transferring dev_containers_feature_content_source: 18.09kB done
+#14 DONE 0.3s
+
+#15 [context dev_containers_feature_content_source] load from client
+#15 transferring dev_containers_feature_content_source: 18.90kB done
+#15 DONE 0.3s
+
+#16 [context dev_containers_feature_content_source] load from client
+#16 transferring dev_containers_feature_content_source: 18.08kB done
+#16 DONE 0.3s
+
+#17 [context dev_containers_feature_content_source] load from client
+#17 transferring dev_containers_feature_content_source: 18.01kB done
+#17 DONE 0.3s
+
+
+[2026-11-15T11:41:54.046Z] #18 [context dev_containers_feature_content_source] load from client
+#18 transferring dev_containers_feature_content_source: 18.29kB done
+
+[2026-11-15T11:41:54.249Z] #18 DONE 0.3s
+
+#19 [context dev_containers_feature_content_source] load from client
+#19 transferring dev_containers_feature_content_source: 18.03kB done
+#19 DONE 0.3s
+
+#20 [context dev_containers_feature_content_source] load from client
+#20 transferring dev_containers_feature_content_source: 101B done
+#20 DONE 0.4s
+
+#21 [context dev_containers_feature_content_source] load from client
+#21 transferring dev_containers_feature_content_source: 18.05kB done
+#21 DONE 0.4s
+
+#22 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#22 CACHED
+
+#23 [dev_containers_target_stage  2/17] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#23 CACHED
+
+#24 [dev_containers_target_stage  1/17] RUN mkdir -p /tmp/dev-container-features
+#24 CACHED
+
+#25 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#25 CACHED
+
+#26 [dev_containers_target_stage  3/17] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#26 CACHED
+
+#27 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#27 CACHED
+
+#28 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#28 CACHED
+
+#29 [context dev_containers_feature_content_source] load from client
+#29 transferring dev_containers_feature_content_source: 18.02kB done
+#29 DONE 0.4s
+
+#30 [dev_containers_target_stage  4/17] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=uv_0,target=/tmp/build-features-src/uv_0     cp -ar /tmp/build-features-src/uv_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/uv_0  && cd /tmp/dev-container-features/uv_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/uv_0
+
+[2026-11-15T11:41:54.539Z] #30 0.449 ===========================================================================
+#30 0.449 Feature       : uv
+#30 0.449 Description   : Installs uv (aibox catalog ID python/uv).
+#30 0.449 Id            : localhost:5000/aibox-features/python/uv
+#30 0.449 Version       : 1.0.0
+#30 0.449 Documentation : https://docs.astral.sh/uv/getting-started/installation/
+#30 0.449 Options       :
+#30 0.449     VERSION="0.12.5"
+
+[2026-11-15T11:41:54.691Z] #30 0.449 ===========================================================================
+
+[2026-11-15T11:41:56.022Z] #30 1.930 aibox-feature python/uv: installed 0.12.5 for debian-13-amd64
+
+[2026-11-15T11:41:56.609Z] #30 DONE 2.5s
+
+[2026-11-15T11:41:56.764Z] 
+#31 [dev_containers_target_stage  5/17] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=aider_1,target=/tmp/build-features-src/aider_1     cp -ar /tmp/build-features-src/aider_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/aider_1  && cd /tmp/dev-container-features/aider_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/aider_1
+
+[2026-11-15T11:41:57.150Z] #31 0.537 ===========================================================================
+#31 0.537 Feature       : aider
+
+[2026-11-15T11:41:57.303Z] #31 0.539 Description   : Installs aider (aibox catalog ID ai/aider).
+#31 0.539 Id            : localhost:5000/aibox-features/ai/aider
+#31 0.539 Version       : 1.0.0
+#31 0.539 Documentation : https://aider.chat/docs/install.html
+#31 0.539 Options       :
+#31 0.539     VERSION="0.86.2"
+#31 0.539 ===========================================================================
+
+[2026-11-15T11:41:57.780Z] #31 1.167 Downloading
+[2026-11-15T11:41:57.933Z]  cpython-3.12.14-linux-x86_64-gnu (download) (32.6MiB)
+
+[2026-11-15T11:41:59.560Z] #31 2.943  Downloaded cpython-3.12.14-linux-x86_64-gnu (download)
+
+[2026-11-15T11:42:00.963Z] #31 4.348 Resolved 109 packages in 1.00s
+
+[2026-11-15T11:42:01.102Z] #31 4.488 Downloading tiktoken (1.1MiB)
+
+[2026-11-15T11:42:01.265Z] #31 4.488 Downloading tokenizers (3.1MiB)
+#31 4.489 Downloading soundfile (1.3MiB)
+#31 4.489 Downloading pydantic-core (2.0MiB)
+#31 4.490 Downloading scipy (35.6MiB)
+#31 4.490 Downloading hf-xet (3.2MiB)
+#31 4.490 Downloading litellm (13.8MiB)
+#31 4.491 Downloading numpy (17.1MiB)
+#31 4.492 Downloading networkx (1.6MiB)
+#31 4.500 Downloading pillow (6.7MiB)
+#31 4.500 Downloading tree-sitter-language-pack (19.0MiB)
+#31 4.501 Downloading openai (1.0MiB)
+#31 4.501 Downloading aiohttp (1.7MiB)
+#31 4.501 Downloading pygments (1.2MiB)
+#31 4.501 Downloading pip (1.7MiB)
+
+[2026-11-15T11:42:02.521Z] #31 5.908  Downloaded openai
+
+[2026-11-15T11:42:02.744Z] #31 5.930  Downloaded tiktoken
+#31 5.943  Downloaded soundfile
+#31 6.000  Downloaded pygments
+#31 6.131  Downloaded networkx
+
+[2026-11-15T11:42:02.991Z] #31 6.137  Downloaded aiohttp
+#31 6.154  Downloaded pip
+#31 6.228  Downloaded pydantic-core
+
+[2026-11-15T11:42:03.142Z] #31 6.529  Downloaded hf-xet
+[2026-11-15T11:42:03.142Z] 
+
+[2026-11-15T11:42:03.313Z] #31 6.549  Downloaded tokenizers
+
+[2026-11-15T11:42:03.740Z] #31 7.125  Downloaded pillow
+
+[2026-11-15T11:42:04.262Z] #31 7.649  Downloaded numpy
+
+[2026-11-15T11:42:04.380Z] #31 7.766  Downloaded tree-sitter-language-pack
+
+[2026-11-15T11:42:04.764Z] #31 8.151  Downloaded scipy
+
+[2026-11-15T11:42:04.868Z] #31 8.255  Downloaded litellm
+
+[2026-11-15T11:42:05.021Z] #31 8.256 Prepared 109 packages in 3.89s
+
+[2026-11-15T11:42:05.706Z] #31 9.093 Installed 109 packages in 834ms
+#31 9.093  + aider-chat
+[2026-11-15T11:42:05.919Z] ==0.86.2
+#31 9.094  + aiohappyeyeballs==2.6.1
+#31 9.094  + aiohttp==3.13.3
+#31 9.094  + aiosignal==1.4.0
+#31 9.094  + annotated-doc==0.0.4
+#31 9.094  + annotated-types==0.7.0
+#31 9.094  + anyio==4.12.1
+#31 9.095  + asgiref==3.11.1
+#31 9.095  + attrs==25.4.0
+#31 9.095  + backoff==2.2.1
+#31 9.095  + beautifulsoup4==4.14.3
+#31 9.095  + certifi==2026.1.4
+#31 9.095  + cffi==2.0.0
+#31 9.095  + charset-normalizer==3.4.4
+#31 9.095  + click==8.3.1
+#31 9.095  + configargparse==1.7.1
+#31 9.095  + diff-match-patch==20241021
+#31 9.095  + diskcache==5.6.3
+#31 9.095  + distro==1.9.0
+#31 9.095  + fastapi==0.128.8
+#31 9.095  + fastuuid==0.14.0
+#31 9.095  + filelock==3.20.3
+#31 9.095  + flake8==7.3.0
+#31 9.095  + frozenlist==1.8.0
+#31 9.095  + fsspec==2026.2.0
+#31 9.095  + gitdb==4.0.12
+#31 9.095  + gitpython==3.1.46
+#31 9.095  + grep-ast==0.9.0
+#31 9.095  + h11==0.16.0
+#31 9.095  + hf-xet==1.2.0
+#31 9.095  + httpcore==1.0.9
+#31 9.095  + httpx==0.28.1
+#31 9.095  + huggingface-hub==1.4.1
+#31 9.095  + idna==3.11
+#31 9.095  + importlib-metadata==7.2.1
+#31 9.095  + importlib-resources==6.5.2
+#31 9.095  + jinja2==3.1.6
+#31 9.095  + jiter==0.13.0
+#31 9.095  + json5==0.13.0
+#31 9.095  + jsonschema==4.26.0
+#31 9.095  + jsonschema-specifications==2025.9.1
+#31 9.095  + litellm==1.81.10
+#31 9.095  + markdown-it-py==4.0.0
+#31 9.095  + markupsafe==3.0.3
+#31 9.095  + mccabe==0.7.0
+#31 9.095  + mdurl==0.1.2
+#31 9.095  + mixpanel==5.0.0
+#31 9.095  + mslex==1.3.0
+#31 9.095  + multidict==6.7.1
+#31 9.095  + networkx==3.4.2
+#31 9.095  + numpy==1.26.4
+#31 9.095  + openai==2.20.0
+#31 9.095  + orjson==3.11.7
+#31 9.096  + oslex==0.1.3
+#31 9.096  + packaging==26.0
+#31 9.096  + pathspec==1.0.4
+#31 9.096  + pexpect==4.9.0
+#31 9.096  + pillow==12.1.1
+#31 9.096  + pip==26.2.2
+#31 9.096  + posthog==7.8.6
+#31 9.096  + prompt-toolkit==3.0.52
+#31 9.096  + propcache==0.4.1
+#31 9.096  + psutil==7.2.2
+#31 9.096  + ptyprocess==0.7.0
+#31 9.096  + pycodestyle==2.14.0
+#31 9.096  + pycparser==3.0
+#31 9.096  + pydantic==2.12.5
+#31 9.096  + pydantic-core==2.41.5
+#31 9.096  + pydub==0.25.1
+#31 9.096  + pyflakes==3.4.0
+#31 9.096  + pygments==2.19.2
+#31 9.096  + pypandoc==1.16.2
+#31 9.096  + pyperclip==1.11.0
+#31 9.096  + python-dateutil==2.9.0.post0
+#31 9.096  + python-dotenv==1.2.1
+#31 9.096  + pyyaml==6.0.3
+#31 9.096  + referencing==0.37.0
+#31 9.096  + regex==2026.1.15
+#31 9.096  + requests==2.32.5
+#31 9.096  + rich==14.3.2
+#31 9.096  + rpds-py==0.30.0
+#31 9.096  + scipy==1.15.3
+#31 9.096  + shellingham==1.5.4
+#31 9.096  + shtab==1.8.0
+#31 9.096  + six==1.17.0
+#31 9.096  + smmap==5.0.2
+#31 9.096  + sniffio==1.3.1
+#31 9.096  + socksio==1.0.0
+#31 9.096  + sounddevice==0.5.5
+#31 9.096  + soundfile==0.13.1
+#31 9.096  + soupsieve==2.8.3
+#31 9.096  + starlette==0.52.1
+#31 9.096  + tiktoken==0.12.0
+#31 9.096  + tokenizers==0.22.2
+#31 9.097  + tqdm==4.67.3
+#31 9.097  + tree-sitter==0.25.2
+#31 9.097  + tree-sitter-c-sharp==0.23.1
+#31 9.097  + tree-sitter-embedded-template==0.25.0
+#31 9.097  + tree-sitter-language-pack==0.13.0
+#31 9.097  + tree-sitter-yaml==0.7.2
+#31 9.097  + typer==0.23.0
+#31 9.097  + typer-slim==0.23.0
+#31 9.097  + typing-extensions==4.15.0
+#31 9.097  + typing-inspection==0.4.2
+#31 9.097  + urllib3==2.6.3
+#31 9.097  + watchfiles==1.1.1
+#31 9.097  + wcwidth==0.6.0
+#31 9.097  + yarl==1.22.0
+#31 9.097  + zipp==3.23.0
+#31 9.111 Installed 1 executable: aider
+#31 9.154 aibox-feature ai/aider: installed 0.86.2 for debian-13-amd64
+
+[2026-11-15T11:42:07.285Z] #31 DONE 10.7s
+
+[2026-11-15T11:42:07.440Z] 
+#32 [dev_containers_target_stage  6/17] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=hermes_2,target=/tmp/build-features-src/hermes_2     cp -ar /tmp/build-features-src/hermes_2 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/hermes_2  && cd /tmp/dev-container-features/hermes_2  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/hermes_2
+
+[2026-11-15T11:42:07.947Z] #32 0.660 ===========================================================================
+#32 0.660 Feature       : hermes
+#32 0.660 Description   : Installs hermes (aibox catalog ID ai/hermes).
+#32 0.660 Id            : localhost:5000/aibox-features/ai/hermes
+#32 0.660 Version       : 1.0.0
+#32 0.660 Documentation : https://hermes-agent.nousresearch.com
+#32 0.660 Options       :
+#32 0.660     VERSION="0.19.0"
+#32 0.660 ===========================================================================
+
+[2026-11-15T11:42:08.604Z] #32 1.317 Downloading cpython-3.13.15-linux-x86_64-gnu (download) (33.2MiB)
+
+[2026-11-15T11:42:09.874Z] #32 2.587  Downloaded cpython-3.13.15-linux-x86_64-gnu (download)
+
+[2026-11-15T11:42:10.737Z] #32 3.451 Resolved 62 packages in 510ms
+[2026-11-15T11:42:10.738Z] 
+
+[2026-11-15T11:42:11.034Z] #32 3.748 Downloading pygments (1.2MiB)
+
+[2026-11-15T11:42:11.203Z] #32 3.749 Downloading pydantic-core (2.0MiB)
+#32 3.749 Downloading pillow (6.8MiB)
+#32 3.762 Downloading cryptography (4.3MiB)
+#32 3.763 Downloading openai (1.1MiB)
+#32 3.763 Downloading hermes-agent (9.7MiB)
+#32 3.763 Downloading uvloop (4.3MiB)
+
+[2026-11-15T11:42:11.472Z] #32 4.184  Downloaded pydantic-core
+
+[2026-11-15T11:42:11.641Z] #32 4.354  Downloaded pillow
+
+[2026-11-15T11:42:11.839Z] #32 4.354  Downloaded uvloop
+#32 4.368  Downloaded cryptography
+#32 4.402  Downloaded pygments
+
+[2026-11-15T11:42:11.907Z] #32 4.620  Downloaded openai
+
+[2026-11-15T11:42:12.071Z] #32 4.631  Downloaded hermes-agent
+#32 4.631 Prepared 62 packages in 1.16s
+
+[2026-11-15T11:42:12.754Z] #32 5.467 Installed 62 packages in 832ms
+#32 5.467  + annotated-doc==0.0.5
+#32 5.467  + annotated-types==0.8.0
+#32 5.467  + anyio==4.15.1
+#32 5.467  + certifi==2026.5.20
+#32 5.467  + cffi==2.1.1
+#32 5.467  + charset-normalizer==3.5.2
+#32 5.467  + click==8.5.0
+#32 5.467  + croniter==6.0.0
+#32 5.467  + cryptography==46.0.7
+#32 5.467  + distro==1.9.0
+#32 5.467  + fastapi==0.162.0
+#32 5.467  + fire==0.7.1
+#32 5.467  + h11==0.16.0
+#32 5.467  + hermes-agent==0.19.0
+#32 5.467  + httpcore==1.0.9
+#32 5.467  + httptools==0.9.0
+#32 5.467  + httpx==0.28.1
+#32 5.467  + idna==3.20
+#32 5.467  + jinja2==3.1.6
+#32 5.467  + jiter==0.18.0
+#32 5.467  + markdown==3.10.2
+#32 5.467  + markdown-it-py==4.2.0
+#32 5.467  + markupsafe==3.0.4
+#32 5.467  + mdurl==0.1.2
+#32 5.467  + openai==2.24.0
+#32 5.467  + opentelemetry-api==1.45.2
+#32 5.467  + packaging==26.0
+#32 5.467  + pathspec==1.1.1
+#32 5.467  + pillow==12.2.0
+#32 5.467  + prompt-toolkit==3.0.52
+#32 5.467  + psutil==7.2.2
+#32 5.467  + ptyprocess==0.7.0
+#32 5.467  + pycparser==3.12
+#32 5.467  + pydantic==2.13.4
+#32 5.467  + pydantic-core==2.46.4
+#32 5.467  + pygments==2.21.0
+#32 5.467  + pyjwt==2.13.0
+#32 5.467  + python-dateutil==3.0.0
+#32 5.467  + python-dotenv==1.2.2
+#32 5.467  + python-multipart==0.0.32
+#32 5.467  + pytz==2026.6
+#32 5.467  + pyyaml==6.0.3
+#32 5.467  + requests==2.33.0
+#32 5.467  + rich==14.3.3
+#32 5.467  + ruamel-yaml==0.18.17
+#32 5.467  + ruamel-yaml-clib==0.2.15
+#32 5.467  + six==1.17.0
+#32 5.467  + sniffio==1.3.1
+#32 5.467  + socksio==1.0.0
+#32 5.467  + starlette==1.10.0
+#32 5.467  + tenacity==9.1.4
+#32 5.467  + termcolor==3.3.0
+#32 5.467  + tqdm==4.70.1
+#32 5.467  + typing-extensions==4.16.0
+#32 5.467  + typing-inspection==0.4.4
+#32 5.467  + tzdata==2026.6
+#32 5.467  + urllib3==2.8.0
+#32 5.467  + uvicorn==0.54.0
+#32 5.467  + uvloop==0.23.0
+#32 5.467  + watchfiles==1.3.0
+#32 5.467  + wcwidth==0.9.4
+#32 5.467  + websockets==15.0.1
+
+[2026-11-15T11:42:12.958Z] #32 5.478 Installed 3 executables: hermes, hermes-acp, hermes-agent
+#32 5.519 aibox-feature ai/hermes: installed 0.19.0 for debian-13-amd64
+
+[2026-11-15T11:42:13.628Z] #32 DONE 6.3s
+
+[2026-11-15T11:42:13.792Z] 
+#33 [dev_containers_target_stage  7/17] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=tau_3,target=/tmp/build-features-src/tau_3     cp -ar /tmp/build-features-src/tau_3 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/tau_3  && cd /tmp/dev-container-features/tau_3  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/tau_3
+
+[2026-11-15T11:42:14.105Z] #33 0.464 ===========================================================================
+#33 0.464 Feature       : tau
+
+[2026-11-15T11:42:14.259Z] #33 0.465 Description   : Installs tau (aibox catalog ID ai/tau).
+#33 0.465 Id            : localhost:5000/aibox-features/ai/tau
+#33 0.465 Version       : 1.0.0
+#33 0.465 Documentation : https://twotimespi.dev
+#33 0.465 Options       :
+#33 0.465     VERSION="0.3.13"
+#33 0.465 ===========================================================================
+
+[2026-11-15T11:42:14.655Z] #33 1.015 Downloading cpython-3.14.7-linux-x86_64-gnu (download) (34.2MiB)
+
+[2026-11-15T11:42:15.909Z] #33 2.265  Downloaded cpython-3.14.7-linux-x86_64-gnu (download)
+[2026-11-15T11:42:15.909Z] 
+
+[2026-11-15T11:42:16.786Z] #33 3.145 Resolved 
+[2026-11-15T11:42:16.938Z] 26 packages in 519ms
+
+[2026-11-15T11:42:16.973Z] #33 3.330 Downloading pillow (6.8MiB)
+
+[2026-11-15T11:42:17.123Z] #33 3.331 Downloading pygments (1.2MiB)
+[2026-11-15T11:42:17.123Z] 
+#33 3.332 Downloading pydantic-core (2.1MiB)
+#33 3.483  Downloaded pydantic-core
+
+[2026-11-15T11:42:17.225Z] #33 3.584  Downloaded pillow
+
+[2026-11-15T11:42:17.395Z] #33 3.604  Downloaded pygments
+#33 3.605 Prepared 26 packages in 450ms
+
+[2026-11-15T11:42:17.500Z] #33 3.860 Installed 26 packages in 254ms
+
+[2026-11-15T11:42:17.700Z] #33 3.861  + annotated-doc==0.0.5
+[2026-11-15T11:42:17.700Z] 
+
+[2026-11-15T11:42:17.701Z] #33 3.861  + annotated-types==0.8.0
+[2026-11-15T11:42:17.701Z] 
+#33 3.861  + anyio==4.15.1
+#33 3.861  + certifi==2026.10.23
+#33 3.861  + h11==0.16.0
+#33 3.861  + httpcore==1.0.9
+#33 3.861  + httpx==0.28.1
+#33 3.862  + idna==3.20
+[2026-11-15T11:42:17.701Z] 
+#33 3.862  + linkify-it-py==2.2.0
+#33 3.862  + markdown-it-py==4.2.0
+#33 3.862  + mdit-py-plugins==0.6.1
+#33 3.862  + mdurl==0.1.2
+#33 3.862  + packaging==26.3
+#33 3.862  + pillow==13.0.0
+#33 3.862  + platformdirs==4.14.0
+#33 3.862  + pydantic==2.14.2
+#33 3.862  + pydantic-core==2.50.2
+#33 3.862  + pygments==2.21.0
+#33 3.862  + rich==15.0.0
+#33 3.862  + shellingham==1.5.4
+#33 3.862  + socksio==1.0.0
+#33 3.862  + tau-ai==0.3.13
+#33 3.862  + textual==8.2.8
+#33 3.862  + typer==0.27.3
+#33 3.862  + typing-extensions==4.16.0
+#33 3.862  + typing-inspection==0.4.4
+#33 3.869 Installed 1 executable: tau
+#33 3.907 aibox-feature ai/tau: installed 0.3.13 for debian-13-amd64
+
+[2026-11-15T11:42:17.998Z] #33 DONE 4.4s
+
+[2026-11-15T11:42:18.153Z] 
+#34 [dev_containers_target_stage  8/17] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=vibe_4,target=/tmp/build-features-src/vibe_4     cp -ar /tmp/build-features-src/vibe_4 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/vibe_4  && cd /tmp/dev-container-features/vibe_4  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/vibe_4
+
+[2026-11-15T11:42:18.592Z] #34 0.589 ===========================================================================
+#34 0.589 Feature       : vibe
+#34 0.589 Description   : Installs vibe (aibox catalog ID ai/vibe).
+#34 0.589 Id            : localhost:5000/aibox-features/ai/vibe
+#34 0.589 Version       : 1.0.0
+#34 0.589 Documentation : https://github.com/mistralai/mistral-vibe#installation
+#34 0.589 Options       :
+#34 0.589     VERSION="3.0.3"
+#34 0.589 ===========================================================================
+
+[2026-11-15T11:42:20.043Z] #34 2.041 Resolved 100 packages in 671ms
+
+[2026-11-15T11:42:20.252Z] #34 2.249 Downloading pygments (1.2MiB)
+
+[2026-11-15T11:42:20.412Z] #34 2.250 Downloading cryptography (4.5MiB)
+#34 2.250 Downloading pydantic-core (2.0MiB)
+#34 2.253 Downloading mistral-vibe (67.4MiB)
+#34 2.254 Downloading mistralai (1.7MiB)
+#34 2.257 Downloading zstandard (5.3MiB)
+
+[2026-11-15T11:42:21.452Z] #34 3.449  Downloaded pygments
+
+[2026-11-15T11:42:21.604Z] #34 3.602  Downloaded mistralai
+[2026-11-15T11:42:21.605Z] 
+
+[2026-11-15T11:42:21.839Z] #34 3.685  Downloaded pydantic-core
+
+[2026-11-15T11:42:22.044Z] #34 4.041  Downloaded cryptography
+
+[2026-11-15T11:42:22.257Z] #34 4.104  Downloaded zstandard
+
+[2026-11-15T11:42:24.439Z] #34 6.437  Downloaded mistral-vibe
+
+[2026-11-15T11:42:24.591Z] #34 6.438 Prepared 100 packages in 4.38s
+
+[2026-11-15T11:42:24.817Z] #34 6.815 Installed 100 packages in 376ms
+
+[2026-11-15T11:42:25.031Z] #34 6.817  + agent-client-protocol==0.11.0
+[2026-11-15T11:42:25.032Z] 
+#34 6.817  + annotated-types==0.7.0
+#34 6.817  + anyio==4.15.1
+#34 6.817  + attrs==26.1.0
+#34 6.817  + beautifulsoup4==4.14.3
+#34 6.817  + cachetools==7.0.6
+#34 6.817  + certifi==2026.10.19
+#34 6.817  + cffi==2.0.0
+#34 6.817  + charset-normalizer==3.4.7
+#34 6.817  + click==8.3.3
+#34 6.817  + croniter==6.2.4
+#34 6.817  + cryptography==50.0.0
+#34 6.817  + eval-type-backport==0.3.1
+#34 6.817  + gitdb==4.0.12
+#34 6.817  + gitpython==3.2.1
+#34 6.818  + giturlparse==0.15.0
+#34 6.818  + google-auth==2.62.0
+#34 6.818  + googleapis-common-protos==1.74.0
+#34 6.818  + h11==0.16.0
+#34 6.818  + httpcore==1.0.9
+#34 6.818  + httpcore2==2.16.0
+#34 6.818  + httpx==0.28.1
+#34 6.818  + httpx-sse==0.4.3
+#34 6.818  + httpx2==2.16.0
+#34 6.818  + humanize==4.16.0
+#34 6.818  + idna==3.18
+#34 6.818  + jaraco-classes==3.4.0
+#34 6.818  + jaraco-context==6.1.2
+#34 6.819  + jaraco-functools==4.4.0
+#34 6.819  + jeepney==0.9.0
+#34 6.819  + jsonpatch==1.33
+#34 6.819  + jsonpath-python==1.1.5
+#34 6.819  + jsonpointer==3.1.1
+#34 6.819  + jsonschema==4.26.0
+#34 6.819  + jsonschema-specifications==2025.9.1
+#34 6.819  + keyring==25.7.0
+#34 6.819  + linkify-it-py==2.1.0
+#34 6.819  + markdown-it-py==4.0.0
+#34 6.819  + markdownify==1.2.3
+#34 6.819  + mcp==1.30.0
+#34 6.819  + mdit-py-plugins==0.5.0
+#34 6.819  + mdurl==0.1.2
+#34 6.819  + miniaudio==1.71
+#34 6.819  + mistral-vibe==3.0.3
+#34 6.819  + mistralai==3.5.0
+#34 6.819  + more-itertools==11.0.2
+#34 6.819  + opentelemetry-api==1.45.1
+#34 6.819  + opentelemetry-exporter-http-transport==0.66b1
+#34 6.819  + opentelemetry-exporter-otlp-common==0.66b1
+#34 6.819  + opentelemetry-exporter-otlp-proto-common==1.45.1
+#34 6.819  + opentelemetry-exporter-otlp-proto-http==1.45.1
+#34 6.819  + opentelemetry-proto==1.45.1
+#34 6.819  + opentelemetry-sdk==1.45.1
+#34 6.819  + opentelemetry-semantic-conventions==0.66b1
+#34 6.819  + packaging==26.3
+#34 6.819  + pexpect==4.9.0
+#34 6.819  + platformdirs==4.9.6
+#34 6.819  + protobuf==6.33.6
+#34 6.819  + ptyprocess==0.7.0
+#34 6.819  + pyasn1==0.6.4
+#34 6.819  + pyasn1-modules==0.4.2
+#34 6.819  + pycparser==3.0
+#34 6.819  + pydantic==2.13.4
+#34 6.819  + pydantic-core==2.46.4
+#34 6.819  + pydantic-settings==2.14.2
+#34 6.819  + pygments==2.20.0
+#34 6.819  + pyjwt==2.15.1
+#34 6.819  + pyperclip==1.11.0
+#34 6.819  + python-dateutil==2.9.0.post0
+#34 6.819  + python-dotenv==1.2.2
+#34 6.819  + python-multipart==0.0.32
+#34 6.819  + pyyaml==6.0.3
+#34 6.819  + referencing==0.37.0
+#34 6.819  + requests==2.34.2
+#34 6.819  + rfc8785==0.1.4
+#34 6.819  + rich==15.0.0
+#34 6.819  + rpds-py==0.30.0
+#34 6.819  + secretstorage==3.5.0
+#34 6.819  + sentry-sdk==2.64.0
+#34 6.819  + setproctitle==1.3.7
+#34 6.819  + six==1.17.0
+#34 6.819  + smmap==5.0.3
+#34 6.819  + soupsieve==2.9.2
+#34 6.819  + sse-starlette==3.4.1
+#34 6.819  + starlette==1.3.1
+#34 6.819  + textual==8.2.8
+#34 6.819  + textual-speedups==0.2.1
+#34 6.820  + tomli-w==1.2.0
+#34 6.820  + tree-sitter==0.26.0
+#34 6.820  + tree-sitter-bash==0.25.1
+#34 6.820  + truststore==0.10.4
+#34 6.820  + typing-extensions==4.16.0
+#34 6.820  + typing-inspection==0.4.2
+#34 6.820  + uc-micro-py==2.0.0
+#34 6.820  + urllib3==2.8.0
+#34 6.820  + uuid-utils==1.0.0
+#34 6.820  + uvicorn==0.46.0
+#34 6.820  + watchfiles==1.2.0
+#34 6.820  + websockets==16.0
+#34 6.820  + zstandard==0.25.0
+#34 6.832 Installed 3 executables: vibe, vibe-acp, vibe-app-server
+#34 6.872 aibox-feature ai/vibe: installed 3.0.3 for debian-13-amd64
+
+[2026-11-15T11:42:25.912Z] #34 DONE 7.9s
+
+[2026-11-15T11:42:26.068Z] 
+#35 [dev_containers_target_stage  9/17] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=azure_5,target=/tmp/build-features-src/azure_5     cp -ar /tmp/build-features-src/azure_5 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/azure_5  && cd /tmp/dev-container-features/azure_5  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/azure_5
+
+[2026-11-15T11:42:26.553Z] #35 0.639 ===========================================================================
+#35 0.639 Feature       : azure-cli
+#35 0.639 Description   : Installs azure-cli (aibox catalog ID cloud/azure).
+#35 0.639 Id            : localhost:5000/aibox-features/cloud/azure
+#35 0.639 Version       : 1.0.0
+#35 0.639 Documentation : https://github.com/devcontainers/features/tree/main/src/azure-cli
+#35 0.639 Options       :
+#35 0.639     VERSION="2.91.0"
+#35 0.639 ===========================================================================
+
+[2026-11-15T11:42:27.986Z] #35 2.073 Resolved 
+[2026-11-15T11:42:28.088Z] 150 packages in 649ms
+#35 2.145 Downloading pygments (1.2MiB)
+#35 2.171 Downloading pynacl (1.3MiB)
+#35 2.172 Downloading cryptography (4.5MiB)
+#35 2.174 Downloading azure-mgmt-sql (1.2MiB)
+
+[2026-11-15T11:42:28.245Z] #35 2.181 Downloading azure-mgmt-security (1.1MiB)
+#35 2.181 Downloading azure-cli (13.3MiB)
+#35 2.181 Downloading azure-mgmt-compute (1.9MiB)
+#35 2.181 Downloading azure-mgmt-resource (3.4MiB)
+
+[2026-11-15T11:42:29.137Z] #35 3.224  Downloaded pynacl
+
+[2026-11-15T11:42:29.285Z] #35 3.309  Downloaded azure-mgmt-sql
+#35 3.313  Downloaded pygments
+#35 3.372  Downloaded azure-mgmt-compute
+
+[2026-11-15T11:42:29.424Z] #35 3.449  Downloaded cryptography
+#35 3.510  Downloaded azure-mgmt-security
+
+[2026-11-15T11:42:29.617Z] #35 3.703  Downloaded azure-mgmt-resource
+
+[2026-11-15T11:42:30.623Z] #35 4.709  Downloaded azure-cli
+
+[2026-11-15T11:42:30.776Z] #35 4.710 Prepared 150 packages in 2.62s
+
+[2026-11-15T11:42:32.142Z] #35 6.228 Installed 150 packages in 1.51s
+
+[2026-11-15T11:42:32.368Z] #35 6.231  + antlr4-python3-runtime==4.13.2
+#35 6.231  + applicationinsights==0.11.10
+#35 6.231  + argcomplete==3.5.3
+#35 6.231  + azure-ai-agents==1.1.0
+#35 6.231  + azure-ai-projects==1.0.0
+#35 6.231  + azure-appconfiguration==1.10.0b1
+#35 6.231  + azure-batch==15.0.0b1
+#35 6.231  + azure-cli==2.91.0
+#35 6.231  + azure-cli-core==2.91.0
+#35 6.231  + azure-cli-telemetry==1.1.0
+#35 6.231  + azure-common==1.1.28
+#35 6.231  + azure-core==1.39.0
+#35 6.231  + azure-cosmos==3.2.0
+#35 6.231  + azure-data-tables==12.4.0
+#35 6.231  + azure-datalake-store==1.0.1
+#35 6.231  + azure-keyvault-administration==4.8.0b2
+#35 6.231  + azure-keyvault-certificates==4.7.0
+#35 6.231  + azure-keyvault-keys==4.12.0b2
+#35 6.231  + azure-keyvault-secrets==4.7.0
+#35 6.231  + azure-keyvault-securitydomain==1.0.0b1
+#35 6.231  + azure-mgmt-advisor==9.0.0
+#35 6.231  + azure-mgmt-apimanagement==4.0.0
+#35 6.231  + azure-mgmt-appconfiguration==6.0.0b2
+#35 6.231  + azure-mgmt-appcontainers==2.0.0
+#35 6.231  + azure-mgmt-applicationinsights==1.0.0
+#35 6.231  + azure-mgmt-authorization==5.0.0b2
+#35 6.231  + azure-mgmt-batch==17.3.0
+#35 6.231  + azure-mgmt-batchai==7.0.0b1
+#35 6.231  + azure-mgmt-billing==6.0.0
+#35 6.231  + azure-mgmt-botservice==2.0.0
+#35 6.231  + azure-mgmt-cdn==12.0.0
+#35 6.231  + azure-mgmt-cognitiveservices==15.0.0b4
+#35 6.231  + azure-mgmt-compute==34.1.0
+#35 6.231  + azure-mgmt-containerinstance==10.2.0b1
+#35 6.231  + azure-mgmt-containerregistry==15.1.0b3
+#35 6.231  + azure-mgmt-containerregistrytasks==1.0.0b1
+#35 6.231  + azure-mgmt-containerservice==41.6.0
+#35 6.231  + azure-mgmt-core==1.6.0
+#35 6.231  + azure-mgmt-cosmosdb==10.0.0
+#35 6.231  + azure-mgmt-datalake-store==1.1.0b1
+#35 6.231  + azure-mgmt-datamigration==10.0.0
+#35 6.231  + azure-mgmt-domainregistration==1.0.0b1
+#35 6.231  + azure-mgmt-eventgrid==10.2.0b2
+#35 6.231  + azure-mgmt-eventhub==12.0.0
+#35 6.231  + azure-mgmt-extendedlocation==1.0.0b2
+#35 6.231  + azure-mgmt-hdinsight==9.1.0b2
+#35 6.231  + azure-mgmt-imagebuilder==1.3.0
+#35 6.231  + azure-mgmt-iotcentral==10.0.0b2
+#35 6.231  + azure-mgmt-iothub==5.0.0b1
+#35 6.231  + azure-mgmt-iothubprovisioningservices==1.1.0
+#35 6.231  + azure-mgmt-keyvault==14.0.1
+#35 6.231  + azure-mgmt-loganalytics==13.0.0b4
+#35 6.231  + azure-mgmt-managementgroups==1.0.0
+#35 6.231  + azure-mgmt-maps==2.0.0
+#35 6.231  + azure-mgmt-marketplaceordering==1.1.0
+#35 6.231  + azure-mgmt-media==9.0.0
+#35 6.231  + azure-mgmt-monitor==7.0.0
+#35 6.231  + azure-mgmt-msi==7.1.0
+#35 6.231  + azure-mgmt-mysqlflexibleservers==1.1.0b3
+#35 6.231  + azure-mgmt-netapp==10.1.0
+#35 6.231  + azure-mgmt-policyinsights==1.1.0b4
+#35 6.231  + azure-mgmt-postgresqlflexibleservers==3.0.0b2
+#35 6.231  + azure-mgmt-privatedns==1.0.0
+#35 6.231  + azure-mgmt-rdbms==10.2.0b17
+#35 6.231  + azure-mgmt-recoveryservices==4.2.0
+#35 6.231  + azure-mgmt-recoveryservicesbackup==11.1.0
+#35 6.232  + azure-mgmt-recoveryservicesbackup-passivestamp==1.0.0b1
+#35 6.232  + azure-mgmt-redhatopenshift==3.0.0
+#35 6.232  + azure-mgmt-redis==14.5.0
+#35 6.232  + azure-mgmt-resource==24.0.0
+#35 6.232  + azure-mgmt-resource-deployments==1.0.0b1
+#35 6.232  + azure-mgmt-resource-deploymentscripts==1.0.0b1
+#35 6.232  + azure-mgmt-resource-deploymentstacks==1.0.0
+#35 6.232  + azure-mgmt-resource-templatespecs==1.0.0b1
+#35 6.232  + azure-mgmt-search==9.2.0
+#35 6.232  + azure-mgmt-security==6.0.0
+#35 6.232  + azure-mgmt-servicebus==10.0.0
+#35 6.232  + azure-mgmt-servicefabric==2.1.0
+#35 6.232  + azure-mgmt-servicefabricmanagedclusters==2.1.0b3
+#35 6.232  + azure-mgmt-servicelinker==1.2.0b3
+#35 6.232  + azure-mgmt-signalr==2.0.0b2
+#35 6.232  + azure-mgmt-sql==4.0.0b22
+#35 6.232  + azure-mgmt-sqlvirtualmachine==1.0.0b5
+#35 6.232  + azure-mgmt-storage==25.0.0
+#35 6.232  + azure-mgmt-synapse==2.1.0b5
+#35 6.232  + azure-mgmt-trafficmanager==1.0.0
+#35 6.232  + azure-mgmt-web==11.0.0
+#35 6.232  + azure-monitor-query==1.2.0
+#35 6.232  + azure-storage-blob==12.29.0b1
+#35 6.232  + azure-storage-common==1.4.2
+#35 6.232  + azure-storage-file-datalake==12.24.0b1
+#35 6.232  + azure-storage-file-share==12.25.0b1
+#35 6.232  + azure-storage-queue==12.16.0b1
+#35 6.232  + azure-synapse-accesscontrol==0.5.0
+#35 6.232  + azure-synapse-artifacts==0.22.0
+#35 6.232  + azure-synapse-managedprivateendpoints==0.4.0
+#35 6.232  + azure-synapse-spark==0.7.0
+#35 6.232  + bcrypt==5.0.0
+#35 6.232  + certifi==2026.10.23
+#35 6.232  + cffi==2.1.1
+#35 6.232  + chardet==5.2.0
+#35 6.232  + charset-normalizer==3.5.2
+#35 6.232  + colorama==0.4.6
+#35 6.232  + cryptography==50.0.2
+#35 6.233  + decorator==5.3.1
+#35 6.233  + deprecated==3.0.0
+#35 6.233  + distro==1.9.0
+#35 6.233  + fabric==3.2.3
+#35 6.233  + humanfriendly==10.0
+#35 6.233  + idna==3.20
+#35 6.233  + invoke==2.2.1
+#35 6.233  + isodate==0.7.2
+#35 6.233  + javaproperties==0.5.2
+#35 6.233  + jmespath==1.1.0
+#35 6.233  + jsondiff==2.0.0
+#35 6.233  + knack==0.14.0
+#35 6.233  + microsoft-security-utilities-secret-masker==1.0.0b4
+#35 6.233  + msal==1.39.0
+#35 6.233  + msal-extensions==1.3.1
+#35 6.233  + msrest==0.7.1
+#35 6.233  + oauthlib==4.0.0
+#35 6.233  + packaging==26.3
+#35 6.233  + paramiko==5.1.0
+#35 6.233  + pkginfo==2.0
+#35 6.233  + portalocker==2.10.1
+#35 6.233  + psutil==7.2.2
+#35 6.233  + py-deviceid==0.1.1
+#35 6.233  + pycomposefile==0.0.34
+#35 6.233  + pycparser==3.12
+#35 6.233  + pygithub==1.59.1
+#35 6.233  + pygments==2.21.0
+#35 6.233  + pyjwt==2.15.1
+#35 6.233  + pynacl==1.6.2
+#35 6.233  + pyopenssl==26.4.0
+#35 6.233  + pysocks==1.7.1
+#35 6.233  + python-dateutil==3.0.0
+#35 6.233  + pyyaml==6.0.3
+#35 6.233  + requests==2.34.2
+#35 6.233  + requests-oauthlib==2.0.0
+#35 6.233  + scp==0.13.6
+#35 6.233  + semver==3.1.0
+#35 6.233  + six==1.17.0
+#35 6.233  + sshtunnel==0.1.5
+#35 6.233  + tabulate==0.10.0
+#35 6.233  + typing-extensions==4.16.0
+#35 6.233  + tzdata==2026.6
+#35 6.233  + urllib3==2.8.0
+#35 6.233  + websocket-client==1.8.0
+#35 6.233  + wrapt==2.5.2
+#35 6.233  + xmltodict==0.15.1
+[2026-11-15T11:42:32.370Z] 
+#35 6.253 Installed 4 executables: az, az.bat, az.completion.sh, azps.ps1
+#35 6.304 aibox-feature cloud/azure: installed 2.91.0 for debian-13-amd64
+
+[2026-11-15T11:42:33.888Z] #35 DONE 8.0s
+
+[2026-11-15T11:42:34.042Z] 
+#36 [dev_containers_target_stage 10/17] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=csvkit_6,target=/tmp/build-features-src/csvkit_6     cp -ar /tmp/build-features-src/csvkit_6 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/csvkit_6  && cd /tmp/dev-container-features/csvkit_6  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/csvkit_6
+
+[2026-11-15T11:42:34.383Z] #36 0.493 ===========================================================================
+
+[2026-11-15T11:42:34.534Z] #36 0.493 Feature       : csvkit
+#36 0.493 Description   : Installs csvkit (aibox catalog ID data/preview/csvkit).
+#36 0.493 Id            : localhost:5000/aibox-features/data/preview/csvkit
+#36 0.493 Version       : 1.0.0
+#36 0.493 Documentation : https://csvkit.readthedocs.io/en/latest/tutorial/1_getting_started.html#installing-csvkit
+#36 0.493 Options       :
+#36 0.493     VERSION="2.2.0"
+#36 0.493 ===========================================================================
+
+[2026-11-15T11:42:35.672Z] #36 1.778 Resolved 19 packages in 602ms
+
+[2026-11-15T11:42:35.778Z] #36 1.887 Downloading babel (9.7MiB)
+
+[2026-11-15T11:42:35.930Z] #36 1.887 Downloading sqlalchemy (4.4MiB)
+
+[2026-11-15T11:42:35.970Z] #36 2.080  Downloaded sqlalchemy
+
+[2026-11-15T11:42:36.165Z] #36 2.275  Downloaded babel
+[2026-11-15T11:42:36.166Z] 
+
+[2026-11-15T11:42:36.320Z] #36 2.276 Prepared 19 packages in 479ms
+
+[2026-11-15T11:42:36.374Z] #36 2.484 Installed 19 packages in 206ms
+
+[2026-11-15T11:42:36.578Z] #36 2.485  + agate==1.14.2
+#36 2.485  + agate-dbf==0.2.4
+#36 2.485  + agate-excel==0.4.2
+#36 2.485  + agate-sql==0.7.3
+#36 2.485  + babel==2.18.0
+#36 2.485  + csvkit==2.2.0
+#36 2.485  + dbfread==2.0.7
+#36 2.485  + et-xmlfile==2.0.0
+#36 2.485  + isodate==0.7.2
+#36 2.485  + leather==0.4.1
+#36 2.485  + olefile==0.47
+#36 2.485  + openpyxl==3.1.5
+#36 2.485  + parsedatetime==2.6
+#36 2.485  + python-slugify==9.1.3
+#36 2.485  + pytimeparse==1.1.10
+#36 2.485  + sqlalchemy==2.1.6
+#36 2.485  + text-unidecode==1.3
+#36 2.485  + typing-extensions==4.16.0
+#36 2.485  + xlrd==2.0.2
+#36 2.493 Installed 14 executables: csvclean, csvcut, csvformat, csvgrep, csvjoin, csvjson, csvlook, csvpy, csvsort, csvsql, csvstack, csvstat, in2csv, sql2csv
+#36 2.528 aibox-feature data/preview/csvkit: installed 2.2.0 for debian-13-amd64
+
+[2026-11-15T11:42:36.642Z] #36 DONE 2.8s
+
+[2026-11-15T11:42:36.800Z] 
+#37 [dev_containers_target_stage 11/17] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=zensical_7,target=/tmp/build-features-src/zensical_7     cp -ar /tmp/build-features-src/zensical_7 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/zensical_7  && cd /tmp/dev-container-features/zensical_7  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/zensical_7
+
+[2026-11-15T11:42:37.083Z] #37 0.437 ===========================================================================
+
+[2026-11-15T11:42:37.234Z] #37 0.437 Feature       : zensical
+#37 0.437 Description   : Installs zensical (aibox catalog ID docs/zensical).
+#37 0.437 Id            : localhost:5000/aibox-features/docs/zensical
+#37 0.437 Version       : 1.0.0
+#37 0.437 Documentation : https://zensical.org/docs/get-started/
+#37 0.437 Options       :
+#37 0.437     VERSION="0.0.57"
+#37 0.437 ===========================================================================
+
+[2026-11-15T11:42:38.303Z] #37 1.654 Resolved 10 packages in 411ms
+
+[2026-11-15T11:42:38.412Z] #37 1.753 Downloading pygments (1.2MiB)
+#37 1.765 Downloading zensical (12.6MiB)
+
+[2026-11-15T11:42:38.596Z] #37 1.949  Downloaded pygments
+
+[2026-11-15T11:42:42.957Z] #37 6.307  
+[2026-11-15T11:42:43.106Z] Downloaded zensical
+#37 6.308 Prepared 10 packages in 4.64s
+
+[2026-11-15T11:42:44.065Z] #37 7.418 Installed 10 packages in 1.10s
+
+[2026-11-15T11:42:44.279Z] #37 7.420  + click==8.5.0
+#37 7.420  + deepmerge==4.0.0
+#37 7.420  + jinja2==3.1.6
+#37 7.420  + markdown==3.11.2
+#37 7.420  + markupsafe==3.0.4
+#37 7.420  + pygments==2.21.0
+#37 7.420  + pymdown-extensions==12.3
+#37 7.420  + pyyaml==6.0.3
+#37 7.420  + tomli==2.5.0
+#37 7.420  + zensical==0.0.57
+#37 7.435 Installed 1 executable: zensical
+#37 7.482 aibox-feature docs/zensical: installed 0.0.57 for debian-13-amd64
+
+[2026-11-15T11:42:44.752Z] #37 DONE 8.1s
+
+[2026-11-15T11:42:44.909Z] 
+
+[2026-11-15T11:42:44.909Z] #38 [dev_containers_target_stage 12/17] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=ansible_8,target=/tmp/build-features-src/ansible_8     cp -ar /tmp/build-features-src/ansible_8 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/ansible_8  && cd /tmp/dev-container-features/ansible_8  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/ansible_8
+
+[2026-11-15T11:42:45.283Z] #38 0.529 ===========================================================================
+[2026-11-15T11:42:45.284Z] 
+
+[2026-11-15T11:42:45.435Z] #38 0.529 Feature       : ansible
+[2026-11-15T11:42:45.437Z] 
+
+[2026-11-15T11:42:45.437Z] #38 0.529 Description   : Installs ansible (aibox catalog ID infrastructure/ansible).
+[2026-11-15T11:42:45.438Z] 
+
+[2026-11-15T11:42:45.438Z] #38 0.529 Id            : localhost:5000/aibox-features/infrastructure/ansible
+[2026-11-15T11:42:45.438Z] 
+
+[2026-11-15T11:42:45.438Z] #38 0.529 Version       : 1.0.0
+#38 0.529 Documentation : https://docs.ansible.com/projects/ansible/latest/installation_guide/intro_installation.html
+#38 0.529 Options       :
+#38 0.529     VERSION="14.3.1"
+#38 0.529 ===========================================================================
+
+[2026-11-15T11:42:46.532Z] #38 1.777 Resolved 10 packages in 438ms
+
+[2026-11-15T11:42:46.639Z] #38 1.883 Downloading cryptography (4.5MiB)
+
+[2026-11-15T11:42:46.794Z] #38 1.884 Downloading ansible (48.0MiB)
+#38 1.884 Downloading ansible-core (2.3MiB)
+
+[2026-11-15T11:42:46.869Z] #38 2.113  Downloaded cryptography
+
+[2026-11-15T11:42:47.038Z] #38 2.283  Downloaded ansible-core
+[2026-11-15T11:42:47.039Z] 
+
+[2026-11-15T11:42:52.249Z] #38 7.493  Downloaded ansible
+
+[2026-11-15T11:42:52.404Z] #38 7.497 Prepared 10 packages in 5.70s
+
+[2026-11-15T11:42:53.506Z] #38 8.749 Installed 
+[2026-11-15T11:42:53.721Z] 10 packages in 1.25s
+#38 8.751  + ansible==14.3.1
+#38 8.752  + ansible-core==2.21.5
+#38 8.752  + cffi==2.1.1
+#38 8.752  + cryptography==50.0.2
+#38 8.752  + jinja2==3.1.6
+#38 8.752  + markupsafe==3.0.4
+#38 8.752  + packaging==26.3
+#38 8.752  + pycparser==3.12
+#38 8.752  + pyyaml==6.0.3
+#38 8.752  + resolvelib==1.2.1
+#38 8.762 Installed 10 executables from `ansible-core`: ansible, ansible-config, ansible-console, ansible-doc, ansible-galaxy, ansible-inventory, ansible-playbook, ansible-pull, ansible-test, ansible-vault
+#38 8.770 Installed 1 executable: ansible-community
+#38 8.813 aibox-feature infrastructure/ansible: installed 14.3.1 for debian-13-amd64
+
+[2026-11-15T11:42:54.479Z] #38 DONE 9.7s
+
+[2026-11-15T11:42:54.637Z] 
+
+[2026-11-15T11:42:54.637Z] #39 [dev_containers_target_stage 13/17] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=pdm_9,target=/tmp/build-features-src/pdm_9     cp -ar /tmp/build-features-src/pdm_9 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/pdm_9  && cd /tmp/dev-container-features/pdm_9  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/pdm_9
+
+[2026-11-15T11:42:54.954Z] #39 0.471 ===========================================================================
+#39 0.471 Feature       : pdm
+#39 0.471 Description   : Installs pdm (aibox catalog ID python/pdm).
+#39 0.471 Id            : localhost:5000/aibox-features/python/pdm
+#39 0.471 Version       : 1.0.0
+#39 0.471 Documentation : https://pdm-project.org/latest/#installation
+
+[2026-11-15T11:42:55.104Z] #39 0.471 Options       :
+#39 0.471     VERSION="2.28.2"
+#39 0.471 ===========================================================================
+
+[2026-11-15T11:42:56.123Z] #39 1.640 Resolved 39 packages in 496ms
+
+[2026-11-15T11:42:56.284Z] #39 1.801 Downloading pygments (1.2MiB)
+
+[2026-11-15T11:42:56.469Z] #39 1.834 Downloading virtualenv (5.3MiB)
+[2026-11-15T11:42:56.470Z] 
+
+[2026-11-15T11:42:56.594Z] #39 2.110  Downloaded virtualenv
+
+[2026-11-15T11:42:56.827Z] #39 2.193  Downloaded pygments
+#39 2.194 Prepared 39 packages in 542ms
+
+[2026-11-15T11:42:56.968Z] #39 2.485 Installed 39 packages in 288ms
+[2026-11-15T11:42:56.969Z] 
+
+[2026-11-15T11:42:57.181Z] #39 2.486  + anyio==4.15.1
+#39 2.487  + anysqlite==0.0.5
+#39 2.487  + argcomplete==3.7.2
+#39 2.487  + blinker==1.9.0
+#39 2.488  + certifi==2026.10.23
+#39 2.488  + dep-logic==0.7.2
+#39 2.488  + distlib==0.4.4
+#39 2.488  + filelock==4.2.4
+#39 2.488  + findpython==0.9.0
+#39 2.488  + h11==0.16.0
+#39 2.488  + hishel==1.4.0
+#39 2.488  + httpcore==1.0.9
+#39 2.488  + httpcore2==2.16.0
+#39 2.489  + httpx==0.28.1
+#39 2.489  + httpx2==2.16.0
+#39 2.489  + id==1.6.1
+#39 2.489  + idna==3.20
+#39 2.489  + installer==1.1.0
+#39 2.489  + markdown-it-py==4.2.0
+#39 2.489  + mdurl==0.1.2
+#39 2.490  + msgpack==1.2.4
+#39 2.490  + packaging==26.3
+#39 2.490  + pbs-installer==2026.10.25
+#39 2.490  + pdm==2.28.2
+#39 2.490  + platformdirs==4.14.0
+#39 2.490  + pygments==2.21.0
+#39 2.490  + pyproject-hooks==1.3.3
+#39 2.490  + python-discovery==1.6.7
+#39 2.490  + python-dotenv==1.2.4
+#39 2.490  + resolvelib==1.2.1
+#39 2.491  + rich==15.0.0
+#39 2.491  + shellingham==1.5.4
+#39 2.491  + socksio==1.0.0
+#39 2.491  + tomlkit==0.15.2
+#39 2.491  + truststore==0.10.5
+#39 2.491  + typing-extensions==4.16.0
+#39 2.491  + unearth==0.19.0
+#39 2.491  + urllib3==2.8.0
+#39 2.491  + virtualenv==21.15.1
+#39 2.500 Installed 1 executable: pdm
+#39 2.542 aibox-feature python/pdm: installed 2.28.2 for debian-13-amd64
+
+[2026-11-15T11:42:57.192Z] #39 DONE 2.7s
+
+[2026-11-15T11:42:57.350Z] 
+#40 [dev_containers_target_stage 14/17] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=poetry_10,target=/tmp/build-features-src/poetry_10     cp -ar /tmp/build-features-src/poetry_10 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/poetry_10  && cd /tmp/dev-container-features/poetry_10  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/poetry_10
+
+[2026-11-15T11:42:57.702Z] #40 0.504 ===========================================================================
+#40 0.504 Feature       : poetry
+#40 0.504 Description   : Installs poetry (aibox catalog ID python/poetry).
+#40 0.504 Id            : localhost:5000/aibox-features/python/poetry
+#40 0.504 Version       : 1.0.0
+#40 0.504 Documentation : https://python-poetry.org/docs/#installation
+#40 0.504 Options       :
+#40 0.504     VERSION="2.4.1"
+#40 0.504 ===========================================================================
+
+[2026-11-15T11:42:59.213Z] #40 2.015 Resolved 
+[2026-11-15T11:42:59.364Z] 46 packages in 696ms
+
+[2026-11-15T11:42:59.384Z] #40 2.186 Downloading
+[2026-11-15T11:42:59.538Z]  dulwich (1.5MiB)
+#40 2.187 Downloading cryptography (4.5MiB)
+#40 2.189 Downloading rapidfuzz (3.0MiB)
+#40 2.189 Downloading virtualenv (5.3MiB)
+
+[2026-11-15T11:42:59.798Z] #40 2.600  Downloaded dulwich
+
+[2026-11-15T11:42:59.929Z] #40 2.692  Downloaded rapidfuzz
+#40 2.731  Downloaded virtualenv
+
+[2026-11-15T11:43:00.092Z] #40 2.743  Downloaded cryptography
+[2026-11-15T11:43:00.092Z] 
+#40 2.744 Prepared 46 packages in 716ms
+
+[2026-11-15T11:43:00.235Z] #40 3.037 Installed 46 packages in 292ms
+
+[2026-11-15T11:43:00.435Z] #40 3.039  + anyio==4.15.1
+#40 3.039  + build==1.6.1
+#40 3.039  + cachecontrol==0.14.4
+#40 3.039  + certifi==2026.10.23
+#40 3.039  + cffi==2.1.1
+#40 3.039  + charset-normalizer==3.5.2
+#40 3.039  + cleo==2.1.0
+#40 3.040  + crashtest==0.4.1
+#40 3.040  + cryptography==50.0.2
+#40 3.040  + distlib==0.4.4
+#40 3.040  + dulwich==1.2.20
+#40 3.040  + fastjsonschema==2.22.2
+#40 3.040  + filelock==4.2.4
+#40 3.040  + findpython==0.8.0
+#40 3.040  + h11==0.16.0
+#40 3.040  + httpcore2==2.16.0
+#40 3.040  + httpx2==2.16.0
+#40 3.040  + idna==3.20
+#40 3.040  + installer==1.1.0
+#40 3.040  + jaraco-classes==3.4.0
+#40 3.040  + jaraco-context==6.1.2
+#40 3.040  + jaraco-functools==4.6.0
+#40 3.040  + jeepney==0.9.0
+#40 3.040  + keyring==25.7.0
+#40 3.040  + more-itertools==11.2.1
+#40 3.040  + msgpack==1.2.4
+#40 3.040  + packaging==26.3
+#40 3.040  + pbs-installer==2026.10.25
+#40 3.040  + pkginfo==1.13.3
+#40 3.040  + platformdirs==4.14.0
+#40 3.040  + poetry==2.4.1
+#40 3.040  + poetry-core==2.4.0
+#40 3.040  + pycparser==3.12
+#40 3.040  + pyproject-hooks==1.3.3
+#40 3.040  + python-discovery==1.6.7
+#40 3.040  + rapidfuzz==3.14.6
+#40 3.040  + requests==2.34.2
+#40 3.040  + requests-toolbelt==1.0.0
+#40 3.040  + secretstorage==3.5.0
+#40 3.040  + shellingham==1.5.4
+#40 3.040  + tomlkit==0.15.2
+#40 3.040  + trove-classifiers==2026.9.21.13
+#40 3.040  + truststore==0.10.5
+#40 3.040  + typing-extensions==4.16.0
+#40 3.040  + urllib3==2.8.0
+#40 3.040  + virtualenv==21.15.1
+#40 3.049 Installed 1 executable: poetry
+#40 3.087 aibox-feature python/poetry: installed 2.4.1 for debian-13-amd64
+
+[2026-11-15T11:43:00.505Z] #40 DONE 3.3s
+
+[2026-11-15T11:43:00.659Z] 
+
+[2026-11-15T11:43:00.663Z] #41 [dev_containers_target_stage 15/17] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=python_11,target=/tmp/build-features-src/python_11     cp -ar /tmp/build-features-src/python_11 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/python_11  && cd /tmp/dev-container-features/python_11  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/python_11
+
+[2026-11-15T11:43:00.967Z] #41 0.458 ===========================================================================
+#41 0.458 Feature       : python
+#41 0.458 Description   : Installs python (aibox catalog ID python/python).
+#41 0.458 Id            : localhost:5000/aibox-features/python/python
+#41 0.458 Version       : 1.0.0
+#41 0.458 Documentation : https://docs.astral.sh/uv/guides/install-python/
+#41 0.458 Options       :
+#41 0.458     VERSION="3.14.7"
+#41 0.458 ===========================================================================
+
+[2026-11-15T11:43:01.397Z] #41 0.889 Python 3.14.7 is already installed
+[2026-11-15T11:43:01.398Z] 
+
+[2026-11-15T11:43:01.978Z] #41 1.470 aibox-feature python/python: installed 3.14.7 for debian-13-amd64
+
+[2026-11-15T11:43:02.227Z] #41 DONE 1.6s
+
+#42 [dev_containers_target_stage 16/17] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=semgrep_12,target=/tmp/build-features-src/semgrep_12     cp -ar /tmp/build-features-src/semgrep_12 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/semgrep_12  && cd /tmp/dev-container-features/semgrep_12  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/semgrep_12
+
+[2026-11-15T11:43:02.542Z] #42 0.465 ===========================================================================
+#42 0.465 Feature       : semgrep
+#42 0.465 Description   : Installs semgrep (aibox catalog ID security/scan/semgrep).
+#42 0.465 Id            : localhost:5000/aibox-features/security/scan/semgrep
+#42 0.465 Version       : 1.0.0
+#42 0.465 Documentation : https://semgrep.dev/docs/getting-started/cli
+#42 0.465 Options       :
+#42 0.465     VERSION="1.182.1"
+#42 0.465 ===========================================================================
+
+[2026-11-15T11:43:04.109Z] #42 2.033 Resolved 66 packages in 896ms
+
+[2026-11-15T11:43:04.288Z] #42 2.212 Downloading
+[2026-11-15T11:43:04.448Z]  pydantic-core (2.1MiB)
+#42 2.214 Downloading pygments (1.2MiB)
+#42 2.222 Downloading cryptography (4.5MiB)
+#42 2.222 Downloading semgrep (68.5MiB)
+
+[2026-11-15T11:43:04.626Z] #42 2.551  Downloaded 
+[2026-11-15T11:43:04.754Z] pydantic-core
+#42 2.678  Downloaded cryptography
+
+[2026-11-15T11:43:04.913Z] #42 2.686  Downloaded pygments
+[2026-11-15T11:43:04.913Z] 
+
+[2026-11-15T11:43:06.234Z] #42 4.157  Downloaded semgrep
+
+[2026-11-15T11:43:06.385Z] #42 4.159 Prepared 66 packages in 2.11s
+
+[2026-11-15T11:43:06.801Z] #42 4.725 Installed 66 packages in 566ms
+
+[2026-11-15T11:43:07.010Z] #42 4.727  + annotated-types==0.8.0
+[2026-11-15T11:43:07.011Z] 
+
+[2026-11-15T11:43:07.011Z] #42 4.727  + anyio==4.15.1
+#42 4.727  + attrs==26.1.0
+#42 4.727  + boltons==21.0.0
+#42 4.727  + bracex==3.2
+#42 4.727  + certifi==2026.10.23
+#42 4.727  + cffi==2.1.1
+#42 4.727  + charset-normalizer==3.5.2
+#42 4.727  + click==8.4.2
+#42 4.727  + click-option-group==0.5.9
+#42 4.727  + colorama==0.4.6
+#42 4.727  + cryptography==50.0.2
+#42 4.727  + exceptiongroup==1.2.2
+
+[2026-11-15T11:43:07.011Z] #42 4.728  + face==26.0.1
+#42 4.728  + glom==25.12.0
+#42 4.728  + googleapis-common-protos==1.76.0
+#42 4.728  + h11==0.16.0
+#42 4.728  + httpcore==1.0.9
+#42 4.728  + httpx==0.28.1
+#42 4.728  + httpx-sse==0.4.3
+#42 4.728  + idna==3.20
+#42 4.728  + importlib-metadata==8.7.1
+#42 4.728  + jsonschema==4.25.1
+#42 4.728  + jsonschema-specifications==2025.9.1
+#42 4.728  + markdown-it-py==4.2.0
+#42 4.728  + mcp==1.29.0
+#42 4.728  + mdurl==0.1.2
+#42 4.728  + opentelemetry-api==1.37.0
+#42 4.728  + opentelemetry-exporter-otlp-proto-common==1.37.0
+#42 4.728  + opentelemetry-exporter-otlp-proto-http==1.37.0
+#42 4.728  + opentelemetry-instrumentation==0.58b0
+#42 4.728  + opentelemetry-instrumentation-requests==0.58b0
+#42 4.728  + opentelemetry-instrumentation-threading==0.58b0
+#42 4.728  + opentelemetry-proto==1.37.0
+#42 4.728  + opentelemetry-sdk==1.37.0
+#42 4.728  + opentelemetry-semantic-conventions==0.58b0
+#42 4.728  + opentelemetry-util-http==0.58b0
+#42 4.728  + packaging==26.3
+#42 4.728  + peewee==3.19.0
+#42 4.728  + protobuf==6.33.6
+#42 4.728  + pycparser==3.12
+#42 4.728  + pydantic==2.14.2
+#42 4.728  + pydantic-core==2.50.2
+#42 4.728  + pydantic-settings==2.16.2
+#42 4.728  + pygments==2.21.0
+#42 4.728  + pyjwt==2.15.1
+#42 4.728  + python-dotenv==1.2.4
+#42 4.728  + python-multipart==0.0.32
+#42 4.728  + referencing==0.37.0
+#42 4.728  + requests==2.34.2
+#42 4.728  + rich==15.0.0
+#42 4.728  + rpds-py==2026.9.1
+#42 4.728  + ruamel-yaml==0.19.1
+#42 4.728  + ruamel-yaml-clib==0.2.15
+#42 4.728  + semantic-version==2.10.0
+#42 4.728  + semgrep==1.182.1
+#42 4.728  + sse-starlette==3.6.0
+#42 4.728  + starlette==1.10.0
+
+[2026-11-15T11:43:07.011Z] #42 4.728  + tomli==2.4.1
+#42 4.728  + typing-extensions==4.16.0
+#42 4.728  + typing-inspection==0.4.4
+#42 4.728  + urllib3==2.8.0
+#42 4.728  + uvicorn==0.54.0
+#42 4.728  + wcmatch==8.5.2
+#42 4.728  + wrapt==1.17.3
+#42 4.728  + zipp==4.1.2
+#42 4.739 Installed 2 executables: pysemgrep, semgrep
+#42 4.782 aibox-feature security/scan/semgrep: installed 1.182.1 for debian-13-amd64
+
+[2026-11-15T11:43:07.426Z] #42 DONE 5.3s
+
+[2026-11-15T11:43:07.582Z] 
+#43 [dev_containers_target_stage 17/17] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=all_13,target=/tmp/build-features-src/all_13     cp -ar /tmp/build-features-src/all_13 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/all_13  && cd /tmp/dev-container-features/all_13  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/all_13
+
+[2026-11-15T11:43:07.877Z] #43 0.449 ===========================================================================
+
+[2026-11-15T11:43:08.036Z] #43 0.449 Feature       : python bundle
+#43 0.449 Description   : Installs every python member Feature through dependsOn (aibox catalog ID python/all).
+#43 0.449 Id            : localhost:5000/aibox-features/python/all
+#43 0.449 Version       : 1.0.0
+#43 0.449 Documentation : 
+#43 0.449 Options       :
+#43 0.449 
+#43 0.449 ===========================================================================
+
+[2026-11-15T11:43:08.037Z] #43 0.609 aibox-feature python/all: installed version from catalog for debian-13-amd64
+
+[2026-11-15T11:43:08.161Z] #43 DONE 0.7s
+
+[2026-11-15T11:43:08.315Z] 
+#44 exporting to image
+#44 exporting layers
+
+[2026-11-15T11:43:19.440Z] #44 exporting layers 11.3s done
+
+[2026-11-15T11:43:19.583Z] #44 preparing layers for inline cache 0.0s done
+#44 writing image sha256:b9d9e95c53bdcefe7502a811719660b568f468ab44901eaaafdf15144c4a2df2 0.0s done
+#44 naming to docker.io/library/vsc-aibox-v1-05-20261115t113606-0180-30bb9d9b7749d9d5861ad008e09857f43b0d7e9cf2c46c33516910d909e69681 done
+#44 DONE 11.3s
+
+[2026-11-15T11:43:22.307Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261115t113606-3xu5b5ve/aibox-v1-05-20261115t113606-0180,target=/workspaces/aibox-v1-05-20261115t113606-0180 -l aibox.v1-05.run=20261115t113606-0180 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261115t113606-0180-30bb9d9b7749d9d5861ad008e09857f43b0d7e9cf2c46c33516910d909e69681-uid -c echo Container started
+[2026-11-15T11:43:23.172Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261115t113606-3xu5b5ve/devcontainer-cli/node /tmp/aibox-v1-05-20261115t113606-3xu5b5ve/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261115t113606-3xu5b5ve/aibox-v1-05-20261115t113606-0180 --id-label aibox.v1-05.run=20261115t113606-0180 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 aider --version
+probe 1 sh -c 'command -v "$1"' sh aider
+probe 2 hermes --version
+probe 3 sh -c 'command -v "$1"' sh hermes
+probe 4 tau --version
+probe 5 sh -c 'command -v "$1"' sh tau
+probe 6 vibe --version
+probe 7 sh -c 'command -v "$1"' sh vibe
+probe 8 az --version
+probe 9 sh -c 'command -v "$1"' sh az
+probe 10 csvlook --version
+probe 11 sh -c 'command -v "$1"' sh csvlook
+probe 12 sh -c 'command -v "$1"' sh csvcut
+probe 13 sh -c 'command -v "$1"' sh csvstat
+probe 14 sh -c 'command -v "$1"' sh in2csv
+probe 15 zensical --version
+probe 16 sh -c 'command -v "$1"' sh zensical
+probe 17 ansible-community --version
+probe 18 sh -c 'command -v "$1"' sh ansible
+probe 19 sh -c 'command -v "$1"' sh ansible-playbook
+probe 20 sh -c 'command -v "$1"' sh ansible-galaxy
+probe 21 sh -c 'command -v "$1"' sh ansible-community
+probe 22 pdm --version
+probe 23 sh -c 'command -v "$1"' sh pdm
+probe 24 poetry --version
+probe 25 sh -c 'command -v "$1"' sh poetry
+probe 26 python --version
+probe 27 python3 --version
+probe 28 python -m pip --version
+probe 29 sh -c 'command -v "$1"' sh python
+probe 30 sh -c 'command -v "$1"' sh python3
+probe 31 uv --version
+probe 32 sh -c 'command -v "$1"' sh uv
+probe 33 sh -c 'command -v "$1"' sh uvx
+probe 34 semgrep --version
+probe 35 sh -c 'command -v "$1"' sh semgrep
+
+exit 0 (30.5s)
+--- stdout
+@@aibox-v1-05-probe 0 0 YWlkZXIgMC44Ni4y
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vYWlkZXI=
+@@aibox-v1-05-probe 2 0 SGVybWVzIEFnZW50IHYwLjE5LjAgKDIwMjYuNy4yMCkKSW5zdGFsbCBkaXJlY3Rvcnk6IC9vcHQvYWlib3gvdXYvdG9vbHMvaGVybWVzLWFnZW50L2xpYi9weXRob24zLjEzL3NpdGUtcGFja2FnZXMKSW5zdGFsbCBtZXRob2Q6IHBpcApQeXRob246IDMuMTMuMTUKT3BlbkFJIFNESzogMi4yNC4wClVwIHRvIGRhdGU=
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vaGVybWVz
+@@aibox-v1-05-probe 4 0 dGF1IDAuMy4xMw==
+@@aibox-v1-05-probe 5 0 L3Vzci9sb2NhbC9iaW4vdGF1
+@@aibox-v1-05-probe 6 0 dmliZSAzLjAuMw==
+@@aibox-v1-05-probe 7 0 L3Vzci9sb2NhbC9iaW4vdmliZQ==
+@@aibox-v1-05-probe 8 0 V0FSTklORzogWW91IGhhdmUgMiB1cGRhdGUocykgYXZhaWxhYmxlLiBDb25zaWRlciB1cGRhdGluZyB5b3VyIENMSSBpbnN0YWxsYXRpb24gd2l0aCAnYXogdXBncmFkZScKYXp1cmUtY2xpICAgICAgICAgICAgICAgICAgICAgICAgIDIuOTEuMCAqCgpjb3JlICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMi45MS4wICoKdGVsZW1ldHJ5ICAgICAgICAgICAgICAgICAgICAgICAgICAxLjEuMAoKRGVwZW5kZW5jaWVzOgptc2FsICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMS4zOS4wCmF6dXJlLW1nbXQtcmVzb3VyY2UgICAgICAgICAgICAgICAyNC4wLjAKClB5dGhvbiBsb2NhdGlvbiAnL29wdC9haWJveC91di90b29scy9henVyZS1jbGkvYmluL3B5dGhvbicKQ29uZmlnIGRpcmVjdG9yeSAnL2hvbWUvYWlib3gvLmF6dXJlJwpFeHRlbnNpb25zIGRpcmVjdG9yeSAnL2hvbWUvYWlib3gvLmF6dXJlL2NsaWV4dGVuc2lvbnMnCgpQeXRob24gKExpbnV4KSAzLjE0LjcgKG1haW4sIEF1ZyAxNCAyMDI2LCAxNTozNToyOCkgW0NsYW5nIDIyLjEuMyBdCgpMZWdhbCBkb2NzIGFuZCBpbmZvcm1hdGlvbjogYWthLm1zL0F6dXJlQ2xpTGVnYWw=
+@@aibox-v1-05-probe 9 0 L3Vzci9sb2NhbC9iaW4vYXo=
+@@aibox-v1-05-probe 10 0 Y3N2bG9vayAyLjIuMA==
+@@aibox-v1-05-probe 11 0 L3Vzci9sb2NhbC9iaW4vY3N2bG9vaw==
+@@aibox-v1-05-probe 12 0 L3Vzci9sb2NhbC9iaW4vY3N2Y3V0
+@@aibox-v1-05-probe 13 0 L3Vzci9sb2NhbC9iaW4vY3N2c3RhdA==
+@@aibox-v1-05-probe 14 0 L3Vzci9sb2NhbC9iaW4vaW4yY3N2
+@@aibox-v1-05-probe 15 0 MC4wLjU3
+@@aibox-v1-05-probe 16 0 L3Vzci9sb2NhbC9iaW4vemVuc2ljYWw=
+@@aibox-v1-05-probe 17 0 QW5zaWJsZSBjb21tdW5pdHkgdmVyc2lvbiAxNC4zLjE=
+@@aibox-v1-05-probe 18 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZQ==
+@@aibox-v1-05-probe 19 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZS1wbGF5Ym9vaw==
+@@aibox-v1-05-probe 20 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZS1nYWxheHk=
+@@aibox-v1-05-probe 21 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZS1jb21tdW5pdHk=
+@@aibox-v1-05-probe 22 0 UERNLCB2ZXJzaW9uIDIuMjguMg==
+@@aibox-v1-05-probe 23 0 L3Vzci9sb2NhbC9iaW4vcGRt
+@@aibox-v1-05-probe 24 0 UG9ldHJ5ICh2ZXJzaW9uIDIuNC4xKQ==
+@@aibox-v1-05-probe 25 0 L3Vzci9sb2NhbC9iaW4vcG9ldHJ5
+@@aibox-v1-05-probe 26 0 UHl0aG9uIDMuMTQuNw==
+@@aibox-v1-05-probe 27 0 UHl0aG9uIDMuMTQuNw==
+@@aibox-v1-05-probe 28 0 cGlwIDI2LjIuMSBmcm9tIC9vcHQvYWlib3gvcHl0aG9uL2NweXRob24tMy4xNC43LWxpbnV4LXg4Nl82NC1nbnUvbGliL3B5dGhvbjMuMTQvc2l0ZS1wYWNrYWdlcy9waXAgKHB5dGhvbiAzLjE0KQ==
+@@aibox-v1-05-probe 29 0 L3Vzci9sb2NhbC9iaW4vcHl0aG9u
+@@aibox-v1-05-probe 30 0 L3Vzci9sb2NhbC9iaW4vcHl0aG9uMw==
+@@aibox-v1-05-probe 31 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 32 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 33 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+@@aibox-v1-05-probe 34 0 CkEgbmV3IHZlcnNpb24gb2YgU2VtZ3JlcCBpcyBhdmFpbGFibGUuIFNlZSBodHRwczovL3NlbWdyZXAuZGV2L2RvY3MvdXBncmFkaW5nCjEuMTgyLjE=
+@@aibox-v1-05-probe 35 0 L3Vzci9sb2NhbC9iaW4vc2VtZ3JlcA==
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root c130c53aa33b217ab1ffb3569dfe0a74ea753466d69cbc578fe2f13fe4aff04f sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 aider --version
+probe 1 sh -c 'command -v "$1"' sh aider
+probe 2 hermes --version
+probe 3 sh -c 'command -v "$1"' sh hermes
+probe 4 tau --version
+probe 5 sh -c 'command -v "$1"' sh tau
+probe 6 vibe --version
+probe 7 sh -c 'command -v "$1"' sh vibe
+probe 8 az --version
+probe 9 sh -c 'command -v "$1"' sh az
+probe 10 csvlook --version
+probe 11 sh -c 'command -v "$1"' sh csvlook
+probe 12 sh -c 'command -v "$1"' sh csvcut
+probe 13 sh -c 'command -v "$1"' sh csvstat
+probe 14 sh -c 'command -v "$1"' sh in2csv
+probe 15 zensical --version
+probe 16 sh -c 'command -v "$1"' sh zensical
+probe 17 ansible-community --version
+probe 18 sh -c 'command -v "$1"' sh ansible
+probe 19 sh -c 'command -v "$1"' sh ansible-playbook
+probe 20 sh -c 'command -v "$1"' sh ansible-galaxy
+probe 21 sh -c 'command -v "$1"' sh ansible-community
+probe 22 pdm --version
+probe 23 sh -c 'command -v "$1"' sh pdm
+probe 24 poetry --version
+probe 25 sh -c 'command -v "$1"' sh poetry
+probe 26 python --version
+probe 27 python3 --version
+probe 28 python -m pip --version
+probe 29 sh -c 'command -v "$1"' sh python
+probe 30 sh -c 'command -v "$1"' sh python3
+probe 31 uv --version
+probe 32 sh -c 'command -v "$1"' sh uv
+probe 33 sh -c 'command -v "$1"' sh uvx
+probe 34 semgrep --version
+probe 35 sh -c 'command -v "$1"' sh semgrep
+
+exit 0 (20.1s)
+--- stdout
+@@aibox-v1-05-probe 0 0 YWlkZXIgMC44Ni4y
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vYWlkZXI=
+@@aibox-v1-05-probe 2 0 SGVybWVzIEFnZW50IHYwLjE5LjAgKDIwMjYuNy4yMCkKSW5zdGFsbCBkaXJlY3Rvcnk6IC9vcHQvYWlib3gvdXYvdG9vbHMvaGVybWVzLWFnZW50L2xpYi9weXRob24zLjEzL3NpdGUtcGFja2FnZXMKSW5zdGFsbCBtZXRob2Q6IHBpcApQeXRob246IDMuMTMuMTUKT3BlbkFJIFNESzogMi4yNC4wClVwIHRvIGRhdGU=
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vaGVybWVz
+@@aibox-v1-05-probe 4 0 dGF1IDAuMy4xMw==
+@@aibox-v1-05-probe 5 0 L3Vzci9sb2NhbC9iaW4vdGF1
+@@aibox-v1-05-probe 6 0 dmliZSAzLjAuMw==
+@@aibox-v1-05-probe 7 0 L3Vzci9sb2NhbC9iaW4vdmliZQ==
+@@aibox-v1-05-probe 8 0 V0FSTklORzogWW91IGhhdmUgMiB1cGRhdGUocykgYXZhaWxhYmxlLiBDb25zaWRlciB1cGRhdGluZyB5b3VyIENMSSBpbnN0YWxsYXRpb24gd2l0aCAnYXogdXBncmFkZScKYXp1cmUtY2xpICAgICAgICAgICAgICAgICAgICAgICAgIDIuOTEuMCAqCgpjb3JlICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMi45MS4wICoKdGVsZW1ldHJ5ICAgICAgICAgICAgICAgICAgICAgICAgICAxLjEuMAoKRGVwZW5kZW5jaWVzOgptc2FsICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMS4zOS4wCmF6dXJlLW1nbXQtcmVzb3VyY2UgICAgICAgICAgICAgICAyNC4wLjAKClB5dGhvbiBsb2NhdGlvbiAnL29wdC9haWJveC91di90b29scy9henVyZS1jbGkvYmluL3B5dGhvbicKQ29uZmlnIGRpcmVjdG9yeSAnL2hvbWUvYWlib3gvLmF6dXJlJwpFeHRlbnNpb25zIGRpcmVjdG9yeSAnL2hvbWUvYWlib3gvLmF6dXJlL2NsaWV4dGVuc2lvbnMnCgpQeXRob24gKExpbnV4KSAzLjE0LjcgKG1haW4sIEF1ZyAxNCAyMDI2LCAxNTozNToyOCkgW0NsYW5nIDIyLjEuMyBdCgpMZWdhbCBkb2NzIGFuZCBpbmZvcm1hdGlvbjogYWthLm1zL0F6dXJlQ2xpTGVnYWw=
+@@aibox-v1-05-probe 9 0 L3Vzci9sb2NhbC9iaW4vYXo=
+@@aibox-v1-05-probe 10 0 Y3N2bG9vayAyLjIuMA==
+@@aibox-v1-05-probe 11 0 L3Vzci9sb2NhbC9iaW4vY3N2bG9vaw==
+@@aibox-v1-05-probe 12 0 L3Vzci9sb2NhbC9iaW4vY3N2Y3V0
+@@aibox-v1-05-probe 13 0 L3Vzci9sb2NhbC9iaW4vY3N2c3RhdA==
+@@aibox-v1-05-probe 14 0 L3Vzci9sb2NhbC9iaW4vaW4yY3N2
+@@aibox-v1-05-probe 15 0 MC4wLjU3
+@@aibox-v1-05-probe 16 0 L3Vzci9sb2NhbC9iaW4vemVuc2ljYWw=
+@@aibox-v1-05-probe 17 0 QW5zaWJsZSBjb21tdW5pdHkgdmVyc2lvbiAxNC4zLjE=
+@@aibox-v1-05-probe 18 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZQ==
+@@aibox-v1-05-probe 19 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZS1wbGF5Ym9vaw==
+@@aibox-v1-05-probe 20 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZS1nYWxheHk=
+@@aibox-v1-05-probe 21 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZS1jb21tdW5pdHk=
+@@aibox-v1-05-probe 22 0 UERNLCB2ZXJzaW9uIDIuMjguMg==
+@@aibox-v1-05-probe 23 0 L3Vzci9sb2NhbC9iaW4vcGRt
+@@aibox-v1-05-probe 24 0 UG9ldHJ5ICh2ZXJzaW9uIDIuNC4xKQ==
+@@aibox-v1-05-probe 25 0 L3Vzci9sb2NhbC9iaW4vcG9ldHJ5
+@@aibox-v1-05-probe 26 0 UHl0aG9uIDMuMTQuNw==
+@@aibox-v1-05-probe 27 0 UHl0aG9uIDMuMTQuNw==
+@@aibox-v1-05-probe 28 0 cGlwIDI2LjIuMSBmcm9tIC9vcHQvYWlib3gvcHl0aG9uL2NweXRob24tMy4xNC43LWxpbnV4LXg4Nl82NC1nbnUvbGliL3B5dGhvbjMuMTQvc2l0ZS1wYWNrYWdlcy9waXAgKHB5dGhvbiAzLjE0KQ==
+@@aibox-v1-05-probe 29 0 L3Vzci9sb2NhbC9iaW4vcHl0aG9u
+@@aibox-v1-05-probe 30 0 L3Vzci9sb2NhbC9iaW4vcHl0aG9uMw==
+@@aibox-v1-05-probe 31 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 32 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 33 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+@@aibox-v1-05-probe 34 0 CkEgbmV3IHZlcnNpb24gb2YgU2VtZ3JlcCBpcyBhdmFpbGFibGUuIFNlZSBodHRwczovL3NlbWdyZXAuZGV2L2RvY3MvdXBncmFkaW5nCjEuMTgyLjE=
+@@aibox-v1-05-probe 35 0 L3Vzci9sb2NhbC9iaW4vc2VtZ3JlcA==
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v c130c53aa33b
+exit 0 (1.0s)
+--- stdout
+c130c53aa33b
+
+--- stderr
+
+

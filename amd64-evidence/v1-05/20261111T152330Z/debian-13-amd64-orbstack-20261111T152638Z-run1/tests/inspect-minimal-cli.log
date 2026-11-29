@@ -1,0 +1,7 @@
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-bin/aibox inspect --context local --project /home/bernhardgerlach/aibox/spec/v1/examples/minimal --format json
+exit 0
+--- stdout
+{"schemaVersion":"aibox.operation-result/v1","operation":"inspect_workspace","requestId":"c6e503d7e627bb09afc9e31a6ba31f7a","actors":{"initiator":"cli","executor":"aibox"},"target":{"scope":"local","workspaceRoot":"/home/bernhardgerlach/aibox/spec/v1/examples/minimal"},"inputDigest":"sha256:35e76e0b11831778644fe46dcf72a800b84e7c131978adc713eaed7c76e3e2be","outcome":"succeeded","changedResources":[],"warnings":[],"evidence":[],"data":{"state":"unknown","resources":[],"configuration":[{"key":"devcontainer.config","value":".devcontainer/devcontainer.json","redacted":false,"layer":"project","source":".devcontainer/devcontainer.json","domain":"native","invocationOnly":false}],"observedAt":"2026-11-11T15:28:33.881857687Z"}}
+
+--- stderr
+

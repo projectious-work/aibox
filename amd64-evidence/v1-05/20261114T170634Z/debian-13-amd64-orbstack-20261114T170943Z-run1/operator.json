@@ -1,0 +1,45 @@
+{
+  "phase": "V1-05",
+  "hostScript": "tests/acceptance/v1-05/run-host.sh",
+  "target": "debian-13-amd64",
+  "run": 1,
+  "runs": 1,
+  "exitStatus": 1,
+  "operator": {
+    "user": "bernhardgerlach",
+    "role": "human-authorized operator",
+    "authorizedAt": "2026-11-14T17:06:38Z"
+  },
+  "sourceCommit": "651506fa19d9d9cf353b1e252af0512c9db4ea8a",
+  "runnerOptions": [
+    "--jobs",
+    "2",
+    "--resume",
+    "/Users/bernhardgerlach/2_Development/github/projectious/aibox/amd64-evidence/v1-05/20261114T160656Z/debian-13-amd64-orbstack-20261114T160937Z-run1"
+  ],
+  "mac": {
+    "model": "Mac14,15",
+    "chip": "Apple M2",
+    "macos": "27.2.1",
+    "memoryBytes": 17179869184,
+    "cpus": 8
+  },
+  "orbstack": {
+    "version": "Version: 2.2.5 (2020500)",
+    "machine": "aibox-v1-05-amd64-20261114t170636z",
+    "disposable": true,
+    "deletedAfterRun": true
+  },
+  "machine": {
+    "unameMachine": "x86_64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "cpus": 7,
+    "translation": "x86_64 on Apple silicon through OrbStack (Rosetta when enabled, else QEMU)"
+  },
+  "docker": {
+    "serverVersion": "26.1.5+dfsg1",
+    "serverArch": "amd64",
+    "buildx": "github.com/docker/buildx 0.13.1+ds1 0.13.1+ds1-3"
+  }
+}

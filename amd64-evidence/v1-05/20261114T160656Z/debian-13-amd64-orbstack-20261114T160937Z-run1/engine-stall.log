@@ -1,0 +1,240 @@
+2026-11-14T16:31:31Z `/usr/bin/docker info` miss 1 of 3: exit 124
+timed out after 30s
+
+2026-11-14T16:33:01Z `/usr/bin/docker info` miss 2 of 3: exit 124
+timed out after 30s
+
+2026-11-14T16:34:31Z `/usr/bin/docker info` miss 3 of 3: exit 124
+timed out after 30s
+
+$ df -h
+exit 0 (0.1s)
+--- stdout
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vdb1       385G   71G  315G  19% /
+none            492K  4.0K  488K   1% /dev
+devtmpfs        4.9G     0  4.9G   0% /dev/vda
+orbstack        4.9G  512K  4.9G   1% /opt/orbstack-guest
+tmpfs           7.9G  155M  7.7G   2% /tmp
+/dev/vdb1       385G   71G  315G  19% /opt/orbstack-guest/data
+orbstack        4.9G  4.0K  4.9G   1% /opt/orbstack-guest/run
+mac             927G  596G  332G  65% /mnt/mac
+machines        4.9G  4.0K  4.9G   1% /mnt/machines
+/dev/vdb1       385G   71G  315G  19% /mnt/machines/docker/volumes/aibox-test-cache
+tmpfs           4.9G   96K  4.9G   1% /proc/cpuinfo
+tmpfs           4.9G     0  4.9G   0% /dev/shm
+tmpfs           2.0G  1.1M  2.0G   1% /run
+tmpfs           5.0M     0  5.0M   0% /run/lock
+tmpfs           1.0M     0  1.0M   0% /run/credentials/systemd-journald.service
+tmpfs           1.0M     0  1.0M   0% /run/credentials/systemd-networkd.service
+tmpfs           1.0M     0  1.0M   0% /run/credentials/console-getty.service
+tmpfs          1001M  8.0K 1001M   1% /run/user/501
+tmpfs          1001M  8.0K 1001M   1% /run/user/0
+
+--- stderr
+
+
+$ df -i
+exit 0 (0.0s)
+--- stdout
+Filesystem         Inodes  IUsed      IFree IUse% Mounted on
+/dev/vdb1               0      0          0     - /
+none              1280534    272    1280262    1% /dev
+devtmpfs          1280374    401    1279973    1% /dev/vda
+orbstack          1280534    159    1280375    1% /opt/orbstack-guest
+tmpfs             1048576    761    1047815    1% /tmp
+/dev/vdb1               0      0          0     - /opt/orbstack-guest/data
+orbstack          1280534      9    1280525    1% /opt/orbstack-guest/run
+mac            3473271291 486811 3472784480    1% /mnt/mac
+machines          1280534     52    1280482    1% /mnt/machines
+/dev/vdb1               0      0          0     - /mnt/machines/docker/volumes/aibox-test-cache
+tmpfs             1280534    272    1280262    1% /proc/cpuinfo
+tmpfs             1280534      1    1280533    1% /dev/shm
+tmpfs              819200    829     818371    1% /run
+tmpfs             1280534      2    1280532    1% /run/lock
+tmpfs                1024      1       1023    1% /run/credentials/systemd-journald.service
+tmpfs                1024      1       1023    1% /run/credentials/systemd-networkd.service
+tmpfs                1024      1       1023    1% /run/credentials/console-getty.service
+tmpfs              256106     22     256084    1% /run/user/501
+tmpfs              256106     24     256082    1% /run/user/0
+
+--- stderr
+
+
+$ free -m
+exit 0 (0.0s)
+--- stdout
+               total        used        free      shared  buff/cache   available
+Mem:           10004        4104        2969          83        3220        5899
+Swap:          11028         469       10558
+
+--- stderr
+
+
+$ cat /proc/loadavg
+exit 0 (0.0s)
+--- stdout
+16.19 33.18 27.95 8/958 92478
+
+--- stderr
+
+
+$ uptime
+exit 0 (0.0s)
+--- stdout
+ 17:34:31 up 1 day, 22:36,  0 users,  load average: 16.19, 33.18, 27.95
+
+--- stderr
+
+
+$ systemctl status docker --no-pager --lines 40
+exit 0 (0.2s)
+--- stdout
+● docker.service - Docker Application Container Engine
+     Loaded: loaded (/usr/lib/systemd/system/docker.service; enabled; preset: enabled)
+    Drop-In: /run/systemd/system/docker.service.d
+             └─zzz-lxc-service.conf
+     Active: active (running) since Sat 2026-11-14 17:09:01 CET; 25min ago
+ Invocation: 2f87b4f288b14378930133733cd9926c
+TriggeredBy: ● docker.socket
+       Docs: https://docs.docker.com
+   Main PID: 5893 (dockerd)
+      Tasks: 42
+     Memory: 102.5M (peak: 1.2G, swap: 19.9M, swap peak: 39.5M)
+        CPU: 5min 8.498s
+     CGroup: /system.slice/docker.service
+             ├─ 5893 /usr/sbin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+             ├─10863 /usr/sbin/docker-proxy -proto tcp -host-ip 0.0.0.0 -host-port 5000 -container-ip 172.17.0.2 -container-port 5000
+             └─10870 /usr/sbin/docker-proxy -proto tcp -host-ip :: -host-port 5000 -container-ip 172.17.0.2 -container-port 5000
+
+Nov 14 17:26:41 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:26:41.187534392+01:00" level=info msg="ignoring event" container=ed9409cd046958ea98ccd2aae125b19db010576f4c78491d3a18bd9bfa9445c2 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:27:08 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:27:08.036333877+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=64a04fa05fab4966 traceID=f52b02e354bd9e8b2eda859d48f8dc74
+Nov 14 17:27:10 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:27:10.858290350+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=6f2809116972bab0 traceID=6d571fe3d59b9d82c0284c2b00730a5a
+Nov 14 17:27:16 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:27:16.273986311+01:00" level=error msg="Error running exec c2b71c3f3363751205785fc9fe858033797ebf82f0c55568e58a947f57c7fedd in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=1410c971a643b66c traceID=1a0244ddc0c2e76f26ed7fcc183605f3
+Nov 14 17:27:26 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:27:26.621675910+01:00" level=info msg="ignoring event" container=20b2fe118f0e05109ad96bb63ab2e595ed1ace9635cb7a96d536bf43e0b3bfcb module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:27:28 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:27:28.555763995+01:00" level=info msg="ignoring event" container=8f913aa97caa2af32800f208f3020bde2f604fcc8cab77882e31e3dacb8814eb module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:27:47 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:27:47.986491954+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=9f801074971a0d6b traceID=0d4a75ad695c363a94300e4068e3b5c9
+Nov 14 17:27:53 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:27:53.975669725+01:00" level=error msg="Error running exec 1caf25d5e828c3c433803b8a25cb742568f5797d2251b05946ea71644042e2c0 in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=717c09c414085141 traceID=a9c699582eac81be2311e00dfb6b18ee
+Nov 14 17:28:04 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:28:04.304762139+01:00" level=info msg="ignoring event" container=bd050d6a728520259969c86b82e8ad0251a853df432d88952933064bc214023c module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:28:11 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:28:11 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:28:33 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:28:33.614295631+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=b3d371bded8f2121 traceID=f4b14f3d05bb116439902128f409c985
+Nov 14 17:28:34 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:28:34.286101291+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=631a19ca3cad85f4 traceID=5cecd27b4e9fd4e704aa7af8e8cb250b
+Nov 14 17:28:39 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:28:39.660435241+01:00" level=error msg="Error running exec 430b94e95586ff6a1e61110047d734eada3752de3488ec84c752a99483456bf4 in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=dde4b9fc67d9cec1 traceID=87cc6ee14f38eb9597275a398e0ea4bb
+Nov 14 17:28:39 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:28:39.669904807+01:00" level=error msg="Error running exec 7e6bea77ffcb82b0f970278927aa9cb547471848d5c9366935de093becd37f36 in container: exec attach failed: error attaching stderr stream: write unix /run/docker.sock->@: write: broken pipe" spanID=783b8037f6f786a5 traceID=1dfa98293bece5edb8abf4eaa439bd81
+Nov 14 17:28:54 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:28:54.098869425+01:00" level=info msg="ignoring event" container=93cee737faf3fd3b72aaebba5503a1f7f1beba2acc1fbb0cbedd524b8f19a9a2 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:28:57 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:28:57.651181252+01:00" level=info msg="ignoring event" container=03703a0b4a9336d156d50ac2106506808f1fcd0f6d9ee1ca16fe0e349e5705d9 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:29:03 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:29:03 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:29:10 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:29:10 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:29:21 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:21.569784159+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=19eb93ac51ca526b traceID=9739fe030bd91688be9a09d824929831
+Nov 14 17:29:26 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:26.490787672+01:00" level=error msg="Error running exec a4bca7493650fbe0e14b823af279239c2cd0bb409c49f1e521147bdd4495c011 in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=6b4264c777114d0e traceID=cdc5a843109625ef2d577142c22bde39
+Nov 14 17:29:27 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:27.890592671+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=422386b390f04c2e traceID=7c02869e77a35cfd13da9f0a9045b32d
+Nov 14 17:29:32 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:32.809374105+01:00" level=error msg="Error running exec 314fb1e07981a4df67462154bd5328aca1f3be079722ef0268e34776298a535a in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=b76d163a4be1a8eb traceID=5589f0c6a6b8f5a7ed3b073df0b1f733
+Nov 14 17:29:36 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:36.986921064+01:00" level=info msg="ignoring event" container=86ca0c4903e507dabcc45bd6e7baae3156edd6a975c47cfe266ec4640af78536 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:29:43 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:29:43 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:29:45 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:45.787967541+01:00" level=info msg="ignoring event" container=a29d5a315d2628f663442945a261843b2caba123b7fa9157517d1769ef53b6f6 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:29:52 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:52.985671782+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=284ac400db009355 traceID=3de13e04dc1f42f6ca02580649303600
+Nov 14 17:29:58 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:58.859281364+01:00" level=error msg="Error running exec ab42a1daeb2562dcb8366a8646f06a0571a75b8046af0caa5509246cf2c315cb in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=3eec7a0787dc7dcc traceID=f5570ba951c639c4ab80ba837198db43
+Nov 14 17:30:14 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:14.404167249+01:00" level=info msg="ignoring event" container=327eae6801541dec982e16b34990b9c370884ea8cf8fc90d37c444509eb85cf8 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:30:20 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:20.598247112+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=136aaa836a6d27c3 traceID=753435ef41d627bc170678d03ab25c82
+Nov 14 17:30:25 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:25.809134720+01:00" level=error msg="Error running exec 4b4d9697a62969ceb774bec5f5b26d441ff6cef48f4b515698e7a857bf0cfa41 in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=f23ccea1eed4fd77 traceID=c109f2245ff3e1481b986eb82d2fcff6
+Nov 14 17:30:26 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:26.099028441+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=a17bf728af627f89 traceID=191db068a98fcbca4120734b7c47d6d6
+Nov 14 17:30:30 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:30.311116452+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=04d380a55af5e12f traceID=00a6144554e16b99e8896aafe84d8e32
+Nov 14 17:30:30 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:30.695506431+01:00" level=error msg="Error running exec 61b8c3c9357c17964a3ef174cb422fc17a575f9448c7ba542e73130abfdeb30c in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=fd64c920756a2575 traceID=f72c67b3948911706effc880c1bde577
+Nov 14 17:30:31 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:31.097038832+01:00" level=warning msg="failed to close stdin: process does not exist 107502c338c4d0b4e813f0f2aaaf0a83cc46953c0defa81de5b22e3212972186: not found"
+Nov 14 17:30:36 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:36.029898403+01:00" level=error msg="Error running exec 416cbdae483bff3247cea2fc7a45fa4775dda9a1ebafdcb72d33f66bbcfaead3 in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=611fe2ec4e619bbc traceID=256112c7d96f8601eb0f88a5489a1c84
+Nov 14 17:30:40 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:40.606590686+01:00" level=info msg="ignoring event" container=27f95c4a5902af51d81ee20c116351a0da477de3ecf60e191bc72f6f24b1c583 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:30:40 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:40.909770211+01:00" level=info msg="ignoring event" container=7f2051f04f6f788f2896dbb59c01b34ec8b09fa163cc709eedf29ee389906e05 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:30:41 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:30:41 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:30:47 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:30:47 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:30:47 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:47.791217579+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=ab9b192f0fa7cb3f traceID=fd0144899979af1fe8745180bb04a827
+
+--- stderr
+
+
+$ journalctl -u docker --no-pager -n 80
+exit 0 (0.1s)
+--- stdout
+Nov 14 17:20:14 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:20:14.302432632+01:00" level=info msg="ignoring event" container=9d97239ef721289eaa6fa3f7a8445bd57d972f3ac84c6f3fe54e992580f5ce34 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:20:26 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:20:26.080638063+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=e3017124bdc55334 traceID=bd1ad808d1e9f967ac925c401f51931e
+Nov 14 17:20:29 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:20:29.579355522+01:00" level=error msg="Error running exec 6e6c4f71d990387f2f4a71c481b73d166a78789fb8cd8d06084d4a312e7aa374 in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=04bc7be40fd1a7f1 traceID=084ac340247b4a27f54f716f52325797
+Nov 14 17:20:35 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:20:35.080410189+01:00" level=warning msg="failed to close stdin: process does not exist 41bc782a8bace28e52997ac8e6d7aa5b4a36036ef17c377eaafcbfca94464e6e: not found"
+Nov 14 17:20:37 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:20:37 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:20:37 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:20:37 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:20:41 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:20:41.352102504+01:00" level=info msg="ignoring event" container=bd4b80100bb7ed56fd192aebd57f840a08f625134b7adf145a7e3dbd293f548f module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:20:47 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:20:47.103258438+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=059ec17eb9b86ad1 traceID=b44e7b14dfb98eefeba7b90b6b8d4e6a
+Nov 14 17:20:54 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:20:54.214916845+01:00" level=error msg="Error running exec ee6ef4f099de9ddb2d4bd2f6ff06e6480256951d515531e952ec4dd0182034ef in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=72f3221f5acd574e traceID=afeb2f5b037c04045daa05a6d8d6aa15
+Nov 14 17:21:01 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:21:01.029780839+01:00" level=info msg="ignoring event" container=ad8fd4ead0bb8ce1eba2440bc047a04e507df3aa9ec1eb881efc41f3d9d142d3 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:21:06 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:21:06.802263920+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=89ee713586ffcd6c traceID=7acde8c7b3ce1d84adbea424310c4aaa
+Nov 14 17:21:07 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:21:07 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:21:11 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:21:11.782999926+01:00" level=error msg="Error running exec 2d6e6fecc94227461547e6c9c958290587d33a2354df9b8004dda341da8d3a0e in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=a70154092dfe709c traceID=a336ad406f8329b1b789615c419afe9d
+Nov 14 17:21:15 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:21:15.185860291+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=54c4c52a2f0e2337 traceID=1bfa8d251a8f655b2e750c7cb0cc8864
+Nov 14 17:21:20 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:21:20.012398497+01:00" level=error msg="Error running exec 6b9ff8a4943c0f192d5c67f9b1d3df8e1a57ac42373427b9ce84d4b6488affcb in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=4360e80dbe2460aa traceID=bbdff91c96526c7b3896f7e453d2ce4c
+Nov 14 17:21:26 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:21:26.644817935+01:00" level=info msg="ignoring event" container=b9010bde76aab972fd38b5619b694cc2f9b957fa37ed949442a323029b28cfc8 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:21:28 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:21:28.534808683+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=4def1e05eebd8c32 traceID=943fe04a4ca37664376ae69a0dc0409b
+Nov 14 17:21:33 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:21:33.595860198+01:00" level=error msg="Error running exec ac51005b2fa80967c3d10c2df052f05d44d566673ea06394fddec548753e711d in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=ee22bb6d319ef91b traceID=14069b04996f502faa003996b049d59a
+Nov 14 17:21:43 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:21:43.823855781+01:00" level=info msg="ignoring event" container=164698097f5022dc981c9251dd1566f5262346895c846c29ed1be73365bb6fcf module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:21:54 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:21:54.444600231+01:00" level=info msg="ignoring event" container=31e1b26f05fad8787293e536ab196e18ab0f73a6ea5c618a5057d71c8c68c979 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:22:50 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:22:50.700646275+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=396505cb7b60d579 traceID=6d4bdca413f10648d50222f643cddaf9
+Nov 14 17:22:56 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:22:56.402362250+01:00" level=error msg="Error running exec e1328cfce8f9e2583ce3a7d0c1c0d5912f7de5a2b9ad8505e005b96ada487b4d in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=c73dcb9e6c4c4c1e traceID=457bb70b479533b5288271752e006c12
+Nov 14 17:23:21 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:23:21.499527435+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=54aa4d3bdfa14469 traceID=a9f1b1f0f38bfcd7a40d29a377971bb3
+Nov 14 17:23:21 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:23:21.915424398+01:00" level=info msg="ignoring event" container=b74567b928581cf1cd8c39b6645d3065d8510e1f759b8bc0b23b5221533e1afd module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:23:25 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:23:25.656300151+01:00" level=error msg="Error running exec 8bd6a6dac86f2bc2e0bb5ea54c575ad7ed28a155a01847c262e9814517a1c353 in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=4a72b56a44cef59d traceID=3310f6cb7b68355cea0e8f4a92d94193
+Nov 14 17:23:36 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:23:36.442758527+01:00" level=info msg="ignoring event" container=473bb7f5af893e2c3a6f3164279a5543ee64a17247c90e7d321475ef1a5d4b23 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:23:50 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:23:50.536213433+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=ed7b3e2aeb7949a1 traceID=89a0deb11acbb33cb201290dc4863f60
+Nov 14 17:23:57 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:23:57.019350314+01:00" level=error msg="Error running exec f11fab8522f97a4e1bdaccfd983e0583fdbfc6a6dd07f6367b5bf0e976795780 in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=edaef5aefdb60af5 traceID=165d2a84711a49049d9880d6a5834705
+Nov 14 17:23:58 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:23:58.895755076+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=fcedd5daa78fd0de traceID=be098594fec6bea7bec4df7c45fffaf7
+Nov 14 17:24:04 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:24:04.785246103+01:00" level=error msg="Error running exec 4ae424720a6939807bef436f5d865d1a8f4f557992f8e189d523932404c37e07 in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=ffccdc3f896cb783 traceID=3cab43fa7ea93ed632c64dd8969a7002
+Nov 14 17:24:07 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:24:07.369134097+01:00" level=info msg="ignoring event" container=ab9593108e9b3db4744c5057e95561146ba79c66cacd51521982f8670caf4d78 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:24:13 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:24:13.191699911+01:00" level=info msg="ignoring event" container=3d8629d7401b1e49fe58aa5fd9323ed11fe0465cb4990cf2ad853f9982335e31 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:24:41 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:24:41.251817035+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=464cf440410e5707 traceID=d7ad0a9f7e53c6a66b302ece79cda94f
+Nov 14 17:24:47 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:24:47.529168534+01:00" level=error msg="Error running exec dcb33dc9412a5cefa777c9a2ea3fd0c2493cc6892baea3a5517b8a5a1d9b9a70 in container: exec attach failed: error attaching stderr stream: write unix /run/docker.sock->@: write: broken pipe" spanID=e8ffbd37c9c5b804 traceID=c655f168906ac224631a9e0740b9af90
+Nov 14 17:24:56 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:24:56.692581944+01:00" level=info msg="ignoring event" container=d00caf46ee395419811afb22050ccd451014d6f1e5285851a87f337a0933813e module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:26:05 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:26:05.749698862+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=516665f5182685ef traceID=017ac2acbe83e698d8789048d66f8fef
+Nov 14 17:26:10 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:26:10.744822620+01:00" level=error msg="Error running exec c3a8bb393b7b7ccd1cefa002ed401fc4c39d45bdd3ed75925911811527944c59 in container: exec attach failed: error attaching stderr stream: write unix /run/docker.sock->@: write: broken pipe" spanID=4dfe872c61f8547e traceID=4c6b1b9c50e889c909dca25cfc3b8aaf
+Nov 14 17:26:25 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:26:25.092573437+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=040e9236f06d9652 traceID=3affe5238624ac3ef4b1d6b7b485d092
+Nov 14 17:26:30 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:26:30.312241726+01:00" level=error msg="Error running exec 1007de5f4d164afd765f5270c852c2634c55de81f7026b04c51df3e85b508fcc in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=47ee5ce1a2c7c561 traceID=e0750353bec41fb2ad98867e3ae75547
+Nov 14 17:26:35 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:26:35.278573788+01:00" level=info msg="ignoring event" container=7de83017d611fb5baafb30337bff91792269920c7c4375e49e961313af5940bd module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:26:41 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:26:41.187534392+01:00" level=info msg="ignoring event" container=ed9409cd046958ea98ccd2aae125b19db010576f4c78491d3a18bd9bfa9445c2 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:27:08 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:27:08.036333877+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=64a04fa05fab4966 traceID=f52b02e354bd9e8b2eda859d48f8dc74
+Nov 14 17:27:10 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:27:10.858290350+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=6f2809116972bab0 traceID=6d571fe3d59b9d82c0284c2b00730a5a
+Nov 14 17:27:16 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:27:16.273986311+01:00" level=error msg="Error running exec c2b71c3f3363751205785fc9fe858033797ebf82f0c55568e58a947f57c7fedd in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=1410c971a643b66c traceID=1a0244ddc0c2e76f26ed7fcc183605f3
+Nov 14 17:27:26 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:27:26.621675910+01:00" level=info msg="ignoring event" container=20b2fe118f0e05109ad96bb63ab2e595ed1ace9635cb7a96d536bf43e0b3bfcb module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:27:28 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:27:28.555763995+01:00" level=info msg="ignoring event" container=8f913aa97caa2af32800f208f3020bde2f604fcc8cab77882e31e3dacb8814eb module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:27:47 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:27:47.986491954+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=9f801074971a0d6b traceID=0d4a75ad695c363a94300e4068e3b5c9
+Nov 14 17:27:53 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:27:53.975669725+01:00" level=error msg="Error running exec 1caf25d5e828c3c433803b8a25cb742568f5797d2251b05946ea71644042e2c0 in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=717c09c414085141 traceID=a9c699582eac81be2311e00dfb6b18ee
+Nov 14 17:28:04 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:28:04.304762139+01:00" level=info msg="ignoring event" container=bd050d6a728520259969c86b82e8ad0251a853df432d88952933064bc214023c module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:28:11 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:28:11 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:28:33 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:28:33.614295631+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=b3d371bded8f2121 traceID=f4b14f3d05bb116439902128f409c985
+Nov 14 17:28:34 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:28:34.286101291+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=631a19ca3cad85f4 traceID=5cecd27b4e9fd4e704aa7af8e8cb250b
+Nov 14 17:28:39 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:28:39.660435241+01:00" level=error msg="Error running exec 430b94e95586ff6a1e61110047d734eada3752de3488ec84c752a99483456bf4 in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=dde4b9fc67d9cec1 traceID=87cc6ee14f38eb9597275a398e0ea4bb
+Nov 14 17:28:39 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:28:39.669904807+01:00" level=error msg="Error running exec 7e6bea77ffcb82b0f970278927aa9cb547471848d5c9366935de093becd37f36 in container: exec attach failed: error attaching stderr stream: write unix /run/docker.sock->@: write: broken pipe" spanID=783b8037f6f786a5 traceID=1dfa98293bece5edb8abf4eaa439bd81
+Nov 14 17:28:54 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:28:54.098869425+01:00" level=info msg="ignoring event" container=93cee737faf3fd3b72aaebba5503a1f7f1beba2acc1fbb0cbedd524b8f19a9a2 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:28:57 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:28:57.651181252+01:00" level=info msg="ignoring event" container=03703a0b4a9336d156d50ac2106506808f1fcd0f6d9ee1ca16fe0e349e5705d9 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:29:03 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:29:03 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:29:10 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:29:10 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:29:21 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:21.569784159+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=19eb93ac51ca526b traceID=9739fe030bd91688be9a09d824929831
+Nov 14 17:29:26 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:26.490787672+01:00" level=error msg="Error running exec a4bca7493650fbe0e14b823af279239c2cd0bb409c49f1e521147bdd4495c011 in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=6b4264c777114d0e traceID=cdc5a843109625ef2d577142c22bde39
+Nov 14 17:29:27 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:27.890592671+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=422386b390f04c2e traceID=7c02869e77a35cfd13da9f0a9045b32d
+Nov 14 17:29:32 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:32.809374105+01:00" level=error msg="Error running exec 314fb1e07981a4df67462154bd5328aca1f3be079722ef0268e34776298a535a in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=b76d163a4be1a8eb traceID=5589f0c6a6b8f5a7ed3b073df0b1f733
+Nov 14 17:29:36 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:36.986921064+01:00" level=info msg="ignoring event" container=86ca0c4903e507dabcc45bd6e7baae3156edd6a975c47cfe266ec4640af78536 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:29:43 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:29:43 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:29:45 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:45.787967541+01:00" level=info msg="ignoring event" container=a29d5a315d2628f663442945a261843b2caba123b7fa9157517d1769ef53b6f6 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:29:52 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:52.985671782+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=284ac400db009355 traceID=3de13e04dc1f42f6ca02580649303600
+Nov 14 17:29:58 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:29:58.859281364+01:00" level=error msg="Error running exec ab42a1daeb2562dcb8366a8646f06a0571a75b8046af0caa5509246cf2c315cb in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=3eec7a0787dc7dcc traceID=f5570ba951c639c4ab80ba837198db43
+Nov 14 17:30:14 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:14.404167249+01:00" level=info msg="ignoring event" container=327eae6801541dec982e16b34990b9c370884ea8cf8fc90d37c444509eb85cf8 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:30:20 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:20.598247112+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=136aaa836a6d27c3 traceID=753435ef41d627bc170678d03ab25c82
+Nov 14 17:30:25 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:25.809134720+01:00" level=error msg="Error running exec 4b4d9697a62969ceb774bec5f5b26d441ff6cef48f4b515698e7a857bf0cfa41 in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=f23ccea1eed4fd77 traceID=c109f2245ff3e1481b986eb82d2fcff6
+Nov 14 17:30:26 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:26.099028441+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=a17bf728af627f89 traceID=191db068a98fcbca4120734b7c47d6d6
+Nov 14 17:30:30 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:30.311116452+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=04d380a55af5e12f traceID=00a6144554e16b99e8896aafe84d8e32
+Nov 14 17:30:30 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:30.695506431+01:00" level=error msg="Error running exec 61b8c3c9357c17964a3ef174cb422fc17a575f9448c7ba542e73130abfdeb30c in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=fd64c920756a2575 traceID=f72c67b3948911706effc880c1bde577
+Nov 14 17:30:31 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:31.097038832+01:00" level=warning msg="failed to close stdin: process does not exist 107502c338c4d0b4e813f0f2aaaf0a83cc46953c0defa81de5b22e3212972186: not found"
+Nov 14 17:30:36 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:36.029898403+01:00" level=error msg="Error running exec 416cbdae483bff3247cea2fc7a45fa4775dda9a1ebafdcb72d33f66bbcfaead3 in container: exec attach failed: error attaching stdout stream: write unix /run/docker.sock->@: write: broken pipe" spanID=611fe2ec4e619bbc traceID=256112c7d96f8601eb0f88a5489a1c84
+Nov 14 17:30:40 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:40.606590686+01:00" level=info msg="ignoring event" container=27f95c4a5902af51d81ee20c116351a0da477de3ecf60e191bc72f6f24b1c583 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:30:40 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:40.909770211+01:00" level=info msg="ignoring event" container=7f2051f04f6f788f2896dbb59c01b34ec8b09fa163cc709eedf29ee389906e05 module=libcontainerd namespace=moby topic=/tasks/delete type="*events.TaskDelete"
+Nov 14 17:30:41 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:30:41 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:30:47 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: 2026/11/14 17:30:47 http2: server: error reading preface from client @: read unix /run/docker.sock->@: read: connection reset by peer
+Nov 14 17:30:47 aibox-v1-05-amd64-20261114t160658z dockerd[5893]: time="2026-11-14T17:30:47.791217579+01:00" level=warning msg="seccomp is not enabled in your kernel, running container without default profile" spanID=ab9b192f0fa7cb3f traceID=fd0144899979af1fe8745180bb04a827
+
+--- stderr
+
+

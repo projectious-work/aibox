@@ -1,0 +1,543 @@
+
+==> Creating aibox-v1-05-amd64-20261114t160658z
+
+==> Installing Docker, Git and Python
++ export DEBIAN_FRONTEND=noninteractive
++ apt-get update
+Hit:1 http://deb.debian.org/debian trixie InRelease
+Hit:2 http://deb.debian.org/debian trixie-updates InRelease
+Hit:3 http://deb.debian.org/debian-security trixie-security InRelease
+Reading package lists...
++ apt-cache policy docker.io docker-cli docker-buildx
+docker.io:
+  Installed: (none)
+  Candidate: 26.1.5+dfsg1-9+deb13u1
+  Version table:
+     26.1.5+dfsg1-9+deb13u1 500
+        500 http://deb.debian.org/debian trixie/main amd64 Packages
+        500 http://deb.debian.org/debian-security trixie-security/main amd64 Packages
+docker-cli:
+  Installed: (none)
+  Candidate: 26.1.5+dfsg1-9+deb13u1
+  Version table:
+     26.1.5+dfsg1-9+deb13u1 500
+        500 http://deb.debian.org/debian trixie/main amd64 Packages
+        500 http://deb.debian.org/debian-security trixie-security/main amd64 Packages
+docker-buildx:
+  Installed: (none)
+  Candidate: 0.13.1+ds1-3
+  Version table:
+     0.13.1+ds1-3 500
+        500 http://deb.debian.org/debian trixie/main amd64 Packages
++ apt-get install -y --no-install-recommends ca-certificates curl git python3 xz-utils iptables docker.io docker-cli docker-buildx
+Reading package lists...
+Building dependency tree...
+Reading state information...
+ca-certificates is already the newest version (20250419+deb13u1).
+ca-certificates set to manually installed.
+curl is already the newest version (8.14.1-2+deb13u7).
+The following additional packages will be installed:
+  containerd git-man libcurl3t64-gnutls liberror-perl libgdbm-compat4t64
+  libgdbm6t64 libip4tc2 libip6tc2 libnetfilter-conntrack3 libnfnetlink0
+  libnftnl11 libngtcp2-16 libngtcp2-crypto-gnutls8 libperl5.40
+  libpython3-stdlib libpython3.13-minimal libpython3.13-stdlib libreadline8t64
+  media-types perl perl-modules-5.40 python3-minimal python3.13
+  python3.13-minimal readline-common runc tini
+Suggested packages:
+  containernetworking-plugins docker-doc aufs-tools btrfs-progs cgroupfs-mount
+  debootstrap e2fsprogs rinse rootlesskit xfsprogs zfs-fuse | zfsutils-linux
+  gettext-base git-doc git-email git-gui gitk gitweb git-cvs git-mediawiki
+  git-svn firewalld kmod gdbm-l10n sensible-utils perl-doc
+  libterm-readline-gnu-perl | libterm-readline-perl-perl make
+  libtap-harness-archive-perl python3-doc python3-tk python3-venv
+  python3.13-venv python3.13-doc binutils binfmt-support readline-doc
+Recommended packages:
+  apparmor needrestart patch less nftables criu
+The following NEW packages will be installed:
+  containerd docker-buildx docker-cli docker.io git git-man iptables
+  libcurl3t64-gnutls liberror-perl libgdbm-compat4t64 libgdbm6t64 libip4tc2
+  libip6tc2 libnetfilter-conntrack3 libnfnetlink0 libnftnl11 libngtcp2-16
+  libngtcp2-crypto-gnutls8 libperl5.40 libpython3-stdlib libpython3.13-minimal
+  libpython3.13-stdlib libreadline8t64 media-types perl perl-modules-5.40
+  python3 python3-minimal python3.13 python3.13-minimal readline-common runc
+  tini xz-utils
+0 upgraded, 34 newly installed, 0 to remove and 0 not upgraded.
+Need to get 107 MB of archives.
+After this operation, 461 MB of additional disk space will be used.
+Get:1 http://deb.debian.org/debian trixie/main amd64 runc amd64 1.1.15+ds1-2+b4 [3,230 kB]
+Get:2 http://deb.debian.org/debian trixie/main amd64 containerd amd64 1.7.24~ds1-6+deb13u1 [32.8 MB]
+Get:3 http://deb.debian.org/debian trixie/main amd64 libip4tc2 amd64 1.8.11-2 [20.0 kB]
+Get:4 http://deb.debian.org/debian trixie/main amd64 libip6tc2 amd64 1.8.11-2 [20.3 kB]
+Get:5 http://deb.debian.org/debian trixie/main amd64 libnfnetlink0 amd64 1.0.2-3 [14.4 kB]
+Get:6 http://deb.debian.org/debian trixie/main amd64 libnetfilter-conntrack3 amd64 1.1.0-1 [42.1 kB]
+Get:7 http://deb.debian.org/debian trixie/main amd64 libnftnl11 amd64 1.2.9-1 [65.0 kB]
+Get:8 http://deb.debian.org/debian trixie/main amd64 iptables amd64 1.8.11-2 [361 kB]
+Get:9 http://deb.debian.org/debian trixie/main amd64 tini amd64 0.19.0-3+b8 [280 kB]
+Get:10 http://deb.debian.org/debian trixie/main amd64 docker.io amd64 26.1.5+dfsg1-9+deb13u1 [23.0 MB]
+Get:11 http://deb.debian.org/debian trixie/main amd64 libpython3.13-minimal amd64 3.13.5-2+deb13u5 [863 kB]
+Get:12 http://deb.debian.org/debian trixie/main amd64 python3.13-minimal amd64 3.13.5-2+deb13u5 [2,225 kB]
+Get:13 http://deb.debian.org/debian trixie/main amd64 python3-minimal amd64 3.13.5-1 [27.2 kB]
+Get:14 http://deb.debian.org/debian trixie/main amd64 media-types all 13.0.0 [29.3 kB]
+Get:15 http://deb.debian.org/debian trixie/main amd64 readline-common all 8.2-6 [69.4 kB]
+Get:16 http://deb.debian.org/debian trixie/main amd64 libreadline8t64 amd64 8.2-6 [169 kB]
+Get:17 http://deb.debian.org/debian trixie/main amd64 libpython3.13-stdlib amd64 3.13.5-2+deb13u5 [1,959 kB]
+Get:18 http://deb.debian.org/debian trixie/main amd64 python3.13 amd64 3.13.5-2+deb13u5 [757 kB]
+Get:19 http://deb.debian.org/debian trixie/main amd64 libpython3-stdlib amd64 3.13.5-1 [10.2 kB]
+Get:20 http://deb.debian.org/debian trixie/main amd64 python3 amd64 3.13.5-1 [28.2 kB]
+Get:21 http://deb.debian.org/debian trixie/main amd64 perl-modules-5.40 all 5.40.1-6+deb13u1 [3,014 kB]
+Get:22 http://deb.debian.org/debian trixie/main amd64 libgdbm6t64 amd64 1.24-2 [75.2 kB]
+Get:23 http://deb.debian.org/debian trixie/main amd64 libgdbm-compat4t64 amd64 1.24-2 [50.3 kB]
+Get:24 http://deb.debian.org/debian trixie/main amd64 libperl5.40 amd64 5.40.1-6+deb13u1 [4,326 kB]
+Get:25 http://deb.debian.org/debian trixie/main amd64 perl amd64 5.40.1-6+deb13u1 [268 kB]
+Get:26 http://deb.debian.org/debian-security trixie-security/main amd64 xz-utils amd64 5.8.1-1+deb13u2 [660 kB]
+Get:27 http://deb.debian.org/debian trixie/main amd64 docker-buildx amd64 0.13.1+ds1-3 [13.2 MB]
+Get:28 http://deb.debian.org/debian trixie/main amd64 docker-cli amd64 26.1.5+dfsg1-9+deb13u1 [7,337 kB]
+Get:29 http://deb.debian.org/debian trixie/main amd64 libngtcp2-16 amd64 1.11.0-1+deb13u1 [132 kB]
+Get:30 http://deb.debian.org/debian trixie/main amd64 libngtcp2-crypto-gnutls8 amd64 1.11.0-1+deb13u1 [29.5 kB]
+Get:31 http://deb.debian.org/debian-security trixie-security/main amd64 libcurl3t64-gnutls amd64 8.14.1-2+deb13u7 [385 kB]
+Get:32 http://deb.debian.org/debian trixie/main amd64 liberror-perl all 0.17030-1 [26.9 kB]
+Get:33 http://deb.debian.org/debian trixie/main amd64 git-man all 1:2.47.3-0+deb13u1 [2,205 kB]
+Get:34 http://deb.debian.org/debian trixie/main amd64 git amd64 1:2.47.3-0+deb13u1 [8,862 kB]
+Fetched 107 MB in 2s (55.0 MB/s)
+Selecting previously unselected package runc.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 13283 files and directories currently installed.)
+Preparing to unpack .../00-runc_1.1.15+ds1-2+b4_amd64.deb ...
+Unpacking runc (1.1.15+ds1-2+b4) ...
+Selecting previously unselected package containerd.
+Preparing to unpack .../01-containerd_1.7.24~ds1-6+deb13u1_amd64.deb ...
+Unpacking containerd (1.7.24~ds1-6+deb13u1) ...
+Selecting previously unselected package libip4tc2:amd64.
+Preparing to unpack .../02-libip4tc2_1.8.11-2_amd64.deb ...
+Unpacking libip4tc2:amd64 (1.8.11-2) ...
+Selecting previously unselected package libip6tc2:amd64.
+Preparing to unpack .../03-libip6tc2_1.8.11-2_amd64.deb ...
+Unpacking libip6tc2:amd64 (1.8.11-2) ...
+Selecting previously unselected package libnfnetlink0:amd64.
+Preparing to unpack .../04-libnfnetlink0_1.0.2-3_amd64.deb ...
+Unpacking libnfnetlink0:amd64 (1.0.2-3) ...
+Selecting previously unselected package libnetfilter-conntrack3:amd64.
+Preparing to unpack .../05-libnetfilter-conntrack3_1.1.0-1_amd64.deb ...
+Unpacking libnetfilter-conntrack3:amd64 (1.1.0-1) ...
+Selecting previously unselected package libnftnl11:amd64.
+Preparing to unpack .../06-libnftnl11_1.2.9-1_amd64.deb ...
+Unpacking libnftnl11:amd64 (1.2.9-1) ...
+Selecting previously unselected package iptables.
+Preparing to unpack .../07-iptables_1.8.11-2_amd64.deb ...
+Unpacking iptables (1.8.11-2) ...
+Selecting previously unselected package tini.
+Preparing to unpack .../08-tini_0.19.0-3+b8_amd64.deb ...
+Unpacking tini (0.19.0-3+b8) ...
+Selecting previously unselected package docker.io.
+Preparing to unpack .../09-docker.io_26.1.5+dfsg1-9+deb13u1_amd64.deb ...
+Unpacking docker.io (26.1.5+dfsg1-9+deb13u1) ...
+Selecting previously unselected package libpython3.13-minimal:amd64.
+Preparing to unpack .../10-libpython3.13-minimal_3.13.5-2+deb13u5_amd64.deb ...
+Unpacking libpython3.13-minimal:amd64 (3.13.5-2+deb13u5) ...
+Selecting previously unselected package python3.13-minimal.
+Preparing to unpack .../11-python3.13-minimal_3.13.5-2+deb13u5_amd64.deb ...
+Unpacking python3.13-minimal (3.13.5-2+deb13u5) ...
+Setting up libpython3.13-minimal:amd64 (3.13.5-2+deb13u5) ...
+Setting up python3.13-minimal (3.13.5-2+deb13u5) ...
+Selecting previously unselected package python3-minimal.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 14125 files and directories currently installed.)
+Preparing to unpack .../0-python3-minimal_3.13.5-1_amd64.deb ...
+Unpacking python3-minimal (3.13.5-1) ...
+Selecting previously unselected package media-types.
+Preparing to unpack .../1-media-types_13.0.0_all.deb ...
+Unpacking media-types (13.0.0) ...
+Selecting previously unselected package readline-common.
+Preparing to unpack .../2-readline-common_8.2-6_all.deb ...
+Unpacking readline-common (8.2-6) ...
+Selecting previously unselected package libreadline8t64:amd64.
+Preparing to unpack .../3-libreadline8t64_8.2-6_amd64.deb ...
+Adding 'diversion of /lib/x86_64-linux-gnu/libhistory.so.8 to /lib/x86_64-linux-gnu/libhistory.so.8.usr-is-merged by libreadline8t64'
+Adding 'diversion of /lib/x86_64-linux-gnu/libhistory.so.8.2 to /lib/x86_64-linux-gnu/libhistory.so.8.2.usr-is-merged by libreadline8t64'
+Adding 'diversion of /lib/x86_64-linux-gnu/libreadline.so.8 to /lib/x86_64-linux-gnu/libreadline.so.8.usr-is-merged by libreadline8t64'
+Adding 'diversion of /lib/x86_64-linux-gnu/libreadline.so.8.2 to /lib/x86_64-linux-gnu/libreadline.so.8.2.usr-is-merged by libreadline8t64'
+Unpacking libreadline8t64:amd64 (8.2-6) ...
+Selecting previously unselected package libpython3.13-stdlib:amd64.
+Preparing to unpack .../4-libpython3.13-stdlib_3.13.5-2+deb13u5_amd64.deb ...
+Unpacking libpython3.13-stdlib:amd64 (3.13.5-2+deb13u5) ...
+Selecting previously unselected package python3.13.
+Preparing to unpack .../5-python3.13_3.13.5-2+deb13u5_amd64.deb ...
+Unpacking python3.13 (3.13.5-2+deb13u5) ...
+Selecting previously unselected package libpython3-stdlib:amd64.
+Preparing to unpack .../6-libpython3-stdlib_3.13.5-1_amd64.deb ...
+Unpacking libpython3-stdlib:amd64 (3.13.5-1) ...
+Setting up python3-minimal (3.13.5-1) ...
+Selecting previously unselected package python3.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 14610 files and directories currently installed.)
+Preparing to unpack .../00-python3_3.13.5-1_amd64.deb ...
+Unpacking python3 (3.13.5-1) ...
+Selecting previously unselected package perl-modules-5.40.
+Preparing to unpack .../01-perl-modules-5.40_5.40.1-6+deb13u1_all.deb ...
+Unpacking perl-modules-5.40 (5.40.1-6+deb13u1) ...
+Selecting previously unselected package libgdbm6t64:amd64.
+Preparing to unpack .../02-libgdbm6t64_1.24-2_amd64.deb ...
+Unpacking libgdbm6t64:amd64 (1.24-2) ...
+Selecting previously unselected package libgdbm-compat4t64:amd64.
+Preparing to unpack .../03-libgdbm-compat4t64_1.24-2_amd64.deb ...
+Unpacking libgdbm-compat4t64:amd64 (1.24-2) ...
+Selecting previously unselected package libperl5.40:amd64.
+Preparing to unpack .../04-libperl5.40_5.40.1-6+deb13u1_amd64.deb ...
+Unpacking libperl5.40:amd64 (5.40.1-6+deb13u1) ...
+Selecting previously unselected package perl.
+Preparing to unpack .../05-perl_5.40.1-6+deb13u1_amd64.deb ...
+Unpacking perl (5.40.1-6+deb13u1) ...
+Selecting previously unselected package xz-utils.
+Preparing to unpack .../06-xz-utils_5.8.1-1+deb13u2_amd64.deb ...
+Unpacking xz-utils (5.8.1-1+deb13u2) ...
+Selecting previously unselected package docker-buildx.
+Preparing to unpack .../07-docker-buildx_0.13.1+ds1-3_amd64.deb ...
+Unpacking docker-buildx (0.13.1+ds1-3) ...
+Selecting previously unselected package docker-cli.
+Preparing to unpack .../08-docker-cli_26.1.5+dfsg1-9+deb13u1_amd64.deb ...
+Unpacking docker-cli (26.1.5+dfsg1-9+deb13u1) ...
+Selecting previously unselected package libngtcp2-16:amd64.
+Preparing to unpack .../09-libngtcp2-16_1.11.0-1+deb13u1_amd64.deb ...
+Unpacking libngtcp2-16:amd64 (1.11.0-1+deb13u1) ...
+Selecting previously unselected package libngtcp2-crypto-gnutls8:amd64.
+Preparing to unpack .../10-libngtcp2-crypto-gnutls8_1.11.0-1+deb13u1_amd64.deb ...
+Unpacking libngtcp2-crypto-gnutls8:amd64 (1.11.0-1+deb13u1) ...
+Selecting previously unselected package libcurl3t64-gnutls:amd64.
+Preparing to unpack .../11-libcurl3t64-gnutls_8.14.1-2+deb13u7_amd64.deb ...
+Unpacking libcurl3t64-gnutls:amd64 (8.14.1-2+deb13u7) ...
+Selecting previously unselected package liberror-perl.
+Preparing to unpack .../12-liberror-perl_0.17030-1_all.deb ...
+Unpacking liberror-perl (0.17030-1) ...
+Selecting previously unselected package git-man.
+Preparing to unpack .../13-git-man_1%3a2.47.3-0+deb13u1_all.deb ...
+Unpacking git-man (1:2.47.3-0+deb13u1) ...
+Selecting previously unselected package git.
+Preparing to unpack .../14-git_1%3a2.47.3-0+deb13u1_amd64.deb ...
+Unpacking git (1:2.47.3-0+deb13u1) ...
+Setting up libip4tc2:amd64 (1.8.11-2) ...
+Setting up media-types (13.0.0) ...
+Setting up libgdbm6t64:amd64 (1.24-2) ...
+Setting up docker-cli (26.1.5+dfsg1-9+deb13u1) ...
+Setting up libgdbm-compat4t64:amd64 (1.24-2) ...
+Setting up libip6tc2:amd64 (1.8.11-2) ...
+Setting up libnftnl11:amd64 (1.2.9-1) ...
+Setting up runc (1.1.15+ds1-2+b4) ...
+Setting up xz-utils (5.8.1-1+deb13u2) ...
+update-alternatives: using /usr/bin/xz to provide /usr/bin/lzma (lzma) in auto mode
+Setting up tini (0.19.0-3+b8) ...
+Setting up perl-modules-5.40 (5.40.1-6+deb13u1) ...
+Setting up libnfnetlink0:amd64 (1.0.2-3) ...
+Setting up git-man (1:2.47.3-0+deb13u1) ...
+Setting up libngtcp2-16:amd64 (1.11.0-1+deb13u1) ...
+Setting up containerd (1.7.24~ds1-6+deb13u1) ...
+Created symlink '/etc/systemd/system/multi-user.target.wants/containerd.service' → '/usr/lib/systemd/system/containerd.service'.
+Setting up docker-buildx (0.13.1+ds1-3) ...
+Setting up readline-common (8.2-6) ...
+Setting up libngtcp2-crypto-gnutls8:amd64 (1.11.0-1+deb13u1) ...
+Setting up libcurl3t64-gnutls:amd64 (8.14.1-2+deb13u7) ...
+Setting up libperl5.40:amd64 (5.40.1-6+deb13u1) ...
+Setting up perl (5.40.1-6+deb13u1) ...
+Setting up libreadline8t64:amd64 (8.2-6) ...
+Setting up libnetfilter-conntrack3:amd64 (1.1.0-1) ...
+Setting up libpython3.13-stdlib:amd64 (3.13.5-2+deb13u5) ...
+Setting up libpython3-stdlib:amd64 (3.13.5-1) ...
+Setting up python3.13 (3.13.5-2+deb13u5) ...
+Setting up iptables (1.8.11-2) ...
+update-alternatives: using /usr/sbin/iptables-legacy to provide /usr/sbin/iptables (iptables) in auto mode
+update-alternatives: using /usr/sbin/ip6tables-legacy to provide /usr/sbin/ip6tables (ip6tables) in auto mode
+update-alternatives: using /usr/sbin/iptables-nft to provide /usr/sbin/iptables (iptables) in auto mode
+update-alternatives: using /usr/sbin/ip6tables-nft to provide /usr/sbin/ip6tables (ip6tables) in auto mode
+update-alternatives: using /usr/sbin/arptables-nft to provide /usr/sbin/arptables (arptables) in auto mode
+update-alternatives: using /usr/sbin/ebtables-nft to provide /usr/sbin/ebtables (ebtables) in auto mode
+Setting up python3 (3.13.5-1) ...
+Setting up docker.io (26.1.5+dfsg1-9+deb13u1) ...
+Created symlink '/etc/systemd/system/multi-user.target.wants/docker.service' → '/usr/lib/systemd/system/docker.service'.
+Created symlink '/etc/systemd/system/sockets.target.wants/docker.socket' → '/usr/lib/systemd/system/docker.socket'.
+Setting up liberror-perl (0.17030-1) ...
+Setting up git (1:2.47.3-0+deb13u1) ...
+Processing triggers for systemd (257.13-1~deb13u1) ...
+Processing triggers for libc-bin (2.41-12+deb13u4) ...
++ systemctl enable --now docker
+Synchronizing state of docker.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install enable docker
++ docker info
++ exit 0
+
+==> Checking Docker in the machine
+Client:
+ Version:           26.1.5+dfsg1
+ API version:       1.45
+ Go version:        go1.24.4
+ Git commit:        a72d7cd
+ Built:             Thu Aug 13 05:35:47 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+
+Server:
+ Engine:
+  Version:          26.1.5+dfsg1
+  API version:      1.45 (minimum version 1.24)
+  Go version:       go1.24.4
+  Git commit:       411e817
+  Built:            Thu Aug 13 05:35:47 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          1.7.24~ds1
+  GitCommit:        1.7.24~ds1-6+deb13u1
+ runc:
+  Version:          1.2.2
+  GitCommit:        v1.2.2-0-g7cb3632-dirty
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        
+github.com/docker/buildx 0.13.1+ds1 0.13.1+ds1-3
+
+==> Cloning 651506fa19d9d9cf353b1e252af0512c9db4ea8a into the machine
+
+==> Run 1 of 1: debian-13-amd64-orbstack-20261114T160937Z-run1
+  PASSED AC-TOOLS/inspect example=customized
+  PASSED AC-TOOLS/inspect example=minimal
+  PASSED AC-TOOLS/trace ADDON:ai-aider/aider
+  PASSED AC-TOOLS/trace ADDON:ai-claude/claude
+  PASSED AC-TOOLS/trace ADDON:ai-codex/codex
+  PASSED AC-TOOLS/trace ADDON:ai-continue/cn
+  PASSED AC-TOOLS/trace ADDON:ai-copilot/copilot
+  PASSED AC-TOOLS/trace ADDON:ai-gemini/gemini
+  PASSED AC-TOOLS/trace ADDON:ai-hermes/hermes
+  PASSED AC-TOOLS/trace ADDON:ai-mistral/mistral
+  PASSED AC-TOOLS/trace ADDON:ai-opencode/opencode
+  PASSED AC-TOOLS/trace ADDON:ai-tau/tau
+  PASSED AC-TOOLS/trace ADDON:docs-docusaurus/docusaurus
+  PASSED AC-TOOLS/trace ADDON:docs-hugo/hugo
+  PASSED AC-TOOLS/trace ADDON:docs-mdbook/mdbook
+  PASSED AC-TOOLS/trace ADDON:docs-mkdocs/mkdocs
+  PASSED AC-TOOLS/trace ADDON:docs-starlight/starlight
+  PASSED AC-TOOLS/trace ADDON:docs-zensical/zensical
+  PASSED AC-TOOLS/trace ADDON:go-quality/goimports
+  PASSED AC-TOOLS/trace ADDON:go-quality/staticcheck
+  PASSED AC-TOOLS/trace ADDON:go-quality/golangci-lint
+  PASSED AC-TOOLS/trace ADDON:go-quality/govulncheck
+  PASSED AC-TOOLS/trace ADDON:go-quality/gosec
+  PASSED AC-TOOLS/trace ADDON:go/go
+  PASSED AC-TOOLS/trace ADDON:latex/texlive-core
+  PASSED AC-TOOLS/trace ADDON:latex/texlive-recommended
+  PASSED AC-TOOLS/trace ADDON:latex/texlive-fonts
+  PASSED AC-TOOLS/trace ADDON:latex/texlive-biber
+  PASSED AC-TOOLS/trace ADDON:latex/texlive-code
+  PASSED AC-TOOLS/trace ADDON:latex/texlive-diagrams
+  PASSED AC-TOOLS/trace ADDON:latex/texlive-math
+  PASSED AC-TOOLS/trace ADDON:latex/texlive-music
+  PASSED AC-TOOLS/trace ADDON:latex/texlive-chemistry
+  PASSED AC-TOOLS/trace ADDON:latex/texlive-linguistics
+  PASSED AC-TOOLS/trace ADDON:latex/svg-inkscape
+  PASSED AC-TOOLS/trace ADDON:node/node
+  PASSED AC-TOOLS/trace ADDON:node/pnpm
+  PASSED AC-TOOLS/trace ADDON:node/yarn
+  PASSED AC-TOOLS/trace ADDON:node/bun
+  PASSED AC-TOOLS/trace ADDON:python/python
+  PASSED AC-TOOLS/trace ADDON:python/uv
+  PASSED AC-TOOLS/trace ADDON:python/pip
+  PASSED AC-TOOLS/trace ADDON:python/poetry
+  PASSED AC-TOOLS/trace ADDON:python/pdm
+  PASSED AC-TOOLS/trace ADDON:rust/rustc
+  PASSED AC-TOOLS/trace ADDON:rust/clippy
+  PASSED AC-TOOLS/trace ADDON:rust/rustfmt
+  PASSED AC-TOOLS/trace ADDON:rust/cargo-audit
+  PASSED AC-TOOLS/trace ADDON:rust/x86_64-cross
+  PASSED AC-TOOLS/trace ADDON:typst/typst
+  PASSED AC-TOOLS/trace ADDON:audio-voice/sox
+  PASSED AC-TOOLS/trace ADDON:audio-voice/sox-pulse
+  PASSED AC-TOOLS/trace ADDON:audio-voice/pulseaudio-utils
+  PASSED AC-TOOLS/trace ADDON:audio-voice/alsa-pulse
+  PASSED AC-TOOLS/trace ADDON:browser-testing/playwright
+  PASSED AC-TOOLS/trace ADDON:browser-testing/axe-playwright
+  PASSED AC-TOOLS/trace ADDON:browser-testing/chromium
+  PASSED AC-TOOLS/trace ADDON:browser-testing/firefox
+  PASSED AC-TOOLS/trace ADDON:browser-testing/webkit
+  PASSED AC-TOOLS/trace ADDON:cloud-aws/aws-cli
+  PASSED AC-TOOLS/trace ADDON:cloud-azure/azure-cli
+  PASSED AC-TOOLS/trace ADDON:cloud-gcp/gcloud-cli
+  PASSED AC-TOOLS/trace ADDON:cloudflare/cloudflared
+  PASSED AC-TOOLS/trace ADDON:data-preview/sqlite3
+  PASSED AC-TOOLS/trace ADDON:data-preview/csvkit
+  PASSED AC-TOOLS/trace ADDON:data-visualization/vega-cli
+  PASSED AC-TOOLS/trace ADDON:data-visualization/vega-lite
+  PASSED AC-TOOLS/trace ADDON:diagramming/d2
+  PASSED AC-TOOLS/trace ADDON:diagramming/graphviz
+  PASSED AC-TOOLS/trace ADDON:git-ui/gh
+  PASSED AC-TOOLS/trace ADDON:git-ui/lazygit
+  PASSED AC-TOOLS/trace ADDON:go-release/goreleaser
+  PASSED AC-TOOLS/trace ADDON:infrastructure/opentofu
+  PASSED AC-TOOLS/trace ADDON:infrastructure/ansible
+  PASSED AC-TOOLS/trace ADDON:infrastructure/packer
+  PASSED AC-TOOLS/trace ADDON:infrastructure/podman
+  PASSED AC-TOOLS/trace ADDON:kubernetes/kubectl
+  PASSED AC-TOOLS/trace ADDON:kubernetes/helm
+  PASSED AC-TOOLS/trace ADDON:kubernetes/kustomize
+  PASSED AC-TOOLS/trace ADDON:kubernetes/k9s
+  PASSED AC-TOOLS/trace ADDON:mermaid/mermaid-cli
+  PASSED AC-TOOLS/trace ADDON:mermaid/puppeteer
+  PASSED AC-TOOLS/trace ADDON:preview-archive/chafa
+  PASSED AC-TOOLS/trace ADDON:preview-archive/librsvg
+  PASSED AC-TOOLS/trace ADDON:preview-archive/poppler
+  PASSED AC-TOOLS/trace ADDON:preview-archive/timg
+  PASSED AC-TOOLS/trace ADDON:preview-archive/mupdf
+  PASSED AC-TOOLS/trace ADDON:preview-archive/entr
+  PASSED AC-TOOLS/trace ADDON:preview-archive/p7zip
+  PASSED AC-TOOLS/trace ADDON:preview-archive/resvg
+  PASSED AC-TOOLS/trace ADDON:preview-enhanced/ffmpeg
+  PASSED AC-TOOLS/trace ADDON:preview-enhanced/ghostscript
+  PASSED AC-TOOLS/trace ADDON:preview-enhanced/rich
+  PASSED AC-TOOLS/trace ADDON:release/shellcheck
+  PASSED AC-TOOLS/trace ADDON:release/hadolint
+  PASSED AC-TOOLS/trace ADDON:supply-chain/gitleaks
+  PASSED AC-TOOLS/trace ADDON:supply-chain/osv-scanner
+  PASSED AC-TOOLS/trace ADDON:supply-chain/syft
+  PASSED AC-TOOLS/trace ADDON:supply-chain/grype
+  PASSED AC-TOOLS/trace ADDON:supply-chain/cosign
+  PASSED AC-TOOLS/guards
+[1/184] build 3c7bca877ffb (up; baseline; 1 Features; 3 tests)
+[2/184] build 44f8910be981 (up; baseline; 1 Features; 2 tests)
+[3/184] build 37d66a8466d5 (up; baseline; 2 Features; 2 tests)
+[4/184] build 8ce1ec1002c9 (up; baseline; 2 Features; 2 tests)
+  PASSED AC-TOOLS/present ai/claude claude debian-13-amd64
+  PASSED AC-TOOLS/side-effects ai/claude debian-13-amd64
+[5/184] build 960699373b4e (up; baseline; 1 Features; 2 tests)
+  PASSED AC-TOOLS/present ai/aider aider debian-13-amd64
+  PASSED AC-TOOLS/depends ai/aider uv debian-13-amd64
+  PASSED AC-TOOLS/side-effects ai/aider debian-13-amd64
+[6/184] build c2f66a912624 (up; baseline; 2 Features; 2 tests)
+  PASSED AC-TOOLS/present ai/copilot copilot debian-13-amd64
+  PASSED AC-TOOLS/side-effects ai/copilot debian-13-amd64
+[7/184] build 7db486dafeec (up; baseline; 1 Features; 3 tests)
+  PASSED AC-TOOLS/present ai/continue cn debian-13-amd64
+  PASSED AC-TOOLS/side-effects ai/continue debian-13-amd64
+[8/184] build bef28aabd03a (up; baseline; 1 Features; 2 tests)
+  PASSED AC-TOOLS/present ai/codex codex debian-13-amd64
+  PASSED AC-TOOLS/side-effects ai/codex debian-13-amd64
+[9/184] build a3ea68ec0595 (up; baseline; 1 Features; 3 tests)
+  PASSED AC-TOOLS/present ai/opencode opencode debian-13-amd64
+  PASSED AC-TOOLS/side-effects ai/opencode debian-13-amd64
+[10/184] build 18f15274a983 (up; baseline; 1 Features; 3 tests)
+  PASSED AC-TOOLS/present ai/gemini gemini debian-13-amd64
+  PASSED AC-TOOLS/side-effects ai/gemini debian-13-amd64
+[11/184] build cac6b564f642 (up; baseline; 1 Features; 1 tests)
+  PASSED AC-TOOLS/present ai/hermes hermes debian-13-amd64
+  PASSED AC-TOOLS/depends ai/hermes uv debian-13-amd64
+  PASSED AC-TOOLS/side-effects ai/hermes debian-13-amd64
+[12/184] build 46ea8cd051ee (up; baseline; 1 Features; 2 tests)
+  PASSED AC-TOOLS/present ai/tau tau debian-13-amd64
+  PASSED AC-TOOLS/depends ai/tau uv debian-13-amd64
+  PASSED AC-TOOLS/side-effects ai/tau debian-13-amd64
+[13/184] build db87ab1b9523 (up; baseline; 1 Features; 3 tests)
+  PASSED AC-TOOLS/present docs/mdbook mdbook debian-13-amd64
+  PASSED AC-TOOLS/side-effects docs/mdbook debian-13-amd64
+[14/184] build 7377de7e4237 (up; baseline; 1 Features; 2 tests)
+  PASSED AC-TOOLS/present docs/hugo hugo debian-13-amd64
+[15/184] build 4de3dc781de1 (up; baseline; 1 Features; 1 tests)
+  PASSED AC-TOOLS/present ai/vibe vibe debian-13-amd64
+  PASSED AC-TOOLS/depends ai/vibe uv debian-13-amd64
+  PASSED AC-TOOLS/side-effects ai/vibe debian-13-amd64
+[16/184] build b7fbccb56a13 (up; baseline; 1 Features; 3 tests)
+  PASSED AC-TOOLS/present docs/zensical zensical debian-13-amd64
+  PASSED AC-TOOLS/depends docs/zensical uv debian-13-amd64
+  PASSED AC-TOOLS/side-effects docs/zensical debian-13-amd64
+[17/184] build e54caa4976c6 (up; baseline; 1 Features; 2 tests)
+  PASSED AC-TOOLS/present typst typst debian-13-amd64
+  PASSED AC-TOOLS/side-effects typst debian-13-amd64
+[18/184] build 0e4c081d478c (up; baseline; 1 Features; 2 tests)
+  PASSED AC-TOOLS/present cloud/aws aws-cli debian-13-amd64
+[19/184] build 2785e66df8cb (up; baseline; 1 Features; 5 tests)
+  PASSED AC-TOOLS/present cloud/cloudflared cloudflared debian-13-amd64
+  PASSED AC-TOOLS/side-effects cloud/cloudflared debian-13-amd64
+[20/184] build 1f99c364303d (up; baseline; 2 Features; 3 tests)V1-05 acceptance: the container engine did not answer `/usr/bin/docker info` 3 times in a row (30s limit, every 60s); aborting
+
+  PASSED AC-TOOLS/present cloud/azure azure-cli debian-13-amd64
+  PASSED AC-TOOLS/depends cloud/azure uv debian-13-amd64
+  PASSED AC-TOOLS/side-effects cloud/azure debian-13-amd64
+[21/184] build 87087c8a39d1 (up; baseline; 2 Features; 3 tests)
+  PASSED AC-TOOLS/present data/visualization vega-cli debian-13-amd64
+  PASSED AC-TOOLS/present data/visualization vega-lite debian-13-amd64
+  PASSED AC-TOOLS/side-effects data/visualization debian-13-amd64
+[22/184] build 994269f1c8eb (up; baseline; 1 Features; 3 tests)
+  PASSED AC-TOOLS/present cloud/gcp gcloud-cli debian-13-amd64
+  PASSED AC-TOOLS/side-effects cloud/gcp debian-13-amd64
+[23/184] build 45f50e241d54 (up; baseline; 2 Features; 3 tests)
+  PASSED AC-TOOLS/present audio/voice sox debian-13-amd64
+  PASSED AC-TOOLS/present audio/voice sox-pulse debian-13-amd64
+  PASSED AC-TOOLS/present audio/voice pulseaudio-utils debian-13-amd64
+  PASSED AC-TOOLS/present audio/voice alsa-pulse debian-13-amd64
+  PASSED AC-TOOLS/side-effects audio/voice debian-13-amd64
+[24/184] build a397d6ff1afb (up; baseline; 2 Features; 3 tests)
+  PASSED AC-TOOLS/present go/go go debian-13-amd64
+  PASSED AC-TOOLS/isolated go/go go debian-13-amd64
+  PASSED AC-TOOLS/side-effects go/go debian-13-amd64
+[25/184] build ca1aa85c73cd (up; baseline; 2 Features; 3 tests)
+  PASSED AC-TOOLS/present go/golangci-lint golangci-lint debian-13-amd64
+  PASSED AC-TOOLS/isolated go/golangci-lint golangci-lint debian-13-amd64
+  PASSED AC-TOOLS/side-effects go/golangci-lint debian-13-amd64
+[26/184] build 77ea3bcedc05 (up; baseline; 2 Features; 3 tests)
+  PASSED AC-TOOLS/present mermaid mermaid-cli debian-13-amd64
+  PASSED AC-TOOLS/present mermaid puppeteer debian-13-amd64
+  PASSED AC-TOOLS/side-effects mermaid debian-13-amd64
+[27/184] build 6eb7c81e8ad5 (up; baseline; 2 Features; 3 tests)
+  PASSED AC-TOOLS/present go/goimports goimports debian-13-amd64
+  PASSED AC-TOOLS/isolated go/goimports goimports debian-13-amd64
+  PASSED AC-TOOLS/side-effects go/goimports debian-13-amd64
+[28/184] build c0df2e3cc7bc (up; baseline; 2 Features; 3 tests)
+  PASSED AC-TOOLS/present go/gosec gosec debian-13-amd64
+  PASSED AC-TOOLS/isolated go/gosec gosec debian-13-amd64
+  PASSED AC-TOOLS/side-effects go/gosec debian-13-amd64
+[29/184] build 7a9ab3f4c18d (up; baseline; 1 Features; 3 tests)
+  PASSED AC-TOOLS/present go/goreleaser goreleaser debian-13-amd64
+  PASSED AC-TOOLS/isolated go/goreleaser goreleaser debian-13-amd64
+  PASSED AC-TOOLS/side-effects go/goreleaser debian-13-amd64
+[30/184] build dd4c77fee7b8 (up; baseline; 2 Features; 3 tests)
+  PASSED AC-TOOLS/present node/node node debian-13-amd64
+  PASSED AC-TOOLS/isolated node/node node debian-13-amd64
+  PASSED AC-TOOLS/side-effects node/node debian-13-amd64
+[31/184] build 77d8e783c3cf (up; baseline; 2 Features; 3 tests)
+  PASSED AC-TOOLS/present node/yarn yarn debian-13-amd64
+  PASSED AC-TOOLS/isolated node/yarn yarn debian-13-amd64
+  PASSED AC-TOOLS/side-effects node/yarn debian-13-amd64
+[32/184] build 88c4f1649735 (up; baseline; 1 Features; 3 tests)
+  PASSED AC-TOOLS/present node/pnpm pnpm debian-13-amd64
+  PASSED AC-TOOLS/isolated node/pnpm pnpm debian-13-amd64
+  PASSED AC-TOOLS/side-effects node/pnpm debian-13-amd64
+[33/184] build 771086fb1f3f (up; baseline; 1 Features; 3 tests)
+  PASSED AC-TOOLS/present python/uv uv debian-13-amd64
+  PASSED AC-TOOLS/isolated python/uv uv debian-13-amd64
+  PASSED AC-TOOLS/side-effects python/uv debian-13-amd64
+[34/184] build e16d75d97156 (up; baseline; 1 Features; 4 tests)
+  PASSED AC-TOOLS/present node/bun bun debian-13-amd64
+  PASSED AC-TOOLS/isolated node/bun bun debian-13-amd64
+  PASSED AC-TOOLS/side-effects node/bun debian-13-amd64
+[35/184] build ed04d17f2205 (up; baseline; 1 Features; 4 tests)
+  PASSED AC-TOOLS/present go/govulncheck govulncheck debian-13-amd64
+  PASSED AC-TOOLS/isolated go/govulncheck govulncheck debian-13-amd64
+  PASSED AC-TOOLS/side-effects go/govulncheck debian-13-amd64
+[36/184] build 11638850c87f (up; baseline; 1 Features; 4 tests)
+  PASSED AC-TOOLS/present go/staticcheck staticcheck debian-13-amd64
+  PASSED AC-TOOLS/isolated go/staticcheck staticcheck debian-13-amd64
+  PASSED AC-TOOLS/side-effects go/staticcheck debian-13-amd64
+[37/184] build 2d2911a40dd9 (up; baseline; 1 Features; 3 tests)
+  PASSED AC-TOOLS/present python/python python debian-13-amd64
+  PASSED AC-TOOLS/isolated python/python python debian-13-amd64
+  PASSED AC-TOOLS/depends python/python uv debian-13-amd64
+  PASSED AC-TOOLS/side-effects python/python debian-13-amd64
+[38/184] build 9054fa461659 (up; baseline; 2 Features; 3 tests)
+stopping before the next build: the container engine did not answer `/usr/bin/docker info` 3 times in a row (30s limit, every 60s)
+aborting: the container engine did not answer `/usr/bin/docker info` 3 times in a row (30s limit, every 60s); killed 4 running commands
+  NOT-RUN AC-TOOLS/present rust/clippy clippy debian-13-amd64
+  NOT-RUN AC-TOOLS/isolated rust/clippy clippy debian-13-amd64
+  NOT-RUN AC-TOOLS/side-effects rust/clippy debian-13-amd64
+  NOT-RUN AC-TOOLS/present rust/rustc rustc debian-13-amd64
+  NOT-RUN AC-TOOLS/present python/pdm pdm debian-13-amd64
+  NOT-RUN AC-TOOLS/isolated python/pdm pdm debian-13-amd64
+  NOT-RUN AC-TOOLS/depends python/pdm uv debian-13-amd64
+  NOT-RUN AC-TOOLS/side-effects python/pdm debian-13-amd64
+  NOT-RUN AC-TOOLS/isolated rust/rustc rustc debian-13-amd64
+  NOT-RUN AC-TOOLS/side-effects rust/rustc debian-13-amd64
+  NOT-RUN AC-TOOLS/present python/poetry poetry debian-13-amd64
+  NOT-RUN AC-TOOLS/isolated python/poetry poetry debian-13-amd64
+  NOT-RUN AC-TOOLS/depends python/poetry uv debian-13-amd64
+  NOT-RUN AC-TOOLS/side-effects python/poetry debian-13-amd64
+V1-05 AC-TOOLS: 192 passed, 402 not passed; evidence: /home/bernhardgerlach/evidence/debian-13-amd64-orbstack-20261114T160937Z-run1/evidence.json

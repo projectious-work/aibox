@@ -1,0 +1,32 @@
+V1-05 AC-TOOLS failed on debian-13-amd64 (run 20261114t170944, source 651506fa19d9d9cf353b1e252af0512c9db4ea8a)
+tests 594, passed 586, not passed 8
+resumed from run 20261114t160937 (/Users/bernhardgerlach/2_Development/github/projectious/aibox/amd64-evidence/v1-05/20261114T160656Z/debian-13-amd64-orbstack-20261114T160937Z-run1): 91 passed records taken from earlier runs
+  AC-TOOLS/absent: passed 1
+  AC-TOOLS/bundle: passed 18
+  AC-TOOLS/conflict: passed 4
+  AC-TOOLS/depends: passed 107
+  AC-TOOLS/guards: passed 1
+  AC-TOOLS/inspect: passed 2
+  AC-TOOLS/isolated: passed 80
+  AC-TOOLS/present: passed 107
+  AC-TOOLS/requires: passed 3
+  AC-TOOLS/side-effects: passed 117
+  AC-TOOLS/smoke: not-run 3, passed 7
+  AC-TOOLS/stack: not-run 5
+  AC-TOOLS/trace: passed 98
+  AC-TOOLS/unsupported-target: passed 24
+  AC-TOOLS/unsupported-version: passed 9
+  AC-TOOLS/version: passed 8
+run failure: run stopped early: the container engine did not answer `/usr/bin/docker info` 3 times in a row (30s limit, every 60s)
+run failure: run aborted: the container engine did not answer `/usr/bin/docker info` 3 times in a row (30s limit, every 60s); see engine-stall.log
+cleanup failure: list containers aibox.v1-05.run=20261114t170944-0174
+cleanup failure: list containers aibox.v1-05.run=20261114t170944-0178
+cleanup failure: the container engine does not answer; the run's containers, images and registry were not removed (discard the machine)
+NOT-RUN AC-TOOLS/smoke SMOKE-MERMAID debian-13-amd64: build killed: the container engine did not answer `/usr/bin/docker info` 3 times in a row (30s limit, every 60s)
+NOT-RUN AC-TOOLS/smoke SMOKE-MDBOOK debian-13-amd64: build killed: the container engine did not answer `/usr/bin/docker info` 3 times in a row (30s limit, every 60s)
+NOT-RUN AC-TOOLS/smoke SMOKE-ZENSICAL debian-13-amd64: not run because the run failed earlier
+NOT-RUN AC-TOOLS/stack STACK-PYTHON debian-13-amd64: not run because the run failed earlier
+NOT-RUN AC-TOOLS/stack STACK-NODE debian-13-amd64: not run because the run failed earlier
+NOT-RUN AC-TOOLS/stack STACK-DOCS debian-13-amd64: not run because the run failed earlier
+NOT-RUN AC-TOOLS/stack STACK-NATIVE debian-13-amd64: not run because the run failed earlier
+NOT-RUN AC-TOOLS/stack STACK-SECURITY debian-13-amd64: not run because the run failed earlier

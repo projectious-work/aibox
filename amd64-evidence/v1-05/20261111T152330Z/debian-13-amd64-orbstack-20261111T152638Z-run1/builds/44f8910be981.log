@@ -1,0 +1,673 @@
+{
+  "key": "44f8910be981",
+  "fixture": "baseline",
+  "selection": {
+    "ai/claude": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0002 --id-label aibox.v1-05.run=20261111t152639-0002 --log-format text
+exit 0 (66.4s)
+--- stdout
+{"outcome":"success","containerId":"8bca6aa6c17b6feed2c5719ae493ca9ca948382aca54d62c8e9451bbd9590783","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261111t152639-0002","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-11T15:31:12.551Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-11T15:31:14.503Z] Path 'library/debian:trixie-slim' for input 'docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a' failed validation.  Expected path to match regex '/^[a-z0-9]+([._-][a-z0-9]+)*(\/[a-z0-9]+([._-][a-z0-9]+)*)*$/'.
+[2026-11-11T15:31:14.504Z] Error fetching image details: Could not parse image name 'debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a'
+[2026-11-11T15:31:20.022Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/ai/claude:1'...
+[2026-11-11T15:31:20.024Z] Sending as plain HTTP request
+[2026-11-11T15:31:20.046Z] Sending as plain HTTP request
+[2026-11-11T15:31:20.070Z] Files to omit: ''
+[2026-11-11T15:31:20.100Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411080020/Dockerfile-with-features -t vsc-aibox-v1-05-20261111t152639-0002-839c4e6e22a42c3c5c44abe28c556097a8f9561c75f2522939a7906f8d588860 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411080020 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0002/.devcontainer
+[2026-11-11T15:31:21.640Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-11T15:31:21.641Z] #1 transferring dockerfile: 3.10kB 0.0s done
+#1 DONE 0.1s
+
+[2026-11-11T15:31:21.752Z] 
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+#3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 DONE 0.0s
+
+[2026-11-11T15:31:21.852Z] 
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.1s
+
+#5 [context dev_containers_feature_content_source] load from client
+#5 DONE 0.0s
+
+#6 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#6 DONE 0.0s
+
+[2026-11-11T15:31:21.961Z] 
+#6 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#6 DONE 0.1s
+
+#7 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+
+[2026-11-11T15:31:22.073Z] #7 ...
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 18.64kB done
+#8 DONE 0.2s
+
+[2026-11-11T15:31:22.174Z] 
+#5 [context dev_containers_feature_content_source] load from client
+#5 transferring dev_containers_feature_content_source: 101B done
+#5 DONE 0.3s
+
+#9 [internal] load build context
+
+[2026-11-11T15:31:22.175Z] #9 transferring context: 1.83kB done
+#9 DONE 0.3s
+
+#7 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+
+[2026-11-11T15:31:22.846Z] #7 0.912 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie InRelease [140 kB]
+
+[2026-11-11T15:31:23.061Z] #7 0.961 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates InRelease [47.3 kB]
+#7 0.978 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security InRelease [43.4 kB]
+[2026-11-11T15:31:23.061Z] 
+
+[2026-11-11T15:31:23.083Z] #7 1.152 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 Packages [9678 kB]
+
+[2026-11-11T15:31:23.379Z] #7 1.447 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates/main amd64 Packages [720 B]
+
+[2026-11-11T15:31:23.538Z] #7 1.455 Get:6 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 Packages [270 kB]
+
+[2026-11-11T15:31:24.119Z] #7 2.187 Fetched 10.2 MB in 1s (6876 kB/s)
+#7 2.187 Reading package lists...
+[2026-11-11T15:31:24.694Z] 
+
+[2026-11-11T15:31:24.937Z] #7 2.853 Reading package lists...
+[2026-11-11T15:31:25.256Z] 
+
+[2026-11-11T15:31:25.415Z] #7 3.348 Building dependency tree...
+
+[2026-11-11T15:31:25.567Z] #7 3.484 Reading state information...
+
+[2026-11-11T15:31:25.786Z] #7 3.854 bash is already the newest version (5.2.37-2+b10).
+#7 3.854 bash set to manually installed.
+#7 3.854 The following additional packages will be installed:
+
+[2026-11-11T15:31:25.939Z] #7 3.854   git-man libbrotli1 libcom-err2 libcurl3t64-gnutls libcurl4t64 liberror-perl
+[2026-11-11T15:31:25.939Z] 
+#7 3.854   libevent-core-2.1-7t64 libexpat1 libffi8 libgdbm-compat4t64 libgdbm6t64
+#7 3.854   libgnutls30t64 libgssapi-krb5-2 libidn2-0 libjemalloc2 libk5crypto3
+#7 3.854   libkeyutils1 libkrb5-3 libkrb5support0 libldap2 libncursesw6 libnghttp2-14
+#7 3.854   libnghttp3-9 libngtcp2-16 libngtcp2-crypto-gnutls8 libp11-kit0 libperl5.40
+#7 3.854   libproc2-0 libpsl5t64 librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1t64
+#7 3.854   libssl3t64 libtasn1-6 libunistring5 openssl openssl-provider-legacy perl
+#7 3.855   perl-modules-5.40
+#7 3.856 Suggested packages:
+#7 3.856   gettext-base git-doc git-email git-gui gitk gitweb git-cvs git-mediawiki
+#7 3.856   git-svn gdbm-l10n gnutls-bin krb5-doc krb5-user sensible-utils perl-doc
+#7 3.856   libterm-readline-gnu-perl | libterm-readline-perl-perl make
+#7 3.856   libtap-harness-archive-perl zip
+#7 3.856 Recommended packages:
+#7 3.856   bash-completion patch less ssh-client krb5-locales libldap-common libgpm2
+#7 3.856   publicsuffix libsasl2-modules netbase psmisc linux-sysctl-defaults
+
+[2026-11-11T15:31:25.990Z] #7 4.059 The following NEW packages will be installed:
+
+[2026-11-11T15:31:26.143Z] #7 4.059   ca-certificates curl git git-man libbrotli1 libcom-err2 libcurl3t64-gnutls
+#7 4.059   libcurl4t64 liberror-perl libevent-core-2.1-7t64 libexpat1 libffi8
+#7 4.059   libgdbm-compat4t64 libgdbm6t64 libgnutls30t64 libgssapi-krb5-2 libidn2-0
+#7 4.059   libjemalloc2 libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0 libldap2
+#7 4.059   libncursesw6 libnghttp2-14 libnghttp3-9 libngtcp2-16
+#7 4.059   libngtcp2-crypto-gnutls8 libp11-kit0 libperl5.40 libproc2-0 libpsl5t64
+#7 4.059   librtmp1 libsasl2-2 libsasl2-modules-db libssh2-1t64 libtasn1-6
+#7 4.060   libunistring5 openssl perl perl-modules-5.40 procps tmux unzip
+#7 4.061 The following packages will be upgraded:
+#7 4.061   libssl3t64 openssl-provider-legacy
+
+[2026-11-11T15:31:28.089Z] #7 6.157 2 upgraded, 44 newly installed, 0 to remove and 3 not upgraded.
+#7 6.157 Need to get 31.0 MB of archives.
+#7 6.157 After this operation, 130 MB of additional disk space will be used.
+#7 6.157 Get:1 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libexpat1 amd64 2.9.0-1~deb13u1 [126 kB]
+
+[2026-11-11T15:31:28.206Z] #7 6.163 Get:2 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 openssl-provider-legacy amd64 3.5.7-1~deb13u3 [316 kB]
+#7 6.164 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libssl3t64 amd64 3.5.7-1~deb13u3 [2458 kB]
+#7 6.188 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libncursesw6 amd64 6.5+20250216-2 [135 kB]
+#7 6.191 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libproc2-0 amd64 2:4.0.4-9 [65.6 kB]
+#7 6.191 Get:6 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 procps amd64 2:4.0.4-9 [882 kB]
+#7 6.202 Get:7 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 openssl amd64 3.5.7-1~deb13u3 [1508 kB]
+#7 6.224 Get:8 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 ca-certificates all 20250419+deb13u1 [161 kB]
+#7 6.227 Get:9 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 perl-modules-5.40 all 5.40.1-6+deb13u1 [3014 kB]
+#7 6.274 Get:10 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgdbm6t64 amd64 1.24-2 [75.2 kB]
+
+[2026-11-11T15:31:28.307Z] #7 6.276 Get:11 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgdbm-compat4t64 amd64 1.24-2 [50.3 kB]
+[2026-11-11T15:31:28.307Z] 
+
+[2026-11-11T15:31:28.307Z] #7 6.288 Get:12 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libperl5.40 amd64 5.40.1-6+deb13u1 [4326 kB]
+[2026-11-11T15:31:28.307Z] 
+#7 6.357 Get:13 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 perl amd64 5.40.1-6+deb13u1 [268 kB]
+#7 6.361 Get:14 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libbrotli1 amd64 1.1.0-2+deb13u1 [304 kB]
+#7 6.366 Get:15 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libkrb5support0 amd64 1.21.3-5+deb13u1 [33.1 kB]
+#7 6.366 Get:16 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libcom-err2 amd64 1.47.2-3+b12 [25.0 kB]
+#7 6.366 Get:17 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libk5crypto3 amd64 1.21.3-5+deb13u1 [81.2 kB]
+#7 6.369 Get:18 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libkeyutils1 amd64 1.6.3-6 [9456 B]
+#7 6.370 Get:19 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libkrb5-3 amd64 1.21.3-5+deb13u1 [326 kB]
+#7 6.375 Get:20 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgssapi-krb5-2 amd64 1.21.3-5+deb13u1 [138 kB]
+
+[2026-11-11T15:31:28.408Z] #7 6.377 Get:21 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libunistring5 amd64 1.3-2 [477 kB]
+#7 6.383 Get:22 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libidn2-0 amd64 2.3.8-2 [109 kB]
+#7 6.385 Get:23 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libsasl2-modules-db amd64 2.1.28+dfsg1-9 [19.8 kB]
+#7 6.409 Get:24 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libsasl2-2 amd64 2.1.28+dfsg1-9 [57.5 kB]
+#7 6.415 Get:25 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libldap2 amd64 2.6.10+dfsg-1 [194 kB]
+#7 6.419 Get:26 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libnghttp2-14 amd64 1.64.0-1.1+deb13u1 [76.2 kB]
+#7 6.426 Get:27 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libnghttp3-9 amd64 1.8.0-1 [67.7 kB]
+#7 6.459 Get:28 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libpsl5t64 amd64 0.21.2-1.1+b1 [57.2 kB]
+#7 6.464 Get:29 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libffi8 amd64 3.4.8-2 [24.1 kB]
+#7 6.469 Get:30 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libp11-kit0 amd64 0.25.5-3 [425 kB]
+#7 6.476 Get:31 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libtasn1-6 amd64 4.20.0-2+deb13u1 [50.1 kB]
+
+[2026-11-11T15:31:28.522Z] #7 6.477 Get:32 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgnutls30t64 amd64 3.8.9-3+deb13u4 [1469 kB]
+#7 6.512 Get:33 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-2+b5 [58.8 kB]
+#7 6.512 Get:34 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libssh2-1t64 amd64 1.11.1-1+deb13u2 [245 kB]
+#7 6.513 Get:35 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libcurl4t64 amd64 8.14.1-2+deb13u7 [392 kB]
+#7 6.516 Get:36 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 curl amd64 8.14.1-2+deb13u7 [270 kB]
+#7 6.517 Get:37 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libngtcp2-16 amd64 1.11.0-1+deb13u1 [132 kB]
+#7 6.517 Get:38 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libngtcp2-crypto-gnutls8 amd64 1.11.0-1+deb13u1 [29.5 kB]
+#7 6.517 Get:39 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libcurl3t64-gnutls amd64 8.14.1-2+deb13u7 [385 kB]
+#7 6.522 Get:40 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 liberror-perl all 0.17030-1 [26.9 kB]
+#7 6.532 Get:41 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 git-man all 1:2.47.3-0+deb13u1 [2205 kB]
+#7 6.589 Get:42 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 git amd64 1:2.47.3-0+deb13u1 [8862 kB]
+
+[2026-11-11T15:31:28.625Z] #7 6.693 Get:43 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libevent-core-2.1-7t64 amd64 2.1.13-stable-1~deb13u1 [133 kB]
+
+[2026-11-11T15:31:28.787Z] #7 6.694 Get:44 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libjemalloc2 amd64 5.3.0-3 [274 kB]
+#7 6.698 Get:45 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 tmux amd64 3.5a-3 [490 kB]
+#7 6.705 Get:46 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 unzip amd64 6.0-29+deb13u1 [173 kB]
+
+[2026-11-11T15:31:28.922Z] #7 6.991 debconf: unable to initialize frontend: Dialog
+#7 6.991 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#7 6.991 debconf: falling back to frontend: Readline
+
+[2026-11-11T15:31:29.126Z] #7 6.991 debconf: unable to initialize frontend: Readline
+#7 6.991 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 46.)
+#7 6.991 debconf: falling back to frontend: Teletype
+#7 7.043 debconf: unable to initialize frontend: Teletype
+#7 7.044 debconf: (This frontend requires a controlling tty.)
+#7 7.044 debconf: falling back to frontend: Noninteractive
+
+[2026-11-11T15:31:30.087Z] #7 8.155 Preconfiguring packages ...
+
+[2026-11-11T15:31:30.299Z] #7 8.366 Fetched 31.0 MB in 3s (11.8 MB/s)
+
+[2026-11-11T15:31:30.400Z] #7 8.452 Selecting previously unselected package libexpat1:amd64.
+#7 8.453 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 4951 files and directories currently installed.)
+#7 8.457 Preparing to unpack .../libexpat1_2.9.0-1~deb13u1_amd64.deb ...
+#7 8.468 Unpacking libexpat1:amd64 (2.9.0-1~deb13u1) ...
+
+[2026-11-11T15:31:30.508Z] #7 8.576 Preparing to unpack .../openssl-provider-legacy_3.5.7-1~deb13u3_amd64.deb ...
+
+[2026-11-11T15:31:30.713Z] #7 8.586 Unpacking openssl-provider-legacy (3.5.7-1~deb13u3) over (3.5.7-1~deb13u2) ...
+#7 8.672 Setting up openssl-provider-legacy (3.5.7-1~deb13u3) ...
+#7 8.781 (Reading database ... 
+[2026-11-11T15:31:30.878Z] (Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 4960 files and directories currently installed.)
+#7 8.785 Preparing to unpack .../libssl3t64_3.5.7-1~deb13u3_amd64.deb ...
+#7 8.797 Unpacking libssl3t64:amd64 (3.5.7-1~deb13u3) over (3.5.7-1~deb13u2) ...
+
+[2026-11-11T15:31:30.904Z] #7 8.972 Setting up libssl3t64:amd64 (3.5.7-1~deb13u3) ...
+
+[2026-11-11T15:31:31.006Z] #7 9.074 Selecting previously unselected package libncursesw6:amd64.
+
+[2026-11-11T15:31:31.121Z] #7 9.074 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 4960 files and directories currently installed.)
+#7 9.077 Preparing to unpack .../00-libncursesw6_6.5+20250216-2_amd64.deb ...
+#7 9.082 Unpacking libncursesw6:amd64 (6.5+20250216-2) ...
+#7 9.190 Selecting previously unselected package libproc2-0:amd64.
+
+[2026-11-11T15:31:31.233Z] #7 9.191 Preparing to unpack .../01-libproc2-0_2%3a4.0.4-9_amd64.deb ...
+#7 9.194 Unpacking libproc2-0:amd64 (2:4.0.4-9) ...
+#7 9.302 Selecting previously unselected package procps.
+
+[2026-11-11T15:31:31.432Z] #7 9.303 Preparing to unpack .../02-procps_2%3a4.0.4-9_amd64.deb ...
+#7 9.366 Unpacking procps (2:4.0.4-9) ...
+#7 9.501 Selecting previously unselected package openssl.
+
+[2026-11-11T15:31:31.584Z] #7 9.502 Preparing to unpack .../03-openssl_3.5.7-1~deb13u3_amd64.deb ...
+#7 9.505 Unpacking openssl (3.5.7-1~deb13u3) ...
+#7 9.653 Selecting previously unselected package ca-certificates.
+
+[2026-11-11T15:31:31.706Z] #7 9.654 Preparing to unpack .../04-ca-certificates_20250419+deb13u1_all.deb ...
+#7 9.656 Unpacking ca-certificates (20250419+deb13u1) ...
+#7 9.774 Selecting previously unselected package perl-modules-5.40.
+
+[2026-11-11T15:31:31.861Z] #7 9.776 Preparing to unpack .../05-perl-modules-5.40_5.40.1-6+deb13u1_all.deb ...
+#7 9.779 Unpacking perl-modules-5.40 (5.40.1-6+deb13u1) ...
+
+[2026-11-11T15:31:31.978Z] #7 10.05 Selecting previously unselected package libgdbm6t64:amd64.
+
+[2026-11-11T15:31:32.088Z] #7 10.05 Preparing to unpack .../06-libgdbm6t64_1.24-2_amd64.deb ...
+#7 10.05 Unpacking libgdbm6t64:amd64 (1.24-2) ...
+#7 10.16 Selecting previously unselected package libgdbm-compat4t64:amd64.
+
+[2026-11-11T15:31:32.196Z] #7 10.16 Preparing to unpack .../07-libgdbm-compat4t64_1.24-2_amd64.deb ...
+#7 10.16 Unpacking libgdbm-compat4t64:amd64 (1.24-2) ...
+#7 10.26 Selecting previously unselected package libperl5.40:amd64.
+
+[2026-11-11T15:31:32.350Z] #7 10.27 Preparing to unpack .../08-libperl5.40_5.40.1-6+deb13u1_amd64.deb ...
+#7 10.27 Unpacking libperl5.40:amd64 (5.40.1-6+deb13u1) ...
+
+[2026-11-11T15:31:32.479Z] #7 10.55 Selecting previously unselected package perl.
+
+[2026-11-11T15:31:32.601Z] #7 10.55 Preparing to unpack .../09-perl_5.40.1-6+deb13u1_amd64.deb ...
+#7 10.55 Unpacking perl (5.40.1-6+deb13u1) ...
+#7 10.67 Selecting previously unselected package libbrotli1:amd64.
+
+[2026-11-11T15:31:32.721Z] #7 10.67 Preparing to unpack .../10-libbrotli1_1.1.0-2+deb13u1_amd64.deb ...
+#7 10.67 Unpacking libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#7 10.79 Selecting previously unselected package libkrb5support0:amd64.
+
+[2026-11-11T15:31:32.832Z] #7 10.79 Preparing to unpack .../11-libkrb5support0_1.21.3-5+deb13u1_amd64.deb ...
+#7 10.79 Unpacking libkrb5support0:amd64 (1.21.3-5+deb13u1) ...
+#7 10.90 Selecting previously unselected package libcom-err2:amd64.
+
+[2026-11-11T15:31:32.949Z] #7 10.90 Preparing to unpack .../12-libcom-err2_1.47.2-3+b12_amd64.deb ...
+#7 10.90 Unpacking libcom-err2:amd64 (1.47.2-3+b12) ...
+#7 11.02 Selecting previously unselected package libk5crypto3:amd64.
+
+[2026-11-11T15:31:33.063Z] #7 11.02 Preparing to unpack .../13-libk5crypto3_1.21.3-5+deb13u1_amd64.deb ...
+#7 11.02 Unpacking libk5crypto3:amd64 (1.21.3-5+deb13u1) ...
+#7 11.13 Selecting previously unselected package libkeyutils1:amd64.
+
+[2026-11-11T15:31:33.171Z] #7 11.13 Preparing to unpack .../14-libkeyutils1_1.6.3-6_amd64.deb ...
+#7 11.13 Unpacking libkeyutils1:amd64 (1.6.3-6) ...
+#7 11.24 Selecting previously unselected package libkrb5-3:amd64.
+
+[2026-11-11T15:31:33.296Z] #7 11.24 Preparing to unpack .../15-libkrb5-3_1.21.3-5+deb13u1_amd64.deb ...
+#7 11.24 Unpacking libkrb5-3:amd64 (1.21.3-5+deb13u1) ...
+#7 11.36 Selecting previously unselected package libgssapi-krb5-2:amd64.
+
+[2026-11-11T15:31:33.409Z] #7 11.37 Preparing to unpack .../16-libgssapi-krb5-2_1.21.3-5+deb13u1_amd64.deb ...
+#7 11.37 Unpacking libgssapi-krb5-2:amd64 (1.21.3-5+deb13u1) ...
+#7 11.48 Selecting previously unselected package libunistring5:amd64.
+
+[2026-11-11T15:31:33.539Z] #7 11.48 Preparing to unpack .../17-libunistring5_1.3-2_amd64.deb ...
+#7 11.48 Unpacking libunistring5:amd64 (1.3-2) ...
+#7 11.61 Selecting previously unselected package libidn2-0:amd64.
+
+[2026-11-11T15:31:33.644Z] #7 11.61 Preparing to unpack .../18-libidn2-0_2.3.8-2_amd64.deb ...
+#7 11.61 Unpacking libidn2-0:amd64 (2.3.8-2) ...
+#7 11.71 Selecting previously unselected package libsasl2-modules-db:amd64.
+
+[2026-11-11T15:31:33.751Z] #7 11.71 Preparing to unpack .../19-libsasl2-modules-db_2.1.28+dfsg1-9_amd64.deb ...
+#7 11.72 Unpacking libsasl2-modules-db:amd64 (2.1.28+dfsg1-9) ...
+#7 11.82 Selecting previously unselected package libsasl2-2:amd64.
+
+[2026-11-11T15:31:33.867Z] #7 11.82 Preparing to unpack .../20-libsasl2-2_2.1.28+dfsg1-9_amd64.deb ...
+#7 11.82 Unpacking libsasl2-2:amd64 (2.1.28+dfsg1-9) ...
+#7 11.93 Selecting previously unselected package libldap2:amd64.
+#7 11.93 Preparing to unpack .../21-libldap2_2.6.10+dfsg-1_amd64.deb ...
+
+[2026-11-11T15:31:34.003Z] #7 11.94 Unpacking libldap2:amd64 (2.6.10+dfsg-1) ...
+#7 12.07 Selecting previously unselected package libnghttp2-14:amd64.
+
+[2026-11-11T15:31:34.127Z] #7 12.07 Preparing to unpack .../22-libnghttp2-14_1.64.0-1.1+deb13u1_amd64.deb ...
+#7 12.08 Unpacking libnghttp2-14:amd64 (1.64.0-1.1+deb13u1) ...
+[2026-11-11T15:31:34.127Z] 
+#7 12.19 Selecting previously unselected package libnghttp3-9:amd64.
+
+[2026-11-11T15:31:34.255Z] #7 12.20 Preparing to unpack .../23-libnghttp3-9_1.8.0-1_amd64.deb ...
+#7 12.20 Unpacking libnghttp3-9:amd64 (1.8.0-1) ...
+#7 12.32 Selecting previously unselected package libpsl5t64:amd64.
+
+[2026-11-11T15:31:34.385Z] #7 12.33 Preparing to unpack .../24-libpsl5t64_0.21.2-1.1+b1_amd64.deb ...
+#7 12.33 Unpacking libpsl5t64:amd64 (0.21.2-1.1+b1) ...
+#7 12.45 Selecting previously unselected package libffi8:amd64.
+
+[2026-11-11T15:31:34.503Z] #7 12.46 Preparing to unpack .../25-libffi8_3.4.8-2_amd64.deb ...
+#7 12.46 Unpacking libffi8:amd64 (3.4.8-2) ...
+#7 12.57 Selecting previously unselected package libp11-kit0:amd64.
+#7 12.57 Preparing to unpack .../26-libp11-kit0_0.25.5-3_amd64.deb ...
+
+[2026-11-11T15:31:34.635Z] #7 12.57 Unpacking libp11-kit0:amd64 (0.25.5-3) ...
+#7 12.70 Selecting previously unselected package libtasn1-6:amd64.
+
+[2026-11-11T15:31:34.743Z] #7 12.70 Preparing to unpack .../27-libtasn1-6_4.20.0-2+deb13u1_amd64.deb ...
+[2026-11-11T15:31:34.743Z] 
+
+[2026-11-11T15:31:34.743Z] #7 12.71 Unpacking libtasn1-6:amd64 (4.20.0-2+deb13u1) ...
+[2026-11-11T15:31:34.744Z] 
+
+[2026-11-11T15:31:34.744Z] #7 12.81 Selecting previously unselected package libgnutls30t64:amd64.
+
+[2026-11-11T15:31:34.889Z] #7 12.81 Preparing to unpack .../28-libgnutls30t64_3.8.9-3+deb13u4_amd64.deb ...
+[2026-11-11T15:31:34.889Z] 
+#7 12.82 Unpacking libgnutls30t64:amd64 (3.8.9-3+deb13u4) ...
+#7 12.96 Selecting previously unselected package librtmp1:amd64.
+
+[2026-11-11T15:31:34.996Z] #7 12.96 Preparing to unpack .../29-librtmp1_2.4+20151223.gitfa8646d.1-2+b5_amd64.deb ...
+#7 12.96 Unpacking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b5) ...
+#7 13.06 Selecting previously unselected package libssh2-1t64:amd64.
+
+[2026-11-11T15:31:35.110Z] #7 13.07 Preparing to unpack .../30-libssh2-1t64_1.11.1-1+deb13u2_amd64.deb ...
+#7 13.07 Unpacking libssh2-1t64:amd64 (1.11.1-1+deb13u2) ...
+#7 13.18 Selecting previously unselected package libcurl4t64:amd64.
+
+[2026-11-11T15:31:35.229Z] #7 13.18 Preparing to unpack .../31-libcurl4t64_8.14.1-2+deb13u7_amd64.deb ...
+#7 13.18 Unpacking libcurl4t64:amd64 (8.14.1-2+deb13u7) ...
+#7 13.30 Selecting previously unselected package curl.
+
+[2026-11-11T15:31:35.345Z] #7 13.30 Preparing to unpack .../32-curl_8.14.1-2+deb13u7_amd64.deb ...
+#7 13.30 Unpacking curl (8.14.1-2+deb13u7) ...
+#7 13.41 Selecting previously unselected package libngtcp2-16:amd64.
+
+[2026-11-11T15:31:35.457Z] #7 13.41 Preparing to unpack .../33-libngtcp2-16_1.11.0-1+deb13u1_amd64.deb ...
+#7 13.42 Unpacking libngtcp2-16:amd64 (1.11.0-1+deb13u1) ...
+#7 13.53 Selecting previously unselected package libngtcp2-crypto-gnutls8:amd64.
+
+[2026-11-11T15:31:35.564Z] #7 13.53 Preparing to unpack .../34-libngtcp2-crypto-gnutls8_1.11.0-1+deb13u1_amd64.deb ...
+#7 13.53 Unpacking libngtcp2-crypto-gnutls8:amd64 (1.11.0-1+deb13u1) ...
+#7 13.63 Selecting previously unselected package libcurl3t64-gnutls:amd64.
+
+[2026-11-11T15:31:35.679Z] #7 13.63 Preparing to unpack .../35-libcurl3t64-gnutls_8.14.1-2+deb13u7_amd64.deb ...
+#7 13.64 Unpacking libcurl3t64-gnutls:amd64 (8.14.1-2+deb13u7) ...
+#7 13.75 Selecting previously unselected package liberror-perl.
+#7 13.75 Preparing to unpack .../36-liberror-perl_0.17030-1_all.deb ...
+
+[2026-11-11T15:31:35.779Z] #7 13.75 Unpacking liberror-perl (0.17030-1) ...
+#7 13.85 Selecting previously unselected package git-man.
+#7 13.85 Preparing to unpack .../37-git-man_1%3a2.47.3-0+deb13u1_all.deb ...
+
+[2026-11-11T15:31:35.923Z] #7 13.85 Unpacking git-man (1:2.47.3-0+deb13u1) ...
+#7 13.99 Selecting previously unselected package git.
+
+[2026-11-11T15:31:36.138Z] #7 13.99 Preparing to unpack .../38-git_1%3a2.47.3-0+deb13u1_amd64.deb ...
+#7 14.06 Unpacking git (1:2.47.3-0+deb13u1) ...
+
+[2026-11-11T15:31:36.306Z] #7 14.37 Selecting previously unselected package libevent-core-2.1-7t64:amd64.
+
+[2026-11-11T15:31:36.419Z] #7 14.38 Preparing to unpack .../39-libevent-core-2.1-7t64_2.1.13-stable-1~deb13u1_amd64.deb ...
+#7 14.38 Unpacking libevent-core-2.1-7t64:amd64 (2.1.13-stable-1~deb13u1) ...
+#7 14.49 Selecting previously unselected package libjemalloc2:amd64.
+
+[2026-11-11T15:31:36.534Z] #7 14.49 Preparing to unpack .../40-libjemalloc2_5.3.0-3_amd64.deb ...
+#7 14.49 Unpacking libjemalloc2:amd64 (5.3.0-3) ...
+#7 14.60 Selecting previously unselected package tmux.
+
+[2026-11-11T15:31:36.654Z] #7 14.60 Preparing to unpack .../41-tmux_3.5a-3_amd64.deb ...
+#7 14.61 Unpacking tmux (3.5a-3) ...
+#7 14.72 Selecting previously unselected package unzip.
+
+[2026-11-11T15:31:36.756Z] #7 14.72 Preparing to unpack .../42-unzip_6.0-29+deb13u1_amd64.deb ...
+#7 14.73 Unpacking unzip (6.0-29+deb13u1) ...
+#7 14.81 Setting up libexpat1:amd64 (2.9.0-1~deb13u1) ...
+#7 14.82 Setting up libkeyutils1:amd64 (1.6.3-6) ...
+
+[2026-11-11T15:31:36.997Z] #7 14.83 Setting up libgdbm6t64:amd64 (1.24-2) ...
+#7 14.84 Setting up libgdbm-compat4t64:amd64 (1.24-2) ...
+#7 14.85 Setting up unzip (6.0-29+deb13u1) ...
+#7 14.85 Setting up libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#7 14.86 Setting up libnghttp2-14:amd64 (1.64.0-1.1+deb13u1) ...
+#7 14.87 Setting up libcom-err2:amd64 (1.47.2-3+b12) ...
+#7 14.87 Setting up libjemalloc2:amd64 (5.3.0-3) ...
+#7 14.87 Setting up libkrb5support0:amd64 (1.21.3-5+deb13u1) ...
+#7 14.88 Setting up libsasl2-modules-db:amd64 (2.1.28+dfsg1-9) ...
+#7 14.88 Setting up libproc2-0:amd64 (2:4.0.4-9) ...
+#7 14.89 Setting up libunistring5:amd64 (1.3-2) ...
+#7 14.89 Setting up libncursesw6:amd64 (6.5+20250216-2) ...
+#7 14.89 Setting up libk5crypto3:amd64 (1.21.3-5+deb13u1) ...
+#7 14.90 Setting up libsasl2-2:amd64 (2.1.28+dfsg1-9) ...
+#7 14.90 Setting up libnghttp3-9:amd64 (1.8.0-1) ...
+#7 14.90 Setting up libffi8:amd64 (3.4.8-2) ...
+#7 14.91 Setting up perl-modules-5.40 (5.40.1-6+deb13u1) ...
+#7 14.91 Setting up procps (2:4.0.4-9) ...
+
+[2026-11-11T15:31:36.998Z] #7 15.07 Setting up libtasn1-6:amd64 (4.20.0-2+deb13u1) ...
+
+[2026-11-11T15:31:37.250Z] #7 15.08 Setting up git-man (1:2.47.3-0+deb13u1) ...
+#7 15.08 Setting up libngtcp2-16:amd64 (1.11.0-1+deb13u1) ...
+#7 15.09 Setting up libkrb5-3:amd64 (1.21.3-5+deb13u1) ...
+#7 15.10 Setting up libevent-core-2.1-7t64:amd64 (2.1.13-stable-1~deb13u1) ...
+#7 15.10 Setting up libssh2-1t64:amd64 (1.11.1-1+deb13u2) ...
+#7 15.11 Setting up openssl (3.5.7-1~deb13u3) ...
+#7 15.13 Setting up tmux (3.5a-3) ...
+#7 15.15 Setting up libldap2:amd64 (2.6.10+dfsg-1) ...
+#7 15.15 Setting up libidn2-0:amd64 (2.3.8-2) ...
+#7 15.16 Setting up libperl5.40:amd64 (5.40.1-6+deb13u1) ...
+#7 15.17 Setting up ca-certificates (20250419+deb13u1) ...
+
+[2026-11-11T15:31:37.373Z] #7 15.44 debconf: unable to initialize frontend: Dialog
+#7 15.44 debconf: (TERM is not set, so the dialog frontend is not usable.)
+
+[2026-11-11T15:31:37.478Z] #7 15.44 debconf: falling back to frontend: Readline
+[2026-11-11T15:31:37.479Z] 
+
+[2026-11-11T15:31:37.479Z] #7 15.50 debconf: unable to initialize frontend: Readline
+[2026-11-11T15:31:37.479Z] 
+
+[2026-11-11T15:31:37.479Z] #7 15.50 debconf: (This frontend requires a controlling tty.)
+[2026-11-11T15:31:37.479Z] 
+
+[2026-11-11T15:31:37.479Z] #7 15.50 debconf: falling back to frontend: Teletype
+[2026-11-11T15:31:37.479Z] 
+
+[2026-11-11T15:31:37.479Z] #7 15.55 debconf: unable to initialize frontend: Teletype
+[2026-11-11T15:31:37.479Z] 
+
+[2026-11-11T15:31:37.479Z] #7 15.55 debconf: (This frontend requires a controlling tty.)
+[2026-11-11T15:31:37.479Z] 
+
+[2026-11-11T15:31:37.479Z] #7 15.55 debconf: falling back to frontend: Noninteractive
+[2026-11-11T15:31:37.479Z] 
+
+[2026-11-11T15:31:42.635Z] #7 20.70 Updating certificates in /etc/ssl/certs...
+
+[2026-11-11T15:31:51.072Z] #7 29.14 148 added, 0 removed; done.
+
+[2026-11-11T15:31:51.217Z] #7 29.22 Setting up perl (5.40.1-6+deb13u1) ...
+#7 29.29 Setting up libp11-kit0:amd64 (0.25.5-3) ...
+
+[2026-11-11T15:31:51.367Z] #7 29.29 Setting up libgssapi-krb5-2:amd64 (1.21.3-5+deb13u1) ...
+#7 29.32 Setting up libgnutls30t64:amd64 (3.8.9-3+deb13u4) ...
+#7 29.33 Setting up libpsl5t64:amd64 (0.21.2-1.1+b1) ...
+#7 29.33 Setting up liberror-perl (0.17030-1) ...
+#7 29.34 Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b5) ...
+#7 29.35 Setting up libngtcp2-crypto-gnutls8:amd64 (1.11.0-1+deb13u1) ...
+#7 29.35 Setting up libcurl4t64:amd64 (8.14.1-2+deb13u7) ...
+#7 29.36 Setting up libcurl3t64-gnutls:amd64 (8.14.1-2+deb13u7) ...
+#7 29.37 Setting up git (1:2.47.3-0+deb13u1) ...
+#7 29.44 Setting up curl (8.14.1-2+deb13u7) ...
+
+[2026-11-11T15:31:51.527Z] #7 29.45 Processing triggers for debianutils (5.23.2) ...
+
+[2026-11-11T15:31:51.857Z] #7 29.93 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+
+[2026-11-11T15:31:52.105Z] #7 29.97 Processing triggers for ca-certificates (20250419+deb13u1) ...
+#7 30.02 Updating certificates in /etc/ssl/certs...
+
+[2026-11-11T15:31:58.849Z] #7 36.92 0 added, 0 removed; done.
+
+[2026-11-11T15:31:59.015Z] #7 36.92 Running hooks in /etc/ca-certificates/update.d...
+#7 36.93 done.
+
+[2026-11-11T15:31:59.043Z] #7 DONE 37.1s
+
+[2026-11-11T15:31:59.269Z] 
+#10 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#10 DONE 0.1s
+
+#11 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+
+[2026-11-11T15:32:00.399Z] #11 1.281 /tmp/tmp.B4YeloxCTo/yazi.zip: OK
+[2026-11-11T15:32:00.400Z] 
+
+[2026-11-11T15:32:00.823Z] #11 DONE 1.7s
+
+[2026-11-11T15:32:01.063Z] 
+#12 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#12 DONE 0.1s
+
+#13 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+
+[2026-11-11T15:32:01.247Z] #13 ...
+
+#14 [dev_containers_target_stage 1/4] RUN mkdir -p /tmp/dev-container-features
+#14 DONE 0.4s
+
+[2026-11-11T15:32:01.350Z] 
+#13 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#13 DONE 0.4s
+
+[2026-11-11T15:32:01.578Z] 
+#15 [dev_containers_target_stage 2/4] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#15 DONE 0.1s
+
+#16 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+
+[2026-11-11T15:32:01.828Z] #16 DONE 0.4s
+
+[2026-11-11T15:32:01.981Z] 
+#17 [dev_containers_target_stage 4/4] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=claude_0,target=/tmp/build-features-src/claude_0     cp -ar /tmp/build-features-src/claude_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/claude_0  && cd /tmp/dev-container-features/claude_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/claude_0
+
+[2026-11-11T15:32:02.364Z] #17 0.534 ===========================================================================
+#17 0.534 Feature       : claude
+
+[2026-11-11T15:32:02.515Z] #17 0.535 Description   : Installs claude (aibox catalog ID ai/claude).
+#17 0.535 Id            : localhost:5000/aibox-features/ai/claude
+#17 0.535 Version       : 1.0.0
+#17 0.535 Documentation : https://code.claude.com/docs/en/setup#install-with-linux-package-managers
+#17 0.535 Options       :
+#17 0.535     VERSION="2.1.308"
+#17 0.535 ===========================================================================
+
+[2026-11-11T15:32:09.775Z] #17 7.943 aibox-feature ai/claude: installed 2.1.308 for debian-13-amd64
+
+[2026-11-11T15:32:10.131Z] #17 DONE 8.3s
+
+[2026-11-11T15:32:10.287Z] 
+
+[2026-11-11T15:32:10.287Z] #18 exporting to image
+#18 exporting layers
+
+[2026-11-11T15:32:12.087Z] #18 exporting layers 2.0s done
+
+[2026-11-11T15:32:12.299Z] #18 preparing layers for inline cache done
+
+[2026-11-11T15:32:12.299Z] #18 writing image sha256:05d93f786c2ad3cc8021b5ae34b7069196192ddf7a1bb9b1a1d1c3542c31c928 0.0s done
+#18 naming to docker.io/library/vsc-aibox-v1-05-20261111t152639-0002-839c4e6e22a42c3c5c44abe28c556097a8f9561c75f2522939a7906f8d588860 done
+#18 DONE 2.0s
+
+[2026-11-11T15:32:16.358Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0002,target=/workspaces/aibox-v1-05-20261111t152639-0002 -l aibox.v1-05.run=20261111t152639-0002 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261111t152639-0002-839c4e6e22a42c3c5c44abe28c556097a8f9561c75f2522939a7906f8d588860-uid -c echo Container started
+[2026-11-11T15:32:17.243Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0002 --id-label aibox.v1-05.run=20261111t152639-0002 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 claude --version
+probe 1 sh -c 'command -v "$1"' sh claude
+
+exit 0 (3.4s)
+--- stdout
+@@aibox-v1-05-probe 0 0 Mi4xLjMwOCAoQ2xhdWRlIENvZGUp
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vY2xhdWRl
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root 8bca6aa6c17b6feed2c5719ae493ca9ca948382aca54d62c8e9451bbd9590783 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 claude --version
+probe 1 sh -c 'command -v "$1"' sh claude
+
+exit 0 (0.6s)
+--- stdout
+@@aibox-v1-05-probe 0 0 Mi4xLjMwOCAoQ2xhdWRlIENvZGUp
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vY2xhdWRl
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v 8bca6aa6c17b
+exit 0 (0.5s)
+--- stdout
+8bca6aa6c17b
+
+--- stderr
+
+

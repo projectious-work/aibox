@@ -1,0 +1,7 @@
+
+==> Creating aibox-v1-05-amd64-20261114t155922z
+[-32098] create 'aibox-v1-05-amd64-20261114t155922z': make rootfs: fetch index: get index: Get "https://cdn-images.orbstack.dev/streams/v1/images.json": unexpected EOF
+
+error: step "Creating aibox-v1-05-amd64-20261114t155922z" failed (exit 1) at line 123: orb create --arch amd64 debian:trixie "$machine"
+Full log: /Users/bernhardgerlach/2_Development/github/projectious/aibox/amd64-evidence/v1-05/20261114T155920Z/orbstack-amd64-20261114T155922Z.log
+Rerun with --keep-machine to inspect it with: orb -m aibox-v1-05-amd64-20261114t155922z

@@ -1,0 +1,385 @@
+{
+  "key": "b7956101ef14",
+  "fixture": "baseline",
+  "selection": {
+    "preview/archive/mupdf": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0081 --id-label aibox.v1-05.run=20261114t170944-0081 --log-format text
+exit 0 (25.4s)
+--- stdout
+{"outcome":"success","containerId":"d29037bf8c1475018684b3078aa8994c01a4579897f728bbb55da88f39bdbcf7","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t170944-0081","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T17:43:11.727Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T17:43:13.656Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/preview/archive/mupdf:1'...
+[2026-11-14T17:43:13.659Z] Sending as plain HTTP request
+[2026-11-14T17:43:13.725Z] Sending as plain HTTP request
+[2026-11-14T17:43:13.739Z] Files to omit: ''
+[2026-11-14T17:43:13.766Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794678193650/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t170944-0081-a9a5c7f56fd44a66f6166a2f9784b36496bfe4a526251f8331321f6e7ab1a253 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794678193650 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0081/.devcontainer
+[2026-11-14T17:43:15.057Z] #0 building with "default" instance using docker driver
+
+#1 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+
+[2026-11-14T17:43:15.058Z] #1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile-with-features
+#2 transferring dockerfile: 3.08kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#3 DONE 0.0s
+
+#4 [context dev_containers_feature_content_source] load .dockerignore
+#4 transferring dev_containers_feature_content_source: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+[2026-11-14T17:43:15.292Z] 
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 17.70kB done
+#6 DONE 0.0s
+
+[2026-11-14T17:43:15.292Z] 
+#7 [internal] load build context
+#7 transferring context: 38B done
+#7 DONE 0.0s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 101B done
+#8 DONE 0.1s
+
+#9 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#9 CACHED
+
+#10 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#10 CACHED
+
+#11 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#11 CACHED
+
+#12 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#12 CACHED
+
+#13 [dev_containers_target_stage 2/4] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#13 CACHED
+
+#14 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#14 CACHED
+
+#15 [dev_containers_target_stage 1/4] RUN mkdir -p /tmp/dev-container-features
+#15 CACHED
+
+#16 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#16 CACHED
+
+#17 [dev_containers_target_stage 4/4] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=mupdf_0,target=/tmp/build-features-src/mupdf_0     cp -ar /tmp/build-features-src/mupdf_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/mupdf_0  && cd /tmp/dev-container-features/mupdf_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/mupdf_0
+
+[2026-11-14T17:43:15.709Z] #17 0.575 ===========================================================================
+
+[2026-11-14T17:43:15.859Z] #17 0.575 Feature       : mupdf
+[2026-11-14T17:43:15.861Z] 
+#17 0.575 Description   : Installs mupdf (aibox catalog ID preview/archive/mupdf).
+#17 0.575 Id            : localhost:5000/aibox-features/preview/archive/mupdf
+#17 0.575 Version       : 1.0.0
+#17 0.575 Documentation : https://packages.debian.org/trixie/mupdf-tools
+#17 0.575 Options       :
+#17 0.575 
+#17 0.576 ===========================================================================
+
+[2026-11-14T17:43:16.291Z] #17 1.158 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie InRelease [140 kB]
+
+[2026-11-14T17:43:16.495Z] #17 1.201 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates InRelease [47.3 kB]
+#17 1.246 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security InRelease [43.4 kB]
+#17 1.362 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 Packages [9678 kB]
+
+[2026-11-14T17:43:16.815Z] #17 1.680 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates/main amd64 Packages [720 B]
+
+[2026-11-14T17:43:16.981Z] #17 1.698 Get:6 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 Packages [270 kB]
+
+[2026-11-14T17:43:17.731Z] #17 2.598 Fetched 10.2 MB in 2s (6429 kB/s)
+#17 2.598 Reading package lists...
+[2026-11-14T17:43:18.403Z] 
+
+[2026-11-14T17:43:20.710Z] #17 5.576 Reading package lists...
+[2026-11-14T17:43:21.512Z] 
+
+[2026-11-14T17:43:21.702Z] #17 6.418 Building dependency tree...
+[2026-11-14T17:43:21.796Z] 
+
+[2026-11-14T17:43:21.948Z] #17 6.664 Reading state information...
+[2026-11-14T17:43:21.950Z] 
+
+[2026-11-14T17:43:22.438Z] #17 7.304 The following additional packages will be installed:
+#17 7.305   libatomic1 libfreetype6 libglib2.0-0t64 libgraphite2-3 libgumbo3
+
+[2026-11-14T17:43:22.544Z] #17 7.305   libharfbuzz0b libjbig2dec0 libjpeg62-turbo libmujs3 libmupdf25.1
+#17 7.306   libopenjp2-7 libpng16-16t64
+#17 7.308 Suggested packages:
+#17 7.308   low-memory-monitor
+#17 7.308 Recommended packages:
+#17 7.308   libglib2.0-data shared-mime-info xdg-user-dirs
+#17 7.409 The following NEW packages will be installed:
+#17 7.409   libatomic1 libfreetype6 libglib2.0-0t64 libgraphite2-3 libgumbo3
+#17 7.409   libharfbuzz0b libjbig2dec0 libjpeg62-turbo libmujs3 libmupdf25.1
+
+[2026-11-14T17:43:22.695Z] #17 7.410   libopenjp2-7 libpng16-16t64 mupdf-tools
+
+[2026-11-14T17:43:22.978Z] #17 7.844 0 upgraded, 13 newly installed, 0 to remove and 3 not upgraded.
+#17 7.844 Need to get 34.3 MB of archives.
+#17 7.844 After this operation, 84.4 MB of additional disk space will be used.
+#17 7.844 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libatomic1 amd64 14.2.0-19 [9308 B]
+
+[2026-11-14T17:43:23.103Z] #17 7.849 Get:2 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libpng16-16t64 amd64 1.6.48-1+deb13u6 [283 kB]
+#17 7.849 Get:3 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libfreetype6 amd64 2.13.3+dfsg-1+deb13u1 [452 kB]
+#17 7.860 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libglib2.0-0t64 amd64 2.84.4-3~deb13u5 [1521 kB]
+#17 7.901 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgraphite2-3 amd64 1.3.14-2+deb13u1 [75.2 kB]
+#17 7.903 Get:6 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgumbo3 amd64 0.13.0+dfsg-2 [111 kB]
+#17 7.905 Get:7 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libharfbuzz0b amd64 10.2.0-1+deb13u1 [479 kB]
+#17 7.907 Get:8 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libjbig2dec0 amd64 0.20-1+deb13u1 [64.9 kB]
+#17 7.907 Get:9 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libjpeg62-turbo amd64 1:2.1.5-4 [168 kB]
+#17 7.930 Get:10 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libmujs3 amd64 1.3.6-1 [125 kB]
+#17 7.935 Get:11 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libopenjp2-7 amd64 2.5.3-2.1~deb13u2 [205 kB]
+#17 7.968 Get:12 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libmupdf25.1 amd64 1.25.1+ds1-6+deb13u1 [30.7 MB]
+
+[2026-11-14T17:43:23.650Z] #17 8.517 Get:13 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 mupdf-tools amd64 1.25.1+ds1-6+deb13u1 [188 kB]
+
+[2026-11-14T17:43:24.955Z] #17 9.822 Fetched 34.3 MB in 1s (32.0 MB/s)
+[2026-11-14T17:43:24.956Z] 
+
+[2026-11-14T17:43:25.061Z] #17 9.928 Selecting previously unselected package libatomic1:amd64.
+[2026-11-14T17:43:25.062Z] 
+#17 9.928 (Reading database ... 
+[2026-11-14T17:43:25.225Z] 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9325 files and directories currently installed.)
+#17 9.941 Preparing to unpack .../00-libatomic1_14.2.0-19_amd64.deb ...
+
+[2026-11-14T17:43:25.527Z] #17 10.39 Unpacking libatomic1:amd64 (14.2.0-19) ...
+
+[2026-11-14T17:43:25.732Z] #17 10.60 Selecting previously unselected package libpng16-16t64:amd64.
+
+[2026-11-14T17:43:25.889Z] #17 10.60 Preparing to unpack .../01-libpng16-16t64_1.6.48-1+deb13u6_amd64.deb ...
+#17 10.61 Unpacking libpng16-16t64:amd64 (1.6.48-1+deb13u6) ...
+
+[2026-11-14T17:43:25.901Z] #17 10.77 Selecting previously unselected package libfreetype6:amd64.
+
+[2026-11-14T17:43:26.061Z] #17 10.77 Preparing to unpack .../02-libfreetype6_2.13.3+dfsg-1+deb13u1_amd64.deb ...
+[2026-11-14T17:43:26.061Z] 
+#17 10.78 Unpacking libfreetype6:amd64 (2.13.3+dfsg-1+deb13u1) ...
+
+[2026-11-14T17:43:26.075Z] #17 10.94 Selecting previously unselected package libglib2.0-0t64:amd64.
+
+[2026-11-14T17:43:26.178Z] #17 10.94 Preparing to unpack .../03-libglib2.0-0t64_2.84.4-3~deb13u5_amd64.deb ...
+#17 11.04 Unpacking libglib2.0-0t64:amd64 (2.84.4-3~deb13u5) ...
+
+[2026-11-14T17:43:26.392Z] #17 11.26 Selecting previously unselected package libgraphite2-3:amd64.
+
+[2026-11-14T17:43:26.533Z] #17 11.26 Preparing to unpack .../04-libgraphite2-3_1.3.14-2+deb13u1_amd64.deb ...
+[2026-11-14T17:43:26.533Z] 
+#17 11.26 Unpacking libgraphite2-3:amd64 (1.3.14-2+deb13u1) ...
+#17 11.40 Selecting previously unselected package libgumbo3:amd64.
+#17 11.40 Preparing to unpack .../05-libgumbo3_0.13.0+dfsg-2_amd64.deb ...
+
+[2026-11-14T17:43:26.689Z] #17 11.41 Unpacking libgumbo3:amd64 (0.13.0+dfsg-2) ...
+
+[2026-11-14T17:43:26.704Z] #17 11.57 Selecting previously unselected package libharfbuzz0b:amd64.
+
+[2026-11-14T17:43:26.848Z] #17 11.57 Preparing to unpack .../06-libharfbuzz0b_10.2.0-1+deb13u1_amd64.deb ...
+#17 11.58 Unpacking libharfbuzz0b:amd64 (10.2.0-1+deb13u1) ...
+#17 11.72 Selecting previously unselected package libjbig2dec0:amd64.
+
+[2026-11-14T17:43:26.976Z] #17 11.72 Preparing to unpack .../07-libjbig2dec0_0.20-1+deb13u1_amd64.deb ...
+#17 11.72 Unpacking libjbig2dec0:amd64 (0.20-1+deb13u1) ...
+#17 11.84 Selecting previously unselected package libjpeg62-turbo:amd64.
+
+[2026-11-14T17:43:27.102Z] #17 11.84 Preparing to unpack .../08-libjpeg62-turbo_1%3a2.1.5-4_amd64.deb ...
+#17 11.85 Unpacking libjpeg62-turbo:amd64 (1:2.1.5-4) ...
+#17 11.97 Selecting previously unselected package libmujs3:amd64.
+
+[2026-11-14T17:43:27.230Z] #17 11.97 Preparing to unpack .../09-libmujs3_1.3.6-1_amd64.deb ...
+#17 11.97 Unpacking libmujs3:amd64 (1.3.6-1) ...
+#17 12.10 Selecting previously unselected package libopenjp2-7:amd64.
+
+[2026-11-14T17:43:27.376Z] #17 12.10 Preparing to unpack .../10-libopenjp2-7_2.5.3-2.1~deb13u2_amd64.deb ...
+#17 12.10 Unpacking libopenjp2-7:amd64 (2.5.3-2.1~deb13u2) ...
+#17 12.24 Selecting previously unselected package libmupdf25.1.
+
+[2026-11-14T17:43:27.530Z] #17 12.24 Preparing to unpack .../11-libmupdf25.1_1.25.1+ds1-6+deb13u1_amd64.deb ...
+#17 12.25 Unpacking libmupdf25.1 (1.25.1+ds1-6+deb13u1) ...
+
+[2026-11-14T17:43:28.331Z] #17 13.20 Selecting previously unselected package mupdf-tools.
+
+[2026-11-14T17:43:28.451Z] #17 13.20 Preparing to unpack .../12-mupdf-tools_1.25.1+ds1-6+deb13u1_amd64.deb ...
+#17 13.20 Unpacking mupdf-tools (1.25.1+ds1-6+deb13u1) ...
+#17 13.32 Setting up libgraphite2-3:amd64 (1.3.14-2+deb13u1) ...
+
+[2026-11-14T17:43:28.576Z] #17 13.33 Setting up libmujs3:amd64 (1.3.6-1) ...
+[2026-11-14T17:43:28.576Z] 
+
+[2026-11-14T17:43:28.576Z] #17 13.34 Setting up libjpeg62-turbo:amd64 (1:2.1.5-4) ...
+[2026-11-14T17:43:28.576Z] 
+
+[2026-11-14T17:43:28.576Z] #17 13.35 Setting up libjbig2dec0:amd64 (0.20-1+deb13u1) ...
+[2026-11-14T17:43:28.576Z] 
+#17 13.36 Setting up libpng16-16t64:amd64 (1.6.48-1+deb13u6) ...
+#17 13.37 Setting up libgumbo3:amd64 (0.13.0+dfsg-2) ...
+#17 13.38 Setting up libatomic1:amd64 (14.2.0-19) ...
+#17 13.39 Setting up libopenjp2-7:amd64 (2.5.3-2.1~deb13u2) ...
+#17 13.40 Setting up libglib2.0-0t64:amd64 (2.84.4-3~deb13u5) ...
+#17 13.44 No schema files found: doing nothing.
+
+[2026-11-14T17:43:28.788Z] #17 13.47 Setting up libfreetype6:amd64 (2.13.3+dfsg-1+deb13u1) ...
+#17 13.48 Setting up libharfbuzz0b:amd64 (10.2.0-1+deb13u1) ...
+#17 13.49 Setting up libmupdf25.1 (1.25.1+ds1-6+deb13u1) ...
+#17 13.50 Setting up mupdf-tools (1.25.1+ds1-6+deb13u1) ...
+#17 13.50 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+
+[2026-11-14T17:43:28.808Z] #17 13.68 aibox-feature preview/archive/mupdf: installed version from catalog for debian-13-amd64
+
+[2026-11-14T17:43:29.806Z] #17 DONE 14.7s
+
+[2026-11-14T17:43:29.962Z] 
+#18 exporting to image
+#18 exporting layers
+
+[2026-11-14T17:43:30.392Z] #18 exporting layers 0.6s done
+#18 preparing layers for inline cache
+
+[2026-11-14T17:43:30.538Z] #18 preparing layers for inline cache 0.0s done
+#18 writing image sha256:9a24fed300e41e3c8eff843ecdb9fffad8fc3198063f147e01fd374958597d06 done
+#18 naming to docker.io/library/vsc-aibox-v1-05-20261114t170944-0081-a9a5c7f56fd44a66f6166a2f9784b36496bfe4a526251f8331321f6e7ab1a253 done
+#18 DONE 0.6s
+
+[2026-11-14T17:43:34.000Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0081,target=/workspaces/aibox-v1-05-20261114t170944-0081 -l aibox.v1-05.run=20261114t170944-0081 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t170944-0081-a9a5c7f56fd44a66f6166a2f9784b36496bfe4a526251f8331321f6e7ab1a253-uid -c echo Container started
+[2026-11-14T17:43:35.207Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0081 --id-label aibox.v1-05.run=20261114t170944-0081 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 dpkg-query -W -f '${Version}' mupdf-tools
+probe 1 sh -c 'command -v "$1"' sh mutool
+probe 2 sh -c 'command -v "$1"' sh chafa
+probe 3 dpkg-query -W -f '${db:Status-Status}' chafa
+probe 4 sh -c 'command -v "$1"' sh rsvg-convert
+probe 5 dpkg-query -W -f '${db:Status-Status}' librsvg2-bin
+probe 6 sh -c 'command -v "$1"' sh pdftotext
+probe 7 dpkg-query -W -f '${db:Status-Status}' poppler-utils
+probe 8 sh -c 'command -v "$1"' sh timg
+probe 9 dpkg-query -W -f '${db:Status-Status}' timg
+probe 10 sh -c 'command -v "$1"' sh entr
+probe 11 dpkg-query -W -f '${db:Status-Status}' entr
+probe 12 sh -c 'command -v "$1"' sh 7z
+probe 13 sh -c 'command -v "$1"' sh 7za
+probe 14 sh -c 'command -v "$1"' sh 7zr
+probe 15 dpkg-query -W -f '${db:Status-Status}' 7zip
+probe 16 sh -c 'command -v "$1"' sh resvg
+
+exit 0 (4.6s)
+--- stdout
+@@aibox-v1-05-probe 0 0 MS4yNS4xK2RzMS02K2RlYjEzdTE=
+@@aibox-v1-05-probe 1 0 L3Vzci9iaW4vbXV0b29s
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgY2hhZmE=
+@@aibox-v1-05-probe 4 127 
+@@aibox-v1-05-probe 5 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgbGlicnN2ZzItYmlu
+@@aibox-v1-05-probe 6 127 
+@@aibox-v1-05-probe 7 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgcG9wcGxlci11dGlscw==
+@@aibox-v1-05-probe 8 127 
+@@aibox-v1-05-probe 9 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgdGltZw==
+@@aibox-v1-05-probe 10 127 
+@@aibox-v1-05-probe 11 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgZW50cg==
+@@aibox-v1-05-probe 12 127 
+@@aibox-v1-05-probe 13 127 
+@@aibox-v1-05-probe 14 127 
+@@aibox-v1-05-probe 15 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgN3ppcA==
+@@aibox-v1-05-probe 16 127 
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root d29037bf8c1475018684b3078aa8994c01a4579897f728bbb55da88f39bdbcf7 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 dpkg-query -W -f '${Version}' mupdf-tools
+probe 1 sh -c 'command -v "$1"' sh mutool
+probe 2 sh -c 'command -v "$1"' sh chafa
+probe 3 dpkg-query -W -f '${db:Status-Status}' chafa
+probe 4 sh -c 'command -v "$1"' sh rsvg-convert
+probe 5 dpkg-query -W -f '${db:Status-Status}' librsvg2-bin
+probe 6 sh -c 'command -v "$1"' sh pdftotext
+probe 7 dpkg-query -W -f '${db:Status-Status}' poppler-utils
+probe 8 sh -c 'command -v "$1"' sh timg
+probe 9 dpkg-query -W -f '${db:Status-Status}' timg
+probe 10 sh -c 'command -v "$1"' sh entr
+probe 11 dpkg-query -W -f '${db:Status-Status}' entr
+probe 12 sh -c 'command -v "$1"' sh 7z
+probe 13 sh -c 'command -v "$1"' sh 7za
+probe 14 sh -c 'command -v "$1"' sh 7zr
+probe 15 dpkg-query -W -f '${db:Status-Status}' 7zip
+probe 16 sh -c 'command -v "$1"' sh resvg
+
+exit 0 (1.3s)
+--- stdout
+@@aibox-v1-05-probe 0 0 MS4yNS4xK2RzMS02K2RlYjEzdTE=
+@@aibox-v1-05-probe 1 0 L3Vzci9iaW4vbXV0b29s
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgY2hhZmE=
+@@aibox-v1-05-probe 4 127 
+@@aibox-v1-05-probe 5 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgbGlicnN2ZzItYmlu
+@@aibox-v1-05-probe 6 127 
+@@aibox-v1-05-probe 7 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgcG9wcGxlci11dGlscw==
+@@aibox-v1-05-probe 8 127 
+@@aibox-v1-05-probe 9 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgdGltZw==
+@@aibox-v1-05-probe 10 127 
+@@aibox-v1-05-probe 11 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgZW50cg==
+@@aibox-v1-05-probe 12 127 
+@@aibox-v1-05-probe 13 127 
+@@aibox-v1-05-probe 14 127 
+@@aibox-v1-05-probe 15 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgN3ppcA==
+@@aibox-v1-05-probe 16 127 
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v d29037bf8c14
+exit 0 (1.2s)
+--- stdout
+d29037bf8c14
+
+--- stderr
+
+

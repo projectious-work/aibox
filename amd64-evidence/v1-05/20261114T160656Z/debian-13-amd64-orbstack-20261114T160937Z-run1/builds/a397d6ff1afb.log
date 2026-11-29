@@ -1,0 +1,206 @@
+{
+  "key": "a397d6ff1afb",
+  "fixture": "baseline",
+  "selection": {
+    "go/go": {},
+    "go/staticcheck": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/node /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0024 --id-label aibox.v1-05.run=20261114t160937-0024 --log-format text
+exit 0 (382.6s)
+--- stdout
+{"outcome":"success","containerId":"27f95c4a5902af51d81ee20c116351a0da477de3ecf60e191bc72f6f24b1c583","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t160937-0024","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T16:24:08.705Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T16:24:11.108Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/go/go:1'...
+[2026-11-14T16:24:11.113Z] Sending as plain HTTP request
+[2026-11-14T16:24:11.224Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/go/staticcheck:1'...
+[2026-11-14T16:24:11.226Z] Sending as plain HTTP request
+[2026-11-14T16:24:11.317Z] Sending as plain HTTP request
+[2026-11-14T16:24:11.341Z] Sending as plain HTTP request
+[2026-11-14T16:24:11.362Z] Files to omit: ''
+[2026-11-14T16:24:11.397Z] Sending as plain HTTP request
+[2026-11-14T16:24:11.416Z] Files to omit: ''
+[2026-11-14T16:24:11.442Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t160937-jq90mtlu/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794673451102/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t160937-0024-1ac67f6706e6594378cff0482aaeb8df87148de9a6345bee10eedbc3e1e0c308 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t160937-jq90mtlu/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794673451102 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0024/.devcontainer
+[2026-11-14T16:24:14.475Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-14T16:24:14.487Z] #1 transferring dockerfile: 3.58kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+#3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+[2026-11-14T16:24:14.612Z] 
+#4 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+[2026-11-14T16:24:14.727Z] 
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 18.13kB done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 38B done
+#7 DONE 0.1s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 101B done
+#8 DONE 0.1s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 19.02kB done
+#9 DONE 0.1s
+
+[2026-11-14T16:24:14.886Z] 
+#10 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#10 CACHED
+
+[2026-11-14T16:24:14.886Z] 
+#11 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#11 CACHED
+
+#12 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#12 CACHED
+
+#13 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+#13 CACHED
+
+#14 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#14 CACHED
+
+#15 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=go_0,target=/tmp/build-features-src/go_0     cp -ar /tmp/build-features-src/go_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/go_0  && cd /tmp/dev-container-features/go_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/go_0
+#15 CACHED
+
+#16 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#16 CACHED
+
+#17 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#17 CACHED
+
+#18 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#18 CACHED
+
+#19 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=staticcheck_1,target=/tmp/build-features-src/staticcheck_1     cp -ar /tmp/build-features-src/staticcheck_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/staticcheck_1  && cd /tmp/dev-container-features/staticcheck_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/staticcheck_1
+
+[2026-11-14T16:24:15.634Z] #19 0.899 ===========================================================================
+#19 0.899 Feature       : staticcheck
+#19 0.899 Description   : Installs staticcheck (aibox catalog ID go/staticcheck).
+#19 0.899 Id            : localhost:5000/aibox-features/go/staticcheck
+#19 0.899 Version       : 1.0.0
+#19 0.899 Documentation : https://pkg.go.dev/honnef.co/go/tools/cmd/staticcheck
+#19 0.899 Options       :
+#19 0.899     VERSION="0.7.0"
+#19 0.899 ===========================================================================
+
+[2026-11-14T16:24:16.957Z] #19 2.165 go: downloading honnef.co/go/tools v0.7.0
+
+[2026-11-14T16:24:18.033Z] #19 3.296 go: downloading golang.org/x/tools v0.40.1-0.20260108161641-ca281cf95054
+
+[2026-11-14T16:24:18.234Z] #19 3.349 go: downloading golang.org/x/exp/typeparams v0.0.0-20231108232855-2478ac86f678
+
+[2026-11-14T16:24:18.294Z] #19 3.559 go: downloading golang.org/x/exp v0.0.0-20231110203233-9a3e6036ecaa
+
+[2026-11-14T16:24:20.361Z] #19 5.616 go: downloading github.com/BurntSushi/toml v1.4.1-0.20240526193622-a339e1f7089c
+
+[2026-11-14T16:24:20.623Z] #19 5.889 go: downloading golang.org/x/sync v0.19.0
+
+[2026-11-14T16:24:20.848Z] #19 6.114 go: downloading golang.org/x/mod v0.31.0
+
+[2026-11-14T16:30:11.012Z] #19 356.3 aibox-feature go/staticcheck: installed 0.7.0 for debian-13-amd64
+
+[2026-11-14T16:30:14.050Z] #19 DONE 359.3s
+
+[2026-11-14T16:30:14.222Z] 
+#20 exporting to image
+#20 exporting layers
+
+[2026-11-14T16:30:14.683Z] #20 exporting layers 0.6s done
+#20 preparing layers for inline cache
+
+[2026-11-14T16:30:14.794Z] #20 preparing layers for inline cache 0.1s done
+#20 writing image sha256:23ef1157a9f59f196c89b875fed15a374e690d7bd31a3dd7bd392963ece0cfc1 done
+#20 naming to docker.io/library/vsc-aibox-v1-05-20261114t160937-0024-1ac67f6706e6594378cff0482aaeb8df87148de9a6345bee10eedbc3e1e0c308 0.0s done
+
+[2026-11-14T16:30:15.213Z] #20 DONE 1.1s
+
+[2026-11-14T16:30:24.082Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0024,target=/workspaces/aibox-v1-05-20261114t160937-0024 -l aibox.v1-05.run=20261114t160937-0024 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t160937-0024-1ac67f6706e6594378cff0482aaeb8df87148de9a6345bee10eedbc3e1e0c308-uid -c echo Container started
+[2026-11-14T16:30:27.426Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/node /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0024 --id-label aibox.v1-05.run=20261114t160937-0024 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 staticcheck -version
+probe 1 sh -c 'command -v "$1"' sh staticcheck
+probe 2 sh -c 'command -v "$1"' sh goimports
+probe 3 sh -c 'command -v "$1"' sh golangci-lint
+probe 4 sh -c 'command -v "$1"' sh govulncheck
+probe 5 sh -c 'command -v "$1"' sh gosec
+probe 6 sh -c 'command -v "$1"' sh goreleaser
+
+exit 0 (7.8s)
+--- stdout
+@@aibox-v1-05-probe 0 0 c3RhdGljY2hlY2sgMjAyNi4xICh2MC43LjAp
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vc3RhdGljY2hlY2s=
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 
+@@aibox-v1-05-probe 5 127 
+@@aibox-v1-05-probe 6 127 
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root 27f95c4a5902af51d81ee20c116351a0da477de3ecf60e191bc72f6f24b1c583 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 staticcheck -version
+probe 1 sh -c 'command -v "$1"' sh staticcheck
+probe 2 sh -c 'command -v "$1"' sh goimports
+probe 3 sh -c 'command -v "$1"' sh golangci-lint
+probe 4 sh -c 'command -v "$1"' sh govulncheck
+probe 5 sh -c 'command -v "$1"' sh gosec
+probe 6 sh -c 'command -v "$1"' sh goreleaser
+
+exit 0 (1.4s)
+--- stdout
+@@aibox-v1-05-probe 0 0 c3RhdGljY2hlY2sgMjAyNi4xICh2MC43LjAp
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vc3RhdGljY2hlY2s=
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 
+@@aibox-v1-05-probe 5 127 
+@@aibox-v1-05-probe 6 127 
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v 27f95c4a5902
+exit 0 (1.9s)
+--- stdout
+27f95c4a5902
+
+--- stderr
+
+

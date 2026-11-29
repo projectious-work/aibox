@@ -1,0 +1,282 @@
+{
+  "key": "283b88fbfd1c",
+  "fixture": "baseline",
+  "selection": {
+    "data/preview/all": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0120 --id-label aibox.v1-05.run=20261114t170944-0120 --log-format text
+exit 0 (20.7s)
+--- stdout
+{"outcome":"success","containerId":"58793565f3831b51ffb44f53d44743a8b4102a8da4d5c5725082389b3167ff0d","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t170944-0120","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T18:03:04.819Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T18:03:06.149Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/data/preview/all:1'...
+[2026-11-14T18:03:06.152Z] Sending as plain HTTP request
+[2026-11-14T18:03:06.198Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/data/preview/csvkit:1'...
+[2026-11-14T18:03:06.199Z] Sending as plain HTTP request
+[2026-11-14T18:03:06.230Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/data/preview/sqlite3:1'...
+[2026-11-14T18:03:06.231Z] Sending as plain HTTP request
+[2026-11-14T18:03:06.237Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-14T18:03:06.238Z] Sending as plain HTTP request
+[2026-11-14T18:03:06.247Z] Sending as plain HTTP request
+[2026-11-14T18:03:06.254Z] Files to omit: ''
+[2026-11-14T18:03:06.272Z] Sending as plain HTTP request
+[2026-11-14T18:03:06.281Z] Files to omit: ''
+[2026-11-14T18:03:06.288Z] Sending as plain HTTP request
+[2026-11-14T18:03:06.295Z] Files to omit: ''
+[2026-11-14T18:03:06.302Z] Sending as plain HTTP request
+[2026-11-14T18:03:06.306Z] Files to omit: ''
+[2026-11-14T18:03:06.321Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679386146/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t170944-0120-84a3919b14d107bd08f1dba984e88dab49b1906009a4577a67b5283351c8f272 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679386146 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0120/.devcontainer
+[2026-11-14T18:03:07.887Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+#1 transferring dockerfile: 4.56kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+#3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+[2026-11-14T18:03:07.986Z] 
+#5 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 38B done
+#6 DONE 0.0s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 101B done
+#7 DONE 0.1s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 18.49kB done
+#8 DONE 0.1s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 17.70kB done
+#9 DONE 0.1s
+
+#10 [context dev_containers_feature_content_source] load from client
+#10 transferring dev_containers_feature_content_source: 18.29kB done
+#10 DONE 0.1s
+
+#11 [context dev_containers_feature_content_source] load from client
+#11 transferring dev_containers_feature_content_source: 17.78kB done
+
+[2026-11-14T18:03:08.154Z] #11 DONE 0.1s
+
+[2026-11-14T18:03:08.154Z] 
+#12 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#12 CACHED
+
+#13 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#13 CACHED
+
+#14 [dev_containers_target_stage 1/7] RUN mkdir -p /tmp/dev-container-features
+#14 CACHED
+
+#15 [dev_containers_target_stage 3/7] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#15 CACHED
+
+#16 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#16 CACHED
+
+#17 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#17 CACHED
+
+#18 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#18 CACHED
+
+#19 [dev_containers_target_stage 2/7] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#19 CACHED
+
+#20 [dev_containers_target_stage 4/7] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=sqlite3_0,target=/tmp/build-features-src/sqlite3_0     cp -ar /tmp/build-features-src/sqlite3_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/sqlite3_0  && cd /tmp/dev-container-features/sqlite3_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/sqlite3_0
+#20 CACHED
+
+#21 [dev_containers_target_stage 5/7] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=uv_1,target=/tmp/build-features-src/uv_1     cp -ar /tmp/build-features-src/uv_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/uv_1  && cd /tmp/dev-container-features/uv_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/uv_1
+
+[2026-11-14T18:03:08.550Z] #21 0.545 ===========================================================================
+#21 0.545 Feature       : uv
+#21 0.545 Description   : Installs uv (aibox catalog ID python/uv).
+#21 0.545 Id            : localhost:5000/aibox-features/python/uv
+#21 0.545 Version       : 1.0.0
+#21 0.545 Documentation : https://docs.astral.sh/uv/getting-started/installation/
+#21 0.545 Options       :
+#21 0.545     VERSION="0.12.5"
+#21 0.545 ===========================================================================
+
+[2026-11-14T18:03:10.462Z] #21 2.459 aibox-feature python/uv: installed 0.12.5 for debian-13-amd64
+
+[2026-11-14T18:03:10.935Z] #21 DONE 2.9s
+
+[2026-11-14T18:03:11.094Z] 
+#22 [dev_containers_target_stage 6/7] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=csvkit_2,target=/tmp/build-features-src/csvkit_2     cp -ar /tmp/build-features-src/csvkit_2 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/csvkit_2  && cd /tmp/dev-container-features/csvkit_2  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/csvkit_2
+
+[2026-11-14T18:03:11.575Z] #22 0.632 ===========================================================================
+
+[2026-11-14T18:03:11.727Z] #22 0.633 Feature       : csvkit
+#22 0.633 Description   : Installs csvkit (aibox catalog ID data/preview/csvkit).
+#22 0.633 Id            : localhost:5000/aibox-features/data/preview/csvkit
+#22 0.633 Version       : 1.0.0
+#22 0.633 Documentation : https://csvkit.readthedocs.io/en/latest/tutorial/1_getting_started.html#installing-csvkit
+#22 0.633 Options       :
+#22 0.633     VERSION="2.2.0"
+#22 0.633 ===========================================================================
+
+[2026-11-14T18:03:12.294Z] #22 1.351 Downloading cpython-3.14.7-linux-x86_64-gnu (download) 
+[2026-11-14T18:03:12.445Z] (34.2MiB)
+
+[2026-11-14T18:03:14.202Z] #22 3.259  Downloaded cpython-3.14.7-linux-x86_64-gnu (download)
+
+[2026-11-14T18:03:15.139Z] #22 4.196 Resolved 19 packages in 478ms
+
+[2026-11-14T18:03:15.270Z] #22 4.328 Downloading sqlalchemy (4.4MiB)
+
+[2026-11-14T18:03:15.423Z] #22 4.329 Downloading babel (9.7MiB)
+
+[2026-11-14T18:03:15.588Z] #22 4.644  Downloaded sqlalchemy
+
+[2026-11-14T18:03:15.905Z] #22 4.962  Downloaded babel
+[2026-11-14T18:03:15.905Z] 
+
+[2026-11-14T18:03:16.056Z] #22 4.963 Prepared 19 packages in 752ms
+
+[2026-11-14T18:03:16.264Z] #22 5.321 Installed 19 packages in 357ms
+
+[2026-11-14T18:03:16.468Z] #22 5.323  + agate==1.14.2
+
+[2026-11-14T18:03:16.468Z] #22 5.323  + agate-dbf==0.2.4
+#22 5.323  + agate-excel==0.4.2
+#22 5.323  + agate-sql==0.7.3
+#22 5.323  + babel==2.18.0
+#22 5.323  + csvkit==2.2.0
+#22 5.323  + dbfread==2.0.7
+#22 5.323  + et-xmlfile==2.0.0
+#22 5.323  + isodate==0.7.2
+#22 5.323  + leather==0.4.1
+#22 5.323  + olefile==0.47
+#22 5.323  + openpyxl==3.1.5
+#22 5.323  + parsedatetime==2.6
+#22 5.323  + python-slugify==9.1.3
+#22 5.323  + pytimeparse==1.1.10
+#22 5.323  + sqlalchemy==2.1.6
+#22 5.323  + text-unidecode==1.3
+#22 5.323  + typing-extensions==4.16.0
+#22 5.323  + xlrd==2.0.2
+#22 5.331 Installed 14 executables: csvclean, csvcut, csvformat, csvgrep, csvjoin, csvjson, csvlook, csvpy, csvsort, csvsql, csvstack, csvstat, in2csv, sql2csv
+#22 5.374 aibox-feature data/preview/csvkit: installed 2.2.0 for debian-13-amd64
+
+[2026-11-14T18:03:16.970Z] #22 DONE 6.0s
+
+[2026-11-14T18:03:17.127Z] 
+#23 [dev_containers_target_stage 7/7] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=all_3,target=/tmp/build-features-src/all_3     cp -ar /tmp/build-features-src/all_3 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/all_3  && cd /tmp/dev-container-features/all_3  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/all_3
+
+[2026-11-14T18:03:17.499Z] #23 0.523 ===========================================================================
+#23 0.523 Feature       : data-preview bundle
+#23 0.523 Description   : Installs every data-preview member Feature through dependsOn (aibox catalog ID data/preview/all).
+#23 0.523 Id            : localhost:5000/aibox-features/data/preview/all
+
+[2026-11-14T18:03:17.653Z] #23 0.523 Version       : 1.0.0
+#23 0.523 Documentation : 
+#23 0.523 Options       :
+#23 0.523 
+#23 0.523 ===========================================================================
+
+[2026-11-14T18:03:17.670Z] #23 0.694 aibox-feature data/preview/all: installed version from catalog for debian-13-amd64
+
+[2026-11-14T18:03:17.826Z] #23 DONE 0.8s
+
+[2026-11-14T18:03:17.994Z] 
+
+[2026-11-14T18:03:17.995Z] #24 exporting to image
+#24 exporting layers
+
+[2026-11-14T18:03:19.207Z] #24 exporting layers 1.4s done
+
+[2026-11-14T18:03:19.207Z] #24 preparing layers for inline cache
+
+[2026-11-14T18:03:19.381Z] #24 preparing layers for inline cache 0.0s done
+#24 writing image sha256:83dda9831f192b1fe3d3b1d2b6c27b92d664fe584e6ca664145dfc220f8c8f84 done
+#24 naming to docker.io/library/vsc-aibox-v1-05-20261114t170944-0120-84a3919b14d107bd08f1dba984e88dab49b1906009a4577a67b5283351c8f272 done
+#24 DONE 1.4s
+
+[2026-11-14T18:03:22.303Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0120,target=/workspaces/aibox-v1-05-20261114t170944-0120 -l aibox.v1-05.run=20261114t170944-0120 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t170944-0120-84a3919b14d107bd08f1dba984e88dab49b1906009a4577a67b5283351c8f272-uid -c echo Container started
+[2026-11-14T18:03:23.363Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0120 --id-label aibox.v1-05.run=20261114t170944-0120 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 dpkg-query -W -f '${Version}' sqlite3
+probe 1 sh -c 'command -v "$1"' sh sqlite3
+probe 2 csvlook --version
+probe 3 sh -c 'command -v "$1"' sh csvlook
+probe 4 sh -c 'command -v "$1"' sh csvcut
+probe 5 sh -c 'command -v "$1"' sh csvstat
+probe 6 sh -c 'command -v "$1"' sh in2csv
+
+exit 0 (4.4s)
+--- stdout
+@@aibox-v1-05-probe 0 0 My40Ni4xLTcrZGViMTN1Mg==
+@@aibox-v1-05-probe 1 0 L3Vzci9iaW4vc3FsaXRlMw==
+@@aibox-v1-05-probe 2 0 Y3N2bG9vayAyLjIuMA==
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vY3N2bG9vaw==
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9iaW4vY3N2Y3V0
+@@aibox-v1-05-probe 5 0 L3Vzci9sb2NhbC9iaW4vY3N2c3RhdA==
+@@aibox-v1-05-probe 6 0 L3Vzci9sb2NhbC9iaW4vaW4yY3N2
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root 58793565f3831b51ffb44f53d44743a8b4102a8da4d5c5725082389b3167ff0d sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 dpkg-query -W -f '${Version}' sqlite3
+probe 1 sh -c 'command -v "$1"' sh sqlite3
+probe 2 csvlook --version
+probe 3 sh -c 'command -v "$1"' sh csvlook
+probe 4 sh -c 'command -v "$1"' sh csvcut
+probe 5 sh -c 'command -v "$1"' sh csvstat
+probe 6 sh -c 'command -v "$1"' sh in2csv
+
+exit 0 (1.5s)
+--- stdout
+@@aibox-v1-05-probe 0 0 My40Ni4xLTcrZGViMTN1Mg==
+@@aibox-v1-05-probe 1 0 L3Vzci9iaW4vc3FsaXRlMw==
+@@aibox-v1-05-probe 2 0 Y3N2bG9vayAyLjIuMA==
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vY3N2bG9vaw==
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9iaW4vY3N2Y3V0
+@@aibox-v1-05-probe 5 0 L3Vzci9sb2NhbC9iaW4vY3N2c3RhdA==
+@@aibox-v1-05-probe 6 0 L3Vzci9sb2NhbC9iaW4vaW4yY3N2
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v 58793565f383
+exit 0 (0.8s)
+--- stdout
+58793565f383
+
+--- stderr
+
+

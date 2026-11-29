@@ -17,7 +17,7 @@ Publishers: Dev Container Spec Maintainers. Exact OCI manifest digests and froze
 
 ## Full unresolved review
 
-Every listed row needs an owner retain/remove decision. Proposed routes use native image/Dockerfile/package installation. No new aibox Feature is assumed.
+Every listed row needs an owner retain/remove decision. The route sketches below predate the grouped-Feature decision: references to a native Dockerfile describe candidate installation inputs, not the final project-facing route. Retained capabilities are installed inside first-party Features. Tightly coupled groups are one Feature without subtool routes or an `all` bundle; semantic groups expose independently selectable tool Features and a versioned `all` bundle. `audio-voice` and `data-preview` are the respective examples; other group boundaries await review. Each offered tool version needs a producer-documented route for each declared distro/release/architecture cell, or an exact-version-tested official distro package fallback. No public Feature index submission is planned yet. No proposed installer has been implemented.
 
 ### ai-aider
 
@@ -82,6 +82,8 @@ Every listed row needs an owner retain/remove decision. Proposed routes use nati
 
 ### audio-voice
 
+**Feature boundary:** one atomic `.../audio/voice` Feature for the retained group. No `.../audio/voice/<tool>` routes or `.../audio/voice/all` bundle.
+
 - **sox** (`unversioned/distro-or-latest`, gap): Install sox from the selected distro in a native Dockerfile only when enabled; preserve disabled-tool purge/absence guards where v0 supplied them. Pin the base image and package repository snapshot.
 - **sox-pulse** (`unversioned/distro-or-latest`, gap): Install libsox-fmt-pulse from the selected distro in a native Dockerfile only when enabled; preserve disabled-tool purge/absence guards where v0 supplied them. Pin the base image and package repository snapshot.
 - **pulseaudio-utils** (`unversioned/distro-or-latest`, gap): Install pulseaudio-utils from the selected distro in a native Dockerfile only when enabled; preserve disabled-tool purge/absence guards where v0 supplied them. Pin the base image and package repository snapshot.
@@ -112,6 +114,8 @@ Every listed row needs an owner retain/remove decision. Proposed routes use nati
 **Decision:** Choose retain with the proposed native route, a reviewed upstream exception where listed, or remove for each row in this group.
 
 ### data-preview
+
+**Feature boundary:** independent `.../data/preview/sqlite3` and `.../data/preview/csvkit` Features for retained tools, plus `.../data/preview/all` using `dependsOn`.
 
 - **sqlite3** (`unversioned/distro-or-latest`, gap): Install sqlite3 from the selected distro in a native Dockerfile only when enabled; preserve disabled-tool purge/absence guards where v0 supplied them. Pin the base image and package repository snapshot.
 - **csvkit** (`unversioned/distro-or-latest`, gap): Install csvkit from the selected distro in a native Dockerfile only when enabled; preserve disabled-tool purge/absence guards where v0 supplied them. Pin the base image and package repository snapshot.

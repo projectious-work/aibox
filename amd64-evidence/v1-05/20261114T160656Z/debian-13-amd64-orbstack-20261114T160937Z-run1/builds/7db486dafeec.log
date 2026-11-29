@@ -1,0 +1,295 @@
+{
+  "key": "7db486dafeec",
+  "fixture": "baseline",
+  "selection": {
+    "ai/hermes": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/node /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0007 --id-label aibox.v1-05.run=20261114t160937-0007 --log-format text
+exit 0 (62.2s)
+--- stdout
+{"outcome":"success","containerId":"5b1dab1a435b857225010265a14aedaf42ba821517ed520a17191e4c3d7daa72","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t160937-0007","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T16:18:13.374Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T16:18:15.943Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/ai/hermes:1'...
+[2026-11-14T16:18:15.957Z] Sending as plain HTTP request
+[2026-11-14T16:18:16.043Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-14T16:18:16.045Z] Sending as plain HTTP request
+[2026-11-14T16:18:16.155Z] Sending as plain HTTP request
+[2026-11-14T16:18:16.182Z] Files to omit: ''
+[2026-11-14T16:18:16.240Z] Sending as plain HTTP request
+[2026-11-14T16:18:16.259Z] Files to omit: ''
+[2026-11-14T16:18:16.285Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t160937-jq90mtlu/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794673095939/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t160937-0007-6a0f7aba5bb92144428660ddff64e60542f598a8719852741e27cc1091f80b41 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t160937-jq90mtlu/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794673095939 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0007/.devcontainer
+[2026-11-14T16:18:19.211Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-14T16:18:19.216Z] #1 transferring dockerfile: 3.55kB 0.1s done
+#1 DONE 0.2s
+
+[2026-11-14T16:18:19.313Z] 
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+#3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+[2026-11-14T16:18:19.413Z] 
+#4 [internal] load .dockerignore
+#4 transferring context: 2B 0.0s done
+#4 DONE 0.1s
+
+[2026-11-14T16:18:19.521Z] 
+#5 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+
+[2026-11-14T16:18:19.761Z] #6 ...
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 18.03kB 0.0s done
+#7 DONE 0.2s
+
+#8 [internal] load build context
+#8 transferring context: 38B done
+#8 DONE 0.3s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 18.49kB 0.0s done
+
+[2026-11-14T16:18:19.879Z] #6 DONE 0.4s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 101B 0.0s done
+#9 DONE 0.4s
+
+[2026-11-14T16:18:20.069Z] 
+#10 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#10 CACHED
+
+#11 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+#11 CACHED
+
+#12 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#12 CACHED
+
+#13 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#13 CACHED
+
+#14 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#14 CACHED
+
+#15 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#15 CACHED
+
+#16 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#16 CACHED
+
+#17 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#17 CACHED
+
+#18 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=uv_0,target=/tmp/build-features-src/uv_0     cp -ar /tmp/build-features-src/uv_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/uv_0  && cd /tmp/dev-container-features/uv_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/uv_0
+#18 CACHED
+
+#19 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=hermes_1,target=/tmp/build-features-src/hermes_1     cp -ar /tmp/build-features-src/hermes_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/hermes_1  && cd /tmp/dev-container-features/hermes_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/hermes_1
+
+[2026-11-14T16:18:21.589Z] #19 1.670 ===========================================================================
+[2026-11-14T16:18:21.591Z] 
+
+[2026-11-14T16:18:21.742Z] #19 1.672 Feature       : hermes
+#19 1.672 Description   : Installs hermes (aibox catalog ID ai/hermes).
+#19 1.672 Id            : localhost:5000/aibox-features/ai/hermes
+#19 1.672 Version       : 1.0.0
+#19 1.672 Documentation : https://hermes-agent.nousresearch.com
+#19 1.672 Options       :
+#19 1.672     VERSION="0.19.0"
+#19 1.672 ===========================================================================
+
+[2026-11-14T16:18:23.218Z] #19 3.288 Downloading cpython-3.13.15-linux-x86_64-gnu (download) 
+[2026-11-14T16:18:23.374Z] (33.2MiB)
+
+[2026-11-14T16:18:28.267Z] #19 ...
+
+#20 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+
+[2026-11-14T16:18:28.394Z] #20 CACHED
+
+#19 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=hermes_1,target=/tmp/build-features-src/hermes_1     cp -ar /tmp/build-features-src/hermes_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/hermes_1  && cd /tmp/dev-container-features/hermes_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/hermes_1
+
+[2026-11-14T16:18:28.571Z] #19 8.654  
+[2026-11-14T16:18:28.729Z] Downloaded cpython-3.13.15-linux-x86_64-gnu (download)
+
+[2026-11-14T16:18:32.439Z] #19 12.52 Resolved 62 packages in 2.28s
+
+[2026-11-14T16:18:33.026Z] #19 13.09 Downloading cryptography (4.3MiB)
+
+[2026-11-14T16:18:33.124Z] #19 13.09 Downloading pygments (1.2MiB)
+#19 13.21 Downloading pydantic-core (2.0MiB)
+#19 13.21 Downloading openai (1.1MiB)
+
+[2026-11-14T16:18:33.325Z] #19 13.22 Downloading hermes-agent (9.7MiB)
+#19 13.22 Downloading pillow (6.8MiB)
+#19 13.22 Downloading uvloop (4.3MiB)
+
+[2026-11-14T16:18:34.711Z] #19 14.79  Downloaded pydantic-core
+
+[2026-11-14T16:18:35.247Z] #19 15.33  Downloaded uvloop
+
+[2026-11-14T16:18:35.446Z] #19 15.37  Downloaded pillow
+#19 15.43  Downloaded cryptography
+#19 15.53  Downloaded pygments
+
+[2026-11-14T16:18:36.605Z] #19 16.69  Downloaded hermes-agent
+
+[2026-11-14T16:18:36.780Z] #19 16.71  Downloaded openai
+#19 16.71 Prepared 62 packages in 4.11s
+
+[2026-11-14T16:18:43.537Z] #19 23.58 aibox-feature ai/hermes: installed 0.19.0 for debian-13-amd64
+
+[2026-11-14T16:18:43.677Z] #19 23.58 Installed 62 packages in 6.32s
+#19 23.58  + annotated-doc==0.0.5
+#19 23.58  + annotated-types==0.8.0
+#19 23.58  + anyio==4.15.1
+#19 23.58  + certifi==2026.5.20
+#19 23.58  + cffi==2.1.1
+#19 23.58  + charset-normalizer==3.5.2
+#19 23.58  + click==8.5.0
+#19 23.58  + croniter==6.0.0
+#19 23.58  + cryptography==46.0.7
+#19 23.58  + distro==1.9.0
+#19 23.58  + fastapi==0.162.0
+#19 23.58  + fire==0.7.1
+#19 23.58  + h11==0.16.0
+#19 23.58  + hermes-agent==0.19.0
+#19 23.58  + httpcore==1.0.9
+#19 23.58  + httptools==0.9.0
+#19 23.58  + httpx==0.28.1
+#19 23.58  + idna==3.20
+#19 23.58  + jinja2==3.1.6
+#19 23.58  + jiter==0.18.0
+#19 23.58  + markdown==3.10.2
+#19 23.58  + markdown-it-py==4.2.0
+#19 23.58  + markupsafe==3.0.4
+#19 23.58  + mdurl==0.1.2
+#19 23.58  + openai==2.24.0
+#19 23.58  + opentelemetry-api==1.45.2
+#19 23.58  + packaging==26.0
+#19 23.58  + pathspec==1.1.1
+#19 23.58  + pillow==12.2.0
+#19 23.58  + prompt-toolkit==3.0.52
+#19 23.58  + psutil==7.2.2
+#19 23.58  + ptyprocess==0.7.0
+#19 23.58  + pycparser==3.12
+#19 23.58  + pydantic==2.13.4
+#19 23.58  + pydantic-core==2.46.4
+#19 23.58  + pygments==2.21.0
+#19 23.58  + pyjwt==2.13.0
+#19 23.58  + python-dateutil==3.0.0
+#19 23.58  + python-dotenv==1.2.2
+#19 23.58  + python-multipart==0.0.32
+#19 23.58  + pytz==2026.6
+#19 23.58  + pyyaml==6.0.3
+#19 23.58  + requests==2.33.0
+#19 23.58  + rich==14.3.3
+#19 23.58  + ruamel-yaml==0.18.17
+#19 23.58  + ruamel-yaml-clib==0.2.15
+#19 23.58  + six==1.17.0
+#19 23.58  + sniffio==1.3.1
+#19 23.58  + socksio==1.0.0
+#19 23.58  + starlette==1.10.0
+#19 23.58  + tenacity==9.1.4
+#19 23.58  + termcolor==3.3.0
+#19 23.58  + tqdm==4.70.1
+#19 23.58  + typing-extensions==4.16.0
+#19 23.58  + typing-inspection==0.4.4
+#19 23.58  + tzdata==2026.6
+#19 23.58  + urllib3==2.8.0
+#19 23.58  + uvicorn==0.54.0
+#19 23.58  + uvloop==0.23.0
+#19 23.58  + watchfiles==1.3.0
+#19 23.58  + wcwidth==0.9.4
+#19 23.58  + websockets==15.0.1
+#19 23.58 Installed 3 executables: hermes, hermes-acp, hermes-agent
+
+[2026-11-14T16:18:45.217Z] #19 DONE 25.3s
+
+[2026-11-14T16:18:45.396Z] 
+#21 exporting to image
+#21 exporting layers
+
+[2026-11-14T16:18:57.557Z] #21 exporting layers 12.3s done
+
+[2026-11-14T16:18:57.744Z] #21 preparing layers for inline cache
+
+[2026-11-14T16:18:57.749Z] #21 preparing layers for inline cache 0.2s done
+
+[2026-11-14T16:18:57.975Z] #21 writing image sha256:da2b7cc8f673dcb7c8c3e12e422b7e657e4ea92eabdef27e9d53ab0e7d6b3d01 0.0s done
+#21 naming to docker.io/library/vsc-aibox-v1-05-20261114t160937-0007-6a0f7aba5bb92144428660ddff64e60542f598a8719852741e27cc1091f80b41 0.0s done
+
+[2026-11-14T16:18:58.028Z] #21 DONE 12.8s
+
+[2026-11-14T16:19:07.925Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0007,target=/workspaces/aibox-v1-05-20261114t160937-0007 -l aibox.v1-05.run=20261114t160937-0007 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t160937-0007-6a0f7aba5bb92144428660ddff64e60542f598a8719852741e27cc1091f80b41-uid -c echo Container started
+[2026-11-14T16:19:10.462Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/node /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0007 --id-label aibox.v1-05.run=20261114t160937-0007 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 hermes --version
+probe 1 sh -c 'command -v "$1"' sh hermes
+probe 2 uv --version
+probe 3 sh -c 'command -v "$1"' sh uv
+probe 4 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (10.0s)
+--- stdout
+@@aibox-v1-05-probe 0 0 SGVybWVzIEFnZW50IHYwLjE5LjAgKDIwMjYuNy4yMCkKSW5zdGFsbCBkaXJlY3Rvcnk6IC9vcHQvYWlib3gvdXYvdG9vbHMvaGVybWVzLWFnZW50L2xpYi9weXRob24zLjEzL3NpdGUtcGFja2FnZXMKSW5zdGFsbCBtZXRob2Q6IHBpcApQeXRob246IDMuMTMuMTUKT3BlbkFJIFNESzogMi4yNC4wClVwIHRvIGRhdGU=
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vaGVybWVz
+@@aibox-v1-05-probe 2 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root 5b1dab1a435b857225010265a14aedaf42ba821517ed520a17191e4c3d7daa72 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 hermes --version
+probe 1 sh -c 'command -v "$1"' sh hermes
+probe 2 uv --version
+probe 3 sh -c 'command -v "$1"' sh uv
+probe 4 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (4.1s)
+--- stdout
+@@aibox-v1-05-probe 0 0 SGVybWVzIEFnZW50IHYwLjE5LjAgKDIwMjYuNy4yMCkKSW5zdGFsbCBkaXJlY3Rvcnk6IC9vcHQvYWlib3gvdXYvdG9vbHMvaGVybWVzLWFnZW50L2xpYi9weXRob24zLjEzL3NpdGUtcGFja2FnZXMKSW5zdGFsbCBtZXRob2Q6IHBpcApQeXRob246IDMuMTMuMTUKT3BlbkFJIFNESzogMi4yNC4wClVwIHRvIGRhdGU=
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vaGVybWVz
+@@aibox-v1-05-probe 2 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v 5b1dab1a435b
+exit 0 (1.1s)
+--- stdout
+5b1dab1a435b
+
+--- stderr
+
+

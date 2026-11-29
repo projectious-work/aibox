@@ -1,0 +1,299 @@
+{
+  "key": "269ff347183a",
+  "fixture": "baseline",
+  "selection": {
+    "security/scan/semgrep": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0102 --id-label aibox.v1-05.run=20261114t170944-0102 --log-format text
+exit 0 (23.9s)
+--- stdout
+{"outcome":"success","containerId":"0d7df65858678551e9980b2a671a5ff9c7cb578d234a9ae82213dc162bc12b94","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t170944-0102","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T17:48:34.496Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T17:48:36.015Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/security/scan/semgrep:1'...
+[2026-11-14T17:48:36.019Z] Sending as plain HTTP request
+[2026-11-14T17:48:36.086Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-14T17:48:36.088Z] Sending as plain HTTP request
+[2026-11-14T17:48:36.132Z] Sending as plain HTTP request
+[2026-11-14T17:48:36.144Z] Files to omit: ''
+[2026-11-14T17:48:36.166Z] Sending as plain HTTP request
+[2026-11-14T17:48:36.173Z] Files to omit: ''
+[2026-11-14T17:48:36.196Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794678516011/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t170944-0102-9d0dc159d47cee7d0f3ff6e91e21912e6ad69cdc26bd4f2d7d50102469425d2d --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794678516011 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0102/.devcontainer
+[2026-11-14T17:48:37.227Z] #0 building with "default" instance using docker driver
+
+#1 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+
+[2026-11-14T17:48:37.228Z] #1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-14T17:48:37.229Z] #2 transferring dockerfile: 3.57kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+
+[2026-11-14T17:48:37.229Z] #3 DONE 0.0s
+
+#4 [context dev_containers_feature_content_source] load .dockerignore
+
+[2026-11-14T17:48:37.230Z] #4 transferring dev_containers_feature_content_source: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 18.49kB done
+
+[2026-11-14T17:48:37.431Z] #6 DONE 0.0s
+
+#7 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#7 CACHED
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 18.15kB done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 38B done
+#9 DONE 0.0s
+
+#10 [context dev_containers_feature_content_source] load from client
+#10 transferring dev_containers_feature_content_source: 101B done
+#10 DONE 0.1s
+
+#11 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#11 CACHED
+
+#12 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#12 CACHED
+
+#13 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+#13 CACHED
+
+#14 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#14 CACHED
+
+#15 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#15 CACHED
+
+#16 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#16 CACHED
+
+#17 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#17 CACHED
+
+#18 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#18 CACHED
+
+#19 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=uv_0,target=/tmp/build-features-src/uv_0     cp -ar /tmp/build-features-src/uv_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/uv_0  && cd /tmp/dev-container-features/uv_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/uv_0
+#19 CACHED
+
+#20 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=semgrep_1,target=/tmp/build-features-src/semgrep_1     cp -ar /tmp/build-features-src/semgrep_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/semgrep_1  && cd /tmp/dev-container-features/semgrep_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/semgrep_1
+
+[2026-11-14T17:48:37.721Z] #20 0.446 ===========================================================================
+#20 0.446 Feature       : semgrep
+#20 0.446 Description   : Installs semgrep (aibox catalog ID security/scan/semgrep).
+#20 0.446 Id            : localhost:5000/aibox-features/security/scan/semgrep
+#20 0.446 Version       : 1.0.0
+#20 0.446 Documentation : https://semgrep.dev/docs/getting-started/cli
+#20 0.446 Options       :
+#20 0.446     VERSION="1.182.1"
+
+[2026-11-14T17:48:37.872Z] #20 0.446 ===========================================================================
+[2026-11-14T17:48:37.873Z] 
+
+[2026-11-14T17:48:38.524Z] #20 1.249 Downloading cpython-3.14.7-linux-x86_64-gnu (download) 
+[2026-11-14T17:48:38.684Z] (34.2MiB)
+[2026-11-14T17:48:38.685Z] 
+
+[2026-11-14T17:48:40.644Z] #20 3.369  Downloaded cpython-3.14.7-linux-x86_64-gnu (download)
+
+[2026-11-14T17:48:42.748Z] #20 5.468 Resolved 66 packages in 1.61s
+
+[2026-11-14T17:48:43.022Z] #20 5.747 Downloading
+[2026-11-14T17:48:43.182Z]  pygments (1.2MiB)
+#20 5.749 Downloading cryptography (4.5MiB)
+#20 5.753 Downloading pydantic-core (2.1MiB)
+#20 5.755 Downloading semgrep (68.5MiB)
+
+[2026-11-14T17:48:43.695Z] #20 6.417  Downloaded pydantic-core
+
+[2026-11-14T17:48:43.911Z] #20 6.636  Downloaded cryptography
+
+[2026-11-14T17:48:44.084Z] #20 6.809  Downloaded pygments
+
+[2026-11-14T17:48:47.195Z] #20 9.918  Downloaded semgrep
+
+[2026-11-14T17:48:47.350Z] #20 9.920 Prepared 66 packages in 4.43s
+
+[2026-11-14T17:48:47.817Z] #20 10.54 Installed 66 packages in 619ms
+
+[2026-11-14T17:48:48.041Z] #20 10.54  + annotated-types==0.8.0
+[2026-11-14T17:48:48.043Z] 
+#20 10.54  + anyio==4.15.1
+#20 10.54  + attrs==26.1.0
+#20 10.54  + boltons==21.0.0
+#20 10.54  + bracex==3.2
+#20 10.54  + certifi==2026.10.23
+#20 10.54  + cffi==2.1.1
+#20 10.54  + charset-normalizer==3.5.2
+#20 10.54  + click==8.4.2
+#20 10.54  + click-option-group==0.5.9
+#20 10.54  + colorama==0.4.6
+#20 10.54  + cryptography==50.0.2
+#20 10.54  + exceptiongroup==1.2.2
+#20 10.54  + face==26.0.1
+#20 10.54  + glom==25.12.0
+#20 10.54  + googleapis-common-protos==1.76.0
+#20 10.54  + h11==0.16.0
+#20 10.54  + httpcore==1.0.9
+#20 10.54  + httpx==0.28.1
+#20 10.54  + httpx-sse==0.4.3
+#20 10.54  + idna==3.20
+#20 10.54  + importlib-metadata==8.7.1
+#20 10.54  + jsonschema==4.25.1
+#20 10.54  + jsonschema-specifications==2025.9.1
+#20 10.54  + markdown-it-py==4.2.0
+#20 10.54  + mcp==1.29.0
+#20 10.54  + mdurl==0.1.2
+#20 10.54  + opentelemetry-api==1.37.0
+#20 10.54  + opentelemetry-exporter-otlp-proto-common==1.37.0
+#20 10.54  + opentelemetry-exporter-otlp-proto-http==1.37.0
+#20 10.54  + opentelemetry-instrumentation==0.58b0
+#20 10.54  + opentelemetry-instrumentation-requests==0.58b0
+#20 10.54  + opentelemetry-instrumentation-threading==0.58b0
+#20 10.54  + opentelemetry-proto==1.37.0
+#20 10.54  + opentelemetry-sdk==1.37.0
+#20 10.54  + opentelemetry-semantic-conventions==0.58b0
+#20 10.54  + opentelemetry-util-http==0.58b0
+#20 10.54  + packaging==26.3
+#20 10.54  + peewee==3.19.0
+#20 10.54  + protobuf==6.33.6
+#20 10.54  + pycparser==3.12
+#20 10.54  + pydantic==2.14.2
+#20 10.54  + pydantic-core==2.50.2
+#20 10.54  + pydantic-settings==2.16.2
+#20 10.54  + pygments==2.21.0
+#20 10.54  + pyjwt==2.15.1
+#20 10.54  + python-dotenv==1.2.4
+#20 10.54  + python-multipart==0.0.32
+#20 10.54  + referencing==0.37.0
+#20 10.54  + requests==2.34.2
+#20 10.54  + rich==15.0.0
+#20 10.54  + rpds-py==2026.9.1
+#20 10.54  + ruamel-yaml==0.19.1
+#20 10.54  + ruamel-yaml-clib==0.2.15
+#20 10.54  + semantic-version==2.10.0
+#20 10.54  + semgrep==1.182.1
+#20 10.54  + sse-starlette==3.6.0
+#20 10.54  + starlette==1.10.0
+#20 10.54  + tomli==2.4.1
+#20 10.54  + typing-extensions==4.16.0
+#20 10.54  + typing-inspection==0.4.4
+#20 10.54  + urllib3==2.8.0
+#20 10.54  + uvicorn==0.54.0
+#20 10.54  + wcmatch==8.5.2
+#20 10.54  + wrapt==1.17.3
+#20 10.54  + zipp==4.1.2
+#20 10.56 Installed 2 executables: pysemgrep, semgrep
+#20 10.62 aibox-feature security/scan/semgrep: installed 1.182.1 for debian-13-amd64
+
+[2026-11-14T17:48:48.965Z] #20 DONE 11.7s
+
+[2026-11-14T17:48:49.125Z] 
+#21 exporting to image
+#21 exporting layers
+
+[2026-11-14T17:48:52.378Z] #21 exporting layers 3.4s done
+
+[2026-11-14T17:48:52.525Z] #21 preparing layers for inline cache done
+#21 writing image sha256:4f3a462778c77ed3107afd74553cbdeabb5ac71c5206c9d396a1df6807133c53 done
+#21 naming to docker.io/library/vsc-aibox-v1-05-20261114t170944-0102-9d0dc159d47cee7d0f3ff6e91e21912e6ad69cdc26bd4f2d7d50102469425d2d done
+#21 DONE 3.4s
+
+[2026-11-14T17:48:55.565Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0102,target=/workspaces/aibox-v1-05-20261114t170944-0102 -l aibox.v1-05.run=20261114t170944-0102 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t170944-0102-9d0dc159d47cee7d0f3ff6e91e21912e6ad69cdc26bd4f2d7d50102469425d2d-uid -c echo Container started
+[2026-11-14T17:48:56.622Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0102 --id-label aibox.v1-05.run=20261114t170944-0102 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 semgrep --version
+probe 1 sh -c 'command -v "$1"' sh semgrep
+probe 2 sh -c 'command -v "$1"' sh gitleaks
+probe 3 sh -c 'command -v "$1"' sh osv-scanner
+probe 4 sh -c 'command -v "$1"' sh syft
+probe 5 sh -c 'command -v "$1"' sh grype
+probe 6 sh -c 'command -v "$1"' sh cosign
+probe 7 uv --version
+probe 8 sh -c 'command -v "$1"' sh uv
+probe 9 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (10.3s)
+--- stdout
+@@aibox-v1-05-probe 0 0 CkEgbmV3IHZlcnNpb24gb2YgU2VtZ3JlcCBpcyBhdmFpbGFibGUuIFNlZSBodHRwczovL3NlbWdyZXAuZGV2L2RvY3MvdXBncmFkaW5nCjEuMTgyLjE=
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vc2VtZ3JlcA==
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 
+@@aibox-v1-05-probe 5 127 
+@@aibox-v1-05-probe 6 127 
+@@aibox-v1-05-probe 7 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 8 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 9 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root 0d7df65858678551e9980b2a671a5ff9c7cb578d234a9ae82213dc162bc12b94 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 semgrep --version
+probe 1 sh -c 'command -v "$1"' sh semgrep
+probe 2 sh -c 'command -v "$1"' sh gitleaks
+probe 3 sh -c 'command -v "$1"' sh osv-scanner
+probe 4 sh -c 'command -v "$1"' sh syft
+probe 5 sh -c 'command -v "$1"' sh grype
+probe 6 sh -c 'command -v "$1"' sh cosign
+probe 7 uv --version
+probe 8 sh -c 'command -v "$1"' sh uv
+probe 9 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (7.1s)
+--- stdout
+@@aibox-v1-05-probe 0 0 CkEgbmV3IHZlcnNpb24gb2YgU2VtZ3JlcCBpcyBhdmFpbGFibGUuIFNlZSBodHRwczovL3NlbWdyZXAuZGV2L2RvY3MvdXBncmFkaW5nCjEuMTgyLjE=
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vc2VtZ3JlcA==
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 
+@@aibox-v1-05-probe 5 127 
+@@aibox-v1-05-probe 6 127 
+@@aibox-v1-05-probe 7 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 8 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 9 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v 0d7df6585867
+exit 0 (0.6s)
+--- stdout
+0d7df6585867
+
+--- stderr
+
+

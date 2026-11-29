@@ -1,0 +1,7 @@
+
+==> Creating aibox-v1-05-amd64-20261114t155746z
+[-32098] create 'aibox-v1-05-amd64-20261114t155746z': make rootfs: fetch index: decode index: jsontext: read error: context deadline exceeded
+
+error: step "Creating aibox-v1-05-amd64-20261114t155746z" failed (exit 1) at line 123: orb create --arch amd64 debian:trixie "$machine"
+Full log: /Users/bernhardgerlach/2_Development/github/projectious/aibox/amd64-evidence/v1-05/20261114T155745Z/orbstack-amd64-20261114T155746Z.log
+Rerun with --keep-machine to inspect it with: orb -m aibox-v1-05-amd64-20261114t155746z

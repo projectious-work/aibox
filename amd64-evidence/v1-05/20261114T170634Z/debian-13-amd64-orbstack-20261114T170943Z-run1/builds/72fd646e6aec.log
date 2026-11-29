@@ -1,0 +1,162 @@
+{
+  "key": "72fd646e6aec",
+  "fixture": "baseline",
+  "selection": {
+    "release/shellcheck": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0089 --id-label aibox.v1-05.run=20261114t170944-0089 --log-format text
+exit 0 (14.7s)
+--- stdout
+{"outcome":"success","containerId":"5545f01e7e5e03048c8f8a4f604e45a9621103ac26c80445d8a793fe91e95838","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t170944-0089","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T17:46:14.911Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T17:46:17.074Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/release/shellcheck:1'...
+[2026-11-14T17:46:17.078Z] Sending as plain HTTP request
+[2026-11-14T17:46:17.148Z] Sending as plain HTTP request
+[2026-11-14T17:46:17.162Z] Files to omit: ''
+[2026-11-14T17:46:17.196Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794678377071/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t170944-0089-353f759faab5d483c81d89f067a0f36269050747d2078703c76a9a22b6f36f7e --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794678377071 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0089/.devcontainer
+[2026-11-14T17:46:18.520Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-14T17:46:18.523Z] #1 transferring dockerfile: 3.11kB 0.0s done
+
+[2026-11-14T17:46:18.524Z] #1 DONE 0.1s
+
+[2026-11-14T17:46:18.524Z] 
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+
+[2026-11-14T17:46:18.525Z] #3 transferring dev_containers_feature_content_source: 2B done
+
+[2026-11-14T17:46:18.525Z] #3 DONE 0.0s
+
+[2026-11-14T17:46:18.624Z] 
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 18.65kB done
+#6 DONE 0.0s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 101B done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 38B done
+#8 DONE 0.1s
+
+[2026-11-14T17:46:18.781Z] 
+#9 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#9 CACHED
+
+#10 [dev_containers_target_stage 1/4] RUN mkdir -p /tmp/dev-container-features
+#10 CACHED
+
+#11 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#11 CACHED
+
+#12 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#12 CACHED
+
+#13 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#13 CACHED
+
+#14 [dev_containers_target_stage 2/4] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#14 CACHED
+
+#15 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#16 CACHED
+
+#17 [dev_containers_target_stage 4/4] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=shellcheck_0,target=/tmp/build-features-src/shellcheck_0     cp -ar /tmp/build-features-src/shellcheck_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/shellcheck_0  && cd /tmp/dev-container-features/shellcheck_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/shellcheck_0
+
+[2026-11-14T17:46:19.328Z] #17 0.694 ===========================================================================
+[2026-11-14T17:46:19.332Z] 
+#17 0.694 Feature       : shellcheck
+#17 0.694 Description   : Installs shellcheck (aibox catalog ID release/shellcheck).
+#17 0.694 Id            : localhost:5000/aibox-features/release/shellcheck
+#17 0.694 Version       : 1.0.0
+#17 0.694 Documentation : https://github.com/koalaman/shellcheck#installing
+#17 0.694 Options       :
+#17 0.694     VERSION="0.11.0"
+#17 0.694 ===========================================================================
+
+[2026-11-14T17:46:20.320Z] #17 1.692 aibox-feature release/shellcheck: installed 0.11.0 for debian-13-amd64
+
+[2026-11-14T17:46:20.540Z] #17 DONE 1.9s
+
+[2026-11-14T17:46:20.695Z] 
+#18 exporting to image
+#18 exporting layers 0.2s done
+
+[2026-11-14T17:46:20.825Z] #18 preparing layers for inline cache done
+#18 writing image sha256:ee87a09e7a2a61f8b214c2ce9dcdf4684a60dc0dfda295694c431e266e02fe44 done
+#18 naming to docker.io/library/vsc-aibox-v1-05-20261114t170944-0089-353f759faab5d483c81d89f067a0f36269050747d2078703c76a9a22b6f36f7e done
+#18 DONE 0.2s
+
+[2026-11-14T17:46:25.486Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0089,target=/workspaces/aibox-v1-05-20261114t170944-0089 -l aibox.v1-05.run=20261114t170944-0089 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t170944-0089-353f759faab5d483c81d89f067a0f36269050747d2078703c76a9a22b6f36f7e-uid -c echo Container started
+[2026-11-14T17:46:27.143Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0089 --id-label aibox.v1-05.run=20261114t170944-0089 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 shellcheck --version
+probe 1 sh -c 'command -v "$1"' sh shellcheck
+probe 2 sh -c 'command -v "$1"' sh hadolint
+
+exit 0 (4.8s)
+--- stdout
+@@aibox-v1-05-probe 0 0 U2hlbGxDaGVjayAtIHNoZWxsIHNjcmlwdCBhbmFseXNpcyB0b29sCnZlcnNpb246IDAuMTEuMApsaWNlbnNlOiBHTlUgR2VuZXJhbCBQdWJsaWMgTGljZW5zZSwgdmVyc2lvbiAzCndlYnNpdGU6IGh0dHBzOi8vd3d3LnNoZWxsY2hlY2submV0
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vc2hlbGxjaGVjaw==
+@@aibox-v1-05-probe 2 127 
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root 5545f01e7e5e03048c8f8a4f604e45a9621103ac26c80445d8a793fe91e95838 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 shellcheck --version
+probe 1 sh -c 'command -v "$1"' sh shellcheck
+probe 2 sh -c 'command -v "$1"' sh hadolint
+
+exit 0 (0.8s)
+--- stdout
+@@aibox-v1-05-probe 0 0 U2hlbGxDaGVjayAtIHNoZWxsIHNjcmlwdCBhbmFseXNpcyB0b29sCnZlcnNpb246IDAuMTEuMApsaWNlbnNlOiBHTlUgR2VuZXJhbCBQdWJsaWMgTGljZW5zZSwgdmVyc2lvbiAzCndlYnNpdGU6IGh0dHBzOi8vd3d3LnNoZWxsY2hlY2submV0
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vc2hlbGxjaGVjaw==
+@@aibox-v1-05-probe 2 127 
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v 5545f01e7e5e
+exit 0 (1.1s)
+--- stdout
+5545f01e7e5e
+
+--- stderr
+
+

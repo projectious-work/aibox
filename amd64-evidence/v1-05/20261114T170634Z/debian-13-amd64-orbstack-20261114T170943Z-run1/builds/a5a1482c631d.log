@@ -1,0 +1,273 @@
+{
+  "key": "a5a1482c631d",
+  "fixture": "baseline",
+  "selection": {
+    "kubernetes/all": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0124 --id-label aibox.v1-05.run=20261114t170944-0124 --log-format text
+exit 0 (21.8s)
+--- stdout
+{"outcome":"success","containerId":"38cefdf61ba1d12aa3168d5e944e7225724b3659d4ec849c2fcb29fa7a5db0e9","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t170944-0124","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T18:05:03.333Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T18:05:05.532Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/kubernetes/all:1'...
+[2026-11-14T18:05:05.534Z] Sending as plain HTTP request
+[2026-11-14T18:05:05.549Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/kubernetes/helm:1'...
+[2026-11-14T18:05:05.552Z] Sending as plain HTTP request
+[2026-11-14T18:05:05.588Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/kubernetes/k9s:1'...
+[2026-11-14T18:05:05.588Z] Sending as plain HTTP request
+[2026-11-14T18:05:05.595Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/kubernetes/kubectl:1'...
+[2026-11-14T18:05:05.596Z] Sending as plain HTTP request
+[2026-11-14T18:05:05.602Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/kubernetes/kustomize:1'...
+[2026-11-14T18:05:05.603Z] Sending as plain HTTP request
+[2026-11-14T18:05:05.616Z] Sending as plain HTTP request
+[2026-11-14T18:05:05.631Z] Files to omit: ''
+[2026-11-14T18:05:05.657Z] Sending as plain HTTP request
+[2026-11-14T18:05:05.673Z] Files to omit: ''
+[2026-11-14T18:05:05.683Z] Sending as plain HTTP request
+[2026-11-14T18:05:05.697Z] Files to omit: ''
+[2026-11-14T18:05:05.708Z] Sending as plain HTTP request
+[2026-11-14T18:05:05.732Z] Files to omit: ''
+[2026-11-14T18:05:05.741Z] Sending as plain HTTP request
+[2026-11-14T18:05:05.758Z] Files to omit: ''
+[2026-11-14T18:05:05.778Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679505529/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t170944-0124-890aa173f29869af465fcaa2fc587c12ae73be335f575ba720e25456b37ccd74 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679505529 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0124/.devcontainer
+[2026-11-14T18:05:07.265Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-14T18:05:07.266Z] #1 transferring dockerfile: 5.08kB 0.0s done
+
+[2026-11-14T18:05:07.266Z] #1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+
+[2026-11-14T18:05:07.266Z] #3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+[2026-11-14T18:05:07.371Z] 
+#4 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#4 DONE 0.0s
+
+[2026-11-14T18:05:07.372Z] 
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 17.87kB done
+#6 DONE 0.1s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 101B done
+
+[2026-11-14T18:05:07.478Z] #7 DONE 0.1s
+
+#8 [internal] load build context
+#8 transferring context: 38B done
+#8 DONE 0.1s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 18.39kB 0.0s done
+#9 DONE 0.1s
+
+#10 [context dev_containers_feature_content_source] load from client
+#10 transferring dev_containers_feature_content_source: 18.70kB done
+#10 DONE 0.2s
+
+#11 [context dev_containers_feature_content_source] load from client
+#11 transferring dev_containers_feature_content_source: 18.51kB done
+#11 DONE 0.2s
+
+#12 [context dev_containers_feature_content_source] load from client
+#12 transferring dev_containers_feature_content_source: 18.39kB done
+
+[2026-11-14T18:05:07.642Z] #12 DONE 0.2s
+
+[2026-11-14T18:05:07.643Z] 
+#13 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#13 CACHED
+
+#14 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#14 CACHED
+
+#15 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#15 CACHED
+
+#16 [dev_containers_target_stage 3/8] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#16 CACHED
+
+#17 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#17 CACHED
+
+#18 [dev_containers_target_stage 1/8] RUN mkdir -p /tmp/dev-container-features
+#18 CACHED
+
+#19 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#19 CACHED
+
+#20 [dev_containers_target_stage 2/8] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#20 CACHED
+
+#21 [dev_containers_target_stage 4/8] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=helm_0,target=/tmp/build-features-src/helm_0     cp -ar /tmp/build-features-src/helm_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/helm_0  && cd /tmp/dev-container-features/helm_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/helm_0
+#21 CACHED
+
+#22 [dev_containers_target_stage 5/8] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=k9s_1,target=/tmp/build-features-src/k9s_1     cp -ar /tmp/build-features-src/k9s_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/k9s_1  && cd /tmp/dev-container-features/k9s_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/k9s_1
+
+[2026-11-14T18:05:08.109Z] #22 0.617 ===========================================================================
+#22 0.617 Feature       : k9s
+#22 0.617 Description   : Installs k9s (aibox catalog ID kubernetes/k9s).
+#22 0.617 Id            : localhost:5000/aibox-features/kubernetes/k9s
+#22 0.617 Version       : 1.0.0
+#22 0.617 Documentation : https://k9scli.io/topics/install/
+#22 0.617 Options       :
+#22 0.617     VERSION="0.51.0"
+#22 0.617 ===========================================================================
+
+[2026-11-14T18:05:11.056Z] #22 3.564 aibox-feature kubernetes/k9s: installed 0.51.0 for debian-13-amd64
+
+[2026-11-14T18:05:11.580Z] #22 DONE 4.1s
+
+[2026-11-14T18:05:11.737Z] 
+#23 [dev_containers_target_stage 6/8] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=kubectl_2,target=/tmp/build-features-src/kubectl_2     cp -ar /tmp/build-features-src/kubectl_2 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/kubectl_2  && cd /tmp/dev-container-features/kubectl_2  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/kubectl_2
+
+[2026-11-14T18:05:12.243Z] #23 0.657 ===========================================================================
+
+[2026-11-14T18:05:12.395Z] #23 0.659 Feature       : kubectl
+#23 0.659 Description   : Installs kubectl (aibox catalog ID kubernetes/kubectl).
+#23 0.659 Id            : localhost:5000/aibox-features/kubernetes/kubectl
+#23 0.659 Version       : 1.0.0
+#23 0.659 Documentation : https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/
+#23 0.659 Options       :
+#23 0.659     VERSION="1.36.4"
+#23 0.659 ===========================================================================
+
+[2026-11-14T18:05:14.000Z] #23 2.413 aibox-feature kubernetes/kubectl: installed 1.36.4 for debian-13-amd64
+
+[2026-11-14T18:05:14.188Z] #23 DONE 2.6s
+
+[2026-11-14T18:05:14.345Z] 
+#24 [dev_containers_target_stage 7/8] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=kustomize_3,target=/tmp/build-features-src/kustomize_3     cp -ar /tmp/build-features-src/kustomize_3 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/kustomize_3  && cd /tmp/dev-container-features/kustomize_3  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/kustomize_3
+
+[2026-11-14T18:05:14.886Z] #24 0.694 ===========================================================================
+#24 0.694 Feature       : kustomize
+#24 0.694 Description   : Installs kustomize (aibox catalog ID kubernetes/kustomize).
+#24 0.694 Id            : localhost:5000/aibox-features/kubernetes/kustomize
+#24 0.694 Version       : 1.0.0
+#24 0.694 Documentation : https://kubectl.docs.kubernetes.io/installation/kustomize/binaries/
+#24 0.694 Options       :
+#24 0.694     VERSION="5.8.1"
+#24 0.694 ===========================================================================
+
+[2026-11-14T18:05:15.926Z] #24 1.734 aibox-feature kubernetes/kustomize: installed 5.8.1 for debian-13-amd64
+
+[2026-11-14T18:05:16.156Z] #24 DONE 2.0s
+
+[2026-11-14T18:05:16.321Z] 
+#25 [dev_containers_target_stage 8/8] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=all_4,target=/tmp/build-features-src/all_4     cp -ar /tmp/build-features-src/all_4 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/all_4  && cd /tmp/dev-container-features/all_4  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/all_4
+
+[2026-11-14T18:05:16.716Z] #25 0.546 ===========================================================================
+[2026-11-14T18:05:16.716Z] 
+#25 0.546 Feature       : kubernetes bundle
+
+[2026-11-14T18:05:16.867Z] #25 0.546 Description   : Installs every kubernetes member Feature through dependsOn (aibox catalog ID kubernetes/all).
+#25 0.546 Id            : localhost:5000/aibox-features/kubernetes/all
+#25 0.546 Version       : 1.0.0
+#25 0.546 Documentation : 
+#25 0.546 Options       :
+#25 0.546 
+#25 0.546 ===========================================================================
+
+[2026-11-14T18:05:16.927Z] #25 0.758 aibox-feature kubernetes/all: installed version from catalog for debian-13-amd64
+
+[2026-11-14T18:05:17.053Z] #25 DONE 0.9s
+
+[2026-11-14T18:05:17.209Z] 
+#26 exporting to image
+#26 exporting layers
+
+[2026-11-14T18:05:17.847Z] #26 exporting layers 0.8s done
+
+[2026-11-14T18:05:17.961Z] #26 preparing layers for inline cache done
+#26 writing image sha256:74e0caf839943eacef1138ab1d072eb2cbebed093fcf3802cd16fcbcc53b23d7 done
+#26 naming to docker.io/library/vsc-aibox-v1-05-20261114t170944-0124-890aa173f29869af465fcaa2fc587c12ae73be335f575ba720e25456b37ccd74 done
+#26 DONE 0.8s
+
+[2026-11-14T18:05:21.217Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0124,target=/workspaces/aibox-v1-05-20261114t170944-0124 -l aibox.v1-05.run=20261114t170944-0124 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t170944-0124-890aa173f29869af465fcaa2fc587c12ae73be335f575ba720e25456b37ccd74-uid -c echo Container started
+[2026-11-14T18:05:22.584Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0124 --id-label aibox.v1-05.run=20261114t170944-0124 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 kubectl version --client
+probe 1 sh -c 'command -v "$1"' sh kubectl
+probe 2 helm version --short
+probe 3 sh -c 'command -v "$1"' sh helm
+probe 4 kustomize version
+probe 5 sh -c 'command -v "$1"' sh kustomize
+probe 6 k9s version --short
+probe 7 sh -c 'command -v "$1"' sh k9s
+
+exit 0 (4.7s)
+--- stdout
+@@aibox-v1-05-probe 0 0 Q2xpZW50IFZlcnNpb246IHYxLjM2LjQKS3VzdG9taXplIFZlcnNpb246IHY1LjguMQ==
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4va3ViZWN0bA==
+@@aibox-v1-05-probe 2 0 djQuMi40K2czOTAwZjQz
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vaGVsbQ==
+@@aibox-v1-05-probe 4 0 djUuOC4x
+@@aibox-v1-05-probe 5 0 L3Vzci9sb2NhbC9iaW4va3VzdG9taXpl
+@@aibox-v1-05-probe 6 0 VmVyc2lvbiAgICAgICAgICAgICAgdjAuNTEuMApDb21taXQgICAgICAgICAgICAgICA1NThjYWFmZTdiYTA2NzQ2N2RlNDZiMzIwY2MyMmVmMTFmZWY5YzM0CkRhdGUgICAgICAgICAgICAgICAgIDIwMjYtMDYtMDZUMTQ6MDQ6MjVa
+@@aibox-v1-05-probe 7 0 L3Vzci9sb2NhbC9iaW4vazlz
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root 38cefdf61ba1d12aa3168d5e944e7225724b3659d4ec849c2fcb29fa7a5db0e9 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 kubectl version --client
+probe 1 sh -c 'command -v "$1"' sh kubectl
+probe 2 helm version --short
+probe 3 sh -c 'command -v "$1"' sh helm
+probe 4 kustomize version
+probe 5 sh -c 'command -v "$1"' sh kustomize
+probe 6 k9s version --short
+probe 7 sh -c 'command -v "$1"' sh k9s
+
+exit 0 (1.4s)
+--- stdout
+@@aibox-v1-05-probe 0 0 Q2xpZW50IFZlcnNpb246IHYxLjM2LjQKS3VzdG9taXplIFZlcnNpb246IHY1LjguMQ==
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4va3ViZWN0bA==
+@@aibox-v1-05-probe 2 0 djQuMi40K2czOTAwZjQz
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vaGVsbQ==
+@@aibox-v1-05-probe 4 0 djUuOC4x
+@@aibox-v1-05-probe 5 0 L3Vzci9sb2NhbC9iaW4va3VzdG9taXpl
+@@aibox-v1-05-probe 6 0 VmVyc2lvbiAgICAgICAgICAgICAgdjAuNTEuMApDb21taXQgICAgICAgICAgICAgICA1NThjYWFmZTdiYTA2NzQ2N2RlNDZiMzIwY2MyMmVmMTFmZWY5YzM0CkRhdGUgICAgICAgICAgICAgICAgIDIwMjYtMDYtMDZUMTQ6MDQ6MjVa
+@@aibox-v1-05-probe 7 0 L3Vzci9sb2NhbC9iaW4vazlz
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v 38cefdf61ba1
+exit 0 (0.8s)
+--- stdout
+38cefdf61ba1
+
+--- stderr
+
+

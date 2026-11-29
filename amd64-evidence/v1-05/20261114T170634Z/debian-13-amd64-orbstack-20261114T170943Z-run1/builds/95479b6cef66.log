@@ -1,0 +1,154 @@
+{
+  "key": "95479b6cef66",
+  "fixture": "baseline",
+  "selection": {
+    "latex/core": {},
+    "latex/math": {}
+  },
+  "copies": [
+    "fixtures/v1-05-smoke/hello.tex"
+  ]
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0170 --id-label aibox.v1-05.run=20261114t170944-0170 --log-format text
+exit 0 (7.7s)
+--- stdout
+{"outcome":"success","containerId":"caab856086b9b5fde2eeb8a5bcedde7fa370b4ce169b869e6ae045c2e94dd204","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t170944-0170","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T18:11:43.281Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T18:11:44.832Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/latex/core:1'...
+[2026-11-14T18:11:44.837Z] Sending as plain HTTP request
+[2026-11-14T18:11:44.880Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/latex/math:1'...
+[2026-11-14T18:11:44.881Z] Sending as plain HTTP request
+[2026-11-14T18:11:44.910Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/latex/core:1'...
+[2026-11-14T18:11:44.911Z] Sending as plain HTTP request
+[2026-11-14T18:11:44.918Z] Sending as plain HTTP request
+[2026-11-14T18:11:44.926Z] Files to omit: ''
+[2026-11-14T18:11:44.944Z] Sending as plain HTTP request
+[2026-11-14T18:11:44.952Z] Files to omit: ''
+[2026-11-14T18:11:44.970Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679904827/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t170944-0170-d1dad3d650ea749a0b342c0bcb9fb63e0c2e0bc34aaa0d37eb0703ba5caf0408 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679904827 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0170/.devcontainer
+[2026-11-14T18:11:46.010Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+#1 transferring dockerfile: 3.55kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+
+[2026-11-14T18:11:46.010Z] #3 transferring dev_containers_feature_content_source: 2B done
+
+[2026-11-14T18:11:46.011Z] #3 DONE 0.0s
+
+#4 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+[2026-11-14T18:11:46.109Z] 
+#6 [internal] load build context
+#6 transferring context: 38B done
+#6 DONE 0.0s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 101B done
+#7 DONE 0.1s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 20.56kB done
+#8 DONE 0.1s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 17.77kB done
+
+[2026-11-14T18:11:46.220Z] #9 DONE 0.1s
+
+#10 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#10 CACHED
+
+#11 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#11 CACHED
+
+#12 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=core_0,target=/tmp/build-features-src/core_0     cp -ar /tmp/build-features-src/core_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/core_0  && cd /tmp/dev-container-features/core_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/core_0
+#12 CACHED
+
+#13 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#13 CACHED
+
+#14 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#14 CACHED
+
+#15 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+#15 CACHED
+
+#16 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#16 CACHED
+
+#17 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#17 CACHED
+
+#18 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#18 CACHED
+
+#19 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#19 CACHED
+
+#20 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=math_1,target=/tmp/build-features-src/math_1     cp -ar /tmp/build-features-src/math_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/math_1  && cd /tmp/dev-container-features/math_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/math_1
+#20 CACHED
+
+#21 exporting to image
+#21 exporting layers done
+#21 preparing layers for inline cache done
+#21 writing image sha256:35082fe5671ad9e72f8732309d7697dc63a509ec8a420dcb628d288bc958c910 done
+#21 naming to docker.io/library/vsc-aibox-v1-05-20261114t170944-0170-d1dad3d650ea749a0b342c0bcb9fb63e0c2e0bc34aaa0d37eb0703ba5caf0408 done
+#21 DONE 0.0s
+
+[2026-11-14T18:11:47.867Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0170,target=/workspaces/aibox-v1-05-20261114t170944-0170 -l aibox.v1-05.run=20261114t170944-0170 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t170944-0170-d1dad3d650ea749a0b342c0bcb9fb63e0c2e0bc34aaa0d37eb0703ba5caf0408-uid -c echo Container started
+[2026-11-14T18:11:48.984Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0170 --id-label aibox.v1-05.run=20261114t170944-0170 sh -c cd "$1" && shift && exec "$@" sh /workspaces/aibox-v1-05-20261114t170944-0170 pdflatex -interaction=nonstopmode hello.tex
+exit 0 (3.2s)
+--- stdout
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex)
+ restricted \write18 enabled.
+entering extended mode
+(./hello.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+(/usr/local/texlive/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(/usr/local/texlive/texmf-dist/tex/latex/base/size10.clo))
+(/usr/local/texlive/texmf-dist/tex/latex/amsmath/amsmath.sty
+For additional information on amsmath, use the `?' option.
+(/usr/local/texlive/texmf-dist/tex/latex/amsmath/amstext.sty
+(/usr/local/texlive/texmf-dist/tex/latex/amsmath/amsgen.sty))
+(/usr/local/texlive/texmf-dist/tex/latex/amsmath/amsbsy.sty)
+(/usr/local/texlive/texmf-dist/tex/latex/amsmath/amsopn.sty))
+(/usr/local/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def)
+No file hello.aux.
+[1{/usr/local/texlive/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
+(./hello.aux) )</usr/local/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cm
+ex10.pfb></usr/local/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.p
+fb></usr/local/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></us
+r/local/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local
+/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb>
+Output written on hello.pdf (1 page, 45398 bytes).
+Transcript written on hello.log.
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v caab856086b9
+exit 0 (0.5s)
+--- stdout
+caab856086b9
+
+--- stderr
+
+

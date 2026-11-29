@@ -1,0 +1,8 @@
+{
+  "nodeVersion": "v20.19.5",
+  "nodeArchive": "https://nodejs.org/dist/v20.19.5/node-v20.19.5-linux-x64.tar.gz",
+  "nodeArchiveSha256": "4eba5fbe1fb10753bc06e42f001a91c5cec16798b7764a3e9257adc59af47fe1",
+  "cliVersion": "0.89.0",
+  "cliArchive": "tools/vendor/devcontainer-cli-0.89.0.tgz",
+  "cliArchiveSha256": "49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b"
+}

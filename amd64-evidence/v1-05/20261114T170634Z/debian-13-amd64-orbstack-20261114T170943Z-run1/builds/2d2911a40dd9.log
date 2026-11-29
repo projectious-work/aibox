@@ -1,0 +1,561 @@
+{
+  "key": "2d2911a40dd9",
+  "fixture": "baseline",
+  "selection": {
+    "rust/rustc": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0037 --id-label aibox.v1-05.run=20261114t170944-0037 --log-format text
+exit 0 (42.7s)
+--- stdout
+{"outcome":"success","containerId":"766e6ace01b8dbc393d611ff1c231ffa4712a16ca62939a82a9e122558318938","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t170944-0037","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T17:16:22.044Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T17:16:23.379Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/rust/rustc:1'...
+[2026-11-14T17:16:23.382Z] Sending as plain HTTP request
+[2026-11-14T17:16:23.426Z] Sending as plain HTTP request
+[2026-11-14T17:16:23.438Z] Files to omit: ''
+[2026-11-14T17:16:23.467Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794676583376/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t170944-0037-deaac3e95c941690567c98c486bc000740e06d480dfef2e57795ffd41629b5c3 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794676583376 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0037/.devcontainer
+[2026-11-14T17:16:24.376Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-14T17:16:24.377Z] #1 transferring dockerfile: 3.18kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+
+[2026-11-14T17:16:24.378Z] #3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 19.33kB done
+#6 DONE 0.0s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 101B done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+
+[2026-11-14T17:16:24.378Z] #8 transferring context: 38B done
+
+[2026-11-14T17:16:24.547Z] #8 DONE 0.0s
+
+#9 [dev_containers_target_stage 1/4] RUN mkdir -p /tmp/dev-container-features
+#9 CACHED
+
+#10 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#10 CACHED
+
+#11 [dev_containers_target_stage 2/4] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#11 CACHED
+
+#12 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#12 CACHED
+
+#13 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#13 CACHED
+
+#14 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#14 CACHED
+
+#15 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#15 CACHED
+
+#16 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#16 CACHED
+
+#17 [dev_containers_target_stage 4/4] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=rustc_0,target=/tmp/build-features-src/rustc_0     cp -ar /tmp/build-features-src/rustc_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/rustc_0  && cd /tmp/dev-container-features/rustc_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/rustc_0
+
+[2026-11-14T17:16:24.822Z] #17 0.428 ===========================================================================
+
+[2026-11-14T17:16:24.822Z] #17 0.428 Feature       : rustc
+#17 0.428 Description   : Installs rustc (aibox catalog ID rust/rustc).
+
+[2026-11-14T17:16:24.974Z] #17 0.428 Id            : localhost:5000/aibox-features/rust/rustc
+#17 0.428 Version       : 1.0.0
+#17 0.428 Documentation : https://rust-lang.github.io/rustup/installation/index.html
+#17 0.428 Options       :
+#17 0.428     VERSION="1.98.0"
+#17 0.428 ===========================================================================
+
+[2026-11-14T17:16:25.255Z] #17 0.861 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie InRelease [140 kB]
+[2026-11-14T17:16:25.255Z] 
+
+[2026-11-14T17:16:25.418Z] #17 0.902 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates InRelease [47.3 kB]
+#17 0.914 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security InRelease [43.4 kB]
+#17 1.025 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 Packages [9678 kB]
+
+[2026-11-14T17:16:25.646Z] #17 1.253 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates/main amd64 Packages [720 B]
+
+[2026-11-14T17:16:25.808Z] #17 1.265 Get:6 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 Packages [270 kB]
+
+[2026-11-14T17:16:26.481Z] #17 2.087 Fetched 10.2 MB in 1s (7651 kB/s)
+#17 2.087 Reading package lists...
+[2026-11-14T17:16:26.971Z] 
+
+[2026-11-14T17:16:30.204Z] #17 5.791 Reading package lists...
+[2026-11-14T17:16:30.723Z] 
+
+[2026-11-14T17:16:30.890Z] #17 6.355 Building dependency tree...
+#17 6.496 Reading state information...
+[2026-11-14T17:16:31.041Z] 
+
+[2026-11-14T17:16:31.275Z] #17 6.881 The following additional packages will be installed:
+#17 6.881   binutils binutils-common binutils-x86-64-linux-gnu cpp cpp-14
+
+[2026-11-14T17:16:31.382Z] #17 6.882   cpp-14-x86-64-linux-gnu cpp-x86-64-linux-gnu gcc-14 gcc-14-x86-64-linux-gnu
+#17 6.882   gcc-x86-64-linux-gnu libasan8 libatomic1 libbinutils libc-dev-bin libcc1-0
+#17 6.882   libcrypt-dev libctf-nobfd0 libctf0 libgcc-14-dev libgomp1 libgprofng0
+#17 6.882   libhwasan0 libisl23 libitm1 libjansson4 liblsan0 libmpc3 libmpfr6
+#17 6.883   libquadmath0 libsframe1 libtsan2 libubsan1 linux-libc-dev rpcsvc-proto
+#17 6.884 Suggested packages:
+#17 6.884   binutils-doc gprofng-gui binutils-gold cpp-doc gcc-14-locales cpp-14-doc
+#17 6.884   gcc-multilib make manpages-dev autoconf automake libtool flex bison gdb
+#17 6.884   gcc-doc gcc-14-multilib gcc-14-doc gdb-x86-64-linux-gnu libc-devtools
+#17 6.884   glibc-doc
+#17 6.884 Recommended packages:
+#17 6.884   manpages manpages-dev
+#17 6.989 The following NEW packages will be installed:
+
+[2026-11-14T17:16:31.534Z] #17 6.990   binutils binutils-common binutils-x86-64-linux-gnu cpp cpp-14
+#17 6.990   cpp-14-x86-64-linux-gnu cpp-x86-64-linux-gnu gcc gcc-14
+#17 6.990   gcc-14-x86-64-linux-gnu gcc-x86-64-linux-gnu libasan8 libatomic1 libbinutils
+#17 6.990   libc-dev-bin libc6-dev libcc1-0 libcrypt-dev libctf-nobfd0 libctf0
+#17 6.990   libgcc-14-dev libgomp1 libgprofng0 libhwasan0 libisl23 libitm1 libjansson4
+#17 6.990   liblsan0 libmpc3 libmpfr6 libquadmath0 libsframe1 libtsan2 libubsan1
+#17 6.990   linux-libc-dev rpcsvc-proto
+
+[2026-11-14T17:16:32.624Z] #17 8.231 0 upgraded, 36 newly installed, 0 to remove and 3 not upgraded.
+#17 8.231 Need to get 57.2 MB of archives.
+#17 8.231 After this operation, 217 MB of additional disk space will be used.
+#17 8.231 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libsframe1 amd64 2.44-3 [78.4 kB]
+
+[2026-11-14T17:16:32.736Z] #17 8.235 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 binutils-common amd64 2.44-3 [2509 kB]
+#17 8.297 Get:3 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libbinutils amd64 2.44-3 [534 kB]
+#17 8.306 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgprofng0 amd64 2.44-3 [808 kB]
+#17 8.316 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libctf-nobfd0 amd64 2.44-3 [156 kB]
+#17 8.317 Get:6 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libctf0 amd64 2.44-3 [88.6 kB]
+#17 8.319 Get:7 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libjansson4 amd64 2.14-2+b3 [39.8 kB]
+#17 8.322 Get:8 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 binutils-x86-64-linux-gnu amd64 2.44-3 [1014 kB]
+#17 8.343 Get:9 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 binutils amd64 2.44-3 [265 kB]
+
+[2026-11-14T17:16:32.919Z] #17 8.348 Get:10 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libisl23 amd64 0.27-1 [659 kB]
+#17 8.361 Get:11 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libmpfr6 amd64 4.2.2-1 [729 kB]
+#17 8.374 Get:12 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libmpc3 amd64 1.3.1-1+b3 [52.2 kB]
+#17 8.375 Get:13 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 cpp-14-x86-64-linux-gnu amd64 14.2.0-19 [11.0 MB]
+
+[2026-11-14T17:16:32.934Z] #17 8.541 Get:14 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 cpp-14 amd64 14.2.0-19 [1280 B]
+#17 8.541 Get:15 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 cpp-x86-64-linux-gnu amd64 4:14.2.0-1 [4840 B]
+#17 8.541 Get:16 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 cpp amd64 4:14.2.0-1 [1568 B]
+
+[2026-11-14T17:16:33.051Z] #17 8.542 Get:17 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libcc1-0 amd64 14.2.0-19 [42.8 kB]
+#17 8.542 Get:18 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgomp1 amd64 14.2.0-19 [137 kB]
+#17 8.543 Get:19 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libitm1 amd64 14.2.0-19 [26.0 kB]
+#17 8.543 Get:20 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libatomic1 amd64 14.2.0-19 [9308 B]
+#17 8.543 Get:21 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libasan8 amd64 14.2.0-19 [2725 kB]
+#17 8.584 Get:22 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 liblsan0 amd64 14.2.0-19 [1204 kB]
+#17 8.610 Get:23 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libtsan2 amd64 14.2.0-19 [2460 kB]
+#17 8.637 Get:24 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libubsan1 amd64 14.2.0-19 [1074 kB]
+#17 8.657 Get:25 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libhwasan0 amd64 14.2.0-19 [1488 kB]
+
+[2026-11-14T17:16:33.262Z] #17 8.679 Get:26 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libquadmath0 amd64 14.2.0-19 [145 kB]
+#17 8.682 Get:27 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgcc-14-dev amd64 14.2.0-19 [2672 kB]
+#17 8.718 Get:28 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gcc-14-x86-64-linux-gnu amd64 14.2.0-19 [21.4 MB]
+
+[2026-11-14T17:16:33.432Z] #17 9.038 Get:29 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gcc-14 amd64 14.2.0-19 [540 kB]
+
+[2026-11-14T17:16:33.637Z] #17 9.045 Get:30 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gcc-x86-64-linux-gnu amd64 4:14.2.0-1 [1436 B]
+#17 9.046 Get:31 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gcc amd64 4:14.2.0-1 [5136 B]
+#17 9.046 Get:32 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libc-dev-bin amd64 2.41-12+deb13u4 [60.0 kB]
+#17 9.046 Get:33 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 linux-libc-dev all 6.12.113-1 [3021 kB]
+#17 9.089 Get:34 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libcrypt-dev amd64 1:4.4.38-1 [119 kB]
+#17 9.091 Get:35 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 rpcsvc-proto amd64 1.4.3-1 [63.3 kB]
+#17 9.093 Get:36 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libc6-dev amd64 2.41-12+deb13u4 [1995 kB]
+
+[2026-11-14T17:16:35.145Z] #17 10.75 Fetched 57.2 MB in 2s (27.1 MB/s)
+
+[2026-11-14T17:16:35.247Z] #17 10.85 Selecting previously unselected package libsframe1:amd64.
+#17 10.85 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+[2026-11-14T17:16:35.357Z] (Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9325 files and directories currently installed.)
+#17 10.87 Preparing to unpack .../00-libsframe1_2.44-3_amd64.deb ...
+#17 10.96 Unpacking libsframe1:amd64 (2.44-3) ...
+
+[2026-11-14T17:16:35.470Z] #17 11.08 Selecting previously unselected package binutils-common:amd64.
+[2026-11-14T17:16:35.470Z] 
+
+[2026-11-14T17:16:35.628Z] #17 11.08 Preparing to unpack .../01-binutils-common_2.44-3_amd64.deb ...
+#17 11.08 Unpacking binutils-common:amd64 (2.44-3) ...
+
+[2026-11-14T17:16:35.677Z] #17 11.28 Selecting previously unselected package libbinutils:amd64.
+
+[2026-11-14T17:16:35.810Z] #17 11.28 Preparing to unpack .../02-libbinutils_2.44-3_amd64.deb ...
+#17 11.29 Unpacking libbinutils:amd64 (2.44-3) ...
+#17 11.42 Selecting previously unselected package libgprofng0:amd64.
+
+[2026-11-14T17:16:35.951Z] #17 11.42 Preparing to unpack .../03-libgprofng0_2.44-3_amd64.deb ...
+#17 11.42 Unpacking libgprofng0:amd64 (2.44-3) ...
+#17 11.56 Selecting previously unselected package libctf-nobfd0:amd64.
+
+[2026-11-14T17:16:36.064Z] #17 11.56 Preparing to unpack .../04-libctf-nobfd0_2.44-3_amd64.deb ...
+[2026-11-14T17:16:36.064Z] 
+
+[2026-11-14T17:16:36.064Z] #17 11.56 Unpacking libctf-nobfd0:amd64 (2.44-3) ...
+[2026-11-14T17:16:36.065Z] 
+#17 11.67 Selecting previously unselected package libctf0:amd64.
+
+[2026-11-14T17:16:36.177Z] #17 11.67 Preparing to unpack .../05-libctf0_2.44-3_amd64.deb ...
+#17 11.68 Unpacking libctf0:amd64 (2.44-3) ...
+#17 11.78 Selecting previously unselected package libjansson4:amd64.
+
+[2026-11-14T17:16:36.295Z] #17 11.79 Preparing to unpack .../06-libjansson4_2.14-2+b3_amd64.deb ...
+#17 11.79 Unpacking libjansson4:amd64 (2.14-2+b3) ...
+#17 11.90 Selecting previously unselected package binutils-x86-64-linux-gnu.
+
+[2026-11-14T17:16:36.450Z] #17 11.90 Preparing to unpack .../07-binutils-x86-64-linux-gnu_2.44-3_amd64.deb ...
+#17 11.91 Unpacking binutils-x86-64-linux-gnu (2.44-3) ...
+
+[2026-11-14T17:16:36.463Z] #17 12.07 Selecting previously unselected package binutils.
+
+[2026-11-14T17:16:36.601Z] #17 12.07 Preparing to unpack .../08-binutils_2.44-3_amd64.deb ...
+[2026-11-14T17:16:36.602Z] 
+#17 12.09 Unpacking binutils (2.44-3) ...
+#17 12.21 Selecting previously unselected package libisl23:amd64.
+
+[2026-11-14T17:16:36.737Z] #17 12.21 Preparing to unpack .../09-libisl23_0.27-1_amd64.deb ...
+#17 12.21 Unpacking libisl23:amd64 (0.27-1) ...
+#17 12.34 Selecting previously unselected package libmpfr6:amd64.
+
+[2026-11-14T17:16:36.865Z] #17 12.35 Preparing to unpack .../10-libmpfr6_4.2.2-1_amd64.deb ...
+#17 12.35 Unpacking libmpfr6:amd64 (4.2.2-1) ...
+#17 12.47 Selecting previously unselected package libmpc3:amd64.
+
+[2026-11-14T17:16:36.986Z] #17 12.47 Preparing to unpack .../11-libmpc3_1.3.1-1+b3_amd64.deb ...
+#17 12.48 Unpacking libmpc3:amd64 (1.3.1-1+b3) ...
+#17 12.59 Selecting previously unselected package cpp-14-x86-64-linux-gnu.
+#17 12.59 Preparing to unpack .../12-cpp-14-x86-64-linux-gnu_14.2.0-19_amd64.deb ...
+
+[2026-11-14T17:16:37.140Z] #17 12.60 Unpacking cpp-14-x86-64-linux-gnu (14.2.0-19) ...
+
+[2026-11-14T17:16:37.454Z] #17 13.06 Selecting previously unselected package cpp-14.
+
+[2026-11-14T17:16:37.559Z] #17 13.06 Preparing to unpack .../13-cpp-14_14.2.0-19_amd64.deb ...
+#17 13.07 Unpacking cpp-14 (14.2.0-19) ...
+#17 13.17 Selecting previously unselected package cpp-x86-64-linux-gnu.
+
+[2026-11-14T17:16:37.671Z] #17 13.17 Preparing to unpack .../14-cpp-x86-64-linux-gnu_4%3a14.2.0-1_amd64.deb ...
+#17 13.17 Unpacking cpp-x86-64-linux-gnu (4:14.2.0-1) ...
+#17 13.28 Selecting previously unselected package cpp.
+
+[2026-11-14T17:16:37.847Z] #17 13.28 Preparing to unpack .../15-cpp_4%3a14.2.0-1_amd64.deb ...
+#17 13.34 Unpacking cpp (4:14.2.0-1) ...
+#17 13.45 Selecting previously unselected package libcc1-0:amd64.
+
+[2026-11-14T17:16:37.961Z] #17 13.46 Preparing to unpack .../16-libcc1-0_14.2.0-19_amd64.deb ...
+#17 13.46 Unpacking libcc1-0:amd64 (14.2.0-19) ...
+#17 13.57 Selecting previously unselected package libgomp1:amd64.
+
+[2026-11-14T17:16:38.080Z] #17 13.57 Preparing to unpack .../17-libgomp1_14.2.0-19_amd64.deb ...
+#17 13.57 Unpacking libgomp1:amd64 (14.2.0-19) ...
+#17 13.69 Selecting previously unselected package libitm1:amd64.
+
+[2026-11-14T17:16:38.193Z] #17 13.69 Preparing to unpack .../18-libitm1_14.2.0-19_amd64.deb ...
+#17 13.69 Unpacking libitm1:amd64 (14.2.0-19) ...
+
+[2026-11-14T17:16:38.193Z] #17 13.80 Selecting previously unselected package libatomic1:amd64.
+
+[2026-11-14T17:16:38.308Z] #17 13.80 Preparing to unpack .../19-libatomic1_14.2.0-19_amd64.deb ...
+#17 13.80 Unpacking libatomic1:amd64 (14.2.0-19) ...
+#17 13.91 Selecting previously unselected package libasan8:amd64.
+
+[2026-11-14T17:16:38.463Z] #17 13.92 Preparing to unpack .../20-libasan8_14.2.0-19_amd64.deb ...
+[2026-11-14T17:16:38.464Z] 
+
+[2026-11-14T17:16:38.464Z] #17 13.92 Unpacking libasan8:amd64 (14.2.0-19) ...
+[2026-11-14T17:16:38.464Z] 
+
+[2026-11-14T17:16:38.539Z] #17 14.15 Selecting previously unselected package liblsan0:amd64.
+
+[2026-11-14T17:16:38.695Z] #17 14.15 Preparing to unpack .../21-liblsan0_14.2.0-19_amd64.deb ...
+#17 14.15 Unpacking liblsan0:amd64 (14.2.0-19) ...
+
+[2026-11-14T17:16:38.720Z] #17 14.33 Selecting previously unselected package libtsan2:amd64.
+
+[2026-11-14T17:16:38.875Z] #17 14.33 Preparing to unpack .../22-libtsan2_14.2.0-19_amd64.deb ...
+[2026-11-14T17:16:38.876Z] 
+#17 14.33 Unpacking libtsan2:amd64 (14.2.0-19) ...
+
+[2026-11-14T17:16:38.963Z] #17 14.57 Selecting previously unselected package libubsan1:amd64.
+
+[2026-11-14T17:16:39.118Z] #17 14.57 Preparing to unpack .../23-libubsan1_14.2.0-19_amd64.deb ...
+#17 14.57 Unpacking libubsan1:amd64 (14.2.0-19) ...
+
+[2026-11-14T17:16:39.144Z] #17 14.75 Selecting previously unselected package libhwasan0:amd64.
+
+[2026-11-14T17:16:39.299Z] #17 14.75 Preparing to unpack .../24-libhwasan0_14.2.0-19_amd64.deb ...
+#17 14.76 Unpacking libhwasan0:amd64 (14.2.0-19) ...
+
+[2026-11-14T17:16:39.332Z] #17 14.94 Selecting previously unselected package libquadmath0:amd64.
+
+[2026-11-14T17:16:39.455Z] #17 14.94 Preparing to unpack .../25-libquadmath0_14.2.0-19_amd64.deb ...
+#17 14.94 Unpacking libquadmath0:amd64 (14.2.0-19) ...
+#17 15.06 Selecting previously unselected package libgcc-14-dev:amd64.
+
+[2026-11-14T17:16:39.611Z] #17 15.06 Preparing to unpack .../26-libgcc-14-dev_14.2.0-19_amd64.deb ...
+#17 15.07 Unpacking libgcc-14-dev:amd64 (14.2.0-19) ...
+
+[2026-11-14T17:16:39.670Z] #17 15.28 Selecting previously unselected package gcc-14-x86-64-linux-gnu.
+
+[2026-11-14T17:16:39.826Z] #17 15.28 Preparing to unpack .../27-gcc-14-x86-64-linux-gnu_14.2.0-19_amd64.deb ...
+[2026-11-14T17:16:39.826Z] 
+#17 15.28 Unpacking gcc-14-x86-64-linux-gnu (14.2.0-19) ...
+
+[2026-11-14T17:16:40.396Z] #17 16.00 Selecting previously unselected package gcc-14.
+
+[2026-11-14T17:16:40.518Z] #17 16.01 Preparing to unpack .../28-gcc-14_14.2.0-19_amd64.deb ...
+#17 16.01 Unpacking gcc-14 (14.2.0-19) ...
+#17 16.12 Selecting previously unselected package gcc-x86-64-linux-gnu.
+
+[2026-11-14T17:16:40.635Z] #17 16.13 Preparing to unpack .../29-gcc-x86-64-linux-gnu_4%3a14.2.0-1_amd64.deb ...
+[2026-11-14T17:16:40.635Z] 
+#17 16.13 Unpacking gcc-x86-64-linux-gnu (4:14.2.0-1) ...
+#17 16.24 Selecting previously unselected package gcc.
+
+[2026-11-14T17:16:40.748Z] #17 16.24 Preparing to unpack .../30-gcc_4%3a14.2.0-1_amd64.deb ...
+#17 16.25 Unpacking gcc (4:14.2.0-1) ...
+#17 16.35 Selecting previously unselected package libc-dev-bin.
+
+[2026-11-14T17:16:40.863Z] #17 16.36 Preparing to unpack .../31-libc-dev-bin_2.41-12+deb13u4_amd64.deb ...
+#17 16.36 Unpacking libc-dev-bin (2.41-12+deb13u4) ...
+#17 16.47 Selecting previously unselected package linux-libc-dev.
+
+[2026-11-14T17:16:41.019Z] #17 16.47 Preparing to unpack .../32-linux-libc-dev_6.12.113-1_all.deb ...
+#17 16.47 Unpacking linux-libc-dev (6.12.113-1) ...
+
+[2026-11-14T17:16:41.191Z] #17 16.80 Selecting previously unselected package libcrypt-dev:amd64.
+
+[2026-11-14T17:16:41.372Z] #17 16.80 Preparing to unpack .../33-libcrypt-dev_1%3a4.4.38-1_amd64.deb ...
+#17 16.87 Unpacking libcrypt-dev:amd64 (1:4.4.38-1) ...
+#17 16.98 Selecting previously unselected package rpcsvc-proto.
+
+[2026-11-14T17:16:41.484Z] #17 16.98 Preparing to unpack .../34-rpcsvc-proto_1.4.3-1_amd64.deb ...
+#17 16.98 Unpacking rpcsvc-proto (1.4.3-1) ...
+#17 17.09 Selecting previously unselected package libc6-dev:amd64.
+
+[2026-11-14T17:16:41.640Z] #17 17.09 Preparing to unpack .../35-libc6-dev_2.41-12+deb13u4_amd64.deb ...
+#17 17.10 Unpacking libc6-dev:amd64 (2.41-12+deb13u4) ...
+
+[2026-11-14T17:16:41.680Z] #17 17.29 Setting up binutils-common:amd64 (2.44-3) ...
+
+[2026-11-14T17:16:41.797Z] #17 17.31 Setting up linux-libc-dev (6.12.113-1) ...
+#17 17.31 Setting up libctf-nobfd0:amd64 (2.44-3) ...
+#17 17.32 Setting up libgomp1:amd64 (14.2.0-19) ...
+#17 17.33 Setting up libsframe1:amd64 (2.44-3) ...
+#17 17.34 Setting up libjansson4:amd64 (2.14-2+b3) ...
+#17 17.35 Setting up rpcsvc-proto (1.4.3-1) ...
+#17 17.36 Setting up libmpfr6:amd64 (4.2.2-1) ...
+#17 17.37 Setting up libquadmath0:amd64 (14.2.0-19) ...
+#17 17.38 Setting up libmpc3:amd64 (1.3.1-1+b3) ...
+#17 17.38 Setting up libatomic1:amd64 (14.2.0-19) ...
+#17 17.40 Setting up libubsan1:amd64 (14.2.0-19) ...
+
+[2026-11-14T17:16:41.901Z] #17 17.41 Setting up libhwasan0:amd64 (14.2.0-19) ...
+#17 17.43 Setting up libcrypt-dev:amd64 (1:4.4.38-1) ...
+#17 17.51 Setting up libasan8:amd64 (14.2.0-19) ...
+
+[2026-11-14T17:16:42.002Z] #17 17.52 Setting up libtsan2:amd64 (14.2.0-19) ...
+#17 17.53 Setting up libbinutils:amd64 (2.44-3) ...
+#17 17.54 Setting up libisl23:amd64 (0.27-1) ...
+#17 17.55 Setting up libc-dev-bin (2.41-12+deb13u4) ...
+#17 17.56 Setting up libcc1-0:amd64 (14.2.0-19) ...
+#17 17.57 Setting up liblsan0:amd64 (14.2.0-19) ...
+#17 17.58 Setting up libitm1:amd64 (14.2.0-19) ...
+#17 17.59 Setting up libctf0:amd64 (2.44-3) ...
+#17 17.60 Setting up libgprofng0:amd64 (2.44-3) ...
+#17 17.61 Setting up cpp-14-x86-64-linux-gnu (14.2.0-19) ...
+
+[2026-11-14T17:16:42.177Z] #17 17.62 Setting up cpp-14 (14.2.0-19) ...
+#17 17.62 Setting up libc6-dev:amd64 (2.41-12+deb13u4) ...
+#17 17.64 Setting up libgcc-14-dev:amd64 (14.2.0-19) ...
+#17 17.65 Setting up binutils-x86-64-linux-gnu (2.44-3) ...
+#17 17.65 Setting up cpp-x86-64-linux-gnu (4:14.2.0-1) ...
+#17 17.67 Setting up binutils (2.44-3) ...
+#17 17.68 Setting up cpp (4:14.2.0-1) ...
+#17 17.78 Setting up gcc-14-x86-64-linux-gnu (14.2.0-19) ...
+
+[2026-11-14T17:16:42.295Z] #17 17.79 Setting up gcc-x86-64-linux-gnu (4:14.2.0-1) ...
+#17 17.81 Setting up gcc-14 (14.2.0-19) ...
+#17 17.82 Setting up gcc (4:14.2.0-1) ...
+#17 17.90 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+
+[2026-11-14T17:16:42.480Z] #17 18.09 error: $HOME differs from euid-obtained home directory: you may be using sudo
+
+[2026-11-14T17:16:42.657Z] #17 18.09 error: $HOME directory: /home/aibox
+#17 18.09 error: euid-obtained home directory: /root
+#17 18.10 info: profile set to minimal
+#17 18.10 info: setting default host tuple to x86_64-unknown-linux-gnu
+#17 18.11 info: syncing channel updates for 1.98.0-x86_64-unknown-linux-gnu
+
+[2026-11-14T17:16:42.788Z] #17 18.39 info: latest update on 2026-08-20 for version 1.98.0 (88d9e12ae 2026-08-18)
+
+[2026-11-14T17:16:42.943Z] #17 18.40 info: downloading 3 components
+
+[2026-11-14T17:16:51.302Z] #17 26.89 
+
+[2026-11-14T17:16:51.403Z] #17 26.90 info: default toolchain set to 1.98.0-x86_64-unknown-linux-gnu
+#17 27.01   1.98.0-x86_64-unknown-linux-gnu installed - rustc 1.98.0 (88d9e12ae 2026-08-18)
+#17 27.01 
+
+[2026-11-14T17:16:51.550Z] #17 27.02 
+#17 27.02 Rust is installed now. Great!
+#17 27.02 
+#17 27.02 To get started you need Cargo's bin directory (/usr/local/cargo/bin) in your 
+#17 27.02 PATH
+#17 27.02 environment variable. This has not been done automatically.
+#17 27.02 
+#17 27.02 To configure your current shell, you need to source
+#17 27.02 the corresponding env file under /usr/local/cargo.
+#17 27.02 
+#17 27.02 Consider running the right command for your shell (note the leading DOT):
+#17 27.02 . "/usr/local/cargo/env" # For sh/ash/dash/pdksh/bash
+#17 27.02 cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+#17 27.02 CC_x86_64-unknown-linux-gnu = None
+#17 27.02 cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+#17 27.02 CC_x86_64_unknown_linux_gnu = None
+#17 27.02 cargo:rerun-if-env-changed=HOST_CC
+#17 27.02 HOST_CC = None
+#17 27.02 cargo:rerun-if-env-changed=CC
+#17 27.02 CC = None
+#17 27.02 cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+#17 27.16 cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+#17 27.16 CRATE_CC_NO_DEFAULTS = None
+
+[2026-11-14T17:16:51.672Z] #17 27.16 cargo:rerun-if-env-changed=CFLAGS
+#17 27.16 CFLAGS = None
+#17 27.16 cargo:rerun-if-env-changed=HOST_CFLAGS
+#17 27.16 HOST_CFLAGS = None
+#17 27.16 cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+#17 27.16 CFLAGS_x86_64_unknown_linux_gnu = None
+#17 27.16 cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+#17 27.16 CFLAGS_x86_64-unknown-linux-gnu = None
+#17 27.28 info: auto-self-update mode set to disable
+
+[2026-11-14T17:16:51.868Z] #17 27.32 aibox-feature rust/rustc: installed 1.98.0 for debian-13-amd64
+
+[2026-11-14T17:16:52.374Z] #17 DONE 28.0s
+
+[2026-11-14T17:16:52.532Z] 
+#18 exporting to image
+#18 exporting layers
+
+[2026-11-14T17:16:57.823Z] #18 exporting layers 5.4s done
+#18 preparing layers for inline cache
+
+[2026-11-14T17:16:58.013Z] #18 preparing layers for inline cache 0.0s done
+
+[2026-11-14T17:16:58.016Z] #18 writing image sha256:356d99948fcc8120d2c1df5a09818c3d06eb95432a7c4db0f3b17082e60264b1 done
+#18 naming to docker.io/library/vsc-aibox-v1-05-20261114t170944-0037-deaac3e95c941690567c98c486bc000740e06d480dfef2e57795ffd41629b5c3 done
+#18 DONE 5.5s
+
+[2026-11-14T17:17:01.460Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0037,target=/workspaces/aibox-v1-05-20261114t170944-0037 -l aibox.v1-05.run=20261114t170944-0037 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t170944-0037-deaac3e95c941690567c98c486bc000740e06d480dfef2e57795ffd41629b5c3-uid -c echo Container started
+[2026-11-14T17:17:02.551Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0037 --id-label aibox.v1-05.run=20261114t170944-0037 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 rustc --version
+probe 1 sh -c 'command -v "$1"' sh rustc
+probe 2 sh -c 'command -v "$1"' sh cargo
+probe 3 sh -c 'command -v "$1"' sh rustup
+probe 4 cargo clippy --version
+probe 5 rustfmt --version
+probe 6 sh -c 'command -v "$1"' sh cargo-audit
+
+exit 0 (6.7s)
+--- stdout
+@@aibox-v1-05-probe 0 0 cnVzdGMgMS45OC4wICg4OGQ5ZTEyYWUgMjAyNi0wOC0xOCk=
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9jYXJnby9iaW4vcnVzdGM=
+@@aibox-v1-05-probe 2 0 L3Vzci9sb2NhbC9jYXJnby9iaW4vY2FyZ28=
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9jYXJnby9iaW4vcnVzdHVw
+@@aibox-v1-05-probe 4 1 ZXJyb3I6ICdjYXJnby1jbGlwcHknIGlzIG5vdCBpbnN0YWxsZWQgZm9yIHRoZSB0b29sY2hhaW4gJzEuOTguMC14ODZfNjQtdW5rbm93bi1saW51eC1nbnUnLgpoZWxwOiBydW4gYHJ1c3R1cCBjb21wb25lbnQgYWRkIGNsaXBweWAgdG8gaW5zdGFsbCBpdA==
+@@aibox-v1-05-probe 5 1 ZXJyb3I6ICdydXN0Zm10JyBpcyBub3QgaW5zdGFsbGVkIGZvciB0aGUgdG9vbGNoYWluICcxLjk4LjAteDg2XzY0LXVua25vd24tbGludXgtZ251Jy4KaGVscDogcnVuIGBydXN0dXAgY29tcG9uZW50IGFkZCBydXN0Zm10YCB0byBpbnN0YWxsIGl0
+@@aibox-v1-05-probe 6 127 
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root 766e6ace01b8dbc393d611ff1c231ffa4712a16ca62939a82a9e122558318938 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 rustc --version
+probe 1 sh -c 'command -v "$1"' sh rustc
+probe 2 sh -c 'command -v "$1"' sh cargo
+probe 3 sh -c 'command -v "$1"' sh rustup
+probe 4 cargo clippy --version
+probe 5 rustfmt --version
+probe 6 sh -c 'command -v "$1"' sh cargo-audit
+
+exit 0 (4.4s)
+--- stdout
+@@aibox-v1-05-probe 0 0 cnVzdGMgMS45OC4wICg4OGQ5ZTEyYWUgMjAyNi0wOC0xOCk=
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9jYXJnby9iaW4vcnVzdGM=
+@@aibox-v1-05-probe 2 0 L3Vzci9sb2NhbC9jYXJnby9iaW4vY2FyZ28=
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9jYXJnby9iaW4vcnVzdHVw
+@@aibox-v1-05-probe 4 1 ZXJyb3I6ICdjYXJnby1jbGlwcHknIGlzIG5vdCBpbnN0YWxsZWQgZm9yIHRoZSB0b29sY2hhaW4gJzEuOTguMC14ODZfNjQtdW5rbm93bi1saW51eC1nbnUnLgpoZWxwOiBydW4gYHJ1c3R1cCBjb21wb25lbnQgYWRkIGNsaXBweWAgdG8gaW5zdGFsbCBpdA==
+@@aibox-v1-05-probe 5 1 ZXJyb3I6ICdydXN0Zm10JyBpcyBub3QgaW5zdGFsbGVkIGZvciB0aGUgdG9vbGNoYWluICcxLjk4LjAteDg2XzY0LXVua25vd24tbGludXgtZ251Jy4KaGVscDogcnVuIGBydXN0dXAgY29tcG9uZW50IGFkZCBydXN0Zm10YCB0byBpbnN0YWxsIGl0
+@@aibox-v1-05-probe 6 127 
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v 766e6ace01b8
+exit 0 (0.4s)
+--- stdout
+766e6ace01b8
+
+--- stderr
+
+

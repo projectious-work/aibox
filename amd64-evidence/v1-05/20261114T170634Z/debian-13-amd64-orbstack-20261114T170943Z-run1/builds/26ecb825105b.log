@@ -1,0 +1,328 @@
+{
+  "key": "26ecb825105b",
+  "fixture": "baseline",
+  "selection": {
+    "security/crypto/openssh-client": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0094 --id-label aibox.v1-05.run=20261114t170944-0094 --log-format text
+exit 0 (26.4s)
+--- stdout
+{"outcome":"success","containerId":"dbf06229a0898947d53fe5a79bfb2bccbdaa3b0c6584f2cd8aeee53626c1138a","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t170944-0094","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T17:47:03.648Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T17:47:05.648Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/security/crypto/openssh-client:1'...
+[2026-11-14T17:47:05.653Z] Sending as plain HTTP request
+[2026-11-14T17:47:05.747Z] Sending as plain HTTP request
+[2026-11-14T17:47:05.762Z] Files to omit: ''
+[2026-11-14T17:47:05.803Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794678425644/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t170944-0094-83d404f1876c0b74e28f677a647f180372892b0db782ae2b879beb47558eed54 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794678425644 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0094/.devcontainer
+[2026-11-14T17:47:07.168Z] #0 building with "default" instance using docker driver
+
+#1 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+
+[2026-11-14T17:47:07.171Z] #1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile-with-features
+#2 transferring dockerfile: 3.14kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#3 DONE 0.0s
+
+#4 [context dev_containers_feature_content_source] load .dockerignore
+
+[2026-11-14T17:47:07.171Z] #4 transferring dev_containers_feature_content_source: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+[2026-11-14T17:47:07.369Z] 
+
+[2026-11-14T17:47:07.369Z] #6 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#6 CACHED
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 17.90kB done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 38B done
+#8 DONE 0.0s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 101B done
+#9 DONE 0.0s
+
+#10 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#10 CACHED
+
+#11 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#11 CACHED
+
+#12 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#12 CACHED
+
+#13 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#13 CACHED
+
+#14 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#14 CACHED
+
+#15 [dev_containers_target_stage 1/4] RUN mkdir -p /tmp/dev-container-features
+#15 CACHED
+
+#16 [dev_containers_target_stage 2/4] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#16 CACHED
+
+#17 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#17 CACHED
+
+
+[2026-11-14T17:47:07.370Z] #18 [dev_containers_target_stage 4/4] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=openssh-client_0,target=/tmp/build-features-src/openssh-client_0     cp -ar /tmp/build-features-src/openssh-client_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/openssh-client_0  && cd /tmp/dev-container-features/openssh-client_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/openssh-client_0
+
+[2026-11-14T17:47:07.932Z] #18 0.711 ===========================================================================
+
+[2026-11-14T17:47:08.084Z] #18 0.713 Feature       : openssh-client
+#18 0.713 Description   : Installs openssh-client (aibox catalog ID security/crypto/openssh-client).
+#18 0.713 Id            : localhost:5000/aibox-features/security/crypto/openssh-client
+#18 0.713 Version       : 1.0.0
+#18 0.713 Documentation : https://packages.debian.org/trixie/openssh-client
+#18 0.713 Options       :
+#18 0.713 
+#18 0.713 ===========================================================================
+
+[2026-11-14T17:47:08.549Z] #18 1.330 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie InRelease [140 kB]
+
+[2026-11-14T17:47:08.771Z] #18 1.388 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates InRelease [47.3 kB]
+#18 1.401 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security InRelease [43.4 kB]
+
+[2026-11-14T17:47:08.912Z] #18 1.693 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 Packages [9678 kB]
+
+[2026-11-14T17:47:09.145Z] #18 1.927 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates/main amd64 Packages [720 B]
+[2026-11-14T17:47:09.145Z] 
+
+[2026-11-14T17:47:09.311Z] #18 1.942 Get:6 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 Packages [270 kB]
+
+[2026-11-14T17:47:10.326Z] #18 3.107 Fetched 10.2 MB in 2s (5334 kB/s)
+#18 3.107 Reading package lists...
+[2026-11-14T17:47:11.169Z] 
+
+[2026-11-14T17:47:13.262Z] #18 6.042 Reading package lists...
+[2026-11-14T17:47:14.226Z] 
+
+[2026-11-14T17:47:14.423Z] #18 7.053 Building dependency tree...
+[2026-11-14T17:47:14.531Z] 
+#18 7.311 Reading state information...
+[2026-11-14T17:47:14.682Z] 
+
+[2026-11-14T17:47:15.184Z] #18 7.964 The following additional packages will be installed:
+
+[2026-11-14T17:47:15.421Z] #18 7.965   adduser libcbor0.10 libedit2 libfido2-1
+[2026-11-14T17:47:15.421Z] 
+
+[2026-11-14T17:47:15.421Z] #18 7.967 Suggested packages:
+[2026-11-14T17:47:15.421Z] 
+
+[2026-11-14T17:47:15.421Z] #18 7.967   liblocale-gettext-perl cron quota keychain libpam-ssh monkeysphere
+[2026-11-14T17:47:15.421Z] 
+
+[2026-11-14T17:47:15.421Z] #18 7.967   ssh-askpass
+[2026-11-14T17:47:15.422Z] 
+
+[2026-11-14T17:47:15.422Z] #18 7.967 Recommended packages:
+[2026-11-14T17:47:15.422Z] 
+
+[2026-11-14T17:47:15.422Z] #18 7.967   xauth
+[2026-11-14T17:47:15.422Z] 
+
+[2026-11-14T17:47:15.422Z] #18 8.048 The following NEW packages will be installed:
+[2026-11-14T17:47:15.422Z] 
+
+[2026-11-14T17:47:15.422Z] #18 8.052   adduser libcbor0.10 libedit2 libfido2-1 openssh-client
+
+[2026-11-14T17:47:15.555Z] #18 8.337 0 upgraded, 5 newly installed, 0 to remove and 3 not upgraded.
+#18 8.337 Need to get 1382 kB of archives.
+#18 8.337 After this operation, 6190 kB of additional disk space will be used.
+#18 8.337 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 adduser all 3.152 [191 kB]
+
+[2026-11-14T17:47:15.752Z] #18 8.352 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libedit2 amd64 3.1-20250104-1 [93.8 kB]
+#18 8.365 Get:3 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libcbor0.10 amd64 0.10.2-2 [28.3 kB]
+#18 8.375 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libfido2-1 amd64 1.15.0-1+b1 [78.7 kB]
+#18 8.382 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 openssh-client amd64 1:10.0p1-7+deb13u4 [990 kB]
+
+[2026-11-14T17:47:16.820Z] #18 9.602 Fetched 1382 kB in 0s (4327 kB/s)
+
+[2026-11-14T17:47:16.927Z] #18 9.709 Selecting previously unselected package adduser.
+
+[2026-11-14T17:47:17.071Z] #18 9.710 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9325 files and directories currently installed.)
+[2026-11-14T17:47:17.071Z] 
+#18 9.723 Preparing to unpack .../archives/adduser_3.152_all.deb ...
+#18 9.853 Unpacking adduser (3.152) ...
+
+[2026-11-14T17:47:17.243Z] #18 10.02 Setting up adduser (3.152) ...
+[2026-11-14T17:47:17.244Z] 
+
+[2026-11-14T17:47:17.420Z] #18 10.20 Selecting previously unselected package libedit2:amd64.
+#18 10.20 (Reading database ... 
+[2026-11-14T17:47:17.599Z] 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9409 files and directories currently installed.)
+#18 10.21 Preparing to unpack .../libedit2_3.1-20250104-1_amd64.deb ...
+#18 10.23 Unpacking libedit2:amd64 (3.1-20250104-1) ...
+
+[2026-11-14T17:47:17.670Z] #18 10.45 Selecting previously unselected package libcbor0.10:amd64.
+#18 10.45 Preparing to unpack .../libcbor0.10_0.10.2-2_amd64.deb ...
+
+[2026-11-14T17:47:17.825Z] #18 10.46 Unpacking libcbor0.10:amd64 (0.10.2-2) ...
+
+[2026-11-14T17:47:17.888Z] #18 10.67 Selecting previously unselected package libfido2-1:amd64.
+
+[2026-11-14T17:47:18.047Z] #18 10.67 Preparing to unpack .../libfido2-1_1.15.0-1+b1_amd64.deb ...
+[2026-11-14T17:47:18.048Z] 
+#18 10.68 Unpacking libfido2-1:amd64 (1.15.0-1+b1) ...
+
+[2026-11-14T17:47:18.141Z] #18 10.92 Selecting previously unselected package openssh-client.
+
+[2026-11-14T17:47:18.243Z] #18 10.92 Preparing to unpack .../openssh-client_1%3a10.0p1-7+deb13u4_amd64.deb ...
+[2026-11-14T17:47:18.244Z] 
+#18 11.02 Unpacking openssh-client (1:10.0p1-7+deb13u4) ...
+
+[2026-11-14T17:47:18.506Z] #18 11.29 Setting up libcbor0.10:amd64 (0.10.2-2) ...
+
+[2026-11-14T17:47:18.636Z] #18 11.32 Setting up libedit2:amd64 (3.1-20250104-1) ...
+[2026-11-14T17:47:18.637Z] 
+#18 11.34 Setting up libfido2-1:amd64 (1.15.0-1+b1) ...
+#18 11.42 Setting up openssh-client (1:10.0p1-7+deb13u4) ...
+
+[2026-11-14T17:47:20.339Z] #18 13.12 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+
+[2026-11-14T17:47:20.630Z] #18 13.41 aibox-feature security/crypto/openssh-client: installed version from catalog for debian-13-amd64
+
+[2026-11-14T17:47:21.096Z] #18 DONE 13.9s
+
+[2026-11-14T17:47:21.256Z] 
+#19 exporting to image
+#19 exporting layers
+
+[2026-11-14T17:47:21.266Z] #19 exporting layers 0.2s done
+#19 preparing layers for inline cache
+
+[2026-11-14T17:47:21.456Z] #19 preparing layers for inline cache done
+#19 writing image sha256:5e3f6375c6f4a77c7a77f4ef46bc372b62668f343ca4ddaf66555b021e104870 done
+
+[2026-11-14T17:47:21.456Z] #19 naming to docker.io/library/vsc-aibox-v1-05-20261114t170944-0094-83d404f1876c0b74e28f677a647f180372892b0db782ae2b879beb47558eed54 done
+#19 DONE 0.2s
+
+[2026-11-14T17:47:25.986Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0094,target=/workspaces/aibox-v1-05-20261114t170944-0094 -l aibox.v1-05.run=20261114t170944-0094 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t170944-0094-83d404f1876c0b74e28f677a647f180372892b0db782ae2b879beb47558eed54-uid -c echo Container started
+[2026-11-14T17:47:27.655Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0094 --id-label aibox.v1-05.run=20261114t170944-0094 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 dpkg-query -W -f '${Version}' openssh-client
+probe 1 sh -c 'command -v "$1"' sh ssh-keygen
+probe 2 sh -c 'command -v "$1"' sh age
+probe 3 sh -c 'command -v "$1"' sh sops
+probe 4 sh -c 'command -v "$1"' sh gpg
+probe 5 dpkg-query -W -f '${db:Status-Status}' gnupg
+probe 6 sh -c 'command -v "$1"' sh minisign
+
+exit 0 (4.5s)
+--- stdout
+@@aibox-v1-05-probe 0 0 MToxMC4wcDEtNytkZWIxM3U0
+@@aibox-v1-05-probe 1 0 L3Vzci9iaW4vc3NoLWtleWdlbg==
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 
+@@aibox-v1-05-probe 5 0 bm90LWluc3RhbGxlZA==
+@@aibox-v1-05-probe 6 127 
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root dbf06229a0898947d53fe5a79bfb2bccbdaa3b0c6584f2cd8aeee53626c1138a sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 dpkg-query -W -f '${Version}' openssh-client
+probe 1 sh -c 'command -v "$1"' sh ssh-keygen
+probe 2 sh -c 'command -v "$1"' sh age
+probe 3 sh -c 'command -v "$1"' sh sops
+probe 4 sh -c 'command -v "$1"' sh gpg
+probe 5 dpkg-query -W -f '${db:Status-Status}' gnupg
+probe 6 sh -c 'command -v "$1"' sh minisign
+
+exit 0 (0.8s)
+--- stdout
+@@aibox-v1-05-probe 0 0 MToxMC4wcDEtNytkZWIxM3U0
+@@aibox-v1-05-probe 1 0 L3Vzci9iaW4vc3NoLWtleWdlbg==
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 
+@@aibox-v1-05-probe 5 0 bm90LWluc3RhbGxlZA==
+@@aibox-v1-05-probe 6 127 
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v dbf06229a089
+exit 0 (0.7s)
+--- stdout
+dbf06229a089
+
+--- stderr
+
+

@@ -1,11 +1,18 @@
 # V1-05 native tool catalog
 
 V1-05 is in progress on `feat/v1-05-native-tool-catalog`. The phase maps the
-frozen v0 tool ledger to project-owned Dev Container installation choices.
-Qualified upstream Features and native image or Dockerfile packages are used
-directly. `customizations.aibox` remains optional workspace UX metadata and
-does not install tools. An aibox-owned installer Feature requires a specific
-gap justification and owner review.
+frozen v0 tool ledger to first-party Dev Container Features for retained
+capabilities. Tightly coupled groups, such as `audio-voice`, are one atomic
+Feature. Semantic groups, such as `data-preview`, offer individual tool
+Features and a fixed-version `all` bundle using `dependsOn`. Each Feature
+follows the producer's documented installation route for its selected tool
+version and base. A distribution package is a fallback only after exact-version,
+provenance, dependency and runtime verification for that distro release and
+architecture. No public Feature index submission is planned yet.
+`customizations.aibox` remains optional workspace UX metadata and does not
+install tools. The owner still decides which rows to retain or remove.
+Unsupported combinations fail clearly; Arch and Nix require separate
+qualification.
 
 ## Current work
 
@@ -31,8 +38,10 @@ gap justification and owner review.
   Dev Container CLI and records source, architecture, step logs and scoped
   cleanup. It must be run by the host operator on both Linux architectures.
 - `dev-notes/V1-05-gap-review.md` lists all 94 unresolved rows, each proposed
-  native route, conditional upstream alternatives, and two suggested removal
-  candidates. Owner decisions are pending. No gap installer or removal has been
+  native route as a prospective Feature installer implementation, conditional
+  upstream alternatives, and two suggested removal candidates. Group cohesion
+  classifications still need to be completed. Owner
+  retain/remove decisions are pending. No gap installer or removal has been
   implemented.
 
 ## Acceptance still pending

@@ -1,0 +1,264 @@
+{
+  "key": "11638850c87f",
+  "fixture": "baseline",
+  "selection": {
+    "python/pdm": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0036 --id-label aibox.v1-05.run=20261111t152639-0036 --log-format text
+exit 0 (13.3s)
+--- stdout
+{"outcome":"success","containerId":"c12b694d29e4c373e84b372244dafdb24d0a50fb151905361b8cea3988a57516","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261111t152639-0036","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-11T15:39:01.308Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-11T15:39:02.739Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/pdm:1'...
+[2026-11-11T15:39:02.741Z] Sending as plain HTTP request
+[2026-11-11T15:39:02.768Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-11T15:39:02.770Z] Sending as plain HTTP request
+[2026-11-11T15:39:02.810Z] Sending as plain HTTP request
+[2026-11-11T15:39:02.841Z] Files to omit: ''
+[2026-11-11T15:39:02.869Z] Sending as plain HTTP request
+[2026-11-11T15:39:02.880Z] Files to omit: ''
+[2026-11-11T15:39:02.905Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-3/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411542737/Dockerfile-with-features -t vsc-aibox-v1-05-20261111t152639-0036-470fb96420e7d1dbb13ae6c766e007a5a3d1adee3915dfc78b75535b88b9939b --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-3/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411542737 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0036/.devcontainer
+[2026-11-11T15:39:04.479Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-11T15:39:04.481Z] #1 transferring dockerfile: 3.53kB 0.0s done
+
+[2026-11-11T15:39:04.483Z] #1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+#3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+
+[2026-11-11T15:39:04.708Z] #6 transferring dev_containers_feature_content_source: 18.01kB done
+#6 DONE 0.1s
+
+#7 [internal] load build context
+#7 transferring context: 38B done
+#7 DONE 0.0s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 18.49kB done
+#8 DONE 0.1s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 101B done
+#9 DONE 0.1s
+
+#10 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#10 CACHED
+
+#11 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#11 CACHED
+
+#12 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#12 CACHED
+
+#13 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#13 CACHED
+
+#14 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#14 CACHED
+
+#15 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+#16 CACHED
+
+#17 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#17 CACHED
+
+#18 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=uv_0,target=/tmp/build-features-src/uv_0     cp -ar /tmp/build-features-src/uv_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/uv_0  && cd /tmp/dev-container-features/uv_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/uv_0
+#18 CACHED
+
+#19 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=pdm_1,target=/tmp/build-features-src/pdm_1     cp -ar /tmp/build-features-src/pdm_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/pdm_1  && cd /tmp/dev-container-features/pdm_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/pdm_1
+
+[2026-11-11T15:39:05.143Z] #19 0.584 ===========================================================================
+
+[2026-11-11T15:39:05.295Z] #19 0.585 Feature       : pdm
+#19 0.585 Description   : Installs pdm (aibox catalog ID python/pdm).
+#19 0.585 Id            : localhost:5000/aibox-features/python/pdm
+#19 0.585 Version       : 1.0.0
+#19 0.585 Documentation : https://pdm-project.org/latest/#installation
+#19 0.585 Options       :
+#19 0.585     VERSION="2.28.2"
+#19 0.585 ===========================================================================
+
+[2026-11-11T15:39:05.849Z] #19 1.292 Downloading cpython-3.14.7-linux-x86_64-gnu (download) (34.2MiB)
+
+[2026-11-11T15:39:06.799Z] #19 ...
+
+#10 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#10 CACHED
+
+[2026-11-11T15:39:06.950Z] 
+#19 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=pdm_1,target=/tmp/build-features-src/pdm_1     cp -ar /tmp/build-features-src/pdm_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/pdm_1  && cd /tmp/dev-container-features/pdm_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/pdm_1
+
+[2026-11-11T15:39:07.095Z] #19 2.537  Downloaded cpython-3.14.7-linux-x86_64-gnu (download)
+
+[2026-11-11T15:39:08.158Z] #19 3.600 Resolved 39 packages in 586ms
+
+[2026-11-11T15:39:08.275Z] #19 3.716 Downloading pygments (1.2MiB)
+
+[2026-11-11T15:39:08.458Z] #19 3.749 Downloading virtualenv (5.3MiB)
+
+[2026-11-11T15:39:08.593Z] #19 4.036  Downloaded pygments
+
+[2026-11-11T15:39:08.832Z] #19 4.124  Downloaded virtualenv
+[2026-11-11T15:39:08.833Z] 
+
+[2026-11-11T15:39:08.833Z] #19 4.125 Prepared 39 packages in 513ms
+
+[2026-11-11T15:39:08.857Z] #19 4.300 Installed 39 packages in 174ms
+
+[2026-11-11T15:39:09.056Z] #19 4.301  + anyio==4.15.1
+[2026-11-11T15:39:09.057Z] 
+#19 4.301  + anysqlite==0.0.5
+#19 4.301  + argcomplete==3.7.2
+#19 4.301  + blinker==1.9.0
+#19 4.301  + certifi==2026.10.23
+#19 4.301  + dep-logic==0.7.2
+#19 4.301  + distlib==0.4.4
+#19 4.301  + filelock==4.2.4
+#19 4.301  + findpython==0.9.0
+#19 4.301  + h11==0.16.0
+#19 4.301  + hishel==1.4.0
+#19 4.301  + httpcore==1.0.9
+#19 4.302  + httpcore2==2.16.0
+#19 4.302  + httpx==0.28.1
+#19 4.302  + httpx2==2.16.0
+#19 4.302  + id==1.6.1
+#19 4.302  + idna==3.20
+#19 4.302  + installer==1.1.0
+#19 4.302  + markdown-it-py==4.2.0
+#19 4.302  + mdurl==0.1.2
+#19 4.302  + msgpack==1.2.4
+#19 4.302  + packaging==26.3
+#19 4.302  + pbs-installer==2026.10.25
+#19 4.302  + pdm==2.28.2
+#19 4.302  + platformdirs==4.14.0
+#19 4.302  + pygments==2.21.0
+#19 4.302  + pyproject-hooks==1.3.3
+#19 4.302  + python-discovery==1.6.7
+#19 4.302  + python-dotenv==1.2.4
+#19 4.302  + resolvelib==1.2.1
+#19 4.302  + rich==15.0.0
+#19 4.302  + shellingham==1.5.4
+#19 4.302  + socksio==1.0.0
+#19 4.303  + tomlkit==0.15.2
+#19 4.303  + truststore==0.10.5
+#19 4.303  + typing-extensions==4.16.0
+#19 4.303  + unearth==0.19.0
+#19 4.303  + urllib3==2.8.0
+#19 4.303  + virtualenv==21.15.1
+#19 4.311 Installed 1 executable: pdm
+#19 4.346 aibox-feature python/pdm: installed 2.28.2 for debian-13-amd64
+
+[2026-11-11T15:39:09.156Z] #19 DONE 4.6s
+
+[2026-11-11T15:39:09.310Z] 
+#20 exporting to image
+#20 exporting layers
+
+[2026-11-11T15:39:10.029Z] #20 exporting layers 0.9s done
+#20 preparing layers for inline cache
+
+[2026-11-11T15:39:10.113Z] #20 preparing layers for inline cache done
+#20 writing image sha256:5a929b0b68b4e1a2a6ce0329cf2bafba7c114a7ccdf6f4b1a4477f548669edb7 done
+#20 naming to docker.io/library/vsc-aibox-v1-05-20261111t152639-0036-470fb96420e7d1dbb13ae6c766e007a5a3d1adee3915dfc78b75535b88b9939b done
+#20 DONE 0.9s
+
+[2026-11-11T15:39:12.095Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0036,target=/workspaces/aibox-v1-05-20261111t152639-0036 -l aibox.v1-05.run=20261111t152639-0036 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261111t152639-0036-470fb96420e7d1dbb13ae6c766e007a5a3d1adee3915dfc78b75535b88b9939b-uid -c echo Container started
+[2026-11-11T15:39:12.832Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0036 --id-label aibox.v1-05.run=20261111t152639-0036 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 pdm --version
+probe 1 sh -c 'command -v "$1"' sh pdm
+probe 2 sh -c 'command -v "$1"' sh python
+probe 3 sh -c 'command -v "$1"' sh python3
+probe 4 python -m pip --version
+probe 5 sh -c 'command -v "$1"' sh poetry
+probe 6 uv --version
+probe 7 sh -c 'command -v "$1"' sh uv
+probe 8 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (4.2s)
+--- stdout
+@@aibox-v1-05-probe 0 0 UERNLCB2ZXJzaW9uIDIuMjguMg==
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vcGRt
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 dGltZW91dDogZmFpbGVkIHRvIHJ1biBjb21tYW5kICdweXRob24nOiBObyBzdWNoIGZpbGUgb3IgZGlyZWN0b3J5
+@@aibox-v1-05-probe 5 127 
+@@aibox-v1-05-probe 6 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 7 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 8 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root c12b694d29e4c373e84b372244dafdb24d0a50fb151905361b8cea3988a57516 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 pdm --version
+probe 1 sh -c 'command -v "$1"' sh pdm
+probe 2 sh -c 'command -v "$1"' sh python
+probe 3 sh -c 'command -v "$1"' sh python3
+probe 4 python -m pip --version
+probe 5 sh -c 'command -v "$1"' sh poetry
+probe 6 uv --version
+probe 7 sh -c 'command -v "$1"' sh uv
+probe 8 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (1.8s)
+--- stdout
+@@aibox-v1-05-probe 0 0 UERNLCB2ZXJzaW9uIDIuMjguMg==
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vcGRt
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 dGltZW91dDogZmFpbGVkIHRvIHJ1biBjb21tYW5kICdweXRob24nOiBObyBzdWNoIGZpbGUgb3IgZGlyZWN0b3J5
+@@aibox-v1-05-probe 5 127 
+@@aibox-v1-05-probe 6 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 7 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 8 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v c12b694d29e4
+exit 0 (0.5s)
+--- stdout
+c12b694d29e4
+
+--- stderr
+
+

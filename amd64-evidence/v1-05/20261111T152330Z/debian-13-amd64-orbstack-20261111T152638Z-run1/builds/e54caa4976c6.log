@@ -1,0 +1,231 @@
+{
+  "key": "e54caa4976c6",
+  "fixture": "baseline",
+  "selection": {
+    "cloud/gcp": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0017 --id-label aibox.v1-05.run=20261111t152639-0017 --log-format text
+exit 0 (60.5s)
+--- stdout
+{"outcome":"success","containerId":"c347335b801c7b6b3fe991099bf44646c0eb39a4c2b8abf76c4515d29e1c1538","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261111t152639-0017","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-11T15:33:54.147Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-11T15:33:56.010Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/cloud/gcp:1'...
+[2026-11-11T15:33:56.014Z] Sending as plain HTTP request
+[2026-11-11T15:33:56.096Z] Sending as plain HTTP request
+[2026-11-11T15:33:56.115Z] Files to omit: ''
+[2026-11-11T15:33:56.156Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-3/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411236006/Dockerfile-with-features -t vsc-aibox-v1-05-20261111t152639-0017-29a39270ccbc939761fcda8950d1246caba6a1bd05f525781ed7da3c418a5eee --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-3/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411236006 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0017/.devcontainer
+[2026-11-11T15:33:57.534Z] #0 building with "default" instance using docker driver
+
+#1 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile-with-features
+#2 transferring dockerfile: 3.06kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#3 DONE 0.0s
+
+#4 [context dev_containers_feature_content_source] load .dockerignore
+#4 transferring dev_containers_feature_content_source: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 19.33kB done
+
+[2026-11-11T15:33:57.736Z] #6 DONE 0.0s
+
+#7 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#7 CACHED
+
+#8 [internal] load build context
+#8 transferring context: 38B done
+#8 DONE 0.0s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 101B done
+#9 DONE 0.1s
+
+#10 [dev_containers_target_stage 1/4] RUN mkdir -p /tmp/dev-container-features
+#10 CACHED
+
+#11 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#11 CACHED
+
+#12 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#12 CACHED
+
+#13 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#13 CACHED
+
+#14 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#14 CACHED
+
+#15 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#15 CACHED
+
+#16 [dev_containers_target_stage 2/4] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#16 CACHED
+
+#17 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#17 CACHED
+
+#18 [dev_containers_target_stage 4/4] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=gcp_0,target=/tmp/build-features-src/gcp_0     cp -ar /tmp/build-features-src/gcp_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/gcp_0  && cd /tmp/dev-container-features/gcp_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/gcp_0
+
+[2026-11-11T15:33:58.100Z] #18 0.514 ===========================================================================
+
+[2026-11-11T15:33:58.250Z] #18 0.514 Feature       : gcloud-cli
+#18 0.514 Description   : Installs gcloud-cli (aibox catalog ID cloud/gcp).
+#18 0.514 Id            : localhost:5000/aibox-features/cloud/gcp
+#18 0.514 Version       : 1.0.0
+#18 0.514 Documentation : https://docs.cloud.google.com/sdk/docs/install-sdk#deb
+#18 0.514 Options       :
+#18 0.514     VERSION="591.0.0"
+#18 0.514 ===========================================================================
+
+[2026-11-11T15:33:58.996Z] #18 1.411 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie InRelease [140 kB]
+
+[2026-11-11T15:33:59.097Z] #18 1.476 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates InRelease [47.3 kB]
+#18 1.512 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security InRelease [43.4 kB]
+
+[2026-11-11T15:33:59.250Z] #18 1.521 Get:4 https://packages.cloud.google.com/apt cloud-sdk InRelease [1442 B]
+#18 1.665 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 Packages [9678 kB]
+
+[2026-11-11T15:33:59.498Z] #18 1.913 Get:6 https://packages.cloud.google.com/apt cloud-sdk/main all Packages [302 kB]
+
+[2026-11-11T15:33:59.822Z] #18 2.237 Get:7 https://packages.cloud.google.com/apt cloud-sdk/main amd64 Packages [977 kB]
+
+[2026-11-11T15:34:00.062Z] #18 2.307 Get:8 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates/main amd64 Packages [720 B]
+#18 2.327 Get:9 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 Packages [270 kB]
+
+[2026-11-11T15:34:00.766Z] #18 3.181 Fetched 11.5 MB in 2s (5810 kB/s)
+#18 3.181 Reading package lists...
+[2026-11-11T15:34:01.373Z] 
+
+[2026-11-11T15:34:02.196Z] #18 4.610 Reading package lists...
+[2026-11-11T15:34:02.885Z] 
+
+[2026-11-11T15:34:03.069Z] #18 5.334 Building dependency tree...
+[2026-11-11T15:34:03.200Z] 
+#18 5.615 Reading state information...
+
+[2026-11-11T15:34:03.823Z] #18 6.236 Suggested packages:
+#18 6.236   google-cloud-cli-app-engine-java google-cloud-cli-app-engine-python
+#18 6.236   google-cloud-cli-pubsub-emulator google-cloud-cli-bigtable-emulator
+#18 6.236   google-cloud-cli-datastore-emulator kubectl
+
+[2026-11-11T15:34:04.018Z] #18 6.282 The following NEW packages will be installed:
+#18 6.282   google-cloud-cli
+
+[2026-11-11T15:34:04.321Z] #18 6.735 0 upgraded, 1 newly installed, 0 to remove and 3 not upgraded.
+#18 6.735 Need to get 94.1 MB of archives.
+#18 6.735 After this operation, 451 MB of additional disk space will be used.
+#18 6.735 Get:1 https://packages.cloud.google.com/apt cloud-sdk/main amd64 google-cloud-cli amd64 591.0.0-0 [94.1 MB]
+
+[2026-11-11T15:34:07.014Z] #18 9.428 Fetched 94.1 MB in 2s (46.5 MB/s)
+
+[2026-11-11T15:34:07.124Z] #18 9.538 Selecting previously unselected package google-cloud-cli.
+
+[2026-11-11T15:34:07.302Z] #18 9.540 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9325 files and directories currently installed.)
+#18 9.549 Preparing to unpack .../google-cloud-cli_591.0.0-0_amd64.deb ...
+#18 9.566 Unpacking google-cloud-cli (591.0.0-0) ...
+
+[2026-11-11T15:34:14.704Z] #18 17.11 Setting up google-cloud-cli (591.0.0-0) ...
+
+[2026-11-11T15:34:37.475Z] #18 39.89 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+
+[2026-11-11T15:34:37.620Z] #18 40.03 aibox-feature cloud/gcp: installed 591.0.0 for debian-13-amd64
+
+[2026-11-11T15:34:38.687Z] #18 DONE 41.1s
+
+[2026-11-11T15:34:38.845Z] 
+#19 exporting to image
+#19 exporting layers
+
+[2026-11-11T15:34:47.424Z] #19 exporting layers 8.7s done
+
+[2026-11-11T15:34:47.425Z] #19 preparing layers for inline cache
+
+[2026-11-11T15:34:47.514Z] #19 preparing layers for inline cache done
+#19 writing image sha256:61f03cbd84209e73f1d5e309af98095593fdf96f00779413fb5c75d1479c63f2 done
+#19 naming to docker.io/library/vsc-aibox-v1-05-20261111t152639-0017-29a39270ccbc939761fcda8950d1246caba6a1bd05f525781ed7da3c418a5eee done
+#19 DONE 8.7s
+
+[2026-11-11T15:34:51.420Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0017,target=/workspaces/aibox-v1-05-20261111t152639-0017 -l aibox.v1-05.run=20261111t152639-0017 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261111t152639-0017-29a39270ccbc939761fcda8950d1246caba6a1bd05f525781ed7da3c418a5eee-uid -c echo Container started
+[2026-11-11T15:34:52.586Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0017 --id-label aibox.v1-05.run=20261111t152639-0017 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 gcloud --version
+probe 1 sh -c 'command -v "$1"' sh gcloud
+
+exit 0 (4.7s)
+--- stdout
+@@aibox-v1-05-probe 0 0 R29vZ2xlIENsb3VkIFNESyA1OTEuMC4wCmFscGhhIDIwMjYuMTAuMjYKYmV0YSAyMDI2LjEwLjI2CmJxIDIuMS40MQpidW5kbGVkLXB5dGhvbjMtdW5peCAzLjE0LjkKY29yZSAyMDI2LjEwLjI2CmdjbG91ZC1jcmMzMmMgMS4wLjAKZ3N1dGlsIDUuMzgKcHJldmlldyAyMDI2LjEwLjI2
+@@aibox-v1-05-probe 1 0 L3Vzci9iaW4vZ2Nsb3Vk
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root c347335b801c7b6b3fe991099bf44646c0eb39a4c2b8abf76c4515d29e1c1538 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 gcloud --version
+probe 1 sh -c 'command -v "$1"' sh gcloud
+
+exit 0 (1.1s)
+--- stdout
+@@aibox-v1-05-probe 0 0 R29vZ2xlIENsb3VkIFNESyA1OTEuMC4wCmFscGhhIDIwMjYuMTAuMjYKYmV0YSAyMDI2LjEwLjI2CmJxIDIuMS40MQpidW5kbGVkLXB5dGhvbjMtdW5peCAzLjE0LjkKY29yZSAyMDI2LjEwLjI2CmdjbG91ZC1jcmMzMmMgMS4wLjAKZ3N1dGlsIDUuMzgKcHJldmlldyAyMDI2LjEwLjI2
+@@aibox-v1-05-probe 1 0 L3Vzci9iaW4vZ2Nsb3Vk
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v c347335b801c
+exit 0 (0.8s)
+--- stdout
+c347335b801c
+
+--- stderr
+
+

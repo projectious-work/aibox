@@ -1,0 +1,1622 @@
+{
+  "key": "af011e67d7f0",
+  "fixture": "baseline",
+  "selection": {
+    "rust/cargo-audit": {},
+    "rust/rustc": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0040 --id-label aibox.v1-05.run=20261111t152639-0040 --log-format text
+exit 0 (609.9s)
+--- stdout
+{"outcome":"success","containerId":"d37aa68866cfd4135f23c617a3aedeb16481a15500bf986cfec15b2be1f36e44","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261111t152639-0040","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-11T15:39:21.083Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-11T15:39:22.280Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/rust/cargo-audit:1'...
+[2026-11-11T15:39:22.284Z] Sending as plain HTTP request
+[2026-11-11T15:39:22.333Z] Sending as plain HTTP request
+[2026-11-11T15:39:22.341Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/rust/rustc:1'...
+[2026-11-11T15:39:22.342Z] Sending as plain HTTP request
+[2026-11-11T15:39:22.372Z] Sending as plain HTTP request
+[2026-11-11T15:39:22.383Z] Files to omit: ''
+[2026-11-11T15:39:22.404Z] Sending as plain HTTP request
+[2026-11-11T15:39:22.410Z] Files to omit: ''
+[2026-11-11T15:39:22.434Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-3/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411562278/Dockerfile-with-features -t vsc-aibox-v1-05-20261111t152639-0040-9a80a213fcb8aa033aee9b2badd6dd6756f6d238f9f00545583d571e364f59fb --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-3/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411562278 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0040/.devcontainer
+[2026-11-11T15:39:23.344Z] #0 building with "default" instance using docker driver
+
+#1 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+
+[2026-11-11T15:39:23.345Z] #1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-11T15:39:23.345Z] #2 transferring dockerfile: 3.71kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#3 DONE 0.0s
+
+#4 [context dev_containers_feature_content_source] load .dockerignore
+
+[2026-11-11T15:39:23.346Z] #4 transferring dev_containers_feature_content_source: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 101B done
+
+[2026-11-11T15:39:23.539Z] #6 DONE 0.1s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 18.48kB done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 38B done
+#8 DONE 0.0s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 19.33kB done
+#9 DONE 0.1s
+
+#10 [dev_containers_target_stage 4/4] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=rustc_0,target=/tmp/build-features-src/rustc_0     cp -ar /tmp/build-features-src/rustc_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/rustc_0  && cd /tmp/dev-container-features/rustc_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/rustc_0
+#10 0.439 ===========================================================================
+#10 0.439 Feature       : rustc
+#10 0.439 Description   : Installs rustc (aibox catalog ID rust/rustc).
+#10 0.439 Id            : localhost:5000/aibox-features/rust/rustc
+#10 0.439 Version       : 1.0.0
+#10 0.439 Documentation : https://rust-lang.github.io/rustup/installation/index.html
+#10 0.439 Options       :
+#10 0.440     VERSION="1.98.0"
+#10 0.440 ===========================================================================
+#10 1.015 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie InRelease [140 kB]
+#10 1.062 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates InRelease [47.3 kB]
+#10 1.075 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security InRelease [43.4 kB]
+#10 1.245 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 Packages [9678 kB]
+#10 1.473 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates/main amd64 Packages [720 B]
+#10 1.488 Get:6 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 Packages [270 kB]
+#10 2.398 Fetched 10.2 MB in 1s (6837 kB/s)
+#10 2.398 Reading package lists...
+#10 6.134 Reading package lists...
+#10 6.676 Building dependency tree...
+#10 6.815 Reading state information...
+#10 7.251 The following additional packages will be installed:
+#10 7.251   binutils binutils-common binutils-x86-64-linux-gnu cpp cpp-14
+#10 7.251   cpp-14-x86-64-linux-gnu cpp-x86-64-linux-gnu gcc-14 gcc-14-x86-64-linux-gnu
+#10 7.251   gcc-x86-64-linux-gnu libasan8 libatomic1 libbinutils libc-dev-bin libcc1-0
+#10 7.251   libcrypt-dev libctf-nobfd0 libctf0 libgcc-14-dev libgomp1 libgprofng0
+#10 7.251   libhwasan0 libisl23 libitm1 libjansson4 liblsan0 libmpc3 libmpfr6
+#10 7.251   libquadmath0 libsframe1 libtsan2 libubsan1 linux-libc-dev rpcsvc-proto
+#10 7.252 Suggested packages:
+#10 7.252   binutils-doc gprofng-gui binutils-gold cpp-doc gcc-14-locales cpp-14-doc
+#10 7.252   gcc-multilib make manpages-dev autoconf automake libtool flex bison gdb
+#10 7.252   gcc-doc gcc-14-multilib gcc-14-doc gdb-x86-64-linux-gnu libc-devtools
+#10 7.252   glibc-doc
+#10 7.252 Recommended packages:
+#10 7.252   manpages manpages-dev
+#10 7.374 The following NEW packages will be installed:
+#10 7.374   binutils binutils-common binutils-x86-64-linux-gnu cpp cpp-14
+#10 7.374   cpp-14-x86-64-linux-gnu cpp-x86-64-linux-gnu gcc gcc-14
+#10 7.374   gcc-14-x86-64-linux-gnu gcc-x86-64-linux-gnu libasan8 libatomic1 libbinutils
+#10 7.374   libc-dev-bin libc6-dev libcc1-0 libcrypt-dev libctf-nobfd0 libctf0
+#10 7.374   libgcc-14-dev libgomp1 libgprofng0 libhwasan0 libisl23 libitm1 libjansson4
+#10 7.375   liblsan0 libmpc3 libmpfr6 libquadmath0 libsframe1 libtsan2 libubsan1
+#10 7.376   linux-libc-dev rpcsvc-proto
+#10 8.776 0 upgraded, 36 newly installed, 0 to remove and 3 not upgraded.
+#10 8.776 Need to get 57.2 MB of archives.
+#10 8.776 After this operation, 217 MB of additional disk space will be used.
+#10 8.776 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libsframe1 amd64 2.44-3 [78.4 kB]
+#10 8.780 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 binutils-common amd64 2.44-3 [2509 kB]
+#10 8.845 Get:3 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libbinutils amd64 2.44-3 [534 kB]
+#10 8.854 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgprofng0 amd64 2.44-3 [808 kB]
+#10 8.864 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libctf-nobfd0 amd64 2.44-3 [156 kB]
+#10 8.866 Get:6 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libctf0 amd64 2.44-3 [88.6 kB]
+#10 8.867 Get:7 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libjansson4 amd64 2.14-2+b3 [39.8 kB]
+#10 8.868 Get:8 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 binutils-x86-64-linux-gnu amd64 2.44-3 [1014 kB]
+#10 8.882 Get:9 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 binutils amd64 2.44-3 [265 kB]
+#10 8.884 Get:10 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libisl23 amd64 0.27-1 [659 kB]
+#10 8.895 Get:11 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libmpfr6 amd64 4.2.2-1 [729 kB]
+#10 8.905 Get:12 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libmpc3 amd64 1.3.1-1+b3 [52.2 kB]
+#10 8.905 Get:13 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 cpp-14-x86-64-linux-gnu amd64 14.2.0-19 [11.0 MB]
+#10 9.061 Get:14 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 cpp-14 amd64 14.2.0-19 [1280 B]
+#10 9.062 Get:15 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 cpp-x86-64-linux-gnu amd64 4:14.2.0-1 [4840 B]
+#10 9.062 Get:16 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 cpp amd64 4:14.2.0-1 [1568 B]
+#10 9.062 Get:17 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libcc1-0 amd64 14.2.0-19 [42.8 kB]
+#10 9.062 Get:18 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgomp1 amd64 14.2.0-19 [137 kB]
+#10 9.063 Get:19 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libitm1 amd64 14.2.0-19 [26.0 kB]
+#10 9.063 Get:20 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libatomic1 amd64 14.2.0-19 [9308 B]
+#10 9.063 Get:21 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libasan8 amd64 14.2.0-19 [2725 kB]
+#10 9.110 Get:22 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 liblsan0 amd64 14.2.0-19 [1204 kB]
+#10 9.127 Get:23 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libtsan2 amd64 14.2.0-19 [2460 kB]
+#10 9.163 Get:24 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libubsan1 amd64 14.2.0-19 [1074 kB]
+#10 9.176 Get:25 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libhwasan0 amd64 14.2.0-19 [1488 kB]
+#10 9.199 Get:26 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libquadmath0 amd64 14.2.0-19 [145 kB]
+#10 9.202 Get:27 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgcc-14-dev amd64 14.2.0-19 [2672 kB]
+#10 9.240 Get:28 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gcc-14-x86-64-linux-gnu amd64 14.2.0-19 [21.4 MB]
+#10 9.542 Get:29 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gcc-14 amd64 14.2.0-19 [540 kB]
+#10 9.550 Get:30 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gcc-x86-64-linux-gnu amd64 4:14.2.0-1 [1436 B]
+#10 9.550 Get:31 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gcc amd64 4:14.2.0-1 [5136 B]
+#10 9.550 Get:32 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libc-dev-bin amd64 2.41-12+deb13u4 [60.0 kB]
+#10 9.551 Get:33 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 linux-libc-dev all 6.12.113-1 [3021 kB]
+#10 9.591 Get:34 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libcrypt-dev amd64 1:4.4.38-1 [119 kB]
+#10 9.593 Get:35 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 rpcsvc-proto amd64 1.4.3-1 [63.3 kB]
+#10 9.595 Get:36 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libc6-dev amd64 2.41-12+deb13u4 [1995 kB]
+[2026-11-11T15:39:23.539Z] 
+#10 11.10 Fetched 57.2 MB in 2s (25.7 MB/s)
+#10 11.20 Selecting previously unselected package libsframe1:amd64.
+#10 11.20 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9325 files and directories currently installed.)
+#10 11.21 Preparing to unpack .../00-libsframe1_2.44-3_amd64.deb ...
+#10 11.24 Unpacking libsframe1:amd64 (2.44-3) ...
+#10 11.35 Selecting previously unselected package binutils-common:amd64.
+#10 11.35 Preparing to unpack .../01-binutils-common_2.44-3_amd64.deb ...
+#10 11.36 Unpacking binutils-common:amd64 (2.44-3) ...
+#10 11.55 Selecting previously unselected package libbinutils:amd64.
+#10 11.56 Preparing to unpack .../02-libbinutils_2.44-3_amd64.deb ...
+#10 11.56 Unpacking libbinutils:amd64 (2.44-3) ...
+#10 11.69 Selecting previously unselected package libgprofng0:amd64.
+#10 11.69 Preparing to unpack .../03-libgprofng0_2.44-3_amd64.deb ...
+#10 11.69 Unpacking libgprofng0:amd64 (2.44-3) ...
+#10 11.84 Selecting previously unselected package libctf-nobfd0:amd64.
+#10 11.84 Preparing to unpack .../04-libctf-nobfd0_2.44-3_amd64.deb ...
+#10 11.84 Unpacking libctf-nobfd0:amd64 (2.44-3) ...
+#10 11.97 Selecting previously unselected package libctf0:amd64.
+#10 11.97 Preparing to unpack .../05-libctf0_2.44-3_amd64.deb ...
+#10 11.98 Unpacking libctf0:amd64 (2.44-3) ...
+#10 12.09 Selecting previously unselected package libjansson4:amd64.
+#10 12.09 Preparing to unpack .../06-libjansson4_2.14-2+b3_amd64.deb ...
+#10 12.10 Unpacking libjansson4:amd64 (2.14-2+b3) ...
+#10 12.21 Selecting previously unselected package binutils-x86-64-linux-gnu.
+#10 12.21 Preparing to unpack .../07-binutils-x86-64-linux-gnu_2.44-3_amd64.deb ...
+#10 12.22 Unpacking binutils-x86-64-linux-gnu (2.44-3) ...
+#10 12.37 Selecting previously unselected package binutils.
+#10 12.37 Preparing to unpack .../08-binutils_2.44-3_amd64.deb ...
+#10 12.39 Unpacking binutils (2.44-3) ...
+#10 12.51 Selecting previously unselected package libisl23:amd64.
+#10 12.51 Preparing to unpack .../09-libisl23_0.27-1_amd64.deb ...
+#10 12.51 Unpacking libisl23:amd64 (0.27-1) ...
+#10 12.64 Selecting previously unselected package libmpfr6:amd64.
+#10 12.65 Preparing to unpack .../10-libmpfr6_4.2.2-1_amd64.deb ...
+#10 12.65 Unpacking libmpfr6:amd64 (4.2.2-1) ...
+#10 12.77 Selecting previously unselected package libmpc3:amd64.
+#10 12.77 Preparing to unpack .../11-libmpc3_1.3.1-1+b3_amd64.deb ...
+#10 12.77 Unpacking libmpc3:amd64 (1.3.1-1+b3) ...
+#10 12.88 Selecting previously unselected package cpp-14-x86-64-linux-gnu.
+#10 12.88 Preparing to unpack .../12-cpp-14-x86-64-linux-gnu_14.2.0-19_amd64.deb ...
+#10 12.88 Unpacking cpp-14-x86-64-linux-gnu (14.2.0-19) ...
+#10 13.32 Selecting previously unselected package cpp-14.
+#10 13.32 Preparing to unpack .../13-cpp-14_14.2.0-19_amd64.deb ...
+#10 13.33 Unpacking cpp-14 (14.2.0-19) ...
+#10 13.43 Selecting previously unselected package cpp-x86-64-linux-gnu.
+#10 13.43 Preparing to unpack .../14-cpp-x86-64-linux-gnu_4%3a14.2.0-1_amd64.deb ...
+#10 13.44 Unpacking cpp-x86-64-linux-gnu (4:14.2.0-1) ...
+#10 13.55 Selecting previously unselected package cpp.
+#10 13.55 Preparing to unpack .../15-cpp_4%3a14.2.0-1_amd64.deb ...
+#10 13.62 Unpacking cpp (4:14.2.0-1) ...
+#10 13.72 Selecting previously unselected package libcc1-0:amd64.
+#10 13.72 Preparing to unpack .../16-libcc1-0_14.2.0-19_amd64.deb ...
+#10 13.73 Unpacking libcc1-0:amd64 (14.2.0-19) ...
+#10 13.84 Selecting previously unselected package libgomp1:amd64.
+#10 13.84 Preparing to unpack .../17-libgomp1_14.2.0-19_amd64.deb ...
+#10 13.84 Unpacking libgomp1:amd64 (14.2.0-19) ...
+#10 14.05 Selecting previously unselected package libitm1:amd64.
+#10 14.05 Preparing to unpack .../18-libitm1_14.2.0-19_amd64.deb ...
+#10 14.06 Unpacking libitm1:amd64 (14.2.0-19) ...
+#10 14.16 Selecting previously unselected package libatomic1:amd64.
+#10 14.16 Preparing to unpack .../19-libatomic1_14.2.0-19_amd64.deb ...
+#10 14.16 Unpacking libatomic1:amd64 (14.2.0-19) ...
+#10 14.27 Selecting previously unselected package libasan8:amd64.
+#10 14.27 Preparing to unpack .../20-libasan8_14.2.0-19_amd64.deb ...
+#10 14.28 Unpacking libasan8:amd64 (14.2.0-19) ...
+#10 14.49 Selecting previously unselected package liblsan0:amd64.
+#10 14.50 Preparing to unpack .../21-liblsan0_14.2.0-19_amd64.deb ...
+#10 14.50 Unpacking liblsan0:amd64 (14.2.0-19) ...
+#10 14.65 Selecting previously unselected package libtsan2:amd64.
+#10 14.66 Preparing to unpack .../22-libtsan2_14.2.0-19_amd64.deb ...
+#10 14.66 Unpacking libtsan2:amd64 (14.2.0-19) ...
+#10 14.89 Selecting previously unselected package libubsan1:amd64.
+#10 14.89 Preparing to unpack .../23-libubsan1_14.2.0-19_amd64.deb ...
+#10 14.90 Unpacking libubsan1:amd64 (14.2.0-19) ...
+#10 15.05 Selecting previously unselected package libhwasan0:amd64.
+#10 15.05 Preparing to unpack .../24-libhwasan0_14.2.0-19_amd64.deb ...
+#10 15.05 Unpacking libhwasan0:amd64 (14.2.0-19) ...
+#10 15.21 Selecting previously unselected package libquadmath0:amd64.
+#10 15.22 Preparing to unpack .../25-libquadmath0_14.2.0-19_amd64.deb ...
+#10 15.22 Unpacking libquadmath0:amd64 (14.2.0-19) ...
+#10 15.34 Selecting previously unselected package libgcc-14-dev:amd64.
+#10 15.34 Preparing to unpack .../26-libgcc-14-dev_14.2.0-19_amd64.deb ...
+#10 15.34 Unpacking libgcc-14-dev:amd64 (14.2.0-19) ...
+#10 15.56 Selecting previously unselected package gcc-14-x86-64-linux-gnu.
+#10 15.56 Preparing to unpack .../27-gcc-14-x86-64-linux-gnu_14.2.0-19_amd64.deb ...
+#10 15.56 Unpacking gcc-14-x86-64-linux-gnu (14.2.0-19) ...
+#10 16.16 Selecting previously unselected package gcc-14.
+#10 16.16 Preparing to unpack .../28-gcc-14_14.2.0-19_amd64.deb ...
+#10 16.16 Unpacking gcc-14 (14.2.0-19) ...
+#10 16.27 Selecting previously unselected package gcc-x86-64-linux-gnu.
+#10 16.27 Preparing to unpack .../29-gcc-x86-64-linux-gnu_4%3a14.2.0-1_amd64.deb ...
+#10 16.27 Unpacking gcc-x86-64-linux-gnu (4:14.2.0-1) ...
+#10 16.39 Selecting previously unselected package gcc.
+#10 16.39 Preparing to unpack .../30-gcc_4%3a14.2.0-1_amd64.deb ...
+#10 16.39 Unpacking gcc (4:14.2.0-1) ...
+#10 16.50 Selecting previously unselected package libc-dev-bin.
+#10 16.50 Preparing to unpack .../31-libc-dev-bin_2.41-12+deb13u4_amd64.deb ...
+#10 16.50 Unpacking libc-dev-bin (2.41-12+deb13u4) ...
+#10 16.61 Selecting previously unselected package linux-libc-dev.
+#10 16.61 Preparing to unpack .../32-linux-libc-dev_6.12.113-1_all.deb ...
+#10 16.62 Unpacking linux-libc-dev (6.12.113-1) ...
+#10 16.89 Selecting previously unselected package libcrypt-dev:amd64.
+
+[2026-11-11T15:39:23.716Z] #10 16.89 Preparing to unpack .../33-libcrypt-dev_1%3a4.4.38-1_amd64.deb ...
+#10 16.96 Unpacking libcrypt-dev:amd64 (1:4.4.38-1) ...
+#10 17.07 Selecting previously unselected package rpcsvc-proto.
+
+[2026-11-11T15:39:23.829Z] #10 17.07 Preparing to unpack .../34-rpcsvc-proto_1.4.3-1_amd64.deb ...
+#10 17.07 Unpacking rpcsvc-proto (1.4.3-1) ...
+#10 17.18 Selecting previously unselected package libc6-dev:amd64.
+
+[2026-11-11T15:39:23.987Z] #10 17.18 Preparing to unpack .../35-libc6-dev_2.41-12+deb13u4_amd64.deb ...
+#10 17.18 Unpacking libc6-dev:amd64 (2.41-12+deb13u4) ...
+
+[2026-11-11T15:39:24.007Z] #10 17.36 Setting up binutils-common:amd64 (2.44-3) ...
+
+[2026-11-11T15:39:24.108Z] #10 17.37 Setting up linux-libc-dev (6.12.113-1) ...
+#10 17.38 Setting up libctf-nobfd0:amd64 (2.44-3) ...
+#10 17.39 Setting up libgomp1:amd64 (14.2.0-19) ...
+#10 17.40 Setting up libsframe1:amd64 (2.44-3) ...
+#10 17.41 Setting up libjansson4:amd64 (2.14-2+b3) ...
+#10 17.42 Setting up rpcsvc-proto (1.4.3-1) ...
+#10 17.43 Setting up libmpfr6:amd64 (4.2.2-1) ...
+#10 17.44 Setting up libquadmath0:amd64 (14.2.0-19) ...
+#10 17.45 Setting up libmpc3:amd64 (1.3.1-1+b3) ...
+#10 17.45 Setting up libatomic1:amd64 (14.2.0-19) ...
+#10 17.46 Setting up libubsan1:amd64 (14.2.0-19) ...
+
+[2026-11-11T15:39:24.213Z] #10 17.46 Setting up libhwasan0:amd64 (14.2.0-19) ...
+#10 17.47 Setting up libcrypt-dev:amd64 (1:4.4.38-1) ...
+#10 17.54 Setting up libasan8:amd64 (14.2.0-19) ...
+#10 17.55 Setting up libtsan2:amd64 (14.2.0-19) ...
+#10 17.56 Setting up libbinutils:amd64 (2.44-3) ...
+#10 17.56 Setting up libisl23:amd64 (0.27-1) ...
+
+[2026-11-11T15:39:24.409Z] #10 17.57 Setting up libc-dev-bin (2.41-12+deb13u4) ...
+#10 17.58 Setting up libcc1-0:amd64 (14.2.0-19) ...
+#10 17.59 Setting up liblsan0:amd64 (14.2.0-19) ...
+#10 17.59 Setting up libitm1:amd64 (14.2.0-19) ...
+#10 17.60 Setting up libctf0:amd64 (2.44-3) ...
+#10 17.61 Setting up libgprofng0:amd64 (2.44-3) ...
+#10 17.62 Setting up cpp-14-x86-64-linux-gnu (14.2.0-19) ...
+#10 17.62 Setting up cpp-14 (14.2.0-19) ...
+#10 17.63 Setting up libc6-dev:amd64 (2.41-12+deb13u4) ...
+#10 17.63 Setting up libgcc-14-dev:amd64 (14.2.0-19) ...
+#10 17.64 Setting up binutils-x86-64-linux-gnu (2.44-3) ...
+#10 17.65 Setting up cpp-x86-64-linux-gnu (4:14.2.0-1) ...
+#10 17.65 Setting up binutils (2.44-3) ...
+#10 17.66 Setting up cpp (4:14.2.0-1) ...
+#10 17.76 Setting up gcc-14-x86-64-linux-gnu (14.2.0-19) ...
+
+[2026-11-11T15:39:24.566Z] #10 17.77 Setting up gcc-x86-64-linux-gnu (4:14.2.0-1) ...
+#10 17.77 Setting up gcc-14 (14.2.0-19) ...
+#10 17.78 Setting up gcc (4:14.2.0-1) ...
+#10 17.92 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+
+[2026-11-11T15:39:24.774Z] #10 18.12 error: $HOME differs from euid-obtained home directory: you may be using sudo
+
+[2026-11-11T15:39:24.946Z] #10 18.12 error: $HOME directory: /home/aibox
+#10 18.12 error: euid-obtained home directory: /root
+#10 18.13 info: profile set to minimal
+#10 18.13 info: setting default host tuple to x86_64-unknown-linux-gnu
+#10 18.15 info: syncing channel updates for 1.98.0-x86_64-unknown-linux-gnu
+
+[2026-11-11T15:39:25.071Z] #10 18.42 info: latest update on 2026-08-20 for version 1.98.0 (88d9e12ae 2026-08-18)
+
+[2026-11-11T15:39:25.227Z] #10 18.43 info: downloading 3 components
+
+[2026-11-11T15:39:33.289Z] #10 26.64 info: default toolchain set to 1.98.0-x86_64-unknown-linux-gnu
+#10 26.64 
+
+[2026-11-11T15:39:33.499Z] #10 26.72   1.98.0-x86_64-unknown-linux-gnu installed - rustc 1.98.0 (88d9e12ae 2026-08-18)
+#10 26.72 
+#10 26.73 
+#10 26.73 Rust is installed now. Great!
+#10 26.73 
+#10 26.73 To get started you need Cargo's bin directory (/usr/local/cargo/bin) in your 
+#10 26.73 PATH
+#10 26.73 environment variable. This has not been done automatically.
+#10 26.73 
+#10 26.73 To configure your current shell, you need to source
+#10 26.73 the corresponding env file under /usr/local/cargo.
+#10 26.73 
+#10 26.73 Consider running the right command for your shell (note the leading DOT):
+#10 26.73 . "/usr/local/cargo/env" # For sh/ash/dash/pdksh/bash
+#10 26.73 cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+#10 26.73 CC_x86_64-unknown-linux-gnu = None
+#10 26.73 cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+#10 26.73 CC_x86_64_unknown_linux_gnu = None
+#10 26.73 cargo:rerun-if-env-changed=HOST_CC
+#10 26.73 HOST_CC = None
+#10 26.73 cargo:rerun-if-env-changed=CC
+#10 26.73 CC = None
+#10 26.74 cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+#10 26.85 cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+#10 26.85 CRATE_CC_NO_DEFAULTS = None
+
+[2026-11-11T15:39:33.606Z] #10 26.85 cargo:rerun-if-env-changed=CFLAGS
+#10 26.85 CFLAGS = None
+#10 26.85 cargo:rerun-if-env-changed=HOST_CFLAGS
+#10 26.85 HOST_CFLAGS = None
+#10 26.85 cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+#10 26.85 CFLAGS_x86_64_unknown_linux_gnu = None
+#10 26.85 cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+#10 26.85 CFLAGS_x86_64-unknown-linux-gnu = None
+#10 26.95 info: auto-self-update mode set to disable
+
+[2026-11-11T15:39:33.791Z] #10 26.99 aibox-feature rust/rustc: installed 1.98.0 for debian-13-amd64
+
+[2026-11-11T15:39:34.072Z] #10 DONE 27.4s
+
+[2026-11-11T15:39:34.231Z] 
+#11 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#11 CACHED
+
+#12 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+#12 CACHED
+
+#13 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#13 CACHED
+
+#14 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#14 CACHED
+
+#15 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#15 CACHED
+
+#16 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#16 CACHED
+
+#17 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=rustc_0,target=/tmp/build-features-src/rustc_0     cp -ar /tmp/build-features-src/rustc_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/rustc_0  && cd /tmp/dev-container-features/rustc_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/rustc_0
+#17 CACHED
+
+#18 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#18 CACHED
+
+#19 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#19 CACHED
+
+#20 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=cargo-audit_1,target=/tmp/build-features-src/cargo-audit_1     cp -ar /tmp/build-features-src/cargo-audit_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/cargo-audit_1  && cd /tmp/dev-container-features/cargo-audit_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/cargo-audit_1
+
+[2026-11-11T15:39:34.832Z] #20 0.748 ===========================================================================
+#20 0.748 Feature       : cargo-audit
+#20 0.749 Description   : Installs cargo-audit (aibox catalog ID rust/cargo-audit).
+#20 0.749 Id            : localhost:5000/aibox-features/rust/cargo-audit
+#20 0.749 Version       : 1.0.0
+#20 0.749 Documentation : https://github.com/rustsec/rustsec/tree/main/cargo-audit#installation
+#20 0.749 Options       :
+
+[2026-11-11T15:39:34.981Z] #20 0.749     VERSION="0.22.2"
+#20 0.749 ===========================================================================
+
+[2026-11-11T15:39:35.640Z] #20 1.559     Updating crates.io index
+
+[2026-11-11T15:39:35.876Z] #20 1.796  Downloading crates ...
+
+[2026-11-11T15:39:36.113Z] #20 1.881   Downloaded cargo-audit v0.22.2
+
+[2026-11-11T15:39:36.317Z] #20 2.236   Installing cargo-audit v0.22.2
+
+[2026-11-11T15:39:36.496Z] #20 2.263     Updating crates.io index
+
+[2026-11-11T15:39:39.985Z] #20 5.905     Updating crates.io index
+
+[2026-11-11T15:39:40.339Z] #20 6.257  Downloading crates ...
+
+[2026-11-11T15:39:40.438Z] #20 6.299   Downloaded bytes v1.11.1
+#20 6.319   Downloaded faster-hex v0.10.0
+#20 6.321   Downloaded abscissa_derive v0.9.0
+#20 6.322   Downloaded backtrace v0.3.76
+#20 6.328   Downloaded addr2line v0.25.1
+#20 6.333   Downloaded cargo-lock v11.0.1
+#20 6.336   Downloaded clap_builder v4.6.0
+#20 6.347   Downloaded abscissa_core v0.9.0
+#20 6.352   Downloaded anstream v1.0.0
+#20 6.356   Downloaded
+[2026-11-11T15:39:40.540Z]  arc-swap v1.9.1
+#20 6.365   Downloaded auditable-info v0.10.0
+#20 6.366   Downloaded fixedbitset v0.5.7
+#20 6.369   Downloaded aws-lc-rs v1.16.3
+#20 6.386   Downloaded arrayvec v0.7.6
+#20 6.388   Downloaded auditable-serde v0.9.0
+#20 6.389   Downloaded auditable-extract v0.3.5
+#20 6.390   Downloaded borsh v1.6.1
+#20 6.399   Downloaded anstyle v1.0.14
+#20 6.401   Downloaded canonical-path v2.0.2
+#20 6.403   Downloaded adler2 v2.0.1
+#20 6.405   Downloaded anstyle-parse v1.0.0
+#20 6.408   Downloaded autocfg v1.5.0
+#20 6.412   Downloaded anstyle-query v1.1.5
+#20 6.415   Downloaded bstr v1.12.1
+#20 6.427   Downloaded cfg-if v1.0.4
+#20 6.429   Downloaded flate2 v1.1.9
+#20 6.439   Downloaded gix-shallow v0.12.1
+#20 6.442   Downloaded home v0.5.12
+#20 6.442   Downloaded allocator-api2 v0.2.21
+#20 6.445   Downloaded base64 v0.22.1
+#20 6.450   Downloaded gix-date v0.15.4
+#20 6.452   Downloaded aho-corasick v1.1.4
+#20 6.458   Downloaded
+[2026-11-11T15:39:40.640Z]  async-compression v0.4.42
+#20 6.465   Downloaded camino v1.2.2
+#20 6.467   Downloaded compression-core v0.4.32
+#20 6.468   Downloaded cpufeatures v0.2.17
+#20 6.469   Downloaded equivalent v1.0.2
+#20 6.470   Downloaded atomic-waker v1.1.2
+#20 6.471   Downloaded block-buffer v0.10.4
+#20 6.472   Downloaded clap v4.6.1
+#20 6.480   Downloaded gix-command v0.9.1
+#20 6.481   Downloaded crypto-common v0.1.7
+#20 6.482   Downloaded binfarce v0.2.1
+#20 6.484   Downloaded cc v1.2.62
+#20 6.487   Downloaded cvss v2.2.0
+#20 6.495   Downloaded gix-sec v0.14.1
+#20 6.502   Downloaded byteorder v1.5.0
+#20 6.503   Downloaded generic-array v0.14.7
+#20 6.505   Downloaded gix-attributes v0.33.1
+#20 6.507   Downloaded find-msvc-tools v0.1.9
+#20 6.510   Downloaded display-error-chain v0.2.2
+#20 6.511   Downloaded gix-chunk v0.7.2
+#20 6.514   Downloaded gix-commitgraph v0.37.1
+#20 6.516   Downloaded gix-config-value v0.18.1
+#20 6.517   Downloaded gix-features v0.48.1
+#20 6.519   Downloaded deranged v0.5.8
+#20 6.520   Downloaded futures-channel v0.3.32
+#20 6.522   Downloaded colorchoice v1.0.5
+#20 6.522   Downloaded fastrand v2.4.1
+#20 6.524   Downloaded fnv v1.0.7
+#20 6.525   Downloaded futures-util v0.3.32
+#20 6.541   Downloaded gix-credentials v0.38.1
+#20 6.543   Downloaded gix-diff v0.64.0
+#20 6.546   Downloaded cfg_aliases v0.2.1
+#20 6.547   Downloaded foldhash v0.2.0
+#20 6.550   Downloaded gix-discover v0.52.0
+#20 6.553   Downloaded gix-negotiate v0.32.0
+#20 6.553   Downloaded bitflags v2.11.1
+#20 6.557   Downloaded clap_derive v4.6.1
+#20 6.559   Downloaded clap_lex v1.1.0
+
+[2026-11-11T15:39:40.767Z] #20 6.560   Downloaded crossbeam-utils v0.8.21
+[2026-11-11T15:39:40.767Z] 
+#20 6.563   Downloaded either v1.15.0
+#20 6.567   Downloaded fs_extra v1.3.0
+#20 6.569   Downloaded getrandom v0.4.2
+#20 6.574   Downloaded gix-actor v0.41.1
+#20 6.575   Downloaded gix-pathspec v0.18.1
+#20 6.576   Downloaded futures-io v0.3.32
+#20 6.577   Downloaded futures-sink v0.3.32
+#20 6.578   Downloaded getrandom v0.2.17
+#20 6.581   Downloaded gix-trace v0.1.20
+#20 6.585   Downloaded gix-utils v0.3.3
+#20 6.586   Downloaded eyre v0.6.12
+#20 6.588   Downloaded gix-config v0.57.0
+#20 6.599   Downloaded gix-hash v0.25.1
+#20 6.601   Downloaded cmake v0.1.58
+#20 6.603   Downloaded compression-codecs v0.4.38
+#20 6.611   Downloaded crossbeam-channel v0.5.15
+#20 6.618   Downloaded digest v0.10.7
+#20 6.619   Downloaded displaydoc v0.2.5
+#20 6.623   Downloaded dunce v1.0.5
+#20 6.623   Downloaded filetime v0.2.28
+#20 6.626   Downloaded futures-task v0.3.32
+#20 6.627   Downloaded gix-bitmap v0.3.2
+#20 6.628   Downloaded gix-quote v0.7.2
+#20 6.629   Downloaded gix-ref v0.64.0
+#20 6.633   Downloaded hash32 v0.3.1
+#20 6.634   Downloaded shell-words v1.1.1
+#20 6.635   Downloaded wait-timeout v0.2.1
+#20 6.636   Downloaded clru v0.6.3
+#20 6.637   Downloaded color-eyre v0.6.5
+#20 6.648   Downloaded crc32fast v1.5.0
+#20 6.650   Downloaded crossbeam-deque v0.8.6
+#20 6.651   Downloaded errno v0.3.14
+#20 6.652   Downloaded getrandom v0.3.4
+#20 6.657   Downloaded gix v0.84.0
+#20 6.685   Downloaded gix-error v0.2.4
+
+[2026-11-11T15:39:40.867Z] #20 6.689   Downloaded gix-filter v0.31.0
+#20 6.694   Downloaded gix-prompt v0.15.1
+#20 6.695   Downloaded gix-refspec v0.42.0
+#20 6.697   Downloaded gix-revision v0.46.0
+#20 6.699   Downloaded heck v0.5.0
+#20 6.703   Downloaded strsim v0.11.1
+#20 6.706   Downloaded tempfile v3.27.0
+#20 6.709   Downloaded time-macros v0.2.27
+#20 6.711   Downloaded gix-tempfile v23.0.0
+#20 6.713   Downloaded gix-validate v0.11.2
+#20 6.714   Downloaded quitters v0.1.0
+#20 6.715   Downloaded serde_spanned v1.1.1
+#20 6.716   Downloaded smallvec v1.15.1
+#20 6.719   Downloaded static_assertions v1.1.0
+#20 6.720   Downloaded thiserror v2.0.18
+#20 6.724   Downloaded tinystr v0.8.3
+#20 6.726   Downloaded topological-sort v0.2.2
+#20 6.727   Downloaded gix-url v0.36.1
+#20 6.730   Downloaded gix-protocol v0.62.0
+#20 6.732   Downloaded gix-submodule v0.31.0
+#20 6.733   Downloaded tower v0.5.3
+#20 6.744   Downloaded crossbeam-epoch v0.9.18
+#20 6.746   Downloaded gix-fs v0.21.2
+#20 6.750   Downloaded http-body v1.0.1
+#20 6.750   Downloaded termcolor v1.4.1
+#20 6.750   Downloaded toml_datetime v0.7.5+spec-1.1.0
+#20 6.751   Downloaded gix-worktree-state v0.31.0
+#20 6.752   Downloaded tower-http v0.6.10
+#20 6.760   Downloaded gix-traverse v0.58.0
+#20 6.762   Downloaded tinyvec_macros v0.1.1
+#20 6.763   Downloaded futures-core v0.3.32
+#20 6.764   Downloaded gix-hashtable v0.15.1
+#20 6.765   Downloaded untrusted v0.9.0
+#20 6.766   Downloaded version_check v0.9.5
+#20 6.767   Downloaded form_urlencoded v1.2.2
+#20 6.767   Downloaded gix-ignore v0.21.1
+#20 6.768   Downloaded gix-worktree v0.53.0
+#20 6.769   Downloaded gix-worktree-stream v0.33.0
+#20 6.770   Downloaded subtle v2.6.1
+#20 6.774   Downloaded sha1 v0.10.6
+#20 6.774   Downloaded tower-layer v0.3.3
+#20 6.774   Downloaded foldhash v0.1.5
+#20 6.775   Downloaded synstructure v0.13.2
+#20 6.776   Downloaded time-core v0.1.8
+#20 6.777   Downloaded walkdir v2.5.0
+#20 6.779   Downloaded fs-err v3.3.0
+#20 6.781   Downloaded gix-glob v0.26.1
+#20 6.782   Downloaded rustversion v1.0.22
+#20 6.786   Downloaded toml_writer v1.1.1+spec-1.1.0
+#20 6.786   Downloaded gix-packetline v0.21.4
+
+[2026-11-11T15:39:40.973Z] #20 6.788   Downloaded semver v1.0.28
+#20 6.790   Downloaded gix-index v0.52.0
+#20 6.794   Downloaded gix-path v0.12.1
+#20 6.796   Downloaded rustls-platform-verifier v0.7.0
+#20 6.800   Downloaded serde_core v1.0.228
+#20 6.803   Downloaded gix-object v0.61.0
+#20 6.808   Downloaded ident_case v1.0.1
+#20 6.808   Downloaded idna_adapter v1.2.1
+#20 6.808   Downloaded io-close v0.3.7
+#20 6.808   Downloaded gix-odb v0.81.0
+#20 6.812   Downloaded tame-index v0.26.3
+#20 6.816   Downloaded rustls-webpki v0.103.13
+#20 6.820   Downloaded serde v1.0.228
+#20 6.823   Downloaded url v2.5.8
+#20 6.826   Downloaded zerotrie v0.2.4
+#20 6.831   Downloaded rustsec v0.33.0
+#20 6.836   Downloaded lazy_static v1.5.0
+#20 6.838   Downloaded yoke v0.8.2
+#20 6.840   Downloaded gix-pack v0.71.0
+#20 6.847   Downloaded unicode-ident v1.0.24
+#20 6.849   Downloaded utf8parse v0.2.2
+#20 6.851   Downloaded winnow v1.0.2
+[2026-11-11T15:39:40.974Z] 
+#20 6.860   Downloaded gix-lock v23.0.0
+#20 6.861   Downloaded openssl-probe v0.2.1
+#20 6.861   Downloaded rustls-native-certs v0.8.3
+#20 6.864   Downloaded utf8_iter v1.0.4
+#20 6.864   Downloaded lru-slab v0.1.2
+#20 6.865   Downloaded tower-service v0.3.3
+#20 6.865   Downloaded yoke-derive v0.8.2
+#20 6.871   Downloaded want v0.3.1
+#20 6.871   Downloaded unicode-normalization v0.1.25
+#20 6.872   Downloaded gimli v0.32.3
+#20 6.883   Downloaded serde_derive v1.0.228
+#20 6.892   Downloaded zerofrom-derive v0.1.7
+#20 6.892   Downloaded rustls-pki-types v1.14.1
+#20 6.892   Downloaded tinyvec v1.11.0
+#20 6.892   Downloaded wasmparser v0.247.0
+
+[2026-11-11T15:39:41.082Z] #20 6.901   Downloaded zerocopy v0.8.48
+#20 6.920   Downloaded sync_wrapper v1.0.2
+#20 6.921   Downloaded itoa v1.0.18
+#20 6.924   Downloaded nonempty v0.12.0
+#20 6.924   Downloaded serde_json v1.0.149
+#20 6.929   Downloaded wasmparser v0.207.0
+#20 6.936   Downloaded winnow v0.7.15
+#20 6.945   Downloaded stable_deref_trait v1.2.1
+#20 6.947   Downloaded tracing-subscriber v0.3.23
+#20 6.955   Downloaded slab v0.4.12
+#20 6.955   Downloaded gix-revwalk v0.32.0
+#20 6.956   Downloaded toml v0.9.12+spec-1.1.0
+#20 6.959   Downloaded tokio-rustls v0.26.4
+#20 6.961   Downloaded toml_parser v1.1.2+spec-1.1.0
+#20 6.964   Downloaded same-file v1.0.6
+#20 6.964   Downloaded scopeguard v1.2.0
+#20 6.965   Downloaded unicode-bom v2.0.3
+#20 6.966   Downloaded zmij v1.0.21
+#20 6.968   Downloaded indenter v0.3.4
+#20 6.970   Downloaded shlex v1.3.0
+#20 6.971   Downloaded thread_local v1.1.9
+#20 6.972   Downloaded smol_str v0.3.2
+#20 6.973   Downloaded secrecy v0.10.3
+#20 6.974   Downloaded simd-adler32 v0.3.9
+#20 6.975   Downloaded tokio-util v0.7.18
+#20 6.981   Downloaded zeroize v1.8.2
+#20 6.982   Downloaded is_terminal_polyfill v1.70.2
+#20 6.983   Downloaded tracing-attributes v0.1.31
+#20 6.985   Downloaded tracing-log v0.2.0
+#20 6.986   Downloaded socket2 v0.6.3
+#20 6.987   Downloaded toml-span v0.7.1
+#20 6.989   Downloaded tracing-core v0.1.36
+#20 6.991   Downloaded rustls v0.23.40
+#20 7.001   Downloaded percent-encoding v2.3.2
+
+[2026-11-11T15:39:41.198Z] #20 7.002   Downloaded toml_datetime v1.1.1+spec-1.1.0
+#20 7.003   Downloaded rustix v1.1.4
+#20 7.028   Downloaded try-lock v0.2.5
+#20 7.028   Downloaded matchers v0.2.0
+#20 7.028   Downloaded powerfmt v0.2.0
+#20 7.029   Downloaded sharded-slab v0.1.7
+#20 7.031   Downloaded time v0.3.47
+#20 7.042   Downloaded zerovec v0.11.6
+#20 7.049   Downloaded typenum v1.20.0
+#20 7.052   Downloaded zlib-rs v0.6.3
+#20 7.058   Downloaded syn v2.0.117
+#20 7.068   Downloaded encoding_rs v0.8.35
+#20 7.097   Downloaded rustc-hash v2.1.2
+#20 7.098   Downloaded tracing v0.1.44
+#20 7.118   Downloaded tokio v1.52.3
+
+[2026-11-11T15:39:41.419Z] #20 7.161   Downloaded potential_utf v0.1.5
+#20 7.161   Downloaded sha1-checked v0.10.0
+#20 7.170   Downloaded num-conv v0.2.1
+#20 7.170   Downloaded zerofrom v0.1.7
+#20 7.171   Downloaded ipnet v2.12.0
+#20 7.172   Downloaded nu-ansi-term v0.50.3
+#20 7.174   Downloaded maybe-async v0.2.10
+#20 7.177   Downloaded uluru v3.1.0
+#20 7.178   Downloaded hyper-rustls v0.27.9
+#20 7.180   Downloaded http-body-util v0.1.3
+#20 7.182   Downloaded kstring v2.0.2
+#20 7.183   Downloaded pin-project-lite v0.2.17
+#20 7.188   Downloaded aws-lc-sys v0.40.0
+
+[2026-11-11T15:39:41.614Z] #20 7.533   Downloaded lock_api v0.4.14
+#20 7.533   Downloaded rand_core v0.9.5
+
+[2026-11-11T15:39:41.715Z] #20 7.534   Downloaded mime v0.3.17
+#20 7.535   Downloaded rustc-demangle v0.1.27
+#20 7.538   Downloaded thiserror-impl v2.0.18
+#20 7.538   Downloaded writeable v0.6.3
+#20 7.540   Downloaded quote v1.0.45
+#20 7.542   Downloaded ppv-lite86 v0.2.21
+#20 7.543   Downloaded zerovec-derive v0.11.3
+#20 7.545   Downloaded jobserver v0.1.34
+#20 7.546   Downloaded proc-macro2 v1.0.106
+#20 7.550   Downloaded once_cell v1.21.4
+#20 7.553   Downloaded owo-colors v4.3.0
+#20 7.563   Downloaded parking_lot v0.12.5
+#20 7.563   Downloaded parking_lot_core v0.9.12
+#20 7.563   Downloaded quinn-udp v0.5.14
+#20 7.563   Downloaded rand_chacha v0.9.0
+#20 7.565   Downloaded litemap v0.8.2
+#20 7.567   Downloaded memmap2 v0.9.10
+#20 7.570   Downloaded rustc-stable-hash v0.1.2
+#20 7.570   Downloaded icu_properties v2.1.2
+#20 7.573   Downloaded gix-transport v0.57.1
+#20 7.577   Downloaded twox-hash v2.1.2
+#20 7.582   Downloaded httparse v1.10.1
+#20 7.586   Downloaded icu_provider v2.1.1
+#20 7.590   Downloaded platforms v3.10.0
+#20 7.591   Downloaded heapless v0.8.0
+#20 7.596   Downloaded miniz_oxide v0.8.9
+#20 7.597   Downloaded icu_normalizer v2.1.1
+#20 7.600   Downloaded log v0.4.29
+#20 7.603   Downloaded icu_locale_core v2.1.1
+#20 7.609   Downloaded icu_normalizer_data v2.1.1
+#20 7.611   Downloaded toml v1.1.2+spec-1.1.0
+#20 7.614   Downloaded jiff-static v0.2.28
+#20 7.616   Downloaded memchr v2.8.0
+#20 7.625   Downloaded icu_collections v2.1.1
+#20 7.625   Downloaded quinn v0.11.9
+#20 7.628   Downloaded rayon-core v1.13.0
+#20 7.631   Downloaded http v1.4.0
+#20 7.635   Downloaded indexmap v2.14.0
+
+[2026-11-11T15:39:41.839Z] #20 7.638   Downloaded prodash v31.0.0
+#20 7.642   Downloaded hyper-util v0.1.20
+#20 7.648   Downloaded hashbrown v0.16.1
+#20 7.652   Downloaded mio v1.2.0
+#20 7.658   Downloaded rand v0.9.4
+#20 7.661   Downloaded hashbrown v0.15.5
+#20 7.665   Downloaded h2 v0.4.14
+#20 7.671   Downloaded idna v1.1.0
+#20 7.675   Downloaded hashbrown v0.17.1
+#20 7.680   Downloaded icu_properties_data v2.1.2
+#20 7.698   Downloaded reqwest v0.13.3
+#20 7.756   Downloaded regex v1.12.3
+#20 7.756   Downloaded rayon v1.12.0
+
+[2026-11-11T15:39:41.974Z] #20 7.758   Downloaded hyper v1.9.0
+#20 7.768   Downloaded quinn-proto v0.11.14
+#20 7.789   Downloaded object v0.37.3
+#20 7.799   Downloaded object v0.39.1
+#20 7.814   Downloaded regex-syntax v0.8.10
+#20 7.827   Downloaded regex-automata v0.4.14
+#20 7.843   Downloaded libc v0.2.186
+#20 7.893   Downloaded jiff v0.2.28
+
+[2026-11-11T15:39:42.213Z] #20 7.898   Downloaded petgraph v0.8.3
+#20 7.931   Downloaded ring v0.17.14
+#20 7.981   Downloaded linux-raw-sys v0.12.1
+
+[2026-11-11T15:39:42.963Z] #20 8.877    Compiling proc-macro2 v1.0.106
+#20 8.877    Compiling quote v1.0.45
+#20 8.877    Compiling unicode-ident v1.0.24
+#20 8.877    Compiling libc v0.2.186
+#20 8.877    Compiling memchr v2.8.0
+#20 8.877    Compiling cfg-if v1.0.4
+#20 8.877    Compiling regex-syntax v0.8.10
+#20 8.877    Compiling smallvec v1.15.1
+
+[2026-11-11T15:39:43.441Z] #20 9.359    Compiling
+[2026-11-11T15:39:43.591Z]  once_cell v1.21.4
+
+[2026-11-11T15:39:45.734Z] #20 11.65    Compiling bytes v1.11.1
+
+[2026-11-11T15:39:47.559Z] #20 13.48    Compiling stable_deref_trait v1.2.1
+
+[2026-11-11T15:39:48.843Z] #20 14.76    Compiling thiserror v2.0.18
+
+[2026-11-11T15:39:49.258Z] #20 15.18    Compiling
+[2026-11-11T15:39:49.409Z]  crossbeam-utils v0.8.21
+[2026-11-11T15:39:49.410Z] 
+
+[2026-11-11T15:39:52.466Z] #20 18.37    Compiling aho-corasick v1.1.4
+[2026-11-11T15:39:52.470Z] 
+
+[2026-11-11T15:39:54.992Z] #20 20.91    Compiling crc32fast v1.5.0
+[2026-11-11T15:39:55.001Z] 
+
+[2026-11-11T15:39:56.194Z] #20 22.09    Compiling
+[2026-11-11T15:39:56.344Z]  tinyvec_macros v0.1.1
+
+[2026-11-11T15:39:57.720Z] #20 23.64    Compiling
+[2026-11-11T15:39:57.871Z]  gix-trace v0.1.20
+[2026-11-11T15:39:57.872Z] 
+
+[2026-11-11T15:39:58.188Z] #20 24.11    Compiling
+[2026-11-11T15:39:58.340Z]  tinyvec v1.11.0
+[2026-11-11T15:39:58.343Z] 
+
+[2026-11-11T15:40:03.006Z] #20 28.92    Compiling parking_lot_core v0.9.12
+
+[2026-11-11T15:40:05.226Z] #20 31.14    Compiling
+[2026-11-11T15:40:05.377Z]  fastrand v2.4.1
+
+[2026-11-11T15:40:07.221Z] #20 33.14    Compiling bitflags v2.11.1
+
+[2026-11-11T15:40:09.363Z] #20 35.28    Compiling
+[2026-11-11T15:40:09.515Z]  syn v2.0.117
+
+[2026-11-11T15:40:09.804Z] #20 35.72    Compiling
+[2026-11-11T15:40:09.954Z]  unicode-normalization v0.1.25
+
+[2026-11-11T15:40:13.452Z] #20 39.37    Compiling
+[2026-11-11T15:40:13.603Z]  regex-automata v0.4.14
+
+[2026-11-11T15:40:14.729Z] #20 40.65    Compiling
+[2026-11-11T15:40:14.889Z]  scopeguard v1.2.0
+
+[2026-11-11T15:40:15.315Z] #20 41.23    Compiling
+[2026-11-11T15:40:15.468Z]  itoa v1.0.18
+
+[2026-11-11T15:40:17.787Z] #20 43.71    Compiling
+[2026-11-11T15:40:17.941Z]  gix-utils v0.3.3
+
+[2026-11-11T15:40:19.565Z] #20 45.48    Compiling
+[2026-11-11T15:40:19.718Z]  lock_api v0.4.14
+
+[2026-11-11T15:40:21.121Z] #20 47.04    Compiling crossbeam-channel v0.5.15
+
+[2026-11-11T15:40:26.270Z] #20 52.18    Compiling parking_lot v0.12.5
+
+[2026-11-11T15:40:30.820Z] #20 56.73    Compiling
+[2026-11-11T15:40:30.963Z]  same-file v1.0.6
+
+[2026-11-11T15:40:32.998Z] #20 58.92    Compiling
+[2026-11-11T15:40:33.150Z]  allocator-api2 v0.2.21
+
+[2026-11-11T15:40:35.335Z] #20 61.25    Compiling equivalent v1.0.2
+
+[2026-11-11T15:40:38.031Z] #20 63.95    Compiling bstr v1.12.1
+
+[2026-11-11T15:40:39.630Z] #20 65.55    Compiling foldhash v0.2.0
+[2026-11-11T15:40:39.631Z] 
+
+[2026-11-11T15:40:43.845Z] #20 69.76    Compiling
+[2026-11-11T15:40:43.972Z]  walkdir v2.5.0
+#20 69.89    Compiling prodash v31.0.0
+
+[2026-11-11T15:40:44.080Z] #20 70.00    Compiling zlib-rs v0.6.3
+[2026-11-11T15:40:44.082Z] 
+
+[2026-11-11T15:40:45.437Z] #20 71.36    Compiling
+[2026-11-11T15:40:45.590Z]  thiserror-impl v2.0.18
+
+[2026-11-11T15:40:46.078Z] #20 72.00    Compiling
+[2026-11-11T15:40:46.237Z]  version_check v0.9.5
+[2026-11-11T15:40:46.238Z] 
+
+[2026-11-11T15:40:48.056Z] #20 73.98    Compiling gix-validate v0.11.2
+
+[2026-11-11T15:40:52.108Z] #20 78.02    Compiling gix-error v0.2.4
+
+[2026-11-11T15:40:56.389Z] #20 82.30    Compiling generic-array v0.14.7
+
+[2026-11-11T15:40:57.571Z] #20 83.49    Compiling hashbrown v0.17.1
+
+[2026-11-11T15:40:58.602Z] #20 84.52    Compiling gix-path v0.12.1
+
+[2026-11-11T15:40:58.912Z] #20 84.83    Compiling typenum v1.20.0
+
+[2026-11-11T15:40:59.435Z] #20 85.35    Compiling serde_core v1.0.228
+
+[2026-11-11T15:41:02.136Z] #20 88.06    Compiling
+[2026-11-11T15:41:02.288Z]  heapless v0.8.0
+
+[2026-11-11T15:41:04.188Z] #20 90.11    Compiling gix-features v0.48.1
+
+[2026-11-11T15:41:04.911Z] #20 90.83    Compiling
+[2026-11-11T15:41:05.063Z]  byteorder v1.5.0
+
+[2026-11-11T15:41:09.739Z] #20 95.66    Compiling
+[2026-11-11T15:41:09.889Z]  synstructure v0.13.2
+
+[2026-11-11T15:41:11.762Z] #20 97.68    Compiling
+[2026-11-11T15:41:11.934Z]  hash32 v0.3.1
+[2026-11-11T15:41:11.935Z] 
+#20 97.70    Compiling block-buffer v0.10.4
+
+[2026-11-11T15:41:12.082Z] #20 98.00    Compiling crypto-common v0.1.7
+[2026-11-11T15:41:12.083Z] 
+
+[2026-11-11T15:41:15.308Z] #20 101.2    Compiling digest v0.10.7
+
+[2026-11-11T15:41:15.913Z] #20 101.8    Compiling
+[2026-11-11T15:41:16.065Z]  cpufeatures v0.2.17
+
+[2026-11-11T15:41:16.734Z] #20 102.6    Compiling
+[2026-11-11T15:41:16.862Z]  jiff v0.2.28
+#20 102.8    Compiling
+[2026-11-11T15:41:17.077Z]  zerofrom-derive v0.1.7
+#20 102.8    Compiling yoke-derive v0.8.2
+
+[2026-11-11T15:41:18.842Z] #20 104.8    Compiling
+[2026-11-11T15:41:18.994Z]  sha1 v0.10.6
+
+[2026-11-11T15:41:19.722Z] #20 105.6    Compiling
+[2026-11-11T15:41:19.873Z]  faster-hex v0.10.0
+
+[2026-11-11T15:41:20.402Z] #20 106.3    Compiling pin-project-lite v0.2.17
+
+[2026-11-11T15:41:22.679Z] #20 108.6    Compiling sha1-checked v0.10.0
+
+[2026-11-11T15:41:23.622Z] #20 109.5    Compiling rustix v1.1.4
+
+[2026-11-11T15:41:24.534Z] #20 110.5    Compiling
+[2026-11-11T15:41:24.685Z]  zerofrom v0.1.7
+[2026-11-11T15:41:24.686Z] 
+
+[2026-11-11T15:41:24.763Z] #20 110.7    Compiling
+[2026-11-11T15:41:24.915Z]  linux-raw-sys v0.12.1
+[2026-11-11T15:41:24.916Z] 
+
+[2026-11-11T15:41:25.260Z] #20 111.2    Compiling
+[2026-11-11T15:41:25.410Z]  zerovec-derive v0.11.3
+[2026-11-11T15:41:25.410Z] 
+
+[2026-11-11T15:41:26.975Z] #20 112.9    Compiling gix-hash v0.25.1
+
+[2026-11-11T15:41:28.315Z] #20 114.2    Compiling yoke v0.8.2
+
+[2026-11-11T15:41:29.651Z] #20 115.6    Compiling
+[2026-11-11T15:41:29.800Z]  jobserver v0.1.34
+
+[2026-11-11T15:41:30.171Z] #20 116.1    Compiling
+[2026-11-11T15:41:30.323Z]  find-msvc-tools v0.1.9
+
+[2026-11-11T15:41:31.422Z] #20 117.3    Compiling gix-date v0.15.4
+
+[2026-11-11T15:41:31.663Z] #20 117.6    Compiling
+[2026-11-11T15:41:31.814Z]  gix-hashtable v0.15.1
+
+[2026-11-11T15:41:33.071Z] #20 119.0    Compiling
+[2026-11-11T15:41:33.222Z]  shlex v1.3.0
+
+[2026-11-11T15:41:34.678Z] #20 120.6    Compiling
+[2026-11-11T15:41:34.829Z]  zerovec v0.11.6
+[2026-11-11T15:41:34.830Z] 
+
+[2026-11-11T15:41:35.072Z] #20 121.0    Compiling
+[2026-11-11T15:41:35.226Z]  displaydoc v0.2.5
+
+[2026-11-11T15:41:35.440Z] #20 121.4    Compiling memmap2 v0.9.10
+
+[2026-11-11T15:41:37.859Z] #20 123.8    Compiling
+[2026-11-11T15:41:38.009Z]  gix-actor v0.41.1
+[2026-11-11T15:41:38.010Z] 
+
+[2026-11-11T15:41:40.721Z] #20 126.6    Compiling
+[2026-11-11T15:41:40.914Z]  gix-object v0.61.0
+#20 126.7    Compiling cc v1.2.62
+
+[2026-11-11T15:41:41.586Z] #20 127.5    Compiling serde v1.0.228
+
+[2026-11-11T15:41:42.227Z] #20 128.1    Compiling
+[2026-11-11T15:41:42.379Z]  getrandom v0.4.2
+
+[2026-11-11T15:41:44.080Z] #20 130.0    Compiling serde_derive v1.0.228
+
+[2026-11-11T15:41:45.345Z] #20 131.3    Compiling dunce v1.0.5
+
+[2026-11-11T15:41:45.562Z] #20 131.5    Compiling futures-core v0.3.32
+
+[2026-11-11T15:41:47.702Z] #20 133.6    Compiling
+[2026-11-11T15:41:47.857Z]  cmake v0.1.58
+
+[2026-11-11T15:41:47.893Z] #20 133.8    Compiling
+[2026-11-11T15:41:48.045Z]  fs_extra v1.3.0
+
+[2026-11-11T15:41:49.883Z] #20 135.8    Compiling mio v1.2.0
+
+[2026-11-11T15:41:50.054Z] #20 135.8    Compiling socket2 v0.6.3
+
+[2026-11-11T15:41:51.731Z] #20 137.7    Compiling zeroize v1.8.2
+
+[2026-11-11T15:41:53.686Z] #20 139.6    Compiling
+[2026-11-11T15:41:53.837Z]  aws-lc-sys v0.40.0
+
+[2026-11-11T15:41:56.093Z] #20 142.0    Compiling tokio v1.52.3
+
+[2026-11-11T15:41:58.000Z] #20 143.9    Compiling tempfile v3.27.0
+
+[2026-11-11T15:41:59.489Z] #20 145.4    Compiling
+[2026-11-11T15:41:59.640Z]  tinystr v0.8.3
+
+[2026-11-11T15:42:02.790Z] #20 148.7    Compiling gix-fs v0.21.2
+
+[2026-11-11T15:42:04.401Z] #20 150.3    Compiling gix-chunk v0.7.2
+
+[2026-11-11T15:42:05.189Z] #20 151.1    Compiling
+[2026-11-11T15:42:05.340Z]  simd-adler32 v0.3.9
+
+[2026-11-11T15:42:09.068Z] #20 155.0    Compiling
+[2026-11-11T15:42:09.220Z]  writeable v0.6.3
+
+[2026-11-11T15:42:10.444Z] #20 156.4    Compiling
+[2026-11-11T15:42:10.650Z]  adler2 v2.0.1
+#20 156.4    Compiling litemap v0.8.2
+
+[2026-11-11T15:42:10.754Z] #20 156.7    Compiling futures-sink v0.3.32
+
+[2026-11-11T15:42:11.126Z] #20 157.0    Compiling
+[2026-11-11T15:42:11.277Z]  percent-encoding v2.3.2
+[2026-11-11T15:42:11.278Z] 
+
+[2026-11-11T15:42:12.122Z] #20 158.0    Compiling gix-tempfile v23.0.0
+
+[2026-11-11T15:42:12.598Z] #20 158.5    Compiling miniz_oxide v0.8.9
+
+[2026-11-11T15:42:13.691Z] #20 159.6    Compiling potential_utf v0.1.5
+
+[2026-11-11T15:42:14.396Z] #20 160.3    Compiling icu_locale_core v2.1.1
+
+[2026-11-11T15:42:15.093Z] #20 161.0    Compiling zerotrie v0.2.4
+
+[2026-11-11T15:42:16.413Z] #20 162.3    Compiling
+[2026-11-11T15:42:16.564Z]  gix-quote v0.7.2
+
+[2026-11-11T15:42:18.410Z] #20 164.3    Compiling tracing-core v0.1.36
+
+[2026-11-11T15:42:20.396Z] #20 166.3    Compiling
+[2026-11-11T15:42:20.548Z]  aws-lc-rs v1.16.3
+
+[2026-11-11T15:42:21.394Z] #20 167.3    Compiling
+[2026-11-11T15:42:21.545Z]  icu_properties_data v2.1.2
+
+[2026-11-11T15:42:21.922Z] #20 167.8    Compiling
+[2026-11-11T15:42:22.073Z]  icu_normalizer_data v2.1.1
+[2026-11-11T15:42:22.074Z] 
+
+[2026-11-11T15:42:22.903Z] #20 168.8    Compiling nonempty v0.12.0
+
+[2026-11-11T15:42:23.557Z] #20 169.5    Compiling icu_provider v2.1.1
+
+[2026-11-11T15:42:23.669Z] #20 169.6    Compiling icu_collections v2.1.1
+[2026-11-11T15:42:23.670Z] 
+#20 169.6    Compiling
+[2026-11-11T15:42:23.822Z]  tracing-attributes v0.1.31
+
+[2026-11-11T15:42:25.282Z] #20 171.2    Compiling http v1.4.0
+
+[2026-11-11T15:42:26.576Z] #20 172.5    Compiling
+[2026-11-11T15:42:26.727Z]  slab v0.4.12
+
+[2026-11-11T15:42:27.289Z] #20 173.2    Compiling fnv v1.0.7
+
+[2026-11-11T15:42:28.730Z] #20 174.6    Compiling
+[2026-11-11T15:42:28.881Z]  gix-commitgraph v0.37.1
+[2026-11-11T15:42:28.881Z] 
+
+[2026-11-11T15:42:29.753Z] #20 175.7    Compiling
+[2026-11-11T15:42:29.904Z]  tracing v0.1.44
+[2026-11-11T15:42:29.904Z] 
+
+[2026-11-11T15:42:30.024Z] #20 175.9    Compiling
+[2026-11-11T15:42:30.179Z]  rustls-pki-types v1.14.1
+
+[2026-11-11T15:42:30.561Z] #20 176.5    Compiling gix-glob v0.26.1
+
+[2026-11-11T15:42:31.830Z] #20 177.7    Compiling
+[2026-11-11T15:42:32.071Z]  indexmap v2.14.0
+[2026-11-11T15:42:32.074Z] 
+#20 177.8    Compiling gix-revwalk v0.32.0
+
+[2026-11-11T15:42:35.047Z] #20 181.0    Compiling
+[2026-11-11T15:42:35.201Z]  icu_properties v2.1.2
+
+[2026-11-11T15:42:37.265Z] #20 183.2    Compiling icu_normalizer v2.1.1
+
+[2026-11-11T15:42:37.737Z] #20 183.7    Compiling http-body v1.0.1
+
+[2026-11-11T15:42:38.578Z] #20 184.5    Compiling
+[2026-11-11T15:42:38.729Z]  gix-lock v23.0.0
+
+[2026-11-11T15:42:38.834Z] #20 184.8    Compiling tokio-util v0.7.18
+
+[2026-11-11T15:42:38.953Z] #20 184.9    Compiling rustls v0.23.40
+[2026-11-11T15:42:38.954Z] 
+
+[2026-11-11T15:42:40.066Z] #20 186.0    Compiling untrusted v0.9.0
+
+[2026-11-11T15:42:40.282Z] #20 186.1    Compiling futures-io v0.3.32
+
+[2026-11-11T15:42:40.384Z] #20 186.3    Compiling futures-task v0.3.32
+
+[2026-11-11T15:42:41.873Z] #20 187.8    Compiling httparse v1.10.1
+
+[2026-11-11T15:42:42.700Z] #20 188.6    Compiling futures-util v0.3.32
+
+[2026-11-11T15:42:42.799Z] #20 188.7    Compiling
+[2026-11-11T15:42:42.986Z]  idna_adapter v1.2.1
+#20 188.8    Compiling utf8_iter v1.0.4
+
+[2026-11-11T15:42:43.512Z] #20 189.4    Compiling tower-service v0.3.3
+[2026-11-11T15:42:43.513Z] 
+
+[2026-11-11T15:42:44.179Z] #20 190.1    Compiling
+[2026-11-11T15:42:44.394Z]  try-lock v0.2.5
+#20 190.2    Compiling unicode-bom v2.0.3
+
+[2026-11-11T15:42:44.595Z] #20 190.5    Compiling log v0.4.29
+
+[2026-11-11T15:42:44.698Z] #20 190.5    Compiling atomic-waker v1.1.2
+#20 190.6    Compiling subtle v2.6.1
+
+[2026-11-11T15:42:45.291Z] #20 191.2    Compiling idna v1.1.0
+
+[2026-11-11T15:42:46.254Z] #20 192.2    Compiling want v0.3.1
+[2026-11-11T15:42:46.255Z] 
+
+[2026-11-11T15:42:46.647Z] #20 192.6    Compiling h2 v0.4.14
+
+[2026-11-11T15:42:47.461Z] #20 193.4    Compiling flate2 v1.1.9
+
+[2026-11-11T15:42:48.310Z] #20 194.2    Compiling form_urlencoded v1.2.2
+
+[2026-11-11T15:42:49.630Z] #20 195.5    Compiling
+[2026-11-11T15:42:49.782Z]  futures-channel v0.3.32
+
+[2026-11-11T15:42:51.651Z] #20 197.6    Compiling gix-config-value v0.18.1
+
+[2026-11-11T15:42:51.949Z] #20 197.9    Compiling
+[2026-11-11T15:42:52.100Z]  static_assertions v1.1.0
+
+[2026-11-11T15:42:52.124Z] #20 198.0    Compiling shell-words v1.1.1
+
+[2026-11-11T15:42:52.296Z] #20 198.1    Compiling compression-core v0.4.32
+[2026-11-11T15:42:52.296Z] 
+
+[2026-11-11T15:42:52.543Z] #20 198.5    Compiling
+[2026-11-11T15:42:52.741Z]  kstring v2.0.2
+#20 198.5    Compiling url v2.5.8
+
+[2026-11-11T15:42:54.452Z] #20 200.4    Compiling
+[2026-11-11T15:42:54.604Z]  gix-command v0.9.1
+
+[2026-11-11T15:42:54.685Z] #20 200.6    Compiling
+[2026-11-11T15:42:54.836Z]  compression-codecs v0.4.38
+[2026-11-11T15:42:54.836Z] 
+
+[2026-11-11T15:42:55.470Z] #20 201.4    Compiling
+[2026-11-11T15:42:55.622Z]  hyper v1.9.0
+[2026-11-11T15:42:55.622Z] 
+
+[2026-11-11T15:42:56.632Z] #20 202.6    Compiling
+[2026-11-11T15:42:56.783Z]  sync_wrapper v1.0.2
+
+[2026-11-11T15:42:57.939Z] #20 203.9    Compiling
+[2026-11-11T15:42:58.091Z]  gix-sec v0.14.1
+
+[2026-11-11T15:42:58.373Z] #20 204.3    Compiling
+[2026-11-11T15:42:58.525Z]  encoding_rs v0.8.35
+[2026-11-11T15:42:58.525Z] 
+
+[2026-11-11T15:42:59.222Z] #20 205.1    Compiling
+[2026-11-11T15:42:59.375Z]  openssl-probe v0.2.1
+
+[2026-11-11T15:43:00.354Z] #20 206.3    Compiling
+[2026-11-11T15:43:00.504Z]  ipnet v2.12.0
+
+[2026-11-11T15:43:02.202Z] #20 208.1    Compiling tower-layer v0.3.3
+
+[2026-11-11T15:43:02.852Z] #20 208.8    Compiling
+[2026-11-11T15:43:03.005Z]  base64 v0.22.1
+
+[2026-11-11T15:43:03.399Z] #20 209.3    Compiling
+[2026-11-11T15:43:03.550Z]  rustls-native-certs v0.8.3
+
+[2026-11-11T15:43:04.628Z] #20 210.5    Compiling
+[2026-11-11T15:43:04.780Z]  tower v0.5.3
+
+[2026-11-11T15:43:06.813Z] #20 212.7    Compiling hyper-util v0.1.20
+
+[2026-11-11T15:43:07.226Z] #20 213.1    Compiling
+[2026-11-11T15:43:07.378Z]  async-compression v0.4.42
+
+[2026-11-11T15:43:07.829Z] #20 213.7    Compiling
+[2026-11-11T15:43:07.981Z]  gix-attributes v0.33.1
+
+[2026-11-11T15:43:09.194Z] #20 215.1    Compiling
+[2026-11-11T15:43:09.346Z]  http-body-util v0.1.3
+
+[2026-11-11T15:43:09.602Z] #20 215.5    Compiling
+[2026-11-11T15:43:09.753Z]  semver v1.0.28
+
+[2026-11-11T15:43:09.756Z] #20 215.7    Compiling
+[2026-11-11T15:43:09.906Z]  zmij v1.0.21
+[2026-11-11T15:43:09.907Z] 
+
+[2026-11-11T15:43:11.629Z] #20 217.5    Compiling
+[2026-11-11T15:43:11.759Z]  rustversion v1.0.22
+#20 217.7    Compiling
+[2026-11-11T15:43:11.909Z]  tower-http v0.6.10
+
+[2026-11-11T15:43:11.953Z] #20 217.9    Compiling
+[2026-11-11T15:43:12.105Z]  gix-ref v0.64.0
+[2026-11-11T15:43:12.105Z] 
+
+[2026-11-11T15:43:12.264Z] #20 218.2    Compiling
+[2026-11-11T15:43:12.415Z]  gix-url v0.36.1
+
+[2026-11-11T15:43:14.210Z] #20 220.1    Compiling
+[2026-11-11T15:43:14.316Z]  gix-packetline v0.21.4
+#20 220.2    Compiling
+[2026-11-11T15:43:14.467Z]  winnow v1.0.2
+
+[2026-11-11T15:43:17.656Z] #20 223.6    Compiling
+[2026-11-11T15:43:17.793Z]  serde_json v1.0.149
+#20 223.6    Compiling mime v0.3.17
+#20 223.7    Compiling
+[2026-11-11T15:43:17.945Z]  toml_parser v1.1.2+spec-1.1.0
+
+[2026-11-11T15:43:19.815Z] #20 225.7    Compiling
+[2026-11-11T15:43:20.007Z]  gix-prompt v0.15.1
+#20 225.8    Compiling gix-traverse v0.58.0
+
+[2026-11-11T15:43:22.224Z] #20 228.1    Compiling
+[2026-11-11T15:43:22.396Z]  gix-revision v0.46.0
+#20 228.2    Compiling serde_spanned v1.1.1
+
+[2026-11-11T15:43:22.793Z] #20 228.7    Compiling
+[2026-11-11T15:43:22.944Z]  gix-bitmap v0.3.2
+[2026-11-11T15:43:22.949Z] 
+
+[2026-11-11T15:43:23.718Z] #20 229.6    Compiling
+[2026-11-11T15:43:23.960Z]  hashbrown v0.16.1
+#20 229.7    Compiling crossbeam-epoch v0.9.18
+
+[2026-11-11T15:43:24.711Z] #20 230.6    Compiling
+[2026-11-11T15:43:24.863Z]  filetime v0.2.28
+
+[2026-11-11T15:43:26.389Z] #20 232.3    Compiling
+[2026-11-11T15:43:26.540Z]  arrayvec v0.7.6
+
+[2026-11-11T15:43:26.579Z] #20 232.5    Compiling
+[2026-11-11T15:43:26.730Z]  utf8parse v0.2.2
+[2026-11-11T15:43:26.730Z] 
+
+[2026-11-11T15:43:27.908Z] #20 233.8    Compiling
+[2026-11-11T15:43:28.096Z]  rayon-core v1.13.0
+#20 233.9    Compiling toml_writer v1.1.1+spec-1.1.0
+
+[2026-11-11T15:43:28.139Z] #20 234.1    Compiling
+[2026-11-11T15:43:28.291Z]  autocfg v1.5.0
+[2026-11-11T15:43:28.291Z] 
+
+[2026-11-11T15:43:28.424Z] #20 234.3    Compiling
+[2026-11-11T15:43:28.575Z]  object v0.37.3
+
+[2026-11-11T15:43:28.928Z] #20 234.8    Compiling uluru v3.1.0
+
+[2026-11-11T15:43:29.054Z] #20 235.0    Compiling
+[2026-11-11T15:43:29.189Z]  clru v0.6.3
+#20 235.1    Compiling anstyle-parse v1.0.0
+
+[2026-11-11T15:43:30.325Z] #20 236.2    Compiling
+[2026-11-11T15:43:30.476Z]  crossbeam-deque v0.8.6
+
+[2026-11-11T15:43:30.576Z] #20 236.5    Compiling gix-index v0.52.0
+
+[2026-11-11T15:43:30.778Z] #20 236.7    Compiling
+[2026-11-11T15:43:30.929Z]  fs-err v3.3.0
+
+[2026-11-11T15:43:31.008Z] #20 236.9    Compiling
+[2026-11-11T15:43:31.243Z]  gix-refspec v0.42.0
+#20 237.0    Compiling arc-swap v1.9.1
+
+[2026-11-11T15:43:31.711Z] #20 237.6    Compiling
+[2026-11-11T15:43:31.862Z]  gix-credentials v0.38.1
+
+[2026-11-11T15:43:32.338Z] #20 238.3    Compiling gix-ignore v0.21.1
+
+[2026-11-11T15:43:32.582Z] #20 238.4    Compiling toml_datetime v0.7.5+spec-1.1.0
+
+[2026-11-11T15:43:34.782Z] #20 240.7    Compiling
+[2026-11-11T15:43:34.934Z]  anstyle v1.0.14
+
+[2026-11-11T15:43:37.376Z] #20 243.3    Compiling foldhash v0.1.5
+[2026-11-11T15:43:37.376Z] 
+
+[2026-11-11T15:43:37.926Z] #20 243.8    Compiling colorchoice v1.0.5
+
+[2026-11-11T15:43:38.598Z] #20 244.5    Compiling gimli v0.32.3
+
+[2026-11-11T15:43:40.356Z] #20 246.3    Compiling
+[2026-11-11T15:43:40.510Z]  owo-colors v4.3.0
+
+[2026-11-11T15:43:41.436Z] #20 247.4    Compiling
+[2026-11-11T15:43:41.593Z]  is_terminal_polyfill v1.70.2
+
+[2026-11-11T15:43:41.844Z] #20 247.8    Compiling
+[2026-11-11T15:43:41.998Z]  anstyle-query v1.1.5
+
+[2026-11-11T15:43:42.860Z] #20 248.8    Compiling
+[2026-11-11T15:43:43.012Z]  eyre v0.6.12
+
+[2026-11-11T15:43:43.497Z] #20 249.4    Compiling camino v1.2.2
+
+[2026-11-11T15:43:43.642Z] #20 249.6    Compiling
+[2026-11-11T15:43:43.797Z]  winnow v0.7.15
+
+[2026-11-11T15:43:47.250Z] #20 253.2    Compiling
+[2026-11-11T15:43:47.402Z]  anstream v1.0.0
+
+[2026-11-11T15:43:48.064Z] #20 254.0    Compiling hashbrown v0.15.5
+
+[2026-11-11T15:43:48.232Z] #20 254.0    Compiling gix-worktree v0.53.0
+
+[2026-11-11T15:43:52.128Z] #20 258.0    Compiling
+[2026-11-11T15:43:52.278Z]  toml v0.9.12+spec-1.1.0
+[2026-11-11T15:43:52.279Z] 
+
+[2026-11-11T15:43:52.646Z] #20 258.6    Compiling
+[2026-11-11T15:43:52.800Z]  addr2line v0.25.1
+[2026-11-11T15:43:52.800Z] 
+
+[2026-11-11T15:43:53.458Z] #20 259.4    Compiling
+[2026-11-11T15:43:53.609Z]  gix-pack v0.71.0
+
+[2026-11-11T15:43:53.728Z] #20 259.6    Compiling
+[2026-11-11T15:43:53.879Z]  gix-filter v0.31.0
+
+[2026-11-11T15:43:55.755Z] #20 261.7    Compiling
+[2026-11-11T15:43:55.906Z]  gix-config v0.57.0
+
+[2026-11-11T15:43:59.740Z] #20 265.7    Compiling gix-pathspec v0.18.1
+
+[2026-11-11T15:44:01.201Z] #20 267.1    Compiling
+[2026-11-11T15:44:01.356Z]  gix-shallow v0.12.1
+
+[2026-11-11T15:44:07.575Z] #20 273.5    Compiling
+[2026-11-11T15:44:07.727Z]  gix-negotiate v0.32.0
+
+[2026-11-11T15:44:11.051Z] #20 277.0    Compiling
+[2026-11-11T15:44:11.203Z]  maybe-async v0.2.10
+
+[2026-11-11T15:44:12.164Z] #20 278.1    Compiling regex v1.12.3
+[2026-11-11T15:44:12.164Z] 
+
+[2026-11-11T15:44:12.445Z] #20 278.4    Compiling
+[2026-11-11T15:44:12.598Z]  wasmparser v0.207.0
+
+[2026-11-11T15:44:16.189Z] #20 282.1    Compiling
+[2026-11-11T15:44:16.423Z]  io-close v0.3.7
+#20 282.2    Compiling topological-sort v0.2.2
+#20 282.2    Compiling rustc-demangle v0.1.27
+
+[2026-11-11T15:44:17.015Z] #20 282.9    Compiling binfarce v0.2.1
+
+[2026-11-11T15:44:18.666Z] #20 284.6    Compiling
+[2026-11-11T15:44:18.818Z]  strsim v0.11.1
+
+[2026-11-11T15:44:20.819Z] #20 286.7    Compiling clap_lex v1.1.0
+
+[2026-11-11T15:44:22.857Z] #20 288.8    Compiling fixedbitset v0.5.7
+
+[2026-11-11T15:44:24.335Z] #20 290.3    Compiling
+[2026-11-11T15:44:24.487Z]  either v1.15.0
+
+[2026-11-11T15:44:25.047Z] #20 291.0    Compiling
+[2026-11-11T15:44:25.199Z]  lazy_static v1.5.0
+
+[2026-11-11T15:44:26.076Z] #20 292.0    Compiling
+[2026-11-11T15:44:26.227Z]  indenter v0.3.4
+[2026-11-11T15:44:26.227Z] 
+
+[2026-11-11T15:44:26.250Z] #20 292.2    Compiling
+[2026-11-11T15:44:26.402Z]  heck v0.5.0
+[2026-11-11T15:44:26.403Z] 
+
+[2026-11-11T15:44:26.731Z] #20 292.6    Compiling powerfmt v0.2.0
+
+[2026-11-11T15:44:26.890Z] #20 292.7    Compiling sharded-slab v0.1.7
+
+[2026-11-11T15:44:28.681Z] #20 294.6    Compiling
+[2026-11-11T15:44:28.833Z]  clap_derive v4.6.1
+
+[2026-11-11T15:44:29.520Z] #20 295.4    Compiling rayon v1.12.0
+
+[2026-11-11T15:44:30.353Z] #20 296.3    Compiling deranged v0.5.8
+[2026-11-11T15:44:30.353Z] 
+
+[2026-11-11T15:44:31.682Z] #20 297.6    Compiling
+[2026-11-11T15:44:31.834Z]  petgraph v0.8.3
+[2026-11-11T15:44:31.835Z] 
+
+[2026-11-11T15:44:36.882Z] #20 302.8    Compiling clap_builder v4.6.0
+
+[2026-11-11T15:44:38.267Z] #20 304.2    Compiling auditable-extract v0.3.5
+
+[2026-11-11T15:44:39.294Z] #20 305.2    Compiling backtrace v0.3.76
+
+[2026-11-11T15:44:39.605Z] #20 305.5    Compiling
+[2026-11-11T15:44:39.757Z]  auditable-serde v0.9.0
+
+[2026-11-11T15:44:42.999Z] #20 308.9    Compiling
+[2026-11-11T15:44:43.150Z]  gix-worktree-state v0.31.0
+
+[2026-11-11T15:44:45.061Z] #20 311.0    Compiling
+[2026-11-11T15:44:45.211Z]  gix-submodule v0.31.0
+
+[2026-11-11T15:44:46.332Z] #20 312.3    Compiling
+[2026-11-11T15:44:46.484Z]  gix-odb v0.81.0
+
+[2026-11-11T15:44:51.029Z] #20 316.9    Compiling
+[2026-11-11T15:44:51.181Z]  gix-discover v0.52.0
+
+[2026-11-11T15:44:52.510Z] #20 318.4    Compiling
+[2026-11-11T15:44:52.662Z]  tracing-log v0.2.0
+
+[2026-11-11T15:44:55.009Z] #20 320.9    Compiling
+[2026-11-11T15:44:55.161Z]  smol_str v0.3.2
+
+[2026-11-11T15:44:55.186Z] #20 321.1    Compiling gix-diff v0.64.0
+
+[2026-11-11T15:44:58.063Z] #20 324.0    Compiling toml_datetime v1.1.1+spec-1.1.0
+[2026-11-11T15:44:58.064Z] 
+
+[2026-11-11T15:44:58.575Z] #20 324.5    Compiling
+[2026-11-11T15:44:58.726Z]  matchers v0.2.0
+
+[2026-11-11T15:44:59.499Z] #20 325.4    Compiling
+[2026-11-11T15:44:59.647Z]  toml-span v0.7.1
+#20 325.6    Compiling
+[2026-11-11T15:44:59.798Z]  thread_local v1.1.9
+
+[2026-11-11T15:45:00.217Z] #20 326.1    Compiling
+[2026-11-11T15:45:00.369Z]  twox-hash v2.1.2
+
+[2026-11-11T15:45:01.176Z] #20 327.1    Compiling
+[2026-11-11T15:45:01.327Z]  rustc-stable-hash v0.1.2
+
+[2026-11-11T15:45:02.992Z] #20 328.9    Compiling
+[2026-11-11T15:45:03.145Z]  num-conv v0.2.1
+
+[2026-11-11T15:45:03.856Z] #20 329.8    Compiling
+[2026-11-11T15:45:04.007Z]  time-core v0.1.8
+
+[2026-11-11T15:45:04.689Z] #20 330.6    Compiling
+[2026-11-11T15:45:04.840Z]  ident_case v1.0.1
+
+[2026-11-11T15:45:04.853Z] #20 330.8    Compiling
+[2026-11-11T15:45:05.004Z]  object v0.39.1
+[2026-11-11T15:45:05.005Z] 
+
+[2026-11-11T15:45:05.806Z] #20 331.7    Compiling
+[2026-11-11T15:45:06.005Z]  nu-ansi-term v0.50.3
+[2026-11-11T15:45:06.005Z] 
+#20 331.8    Compiling time v0.3.47
+
+[2026-11-11T15:45:06.297Z] #20 332.2    Compiling
+[2026-11-11T15:45:06.448Z]  abscissa_derive v0.9.0
+
+[2026-11-11T15:45:08.429Z] #20 334.3    Compiling toml v1.1.2+spec-1.1.0
+
+[2026-11-11T15:45:09.688Z] #20 335.6    Compiling color-eyre v0.6.5
+
+[2026-11-11T15:45:10.682Z] #20 336.6    Compiling
+[2026-11-11T15:45:10.834Z]  tracing-subscriber v0.3.23
+
+[2026-11-11T15:45:14.716Z] #20 340.6    Compiling clap v4.6.1
+[2026-11-11T15:45:14.716Z] 
+
+[2026-11-11T15:45:15.847Z] #20 341.8    Compiling cargo-lock v11.0.1
+
+[2026-11-11T15:45:18.221Z] #20 344.1    Compiling
+[2026-11-11T15:45:18.374Z]  auditable-info v0.10.0
+
+[2026-11-11T15:45:25.915Z] #20 351.8    Compiling quitters v0.1.0
+
+[2026-11-11T15:45:27.643Z] #20 353.6    Compiling
+[2026-11-11T15:45:27.794Z]  cvss v2.2.0
+
+[2026-11-11T15:45:29.114Z] #20 355.0    Compiling
+[2026-11-11T15:45:29.265Z]  platforms v3.10.0
+
+[2026-11-11T15:45:30.774Z] #20 356.7    Compiling secrecy v0.10.3
+
+[2026-11-11T15:45:37.294Z] #20 363.2    Compiling wasmparser v0.247.0
+
+[2026-11-11T15:45:38.747Z] #20 364.7    Compiling
+[2026-11-11T15:45:38.895Z]  wait-timeout v0.2.1
+[2026-11-11T15:45:38.897Z] 
+
+[2026-11-11T15:45:39.812Z] #20 365.7    Compiling home v0.5.12
+
+[2026-11-11T15:45:44.053Z] #20 370.0    Compiling
+[2026-11-11T15:45:44.204Z]  termcolor v1.4.1
+[2026-11-11T15:45:44.205Z] 
+
+[2026-11-11T15:45:46.844Z] #20 372.8    Compiling
+[2026-11-11T15:45:46.997Z]  canonical-path v2.0.2
+
+[2026-11-11T15:45:52.297Z] #20 378.2    Compiling abscissa_core v0.9.0
+
+[2026-11-11T15:45:53.428Z] #20 379.3    Compiling
+[2026-11-11T15:45:53.582Z]  display-error-chain v0.2.2
+
+[2026-11-11T15:47:04.797Z] #20 450.7    Compiling rustls-webpki v0.103.13
+
+[2026-11-11T15:47:17.221Z] #20 463.1    Compiling tokio-rustls v0.26.4
+
+[2026-11-11T15:47:17.376Z] #20 463.1    Compiling rustls-platform-verifier v0.7.0
+
+[2026-11-11T15:47:20.386Z] #20 466.3    Compiling
+[2026-11-11T15:47:20.539Z]  hyper-rustls v0.27.9
+
+[2026-11-11T15:47:23.481Z] #20 469.4    Compiling reqwest v0.13.3
+
+[2026-11-11T15:47:32.928Z] #20 478.8    Compiling gix-transport v0.57.1
+
+[2026-11-11T15:47:33.237Z] #20 479.2    Compiling
+[2026-11-11T15:47:33.395Z]  tame-index v0.26.3
+
+[2026-11-11T15:47:40.242Z] #20 486.2    Compiling
+[2026-11-11T15:47:40.395Z]  gix-protocol v0.62.0
+
+[2026-11-11T15:47:55.254Z] #20 501.2    Compiling gix v0.84.0
+
+[2026-11-11T15:48:07.963Z] #20 513.9    Compiling rustsec v0.33.0
+
+[2026-11-11T15:48:13.462Z] #20 519.4    Compiling
+[2026-11-11T15:48:13.613Z]  cargo-audit v0.22.2
+
+[2026-11-11T15:49:11.455Z] #20 577.4     Finished `release` profile [optimized] target(s) in 9m 36s
+
+[2026-11-11T15:49:11.630Z] #20 577.5   Installing
+[2026-11-11T15:49:11.794Z]  /usr/local/cargo/bin/cargo-audit
+#20 577.6    Installed package `cargo-audit v0.22.2` (executable `cargo-audit`)
+
+[2026-11-11T15:49:12.444Z] #20 578.4 aibox-feature rust/cargo-audit: installed 0.22.2 for debian-13-amd64
+
+[2026-11-11T15:49:14.461Z] #20 DONE 580.4s
+
+[2026-11-11T15:49:14.618Z] 
+#21 exporting to image
+#21 exporting layers
+
+[2026-11-11T15:49:21.297Z] #21 exporting layers 6.8s done
+
+[2026-11-11T15:49:21.402Z] #21 preparing layers for inline cache 0.1s done
+#21 writing image sha256:0f788cd206cb42c4843979f6c85683797164baf15e0d589438963a8e0e509424 done
+#21 naming to docker.io/library/vsc-aibox-v1-05-20261111t152639-0040-9a80a213fcb8aa033aee9b2badd6dd6756f6d238f9f00545583d571e364f59fb done
+#21 DONE 6.9s
+
+[2026-11-11T15:49:27.175Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0040,target=/workspaces/aibox-v1-05-20261111t152639-0040 -l aibox.v1-05.run=20261111t152639-0040 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261111t152639-0040-9a80a213fcb8aa033aee9b2badd6dd6756f6d238f9f00545583d571e364f59fb-uid -c echo Container started
+[2026-11-11T15:49:29.008Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0040 --id-label aibox.v1-05.run=20261111t152639-0040 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 cargo audit --version
+probe 1 sh -c 'command -v "$1"' sh cargo-audit
+probe 2 cargo clippy --version
+probe 3 rustfmt --version
+
+exit 0 (8.0s)
+--- stdout
+@@aibox-v1-05-probe 0 0 Y2FyZ28tYXVkaXQtYXVkaXQgMC4yMi4y
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9jYXJnby9iaW4vY2FyZ28tYXVkaXQ=
+@@aibox-v1-05-probe 2 1 ZXJyb3I6ICdjYXJnby1jbGlwcHknIGlzIG5vdCBpbnN0YWxsZWQgZm9yIHRoZSB0b29sY2hhaW4gJzEuOTguMC14ODZfNjQtdW5rbm93bi1saW51eC1nbnUnLgpoZWxwOiBydW4gYHJ1c3R1cCBjb21wb25lbnQgYWRkIGNsaXBweWAgdG8gaW5zdGFsbCBpdA==
+@@aibox-v1-05-probe 3 1 ZXJyb3I6ICdydXN0Zm10JyBpcyBub3QgaW5zdGFsbGVkIGZvciB0aGUgdG9vbGNoYWluICcxLjk4LjAteDg2XzY0LXVua25vd24tbGludXgtZ251Jy4KaGVscDogcnVuIGBydXN0dXAgY29tcG9uZW50IGFkZCBydXN0Zm10YCB0byBpbnN0YWxsIGl0
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root d37aa68866cfd4135f23c617a3aedeb16481a15500bf986cfec15b2be1f36e44 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 cargo audit --version
+probe 1 sh -c 'command -v "$1"' sh cargo-audit
+probe 2 cargo clippy --version
+probe 3 rustfmt --version
+
+exit 0 (5.8s)
+--- stdout
+@@aibox-v1-05-probe 0 0 Y2FyZ28tYXVkaXQtYXVkaXQgMC4yMi4y
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9jYXJnby9iaW4vY2FyZ28tYXVkaXQ=
+@@aibox-v1-05-probe 2 1 ZXJyb3I6ICdjYXJnby1jbGlwcHknIGlzIG5vdCBpbnN0YWxsZWQgZm9yIHRoZSB0b29sY2hhaW4gJzEuOTguMC14ODZfNjQtdW5rbm93bi1saW51eC1nbnUnLgpoZWxwOiBydW4gYHJ1c3R1cCBjb21wb25lbnQgYWRkIGNsaXBweWAgdG8gaW5zdGFsbCBpdA==
+@@aibox-v1-05-probe 3 1 ZXJyb3I6ICdydXN0Zm10JyBpcyBub3QgaW5zdGFsbGVkIGZvciB0aGUgdG9vbGNoYWluICcxLjk4LjAteDg2XzY0LXVua25vd24tbGludXgtZ251Jy4KaGVscDogcnVuIGBydXN0dXAgY29tcG9uZW50IGFkZCBydXN0Zm10YCB0byBpbnN0YWxsIGl0
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v d37aa68866cf
+exit 0 (0.9s)
+--- stdout
+d37aa68866cf
+
+--- stderr
+
+

@@ -1,0 +1,218 @@
+{
+  "key": "db87ab1b9523",
+  "fixture": "baseline",
+  "selection": {
+    "docs/zensical": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0013 --id-label aibox.v1-05.run=20261111t152639-0013 --log-format text
+exit 0 (22.1s)
+--- stdout
+{"outcome":"success","containerId":"5651464c97f46ab4dc69f876135b7ad4dad4fe02f037c529c5d127d6698cb9a2","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261111t152639-0013","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-11T15:33:26.008Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-11T15:33:27.338Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/docs/zensical:1'...
+[2026-11-11T15:33:27.342Z] Sending as plain HTTP request
+[2026-11-11T15:33:27.387Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-11T15:33:27.389Z] Sending as plain HTTP request
+[2026-11-11T15:33:27.467Z] Sending as plain HTTP request
+[2026-11-11T15:33:27.517Z] Files to omit: ''
+[2026-11-11T15:33:27.548Z] Sending as plain HTTP request
+[2026-11-11T15:33:27.555Z] Files to omit: ''
+[2026-11-11T15:33:27.577Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-3/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411207334/Dockerfile-with-features -t vsc-aibox-v1-05-20261111t152639-0013-411f3728a177717779bd32e97658dd9beda19a523b6a91fc94ed0fbce7c63b0b --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-3/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411207334 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0013/.devcontainer
+[2026-11-11T15:33:28.899Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-11T15:33:28.899Z] #1 transferring dockerfile: 3.56kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+
+[2026-11-11T15:33:28.900Z] #3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.1s
+
+[2026-11-11T15:33:29.134Z] 
+
+[2026-11-11T15:33:29.135Z] #4 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#4 DONE 0.0s
+
+#5 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=uv_0,target=/tmp/build-features-src/uv_0     cp -ar /tmp/build-features-src/uv_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/uv_0  && cd /tmp/dev-container-features/uv_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/uv_0
+#5 CACHED
+
+#6 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#6 CACHED
+
+#7 [internal] load .dockerignore
+#7 transferring context: 2B done
+#7 DONE 0.0s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 18.09kB done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 38B done
+#9 DONE 0.0s
+
+#10 [context dev_containers_feature_content_source] load from client
+#10 transferring dev_containers_feature_content_source: 18.49kB done
+#10 DONE 0.0s
+
+#11 [context dev_containers_feature_content_source] load from client
+#11 transferring dev_containers_feature_content_source: 101B done
+#11 DONE 0.0s
+
+#12 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#12 CACHED
+
+#13 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#13 CACHED
+
+#14 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+#14 CACHED
+
+#15 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=uv_0,target=/tmp/build-features-src/uv_0     cp -ar /tmp/build-features-src/uv_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/uv_0  && cd /tmp/dev-container-features/uv_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/uv_0
+#15 CACHED
+
+#16 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#16 CACHED
+
+#17 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#17 CACHED
+
+#18 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#18 CACHED
+
+#19 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#19 CACHED
+
+#20 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#20 CACHED
+
+#21 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=zensical_1,target=/tmp/build-features-src/zensical_1     cp -ar /tmp/build-features-src/zensical_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/zensical_1  && cd /tmp/dev-container-features/zensical_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/zensical_1
+
+[2026-11-11T15:33:29.425Z] #21 0.445 ===========================================================================
+
+[2026-11-11T15:33:29.576Z] #21 0.445 Feature       : zensical
+#21 0.445 Description   : Installs zensical (aibox catalog ID docs/zensical).
+#21 0.445 Id            : localhost:5000/aibox-features/docs/zensical
+#21 0.445 Version       : 1.0.0
+#21 0.445 Documentation : https://zensical.org/docs/get-started/
+
+[2026-11-11T15:33:29.576Z] #21 0.445 Options       :
+#21 0.445     VERSION="0.0.57"
+#21 0.445 ===========================================================================
+
+[2026-11-11T15:33:30.010Z] #21 1.031 Downloading cpython-3.14.7-linux-x86_64-gnu (download) (34.2MiB)
+
+[2026-11-11T15:33:31.570Z] #21 2.590  Downloaded cpython-3.14.7-linux-x86_64-gnu (download)
+
+[2026-11-11T15:33:32.341Z] #21 3.361 Resolved 10 packages in 336ms
+
+[2026-11-11T15:33:32.569Z] #21 3.448 Downloading pygments (1.2MiB)
+#21 3.448 Downloading zensical (12.6MiB)
+#21 3.588  Downloaded pygments
+
+[2026-11-11T15:33:37.695Z] #21 8.711  Downloaded zensical
+
+[2026-11-11T15:33:37.849Z] #21 8.712 Prepared 10 packages in 5.34s
+
+[2026-11-11T15:33:39.182Z] #21 10.20 Installed 10 packages in 1.48s
+
+[2026-11-11T15:33:39.397Z] #21 10.20  + click==8.5.0
+[2026-11-11T15:33:39.398Z] 
+#21 10.20  + deepmerge==4.0.0
+#21 10.20  + jinja2==3.1.6
+#21 10.20  + markdown==3.11.2
+#21 10.20  + markupsafe==3.0.4
+#21 10.20  + pygments==2.21.0
+#21 10.20  + pymdown-extensions==12.3
+#21 10.20  + pyyaml==6.0.3
+#21 10.20  + tomli==2.5.0
+#21 10.20  + zensical==0.0.57
+#21 10.22 Installed 1 executable: zensical
+#21 10.27 aibox-feature docs/zensical: installed 0.0.57 for debian-13-amd64
+
+[2026-11-11T15:33:39.902Z] #21 DONE 10.9s
+
+[2026-11-11T15:33:40.057Z] 
+#22 exporting to image
+#22 exporting layers
+
+[2026-11-11T15:33:42.015Z] #22 exporting layers 2.1s done
+
+[2026-11-11T15:33:42.166Z] #22 preparing layers for inline cache done
+
+[2026-11-11T15:33:42.167Z] #22 writing image sha256:f8bd0fa353f23aa35a8b2e31953cdb2cf56092412636d4a5fdc7a06493654f45 done
+
+[2026-11-11T15:33:42.167Z] #22 naming to docker.io/library/vsc-aibox-v1-05-20261111t152639-0013-411f3728a177717779bd32e97658dd9beda19a523b6a91fc94ed0fbce7c63b0b done
+
+[2026-11-11T15:33:42.167Z] #22 DONE 2.1s
+
+[2026-11-11T15:33:45.364Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0013,target=/workspaces/aibox-v1-05-20261111t152639-0013 -l aibox.v1-05.run=20261111t152639-0013 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261111t152639-0013-411f3728a177717779bd32e97658dd9beda19a523b6a91fc94ed0fbce7c63b0b-uid -c echo Container started
+[2026-11-11T15:33:46.425Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0013 --id-label aibox.v1-05.run=20261111t152639-0013 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 zensical --version
+probe 1 sh -c 'command -v "$1"' sh zensical
+probe 2 uv --version
+probe 3 sh -c 'command -v "$1"' sh uv
+probe 4 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (3.6s)
+--- stdout
+@@aibox-v1-05-probe 0 0 MC4wLjU3
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vemVuc2ljYWw=
+@@aibox-v1-05-probe 2 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root 5651464c97f46ab4dc69f876135b7ad4dad4fe02f037c529c5d127d6698cb9a2 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 zensical --version
+probe 1 sh -c 'command -v "$1"' sh zensical
+probe 2 uv --version
+probe 3 sh -c 'command -v "$1"' sh uv
+probe 4 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (1.1s)
+--- stdout
+@@aibox-v1-05-probe 0 0 MC4wLjU3
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vemVuc2ljYWw=
+@@aibox-v1-05-probe 2 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v 5651464c97f4
+exit 0 (0.9s)
+--- stdout
+5651464c97f4
+
+--- stderr
+
+

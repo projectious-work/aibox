@@ -1,0 +1,472 @@
+{
+  "key": "1806ef72e521",
+  "fixture": "baseline",
+  "selection": {
+    "latex/biber": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0050 --id-label aibox.v1-05.run=20261111t152639-0050 --log-format text
+exit 0 (69.8s)
+--- stdout
+{"outcome":"success","containerId":"7a9d0efd004a7f7448d6ea24db705a62a20858e7010062e26f10a0638a0155a0","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261111t152639-0050","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-11T15:45:33.147Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-11T15:45:36.163Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/latex/biber:1'...
+[2026-11-11T15:45:36.166Z] Sending as plain HTTP request
+[2026-11-11T15:45:36.196Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/latex/core:1'...
+[2026-11-11T15:45:36.197Z] Sending as plain HTTP request
+[2026-11-11T15:45:36.258Z] Sending as plain HTTP request
+[2026-11-11T15:45:36.280Z] Files to omit: ''
+[2026-11-11T15:45:36.316Z] Sending as plain HTTP request
+[2026-11-11T15:45:36.337Z] Files to omit: ''
+[2026-11-11T15:45:36.362Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411936156/Dockerfile-with-features -t vsc-aibox-v1-05-20261111t152639-0050-54129af3a543f35ab314875f7711f145dc9afd9bf00a1549f2b71fb7a0f1e764 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411936156 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0050/.devcontainer
+[2026-11-11T15:45:39.427Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-11T15:45:39.430Z] #1 transferring dockerfile: 3.56kB 0.0s done
+#1 DONE 0.1s
+
+[2026-11-11T15:45:39.524Z] 
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+#3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context:
+
+[2026-11-11T15:45:39.655Z] #4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+
+[2026-11-11T15:45:39.781Z] #6 transferring dev_containers_feature_content_source: 1.26kB 0.0s done
+
+[2026-11-11T15:45:39.782Z] #6 DONE 0.2s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 17.78kB 0.0s done
+
+[2026-11-11T15:45:39.989Z] #7 DONE 0.2s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 101B done
+#8 DONE 0.3s
+
+#9 [internal] load build context
+#9 transferring context: 38B done
+
+[2026-11-11T15:45:40.245Z] #9 DONE 0.7s
+
+[2026-11-11T15:45:40.349Z] 
+
+[2026-11-11T15:45:40.351Z] #10 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#10 CACHED
+
+#11 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#11 CACHED
+
+#12 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#12 CACHED
+
+#13 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#13 CACHED
+
+#14 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#14 CACHED
+
+#15 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#15 CACHED
+
+#16 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=core_0,target=/tmp/build-features-src/core_0     cp -ar /tmp/build-features-src/core_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/core_0  && cd /tmp/dev-container-features/core_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/core_0
+#16 CACHED
+
+#17 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+#17 CACHED
+
+#18 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#18 CACHED
+
+#19 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=biber_1,target=/tmp/build-features-src/biber_1     cp -ar /tmp/build-features-src/biber_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/biber_1  && cd /tmp/dev-container-features/biber_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/biber_1
+
+[2026-11-11T15:45:41.455Z] #19 1.108 ===========================================================================
+#19 1.108 Feature       : texlive-biber
+#19 1.108 Description   : Installs texlive-biber (aibox catalog ID latex/biber).
+#19 1.108 Id            : localhost:5000/aibox-features/latex/biber
+#19 1.108 Version       : 1.0.0
+#19 1.108 Documentation : https://tug.org/texlive/quickinstall.html
+#19 1.108 Options       :
+#19 1.108 
+#19 1.108 ===========================================================================
+
+[2026-11-11T15:45:42.364Z] #19 2.019 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie InRelease [140 kB]
+
+[2026-11-11T15:45:42.476Z] #19 2.116 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates InRelease [47.3 kB]
+#19 2.131 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security InRelease [43.4 kB]
+
+[2026-11-11T15:45:42.738Z] #19 2.392 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 Packages [9678 kB]
+
+[2026-11-11T15:45:43.082Z] #19 2.736 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates/main amd64 Packages [720 B]
+
+[2026-11-11T15:45:43.250Z] #19 2.754 Get:6 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 Packages [270 kB]
+
+[2026-11-11T15:45:44.737Z] #19 4.389 Fetched 10.2 MB in 2s (4102 kB/s)
+#19 4.389 Reading package lists...
+[2026-11-11T15:45:46.247Z] 
+
+[2026-11-11T15:45:49.475Z] #19 9.127 Reading package lists...
+[2026-11-11T15:45:50.797Z] 
+
+[2026-11-11T15:45:51.037Z] #19 10.54 Building dependency tree...
+[2026-11-11T15:45:51.238Z] 
+#19 10.89 Reading state information...
+[2026-11-11T15:45:51.389Z] 
+
+[2026-11-11T15:45:52.176Z] #19 11.83 The following additional packages will be installed:
+
+[2026-11-11T15:45:52.333Z] #19 11.83   adduser dirmngr gnupg-l10n gpg gpg-agent gpgconf gpgsm libassuan9
+#19 11.83   libgcrypt20 libgpg-error0 libksba8 libnpth0t64 libreadline8t64
+#19 11.83   pinentry-curses readline-common
+#19 11.84 Suggested packages:
+#19 11.84   liblocale-gettext-perl cron quota dbus-user-session libpam-systemd
+#19 11.84   pinentry-gnome3 tor gpg-wks-server parcimonie xloadimage scdaemon tpm2daemon
+#19 11.84   rng-tools pinentry-doc readline-doc
+#19 11.84 Recommended packages:
+#19 11.84   gnupg-utils gpg-wks-client gpgv libgpg-error-l10n
+
+[2026-11-11T15:45:52.396Z] #19 12.05 The following NEW packages will be installed:
+
+[2026-11-11T15:45:52.552Z] #19 12.05   adduser dirmngr gnupg gnupg-l10n gpg gpg-agent gpgconf gpgsm libassuan9
+#19 12.05   libgcrypt20 libgpg-error0 libksba8 libnpth0t64 libreadline8t64
+#19 12.05   pinentry-curses readline-common
+
+[2026-11-11T15:45:52.676Z] #19 12.33 0 upgraded, 16 newly installed, 0 to remove and 3 not upgraded.
+#19 12.33 Need to get 4523 kB of archives.
+#19 12.33 After this operation, 14.2 MB of additional disk space will be used.
+#19 12.33 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 adduser all 3.152 [191 kB]
+
+[2026-11-11T15:45:52.784Z] #19 12.34 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 readline-common all 8.2-6 [69.4 kB]
+#19 12.34 Get:3 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgpg-error0 amd64 1.51-4 [82.1 kB]
+#19 12.34 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libassuan9 amd64 3.0.2-2 [61.5 kB]
+#19 12.35 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgcrypt20 amd64 1.11.0-7+deb13u1 [843 kB]
+#19 12.36 Get:6 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libreadline8t64 amd64 8.2-6 [169 kB]
+#19 12.36 Get:7 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gpgconf amd64 2.4.7-21+deb13u1+b5 [129 kB]
+#19 12.37 Get:8 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libksba8 amd64 1.6.7-2+b1 [136 kB]
+#19 12.38 Get:9 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libnpth0t64 amd64 1.8-3 [23.2 kB]
+#19 12.38 Get:10 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 dirmngr amd64 2.4.7-21+deb13u1+b5 [384 kB]
+#19 12.38 Get:11 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gnupg-l10n all 2.4.7-21+deb13u1 [749 kB]
+#19 12.40 Get:12 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gpg amd64 2.4.7-21+deb13u1+b5 [636 kB]
+#19 12.42 Get:13 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 pinentry-curses amd64 1.3.1-2 [86.4 kB]
+#19 12.42 Get:14 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gpg-agent amd64 2.4.7-21+deb13u1+b5 [271 kB]
+#19 12.43 Get:15 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gpgsm amd64 2.4.7-21+deb13u1+b5 [276 kB]
+#19 12.44 Get:16 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gnupg all 2.4.7-21+deb13u1 [417 kB]
+
+[2026-11-11T15:45:55.102Z] #19 14.76 Fetched 4523 kB in 0s (13.2 MB/s)
+
+[2026-11-11T15:45:56.252Z] #19 15.91 Selecting previously unselected package adduser.
+#19 15.91 (Reading database ... 
+[2026-11-11T15:45:56.455Z] (Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9325 files and directories currently installed.)
+[2026-11-11T15:45:56.456Z] 
+#19 15.92 Preparing to unpack .../archives/adduser_3.152_all.deb ...
+#19 15.96 Unpacking adduser (3.152) ...
+
+[2026-11-11T15:45:56.749Z] #19 16.40 Setting up adduser (3.152) ...
+
+[2026-11-11T15:45:56.976Z] #19 16.63 Selecting previously unselected package readline-common.
+#19 16.63 (Reading database ... 
+[2026-11-11T15:45:57.160Z] 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9409 files and directories currently installed.)
+#19 16.66 Preparing to unpack .../00-readline-common_8.2-6_all.deb ...
+#19 16.66 Unpacking readline-common (8.2-6) ...
+
+[2026-11-11T15:45:57.254Z] #19 16.91 Selecting previously unselected package libgpg-error0:amd64.
+
+[2026-11-11T15:45:57.418Z] #19 16.91 Preparing to unpack .../01-libgpg-error0_1.51-4_amd64.deb ...
+#19 16.92 Unpacking libgpg-error0:amd64 (1.51-4) ...
+
+[2026-11-11T15:45:57.527Z] #19 17.18 Selecting previously unselected package libassuan9:amd64.
+#19 17.18 Preparing to unpack .../02-libassuan9_3.0.2-2_amd64.deb ...
+
+[2026-11-11T15:45:57.682Z] #19 17.19 Unpacking libassuan9:amd64 (3.0.2-2) ...
+[2026-11-11T15:45:57.683Z] 
+
+[2026-11-11T15:45:57.807Z] #19 17.46 Selecting previously unselected package libgcrypt20:amd64.
+
+[2026-11-11T15:45:57.965Z] #19 17.46 Preparing to unpack .../03-libgcrypt20_1.11.0-7+deb13u1_amd64.deb ...
+#19 17.47 Unpacking libgcrypt20:amd64 (1.11.0-7+deb13u1) ...
+
+[2026-11-11T15:45:58.258Z] #19 17.91 Selecting previously unselected package libreadline8t64:amd64.
+
+[2026-11-11T15:45:58.360Z] #19 17.92 Preparing to unpack .../04-libreadline8t64_8.2-6_amd64.deb ...
+#19 18.01 Adding 'diversion of /lib/x86_64-linux-gnu/libhistory.so.8 to /lib/x86_64-linux-gnu/libhistory.so.8.usr-is-merged by libreadline8t64'
+
+[2026-11-11T15:45:58.461Z] #19 18.08 Adding 'diversion of /lib/x86_64-linux-gnu/libhistory.so.8.2 to /lib/x86_64-linux-gnu/libhistory.so.8.2.usr-is-merged by libreadline8t64'
+[2026-11-11T15:45:58.461Z] 
+#19 18.12 Adding 'diversion of /lib/x86_64-linux-gnu/libreadline.so.8 to /lib/x86_64-linux-gnu/libreadline.so.8.usr-is-merged by libreadline8t64'
+
+[2026-11-11T15:45:58.682Z] #19 18.17 Adding 'diversion of /lib/x86_64-linux-gnu/libreadline.so.8.2 to /lib/x86_64-linux-gnu/libreadline.so.8.2.usr-is-merged by libreadline8t64'
+#19 18.19 Unpacking libreadline8t64:amd64 (8.2-6) ...
+
+[2026-11-11T15:45:58.763Z] #19 18.42 Selecting previously unselected package gpgconf.
+
+[2026-11-11T15:45:58.935Z] #19 18.43 Preparing to unpack .../05-gpgconf_2.4.7-21+deb13u1+b5_amd64.deb ...
+[2026-11-11T15:45:58.937Z] 
+#19 18.44 Unpacking gpgconf (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-11T15:45:59.075Z] #19 18.73 Selecting previously unselected package libksba8:amd64.
+
+[2026-11-11T15:45:59.231Z] #19 18.73 Preparing to unpack .../06-libksba8_1.6.7-2+b1_amd64.deb ...
+[2026-11-11T15:45:59.232Z] 
+
+[2026-11-11T15:45:59.315Z] #19 18.97 Unpacking libksba8:amd64 (1.6.7-2+b1) ...
+
+[2026-11-11T15:45:59.645Z] #19 19.30 Selecting previously unselected package libnpth0t64:amd64.
+[2026-11-11T15:45:59.646Z] 
+
+[2026-11-11T15:45:59.806Z] #19 19.30 Preparing to unpack .../07-libnpth0t64_1.8-3_amd64.deb ...
+#19 19.31 Unpacking libnpth0t64:amd64 (1.8-3) ...
+
+[2026-11-11T15:45:59.892Z] #19 19.55 Selecting previously unselected package dirmngr.
+
+[2026-11-11T15:46:00.045Z] #19 19.55 Preparing to unpack .../08-dirmngr_2.4.7-21+deb13u1+b5_amd64.deb ...
+[2026-11-11T15:46:00.046Z] 
+
+[2026-11-11T15:46:00.264Z] #19 19.92 Unpacking dirmngr (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-11T15:46:00.797Z] #19 20.45 Selecting previously unselected package gnupg-l10n.
+
+[2026-11-11T15:46:00.955Z] #19 20.45 Preparing to unpack .../09-gnupg-l10n_2.4.7-21+deb13u1_all.deb ...
+#19 20.46 Unpacking gnupg-l10n (2.4.7-21+deb13u1) ...
+
+[2026-11-11T15:46:01.078Z] #19 20.73 Selecting previously unselected package gpg.
+
+[2026-11-11T15:46:01.233Z] #19 20.73 Preparing to unpack .../10-gpg_2.4.7-21+deb13u1+b5_amd64.deb ...
+[2026-11-11T15:46:01.234Z] 
+#19 20.74 Unpacking gpg (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-11T15:46:01.364Z] #19 21.02 Selecting previously unselected package pinentry-curses.
+
+[2026-11-11T15:46:01.556Z] #19 21.02 Preparing to unpack .../11-pinentry-curses_1.3.1-2_amd64.deb ...
+#19 21.06 Unpacking pinentry-curses (1.3.1-2) ...
+
+[2026-11-11T15:46:01.679Z] #19 21.33 Selecting previously unselected package gpg-agent.
+
+[2026-11-11T15:46:01.838Z] #19 21.34 Preparing to unpack .../12-gpg-agent_2.4.7-21+deb13u1+b5_amd64.deb ...
+[2026-11-11T15:46:01.839Z] 
+#19 21.34 Unpacking gpg-agent (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-11T15:46:01.914Z] #19 21.57 Selecting previously unselected package gpgsm.
+
+[2026-11-11T15:46:02.083Z] #19 21.58 Preparing to unpack .../13-gpgsm_2.4.7-21+deb13u1+b5_amd64.deb ...
+[2026-11-11T15:46:02.083Z] 
+
+[2026-11-11T15:46:02.083Z] #19 21.59 Unpacking gpgsm (2.4.7-21+deb13u1+b5) ...
+[2026-11-11T15:46:02.084Z] 
+
+[2026-11-11T15:46:02.189Z] #19 21.84 Selecting previously unselected package gnupg.
+
+[2026-11-11T15:46:02.351Z] #19 21.85 Preparing to unpack .../14-gnupg_2.4.7-21+deb13u1_all.deb ...
+[2026-11-11T15:46:02.351Z] 
+#19 21.85 Unpacking gnupg (2.4.7-21+deb13u1) ...
+
+[2026-11-11T15:46:02.408Z] #19 22.06 Setting up libnpth0t64:amd64 (1.8-3) ...
+
+[2026-11-11T15:46:02.522Z] #19 22.18 Setting up libgpg-error0:amd64 (1.51-4) ...
+[2026-11-11T15:46:02.522Z] 
+
+[2026-11-11T15:46:02.707Z] #19 22.19 Setting up libgcrypt20:amd64 (1.11.0-7+deb13u1) ...
+#19 22.23 Setting up gnupg-l10n (2.4.7-21+deb13u1) ...
+#19 22.25 Setting up libassuan9:amd64 (3.0.2-2) ...
+#19 22.26 Setting up readline-common (8.2-6) ...
+#19 22.36 Setting up libksba8:amd64 (1.6.7-2+b1) ...
+
+[2026-11-11T15:46:02.852Z] #19 22.39 Setting up pinentry-curses (1.3.1-2) ...
+#19 22.51 Setting up libreadline8t64:amd64 (8.2-6) ...
+
+[2026-11-11T15:46:03.048Z] #19 22.53 Setting up gpgconf (2.4.7-21+deb13u1+b5) ...
+#19 22.55 Setting up gpg (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-11T15:46:04.175Z] #19 23.83 Setting up gpg-agent (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-11T15:46:08.279Z] #19 27.93 Setting up gpgsm (2.4.7-21+deb13u1+b5) ...
+#19 27.93 Setting up dirmngr (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-11T15:46:09.416Z] #19 29.07 Setting up gnupg (2.4.7-21+deb13u1) ...
+
+[2026-11-11T15:46:09.601Z] #19 29.10 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+
+[2026-11-11T15:46:13.241Z] #19 32.89 TeX Live 2025 is frozen
+#19 32.89 and will no longer be routinely updated.  This happens when a new
+#19 32.89 release is made, or will be made shortly.
+#19 32.89 
+#19 32.89 For general status information about TeX Live, see its home page:
+#19 32.89 https://tug.org/texlive
+#19 32.89 
+
+[2026-11-11T15:46:13.391Z] #19 32.89 tlmgr: package repository https://ftp.tu-chemnitz.de/pub/tug/historic/systems/texlive/2025/tlnet-final (not verified: valid signature with expired key)
+#19 32.89 [1/5, ??:??/??:??] install: biber.x86_64-linux [25297k]
+
+[2026-11-11T15:46:16.570Z] #19 36.22 [2/5, 00:03/00:03] install: biber [1k]
+
+[2026-11-11T15:46:17.335Z] #19 36.99 [3/5, 00:04/00:04] install: biblatex [253k]
+[2026-11-11T15:46:17.335Z] 
+
+[2026-11-11T15:46:18.037Z] #19 37.69 [4/5, 00:05/00:05] install: csquotes [18k]
+
+[2026-11-11T15:46:18.548Z] #19 38.20 [5/5, 00:05/00:05] install: logreq [4k]
+
+[2026-11-11T15:46:20.090Z] #19 39.74 running mktexlsr ...
+
+[2026-11-11T15:46:21.913Z] #19 41.57 done running mktexlsr.
+
+[2026-11-11T15:46:22.043Z] #19 41.70 tlmgr: package log updated: /usr/local/texlive/texmf-var/web2c/tlmgr.log
+#19 41.70 tlmgr: command log updated: /usr/local/texlive/texmf-var/web2c/tlmgr-commands.log
+
+[2026-11-11T15:46:24.009Z] #19 43.66 aibox-feature latex/biber: installed version from catalog for debian-13-amd64
+
+[2026-11-11T15:46:33.233Z] #19 DONE 52.9s
+
+[2026-11-11T15:46:33.400Z] 
+#20 exporting to image
+#20 exporting layers
+
+[2026-11-11T15:46:33.674Z] #20 exporting layers 0.4s done
+
+[2026-11-11T15:46:33.786Z] #20 preparing layers for inline cache 0.1s done
+#20 writing image sha256:022f5a620f4166a40a192667d2c6c867fc3f80157a283e4a7b2a8b7e5f8150f8 done
+#20 naming to docker.io/library/vsc-aibox-v1-05-20261111t152639-0050-54129af3a543f35ab314875f7711f145dc9afd9bf00a1549f2b71fb7a0f1e764 done
+#20 DONE 0.5s
+
+[2026-11-11T15:46:38.322Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0050,target=/workspaces/aibox-v1-05-20261111t152639-0050 -l aibox.v1-05.run=20261111t152639-0050 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261111t152639-0050-54129af3a543f35ab314875f7711f145dc9afd9bf00a1549f2b71fb7a0f1e764-uid -c echo Container started
+[2026-11-11T15:46:40.022Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0050 --id-label aibox.v1-05.run=20261111t152639-0050 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 tlmgr info --only-installed --data name biblatex
+probe 1 tlmgr info --only-installed --data name biber
+probe 2 tlmgr info --only-installed --data name csquotes
+probe 3 sh -c 'command -v "$1"' sh lilypond
+probe 4 dpkg-query -W -f '${db:Status-Status}' lilypond
+probe 5 sh -c 'command -v "$1"' sh inkscape
+probe 6 dpkg-query -W -f '${db:Status-Status}' inkscape
+probe 7 pdflatex --version
+probe 8 sh -c 'command -v "$1"' sh pdflatex
+probe 9 sh -c 'command -v "$1"' sh tlmgr
+probe 10 sh -c 'command -v "$1"' sh kpsewhich
+
+exit 0 (10.9s)
+--- stdout
+@@aibox-v1-05-probe 0 0 YmlibGF0ZXg=
+@@aibox-v1-05-probe 1 0 YmliZXI=
+@@aibox-v1-05-probe 2 0 Y3NxdW90ZXM=
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgbGlseXBvbmQ=
+@@aibox-v1-05-probe 5 127 
+@@aibox-v1-05-probe 6 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgaW5rc2NhcGU=
+@@aibox-v1-05-probe 7 0 cGRmVGVYIDMuMTQxNTkyNjUzLTIuNi0xLjQwLjI4IChUZVggTGl2ZSAyMDI1KQprcGF0aHNlYSB2ZXJzaW9uIDYuNC4xCkNvcHlyaWdodCAyMDI1IEhhbiBUaGUgVGhhbmggKHBkZlRlWCkgZXQgYWwuClRoZXJlIGlzIE5PIHdhcnJhbnR5LiAgUmVkaXN0cmlidXRpb24gb2YgdGhpcyBzb2Z0d2FyZSBpcwpjb3ZlcmVkIGJ5IHRoZSB0ZXJtcyBvZiBib3RoIHRoZSBwZGZUZVggY29weXJpZ2h0IGFuZAp0aGUgTGVzc2VyIEdOVSBHZW5lcmFsIFB1YmxpYyBMaWNlbnNlLgpGb3IgbW9yZSBpbmZvcm1hdGlvbiBhYm91dCB0aGVzZSBtYXR0ZXJzLCBzZWUgdGhlIGZpbGUKbmFtZWQgQ09QWUlORyBhbmQgdGhlIHBkZlRlWCBzb3VyY2UuClByaW1hcnkgYXV0aG9yIG9mIHBkZlRlWDogSGFuIFRoZSBUaGFuaCAocGRmVGVYKSBldCBhbC4KQ29tcGlsZWQgd2l0aCBsaWJwbmcgMS42LjQ2OyB1c2luZyBsaWJwbmcgMS42LjQ2CkNvbXBpbGVkIHdpdGggemxpYiAxLjMuMTsgdXNpbmcgemxpYiAxLjMuMQpDb21waWxlZCB3aXRoIHhwZGYgdmVyc2lvbiA0LjA0
+@@aibox-v1-05-probe 8 0 L3Vzci9sb2NhbC9iaW4vcGRmbGF0ZXg=
+@@aibox-v1-05-probe 9 0 L3Vzci9sb2NhbC9iaW4vdGxtZ3I=
+@@aibox-v1-05-probe 10 0 L3Vzci9sb2NhbC9iaW4va3BzZXdoaWNo
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root 7a9d0efd004a7f7448d6ea24db705a62a20858e7010062e26f10a0638a0155a0 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 tlmgr info --only-installed --data name biblatex
+probe 1 tlmgr info --only-installed --data name biber
+probe 2 tlmgr info --only-installed --data name csquotes
+probe 3 sh -c 'command -v "$1"' sh lilypond
+probe 4 dpkg-query -W -f '${db:Status-Status}' lilypond
+probe 5 sh -c 'command -v "$1"' sh inkscape
+probe 6 dpkg-query -W -f '${db:Status-Status}' inkscape
+probe 7 pdflatex --version
+probe 8 sh -c 'command -v "$1"' sh pdflatex
+probe 9 sh -c 'command -v "$1"' sh tlmgr
+probe 10 sh -c 'command -v "$1"' sh kpsewhich
+
+exit 0 (5.9s)
+--- stdout
+@@aibox-v1-05-probe 0 0 YmlibGF0ZXg=
+@@aibox-v1-05-probe 1 0 YmliZXI=
+@@aibox-v1-05-probe 2 0 Y3NxdW90ZXM=
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgbGlseXBvbmQ=
+@@aibox-v1-05-probe 5 127 
+@@aibox-v1-05-probe 6 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgaW5rc2NhcGU=
+@@aibox-v1-05-probe 7 0 cGRmVGVYIDMuMTQxNTkyNjUzLTIuNi0xLjQwLjI4IChUZVggTGl2ZSAyMDI1KQprcGF0aHNlYSB2ZXJzaW9uIDYuNC4xCkNvcHlyaWdodCAyMDI1IEhhbiBUaGUgVGhhbmggKHBkZlRlWCkgZXQgYWwuClRoZXJlIGlzIE5PIHdhcnJhbnR5LiAgUmVkaXN0cmlidXRpb24gb2YgdGhpcyBzb2Z0d2FyZSBpcwpjb3ZlcmVkIGJ5IHRoZSB0ZXJtcyBvZiBib3RoIHRoZSBwZGZUZVggY29weXJpZ2h0IGFuZAp0aGUgTGVzc2VyIEdOVSBHZW5lcmFsIFB1YmxpYyBMaWNlbnNlLgpGb3IgbW9yZSBpbmZvcm1hdGlvbiBhYm91dCB0aGVzZSBtYXR0ZXJzLCBzZWUgdGhlIGZpbGUKbmFtZWQgQ09QWUlORyBhbmQgdGhlIHBkZlRlWCBzb3VyY2UuClByaW1hcnkgYXV0aG9yIG9mIHBkZlRlWDogSGFuIFRoZSBUaGFuaCAocGRmVGVYKSBldCBhbC4KQ29tcGlsZWQgd2l0aCBsaWJwbmcgMS42LjQ2OyB1c2luZyBsaWJwbmcgMS42LjQ2CkNvbXBpbGVkIHdpdGggemxpYiAxLjMuMTsgdXNpbmcgemxpYiAxLjMuMQpDb21waWxlZCB3aXRoIHhwZGYgdmVyc2lvbiA0LjA0
+@@aibox-v1-05-probe 8 0 L3Vzci9sb2NhbC9iaW4vcGRmbGF0ZXg=
+@@aibox-v1-05-probe 9 0 L3Vzci9sb2NhbC9iaW4vdGxtZ3I=
+@@aibox-v1-05-probe 10 0 L3Vzci9sb2NhbC9iaW4va3BzZXdoaWNo
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v 7a9d0efd004a
+exit 0 (0.5s)
+--- stdout
+7a9d0efd004a
+
+--- stderr
+
+

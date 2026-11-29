@@ -1,0 +1,142 @@
+{
+  "key": "b1b9e4d4854f",
+  "fixture": "baseline",
+  "selection": {
+    "browser-testing/chromium": {},
+    "node/node": {}
+  },
+  "copies": [
+    "fixtures/v1-05-smoke/hello.html"
+  ]
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0176 --id-label aibox.v1-05.run=20261114t170944-0176 --log-format text
+exit 0 (8.2s)
+--- stdout
+{"outcome":"success","containerId":"476593353b22d3f86ee119f2d1bc9311b48c1f973e95c9b91e0fca5c0607b838","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t170944-0176","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T18:12:48.092Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T18:12:49.890Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/browser-testing/chromium:1'...
+[2026-11-14T18:12:49.893Z] Sending as plain HTTP request
+[2026-11-14T18:12:49.946Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/node/node:1'...
+[2026-11-14T18:12:49.947Z] Sending as plain HTTP request
+[2026-11-14T18:12:49.984Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/browser-testing/playwright:1'...
+[2026-11-14T18:12:49.985Z] Sending as plain HTTP request
+[2026-11-14T18:12:49.993Z] Sending as plain HTTP request
+[2026-11-14T18:12:50.005Z] Sending as plain HTTP request
+[2026-11-14T18:12:50.018Z] Files to omit: ''
+[2026-11-14T18:12:50.037Z] Sending as plain HTTP request
+[2026-11-14T18:12:50.058Z] Files to omit: ''
+[2026-11-14T18:12:50.068Z] Sending as plain HTTP request
+[2026-11-14T18:12:50.077Z] Files to omit: ''
+[2026-11-14T18:12:50.101Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679969887/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t170944-0176-ff06d9c1abf435d5e1f56cf39529a2b9d0d52e7047232643f5b649e3084df0b9 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679969887 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0176/.devcontainer
+[2026-11-14T18:12:51.315Z] #0 building with "default" instance using docker driver
+
+
+[2026-11-14T18:12:51.317Z] #1 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-14T18:12:51.318Z] #2 transferring dockerfile: 4.18kB 0.0s done
+
+[2026-11-14T18:12:51.319Z] #2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#3 DONE 0.0s
+
+#4 [context dev_containers_feature_content_source] load .dockerignore
+#4 transferring dev_containers_feature_content_source: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+[2026-11-14T18:12:51.419Z] 
+#6 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=node_0,target=/tmp/build-features-src/node_0     cp -ar /tmp/build-features-src/node_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/node_0  && cd /tmp/dev-container-features/node_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/node_0
+#6 CACHED
+
+#7 [internal] load build context
+#7 transferring context: 38B done
+#7 DONE 0.0s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 101B done
+#8 DONE 0.0s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 18.49kB done
+#9 DONE 0.1s
+
+#10 [context dev_containers_feature_content_source] load from client
+#10 transferring dev_containers_feature_content_source: 19.34kB done
+#10 DONE 0.1s
+
+#11 [context dev_containers_feature_content_source] load from client
+#11 transferring dev_containers_feature_content_source: 18.64kB done
+#11 DONE 0.1s
+
+#12 [dev_containers_target_stage 2/6] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#12 CACHED
+
+#13 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#13 CACHED
+
+#14 [dev_containers_target_stage 5/6] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=playwright_1,target=/tmp/build-features-src/playwright_1     cp -ar /tmp/build-features-src/playwright_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/playwright_1  && cd /tmp/dev-container-features/playwright_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/playwright_1
+#14 CACHED
+
+#15 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#15 CACHED
+
+#16 [dev_containers_target_stage 3/6] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#16 CACHED
+
+#17 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#17 CACHED
+
+#18 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#18 CACHED
+
+#19 [dev_containers_target_stage 4/6] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=node_0,target=/tmp/build-features-src/node_0     cp -ar /tmp/build-features-src/node_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/node_0  && cd /tmp/dev-container-features/node_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/node_0
+#19 CACHED
+
+#20 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#20 CACHED
+
+#21 [dev_containers_target_stage 1/6] RUN mkdir -p /tmp/dev-container-features
+#21 CACHED
+
+#22 [dev_containers_target_stage 6/6] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=chromium_2,target=/tmp/build-features-src/chromium_2     cp -ar /tmp/build-features-src/chromium_2 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/chromium_2  && cd /tmp/dev-container-features/chromium_2  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/chromium_2
+#22 CACHED
+
+#23 exporting to image
+#23 exporting layers done
+#23 preparing layers for inline cache done
+#23 writing image sha256:7662a2a53e9d370bb3b3fbd39ebe079046ed274b81db4ebe26934127bc607a43 done
+#23 naming to docker.io/library/vsc-aibox-v1-05-20261114t170944-0176-ff06d9c1abf435d5e1f56cf39529a2b9d0d52e7047232643f5b649e3084df0b9 done
+
+[2026-11-14T18:12:51.479Z] #23 DONE 0.0s
+
+[2026-11-14T18:12:53.328Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0176,target=/workspaces/aibox-v1-05-20261114t170944-0176 -l aibox.v1-05.run=20261114t170944-0176 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t170944-0176-ff06d9c1abf435d5e1f56cf39529a2b9d0d52e7047232643f5b649e3084df0b9-uid -c echo Container started
+[2026-11-14T18:12:54.666Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0176 --id-label aibox.v1-05.run=20261114t170944-0176 sh -c cd "$1" && shift && exec "$@" sh /workspaces/aibox-v1-05-20261114t170944-0176 sh -c playwright screenshot --browser chromium --channel chromium "file://$PWD/hello.html" hello.png
+exit 0 (9.7s)
+--- stdout
+Navigating to file:///workspaces/aibox-v1-05-20261114t170944-0176/hello.html
+Capturing screenshot into hello.png
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v 476593353b22
+exit 0 (0.9s)
+--- stdout
+476593353b22
+
+--- stderr
+
+

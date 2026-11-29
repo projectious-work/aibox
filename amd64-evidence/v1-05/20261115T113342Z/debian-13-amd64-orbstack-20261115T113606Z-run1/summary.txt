@@ -1,0 +1,19 @@
+V1-05 AC-TOOLS passed on debian-13-amd64 (run 20261115t113606, source 651506fa19d9d9cf353b1e252af0512c9db4ea8a)
+tests 594, passed 594, not passed 0
+resumed from run 20261114t170944 (/Users/bernhardgerlach/2_Development/github/projectious/aibox/amd64-evidence/v1-05/20261114T170634Z/debian-13-amd64-orbstack-20261114T170943Z-run1): 485 passed records taken from earlier runs
+  AC-TOOLS/absent: passed 1
+  AC-TOOLS/bundle: passed 18
+  AC-TOOLS/conflict: passed 4
+  AC-TOOLS/depends: passed 107
+  AC-TOOLS/guards: passed 1
+  AC-TOOLS/inspect: passed 2
+  AC-TOOLS/isolated: passed 80
+  AC-TOOLS/present: passed 107
+  AC-TOOLS/requires: passed 3
+  AC-TOOLS/side-effects: passed 117
+  AC-TOOLS/smoke: passed 10
+  AC-TOOLS/stack: passed 5
+  AC-TOOLS/trace: passed 98
+  AC-TOOLS/unsupported-target: passed 24
+  AC-TOOLS/unsupported-version: passed 9
+  AC-TOOLS/version: passed 8

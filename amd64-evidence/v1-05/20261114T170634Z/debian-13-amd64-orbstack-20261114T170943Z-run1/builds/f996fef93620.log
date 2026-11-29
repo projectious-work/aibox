@@ -1,0 +1,124 @@
+{
+  "key": "f996fef93620",
+  "fixture": "ubuntu-24.04",
+  "selection": {
+    "ai/claude": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js build --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0145 --image-name aibox-v1-05-20261114t170944-0145 --log-format text
+exit 1 (4.6s)
+--- stdout
+{"outcome":"error","message":"Command failed: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679833392/Dockerfile-with-features -t aibox-v1-05-20261114t170944-0145 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679833392 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=root --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0145/.devcontainer","description":"An error occurred building the image."}
+
+--- stderr
+[2026-11-14T18:10:32.149Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T18:10:33.395Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/ai/claude:1'...
+[2026-11-14T18:10:33.399Z] Sending as plain HTTP request
+[2026-11-14T18:10:33.459Z] Sending as plain HTTP request
+[2026-11-14T18:10:33.475Z] Files to omit: ''
+[2026-11-14T18:10:33.501Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679833392/Dockerfile-with-features -t aibox-v1-05-20261114t170944-0145 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679833392 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=root --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0145/.devcontainer
+[2026-11-14T18:10:35.021Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-14T18:10:35.022Z] #1 transferring dockerfile: 1.96kB 0.0s done
+#1 DONE 0.0s
+
+[2026-11-14T18:10:35.022Z] 
+#2 [internal] load metadata for docker.io/library/ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+#3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+[2026-11-14T18:10:35.251Z] 
+#5 [dev_container_auto_added_stage_label 1/1] FROM docker.io/library/ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 18.64kB done
+#6 DONE 0.0s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 99B done
+#7 DONE 0.0s
+
+#8 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#8 CACHED
+
+#9 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#9 CACHED
+
+#10 [dev_containers_target_stage 2/4] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#10 CACHED
+
+#11 [dev_containers_target_stage 1/4] RUN mkdir -p /tmp/dev-container-features
+#11 CACHED
+
+#12 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'root' || grep -E '^root|^[^:]*:[^:]*:root:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'root' || grep -E '^root|^[^:]*:[^:]*:root:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#12 CACHED
+
+#13 [dev_containers_target_stage 4/4] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=claude_0,target=/tmp/build-features-src/claude_0     cp -ar /tmp/build-features-src/claude_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/claude_0  && cd /tmp/dev-container-features/claude_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/claude_0
+
+[2026-11-14T18:10:35.700Z] #13 0.603 ===========================================================================
+
+[2026-11-14T18:10:35.854Z] #13 0.605 Feature       : claude
+#13 0.605 Description   : Installs claude (aibox catalog ID ai/claude).
+#13 0.605 Id            : localhost:5000/aibox-features/ai/claude
+#13 0.605 Version       : 1.0.0
+#13 0.605 Documentation : https://code.claude.com/docs/en/setup#install-with-linux-package-managers
+#13 0.605 Options       :
+#13 0.605     VERSION="2.1.308"
+#13 0.605 ===========================================================================
+
+[2026-11-14T18:10:35.922Z] #13 0.824 aibox-feature error AIBOX_FEATURE_UNSUPPORTED_TARGET feature=ai/claude target=ubuntu-24.04-amd64 supported=debian-13-amd64,debian-13-arm64
+
+[2026-11-14T18:10:36.044Z] #13 0.826 ERROR: Feature "claude" (localhost:5000/aibox-features/ai/claude) failed to install! Look at the documentation at https://code.claude.com/docs/en/setup#install-with-linux-package-managers for help troubleshooting this error.
+#13 ERROR: process "/bin/sh -c cp -ar /tmp/build-features-src/claude_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/claude_0  && cd /tmp/dev-container-features/claude_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/claude_0" did not complete successfully: exit code: 1
+
+[2026-11-14T18:10:36.150Z] ------
+ > [dev_containers_target_stage 4/4] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=claude_0,target=/tmp/build-features-src/claude_0     cp -ar /tmp/build-features-src/claude_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/claude_0  && cd /tmp/dev-container-features/claude_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/claude_0:
+0.605 Feature       : claude
+0.605 Description   : Installs claude (aibox catalog ID ai/claude).
+0.605 Id            : localhost:5000/aibox-features/ai/claude
+0.605 Version       : 1.0.0
+0.605 Documentation : https://code.claude.com/docs/en/setup#install-with-linux-package-managers
+0.605 Options       :
+0.605     VERSION="2.1.308"
+0.605 ===========================================================================
+0.824 aibox-feature error AIBOX_FEATURE_UNSUPPORTED_TARGET feature=ai/claude target=ubuntu-24.04-amd64 supported=debian-13-amd64,debian-13-arm64
+0.826 ERROR: Feature "claude" (localhost:5000/aibox-features/ai/claude) failed to install! Look at the documentation at https://code.claude.com/docs/en/setup#install-with-linux-package-managers for help troubleshooting this error.
+------
+
+[2026-11-14T18:10:36.162Z] Dockerfile-with-features:30
+--------------------
+
+[2026-11-14T18:10:36.164Z]   29 |     ENV DISABLE_UPDATES="1"
+  30 | >>> RUN --mount=type=bind,from=dev_containers_feature_content_source,source=claude_0,target=/tmp/build-features-src/claude_0 \
+  31 | >>>     cp -ar /tmp/build-features-src/claude_0 /tmp/dev-container-features \
+  32 | >>>  && chmod -R 0755 /tmp/dev-container-features/claude_0 \
+  33 | >>>  && cd /tmp/dev-container-features/claude_0 \
+  34 | >>>  && chmod +x ./devcontainer-features-install.sh \
+  35 | >>>  && ./devcontainer-features-install.sh \
+  36 | >>>  && rm -rf /tmp/dev-container-features/claude_0
+  37 |     
+--------------------
+ERROR: failed to solve: process "/bin/sh -c cp -ar /tmp/build-features-src/claude_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/claude_0  && cd /tmp/dev-container-features/claude_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/claude_0" did not complete successfully: exit code: 1
+
+[2026-11-14T18:10:36.176Z] Exit code 1
+Error: Command failed: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679833392/Dockerfile-with-features -t aibox-v1-05-20261114t170944-0145 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679833392 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=root --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0145/.devcontainer
+    at IW (/tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:470:2009)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Sp (/tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:469:1910)
+    at async f9 (/tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:671:2524)
+    at async h9 (/tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:670:5791)
+    at async /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:488:1917
+
+

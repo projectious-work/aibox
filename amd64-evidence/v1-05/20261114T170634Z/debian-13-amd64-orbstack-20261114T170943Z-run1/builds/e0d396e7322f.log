@@ -1,0 +1,265 @@
+{
+  "key": "e0d396e7322f",
+  "fixture": "baseline",
+  "selection": {
+    "data/preview/sqlite3": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0063 --id-label aibox.v1-05.run=20261114t170944-0063 --log-format text
+exit 0 (24.1s)
+--- stdout
+{"outcome":"success","containerId":"a40a86144fa2754c0b5995541308eac90e6f4130333abce083934845917c04fa","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t170944-0063","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T17:36:52.255Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T17:36:54.291Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/data/preview/sqlite3:1'...
+[2026-11-14T17:36:54.298Z] Sending as plain HTTP request
+[2026-11-14T17:36:54.430Z] Sending as plain HTTP request
+[2026-11-14T17:36:54.451Z] Files to omit: ''
+[2026-11-14T17:36:54.523Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794677814286/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t170944-0063-d6fa39167f97f8f676929902188fed2d86e2e3d718d5dcef85fb62441f6a10a1 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794677814286 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0063/.devcontainer
+[2026-11-14T17:36:56.518Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+#1 transferring dockerfile: 3.09kB 0.0s done
+
+[2026-11-14T17:36:56.520Z] #1 DONE 0.1s
+
+[2026-11-14T17:36:56.521Z] 
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+#3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+[2026-11-14T17:36:56.618Z] 
+#4 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+[2026-11-14T17:36:56.846Z] 
+#6 [internal] load build context
+#6 transferring context: 38B done
+#6 DONE 0.0s
+
+[2026-11-14T17:36:56.847Z] 
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 17.70kB done
+#7 DONE 0.0s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 101B done
+#8 DONE 0.1s
+
+#9 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#9 CACHED
+
+#10 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#10 CACHED
+
+#11 [dev_containers_target_stage 2/4] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#11 CACHED
+
+#12 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#12 CACHED
+
+#13 [dev_containers_target_stage 1/4] RUN mkdir -p /tmp/dev-container-features
+#13 CACHED
+
+#14 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#14 CACHED
+
+#15 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#15 CACHED
+
+#16 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#16 CACHED
+
+#17 [dev_containers_target_stage 4/4] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=sqlite3_0,target=/tmp/build-features-src/sqlite3_0     cp -ar /tmp/build-features-src/sqlite3_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/sqlite3_0  && cd /tmp/dev-container-features/sqlite3_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/sqlite3_0
+
+[2026-11-14T17:36:57.518Z] #17 0.820 ===========================================================================
+
+[2026-11-14T17:36:57.669Z] #17 0.821 Feature       : sqlite3
+#17 0.822 Description   : Installs sqlite3 (aibox catalog ID data/preview/sqlite3).
+#17 0.822 Id            : localhost:5000/aibox-features/data/preview/sqlite3
+#17 0.822 Version       : 1.0.0
+#17 0.822 Documentation : https://packages.debian.org/trixie/sqlite3
+#17 0.822 Options       :
+#17 0.822 
+#17 0.822 ===========================================================================
+
+[2026-11-14T17:36:58.244Z] #17 1.548 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie InRelease [140 kB]
+
+[2026-11-14T17:36:58.454Z] #17 1.592 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates InRelease [47.3 kB]
+#17 1.605 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security InRelease [43.4 kB]
+
+[2026-11-14T17:36:58.464Z] #17 1.768 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 Packages [9678 kB]
+
+[2026-11-14T17:36:58.766Z] #17 2.070 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates/main amd64 Packages [720 B]
+[2026-11-14T17:36:58.767Z] 
+
+[2026-11-14T17:36:58.934Z] #17 2.088 Get:6 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 Packages [270 kB]
+
+[2026-11-14T17:36:59.793Z] #17 3.097 Fetched 10.2 MB in 2s (6040 kB/s)
+#17 3.097 Reading package lists...
+[2026-11-14T17:37:00.665Z] 
+
+[2026-11-14T17:37:02.996Z] #17 6.299 Reading package lists...
+[2026-11-14T17:37:04.074Z] 
+
+[2026-11-14T17:37:04.260Z] #17 7.413 Building dependency tree...
+[2026-11-14T17:37:04.363Z] 
+
+[2026-11-14T17:37:04.515Z] #17 7.668 Reading state information...
+
+[2026-11-14T17:37:05.001Z] #17 8.304 The following additional packages will be installed:
+
+[2026-11-14T17:37:05.127Z] #17 8.305   libreadline8t64 readline-common
+#17 8.307 Suggested packages:
+#17 8.307   readline-doc sqlite3-doc
+#17 8.427 The following NEW packages will be installed:
+
+[2026-11-14T17:37:05.278Z] #17 8.427   libreadline8t64 readline-common sqlite3
+
+[2026-11-14T17:37:05.429Z] #17 8.733 0 upgraded, 3 newly installed, 0 to remove and 3 not upgraded.
+#17 8.733 Need to get 622 kB of archives.
+#17 8.733 After this operation, 1189 kB of additional disk space will be used.
+#17 8.733 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 readline-common all 8.2-6 [69.4 kB]
+
+[2026-11-14T17:37:05.618Z] #17 8.743 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libreadline8t64 amd64 8.2-6 [169 kB]
+[2026-11-14T17:37:05.621Z] 
+
+[2026-11-14T17:37:05.626Z] #17 8.771 Get:3 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 sqlite3 amd64 3.46.1-7+deb13u2 [384 kB]
+
+[2026-11-14T17:37:06.909Z] #17 10.21 Fetched 622 kB in 0s (2003 kB/s)
+
+[2026-11-14T17:37:07.009Z] #17 10.31 Selecting previously unselected package readline-common.
+#17 10.31 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+[2026-11-14T17:37:07.207Z] (Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9325 files and directories currently installed.)
+[2026-11-14T17:37:07.207Z] 
+#17 10.32 Preparing to unpack .../readline-common_8.2-6_all.deb ...
+#17 10.36 Unpacking readline-common (8.2-6) ...
+
+[2026-11-14T17:37:07.225Z] #17 10.53 Selecting previously unselected package libreadline8t64:amd64.
+
+[2026-11-14T17:37:07.339Z] #17 10.53 Preparing to unpack .../libreadline8t64_8.2-6_amd64.deb ...
+[2026-11-14T17:37:07.339Z] 
+#17 10.58 Adding 'diversion of /lib/x86_64-linux-gnu/libhistory.so.8 to /lib/x86_64-linux-gnu/libhistory.so.8.usr-is-merged by libreadline8t64'
+#17 10.61 Adding 'diversion of /lib/x86_64-linux-gnu/libhistory.so.8.2 to /lib/x86_64-linux-gnu/libhistory.so.8.2.usr-is-merged by libreadline8t64'
+#17 10.64 Adding 'diversion of /lib/x86_64-linux-gnu/libreadline.so.8 to /lib/x86_64-linux-gnu/libreadline.so.8.usr-is-merged by libreadline8t64'
+
+[2026-11-14T17:37:07.587Z] #17 10.68 Adding 'diversion of /lib/x86_64-linux-gnu/libreadline.so.8.2 to /lib/x86_64-linux-gnu/libreadline.so.8.2.usr-is-merged by libreadline8t64'
+#17 10.74 Unpacking libreadline8t64:amd64 (8.2-6) ...
+#17 10.89 Selecting previously unselected package sqlite3.
+
+[2026-11-14T17:37:07.702Z] #17 10.89 Preparing to unpack .../sqlite3_3.46.1-7+deb13u2_amd64.deb ...
+[2026-11-14T17:37:07.702Z] 
+#17 10.90 Unpacking sqlite3 (3.46.1-7+deb13u2) ...
+#17 11.01 Setting up readline-common (8.2-6) ...
+
+[2026-11-14T17:37:07.909Z] #17 11.05 Setting up libreadline8t64:amd64 (8.2-6) ...
+#17 11.07 Setting up sqlite3 (3.46.1-7+deb13u2) ...
+#17 11.08 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+#17 11.21 aibox-feature data/preview/sqlite3: installed version from catalog for debian-13-amd64
+
+[2026-11-14T17:37:08.135Z] #17 DONE 11.4s
+
+[2026-11-14T17:37:08.243Z] 
+#18 exporting to image
+#18 exporting layers 0.1s done
+#18 preparing layers for inline cache 0.0s done
+#18 writing image sha256:08419e4798c9654fdc4fd436efb3bd35691874cbc3b13da1e354354fa963b9d5 done
+#18 naming to docker.io/library/vsc-aibox-v1-05-20261114t170944-0063-d6fa39167f97f8f676929902188fed2d86e2e3d718d5dcef85fb62441f6a10a1
+
+[2026-11-14T17:37:08.405Z] #18 naming to docker.io/library/vsc-aibox-v1-05-20261114t170944-0063-d6fa39167f97f8f676929902188fed2d86e2e3d718d5dcef85fb62441f6a10a1 0.0s done
+#18 DONE 0.1s
+
+[2026-11-14T17:37:11.966Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0063,target=/workspaces/aibox-v1-05-20261114t170944-0063 -l aibox.v1-05.run=20261114t170944-0063 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t170944-0063-d6fa39167f97f8f676929902188fed2d86e2e3d718d5dcef85fb62441f6a10a1-uid -c echo Container started
+[2026-11-14T17:37:13.647Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0063 --id-label aibox.v1-05.run=20261114t170944-0063 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 dpkg-query -W -f '${Version}' sqlite3
+probe 1 sh -c 'command -v "$1"' sh sqlite3
+probe 2 sh -c 'command -v "$1"' sh csvlook
+probe 3 sh -c 'command -v "$1"' sh csvcut
+probe 4 sh -c 'command -v "$1"' sh csvstat
+probe 5 sh -c 'command -v "$1"' sh in2csv
+
+exit 0 (4.0s)
+--- stdout
+@@aibox-v1-05-probe 0 0 My40Ni4xLTcrZGViMTN1Mg==
+@@aibox-v1-05-probe 1 0 L3Vzci9iaW4vc3FsaXRlMw==
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 
+@@aibox-v1-05-probe 5 127 
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root a40a86144fa2754c0b5995541308eac90e6f4130333abce083934845917c04fa sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 dpkg-query -W -f '${Version}' sqlite3
+probe 1 sh -c 'command -v "$1"' sh sqlite3
+probe 2 sh -c 'command -v "$1"' sh csvlook
+probe 3 sh -c 'command -v "$1"' sh csvcut
+probe 4 sh -c 'command -v "$1"' sh csvstat
+probe 5 sh -c 'command -v "$1"' sh in2csv
+
+exit 0 (0.6s)
+--- stdout
+@@aibox-v1-05-probe 0 0 My40Ni4xLTcrZGViMTN1Mg==
+@@aibox-v1-05-probe 1 0 L3Vzci9iaW4vc3FsaXRlMw==
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 
+@@aibox-v1-05-probe 5 127 
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v a40a86144fa2
+exit 0 (0.9s)
+--- stdout
+a40a86144fa2
+
+--- stderr
+
+

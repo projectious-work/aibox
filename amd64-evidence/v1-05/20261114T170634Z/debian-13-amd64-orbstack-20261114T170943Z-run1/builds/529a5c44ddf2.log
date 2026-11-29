@@ -1,0 +1,642 @@
+{
+  "key": "529a5c44ddf2",
+  "fixture": "baseline",
+  "selection": {},
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0111 --id-label aibox.v1-05.run=20261114t170944-0111 --log-format text
+exit 0 (12.2s)
+--- stdout
+{"outcome":"success","containerId":"f946010a7f814ff0df7ec9b3b4d5f187a3b21ae403880c395c17f91e06b2b820","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t170944-0111","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T17:51:46.472Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T17:51:48.177Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794678708172/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t170944-0111-e87af40a8ffda77af4658a4d7826403469b57302ecf6730b30c519d013bb873a --target dev_containers_target_stage --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0111/.devcontainer
+[2026-11-14T17:51:50.288Z] #0 building with "default" instance using docker driver
+
+#1 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+
+[2026-11-14T17:51:50.288Z] #1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-14T17:51:50.288Z] #2 transferring dockerfile: 1.60kB 0.0s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+
+[2026-11-14T17:51:50.290Z] #4 transferring context: 2B done
+#4 DONE 0.0s
+
+[2026-11-14T17:51:50.431Z] 
+#5 [internal] load build context
+#5 transferring context: 38B done
+#5 DONE 0.0s
+
+#6 exporting to image
+#6 exporting layers done
+#6 preparing layers for inline cache done
+#6 writing image sha256:753052daad0d992a76dde84c78de70e260122ec6d3cebed911baeaf434f4eb72 done
+#6 naming to docker.io/library/vsc-aibox-v1-05-20261114t170944-0111-e87af40a8ffda77af4658a4d7826403469b57302ecf6730b30c519d013bb873a done
+#6 DONE 0.0s
+
+[2026-11-14T17:51:54.689Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0111,target=/workspaces/aibox-v1-05-20261114t170944-0111 -l aibox.v1-05.run=20261114t170944-0111 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t170944-0111-e87af40a8ffda77af4658a4d7826403469b57302ecf6730b30c519d013bb873a-uid -c echo Container started
+[2026-11-14T17:51:55.981Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0111 --id-label aibox.v1-05.run=20261114t170944-0111 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 sh -c 'command -v "$1"' sh aider
+probe 1 sh -c 'command -v "$1"' sh claude
+probe 2 sh -c 'command -v "$1"' sh codex
+probe 3 sh -c 'command -v "$1"' sh cn
+probe 4 sh -c 'command -v "$1"' sh copilot
+probe 5 sh -c 'command -v "$1"' sh gemini
+probe 6 sh -c 'command -v "$1"' sh hermes
+probe 7 sh -c 'command -v "$1"' sh opencode
+probe 8 sh -c 'command -v "$1"' sh tau
+probe 9 sh -c 'command -v "$1"' sh vibe
+probe 10 sh -c 'command -v "$1"' sh hugo
+probe 11 sh -c 'command -v "$1"' sh mdbook
+probe 12 sh -c 'command -v "$1"' sh zensical
+probe 13 sh -c 'command -v "$1"' sh typst
+probe 14 sh -c 'command -v "$1"' sh aws
+probe 15 sh -c 'command -v "$1"' sh az
+probe 16 sh -c 'command -v "$1"' sh gcloud
+probe 17 sh -c 'command -v "$1"' sh cloudflared
+probe 18 sh -c 'command -v "$1"' sh sox
+probe 19 dpkg-query -W -f '${db:Status-Status}' sox
+probe 20 dpkg-query -W -f '${db:Status-Status}' libsox-fmt-pulse
+probe 21 sh -c 'command -v "$1"' sh pactl
+probe 22 dpkg-query -W -f '${db:Status-Status}' pulseaudio-utils
+probe 23 dpkg-query -W -f '${db:Status-Status}' libasound2-plugins
+probe 24 sh -c 'command -v "$1"' sh vg2svg
+probe 25 sh -c 'command -v "$1"' sh vg2png
+probe 26 sh -c 'command -v "$1"' sh vg2pdf
+probe 27 sh -c 'command -v "$1"' sh vl2vg
+probe 28 sh -c 'command -v "$1"' sh vl2svg
+probe 29 sh -c 'command -v "$1"' sh vl2png
+probe 30 sh -c 'command -v "$1"' sh vl2pdf
+probe 31 sh -c 'command -v "$1"' sh mmdc
+probe 32 sh -c 'command -v "$1"' sh go
+probe 33 sh -c 'command -v "$1"' sh gofmt
+probe 34 sh -c 'command -v "$1"' sh goimports
+probe 35 sh -c 'command -v "$1"' sh staticcheck
+probe 36 sh -c 'command -v "$1"' sh golangci-lint
+probe 37 sh -c 'command -v "$1"' sh govulncheck
+probe 38 sh -c 'command -v "$1"' sh gosec
+probe 39 sh -c 'command -v "$1"' sh goreleaser
+probe 40 sh -c 'command -v "$1"' sh node
+probe 41 sh -c 'command -v "$1"' sh npm
+probe 42 sh -c 'command -v "$1"' sh npx
+probe 43 sh -c 'command -v "$1"' sh pnpm
+probe 44 sh -c 'command -v "$1"' sh yarn
+probe 45 sh -c 'command -v "$1"' sh bun
+probe 46 sh -c 'command -v "$1"' sh uv
+probe 47 sh -c 'command -v "$1"' sh uvx
+probe 48 sh -c 'command -v "$1"' sh python
+probe 49 sh -c 'command -v "$1"' sh python3
+probe 50 python -m pip --version
+probe 51 sh -c 'command -v "$1"' sh poetry
+probe 52 sh -c 'command -v "$1"' sh pdm
+probe 53 sh -c 'command -v "$1"' sh rustc
+probe 54 sh -c 'command -v "$1"' sh cargo
+probe 55 sh -c 'command -v "$1"' sh rustup
+probe 56 cargo clippy --version
+probe 57 rustfmt --version
+probe 58 sh -c 'command -v "$1"' sh cargo-audit
+probe 59 sh -c 'command -v "$1"' sh x86_64-linux-gnu-gcc
+probe 60 rustup target list --installed
+probe 61 x86_64-linux-gnu-gcc --version
+probe 62 sh -c 'command -v "$1"' sh tsc
+probe 63 sh -c 'command -v "$1"' sh biome
+probe 64 sh -c 'command -v "$1"' sh oxlint
+probe 65 sh -c 'command -v "$1"' sh zig
+probe 66 sh -c 'command -v "$1"' sh zls
+probe 67 sh -c 'command -v "$1"' sh pdflatex
+probe 68 sh -c 'command -v "$1"' sh tlmgr
+probe 69 sh -c 'command -v "$1"' sh kpsewhich
+probe 70 sh -c 'command -v "$1"' sh lilypond
+probe 71 dpkg-query -W -f '${db:Status-Status}' lilypond
+probe 72 sh -c 'command -v "$1"' sh inkscape
+probe 73 dpkg-query -W -f '${db:Status-Status}' inkscape
+probe 74 sh -c 'command -v "$1"' sh playwright
+probe 75 test -d /opt/aibox/ms-playwright/chromium-1234
+probe 76 test -d /opt/aibox/ms-playwright/firefox-1538
+probe 77 test -d /opt/aibox/ms-playwright/webkit-2336
+probe 78 sh -c 'command -v "$1"' sh sqlite3
+probe 79 dpkg-query -W -f '${db:Status-Status}' sqlite3
+probe 80 sh -c 'command -v "$1"' sh csvlook
+probe 81 sh -c 'command -v "$1"' sh csvcut
+probe 82 sh -c 'command -v "$1"' sh csvstat
+probe 83 sh -c 'command -v "$1"' sh in2csv
+probe 84 sh -c 'command -v "$1"' sh d2
+probe 85 sh -c 'command -v "$1"' sh dot
+probe 86 dpkg-query -W -f '${db:Status-Status}' graphviz
+probe 87 sh -c 'command -v "$1"' sh gh
+probe 88 sh -c 'command -v "$1"' sh lazygit
+probe 89 sh -c 'command -v "$1"' sh tofu
+probe 90 sh -c 'command -v "$1"' sh ansible
+probe 91 sh -c 'command -v "$1"' sh ansible-playbook
+probe 92 sh -c 'command -v "$1"' sh ansible-galaxy
+probe 93 sh -c 'command -v "$1"' sh ansible-community
+probe 94 sh -c 'command -v "$1"' sh packer
+probe 95 sh -c 'command -v "$1"' sh podman
+probe 96 dpkg-query -W -f '${db:Status-Status}' podman
+probe 97 sh -c 'command -v "$1"' sh kubectl
+probe 98 sh -c 'command -v "$1"' sh helm
+probe 99 sh -c 'command -v "$1"' sh kustomize
+probe 100 sh -c 'command -v "$1"' sh k9s
+probe 101 sh -c 'command -v "$1"' sh chafa
+probe 102 dpkg-query -W -f '${db:Status-Status}' chafa
+probe 103 sh -c 'command -v "$1"' sh rsvg-convert
+probe 104 dpkg-query -W -f '${db:Status-Status}' librsvg2-bin
+probe 105 sh -c 'command -v "$1"' sh pdftotext
+probe 106 dpkg-query -W -f '${db:Status-Status}' poppler-utils
+probe 107 sh -c 'command -v "$1"' sh timg
+probe 108 dpkg-query -W -f '${db:Status-Status}' timg
+probe 109 sh -c 'command -v "$1"' sh mutool
+probe 110 dpkg-query -W -f '${db:Status-Status}' mupdf-tools
+probe 111 sh -c 'command -v "$1"' sh entr
+probe 112 dpkg-query -W -f '${db:Status-Status}' entr
+probe 113 sh -c 'command -v "$1"' sh 7z
+probe 114 sh -c 'command -v "$1"' sh 7za
+probe 115 sh -c 'command -v "$1"' sh 7zr
+probe 116 dpkg-query -W -f '${db:Status-Status}' 7zip
+probe 117 sh -c 'command -v "$1"' sh resvg
+probe 118 sh -c 'command -v "$1"' sh ffmpeg
+probe 119 dpkg-query -W -f '${db:Status-Status}' ffmpeg
+probe 120 sh -c 'command -v "$1"' sh gs
+probe 121 dpkg-query -W -f '${db:Status-Status}' ghostscript
+probe 122 sh -c 'command -v "$1"' sh glow
+probe 123 sh -c 'command -v "$1"' sh bat
+probe 124 sh -c 'command -v "$1"' sh shellcheck
+probe 125 sh -c 'command -v "$1"' sh hadolint
+probe 126 sh -c 'command -v "$1"' sh age
+probe 127 sh -c 'command -v "$1"' sh sops
+probe 128 sh -c 'command -v "$1"' sh gpg
+probe 129 dpkg-query -W -f '${db:Status-Status}' gnupg
+probe 130 sh -c 'command -v "$1"' sh ssh-keygen
+probe 131 dpkg-query -W -f '${db:Status-Status}' openssh-client
+probe 132 sh -c 'command -v "$1"' sh minisign
+probe 133 sh -c 'command -v "$1"' sh gitleaks
+probe 134 sh -c 'command -v "$1"' sh osv-scanner
+probe 135 sh -c 'command -v "$1"' sh syft
+probe 136 sh -c 'command -v "$1"' sh grype
+probe 137 sh -c 'command -v "$1"' sh cosign
+probe 138 sh -c 'command -v "$1"' sh semgrep
+
+exit 0 (12.6s)
+--- stdout
+@@aibox-v1-05-probe 0 127 
+@@aibox-v1-05-probe 1 127 
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 
+@@aibox-v1-05-probe 5 127 
+@@aibox-v1-05-probe 6 127 
+@@aibox-v1-05-probe 7 127 
+@@aibox-v1-05-probe 8 127 
+@@aibox-v1-05-probe 9 127 
+@@aibox-v1-05-probe 10 127 
+@@aibox-v1-05-probe 11 127 
+@@aibox-v1-05-probe 12 127 
+@@aibox-v1-05-probe 13 127 
+@@aibox-v1-05-probe 14 127 
+@@aibox-v1-05-probe 15 127 
+@@aibox-v1-05-probe 16 127 
+@@aibox-v1-05-probe 17 127 
+@@aibox-v1-05-probe 18 127 
+@@aibox-v1-05-probe 19 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgc294
+@@aibox-v1-05-probe 20 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgbGlic294LWZtdC1wdWxzZQ==
+@@aibox-v1-05-probe 21 127 
+@@aibox-v1-05-probe 22 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgcHVsc2VhdWRpby11dGlscw==
+@@aibox-v1-05-probe 23 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgbGliYXNvdW5kMi1wbHVnaW5z
+@@aibox-v1-05-probe 24 127 
+@@aibox-v1-05-probe 25 127 
+@@aibox-v1-05-probe 26 127 
+@@aibox-v1-05-probe 27 127 
+@@aibox-v1-05-probe 28 127 
+@@aibox-v1-05-probe 29 127 
+@@aibox-v1-05-probe 30 127 
+@@aibox-v1-05-probe 31 127 
+@@aibox-v1-05-probe 32 127 
+@@aibox-v1-05-probe 33 127 
+@@aibox-v1-05-probe 34 127 
+@@aibox-v1-05-probe 35 127 
+@@aibox-v1-05-probe 36 127 
+@@aibox-v1-05-probe 37 127 
+@@aibox-v1-05-probe 38 127 
+@@aibox-v1-05-probe 39 127 
+@@aibox-v1-05-probe 40 127 
+@@aibox-v1-05-probe 41 127 
+@@aibox-v1-05-probe 42 127 
+@@aibox-v1-05-probe 43 127 
+@@aibox-v1-05-probe 44 127 
+@@aibox-v1-05-probe 45 127 
+@@aibox-v1-05-probe 46 127 
+@@aibox-v1-05-probe 47 127 
+@@aibox-v1-05-probe 48 127 
+@@aibox-v1-05-probe 49 127 
+@@aibox-v1-05-probe 50 127 dGltZW91dDogZmFpbGVkIHRvIHJ1biBjb21tYW5kICdweXRob24nOiBObyBzdWNoIGZpbGUgb3IgZGlyZWN0b3J5
+@@aibox-v1-05-probe 51 127 
+@@aibox-v1-05-probe 52 127 
+@@aibox-v1-05-probe 53 127 
+@@aibox-v1-05-probe 54 127 
+@@aibox-v1-05-probe 55 127 
+@@aibox-v1-05-probe 56 127 dGltZW91dDogZmFpbGVkIHRvIHJ1biBjb21tYW5kICdjYXJnbyc6IE5vIHN1Y2ggZmlsZSBvciBkaXJlY3Rvcnk=
+@@aibox-v1-05-probe 57 127 dGltZW91dDogZmFpbGVkIHRvIHJ1biBjb21tYW5kICdydXN0Zm10JzogTm8gc3VjaCBmaWxlIG9yIGRpcmVjdG9yeQ==
+@@aibox-v1-05-probe 58 127 
+@@aibox-v1-05-probe 59 127 
+@@aibox-v1-05-probe 60 127 dGltZW91dDogZmFpbGVkIHRvIHJ1biBjb21tYW5kICdydXN0dXAnOiBObyBzdWNoIGZpbGUgb3IgZGlyZWN0b3J5
+@@aibox-v1-05-probe 61 127 dGltZW91dDogZmFpbGVkIHRvIHJ1biBjb21tYW5kICd4ODZfNjQtbGludXgtZ251LWdjYyc6IE5vIHN1Y2ggZmlsZSBvciBkaXJlY3Rvcnk=
+@@aibox-v1-05-probe 62 127 
+@@aibox-v1-05-probe 63 127 
+@@aibox-v1-05-probe 64 127 
+@@aibox-v1-05-probe 65 127 
+@@aibox-v1-05-probe 66 127 
+@@aibox-v1-05-probe 67 127 
+@@aibox-v1-05-probe 68 127 
+@@aibox-v1-05-probe 69 127 
+@@aibox-v1-05-probe 70 127 
+@@aibox-v1-05-probe 71 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgbGlseXBvbmQ=
+@@aibox-v1-05-probe 72 127 
+@@aibox-v1-05-probe 73 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgaW5rc2NhcGU=
+@@aibox-v1-05-probe 74 127 
+@@aibox-v1-05-probe 75 1 
+@@aibox-v1-05-probe 76 1 
+@@aibox-v1-05-probe 77 1 
+@@aibox-v1-05-probe 78 127 
+@@aibox-v1-05-probe 79 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgc3FsaXRlMw==
+@@aibox-v1-05-probe 80 127 
+@@aibox-v1-05-probe 81 127 
+@@aibox-v1-05-probe 82 127 
+@@aibox-v1-05-probe 83 127 
+@@aibox-v1-05-probe 84 127 
+@@aibox-v1-05-probe 85 127 
+@@aibox-v1-05-probe 86 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgZ3JhcGh2aXo=
+@@aibox-v1-05-probe 87 127 
+@@aibox-v1-05-probe 88 127 
+@@aibox-v1-05-probe 89 127 
+@@aibox-v1-05-probe 90 127 
+@@aibox-v1-05-probe 91 127 
+@@aibox-v1-05-probe 92 127 
+@@aibox-v1-05-probe 93 127 
+@@aibox-v1-05-probe 94 127 
+@@aibox-v1-05-probe 95 127 
+@@aibox-v1-05-probe 96 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgcG9kbWFu
+@@aibox-v1-05-probe 97 127 
+@@aibox-v1-05-probe 98 127 
+@@aibox-v1-05-probe 99 127 
+@@aibox-v1-05-probe 100 127 
+@@aibox-v1-05-probe 101 127 
+@@aibox-v1-05-probe 102 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgY2hhZmE=
+@@aibox-v1-05-probe 103 127 
+@@aibox-v1-05-probe 104 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgbGlicnN2ZzItYmlu
+@@aibox-v1-05-probe 105 127 
+@@aibox-v1-05-probe 106 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgcG9wcGxlci11dGlscw==
+@@aibox-v1-05-probe 107 127 
+@@aibox-v1-05-probe 108 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgdGltZw==
+@@aibox-v1-05-probe 109 127 
+@@aibox-v1-05-probe 110 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgbXVwZGYtdG9vbHM=
+@@aibox-v1-05-probe 111 127 
+@@aibox-v1-05-probe 112 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgZW50cg==
+@@aibox-v1-05-probe 113 127 
+@@aibox-v1-05-probe 114 127 
+@@aibox-v1-05-probe 115 127 
+@@aibox-v1-05-probe 116 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgN3ppcA==
+@@aibox-v1-05-probe 117 127 
+@@aibox-v1-05-probe 118 127 
+@@aibox-v1-05-probe 119 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgZmZtcGVn
+@@aibox-v1-05-probe 120 127 
+@@aibox-v1-05-probe 121 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgZ2hvc3RzY3JpcHQ=
+@@aibox-v1-05-probe 122 127 
+@@aibox-v1-05-probe 123 127 
+@@aibox-v1-05-probe 124 127 
+@@aibox-v1-05-probe 125 127 
+@@aibox-v1-05-probe 126 127 
+@@aibox-v1-05-probe 127 127 
+@@aibox-v1-05-probe 128 127 
+@@aibox-v1-05-probe 129 0 bm90LWluc3RhbGxlZA==
+@@aibox-v1-05-probe 130 127 
+@@aibox-v1-05-probe 131 0 bm90LWluc3RhbGxlZA==
+@@aibox-v1-05-probe 132 127 
+@@aibox-v1-05-probe 133 127 
+@@aibox-v1-05-probe 134 127 
+@@aibox-v1-05-probe 135 127 
+@@aibox-v1-05-probe 136 127 
+@@aibox-v1-05-probe 137 127 
+@@aibox-v1-05-probe 138 127 
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root f946010a7f814ff0df7ec9b3b4d5f187a3b21ae403880c395c17f91e06b2b820 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 sh -c 'command -v "$1"' sh aider
+probe 1 sh -c 'command -v "$1"' sh claude
+probe 2 sh -c 'command -v "$1"' sh codex
+probe 3 sh -c 'command -v "$1"' sh cn
+probe 4 sh -c 'command -v "$1"' sh copilot
+probe 5 sh -c 'command -v "$1"' sh gemini
+probe 6 sh -c 'command -v "$1"' sh hermes
+probe 7 sh -c 'command -v "$1"' sh opencode
+probe 8 sh -c 'command -v "$1"' sh tau
+probe 9 sh -c 'command -v "$1"' sh vibe
+probe 10 sh -c 'command -v "$1"' sh hugo
+probe 11 sh -c 'command -v "$1"' sh mdbook
+probe 12 sh -c 'command -v "$1"' sh zensical
+probe 13 sh -c 'command -v "$1"' sh typst
+probe 14 sh -c 'command -v "$1"' sh aws
+probe 15 sh -c 'command -v "$1"' sh az
+probe 16 sh -c 'command -v "$1"' sh gcloud
+probe 17 sh -c 'command -v "$1"' sh cloudflared
+probe 18 sh -c 'command -v "$1"' sh sox
+probe 19 dpkg-query -W -f '${db:Status-Status}' sox
+probe 20 dpkg-query -W -f '${db:Status-Status}' libsox-fmt-pulse
+probe 21 sh -c 'command -v "$1"' sh pactl
+probe 22 dpkg-query -W -f '${db:Status-Status}' pulseaudio-utils
+probe 23 dpkg-query -W -f '${db:Status-Status}' libasound2-plugins
+probe 24 sh -c 'command -v "$1"' sh vg2svg
+probe 25 sh -c 'command -v "$1"' sh vg2png
+probe 26 sh -c 'command -v "$1"' sh vg2pdf
+probe 27 sh -c 'command -v "$1"' sh vl2vg
+probe 28 sh -c 'command -v "$1"' sh vl2svg
+probe 29 sh -c 'command -v "$1"' sh vl2png
+probe 30 sh -c 'command -v "$1"' sh vl2pdf
+probe 31 sh -c 'command -v "$1"' sh mmdc
+probe 32 sh -c 'command -v "$1"' sh go
+probe 33 sh -c 'command -v "$1"' sh gofmt
+probe 34 sh -c 'command -v "$1"' sh goimports
+probe 35 sh -c 'command -v "$1"' sh staticcheck
+probe 36 sh -c 'command -v "$1"' sh golangci-lint
+probe 37 sh -c 'command -v "$1"' sh govulncheck
+probe 38 sh -c 'command -v "$1"' sh gosec
+probe 39 sh -c 'command -v "$1"' sh goreleaser
+probe 40 sh -c 'command -v "$1"' sh node
+probe 41 sh -c 'command -v "$1"' sh npm
+probe 42 sh -c 'command -v "$1"' sh npx
+probe 43 sh -c 'command -v "$1"' sh pnpm
+probe 44 sh -c 'command -v "$1"' sh yarn
+probe 45 sh -c 'command -v "$1"' sh bun
+probe 46 sh -c 'command -v "$1"' sh uv
+probe 47 sh -c 'command -v "$1"' sh uvx
+probe 48 sh -c 'command -v "$1"' sh python
+probe 49 sh -c 'command -v "$1"' sh python3
+probe 50 python -m pip --version
+probe 51 sh -c 'command -v "$1"' sh poetry
+probe 52 sh -c 'command -v "$1"' sh pdm
+probe 53 sh -c 'command -v "$1"' sh rustc
+probe 54 sh -c 'command -v "$1"' sh cargo
+probe 55 sh -c 'command -v "$1"' sh rustup
+probe 56 cargo clippy --version
+probe 57 rustfmt --version
+probe 58 sh -c 'command -v "$1"' sh cargo-audit
+probe 59 sh -c 'command -v "$1"' sh x86_64-linux-gnu-gcc
+probe 60 rustup target list --installed
+probe 61 x86_64-linux-gnu-gcc --version
+probe 62 sh -c 'command -v "$1"' sh tsc
+probe 63 sh -c 'command -v "$1"' sh biome
+probe 64 sh -c 'command -v "$1"' sh oxlint
+probe 65 sh -c 'command -v "$1"' sh zig
+probe 66 sh -c 'command -v "$1"' sh zls
+probe 67 sh -c 'command -v "$1"' sh pdflatex
+probe 68 sh -c 'command -v "$1"' sh tlmgr
+probe 69 sh -c 'command -v "$1"' sh kpsewhich
+probe 70 sh -c 'command -v "$1"' sh lilypond
+probe 71 dpkg-query -W -f '${db:Status-Status}' lilypond
+probe 72 sh -c 'command -v "$1"' sh inkscape
+probe 73 dpkg-query -W -f '${db:Status-Status}' inkscape
+probe 74 sh -c 'command -v "$1"' sh playwright
+probe 75 test -d /opt/aibox/ms-playwright/chromium-1234
+probe 76 test -d /opt/aibox/ms-playwright/firefox-1538
+probe 77 test -d /opt/aibox/ms-playwright/webkit-2336
+probe 78 sh -c 'command -v "$1"' sh sqlite3
+probe 79 dpkg-query -W -f '${db:Status-Status}' sqlite3
+probe 80 sh -c 'command -v "$1"' sh csvlook
+probe 81 sh -c 'command -v "$1"' sh csvcut
+probe 82 sh -c 'command -v "$1"' sh csvstat
+probe 83 sh -c 'command -v "$1"' sh in2csv
+probe 84 sh -c 'command -v "$1"' sh d2
+probe 85 sh -c 'command -v "$1"' sh dot
+probe 86 dpkg-query -W -f '${db:Status-Status}' graphviz
+probe 87 sh -c 'command -v "$1"' sh gh
+probe 88 sh -c 'command -v "$1"' sh lazygit
+probe 89 sh -c 'command -v "$1"' sh tofu
+probe 90 sh -c 'command -v "$1"' sh ansible
+probe 91 sh -c 'command -v "$1"' sh ansible-playbook
+probe 92 sh -c 'command -v "$1"' sh ansible-galaxy
+probe 93 sh -c 'command -v "$1"' sh ansible-community
+probe 94 sh -c 'command -v "$1"' sh packer
+probe 95 sh -c 'command -v "$1"' sh podman
+probe 96 dpkg-query -W -f '${db:Status-Status}' podman
+probe 97 sh -c 'command -v "$1"' sh kubectl
+probe 98 sh -c 'command -v "$1"' sh helm
+probe 99 sh -c 'command -v "$1"' sh kustomize
+probe 100 sh -c 'command -v "$1"' sh k9s
+probe 101 sh -c 'command -v "$1"' sh chafa
+probe 102 dpkg-query -W -f '${db:Status-Status}' chafa
+probe 103 sh -c 'command -v "$1"' sh rsvg-convert
+probe 104 dpkg-query -W -f '${db:Status-Status}' librsvg2-bin
+probe 105 sh -c 'command -v "$1"' sh pdftotext
+probe 106 dpkg-query -W -f '${db:Status-Status}' poppler-utils
+probe 107 sh -c 'command -v "$1"' sh timg
+probe 108 dpkg-query -W -f '${db:Status-Status}' timg
+probe 109 sh -c 'command -v "$1"' sh mutool
+probe 110 dpkg-query -W -f '${db:Status-Status}' mupdf-tools
+probe 111 sh -c 'command -v "$1"' sh entr
+probe 112 dpkg-query -W -f '${db:Status-Status}' entr
+probe 113 sh -c 'command -v "$1"' sh 7z
+probe 114 sh -c 'command -v "$1"' sh 7za
+probe 115 sh -c 'command -v "$1"' sh 7zr
+probe 116 dpkg-query -W -f '${db:Status-Status}' 7zip
+probe 117 sh -c 'command -v "$1"' sh resvg
+probe 118 sh -c 'command -v "$1"' sh ffmpeg
+probe 119 dpkg-query -W -f '${db:Status-Status}' ffmpeg
+probe 120 sh -c 'command -v "$1"' sh gs
+probe 121 dpkg-query -W -f '${db:Status-Status}' ghostscript
+probe 122 sh -c 'command -v "$1"' sh glow
+probe 123 sh -c 'command -v "$1"' sh bat
+probe 124 sh -c 'command -v "$1"' sh shellcheck
+probe 125 sh -c 'command -v "$1"' sh hadolint
+probe 126 sh -c 'command -v "$1"' sh age
+probe 127 sh -c 'command -v "$1"' sh sops
+probe 128 sh -c 'command -v "$1"' sh gpg
+probe 129 dpkg-query -W -f '${db:Status-Status}' gnupg
+probe 130 sh -c 'command -v "$1"' sh ssh-keygen
+probe 131 dpkg-query -W -f '${db:Status-Status}' openssh-client
+probe 132 sh -c 'command -v "$1"' sh minisign
+probe 133 sh -c 'command -v "$1"' sh gitleaks
+probe 134 sh -c 'command -v "$1"' sh osv-scanner
+probe 135 sh -c 'command -v "$1"' sh syft
+probe 136 sh -c 'command -v "$1"' sh grype
+probe 137 sh -c 'command -v "$1"' sh cosign
+probe 138 sh -c 'command -v "$1"' sh semgrep
+
+exit 0 (13.3s)
+--- stdout
+@@aibox-v1-05-probe 0 127 
+@@aibox-v1-05-probe 1 127 
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 
+@@aibox-v1-05-probe 5 127 
+@@aibox-v1-05-probe 6 127 
+@@aibox-v1-05-probe 7 127 
+@@aibox-v1-05-probe 8 127 
+@@aibox-v1-05-probe 9 127 
+@@aibox-v1-05-probe 10 127 
+@@aibox-v1-05-probe 11 127 
+@@aibox-v1-05-probe 12 127 
+@@aibox-v1-05-probe 13 127 
+@@aibox-v1-05-probe 14 127 
+@@aibox-v1-05-probe 15 127 
+@@aibox-v1-05-probe 16 127 
+@@aibox-v1-05-probe 17 127 
+@@aibox-v1-05-probe 18 127 
+@@aibox-v1-05-probe 19 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgc294
+@@aibox-v1-05-probe 20 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgbGlic294LWZtdC1wdWxzZQ==
+@@aibox-v1-05-probe 21 127 
+@@aibox-v1-05-probe 22 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgcHVsc2VhdWRpby11dGlscw==
+@@aibox-v1-05-probe 23 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgbGliYXNvdW5kMi1wbHVnaW5z
+@@aibox-v1-05-probe 24 127 
+@@aibox-v1-05-probe 25 127 
+@@aibox-v1-05-probe 26 127 
+@@aibox-v1-05-probe 27 127 
+@@aibox-v1-05-probe 28 127 
+@@aibox-v1-05-probe 29 127 
+@@aibox-v1-05-probe 30 127 
+@@aibox-v1-05-probe 31 127 
+@@aibox-v1-05-probe 32 127 
+@@aibox-v1-05-probe 33 127 
+@@aibox-v1-05-probe 34 127 
+@@aibox-v1-05-probe 35 127 
+@@aibox-v1-05-probe 36 127 
+@@aibox-v1-05-probe 37 127 
+@@aibox-v1-05-probe 38 127 
+@@aibox-v1-05-probe 39 127 
+@@aibox-v1-05-probe 40 127 
+@@aibox-v1-05-probe 41 127 
+@@aibox-v1-05-probe 42 127 
+@@aibox-v1-05-probe 43 127 
+@@aibox-v1-05-probe 44 127 
+@@aibox-v1-05-probe 45 127 
+@@aibox-v1-05-probe 46 127 
+@@aibox-v1-05-probe 47 127 
+@@aibox-v1-05-probe 48 127 
+@@aibox-v1-05-probe 49 127 
+@@aibox-v1-05-probe 50 127 dGltZW91dDogZmFpbGVkIHRvIHJ1biBjb21tYW5kICdweXRob24nOiBObyBzdWNoIGZpbGUgb3IgZGlyZWN0b3J5
+@@aibox-v1-05-probe 51 127 
+@@aibox-v1-05-probe 52 127 
+@@aibox-v1-05-probe 53 127 
+@@aibox-v1-05-probe 54 127 
+@@aibox-v1-05-probe 55 127 
+@@aibox-v1-05-probe 56 127 dGltZW91dDogZmFpbGVkIHRvIHJ1biBjb21tYW5kICdjYXJnbyc6IE5vIHN1Y2ggZmlsZSBvciBkaXJlY3Rvcnk=
+@@aibox-v1-05-probe 57 127 dGltZW91dDogZmFpbGVkIHRvIHJ1biBjb21tYW5kICdydXN0Zm10JzogTm8gc3VjaCBmaWxlIG9yIGRpcmVjdG9yeQ==
+@@aibox-v1-05-probe 58 127 
+@@aibox-v1-05-probe 59 127 
+@@aibox-v1-05-probe 60 127 dGltZW91dDogZmFpbGVkIHRvIHJ1biBjb21tYW5kICdydXN0dXAnOiBObyBzdWNoIGZpbGUgb3IgZGlyZWN0b3J5
+@@aibox-v1-05-probe 61 127 dGltZW91dDogZmFpbGVkIHRvIHJ1biBjb21tYW5kICd4ODZfNjQtbGludXgtZ251LWdjYyc6IE5vIHN1Y2ggZmlsZSBvciBkaXJlY3Rvcnk=
+@@aibox-v1-05-probe 62 127 
+@@aibox-v1-05-probe 63 127 
+@@aibox-v1-05-probe 64 127 
+@@aibox-v1-05-probe 65 127 
+@@aibox-v1-05-probe 66 127 
+@@aibox-v1-05-probe 67 127 
+@@aibox-v1-05-probe 68 127 
+@@aibox-v1-05-probe 69 127 
+@@aibox-v1-05-probe 70 127 
+@@aibox-v1-05-probe 71 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgbGlseXBvbmQ=
+@@aibox-v1-05-probe 72 127 
+@@aibox-v1-05-probe 73 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgaW5rc2NhcGU=
+@@aibox-v1-05-probe 74 127 
+@@aibox-v1-05-probe 75 1 
+@@aibox-v1-05-probe 76 1 
+@@aibox-v1-05-probe 77 1 
+@@aibox-v1-05-probe 78 127 
+@@aibox-v1-05-probe 79 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgc3FsaXRlMw==
+@@aibox-v1-05-probe 80 127 
+@@aibox-v1-05-probe 81 127 
+@@aibox-v1-05-probe 82 127 
+@@aibox-v1-05-probe 83 127 
+@@aibox-v1-05-probe 84 127 
+@@aibox-v1-05-probe 85 127 
+@@aibox-v1-05-probe 86 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgZ3JhcGh2aXo=
+@@aibox-v1-05-probe 87 127 
+@@aibox-v1-05-probe 88 127 
+@@aibox-v1-05-probe 89 127 
+@@aibox-v1-05-probe 90 127 
+@@aibox-v1-05-probe 91 127 
+@@aibox-v1-05-probe 92 127 
+@@aibox-v1-05-probe 93 127 
+@@aibox-v1-05-probe 94 127 
+@@aibox-v1-05-probe 95 127 
+@@aibox-v1-05-probe 96 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgcG9kbWFu
+@@aibox-v1-05-probe 97 127 
+@@aibox-v1-05-probe 98 127 
+@@aibox-v1-05-probe 99 127 
+@@aibox-v1-05-probe 100 127 
+@@aibox-v1-05-probe 101 127 
+@@aibox-v1-05-probe 102 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgY2hhZmE=
+@@aibox-v1-05-probe 103 127 
+@@aibox-v1-05-probe 104 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgbGlicnN2ZzItYmlu
+@@aibox-v1-05-probe 105 127 
+@@aibox-v1-05-probe 106 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgcG9wcGxlci11dGlscw==
+@@aibox-v1-05-probe 107 127 
+@@aibox-v1-05-probe 108 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgdGltZw==
+@@aibox-v1-05-probe 109 127 
+@@aibox-v1-05-probe 110 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgbXVwZGYtdG9vbHM=
+@@aibox-v1-05-probe 111 127 
+@@aibox-v1-05-probe 112 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgZW50cg==
+@@aibox-v1-05-probe 113 127 
+@@aibox-v1-05-probe 114 127 
+@@aibox-v1-05-probe 115 127 
+@@aibox-v1-05-probe 116 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgN3ppcA==
+@@aibox-v1-05-probe 117 127 
+@@aibox-v1-05-probe 118 127 
+@@aibox-v1-05-probe 119 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgZmZtcGVn
+@@aibox-v1-05-probe 120 127 
+@@aibox-v1-05-probe 121 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgZ2hvc3RzY3JpcHQ=
+@@aibox-v1-05-probe 122 127 
+@@aibox-v1-05-probe 123 127 
+@@aibox-v1-05-probe 124 127 
+@@aibox-v1-05-probe 125 127 
+@@aibox-v1-05-probe 126 127 
+@@aibox-v1-05-probe 127 127 
+@@aibox-v1-05-probe 128 127 
+@@aibox-v1-05-probe 129 0 bm90LWluc3RhbGxlZA==
+@@aibox-v1-05-probe 130 127 
+@@aibox-v1-05-probe 131 0 bm90LWluc3RhbGxlZA==
+@@aibox-v1-05-probe 132 127 
+@@aibox-v1-05-probe 133 127 
+@@aibox-v1-05-probe 134 127 
+@@aibox-v1-05-probe 135 127 
+@@aibox-v1-05-probe 136 127 
+@@aibox-v1-05-probe 137 127 
+@@aibox-v1-05-probe 138 127 
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v f946010a7f81
+exit 0 (1.1s)
+--- stdout
+f946010a7f81
+
+--- stderr
+
+

@@ -1,0 +1,323 @@
+{
+  "key": "18f15274a983",
+  "fixture": "baseline",
+  "selection": {
+    "ai/vibe": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/node /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0010 --id-label aibox.v1-05.run=20261114t160937-0010 --log-format text
+exit 0 (38.1s)
+--- stdout
+{"outcome":"success","containerId":"9d97239ef721289eaa6fa3f7a8445bd57d972f3ac84c6f3fe54e992580f5ce34","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t160937-0010","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T16:19:27.067Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T16:19:29.721Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/ai/vibe:1'...
+[2026-11-14T16:19:29.731Z] Sending as plain HTTP request
+[2026-11-14T16:19:29.805Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-14T16:19:29.807Z] Sending as plain HTTP request
+[2026-11-14T16:19:29.856Z] Sending as plain HTTP request
+[2026-11-14T16:19:29.870Z] Files to omit: ''
+[2026-11-14T16:19:29.907Z] Sending as plain HTTP request
+[2026-11-14T16:19:29.916Z] Files to omit: ''
+[2026-11-14T16:19:29.945Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t160937-jq90mtlu/worker-4/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794673169711/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t160937-0010-43bc0728a40ce12fb12fabb63feb41b29e2aeb8802b531987730ad40f58716fc --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t160937-jq90mtlu/worker-4/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794673169711 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0010/.devcontainer
+[2026-11-14T16:19:32.289Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-14T16:19:32.295Z] #1 transferring dockerfile: 3.53kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+
+[2026-11-14T16:19:32.403Z] #3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+[2026-11-14T16:19:32.522Z] 
+#5 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 18.05kB 0.0s done
+#6 DONE 0.1s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 18.49kB 0.0s done
+#7 DONE 0.1s
+
+#8 [internal] load build context
+#8 transferring context: 38B done
+#8 DONE 0.1s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 101B done
+
+[2026-11-14T16:19:32.653Z] #9 DONE 0.1s
+
+#10 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#10 CACHED
+
+#11 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+#11 CACHED
+
+#12 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#12 CACHED
+
+#13 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#13 CACHED
+
+#14 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#14 CACHED
+
+#15 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#15 CACHED
+
+#16 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#16 CACHED
+
+#17 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#17 CACHED
+
+#18 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=uv_0,target=/tmp/build-features-src/uv_0     cp -ar /tmp/build-features-src/uv_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/uv_0  && cd /tmp/dev-container-features/uv_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/uv_0
+#18 CACHED
+
+#19 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=vibe_1,target=/tmp/build-features-src/vibe_1     cp -ar /tmp/build-features-src/vibe_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/vibe_1  && cd /tmp/dev-container-features/vibe_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/vibe_1
+
+[2026-11-14T16:19:34.193Z] #19 1.538 ===========================================================================
+#19 1.538 Feature       : vibe
+#19 1.538 Description   : Installs vibe (aibox catalog ID ai/vibe).
+#19 1.538 Id            : localhost:5000/aibox-features/ai/vibe
+#19 1.538 Version       : 1.0.0
+#19 1.538 Documentation : https://github.com/mistralai/mistral-vibe#installation
+#19 1.538 Options       :
+#19 1.538     VERSION="3.0.3"
+#19 1.538 ===========================================================================
+
+[2026-11-14T16:19:35.791Z] #19 3.136 Downloading cpython-3.14.7-linux-x86_64-gnu (download) (34.2MiB)
+
+[2026-11-14T16:19:36.385Z] #19 ...
+
+#12 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#12 CACHED
+
+[2026-11-14T16:19:36.535Z] 
+#19 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=vibe_1,target=/tmp/build-features-src/vibe_1     cp -ar /tmp/build-features-src/vibe_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/vibe_1  && cd /tmp/dev-container-features/vibe_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/vibe_1
+
+[2026-11-14T16:19:38.823Z] #19 6.171  Downloaded cpython-3.14.7-linux-x86_64-gnu (download)
+
+[2026-11-14T16:19:40.341Z] #19 7.690 Resolved 100 packages in 1.00s
+
+[2026-11-14T16:19:40.632Z] #19 7.980 Downloading zstandard (5.3MiB)
+[2026-11-14T16:19:40.633Z] 
+
+[2026-11-14T16:19:40.789Z] #19 7.983 Downloading cryptography (4.5MiB)
+#19 7.983 Downloading mistral-vibe (67.4MiB)
+#19 7.987 Downloading mistralai (1.7MiB)
+#19 7.987 Downloading pydantic-core (2.0MiB)
+#19 7.987 Downloading pygments (1.2MiB)
+
+[2026-11-14T16:19:41.844Z] #19 9.193  Downloaded pydantic-core
+
+[2026-11-14T16:19:42.197Z] #19 9.537  Downloaded zstandard
+
+[2026-11-14T16:19:42.730Z] #19 10.07  Downloaded cryptography
+
+[2026-11-14T16:19:42.919Z] #19 10.27  Downloaded pygments
+
+[2026-11-14T16:19:44.309Z] #19 11.66  
+[2026-11-14T16:19:44.459Z] Downloaded mistral-vibe
+
+[2026-11-14T16:19:44.720Z] #19 12.07  Downloaded mistralai
+#19 12.07 Prepared 100 packages in 4.34s
+
+[2026-11-14T16:19:46.866Z] #19 14.21 Installed 100 packages in 2.13s
+
+[2026-11-14T16:19:47.041Z] #19 14.21  + agent-client-protocol==0.11.0
+#19 14.21  + annotated-types==0.7.0
+#19 14.21  + anyio==4.15.1
+#19 14.21  + attrs==26.1.0
+#19 14.21  + beautifulsoup4==4.14.3
+#19 14.21  + cachetools==7.0.6
+#19 14.21  + certifi==2026.10.19
+#19 14.21  + cffi==2.0.0
+#19 14.21  + charset-normalizer==3.4.7
+#19 14.21  + click==8.3.3
+#19 14.21  + croniter==6.2.4
+#19 14.21  + cryptography==50.0.0
+#19 14.21  + eval-type-backport==0.3.1
+#19 14.21  + gitdb==4.0.12
+#19 14.21  + gitpython==3.2.1
+#19 14.21  + giturlparse==0.15.0
+#19 14.21  + google-auth==2.62.0
+#19 14.21  + googleapis-common-protos==1.74.0
+#19 14.21  + h11==0.16.0
+#19 14.21  + httpcore==1.0.9
+#19 14.21  + httpcore2==2.16.0
+#19 14.21  + httpx==0.28.1
+#19 14.21  + httpx-sse==0.4.3
+#19 14.21  + httpx2==2.16.0
+#19 14.21  + humanize==4.16.0
+#19 14.21  + idna==3.18
+#19 14.21  + jaraco-classes==3.4.0
+#19 14.21  + jaraco-context==6.1.2
+#19 14.21  + jaraco-functools==4.4.0
+#19 14.21  + jeepney==0.9.0
+#19 14.21  + jsonpatch==1.33
+#19 14.21  + jsonpath-python==1.1.5
+#19 14.21  + jsonpointer==3.1.1
+#19 14.21  + jsonschema==4.26.0
+#19 14.21  + jsonschema-specifications==2025.9.1
+#19 14.21  + keyring==25.7.0
+#19 14.21  + linkify-it-py==2.1.0
+#19 14.21  + markdown-it-py==4.0.0
+#19 14.21  + markdownify==1.2.3
+#19 14.21  + mcp==1.30.0
+#19 14.21  + mdit-py-plugins==0.5.0
+#19 14.21  + mdurl==0.1.2
+#19 14.21  + miniaudio==1.71
+#19 14.21  + mistral-vibe==3.0.3
+#19 14.21  + mistralai==3.5.0
+#19 14.21  + more-itertools==11.0.2
+#19 14.21  + opentelemetry-api==1.45.1
+#19 14.21  + opentelemetry-exporter-http-transport==0.66b1
+#19 14.21  + opentelemetry-exporter-otlp-common==0.66b1
+#19 14.21  + opentelemetry-exporter-otlp-proto-common==1.45.1
+#19 14.21  + opentelemetry-exporter-otlp-proto-http==1.45.1
+#19 14.21  + opentelemetry-proto==1.45.1
+#19 14.21  + opentelemetry-sdk==1.45.1
+#19 14.21  + opentelemetry-semantic-conventions==0.66b1
+#19 14.21  + packaging==26.3
+#19 14.21  + pexpect==4.9.0
+#19 14.21  + platformdirs==4.9.6
+#19 14.21  + protobuf==6.33.6
+#19 14.21  + ptyprocess==0.7.0
+#19 14.21  + pyasn1==0.6.4
+#19 14.21  + pyasn1-modules==0.4.2
+#19 14.21  + pycparser==3.0
+#19 14.21  + pydantic==2.13.4
+#19 14.21  + pydantic-core==2.46.4
+[2026-11-14T16:19:47.047Z] 
+#19 14.21  + pydantic-settings==2.14.2
+#19 14.21  + pygments==2.20.0
+#19 14.21  + pyjwt==2.15.1
+#19 14.21  + pyperclip==1.11.0
+#19 14.21  + python-dateutil==2.9.0.post0
+#19 14.21  + python-dotenv==1.2.2
+#19 14.21  + python-multipart==0.0.32
+#19 14.21  + pyyaml==6.0.3
+#19 14.21  + referencing==0.37.0
+#19 14.21  + requests==2.34.2
+#19 14.21  + rfc8785==0.1.4
+#19 14.21  + rich==15.0.0
+#19 14.21  + rpds-py==0.30.0
+#19 14.21  + secretstorage==3.5.0
+#19 14.21  + sentry-sdk==2.64.0
+#19 14.21  + setproctitle==1.3.7
+#19 14.21  + six==1.17.0
+#19 14.21  + smmap==5.0.3
+#19 14.21  + soupsieve==2.9.2
+#19 14.21  + sse-starlette==3.4.1
+#19 14.21  + starlette==1.3.1
+#19 14.21  + textual==8.2.8
+#19 14.21  + textual-speedups==0.2.1
+#19 14.21  + tomli-w==1.2.0
+#19 14.21  + tree-sitter==0.26.0
+#19 14.21  + tree-sitter-bash==0.25.1
+#19 14.21  + truststore==0.10.4
+#19 14.21  + typing-extensions==4.16.0
+#19 14.21  + typing-inspection==0.4.2
+#19 14.21  + uc-micro-py==2.0.0
+#19 14.21  + urllib3==2.8.0
+#19 14.21  + uuid-utils==1.0.0
+#19 14.21  + uvicorn==0.46.0
+#19 14.21  + watchfiles==1.2.0
+#19 14.21  + websockets==16.0
+#19 14.21  + zstandard==0.25.0
+#19 14.24 Installed 3 executables: vibe, vibe-acp, vibe-app-server
+
+[2026-11-14T16:19:47.719Z] #19 15.06 aibox-feature ai/vibe: installed 3.0.3 for debian-13-amd64
+
+[2026-11-14T16:19:48.187Z] #19 DONE 15.5s
+
+[2026-11-14T16:19:48.357Z] 
+
+[2026-11-14T16:19:48.358Z] #20 exporting to image
+#20 exporting layers
+
+[2026-11-14T16:19:54.576Z] #20 exporting layers 6.4s done
+#20 preparing layers for inline cache done
+#20 writing image sha256:6a58e6a8a9c24311df0d59e2006af0210c15ab0a747a872bebda08d2fe3743ce
+
+[2026-11-14T16:19:54.727Z] #20 writing image sha256:6a58e6a8a9c24311df0d59e2006af0210c15ab0a747a872bebda08d2fe3743ce done
+#20 naming to docker.io/library/vsc-aibox-v1-05-20261114t160937-0010-43bc0728a40ce12fb12fabb63feb41b29e2aeb8802b531987730ad40f58716fc done
+#20 DONE 6.4s
+
+[2026-11-14T16:19:59.516Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0010,target=/workspaces/aibox-v1-05-20261114t160937-0010 -l aibox.v1-05.run=20261114t160937-0010 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t160937-0010-43bc0728a40ce12fb12fabb63feb41b29e2aeb8802b531987730ad40f58716fc-uid -c echo Container started
+[2026-11-14T16:20:01.797Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/node /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0010 --id-label aibox.v1-05.run=20261114t160937-0010 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 vibe --version
+probe 1 sh -c 'command -v "$1"' sh vibe
+probe 2 uv --version
+probe 3 sh -c 'command -v "$1"' sh uv
+probe 4 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (6.2s)
+--- stdout
+@@aibox-v1-05-probe 0 0 dmliZSAzLjAuMw==
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vdmliZQ==
+@@aibox-v1-05-probe 2 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root 9d97239ef721289eaa6fa3f7a8445bd57d972f3ac84c6f3fe54e992580f5ce34 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 vibe --version
+probe 1 sh -c 'command -v "$1"' sh vibe
+probe 2 uv --version
+probe 3 sh -c 'command -v "$1"' sh uv
+probe 4 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (2.7s)
+--- stdout
+@@aibox-v1-05-probe 0 0 dmliZSAzLjAuMw==
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vdmliZQ==
+@@aibox-v1-05-probe 2 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v 9d97239ef721
+exit 0 (1.4s)
+--- stdout
+9d97239ef721
+
+--- stderr
+
+

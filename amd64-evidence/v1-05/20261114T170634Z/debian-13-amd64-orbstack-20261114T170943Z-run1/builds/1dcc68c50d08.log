@@ -1,0 +1,213 @@
+{
+  "key": "1dcc68c50d08",
+  "fixture": "baseline",
+  "selection": {
+    "security/crypto/openssl": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0096 --id-label aibox.v1-05.run=20261114t170944-0096 --log-format text
+exit 0 (14.5s)
+--- stdout
+{"outcome":"success","containerId":"e0dfabb1ccf2789e6471d2b0a2faaf18a16f549c393315e8d0de0c55a9e9e692","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t170944-0096","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T17:47:36.240Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T17:47:37.522Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/security/crypto/openssl:1'...
+[2026-11-14T17:47:37.526Z] Sending as plain HTTP request
+[2026-11-14T17:47:37.572Z] Sending as plain HTTP request
+[2026-11-14T17:47:37.583Z] Files to omit: ''
+[2026-11-14T17:47:37.607Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794678457520/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t170944-0096-bfcf5fa19fc98b0331cec75a45796337d115e39d73ebddb4db81e071cd7de15e --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794678457520 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0096/.devcontainer
+[2026-11-14T17:47:38.802Z] #0 building with "default" instance using docker driver
+
+#1 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+
+[2026-11-14T17:47:38.805Z] #1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile-with-features
+#2 transferring dockerfile: 3.09kB 0.0s done
+
+[2026-11-14T17:47:38.806Z] #2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#3 DONE 0.0s
+
+#4 [context dev_containers_feature_content_source] load .dockerignore
+#4 transferring dev_containers_feature_content_source: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 17.72kB done
+
+[2026-11-14T17:47:38.995Z] #6 DONE 0.0s
+
+#7 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#7 CACHED
+
+#8 [internal] load build context
+#8 transferring context: 38B done
+#8 DONE 0.0s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 101B done
+#9 DONE 0.1s
+
+#10 [dev_containers_target_stage 1/4] RUN mkdir -p /tmp/dev-container-features
+#10 CACHED
+
+#11 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#11 CACHED
+
+#12 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#12 CACHED
+
+#13 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#13 CACHED
+
+#14 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#14 CACHED
+
+#15 [dev_containers_target_stage 2/4] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#15 CACHED
+
+#16 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#16 CACHED
+
+#17 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#17 CACHED
+
+#18 [dev_containers_target_stage 4/4] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=openssl_0,target=/tmp/build-features-src/openssl_0     cp -ar /tmp/build-features-src/openssl_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/openssl_0  && cd /tmp/dev-container-features/openssl_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/openssl_0
+
+[2026-11-14T17:47:39.350Z] #18 0.506 ===========================================================================
+[2026-11-14T17:47:39.351Z] 
+#18 0.506 Feature       : openssl
+#18 0.506 Description   : Installs openssl (aibox catalog ID security/crypto/openssl).
+#18 0.506 Id            : localhost:5000/aibox-features/security/crypto/openssl
+#18 0.506 Version       : 1.0.0
+
+[2026-11-14T17:47:39.502Z] #18 0.506 Documentation : https://packages.debian.org/trixie/openssl
+#18 0.506 Options       :
+#18 0.506 
+#18 0.506 ===========================================================================
+
+[2026-11-14T17:47:39.823Z] #18 0.979 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie InRelease [140 kB]
+
+[2026-11-14T17:47:40.030Z] #18 1.024 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates InRelease [47.3 kB]
+#18 1.036 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security InRelease [43.4 kB]
+
+[2026-11-14T17:47:40.070Z] #18 1.226 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 Packages [9678 kB]
+
+[2026-11-14T17:47:40.334Z] #18 1.490 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates/main amd64 Packages [720 B]
+[2026-11-14T17:47:40.337Z] 
+
+[2026-11-14T17:47:40.506Z] #18 1.505 Get:6 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 Packages [270 kB]
+
+[2026-11-14T17:47:41.522Z] #18 2.677 Fetched 10.2 MB in 2s (5664 kB/s)
+#18 2.677 Reading package lists...
+[2026-11-14T17:47:42.411Z] 
+
+[2026-11-14T17:47:42.585Z] #18 3.740 Reading package lists...
+[2026-11-14T17:47:43.494Z] 
+
+[2026-11-14T17:47:43.691Z] #18 4.695 Building dependency tree...
+[2026-11-14T17:47:43.925Z] 
+#18 5.080 Reading state information...
+
+[2026-11-14T17:47:44.862Z] #18 6.018 openssl is already the newest version (3.5.7-1~deb13u3).
+#18 6.018 openssl set to manually installed.
+#18 6.018 0 upgraded, 0 newly installed, 0 to remove and 3 not upgraded.
+
+[2026-11-14T17:47:45.044Z] #18 6.049 aibox-feature security/crypto/openssl: installed version from catalog for debian-13-amd64
+[2026-11-14T17:47:45.044Z] 
+
+[2026-11-14T17:47:45.117Z] #18 DONE 6.3s
+
+[2026-11-14T17:47:45.299Z] 
+#19 exporting to image
+#19 exporting layers 0.0s done
+#19 preparing layers for inline cache 0.0s done
+#19 writing image sha256:9f035423df4c71c34e62ab88fe1a0f0df9eb1434e0b6b654e6282f0978a3b90f done
+#19 naming to docker.io/library/vsc-aibox-v1-05-20261114t170944-0096-bfcf5fa19fc98b0331cec75a45796337d115e39d73ebddb4db81e071cd7de15e done
+#19 DONE 0.1s
+
+[2026-11-14T17:47:47.640Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0096,target=/workspaces/aibox-v1-05-20261114t170944-0096 -l aibox.v1-05.run=20261114t170944-0096 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t170944-0096-bfcf5fa19fc98b0331cec75a45796337d115e39d73ebddb4db81e071cd7de15e-uid -c echo Container started
+[2026-11-14T17:47:48.677Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0096 --id-label aibox.v1-05.run=20261114t170944-0096 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 dpkg-query -W -f '${Version}' openssl
+probe 1 sh -c 'command -v "$1"' sh openssl
+probe 2 sh -c 'command -v "$1"' sh age
+probe 3 sh -c 'command -v "$1"' sh sops
+probe 4 sh -c 'command -v "$1"' sh gpg
+probe 5 dpkg-query -W -f '${db:Status-Status}' gnupg
+probe 6 sh -c 'command -v "$1"' sh ssh-keygen
+probe 7 dpkg-query -W -f '${db:Status-Status}' openssh-client
+probe 8 sh -c 'command -v "$1"' sh minisign
+
+exit 0 (3.4s)
+--- stdout
+@@aibox-v1-05-probe 0 0 My41LjctMX5kZWIxM3Uz
+@@aibox-v1-05-probe 1 0 L3Vzci9iaW4vb3BlbnNzbA==
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 
+@@aibox-v1-05-probe 5 0 bm90LWluc3RhbGxlZA==
+@@aibox-v1-05-probe 6 127 
+@@aibox-v1-05-probe 7 0 bm90LWluc3RhbGxlZA==
+@@aibox-v1-05-probe 8 127 
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root e0dfabb1ccf2789e6471d2b0a2faaf18a16f549c393315e8d0de0c55a9e9e692 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 dpkg-query -W -f '${Version}' openssl
+probe 1 sh -c 'command -v "$1"' sh openssl
+probe 2 sh -c 'command -v "$1"' sh age
+probe 3 sh -c 'command -v "$1"' sh sops
+probe 4 sh -c 'command -v "$1"' sh gpg
+probe 5 dpkg-query -W -f '${db:Status-Status}' gnupg
+probe 6 sh -c 'command -v "$1"' sh ssh-keygen
+probe 7 dpkg-query -W -f '${db:Status-Status}' openssh-client
+probe 8 sh -c 'command -v "$1"' sh minisign
+
+exit 0 (0.7s)
+--- stdout
+@@aibox-v1-05-probe 0 0 My41LjctMX5kZWIxM3Uz
+@@aibox-v1-05-probe 1 0 L3Vzci9iaW4vb3BlbnNzbA==
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 
+@@aibox-v1-05-probe 5 0 bm90LWluc3RhbGxlZA==
+@@aibox-v1-05-probe 6 127 
+@@aibox-v1-05-probe 7 0 bm90LWluc3RhbGxlZA==
+@@aibox-v1-05-probe 8 127 
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v e0dfabb1ccf2
+exit 0 (0.5s)
+--- stdout
+e0dfabb1ccf2
+
+--- stderr
+
+

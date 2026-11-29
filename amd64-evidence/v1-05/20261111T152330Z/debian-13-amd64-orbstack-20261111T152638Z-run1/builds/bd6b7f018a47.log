@@ -1,0 +1,171 @@
+{
+  "key": "bd6b7f018a47",
+  "fixture": "baseline",
+  "selection": {
+    "kubernetes/kustomize": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0075 --id-label aibox.v1-05.run=20261111t152639-0075 --log-format text
+exit 0 (10.8s)
+--- stdout
+{"outcome":"success","containerId":"5859906117e99f2b9419d3bacb0b512461489319dbf45b31ad7e58a77940cc60","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261111t152639-0075","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-11T15:53:49.394Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-11T15:53:50.701Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/kubernetes/kustomize:1'...
+[2026-11-11T15:53:50.704Z] Sending as plain HTTP request
+[2026-11-11T15:53:50.745Z] Sending as plain HTTP request
+[2026-11-11T15:53:50.754Z] Files to omit: ''
+[2026-11-11T15:53:50.780Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-4/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794412430699/Dockerfile-with-features -t vsc-aibox-v1-05-20261111t152639-0075-637b8fc410f5c1bcecc4c38d9794c7f4a7897eae8238386172fd77ba1a881d49 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-4/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794412430699 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0075/.devcontainer
+[2026-11-11T15:53:51.889Z] #0 building with "default" instance using docker driver
+
+#1 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+
+[2026-11-11T15:53:51.890Z] #1 DONE 0.0s
+
+[2026-11-11T15:53:51.891Z] 
+#2 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-11T15:53:51.891Z] #2 transferring dockerfile: 3.10kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#3 DONE 0.0s
+
+#4 [context dev_containers_feature_content_source] load .dockerignore
+
+[2026-11-11T15:53:51.892Z] #4 transferring dev_containers_feature_content_source: 2B done
+#4 DONE 0.0s
+
+[2026-11-11T15:53:51.892Z] 
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 18.70kB done
+
+[2026-11-11T15:53:52.080Z] #6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 38B done
+#7 DONE 0.0s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 101B done
+#8 DONE 0.0s
+
+#9 [dev_containers_target_stage 2/4] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#9 CACHED
+
+#10 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#10 CACHED
+
+#11 [dev_containers_target_stage 1/4] RUN mkdir -p /tmp/dev-container-features
+#11 CACHED
+
+#12 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#12 CACHED
+
+#13 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#13 CACHED
+
+#14 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#14 CACHED
+
+#15 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#15 CACHED
+
+#16 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#16 CACHED
+
+#17 [dev_containers_target_stage 4/4] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=kustomize_0,target=/tmp/build-features-src/kustomize_0     cp -ar /tmp/build-features-src/kustomize_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/kustomize_0  && cd /tmp/dev-container-features/kustomize_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/kustomize_0
+
+[2026-11-11T15:53:52.365Z] #17 0.443 ===========================================================================
+
+[2026-11-11T15:53:52.517Z] #17 0.443 Feature       : kustomize
+[2026-11-11T15:53:52.518Z] 
+#17 0.445 Description   : Installs kustomize (aibox catalog ID kubernetes/kustomize).
+#17 0.445 Id            : localhost:5000/aibox-features/kubernetes/kustomize
+#17 0.445 Version       : 1.0.0
+#17 0.445 Documentation : https://kubectl.docs.kubernetes.io/installation/kustomize/binaries/
+#17 0.445 Options       :
+#17 0.445     VERSION="5.8.1"
+#17 0.445 ===========================================================================
+
+[2026-11-11T15:53:53.210Z] #17 1.289 aibox-feature kubernetes/kustomize: installed 5.8.1 for debian-13-amd64
+
+[2026-11-11T15:53:53.414Z] #17 DONE 1.4s
+
+#18 exporting to image
+#18 exporting layers 0.1s done
+#18 preparing layers for inline cache
+
+[2026-11-11T15:53:53.574Z] #18 preparing layers for inline cache 0.1s done
+#18 writing image sha256:95f3a030f6213f1f9f2f2e07cb1370aed3385de46e92127547b82087b8d9e050 done
+#18 naming to docker.io/library/vsc-aibox-v1-05-20261111t152639-0075-637b8fc410f5c1bcecc4c38d9794c7f4a7897eae8238386172fd77ba1a881d49 done
+
+[2026-11-11T15:53:53.574Z] #18 DONE 0.2s
+
+[2026-11-11T15:53:56.866Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0075,target=/workspaces/aibox-v1-05-20261111t152639-0075 -l aibox.v1-05.run=20261111t152639-0075 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261111t152639-0075-637b8fc410f5c1bcecc4c38d9794c7f4a7897eae8238386172fd77ba1a881d49-uid -c echo Container started
+[2026-11-11T15:53:57.745Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0075 --id-label aibox.v1-05.run=20261111t152639-0075 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 kustomize version
+probe 1 sh -c 'command -v "$1"' sh kustomize
+probe 2 sh -c 'command -v "$1"' sh kubectl
+probe 3 sh -c 'command -v "$1"' sh helm
+probe 4 sh -c 'command -v "$1"' sh k9s
+
+exit 0 (3.4s)
+--- stdout
+@@aibox-v1-05-probe 0 0 djUuOC4x
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4va3VzdG9taXpl
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root 5859906117e99f2b9419d3bacb0b512461489319dbf45b31ad7e58a77940cc60 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 kustomize version
+probe 1 sh -c 'command -v "$1"' sh kustomize
+probe 2 sh -c 'command -v "$1"' sh kubectl
+probe 3 sh -c 'command -v "$1"' sh helm
+probe 4 sh -c 'command -v "$1"' sh k9s
+
+exit 0 (0.7s)
+--- stdout
+@@aibox-v1-05-probe 0 0 djUuOC4x
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4va3VzdG9taXpl
+@@aibox-v1-05-probe 2 127 
+@@aibox-v1-05-probe 3 127 
+@@aibox-v1-05-probe 4 127 
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v 5859906117e9
+exit 0 (0.6s)
+--- stdout
+5859906117e9
+
+--- stderr
+
+

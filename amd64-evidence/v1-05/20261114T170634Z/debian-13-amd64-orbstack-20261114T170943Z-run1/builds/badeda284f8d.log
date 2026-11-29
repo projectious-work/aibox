@@ -1,0 +1,214 @@
+{
+  "key": "badeda284f8d",
+  "fixture": "baseline",
+  "selection": {
+    "python/all": {},
+    "python/python": {
+      "version": "3.12.14"
+    }
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js build --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0168 --image-name aibox-v1-05-20261114t170944-0168 --log-format text
+exit 1 (5.6s)
+--- stdout
+{"outcome":"error","message":"Command failed: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679899110/Dockerfile-with-features -t aibox-v1-05-20261114t170944-0168 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679899110 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0168/.devcontainer","description":"An error occurred building the image."}
+
+--- stderr
+[2026-11-14T18:11:37.626Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T18:11:39.115Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/all:1'...
+[2026-11-14T18:11:39.119Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.192Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/python:1'...
+[2026-11-14T18:11:39.193Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.237Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/pdm:1'...
+[2026-11-14T18:11:39.238Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.247Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/poetry:1'...
+[2026-11-14T18:11:39.247Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.259Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/python:1'...
+[2026-11-14T18:11:39.261Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.270Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-14T18:11:39.270Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.278Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-14T18:11:39.278Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.290Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-14T18:11:39.291Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.302Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-14T18:11:39.303Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.316Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-14T18:11:39.317Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.331Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.360Z] Files to omit: ''
+[2026-11-14T18:11:39.390Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.404Z] Files to omit: ''
+[2026-11-14T18:11:39.412Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.430Z] Files to omit: ''
+[2026-11-14T18:11:39.444Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.457Z] Files to omit: ''
+[2026-11-14T18:11:39.473Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.482Z] Files to omit: ''
+[2026-11-14T18:11:39.495Z] Sending as plain HTTP request
+[2026-11-14T18:11:39.505Z] Files to omit: ''
+[2026-11-14T18:11:39.533Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679899110/Dockerfile-with-features -t aibox-v1-05-20261114t170944-0168 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679899110 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0168/.devcontainer
+[2026-11-14T18:11:41.348Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-14T18:11:41.349Z] #1 transferring dockerfile: 5.52kB 0.0s done
+
+[2026-11-14T18:11:41.349Z] #1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+
+[2026-11-14T18:11:41.353Z] #3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+[2026-11-14T18:11:41.447Z] 
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+[2026-11-14T18:11:41.447Z] 
+#5 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 38B done
+#6 DONE 0.0s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 18.49kB done
+
+[2026-11-14T18:11:41.557Z] #7 DONE 0.0s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 18.90kB done
+#8 DONE 0.1s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 17.80kB done
+#9 DONE 0.1s
+
+#10 [context dev_containers_feature_content_source] load from client
+#10 transferring dev_containers_feature_content_source: 18.07kB done
+#10 DONE 0.1s
+
+#11 [context dev_containers_feature_content_source] load from client
+#11 transferring dev_containers_feature_content_source: 18.89kB done
+#11 DONE 0.1s
+
+#12 [context dev_containers_feature_content_source] load from client
+#12 transferring dev_containers_feature_content_source: 18.01kB done
+#12 DONE 0.1s
+
+#13 [context dev_containers_feature_content_source] load from client
+#13 transferring dev_containers_feature_content_source: 101B done
+#13 DONE 0.1s
+
+[2026-11-14T18:11:41.704Z] 
+#14 [dev_containers_target_stage 2/9] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#14 CACHED
+
+#15 [dev_containers_target_stage 3/9] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#15 CACHED
+
+#16 [dev_containers_target_stage 4/9] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=uv_0,target=/tmp/build-features-src/uv_0     cp -ar /tmp/build-features-src/uv_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/uv_0  && cd /tmp/dev-container-features/uv_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/uv_0
+#16 CACHED
+
+#17 [dev_containers_target_stage 6/9] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=poetry_2,target=/tmp/build-features-src/poetry_2     cp -ar /tmp/build-features-src/poetry_2 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/poetry_2  && cd /tmp/dev-container-features/poetry_2  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/poetry_2
+#17 CACHED
+
+#18 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#18 CACHED
+
+#19 [dev_containers_target_stage 5/9] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=pdm_1,target=/tmp/build-features-src/pdm_1     cp -ar /tmp/build-features-src/pdm_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/pdm_1  && cd /tmp/dev-container-features/pdm_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/pdm_1
+#19 CACHED
+
+#20 [dev_containers_target_stage 1/9] RUN mkdir -p /tmp/dev-container-features
+#20 CACHED
+
+#21 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#21 CACHED
+
+#22 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#22 CACHED
+
+#23 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#23 CACHED
+
+#24 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#24 CACHED
+
+#25 [dev_containers_target_stage 7/9] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=python_3,target=/tmp/build-features-src/python_3     cp -ar /tmp/build-features-src/python_3 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/python_3  && cd /tmp/dev-container-features/python_3  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/python_3
+#25 CACHED
+
+#26 [dev_containers_target_stage 8/9] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=python_4,target=/tmp/build-features-src/python_4     cp -ar /tmp/build-features-src/python_4 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/python_4  && cd /tmp/dev-container-features/python_4  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/python_4
+
+[2026-11-14T18:11:42.243Z] #26 0.540 ===========================================================================
+[2026-11-14T18:11:42.244Z] 
+
+[2026-11-14T18:11:42.245Z] #26 0.540 Feature       : python
+[2026-11-14T18:11:42.245Z] 
+
+[2026-11-14T18:11:42.245Z] #26 0.540 Description   : Installs python (aibox catalog ID python/python).
+[2026-11-14T18:11:42.245Z] 
+
+[2026-11-14T18:11:42.245Z] #26 0.540 Id            : localhost:5000/aibox-features/python/python
+#26 0.540 Version       : 1.0.0
+#26 0.540 Documentation : https://docs.astral.sh/uv/guides/install-python/
+#26 0.540 Options       :
+#26 0.540     VERSION="3.12.14"
+#26 0.540 ===========================================================================
+
+[2026-11-14T18:11:42.448Z] #26 0.746 aibox-feature error AIBOX_FEATURE_VERSION_CONFLICT feature=python/python installed=3.14.7 requested=3.12.14
+
+[2026-11-14T18:11:42.602Z] #26 0.747 ERROR: Feature "python" (localhost:5000/aibox-features/python/python) failed to install! Look at the documentation at https://docs.astral.sh/uv/guides/install-python/ for help troubleshooting this error.
+[2026-11-14T18:11:42.603Z] 
+
+[2026-11-14T18:11:42.623Z] #26 ERROR: process "/bin/sh -c cp -ar /tmp/build-features-src/python_4 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/python_4  && cd /tmp/dev-container-features/python_4  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/python_4" did not complete successfully: exit code: 1
+
+[2026-11-14T18:11:42.682Z] ------
+ > [dev_containers_target_stage 8/9] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=python_4,target=/tmp/build-features-src/python_4     cp -ar /tmp/build-features-src/python_4 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/python_4  && cd /tmp/dev-container-features/python_4  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/python_4:
+0.540 Feature       : python
+0.540 Description   : Installs python (aibox catalog ID python/python).
+0.540 Id            : localhost:5000/aibox-features/python/python
+0.540 Version       : 1.0.0
+0.540 Documentation : https://docs.astral.sh/uv/guides/install-python/
+0.540 Options       :
+0.540     VERSION="3.12.14"
+0.540 ===========================================================================
+
+[2026-11-14T18:11:42.684Z] 0.746 aibox-feature error AIBOX_FEATURE_VERSION_CONFLICT feature=python/python installed=3.14.7 requested=3.12.14
+0.747 ERROR: Feature "python" (localhost:5000/aibox-features/python/python) failed to install! Look at the documentation at https://docs.astral.sh/uv/guides/install-python/ for help troubleshooting this error.
+------
+
+[2026-11-14T18:11:42.692Z] Dockerfile-with-features:85
+--------------------
+
+[2026-11-14T18:11:42.693Z]   84 |     
+
+[2026-11-14T18:11:42.693Z]   85 | >>> RUN --mount=type=bind,from=dev_containers_feature_content_source,source=python_4,target=/tmp/build-features-src/python_4 \
+
+[2026-11-14T18:11:42.693Z]   86 | >>>     cp -ar /tmp/build-features-src/python_4 /tmp/dev-container-features \
+  87 | >>>  && chmod -R 0755 /tmp/dev-container-features/python_4 \
+  88 | >>>  && cd /tmp/dev-container-features/python_4 \
+  89 | >>>  && chmod +x ./devcontainer-features-install.sh \
+  90 | >>>  && ./devcontainer-features-install.sh \
+  91 | >>>  && rm -rf /tmp/dev-container-features/python_4
+  92 |     
+--------------------
+ERROR: failed to solve: process "/bin/sh -c cp -ar /tmp/build-features-src/python_4 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/python_4  && cd /tmp/dev-container-features/python_4  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/python_4" did not complete successfully: exit code: 1
+
+[2026-11-14T18:11:42.701Z] Exit code 1
+Error: Command failed: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679899110/Dockerfile-with-features -t aibox-v1-05-20261114t170944-0168 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794679899110 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0168/.devcontainer
+    at IW (/tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:470:2009)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Sp (/tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:469:1910)
+    at async f9 (/tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:671:2524)
+    at async h9 (/tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:670:5791)
+    at async /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/dist/spec-node/devContainersSpecCLI.js:488:1917
+
+

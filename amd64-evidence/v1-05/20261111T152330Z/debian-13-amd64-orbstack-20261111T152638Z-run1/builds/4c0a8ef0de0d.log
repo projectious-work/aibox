@@ -1,0 +1,244 @@
+{
+  "key": "4c0a8ef0de0d",
+  "fixture": "baseline",
+  "selection": {
+    "infrastructure/ansible": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0070 --id-label aibox.v1-05.run=20261111t152639-0070 --log-format text
+exit 0 (21.1s)
+--- stdout
+{"outcome":"success","containerId":"cb42152ba96ee012889b1f1fa214b5104e67206a558d8f73b4e7a761cd4c103c","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261111t152639-0070","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-11T15:53:08.610Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-11T15:53:10.001Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/infrastructure/ansible:1'...
+[2026-11-11T15:53:10.004Z] Sending as plain HTTP request
+[2026-11-11T15:53:10.049Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-11T15:53:10.050Z] Sending as plain HTTP request
+[2026-11-11T15:53:10.086Z] Sending as plain HTTP request
+[2026-11-11T15:53:10.098Z] Files to omit: ''
+[2026-11-11T15:53:10.117Z] Sending as plain HTTP request
+[2026-11-11T15:53:10.126Z] Files to omit: ''
+[2026-11-11T15:53:10.143Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-3/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794412389998/Dockerfile-with-features -t vsc-aibox-v1-05-20261111t152639-0070-72eef34a8b7e4f97e2a4427d025bcb17c72d4ede6c078972671e7d52015f1673 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-3/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794412389998 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0070/.devcontainer
+[2026-11-11T15:53:11.257Z] #0 building with "default" instance using docker driver
+
+#1 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+
+[2026-11-11T15:53:11.259Z] #1 DONE 0.0s
+
+[2026-11-11T15:53:11.260Z] 
+#2 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-11T15:53:11.261Z] #2 transferring dockerfile: 3.57kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#3 DONE 0.0s
+
+#4 [context dev_containers_feature_content_source] load .dockerignore
+
+[2026-11-11T15:53:11.261Z] #4 transferring dev_containers_feature_content_source: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 18.37kB done
+#6 DONE 0.0s
+
+#7 [context dev_containers_feature_content_source] load from client
+
+[2026-11-11T15:53:11.261Z] #7 transferring dev_containers_feature_content_source: 18.49kB done
+
+[2026-11-11T15:53:11.444Z] #7 DONE 0.1s
+
+#8 [internal] load build context
+#8 transferring context: 38B done
+#8 DONE 0.0s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 101B done
+#9 DONE 0.1s
+
+#10 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#10 CACHED
+
+#11 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#11 CACHED
+
+#12 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+#12 CACHED
+
+#13 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#13 CACHED
+
+#14 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#14 CACHED
+
+#15 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#15 CACHED
+
+#16 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#16 CACHED
+
+#17 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#17 CACHED
+
+#18 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=uv_0,target=/tmp/build-features-src/uv_0     cp -ar /tmp/build-features-src/uv_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/uv_0  && cd /tmp/dev-container-features/uv_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/uv_0
+#18 CACHED
+
+#19 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=ansible_1,target=/tmp/build-features-src/ansible_1     cp -ar /tmp/build-features-src/ansible_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/ansible_1  && cd /tmp/dev-container-features/ansible_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/ansible_1
+
+[2026-11-11T15:53:11.747Z] #19 0.455 ===========================================================================
+#19 0.455 Feature       : ansible
+#19 0.455 Description   : Installs ansible (aibox catalog ID infrastructure/ansible).
+#19 0.455 Id            : localhost:5000/aibox-features/infrastructure/ansible
+#19 0.455 Version       : 1.0.0
+#19 0.455 Documentation : https://docs.ansible.com/projects/ansible/latest/installation_guide/intro_installation.html
+#19 0.455 Options       :
+#19 0.455     VERSION="14.3.1"
+#19 0.455 ===========================================================================
+
+[2026-11-11T15:53:12.478Z] #19 1.187 Downloading cpython-3.14.7-linux-x86_64-gnu (download) 
+[2026-11-11T15:53:12.631Z] (34.2MiB)
+
+[2026-11-11T15:53:13.737Z] #19 2.445  Downloaded cpython-3.14.7-linux-x86_64-gnu (download)
+
+[2026-11-11T15:53:14.564Z] #19 3.272 Resolved 10 packages in 367ms
+
+[2026-11-11T15:53:14.805Z] #19 3.363 Downloading cryptography (4.5MiB)
+#19 3.363 Downloading ansible-core (2.3MiB)
+#19 3.363 Downloading ansible (48.0MiB)
+
+[2026-11-11T15:53:14.889Z] #19 3.595  Downloaded cryptography
+
+[2026-11-11T15:53:15.019Z] #19 3.727  Downloaded ansible-core
+
+[2026-11-11T15:53:19.367Z] #19 8.075  Downloaded ansible
+
+[2026-11-11T15:53:19.519Z] #19 8.076 Prepared 10 packages in 4.79s
+
+[2026-11-11T15:53:20.169Z] #19 8.877 Installed 10 packages in 800ms
+
+[2026-11-11T15:53:20.375Z] #19 8.878  + ansible==14.3.1
+#19 8.878  + ansible-core==2.21.5
+#19 8.878  + cffi==2.1.1
+#19 8.879  + cryptography==50.0.2
+#19 8.879  + jinja2==3.1.6
+#19 8.879  + markupsafe==3.0.4
+#19 8.879  + packaging==26.3
+#19 8.879  + pycparser==3.12
+#19 8.879  + pyyaml==6.0.3
+#19 8.879  + resolvelib==1.2.1
+#19 8.886 Installed 10 executables from `ansible-core`: ansible, ansible-config, ansible-console, ansible-doc, ansible-galaxy, ansible-inventory, ansible-playbook, ansible-pull, ansible-test, ansible-vault
+#19 8.893 Installed 1 executable: ansible-community
+#19 8.930 aibox-feature infrastructure/ansible: installed 14.3.1 for debian-13-amd64
+
+[2026-11-11T15:53:21.096Z] #19 DONE 9.8s
+
+[2026-11-11T15:53:21.251Z] 
+
+[2026-11-11T15:53:21.251Z] #20 exporting to image
+
+[2026-11-11T15:53:21.251Z] #20 exporting layers
+
+[2026-11-11T15:53:24.222Z] #20 exporting layers 3.1s done
+
+[2026-11-11T15:53:24.325Z] #20 preparing layers for inline cache done
+#20 writing image sha256:7832b2e21fa918384580a97ff8b1bdbd27cf3f91357caffbad3d51bdf251852d done
+#20 naming to docker.io/library/vsc-aibox-v1-05-20261111t152639-0070-72eef34a8b7e4f97e2a4427d025bcb17c72d4ede6c078972671e7d52015f1673 done
+#20 DONE 3.2s
+
+[2026-11-11T15:53:27.167Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0070,target=/workspaces/aibox-v1-05-20261111t152639-0070 -l aibox.v1-05.run=20261111t152639-0070 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261111t152639-0070-72eef34a8b7e4f97e2a4427d025bcb17c72d4ede6c078972671e7d52015f1673-uid -c echo Container started
+[2026-11-11T15:53:28.049Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0070 --id-label aibox.v1-05.run=20261111t152639-0070 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 ansible-community --version
+probe 1 sh -c 'command -v "$1"' sh ansible
+probe 2 sh -c 'command -v "$1"' sh ansible-playbook
+probe 3 sh -c 'command -v "$1"' sh ansible-galaxy
+probe 4 sh -c 'command -v "$1"' sh ansible-community
+probe 5 sh -c 'command -v "$1"' sh tofu
+probe 6 sh -c 'command -v "$1"' sh packer
+probe 7 sh -c 'command -v "$1"' sh podman
+probe 8 dpkg-query -W -f '${db:Status-Status}' podman
+probe 9 uv --version
+probe 10 sh -c 'command -v "$1"' sh uv
+probe 11 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (4.1s)
+--- stdout
+@@aibox-v1-05-probe 0 0 QW5zaWJsZSBjb21tdW5pdHkgdmVyc2lvbiAxNC4zLjE=
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZQ==
+@@aibox-v1-05-probe 2 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZS1wbGF5Ym9vaw==
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZS1nYWxheHk=
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZS1jb21tdW5pdHk=
+@@aibox-v1-05-probe 5 127 
+@@aibox-v1-05-probe 6 127 
+@@aibox-v1-05-probe 7 127 
+@@aibox-v1-05-probe 8 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgcG9kbWFu
+@@aibox-v1-05-probe 9 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 10 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 11 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root cb42152ba96ee012889b1f1fa214b5104e67206a558d8f73b4e7a761cd4c103c sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 ansible-community --version
+probe 1 sh -c 'command -v "$1"' sh ansible
+probe 2 sh -c 'command -v "$1"' sh ansible-playbook
+probe 3 sh -c 'command -v "$1"' sh ansible-galaxy
+probe 4 sh -c 'command -v "$1"' sh ansible-community
+probe 5 sh -c 'command -v "$1"' sh tofu
+probe 6 sh -c 'command -v "$1"' sh packer
+probe 7 sh -c 'command -v "$1"' sh podman
+probe 8 dpkg-query -W -f '${db:Status-Status}' podman
+probe 9 uv --version
+probe 10 sh -c 'command -v "$1"' sh uv
+probe 11 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (1.7s)
+--- stdout
+@@aibox-v1-05-probe 0 0 QW5zaWJsZSBjb21tdW5pdHkgdmVyc2lvbiAxNC4zLjE=
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZQ==
+@@aibox-v1-05-probe 2 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZS1wbGF5Ym9vaw==
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZS1nYWxheHk=
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9iaW4vYW5zaWJsZS1jb21tdW5pdHk=
+@@aibox-v1-05-probe 5 127 
+@@aibox-v1-05-probe 6 127 
+@@aibox-v1-05-probe 7 127 
+@@aibox-v1-05-probe 8 1 ZHBrZy1xdWVyeTogbm8gcGFja2FnZXMgZm91bmQgbWF0Y2hpbmcgcG9kbWFu
+@@aibox-v1-05-probe 9 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 10 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 11 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v cb42152ba96e
+exit 0 (0.9s)
+--- stdout
+cb42152ba96e
+
+--- stderr
+
+

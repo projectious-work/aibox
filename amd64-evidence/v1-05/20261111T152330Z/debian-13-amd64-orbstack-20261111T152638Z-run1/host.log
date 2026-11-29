@@ -1,0 +1,93 @@
+$ /usr/bin/docker run --rm --user 501:501 -e HOME=/tmp -v /home/bernhardgerlach/aibox:/src:ro -v /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-bin:/out -w /src -e CGO_ENABLED=0 -e GOOS=linux -e GOARCH=amd64 -e GOFLAGS=-buildvcs=false -e GOTOOLCHAIN=local -e GOCACHE=/tmp/go-cache -e GOMODCACHE=/tmp/go-mod golang:1.27.0 go build -o /out/aibox ./cmd/aibox
+exit 0 (74.1s)
+--- stdout
+
+--- stderr
+Unable to find image 'golang:1.27.0' locally
+1.27.0: Pulling from library/golang
+27ee9a825048: Pulling fs layer
+00f78834a2fe: Pulling fs layer
+cbc19164244e: Pulling fs layer
+97df20a7b19f: Pulling fs layer
+daee4590c947: Pulling fs layer
+653e6a58c27d: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+653e6a58c27d: Waiting
+97df20a7b19f: Waiting
+4f4fb700ef54: Waiting
+daee4590c947: Waiting
+00f78834a2fe: Download complete
+27ee9a825048: Verifying Checksum
+27ee9a825048: Download complete
+cbc19164244e: Verifying Checksum
+cbc19164244e: Download complete
+653e6a58c27d: Verifying Checksum
+653e6a58c27d: Download complete
+4f4fb700ef54: Verifying Checksum
+4f4fb700ef54: Download complete
+daee4590c947: Verifying Checksum
+daee4590c947: Download complete
+97df20a7b19f: Verifying Checksum
+97df20a7b19f: Download complete
+27ee9a825048: Pull complete
+00f78834a2fe: Pull complete
+cbc19164244e: Pull complete
+97df20a7b19f: Pull complete
+daee4590c947: Pull complete
+653e6a58c27d: Pull complete
+4f4fb700ef54: Pull complete
+Digest: sha256:4013ae0f9e7994f8535c58c811f8f863fbed38b72e0d51e6592156f758d66146
+Status: Downloaded newer image for golang:1.27.0
+go: downloading github.com/modelcontextprotocol/go-sdk v1.8.0
+go: downloading github.com/tailscale/hujson v0.0.0-20260727124030-b80ff77dac4f
+go: downloading github.com/yosida95/uritemplate/v3 v3.0.2
+go: downloading golang.org/x/oauth2 v0.35.0
+go: downloading golang.org/x/sync v0.20.0
+go: downloading github.com/google/jsonschema-go v0.4.3
+go: downloading golang.org/x/time v0.15.0
+go: downloading github.com/segmentio/encoding v0.5.4
+go: downloading github.com/segmentio/asm v1.1.3
+go: downloading golang.org/x/sys v0.41.0
+
+
+$ /usr/bin/docker pull registry:2.8.3
+exit 0 (2.9s)
+--- stdout
+2.8.3: Pulling from library/registry
+44cf07d57ee4: Pulling fs layer
+bbbdd6c6894b: Pulling fs layer
+8e82f80af0de: Pulling fs layer
+3493bf46cdec: Pulling fs layer
+6d464ea18732: Pulling fs layer
+6d464ea18732: Waiting
+3493bf46cdec: Waiting
+bbbdd6c6894b: Verifying Checksum
+bbbdd6c6894b: Download complete
+44cf07d57ee4: Verifying Checksum
+44cf07d57ee4: Download complete
+8e82f80af0de: Verifying Checksum
+8e82f80af0de: Download complete
+44cf07d57ee4: Pull complete
+3493bf46cdec: Verifying Checksum
+3493bf46cdec: Download complete
+bbbdd6c6894b: Pull complete
+6d464ea18732: Verifying Checksum
+6d464ea18732: Download complete
+8e82f80af0de: Pull complete
+3493bf46cdec: Pull complete
+6d464ea18732: Pull complete
+Digest: sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+Status: Downloaded newer image for registry:2.8.3
+docker.io/library/registry:2.8.3
+
+--- stderr
+
+
+$ /usr/bin/docker run -d --name aibox-v1-05-registry-20261111t152639 -p 5000:5000 --label aibox.v1-05.registry=aibox-v1-05-registry-20261111t152639 registry:2.8.3
+exit 0 (1.4s)
+--- stdout
+9c2829ac8c5ed8cf9cd13da8c38d4ccdb3f9f6c38f6fbbfd7d6f154903586855
+
+--- stderr
+
+

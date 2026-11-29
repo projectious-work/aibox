@@ -1,0 +1,244 @@
+$ /usr/bin/docker run --rm --user 501:501 -e HOME=/tmp -v /home/bernhardgerlach/aibox:/src:ro -v /tmp/aibox-v1-05-20261115t113606-3xu5b5ve/aibox-bin:/out -w /src -e CGO_ENABLED=0 -e GOOS=linux -e GOARCH=amd64 -e GOFLAGS=-buildvcs=false -e GOTOOLCHAIN=local -e GOCACHE=/tmp/go-cache -e GOMODCACHE=/tmp/go-mod golang:1.27.0 go build -o /out/aibox ./cmd/aibox
+exit 0 (67.4s)
+--- stdout
+
+--- stderr
+Unable to find image 'golang:1.27.0' locally
+1.27.0: Pulling from library/golang
+27ee9a825048: Pulling fs layer
+00f78834a2fe: Pulling fs layer
+cbc19164244e: Pulling fs layer
+97df20a7b19f: Pulling fs layer
+daee4590c947: Pulling fs layer
+653e6a58c27d: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+daee4590c947: Waiting
+653e6a58c27d: Waiting
+4f4fb700ef54: Waiting
+97df20a7b19f: Waiting
+00f78834a2fe: Verifying Checksum
+00f78834a2fe: Download complete
+27ee9a825048: Download complete
+cbc19164244e: Verifying Checksum
+cbc19164244e: Download complete
+653e6a58c27d: Verifying Checksum
+653e6a58c27d: Download complete
+4f4fb700ef54: Download complete
+97df20a7b19f: Verifying Checksum
+97df20a7b19f: Download complete
+27ee9a825048: Pull complete
+daee4590c947: Verifying Checksum
+daee4590c947: Download complete
+00f78834a2fe: Pull complete
+cbc19164244e: Pull complete
+97df20a7b19f: Pull complete
+daee4590c947: Pull complete
+653e6a58c27d: Pull complete
+4f4fb700ef54: Pull complete
+Digest: sha256:4013ae0f9e7994f8535c58c811f8f863fbed38b72e0d51e6592156f758d66146
+Status: Downloaded newer image for golang:1.27.0
+go: downloading github.com/modelcontextprotocol/go-sdk v1.8.0
+go: downloading github.com/tailscale/hujson v0.0.0-20260727124030-b80ff77dac4f
+go: downloading github.com/yosida95/uritemplate/v3 v3.0.2
+go: downloading golang.org/x/oauth2 v0.35.0
+go: downloading golang.org/x/sync v0.20.0
+go: downloading golang.org/x/time v0.15.0
+go: downloading github.com/google/jsonschema-go v0.4.3
+go: downloading github.com/segmentio/encoding v0.5.4
+go: downloading github.com/segmentio/asm v1.1.3
+go: downloading golang.org/x/sys v0.41.0
+
+
+$ /usr/bin/docker pull registry:2.8.3
+exit 0 (2.7s)
+--- stdout
+2.8.3: Pulling from library/registry
+44cf07d57ee4: Pulling fs layer
+bbbdd6c6894b: Pulling fs layer
+8e82f80af0de: Pulling fs layer
+3493bf46cdec: Pulling fs layer
+6d464ea18732: Pulling fs layer
+3493bf46cdec: Waiting
+6d464ea18732: Waiting
+bbbdd6c6894b: Verifying Checksum
+bbbdd6c6894b: Download complete
+44cf07d57ee4: Verifying Checksum
+44cf07d57ee4: Download complete
+8e82f80af0de: Verifying Checksum
+8e82f80af0de: Download complete
+44cf07d57ee4: Pull complete
+3493bf46cdec: Verifying Checksum
+3493bf46cdec: Download complete
+bbbdd6c6894b: Pull complete
+6d464ea18732: Verifying Checksum
+6d464ea18732: Download complete
+8e82f80af0de: Pull complete
+3493bf46cdec: Pull complete
+6d464ea18732: Pull complete
+Digest: sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+Status: Downloaded newer image for registry:2.8.3
+docker.io/library/registry:2.8.3
+
+--- stderr
+
+
+$ /usr/bin/docker run -d --name aibox-v1-05-registry-20261115t113606 -p 5000:5000 --label aibox.v1-05.registry=aibox-v1-05-registry-20261115t113606 registry:2.8.3
+exit 0 (1.1s)
+--- stdout
+2a1b6d3ff30ba51155eee2e5f6dcc99896b2a6ed2ce918b5996f76f596710c3a
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v aibox-v1-05-registry-20261115t113606
+exit 0 (0.7s)
+--- stdout
+aibox-v1-05-registry-20261115t113606
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0174-3f1b1091684de9015f18a8f9f0f5b175d308beeba708afb219066725600a84ef-uid:latest
+exit 0 (0.2s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0174-3f1b1091684de9015f18a8f9f0f5b175d308beeba708afb219066725600a84ef-uid:latest
+Deleted: sha256:114b8f33e2b4775410976c12c5a3d470d0184a4a01c9746d170906b9ff87d867
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0174-3f1b1091684de9015f18a8f9f0f5b175d308beeba708afb219066725600a84ef:latest
+exit 0 (0.1s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0174-3f1b1091684de9015f18a8f9f0f5b175d308beeba708afb219066725600a84ef:latest
+Deleted: sha256:7cf12f6bab4b2f60ed2cd3b06941e75c9561badb72499fb22e773a546e243e94
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0178-024577f30b14b6062eeea353baa11aa02369d7b408a66a076642a8e3c0067884-uid:latest
+exit 0 (0.1s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0178-024577f30b14b6062eeea353baa11aa02369d7b408a66a076642a8e3c0067884-uid:latest
+Deleted: sha256:1bac1384aa2013ec286c63235f949e764a53dc9dc95957330194b86b2a0f419e
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0178-024577f30b14b6062eeea353baa11aa02369d7b408a66a076642a8e3c0067884:latest
+exit 0 (0.1s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0178-024577f30b14b6062eeea353baa11aa02369d7b408a66a076642a8e3c0067884:latest
+Deleted: sha256:05e9f12150b485a7dc7976df45ce4e427deeeb87a580ba7f958d3443cb267188
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0179-26719e525d41e4e479ac7050a9a919fc6797b6268cb7fefb9d8e5763473a30ee-uid:latest
+exit 0 (0.1s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0179-26719e525d41e4e479ac7050a9a919fc6797b6268cb7fefb9d8e5763473a30ee-uid:latest
+Deleted: sha256:2d15759fac7ac493d89ed15374dd35dc2fbee6070e57cc61745d9a11aab8a686
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0179-26719e525d41e4e479ac7050a9a919fc6797b6268cb7fefb9d8e5763473a30ee:latest
+exit 0 (0.1s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0179-26719e525d41e4e479ac7050a9a919fc6797b6268cb7fefb9d8e5763473a30ee:latest
+Deleted: sha256:2942cf5896acf1a1249ad8c67bf5d4ba45a8a1ac8f3446c6e8a6a60b3c25b6db
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0180-30bb9d9b7749d9d5861ad008e09857f43b0d7e9cf2c46c33516910d909e69681-uid:latest
+exit 0 (0.1s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0180-30bb9d9b7749d9d5861ad008e09857f43b0d7e9cf2c46c33516910d909e69681-uid:latest
+Deleted: sha256:14ca2f289b1c1bbe48133f316564d6b09300d4a05a61bb508ea9fbd916c9c80d
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0180-30bb9d9b7749d9d5861ad008e09857f43b0d7e9cf2c46c33516910d909e69681:latest
+exit 0 (0.1s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0180-30bb9d9b7749d9d5861ad008e09857f43b0d7e9cf2c46c33516910d909e69681:latest
+Deleted: sha256:b9d9e95c53bdcefe7502a811719660b568f468ab44901eaaafdf15144c4a2df2
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0181-84fc92e2ecf43e0cd5f81b9b55fc37ccfacbad3ac2876a19878e03c6eff287f5-uid:latest
+exit 0 (0.1s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0181-84fc92e2ecf43e0cd5f81b9b55fc37ccfacbad3ac2876a19878e03c6eff287f5-uid:latest
+Deleted: sha256:2c511cd58cf19d93c5a8f3087131c95a94f5a94e9543edb0384e86493155ca81
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0181-84fc92e2ecf43e0cd5f81b9b55fc37ccfacbad3ac2876a19878e03c6eff287f5:latest
+exit 0 (0.1s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0181-84fc92e2ecf43e0cd5f81b9b55fc37ccfacbad3ac2876a19878e03c6eff287f5:latest
+Deleted: sha256:de18ccca3044afb8336e0b695c8c0ea88b7a1354a916d6ef8973ffbcc697bbb2
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0182-3f43c17099f6b9fdf750e4a60808b1b3a1f69361cf99eb42fd9223eabaac0996-uid:latest
+exit 0 (0.2s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0182-3f43c17099f6b9fdf750e4a60808b1b3a1f69361cf99eb42fd9223eabaac0996-uid:latest
+Deleted: sha256:53b7beacec6c0b1653c1b092627fe2f4fb70411a08d36962fbdf59dca32bfc82
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0182-3f43c17099f6b9fdf750e4a60808b1b3a1f69361cf99eb42fd9223eabaac0996:latest
+exit 0 (0.2s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0182-3f43c17099f6b9fdf750e4a60808b1b3a1f69361cf99eb42fd9223eabaac0996:latest
+Deleted: sha256:c2e18988df3ca9eef014023544a28e1d99573ff0087315bd61d386986d48c312
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0183-ff74269119b042689b42e21d43a67fe1692b16e9eed5adf60f03b9a072798c4c-uid:latest
+exit 0 (0.2s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0183-ff74269119b042689b42e21d43a67fe1692b16e9eed5adf60f03b9a072798c4c-uid:latest
+Deleted: sha256:d62e7af0ff2010be0c5c728242b5e5898f9fcf69150ac75137bbfa6707bf762d
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0183-ff74269119b042689b42e21d43a67fe1692b16e9eed5adf60f03b9a072798c4c:latest
+exit 0 (0.1s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0183-ff74269119b042689b42e21d43a67fe1692b16e9eed5adf60f03b9a072798c4c:latest
+Deleted: sha256:675cf6c8c5f93992c5156595920337d9ad2a7cc46a51e71e2d18e37d675ec1cf
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0184-f6d6f0db9ed938a0e352cd2089c62e32d9936bca2dba96c0c357b050710ae1d7-uid:latest
+exit 0 (0.2s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0184-f6d6f0db9ed938a0e352cd2089c62e32d9936bca2dba96c0c357b050710ae1d7-uid:latest
+Deleted: sha256:b731a8733d2d0eb22dcf51a687515703ca50759b4275cb645789db757cb7637e
+
+--- stderr
+
+
+$ /usr/bin/docker image rm -f vsc-aibox-v1-05-20261115t113606-0184-f6d6f0db9ed938a0e352cd2089c62e32d9936bca2dba96c0c357b050710ae1d7:latest
+exit 0 (0.1s)
+--- stdout
+Untagged: vsc-aibox-v1-05-20261115t113606-0184-f6d6f0db9ed938a0e352cd2089c62e32d9936bca2dba96c0c357b050710ae1d7:latest
+Deleted: sha256:7a7e082c583ed2f378076e38243f36c766ab8bd5ffa26ba996ee222d806db086
+
+--- stderr
+
+

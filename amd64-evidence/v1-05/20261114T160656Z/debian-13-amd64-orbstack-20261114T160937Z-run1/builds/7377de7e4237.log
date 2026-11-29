@@ -1,0 +1,271 @@
+{
+  "key": "7377de7e4237",
+  "fixture": "baseline",
+  "selection": {
+    "typst": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/node /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0014 --id-label aibox.v1-05.run=20261114t160937-0014 --log-format text
+exit 0 (53.0s)
+--- stdout
+{"outcome":"success","containerId":"ad8fd4ead0bb8ce1eba2440bc047a04e507df3aa9ec1eb881efc41f3d9d142d3","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t160937-0014","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T16:20:01.868Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T16:20:04.773Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/typst:1'...
+[2026-11-14T16:20:04.782Z] Sending as plain HTTP request
+[2026-11-14T16:20:04.885Z] Sending as plain HTTP request
+[2026-11-14T16:20:04.925Z] Files to omit: ''
+[2026-11-14T16:20:04.960Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t160937-jq90mtlu/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794673204766/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t160937-0014-4544d1a63c98ac0d2f872badec59a05b348fb1484065d0d38e1668ab43258d7d --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t160937-jq90mtlu/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794673204766 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0014/.devcontainer
+[2026-11-14T16:20:06.961Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-14T16:20:06.976Z] #1 transferring dockerfile: 3.06kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+#3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+[2026-11-14T16:20:07.056Z] 
+#4 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+
+[2026-11-14T16:20:07.188Z] #6 transferring dev_containers_feature_content_source: 18.51kB done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 38B done
+#7 DONE 0.1s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 101B 0.0s done
+#8 DONE 0.1s
+
+[2026-11-14T16:20:07.362Z] 
+#9 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#9 CACHED
+
+[2026-11-14T16:20:07.363Z] 
+#10 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#10 CACHED
+
+#11 [dev_containers_target_stage 2/4] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#11 CACHED
+
+#12 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#12 CACHED
+
+#13 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#13 CACHED
+
+#14 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#14 CACHED
+
+#15 [dev_containers_target_stage 1/4] RUN mkdir -p /tmp/dev-container-features
+#15 CACHED
+
+#16 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#16 CACHED
+
+#17 [dev_containers_target_stage 4/4] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=typst_0,target=/tmp/build-features-src/typst_0     cp -ar /tmp/build-features-src/typst_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/typst_0  && cd /tmp/dev-container-features/typst_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/typst_0
+
+[2026-11-14T16:20:08.155Z] #17 0.940 ===========================================================================
+#17 0.940 Feature       : typst
+#17 0.940 Description   : Installs typst (aibox catalog ID typst).
+#17 0.940 Id            : localhost:5000/aibox-features/typst
+#17 0.940 Version       : 1.0.0
+#17 0.940 Documentation : https://github.com/typst/typst#installation
+#17 0.940 Options       :
+#17 0.940     VERSION="0.15.0"
+#17 0.940 ===========================================================================
+
+[2026-11-14T16:20:08.874Z] #17 1.665 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie InRelease [140 kB]
+
+[2026-11-14T16:20:09.125Z] #17 1.748 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates InRelease [47.3 kB]
+#17 1.766 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security InRelease [43.4 kB]
+
+[2026-11-14T16:20:09.314Z] #17 2.104 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 Packages [9678 kB]
+
+[2026-11-14T16:20:09.606Z] #17 2.397 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates/main amd64 Packages [720 B]
+
+[2026-11-14T16:20:09.773Z] #17 2.411 Get:6 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 Packages [270 kB]
+
+[2026-11-14T16:20:11.420Z] #17 4.211 Fetched 10.2 MB in 3s (3851 kB/s)
+#17 4.211 Reading package lists...
+[2026-11-14T16:20:13.765Z] 
+
+[2026-11-14T16:20:18.710Z] #17 11.49 Reading package lists...
+[2026-11-14T16:20:19.912Z] 
+
+[2026-11-14T16:20:20.124Z] #17 12.76 Building dependency tree...
+[2026-11-14T16:20:20.383Z] 
+#17 13.17 Reading state information...
+
+[2026-11-14T16:20:21.338Z] #17 14.13 The following additional packages will be installed:
+
+[2026-11-14T16:20:21.453Z] #17 14.13   liblzma5
+#17 14.24 The following NEW packages will be installed:
+
+[2026-11-14T16:20:21.614Z] #17 14.24   xz-utils
+#17 14.25 The following packages will be upgraded:
+#17 14.25   liblzma5
+
+[2026-11-14T16:20:21.757Z] #17 14.55 1 upgraded, 1 newly installed, 0 to remove and 2 not upgraded.
+#17 14.55 Need to get 969 kB of archives.
+#17 14.55 After this operation, 1458 kB of additional disk space will be used.
+#17 14.55 Get:1 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 liblzma5 amd64 5.8.1-1+deb13u2 [310 kB]
+
+[2026-11-14T16:20:21.972Z] #17 14.61 Get:2 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 xz-utils amd64 5.8.1-1+deb13u2 [660 kB]
+[2026-11-14T16:20:21.972Z] 
+
+[2026-11-14T16:20:24.278Z] #17 17.07 Fetched 969 kB in 0s (2529 kB/s)
+
+[2026-11-14T16:20:24.556Z] #17 17.35 (Reading database ... 
+[2026-11-14T16:20:24.764Z] (Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9325 files and directories currently installed.)
+#17 17.36 Preparing to unpack .../liblzma5_5.8.1-1+deb13u2_amd64.deb ...
+#17 17.40 Unpacking liblzma5:amd64 (5.8.1-1+deb13u2) over (5.8.1-1+deb13u1) ...
+
+[2026-11-14T16:20:24.905Z] #17 17.70 Setting up liblzma5:amd64 (5.8.1-1+deb13u2) ...
+
+[2026-11-14T16:20:25.096Z] #17 17.89 Selecting previously unselected package xz-utils.
+
+[2026-11-14T16:20:25.270Z] #17 17.89 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9325 files and directories currently installed.)
+#17 17.90 Preparing to unpack .../xz-utils_5.8.1-1+deb13u2_amd64.deb ...
+#17 17.91 Unpacking xz-utils (5.8.1-1+deb13u2) ...
+
+[2026-11-14T16:20:25.339Z] #17 18.13 Setting up xz-utils (5.8.1-1+deb13u2) ...
+
+[2026-11-14T16:20:25.438Z] #17 18.23 update-alternatives: using /usr/bin/xz to provide /usr/bin/lzma (lzma) in auto mode
+[2026-11-14T16:20:25.440Z] 
+#17 18.23 update-alternatives: warning: skip creation of /usr/share/man/man1/lzma.1.gz because associated file /usr/share/man/man1/xz.1.gz (of link group lzma) doesn't exist
+#17 18.23 update-alternatives: warning: skip creation of /usr/share/man/man1/unlzma.1.gz because associated file /usr/share/man/man1/unxz.1.gz (of link group lzma) doesn't exist
+#17 18.23 update-alternatives: warning: skip creation of /usr/share/man/man1/lzcat.1.gz because associated file /usr/share/man/man1/xzcat.1.gz (of link group lzma) does
+[2026-11-14T16:20:25.687Z] n't exist
+#17 18.23 update-alternatives: warning: skip creation of /usr/share/man/man1/lzmore.1.gz because associated file /usr/share/man/man1/xzmore.1.gz (of link group lzma) doesn't exist
+#17 18.24 update-alternatives: warning: skip creation of /usr/share/man/man1/lzless.1.gz because associated file /usr/share/man/man1/xzless.1.gz (of link group lzma) doesn't exist
+#17 18.24 update-alternatives: warning: skip creation of /usr/share/man/man1/lzdiff.1.gz because associated file /usr/share/man/man1/xzdiff.1.gz (of link group lzma) doesn't exist
+#17 18.24 update-alternatives: warning: skip creation of /usr/share/man/man1/lzcmp.1.gz because associated file /usr/share/man/man1/xzcmp.1.gz (of link group lzma) doesn't exist
+#17 18.24 update-alternatives: warning: skip creation of /usr/share/man/man1/lzgrep.1.gz because associated file /usr/share/man/man1/xzgrep.1.gz (of link group lzma) doesn't exist
+#17 18.25 update-alternatives: warning: skip creation of /usr/share/man/man1/lzegrep.1.gz because associated file /usr/share/man/man1/xzegrep.1.gz (of link group lzma) doesn't exist
+#17 18.25 update-alternatives: warning: skip creation of /usr/share/man/man1/lzfgrep.1.gz because associated file /usr/share/man/man1/xzfgrep.1.gz (of link group lzma) doesn't exist
+#17 18.33 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+
+[2026-11-14T16:20:27.415Z] #17 20.21 aibox-feature typst: installed 0.15.0 for debian-13-amd64
+
+[2026-11-14T16:20:34.055Z] #17 DONE 26.8s
+
+[2026-11-14T16:20:34.212Z] 
+
+[2026-11-14T16:20:34.213Z] #18 exporting to image
+#18 exporting layers
+
+[2026-11-14T16:20:35.034Z] #18 exporting layers 1.0s done
+
+[2026-11-14T16:20:35.143Z] #18 preparing layers for inline cache 0.1s done
+#18 writing image sha256:09fe1c55613507c58076f213388ef24397d4c8a02a01fbe642404631fc71c232 0.0s done
+#18 naming to docker.io/library/vsc-aibox-v1-05-20261114t160937-0014-4544d1a63c98ac0d2f872badec59a05b348fb1484065d0d38e1668ab43258d7d 0.0s done
+
+[2026-11-14T16:20:35.363Z] #18 DONE 1.1s
+
+[2026-11-14T16:20:43.994Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0014,target=/workspaces/aibox-v1-05-20261114t160937-0014 -l aibox.v1-05.run=20261114t160937-0014 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t160937-0014-4544d1a63c98ac0d2f872badec59a05b348fb1484065d0d38e1668ab43258d7d-uid -c echo Container started
+[2026-11-14T16:20:51.079Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/node /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0014 --id-label aibox.v1-05.run=20261114t160937-0014 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 typst --version
+probe 1 sh -c 'command -v "$1"' sh typst
+
+exit 0 (5.3s)
+--- stdout
+@@aibox-v1-05-probe 0 0 dHlwc3QgMC4xNS4wICgzYWU1Mjc3NCk=
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vdHlwc3Q=
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root ad8fd4ead0bb8ce1eba2440bc047a04e507df3aa9ec1eb881efc41f3d9d142d3 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 typst --version
+probe 1 sh -c 'command -v "$1"' sh typst
+
+exit 0 (0.9s)
+--- stdout
+@@aibox-v1-05-probe 0 0 dHlwc3QgMC4xNS4wICgzYWU1Mjc3NCk=
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vdHlwc3Q=
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v ad8fd4ead0bb
+exit 0 (1.5s)
+--- stdout
+ad8fd4ead0bb
+
+--- stderr
+
+

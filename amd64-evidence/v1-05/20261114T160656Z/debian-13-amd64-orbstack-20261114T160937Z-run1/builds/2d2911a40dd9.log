@@ -1,0 +1,23 @@
+{
+  "key": "2d2911a40dd9",
+  "fixture": "baseline",
+  "selection": {
+    "rust/rustc": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/node /tmp/aibox-v1-05-20261114t160937-jq90mtlu/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0037 --id-label aibox.v1-05.run=20261114t160937-0037 --log-format text
+exit -9 (229.6s)
+--- stdout
+
+--- stderr
+[2026-11-14T16:30:43.315Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T16:30:46.606Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/rust/rustc:1'...
+[2026-11-14T16:30:46.612Z] Sending as plain HTTP request
+[2026-11-14T16:30:46.698Z] Sending as plain HTTP request
+[2026-11-14T16:30:46.751Z] Files to omit: ''
+[2026-11-14T16:30:46.795Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t160937-jq90mtlu/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794673846596/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t160937-0037-b397bec1f640d49756b69cd30164e7a7259f0f1c016c5090280d67cffc21a29e --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t160937-jq90mtlu/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794673846596 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t160937-jq90mtlu/aibox-v1-05-20261114t160937-0037/.devcontainer
+
+killed because the run was aborted: the container engine did not answer `/usr/bin/docker info` 3 times in a row (30s limit, every 60s)
+

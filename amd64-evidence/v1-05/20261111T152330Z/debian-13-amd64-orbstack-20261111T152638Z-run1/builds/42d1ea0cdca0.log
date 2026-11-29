@@ -1,0 +1,1160 @@
+{
+  "key": "42d1ea0cdca0",
+  "fixture": "baseline",
+  "selection": {
+    "browser-testing/chromium": {},
+    "node/node": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0060 --id-label aibox.v1-05.run=20261111t152639-0060 --log-format text
+exit 0 (82.8s)
+--- stdout
+{"outcome":"success","containerId":"a2b6f2421832ce97cc2ed9303dcb034d1caf09fdc843cd571a97d43c8df190e0","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261111t152639-0060","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-11T15:50:24.893Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-11T15:50:26.373Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/browser-testing/chromium:1'...
+[2026-11-11T15:50:26.375Z] Sending as plain HTTP request
+[2026-11-11T15:50:26.427Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/node/node:1'...
+[2026-11-11T15:50:26.429Z] Sending as plain HTTP request
+[2026-11-11T15:50:26.470Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/browser-testing/playwright:1'...
+[2026-11-11T15:50:26.471Z] Sending as plain HTTP request
+[2026-11-11T15:50:26.478Z] Sending as plain HTTP request
+[2026-11-11T15:50:26.498Z] Sending as plain HTTP request
+[2026-11-11T15:50:26.507Z] Files to omit: ''
+[2026-11-11T15:50:26.531Z] Sending as plain HTTP request
+[2026-11-11T15:50:26.538Z] Files to omit: ''
+[2026-11-11T15:50:26.547Z] Sending as plain HTTP request
+[2026-11-11T15:50:26.553Z] Files to omit: ''
+[2026-11-11T15:50:26.569Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-4/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794412226367/Dockerfile-with-features -t vsc-aibox-v1-05-20261111t152639-0060-21612383dce8ba3c8a214eca4ef03e97f89e8d4884cc832d782618942f33c268 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-4/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794412226367 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0060/.devcontainer
+[2026-11-11T15:50:27.669Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-11T15:50:27.669Z] #1 transferring dockerfile: 4.18kB 0.0s done
+
+[2026-11-11T15:50:27.670Z] #1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+#3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+[2026-11-11T15:50:27.909Z] 
+#5 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+
+[2026-11-11T15:50:27.910Z] #5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 38B done
+#6 DONE 0.0s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 18.64kB done
+#7 DONE 0.0s
+
+#8 [context dev_containers_feature_content_source] load from client
+#8 transferring dev_containers_feature_content_source: 19.34kB done
+#8 DONE 0.0s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 101B done
+#9 DONE 0.1s
+
+#10 [context dev_containers_feature_content_source] load from client
+#10 transferring dev_containers_feature_content_source: 18.49kB done
+#10 DONE 0.1s
+
+#11 [dev_containers_target_stage 2/6] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#11 CACHED
+
+#12 [dev_containers_target_stage 3/6] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#12 CACHED
+
+#13 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#13 CACHED
+
+#14 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#14 CACHED
+
+#15 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [dev_containers_target_stage 4/6] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=node_0,target=/tmp/build-features-src/node_0     cp -ar /tmp/build-features-src/node_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/node_0  && cd /tmp/dev-container-features/node_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/node_0
+#16 CACHED
+
+#17 [dev_containers_target_stage 1/6] RUN mkdir -p /tmp/dev-container-features
+#17 CACHED
+
+#18 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#18 CACHED
+
+#19 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#19 CACHED
+
+#20 [dev_containers_target_stage 5/6] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=playwright_1,target=/tmp/build-features-src/playwright_1     cp -ar /tmp/build-features-src/playwright_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/playwright_1  && cd /tmp/dev-container-features/playwright_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/playwright_1
+#20 CACHED
+
+#21 [dev_containers_target_stage 6/6] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=chromium_2,target=/tmp/build-features-src/chromium_2     cp -ar /tmp/build-features-src/chromium_2 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/chromium_2  && cd /tmp/dev-container-features/chromium_2  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/chromium_2
+
+[2026-11-11T15:50:28.186Z] #21 0.428 ===========================================================================
+
+[2026-11-11T15:50:28.337Z] #21 0.428 Feature       : chromium
+[2026-11-11T15:50:28.338Z] 
+#21 0.428 Description   : Installs chromium (aibox catalog ID browser-testing/chromium).
+#21 0.428 Id            : localhost:5000/aibox-features/browser-testing/chromium
+#21 0.428 Version       : 1.0.0
+#21 0.428 Documentation : https://playwright.dev/docs/browsers#install-browsers
+#21 0.428 Options       :
+#21 0.428 
+#21 0.428 ===========================================================================
+
+[2026-11-11T15:50:28.657Z] #21 0.900 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie InRelease [140 kB]
+
+[2026-11-11T15:50:28.872Z] #21 0.945 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates InRelease [47.3 kB]
+#21 0.960 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security InRelease [43.4 kB]
+
+[2026-11-11T15:50:28.902Z] #21 1.145 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 Packages [9678 kB]
+
+[2026-11-11T15:50:29.135Z] #21 1.376 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates/main amd64 Packages [720 B]
+
+[2026-11-11T15:50:29.299Z] #21 1.391 Get:6 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 Packages [270 kB]
+
+[2026-11-11T15:50:30.084Z] #21 2.326 Fetched 10.2 MB in 2s (6571 kB/s)
+#21 2.326 Reading package lists...
+[2026-11-11T15:50:30.755Z] 
+
+[2026-11-11T15:50:32.368Z] #21 4.610 Installing dependencies...
+
+[2026-11-11T15:50:32.733Z] #21 4.975 Hit:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie InRelease
+#21 4.975 Hit:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates InRelease
+
+[2026-11-11T15:50:32.894Z] #21 4.985 Hit:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security InRelease
+
+[2026-11-11T15:50:33.114Z] #21 5.357 Reading package lists...
+[2026-11-11T15:50:33.876Z] 
+
+[2026-11-11T15:50:34.016Z] #21 6.258 Reading package lists...
+[2026-11-11T15:50:34.812Z] 
+
+[2026-11-11T15:50:35.001Z] #21 7.093 Building dependency tree...
+[2026-11-11T15:50:35.123Z] 
+#21 7.366 Reading state information...
+
+[2026-11-11T15:50:36.020Z] #21 8.263 The following additional packages will be installed:
+[2026-11-11T15:50:36.023Z] 
+
+[2026-11-11T15:50:36.178Z] #21 8.264   at-spi2-common fontconfig fontconfig-config libasound2-data libavahi-client3
+#21 8.264   libavahi-common-data libavahi-common3 libdatrie1 libdrm-amdgpu1
+#21 8.264   libdrm-common libdrm-intel1 libedit2 libelf1t64 libfontenc1 libfribidi0
+#21 8.264   libgl1 libgl1-mesa-dri libglvnd0 libglx-mesa0 libglx0 libgraphite2-3
+#21 8.265   libharfbuzz0b libice6 libllvm19 libpciaccess0 libpixman-1-0 libpng16-16t64
+#21 8.265   libsensors-config libsensors5 libsm6 libthai-data libthai0 libunwind8
+#21 8.265   libvulkan1 libwayland-server0 libx11-data libx11-xcb1 libxau6 libxaw7
+#21 8.265   libxcb-dri3-0 libxcb-glx0 libxcb-present0 libxcb-randr0 libxcb-render0
+#21 8.265   libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxdmcp6 libxfont2 libxi6
+#21 8.265   libxkbfile1 libxml2 libxmu6 libxpm4 libxrender1 libxshmfence1 libxt6t64
+#21 8.265   libxxf86vm1 libz3-4 mesa-libgallium x11-common x11-xkb-utils
+#21 8.265   xfonts-encodings xfonts-utils xkb-data xserver-common
+#21 8.268 Suggested packages:
+#21 8.270   alsa-utils libasound2-plugins cups-common low-memory-monitor pciutils
+#21 8.270   lm-sensors
+#21 8.270 Recommended packages:
+#21 8.270   fonts-ipafont-mincho fonts-liberation-sans-narrow fonts-tlwg-loma
+#21 8.270   alsa-ucm-conf alsa-topology-conf at-spi2-core dbus libglib2.0-data
+#21 8.270   shared-mime-info xdg-user-dirs mesa-vulkan-drivers | vulkan-icd xfonts-base
+#21 8.270   xauth
+
+[2026-11-11T15:50:36.718Z] #21 8.959 The following NEW packages will be installed:
+
+[2026-11-11T15:50:36.883Z] #21 8.967   at-spi2-common fontconfig fontconfig-config fonts-freefont-ttf
+#21 8.967   fonts-ipafont-gothic fonts-liberation fonts-noto-color-emoji
+#21 8.967   fonts-tlwg-loma-otf fonts-unifont fonts-wqy-zenhei libasound2-data
+#21 8.967   libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64
+#21 8.967   libavahi-client3 libavahi-common-data libavahi-common3 libcairo2 libcups2t64
+#21 8.967   libdatrie1 libdbus-1-3 libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2
+#21 8.967   libedit2 libelf1t64 libfontconfig1 libfontenc1 libfreetype6 libfribidi0
+#21 8.967   libgbm1 libgl1 libgl1-mesa-dri libglib2.0-0t64 libglvnd0 libglx-mesa0
+#21 8.967   libglx0 libgraphite2-3 libharfbuzz0b libice6 libllvm19 libnspr4 libnss3
+#21 8.967   libpango-1.0-0 libpciaccess0 libpixman-1-0 libpng16-16t64 libsensors-config
+#21 8.967   libsensors5 libsm6 libthai-data libthai0 libunwind8 libvulkan1
+#21 8.967   libwayland-server0 libx11-6 libx11-data libx11-xcb1 libxau6 libxaw7
+#21 8.967   libxcb-dri3-0 libxcb-glx0 libxcb-present0 libxcb-randr0 libxcb-render0
+#21 8.967   libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxcb1 libxcomposite1 libxdamage1
+#21 8.967   libxdmcp6 libxext6 libxfixes3 libxfont2 libxi6 libxkbcommon0 libxkbfile1
+#21 8.967   libxml2 libxmu6 libxpm4 libxrandr2 libxrender1 libxshmfence1 libxt6t64
+#21 8.971   libxxf86vm1 libz3-4 mesa-libgallium x11-common x11-xkb-utils
+#21 8.971   xfonts-encodings xfonts-scalable xfonts-utils xkb-data xserver-common xvfb
+
+[2026-11-11T15:50:38.208Z] #21 10.45 0 upgraded, 98 newly installed, 0 to remove and 2 not upgraded.
+#21 10.45 Need to get 95.9 MB of archives.
+#21 10.45 After this operation, 350 MB of additional disk space will be used.
+#21 10.45 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 fonts-ipafont-gothic all 00303-23 [3515 kB]
+
+[2026-11-11T15:50:38.365Z] #21 10.51 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 at-spi2-common all 2.56.2-1+deb13u2 [171 kB]
+#21 10.51 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 libpng16-16t64 amd64 1.6.48-1+deb13u6 [283 kB]
+#21 10.51 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libfreetype6 amd64 2.13.3+dfsg-1+deb13u1 [452 kB]
+#21 10.52 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 fonts-liberation all 1:2.1.5-3 [1475 kB]
+#21 10.53 Get:6 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 fonts-freefont-ttf all 20211204+svn4273-2 [5318 kB]
+#21 10.61 Get:7 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 fontconfig-config amd64 2.15.0-2.3 [318 kB]
+
+[2026-11-11T15:50:38.531Z] #21 10.62 Get:8 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libfontconfig1 amd64 2.15.0-2.3 [392 kB]
+#21 10.62 Get:9 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 fontconfig amd64 2.15.0-2.3 [463 kB]
+#21 10.62 Get:10 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 fonts-noto-color-emoji all 2.051-0+deb13u1 [10.1 MB]
+
+[2026-11-11T15:50:38.532Z] #21 10.77 Get:11 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 fonts-tlwg-loma-otf all 1:0.7.3-1 [147 kB]
+
+[2026-11-11T15:50:38.702Z] #21 10.77 Get:12 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 fonts-unifont all 1:15.1.01-1 [2211 kB]
+[2026-11-11T15:50:38.702Z] 
+#21 10.85 Get:13 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 fonts-wqy-zenhei all 0.9.45-8 [7479 kB]
+#21 10.94 Get:14 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libasound2-data all 1.2.14-1+deb13u1 [21.2 kB]
+#21 10.94 Get:15 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libasound2t64 amd64 1.2.14-1+deb13u1 [381 kB]
+
+[2026-11-11T15:50:38.819Z] #21 10.95 Get:16 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libglib2.0-0t64 amd64 2.84.4-3~deb13u5 [1521 kB]
+#21 10.97 Get:17 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libatk1.0-0t64 amd64 2.56.2-1+deb13u2 [52.0 kB]
+#21 10.98 Get:18 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libdbus-1-3 amd64 1.16.2-2 [178 kB]
+#21 10.98 Get:19 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxau6 amd64 1:1.0.11-1 [20.4 kB]
+#21 10.98 Get:20 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxdmcp6 amd64 1:1.1.5-1 [27.8 kB]
+#21 10.98 Get:21 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxcb1 amd64 1.17.0-2+b1 [144 kB]
+#21 10.98 Get:22 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libx11-data all 2:1.8.12-1 [343 kB]
+#21 10.99 Get:23 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libx11-6 amd64 2:1.8.12-1 [815 kB]
+#21 11.03 Get:24 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxext6 amd64 2:1.3.4-1+b3 [50.4 kB]
+#21 11.06 Get:25 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxi6 amd64 2:1.8.2-1 [78.9 kB]
+
+[2026-11-11T15:50:38.927Z] #21 11.06 Get:26 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libatspi2.0-0t64 amd64 2.56.2-1+deb13u2 [81.1 kB]
+[2026-11-11T15:50:38.928Z] 
+#21 11.07 Get:27 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libatk-bridge2.0-0t64 amd64 2.56.2-1+deb13u2 [68.5 kB]
+#21 11.07 Get:28 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libavahi-common-data amd64 0.8-16 [112 kB]
+#21 11.08 Get:29 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libavahi-common3 amd64 0.8-16 [44.2 kB]
+#21 11.08 Get:30 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libavahi-client3 amd64 0.8-16 [48.4 kB]
+#21 11.09 Get:31 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libpixman-1-0 amd64 0.44.0-3 [248 kB]
+#21 11.09 Get:32 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxcb-render0 amd64 1.17.0-2+b1 [115 kB]
+#21 11.10 Get:33 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxcb-shm0 amd64 1.17.0-2+b1 [105 kB]
+#21 11.11 Get:34 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxrender1 amd64 1:0.9.12-1 [27.9 kB]
+#21 11.11 Get:35 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libcairo2 amd64 1.18.4-1+b1 [538 kB]
+#21 11.13 Get:36 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libcups2t64 amd64 2.4.10-3+deb13u2 [252 kB]
+#21 11.13 Get:37 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libdatrie1 amd64 0.2.13-3+b1 [38.1 kB]
+#21 11.13 Get:38 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libdrm-common all 2.4.124-2 [8288 B]
+#21 11.17 Get:39 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libdrm2 amd64 2.4.124-2 [39.0 kB]
+
+[2026-11-11T15:50:39.039Z] #21 11.18 Get:40 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libdrm-amdgpu1 amd64 2.4.124-2 [22.6 kB]
+#21 11.18 Get:41 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libpciaccess0 amd64 0.17-3+b3 [51.9 kB]
+#21 11.19 Get:42 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libdrm-intel1 amd64 2.4.124-2 [64.1 kB]
+#21 11.19 Get:43 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libedit2 amd64 3.1-20250104-1 [93.8 kB]
+#21 11.19 Get:44 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libelf1t64 amd64 0.192-4 [189 kB]
+#21 11.20 Get:45 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libfontenc1 amd64 1:1.1.8-1+b2 [23.3 kB]
+#21 11.24 Get:46 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libfribidi0 amd64 1.0.16-1 [26.5 kB]
+#21 11.25 Get:47 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libwayland-server0 amd64 1.23.1-3 [34.4 kB]
+#21 11.28 Get:48 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxml2 amd64 2.12.7+dfsg+really2.9.14-2.1+deb13u3 [700 kB]
+
+[2026-11-11T15:50:39.192Z] #21 11.32 Get:49 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libz3-4 amd64 4.13.3-1 [8560 kB]
+#21 11.43 Get:50 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libllvm19 amd64 1:19.1.7-3+b1 [26.0 MB]
+
+[2026-11-11T15:50:39.556Z] #21 11.80 Get:51 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libsensors-config all 1:3.6.2-2 [16.2 kB]
+[2026-11-11T15:50:39.560Z] 
+
+[2026-11-11T15:50:39.560Z] #21 11.80 Get:52 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libsensors5 amd64 1:3.6.2-2 [37.5 kB]
+[2026-11-11T15:50:39.561Z] 
+
+[2026-11-11T15:50:39.720Z] #21 11.80 Get:53 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libx11-xcb1 amd64 2:1.8.12-1 [247 kB]
+#21 11.80 Get:54 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxcb-dri3-0 amd64 1.17.0-2+b1 [107 kB]
+#21 11.80 Get:55 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxcb-present0 amd64 1.17.0-2+b1 [106 kB]
+#21 11.80 Get:56 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxcb-randr0 amd64 1.17.0-2+b1 [117 kB]
+#21 11.80 Get:57 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxcb-sync1 amd64 1.17.0-2+b1 [109 kB]
+#21 11.81 Get:58 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxcb-xfixes0 amd64 1.17.0-2+b1 [109 kB]
+#21 11.81 Get:59 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxshmfence1 amd64 1.3.3-1 [10.9 kB]
+#21 11.81 Get:60 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 mesa-libgallium amd64 25.0.7-2+deb13u1 [9630 kB]
+
+[2026-11-11T15:50:39.749Z] #21 11.99 Get:61 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgbm1 amd64 25.0.7-2+deb13u1 [44.6 kB]
+
+[2026-11-11T15:50:39.858Z] #21 11.99 Get:62 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libglvnd0 amd64 1.7.0-1+b2 [52.0 kB]
+#21 11.99 Get:63 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxcb-glx0 amd64 1.17.0-2+b1 [122 kB]
+#21 11.99 Get:64 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxxf86vm1 amd64 1:1.1.4-1+b4 [19.3 kB]
+#21 12.00 Get:65 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libvulkan1 amd64 1.4.309.0-1 [130 kB]
+#21 12.00 Get:66 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgl1-mesa-dri amd64 25.0.7-2+deb13u1 [46.2 kB]
+#21 12.00 Get:67 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libglx-mesa0 amd64 25.0.7-2+deb13u1 [143 kB]
+#21 12.00 Get:68 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libglx0 amd64 1.7.0-1+b2 [34.9 kB]
+#21 12.00 Get:69 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgl1 amd64 1.7.0-1+b2 [89.5 kB]
+#21 12.01 Get:70 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgraphite2-3 amd64 1.3.14-2+deb13u1 [75.2 kB]
+#21 12.01 Get:71 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libharfbuzz0b amd64 10.2.0-1+deb13u1 [479 kB]
+#21 12.02 Get:72 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 x11-common all 1:7.7+24+deb13u1 [217 kB]
+#21 12.03 Get:73 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libice6 amd64 2:1.1.1-1 [65.4 kB]
+#21 12.03 Get:74 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libnspr4 amd64 2:4.36-1 [110 kB]
+#21 12.04 Get:75 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libnss3 amd64 2:3.110-1+deb13u4 [1394 kB]
+#21 12.06 Get:76 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libthai-data all 0.1.29-2 [168 kB]
+#21 12.07 Get:77 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libthai0 amd64 0.1.29-2+b1 [49.4 kB]
+#21 12.07 Get:78 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libpango-1.0-0 amd64 1.56.3-1 [226 kB]
+#21 12.07 Get:79 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libsm6 amd64 2:1.2.6-1 [37.3 kB]
+#21 12.07 Get:80 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libunwind8 amd64 1.8.1-0.1 [56.3 kB]
+
+[2026-11-11T15:50:39.860Z] #21 12.08 Get:81 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxt6t64 amd64 1:1.2.1-1.2+b2 [188 kB]
+#21 12.08 Get:82 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxmu6 amd64 2:1.1.3-3+b4 [59.0 kB]
+#21 12.08 Get:83 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxpm4 amd64 1:3.5.17-1+deb13u1 [55.9 kB]
+#21 12.08 Get:84 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxaw7 amd64 2:1.0.16-1 [212 kB]
+#21 12.10 Get:85 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxcomposite1 amd64 1:0.4.6-1 [16.3 kB]
+
+[2026-11-11T15:50:40.104Z] #21 12.10 Get:86 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxdamage1 amd64 1:1.1.6-1+b2 [15.5 kB]
+[2026-11-11T15:50:40.105Z] 
+#21 12.11 Get:87 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxfixes3 amd64 1:6.0.0-2+b4 [20.2 kB]
+#21 12.11 Get:88 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxfont2 amd64 1:2.0.6-1+deb13u1 [133 kB]
+#21 12.12 Get:89 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 xkb-data all 2.42-1 [790 kB]
+#21 12.13 Get:90 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxkbcommon0 amd64 1.7.0-2 [113 kB]
+#21 12.14 Get:91 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxkbfile1 amd64 1:1.1.0-1+b4 [76.5 kB]
+#21 12.14 Get:92 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libxrandr2 amd64 2:1.5.4-1+b3 [36.3 kB]
+#21 12.14 Get:93 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 x11-xkb-utils amd64 7.7+9 [159 kB]
+#21 12.14 Get:94 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 xfonts-encodings all 1:1.0.4-2.2 [577 kB]
+#21 12.15 Get:95 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 xfonts-utils amd64 1:7.7+7 [93.3 kB]
+#21 12.15 Get:96 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 xfonts-scalable all 1:1.0.3-1.3 [306 kB]
+#21 12.16 Get:97 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 xserver-common all 2:21.1.16-1.3+deb13u4 [2410 kB]
+#21 12.20 Get:98 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 xvfb amd64 2:21.1.16-1.3+deb13u4 [3199 kB]
+
+[2026-11-11T15:50:40.807Z] #21 13.05 debconf: unable to initialize frontend: Dialog
+
+[2026-11-11T15:50:40.921Z] #21 13.05 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#21 13.05 debconf: falling back to frontend: Readline
+#21 13.16 debconf: unable to initialize frontend: Readline
+#21 13.16 debconf: (This frontend requires a controlling tty.)
+#21 13.16 debconf: falling back to frontend: Teletype
+
+[2026-11-11T15:50:41.170Z] #21 13.26 debconf: unable to initialize frontend: Teletype
+#21 13.26 debconf: (This frontend requires a controlling tty.)
+#21 13.26 debconf: falling back to frontend: Noninteractive
+
+[2026-11-11T15:50:44.663Z] #21 16.90 Preconfiguring packages ...
+
+[2026-11-11T15:50:44.817Z] #21 17.06 Fetched 95.9 MB in 3s (29.9 MB/s)
+
+[2026-11-11T15:50:45.030Z] #21 17.27 Selecting previously unselected package fonts-ipafont-gothic.
+[2026-11-11T15:50:45.031Z] 
+
+[2026-11-11T15:50:45.198Z] #21 17.27 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9328 files and directories currently installed.)
+#21 17.29 Preparing to unpack .../00-fonts-ipafont-gothic_00303-23_all.deb ...
+
+[2026-11-11T15:50:45.209Z] #21 17.45 Unpacking fonts-ipafont-gothic (00303-23) ...
+
+[2026-11-11T15:50:45.708Z] #21 17.95 Selecting previously unselected package at-spi2-common.
+[2026-11-11T15:50:45.712Z] 
+
+[2026-11-11T15:50:45.869Z] #21 17.96 Preparing to unpack .../01-at-spi2-common_2.56.2-1+deb13u2_all.deb ...
+#21 17.96 Unpacking at-spi2-common (2.56.2-1+deb13u2) ...
+
+[2026-11-11T15:50:45.890Z] #21 18.13 Selecting previously unselected package libpng16-16t64:amd64.
+#21 18.13 Preparing to unpack .../02-libpng16-16t64_1.6.48-1+deb13u6_amd64.deb ...
+
+[2026-11-11T15:50:46.049Z] #21 18.14 Unpacking libpng16-16t64:amd64 (1.6.48-1+deb13u6) ...
+
+[2026-11-11T15:50:46.090Z] #21 18.33 Selecting previously unselected package libfreetype6:amd64.
+
+[2026-11-11T15:50:46.251Z] #21 18.34 Preparing to unpack .../03-libfreetype6_2.13.3+dfsg-1+deb13u1_amd64.deb ...
+#21 18.34 Unpacking libfreetype6:amd64 (2.13.3+dfsg-1+deb13u1) ...
+
+[2026-11-11T15:50:46.254Z] #21 18.50 Selecting previously unselected package fonts-liberation.
+
+[2026-11-11T15:50:46.411Z] #21 18.50 Preparing to unpack .../04-fonts-liberation_1%3a2.1.5-3_all.deb ...
+[2026-11-11T15:50:46.412Z] 
+#21 18.50 Unpacking fonts-liberation (1:2.1.5-3) ...
+[2026-11-11T15:50:46.412Z] 
+
+[2026-11-11T15:50:46.468Z] #21 18.71 Selecting previously unselected package fonts-freefont-ttf.
+
+[2026-11-11T15:50:46.668Z] #21 18.71 Preparing to unpack .../05-fonts-freefont-ttf_20211204+svn4273-2_all.deb ...
+[2026-11-11T15:50:46.669Z] 
+#21 18.76 Unpacking fonts-freefont-ttf (20211204+svn4273-2) ...
+
+[2026-11-11T15:50:47.072Z] #21 19.31 Selecting previously unselected package fontconfig-config.
+
+[2026-11-11T15:50:47.252Z] #21 19.32 Preparing to unpack .../06-fontconfig-config_2.15.0-2.3_amd64.deb ...
+#21 19.34 Unpacking fontconfig-config (2.15.0-2.3) ...
+
+[2026-11-11T15:50:47.255Z] #21 19.50 Selecting previously unselected package libfontconfig1:amd64.
+#21 19.50 Preparing to unpack .../07-libfontconfig1_2.15.0-2.3_amd64.deb ...
+
+[2026-11-11T15:50:47.395Z] #21 19.50 Unpacking libfontconfig1:amd64 (2.15.0-2.3) ...
+#21 19.64 Selecting previously unselected package fontconfig.
+
+[2026-11-11T15:50:47.526Z] #21 19.64 Preparing to unpack .../08-fontconfig_2.15.0-2.3_amd64.deb ...
+#21 19.64 Unpacking fontconfig (2.15.0-2.3) ...
+#21 19.77 Selecting previously unselected package fonts-noto-color-emoji.
+
+[2026-11-11T15:50:47.681Z] #21 19.77 Preparing to unpack .../09-fonts-noto-color-emoji_2.051-0+deb13u1_all.deb ...
+#21 19.77 Unpacking fonts-noto-color-emoji (2.051-0+deb13u1) ...
+
+[2026-11-11T15:50:48.125Z] #21 20.37 Selecting previously unselected package fonts-tlwg-loma-otf.
+
+[2026-11-11T15:50:48.285Z] #21 20.37 Preparing to unpack .../10-fonts-tlwg-loma-otf_1%3a0.7.3-1_all.deb ...
+#21 20.38 Unpacking fonts-tlwg-loma-otf (1:0.7.3-1) ...
+
+[2026-11-11T15:50:48.309Z] #21 20.55 Selecting previously unselected package fonts-unifont.
+
+[2026-11-11T15:50:48.507Z] #21 20.60 Preparing to unpack .../11-fonts-unifont_1%3a15.1.01-1_all.deb ...
+
+[2026-11-11T15:50:48.614Z] #21 20.85 Unpacking fonts-unifont (1:15.1.01-1) ...
+
+[2026-11-11T15:50:49.050Z] #21 21.29 Selecting previously unselected package fonts-wqy-zenhei.
+
+[2026-11-11T15:50:49.188Z] #21 21.29 Preparing to unpack .../12-fonts-wqy-zenhei_0.9.45-8_all.deb ...
+#21 21.43 Unpacking fonts-wqy-zenhei (0.9.45-8) ...
+
+[2026-11-11T15:50:49.655Z] #21 21.90 Selecting previously unselected package libasound2-data.
+
+[2026-11-11T15:50:49.790Z] #21 21.90 Preparing to unpack .../13-libasound2-data_1.2.14-1+deb13u1_all.deb ...
+#21 21.90 Unpacking libasound2-data (1.2.14-1+deb13u1) ...
+#21 22.03 Selecting previously unselected package libasound2t64:amd64.
+
+[2026-11-11T15:50:49.947Z] #21 22.03 Preparing to unpack .../14-libasound2t64_1.2.14-1+deb13u1_amd64.deb ...
+#21 22.04 Unpacking libasound2t64:amd64 (1.2.14-1+deb13u1) ...
+
+[2026-11-11T15:50:49.949Z] #21 22.19 Selecting previously unselected package libglib2.0-0t64:amd64.
+
+[2026-11-11T15:50:50.171Z] #21 22.19 Preparing to unpack .../15-libglib2.0-0t64_2.84.4-3~deb13u5_amd64.deb ...
+#21 22.26 Unpacking libglib2.0-0t64:amd64 (2.84.4-3~deb13u5) ...
+
+[2026-11-11T15:50:50.592Z] #21 22.83 Selecting previously unselected package libatk1.0-0t64:amd64.
+
+[2026-11-11T15:50:50.755Z] #21 22.83 Preparing to unpack .../16-libatk1.0-0t64_2.56.2-1+deb13u2_amd64.deb ...
+#21 22.85 Unpacking libatk1.0-0t64:amd64 (2.56.2-1+deb13u2) ...
+
+[2026-11-11T15:50:50.830Z] #21 23.07 Selecting previously unselected package libdbus-1-3:amd64.
+
+[2026-11-11T15:50:50.985Z] #21 23.08 Preparing to unpack .../17-libdbus-1-3_1.16.2-2_amd64.deb ...
+[2026-11-11T15:50:50.988Z] 
+#21 23.08 Unpacking libdbus-1-3:amd64 (1.16.2-2) ...
+
+[2026-11-11T15:50:51.110Z] #21 23.35 Selecting previously unselected package libxau6:amd64.
+
+[2026-11-11T15:50:51.252Z] #21 23.35 Preparing to unpack .../18-libxau6_1%3a1.0.11-1_amd64.deb ...
+#21 23.36 Unpacking libxau6:amd64 (1:1.0.11-1) ...
+#21 23.49 Selecting previously unselected package libxdmcp6:amd64.
+
+[2026-11-11T15:50:51.409Z] #21 23.50 Preparing to unpack .../19-libxdmcp6_1%3a1.1.5-1_amd64.deb ...
+#21 23.50 Unpacking libxdmcp6:amd64 (1:1.1.5-1) ...
+
+[2026-11-11T15:50:51.494Z] #21 23.74 Selecting previously unselected package libxcb1:amd64.
+
+[2026-11-11T15:50:51.656Z] #21 23.74 Preparing to unpack .../20-libxcb1_1.17.0-2+b1_amd64.deb ...
+#21 23.74 Unpacking libxcb1:amd64 (1.17.0-2+b1) ...
+
+[2026-11-11T15:50:52.093Z] #21 24.33 Selecting previously unselected package libx11-data.
+
+[2026-11-11T15:50:52.251Z] #21 24.34 Preparing to unpack .../21-libx11-data_2%3a1.8.12-1_all.deb ...
+#21 24.34 Unpacking libx11-data (2:1.8.12-1) ...
+
+[2026-11-11T15:50:52.571Z] #21 24.81 Selecting previously unselected package libx11-6:amd64.
+#21 24.81 Preparing to unpack .../22-libx11-6_2%3a1.8.12-1_amd64.deb ...
+
+[2026-11-11T15:50:52.724Z] #21 24.82 Unpacking libx11-6:amd64 (2:1.8.12-1) ...
+[2026-11-11T15:50:52.724Z] 
+
+[2026-11-11T15:50:52.756Z] #21 25.00 Selecting previously unselected package libxext6:amd64.
+
+[2026-11-11T15:50:52.915Z] #21 25.00 Preparing to unpack .../23-libxext6_2%3a1.3.4-1+b3_amd64.deb ...
+[2026-11-11T15:50:52.916Z] 
+#21 25.01 Unpacking libxext6:amd64 (2:1.3.4-1+b3) ...
+
+[2026-11-11T15:50:52.941Z] #21 25.18 Selecting previously unselected package libxi6:amd64.
+
+[2026-11-11T15:50:53.096Z] #21 25.19 Preparing to unpack .../24-libxi6_2%3a1.8.2-1_amd64.deb ...
+#21 25.19 Unpacking libxi6:amd64 (2:1.8.2-1) ...
+#21 25.34 Selecting previously unselected package libatspi2.0-0t64:amd64.
+
+[2026-11-11T15:50:53.252Z] #21 25.34 Preparing to unpack .../25-libatspi2.0-0t64_2.56.2-1+deb13u2_amd64.deb ...
+#21 25.34 Unpacking libatspi2.0-0t64:amd64 (2.56.2-1+deb13u2) ...
+
+[2026-11-11T15:50:53.267Z] #21 25.51 Selecting previously unselected package libatk-bridge2.0-0t64:amd64.
+[2026-11-11T15:50:53.268Z] 
+
+[2026-11-11T15:50:53.431Z] #21 25.51 Preparing to unpack .../26-libatk-bridge2.0-0t64_2.56.2-1+deb13u2_amd64.deb ...
+#21 25.52 Unpacking libatk-bridge2.0-0t64:amd64 (2.56.2-1+deb13u2) ...
+
+[2026-11-11T15:50:53.450Z] #21 25.69 Selecting previously unselected package libavahi-common-data:amd64.
+
+[2026-11-11T15:50:53.622Z] #21 25.71 Preparing to unpack .../27-libavahi-common-data_0.8-16_amd64.deb ...
+#21 25.71 Unpacking libavahi-common-data:amd64 (0.8-16) ...
+
+[2026-11-11T15:50:53.662Z] #21 25.90 Selecting previously unselected package libavahi-common3:amd64.
+
+[2026-11-11T15:50:53.825Z] #21 25.91 Preparing to unpack .../28-libavahi-common3_0.8-16_amd64.deb ...
+[2026-11-11T15:50:53.827Z] 
+#21 25.92 Unpacking libavahi-common3:amd64 (0.8-16) ...
+
+[2026-11-11T15:50:53.940Z] #21 26.18 Selecting previously unselected package libavahi-client3:amd64.
+
+[2026-11-11T15:50:54.109Z] #21 26.19 Preparing to unpack .../29-libavahi-client3_0.8-16_amd64.deb ...
+#21 26.20 Unpacking libavahi-client3:amd64 (0.8-16) ...
+
+[2026-11-11T15:50:54.124Z] #21 26.37 Selecting previously unselected package libpixman-1-0:amd64.
+
+[2026-11-11T15:50:54.283Z] #21 26.37 Preparing to unpack .../30-libpixman-1-0_0.44.0-3_amd64.deb ...
+#21 26.37 Unpacking libpixman-1-0:amd64 (0.44.0-3) ...
+
+[2026-11-11T15:50:54.472Z] #21 26.71 Selecting previously unselected package libxcb-render0:amd64.
+
+[2026-11-11T15:50:54.628Z] #21 26.72 Preparing to unpack .../31-libxcb-render0_1.17.0-2+b1_amd64.deb ...
+#21 26.72 Unpacking libxcb-render0:amd64 (1.17.0-2+b1) ...
+
+[2026-11-11T15:50:54.644Z] #21 26.89 Selecting previously unselected package libxcb-shm0:amd64.
+
+[2026-11-11T15:50:54.799Z] #21 26.89 Preparing to unpack .../32-libxcb-shm0_1.17.0-2+b1_amd64.deb ...
+[2026-11-11T15:50:54.800Z] 
+
+[2026-11-11T15:50:54.801Z] #21 26.89 Unpacking libxcb-shm0:amd64 (1.17.0-2+b1) ...
+
+[2026-11-11T15:50:54.802Z] #21 27.04 Selecting previously unselected package libxrender1:amd64.
+
+[2026-11-11T15:50:54.961Z] #21 27.05 Preparing to unpack .../33-libxrender1_1%3a0.9.12-1_amd64.deb ...
+#21 27.05 Unpacking libxrender1:amd64 (1:0.9.12-1) ...
+
+[2026-11-11T15:50:54.980Z] #21 27.22 Selecting previously unselected package libcairo2:amd64.
+[2026-11-11T15:50:54.981Z] 
+
+[2026-11-11T15:50:55.137Z] #21 27.22 Preparing to unpack .../34-libcairo2_1.18.4-1+b1_amd64.deb ...
+#21 27.23 Unpacking libcairo2:amd64 (1.18.4-1+b1) ...
+
+[2026-11-11T15:50:55.232Z] #21 27.47 Selecting previously unselected package libcups2t64:amd64.
+
+[2026-11-11T15:50:55.399Z] #21 27.48 Preparing to unpack .../35-libcups2t64_2.4.10-3+deb13u2_amd64.deb ...
+[2026-11-11T15:50:55.399Z] 
+#21 27.49 Unpacking libcups2t64:amd64 (2.4.10-3+deb13u2) ...
+
+[2026-11-11T15:50:55.477Z] #21 27.72 Selecting previously unselected package libdatrie1:amd64.
+[2026-11-11T15:50:55.479Z] 
+
+[2026-11-11T15:50:55.639Z] #21 27.73 Preparing to unpack .../36-libdatrie1_0.2.13-3+b1_amd64.deb ...
+#21 27.73 Unpacking libdatrie1:amd64 (0.2.13-3+b1) ...
+
+[2026-11-11T15:50:55.721Z] #21 27.96 Selecting previously unselected package libdrm-common.
+
+[2026-11-11T15:50:55.878Z] #21 27.96 Preparing to unpack .../37-libdrm-common_2.4.124-2_all.deb ...
+#21 27.97 Unpacking libdrm-common (2.4.124-2) ...
+
+[2026-11-11T15:50:55.916Z] #21 28.16 Selecting previously unselected package libdrm2:amd64.
+
+[2026-11-11T15:50:56.074Z] #21 28.16 Preparing to unpack .../38-libdrm2_2.4.124-2_amd64.deb ...
+[2026-11-11T15:50:56.075Z] 
+#21 28.17 Unpacking libdrm2:amd64 (2.4.124-2) ...
+
+[2026-11-11T15:50:56.129Z] #21 28.37 Selecting previously unselected package libdrm-amdgpu1:amd64.
+
+[2026-11-11T15:50:56.288Z] #21 28.38 Preparing to unpack .../39-libdrm-amdgpu1_2.4.124-2_amd64.deb ...
+[2026-11-11T15:50:56.289Z] 
+
+[2026-11-11T15:50:56.289Z] #21 28.38 Unpacking libdrm-amdgpu1:amd64 (2.4.124-2) ...
+
+[2026-11-11T15:50:56.298Z] #21 28.54 Selecting previously unselected package libpciaccess0:amd64.
+
+[2026-11-11T15:50:56.453Z] #21 28.54 Preparing to unpack .../40-libpciaccess0_0.17-3+b3_amd64.deb ...
+[2026-11-11T15:50:56.456Z] 
+
+[2026-11-11T15:50:56.456Z] #21 28.55 Unpacking libpciaccess0:amd64 (0.17-3+b3) ...
+
+[2026-11-11T15:50:56.457Z] #21 28.70 Selecting previously unselected package libdrm-intel1:amd64.
+#21 28.70 Preparing to unpack .../41-libdrm-intel1_2.4.124-2_amd64.deb ...
+
+[2026-11-11T15:50:56.616Z] #21 28.71 Unpacking libdrm-intel1:amd64 (2.4.124-2) ...
+[2026-11-11T15:50:56.622Z] 
+
+[2026-11-11T15:50:56.687Z] #21 28.93 Selecting previously unselected package libedit2:amd64.
+
+[2026-11-11T15:50:56.865Z] #21 28.94 Preparing to unpack .../42-libedit2_3.1-20250104-1_amd64.deb ...
+#21 28.96 Unpacking libedit2:amd64 (3.1-20250104-1) ...
+
+[2026-11-11T15:50:56.990Z] #21 29.23 Selecting previously unselected package libelf1t64:amd64.
+
+[2026-11-11T15:50:57.147Z] #21 29.23 Preparing to unpack .../43-libelf1t64_0.192-4_amd64.deb ...
+#21 29.24 Unpacking libelf1t64:amd64 (0.192-4) ...
+
+[2026-11-11T15:50:57.161Z] #21 29.40 Selecting previously unselected package libfontenc1:amd64.
+
+[2026-11-11T15:50:57.292Z] #21 29.40 Preparing to unpack .../44-libfontenc1_1%3a1.1.8-1+b2_amd64.deb ...
+#21 29.41 Unpacking libfontenc1:amd64 (1:1.1.8-1+b2) ...
+#21 29.54 Selecting previously unselected package libfribidi0:amd64.
+
+[2026-11-11T15:50:57.444Z] #21 29.54 Preparing to unpack .../45-libfribidi0_1.0.16-1_amd64.deb ...
+#21 29.54 Unpacking libfribidi0:amd64 (1.0.16-1) ...
+#21 29.69 Selecting previously unselected package libwayland-server0:amd64.
+
+[2026-11-11T15:50:57.602Z] #21 29.69 Preparing to unpack .../46-libwayland-server0_1.23.1-3_amd64.deb ...
+#21 29.69 Unpacking libwayland-server0:amd64 (1.23.1-3) ...
+
+[2026-11-11T15:50:57.643Z] #21 29.89 Selecting previously unselected package libxml2:amd64.
+#21 29.89 Preparing to unpack .../47-libxml2_2.12.7+dfsg+really2.9.14-2.1+deb13u3_amd64.deb ...
+
+[2026-11-11T15:50:57.796Z] #21 29.89 Unpacking libxml2:amd64 (2.12.7+dfsg+really2.9.14-2.1+deb13u3) ...
+[2026-11-11T15:50:57.797Z] 
+
+[2026-11-11T15:50:57.842Z] #21 30.08 Selecting previously unselected package libz3-4:amd64.
+
+[2026-11-11T15:50:57.998Z] #21 30.09 Preparing to unpack .../48-libz3-4_4.13.3-1_amd64.deb ...
+#21 30.09 Unpacking libz3-4:amd64 (4.13.3-1) ...
+
+[2026-11-11T15:50:58.416Z] #21 30.66 Selecting previously unselected package libllvm19:amd64.
+[2026-11-11T15:50:58.418Z] 
+
+[2026-11-11T15:50:58.578Z] #21 30.66 Preparing to unpack .../49-libllvm19_1%3a19.1.7-3+b1_amd64.deb ...
+#21 30.67 Unpacking libllvm19:amd64 (1:19.1.7-3+b1) ...
+
+[2026-11-11T15:50:59.839Z] #21 32.08 Selecting previously unselected package libsensors-config.
+
+[2026-11-11T15:51:00.008Z] #21 32.08 Preparing to unpack .../50-libsensors-config_1%3a3.6.2-2_all.deb ...
+#21 32.10 Unpacking libsensors-config (1:3.6.2-2) ...
+
+[2026-11-11T15:51:00.782Z] #21 33.02 Selecting previously unselected package libsensors5:amd64.
+
+[2026-11-11T15:51:00.924Z] #21 33.03 Preparing to unpack .../51-libsensors5_1%3a3.6.2-2_amd64.deb ...
+#21 33.03 Unpacking libsensors5:amd64 (1:3.6.2-2) ...
+#21 33.17 Selecting previously unselected package libx11-xcb1:amd64.
+
+[2026-11-11T15:51:01.088Z] #21 33.17 Preparing to unpack .../52-libx11-xcb1_2%3a1.8.12-1_amd64.deb ...
+#21 33.18 Unpacking libx11-xcb1:amd64 (2:1.8.12-1) ...
+
+[2026-11-11T15:51:01.091Z] #21 33.33 Selecting previously unselected package libxcb-dri3-0:amd64.
+
+[2026-11-11T15:51:01.234Z] #21 33.34 Preparing to unpack .../53-libxcb-dri3-0_1.17.0-2+b1_amd64.deb ...
+#21 33.34 Unpacking libxcb-dri3-0:amd64 (1.17.0-2+b1) ...
+#21 33.48 Selecting previously unselected package libxcb-present0:amd64.
+
+[2026-11-11T15:51:01.377Z] #21 33.48 Preparing to unpack .../54-libxcb-present0_1.17.0-2+b1_amd64.deb ...
+#21 33.48 Unpacking libxcb-present0:amd64 (1.17.0-2+b1) ...
+#21 33.62 Selecting previously unselected package libxcb-randr0:amd64.
+
+[2026-11-11T15:51:01.538Z] #21 33.62 Preparing to unpack .../55-libxcb-randr0_1.17.0-2+b1_amd64.deb ...
+#21 33.63 Unpacking libxcb-randr0:amd64 (1.17.0-2+b1) ...
+
+[2026-11-11T15:51:01.624Z] #21 33.87 Selecting previously unselected package libxcb-sync1:amd64.
+
+[2026-11-11T15:51:01.765Z] #21 33.87 Preparing to unpack .../56-libxcb-sync1_1.17.0-2+b1_amd64.deb ...
+#21 33.87 Unpacking libxcb-sync1:amd64 (1.17.0-2+b1) ...
+#21 34.01 Selecting previously unselected package libxcb-xfixes0:amd64.
+
+[2026-11-11T15:51:01.903Z] #21 34.01 Preparing to unpack .../57-libxcb-xfixes0_1.17.0-2+b1_amd64.deb ...
+#21 34.01 Unpacking libxcb-xfixes0:amd64 (1.17.0-2+b1) ...
+#21 34.15 Selecting previously unselected package libxshmfence1:amd64.
+
+[2026-11-11T15:51:02.057Z] #21 34.15 Preparing to unpack .../58-libxshmfence1_1.3.3-1_amd64.deb ...
+#21 34.15 Unpacking libxshmfence1:amd64 (1.3.3-1) ...
+
+[2026-11-11T15:51:02.125Z] #21 34.37 Selecting previously unselected package mesa-libgallium:amd64.
+[2026-11-11T15:51:02.125Z] 
+
+[2026-11-11T15:51:02.279Z] #21 34.37 Preparing to unpack .../59-mesa-libgallium_25.0.7-2+deb13u1_amd64.deb ...
+[2026-11-11T15:51:02.280Z] 
+#21 34.37 Unpacking mesa-libgallium:amd64 (25.0.7-2+deb13u1) ...
+
+[2026-11-11T15:51:02.646Z] #21 34.89 Selecting previously unselected package libgbm1:amd64.
+
+[2026-11-11T15:51:02.788Z] #21 34.89 Preparing to unpack .../60-libgbm1_25.0.7-2+deb13u1_amd64.deb ...
+#21 34.90 Unpacking libgbm1:amd64 (25.0.7-2+deb13u1) ...
+#21 35.03 Selecting previously unselected package libglvnd0:amd64.
+
+[2026-11-11T15:51:02.943Z] #21 35.03 Preparing to unpack .../61-libglvnd0_1.7.0-1+b2_amd64.deb ...
+#21 35.04 Unpacking libglvnd0:amd64 (1.7.0-1+b2) ...
+
+[2026-11-11T15:51:02.958Z] #21 35.20 Selecting previously unselected package libxcb-glx0:amd64.
+
+[2026-11-11T15:51:03.118Z] #21 35.20 Preparing to unpack .../62-libxcb-glx0_1.17.0-2+b1_amd64.deb ...
+#21 35.21 Unpacking libxcb-glx0:amd64 (1.17.0-2+b1) ...
+
+[2026-11-11T15:51:03.120Z] #21 35.36 Selecting previously unselected package libxxf86vm1:amd64.
+
+[2026-11-11T15:51:03.279Z] #21 35.37 Preparing to unpack .../63-libxxf86vm1_1%3a1.1.4-1+b4_amd64.deb ...
+#21 35.37 Unpacking libxxf86vm1:amd64 (1:1.1.4-1+b4) ...
+
+[2026-11-11T15:51:03.309Z] #21 35.55 Selecting previously unselected package libvulkan1:amd64.
+
+[2026-11-11T15:51:03.471Z] #21 35.56 Preparing to unpack .../64-libvulkan1_1.4.309.0-1_amd64.deb ...
+[2026-11-11T15:51:03.471Z] 
+#21 35.56 Unpacking libvulkan1:amd64 (1.4.309.0-1) ...
+
+[2026-11-11T15:51:03.484Z] #21 35.73 Selecting previously unselected package libgl1-mesa-dri:amd64.
+
+[2026-11-11T15:51:03.591Z] #21 35.73 Preparing to unpack .../65-libgl1-mesa-dri_25.0.7-2+deb13u1_amd64.deb ...
+[2026-11-11T15:51:03.591Z] 
+#21 35.83 Unpacking libgl1-mesa-dri:amd64 (25.0.7-2+deb13u1) ...
+
+[2026-11-11T15:51:03.791Z] #21 36.03 Selecting previously unselected package libglx-mesa0:amd64.
+
+[2026-11-11T15:51:03.948Z] #21 36.04 Preparing to unpack .../66-libglx-mesa0_25.0.7-2+deb13u1_amd64.deb ...
+#21 36.04 Unpacking libglx-mesa0:amd64 (25.0.7-2+deb13u1) ...
+
+[2026-11-11T15:51:03.950Z] #21 36.19 Selecting previously unselected package libglx0:amd64.
+
+[2026-11-11T15:51:04.109Z] #21 36.20 Preparing to unpack .../67-libglx0_1.7.0-1+b2_amd64.deb ...
+#21 36.20 Unpacking libglx0:amd64 (1.7.0-1+b2) ...
+
+[2026-11-11T15:51:04.120Z] #21 36.36 Selecting previously unselected package libgl1:amd64.
+
+[2026-11-11T15:51:04.277Z] #21 36.37 Preparing to unpack .../68-libgl1_1.7.0-1+b2_amd64.deb ...
+#21 36.37 Unpacking libgl1:amd64 (1.7.0-1+b2) ...
+
+[2026-11-11T15:51:04.288Z] #21 36.53 Selecting previously unselected package libgraphite2-3:amd64.
+
+[2026-11-11T15:51:04.444Z] #21 36.53 Preparing to unpack .../69-libgraphite2-3_1.3.14-2+deb13u1_amd64.deb ...
+[2026-11-11T15:51:04.445Z] 
+#21 36.54 Unpacking libgraphite2-3:amd64 (1.3.14-2+deb13u1) ...
+
+[2026-11-11T15:51:04.469Z] #21 36.71 Selecting previously unselected package libharfbuzz0b:amd64.
+#21 36.71 Preparing to unpack .../70-libharfbuzz0b_10.2.0-1+deb13u1_amd64.deb ...
+
+[2026-11-11T15:51:04.621Z] #21 36.71 Unpacking libharfbuzz0b:amd64 (10.2.0-1+deb13u1) ...
+[2026-11-11T15:51:04.622Z] 
+
+[2026-11-11T15:51:04.651Z] #21 36.89 Selecting previously unselected package x11-common.
+
+[2026-11-11T15:51:04.823Z] #21 36.90 Preparing to unpack .../71-x11-common_1%3a7.7+24+deb13u1_all.deb ...
+#21 36.92 Unpacking x11-common (1:7.7+24+deb13u1) ...
+
+[2026-11-11T15:51:04.853Z] #21 37.10 Selecting previously unselected package libice6:amd64.
+
+[2026-11-11T15:51:05.014Z] #21 37.10 Preparing to unpack .../72-libice6_2%3a1.1.1-1_amd64.deb ...
+#21 37.11 Unpacking libice6:amd64 (2:1.1.1-1) ...
+
+[2026-11-11T15:51:05.104Z] #21 37.35 Selecting previously unselected package libnspr4:amd64.
+
+[2026-11-11T15:51:05.261Z] #21 37.35 Preparing to unpack .../73-libnspr4_2%3a4.36-1_amd64.deb ...
+[2026-11-11T15:51:05.262Z] 
+#21 37.35 Unpacking libnspr4:amd64 (2:4.36-1) ...
+
+[2026-11-11T15:51:05.304Z] #21 37.55 Selecting previously unselected package libnss3:amd64.
+
+[2026-11-11T15:51:05.460Z] #21 37.55 Preparing to unpack .../74-libnss3_2%3a3.110-1+deb13u4_amd64.deb ...
+[2026-11-11T15:51:05.461Z] 
+
+[2026-11-11T15:51:05.469Z] #21 37.55 Unpacking libnss3:amd64 (2:3.110-1+deb13u4) ...
+
+[2026-11-11T15:51:05.580Z] #21 37.82 Selecting previously unselected package libthai-data.
+[2026-11-11T15:51:05.580Z] 
+
+[2026-11-11T15:51:05.748Z] #21 37.83 Preparing to unpack .../75-libthai-data_0.1.29-2_all.deb ...
+[2026-11-11T15:51:05.749Z] 
+
+[2026-11-11T15:51:05.749Z] #21 37.84 Unpacking libthai-data (0.1.29-2) ...
+
+[2026-11-11T15:51:05.877Z] #21 38.12 Selecting previously unselected package libthai0:amd64.
+
+[2026-11-11T15:51:06.035Z] #21 38.12 Preparing to unpack .../76-libthai0_0.1.29-2+b1_amd64.deb ...
+[2026-11-11T15:51:06.035Z] 
+#21 38.13 Unpacking libthai0:amd64 (0.1.29-2+b1) ...
+
+[2026-11-11T15:51:06.157Z] #21 38.40 Selecting previously unselected package libpango-1.0-0:amd64.
+
+[2026-11-11T15:51:06.318Z] #21 38.40 Preparing to unpack .../77-libpango-1.0-0_1.56.3-1_amd64.deb ...
+[2026-11-11T15:51:06.318Z] 
+#21 38.41 Unpacking libpango-1.0-0:amd64 (1.56.3-1) ...
+
+[2026-11-11T15:51:06.367Z] #21 38.61 Selecting previously unselected package libsm6:amd64.
+
+[2026-11-11T15:51:06.524Z] #21 38.61 Preparing to unpack .../78-libsm6_2%3a1.2.6-1_amd64.deb ...
+[2026-11-11T15:51:06.525Z] 
+#21 38.62 Unpacking libsm6:amd64 (2:1.2.6-1) ...
+#21 38.77 Selecting previously unselected package libunwind8:amd64.
+
+[2026-11-11T15:51:06.681Z] #21 38.77 Preparing to unpack .../79-libunwind8_1.8.1-0.1_amd64.deb ...
+#21 38.77 Unpacking libunwind8:amd64 (1.8.1-0.1) ...
+#21 38.92 Selecting previously unselected package libxt6t64:amd64.
+
+[2026-11-11T15:51:06.839Z] #21 38.93 Preparing to unpack .../80-libxt6t64_1%3a1.2.1-1.2+b2_amd64.deb ...
+#21 38.93 Unpacking libxt6t64:amd64 (1:1.2.1-1.2+b2) ...
+
+[2026-11-11T15:51:06.867Z] #21 39.11 Selecting previously unselected package libxmu6:amd64.
+
+[2026-11-11T15:51:07.027Z] #21 39.11 Preparing to unpack .../81-libxmu6_2%3a1.1.3-3+b4_amd64.deb ...
+#21 39.12 Unpacking libxmu6:amd64 (2:1.1.3-3+b4) ...
+
+[2026-11-11T15:51:07.049Z] #21 39.29 Selecting previously unselected package libxpm4:amd64.
+
+[2026-11-11T15:51:07.189Z] #21 39.29 Preparing to unpack .../82-libxpm4_1%3a3.5.17-1+deb13u1_amd64.deb ...
+#21 39.30 Unpacking libxpm4:amd64 (1:3.5.17-1+deb13u1) ...
+#21 39.43 Selecting previously unselected package libxaw7:amd64.
+
+[2026-11-11T15:51:07.364Z] #21 39.44 Preparing to unpack .../83-libxaw7_2%3a1.0.16-1_amd64.deb ...
+[2026-11-11T15:51:07.365Z] 
+
+[2026-11-11T15:51:07.367Z] #21 39.46 Unpacking libxaw7:amd64 (2:1.0.16-1) ...
+#21 39.61 Selecting previously unselected package libxcomposite1:amd64.
+
+[2026-11-11T15:51:07.499Z] #21 39.61 Preparing to unpack .../84-libxcomposite1_1%3a0.4.6-1_amd64.deb ...
+#21 39.61 Unpacking libxcomposite1:amd64 (1:0.4.6-1) ...
+#21 39.74 Selecting previously unselected package libxdamage1:amd64.
+
+[2026-11-11T15:51:07.644Z] #21 39.74 Preparing to unpack .../85-libxdamage1_1%3a1.1.6-1+b2_amd64.deb ...
+#21 39.75 Unpacking libxdamage1:amd64 (1:1.1.6-1+b2) ...
+#21 39.89 Selecting previously unselected package libxfixes3:amd64.
+
+[2026-11-11T15:51:07.785Z] #21 39.89 Preparing to unpack .../86-libxfixes3_1%3a6.0.0-2+b4_amd64.deb ...
+#21 39.89 Unpacking libxfixes3:amd64 (1:6.0.0-2+b4) ...
+#21 40.03 Selecting previously unselected package libxfont2:amd64.
+
+[2026-11-11T15:51:07.937Z] #21 40.03 Preparing to unpack .../87-libxfont2_1%3a2.0.6-1+deb13u1_amd64.deb ...
+[2026-11-11T15:51:07.938Z] 
+
+[2026-11-11T15:51:07.938Z] #21 40.03 Unpacking libxfont2:amd64 (1:2.0.6-1+deb13u1) ...
+#21 40.18 Selecting previously unselected package xkb-data.
+#21 40.18 Preparing to unpack .../88-xkb-data_2.42-1_all.deb ...
+
+[2026-11-11T15:51:08.093Z] #21 40.18 Unpacking xkb-data (2.42-1) ...
+
+[2026-11-11T15:51:08.142Z] #21 40.38 Selecting previously unselected package libxkbcommon0:amd64.
+#21 40.38 Preparing to unpack .../89-libxkbcommon0_1.7.0-2_amd64.deb ...
+
+[2026-11-11T15:51:08.285Z] #21 40.39 Unpacking libxkbcommon0:amd64 (1.7.0-2) ...
+#21 40.53 Selecting previously unselected package libxkbfile1:amd64.
+
+[2026-11-11T15:51:08.285Z] #21 40.53 Preparing to unpack .../90-libxkbfile1_1%3a1.1.0-1+b4_amd64.deb ...
+
+[2026-11-11T15:51:08.429Z] #21 40.53 Unpacking libxkbfile1:amd64 (1:1.1.0-1+b4) ...
+#21 40.67 Selecting previously unselected package libxrandr2:amd64.
+
+[2026-11-11T15:51:08.562Z] #21 40.67 Preparing to unpack .../91-libxrandr2_2%3a1.5.4-1+b3_amd64.deb ...
+#21 40.68 Unpacking libxrandr2:amd64 (2:1.5.4-1+b3) ...
+#21 40.81 Selecting previously unselected package x11-xkb-utils.
+
+[2026-11-11T15:51:08.693Z] #21 40.81 Preparing to unpack .../92-x11-xkb-utils_7.7+9_amd64.deb ...
+#21 40.81 Unpacking x11-xkb-utils (7.7+9) ...
+#21 40.94 Selecting previously unselected package xfonts-encodings.
+#21 40.94 Preparing to unpack .../93-xfonts-encodings_1%3a1.0.4-2.2_all.deb ...
+
+[2026-11-11T15:51:08.846Z] #21 40.94 Unpacking xfonts-encodings (1:1.0.4-2.2) ...
+
+[2026-11-11T15:51:08.850Z] #21 41.09 Selecting previously unselected package xfonts-utils.
+#21 41.09 Preparing to unpack .../94-xfonts-utils_1%3a7.7+7_amd64.deb ...
+
+[2026-11-11T15:51:09.002Z] #21 41.10 Unpacking xfonts-utils (1:7.7+7) ...
+#21 41.25 Selecting previously unselected package xfonts-scalable.
+#21 41.25 Preparing to unpack .../95-xfonts-scalable_1%3a1.0.3-1.3_all.deb ...
+
+[2026-11-11T15:51:09.156Z] #21 41.25 Unpacking xfonts-scalable (1:1.0.3-1.3) ...
+[2026-11-11T15:51:09.158Z] 
+
+[2026-11-11T15:51:09.175Z] #21 41.42 Selecting previously unselected package xserver-common.
+
+[2026-11-11T15:51:09.332Z] #21 41.42 Preparing to unpack .../96-xserver-common_2%3a21.1.16-1.3+deb13u4_all.deb ...
+[2026-11-11T15:51:09.333Z] 
+#21 41.42 Unpacking xserver-common (2:21.1.16-1.3+deb13u4) ...
+
+[2026-11-11T15:51:09.350Z] #21 41.59 Selecting previously unselected package xvfb.
+[2026-11-11T15:51:09.351Z] 
+
+[2026-11-11T15:51:09.508Z] #21 41.59 Preparing to unpack .../97-xvfb_2%3a21.1.16-1.3+deb13u4_amd64.deb ...
+[2026-11-11T15:51:09.508Z] 
+#21 41.60 Unpacking xvfb (2:21.1.16-1.3+deb13u4) ...
+
+[2026-11-11T15:51:09.518Z] #21 41.76 Setting up libgraphite2-3:amd64 (1.3.14-2+deb13u1) ...
+
+[2026-11-11T15:51:09.632Z] #21 41.78 Setting up libpixman-1-0:amd64 (0.44.0-3) ...
+[2026-11-11T15:51:09.632Z] 
+
+[2026-11-11T15:51:09.633Z] #21 41.78 Setting up libwayland-server0:amd64 (1.23.1-3) ...
+[2026-11-11T15:51:09.633Z] 
+
+[2026-11-11T15:51:09.635Z] #21 41.79 Setting up libpciaccess0:amd64 (0.17-3+b3) ...
+#21 41.80 Setting up libxau6:amd64 (1:1.0.11-1) ...
+#21 41.81 Setting up libxdmcp6:amd64 (1:1.1.5-1) ...
+#21 41.82 Setting up libxcb1:amd64 (1.17.0-2+b1) ...
+#21 41.83 Setting up libxcb-xfixes0:amd64 (1.17.0-2+b1) ...
+#21 41.84 Setting up libdatrie1:amd64 (0.2.13-3+b1) ...
+#21 41.85 Setting up fonts-noto-color-emoji (2.051-0+deb13u1) ...
+#21 41.86 Setting up libxcb-render0:amd64 (1.17.0-2+b1) ...
+#21 41.87 Setting up libglvnd0:amd64 (1.7.0-1+b2) ...
+
+[2026-11-11T15:51:09.819Z] #21 41.89 Setting up libxcb-glx0:amd64 (1.17.0-2+b1) ...
+#21 41.90 Setting up libedit2:amd64 (3.1-20250104-1) ...
+#21 41.91 Setting up x11-common (1:7.7+24+deb13u1) ...
+
+[2026-11-11T15:51:10.024Z] #21 42.27 debconf: unable to initialize frontend: Dialog
+#21 42.27 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#21 42.27 debconf: falling back to frontend: Readline
+
+[2026-11-11T15:51:10.158Z] #21 42.33 debconf: unable to initialize frontend: Readline
+[2026-11-11T15:51:10.158Z] 
+
+[2026-11-11T15:51:10.158Z] #21 42.33 debconf: (This frontend requires a controlling tty.)
+[2026-11-11T15:51:10.158Z] 
+
+[2026-11-11T15:51:10.159Z] #21 42.33 debconf: falling back to frontend: Teletype
+[2026-11-11T15:51:10.159Z] 
+
+[2026-11-11T15:51:10.159Z] #21 42.40 debconf: unable to initialize frontend: Teletype
+[2026-11-11T15:51:10.159Z] 
+
+[2026-11-11T15:51:10.159Z] #21 42.40 debconf: (This frontend requires a controlling tty.)
+[2026-11-11T15:51:10.159Z] 
+
+[2026-11-11T15:51:10.310Z] #21 42.40 debconf: falling back to frontend: Noninteractive
+[2026-11-11T15:51:10.310Z] 
+
+[2026-11-11T15:51:10.317Z] #21 42.56 invoke-rc.d: could not determine current runlevel
+
+[2026-11-11T15:51:10.422Z] #21 42.61 invoke-rc.d: policy-rc.d denied execution of start.
+#21 42.62 Setting up libsensors-config (1:3.6.2-2) ...
+#21 42.65 Setting up fonts-freefont-ttf (20211204+svn4273-2) ...
+#21 42.66 Setting up xkb-data (2.42-1) ...
+
+[2026-11-11T15:51:10.528Z] #21 42.68 Setting up libxcb-shm0:amd64 (1.17.0-2+b1) ...
+#21 42.69 Setting up libunwind8:amd64 (1.8.1-0.1) ...
+#21 42.69 Setting up libelf1t64:amd64 (0.192-4) ...
+#21 42.70 Setting up libxcb-present0:amd64 (1.17.0-2+b1) ...
+#21 42.72 Setting up libasound2-data (1.2.14-1+deb13u1) ...
+#21 42.74 Setting up libfontenc1:amd64 (1:1.1.8-1+b2) ...
+#21 42.75 Setting up libz3-4:amd64 (4.13.3-1) ...
+#21 42.77 Setting up libglib2.0-0t64:amd64 (2.84.4-3~deb13u5) ...
+
+[2026-11-11T15:51:10.735Z] #21 42.83 No schema files found: doing nothing.
+#21 42.87 Setting up libasound2t64:amd64 (1.2.14-1+deb13u1) ...
+#21 42.98 Setting up fonts-tlwg-loma-otf (1:0.7.3-1) ...
+
+[2026-11-11T15:51:10.922Z] #21 43.00 Setting up libx11-data (2:1.8.12-1) ...
+#21 43.01 Setting up libnspr4:amd64 (2:4.36-1) ...
+#21 43.02 Setting up libxcb-sync1:amd64 (1.17.0-2+b1) ...
+#21 43.03 Setting up libavahi-common-data:amd64 (0.8-16) ...
+#21 43.04 Setting up libdbus-1-3:amd64 (1.16.2-2) ...
+#21 43.05 Setting up xfonts-encodings (1:1.0.4-2.2) ...
+#21 43.06 Setting up libfribidi0:amd64 (1.0.16-1) ...
+#21 43.17 Setting up libpng16-16t64:amd64 (1.6.48-1+deb13u6) ...
+
+[2026-11-11T15:51:11.024Z] #21 43.17 Setting up libsensors5:amd64 (1:3.6.2-2) ...
+#21 43.18 Setting up libvulkan1:amd64 (1.4.309.0-1) ...
+#21 43.19 Setting up fonts-ipafont-gothic (00303-23) ...
+#21 43.23 update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+#21 43.24 Setting up libxshmfence1:amd64 (1.3.3-1) ...
+#21 43.25 Setting up at-spi2-common (2.56.2-1+deb13u2) ...
+#21 43.26 Setting up libxcb-randr0:amd64 (1.17.0-2+b1) ...
+#21 43.27 Setting up fonts-liberation (1:2.1.5-3) ...
+
+[2026-11-11T15:51:11.142Z] #21 43.27 Setting up libx11-6:amd64 (2:1.8.12-1) ...
+#21 43.28 Setting up libthai-data (0.1.29-2) ...
+#21 43.28 Setting up libxkbfile1:amd64 (1:1.1.0-1+b4) ...
+#21 43.29 Setting up libdrm-common (2.4.124-2) ...
+#21 43.29 Setting up libxcomposite1:amd64 (1:0.4.6-1) ...
+#21 43.30 Setting up libxml2:amd64 (2.12.7+dfsg+really2.9.14-2.1+deb13u3) ...
+#21 43.31 Setting up fonts-unifont (1:15.1.01-1) ...
+#21 43.31 Setting up libxkbcommon0:amd64 (1.7.0-2) ...
+#21 43.32 Setting up libxcb-dri3-0:amd64 (1.17.0-2+b1) ...
+#21 43.33 Setting up libllvm19:amd64 (1:19.1.7-3+b1) ...
+#21 43.34 Setting up libx11-xcb1:amd64 (2:1.8.12-1) ...
+#21 43.34 Setting up libice6:amd64 (2:1.1.1-1) ...
+#21 43.35 Setting up libxdamage1:amd64 (1:1.1.6-1+b2) ...
+#21 43.37 Setting up libatk1.0-0t64:amd64 (2.56.2-1+deb13u2) ...
+#21 43.39 Setting up libxpm4:amd64 (1:3.5.17-1+deb13u1) ...
+
+[2026-11-11T15:51:11.329Z] #21 43.40 Setting up libxrender1:amd64 (1:0.9.12-1) ...
+#21 43.42 Setting up fontconfig-config (2.15.0-2.3) ...
+
+[2026-11-11T15:51:11.439Z] #21 43.68 debconf: unable to initialize frontend: Dialog
+#21 43.68 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#21 43.68 debconf: falling back to frontend: Readline
+
+[2026-11-11T15:51:11.564Z] #21 43.74 debconf: unable to initialize frontend: Readline
+#21 43.74 debconf: (This frontend requires a controlling tty.)
+#21 43.74 debconf: falling back to frontend: Teletype
+#21 43.81 debconf: unable to initialize frontend: Teletype
+#21 43.81 debconf: (This frontend requires a controlling tty.)
+#21 43.81 debconf: falling back to frontend: Noninteractive
+
+[2026-11-11T15:51:11.738Z] #21 43.98 Setting up libavahi-common3:amd64 (0.8-16) ...
+[2026-11-11T15:51:11.738Z] 
+
+[2026-11-11T15:51:11.843Z] #21 43.99 Setting up libxext6:amd64 (2:1.3.4-1+b3) ...
+
+[2026-11-11T15:51:11.844Z] #21 43.99 Setting up libnss3:amd64 (2:3.110-1+deb13u4) ...
+#21 44.00 Setting up libxxf86vm1:amd64 (1:1.1.4-1+b4) ...
+#21 44.01 Setting up libthai0:amd64 (0.1.29-2+b1) ...
+#21 44.03 Setting up libfreetype6:amd64 (2.13.3+dfsg-1+deb13u1) ...
+#21 44.03 Setting up libxfixes3:amd64 (1:6.0.0-2+b4) ...
+#21 44.06 Setting up libxrandr2:amd64 (2:1.5.4-1+b3) ...
+#21 44.07 Setting up libdrm2:amd64 (2.4.124-2) ...
+#21 44.08 Setting up libharfbuzz0b:amd64 (10.2.0-1+deb13u1) ...
+#21 44.09 Setting up libfontconfig1:amd64 (2.15.0-2.3) ...
+
+[2026-11-11T15:51:12.070Z] #21 44.10 Setting up libsm6:amd64 (2:1.2.6-1) ...
+#21 44.11 Setting up libxfont2:amd64 (1:2.0.6-1+deb13u1) ...
+
+[2026-11-11T15:51:12.071Z] #21 44.11 Setting up libavahi-client3:amd64 (0.8-16) ...
+#21 44.12 Setting up libdrm-amdgpu1:amd64 (2.4.124-2) ...
+#21 44.12 Setting up fontconfig (2.15.0-2.3) ...
+#21 44.16 Regenerating fonts cache... 
+[2026-11-11T15:51:14.148Z] done.
+
+[2026-11-11T15:51:14.348Z] #21 46.39 Setting up libxi6:amd64 (2:1.8.2-1) ...
+#21 46.41 Setting up libpango-1.0-0:amd64 (1.56.3-1) ...
+#21 46.43 Setting up libdrm-intel1:amd64 (2.4.124-2) ...
+#21 46.44 Setting up fonts-wqy-zenhei (0.9.45-8) ...
+
+[2026-11-11T15:51:14.358Z] #21 46.60 Setting up xfonts-utils (1:7.7+7) ...
+
+[2026-11-11T15:51:14.593Z] #21 46.65 Setting up libcairo2:amd64 (1.18.4-1+b1) ...
+[2026-11-11T15:51:14.593Z] 
+
+[2026-11-11T15:51:14.593Z] #21 46.66 Setting up libatspi2.0-0t64:amd64 (2.56.2-1+deb13u2) ...
+[2026-11-11T15:51:14.593Z] 
+
+[2026-11-11T15:51:14.593Z] #21 46.66 Setting up libxt6t64:amd64 (1:1.2.1-1.2+b2) ...
+[2026-11-11T15:51:14.593Z] 
+
+[2026-11-11T15:51:14.594Z] #21 46.67 Setting up libcups2t64:amd64 (2.4.10-3+deb13u2) ...
+#21 46.68 Setting up xfonts-scalable (1:1.0.3-1.3) ...
+
+[2026-11-11T15:51:14.759Z] #21 47.00 Setting up libatk-bridge2.0-0t64:amd64 (2.56.2-1+deb13u2) ...
+
+[2026-11-11T15:51:14.898Z] #21 47.01 Setting up mesa-libgallium:amd64 (25.0.7-2+deb13u1) ...
+#21 47.01 Setting up libxmu6:amd64 (2:1.1.3-3+b4) ...
+#21 47.02 Setting up libgbm1:amd64 (25.0.7-2+deb13u1) ...
+#21 47.03 Setting up libgl1-mesa-dri:amd64 (25.0.7-2+deb13u1) ...
+#21 47.14 Setting up libxaw7:amd64 (2:1.0.16-1) ...
+
+[2026-11-11T15:51:15.003Z] #21 47.18 Setting up libglx-mesa0:amd64 (25.0.7-2+deb13u1) ...
+#21 47.19 Setting up libglx0:amd64 (1.7.0-1+b2) ...
+#21 47.20 Setting up x11-xkb-utils (7.7+9) ...
+#21 47.21 Setting up libgl1:amd64 (1.7.0-1+b2) ...
+#21 47.22 Setting up xserver-common (2:21.1.16-1.3+deb13u4) ...
+#21 47.25 Setting up xvfb (2:21.1.16-1.3+deb13u4) ...
+[2026-11-11T15:51:15.165Z] 
+#21 47.26 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+
+[2026-11-11T15:51:15.332Z] #21 47.57 Downloading Chrome for Testing 151.0.7922.34 (playwright chromium v1234) from https://cdn.playwright.dev/builds/cft/151.0.7922.34/linux64/chrome-linux64.zip
+
+[2026-11-11T15:51:18.900Z] #21 51.14 |                                                                                |   0% of 184.3 MiB
+
+[2026-11-11T15:51:20.317Z] #21 52.56 |■■■■■■■■                                                                        |  10% of 184.3 MiB
+
+[2026-11-11T15:51:21.285Z] #21 53.52 |■■■■■■■■■■■■■■■■                                                                |  20% of 184.3 MiB
+
+[2026-11-11T15:51:22.207Z] #21 54.45 |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 184.3 MiB
+
+[2026-11-11T15:51:23.193Z] #21 55.44 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 184.3 MiB
+
+[2026-11-11T15:51:23.800Z] #21 56.04 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 184.3 MiB
+
+[2026-11-11T15:51:24.416Z] #21 56.66 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 184.3 MiB
+
+[2026-11-11T15:51:25.017Z] #21 57.26 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 184.3 MiB
+
+[2026-11-11T15:51:25.481Z] #21 57.72 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 184.3 MiB
+
+[2026-11-11T15:51:26.013Z] #21 58.26 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 184.3 MiB
+
+[2026-11-11T15:51:26.682Z] #21 58.92 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 184.3 MiB
+
+[2026-11-11T15:51:32.497Z] #21 64.74 Chrome for Testing 151.0.7922.34 (playwright chromium v1234) downloaded to /opt/aibox/ms-playwright/chromium-1234
+
+[2026-11-11T15:51:32.648Z] #21 64.74 Downloading FFmpeg (playwright ffmpeg v1011) from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-linux.zip
+
+[2026-11-11T15:51:34.888Z] #21 67.13 |                                                                                |   0% of 2.3 MiB
+
+[2026-11-11T15:51:35.092Z] #21 67.14 |■■■■■■■■                                                                        |  10% of 2.3 MiB
+#21 67.15 |■■■■■■■■■■■■■■■■                                                                |  20% of 2.3 MiB
+#21 67.16 |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.3 MiB
+#21 67.16 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.3 MiB
+#21 67.16 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.3 MiB
+#21 67.17 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.3 MiB
+#21 67.17 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.3 MiB
+#21 67.18 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.3 MiB
+
+[2026-11-11T15:51:35.093Z] #21 67.18 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.3 MiB
+#21 67.18 |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.3 MiB
+
+[2026-11-11T15:51:35.102Z] #21 67.34 FFmpeg (playwright ffmpeg v1011) downloaded to /opt/aibox/ms-playwright/ffmpeg-1011
+
+[2026-11-11T15:51:35.242Z] #21 67.49 aibox-feature browser-testing/chromium: installed version from catalog for debian-13-amd64
+
+[2026-11-11T15:51:36.007Z] #21 DONE 68.2s
+
+[2026-11-11T15:51:36.166Z] 
+#22 exporting to image
+#22 exporting layers
+
+[2026-11-11T15:51:40.351Z] #22 exporting layers 4.3s done
+
+[2026-11-11T15:51:40.540Z] #22 preparing layers for inline cache 0.0s done
+#22 writing image sha256:773d9a51416799a31f5bdacd0071d2514f8689455758174a78960190cb0057bc done
+#22 naming to docker.io/library/vsc-aibox-v1-05-20261111t152639-0060-21612383dce8ba3c8a214eca4ef03e97f89e8d4884cc832d782618942f33c268 done
+#22 DONE 4.4s
+
+[2026-11-11T15:51:43.518Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0060,target=/workspaces/aibox-v1-05-20261111t152639-0060 -l aibox.v1-05.run=20261111t152639-0060 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261111t152639-0060-21612383dce8ba3c8a214eca4ef03e97f89e8d4884cc832d782618942f33c268-uid -c echo Container started
+[2026-11-11T15:51:45.199Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0060 --id-label aibox.v1-05.run=20261111t152639-0060 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 test -d /opt/aibox/ms-playwright/chromium-1234
+probe 1 test -d /opt/aibox/ms-playwright/firefox-1538
+probe 2 test -d /opt/aibox/ms-playwright/webkit-2336
+probe 3 playwright --version
+probe 4 sh -c 'command -v "$1"' sh playwright
+
+exit 0 (4.8s)
+--- stdout
+@@aibox-v1-05-probe 0 0 
+@@aibox-v1-05-probe 1 1 
+@@aibox-v1-05-probe 2 1 
+@@aibox-v1-05-probe 3 0 VmVyc2lvbiAxLjYyLjE=
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9iaW4vcGxheXdyaWdodA==
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root a2b6f2421832ce97cc2ed9303dcb034d1caf09fdc843cd571a97d43c8df190e0 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 test -d /opt/aibox/ms-playwright/chromium-1234
+probe 1 test -d /opt/aibox/ms-playwright/firefox-1538
+probe 2 test -d /opt/aibox/ms-playwright/webkit-2336
+probe 3 playwright --version
+probe 4 sh -c 'command -v "$1"' sh playwright
+
+exit 0 (1.6s)
+--- stdout
+@@aibox-v1-05-probe 0 0 
+@@aibox-v1-05-probe 1 1 
+@@aibox-v1-05-probe 2 1 
+@@aibox-v1-05-probe 3 0 VmVyc2lvbiAxLjYyLjE=
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9iaW4vcGxheXdyaWdodA==
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v a2b6f2421832
+exit 0 (0.5s)
+--- stdout
+a2b6f2421832
+
+--- stderr
+
+

@@ -1,0 +1,368 @@
+{
+  "key": "b7fbccb56a13",
+  "fixture": "baseline",
+  "selection": {
+    "cloud/azure": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0016 --id-label aibox.v1-05.run=20261111t152639-0016 --log-format text
+exit 0 (23.7s)
+--- stdout
+{"outcome":"success","containerId":"df01621c71ea4cec28838061854550b3b4b6bbb463703d899b510bb84a755f89","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261111t152639-0016","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-11T15:33:43.517Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-11T15:33:45.164Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/cloud/azure:1'...
+[2026-11-11T15:33:45.168Z] Sending as plain HTTP request
+[2026-11-11T15:33:45.223Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/python/uv:1'...
+[2026-11-11T15:33:45.224Z] Sending as plain HTTP request
+[2026-11-11T15:33:45.260Z] Sending as plain HTTP request
+[2026-11-11T15:33:45.271Z] Files to omit: ''
+[2026-11-11T15:33:45.290Z] Sending as plain HTTP request
+[2026-11-11T15:33:45.297Z] Files to omit: ''
+[2026-11-11T15:33:45.316Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411225159/Dockerfile-with-features -t vsc-aibox-v1-05-20261111t152639-0016-51e18461fbfc97578e6c358d15e3c0e45a50bfd6b204d4aaef21b71ee8dea8db --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411225159 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0016/.devcontainer
+[2026-11-11T15:33:46.558Z] #0 building with "default" instance using docker driver
+
+#1 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#1 DONE 0.0s
+
+[2026-11-11T15:33:46.559Z] 
+#2 [internal] load build definition from Dockerfile-with-features
+#2 transferring dockerfile: 3.54kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#3 DONE 0.0s
+
+#4 [context dev_containers_feature_content_source] load .dockerignore
+#4 transferring dev_containers_feature_content_source: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 38B done
+#6 DONE 0.0s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 101B done
+
+[2026-11-11T15:33:46.740Z] #7 DONE 0.0s
+
+#8 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#8 CACHED
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 18.16kB done
+#9 DONE 0.0s
+
+#10 [context dev_containers_feature_content_source] load from client
+#10 transferring dev_containers_feature_content_source: 18.49kB done
+#10 DONE 0.0s
+
+#11 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#11 CACHED
+
+#12 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#12 CACHED
+
+#13 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#13 CACHED
+
+#14 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+#14 CACHED
+
+#15 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#15 CACHED
+
+#16 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#16 CACHED
+
+#17 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#17 CACHED
+
+#18 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#18 CACHED
+
+#19 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=uv_0,target=/tmp/build-features-src/uv_0     cp -ar /tmp/build-features-src/uv_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/uv_0  && cd /tmp/dev-container-features/uv_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/uv_0
+#19 CACHED
+
+#20 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=azure_1,target=/tmp/build-features-src/azure_1     cp -ar /tmp/build-features-src/azure_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/azure_1  && cd /tmp/dev-container-features/azure_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/azure_1
+
+[2026-11-11T15:33:47.051Z] #20 0.461 ===========================================================================
+[2026-11-11T15:33:47.053Z] 
+
+[2026-11-11T15:33:47.203Z] #20 0.462 Feature       : azure-cli
+#20 0.462 Description   : Installs azure-cli (aibox catalog ID cloud/azure).
+#20 0.462 Id            : localhost:5000/aibox-features/cloud/azure
+#20 0.462 Version       : 1.0.0
+#20 0.463 Documentation : https://github.com/devcontainers/features/tree/main/src/azure-cli
+#20 0.463 Options       :
+#20 0.463     VERSION="2.91.0"
+#20 0.463 ===========================================================================
+
+[2026-11-11T15:33:47.643Z] #20 1.054 Downloading cpython-3.14.7-linux-x86_64-gnu (download) (34.2MiB)
+
+[2026-11-11T15:33:49.309Z] #20 2.719  Downloaded cpython-3.14.7-linux-x86_64-gnu (download)
+
+[2026-11-11T15:33:50.360Z] #20 3.771 Resolved 150 packages in 647ms
+
+[2026-11-11T15:33:50.553Z] #20 3.964 Downloading pygments (1.2MiB)
+
+[2026-11-11T15:33:50.784Z] #20 4.033 Downloading azure-mgmt-sql (1.2MiB)
+#20 4.034 Downloading cryptography (4.5MiB)
+#20 4.034 Downloading pynacl (1.3MiB)
+#20 4.034 Downloading azure-cli (13.3MiB)
+#20 4.041 Downloading azure-mgmt-compute (1.9MiB)
+#20 4.043 Downloading azure-mgmt-security (1.1MiB)
+#20 4.043 Downloading azure-mgmt-resource (3.4MiB)
+
+[2026-11-11T15:33:51.708Z] #20 5.119  Downloaded pynacl
+
+[2026-11-11T15:33:51.825Z] #20 5.236  Downloaded azure-mgmt-sql
+
+[2026-11-11T15:33:51.969Z] #20 5.285  Downloaded pygments
+#20 5.380  Downloaded azure-mgmt-compute
+
+[2026-11-11T15:33:52.123Z] #20 5.458  Downloaded cryptography
+#20 5.534  Downloaded azure-mgmt-security
+
+[2026-11-11T15:33:52.349Z] #20 5.760  Downloaded azure-mgmt-resource
+
+[2026-11-11T15:33:54.108Z] #20 7.518  Downloaded azure-cli
+
+[2026-11-11T15:33:54.262Z] #20 7.520 Prepared 150 packages in 3.73s
+
+[2026-11-11T15:33:55.733Z] #20 9.142 Installed 150 packages in 1.62s
+
+[2026-11-11T15:33:55.956Z] #20 9.146  + antlr4-python3-runtime==4.13.2
+#20 9.147  + applicationinsights==0.11.10
+#20 9.148  + argcomplete==3.5.3
+#20 9.148  + azure-ai-agents==1.1.0
+#20 9.148  + azure-ai-projects==1.0.0
+#20 9.149  + azure-appconfiguration==1.10.0b1
+#20 9.149  + azure-batch==15.0.0b1
+#20 9.150  + azure-cli==2.91.0
+#20 9.150  + azure-cli-core==2.91.0
+#20 9.150  + azure-cli-telemetry==1.1.0
+#20 9.150  + azure-common==1.1.28
+#20 9.150  + azure-core==1.39.0
+#20 9.150  + azure-cosmos==3.2.0
+#20 9.150  + azure-data-tables==12.4.0
+#20 9.150  + azure-datalake-store==1.0.1
+#20 9.150  + azure-keyvault-administration==4.8.0b2
+#20 9.150  + azure-keyvault-certificates==4.7.0
+#20 9.150  + azure-keyvault-keys==4.12.0b2
+#20 9.150  + azure-keyvault-secrets==4.7.0
+#20 9.150  + azure-keyvault-securitydomain==1.0.0b1
+#20 9.150  + azure-mgmt-advisor==9.0.0
+#20 9.150  + azure-mgmt-apimanagement==4.0.0
+#20 9.150  + azure-mgmt-appconfiguration==6.0.0b2
+#20 9.150  + azure-mgmt-appcontainers==2.0.0
+#20 9.150  + azure-mgmt-applicationinsights==1.0.0
+#20 9.150  + azure-mgmt-authorization==5.0.0b2
+#20 9.150  + azure-mgmt-batch==17.3.0
+#20 9.150  + azure-mgmt-batchai==7.0.0b1
+#20 9.150  + azure-mgmt-billing==6.0.0
+#20 9.150  + azure-mgmt-botservice==2.0.0
+#20 9.150  + azure-mgmt-cdn==12.0.0
+#20 9.150  + azure-mgmt-cognitiveservices==15.0.0b4
+#20 9.150  + azure-mgmt-compute==34.1.0
+#20 9.150  + azure-mgmt-containerinstance==10.2.0b1
+#20 9.150  + azure-mgmt-containerregistry==15.1.0b3
+#20 9.151  + azure-mgmt-containerregistrytasks==1.0.0b1
+#20 9.151  + azure-mgmt-containerservice==41.6.0
+#20 9.152  + azure-mgmt-core==1.6.0
+#20 9.152  + azure-mgmt-cosmosdb==10.0.0
+#20 9.152  + azure-mgmt-datalake-store==1.1.0b1
+#20 9.152  + azure-mgmt-datamigration==10.0.0
+#20 9.152  + azure-mgmt-domainregistration==1.0.0b1
+#20 9.152  + azure-mgmt-eventgrid==10.2.0b2
+#20 9.152  + azure-mgmt-eventhub==12.0.0
+#20 9.153  + azure-mgmt-extendedlocation==1.0.0b2
+#20 9.153  + azure-mgmt-hdinsight==9.1.0b2
+#20 9.153  + azure-mgmt-imagebuilder==1.3.0
+#20 9.153  + azure-mgmt-iotcentral==10.0.0b2
+#20 9.153  + azure-mgmt-iothub==5.0.0b1
+#20 9.153  + azure-mgmt-iothubprovisioningservices==1.1.0
+
+[2026-11-11T15:33:55.957Z] #20 9.153  + azure-mgmt-keyvault==14.0.1
+#20 9.153  + azure-mgmt-loganalytics==13.0.0b4
+#20 9.153  + azure-mgmt-managementgroups==1.0.0
+#20 9.153  + azure-mgmt-maps==2.0.0
+#20 9.153  + azure-mgmt-marketplaceordering==1.1.0
+#20 9.153  + azure-mgmt-media==9.0.0
+#20 9.153  + azure-mgmt-monitor==7.0.0
+#20 9.153  + azure-mgmt-msi==7.1.0
+#20 9.153  + azure-mgmt-mysqlflexibleservers==1.1.0b3
+#20 9.153  + azure-mgmt-netapp==10.1.0
+#20 9.153  + azure-mgmt-policyinsights==1.1.0b4
+#20 9.153  + azure-mgmt-postgresqlflexibleservers==3.0.0b2
+#20 9.154  + azure-mgmt-privatedns==1.0.0
+#20 9.154  + azure-mgmt-rdbms==10.2.0b17
+#20 9.154  + azure-mgmt-recoveryservices==4.2.0
+#20 9.154  + azure-mgmt-recoveryservicesbackup==11.1.0
+#20 9.154  + azure-mgmt-recoveryservicesbackup-passivestamp==1.0.0b1
+#20 9.154  + azure-mgmt-redhatopenshift==3.0.0
+#20 9.154  + azure-mgmt-redis==14.5.0
+#20 9.154  + azure-mgmt-resource==24.0.0
+#20 9.154  + azure-mgmt-resource-deployments==1.0.0b1
+#20 9.154  + azure-mgmt-resource-deploymentscripts==1.0.0b1
+#20 9.154  + azure-mgmt-resource-deploymentstacks==1.0.0
+#20 9.154  + azure-mgmt-resource-templatespecs==1.0.0b1
+#20 9.154  + azure-mgmt-search==9.2.0
+#20 9.154  + azure-mgmt-security==6.0.0
+#20 9.154  + azure-mgmt-servicebus==10.0.0
+#20 9.154  + azure-mgmt-servicefabric==2.1.0
+#20 9.154  + azure-mgmt-servicefabricmanagedclusters==2.1.0b3
+#20 9.154  + azure-mgmt-servicelinker==1.2.0b3
+#20 9.154  + azure-mgmt-signalr==2.0.0b2
+#20 9.154  + azure-mgmt-sql==4.0.0b22
+#20 9.154  + azure-mgmt-sqlvirtualmachine==1.0.0b5
+#20 9.154  + azure-mgmt-storage==25.0.0
+#20 9.154  + azure-mgmt-synapse==2.1.0b5
+#20 9.154  + azure-mgmt-trafficmanager==1.0.0
+#20 9.154  + azure-mgmt-web==11.0.0
+#20 9.154  + azure-monitor-query==1.2.0
+#20 9.154  + azure-storage-blob==12.29.0b1
+#20 9.154  + azure-storage-common==1.4.2
+#20 9.155  + azure-storage-file-datalake==12.24.0b1
+#20 9.155  + azure-storage-file-share==12.25.0b1
+#20 9.155  + azure-storage-queue==12.16.0b1
+#20 9.155  + azure-synapse-accesscontrol==0.5.0
+#20 9.155  + azure-synapse-artifacts==0.22.0
+#20 9.155  + azure-synapse-managedprivateendpoints==0.4.0
+#20 9.155  + azure-synapse-spark==0.7.0
+#20 9.155  + bcrypt==5.0.0
+#20 9.155  + certifi==2026.10.23
+#20 9.155  + cffi==2.1.1
+#20 9.156  + chardet==5.2.0
+#20 9.156  + charset-normalizer==3.5.2
+#20 9.156  + colorama==0.4.6
+#20 9.156  + cryptography==50.0.2
+#20 9.156  + decorator==5.3.1
+#20 9.156  + deprecated==3.0.0
+#20 9.156  + distro==1.9.0
+#20 9.156  + fabric==3.2.3
+#20 9.156  + humanfriendly==10.0
+#20 9.156  + idna==3.20
+#20 9.156  + invoke==2.2.1
+#20 9.156  + isodate==0.7.2
+#20 9.156  + javaproperties==0.5.2
+#20 9.156  + jmespath==1.1.0
+#20 9.156  + jsondiff==2.0.0
+#20 9.156  + knack==0.14.0
+#20 9.156  + microsoft-security-utilities-secret-masker==1.0.0b4
+#20 9.156  + msal==1.39.0
+#20 9.156  + msal-extensions==1.3.1
+#20 9.156  + msrest==0.7.1
+#20 9.156  + oauthlib==4.0.0
+#20 9.156  + packaging==26.3
+#20 9.156  + paramiko==5.1.0
+#20 9.156  + pkginfo==2.0
+#20 9.156  + portalocker==2.10.1
+#20 9.156  + psutil==7.2.2
+#20 9.156  + py-deviceid==0.1.1
+#20 9.156  + pycomposefile==0.0.34
+#20 9.156  + pycparser==3.12
+#20 9.156  + pygithub==1.59.1
+#20 9.156  + pygments==2.21.0
+#20 9.156  + pyjwt==2.15.1
+#20 9.156  + pynacl==1.6.2
+#20 9.156  + pyopenssl==26.4.0
+#20 9.156  + pysocks==1.7.1
+#20 9.156  + python-dateutil==3.0.0
+#20 9.156  + pyyaml==6.0.3
+#20 9.156  + requests==2.34.2
+#20 9.156  + requests-oauthlib==2.0.0
+#20 9.156  + scp==0.13.6
+#20 9.156  + semver==3.1.0
+#20 9.156  + six==1.17.0
+#20 9.156  + sshtunnel==0.1.5
+#20 9.156  + tabulate==0.10.0
+#20 9.156  + typing-extensions==4.16.0
+#20 9.156  + tzdata==2026.6
+#20 9.156  + urllib3==2.8.0
+#20 9.156  + websocket-client==1.8.0
+#20 9.156  + wrapt==2.5.2
+#20 9.156  + xmltodict==0.15.1
+#20 9.175 Installed 4 executables: az, az.bat, az.completion.sh, azps.ps1
+#20 9.216 aibox-feature cloud/azure: installed 2.91.0 for debian-13-amd64
+
+[2026-11-11T15:33:56.763Z] #20 DONE 10.2s
+
+[2026-11-11T15:33:56.923Z] 
+#21 exporting to image
+#21 exporting layers
+
+[2026-11-11T15:34:00.961Z] #21 exporting layers 4.2s done
+
+[2026-11-11T15:34:01.048Z] #21 preparing layers for inline cache done
+#21 writing image sha256:ff6c972fc4d92182d06e9f2c7c0bd83320882fcb4e2400e69d22f0ea3f15613b done
+#21 naming to docker.io/library/vsc-aibox-v1-05-20261111t152639-0016-51e18461fbfc97578e6c358d15e3c0e45a50bfd6b204d4aaef21b71ee8dea8db done
+#21 DONE 4.2s
+
+[2026-11-11T15:34:04.041Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0016,target=/workspaces/aibox-v1-05-20261111t152639-0016 -l aibox.v1-05.run=20261111t152639-0016 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261111t152639-0016-51e18461fbfc97578e6c358d15e3c0e45a50bfd6b204d4aaef21b71ee8dea8db-uid -c echo Container started
+[2026-11-11T15:34:05.075Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0016 --id-label aibox.v1-05.run=20261111t152639-0016 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 az --version
+probe 1 sh -c 'command -v "$1"' sh az
+probe 2 uv --version
+probe 3 sh -c 'command -v "$1"' sh uv
+probe 4 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (10.4s)
+--- stdout
+@@aibox-v1-05-probe 0 0 V0FSTklORzogWW91IGhhdmUgMiB1cGRhdGUocykgYXZhaWxhYmxlLiBDb25zaWRlciB1cGRhdGluZyB5b3VyIENMSSBpbnN0YWxsYXRpb24gd2l0aCAnYXogdXBncmFkZScKYXp1cmUtY2xpICAgICAgICAgICAgICAgICAgICAgICAgIDIuOTEuMCAqCgpjb3JlICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMi45MS4wICoKdGVsZW1ldHJ5ICAgICAgICAgICAgICAgICAgICAgICAgICAxLjEuMAoKRGVwZW5kZW5jaWVzOgptc2FsICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMS4zOS4wCmF6dXJlLW1nbXQtcmVzb3VyY2UgICAgICAgICAgICAgICAyNC4wLjAKClB5dGhvbiBsb2NhdGlvbiAnL29wdC9haWJveC91di90b29scy9henVyZS1jbGkvYmluL3B5dGhvbicKQ29uZmlnIGRpcmVjdG9yeSAnL2hvbWUvYWlib3gvLmF6dXJlJwpFeHRlbnNpb25zIGRpcmVjdG9yeSAnL2hvbWUvYWlib3gvLmF6dXJlL2NsaWV4dGVuc2lvbnMnCgpQeXRob24gKExpbnV4KSAzLjE0LjcgKG1haW4sIEF1ZyAxNCAyMDI2LCAxNTozNToyOCkgW0NsYW5nIDIyLjEuMyBdCgpMZWdhbCBkb2NzIGFuZCBpbmZvcm1hdGlvbjogYWthLm1zL0F6dXJlQ2xpTGVnYWw=
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vYXo=
+@@aibox-v1-05-probe 2 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root df01621c71ea4cec28838061854550b3b4b6bbb463703d899b510bb84a755f89 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 az --version
+probe 1 sh -c 'command -v "$1"' sh az
+probe 2 uv --version
+probe 3 sh -c 'command -v "$1"' sh uv
+probe 4 sh -c 'command -v "$1"' sh uvx
+
+exit 0 (8.2s)
+--- stdout
+@@aibox-v1-05-probe 0 0 V0FSTklORzogWW91IGhhdmUgMiB1cGRhdGUocykgYXZhaWxhYmxlLiBDb25zaWRlciB1cGRhdGluZyB5b3VyIENMSSBpbnN0YWxsYXRpb24gd2l0aCAnYXogdXBncmFkZScKYXp1cmUtY2xpICAgICAgICAgICAgICAgICAgICAgICAgIDIuOTEuMCAqCgpjb3JlICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMi45MS4wICoKdGVsZW1ldHJ5ICAgICAgICAgICAgICAgICAgICAgICAgICAxLjEuMAoKRGVwZW5kZW5jaWVzOgptc2FsICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMS4zOS4wCmF6dXJlLW1nbXQtcmVzb3VyY2UgICAgICAgICAgICAgICAyNC4wLjAKClB5dGhvbiBsb2NhdGlvbiAnL29wdC9haWJveC91di90b29scy9henVyZS1jbGkvYmluL3B5dGhvbicKQ29uZmlnIGRpcmVjdG9yeSAnL2hvbWUvYWlib3gvLmF6dXJlJwpFeHRlbnNpb25zIGRpcmVjdG9yeSAnL2hvbWUvYWlib3gvLmF6dXJlL2NsaWV4dGVuc2lvbnMnCgpQeXRob24gKExpbnV4KSAzLjE0LjcgKG1haW4sIEF1ZyAxNCAyMDI2LCAxNTozNToyOCkgW0NsYW5nIDIyLjEuMyBdCgpMZWdhbCBkb2NzIGFuZCBpbmZvcm1hdGlvbjogYWthLm1zL0F6dXJlQ2xpTGVnYWw=
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vYXo=
+@@aibox-v1-05-probe 2 0 dXYgMC4xMi41ICh4ODZfNjQtdW5rbm93bi1saW51eC1nbnUp
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vdXY=
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9iaW4vdXZ4
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v df01621c71ea
+exit 0 (1.3s)
+--- stdout
+df01621c71ea
+
+--- stderr
+
+

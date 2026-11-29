@@ -1,0 +1,473 @@
+{
+  "key": "e0656da0a38b",
+  "fixture": "baseline",
+  "selection": {
+    "git-ui/gh": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0067 --id-label aibox.v1-05.run=20261114t170944-0067 --log-format text
+exit 0 (36.7s)
+--- stdout
+{"outcome":"success","containerId":"ed6948b06822c66018b9ea9dff874d750459e9c9075a631c21c7c7672c1fa12e","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261114t170944-0067","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-14T17:38:56.974Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-14T17:38:58.290Z] Resolving Feature dependencies for 'ghcr.io/devcontainers/features/github-cli@sha256:bd7ab48a832228f633239277552c30b353867fef2e5b037e064b4e64f0b843f2'...
+[2026-11-14T17:38:59.349Z] Soft-dependency 'ghcr.io/devcontainers/features/git' is not required.  Removing from installation order...
+[2026-11-14T17:38:59.350Z] Soft-dependency 'ghcr.io/devcontainers/features/common-utils' is not required.  Removing from installation order...
+[2026-11-14T17:38:59.744Z] Files to omit: ''
+[2026-11-14T17:38:59.775Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794677938287/Dockerfile-with-features -t vsc-aibox-v1-05-20261114t170944-0067-f4416da40ca9d2e5adbb16f3d4f66ee518b61841d6dffe1d06164b2077f96850 --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/worker-1/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794677938287 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0067/.devcontainer
+[2026-11-14T17:39:00.858Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+#1 transferring dockerfile: 3.62kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+#3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 20.57kB done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 38B done
+
+[2026-11-14T17:39:01.034Z] #7 DONE 0.0s
+
+[2026-11-14T17:39:01.036Z] 
+#8 [context dev_containers_feature_content_source] load from client
+
+[2026-11-14T17:39:01.036Z] #8 transferring dev_containers_feature_content_source: 101B done
+#8 DONE 0.0s
+
+#9 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#9 CACHED
+
+#10 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#10 CACHED
+
+#11 [dev_containers_target_stage 1/4] RUN mkdir -p /tmp/dev-container-features
+#11 CACHED
+
+#12 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#12 CACHED
+
+#13 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#13 CACHED
+
+#14 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#14 CACHED
+
+#15 [dev_containers_target_stage 2/4] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#15 CACHED
+
+#16 [dev_containers_target_stage 3/4] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#16 CACHED
+
+#17 [dev_containers_target_stage 4/4] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=github-cli_0,target=/tmp/build-features-src/github-cli_0     cp -ar /tmp/build-features-src/github-cli_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/github-cli_0  && cd /tmp/dev-container-features/github-cli_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/github-cli_0
+
+[2026-11-14T17:39:01.562Z] #17 0.677 ===========================================================================
+#17 0.677 Feature       : GitHub CLI
+
+[2026-11-14T17:39:01.714Z] #17 0.678 Description   : Installs the GitHub CLI. Auto-detects latest version and installs needed dependencies.
+[2026-11-14T17:39:01.715Z] 
+#17 0.678 Id            : ghcr.io/devcontainers/features/github-cli
+#17 0.678 Version       : 1.1.3
+#17 0.678 Documentation : https://github.com/devcontainers/features/tree/main/src/github-cli
+#17 0.678 Options       :
+#17 0.678     VERSION="2.103.3"
+#17 0.678     INSTALLDIRECTLYFROMGITHUBRELEASE="true"
+#17 0.678     EXTENSIONS=""
+#17 0.678 ===========================================================================
+
+[2026-11-14T17:39:01.817Z] #17 0.930 find: 
+[2026-11-14T17:39:01.977Z] '/var/lib/apt/lists/*': No such file or directory
+
+[2026-11-14T17:39:01.978Z] #17 0.941 Running apt-get update...
+
+[2026-11-14T17:39:02.160Z] #17 1.274 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie InRelease [140 kB]
+
+[2026-11-14T17:39:02.388Z] #17 1.338 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates InRelease [47.3 kB]
+#17 1.352 Get:3 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security InRelease [43.4 kB]
+
+[2026-11-14T17:39:02.484Z] #17 1.597 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 Packages [9678 kB]
+
+[2026-11-14T17:39:02.786Z] #17 1.899 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie-updates/main amd64 Packages [720 B]
+[2026-11-14T17:39:02.788Z] 
+
+[2026-11-14T17:39:02.952Z] #17 1.917 Get:6 http://snapshot.debian.org/archive/debian-security/20261028T000000Z trixie-security/main amd64 Packages [270 kB]
+
+[2026-11-14T17:39:04.281Z] #17 3.394 Fetched 10.2 MB in 2s (4621 kB/s)
+#17 3.394 Reading package lists...
+[2026-11-14T17:39:05.490Z] 
+
+[2026-11-14T17:39:05.609Z] #17 4.725 Reading package lists...
+[2026-11-14T17:39:06.338Z] 
+
+[2026-11-14T17:39:06.516Z] #17 5.484 Building dependency tree...
+#17 5.632 Reading state information...
+[2026-11-14T17:39:06.670Z] 
+
+[2026-11-14T17:39:07.041Z] #17 6.157 curl is already the newest version (8.14.1-2+deb13u7).
+#17 6.157 ca-certificates is already the newest version (20250419+deb13u1).
+#17 6.157 The following additional packages will be installed:
+
+[2026-11-14T17:39:07.170Z] #17 6.157   adduser gnupg gnupg-l10n gpg gpg-agent gpgconf gpgsm libassuan9 libgcrypt20
+#17 6.158   libgpg-error0 libksba8 libnpth0t64 libreadline8t64 pinentry-curses
+#17 6.158   readline-common
+#17 6.160 Suggested packages:
+#17 6.160   liblocale-gettext-perl cron quota dbus-user-session libpam-systemd
+#17 6.160   pinentry-gnome3 tor gpg-wks-server parcimonie xloadimage scdaemon tpm2daemon
+#17 6.160   rng-tools pinentry-doc readline-doc
+#17 6.160 Recommended packages:
+#17 6.160   gnupg-utils gpg-wks-client gpgv libgpg-error-l10n
+#17 6.285 The following NEW packages will be installed:
+#17 6.285   adduser apt-transport-https dirmngr gnupg gnupg-l10n gnupg2 gpg gpg-agent
+
+[2026-11-14T17:39:07.323Z] #17 6.286   gpgconf gpgsm libassuan9 libgcrypt20 libgpg-error0 libksba8 libnpth0t64
+#17 6.287   libreadline8t64 pinentry-curses readline-common
+
+[2026-11-14T17:39:07.512Z] #17 6.628 0 upgraded, 18 newly installed, 0 to remove and 3 not upgraded.
+#17 6.628 Need to get 4578 kB of archives.
+#17 6.628 After this operation, 14.3 MB of additional disk space will be used.
+#17 6.628 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 adduser all 3.152 [191 kB]
+
+[2026-11-14T17:39:07.627Z] #17 6.643 Get:2 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 readline-common all 8.2-6 [69.4 kB]
+#17 6.657 Get:3 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 apt-transport-https all 3.0.3 [38.6 kB]
+#17 6.659 Get:4 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgpg-error0 amd64 1.51-4 [82.1 kB]
+#17 6.665 Get:5 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libassuan9 amd64 3.0.2-2 [61.5 kB]
+#17 6.676 Get:6 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libgcrypt20 amd64 1.11.0-7+deb13u1 [843 kB]
+#17 6.698 Get:7 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libreadline8t64 amd64 8.2-6 [169 kB]
+#17 6.703 Get:8 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gpgconf amd64 2.4.7-21+deb13u1+b5 [129 kB]
+#17 6.711 Get:9 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libksba8 amd64 1.6.7-2+b1 [136 kB]
+#17 6.711 Get:10 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 libnpth0t64 amd64 1.8-3 [23.2 kB]
+#17 6.714 Get:11 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 dirmngr amd64 2.4.7-21+deb13u1+b5 [384 kB]
+#17 6.720 Get:12 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gnupg-l10n all 2.4.7-21+deb13u1 [749 kB]
+#17 6.743 Get:13 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gpg amd64 2.4.7-21+deb13u1+b5 [636 kB]
+
+[2026-11-14T17:39:07.814Z] #17 6.755 Get:14 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 pinentry-curses amd64 1.3.1-2 [86.4 kB]
+[2026-11-14T17:39:07.815Z] 
+#17 6.756 Get:15 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gpg-agent amd64 2.4.7-21+deb13u1+b5 [271 kB]
+#17 6.764 Get:16 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gpgsm amd64 2.4.7-21+deb13u1+b5 [276 kB]
+#17 6.769 Get:17 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gnupg all 2.4.7-21+deb13u1 [417 kB]
+#17 6.778 Get:18 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 gnupg2 all 2.4.7-21+deb13u1 [16.3 kB]
+
+[2026-11-14T17:39:08.874Z] #17 7.990 Fetched 4578 kB in 0s (10.0 MB/s)
+
+[2026-11-14T17:39:08.974Z] #17 8.084 Selecting previously unselected package adduser.
+#17 8.084 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+[2026-11-14T17:39:09.177Z] (Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9325 files and directories currently installed.)
+#17 8.097 Preparing to unpack .../archives/adduser_3.152_all.deb ...
+#17 8.153 Unpacking adduser (3.152) ...
+#17 8.294 Setting up adduser (3.152) ...
+
+[2026-11-14T17:39:09.319Z] #17 8.434 Selecting previously unselected package readline-common.
+#17 8.434 (Reading database ... 
+[2026-11-14T17:39:09.495Z] (Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9409 files and directories currently installed.)
+#17 8.450 Preparing to unpack .../00-readline-common_8.2-6_all.deb ...
+#17 8.464 Unpacking readline-common (8.2-6) ...
+#17 8.611 Selecting previously unselected package apt-transport-https.
+#17 8.611 Preparing to unpack .../01-apt-transport-https_3.0.3_all.deb ...
+
+[2026-11-14T17:39:09.637Z] #17 8.613 Unpacking apt-transport-https (3.0.3) ...
+#17 8.752 Selecting previously unselected package libgpg-error0:amd64.
+
+[2026-11-14T17:39:09.800Z] #17 8.754 Preparing to unpack .../02-libgpg-error0_1.51-4_amd64.deb ...
+#17 8.764 Unpacking libgpg-error0:amd64 (1.51-4) ...
+
+[2026-11-14T17:39:09.861Z] #17 8.976 Selecting previously unselected package libassuan9:amd64.
+
+[2026-11-14T17:39:10.020Z] #17 8.980 Preparing to unpack .../03-libassuan9_3.0.2-2_amd64.deb ...
+#17 8.985 Unpacking libassuan9:amd64 (3.0.2-2) ...
+
+[2026-11-14T17:39:10.126Z] #17 9.241 Selecting previously unselected package libgcrypt20:amd64.
+
+[2026-11-14T17:39:10.289Z] #17 9.245 Preparing to unpack .../04-libgcrypt20_1.11.0-7+deb13u1_amd64.deb ...
+#17 9.254 Unpacking libgcrypt20:amd64 (1.11.0-7+deb13u1) ...
+
+[2026-11-14T17:39:10.357Z] #17 9.472 Selecting previously unselected package libreadline8t64:amd64.
+
+[2026-11-14T17:39:10.475Z] #17 9.476 Preparing to unpack .../05-libreadline8t64_8.2-6_amd64.deb ...
+#17 9.551 Adding 'diversion of /lib/x86_64-linux-gnu/libhistory.so.8 to /lib/x86_64-linux-gnu/libhistory.so.8.usr-is-merged by libreadline8t64'
+#17 9.590 Adding 'diversion of /lib/x86_64-linux-gnu/libhistory.so.8.2 to /lib/x86_64-linux-gnu/libhistory.so.8.2.usr-is-merged by libreadline8t64'
+
+[2026-11-14T17:39:10.591Z] #17 9.625 Adding 'diversion of /lib/x86_64-linux-gnu/libreadline.so.8 to /lib/x86_64-linux-gnu/libreadline.so.8.usr-is-merged by libreadline8t64'
+#17 9.682 Adding 'diversion of /lib/x86_64-linux-gnu/libreadline.so.8.2 to /lib/x86_64-linux-gnu/libreadline.so.8.2.usr-is-merged by libreadline8t64'
+#17 9.707 Unpacking libreadline8t64:amd64 (8.2-6) ...
+
+[2026-11-14T17:39:10.812Z] #17 9.928 Selecting previously unselected package gpgconf.
+
+[2026-11-14T17:39:10.968Z] #17 9.931 Preparing to unpack .../06-gpgconf_2.4.7-21+deb13u1+b5_amd64.deb ...
+[2026-11-14T17:39:10.969Z] 
+#17 9.934 Unpacking gpgconf (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-14T17:39:11.186Z] #17 10.30 Selecting previously unselected package libksba8:amd64.
+
+[2026-11-14T17:39:11.356Z] #17 10.31 Preparing to unpack .../07-libksba8_1.6.7-2+b1_amd64.deb ...
+#17 10.32 Unpacking libksba8:amd64 (1.6.7-2+b1) ...
+
+[2026-11-14T17:39:11.651Z] #17 10.76 Selecting previously unselected package libnpth0t64:amd64.
+#17 10.76 Preparing to unpack .../08-libnpth0t64_1.8-3_amd64.deb ...
+
+[2026-11-14T17:39:11.808Z] #17 10.77 Unpacking libnpth0t64:amd64 (1.8-3) ...
+
+[2026-11-14T17:39:11.870Z] #17 10.99 Selecting previously unselected package dirmngr.
+
+[2026-11-14T17:39:12.023Z] #17 10.99 Preparing to unpack .../09-dirmngr_2.4.7-21+deb13u1+b5_amd64.deb ...
+
+[2026-11-14T17:39:12.194Z] #17 11.31 Unpacking dirmngr (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-14T17:39:12.392Z] #17 11.51 Selecting previously unselected package gnupg-l10n.
+[2026-11-14T17:39:12.393Z] 
+
+[2026-11-14T17:39:12.545Z] #17 11.51 Preparing to unpack .../10-gnupg-l10n_2.4.7-21+deb13u1_all.deb ...
+#17 11.51 Unpacking gnupg-l10n (2.4.7-21+deb13u1) ...
+
+[2026-11-14T17:39:12.703Z] #17 11.81 Selecting previously unselected package gpg.
+
+[2026-11-14T17:39:12.880Z] #17 11.83 Preparing to unpack .../11-gpg_2.4.7-21+deb13u1+b5_amd64.deb ...
+#17 11.84 Unpacking gpg (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-14T17:39:12.975Z] #17 12.09 Selecting previously unselected package pinentry-curses.
+
+[2026-11-14T17:39:13.130Z] #17 12.09 Preparing to unpack .../12-pinentry-curses_1.3.1-2_amd64.deb ...
+[2026-11-14T17:39:13.131Z] 
+#17 12.10 Unpacking pinentry-curses (1.3.1-2) ...
+
+[2026-11-14T17:39:13.166Z] #17 12.28 Selecting previously unselected package gpg-agent.
+#17 12.28 Preparing to unpack .../13-gpg-agent_2.4.7-21+deb13u1+b5_amd64.deb ...
+
+[2026-11-14T17:39:13.327Z] #17 12.29 Unpacking gpg-agent (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-14T17:39:13.363Z] #17 12.48 Selecting previously unselected package gpgsm.
+
+[2026-11-14T17:39:13.520Z] #17 12.48 Preparing to unpack .../14-gpgsm_2.4.7-21+deb13u1+b5_amd64.deb ...
+#17 12.49 Unpacking gpgsm (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-14T17:39:13.558Z] #17 12.67 Selecting previously unselected package gnupg.
+[2026-11-14T17:39:13.559Z] 
+#17 12.67 Preparing to unpack .../15-gnupg_2.4.7-21+deb13u1_all.deb ...
+
+[2026-11-14T17:39:13.699Z] #17 12.68 Unpacking gnupg (2.4.7-21+deb13u1) ...
+#17 12.82 Selecting previously unselected package gnupg2.
+
+[2026-11-14T17:39:13.857Z] #17 12.82 Preparing to unpack .../16-gnupg2_2.4.7-21+deb13u1_all.deb ...
+#17 12.82 Unpacking gnupg2 (2.4.7-21+deb13u1) ...
+
+[2026-11-14T17:39:13.861Z] #17 12.98 Setting up libnpth0t64:amd64 (1.8-3) ...
+
+[2026-11-14T17:39:14.027Z] #17 12.99 Setting up apt-transport-https (3.0.3) ...
+#17 13.00 Setting up libgpg-error0:amd64 (1.51-4) ...
+#17 13.01 Setting up libgcrypt20:amd64 (1.11.0-7+deb13u1) ...
+#17 13.04 Setting up gnupg-l10n (2.4.7-21+deb13u1) ...
+#17 13.05 Setting up libassuan9:amd64 (3.0.2-2) ...
+#17 13.06 Setting up readline-common (8.2-6) ...
+#17 13.14 Setting up libksba8:amd64 (1.6.7-2+b1) ...
+
+[2026-11-14T17:39:14.131Z] #17 13.16 Setting up pinentry-curses (1.3.1-2) ...
+#17 13.22 Setting up libreadline8t64:amd64 (8.2-6) ...
+#17 13.23 Setting up gpgconf (2.4.7-21+deb13u1+b5) ...
+#17 13.25 Setting up gpg (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-14T17:39:14.863Z] #17 13.98 Setting up gpg-agent (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-14T17:39:17.718Z] #17 16.83 Setting up gpgsm (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-14T17:39:17.882Z] #17 16.85 Setting up dirmngr (2.4.7-21+deb13u1+b5) ...
+
+[2026-11-14T17:39:18.790Z] #17 17.90 Setting up gnupg (2.4.7-21+deb13u1) ...
+[2026-11-14T17:39:18.790Z] 
+
+[2026-11-14T17:39:18.965Z] #17 17.92 Setting up gnupg2 (2.4.7-21+deb13u1) ...
+#17 17.93 Processing triggers for libc-bin (2.41-12+deb13u4) ...
+
+[2026-11-14T17:39:19.818Z] #17 18.93 CLI_VERSION=2.103.3
+#17 18.93 Downloading github CLI...
+
+[2026-11-14T17:39:20.056Z] #17 19.17 Reading package lists...
+[2026-11-14T17:39:20.840Z] 
+
+[2026-11-14T17:39:21.021Z] #17 19.98 Building dependency tree...
+[2026-11-14T17:39:21.038Z] 
+#17 20.15 Reading state information...
+[2026-11-14T17:39:21.189Z] 
+
+[2026-11-14T17:39:21.630Z] #17 20.74 The following NEW packages will be installed:
+
+[2026-11-14T17:39:21.782Z] #17 20.75   wget
+
+[2026-11-14T17:39:21.811Z] #17 20.93 0 upgraded, 1 newly installed, 0 to remove and 3 not upgraded.
+#17 20.93 Need to get 984 kB of archives.
+#17 20.93 After this operation, 3875 kB of additional disk space will be used.
+#17 20.93 Get:1 http://snapshot.debian.org/archive/debian/20261028T000000Z trixie/main amd64 wget amd64 1.25.0-2 [984 kB]
+
+[2026-11-14T17:39:23.665Z] #17 22.78 Fetched 984 kB in 0s (5706 kB/s)
+
+[2026-11-14T17:39:23.866Z] #17 22.98 Selecting previously unselected package wget.
+
+[2026-11-14T17:39:24.044Z] #17 22.98 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 9691 files and directories currently installed.)
+[2026-11-14T17:39:24.046Z] 
+#17 23.00 Preparing to unpack .../wget_1.25.0-2_amd64.deb ...
+#17 23.01 Unpacking wget (1.25.0-2) ...
+
+[2026-11-14T17:39:24.112Z] #17 23.23 Setting up wget (1.25.0-2) ...
+
+[2026-11-14T17:39:25.382Z] #17 24.50 CLI_VERSION=2.103.3
+
+[2026-11-14T17:39:25.569Z] #17 24.53 /tmp/ghcli /tmp/dev-container-features/github-cli_0
+
+[2026-11-14T17:39:25.891Z] #17 25.01 
+#17 25.01      0K .
+[2026-11-14T17:39:26.011Z] .......
+[2026-11-14T17:39:26.115Z]  ......   
+[2026-11-14T17:39:26.221Z]                  100% 53.1M=0.3s
+#17 25.23 
+#17 25.32 Selecting previously unselected package gh.
+#17 25.33 (Reading database ... 9787 files and directories currently installed.)
+#17 25.33 Preparing to unpack .../gh_2.103.3_linux_amd64.deb ...
+#17 25.34 Unpacking gh (2.103.3) ...
+
+[2026-11-14T17:39:26.482Z] #17 25.60 Setting up gh (2.103.3) ...
+
+[2026-11-14T17:39:26.653Z] #17 25.62 /tmp/dev-container-features/github-cli_0
+
+[2026-11-14T17:39:26.751Z] #17 DONE 25.9s
+
+[2026-11-14T17:39:26.909Z] 
+#18 exporting to image
+#18 exporting layers
+
+[2026-11-14T17:39:27.159Z] #18 exporting layers 0.4s done
+
+[2026-11-14T17:39:27.296Z] #18 preparing layers for inline cache done
+#18 writing image sha256:75954365879e45c6e57b9042d13d7d02f32df6ea2294a38c696526421fa91d87 done
+#18 naming to docker.io/library/vsc-aibox-v1-05-20261114t170944-0067-f4416da40ca9d2e5adbb16f3d4f66ee518b61841d6dffe1d06164b2077f96850 0.0s done
+#18 DONE 0.4s
+
+[2026-11-14T17:39:30.074Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0067,target=/workspaces/aibox-v1-05-20261114t170944-0067 -l aibox.v1-05.run=20261114t170944-0067 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261114t170944-0067-f4416da40ca9d2e5adbb16f3d4f66ee518b61841d6dffe1d06164b2077f96850-uid -c echo Container started
+[2026-11-14T17:39:31.286Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/node /tmp/aibox-v1-05-20261114t170944-717w1f6e/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261114t170944-717w1f6e/aibox-v1-05-20261114t170944-0067 --id-label aibox.v1-05.run=20261114t170944-0067 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 gh --version
+probe 1 sh -c 'command -v "$1"' sh gh
+probe 2 sh -c 'command -v "$1"' sh lazygit
+
+exit 0 (4.6s)
+--- stdout
+@@aibox-v1-05-probe 0 0 Z2ggdmVyc2lvbiAyLjEwMy4zICgyMDI2LTEwLTI2KQpodHRwczovL2dpdGh1Yi5jb20vY2xpL2NsaS9yZWxlYXNlcy90YWcvdjIuMTAzLjM=
+@@aibox-v1-05-probe 1 0 L3Vzci9iaW4vZ2g=
+@@aibox-v1-05-probe 2 127 
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root ed6948b06822c66018b9ea9dff874d750459e9c9075a631c21c7c7672c1fa12e sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 gh --version
+probe 1 sh -c 'command -v "$1"' sh gh
+probe 2 sh -c 'command -v "$1"' sh lazygit
+
+exit 0 (0.7s)
+--- stdout
+@@aibox-v1-05-probe 0 0 Z2ggdmVyc2lvbiAyLjEwMy4zICgyMDI2LTEwLTI2KQpodHRwczovL2dpdGh1Yi5jb20vY2xpL2NsaS9yZWxlYXNlcy90YWcvdjIuMTAzLjM=
+@@aibox-v1-05-probe 1 0 L3Vzci9iaW4vZ2g=
+@@aibox-v1-05-probe 2 127 
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v ed6948b06822
+exit 0 (0.6s)
+--- stdout
+ed6948b06822
+
+--- stderr
+
+

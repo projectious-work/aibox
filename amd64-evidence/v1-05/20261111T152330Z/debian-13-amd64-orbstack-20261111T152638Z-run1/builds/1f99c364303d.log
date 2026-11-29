@@ -1,0 +1,209 @@
+{
+  "key": "1f99c364303d",
+  "fixture": "baseline",
+  "selection": {
+    "data/visualization": {},
+    "node/node": {}
+  },
+  "copies": []
+}
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js up --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0020 --id-label aibox.v1-05.run=20261111t152639-0020 --log-format text
+exit 0 (26.3s)
+--- stdout
+{"outcome":"success","containerId":"f4c9ec8811fdfa050713049ccb245af106a204d33411257ed22049eaa3740bf0","remoteUser":"aibox","remoteWorkspaceFolder":"/workspaces/aibox-v1-05-20261111t152639-0020","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}
+
+--- stderr
+[2026-11-11T15:34:27.802Z] @devcontainers/cli 0.89.0. Node.js v20.19.5. linux 7.2.12-orbstack-00394-gbecdd6130068 x64.
+[2026-11-11T15:34:29.678Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/data/visualization:1'...
+[2026-11-11T15:34:29.682Z] Sending as plain HTTP request
+[2026-11-11T15:34:29.750Z] Sending as plain HTTP request
+[2026-11-11T15:34:29.770Z] Resolving Feature dependencies for 'localhost:5000/aibox-features/node/node:1'...
+[2026-11-11T15:34:29.770Z] Sending as plain HTTP request
+[2026-11-11T15:34:29.810Z] Sending as plain HTTP request
+[2026-11-11T15:34:29.827Z] Files to omit: ''
+[2026-11-11T15:34:29.854Z] Sending as plain HTTP request
+[2026-11-11T15:34:29.866Z] Files to omit: ''
+[2026-11-11T15:34:29.900Z] Start: Run: /usr/bin/docker buildx build --load --build-arg BUILDKIT_INLINE_CACHE=1 -f /tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411269675/Dockerfile-with-features -t vsc-aibox-v1-05-20261111t152639-0020-16d834b37dc36f3564f8718bed86ea98dc023ac854de04316876881df1e4069c --target dev_containers_target_stage --build-context dev_containers_feature_content_source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/worker-2/tmp/devcontainercli-bernhardgerlach/container-features/0.89.0-1794411269675 --build-arg _DEV_CONTAINERS_BASE_IMAGE=dev_container_auto_added_stage_label --build-arg _DEV_CONTAINERS_IMAGE_USER=aibox --build-arg _DEV_CONTAINERS_FEATURE_CONTENT_SOURCE=dev_container_feature_content_temp /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0020/.devcontainer
+[2026-11-11T15:34:32.047Z] #0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-with-features
+
+[2026-11-11T15:34:32.048Z] #1 transferring dockerfile: 3.61kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+
+[2026-11-11T15:34:32.049Z] #2 DONE 0.0s
+
+#3 [context dev_containers_feature_content_source] load .dockerignore
+#3 transferring dev_containers_feature_content_source:
+
+[2026-11-11T15:34:32.176Z] #3 transferring dev_containers_feature_content_source: 2B done
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context:
+
+[2026-11-11T15:34:32.278Z] #4 transferring context: 2B done
+
+[2026-11-11T15:34:32.278Z] #4 DONE 0.1s
+
+#5 [dev_container_auto_added_stage_label 1/4] FROM docker.io/library/debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
+#5 DONE 0.0s
+
+#6 [context dev_containers_feature_content_source] load from client
+#6 transferring dev_containers_feature_content_source: 19.34kB 0.0s done
+
+[2026-11-11T15:34:32.386Z] #6 DONE 0.1s
+
+#7 [context dev_containers_feature_content_source] load from client
+#7 transferring dev_containers_feature_content_source: 19.34kB 0.0s done
+#7 DONE 0.1s
+
+#8 [internal] load build context
+#8 transferring context: 38B done
+#8 DONE 0.1s
+
+#9 [context dev_containers_feature_content_source] load from client
+#9 transferring dev_containers_feature_content_source: 101B done
+#9 DONE 0.1s
+
+#10 [dev_containers_target_stage 2/5] COPY --from=dev_containers_feature_content_normalize /tmp/build-features/ /tmp/dev-container-features
+#10 CACHED
+
+#11 [dev_container_auto_added_stage_label 3/4] COPY install-tools.sh /tmp/install-tools.sh
+#11 CACHED
+
+#12 [dev_container_auto_added_stage_label 4/4] RUN sh /tmp/install-tools.sh "none" && rm /tmp/install-tools.sh     && useradd --create-home --uid 1000 --shell /bin/bash "aibox"
+#12 CACHED
+
+#13 [dev_containers_target_stage 1/5] RUN mkdir -p /tmp/dev-container-features
+#13 CACHED
+
+#14 [dev_containers_feature_content_normalize 1/2] COPY --from=dev_containers_feature_content_source devcontainer-features.builtin.env /tmp/build-features/
+#14 CACHED
+
+#15 [dev_container_auto_added_stage_label 2/4] RUN printf '%s\n'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261028T000000Z/ trixie-updates main'        'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261028T000000Z/ trixie-security main'        > /etc/apt/sources.list     && rm -f /etc/apt/sources.list.d/debian.sources     && apt-get -o Acquire::https::Verify-Peer=true update     && apt-get install -y --no-install-recommends        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7        git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1     && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+
+[2026-11-11T15:34:32.389Z] #16 [dev_containers_target_stage 3/5] RUN echo "_CONTAINER_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env && echo "_REMOTE_USER_HOME=$( (command -v getent >/dev/null 2>&1 && getent passwd 'aibox' || grep -E '^aibox|^[^:]*:[^:]*:aibox:' /etc/passwd || true) | cut -d: -f6)" >> /tmp/dev-container-features/devcontainer-features.builtin.env
+#16 CACHED
+
+#17 [dev_containers_feature_content_normalize 2/2] RUN chmod -R 0755 /tmp/build-features/
+#17 CACHED
+
+#18 [dev_containers_target_stage 4/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=node_0,target=/tmp/build-features-src/node_0     cp -ar /tmp/build-features-src/node_0 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/node_0  && cd /tmp/dev-container-features/node_0  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/node_0
+#18 CACHED
+
+#19 [dev_containers_target_stage 5/5] RUN --mount=type=bind,from=dev_containers_feature_content_source,source=visualization_1,target=/tmp/build-features-src/visualization_1     cp -ar /tmp/build-features-src/visualization_1 /tmp/dev-container-features  && chmod -R 0755 /tmp/dev-container-features/visualization_1  && cd /tmp/dev-container-features/visualization_1  && chmod +x ./devcontainer-features-install.sh  && ./devcontainer-features-install.sh  && rm -rf /tmp/dev-container-features/visualization_1
+
+[2026-11-11T15:34:33.293Z] #19 0.908 ===========================================================================
+#19 0.908 Feature       : vega-cli, vega-lite
+#19 0.908 Description   : Installs vega-cli, vega-lite (aibox catalog ID data/visualization).
+#19 0.908 Id            : localhost:5000/aibox-features/data/visualization
+#19 0.908 Version       : 1.0.0
+#19 0.908 Documentation : https://github.com/vega/vega/tree/main/packages/vega-cli
+
+[2026-11-11T15:34:33.294Z] #19 0.908 Options       :
+#19 0.908 
+#19 0.908 ===========================================================================
+
+[2026-11-11T15:34:43.190Z] #19 10.80 npm warn deprecated prebuild-install@7.1.3: No longer maintained. Please contact the author of the relevant native addon; alternatives are available.
+
+[2026-11-11T15:34:44.216Z] #19 11.83 
+#19 11.83 added 195 packages in 7s
+
+[2026-11-11T15:34:44.751Z] #19 12.37 aibox-feature data/visualization: installed version from catalog for debian-13-amd64
+
+[2026-11-11T15:34:45.425Z] #19 DONE 13.0s
+
+[2026-11-11T15:34:45.581Z] 
+
+[2026-11-11T15:34:45.582Z] #20 exporting to image
+#20 exporting layers
+
+[2026-11-11T15:34:46.220Z] #20 exporting layers 0.8s done
+
+[2026-11-11T15:34:46.351Z] #20 preparing layers for inline cache done
+#20 writing image sha256:d558d333df376d28a3ed8493a6dada168b14a245889456ad71d4179d97b70aa8 done
+#20 naming to docker.io/library/vsc-aibox-v1-05-20261111t152639-0020-16d834b37dc36f3564f8718bed86ea98dc023ac854de04316876881df1e4069c done
+#20 DONE 0.8s
+
+[2026-11-11T15:34:50.408Z] Start: Run: /usr/bin/docker run --sig-proxy=false -a STDOUT -a STDERR --mount type=bind,source=/tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0020,target=/workspaces/aibox-v1-05-20261111t152639-0020 -l aibox.v1-05.run=20261111t152639-0020 -u aibox --entrypoint /bin/sh vsc-aibox-v1-05-20261111t152639-0020-16d834b37dc36f3564f8718bed86ea98dc023ac854de04316876881df1e4069c-uid -c echo Container started
+[2026-11-11T15:34:51.989Z] Container started
+
+
+$ /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/node /tmp/aibox-v1-05-20261111t152639-gr6b__uc/devcontainer-cli/cli/package/devcontainer.js exec --docker-path /usr/bin/docker --workspace-folder /tmp/aibox-v1-05-20261111t152639-gr6b__uc/aibox-v1-05-20261111t152639-0020 --id-label aibox.v1-05.run=20261111t152639-0020 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 npm ls -g --depth=0 vega-cli
+probe 1 sh -c 'command -v "$1"' sh vg2svg
+probe 2 sh -c 'command -v "$1"' sh vg2png
+probe 3 sh -c 'command -v "$1"' sh vg2pdf
+probe 4 npm ls -g --depth=0 vega-lite
+probe 5 sh -c 'command -v "$1"' sh vl2vg
+probe 6 sh -c 'command -v "$1"' sh vl2svg
+probe 7 sh -c 'command -v "$1"' sh vl2png
+probe 8 sh -c 'command -v "$1"' sh vl2pdf
+
+exit 0 (7.2s)
+--- stdout
+@@aibox-v1-05-probe 0 0 L3Vzci9sb2NhbC9saWIKYC0tIHZlZ2EtY2xpQDYuNC4w
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vdmcyc3Zn
+@@aibox-v1-05-probe 2 0 L3Vzci9sb2NhbC9iaW4vdmcycG5n
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vdmcycGRm
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9saWIKYC0tIHZlZ2EtbGl0ZUA2LjQuMw==
+@@aibox-v1-05-probe 5 0 L3Vzci9sb2NhbC9iaW4vdmwydmc=
+@@aibox-v1-05-probe 6 0 L3Vzci9sb2NhbC9iaW4vdmwyc3Zn
+@@aibox-v1-05-probe 7 0 L3Vzci9sb2NhbC9iaW4vdmwycG5n
+@@aibox-v1-05-probe 8 0 L3Vzci9sb2NhbC9iaW4vdmwycGRm
+
+--- stderr
+
+
+$ /usr/bin/docker exec --user root f4c9ec8811fdfa050713049ccb245af106a204d33411257ed22049eaa3740bf0 sh -c probe() {
+  index=$1; shift
+  out=$(timeout -k 10 600 "$@" 2>&1); rc=$?
+  printf '@@aibox-v1-05-probe %s %s ' "$index" "$rc"
+  printf '%s' "$out" | base64 | tr -d '\n'
+  printf '\n'
+}
+probe 0 npm ls -g --depth=0 vega-cli
+probe 1 sh -c 'command -v "$1"' sh vg2svg
+probe 2 sh -c 'command -v "$1"' sh vg2png
+probe 3 sh -c 'command -v "$1"' sh vg2pdf
+probe 4 npm ls -g --depth=0 vega-lite
+probe 5 sh -c 'command -v "$1"' sh vl2vg
+probe 6 sh -c 'command -v "$1"' sh vl2svg
+probe 7 sh -c 'command -v "$1"' sh vl2png
+probe 8 sh -c 'command -v "$1"' sh vl2pdf
+
+exit 0 (3.2s)
+--- stdout
+@@aibox-v1-05-probe 0 0 L3Vzci9sb2NhbC9saWIKYC0tIHZlZ2EtY2xpQDYuNC4w
+@@aibox-v1-05-probe 1 0 L3Vzci9sb2NhbC9iaW4vdmcyc3Zn
+@@aibox-v1-05-probe 2 0 L3Vzci9sb2NhbC9iaW4vdmcycG5n
+@@aibox-v1-05-probe 3 0 L3Vzci9sb2NhbC9iaW4vdmcycGRm
+@@aibox-v1-05-probe 4 0 L3Vzci9sb2NhbC9saWIKYC0tIHZlZ2EtbGl0ZUA2LjQuMw==
+@@aibox-v1-05-probe 5 0 L3Vzci9sb2NhbC9iaW4vdmwydmc=
+@@aibox-v1-05-probe 6 0 L3Vzci9sb2NhbC9iaW4vdmwyc3Zn
+@@aibox-v1-05-probe 7 0 L3Vzci9sb2NhbC9iaW4vdmwycG5n
+@@aibox-v1-05-probe 8 0 L3Vzci9sb2NhbC9iaW4vdmwycGRm
+
+--- stderr
+
+
+$ /usr/bin/docker rm -f -v f4c9ec8811fd
+exit 0 (0.9s)
+--- stdout
+f4c9ec8811fd
+
+--- stderr
+
+
