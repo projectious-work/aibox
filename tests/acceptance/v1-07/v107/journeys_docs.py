@@ -206,9 +206,20 @@ def j_ct_04(t: T) -> None:
                 if isinstance(v, dict):
                     find(t, text, re.escape(variant), f"the variant {variant} is named and marked", "CT-048")
             status = env_var_page_status(index_row("env-var", index), text)
-            t.check(status is not None, "the env-var page or the index states its status, qualified or manual (CT-102)")
+            known = host_summary(repo).get("envVarStatus")
+            if known in ("qualified", "manual"):
+                t.eq(status, known, "the env-var page states the status J-CT-13 recorded for this candidate (CT-102)")
+                status = known
+            elif status is None:
+                t.check(states_pending(text) or states_pending(index_row("env-var", index)),
+                        "no J-CT-13 result exists: the page states a status or that it is pending the host run (CT-102)")
+                status = "pending"
+            else:
+                t.check(True, "no J-CT-13 result exists: the page states a status")
             manual = status != "qualified"
-            if manual:
+            if status == "pending":
+                pass
+            elif manual:
                 find(t, text, r"file-bind", "a manual env-var recipe points to file-bind", "CT-102")
                 find(t, text, r"agent-socket", "a manual env-var recipe points to agent-socket", "CT-102")
                 find(t, text, r"not.recommended", "a manual env-var recipe lists the leak locations per variant", "CT-102")
@@ -217,9 +228,7 @@ def j_ct_04(t: T) -> None:
     if "buildkit" in pages:
         with t.case("buildkit: selected branch"):
             text = pages["buildkit"].text
-            m = selected_branch(pages["buildkit"])
-            t.check(m is not None, "the recipe page states the selected branch, A or B, outside the review card (CT-063)")
-            branch = m
+            branch = check_branch_state(t, pages["buildkit"], probe_file(repo))
             if branch == "A":
                 find(t, text, r'build\.options', "branch A declares build.options", "CT-061")
                 find(t, text, r'"--secret",\s*"id=<SECRET_NAME>,env=<NAME>"', "branch A uses the placeholder secret option", "CT-061")
@@ -231,7 +240,7 @@ def j_ct_04(t: T) -> None:
             body = "\n".join(sec.lines) if sec else ""
             t.check(not re.search(r"^\s*(ARG|ENV|COPY)\b[^\n]*(SECRET|TOKEN|fixture_token)", body, re.I | re.M),
                     "no ARG, ENV or COPY carries the secret", )
-    check_index(t, index, all_text)
+    check_index(t, index, all_text, host_summary(repo).get("envVarStatus"))
     check_global_claims(t, all_text, pages)
     with t.case("schemas hold no secret-bearing member (CT-006)"):
         files = sorted(glob.glob(str(repo / "schemas" / "**" / "*.json"), recursive=True))
@@ -318,6 +327,74 @@ def selected_branch(page: docs.Page) -> str | None:
     return m.group(1).upper() if m else None
 
 
+PENDING = re.compile(r"(?i)\b(not\s+(yet\s+)?(been\s+)?(recorded|selected|decided|determined)|pending|decided\s+by\s+(the\s+)?(first\s+)?host\s+run)\b")
+HOST_RUN = re.compile(r"(?i)\bhost\s+run\b|\bJ-CT-1[36]\b|buildkit-probe\.json")
+CLAIM_OTHER = re.compile(r"(?i)\bbranch\s+[AB]\s+(?:is|was|has\s+been)\s+(?:the\s+)?selected\b")
+
+
+def states_pending(text: str) -> bool:
+    return PENDING.search(text or "") is not None
+
+
+def candidate_evidence_dirs(repo: Path) -> list[Path]:
+    """evidence/v1/V1-07-<commit>/ directories that belong to the candidate commit (repo HEAD)."""
+    import subprocess
+    try:
+        head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return []
+    out = []
+    for d in sorted((repo / "evidence" / "v1").glob("V1-07-*")):
+        sha = d.name[len("V1-07-"):]
+        if d.is_dir() and len(sha) >= 7 and head.startswith(sha):
+            out.append(d)
+    return out
+
+
+def probe_file(repo: Path) -> dict | None:
+    """The parsed buildkit-probe.json of the candidate, or None before the first host run."""
+    for d in candidate_evidence_dirs(repo):
+        f = d / "buildkit-probe.json"
+        if f.is_file():
+            try:
+                return json.loads(f.read_text())
+            except ValueError:
+                return {"selectedBranch": None}
+    return None
+
+
+def host_summary(repo: Path) -> dict:
+    for d in candidate_evidence_dirs(repo):
+        f = d / "summary.json"
+        if f.is_file():
+            try:
+                return json.loads(f.read_text())
+            except ValueError:
+                return {}
+    return {}
+
+
+def check_branch_state(t: T, page: docs.Page, probe: dict | None) -> str | None:
+    """CT-063: the page agrees with buildkit-probe.json when it exists, and says the branch is not yet
+    recorded when it does not. The review card's '(branch A)' cell never counts (T-A). Returns A or B."""
+    outside = "\n".join("\n".join(sec.lines) for sec in page.sections if sec.anchor != "review-card")
+    claimed = selected_branch(page)
+    claims_other = CLAIM_OTHER.search(outside) is not None
+    if probe is None:
+        t.check(claimed is None and not claims_other,
+                "no buildkit-probe.json exists: the page claims neither branch outside the review card (CT-063)", actual=claimed)
+        t.check(states_pending(outside) and HOST_RUN.search(outside) is not None,
+                "the page states that the branch is not yet recorded and that the host run decides it (CT-063)")
+        return None
+    chosen = probe.get("selectedBranch")
+    if chosen in ("A", "B"):
+        t.eq(claimed, chosen, "the page states the selected branch that buildkit-probe.json records (CT-063)")
+        return chosen
+    t.check(claimed is None and not claims_other, "probe_invalid selects neither branch: the page claims none (CT-063)", actual=claimed)
+    t.check(re.search(r"(?i)\brepeat", outside) is not None, "probe_invalid: the page says the probe is repeated (CT-063)")
+    return None
+
+
 def env_var_page_status(index_line: str, page_text: str) -> str | None:
     """qualified or manual, from the page's status statement or the index row (T-B). None if neither says."""
     for rx in (r"(?i)\bstatus\b[^.\n|]{0,30}?\b(qualified|manual)\b",
@@ -360,7 +437,7 @@ def check_claims(t: T, prose: str) -> None:
             t.check(False, "the page says redaction makes printing a value acceptable (CT-075)", actual=s[:200])
 
 
-def check_index(t: T, index: docs.Page | None, all_text: str) -> None:
+def check_index(t: T, index: docs.Page | None, all_text: str, known_env_status: str | None = None) -> None:
     with t.case("index"):
         if index is None:
             return
@@ -370,7 +447,11 @@ def check_index(t: T, index: docs.Page | None, all_text: str) -> None:
             with t.case(mode):
                 t.check(bool(line), "the index lists the mode (CT-010)")
                 if mode == "env-var":
-                    t.check(re.search(r"(?i)qualified|manual", line) is not None, "the index gives the env-var status (CT-102)")
+                    if known_env_status:
+                        t.check(known_env_status in line.lower(), "the index gives the env-var status J-CT-13 recorded (CT-102)", actual=line[:200])
+                    else:      # before J-CT-13 has run a stated pending status is accepted
+                        t.check(re.search(r"(?i)qualified|manual", line) is not None or states_pending(line),
+                                "the index gives the env-var status or says it is pending the host run (CT-102)", actual=line[:200])
                 else:
                     t.check(info["status"] in line.lower(), f"the index gives status {info['status']} (CT-010)", actual=line[:200])
                 t.check(info["riskClass"] in line or info["riskClass"].replace("_", " ") in line.lower(),
