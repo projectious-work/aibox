@@ -1,0 +1,16 @@
+// Template fixture for credential-transfer@v1 (J-CT-05). The harness copies
+// this project to a temporary directory and replaces each @@CANARY_n@@ with a
+// distinct per-run canary. Nothing here is a credential. Never open or run it.
+{
+  "name": "canary-project-fixture",
+  "image": "debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a",
+  "initializeCommand": "echo @@CANARY_1@@",
+  "runArgs": ["-e", "FIXTURE_ONE=@@CANARY_2@@", "--env=FIXTURE_TWO=@@CANARY_3@@"],
+  "mounts": ["type=bind,source=/tmp/@@CANARY_4@@/file,target=/run/secrets/fixture,readonly"],
+  "containerEnv": {"FIXTURE_LITERAL": "@@CANARY_5@@"},
+  "build": {
+    "args": {"FIXTURE_ARG": "@@CANARY_6@@"},
+    "options": ["--secret", "id=@@CANARY_7@@,src=/tmp/@@CANARY_7@@"]
+  },
+  "features": {"ghcr.io/example/feature:1": {"fixtureOption": "@@CANARY_8@@"}}
+}

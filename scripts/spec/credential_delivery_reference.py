@@ -18,6 +18,7 @@ BROAD = {"/", "~", "${localEnv:HOME}", "${env:HOME}", "${localEnv:USERPROFILE}",
 BROAD_RE = re.compile(r"^/(home|Users)/[^/]+$")
 DOTDIRS = {".ssh", ".gnupg", ".aws", ".config", ".kube", ".docker", ".azure", ".gcloud", ".netrc", ".git-credentials", ".npmrc", ".pypirc", ".password-store"}
 VAR = re.compile(r"\$\{(localEnv|env):")
+FIELD = {"src": "source", "dst": "target", "destination": "target", "ro": "readonly"}
 MOUNT_KEYS = {"type", "source", "src", "target", "destination", "dst", "readonly", "ro", "volume-opt", "volume-driver", "bind-propagation", "consistency", "volume-nocopy", "volume-subpath"}
 RUNARG_ENV = {"--env", "-e", "--env-file"}
 RUNARG_VOL = {"--volume", "-v", "--mount"}
@@ -93,25 +94,33 @@ def mask(s):
 
 def parse_mount(text):
     """Return (type, source, target, readonly, extras) or None."""
-    kv, ro, masked = {}, False, mask(text)
+    kv, ro, masked, seen = {}, False, mask(text), set()
     pos = 0
     parts = []
     for piece in masked.split(","):
         parts.append(text[pos:pos + len(piece)]); pos += len(piece) + 1
     for part in parts:
         if part in ("readonly", "ro"):
-            ro = True; continue
+            if "readonly" in seen:
+                return None
+            seen.add("readonly"); ro = True; continue
         if "=" not in part:
             return None
         k, v = part.split("=", 1)
         if k not in MOUNT_KEYS:
             return None
-        if k in ("readonly", "ro"):
+        field = FIELD.get(k, k)
+        if field in seen and k != "volume-opt":
+            return None  # repeated key or two aliases of one field: Docker takes the last
+        seen.add(field)
+        if field == "readonly":
             ro = v in ("true", "1"); continue
         kv.setdefault(k, v)
     t = kv.get("type")
     if t not in ("bind", "volume"):
         return None
+    if "${" in kv.get("target", kv.get("destination", kv.get("dst", ""))):
+        return None  # an opaque span in the target could hide mount keys
     return t, kv.get("source", kv.get("src", "")), kv.get("target", kv.get("destination", kv.get("dst", ""))), ro, ("volume-opt" in kv or "volume-driver" in kv)
 
 
@@ -125,6 +134,8 @@ def parse_v(text):
     m2 = masked[idx[0] + 1:]
     j = m2.find(":")
     dst, opts = (rest, "") if j < 0 else (rest[:j], rest[j + 1:])
+    if "${" in dst:
+        return None
     t = "bind" if re.match(r"^(/|\.|~|\$\{)", src) else "volume"
     return t, src, dst, "ro" in opts.split(","), False
 
@@ -187,13 +198,16 @@ def classify(doc):
                 pm = f"{p}/{i}"
                 if isinstance(m, str):
                     out.append(mount_entry(parse_mount(m), pm))
-                elif isinstance(m, dict) and set(m) <= {"type", "source", "target", "readOnly", "readonly"}:
+                elif isinstance(m, dict) and set(m) <= {"type", "source", "target", "readOnly", "readonly"} and not any(isinstance(x, str) and "," in x for x in m.values()) and "${" not in str(m.get("target", "")):
                     t = m.get("type"); ro = bool(m.get("readOnly", m.get("readonly", False)))
                     out.append(mount_entry((t, m.get("source", ""), m.get("target", ""), ro, False) if t in ("bind", "volume") else None, pm))
                 else:
                     out.append(mount_entry(None, pm))
-        elif key == "workspaceMount" and isinstance(val, str):
-            out.append(mount_entry(parse_mount(val), p, "workspace_mount"))
+        elif key == "workspaceMount" and val is not None:
+            if isinstance(val, str):
+                out.append(mount_entry(parse_mount(val), p, "workspace_mount"))
+            else:
+                out.append(entry("unrecognized", "sensitive", "none", "workspaceMount", "not_applicable", p))
         elif key in ("containerEnv", "remoteEnv") and isinstance(val, dict):
             kind = "container_env" if key == "containerEnv" else "remote_env"
             for k, v in val.items():
@@ -202,8 +216,11 @@ def classify(doc):
                     out.append(entry("unrecognized", "sensitive", "none", k, "not_applicable", pk)); continue
                 form = "variable_reference" if VAR.search(v) else "literal"
                 out.append(entry(kind, "sensitive" if value_sensitive(k, v) else "ordinary", form, k, "not_applicable", pk))
-        elif key == "privileged" and val is True:
-            out.append(entry("privileged", "sensitive", "none", "privileged", "not_applicable", p))
+        elif key == "privileged" and val is not False and val is not None:
+            if val is True:
+                out.append(entry("privileged", "sensitive", "none", "privileged", "not_applicable", p))
+            else:
+                out.append(entry("unrecognized", "sensitive", "none", "privileged", "not_applicable", p))
         elif key in ("capAdd", "securityOpt") and isinstance(val, list):
             for i, _ in enumerate(val):
                 out.append(entry("privileged", "sensitive", "none", key, "not_applicable", f"{p}/{i}"))

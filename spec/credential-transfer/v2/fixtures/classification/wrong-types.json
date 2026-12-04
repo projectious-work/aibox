@@ -1,0 +1,325 @@
+[
+  {
+    "name": "privileged-string-yes",
+    "definition": {
+      "privileged": "yes"
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "privileged",
+        "access": "not_applicable",
+        "input": "/privileged"
+      }
+    ]
+  },
+  {
+    "name": "privileged-string-true",
+    "definition": {
+      "privileged": "true"
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "privileged",
+        "access": "not_applicable",
+        "input": "/privileged"
+      }
+    ]
+  },
+  {
+    "name": "privileged-number",
+    "definition": {
+      "privileged": 1
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "privileged",
+        "access": "not_applicable",
+        "input": "/privileged"
+      }
+    ]
+  },
+  {
+    "name": "privileged-array",
+    "definition": {
+      "privileged": []
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "privileged",
+        "access": "not_applicable",
+        "input": "/privileged"
+      }
+    ]
+  },
+  {
+    "name": "privileged-true",
+    "definition": {
+      "privileged": true
+    },
+    "expected": [
+      {
+        "kind": "privileged",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "privileged",
+        "access": "not_applicable",
+        "input": "/privileged"
+      }
+    ]
+  },
+  {
+    "name": "privileged-false",
+    "definition": {
+      "privileged": false
+    },
+    "expected": []
+  },
+  {
+    "name": "privileged-null",
+    "definition": {
+      "privileged": null
+    },
+    "expected": []
+  },
+  {
+    "name": "workspaceMount-number",
+    "definition": {
+      "workspaceMount": 5
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "workspaceMount",
+        "access": "not_applicable",
+        "input": "/workspaceMount"
+      }
+    ]
+  },
+  {
+    "name": "workspaceMount-object",
+    "definition": {
+      "workspaceMount": {}
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "workspaceMount",
+        "access": "not_applicable",
+        "input": "/workspaceMount"
+      }
+    ]
+  },
+  {
+    "name": "workspaceMount-null",
+    "definition": {
+      "workspaceMount": null
+    },
+    "expected": []
+  },
+  {
+    "name": "workspaceMount-string-comma-alias",
+    "definition": {
+      "workspaceMount": "type=bind,source=${localWorkspaceFolder},src=/home/u,target=/w"
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/workspaceMount"
+      }
+    ]
+  },
+  {
+    "name": "mounts-string",
+    "definition": {
+      "mounts": "type=bind,source=/etc,target=/x"
+    },
+    "expected": []
+  },
+  {
+    "name": "mounts-object",
+    "definition": {
+      "mounts": {
+        "a": 1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "mounts-wrong-element",
+    "definition": {
+      "mounts": [
+        5,
+        null
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/mounts/0"
+      },
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/mounts/1"
+      }
+    ]
+  },
+  {
+    "name": "capAdd-string",
+    "definition": {
+      "capAdd": "SYS_ADMIN"
+    },
+    "expected": []
+  },
+  {
+    "name": "securityOpt-string",
+    "definition": {
+      "securityOpt": "seccomp=unconfined"
+    },
+    "expected": []
+  },
+  {
+    "name": "runArgs-string",
+    "definition": {
+      "runArgs": "--privileged"
+    },
+    "expected": []
+  },
+  {
+    "name": "runArgs-wrong-element",
+    "definition": {
+      "runArgs": [
+        5
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "runArgs",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "containerEnv-array",
+    "definition": {
+      "containerEnv": [
+        "X=1"
+      ]
+    },
+    "expected": []
+  },
+  {
+    "name": "containerEnv-wrong-value",
+    "definition": {
+      "containerEnv": {
+        "A": 5
+      }
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "A",
+        "access": "not_applicable",
+        "input": "/containerEnv/A"
+      }
+    ]
+  },
+  {
+    "name": "remoteEnv-string",
+    "definition": {
+      "remoteEnv": "x"
+    },
+    "expected": []
+  },
+  {
+    "name": "build-args-wrong-value",
+    "definition": {
+      "build": {
+        "args": {
+          "A": 5
+        }
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "feature-option-wrong-value",
+    "definition": {
+      "features": {
+        "ghcr.io/example/f:1": {
+          "o": 5
+        }
+      }
+    },
+    "expected": [
+      {
+        "kind": "not_inspected",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "ghcr.io/example/f:1",
+        "access": "not_applicable",
+        "input": "/features/ghcr.io~1example~1f:1"
+      }
+    ]
+  },
+  {
+    "name": "initializeCommand-object",
+    "definition": {
+      "initializeCommand": {
+        "a": "b"
+      }
+    },
+    "expected": [
+      {
+        "kind": "host_hook",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "initializeCommand",
+        "access": "not_applicable",
+        "input": "/initializeCommand"
+      }
+    ]
+  },
+  {
+    "name": "features-array",
+    "definition": {
+      "features": [
+        "x"
+      ]
+    },
+    "expected": []
+  }
+]
