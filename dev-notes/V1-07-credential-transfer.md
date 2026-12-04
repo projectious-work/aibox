@@ -195,3 +195,4 @@ the one the code follows; none changes the contract. They are for the verifier.
 
 | Date | Entry |
 |---|---|
+| 2026-12-04 | Integration run 1 (integration owner `claude-opus-5-5`) on the gate binary and site: three product defects returned to the implementation track. **P1 (CT-036):** no page said that a sensitive request must not be approved without review, or listed the `sensitiveRequests` kinds and the negative fixture. **P2 (CT-017):** the `no-secret` rotation and revocation sections named no owner. **P3 (CT-048):** the `env-var` page did not state that the recipe holds no secret literal in `devcontainer.json`, Compose files, image metadata, the image, CLI arguments or logs. Fixed in the implementation track: a "Sensitive requests" section on the index, the sentence in every review-card approval paragraph, owners on every rotation and revocation, the `env-var` statement; the recipe check asserts all three. |

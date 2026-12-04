@@ -44,7 +44,7 @@ A container engine and the pinned Dev Container CLI of the native starters. Noth
 | `revocationOwner` | not applicable; nothing was issued |
 | `grantsHostAccess` | no |
 
-Approval is a decision of the human operator outside the repository. A checked-in `devcontainer.json`, a Feature, a lifecycle hook or a request from inside the container cannot grant it, and a change of any input of this card needs a new review. Until aibox mediates `build` and `up` (V1-08), the human who runs the native tool directly is the only enforcement point; aibox policy does not mediate a native tool that you invoke yourself. `grantsHostAccess` must be answered `no`: a credential that can reach the daemon host (an SSH key to it, a token for its API) is not approvable as a work credential, and the credential must be work-scoped, granting no access to the daemon host, its runtime API or your own accounts.
+A request that `aibox inspect` classifies as `sensitive` (a `broad_bind_mount`, a `runtime_socket_mount`, `privileged`, a `host_namespace`, a `host_hook`, or a `secret_literal`) must not be approved without review; the [index](_index.md#sensitive-requests) lists them. Approval is a decision of the human operator outside the repository. A checked-in `devcontainer.json`, a Feature, a lifecycle hook or a request from inside the container cannot grant it, and a change of any input of this card needs a new review. Until aibox mediates `build` and `up` (V1-08), the human who runs the native tool directly is the only enforcement point; aibox policy does not mediate a native tool that you invoke yourself. `grantsHostAccess` must be answered `no`: a credential that can reach the daemon host (an SSH key to it, a token for its API) is not approvable as a work credential, and the credential must be work-scoped, granting no access to the daemon host, its runtime API or your own accounts.
 
 `aibox inspect --effective-config` lists the credential-bearing requests of the selected `devcontainer.json` as `data.credentialDelivery`. It is a read-only review aid: it never prints a value, a source path or a secret id, and it does not read Compose files or Feature metadata, which it reports as `not_inspected`.
 
@@ -90,11 +90,11 @@ After removal the named home volume stays. See the [cleanup checklist](_index.md
 
 ## Rotation
 
-Not applicable: no credential was delivered. Owner of the step: not applicable.
+Owner of the step: the operator; nothing to rotate, because no credential was delivered.
 
 ## Revocation
 
-Not applicable: nothing was issued. Removing a container retains its named home and does not revoke any provider token you created inside it; see [persistent home](persistent-home.md).
+Owner of the step: the operator; nothing to revoke, because nothing was issued. Removing a container retains its named home and does not revoke any provider token you created inside it; see [persistent home](persistent-home.md).
 
 ## Platform support
 

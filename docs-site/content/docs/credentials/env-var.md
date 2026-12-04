@@ -26,6 +26,7 @@ Other container processes, process descendants and runtime inspection.
 
 ## Prerequisites
 
+- This recipe holds no secret literal in `devcontainer.json`, Compose files, image metadata, the image, CLI arguments or logs; only a reference to a host variable (`${localEnv:NAME}`) or a private env file path appears in configuration.
 - The variable set in the shell of the native tool, or a private provider env file outside the project. aibox does not set it.
 - A work-scoped token that grants no access to the daemon host.
 - The aibox process `--env-file` and `AIBOX_ENV_FILE` of the settings do **not** inject values into the container; they only configure aibox itself.
@@ -46,7 +47,7 @@ Other container processes, process descendants and runtime inspection.
 | `revocationOwner` | you, at the provider |
 | `grantsHostAccess` | no |
 
-Approval is a decision of the human operator outside the repository. A checked-in `devcontainer.json`, a Feature, a lifecycle hook or a request from inside the container cannot grant it, and a change of any input of this card needs a new review. Until aibox mediates `build` and `up` (V1-08), the human who runs the native tool directly is the only enforcement point; aibox policy does not mediate a native tool that you invoke yourself. `grantsHostAccess` must be answered `no`: a credential that can reach the daemon host (an SSH key to it, a token for its API) is not approvable as a work credential, and the credential must be work-scoped, granting no access to the daemon host, its runtime API or your own accounts.
+A request that `aibox inspect` classifies as `sensitive` (a `broad_bind_mount`, a `runtime_socket_mount`, `privileged`, a `host_namespace`, a `host_hook`, or a `secret_literal`) must not be approved without review; the [index](_index.md#sensitive-requests) lists them. Approval is a decision of the human operator outside the repository. A checked-in `devcontainer.json`, a Feature, a lifecycle hook or a request from inside the container cannot grant it, and a change of any input of this card needs a new review. Until aibox mediates `build` and `up` (V1-08), the human who runs the native tool directly is the only enforcement point; aibox policy does not mediate a native tool that you invoke yourself. `grantsHostAccess` must be answered `no`: a credential that can reach the daemon host (an SSH key to it, a token for its API) is not approvable as a work credential, and the credential must be work-scoped, granting no access to the daemon host, its runtime API or your own accounts.
 
 `aibox inspect --effective-config` lists the credential-bearing requests of the selected `devcontainer.json` as `data.credentialDelivery`. It is a read-only review aid: it never prints a value, a source path or a secret id, and it does not read Compose files or Feature metadata, which it reports as `not_inspected`.
 
