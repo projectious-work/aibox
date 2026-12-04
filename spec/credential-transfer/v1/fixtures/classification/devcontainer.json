@@ -1,5 +1,6 @@
 // Golden classification fixture for credential-transfer@v1: one case per rule
-// of interfaces.json inspection.credentialDelivery.classification. The values
+// of interfaces.json inspection.credentialDelivery (mountRules, envRules,
+// runArgs, otherMembers). The values
 // are synthetic placeholders. The expected result is expected.json.
 // Never open this project or run it with a container tool.
 {
@@ -27,6 +28,9 @@
     "--cap-add=NET_ADMIN",
     "--device", "/dev/fuse",
     "--security-opt=apparmor=unconfined",
+    "--label", "team=platform",
+    "--label=deploy_token=abc",
+    "-l", "note=ghp_0123456789abcdefghijklmnopqrstuvwxyz",
     "--stray",
     "positional",
     "--env"
@@ -55,7 +59,11 @@
     "not a mount",
     {"type": "bind", "source": "${localEnv:OBJ_FILE}", "target": "/run/secrets/o", "readOnly": true},
     {"type": "bind", "source": "/a", "target": "/b", "extra": 1},
-    "type=bind,source=${localWorkspaceFolder}/../shared,target=/shared"
+    "type=bind,source=${localWorkspaceFolder}/../shared,target=/shared",
+    "type=bind,source=${localWorkspaceFolder}/${localEnv:SUBDIR},target=/var-sub",
+    "type=bind,source=${localWorkspaceFolder}/keys,target=/home/aibox/.ssh",
+    "type=bind,source=${localWorkspaceFolder}/.kube/config,target=/kube",
+    "type=bind,source=${localWorkspaceFolder}/.docker,target=/dockercfg"
   ],
   "containerEnv": {
     "PLAIN": "hello",
@@ -66,6 +74,11 @@
     "SESSION": "x",
     "SHAPED": "ghp_0123456789abcdefghijklmnopqrstuvwxyz",
     "BLOB": "AbCdEfGhIjKlMnOpQrStUvWxYz012345",
+    "DB_PASS": "x",
+    "PASSPHRASE": "x",
+    "CREDS": "x",
+    "DATABASE_URL": "postgres://u:pw@db/x",
+    "PLAIN_URL": "https://example.test/path",
     "NUMBER": 5
   },
   "remoteEnv": {"EDITOR": "vim", "GH_PAT": "x"},

@@ -157,23 +157,39 @@
     "sourceForm": "none",
     "target": "runArgs",
     "access": "not_applicable",
-    "input": "/runArgs/27"
-  },
-  {
-    "kind": "unrecognized",
-    "class": "sensitive",
-    "sourceForm": "none",
-    "target": "runArgs",
-    "access": "not_applicable",
-    "input": "/runArgs/28"
-  },
-  {
-    "kind": "unrecognized",
-    "class": "sensitive",
-    "sourceForm": "none",
-    "target": "runArgs",
-    "access": "not_applicable",
     "input": "/runArgs/29"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/30"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/32"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/33"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/34"
   },
   {
     "kind": "named_volume_mount",
@@ -368,6 +384,38 @@
     "input": "/mounts/23"
   },
   {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "/var-sub",
+    "access": "read_write",
+    "input": "/mounts/24"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "workspace_relative",
+    "target": "/home/aibox/.ssh",
+    "access": "read_write",
+    "input": "/mounts/25"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "workspace_relative",
+    "target": "/kube",
+    "access": "read_write",
+    "input": "/mounts/26"
+  },
+  {
+    "kind": "broad_bind_mount",
+    "class": "sensitive",
+    "sourceForm": "workspace_relative",
+    "target": "/dockercfg",
+    "access": "read_write",
+    "input": "/mounts/27"
+  },
+  {
     "kind": "container_env",
     "class": "ordinary",
     "sourceForm": "literal",
@@ -430,6 +478,46 @@
     "target": "BLOB",
     "access": "not_applicable",
     "input": "/containerEnv/BLOB"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "DB_PASS",
+    "access": "not_applicable",
+    "input": "/containerEnv/DB_PASS"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "PASSPHRASE",
+    "access": "not_applicable",
+    "input": "/containerEnv/PASSPHRASE"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "CREDS",
+    "access": "not_applicable",
+    "input": "/containerEnv/CREDS"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "DATABASE_URL",
+    "access": "not_applicable",
+    "input": "/containerEnv/DATABASE_URL"
+  },
+  {
+    "kind": "container_env",
+    "class": "ordinary",
+    "sourceForm": "literal",
+    "target": "PLAIN_URL",
+    "access": "not_applicable",
+    "input": "/containerEnv/PLAIN_URL"
   },
   {
     "kind": "unrecognized",

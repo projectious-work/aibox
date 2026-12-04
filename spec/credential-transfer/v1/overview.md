@@ -238,4 +238,8 @@ Items the owner decision does not settle are in "Remaining open points".
   fixes, 14 blocking (B1 to B14) and 14 non-blocking (N1 to N14) findings, all
   applied in the following commit. Round 2 is still to come; it should re-check
   B1, B2, B6 and B7 closely. The reviewer ran the two validators and no journey.
+- Round 2, 2026-12-04: independent review of commit `ae03db5d`: freeze after
+  fixes, 3 blocking (R2-B1 to R2-B3: no `AIBOX_` host variable names, no host
+  argv for `env-var`, defined recipe-page markup) and 9 non-blocking findings,
+  all applied in the following commit.
 - No journey has been run and no host evidence exists.

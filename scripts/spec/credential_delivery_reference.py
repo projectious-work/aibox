@@ -8,14 +8,15 @@ fixtures. The rules, not this file, are the contract.
 import json
 import re
 
-NAME_RE = re.compile(r"(?i)(token|secret|passw|credential|api_?key|private_?key|auth|(^|_)pat($|_)|session|cookie|bearer|signature|(^|_)key($|_)|_key$)")
+NAME_RE = re.compile(r"(?i)(token|secret|passw|passphrase|(^|_)pass|credential|creds?|api_?key|private_?key|auth|(^|_)pat($|_)|session|cookie|bearer|signature|(^|_)key($|_)|_key$)")
 SHAPES = [re.compile(p) for p in [r"gh[pousr]_[A-Za-z0-9]{36,}", r"github_pat_[A-Za-z0-9_]{22,}", r"sk-[A-Za-z0-9_-]{20,}", r"AKIA[0-9A-Z]{16}", r"-----BEGIN [A-Z ]*PRIVATE KEY-----", r"(?i)bearer [A-Za-z0-9._~+/-]{16,}=*"]]
+URLCRED = re.compile(r"://[^/\s:@]+:[^/\s@]+@")
 TOKENLIKE = re.compile(r"^[A-Za-z0-9_-]{24,}$")
-SEGMENT_RE = re.compile(r"(?i)^(.*(secret|token|passw|credential|api_?key|private_?key|auth).*|\.ssh|\.gnupg|\.aws|\.config|id_.*|\.env.*|.*\.pem|.*\.key)$")
+SEGMENT_RE = re.compile(r"(?i)^(.*(secret|token|passw|passphrase|pass|credential|creds?|api_?key|private_?key|auth).*|\.ssh|\.gnupg|\.aws|\.config|\.kube|\.docker|\.azure|\.gcloud|\.netrc|\.git-credentials|\.npmrc|\.pypirc|\.password-store|id_.*|\.env.*|.*\.pem|.*\.key)$")
 SOCK_RE = re.compile(r"(?i)^(docker|podman|containerd|buildkitd)(\.proxy)?\.sock(\.raw)?$")
 BROAD = {"/", "~", "${localEnv:HOME}", "${env:HOME}", "${localEnv:USERPROFILE}", "${env:USERPROFILE}", "/etc", "/var", "/var/run", "/run", "/root", "/home", "/Users", "/proc", "/sys", "/dev"}
 BROAD_RE = re.compile(r"^/(home|Users)/[^/]+$")
-DOTDIRS = {".ssh", ".gnupg", ".aws", ".config", ".kube", ".docker", ".azure", ".gcloud"}
+DOTDIRS = {".ssh", ".gnupg", ".aws", ".config", ".kube", ".docker", ".azure", ".gcloud", ".netrc", ".git-credentials", ".npmrc", ".pypirc", ".password-store"}
 VAR = re.compile(r"\$\{(localEnv|env):")
 MOUNT_KEYS = {"type", "source", "src", "target", "destination", "dst", "readonly", "ro", "volume-opt", "volume-driver", "bind-propagation", "consistency", "volume-nocopy", "volume-subpath"}
 RUNARG_ENV = {"--env", "-e", "--env-file"}
@@ -83,7 +84,7 @@ def path_form(src):
 
 
 def value_sensitive(name, value):
-    return bool(VAR.search(value) or any(s.search(value) for s in SHAPES) or NAME_RE.search(name) or TOKENLIKE.match(value))
+    return bool(VAR.search(value) or any(s.search(value) for s in SHAPES) or URLCRED.search(value) or NAME_RE.search(name) or TOKENLIKE.match(value))
 
 
 def mask(s):
@@ -149,7 +150,9 @@ def mount_entry(parsed, pointer, kind_override=None):
         return entry(kind_override or "broad_bind_mount", "sensitive", form, dst, access, pointer)
     if s == "${localWorkspaceFolder}" or s.startswith("${localWorkspaceFolder}/"):
         rest = s[len("${localWorkspaceFolder}"):].split("/")[1:]
-        ok = all(seg not in ("", ".", "..") and not SEGMENT_RE.match(seg) for seg in rest) and not dst.startswith("/run/secrets")
+        tsegs = [x for x in dst.split("/") if x]
+        ok = ("${" not in "".join(rest) and all(seg not in ("", ".", "..") and not SEGMENT_RE.match(seg) for seg in rest)
+              and not dst.startswith("/run/secrets") and not any(SEGMENT_RE.match(x) for x in tsegs))
         return entry(kind_override or "bind_mount", "ordinary" if ok else "sensitive", form, dst, access, pointer)
     return entry(kind_override or "bind_mount", "sensitive", form, dst, access, pointer)
 
@@ -235,6 +238,9 @@ def classify(doc):
                 elif flag in RUNARG_NS:
                     if v == "host":
                         out.append(entry("host_namespace", "sensitive", "none", flag, "not_applicable", pi))
+                elif flag in ("--label", "-l"):
+                    if v is not None and "=" in v and value_sensitive(*v.split("=", 1)):
+                        out.append(entry("unrecognized", "sensitive", "none", "runArgs", "not_applicable", pi))
                 elif flag in RUNARG_IGN_VAL or flag in RUNARG_IGN_BOOL:
                     pass
                 else:
