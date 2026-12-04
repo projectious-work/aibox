@@ -106,6 +106,9 @@ authorized_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 # on the Mac, and a failing step names itself and shows the log's tail.
 mkdir -p "$evidence_root"
 log="$evidence_root/orbstack-amd64-$stamp.log"
+# Keep the terminal's descriptors before the output goes through tee: the interactive run needs a
+# terminal on all of stdin, stdout and stderr (R2-3).
+exec 3>&1 4>&2
 exec > >(tee -a "$log") 2>&1
 step="start"
 on_error() {
@@ -117,8 +120,22 @@ on_error() {
 trap 'on_error $LINENO "$BASH_COMMAND"' ERR
 
 candidate_ref=refs/aibox-acceptance/orbstack-candidate-$phase_dir
+# Copy whatever evidence the machine holds and the Mac does not yet, so an interrupted run (Ctrl-C ends this
+# script too) keeps its evidence before the machine is deleted (R2-N2).
+salvage_evidence() {
+  local name
+  for name in $(orb -m "$machine" sh -c 'ls "$HOME/evidence" 2>/dev/null' </dev/null 2>/dev/null); do
+    [ -d "$evidence_root/$name" ] && continue
+    mkdir -p "$evidence_root/$name"
+    orb -m "$machine" sh -c "tar -C \"\$HOME/evidence/$name\" -cf - ." </dev/null 2>/dev/null \
+      | tar -C "$evidence_root/$name" -xf - 2>/dev/null \
+      && echo "Salvaged evidence $name into $evidence_root/$name" || true
+  done
+}
 cleanup() {
+  trap - EXIT INT TERM
   git -C "$repo" update-ref -d "$candidate_ref" 2>/dev/null || true
+  salvage_evidence || true
   if [ "$keep" = 1 ]; then
     echo "Machine kept: $machine (remove with: orb delete -f $machine)"
   else
@@ -126,6 +143,7 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
+trap 'exit 130' INT TERM
 
 say "Creating $machine"
 orb create --arch amd64 debian:trixie "$machine"
@@ -226,7 +244,11 @@ while [ "$run" -le "$runs" ]; do
   if [ "$interactive" = 1 ]; then
     # Foreground, terminal on stdin: the human step of the phase reads from it.
     status=0
-    ( trap - ERR; orb -m "$machine" sh -c "$run_cmd" ) || status=$?
+    # Preflight: stop now, not hours later, if the machine would see no terminal.
+    [ -r /dev/tty ] || die "--interactive needs a terminal on this Mac"
+    orb -m "$machine" sh -c 'test -t 0 && test -t 1' </dev/tty >&3 2>&4 \
+      || die "no terminal reaches the machine, so the human step could not run; run from a Terminal window or without --interactive"
+    ( trap - ERR; orb -m "$machine" sh -c "$run_cmd" </dev/tty >&3 2>&4 ) || status=$?
   else
   ( trap - ERR
     in_user sh -c "$run_cmd" ) &

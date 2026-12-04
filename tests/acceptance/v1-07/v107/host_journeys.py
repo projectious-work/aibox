@@ -982,6 +982,11 @@ def buildkit_common(t: T, run: HostRun, jid: str, branch: str) -> None:
         s = Session(run, ws, {"EXAMPLE_FIXTURE_TOKEN": canary.value})
         res = s.build(tag)
         image = tag
+        # `up` must run the image that was built with the secret, not rebuild without it (NEW-1):
+        # a second project references the tag as `image`; `ws` keeps `build` for the unset build below.
+        up_ws = prepare_project(run, CONTRACT.fixture("buildkit-project"), "buildkit-A-up")
+        rewrite_config(up_ws, lambda cfg: (cfg.pop("build", None), cfg.update(image=tag)))
+        s.ws = up_ws
     else:
         s = Session(run, ws, {"EXAMPLE_FIXTURE_TOKEN": canary.value})
         res = run.docker(["buildx", "build", "--no-cache", "--secret", "id=fixture_token,env=EXAMPLE_FIXTURE_TOKEN", "--load", "-t", tag,
@@ -999,9 +1004,8 @@ def buildkit_common(t: T, run: HostRun, jid: str, branch: str) -> None:
     s.env_extra = {}
     up = s.up()
     t.check(up.ok and s.cid is not None, "the image runs")
-    if branch == "B":
-        builds = [c for c in run.recorder_calls()[n_before_up:] if c.sub in (("build",), ("buildx", "build"))]
-        t.eq(len(builds), 0, "the Dev Container CLI performs no build for branch B (CT-062)")
+    builds = [c for c in run.recorder_calls()[n_before_up:] if c.sub in (("build",), ("buildx", "build"))]
+    t.eq(len(builds), 0, f"the Dev Container CLI performs no build at up for branch {branch} (CT-061, CT-062)")
     if s.cid:
         no_secrets = s.sh("test ! -e /run/secrets && echo absent", capture=None)
         t.check("absent" in no_secrets.out, "/run/secrets does not exist at runtime (CT-058)")
