@@ -241,23 +241,57 @@ func TestNoValueSourcePathOrSecretIDIsReported(t *testing.T) {
 }
 
 func TestWrongTypedContainersProduceNoEntry(t *testing.T) {
-	// J-CT-06 (c): a mounts member that is not an array produces no entry and the
-	// run still succeeds; the same holds for every container member of the scope
-	// whose type is wrong, because the native tool rejects it and no element exists.
+	// J-CT-06 (c): a container member that is not an array or object produces no
+	// entry and the run still succeeds; the native tool rejects it and no element
+	// exists. Scope members themselves (privileged, workspaceMount) are different:
+	// see TestWrongTypedScopeMembersAreUnrecognized.
 	entries, _ := classify(t, `{
 	  "mounts":"type=bind,source=/a,target=/b",
 	  "containerEnv":["x"],
 	  "runArgs":"--init",
-	  "privileged":"yes",
 	  "capAdd":"X",
-	  "workspaceMount":5,
 	  "features":["a"],
 	  "build":{"args":["x"],"options":"x"}
 	}`)
 	if len(entries) != 0 {
 		t.Fatalf("%+v", entries)
 	}
-	if entries, _ = classify(t, `{"build":5,"securityOpt":{"a":1}}`); len(entries) != 0 {
+	if entries, _ = classify(t, `{"build":5,"securityOpt":{"a":1},"privileged":false}`); len(entries) != 0 {
+		t.Fatalf("%+v", entries)
+	}
+}
+
+func TestWrongTypedScopeMembersAreUnrecognized(t *testing.T) {
+	// B-2, defaultRule: privileged and workspaceMount are scope members.
+	for _, declaration := range []string{`{"privileged":"true"}`, `{"privileged":1}`, `{"workspaceMount":5}`, `{"workspaceMount":["x"]}`} {
+		entries, _ := classify(t, declaration)
+		if len(entries) != 1 || entries[0].Kind != "unrecognized" || entries[0].Class != "sensitive" {
+			t.Fatalf("%s: %+v", declaration, entries)
+		}
+		validateEntries(t, entries)
+	}
+}
+
+func TestAmbiguousMountKeysAreUnrecognized(t *testing.T) {
+	// B-1: the engine takes the last of a repeated key, so a repeated key or two
+	// aliases of one key leave the mount unrecognized, never ordinary.
+	for _, spec := range []string{
+		"type=volume,source=v,target=/a,type=bind,source=/home/u/.ssh",
+		"type=bind,source=${localWorkspaceFolder}/a,source=/var/run/docker.sock,target=/w",
+		"source=${localWorkspaceFolder},src=/home/u,type=bind,target=/w",
+		"type=bind,source=/a,target=/b,dst=/c",
+		"type=bind,source=/a,target=/b,target=/c",
+		"type=bind,source=/a,target=/b,readonly,ro=false",
+	} {
+		for _, declaration := range []string{`{"mounts":["` + spec + `"]}`, `{"workspaceMount":"` + spec + `"}`, `{"runArgs":["--mount","` + spec + `"]}`} {
+			entries, _ := classify(t, declaration)
+			if len(entries) != 1 || entries[0].Kind != "unrecognized" || entries[0].Class != "sensitive" {
+				t.Fatalf("%s: %+v", declaration, entries)
+			}
+		}
+	}
+	entries, _ := classify(t, `{"mounts":["type=volume,source=v,target=/a,volume-opt=a=b,volume-opt=c=d"]}`)
+	if len(entries) != 1 || entries[0].Kind != "named_volume_mount" || entries[0].Class != "sensitive" {
 		t.Fatalf("%+v", entries)
 	}
 }

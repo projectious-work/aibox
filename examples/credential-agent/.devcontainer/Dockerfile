@@ -14,7 +14,7 @@ RUN printf '%s\n' \
     && apt-get -o Acquire::https::Verify-Peer=true update \
     && apt-get install -y --no-install-recommends \
        bash=5.2.37-2+b10 ca-certificates=20250419+deb13u1 curl=8.14.1-2+deb13u7 \
-       git=1:2.47.3-0+deb13u1 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1 \
+       git=1:2.47.3-0+deb13u1 openssh-client=1:10.0p1-7+deb13u4 procps=2:4.0.4-9 tmux=3.5a-3 unzip=6.0-29+deb13u1 \
     && rm -rf /var/lib/apt/lists/*
 COPY install-tools.sh /tmp/install-tools.sh
 RUN sh /tmp/install-tools.sh "$HARNESS" && rm /tmp/install-tools.sh \

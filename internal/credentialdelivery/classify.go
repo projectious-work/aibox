@@ -181,9 +181,8 @@ func (c *classifier) member(key string, value node) {
 			c.mountMember(item, pointer+"/"+itoa(index), "mounts", "")
 		}
 	case "workspaceMount":
-		if value.kind == stringNode {
-			c.mountMember(value, pointer, "mounts", "workspace_mount")
-		}
+		// A scope member that cannot be parsed is unrecognized (defaultRule).
+		c.mountMember(value, pointer, "mounts", "workspace_mount")
 	case "containerEnv", "remoteEnv":
 		kind := "container_env"
 		if key == "remoteEnv" {
@@ -201,6 +200,8 @@ func (c *classifier) member(key string, value node) {
 		switch {
 		case value.kind == boolNode && value.flag:
 			c.add("privileged", sensitive, formNone, "privileged", notApplicable, pointer, key)
+		case value.kind != boolNode && value.kind != nullNode:
+			c.add("unrecognized", sensitive, formNone, "privileged", notApplicable, pointer, key)
 		}
 	case "capAdd", "securityOpt":
 		for index := range value.items {
@@ -387,23 +388,33 @@ func mask(text string) string {
 // parseMount reads the mount string grammar; nil means unrecognized.
 func parseMount(text string) *mount {
 	values := map[string]string{}
+	// A repeated key, or two aliases of one key, is ambiguous (the engine takes
+	// the last): the mount is unrecognized. volume-opt may repeat.
+	group := map[string]string{"source": "source", "src": "source", "target": "target", "destination": "target", "dst": "target",
+		"readonly": "readonly", "ro": "readonly", "type": "type"}
+	seenGroup := map[string]bool{}
 	readOnlyValue, masked, position := false, mask(text), 0
 	for _, piece := range strings.Split(masked, ",") {
 		part := text[position : position+len(piece)]
 		position += len(piece) + 1
-		if part == "readonly" || part == "ro" {
-			readOnlyValue = true
-			continue
-		}
 		key, value, found := strings.Cut(part, "=")
+		if part == "readonly" || part == "ro" {
+			key, value, found = part, "true", true
+		}
 		if !found || !mountKeys[key] {
 			return nil
+		}
+		if name, grouped := group[key]; grouped {
+			if seenGroup[name] {
+				return nil
+			}
+			seenGroup[name] = true
 		}
 		if key == "readonly" || key == "ro" {
 			readOnlyValue = value == "true" || value == "1"
 			continue
 		}
-		if _, seen := values[key]; !seen {
+		if _, seen := values[key]; !seen || key == "volume-opt" {
 			values[key] = value
 		}
 	}

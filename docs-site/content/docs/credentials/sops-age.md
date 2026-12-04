@@ -72,7 +72,7 @@ test -d "$out" && test "$(stat -c %U "$out")" = "$(id -un)" && test "$(stat -c %
 case "$(realpath "$out")/" in "$(realpath .)"/*) echo "refused: output directory is inside the project" >&2; exit 1;; esac
 git -C "$out" rev-parse --git-dir >/dev/null 2>&1 && { echo "refused: output directory is inside a Git work tree" >&2; exit 1; }
 SOPS_AGE_KEY_FILE=<AGE_KEY_FILE> sops decrypt --output "$out/example-credential" <CIPHERTEXT_FILE> || { rm -f -- "$out/example-credential"; echo "decrypt failed; no plaintext left" >&2; exit 1; }
-test "$(stat -c %a "$out/example-credential")" = 600
+test "$(stat -c %a "$out/example-credential")" = 600 || { rm -f -- "$out/example-credential"; echo "refused: output mode is not 0600; plaintext removed" >&2; exit 1; }
 export EXAMPLE_SOPS_OUTPUT="$out/example-credential"
 devcontainer up --workspace-folder examples/credential-sops
 ```
