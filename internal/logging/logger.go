@@ -51,10 +51,11 @@ type Config struct {
 	Limits Limits
 }
 
-// queued is one encoded event on its way to the sinks.
+// queued is one redacted event on its way to the sinks. It is numbered and
+// encoded when it is written, so the emitted sequence has no gaps and
+// agrees with the written order (LOG-003).
 type queued struct {
-	stderr     []byte
-	file       []byte
+	event      Event
 	scope      *Scope
 	stderrOnly bool
 }
@@ -64,12 +65,19 @@ type Logger struct {
 	config  Config
 	minimum Severity
 	stderr  *stderrSink
-	queue   chan queued
 	done    chan struct{}
 
 	// send guards the queue against Close: emitters hold it for reading.
 	send   sync.RWMutex
 	closed bool
+
+	// queue state; space is closed and replaced whenever an item leaves.
+	queueMu      sync.Mutex
+	wake         *sync.Cond
+	items        []queued
+	space        chan struct{}
+	queueClosed  bool
+	directToFile [][]byte
 
 	state       sync.Mutex
 	dropped     int
@@ -88,9 +96,10 @@ func Start(config Config) *Logger {
 	}
 	logger := &Logger{
 		config: config, minimum: threshold(config.Level), stderr: &stderrSink{out: config.Stderr},
-		queue: make(chan queued, config.Limits.Capacity), done: make(chan struct{}),
+		done: make(chan struct{}), space: make(chan struct{}),
 		fileFailed: config.FileFailure != "", failure: config.FileFailure,
 	}
+	logger.wake = sync.NewCond(&logger.queueMu)
 	go logger.write()
 	return logger
 }
@@ -146,6 +155,8 @@ func degradedEvent(reason string) Event {
 		Fields: map[string]string{"sink": "file", "reason": reason}}
 }
 
+// prepare stamps and redacts an event. The sequence is assigned later, when
+// the line is written.
 func (l *Logger) prepare(scope *Scope, event Event) (Event, bool) {
 	if event.Severity < l.minimum {
 		return event, false
@@ -155,8 +166,7 @@ func (l *Logger) prepare(scope *Scope, event Event) (Event, bool) {
 		event.Executor = Executor
 	}
 	event.RequestID = scope.requestID
-	event.Sequence = scope.sequence()
-	return l.redact(event).fit(), true
+	return l.redact(event), true
 }
 
 // redact applies RED-001 and RED-002 to every member and field and RED-003
@@ -176,13 +186,21 @@ func (l *Logger) redact(event Event) Event {
 	return event
 }
 
-func (l *Logger) encode(scope *Scope, event Event, stderrOnly bool) queued {
-	item := queued{file: event.encodeJSON(), scope: scope, stderrOnly: stderrOnly}
-	item.stderr = item.file
+// encode returns the stderr line and the file line of an event.
+func (l *Logger) encode(event Event) (stderr, file []byte) {
+	event = event.fit()
+	file = event.encodeJSON()
 	if l.config.Format == Plain {
-		item.stderr = event.encodePlain()
+		return event.encodePlain(), file
 	}
-	return item
+	return file, file
+}
+
+// number assigns the next sequence of the scope and encodes the event. It
+// runs inside the stderr sink's lock, so sequence and written order agree.
+func (l *Logger) number(item queued) (stderr, file []byte) {
+	item.event.Sequence = item.scope.sequence()
+	return l.encode(item.event)
 }
 
 func (l *Logger) emit(scope *Scope, event Event, stderrOnly bool) {
@@ -196,41 +214,85 @@ func (l *Logger) emit(scope *Scope, event Event, stderrOnly bool) {
 	if !ok {
 		return
 	}
-	item := l.encode(scope, prepared, stderrOnly)
-	select {
-	case l.queue <- item:
-		return
-	default:
-	}
-	// The queue is full (LOG-033): trace and debug are dropped; info waits
-	// for room up to the direct-write limit; warn and error go to stderr
-	// directly within that limit.
-	switch {
-	case prepared.Severity >= Warn:
-		l.writeDirect(item.stderr)
-	case prepared.Severity == Info:
-		timer := time.NewTimer(l.config.Limits.DirectWrite)
-		defer timer.Stop()
-		select {
-		case l.queue <- item:
-		case <-timer.C:
-			l.countDropped()
+	l.submit(queued{event: prepared, scope: scope, stderrOnly: stderrOnly})
+}
+
+// submit queues an item. When the queue is full (LOG-033): queued trace and
+// debug events are dropped first to make room for info; trace and debug are
+// dropped; info waits for room up to the direct-write limit; warn and error
+// go to stderr directly within that limit.
+func (l *Logger) submit(item queued) {
+	var timer *time.Timer
+	for {
+		l.queueMu.Lock()
+		if len(l.items) < l.config.Limits.Capacity {
+			l.push(item)
+			l.queueMu.Unlock()
+			return
 		}
-	default:
-		l.countDropped()
+		severity := item.event.Severity
+		if severity == Info && l.evictLow() {
+			l.push(item)
+			l.queueMu.Unlock()
+			return
+		}
+		space := l.space
+		l.queueMu.Unlock()
+		switch {
+		case severity >= Warn:
+			l.writeDirect(item)
+			return
+		case severity < Info:
+			l.countDropped(1)
+			return
+		}
+		if timer == nil {
+			timer = time.NewTimer(l.config.Limits.DirectWrite)
+			defer timer.Stop()
+		}
+		select {
+		case <-space:
+		case <-timer.C:
+			l.countDropped(1)
+			return
+		}
 	}
 }
 
-func (l *Logger) countDropped() {
+// push appends an item; the caller holds queueMu.
+func (l *Logger) push(item queued) {
+	l.items = append(l.items, item)
+	l.wake.Signal()
+}
+
+// evictLow removes the oldest queued trace event, else the oldest debug
+// event, and counts it as dropped; the caller holds queueMu.
+func (l *Logger) evictLow() bool {
+	for _, severity := range []Severity{Trace, Debug} {
+		for index, queuedItem := range l.items {
+			if queuedItem.event.Severity == severity {
+				l.items = append(l.items[:index], l.items[index+1:]...)
+				l.countDropped(1)
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (l *Logger) countDropped(n int) {
 	l.state.Lock()
-	l.dropped++
+	l.dropped += n
 	l.state.Unlock()
 }
 
 // reportDropped queues one logging.dropped event with the count once the
 // queue has room. The caller holds the send lock for reading.
 func (l *Logger) reportDropped(scope *Scope) {
-	if len(l.queue) >= cap(l.queue) || Warn < l.minimum {
+	l.queueMu.Lock()
+	full := len(l.items) >= l.config.Limits.Capacity
+	l.queueMu.Unlock()
+	if full || Warn < l.minimum {
 		return
 	}
 	l.state.Lock()
@@ -242,20 +304,22 @@ func (l *Logger) reportDropped(scope *Scope) {
 	}
 	prepared, _ := l.prepare(scope, Event{Severity: Warn, Name: "logging.dropped", Component: "logging",
 		Fields: map[string]string{"count": strconv.Itoa(count)}})
-	select {
-	case l.queue <- l.encode(scope, prepared, false):
-	default:
-		l.writeDirect(l.encode(scope, prepared, false).stderr)
-	}
+	l.submit(queued{event: prepared, scope: scope})
 }
 
-// writeDirect writes a line to stderr past the queue, waiting at most the
-// direct-write limit for a sink that blocks.
-func (l *Logger) writeDirect(line []byte) {
+// writeDirect writes an item to stderr past the queue, waiting at most the
+// direct-write limit for a sink that blocks. The file line is handed to the
+// writer, which appends it in sequence order (LOG-012).
+func (l *Logger) writeDirect(item queued) {
 	written := make(chan struct{})
 	go func() {
-		l.stderr.write(line)
-		close(written)
+		defer close(written)
+		if file := l.stderr.write(func() ([]byte, []byte) { return l.number(item) }); file != nil && !item.stderrOnly {
+			l.queueMu.Lock()
+			l.directToFile = append(l.directToFile, file)
+			l.wake.Signal()
+			l.queueMu.Unlock()
+		}
 	}()
 	timer := time.NewTimer(l.config.Limits.DirectWrite)
 	defer timer.Stop()
@@ -270,14 +334,48 @@ func (l *Logger) writeDirect(line []byte) {
 // whose event failed.
 func (l *Logger) write() {
 	defer close(l.done)
-	for item := range l.queue {
-		l.stderr.write(item.stderr)
-		if item.stderrOnly || l.config.File == nil || l.FileSinkFailed() {
-			continue
+	var scope *Scope
+	for {
+		l.queueMu.Lock()
+		for len(l.items) == 0 && len(l.directToFile) == 0 && !l.queueClosed {
+			l.wake.Wait()
 		}
-		if err := l.config.File.Append(item.file); err != nil {
-			l.failWrite(item.scope, err)
+		if len(l.items) == 0 && len(l.directToFile) == 0 {
+			l.queueMu.Unlock()
+			return
 		}
+		var item queued
+		haveItem := len(l.items) > 0
+		if haveItem {
+			item = l.items[0]
+			l.items = l.items[1:]
+			close(l.space)
+			l.space = make(chan struct{})
+		}
+		l.queueMu.Unlock()
+		if haveItem {
+			scope = item.scope
+			file := l.stderr.write(func() ([]byte, []byte) { return l.number(item) })
+			l.appendFile(item.scope, file, item.stderrOnly)
+		}
+		// Events written directly meanwhile follow the item that was in
+		// progress, which has the lower sequence.
+		l.queueMu.Lock()
+		pending := l.directToFile
+		l.directToFile = nil
+		l.queueMu.Unlock()
+		for _, line := range pending {
+			l.appendFile(scope, line, false)
+		}
+	}
+}
+
+func (l *Logger) appendFile(scope *Scope, line []byte, stderrOnly bool) {
+	if stderrOnly || line == nil || l.config.File == nil || l.FileSinkFailed() {
+		return
+	}
+	if err := l.config.File.Append(line); err != nil {
+		l.failWrite(scope, err)
 	}
 }
 
@@ -290,11 +388,12 @@ func (l *Logger) failWrite(scope *Scope, err error) {
 	send := !l.failureSent
 	l.fileFailed, l.failure, l.failureSent = true, reason, true
 	l.state.Unlock()
-	if !send {
+	if !send || scope == nil {
 		return
 	}
 	if prepared, ok := l.prepare(scope, degradedEvent(reason)); ok {
-		l.stderr.write(l.encode(scope, prepared, true).stderr)
+		item := queued{event: prepared, scope: scope, stderrOnly: true}
+		l.stderr.write(func() ([]byte, []byte) { return l.number(item) })
 	}
 }
 
@@ -313,7 +412,10 @@ func (l *Logger) Close(scope *Scope) {
 		return
 	}
 	l.closed = true
-	close(l.queue)
+	l.queueMu.Lock()
+	l.queueClosed = true
+	l.wake.Broadcast()
+	l.queueMu.Unlock()
 	l.send.Unlock()
 	timer := time.NewTimer(l.config.Limits.Flush)
 	defer timer.Stop()
@@ -325,7 +427,7 @@ func (l *Logger) Close(scope *Scope) {
 	prepared, ok := l.prepare(scope, Event{Severity: Warn, Name: "logging.flush_incomplete", Component: "logging",
 		Fields: map[string]string{"sink": "file"}})
 	if ok {
-		l.writeDirect(l.encode(scope, prepared, true).stderr)
+		l.writeDirect(queued{event: prepared, scope: scope, stderrOnly: true})
 	}
 }
 
@@ -337,15 +439,19 @@ type stderrSink struct {
 	failed bool
 }
 
-func (s *stderrSink) write(line []byte) {
+// write numbers and writes one event. build runs inside the sink's lock and
+// returns the stderr line and the file line; write returns the file line.
+func (s *stderrSink) write(build func() (stderr, file []byte)) []byte {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	stderr, file := build()
 	if s.failed || s.out == nil {
-		return
+		return file
 	}
-	if _, err := s.out.Write(line); err != nil {
+	if _, err := s.out.Write(stderr); err != nil {
 		s.failed = true
 	}
+	return file
 }
 
 // WriteRejection writes one settings.rejected event directly to stderr in
@@ -354,8 +460,8 @@ func WriteRejection(out io.Writer, format Format, requestID string, fields map[s
 	logger := &Logger{config: Config{Redactor: redactor, Format: format}}
 	event := RejectedEvent(fields)
 	event.Timestamp, event.RequestID = now, requestID
-	item := logger.encode(nil, logger.redact(event).fit(), true)
-	_, _ = out.Write(item.stderr)
+	stderr, _ := logger.encode(logger.redact(event))
+	_, _ = out.Write(stderr)
 }
 
 // EmitStderr sends an event of this scope to stderr only, as LOG-006
