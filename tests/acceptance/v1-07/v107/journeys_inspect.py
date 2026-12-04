@@ -48,13 +48,30 @@ def no_canary(t: T, what: str, data: bytes | str, result=None) -> bool:
     return t.check(not res.found, f"no canary form in {what}", result=result, actual=res.summary())
 
 
+MCP_LOG_FILE = "m.log"
+MCP_FLAGS = ["--log-level", "trace", "--log-format", "jsonl", "--log-file", MCP_LOG_FILE]
+# CLI-only invocation differences (READINGS R-27): the CLI sets output.format by flag, MCP fixes it,
+# and the two log files have different names.
+NOT_COMPARED = {"output.format", "logging.file"}
+
+
+def comparable(doc: dict | None, drop: set[str] = NOT_COMPARED):
+    """The data of a result without observedAt and without the configuration entries in `drop`."""
+    data = without_observed_at(doc)
+    if isinstance(data, dict) and isinstance(data.get("configuration"), list):
+        data = dict(data)
+        data["configuration"] = [e for e in data["configuration"]
+                                 if not (isinstance(e, dict) and e.get("key") in drop)]
+    return data
+
+
 def mcp_inspect(sb: LocalSandbox, env: dict, project: str, effective: bool, rid: str):
     """(doc, transcript) of one inspect_workspace call through `mcp serve`."""
     doc = None
     err = None
     env = sb.env(env, stubs=True)          # the same fresh HOME and PATH as the CLI calls
     try:
-        session = MCPSession([sb.aibox, "mcp", "serve", "--context", "local"], env, sb.cwd)
+        session = MCPSession([sb.aibox, "mcp", "serve", "--context", "local", *MCP_FLAGS], env, sb.cwd)
     except OSError as exc:
         return None, Result([sb.aibox, "mcp", "serve"], sb.cwd, env, None, b"", b"", note="could not start"), type(exc).__name__
     try:
@@ -170,19 +187,24 @@ def inspect_round(t: T, sb: LocalSandbox, projects: dict, source_present: bool) 
                 label = "MCP with effectiveConfig" if effective else "MCP without effectiveConfig"
                 if not t.check(mdoc is not None, f"{label} returned an operation result", result=transcript, actual=err):
                     continue
+                mlog = Path(sb.cwd) / MCP_LOG_FILE
+                if mlog.exists():
+                    no_canary(t, f"the MCP log file {MCP_LOG_FILE}", mlog.read_bytes(), transcript)
+                    mlog.unlink()
                 no_canary(t, f"the {label} transcript", transcript.stdout + b"\n" + transcript.stderr, transcript)
                 t.eq(result_errors(mdoc, CONTRACT.result_schema if effective else CONTRACT.sl_result_schema), [],
                      f"{label} result validates against its schema (CT-090, CT-093)")
                 if effective:
                     t.eq(delivery(mdoc), want, "MCP credentialDelivery equals the golden", result=transcript)
                     if doc is not None:
-                        t.eq(without_observed_at(mdoc), without_observed_at(doc),
+                        t.eq(comparable(mdoc), comparable(doc),
                              "CLI and MCP data are identical after observedAt (CT-090)")
                 else:
                     t.check(not [k for k in (mdoc.get("data") or {}) if k.startswith("credentialDelivery")],
                             "MCP without effectiveConfig has no credentialDelivery (CT-093)")
                     if pdoc is not None:
-                        t.eq(without_observed_at(mdoc), without_observed_at(pdoc),
+                        t.eq(comparable(mdoc, NOT_COMPARED | {"logging.level", "logging.format"}),
+                             comparable(pdoc, NOT_COMPARED | {"logging.level", "logging.format"}),
                              "CLI and MCP data are identical without the flag")
     return docs
 
