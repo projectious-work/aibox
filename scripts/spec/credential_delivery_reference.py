@@ -1,9 +1,10 @@
-"""Reference classifier for credential-transfer@v1 (non-normative).
+"""Reference classifier for credential-transfer@v2 (non-normative).
 
-It implements the rules of spec/credential-transfer/v1/interfaces.json
+It implements the rules of spec/credential-transfer/v2/interfaces.json
 `inspection.credentialDelivery` so that the golden fixtures are derived, not
 hand-written. The Go implementation of V1-07 is checked against the same
-fixtures. The rules, not this file, are the contract.
+fixtures. The rules, not this file, are the contract. It reproduces every golden of
+credential-transfer@v1 unchanged, and never raises on a wrong-typed input.
 """
 import json
 import re
@@ -18,6 +19,7 @@ BROAD = {"/", "~", "${localEnv:HOME}", "${env:HOME}", "${localEnv:USERPROFILE}",
 BROAD_RE = re.compile(r"^/(home|Users)/[^/]+$")
 DOTDIRS = {".ssh", ".gnupg", ".aws", ".config", ".kube", ".docker", ".azure", ".gcloud", ".netrc", ".git-credentials", ".npmrc", ".pypirc", ".password-store"}
 VAR = re.compile(r"\$\{(localEnv|env):")
+FIELD = {"src": "source", "dst": "target", "destination": "target", "ro": "readonly"}
 MOUNT_KEYS = {"type", "source", "src", "target", "destination", "dst", "readonly", "ro", "volume-opt", "volume-driver", "bind-propagation", "consistency", "volume-nocopy", "volume-subpath"}
 RUNARG_ENV = {"--env", "-e", "--env-file"}
 RUNARG_VOL = {"--volume", "-v", "--mount"}
@@ -93,25 +95,37 @@ def mask(s):
 
 def parse_mount(text):
     """Return (type, source, target, readonly, extras) or None."""
-    kv, ro, masked = {}, False, mask(text)
+    if not isinstance(text, str) or any("," in sp.group(0) for sp in re.finditer(r"\$\{[^}]*\}", text)):
+        return None  # a ${...} span with a comma could hide mount keys from the CLI, which leaves it unchanged
+    kv, ro, masked, seen = {}, False, mask(text), set()
     pos = 0
     parts = []
     for piece in masked.split(","):
         parts.append(text[pos:pos + len(piece)]); pos += len(piece) + 1
     for part in parts:
         if part in ("readonly", "ro"):
-            ro = True; continue
+            if "readonly" in seen:
+                return None
+            seen.add("readonly"); ro = True; continue
         if "=" not in part:
             return None
         k, v = part.split("=", 1)
         if k not in MOUNT_KEYS:
             return None
-        if k in ("readonly", "ro"):
+        if FIELD.get(k, k) not in ("source", "target") and "${" in v:
+            return None  # a substituted variable (for example ${containerWorkspaceFolder}) could add keys
+        field = FIELD.get(k, k)
+        if field in seen and k != "volume-opt":
+            return None  # repeated key or two aliases of one field: Docker takes the last
+        seen.add(field)
+        if field == "readonly":
             ro = v in ("true", "1"); continue
         kv.setdefault(k, v)
     t = kv.get("type")
     if t not in ("bind", "volume"):
         return None
+    if "${" in kv.get("target", kv.get("destination", kv.get("dst", ""))):
+        return None  # an opaque span in the target could hide mount keys
     return t, kv.get("source", kv.get("src", "")), kv.get("target", kv.get("destination", kv.get("dst", ""))), ro, ("volume-opt" in kv or "volume-driver" in kv)
 
 
@@ -119,12 +133,16 @@ def parse_v(text):
     masked = mask(text)
     idx = [i for i, c in enumerate(masked) if c == ":"]
     if not idx:
+        if "${" in text:
+            return None  # the whole value is the destination, and a ${ target is rule 1
         return "volume", "", text, False, False
     src = text[: idx[0]]
     rest = text[idx[0] + 1:]
     m2 = masked[idx[0] + 1:]
     j = m2.find(":")
     dst, opts = (rest, "") if j < 0 else (rest[:j], rest[j + 1:])
+    if "${" in dst:
+        return None
     t = "bind" if re.match(r"^(/|\.|~|\$\{)", src) else "volume"
     return t, src, dst, "ro" in opts.split(","), False
 
@@ -135,6 +153,8 @@ def mount_entry(parsed, pointer, kind_override=None):
     t, src, dst, ro, disguised = parsed
     access = "read_only" if ro else "read_write"
     if t == "volume":
+        if "${" in src.replace("${devcontainerId}", ""):
+            return entry("unrecognized", "sensitive", "none", "mounts" if not pointer.startswith("/runArgs") else "runArgs", "not_applicable", pointer)
         form = "volume_name" if src else "none"
         cls = "sensitive" if disguised else "ordinary"
         return entry(kind_override or "named_volume_mount", cls, form, dst, access, pointer)
@@ -179,6 +199,8 @@ def tokenize(args, valued):
 
 def classify(doc):
     out = []
+    if not isinstance(doc, dict):
+        return [], False
     valued = RUNARG_ENV | RUNARG_VOL | RUNARG_PRIV | RUNARG_NS | RUNARG_IGN_VAL
     for key, val in doc.items():
         p = "/" + esc(key)
@@ -187,13 +209,16 @@ def classify(doc):
                 pm = f"{p}/{i}"
                 if isinstance(m, str):
                     out.append(mount_entry(parse_mount(m), pm))
-                elif isinstance(m, dict) and set(m) <= {"type", "source", "target", "readOnly", "readonly"}:
-                    t = m.get("type"); ro = bool(m.get("readOnly", m.get("readonly", False)))
+                elif isinstance(m, dict) and set(m) <= {"type", "source", "target", "readOnly", "readonly"} and all(isinstance(m[k], str) for k in ("type", "source", "target") if k in m) and not ("readOnly" in m and "readonly" in m) and not any(isinstance(x, str) and "," in x for x in m.values()) and not any(isinstance(x, str) and "${" in x for k, x in m.items() if k not in ("source", "target")) and "${" not in str(m.get("target", "")):
+                    t = m.get("type"); ro = m.get("readOnly", m.get("readonly", False)) is True
                     out.append(mount_entry((t, m.get("source", ""), m.get("target", ""), ro, False) if t in ("bind", "volume") else None, pm))
                 else:
                     out.append(mount_entry(None, pm))
-        elif key == "workspaceMount" and isinstance(val, str):
-            out.append(mount_entry(parse_mount(val), p, "workspace_mount"))
+        elif key == "workspaceMount" and val is not None:
+            if isinstance(val, str):
+                out.append(mount_entry(parse_mount(val), p, "workspace_mount"))
+            else:
+                out.append(entry("unrecognized", "sensitive", "none", "workspaceMount", "not_applicable", p))
         elif key in ("containerEnv", "remoteEnv") and isinstance(val, dict):
             kind = "container_env" if key == "containerEnv" else "remote_env"
             for k, v in val.items():
@@ -202,8 +227,11 @@ def classify(doc):
                     out.append(entry("unrecognized", "sensitive", "none", k, "not_applicable", pk)); continue
                 form = "variable_reference" if VAR.search(v) else "literal"
                 out.append(entry(kind, "sensitive" if value_sensitive(k, v) else "ordinary", form, k, "not_applicable", pk))
-        elif key == "privileged" and val is True:
-            out.append(entry("privileged", "sensitive", "none", "privileged", "not_applicable", p))
+        elif key == "privileged" and val is not False and val is not None:
+            if val is True:
+                out.append(entry("privileged", "sensitive", "none", "privileged", "not_applicable", p))
+            else:
+                out.append(entry("unrecognized", "sensitive", "none", "privileged", "not_applicable", p))
         elif key in ("capAdd", "securityOpt") and isinstance(val, list):
             for i, _ in enumerate(val):
                 out.append(entry("privileged", "sensitive", "none", key, "not_applicable", f"{p}/{i}"))
