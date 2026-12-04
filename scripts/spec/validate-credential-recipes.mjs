@@ -1,4 +1,4 @@
-// Offline checks of credential-transfer@v1 that need no executable: the
+// Offline checks of credential-transfer@v2 that need no executable: the
 // recipe pages and the index of the v1 documentation site (J-CT-04), the four
 // credential examples (J-CT-02) and the absence of canary-shaped strings, secret
 // shapes and private-key armour in documentation, examples and fixtures (J-CT-03).
@@ -9,7 +9,7 @@ import path from 'node:path';
 import * as at from './paths.mjs';
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
-const catalog = JSON.parse(readFileSync(path.join(at.credentialTransfer, 'interfaces.json'), 'utf8'));
+const catalog = JSON.parse(readFileSync(path.join(at.credentialTransferV2, 'interfaces.json'), 'utf8'));
 const sections = catalog.recipe.sections;
 const slug = identifier => identifier.replaceAll('_', '-');
 const jsonc = text => JSON.parse(text.split('\n').filter(line => !line.trimStart().startsWith('//')).join('\n'));
@@ -102,7 +102,7 @@ for (const [name, example] of Object.entries(catalog.examples.credential)) {
     for (const file of files) assert(!expression.test(path.basename(file)) && !expression.test(path.relative(example.root, file)), `${name}: tracked ${file} matches ${pattern}`);
   }
   // Scope members equal the reference request set, member for member.
-  const reference = jsonc(readFileSync(path.join(at.credentialTransfer, 'fixtures/examples', `${name}.devcontainer.json`), 'utf8'));
+  const reference = jsonc(readFileSync(path.join(at.credentialTransferV2, 'fixtures/examples', `${name}.devcontainer.json`), 'utf8'));
   const scope = ['mounts', 'workspaceMount', 'containerEnv', 'remoteEnv', 'runArgs', 'privileged', 'capAdd', 'securityOpt', 'initializeCommand', 'features', 'dockerComposeFile'];
   for (const member of scope) assert(JSON.stringify(config[member]) === JSON.stringify(reference[member]), `${name}: scope member ${member} differs from the reference`);
   assert(config.build && !config.build.args && !config.build.options, `${name}: build.args or build.options present`);
@@ -121,7 +121,7 @@ function walk(directory, found = []) {
   return found;
 }
 let scanned = 0;
-const roots = ['docs', 'docs-site/content', 'examples', 'spec/credential-transfer/v1/fixtures'].map(name => path.join(at.repo, name));
+const roots = ['docs', 'docs-site/content', 'examples', 'spec/credential-transfer/v2/fixtures'].map(name => path.join(at.repo, name));
 for (const file of roots.flatMap(root => walk(root))) {
   if (/\.(png|jpg|jpeg|gif|webp|ico|woff2?|gz|zip|wheel|whl)$/i.test(file)) continue;
   const text = readFileSync(file, 'utf8');

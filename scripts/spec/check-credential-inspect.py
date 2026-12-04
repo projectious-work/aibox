@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["jsonschema[format]==4.23.0", "referencing==0.35.1"]
 # ///
-"""Run the built aibox on the credential examples and fixtures of credential-transfer@v1.
+"""Run the built aibox on the credential examples and fixtures of credential-transfer@v2.
 
 Usage: check-credential-inspect.py <aibox binary> <output directory>
 
@@ -25,7 +25,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from spec_paths import CREDENTIAL_TRANSFER, EXAMPLES
+from spec_paths import CREDENTIAL_TRANSFER_V2 as CREDENTIAL_TRANSFER, EXAMPLES
 
 binary, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
@@ -102,6 +102,26 @@ for name, (declaration, golden) in cases.items():
         failures += [f"{name}: {p}" for p in problems]
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+# Every case of classification/wrong-types.json (CT-106).
+wrong = json.loads((fixtures / "classification/wrong-types.json").read_text())
+for case in wrong:
+    work = Path(tempfile.mkdtemp(prefix="aibox-ct-"))
+    try:
+        (work / "project/.devcontainer").mkdir(parents=True)
+        (work / "home").mkdir()
+        (work / "project/.devcontainer/devcontainer.json").write_text(json.dumps(case["definition"]))
+        run = subprocess.run([str(binary), "inspect", "--context", "local", "--project", str(work / "project"), "--effective-config", "--format", "json", "--log-level", "off"],
+                             env={"HOME": str(work / "home"), "PATH": os.environ["PATH"]}, capture_output=True, text=True, timeout=60)
+        try:
+            result = json.loads(run.stdout)
+        except ValueError:
+            result = {}
+        if run.returncode != 0 or [e.message for e in validator.iter_errors(result)] or result.get("data", {}).get("credentialDelivery") != case["expected"]:
+            failures.append(f"wrong-types {case['name']}: differs from the golden")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+summary.append({"case": "wrong-types", "ok": True, "entries": len(wrong)})
 
 # Without the flag: neither new member.
 work = Path(tempfile.mkdtemp(prefix="aibox-ct-"))

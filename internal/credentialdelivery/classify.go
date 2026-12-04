@@ -107,16 +107,14 @@ func compileShapes() []*regexp.Regexp {
 // Classify returns the entries of one declaration (JSON with comments) in
 // document order, at most MaxEntries of them, and whether more existed.
 // redact is applied to target and input before they are cut; nil means none.
-// An error means the declaration is not a JSON object.
+// An error means the declaration is not JSON with comments.
 func Classify(declaration []byte, redact func(string) string) ([]contract.CredentialEntry, bool, error) {
 	root, err := parse(declaration)
 	if err != nil {
 		return nil, false, err
 	}
-	if root.kind != objectNode {
-		return nil, false, errNotObject
-	}
 	c := &classifier{redact: redact, out: []contract.CredentialEntry{}}
+	// A document that is not an object gives no entry (wrongTypes.neverCrashes).
 	for _, top := range root.members {
 		c.member(top.key, top.value)
 	}
@@ -130,12 +128,6 @@ type classifier struct {
 	redact func(string) string
 	out    []contract.CredentialEntry
 }
-
-type declarationError string
-
-func (e declarationError) Error() string { return string(e) }
-
-const errNotObject = declarationError("the declaration is not a JSON object")
 
 // add appends one entry. A target that would be empty cannot satisfy the
 // schema; the request is then unrecognized and named by its member.
@@ -181,8 +173,14 @@ func (c *classifier) member(key string, value node) {
 			c.mountMember(item, pointer+"/"+itoa(index), "mounts", "")
 		}
 	case "workspaceMount":
-		// A scope member that cannot be parsed is unrecognized (defaultRule).
-		c.mountMember(value, pointer, "mounts", "workspace_mount")
+		// A scalar scope member of the wrong type is unrecognized (wrongTypes); null is absent.
+		switch value.kind {
+		case stringNode:
+			c.mountMember(value, pointer, "mounts", "workspace_mount")
+		case nullNode:
+		default:
+			c.unrecognized("workspaceMount", pointer)
+		}
 	case "containerEnv", "remoteEnv":
 		kind := "container_env"
 		if key == "remoteEnv" {
@@ -388,6 +386,12 @@ func mask(text string) string {
 // parseMount reads the mount string grammar; nil means unrecognized.
 func parseMount(text string) *mount {
 	values := map[string]string{}
+	// A ${...} span with a comma hides keys from this split (and shows them to the engine).
+	for _, found := range span.FindAllString(text, -1) {
+		if strings.Contains(found, ",") {
+			return nil
+		}
+	}
 	// A repeated key, or two aliases of one key, is ambiguous (the engine takes
 	// the last): the mount is unrecognized. volume-opt may repeat.
 	group := map[string]string{"source": "source", "src": "source", "target": "target", "destination": "target", "dst": "target",
@@ -402,6 +406,9 @@ func parseMount(text string) *mount {
 			key, value, found = part, "true", true
 		}
 		if !found || !mountKeys[key] {
+			return nil
+		}
+		if strings.Contains(value, "${") && key != "source" && key != "src" && key != "target" && key != "destination" && key != "dst" {
 			return nil
 		}
 		if name, grouped := group[key]; grouped {
@@ -477,11 +484,16 @@ func (c *classifier) mountMember(item node, pointer, member, override string) {
 // target and readOnly or readonly only, of the types a mount has.
 func parseMountObject(object node) *mount {
 	parsed := &mount{}
-	var readOnlyValue, readonlyValue *bool
+	var readOnlyValue, readonlyValue *node
 	for _, entry := range object.members {
 		switch entry.key {
 		case "type", "source", "target":
-			if entry.value.kind != stringNode {
+			// The Dev Container CLI joins the members into one string: a comma or an
+			// array member would add keys.
+			if entry.value.kind != stringNode || strings.Contains(entry.value.text, ",") {
+				return nil
+			}
+			if entry.key == "type" && strings.Contains(entry.value.text, "${") {
 				return nil
 			}
 			switch entry.key {
@@ -493,27 +505,27 @@ func parseMountObject(object node) *mount {
 				parsed.target = entry.value.text
 			}
 		case "readOnly", "readonly":
-			if entry.value.kind != boolNode {
-				return nil
-			}
-			flag := entry.value.flag
+			value := entry.value
 			if entry.key == "readOnly" {
-				readOnlyValue = &flag
+				readOnlyValue = &value
 			} else {
-				readonlyValue = &flag
+				readonlyValue = &value
 			}
 		default:
 			return nil
 		}
 	}
+	if readOnlyValue != nil && readonlyValue != nil {
+		return nil
+	}
 	if parsed.kind != "bind" && parsed.kind != "volume" {
 		return nil
 	}
-	switch {
-	case readOnlyValue != nil:
-		parsed.readOnly = *readOnlyValue
-	case readonlyValue != nil:
-		parsed.readOnly = *readonlyValue
+	for _, value := range []*node{readOnlyValue, readonlyValue} {
+		// read_only only for exactly the JSON value true.
+		if value != nil && value.kind == boolNode && value.flag {
+			parsed.readOnly = true
+		}
 	}
 	return parsed
 }
@@ -529,6 +541,13 @@ func lastSegment(path string) string {
 // schema.
 func (c *classifier) mountEntry(parsed *mount, pointer, member, override string) {
 	if parsed == nil {
+		c.add("unrecognized", sensitive, formNone, member, notApplicable, pointer, member)
+		return
+	}
+	// A target with ${ could hide keys; a volume source with ${ (other than the
+	// exact span ${devcontainerId}) could name a host path.
+	if strings.Contains(parsed.target, "${") ||
+		(parsed.kind == "volume" && strings.Contains(strings.ReplaceAll(parsed.source, "${devcontainerId}", ""), "${")) {
 		c.add("unrecognized", sensitive, formNone, member, notApplicable, pointer, member)
 		return
 	}

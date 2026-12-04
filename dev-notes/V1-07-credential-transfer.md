@@ -6,7 +6,7 @@ V1-07 implements the frozen specification `credential-transfer@v1`
 `1217799aaa7a6a9a560e4ece486b850cc4ac12c3`). Implementation pull requests carry
 `Spec: credential-transfer@v1` and never change `spec/`.
 
-Status: implementation track delivered on `feat/v1-07-impl`; the acceptance
+Status: switched to `credential-transfer@v2` (tag `spec/credential-transfer/v2`, `main` `5c9adf38`); implementation track delivered on `feat/v1-07-impl`; the acceptance
 tests, the host run and verification are separate tracks. The cycle is the one in
 chapter 21 of the v1 product description (development cycle steps 3 to 10). The
 roadmap status of V1-07 is not changed by this note.
@@ -129,6 +129,19 @@ implementation track. Journeys J-CT-10 to J-CT-24 run on the host track.
 No requirement is `not applicable`, `blocked` or `deferred` beyond what the
 contract places in later phases (overview, "Out of scope") and the host journeys.
 
+## Version 2 (credential-transfer@v2)
+
+v2 fixes the gaps that independent verification found (`spec/credential-transfer/v2/CHANGES.md`); v1 stays frozen. The implementation now follows v2 and the gate checks both freezes.
+
+| Requirements | Delivered by | Verification |
+|---|---|---|
+| CT-105 (ambiguous or opaque mounts are `unrecognized`: repeated key, aliases of one field, `${...}` span with a comma, `${` in a target or in any value other than source and target, a volume source with `${` other than `${devcontainerId}`, a comma or non-string `type`/`source`/`target` in object form, `readOnly` with `readonly`; case-sensitive keys; `-v` with `${` and no colon) | `internal/credentialdelivery` `parseMount`, `parseMountObject`, `mountEntry` | C: `TestSecondVersionMountAmbiguities`, `TestAmbiguousMountKeysAreUnrecognized`, the classification golden; J-CT-06 |
+| CT-106 (wrong-typed scope members: `privileged`, `workspaceMount`; `wrongTypes` lists; never fails on a non-object document) | same package, `member` | C: `TestWrongTypesGolden` (all 54 cases of `wrong-types.json`), `TestNotJSONObjectGivesNoEntry`; gate: `check-credential-inspect.py` runs the 54 cases through the binary |
+| CT-107 (record-only `read-configuration` probe) | none in this track: host run (`scripts/verify-v1-07-host.py`) | J-CT-16 |
+| CT-070, CT-090, CT-092, CT-093 (changed wording) | `buildkit` page names the `host_process_env` condition; CLI/MCP test compares `credentialDelivery` | J-CT-05, J-CT-23 or J-CT-24 |
+
+The D11 schema re-pointing now names the v2 result schema (`internal/schematest`, `verify-v1-03.sh`, the V1-06 harness constant). Amended readings: 1 (scalar scope members are `unrecognized`, now in the contract), 2 (still the tokenizer text), 6 (v2 states the object-form rules: `readOnly` is `read_only` only for JSON `true`, other types give `read_write`), 7 and 9 unchanged; reading 4 is now in `workspaceMountNote` only for rule 1, and a volume `workspaceMount` still keeps `named_volume_mount`.
+
 ## Implementation readings
 
 The contract is ambiguous or inconsistent at the points below. Each reading is
@@ -200,3 +213,4 @@ the one the code follows; none changes the contract. They are for the verifier.
 | 2026-12-04 | Integration run 2 at `bf03aee1`: J-CT-01, 02, 03 and 06 passed; J-CT-04 (4) and J-CT-05 (10) failed, all test defects. T6: CT-014 forbids a claim whose subject is a store; sentences whose subject is a message or the recipe (the statement CT-048 requires) are not such claims. T7: `mcp serve` was started without the CLI's log flags; integration-owner decision: the MCP session gets the same invocation-layer log flags (settings-and-logging reading 9), and the comparison of CT-090/CT-093 excludes the `output.format` entry, which the CLI sets only by invocation while MCP fixes it (as V1-06 decided for J-OUT-02). Tests readings R-27 and R-28. |
 | 2026-12-04 | Integration run 3 at `2cbf0bce`: offline gate passed; 147 V1-07 and 44 V1-06 harness unit tests passed; **6 of 6** V1-07 offline journeys and **41 of 41** V1-06 journeys passed on the gate's binary (SHA-256 `49591c8d…`, `-trimpath`); the gate's `--acceptance-summary` run recorded the counts. Evidence: [`evidence/v1/V1-07-2cbf0bce/`](../evidence/v1/V1-07-2cbf0bce/). Next: independent verification of the offline candidate, then the owner's linux/amd64 Docker host run (`scripts/verify-v1-07-host.py`), which also decides the BuildKit branch (D6, D12) and the `env-var` status (D9). |
 | 2026-12-04 | Verification round 1 (product items): B-1 a repeated mount key or two aliases of one key is `unrecognized` (the engine takes the last); B-2 wrong-typed `privileged` and `workspaceMount` are `unrecognized`; B-3 the SOPS recipe removes the plaintext and stops when the output mode is not 0600; H-5 `openssh-client` pinned in the agent example's Dockerfile. SD-1 waits for `credential-transfer@v2`. |
+| 2026-12-04 | `credential-transfer@v2` frozen (`5c9adf38`, tag `spec/credential-transfer/v2`). Implementation switched: SD-1 and B-1/B-2 as v2 states them, all 54 `wrong-types.json` cases, gate and re-pointed schema locations on v2. |

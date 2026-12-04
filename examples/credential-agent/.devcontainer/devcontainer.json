@@ -1,5 +1,5 @@
 // aibox v1 example: SSH agent socket forwarding (recipe: agent-socket).
-// Disposable, opt-in credential-transfer example (credential-transfer@v1). It
+// Disposable, opt-in credential-transfer example (credential-transfer@v2). It
 // holds no credential: the input below is a placeholder that the operator
 // supplies after reviewing the card of the recipe page. aibox neither reads
 // nor delivers it; the native tools do.

@@ -36,7 +36,7 @@ set -e
 uv run --with 'jsonschema[format]==4.23.0' python -c '
 import json, sys
 from jsonschema import Draft202012Validator, FormatChecker
-schema = json.load(open("spec/credential-transfer/v1/schemas/operation-result.schema.json", encoding="utf-8"))
+schema = json.load(open("spec/credential-transfer/v2/schemas/operation-result.schema.json", encoding="utf-8"))
 def load(path):
     with open(path, encoding="utf-8") as source:
         result = json.load(source)

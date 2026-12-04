@@ -30,10 +30,10 @@ func ContractPath(name string) string {
 }
 
 // CredentialTransferPath returns the path of a file of the frozen
-// credential-transfer@v1 contract.
+// credential-transfer@v2 contract.
 func CredentialTransferPath(name string) string {
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "credential-transfer", "v1", name)
+	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "credential-transfer", "v2", name)
 }
 
 // Load reads a schema of the frozen settings-and-logging@v1 contract, for
@@ -43,7 +43,7 @@ func Load(name string) (*Schema, error) {
 }
 
 // LoadResult reads the result schema in force for inspect and
-// inspect_workspace: the one of credential-transfer@v1, which replaces that
+// inspect_workspace: the one of credential-transfer@v2, which replaces that
 // of settings-and-logging@v1 (decision D11).
 func LoadResult() (*Schema, error) {
 	return loadFile(CredentialTransferPath("schemas/operation-result.schema.json"))

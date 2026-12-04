@@ -328,8 +328,14 @@ func TestDocumentOrderAndComments(t *testing.T) {
 	}
 }
 
-func TestNotJSONObjectFails(t *testing.T) {
-	for _, bad := range []string{`[]`, `"x"`, `{`, ``} {
+func TestNotJSONObjectGivesNoEntry(t *testing.T) {
+	// wrongTypes.neverCrashes: a document that is not an object gives no entry.
+	for _, scalar := range []string{`[]`, `"x"`, `5`, `null`, `[{"mounts":["type=bind,source=/etc,target=/x"]}]`} {
+		if entries, truncated, err := Classify([]byte(scalar), nil); err != nil || len(entries) != 0 || truncated {
+			t.Errorf("%q: %v %v %v", scalar, entries, truncated, err)
+		}
+	}
+	for _, bad := range []string{`{`, ``} {
 		if _, _, err := Classify([]byte(bad), nil); err == nil {
 			t.Errorf("%q accepted", bad)
 		}
@@ -352,7 +358,7 @@ func TestRuleTable(t *testing.T) {
 		{"trailing slash broad", mount("type=bind,source=/etc/,target=/x,ro"), []want{{"broad_bind_mount", "sensitive", "absolute_path", "/x", "read_only"}}},
 		{"src alias and dst alias", mount("type=bind,src=${localWorkspaceFolder}/data,dst=/data"), []want{{"bind_mount", "ordinary", "workspace_relative", "/data", "read_write"}}},
 		{"readonly=false", mount("type=bind,source=/srv/a,target=/a,readonly=false"), []want{{"bind_mount", "sensitive", "absolute_path", "/a", "read_write"}}},
-		{"comma inside a reference", mount("type=bind,source=${localEnv:A,B},target=/a"), []want{{"bind_mount", "sensitive", "variable_reference", "/a", "read_write"}}},
+		{"comma inside a reference is rule 1 in v2", mount("type=bind,source=${localEnv:A,B},target=/a"), []want{{"unrecognized", "sensitive", "none", "mounts", "not_applicable"}}},
 		{"volume driver", mount("type=volume,source=v,target=/v,volume-driver=local"), []want{{"named_volume_mount", "sensitive", "volume_name", "/v", "read_write"}}},
 		{"mount object wrong type", `{"mounts":[{"type":"bind","source":5,"target":"/a"}]}`, []want{{"unrecognized", "sensitive", "none", "mounts", "not_applicable"}}},
 		{"workspaceMount unrecognized", `{"workspaceMount":"junk"}`, []want{{"unrecognized", "sensitive", "none", "mounts", "not_applicable"}}},
@@ -454,5 +460,56 @@ func TestCredentialExamplesYieldTheirGoldens(t *testing.T) {
 				t.Fatal("truncated")
 			}
 		})
+	}
+}
+
+func TestWrongTypesGolden(t *testing.T) {
+	// CT-106: every case of fixtures/classification/wrong-types.json.
+	var cases []struct {
+		Name       string                     `json:"name"`
+		Definition json.RawMessage            `json:"definition"`
+		Expected   []contract.CredentialEntry `json:"expected"`
+	}
+	if err := json.Unmarshal(fixture(t, "classification/wrong-types.json"), &cases); err != nil {
+		t.Fatal(err)
+	}
+	if len(cases) != 54 {
+		t.Fatalf("%d cases", len(cases))
+	}
+	for _, c := range cases {
+		t.Run(c.Name, func(t *testing.T) {
+			entries, _ := classify(t, string(c.Definition))
+			sameEntries(t, entries, c.Expected)
+			validateEntries(t, entries)
+		})
+	}
+}
+
+func TestSecondVersionMountAmbiguities(t *testing.T) {
+	// CT-105: each of these is unrecognized and sensitive, never ordinary.
+	for _, declaration := range []string{
+		`{"mounts":["type=bind,source=${localWorkspaceFolder}/a,target=/w/${containerWorkspaceFolder}"]}`,
+		`{"mounts":["type=bind,source=${localWorkspaceFolder},target=/w,consistency=${x,y}"]}`,
+		`{"mounts":["type=bind,source=${localWorkspaceFolder},target=/w,consistency=${containerWorkspaceFolder}"]}`,
+		`{"mounts":["type=volume,source=a${localEnv:H},target=/v"]}`,
+		`{"mounts":[{"type":"bind","source":"${localWorkspaceFolder}","target":"/w","readOnly":true,"readonly":true}]}`,
+		`{"mounts":[{"type":"bind","source":"${localWorkspaceFolder}","target":"/w,src=/etc"}]}`,
+		`{"mounts":[{"type":["bind"],"source":"/a","target":"/b"}]}`,
+		`{"mounts":["type=Bind,source=/a,target=/b"]}`,
+		`{"mounts":["SRC=/a,type=bind,target=/b"]}`,
+		`{"runArgs":["-v","${localEnv:X}"]}`,
+	} {
+		entries, _ := classify(t, declaration)
+		if len(entries) != 1 || entries[0].Kind != "unrecognized" || entries[0].Class != "sensitive" {
+			t.Fatalf("%s: %+v", declaration, entries)
+		}
+	}
+	for _, declaration := range []string{
+		`{"mounts":["source=aibox-home-${devcontainerId},target=/home/aibox,type=volume"]}`,
+		`{"mounts":[{"type":"bind","source":"${localWorkspaceFolder}/d","target":"/w","readOnly":"yes"}]}`,
+	} {
+		if entries, _ := classify(t, declaration); len(entries) != 1 || entries[0].Kind == "unrecognized" {
+			t.Fatalf("%s: %+v", declaration, entries)
+		}
 	}
 }

@@ -61,7 +61,7 @@ For example, the `credential-file-bind` example gives one `ordinary` home volume
 - `host_hook`: a host-executed hook (`initializeCommand`), which runs on your host before the container exists.
 - `secret_literal`: a `containerEnv` or `remoteEnv` entry with a literal value that is classed `sensitive` (a `container_env` or `remote_env` entry with source form `literal`).
 
-Also always sensitive: `agent_socket_mount`, `run_args_env`, `build_arg`, `feature_option`, `build_secret`, `unrecognized` and `not_inspected`. The negative example is the fixture [`malicious-project`](https://github.com/projectious-work/aibox/tree/main/spec/credential-transfer/v1/fixtures/malicious-project), which requests a host hook, a privileged container, a home mount, a `~/.ssh` mount, a Docker socket and a literal token; `inspect` reports each as `sensitive` and still succeeds, with no side effect.
+Also always sensitive: `agent_socket_mount`, `run_args_env`, `build_arg`, `feature_option`, `build_secret`, `unrecognized` and `not_inspected`. The negative example is the fixture [`malicious-project`](https://github.com/projectious-work/aibox/tree/main/spec/credential-transfer/v2/fixtures/malicious-project), which requests a host hook, a privileged container, a home mount, a `~/.ssh` mount, a Docker socket and a literal token; `inspect` reports each as `sensitive` and still succeeds, with no side effect.
 
 ## Cleanup, archive, retention and secure-delete checklist
 

@@ -31,13 +31,20 @@ fi
 evidence_dir="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-07-offline.XXXXXX")"
 candidate_sha="$(git rev-parse HEAD)"
 started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-contract_tag=spec/credential-transfer/v1
+contract_tag=spec/credential-transfer/v2
 
 # The frozen contract is unchanged: its checksum list and the freeze tag.
-(cd spec/credential-transfer/v1 && sha256sum --quiet -c FREEZE.sha256)
+(cd spec/credential-transfer/v2 && sha256sum --quiet -c FREEZE.sha256)
 contract_commit="$(git rev-parse "$contract_tag^{commit}")"
-if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/credential-transfer/v1)" ]]; then
-  printf 'spec/credential-transfer/v1 differs from the tag %s.\n' "$contract_tag" >&2
+if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/credential-transfer/v2)" ]]; then
+  printf 'spec/credential-transfer/v2 differs from the tag %s.\n' "$contract_tag" >&2
+  exit 1
+fi
+
+# credential-transfer@v1 stays frozen too.
+(cd spec/credential-transfer/v1 && sha256sum --quiet -c FREEZE.sha256)
+if [[ -n "$(git diff --name-only spec/credential-transfer/v1 HEAD -- spec/credential-transfer/v1)" ]]; then
+  printf 'spec/credential-transfer/v1 differs from its tag.\n' >&2
   exit 1
 fi
 
@@ -112,7 +119,7 @@ function acceptance() {
     counts, summaryDigest: 'sha256:' + createHash('sha256').update(raw).digest('hex')};
 }
 const evidence = {
-  phase: 'V1-07', verification: 'offline', spec: 'credential-transfer@v1', contractCommit, sourceCommit, startedAt, finishedAt,
+  phase: 'V1-07', verification: 'offline', spec: 'credential-transfer@v2', contractCommit, sourceCommit, startedAt, finishedAt,
   actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   go: {nativeTarget: `${process.platform}/${process.arch}`, binary: 'aibox', static: true, binaryDigest: digest('aibox'),
@@ -123,7 +130,7 @@ const evidence = {
   credentialInspect: {script: 'scripts/spec/check-credential-inspect.py', projects: inspected.cases.length, failed: inspected.failed},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed'},
   v0: {current: true, check: `no change under cli/ or images/ since ${v1Base}`},
-  checks: ['FREEZE.sha256 and no change to spec/credential-transfer/v1 since its tag', 'gofmt -l', 'go vet ./...',
+  checks: ['FREEZE.sha256 and no change to spec/credential-transfer/v2 since its tag', 'gofmt -l', 'go vet ./...',
     'go test ./...', 'go test -race ./...', 'go mod verify', 'static Linux build and macOS arm64 cross build',
     'roadmap demo with --effective-config', 'credential examples and fixtures against their goldens through the binary',
     'recipe pages, snippets and examples', 'specification and example checks', 'Draft 2020-12 fixtures',
