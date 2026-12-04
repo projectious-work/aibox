@@ -1,6 +1,6 @@
 slug = "credential-transfer"
 version = 1
-status = "draft"
+status = "frozen"
 roadmap = ["V1-07"]
 issues = []
 decisions = []

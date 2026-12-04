@@ -243,3 +243,15 @@ Items the owner decision does not settle are in "Remaining open points".
   argv for `env-var`, defined recipe-page markup) and 9 non-blocking findings,
   all applied in the following commit.
 - No journey has been run and no host evidence exists.
+
+## Approval
+
+- Independent review by `sage` (`claude-opus-5-5`, Anthropic), two rounds:
+  round 1 on `aeaad586` (freeze after fixes, 14 blocking), round 2 on
+  `ae03db5d` (freeze after fixes, 3 blocking). The integration owner
+  (`claude-opus-5-5`) checked the round-2 fixes in `60fbd3cb` against the
+  review; the review budget allows no third round.
+- Owner decisions D1–D9 of 2026-12-04, given in session. Freeze and merge
+  under the owner's delegated approval of 2026-12-04 (one batch of owner
+  questions per phase; freeze by the integration owner; owner veto
+  afterwards).
