@@ -48,8 +48,9 @@ go vet ./...
 go test ./...
 go test -race ./...
 go mod verify
-CGO_ENABLED=0 go build -o "$evidence_dir/aibox" ./cmd/aibox
-GOOS=darwin GOARCH=arm64 go build -o "$evidence_dir/aibox-darwin-arm64" ./cmd/aibox
+# -trimpath: the binary digest does not depend on the checkout path.
+CGO_ENABLED=0 go build -trimpath -o "$evidence_dir/aibox" ./cmd/aibox
+GOOS=darwin GOARCH=arm64 go build -trimpath -o "$evidence_dir/aibox-darwin-arm64" ./cmd/aibox
 
 # Roadmap demo (J-CFG-24): effective settings and their sources are visible.
 demo_home="$(mktemp -d)"

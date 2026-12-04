@@ -78,6 +78,9 @@ type Logger struct {
 	space        chan struct{}
 	queueClosed  bool
 	directToFile [][]byte
+	// directInFlight counts direct writes whose file line is not handed
+	// over yet; the writer stays until it is zero (LOG-012, LOG-034).
+	directInFlight int
 
 	state       sync.Mutex
 	dropped     int
@@ -309,17 +312,23 @@ func (l *Logger) reportDropped(scope *Scope) {
 
 // writeDirect writes an item to stderr past the queue, waiting at most the
 // direct-write limit for a sink that blocks. The file line is handed to the
-// writer, which appends it in sequence order (LOG-012).
+// writer, which appends it to the file (LOG-012). The writer does not exit
+// while a direct write is in flight; Close's flush limit bounds that wait.
 func (l *Logger) writeDirect(item queued) {
 	written := make(chan struct{})
+	l.queueMu.Lock()
+	l.directInFlight++
+	l.queueMu.Unlock()
 	go func() {
 		defer close(written)
-		if file := l.stderr.write(func() ([]byte, []byte) { return l.number(item) }); file != nil && !item.stderrOnly {
-			l.queueMu.Lock()
+		file := l.stderr.write(func() ([]byte, []byte) { return l.number(item) })
+		l.queueMu.Lock()
+		if file != nil && !item.stderrOnly {
 			l.directToFile = append(l.directToFile, file)
-			l.wake.Signal()
-			l.queueMu.Unlock()
 		}
+		l.directInFlight--
+		l.wake.Signal()
+		l.queueMu.Unlock()
 	}()
 	timer := time.NewTimer(l.config.Limits.DirectWrite)
 	defer timer.Stop()
@@ -337,7 +346,7 @@ func (l *Logger) write() {
 	var scope *Scope
 	for {
 		l.queueMu.Lock()
-		for len(l.items) == 0 && len(l.directToFile) == 0 && !l.queueClosed {
+		for len(l.items) == 0 && len(l.directToFile) == 0 && (!l.queueClosed || l.directInFlight > 0) {
 			l.wake.Wait()
 		}
 		if len(l.items) == 0 && len(l.directToFile) == 0 {
@@ -358,8 +367,10 @@ func (l *Logger) write() {
 			file := l.stderr.write(func() ([]byte, []byte) { return l.number(item) })
 			l.appendFile(item.scope, file, item.stderrOnly)
 		}
-		// Events written directly meanwhile follow the item that was in
-		// progress, which has the lower sequence.
+		// Events written directly meanwhile are appended after the item in
+		// progress. Usually that item has the lower sequence; if a direct
+		// write took the stderr lock first, the two lines are in the file in
+		// the opposite order. Every line carries its sequence (LOG-003).
 		l.queueMu.Lock()
 		pending := l.directToFile
 		l.directToFile = nil
