@@ -155,9 +155,15 @@ def build_repo(root: Path, *, with_docs: bool = True, with_examples: bool = True
     generated credential examples and recipe pages. Returns root."""
     root.mkdir(parents=True, exist_ok=True)
     for name in ("spec", "schemas", "templates", "docs", "cmd", "internal"):
-        os.symlink(REPO / name, root / name)
+        if (REPO / name).exists():
+            os.symlink(REPO / name, root / name)
     shutil.copy(REPO / "go.mod", root / "go.mod")
-    shutil.copytree(REPO / "examples", root / "examples")
+    # independent of the real repository's credential examples and recipe pages
+    shutil.copytree(REPO / "examples", root / "examples",
+                    ignore=shutil.ignore_patterns("credential-*"))
+    docs_creds = root / "docs-site" / "content" / "docs" / "credentials"
+    if docs_creds.exists():
+        shutil.rmtree(docs_creds)
     (root / "scripts").mkdir()
     if with_examples:
         for name, ex in CONTRACT.credential_examples.items():
