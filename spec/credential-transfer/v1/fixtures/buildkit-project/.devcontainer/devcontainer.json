@@ -1,0 +1,5 @@
+// Fixture for credential-transfer@v1 (buildkit mode). Holds no credential.
+{
+  "name": "buildkit-fixture",
+  "build": {"dockerfile": "Dockerfile", "context": "."}
+}

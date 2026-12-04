@@ -1,0 +1,148 @@
+# Credential transfer: requirements
+
+Normative. Requirements use *EARS* patterns. "aibox" means the v1 Go
+executable (CLI and `mcp serve`). "Native tool" means the upstream Dev
+Container CLI, Docker/Podman, Compose, BuildKit, SOPS, age, ssh-agent or
+OpenBao, which aibox never wraps in V1-07. Names in `code` refer to
+`interfaces.json`. IDs are never reused.
+
+## Precedence and reading rules
+
+- `interfaces.json` prevails over this file and over `journeys.md`. A
+  difference is a specification defect fixed in `credential-transfer@v2`.
+- Chapter 17 of the v1 product description (`docs/product/v1/17-secrets-and-credential-transfer.md`)
+  is provenance. Column **Source** names the chapter 17 section that a
+  requirement restates or tightens, so that every normative statement of
+  chapter 17 can be traced. It does not add to this file.
+- Column **Verified by** names a journey of `journeys.md`. **C** means a
+  component test only; the reason is given. **Not separately verified**
+  marks an obligation that no journey exercises on its own.
+- **Open** marks a requirement whose content depends on an owner question in
+  `OWNER-QUESTIONS.md` (OQ-1 to OQ-8). It is drafted as the recommended
+  option and cannot be frozen before the owner answers. If the owner picks
+  another option, the requirement is rewritten; its ID stays.
+- "Credential" means a secret value or key material. "Canary" is defined in
+  `interfaces.json` `canary`. "Mode" is one of `interfaces.json` `modes`.
+- V1-07 adds no lifecycle command. `build`, `up` and `exec` stay with the
+  native tools until V1-08 (see `overview.md`, "What V1-07 makes observable").
+
+## Credential-free default
+
+| ID | Requirement | Source | Verified by |
+|---|---|---|---|
+| CT-001 | aibox shall ship no starter (Template) and no example other than those in `interfaces.json` `examples.credential` that contains a mount, `containerEnv`, `remoteEnv`, `runArgs`, `secrets`, Compose `env_file`, lifecycle hook or Feature option that names a credential, a credential path or a host path outside the project directory. | 17 Native configuration and authority ("Each starter offers a credential-free path") | J-CT-01 |
+| CT-002 | A starter and every example other than those in `examples.credential` shall start, build and run without any credential, host file other than the project, host socket or environment variable being present on the host. | 17 Native configuration and authority | J-CT-01 (static), J-CT-10 (host) |
+| CT-003 | aibox shall not mount a host home, `~/.ssh`, `~/.config`, a runtime socket or any broad host directory in any starter or example. | 17 Explicit read-only file bind; 13 Actors | J-CT-01 |
+| CT-004 | aibox shall not seed the persistent home volume from a host directory, and shall not read, copy or move any host file into the container as a side effect of `inspect`, `mcp serve`, `version` or `help`. | 17 Persistent container home; Native configuration | J-CT-05 |
+| CT-005 | aibox shall implement no cryptography, no secret-provider API, no broker, no Kubernetes/CSI integration and no attestation broker, and shall not decrypt anything. | 17 Delivery boundary | J-CT-01 (no such code or dependency), C: absence of a feature |
+| CT-006 | aibox shall not add a key, option or setting to `customizations.aibox`, to the process settings of `settings-and-logging@v1` or to any schema that can hold a secret value, a provider locator, a decryption key or a host source path. | 17 Native configuration and authority | J-CT-04 |
+
+## Recipes and warnings
+
+A recipe is one page of the v1 documentation site, written for one mode of
+`interfaces.json` `modes`. `interfaces.json` `recipe.sections` is the closed
+list of sections each page has, in order.
+
+| ID | Requirement | Source | Verified by |
+|---|---|---|---|
+| CT-010 | The documentation site shall contain one recipe for every mode in `modes`, at the path `modes.<mode>.recipePath`, and an index page that lists each mode with its status (`qualified` or `manual`), its supported targets and its risk class. | 17 Supported transfer paths | J-CT-04 |
+| CT-011 | Each recipe shall contain every section of `recipe.sections`, and the sections `risk`, `cleanup` and `rotation` shall appear on the same page as the configuration snippet, not on a linked page. | 17 Native configuration and authority ("risk and cleanup shown next to each") | J-CT-04 |
+| CT-012 | Each recipe's configuration snippet shall use only the placeholders of `recipe.placeholders` and shall be byte-identical to the corresponding file of the example in `examples.credential`, where the mode has one. | 17 Native configuration ("placeholders, never test credentials") | J-CT-04 |
+| CT-013 | Where a mode has status `manual`, its recipe shall say that the mode is a manual native workflow, shall state that aibox does not automate or advertise it, and shall list what was not tested. | 17 Acceptance ("Unqualified modes are documented as manual/native workflows") | J-CT-04 |
+| CT-014 | The documentation shall not claim that the persistent home, a container, an image or a named volume contains no secrets, and shall state that the entire home volume is sensitive data. | 17 Persistent home; Acceptance ("Never claim these stores contain no secrets") | J-CT-04 |
+| CT-015 | Each recipe shall state who can see the credential while it is delivered (`recipe.visibility` for the mode), including, for `env-var`, other container processes, runtime inspection and process descendants, and for `agent-socket`, that a process with socket access can act as the user while connected. | 17 Agent/socket forwarding; Native environment variable | J-CT-04 |
+| CT-016 | The `env-var` recipe shall state that the aibox process `--env-file` and `AIBOX_ENV_FILE` of `settings-and-logging@v1` do not inject values into the container. | 17 Native environment variable | J-CT-04, J-CT-05 |
+| CT-017 | The documentation shall give, per mode, a rotation procedure and a revocation procedure that name the owner of the step, and shall state that removing a container retains its named home and does not revoke provider tokens, and that a bind-mounted host file stays owned by the host user and is not removed by aibox cleanup. | 17 Native configuration ("Removal of a container retains...") | J-CT-04, J-CT-20 |
+| CT-018 | The documentation shall give one cleanup, archive, retention and secure-delete checklist that covers the delivered file or socket, the host plaintext of a SOPS output, the named home volume, private backups of the home, and `docker inspect` output that was saved. | 17 Native configuration | J-CT-04 |
+| CT-019 | Every recipe, example and documentation page of this feature shall contain no credential, no canary and no test credential, and shall use reserved domains and synthetic identities only. | 17 Native configuration; security standard (Secrets) | J-CT-03 |
+
+## Examples
+
+| ID | Requirement | Source | Verified by |
+|---|---|---|---|
+| CT-020 | aibox shall maintain, under `examples/`, one disposable example for each entry of `examples.credential`, each a native Dev Container project of the shape `native-starters@v1` requires for examples (`NS-040`), with exactly one home mount and `containerUser` equal to `remoteUser`. | 17 Native configuration; roadmap V1-07 demo | J-CT-02 |
+| CT-021 | Each credential example shall request exactly one transfer mode, shall declare in `devcontainer.json` the exact source token, target, access and lifetime that its recipe's review card lists, and shall hold no credential value. | 17 Native configuration and authority | J-CT-02 |
+| CT-022 | Each credential example shall be inert until the user supplies the credential: with the placeholder input absent, it shall fail or run credential-free as `modes.<mode>.absentBehavior` states, and shall not fall back to another mode. | 17 AC ("no silent downgrade") | J-CT-10 to J-CT-16 |
+| CT-023 | Each credential example's `.gitignore` shall ignore the files in `examples.credential.<name>.ignore`, and no tracked file of an example shall match `examples.credential.<name>.neverTracked`. | 17 Delivery boundary ("No plaintext secret in committed configuration") | J-CT-02 |
+| CT-024 | Each credential example shall pass `devcontainer read-configuration` of the pinned Dev Container CLI of `native-starters@v1` without the credential being present and without any aibox executable. | 17 Delivery boundary ("Native Dev Container/Compose mounts ... own delivery") | J-CT-02 (static), J-CT-10 (host) |
+| CT-025 | The `custom-user` example of `native-starters@v1` shall be usable as the base of the file-bind recipe, and the recipe shall state how target path, owner and mode follow `containerUser` and the home of a custom user. | 17 AC ("custom user/home permissions") | J-CT-17 |
+
+## Authorization and authority
+
+| ID | Requirement | Source | Verified by |
+|---|---|---|---|
+| CT-030 | Each recipe shall contain a review card with the fields of `recipe.reviewCard`: the exact source, target, access mode, permissions, lifetime and cleanup of the delivery, the provider-tool command if any, and the Dev Container input that holds each. | 17 R-SECRETS ("reviews the exact native mount/env/hook request") | J-CT-04 |
+| CT-031 | Each recipe shall state that approval is a decision of the human operator outside the repository, that a checked-in `devcontainer.json`, a Feature, a lifecycle hook or an in-container request cannot grant it, and that a change of any input of the review card requires a new review. | 17 Native configuration and authority; 13 Actors | J-CT-04 |
+| CT-032 | **Open (OQ-3).** The documentation shall state that, until aibox mediates `build` and `up` (V1-08), a human who runs the native tool directly is the only enforcement point, and shall not claim that aibox policy mediates an independently invoked native tool. | 13 Actors ("aibox never claims its policy mediates...") | J-CT-04 |
+| CT-033 | While a credential example runs, the container shall hold no host runtime socket (Docker or Podman), no operator MCP endpoint, no operator credential and no aibox operator policy, apart from the one delivered credential of its mode. | 17 R-SECRETS; 13 Actors | J-CT-18 |
+| CT-034 | Where a credential is delivered into the container, aibox shall not provide any path by which the container-local agent can use it to obtain host lifecycle authority; the `agent-socket` mode shall mount only the socket of the credential agent, never a runtime socket. | 17 R-SECRETS; Agent/socket forwarding ("No Docker/Podman socket exception") | J-CT-18 |
+| CT-035 | aibox shall not treat the content of a project file as permission to mount a host secret, to run a host hook or to decrypt, and `inspect` shall perform no such action. | 17 R-SECRETS | J-CT-05, J-CT-06 |
+| CT-036 | If a project asks for a mount of a broad host directory, a runtime socket, a privileged container or a host-executed hook (`interfaces.json` `sensitiveRequests`), then the recipes and the review card shall classify it as sensitive and the documentation shall say that it must not be approved without review; the fixture `fixtures/malicious-project` is the negative example. | 17 Native configuration ("denies an unapproved change before side effects"); 13 Actors | J-CT-06 |
+
+## Delivery behaviour per mode
+
+| ID | Requirement | Source | Verified by |
+|---|---|---|---|
+| CT-040 | **No-secret.** Where no credential is delivered, the container shall run its normal workload; the image, the container environment and the home volume shall hold no canary. | 17 Native configuration ("credential-free path") | J-CT-10 |
+| CT-041 | **Persistent home.** The recipe for `persistent-home` shall state that a credential established inside the container stays in the named home after removal of the container, that the home is not a host secret transfer, and that moving a host auth directory into it needs an explicit scoped migration; it shall not tell the user to mount the host home. | 17 Persistent container home; Native configuration | J-CT-04, J-CT-19 |
+| CT-042 | **Persistent home, permissions.** Provider credentials written inside the container shall be under `$HOME` with directory mode at most 0700 and file mode at most 0600 owned by the container user, in the example run of J-CT-19. | 17 AC (home permissions) | J-CT-19 |
+| CT-043 | **File bind.** The `file-bind` recipe shall bind exactly one named file or one named directory, with `readonly` (`type=bind,...,readonly` or the mount object `"readOnly"` form that `modes.file-bind.syntax` lists), at a least-scope target inside the container user's home or `/run/secrets`, and shall tell the user to check target user access and the provider's permission rules. | 17 Explicit read-only file bind | J-CT-02, J-CT-11 |
+| CT-044 | **File bind, no write.** While the file-bind example runs, the container user shall be able to read the delivered file and shall fail to write, replace or delete it. | 17 Explicit read-only file bind | J-CT-11 |
+| CT-045 | **File bind, no broad mount.** The file-bind recipe and example shall name no source that is `$HOME`, `~/.ssh`, `~/.config` or a parent of the delivered file, and shall state that the source is not resolved through a symlink chain. | 17 Explicit read-only file bind | J-CT-02, J-CT-06 |
+| CT-046 | **Agent socket.** The `agent-socket` recipe shall mount exactly one agent socket, set only the agent variable `SSH_AUTH_SOCK` to the in-container socket path, copy no private key into the container, and state the per-engine socket path of each supported target. | 17 Agent/socket forwarding | J-CT-12 |
+| CT-047 | **Agent socket, absent.** If the agent socket is absent or the agent holds no key, the container start or the first use shall fail or report the absence as `modes.agent-socket.absentBehavior` states, and no private key file shall be created or used as a fallback. | 17 Agent/socket forwarding; AC (socket present/absent) | J-CT-12 |
+| CT-048 | **Environment.** The `env-var` recipe shall deliver a value only through a variant of `interfaces.json` `envVariants`; shall hold no secret literal in `devcontainer.json`, Compose files, image metadata, the image, CLI arguments or logs; and shall mark each variant `recommended`, `not_recommended` or `unverified` by the result of J-CT-13 on the target. | 17 Native environment variable | J-CT-13 |
+| CT-049 | **Environment, scope.** While the env-var example runs, the canary shall be present only in the locations that `modes.env-var.allowedLocations` lists, and the recipe shall list those locations. | 17 Native environment variable ("visible to other container processes, runtime inspection...") | J-CT-13 |
+| CT-050 | **SOPS/age, source of truth.** The `sops-age` recipe shall keep only ciphertext in the project, shall keep the age key outside the project, the image and every project configuration, and shall give the decrypt command as a native `sops` invocation with an explicit output path. | 17 SOPS/age encrypted file | J-CT-02, J-CT-14 |
+| CT-051 | **SOPS/age, trigger.** **Open (OQ-5).** Decryption shall happen only on an explicit user action outside the image build, never inside `devcontainer.json` `initializeCommand`, a Feature or aibox, and never silently on `up`. | 17 SOPS/age encrypted file ("silently decrypt on `up`") | J-CT-14 |
+| CT-052 | **SOPS/age, delivery.** The decrypted output shall be written at mode 0600, in a directory of mode 0700 owned by the host user that is outside the project and outside Git, and shall be delivered as one read-only file bind or as a file the recipe names. | 17 SOPS/age encrypted file | J-CT-14 |
+| CT-053 | **SOPS/age, failure.** If the age key is missing, the decrypt fails or the output cannot be written with the mode, then no plaintext file shall remain, the failure shall be visible in the native tool's exit status and message without a credential value, and no container shall be started with a stale or empty substitute. | 17 SOPS/age; AC (SOPS key missing, decrypt failure and cleanup) | J-CT-14 |
+| CT-054 | **SOPS/age, cleanup.** **Open (OQ-5).** The recipe shall give an explicit lifecycle plan that removes the host plaintext after the container stops and after any failed start, as a step the user runs, and a check that the plaintext is gone. | 17 SOPS/age ("clean up host plaintext on failure/stop according to an explicit lifecycle plan") | J-CT-14 |
+| CT-055 | **Broker.** **Open (OQ-4).** The `broker-openbao` recipe shall use only the broker's own CLI, agent or sidecar with a workload identity and renders to a file in the container; shall not mount or pass an operator root token or operator broker credential; and shall state that aibox is not the broker. | 17 OpenBao or another established broker | J-CT-15 |
+| CT-056 | **Broker, outage and expiry.** **Open (OQ-4).** When the broker is unreachable or a lease has expired, the rendered credential shall be removed or reported expired by the broker agent, and the recipe shall state how a failure is seen; no stale plaintext shall be served as current. | 17 OpenBao ("never silently replaced by stale plaintext") | J-CT-15 |
+| CT-057 | **BuildKit.** **Open (OQ-6).** The `buildkit` recipe shall declare a build secret or SSH forward only with `RUN --mount=type=secret` or `RUN --mount=type=ssh` and a native build invocation, shall use no `ARG`, `ENV` or `COPY` for the secret, and shall state that a build secret is not a runtime credential. | 17 BuildKit build secret | J-CT-16 |
+| CT-058 | **BuildKit, absence.** After the build of the buildkit example, the canary shall be in no layer, image config, image history, build log, build cache export or container filesystem, and no persistent home shall have received it. | 17 BuildKit; AC (BuildKit layer scan) | J-CT-16 |
+| CT-059 | **Disabled provider.** If the tool or service that a mode needs (`ssh-agent`, `sops`, `age`, the broker, BuildKit) is not available, the recipe's check shall report which prerequisite is missing, and no other mode or a plaintext copy shall be used instead. | 17 AC ("disabled provider"; "no silent downgrade") | J-CT-21 |
+| CT-060 | **Remote daemon.** **Open (OQ-7).** The recipes shall state that a bind source is resolved on the daemon host, and the file-bind recipe shall say what changes when the daemon is remote. | 17 Explicit read-only file bind ("exact daemon-host source"); AC (remote-daemon bind path) | J-CT-22 |
+
+## Containment: where a canary must not be
+
+| ID | Requirement | Source | Verified by |
+|---|---|---|---|
+| CT-070 | For each mode, the canary shall appear in no location of `interfaces.json` `scanLocations` other than those that `modes.<mode>.allowedLocations` lists; for the `no-secret` mode the allowed list is empty. | 17 AC ("Assert no canary in Git, image/layers, generated files, CLI/MCP stdout/stderr, logs...") | J-CT-10 to J-CT-16 |
+| CT-071 | The scan shall look for the canary raw, hex-encoded and base64-encoded (all three alignments), and a scanner self-test shall show that it finds each form when planted. | 17 AC; security standard (Secrets) | J-CT-03 |
+| CT-072 | aibox shall write no canary and no credential to stdout, stderr, a log file, a settings file, an operation record, a diagnostic or a generated file, even when the canary is in aibox's process environment, in a project file name or in a project path. | 17 Native configuration ("Secret values never enter operation requests/results...") | J-CT-05 |
+| CT-073 | aibox shall not read the content of a delivered credential file, socket or environment variable of the container, and shall not report that a credential is valid. | 17 Native configuration (`doctor` "without reading values or asserting that the secret is valid") | J-CT-05 |
+| CT-074 | Where the native tools write their own logs, caches or metadata during a run, the qualification shall scan those too, and the evidence shall list each location scanned and the result. | 17 Native configuration ("the qualification gate inspects those too") | J-CT-10 to J-CT-16 |
+| CT-075 | No documentation page, example, fixture, release artifact or generated file of this feature shall contain the canary of any run, and the documentation shall not say that redaction makes printing a value acceptable. | 17 Native configuration ("Redaction is defense in depth") | J-CT-03, J-CT-04 |
+| CT-076 | A credential that the user stores intentionally in the private persistent home, and an explicit private backup of that home, shall not count as diagnostic leakage; aibox shall state that this home and its backups are sensitive and shall test only the items of J-CT-19. | 17 AC (provider-native credentials in home) | J-CT-19 |
+
+## Failure handling and cleanup
+
+| ID | Requirement | Source | Verified by |
+|---|---|---|---|
+| CT-080 | When a delivery fails, the failure shall name the failed step and the mode, shall not include a credential value, and shall not start an alternative delivery. | 17 AC ("A failed mode is reported precisely; no silent downgrade or credential copy") | J-CT-11 to J-CT-16, J-CT-21 |
+| CT-081 | After the container of any credential example is stopped and removed, the delivered file, socket mount and environment value shall no longer exist in the container, the host source shall be unchanged in content, owner and mode, and the named home shall still exist and hold no canary the recipe did not deliver into it. | 17 Native configuration; AC (cleanup) | J-CT-20 |
+| CT-082 | Each recipe shall state, as a testable list, what exists after a normal stop, after a failed start and after removal, for the host, the container, the image and the home volume. | 17 Native configuration | J-CT-04, J-CT-20 |
+| CT-083 | Where a mode has a lifetime (SOPS output, broker lease, agent session), the recipe shall state it, and the example run shall show the state after that lifetime ended. | 17 Native configuration ("lifetime"); AC (broker expiry/rotation) | J-CT-14, J-CT-15 |
+
+## Observability (what aibox itself reports)
+
+| ID | Requirement | Source | Verified by |
+|---|---|---|---|
+| CT-090 | When `inspect` or `inspect_workspace` runs on any credential example, the result shall hold no credential value, canary or secret-bearing path content, shall validate against `schemas/operation-result.schema.json` of `settings-and-logging@v1` unless CT-093 applies, and the CLI and MCP results shall be equivalent. | 17 Native configuration; roadmap V1-07 demo | J-CT-05 |
+| CT-091 | While `inspect` runs, it shall not read a mounted credential source, contact a container engine, run a hook, decrypt, or open a socket. | 17 R-SECRETS; 13 (`doctor` never executes hooks) | J-CT-05 |
+| CT-092 | **Open (OQ-1).** When `inspect` is run with `--effective-config` or `inspect_workspace` is called with `effectiveConfig` true, aibox shall report in `data.credentialDelivery` one entry for each credential-bearing request of the selected `devcontainer.json`, with the fields of `inspection.credentialDelivery`: the kind, the class (`sensitive` or `ordinary`), the source form, the target, the access and the owning input, and shall never report a value. | 17 Native configuration ("classifies secret mounts, agent sockets, env injection and host decrypt hooks as sensitive") | J-CT-05, J-CT-06 |
+| CT-093 | **Open (OQ-1).** Where CT-092 adds `data.credentialDelivery`, the schema of that field shall be `schemas/credential-delivery.schema.json` and the result schema of this version shall be that of `settings-and-logging@v1` with the field added; when the field is not requested, the result shall equal the result of `settings-and-logging@v1`. | 17 Native configuration | J-CT-05 |
+| CT-094 | **Open (OQ-1).** `inspect` shall report a request that matches `sensitiveRequests` as class `sensitive` and shall still succeed, with no side effect and no finding value that holds a credential. | 13 Hook execution; 17 Native configuration | J-CT-06 |
+| CT-095 | The statuses `missing`, `not_authorized` and `unknown` of chapter 17 for a missing or unreadable credential shall not be produced by V1-07; they belong to `doctor` (V1-16). | 17 Native configuration (`doctor` reports...) | Not separately verified |
+
+## Retired and deferred
+
+- Operator authorization bound to the input digest, denial before side
+  effects by aibox policy, and expiry belong to V1-08 and V1-09. V1-07
+  states them only as documentation (CT-032).
+- Verification that an in-container agent cannot escalate to host authority
+  by attack (forged mode flags, operator MCP config, policy rewriting) belongs
+  to V1-21. V1-07 verifies only the static absence of host authority
+  (CT-033, CT-034).
