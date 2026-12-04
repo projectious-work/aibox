@@ -14,6 +14,10 @@ from pathlib import Path
 SUITE = Path(__file__).resolve().parent.parent
 REPO = SUITE.parent.parent.parent
 SPEC = REPO / "spec" / "settings-and-logging" / "v1"
+# D11 of credential-transfer@v1: for inspect and inspect_workspace its result
+# schema replaces that of settings-and-logging@v1. Only the schema location
+# changes; every V1-06 journey keeps its steps and expected values.
+RESULT_SCHEMA = REPO / "spec" / "credential-transfer" / "v1" / "schemas" / "operation-result.schema.json"
 
 # J-CFG-24: the frozen journey names spec/v1/examples/customized; #504 moved
 # the example to examples/customized before the tracks started (dev-notes,
@@ -34,7 +38,7 @@ class Contract:
 
     @cached_property
     def result_schema(self) -> dict:
-        return self.schema("operation-result.schema.json")
+        return json.loads(RESULT_SCHEMA.read_text())
 
     @cached_property
     def event_schema(self) -> dict:
