@@ -7,7 +7,19 @@
 # Python, so its unit tests and journeys run separately there:
 #   python3 -I -m unittest discover -s tests/acceptance/v1-06/unit -t tests/acceptance/v1-06
 #   tests/acceptance/v1-06/run.sh --aibox <evidence>/aibox --evidence <dir>
+# Pass that run's summary.json with --acceptance-summary to record its counts
+# in evidence.json; the summary must name the binary this gate builds.
 set -euo pipefail
+
+acceptance_summary=""
+if [[ "${1:-}" == "--acceptance-summary" && -n "${2:-}" ]]; then
+  acceptance_summary="$(realpath "$2")"
+  shift 2
+fi
+if [[ $# -ne 0 ]]; then
+  printf 'usage: %s [--acceptance-summary <summary.json>]\n' "$0" >&2
+  exit 2
+fi
 
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
@@ -66,17 +78,33 @@ if [[ -n "$v0_changes" ]]; then
 fi
 
 finished_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-node - "$evidence_dir" "$candidate_sha" "$started_at" "$finished_at" "$v1_base" <<'NODE'
+node - "$evidence_dir" "$candidate_sha" "$started_at" "$finished_at" "$v1_base" "$acceptance_summary" <<'NODE'
 const {createHash} = require('node:crypto');
 const {readFileSync, readdirSync, writeFileSync} = require('node:fs');
 const {join} = require('node:path');
 const os = require('node:os');
-const [directory, sourceCommit, startedAt, finishedAt, v1Base] = process.argv.slice(2);
+const [directory, sourceCommit, startedAt, finishedAt, v1Base, acceptancePath] = process.argv.slice(2);
 const digest = name => 'sha256:' + createHash('sha256').update(readFileSync(join(directory, name))).digest('hex');
 const text = name => readFileSync(join(directory, name), 'utf8');
 const pages = Number((text('hugo-build.txt').match(/Pages\s*\│?\s*(\d+)/) || [])[1]);
 const demo = JSON.parse(text('inspect-customized-effective.json'));
 const level = (demo.data.configuration || []).find(entry => entry.key === 'logging.level') || {};
+// N5: the container acceptance run is recorded with its counts when given.
+function acceptance() {
+  const base = {runner: 'tests/acceptance/v1-06/run.sh', harnessUnitTests: 'tests/acceptance/v1-06/unit'};
+  if (!acceptancePath) return {...base, status: 'separate', recorded: false};
+  const raw = readFileSync(acceptancePath);
+  const run = JSON.parse(raw);
+  const binary = digest('aibox').replace(/^sha256:/, '');
+  if (run.aiboxSha256 !== binary) throw new Error(`acceptance run used aibox ${run.aiboxSha256}, the gate built ${binary}`);
+  if (run.commit !== sourceCommit) throw new Error(`acceptance run is of commit ${run.commit}, the gate of ${sourceCommit}`);
+  const counts = run.counts || {};
+  if (run.infrastructureError || counts.failed !== 0 || counts.not_run !== 0 || !(counts.passed > 0)) {
+    throw new Error('acceptance run did not pass: ' + JSON.stringify({counts, infrastructureError: run.infrastructureError}));
+  }
+  return {...base, status: 'passed', recorded: true, spec: run.spec, startedAt: run.started, finishedAt: run.finished,
+    counts, summaryDigest: 'sha256:' + createHash('sha256').update(raw).digest('hex')};
+}
 const evidence = {
   phase: 'V1-06', verification: 'offline', spec: 'settings-and-logging@v1', sourceCommit, startedAt, finishedAt,
   actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
@@ -93,8 +121,7 @@ const evidence = {
     'go test ./...', 'go test -race ./...', 'go mod verify', 'static Linux build and macOS arm64 cross build',
     'roadmap demo with --effective-config', 'specification and example checks', 'Draft 2020-12 fixtures',
     'v1 Hugo build', 'git diff --check', 'no v0 source change'],
-  containerAcceptance: {status: 'separate', runner: 'tests/acceptance/v1-06/run.sh',
-    harnessUnitTests: 'tests/acceptance/v1-06/unit'},
+  containerAcceptance: acceptance(),
   artifacts: readdirSync(directory).filter(name => name !== 'evidence.json' && name !== 'hugo'),
   failed: [], skipped: [],
 };

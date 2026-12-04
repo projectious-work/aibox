@@ -143,7 +143,8 @@ def main(argv: list[str]) -> int:
         print(f"run.sh: unknown journey IDs: {unknown}", file=sys.stderr)
         return 2
     selected = [jid for jid, _ in CONTRACT.journeys if not args.journey or jid in args.journey]
-    summary: dict = {"spec": SPEC_ID, "commit": git_head(), "aibox": aibox,
+    # Only the file name: the absolute path is a local scratch location (N6).
+    summary: dict = {"spec": SPEC_ID, "commit": git_head(), "aibox": os.path.basename(aibox),
                      "aiboxSha256": None, "started": now(), "journeys": []}
     container = None
     work = None
