@@ -176,7 +176,6 @@ func lookupFlag(name, command string) (flagSpec, bool) {
 // or yaml from a command line that may be rejected, so the rejection can be
 // written in the requested form (logging.rejectionFormat, OUT-006).
 func (line *commandLine) collectHints(rest []string) {
-	formatSeen := false
 	for index := 0; index < len(rest); index++ {
 		name, value, hasValue := strings.Cut(rest[index], "=")
 		if !hasValue && index+1 < len(rest) && (name == "--log-format" || name == "--log-level" || name == "--format") {
@@ -188,10 +187,10 @@ func (line *commandLine) collectHints(rest []string) {
 		case "--log-level":
 			line.logLevelOff = line.logLevelOff || value == "off"
 		case "--format":
-			if !formatSeen && (value == "json" || value == "yaml") {
+			// Reading 12: the first occurrence with a valid envelope format decides.
+			if line.envelopeFormat == "" && (value == "json" || value == "yaml") {
 				line.envelopeFormat = value
 			}
-			formatSeen = true
 		}
 	}
 }
