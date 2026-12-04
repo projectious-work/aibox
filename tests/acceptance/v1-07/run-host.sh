@@ -37,6 +37,8 @@ NODE_SHA256=4eba5fbe1fb10753bc06e42f001a91c5cec16798b7764a3e9257adc59af47fe1
 CLI_VERSION=0.89.0
 CLI_SHA256=49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b
 CLI_ARCHIVE="$repo/tools/vendor/devcontainer-cli-$CLI_VERSION.tgz"
+SOPS_URL_DEFAULT=https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.linux.amd64
+SOPS_SHA256_DEFAULT=e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b
 PACKAGES="ca-certificates curl git python3 xz-utils zstd openssh-client age iptables docker.io docker-cli docker-buildx"
 
 say() { printf '\n==> %s\n' "$*"; }
@@ -68,18 +70,14 @@ if [ "$install" = 1 ]; then
   sudo_ env DEBIAN_FRONTEND=noninteractive apt-get $apt_opts update
   # shellcheck disable=SC2086
   sudo_ env DEBIAN_FRONTEND=noninteractive apt-get $apt_opts install -y --no-install-recommends $PACKAGES
-  if ! command -v sops >/dev/null 2>&1; then
-    # sops is not in every snapshot; then a release binary with a checksum the operator supplies.
-    if apt-cache $apt_opts show sops >/dev/null 2>&1; then
-      # shellcheck disable=SC2086
-      sudo_ env DEBIAN_FRONTEND=noninteractive apt-get $apt_opts install -y --no-install-recommends sops
-    else
-      [ -n "${AIBOX_SOPS_URL:-}" ] && [ -n "${AIBOX_SOPS_SHA256:-}" ] \
-        || die "sops is not in the snapshot; set AIBOX_SOPS_URL and AIBOX_SOPS_SHA256 (a release binary and its SHA-256)"
-      curl -fsSL "$AIBOX_SOPS_URL" -o "$tools/dl/sops"
-      echo "$AIBOX_SOPS_SHA256  $tools/dl/sops" | sha256sum -c -
-      install -m 0755 "$tools/dl/sops" "$tools/bin/sops"
-    fi
+  # sops is not in the pinned Debian snapshot: the official release binary, checksum verified.
+  # AIBOX_SOPS_URL and AIBOX_SOPS_SHA256 override both.
+  SOPS_URL=${AIBOX_SOPS_URL:-$SOPS_URL_DEFAULT}
+  SOPS_SHA=${AIBOX_SOPS_SHA256:-$SOPS_SHA256_DEFAULT}
+  if [ ! -x "$tools/bin/sops" ]; then
+    curl -fsSL "$SOPS_URL" -o "$tools/dl/sops"
+    echo "$SOPS_SHA  $tools/dl/sops" | sha256sum -c -
+    install -m 0755 "$tools/dl/sops" "$tools/bin/sops"
   fi
   if ! command -v docker >/dev/null 2>&1; then die "docker is not installed"; fi
   sudo_ systemctl enable --now docker 2>/dev/null || sudo_ service docker start || true

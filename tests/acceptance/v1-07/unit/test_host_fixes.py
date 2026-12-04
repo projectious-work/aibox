@@ -287,6 +287,14 @@ class RunHostScript(unittest.TestCase):
         for tool in ("openssh-client", "age", "zstd", "python3", "docker-buildx", "sops", "--confirm-disposable"):
             self.assertIn(tool, text)
 
+    def test_sops_is_the_pinned_release_with_an_override(self):
+        text = self.script.read_text()
+        self.assertIn("https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.linux.amd64", text)
+        self.assertIn("e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b", text)
+        self.assertIn("AIBOX_SOPS_URL", text)
+        self.assertIn("AIBOX_SOPS_SHA256", text)
+        self.assertNotIn("apt-cache", text)
+
     def test_the_pins_equal_the_v1_04_pins(self):
         v104 = (SUITE.parent.parent.parent / "scripts" / "verify-v1-04-host.py").read_text()
         for pin in ("49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b",
