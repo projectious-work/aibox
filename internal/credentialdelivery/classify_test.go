@@ -392,3 +392,20 @@ func FuzzClassify(f *testing.F) {
 		}
 	})
 }
+
+func TestCredentialExamplesYieldTheirGoldens(t *testing.T) {
+	// CT-094, J-CT-02: the checked-in examples classify exactly as their goldens.
+	for _, name := range []string{"credential-file-bind", "credential-agent", "credential-env", "credential-sops"} {
+		t.Run(name, func(t *testing.T) {
+			declaration, err := os.ReadFile(schematest.CredentialTransferPath("../../../examples/" + name + "/.devcontainer/devcontainer.json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			entries, truncated := classify(t, string(declaration))
+			sameEntries(t, entries, golden(t, "examples/"+name+".expected.json"))
+			if truncated {
+				t.Fatal("truncated")
+			}
+		})
+	}
+}

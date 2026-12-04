@@ -1,0 +1,24 @@
+// aibox v1 example: SSH agent socket forwarding (recipe: agent-socket).
+// Disposable, opt-in credential-transfer example (credential-transfer@v1). It
+// holds no credential: the input below is a placeholder that the operator
+// supplies after reviewing the card of the recipe page. aibox neither reads
+// nor delivers it; the native tools do.
+// Before use, start a per-run ssh-agent that holds one dedicated work key
+// (ssh-add -c) and export its socket as SSH_AUTH_SOCK in the shell that runs
+// the native tool. The private key never enters the container.
+{
+  "name": "credential-agent-example",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "containerUser": "aibox",
+  "remoteUser": "aibox",
+// BEGIN recipe:agent-socket
+  "mounts": [
+    "source=aibox-home-${devcontainerId},target=/home/aibox,type=volume",
+    "type=bind,source=${localEnv:SSH_AUTH_SOCK},target=/run/host-agent.sock"
+  ],
+  "remoteEnv": {"SSH_AUTH_SOCK": "/run/host-agent.sock"}
+// END recipe:agent-socket
+}
