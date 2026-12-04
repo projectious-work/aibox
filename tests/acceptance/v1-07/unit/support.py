@@ -72,7 +72,7 @@ PER_MODE_TEXT = {
                        "by stale plaintext. aibox ships no Feature or Compose fragment for it. See "
                        "https://openbao.org/docs/."),
     "buildkit": ("Declare the secret with RUN --mount=type=secret. Use no ARG, ENV or COPY for the secret. A build "
-                 "secret is not a runtime credential. The selected branch A is recorded in buildkit-probe.json. Use "
+                 "secret is not a runtime credential. The selected branch is not yet recorded: the first host run decides it and writes buildkit-probe.json. Env-var status is pending the host run unless stated. Use "
                  'build.options ["--secret","id=<SECRET_NAME>,env=<NAME>"] and the native devcontainer build.'),
 }
 PREREQ = {"agent-socket": "ssh-agent and ssh-add are installed; check with `command -v ssh-add`.",
