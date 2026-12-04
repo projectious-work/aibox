@@ -47,3 +47,10 @@ J-WC-01 to J-WC-05 are part of `scripts/verify-v1-04.sh`, and J-WC-02 to
 J-WC-05 also of `scripts/verify-v1-05.sh`. Their recorded passes, for V1-04
 at `85cc0c9a` and for V1-05 at `651506fa`, predate the move; at the new path
 the checks have run locally only, on the #504 branches.
+
+## Approval
+
+- Owner approval, 2026-11-19, in session (issue #504): freeze of
+  `workspace-customization@v1` as drafted at commit `31ee7b99`, and its merge. This is the owner's
+  direct request under the small-change path of the spec-driven cycle; no
+  further review round was held.
