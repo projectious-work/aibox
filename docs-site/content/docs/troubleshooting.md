@@ -19,7 +19,9 @@ aibox: invalid_input: unknown_environment_name: AIBOX_LOGING__LEVEL is not a kno
 For details, add `--log-format jsonl` and read the `settings.rejected` event:
 `fields.reason`, and where known `fields.key`, `fields.layer`,
 `fields.source` and `fields.suggestion`. With `--format json` the reason is in
-that event and stdout holds an `invalid_request` envelope.
+that event and stdout holds an `invalid_request` envelope. With several
+`--format` options the first one whose value is `json` or `yaml` decides;
+if none is, there is no envelope.
 
 | Reason | Cause | Fix |
 |---|---|---|

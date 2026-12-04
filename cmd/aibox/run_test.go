@@ -486,3 +486,47 @@ func TestFlagTableMatchesTheContract(t *testing.T) {
 		t.Fatalf("flag table drifted:\ngot  %v\nwant %v", got, want)
 	}
 }
+
+func TestPreOperationFailureEnvelopeFormat(t *testing.T) {
+	// OUT-006, OUT-007, CFG-056, reading 12: the first --format whose value is
+	// json or yaml decides the format of the envelope of a pre-operation failure.
+	cases := []struct {
+		name     string
+		formats  []string
+		envelope string // "", "json" or "yaml"
+	}{
+		{"invalid then json", []string{"xml", "json"}, "json"},
+		{"json then yaml", []string{"json", "yaml"}, "json"},
+		{"yaml then json", []string{"yaml", "json"}, "yaml"},
+		{"only invalid values", []string{"xml", "csv"}, ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			h := newHarness(t)
+			args := []string{"inspect", "--project", h.project, "--log-format", "jsonl"}
+			for _, format := range c.formats {
+				args = append(args, "--format", format)
+			}
+			if code := h.run(args...); code != 2 {
+				t.Fatalf("exit %d", code)
+			}
+			if c.envelope == "" {
+				if h.stdout.Len() != 0 {
+					t.Fatalf("stdout %q", h.stdout.String())
+				}
+				lines := strings.Split(strings.TrimSuffix(h.stderr.String(), "\n"), "\n")
+				if m := bootstrapPattern.FindStringSubmatch(lines[len(lines)-1]); m == nil {
+					t.Fatalf("last stderr line is not a bootstrap diagnostic: %q", h.stderr.String())
+				}
+				return
+			}
+			if c.envelope == "json" {
+				if h.result()["operation"] != "invalid_request" {
+					t.Fatalf("stdout %q", h.stdout.String())
+				}
+			} else if !strings.Contains(h.stdout.String(), `"operation": "invalid_request"`) || strings.HasPrefix(h.stdout.String(), "{") {
+				t.Fatalf("stdout %q", h.stdout.String())
+			}
+		})
+	}
+}

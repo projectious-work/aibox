@@ -154,6 +154,7 @@ func (h host) startLogger(resolved *settings.Resolved, redactor *redact.Redactor
 		Stderr: h.stderr, Redactor: redactor, Now: h.now, Limits: logging.DefaultLimits,
 	}
 	release := func() {}
+	// Level off emits nothing, so no file is opened (LOG-005).
 	if path := resolved.Text(settings.LoggingFile); path != "" && config.Level != "off" {
 		sink, failure := logging.OpenFileSink(logging.FileSinkConfig{
 			Path: path, RotationMiB: resolved.Integer(settings.LoggingRotationMiB),

@@ -205,5 +205,8 @@ on a terminal.
 When a setting or the command line is rejected, the operation does not start.
 With `--format json` or `--format yaml` on the command line, stdout holds an
 error envelope with operation `invalid_request`; otherwise stdout is empty and
-the last line of stderr reads `aibox: invalid_input: <reason>: <text>`. See
+the last line of stderr reads `aibox: invalid_input: <reason>: <text>`. If
+`--format` is given more than once, the first occurrence whose value is `json`
+or `yaml` decides: `--format xml --format json` still gets a JSON envelope,
+while only invalid values get the stderr line. See
 [troubleshooting](troubleshooting.md) for each reason.

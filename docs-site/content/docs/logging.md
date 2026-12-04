@@ -31,7 +31,8 @@ events of one command carry its `requestId` (the same as the result's) and a
 `sequence` from 0. The events of `mcp serve` itself carry a separate process
 ID; each tool call carries its own request ID.
 
-`logging.level` (default `info`) drops events below it; `off` emits none.
+`logging.level` (default `info`) drops events below it; `off` emits none and opens no log file,
+even when `logging.file` is set.
 Every event validates against
 [`log-event.schema.json`](https://github.com/projectious-work/aibox/blob/main/spec/settings-and-logging/v1/schemas/log-event.schema.json);
 all `fields` values are strings.
