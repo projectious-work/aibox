@@ -7,9 +7,9 @@ import copy
 import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import CREDENTIAL_TRANSFER, CONTRACTS, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
+from spec_paths import CREDENTIAL_TRANSFER, CONTRACTS, OPERATION_CORE, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
-schemas = {p.name: json.loads(p.read_text()) for p in [*CONTRACTS.glob("*.schema.json"), *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
+schemas = {p.name: json.loads(p.read_text()) for p in [*CONTRACTS.glob("*.schema.json"), *OPERATION_CORE.glob("schemas/*.schema.json"), *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
 schemas.update({"credential-delivery.schema.json": json.loads((CREDENTIAL_TRANSFER / "schemas/credential-delivery.schema.json").read_text()), "credential-transfer-result.schema.json": json.loads((CREDENTIAL_TRANSFER / "schemas/operation-result.schema.json").read_text())})
 registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in schemas.values())
 validators = {}
@@ -154,6 +154,29 @@ event = dict(schemaVersion="aibox.log-event/v1", timestamp=t, severity="info", e
 check("log-event.schema.json", event)
 check("log-event.schema.json", dict(event, secret="unexpected"), False)
 check("log-event.schema.json", dict(event, sequence=-1), False)
+
+# operation-core@v1 interfaces.json must describe the schemas it indexes.
+core = json.loads((OPERATION_CORE / "interfaces.json").read_text())
+core_request, core_result, core_record = (schemas[name] for name in ["operation-request.schema.json", "operation-result.schema.json", "operation-record.schema.json"])
+core_error = core_result["properties"]["error"]["properties"]
+assert core["operations"] == [branch["properties"]["operation"]["const"] for branch in core_request["oneOf"]]
+assert core["operations"] + ["invalid_request"] == core_result["properties"]["operation"]["enum"]
+assert core["operations"] == core_record["properties"]["operation"]["enum"]
+assert core["outcomes"] == core_result["properties"]["outcome"]["enum"]
+assert core["errors"]["categories"] == core_error["category"]["enum"] and core["errors"]["nextActions"] == core_error["nextAction"]["enum"]
+assert core["ids"]["pattern"] == core_result["properties"]["requestId"]["pattern"] and core["ids"]["digest"] == core_result["properties"]["inputDigest"]["pattern"]
+assert core["record"]["states"] == core_record["properties"]["state"]["enum"] and core["record"]["required"] == core_record["required"]
+for branch in core_request["oneOf"]:
+    name = branch["properties"]["operation"]["const"]
+    members = [key for key in branch["properties"] if key not in ("schemaVersion", "operation", "requestId", "projectRoot")]
+    required = [key for key in branch["required"] if key in members]
+    assert core["requests"][name] == {"required": required, "optional": [key for key in members if key not in required]}, name
+for name, entry in core["schemas"].items():
+    if "path" in entry:
+        indexed = json.loads((OPERATION_CORE / entry["path"]).read_text())
+        assert indexed["$id"].endswith("/spec/operation-core/v1/" + entry["path"]), name
+        version = indexed["oneOf"][0]["properties"] if "oneOf" in indexed else indexed["properties"]
+        assert version["schemaVersion"] == {"const": entry["schemaVersion"]}, name
 
 # V1-04 Template metadata and rendered native configuration contracts.
 template_root = TEMPLATES

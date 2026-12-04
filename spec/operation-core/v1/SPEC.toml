@@ -1,0 +1,6 @@
+slug = "operation-core"
+version = 1
+status = "draft"
+roadmap = ["V1-03"]
+issues = ["504"]
+decisions = []

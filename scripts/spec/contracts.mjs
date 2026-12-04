@@ -1,7 +1,7 @@
 // Generate the specification's executable contracts; no product code or runtime calls.
 import {readFileSync,writeFileSync} from 'node:fs';
 import path from 'node:path';
-import {contracts as root} from './paths.mjs';
+import {operationCore} from './paths.mjs';
 const str={type:'string',minLength:1,maxLength:4096};
 const id={type:'string',pattern:'^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'};
 const digest={type:'string',pattern:'^sha256:[0-9a-f]{64}$'};
@@ -30,7 +30,7 @@ const specs={
  migrate_apply:{fields:{planId:id,expectedInputDigest:digest},required:['planId','expectedInputDigest']},
  migrate_rollback:{fields:{planId:id,expectedInputDigest:digest},required:['planId','expectedInputDigest']}
 };
-const schema=(name,title,body)=>({$schema:'https://json-schema.org/draft/2020-12/schema',$id:`https://github.com/projectious-work/aibox/blob/main/spec/v1/${name}.schema.json`,title,...body});
+const schema=(name,title,body)=>({$schema:'https://json-schema.org/draft/2020-12/schema',$id:`https://github.com/projectious-work/aibox/blob/main/spec/operation-core/v1/schemas/${name}.schema.json`,title,...body});
 const request=schema('operation-request','Closed per-operation aibox requests',{
  oneOf:Object.entries(specs).map(([operation,{fields,required}])=>({
   ...object({...base,operation:{const:operation},...fields},[...Object.keys(base),...required]),
@@ -89,7 +89,7 @@ const operationRecord=schema('operation-record','Durable local aibox operation r
 },['schemaVersion','operationId','requestFingerprint','operation','projectRoot','inputDigest','createdAt','updatedAt','executor','state','lastConfirmedStep','resources','completedEffects','unknownEffects']));
 const outputs={'operation-request.schema.json':request,'operation-result.schema.json':result,'operator-policy.schema.json':policy,'operation-record.schema.json':operationRecord};
 for(const [file,value] of Object.entries(outputs)){
- const content=JSON.stringify(value,null,2)+'\n',destination=path.join(root,file);
+ const content=JSON.stringify(value,null,2)+'\n',destination=path.join(operationCore,'schemas',file);
  if(process.argv.includes('--check')){if(readFileSync(destination,'utf8')!==content)throw Error(`Contract drift: ${file}`);}
  else writeFileSync(destination,content);
 }

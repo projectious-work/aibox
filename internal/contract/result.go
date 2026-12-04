@@ -13,7 +13,7 @@ import (
 const ResultSchemaVersion = "aibox.operation-result/v1"
 
 // Operation identifies the use case that produced a result. Its values match
-// the operation union in spec/v1/operation-result.schema.json.
+// the operation union in spec/operation-core/v1/schemas/operation-result.schema.json.
 type Operation string
 
 const (

@@ -11,6 +11,7 @@ export const examples = path.join(repo, 'examples');
 export const scripts = path.join(repo, 'scripts/spec');
 export const roadmap = path.join(repo, 'roadmap.yaml');
 export const roadmapSchema = path.join(repo, 'roadmap.schema.json');
+export const operationCore = path.join(repo, 'spec/operation-core/v1');
 export const contracts = path.join(repo, 'spec/v1');
 export const toolCatalog = path.join(repo, 'spec/tool-catalog/v1');
 export const nativeStarters = path.join(repo, 'spec/native-starters/v1');
