@@ -1,0 +1,33 @@
+# Contract readings (V1-07 acceptance tests)
+
+Each entry is a place where the frozen contract leaves room. The reading is what the tests
+enforce. Nothing under `spec/` was changed. If a reading is wrong, the test is wrong, not the spec.
+
+| ID | Requirement | Reading |
+|---|---|---|
+| R-01 | CT-001, J-CT-01 | A "host path or credential" member of a template or example is a mount whose source is a host home, `~/.ssh`, `~/.config`, a parent, or a credential-shaped literal; any `${localEnv:...}` source outside the credential examples. Credential examples are checked by J-CT-02 instead. |
+| R-02 | run.sh summary | The offline counts cover the six offline journeys only. Host and retired journeys are listed under `outOfScope`, not counted as `not_run`. |
+| R-03 | J-CT-05, J-CT-06 | The canary-project uses the eight deterministic canaries `AIBOX-CANARY-` plus 32 times digit n, because `expected.json` is derived from them. All other canaries are random. |
+| R-04 | J-CT-05 | A file "named by a canary" is a file whose name is the canary; a `notes.txt` with a canary is also created. |
+| R-05 | CT-005 | "Cryptography" means ciphers, signatures, key types and TLS. Hashes and random numbers are allowed. |
+| R-06 | CT-046 | `.gitignore` is the union of `<root>/.gitignore` and `<root>/.devcontainer/.gitignore`. |
+| R-07 | CT-011 | Heading anchors follow Hugo auto-ids (lowercase, hyphens). |
+| R-08 | CT-012 to CT-064 | Phrase checks on recipes are liberal regular expressions. They find missing statements, not wrong prose. |
+| R-09 | CT-064, J-CT-03 | Real domains are allowed as documentation links only, not inside code blocks; code uses reserved domains. |
+| R-10 | review card | Card agreement is derived from the goldens (source, target, access of the reference request set). |
+| R-11 | J-CT-06 | A non-array `mounts` produces no entry: the golden without its `/mounts` entries. |
+| R-12 | J-CT-03 | The synthetic `ghp_` string in the classification fixture is exempt from the shape scan; the fixtures are inputs, not documentation. |
+| R-13 | review card | `grantsHostAccess` is `no`, optionally in backticks. |
+| R-14 | J-CT-05 (b) | "Source absent" means the source variables and files are removed. |
+| R-15 | J-CT-05 (c) | `--env-file` is given an absolute path; a relative one yields `relative_env_file`, not `unknown_key`. |
+| R-16 | CT-091 | "Does not read a credential source" is checked by atime, best effort; `noatime` defeats it. |
+| R-17 | J-CT-14 | The deliberate credential read through `exec` is excluded from `native_cli_output`; other exec output is captured. |
+| R-18 | J-CT-16 | J-CT-16 runs first so the J-CT-23/24 branch is known. |
+| R-19 | J-CT-23, J-CT-24 | "Not applicable" by the probe is its own outcome and is counted, not skipped. |
+| R-20 | J-CT-14 | The approver is interactive only. No terminal means no approval and a failure. The reviewer is recorded as a hash. |
+| R-21 | J-CT-10, J-CT-11 | The work key is checked against the operator's `authorized_keys` read-only; only a boolean is recorded. |
+| R-22 | J-CT-17 | Target `/home/dev/example-credential`. |
+| R-23 | J-CT-13 | "Unset" for the env-file variant means an empty env file. |
+| R-24 | CT-102 | env-var status is `qualified` if any variant is recommended, otherwise `manual`. |
+| R-25 | J-CT-03 (a) | zstd decompression needs Python 3.14 (`compression.zstd`), the `zstandard` package, or the `zstd` binary. With none, the self-test fails the run. No dependency is added; the choice is isolated in `v107/zstdio.py`. |
+| R-26 | CT-071 | `ssh-keygen -m PKCS8` of OpenSSH 10 writes an OpenSSH container for Ed25519. Both containers are read; the canary is the 32-byte seed. |
