@@ -112,6 +112,8 @@ def parse_mount(text):
         k, v = part.split("=", 1)
         if k not in MOUNT_KEYS:
             return None
+        if FIELD.get(k, k) not in ("source", "target") and "${" in v:
+            return None  # a substituted variable (for example ${containerWorkspaceFolder}) could add keys
         field = FIELD.get(k, k)
         if field in seen and k != "volume-opt":
             return None  # repeated key or two aliases of one field: Docker takes the last
@@ -131,6 +133,8 @@ def parse_v(text):
     masked = mask(text)
     idx = [i for i, c in enumerate(masked) if c == ":"]
     if not idx:
+        if "${" in text:
+            return None  # the whole value is the destination, and a ${ target is rule 1
         return "volume", "", text, False, False
     src = text[: idx[0]]
     rest = text[idx[0] + 1:]
@@ -149,6 +153,8 @@ def mount_entry(parsed, pointer, kind_override=None):
     t, src, dst, ro, disguised = parsed
     access = "read_only" if ro else "read_write"
     if t == "volume":
+        if "${" in src.replace("${devcontainerId}", ""):
+            return entry("unrecognized", "sensitive", "none", "mounts" if not pointer.startswith("/runArgs") else "runArgs", "not_applicable", pointer)
         form = "volume_name" if src else "none"
         cls = "sensitive" if disguised else "ordinary"
         return entry(kind_override or "named_volume_mount", cls, form, dst, access, pointer)
@@ -203,7 +209,7 @@ def classify(doc):
                 pm = f"{p}/{i}"
                 if isinstance(m, str):
                     out.append(mount_entry(parse_mount(m), pm))
-                elif isinstance(m, dict) and set(m) <= {"type", "source", "target", "readOnly", "readonly"} and all(isinstance(m[k], str) for k in ("type", "source", "target") if k in m) and not any(isinstance(x, str) and "," in x for x in m.values()) and "${" not in str(m.get("target", "")):
+                elif isinstance(m, dict) and set(m) <= {"type", "source", "target", "readOnly", "readonly"} and all(isinstance(m[k], str) for k in ("type", "source", "target") if k in m) and not ("readOnly" in m and "readonly" in m) and not any(isinstance(x, str) and "," in x for x in m.values()) and not any(isinstance(x, str) and "${" in x for k, x in m.items() if k not in ("source", "target")) and "${" not in str(m.get("target", "")):
                     t = m.get("type"); ro = m.get("readOnly", m.get("readonly", False)) is True
                     out.append(mount_entry((t, m.get("source", ""), m.get("target", ""), ro, False) if t in ("bind", "volume") else None, pm))
                 else:

@@ -635,5 +635,241 @@
       "initializeCommand": null
     },
     "expected": []
+  },
+  {
+    "name": "workspaceMount-containerWorkspaceFolder-span",
+    "definition": {
+      "workspaceFolder": "/w,type=bind,src=/home/u/.ssh,consistency=c",
+      "workspaceMount": "type=bind,source=${localWorkspaceFolder}/x,target=/t,consistency=${containerWorkspaceFolder}"
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/workspaceMount"
+      }
+    ]
+  },
+  {
+    "name": "mounts-bind-containerWorkspaceFolder-consistency",
+    "definition": {
+      "workspaceFolder": "/w,type=bind,src=/home/u/.ssh,consistency=c",
+      "mounts": [
+        "type=bind,source=${localWorkspaceFolder}/x,target=/t,consistency=${containerWorkspaceFolder}"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/mounts/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-mount-containerWorkspaceFolder-consistency",
+    "definition": {
+      "workspaceFolder": "/w,type=bind,src=/home/u/.ssh,consistency=c",
+      "runArgs": [
+        "--mount",
+        "type=bind,source=${localWorkspaceFolder}/x,target=/t,consistency=${containerWorkspaceFolder}"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "runArgs",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-mount-equals-volume-consistency",
+    "definition": {
+      "workspaceFolder": "/w,type=bind,src=/home/u/.ssh,consistency=c",
+      "runArgs": [
+        "--mount=type=volume,source=v,target=/a,consistency=${containerWorkspaceFolder}"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "runArgs",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "mounts-volume-consistency-containerWorkspaceFolder",
+    "definition": {
+      "workspaceFolder": "/w,type=bind,src=/home/u/.ssh,consistency=c",
+      "mounts": [
+        "type=volume,source=v,target=/a,consistency=${containerWorkspaceFolder}"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/mounts/0"
+      }
+    ]
+  },
+  {
+    "name": "mounts-volume-source-containerWorkspaceFolder-string",
+    "definition": {
+      "workspaceFolder": "/w,type=bind,src=/home/u/.ssh,consistency=c",
+      "mounts": [
+        "type=volume,source=${containerWorkspaceFolder},target=/a"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/mounts/0"
+      }
+    ]
+  },
+  {
+    "name": "mounts-volume-source-containerWorkspaceFolder-object",
+    "definition": {
+      "workspaceFolder": "/w,type=bind,src=/home/u/.ssh,consistency=c",
+      "mounts": [
+        {
+          "type": "volume",
+          "source": "${containerWorkspaceFolder}",
+          "target": "/a"
+        }
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/mounts/0"
+      }
+    ]
+  },
+  {
+    "name": "mounts-volume-source-devcontainerId-stays-ordinary",
+    "definition": {
+      "mounts": [
+        "source=aibox-home-${devcontainerId},target=/home/aibox,type=volume"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "named_volume_mount",
+        "class": "ordinary",
+        "sourceForm": "volume_name",
+        "target": "/home/aibox",
+        "access": "read_write",
+        "input": "/mounts/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-v-no-colon-span",
+    "definition": {
+      "workspaceFolder": "/home/u/.ssh:/x",
+      "runArgs": [
+        "-v",
+        "${containerWorkspaceFolder}"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "runArgs",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-v-joined-no-colon-span",
+    "definition": {
+      "workspaceFolder": "/home/u/.ssh:/x",
+      "runArgs": [
+        "-v${containerWorkspaceFolder}"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "runArgs",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-v-no-colon-plain",
+    "definition": {
+      "runArgs": [
+        "-v",
+        "/data"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "named_volume_mount",
+        "class": "ordinary",
+        "sourceForm": "none",
+        "target": "/data",
+        "access": "read_write",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "mounts-object-readOnly-and-readonly",
+    "definition": {
+      "mounts": [
+        {
+          "type": "volume",
+          "source": "v",
+          "target": "/a",
+          "readOnly": true,
+          "readonly": false
+        }
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/mounts/0"
+      }
+    ]
   }
 ]

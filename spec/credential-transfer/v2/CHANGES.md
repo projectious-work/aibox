@@ -9,7 +9,9 @@ v1).
 
 - **Added:** CT-105 (mount strings with a repeated key or two aliases of one
   field, a `${...}` span with a comma, a `${` target, a comma in an object-form
-  member, or a non-string object-form `type`, `source` or `target` are
+  member, a non-string object-form `type`, `source` or `target`, a `${` in
+  any mount value other than `source` and `target`, a `volume` source with a
+  `${` other than `${devcontainerId}`, or both `readOnly` and `readonly` are
   `unrecognized`, never `ordinary`), CT-106 (wrong-typed scope members),
   CT-107 (record-only `read-configuration` probe).
 - **Changed:** CT-070 (the `allowedLocationConditions` of a mode apply),

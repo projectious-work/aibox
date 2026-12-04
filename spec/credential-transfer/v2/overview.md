@@ -15,18 +15,23 @@ changed. The decisions, all by the owner on that day:
 
 | # | Decision | Effect |
 |---|---|---|
-| D15 (SD-1, B-1, review V2-B1, V2-B2) | A mount whose target contains `${`, that holds a `${...}` span with a comma anywhere, whose object-form string member contains a comma or whose object-form `type`, `source` or `target` is not a string, or whose string repeats a key or holds two aliases of one field is `unrecognized`, `sensitive` (rule 1), never `ordinary`. Docker takes the last value of a repeated key, so a later key could hide a host path. | CT-105, `mountRules`, `mountGrammar`, `fixtures/classification`. |
+| D15 (SD-1, B-1, review V2-B1, V2-B2) | A mount whose target contains `${`, that holds a `${...}` span with a comma anywhere, whose object-form string member contains a comma or whose object-form `type`, `source` or `target` is not a string, or whose string repeats a key or holds two aliases of one field, or that has a `${` in any value other than `source` and `target`, or a volume source with a `${` other than `${devcontainerId}`, or both `readOnly` and `readonly`, is `unrecognized`, `sensitive` (rule 1), never `ordinary`. Docker takes the last value of a repeated key, so a later key could hide a host path. | CT-105, `mountRules`, `mountGrammar`, `fixtures/classification`. |
 | D16 (B-2) | A scope member that is itself in scope (`privileged`, `workspaceMount`) with the wrong type is `unrecognized`, `sensitive`. A container of the wrong type gives no entry; a wrong-typed element gives `unrecognized` where v1 says so. | CT-106, `wrongTypes`, `fixtures/classification/wrong-types.json`. |
 | D17 (SD-2) | CLI and MCP equivalence is `data` identical after removing `observedAt` and the `output.format` configuration entry, with the same log flags on both sides. | CT-090, CT-093, `inspection.equivalence`. |
 | D18 (H-4) | For `buildkit`, the environment of the process that invokes the build is an allowed location when the secret source is `env=`. | `modes.buildkit.allowedLocationConditions`, CT-070. |
 | D19 (SD-3) | A record-only `read-configuration --include-merged-configuration` probe of each example and fixture in J-CT-16. No requirement depends on it. | CT-107, `fixtures/type-probe`, `evidence.readConfigurationProbe`. |
 | D20 | The result schema is copied unchanged apart from `$id` and title; v2 replaces v1 for `inspect`. `roadmap.yaml` V1-07 `specs` names `credential-transfer@v2`. | `schemas/`, precedence bullet of `requirements.md`. |
 
-Residual: a `${...}` span without a comma cannot introduce a mount key, so it
-is not blocked; a source that holds one is `ordinary` only under rule 6 (the
-workspace folder or a checked subpath) or rule 2 (a plain volume). An unclosed
-`${` is not a span: its commas are seen by the key checks. Matching of keys and
-the `type` value is case-sensitive although Docker lowercases them; an unknown
+Residual: `${containerWorkspaceFolder}` and `${containerEnv:...}` take their
+values from the project, so after substitution a span of either could add
+mount keys; v2 therefore makes a mount unrecognized when a `${` occurs in any
+value other than `source` and `target`, and when a volume source holds a `${`
+other than `${devcontainerId}`. A bind source or target holding a span stays
+as before: the target is rule 1, and a bind source is sensitive under rules 3
+to 5 and 7. A comma in a `${localWorkspaceFolder}` or `${localEnv:...}` value
+is set by the operator, not the project, and is out of scope. An unclosed `${`
+is not a span: its commas are seen by the key checks. Matching of keys and the
+`type` value is case-sensitive although Docker lowercases them; an unknown
 spelling is `unrecognized`, which is the secure side.
 
 ## Goal
@@ -262,7 +267,8 @@ Items the owner decision does not settle are in "Remaining open points".
   fixes, 14 blocking (B1 to B14) and 14 non-blocking (N1 to N14) findings, all
   applied in the following commit. Round 2 is still to come; it should re-check
   B1, B2, B6 and B7 closely. The reviewer ran the two validators and no journey.
-- Version 2, round 1, 2026-12-04: independent review of commit `9a7458c3`: freeze after fixes (V2-B1 to V2-B3, six non-blocking), applied in the following commit. Round 2 is to come.
+- Version 2, round 1, 2026-12-04: independent review of commit `9a7458c3`: freeze after fixes (V2-B1 to V2-B3, six non-blocking), applied in the following commit.
+- Version 2, round 2, 2026-12-04: freeze after fixes (R2-B1: a variable the project controls, such as `${containerWorkspaceFolder}`, could add keys after substitution; the `-v` no-colon case; the `readOnly`/`readonly` pair), applied in the following commit.
 - Round 2 of v1, 2026-12-04: independent review of commit `ae03db5d`: freeze after
   fixes, 3 blocking (R2-B1 to R2-B3: no `AIBOX_` host variable names, no host
   argv for `env-var`, defined recipe-page markup) and 9 non-blocking findings,

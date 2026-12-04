@@ -1,13 +1,17 @@
 // Fixture for credential-transfer@v2 (J-CT-16, record-only read-configuration
 // probe). It records how the pinned CLI treats a mount string with a repeated
-// source key and an object-form mount with readOnly. Holds no credential.
-// Never open this project or run it with a container tool other than
-// `devcontainer read-configuration`.
+// source key, an object-form mount with readOnly, and ${containerWorkspaceFolder}
+// in mounts and runArgs (the premise behind rule 1: the CLI substitutes it with
+// the project's workspaceFolder). Holds no credential. Never open this project
+// or run it with a container tool other than `devcontainer read-configuration`.
 {
   "name": "type-probe-mounts-fixture",
   "image": "debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a",
+  "workspaceFolder": "/w,type=bind,src=/tmp,consistency=c",
+  "runArgs": ["--mount", "type=bind,source=${localWorkspaceFolder},target=/u,consistency=${containerWorkspaceFolder}"],
   "mounts": [
     "type=bind,source=${localWorkspaceFolder},src=/tmp,target=/x",
-    {"type": "bind", "source": "${localWorkspaceFolder}", "target": "/y", "readOnly": true}
+    {"type": "bind", "source": "${localWorkspaceFolder}", "target": "/y", "readOnly": true},
+    "type=bind,source=${localWorkspaceFolder},target=/t,consistency=${containerWorkspaceFolder}"
   ]
 }
