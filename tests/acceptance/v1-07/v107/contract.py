@@ -1,4 +1,4 @@
-"""Read-only access to the frozen contract spec/credential-transfer/v1/ and, where
+"""Read-only access to the frozen contract spec/credential-transfer/v2/ and, where
 it builds on it, spec/settings-and-logging/v1/ and spec/native-starters/v1/.
 
 Every identifier, value, pattern and path the journeys use comes from here, so a
@@ -14,13 +14,13 @@ from pathlib import Path
 
 SUITE = Path(__file__).resolve().parent.parent
 REPO = SUITE.parent.parent.parent
-SPEC_ID = "credential-transfer@v1"
+SPEC_ID = "credential-transfer@v2"
 
 
 class Contract:
     def __init__(self, repo: Path = REPO):
         self.repo = repo
-        self.spec = repo / "spec" / "credential-transfer" / "v1"
+        self.spec = repo / "spec" / "credential-transfer" / "v2"
         self.sl = repo / "spec" / "settings-and-logging" / "v1"
         self.ns = repo / "spec" / "native-starters" / "v1"
 

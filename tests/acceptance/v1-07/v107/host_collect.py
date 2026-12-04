@@ -105,12 +105,27 @@ def collect_host_dirs(run: HostRun, project: str | None = None) -> None:
     """generated_files, devcontainer_cli_cache, git, host_process_env and host_process_args."""
     if project:
         run.artifacts.add_path("generated_files", project)
-    run.artifacts.add_path("devcontainer_cli_cache", run.tmp)
-    for sub in (".devcontainer", ".cache", ".npm", ".docker"):
-        p = os.path.join(run.home, sub)
-        if os.path.exists(p):
-            run.artifacts.add_path("devcontainer_cli_cache", p)
-    run.artifacts.add("host_process_args", "\n".join(" ".join(c.argv) for c in run.recorder_calls()).encode())
+    roots = [run.tmp] + [os.path.join(run.home, sub) for sub in (".devcontainer", ".cache", ".npm", ".docker")]
+    for root in roots:
+        for path in changed_files(root, run.window_start):
+            run.artifacts.add_path("devcontainer_cli_cache", path)
+    run.artifacts.add("host_process_args", "\n".join(" ".join(c.argv) for c in run.window_calls()).encode())
+
+
+def changed_files(root: str, since: float) -> list[str]:
+    """Files under root changed at or after `since`: what the current journey (or variant) produced."""
+    out: list[str] = []
+    if os.path.isfile(root) and not os.path.islink(root):
+        return [root] if os.path.getmtime(root) >= since else []
+    for dirpath, _dirs, files in os.walk(root):
+        for name in files:
+            p = os.path.join(dirpath, name)
+            try:
+                if os.path.getmtime(p) >= since:
+                    out.append(p)
+            except OSError:
+                pass
+    return out
 
 
 def collect_host_env(run: HostRun, env: dict[str, str]) -> None:

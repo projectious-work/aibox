@@ -267,7 +267,7 @@ def j_ct_02(t: T) -> None:
             other = sorted(set(re.findall(r"//\s*(?:BEGIN|END) recipe:([a-z-]+)", text)) - {mode})
             t.eq(other, [], "no marker of another mode: the example requests exactly one transfer mode (CT-021)")
             # reference request set (CT-021)
-            ref_path = repo / "spec" / "credential-transfer" / "v1" / ex["referenceRequests"]
+            ref_path = repo / "spec" / "credential-transfer" / "v2" / ex["referenceRequests"]
             ref = devcfg.load(ref_path)
             mine = [(p, json.dumps(v, sort_keys=True)) for p, v in devcfg.scope_members(cfg)]
             want = [(p, json.dumps(v, sort_keys=True)) for p, v in devcfg.scope_members(ref)]
@@ -295,7 +295,7 @@ def j_ct_02(t: T) -> None:
             if t.require_file(page_path, f"recipe page {CONTRACT.modes[mode]['recipePath']}"):
                 card = card_rows(page_path.read_text())
                 t.check(bool(card), "the recipe page has a review card table")
-                golden = json.loads((repo / "spec" / "credential-transfer" / "v1" / ex["goldenRequests"]).read_text())
+                golden = json.loads((repo / "spec" / "credential-transfer" / "v2" / ex["goldenRequests"]).read_text())
                 for g in sensitive_goldens(golden):
                     member = pointer_value(cfg, g["input"])
                     blob = " ".join([card.get("hostSource", ""), card.get("devcontainerInput", ""),

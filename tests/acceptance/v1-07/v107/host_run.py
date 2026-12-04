@@ -343,6 +343,24 @@ class HostRun:
         self.authorized_keys_paths: list[str] = []
         self.approver = None                  # callable(card_text) -> dict; set by the CLI
         self.decoy_env: dict[str, str] = {}
+        self.call_mark = 0                    # recorder calls before the current journey (or variant)
+        self.window_start = self.started      # files changed before this are not this journey's
+
+    def mark_window(self) -> None:
+        """Start a new collection window: argv and CLI cache of earlier journeys are not scanned again."""
+        self.call_mark = len(self.recorder_calls())
+        self.window_start = time.time() - 1.0
+
+    def window_calls(self) -> list:
+        return self.recorder_calls()[self.call_mark:]
+
+    def expect_source(self, path: str) -> None:
+        """A journey changed a kept host source on purpose (emptied, deleted): J-CT-20 compares
+        against the state the journey intended, not the state at registration."""
+        from .host_modes import file_state
+        for item in self.kept:
+            if path in item["sources"]:
+                item["sources"][path] = file_state(path)
 
     def next_seq(self) -> int:
         self.seq += 1

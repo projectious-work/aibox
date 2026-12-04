@@ -1,4 +1,4 @@
-# V1-07 acceptance tests (credential-transfer@v1)
+# V1-07 acceptance tests (credential-transfer@v2)
 
 Black-box tests from `spec/credential-transfer/v1` only.
 
@@ -6,7 +6,7 @@ Black-box tests from `spec/credential-transfer/v1` only.
 
     tests/acceptance/v1-07/run.sh --aibox <binary> --evidence <dir> [--journey ID ...]
 
-Writes `journeys/<ID>.json`, `summary.json` and `summary.txt`. Evidence holds booleans,
+Writes `journeys/<ID>.json`, `summary.json` and `summary.txt`. J-CT-06 (d) runs all 54 `wrong-types.json` cases, each in its own project directory. Evidence holds booleans,
 hashes and counts; a canary is never written. A journey whose inputs do not exist yet fails
 with the reason. Exit 0 all passed, 1 any failed, 2 infrastructure error.
 
@@ -18,7 +18,7 @@ with the reason. Exit 0 all passed, 1 any failed, 2 infrastructure error.
 Run only on a disposable host, as a normal user, with a local Docker engine
 (`unix://` only). The harness creates and removes only resources it labelled with its run id.
 
-- Runs J-CT-16 first. `buildkit-probe.json` selects J-CT-23 (branch A) or J-CT-24 (branch B);
+- Runs J-CT-16 first. It starts with the record-only CT-107 probe (`read-configuration --include-merged-configuration` on the listed projects) and writes `read-configuration-probe.json`: exit codes, JSON types and counts only, no pass or fail criterion. `buildkit-probe.json` selects J-CT-23 (branch A) or J-CT-24 (branch B);
   the other is recorded as not applicable.
 - `--path-extra` supplies node, ssh-agent, sops and age directories. Commands run under `env -i`
   with an allowlist; operator credentials are never inherited, decoys exist only in the wrapper.

@@ -1,6 +1,6 @@
-"""A small JSON Schema (draft 2020-12) validator for the contract schemas of credential-transfer@v1 and settings-and-logging@v1.
+"""A small JSON Schema (draft 2020-12) validator for the contract schemas of credential-transfer@v2 and settings-and-logging@v1.
 
-Only the keywords the three contract schemas of credential-transfer@v1 and settings-and-logging@v1 use are implemented. Any other
+Only the keywords the three contract schemas of credential-transfer@v2 and settings-and-logging@v1 use are implemented. Any other
 assertion keyword raises UnsupportedKeyword, so a schema change can never be
 validated silently by ignoring a keyword. `format` is an annotation, as the
 2020-12 default vocabulary defines it.
