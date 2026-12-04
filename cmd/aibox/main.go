@@ -146,14 +146,15 @@ func rejectionMessage(rejection *settings.Rejection) string {
 	return message
 }
 
-// startLogger opens the file sink, if logging.file is set, and the logger.
+// startLogger opens the file sink, if logging.file is set and logging.level
+// is not off (LOG-005), and the logger.
 func (h host) startLogger(resolved *settings.Resolved, redactor *redact.Redactor) (*logging.Logger, func()) {
 	config := logging.Config{
 		Level: resolved.Text(settings.LoggingLevel), Format: logging.Format(resolved.Text(settings.LoggingFormat)),
 		Stderr: h.stderr, Redactor: redactor, Now: h.now, Limits: logging.DefaultLimits,
 	}
 	release := func() {}
-	if path := resolved.Text(settings.LoggingFile); path != "" {
+	if path := resolved.Text(settings.LoggingFile); path != "" && config.Level != "off" {
 		sink, failure := logging.OpenFileSink(logging.FileSinkConfig{
 			Path: path, RotationMiB: resolved.Integer(settings.LoggingRotationMiB),
 			RetentionFiles: resolved.Integer(settings.LoggingRetentionFiles), RetentionDays: resolved.Integer(settings.LoggingRetentionDays),

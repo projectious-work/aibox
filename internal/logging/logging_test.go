@@ -288,12 +288,12 @@ func TestFullQueueDropsDebugAndWritesWarnDirectly(t *testing.T) {
 		t.Fatal("warn event not written directly to stderr")
 	}
 	started = time.Now()
-	scope.Emit(Event{Severity: Info, Name: "dropped.info", Component: "usecase"})
+	scope.Emit(Event{Severity: Info, Name: "evicts.info", Component: "usecase"})
 	if elapsed := time.Since(started); elapsed > DefaultLimits.DirectWrite+50*time.Millisecond {
 		t.Fatalf("info blocked for %v", elapsed)
 	}
 	close(file.release)
-	waitFor(t, func() bool { return len(logger.queue) == 0 })
+	waitFor(t, func() bool { return logger.queued() == 0 })
 	scope.Emit(Event{Severity: Info, Name: "after", Component: "usecase"})
 	logger.Close(scope)
 	var dropped []map[string]any
@@ -308,6 +308,95 @@ func TestFullQueueDropsDebugAndWritesWarnDirectly(t *testing.T) {
 	}
 	if len(dropped) != 1 || dropped[0]["fields"].(map[string]any)["count"] != "3" {
 		t.Fatalf("logging.dropped: %v", dropped)
+	}
+	// The info event evicted a queued trace event (counted) and was written.
+	if !strings.Contains(strings.Join(stderr.lines(), "\n"), `"event":"evicts.info"`) {
+		t.Fatal("info event not written after evicting trace")
+	}
+}
+
+// queued is the number of events waiting for the writer.
+func (l *Logger) queued() int {
+	l.queueMu.Lock()
+	defer l.queueMu.Unlock()
+	return len(l.items)
+}
+
+func sequencesOf(t *testing.T, lines []string) []int {
+	t.Helper()
+	var sequences []int
+	for _, line := range lines {
+		sequences = append(sequences, int(decode(t, line)["sequence"].(float64)))
+	}
+	return sequences
+}
+
+func TestBackpressureKeepsSequenceGaplessAndOrdered(t *testing.T) {
+	// LOG-003, LOG-012, LOG-033: dropped events take no sequence, written
+	// order and sequence agree, and directly written events reach the file.
+	stderr := &syncBuffer{}
+	file := &recordingFile{release: make(chan struct{}), entered: make(chan struct{}, 1)}
+	logger := Start(Config{Level: "trace", Format: JSONL, Stderr: stderr, File: file, Now: fixedClock,
+		Limits: Limits{Capacity: 3, Flush: DefaultLimits.Flush, DirectWrite: 20 * time.Millisecond}})
+	scope := logger.Scope("r")
+	scope.Emit(Event{Severity: Info, Name: "blocker", Component: "usecase"})
+	<-file.entered
+	for range 3 {
+		scope.Emit(Event{Severity: Trace, Name: "fill", Component: "usecase"})
+	}
+	scope.Emit(Event{Severity: Debug, Name: "dropped.one", Component: "usecase"})
+	scope.Emit(Event{Severity: Warn, Name: "urgent", Component: "usecase"})
+	scope.Emit(Event{Severity: Error, Name: "urgent.two", Component: "usecase"})
+	close(file.release)
+	waitFor(t, func() bool { return logger.queued() == 0 })
+	logger.Close(scope)
+	lines := stderr.lines()
+	for index, sequence := range sequencesOf(t, lines) {
+		if sequence != index {
+			t.Fatalf("sequence %d at position %d: %v", sequence, index, lines)
+		}
+	}
+	if strings.Join(lines, "\n") != strings.Join(file.lines, "\n") {
+		t.Fatalf("stderr %v\nfile %v", lines, file.lines)
+	}
+	var names []string
+	for _, line := range lines {
+		names = append(names, decode(t, line)["event"].(string))
+	}
+	if strings.Join(names, ",") != "blocker,urgent,urgent.two,fill,fill,fill,logging.dropped" {
+		t.Fatalf("%v", names)
+	}
+}
+
+func TestFullQueueEvictsTraceAndDebugBeforeInfo(t *testing.T) {
+	// LOG-033: queued trace and debug events are dropped before info.
+	stderr := &syncBuffer{}
+	file := &recordingFile{release: make(chan struct{}), entered: make(chan struct{}, 1)}
+	logger := Start(Config{Level: "trace", Format: JSONL, Stderr: stderr, File: file, Now: fixedClock,
+		Limits: Limits{Capacity: 3, Flush: DefaultLimits.Flush, DirectWrite: 20 * time.Millisecond}})
+	scope := logger.Scope("r")
+	scope.Emit(Event{Severity: Info, Name: "blocker", Component: "usecase"})
+	<-file.entered
+	scope.Emit(Event{Severity: Trace, Name: "trace", Component: "usecase"})
+	scope.Emit(Event{Severity: Debug, Name: "debug", Component: "usecase"})
+	scope.Emit(Event{Severity: Info, Name: "kept", Component: "usecase"})
+	scope.Emit(Event{Severity: Info, Name: "evicts.trace", Component: "usecase"})
+	scope.Emit(Event{Severity: Info, Name: "evicts.debug", Component: "usecase"})
+	scope.Emit(Event{Severity: Info, Name: "lost", Component: "usecase"})
+	close(file.release)
+	waitFor(t, func() bool { return logger.queued() == 0 })
+	logger.Close(scope)
+	var names []string
+	var count any
+	for _, line := range stderr.lines() {
+		event := decode(t, line)
+		names = append(names, event["event"].(string))
+		if event["event"] == "logging.dropped" {
+			count = event["fields"].(map[string]any)["count"]
+		}
+	}
+	if strings.Join(names, ",") != "blocker,kept,evicts.trace,evicts.debug,logging.dropped" || count != "3" {
+		t.Fatalf("%v count %v", names, count)
 	}
 }
 

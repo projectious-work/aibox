@@ -22,7 +22,6 @@ phase closes it.
 | Narrow input manifest | The digest covers only `.devcontainer/devcontainer.json`. Dockerfiles, Compose files and other inputs need upstream-assisted discovery before a digest can bind a mutation. | V1-08 |
 | Library copied into each Feature | Each Feature carries a generated copy of `features/lib/aibox-feature.sh`. `scripts/v1-05-features.sh check` fails on drift, so the copies cannot diverge silently, but a library fix changes all 117 Features. | Ongoing |
 | Unix only | The lock, operation record store, runner, executable resolver and log file sink fail closed on platforms other than Linux and macOS (the file sink then counts as degraded). | V1-22 |
-| Sequence gaps under backpressure | An event dropped from a full queue has already taken its sequence number, and a `logging.sink_degraded` event for a write failure is written directly to stderr, possibly before queued events of lower sequence. Normal runs are unaffected; LOG-033 and LOG-034 are verified at component level. | Observe |
 | Hand-written YAML and settings checks | The YAML encoder and the settings-file schema check are hand-written ([ADR 0003](https://github.com/projectious-work/aibox/blob/main/docs/adr/0003-hand-written-yaml-encoder.md)). Golden tests and drift tests against the frozen schemas cover them; the acceptance suite parses YAML with a YAML 1.2 parser. | Ongoing |
 
 ## Risks
