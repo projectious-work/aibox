@@ -7,9 +7,9 @@ import copy
 import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import CREDENTIAL_TRANSFER, CONTRACTS, OPERATION_CORE, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
+from spec_paths import CREDENTIAL_TRANSFER, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
-schemas = {p.name: json.loads(p.read_text()) for p in [*CONTRACTS.glob("*.schema.json"), *OPERATION_CORE.glob("schemas/*.schema.json"), *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
+schemas = {p.name: json.loads(p.read_text()) for p in [*OPERATION_CORE.glob("schemas/*.schema.json"), SETTINGS_AND_LOGGING / "schemas/log-event.schema.json", SETTINGS_AND_LOGGING / "schemas/process-settings.schema.json", *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
 schemas.update({"credential-delivery.schema.json": json.loads((CREDENTIAL_TRANSFER / "schemas/credential-delivery.schema.json").read_text()), "credential-transfer-result.schema.json": json.loads((CREDENTIAL_TRANSFER / "schemas/operation-result.schema.json").read_text())})
 registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in schemas.values())
 validators = {}

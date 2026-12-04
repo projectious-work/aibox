@@ -15,7 +15,7 @@ changes.
 | CLI application | primary | v1 Go executable `aibox` (`cmd/aibox`, `internal/`); v0 Rust CLI on `lts/v0` |
 | MCP server | secondary | local stdio server `aibox mcp serve` (`internal/mcpserver`) |
 | Infrastructure or template product | secondary | Dev Container Templates (`templates/`), first-party Features (`features/`), v0 images and addons (`images/`, `addons/`) |
-| Schema, protocol, or process package | secondary | v1 result, request, settings and log schemas and their fixtures (`spec/v1/*.schema.json`, `spec/v1/fixtures/`) |
+| Schema, protocol, or process package | secondary | v1 result, request, settings and log schemas and their fixtures (`spec/operation-core/v1/schemas/`, `spec/settings-and-logging/v1/schemas/`, `spec/tool-catalog/v1/`, `spec/workspace-customization/v1/schemas/`) |
 | Documentation or website | secondary | Hugo site (`docs-site/`), published from `gh-pages` |
 | AI agent | secondary | repository agent instructions (`AGENTS.md`, `.agents/skills/`) |
 
@@ -61,7 +61,7 @@ logs on stderr with file sinks). aibox records no further deviation.
 |---|---|---|
 | Squash-only merges | Two one-time merge commits: #506 (V1-05 landing, keeps the frozen contract commits reachable) and #508 (`main` becomes the v1 line, keeps the v0 history). All later merges are squashes. | #501 |
 | GitHub Flow branch model | Adopted. The former version-line branches are deleted only after the owner confirms. The v0 release tooling on `lts/v0` still assumes the former branch names. | #501 |
-| Specification layout `spec/<slug>/vN/` | Partly adopted. `settings-and-logging@v1` is frozen in the new layout. The numbered v1 chapters are product documentation in `docs/product/v1/`; ledger, evidence, scripts and examples are outside `spec/` ([path map](spec-layout-migration.md)). The contract files left in `spec/v1/` (schemas, catalog, fixtures) move into `operation-core`, `native-starters` and `tool-catalog` specifications; until then `check-specs` fails on `spec/v1`, and with `--base` it reports each move out of `spec/v1/` as a deleted specification file, because it compares without rename detection. `spec/v1/` was never a versioned feature specification, so these moves delete no frozen version. | #504 |
+| Specification layout `spec/<slug>/vN/` | Adopted for every contract; `spec/v1/` no longer exists. `settings-and-logging@v1`, `credential-transfer@v1`, `tool-catalog@v1`, `workspace-customization@v1` and `native-starters@v1` are frozen in the new layout; `operation-core@v1` is a draft until its freeze. The numbered v1 chapters are product documentation in `docs/product/v1/`; ledger, evidence, scripts and examples are outside `spec/` ([path map](spec-layout-migration.md)). With `--base`, `check-specs` reports each file moved out of `spec/v1/` as a deleted specification file, because it compares without rename detection. `spec/v1/` was never a versioned feature specification, so these moves delete no frozen version. | #504 |
 | Roadmap `specs` field, root `roadmap.yaml` | `roadmap.yaml` is at the repository root. The `specs` field is not yet adopted: the roadmap schema does not allow it yet; it is added with the per-slug specifications. The status `released` is adopted. | #504 |
 | CLI command style recorded in an ADR | Not yet recorded. | #510 |
 | Conformance of the v1 code and documents with each selected profile | Not yet audited against v2.3.0. | #511 |

@@ -11,7 +11,7 @@ const locate=p=>p==='roadmap.yaml'?at.roadmap:p==='roadmap.schema.json'?at.roadm
  :p.startsWith('catalog/')||p.startsWith('fixtures/v1-05')?path.join(at.toolCatalog,p)
  :p==='feature-catalog.schema.json'?path.join(at.toolCatalog,'schemas',p)
  :p==='customization.schema.json'?path.join(at.workspaceCustomization,'schemas',p)
- :p==='log-event.schema.json'||p==='process-settings.schema.json'?path.join(at.contracts,p)
+ :p==='log-event.schema.json'||p==='process-settings.schema.json'?path.join(at.settingsAndLogging,'schemas',p)
  :p.endsWith('.md')?path.join(at.docs,p):path.join(at.operationCore,'schemas',p);
 const read=p=>readFileSync(locate(p),'utf8');
 const json=p=>JSON.parse(read(p));

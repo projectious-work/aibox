@@ -1,7 +1,7 @@
 """Locations of the v1 specification material (issue #504).
 
-Contract files (schemas, catalog/, fixtures/) stay under spec/v1/ until each
-moves into its feature specification; change only this file when they do.
+Every contract file lives in its feature specification under spec/<slug>/vN/;
+change only this file when one moves.
 """
 from pathlib import Path
 
@@ -12,8 +12,9 @@ EXAMPLES = REPO / "examples"
 SCRIPTS = REPO / "scripts/spec"
 ROADMAP = REPO / "roadmap.yaml"
 ROADMAP_SCHEMA = REPO / "roadmap.schema.json"
-CONTRACTS = REPO / "spec/v1"
 OPERATION_CORE = REPO / "spec/operation-core/v1"
+SETTINGS_AND_LOGGING = REPO / "spec/settings-and-logging/v1"
+BASELINE_FIXTURES = REPO / "evidence/v1/fixtures/baseline"
 TOOL_CATALOG = REPO / "spec/tool-catalog/v1"
 NATIVE_STARTERS = REPO / "spec/native-starters/v1"
 WORKSPACE_CUSTOMIZATION = REPO / "spec/workspace-customization/v1"

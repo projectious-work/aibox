@@ -7,7 +7,7 @@ import * as at from './paths.mjs';
 import path from 'node:path';
 
 const root = at.repo;
-const fixture = JSON.parse(readFileSync(path.join(at.contracts, 'fixtures/baseline/v0.35.0.json')));
+const fixture = JSON.parse(readFileSync(path.join(at.baselineFixtures, 'v0.35.0.json')));
 const ledger = name => JSON.parse(readFileSync(path.join(at.ledger, `${name}.json`)));
 const git = (...args) => execFileSync('git', args, {cwd: root, encoding: 'utf8', maxBuffer: 16e6});
 const fail = message => {throw Error(message);};

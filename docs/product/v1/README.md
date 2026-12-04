@@ -89,8 +89,8 @@ Baseline: v0.35.0 release-line commit
   shared CLI/MCP envelope; [request schema](../../../spec/operation-core/v1/schemas/operation-request.schema.json)
   closes common fields and operation-required selectors. Actual client checks
   and generated per-tool SDK conformance remain G04.
-- [Process settings schema](../../../spec/v1/process-settings.schema.json) and
-  [log event schema](../../../spec/v1/log-event.schema.json) define the separate bounded
+- [Process settings schema](../../../spec/settings-and-logging/v1/schemas/process-settings.schema.json) and
+  [log event schema](../../../spec/settings-and-logging/v1/schemas/log-event.schema.json) define the separate bounded
   configuration and diagnostic contracts; chapter 16 fixes precedence,
   authority, sinks and failure handling.
 
