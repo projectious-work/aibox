@@ -3,6 +3,7 @@ package usecase
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -110,7 +111,7 @@ func TestInspectEventsAndResult(t *testing.T) {
 
 func validateResult(t *testing.T, encoded []byte) {
 	t.Helper()
-	schema, err := schematest.Load("schemas/operation-result.schema.json")
+	schema, err := schematest.LoadResult()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -279,5 +280,53 @@ func TestRequiredSinkRefusesMutatingOperationBeforeAnyEffect(t *testing.T) {
 	read := Workspace{Health: sinkState{failed: true}}.InspectWorkspace(t.Context(), f.resolve(t), f.request(false), &recordedEvents{})
 	if read.Outcome != contract.Succeeded || len(read.Warnings) != 1 || read.Warnings[0] != contract.WarningLogSinkDegraded {
 		t.Fatalf("%+v", read)
+	}
+}
+
+func TestCredentialDeliveryOnlyWithEffectiveConfiguration(t *testing.T) {
+	// CT-092, CT-093, CT-095: the field is present, possibly empty, exactly
+	// with the effective-configuration view; nothing else names a credential.
+	f := newFixture(t)
+	declaration := `{"mounts":["type=bind,source=${localEnv:CRED},target=/run/secrets/x,readonly"],"initializeCommand":"echo hi"}`
+	if err := os.WriteFile(filepath.Join(f.project, ".devcontainer", "devcontainer.json"), []byte(declaration), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	workspace := Workspace{Health: sinkState{}, Redactor: redact.New(f.environ, f.home)}
+	plain := workspace.InspectWorkspace(t.Context(), f.resolve(t), f.request(false), &recordedEvents{})
+	encoded, _ := json.Marshal(plain)
+	validateResult(t, encoded)
+	if strings.Contains(string(encoded), "credentialDelivery") || strings.Contains(string(encoded), "settingsSources") {
+		t.Fatalf("view not requested: %s", encoded)
+	}
+	view := workspace.InspectWorkspace(t.Context(), f.resolve(t), f.request(true), &recordedEvents{})
+	encoded, _ = json.Marshal(view)
+	validateResult(t, encoded)
+	data := view.Data.(contract.WorkspaceData)
+	if data.CredentialDelivery == nil || len(*data.CredentialDelivery) != 2 || data.CredentialDeliveryTruncated ||
+		(*data.CredentialDelivery)[0].Kind != "bind_mount" || (*data.CredentialDelivery)[1].Kind != "host_hook" {
+		t.Fatalf("%+v", data.CredentialDelivery)
+	}
+	if strings.Contains(string(encoded), "CRED") && strings.Contains(string(encoded), "${localEnv") {
+		t.Fatalf("a source reaches the result: %s", encoded)
+	}
+	if err := os.WriteFile(filepath.Join(f.project, ".devcontainer", "devcontainer.json"), []byte(`{"image":"x"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	view = workspace.InspectWorkspace(t.Context(), f.resolve(t), f.request(true), &recordedEvents{})
+	encoded, _ = json.Marshal(view)
+	validateResult(t, encoded)
+	if !strings.Contains(string(encoded), `"credentialDelivery":[]`) {
+		t.Fatalf("an empty list must be present: %s", encoded)
+	}
+}
+
+func TestCredentialDeliveryFailureFailsTheOperation(t *testing.T) {
+	f := newFixture(t)
+	failing := func(context.Context, string, func(string) string) (contract.CredentialDelivery, bool, error) {
+		return nil, false, errors.New("boom")
+	}
+	view := Workspace{Health: sinkState{}, Classify: failing}.InspectWorkspace(t.Context(), f.resolve(t), f.request(true), &recordedEvents{})
+	if view.Outcome != contract.Failed || view.Data != nil || view.Error == nil {
+		t.Fatalf("%+v", view)
 	}
 }

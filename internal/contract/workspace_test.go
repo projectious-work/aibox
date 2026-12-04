@@ -16,7 +16,7 @@ func TestInvalidRequestEnvelope(t *testing.T) {
 		t.Fatal(err)
 	}
 	encoded, _ := json.Marshal(result)
-	schema, err := schematest.Load("schemas/operation-result.schema.json")
+	schema, err := schematest.LoadResult()
 	if err != nil {
 		t.Fatal(err)
 	}
