@@ -358,6 +358,20 @@ func TestLogFileAndDegradedSink(t *testing.T) {
 	h.expectRejected("path_escape")
 }
 
+func TestLevelOffOpensNoFileSink(t *testing.T) {
+	// LOG-005: at level off no file or directory is created.
+	h := newHarness(t)
+	if code := h.run("inspect", "--project", h.project, "--format", "json", "--log-level", "off", "--log-file", "off.log"); code != 0 {
+		t.Fatalf("exit %d", code)
+	}
+	if _, err := os.Stat(filepath.Join(h.home, ".local", "state", "aibox")); err == nil || !os.IsNotExist(err) {
+		t.Fatalf("state directory created: %v", err)
+	}
+	if h.stderr.Len() != 0 {
+		t.Fatalf("stderr %q", h.stderr.String())
+	}
+}
+
 func TestWorkingDirectoryAnchorsSelectorsAndStaysUnchanged(t *testing.T) {
 	// CFG-017, CFG-031, CFG-052, CFG-053: relative selectors are anchored to
 	// the working directory at process start, which aibox never changes.
