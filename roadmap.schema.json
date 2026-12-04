@@ -49,6 +49,7 @@
         "target": {"type": "string"},
         "dependencies": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
         "spec": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "specs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*@v[1-9][0-9]*$"}},
         "issues": {"type": "array", "items": {"type": "string"}},
         "decisions": {"type": "array", "items": {"type": "string"}},
         "devNote": {"type": "string", "minLength": 1},
