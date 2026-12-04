@@ -1,6 +1,6 @@
 slug = "tool-catalog"
 version = 1
-status = "draft"
+status = "frozen"
 roadmap = ["V1-05"]
 issues = ["504"]
 decisions = [

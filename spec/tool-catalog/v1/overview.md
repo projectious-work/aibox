@@ -79,3 +79,10 @@ V1-05 is `done` at implementation commit `651506fa`
 - Owner decisions of 2026-11-15 for this version: requirements that no
   accepted check exercises stay in the contract, marked "not separately
   verified"; the comment-only Feature header change is accepted.
+
+## Approval
+
+- Owner approval, 2026-11-19, in session (issue #504): freeze of
+  `tool-catalog@v1` as drafted at commit `c93772c0`, and its merge. This is the owner's
+  direct request under the small-change path of the spec-driven cycle; no
+  further review round was held.
