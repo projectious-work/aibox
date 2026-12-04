@@ -1,0 +1,29 @@
+# Offline gate image for the v1 line: Go, Node with npm (Hugo theme build),
+# uv, and Hugo extended. Build:
+#   podman build -t localhost/aibox-docs-build:go1.27.0 tools/docs-build
+# The v1 verify scripts run inside it; see dev-notes for the run command.
+FROM docker.io/library/golang:1.27.0-trixie
+
+ARG NODE_VERSION=26.13.0
+ARG HUGO_VERSION=0.167.0
+ARG UV_VERSION=0.9.5
+
+RUN set -eux; \
+    arch="$(dpkg --print-architecture)"; \
+    case "$arch" in amd64) node_arch=x64; uv_arch=x86_64 ;; arm64) node_arch=arm64; uv_arch=aarch64 ;; *) exit 1 ;; esac; \
+    apt-get update; apt-get install -y --no-install-recommends ca-certificates curl git python3 xz-utils; \
+    rm -rf /var/lib/apt/lists/*; \
+    cd /tmp; \
+    curl -fsSLO "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${node_arch}.tar.xz"; \
+    curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt" | grep " node-v${NODE_VERSION}-linux-${node_arch}.tar.xz\$" | sha256sum -c -; \
+    tar -xJf "node-v${NODE_VERSION}-linux-${node_arch}.tar.xz" -C /usr/local --strip-components=1; \
+    hugo_tgz="hugo_extended_${HUGO_VERSION}_linux-${arch}.tar.gz"; \
+    curl -fsSLO "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/${hugo_tgz}"; \
+    curl -fsSL "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_checksums.txt" | grep "  ${hugo_tgz}\$" | sha256sum -c -; \
+    tar -xzf "$hugo_tgz" -C /usr/local/bin hugo; \
+    uv_tgz="uv-${uv_arch}-unknown-linux-gnu.tar.gz"; \
+    curl -fsSLO "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/${uv_tgz}"; \
+    curl -fsSL "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/${uv_tgz}.sha256" | sed "s#  .*#  ${uv_tgz}#" | sha256sum -c -; \
+    tar -xzf "$uv_tgz" --strip-components=1 -C /usr/local/bin; \
+    rm -rf /tmp/*; \
+    go version; node --version; npm --version; hugo version; uv --version
