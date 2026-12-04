@@ -86,15 +86,18 @@ func selectedFeatureRefs(root string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	var native struct {
-		Features map[string]json.RawMessage `json:"features"`
-	}
+	// A wrong-typed declaration or features member gives no references.
+	var native any
 	if err := json.Unmarshal(standard, &native); err != nil {
 		return nil, err
 	}
-	refs := make([]string, 0, len(native.Features))
-	for ref := range native.Features {
-		refs = append(refs, ref)
+	refs := []string{}
+	if object, ok := native.(map[string]any); ok {
+		if features, ok := object["features"].(map[string]any); ok {
+			for ref := range features {
+				refs = append(refs, ref)
+			}
+		}
 	}
 	sort.Strings(refs)
 	return refs, nil
