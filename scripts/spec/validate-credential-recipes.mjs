@@ -56,6 +56,9 @@ function recipe(mode, entry) {
   }
   const text = lines.join('\n');
   assert(new RegExp(`\\*\\*Status:\\*\\* ${entry.status}`).test(text), `${mode}: status line`);
+  assert(/must not be approved without review/.test(text) && text.includes('broad_bind_mount'), `${mode}: sensitive-request statement`);
+  for (const name of ['rotation', 'revocation']) assert(/Owner/.test(section(name).join(' ')), `${mode}: ${name} names no owner`);
+  if (mode === 'env-var') assert(/holds no secret literal in `devcontainer.json`, Compose files, image metadata, the image, CLI arguments or logs/.test(text), 'env-var: no-literal statement');
   for (const name of ['risk', 'cleanup', 'rotation']) assert(section(name).join('').trim(), `${mode}: empty ${name}`);
   if (entry.status === 'manual') assert(/manual native workflow/.test(text) && /not (automate|advertise)|does not automate/.test(text) && /not tested/i.test(text), `${mode}: manual statement`);
   for (const sentence of ['Approval is a decision of the human operator outside the repository', 'only enforcement point', 'Removing a container retains its named home']) {
@@ -78,6 +81,7 @@ for (const [mode, entry] of Object.entries(catalog.modes)) {
 }
 assert(/does not read Compose files or Feature metadata/.test(index) && /not_inspected/.test(index), 'index: inspect statement');
 assert(/entire home volume is sensitive/.test(index), 'index: home volume statement');
+for (const kind of ['broad_bind_mount', 'runtime_socket_mount', 'privileged', 'host_namespace', 'host_hook', 'secret_literal', 'malicious-project']) assert(index.includes(kind), `index: sensitive request ${kind}`);
 
 // Examples (J-CT-02).
 for (const [name, example] of Object.entries(catalog.examples.credential)) {

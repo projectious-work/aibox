@@ -51,6 +51,18 @@ With `--effective-config` (or `effectiveConfig` in the MCP tool `inspect_workspa
 
 For example, the `credential-file-bind` example gives one `ordinary` home volume entry and one `sensitive` `bind_mount` entry with source form `variable_reference` and access `read_only`.
 
+## Sensitive requests
+
+`aibox inspect --effective-config` reports every request below with class `sensitive`, and a sensitive request must not be approved without review. Use the kind names of the result:
+
+- `broad_bind_mount`: a bind mount of a broad host directory (your home, `~/.ssh`, `~/.config`, `/etc`, `/var`, a parent of the file you mean to deliver).
+- `runtime_socket_mount`: a Docker, Podman, containerd or BuildKit socket, which hands the container the host.
+- `privileged`: a privileged container, added capabilities, a security option or a device; `host_namespace` is the host network, PID, IPC, user or UTS namespace.
+- `host_hook`: a host-executed hook (`initializeCommand`), which runs on your host before the container exists.
+- `secret_literal`: a `containerEnv` or `remoteEnv` entry with a literal value that is classed `sensitive` (a `container_env` or `remote_env` entry with source form `literal`).
+
+Also always sensitive: `agent_socket_mount`, `run_args_env`, `build_arg`, `feature_option`, `build_secret`, `unrecognized` and `not_inspected`. The negative example is the fixture [`malicious-project`](https://github.com/projectious-work/aibox/tree/main/spec/credential-transfer/v1/fixtures/malicious-project), which requests a host hook, a privileged container, a home mount, a `~/.ssh` mount, a Docker socket and a literal token; `inspect` reports each as `sensitive` and still succeeds, with no side effect.
+
 ## Cleanup, archive, retention and secure-delete checklist
 
 One list for every mode. Removing a container retains its named home volume and does not revoke any provider token. The entire home volume is sensitive data, and so is every private backup of it.
