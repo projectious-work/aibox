@@ -15,17 +15,19 @@ changed. The decisions, all by the owner on that day:
 
 | # | Decision | Effect |
 |---|---|---|
-| D15 (SD-1, B-1) | A mount whose target contains `${`, whose object-form string member contains a comma, or whose string repeats a key or holds two aliases of one field is `unrecognized`, `sensitive` (rule 1), never `ordinary`. Docker takes the last value of a repeated key, so a later key could hide a host path. | CT-105, `mountRules`, `mountGrammar`, `fixtures/classification`. |
+| D15 (SD-1, B-1, review V2-B1, V2-B2) | A mount whose target contains `${`, that holds a `${...}` span with a comma anywhere, whose object-form string member contains a comma or whose object-form `type`, `source` or `target` is not a string, or whose string repeats a key or holds two aliases of one field is `unrecognized`, `sensitive` (rule 1), never `ordinary`. Docker takes the last value of a repeated key, so a later key could hide a host path. | CT-105, `mountRules`, `mountGrammar`, `fixtures/classification`. |
 | D16 (B-2) | A scope member that is itself in scope (`privileged`, `workspaceMount`) with the wrong type is `unrecognized`, `sensitive`. A container of the wrong type gives no entry; a wrong-typed element gives `unrecognized` where v1 says so. | CT-106, `wrongTypes`, `fixtures/classification/wrong-types.json`. |
 | D17 (SD-2) | CLI and MCP equivalence is `data` identical after removing `observedAt` and the `output.format` configuration entry, with the same log flags on both sides. | CT-090, CT-093, `inspection.equivalence`. |
 | D18 (H-4) | For `buildkit`, the environment of the process that invokes the build is an allowed location when the secret source is `env=`. | `modes.buildkit.allowedLocationConditions`, CT-070. |
 | D19 (SD-3) | A record-only `read-configuration --include-merged-configuration` probe of each example and fixture in J-CT-16. No requirement depends on it. | CT-107, `fixtures/type-probe`, `evidence.readConfigurationProbe`. |
 | D20 | The result schema is copied unchanged apart from `$id` and title; v2 replaces v1 for `inspect`. `roadmap.yaml` V1-07 `specs` names `credential-transfer@v2`. | `schemas/`, precedence bullet of `requirements.md`. |
 
-Residual, not changed here: an opaque `${...}` span in a bind *source* is
-still not inspected for hidden mount keys. A source is never `ordinary` unless
-it is the workspace folder or a checked subpath, so such a mount is
-`sensitive`, but its kind may name the wrong cause.
+Residual: a `${...}` span without a comma cannot introduce a mount key, so it
+is not blocked; a source that holds one is `ordinary` only under rule 6 (the
+workspace folder or a checked subpath) or rule 2 (a plain volume). An unclosed
+`${` is not a span: its commas are seen by the key checks. Matching of keys and
+the `type` value is case-sensitive although Docker lowercases them; an unknown
+spelling is `unrecognized`, which is the secure side.
 
 ## Goal
 
@@ -59,7 +61,7 @@ delivers and what a test can observe:
 | Observable | Where | Checked by |
 |---|---|---|
 | Eight recipe pages (one per mode), with risk, cleanup and rotation on the page, a review card each, and an index with per-mode status | `docs-site/content/docs/credentials/` | Offline (J-CT-04) |
-| Four disposable examples (file bind, agent socket, env, SOPS/age) with placeholders only, plus a BuildKit fixture and a negative fixture | `examples/credential-*`, `spec/credential-transfer/v1/fixtures/` | Offline (J-CT-02), host (J-CT-10 to J-CT-16) |
+| Four disposable examples (file bind, agent socket, env, SOPS/age) with placeholders only, plus a BuildKit fixture and a negative fixture | `examples/credential-*`, `spec/credential-transfer/v2/fixtures/` | Offline (J-CT-02), host (J-CT-10 to J-CT-16) |
 | `inspect` and `inspect_workspace` on those examples and on the negative fixture never carry a canary and take no side effect | the built binary | Offline (J-CT-05, J-CT-06) |
 | A read-only `data.credentialDelivery` list under `--effective-config` that classifies each credential-bearing request of the selected `devcontainer.json` as `sensitive` or `ordinary`, without a value, source path or secret id; CLI and MCP | the built binary | Offline (J-CT-05, J-CT-06) |
 | Canary absence per mode over the scan locations, failure behaviour and cleanup, on `linux/amd64` with Docker | native tools in a disposable container | **Host** (J-CT-10 to J-CT-14, J-CT-16 to J-CT-21, J-CT-23 or J-CT-24) |
@@ -260,7 +262,7 @@ Items the owner decision does not settle are in "Remaining open points".
   fixes, 14 blocking (B1 to B14) and 14 non-blocking (N1 to N14) findings, all
   applied in the following commit. Round 2 is still to come; it should re-check
   B1, B2, B6 and B7 closely. The reviewer ran the two validators and no journey.
-- Version 2 has not been reviewed.
+- Version 2, round 1, 2026-12-04: independent review of commit `9a7458c3`: freeze after fixes (V2-B1 to V2-B3, six non-blocking), applied in the following commit. Round 2 is to come.
 - Round 2 of v1, 2026-12-04: independent review of commit `ae03db5d`: freeze after
   fixes, 3 blocking (R2-B1 to R2-B3: no `AIBOX_` host variable names, no host
   argv for `env-var`, defined recipe-page markup) and 9 non-blocking findings,

@@ -181,7 +181,7 @@
     "sourceForm": "none",
     "target": "runArgs",
     "access": "not_applicable",
-    "input": "/runArgs/33"
+    "input": "/runArgs/34"
   },
   {
     "kind": "unrecognized",
@@ -189,7 +189,15 @@
     "sourceForm": "none",
     "target": "runArgs",
     "access": "not_applicable",
-    "input": "/runArgs/34"
+    "input": "/runArgs/35"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/36"
   },
   {
     "kind": "named_volume_mount",
@@ -486,6 +494,70 @@
     "target": "/d",
     "access": "read_write",
     "input": "/mounts/36"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/37"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/38"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/39"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/40"
+  },
+  {
+    "kind": "named_volume_mount",
+    "class": "ordinary",
+    "sourceForm": "volume_name",
+    "target": "/b",
+    "access": "read_write",
+    "input": "/mounts/41"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/42"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/43"
+  },
+  {
+    "kind": "named_volume_mount",
+    "class": "ordinary",
+    "sourceForm": "volume_name",
+    "target": "/o",
+    "access": "read_write",
+    "input": "/mounts/44"
   },
   {
     "kind": "container_env",

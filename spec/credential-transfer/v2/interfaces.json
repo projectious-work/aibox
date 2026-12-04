@@ -167,7 +167,7 @@
       "selectedBranch": "recorded_in_evidence",
       "selectionRecord": "evidence/v1/V1-07-<commit>/buildkit-probe.json (field selectedBranch: A or B), and the status line of the recipe page",
       "allowedLocationConditions": {
-        "host_process_env": "only when the secret source is env=<NAME> (the declared source): the environment of the process that invokes the build holds the canary. With a src= source, host_process_env is not allowed."
+        "host_process_env": "only when the secret source is env=<NAME> (the declared source), and only for the environment of the process that runs the build (branch A: devcontainer build; branch B: docker buildx build), never of up or exec. With a src= source, host_process_env is not allowed."
       }
     }
   },
@@ -600,12 +600,12 @@
       ],
       "build_arg_feature_option_note": "Entries of kind build_arg and feature_option exist only when sensitive (value contains ${localEnv: or ${env:, matches a value shape, or the name matches the name pattern); an ordinary build argument or Feature option produces no entry.",
       "mountGrammar": {
-        "string": "comma-separated key=value pairs; bare readonly and ro are accepted; keys: type, source|src, target|destination|dst, readonly|ro (true|1|bare = read only, false|0 = read write), volume-opt, volume-driver, bind-propagation, consistency, volume-nocopy, volume-subpath; any other key, a missing or other type than bind|volume, or a part without = that is not readonly|ro makes the mount unrecognized; ${...} spans are opaque (commas and colons inside are not separators); a repeated key, or two keys of one field (source|src, target|destination|dst, readonly|ro, a repeated type), makes the mount unrecognized, because Docker takes the last value; volume-opt may repeat",
-        "object": "members type, source, target, readOnly|readonly only; any other member makes it unrecognized; a string member that contains a comma makes it unrecognized, because the Dev Container CLI joins the members into one mount string",
+        "string": "comma-separated key=value pairs; bare readonly and ro are accepted; keys: type, source|src, target|destination|dst, readonly|ro (true|1|bare = read only, false|0 = read write), volume-opt, volume-driver, bind-propagation, consistency, volume-nocopy, volume-subpath; any other key, a missing or other type than bind|volume, or a part without = that is not readonly|ro makes the mount unrecognized; ${...} spans are opaque (commas and colons inside are not separators); a repeated key, or two keys of one field (source|src, target|destination|dst, readonly|ro, a repeated type), makes the mount unrecognized, because Docker takes the last value; volume-opt may repeat; a ${...} span that contains a comma anywhere in the string (source, target or any other value) makes the mount unrecognized, because the CLI leaves an unknown ${...} unchanged and Docker's field split then sees the keys inside it; keys and the type value are matched case-sensitively (SRC= and type=Bind are unknown), although Docker lowercases them; this is deliberate and secure",
+        "object": "members type, source, target, readOnly|readonly only; any other member makes it unrecognized; a string member that contains a comma makes it unrecognized, because the Dev Container CLI joins the members into one mount string; a type, source or target member that is not a string makes the mount unrecognized (the CLI joins members by template concatenation, so an array member would add keys); readOnly or readonly gives read_only only when it is exactly the JSON value true, and any other value gives read_write",
         "runArgsV": "-v/--volume SRC:DST[:OPTS]: SRC starting with /, ., ~ or ${ is a bind, otherwise a volume; OPTS containing ro is read only; no colon is an anonymous volume at DST"
       },
       "mountRules": [
-        "1. unparsable, type not bind|volume, unknown key, a repeated key or two keys of one field (mountGrammar), a target that contains ${ (the opaque span could hide mount keys), or an object-form member whose string value contains a comma: kind unrecognized, target `mounts` (or `runArgs`), sourceForm none, access not_applicable",
+        "1. unparsable, type not bind|volume (case-sensitive), unknown key (case-sensitive), a repeated key or two keys of one field (mountGrammar), a ${...} span that contains a comma, a target that contains ${ (the opaque span could hide mount keys), an object-form member whose string value contains a comma, or an object-form type, source or target that is not a string: kind unrecognized, target `mounts` (or `runArgs`), sourceForm none, access not_applicable",
         "2. type volume: kind named_volume_mount, sourceForm volume_name (none if no source); class sensitive if volume-opt or volume-driver is present, else ordinary",
         "3. bind whose source or target basename matches (?i)^(docker|podman|containerd|buildkitd)(\\.proxy)?\\.sock(\\.raw)?$: runtime_socket_mount, sensitive",
         "4. bind whose source is exactly ${localEnv:SSH_AUTH_SOCK} or ${env:SSH_AUTH_SOCK}: agent_socket_mount, sensitive",
@@ -725,9 +725,11 @@
       "wrongTypes": {
         "scalarScopeMembers": "privileged and workspaceMount are scope members themselves, not containers: a value of the wrong type is unrecognized and sensitive (defaultRule); null counts as absent",
         "containers": "mounts, runArgs, containerEnv, remoteEnv, capAdd, securityOpt, features and build (with build.args and build.options): a container of the wrong type (not an array, or not an object) produces no entry, as in v1",
-        "elements": "a wrong-typed element of mounts (neither string nor object), of runArgs (not a string) and a non-string value of containerEnv or remoteEnv is unrecognized and sensitive; a non-string value of build.args or of a Feature option produces no entry, as in v1",
-        "initializeCommand": "any non-empty value, whatever its type, gives the host_hook entry",
-        "goldens": "fixtures/classification/wrong-types.json"
+        "elements": "a wrong-typed element of mounts (neither string nor object), an object-form mount whose type, source or target is not a string, a wrong-typed element of runArgs (not a string) and a non-string value of containerEnv or remoteEnv is unrecognized and sensitive; a non-string value of build.args or of a Feature option produces no entry, as in v1",
+        "initializeCommand": "non-empty means any value other than null, \"\", [] and {}: false and 0 are non-empty and give the host_hook entry",
+        "goldens": "fixtures/classification/wrong-types.json",
+        "otherElements": "a non-string element of build.options produces no entry; a capAdd[i] or securityOpt[i] element of any type gives a privileged entry; a features.<id> value that is not an object still gives its not_inspected entry and no option entries",
+        "neverCrashes": "a classifier shall return a result (possibly empty) for every JSON input; a document that is not an object gives no entry"
       }
     },
     "resultSchema": "schemas/operation-result.schema.json",
@@ -802,7 +804,7 @@
     ],
     "recordedValues": "only booleans, hashes and counts for found or matched values; never a value; the evidence is scanned before it is written into the checkout",
     "buildkitProbe": "evidence/v1/V1-07-<commit>/buildkit-probe.json: cliVersion, engineVersion, buildxVersion (the output of docker buildx version, or null), exitCodeWithSecret, exitCodeWithoutSecret, imageProducedWithoutSecret, failingStep, selectedBranch (A, B or probe_invalid)",
-    "readConfigurationProbe": "evidence/v1/V1-07-<commit>/read-configuration-probe.json: per project (each example and each fixture with a devcontainer.json): project, exitCode, and for the members mounts, privileged, workspaceMount, capAdd, securityOpt, containerEnv of the merged configuration only the JSON type and the element or key count; never a value. Record-only: no requirement outcome depends on it in v2."
+    "readConfigurationProbe": "evidence/v1/V1-07-<commit>/read-configuration-probe.json, for exactly these projects: the four examples of examples.credential, fixtures/type-probe, fixtures/type-probe-mounts, fixtures/buildkit-project and the unsubstituted fixtures/canary-project template; never fixtures/malicious-project or fixtures/classification. Per project: project, exitCode, and for the members mounts, privileged, workspaceMount, capAdd, securityOpt and containerEnv of the merged configuration only the JSON type and the element or key count; for each element of mounts its JSON type, and for an object element the names and JSON types of its members; never a value. The probe runs before EXAMPLE_FIXTURE_TOKEN is set, its stdout is parsed in memory and never written, and it is record-only: no requirement outcome depends on it in v2."
   },
   "hostIsolation": {
     "environment": "env -i with an allowlist: PATH, HOME (fresh), TMPDIR, LANG, DOCKER_HOST only when the run needs a non-default daemon, and the per-run variables of the journey",
@@ -835,7 +837,8 @@
     "referenceClassifier": "scripts/spec/credential_delivery_reference.py (non-normative; produces the goldens)",
     "classificationGolden": "fixtures/classification/devcontainer.json -> expected.json (one case per rule)",
     "typeProbe": "fixtures/type-probe (wrong-typed scope members; read-configuration probe of J-CT-16, record-only)",
-    "classificationWrongTypes": "fixtures/classification/wrong-types.json (cases: definition and expected entries)"
+    "classificationWrongTypes": "fixtures/classification/wrong-types.json (cases: definition and expected entries)",
+    "typeProbeMounts": "fixtures/type-probe-mounts (a repeated src mount and an object mount with readOnly; read-configuration probe of J-CT-16, record-only)"
   },
   "supersedes": "credential-transfer@v1"
 }

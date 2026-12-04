@@ -327,6 +327,23 @@ def credential_transfer_checks(tag, CT_ROOT):
             assert produced == case["expected"], f"wrong-types case differs: {case['name']}"
             check(DELIVERY, produced)
             golden += 1
+        # fuzz-style: the reference returns a result, and a schema-valid one, for wrong-typed values of every scope member
+        scalars = [None, True, False, 0, 1.5, "", "x", "type=bind,source=/etc,target=/x", [], {}, [None], [[]], [{}], [5], {"a": None}, {"a": []}, {"a": 5},
+                   [{"type": 5, "source": [], "target": {}}], [{"type": "bind", "source": None, "target": ["/w", "src=/e"]}]]
+        members = ["mounts", "workspaceMount", "containerEnv", "remoteEnv", "runArgs", "privileged", "capAdd", "securityOpt", "initializeCommand", "dockerComposeFile", "features", "build"]
+        for member in members:
+            for value in scalars:
+                produced, _ = ref.classify({member: value})
+                assert isinstance(produced, list), (member, value)
+                check(DELIVERY, produced)
+                golden += 1
+        for sub in ("args", "options"):
+            for value in scalars:
+                check(DELIVERY, ref.classify({"build": {sub: value}})[0])
+        for value in scalars:
+            check(DELIVERY, ref.classify({"features": {"f": value}})[0])
+            check(DELIVERY, ref.classify(value if isinstance(value, dict) else {"x": value})[0])
+        assert ref.classify([1, 2])[0] == [] and ref.classify("x")[0] == []
     print(f"Credential-transfer@{tag} contracts passed: {golden} golden and schema checks so far, interface/schema agreement.")
     return golden
 golden = 0

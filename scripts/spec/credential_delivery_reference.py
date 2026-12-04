@@ -1,9 +1,10 @@
-"""Reference classifier for credential-transfer@v1 (non-normative).
+"""Reference classifier for credential-transfer@v2 (non-normative).
 
-It implements the rules of spec/credential-transfer/v1/interfaces.json
+It implements the rules of spec/credential-transfer/v2/interfaces.json
 `inspection.credentialDelivery` so that the golden fixtures are derived, not
 hand-written. The Go implementation of V1-07 is checked against the same
-fixtures. The rules, not this file, are the contract.
+fixtures. The rules, not this file, are the contract. It reproduces every golden of
+credential-transfer@v1 unchanged, and never raises on a wrong-typed input.
 """
 import json
 import re
@@ -94,6 +95,8 @@ def mask(s):
 
 def parse_mount(text):
     """Return (type, source, target, readonly, extras) or None."""
+    if not isinstance(text, str) or any("," in sp.group(0) for sp in re.finditer(r"\$\{[^}]*\}", text)):
+        return None  # a ${...} span with a comma could hide mount keys from the CLI, which leaves it unchanged
     kv, ro, masked, seen = {}, False, mask(text), set()
     pos = 0
     parts = []
@@ -190,6 +193,8 @@ def tokenize(args, valued):
 
 def classify(doc):
     out = []
+    if not isinstance(doc, dict):
+        return [], False
     valued = RUNARG_ENV | RUNARG_VOL | RUNARG_PRIV | RUNARG_NS | RUNARG_IGN_VAL
     for key, val in doc.items():
         p = "/" + esc(key)
@@ -198,8 +203,8 @@ def classify(doc):
                 pm = f"{p}/{i}"
                 if isinstance(m, str):
                     out.append(mount_entry(parse_mount(m), pm))
-                elif isinstance(m, dict) and set(m) <= {"type", "source", "target", "readOnly", "readonly"} and not any(isinstance(x, str) and "," in x for x in m.values()) and "${" not in str(m.get("target", "")):
-                    t = m.get("type"); ro = bool(m.get("readOnly", m.get("readonly", False)))
+                elif isinstance(m, dict) and set(m) <= {"type", "source", "target", "readOnly", "readonly"} and all(isinstance(m[k], str) for k in ("type", "source", "target") if k in m) and not any(isinstance(x, str) and "," in x for x in m.values()) and "${" not in str(m.get("target", "")):
+                    t = m.get("type"); ro = m.get("readOnly", m.get("readonly", False)) is True
                     out.append(mount_entry((t, m.get("source", ""), m.get("target", ""), ro, False) if t in ("bind", "volume") else None, pm))
                 else:
                     out.append(mount_entry(None, pm))

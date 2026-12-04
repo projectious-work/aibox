@@ -8,7 +8,8 @@ v1).
 ## Requirements
 
 - **Added:** CT-105 (mount strings with a repeated key or two aliases of one
-  field, a `${` target, or a comma in an object-form member are
+  field, a `${...}` span with a comma, a `${` target, a comma in an object-form
+  member, or a non-string object-form `type`, `source` or `target` are
   `unrecognized`, never `ordinary`), CT-106 (wrong-typed scope members),
   CT-107 (record-only `read-configuration` probe).
 - **Changed:** CT-070 (the `allowedLocationConditions` of a mode apply),
@@ -22,7 +23,8 @@ v1).
 - `mountGrammar`, `mountRules` 1 and 6, `wrongTypes`, `otherMembers.privileged`
   and `workspaceMount`, `equivalence`.
 - `modes.buildkit.allowedLocations` gains `host_process_env`, with
-  `allowedLocationConditions` (only for an `env=` secret source).
+  `allowedLocationConditions` (only for an `env=` secret source, and only for
+  the process that runs the build).
 - New `evidence.readConfigurationProbe`; `fixtures` entries for `typeProbe` and
   `classificationWrongTypes`.
 - `catalogVersion` is `credential-transfer@v2`; `supersedes` is added.
@@ -37,7 +39,8 @@ v1).
 - `fixtures/classification/devcontainer.json` and
   `fixtures/classification/expected.json` (new cases),
   `fixtures/classification/wrong-types.json` (new),
-  `fixtures/type-probe/.devcontainer/devcontainer.json` (new).
+  `fixtures/type-probe/.devcontainer/devcontainer.json` and
+  `fixtures/type-probe-mounts/.devcontainer/devcontainer.json` (new).
 
 Every other file is byte-identical to v1.
 

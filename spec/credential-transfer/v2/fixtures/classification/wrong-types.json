@@ -321,5 +321,319 @@
       ]
     },
     "expected": []
+  },
+  {
+    "name": "workspaceMount-comma-span",
+    "definition": {
+      "workspaceMount": "type=bind,source=${localWorkspaceFolder}/x,target=/w,consistency=${,src=/home/u/.ssh,consistency=}"
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/workspaceMount"
+      }
+    ]
+  },
+  {
+    "name": "mounts-object-array-target",
+    "definition": {
+      "mounts": [
+        {
+          "type": "bind",
+          "source": "${localWorkspaceFolder}/a",
+          "target": [
+            "/w",
+            "src=/home/u"
+          ]
+        }
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/mounts/0"
+      }
+    ]
+  },
+  {
+    "name": "mounts-object-number-type",
+    "definition": {
+      "mounts": [
+        {
+          "type": 5,
+          "source": "v",
+          "target": "/a"
+        }
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/mounts/0"
+      }
+    ]
+  },
+  {
+    "name": "mounts-object-null-source",
+    "definition": {
+      "mounts": [
+        {
+          "type": "bind",
+          "source": null,
+          "target": "/a"
+        }
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/mounts/0"
+      }
+    ]
+  },
+  {
+    "name": "mounts-object-readOnly-string",
+    "definition": {
+      "mounts": [
+        {
+          "type": "volume",
+          "source": "v",
+          "target": "/o",
+          "readOnly": "no"
+        }
+      ]
+    },
+    "expected": [
+      {
+        "kind": "named_volume_mount",
+        "class": "ordinary",
+        "sourceForm": "volume_name",
+        "target": "/o",
+        "access": "read_write",
+        "input": "/mounts/0"
+      }
+    ]
+  },
+  {
+    "name": "mounts-uppercase-key-SRC",
+    "definition": {
+      "mounts": [
+        "type=bind,source=${localWorkspaceFolder},SRC=/home/u,target=/w"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/mounts/0"
+      }
+    ]
+  },
+  {
+    "name": "mounts-uppercase-type-value",
+    "definition": {
+      "mounts": [
+        "type=Bind,source=/etc,target=/x"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "mounts",
+        "access": "not_applicable",
+        "input": "/mounts/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-mount-comma-span",
+    "definition": {
+      "runArgs": [
+        "--mount",
+        "type=volume,source=v,target=/a,consistency=${,type=bind,src=/home/u,consistency=}"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "runArgs",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "runArgs-mount-equals-comma-span",
+    "definition": {
+      "runArgs": [
+        "--mount=type=volume,source=${x,type=bind,src=/home/u/.ssh,consistency=},target=/a"
+      ]
+    },
+    "expected": [
+      {
+        "kind": "unrecognized",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "runArgs",
+        "access": "not_applicable",
+        "input": "/runArgs/0"
+      }
+    ]
+  },
+  {
+    "name": "build-options-non-string",
+    "definition": {
+      "build": {
+        "options": [
+          5,
+          null,
+          [
+            "--secret"
+          ]
+        ]
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "capAdd-wrong-element",
+    "definition": {
+      "capAdd": [
+        5,
+        null
+      ],
+      "securityOpt": [
+        {}
+      ]
+    },
+    "expected": [
+      {
+        "kind": "privileged",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "capAdd",
+        "access": "not_applicable",
+        "input": "/capAdd/0"
+      },
+      {
+        "kind": "privileged",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "capAdd",
+        "access": "not_applicable",
+        "input": "/capAdd/1"
+      },
+      {
+        "kind": "privileged",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "securityOpt",
+        "access": "not_applicable",
+        "input": "/securityOpt/0"
+      }
+    ]
+  },
+  {
+    "name": "features-non-object-value",
+    "definition": {
+      "features": {
+        "ghcr.io/example/f:1": "latest",
+        "ghcr.io/example/g:1": null
+      }
+    },
+    "expected": [
+      {
+        "kind": "not_inspected",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "ghcr.io/example/f:1",
+        "access": "not_applicable",
+        "input": "/features/ghcr.io~1example~1f:1"
+      },
+      {
+        "kind": "not_inspected",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "ghcr.io/example/g:1",
+        "access": "not_applicable",
+        "input": "/features/ghcr.io~1example~1g:1"
+      }
+    ]
+  },
+  {
+    "name": "initializeCommand-false",
+    "definition": {
+      "initializeCommand": false
+    },
+    "expected": [
+      {
+        "kind": "host_hook",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "initializeCommand",
+        "access": "not_applicable",
+        "input": "/initializeCommand"
+      }
+    ]
+  },
+  {
+    "name": "initializeCommand-zero",
+    "definition": {
+      "initializeCommand": 0
+    },
+    "expected": [
+      {
+        "kind": "host_hook",
+        "class": "sensitive",
+        "sourceForm": "none",
+        "target": "initializeCommand",
+        "access": "not_applicable",
+        "input": "/initializeCommand"
+      }
+    ]
+  },
+  {
+    "name": "initializeCommand-empty-string",
+    "definition": {
+      "initializeCommand": ""
+    },
+    "expected": []
+  },
+  {
+    "name": "initializeCommand-empty-array",
+    "definition": {
+      "initializeCommand": []
+    },
+    "expected": []
+  },
+  {
+    "name": "initializeCommand-null",
+    "definition": {
+      "initializeCommand": null
+    },
+    "expected": []
   }
 ]
