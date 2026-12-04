@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1-07 host gate: the linux/amd64 Docker journeys of credential-transfer@v1.
+"""V1-07 host gate: the linux/amd64 Docker journeys of credential-transfer@v2.
 
 Human-controlled host phase. Read tests/acceptance/v1-07/README.md first. Run it only on
 a disposable linux/amd64 Docker host, as an ordinary user:

@@ -138,8 +138,8 @@ class InspectTests(Base):
 
     def test_a_wrong_classification_fails_j06(self):
         bad = self.tmp / "wrong"
-        src = Path(self.fake).read_text().replace("entries, truncated = ref.classify(doc)",
-                                                  "entries, truncated = ref.classify(doc); entries = entries[:-1]")
+        src = Path(self.fake).read_text().replace("entries, truncated = classify(doc)",
+                                                  "entries, truncated = classify(doc); entries = entries[:-1]")
         bad.write_text(src)
         bad.chmod(0o755)
         self.assertEqual(self.run_j("J-CT-06", binary=str(bad))["outcome"], "failed")

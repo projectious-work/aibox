@@ -92,24 +92,43 @@ class H3Windows(unittest.TestCase):
 
 
 class H4BuildkitEnv(unittest.TestCase):
-    def scan(self, extra):
+    """v2: host_process_env is allowed for the buildkit mode, for the build process only."""
+
+    def scan(self, mode, env_extra):
         run, _ = make_run()
         try:
-            c = run.canaries.new_string()
             with tempfile.TemporaryDirectory() as ws:
-                s = hm.Session(run, ws, {"EXAMPLE_FIXTURE_TOKEN": c.value})
+                s = hm.Session(run, ws, {})
                 t = make_t(run)
-                hj.finish_scan(t, run, "J-CT-23", "buildkit", s, run.env(s.env_extra), extra_allowed=extra)
+                hj.finish_scan(t, run, "J-CT-23", mode, s, run.env(env_extra))
                 return t.failures
         finally:
             run.cleanup()
 
-    def test_process_env_is_allowed_for_the_buildkit_mode_only_through_the_reading(self):
-        self.assertTrue(self.scan(None))
-        self.assertEqual([f for f in self.scan(["host_process_env"]) if "canary" in f["check"]], [])
+    def test_the_contract_allows_it_for_buildkit_only(self):
+        self.assertIn("host_process_env", CONTRACT.allowed_locations("buildkit"))
+        self.assertNotIn("host_process_env", CONTRACT.allowed_locations("file-bind"))
+        self.assertIn("allowedLocationConditions", CONTRACT.modes["buildkit"])
 
-    def test_the_journey_passes_the_allowance(self):
-        self.assertIn('extra_allowed=["host_process_env"]', Path(hj.__file__).read_text())
+    def test_the_build_environment_is_allowed_and_other_modes_are_not(self):
+        run, _ = make_run()
+        try:
+            c = run.canaries.new_string()
+            with tempfile.TemporaryDirectory() as ws:
+                s = hm.Session(run, ws, {})
+                for mode, ok in (("buildkit", True), ("file-bind", False)):
+                    t = make_t(run)
+                    run.artifacts = hr.Artifacts(os.path.join(run.rundir, f"a-{mode}"))
+                    hj.finish_scan(t, run, "J-CT-23", mode, s, {"PATH": "/bin", "EXAMPLE_FIXTURE_TOKEN": c.value})
+                    self.assertEqual(not t.failures, ok, mode)
+        finally:
+            run.cleanup()
+
+    def test_the_journey_keeps_the_secret_out_of_up_and_exec(self):
+        text = Path(hj.__file__).read_text()
+        self.assertIn("build_env = run.env(s.env_extra)\n    s.env_extra = {}", text)
+        self.assertIn("the environment of up and exec does not hold the secret", text)
+        self.assertIn("finish_scan(t, run, jid, \"buildkit\", s, build_env", text)
 
 
 class H6H7Containers(unittest.TestCase):

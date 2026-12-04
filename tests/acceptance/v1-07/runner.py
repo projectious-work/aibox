@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""V1-07 black-box acceptance suite for credential-transfer@v1 (offline journeys).
+"""V1-07 black-box acceptance suite for credential-transfer@v2 (offline journeys).
 
-Runs journeys J-CT-01 to J-CT-06 of spec/credential-transfer/v1/journeys.md against a built
+Runs journeys J-CT-01 to J-CT-06 of spec/credential-transfer/v2/journeys.md against a built
 aibox executable, through the CLI, MCP over stdio and files only. Needs no container engine.
 
 Usage:

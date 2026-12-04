@@ -217,6 +217,8 @@ def main(argv: list[str], runner=None, operator_env: dict[str, str] | None = Non
                 if jid == "J-CT-16" and "buildkit-probe" in run.evidence:
                     probe = run.evidence["buildkit-probe"]
                     write_record(writer, evidence / "buildkit-probe.json", probe)
+                    if "read-configuration-probe" in run.evidence:
+                        write_record(writer, evidence / "read-configuration-probe.json", run.evidence["read-configuration-probe"])
             rec = write_record(writer, evidence / "journeys" / f"{jid}.json", rec)
             summary["journeys"].append({k: rec[k] for k in ("journey", "outcome", "checksPassed", "checksFailed",
                                                            "reason") if k in rec})

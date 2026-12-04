@@ -48,11 +48,10 @@ def no_canary(t: T, what: str, data: bytes | str, result=None) -> bool:
     return t.check(not res.found, f"no canary form in {what}", result=result, actual=res.summary())
 
 
-MCP_LOG_FILE = "m.log"
-MCP_FLAGS = ["--log-level", "trace", "--log-format", "jsonl", "--log-file", MCP_LOG_FILE]
-# CLI-only invocation differences (READINGS R-27): the CLI sets output.format by flag, MCP fixes it,
-# and the two log files have different names.
-NOT_COMPARED = {"output.format", "logging.file"}
+LOG_ARGS = ["--log-level", "trace", "--log-format", "jsonl", "--log-file", LOG_FILE]
+MCP_FLAGS = LOG_ARGS          # CT-090: the same invocation-layer log flags on both sides
+# CT-090 (v2): data is compared without observedAt and the output.format entry, which differs by transport.
+NOT_COMPARED = {"output.format"}
 
 
 def comparable(doc: dict | None, drop: set[str] = NOT_COMPARED):
@@ -149,8 +148,7 @@ def inspect_round(t: T, sb: LocalSandbox, projects: dict, source_present: bool) 
         with t.case(f"{name} (source {'present' if source_present else 'absent'})"):
             log = Path(sb.cwd) / LOG_FILE
             log.unlink(missing_ok=True)
-            res = sb.aibox_run(sb.inspect_args(project, "--log-level", "trace", "--log-format", "jsonl",
-                                               "--log-file", LOG_FILE), env, stubs=True)
+            res = sb.aibox_run(sb.inspect_args(project, *LOG_ARGS), env, stubs=True)
             doc = expect_success(t, res, "CLI with --effective-config")
             log_bytes = log.read_bytes() if log.exists() else b""
             for what, data in (("CLI stdout", res.stdout), ("CLI stderr", res.stderr), ("the log file i.log", log_bytes)):
@@ -167,7 +165,10 @@ def inspect_round(t: T, sb: LocalSandbox, projects: dict, source_present: bool) 
                 t.eq(extra, [], "no member other than the two credential members is named for a credential (CT-095)")
                 data = doc.get("data") or {}
                 t.check("credentialDeliveryTruncated" not in data, "credentialDeliveryTruncated is absent below 256 entries")
-            plain = sb.aibox_run(sb.inspect_args(project, effective=False), env, stubs=True)
+            plain = sb.aibox_run(sb.inspect_args(project, *LOG_ARGS, effective=False), env, stubs=True)
+            plain_log = log.read_bytes() if log.exists() else b""
+            no_canary(t, "the log file of the run without the flag", plain_log, plain)
+            log.unlink(missing_ok=True)
             pdoc = expect_success(t, plain, "CLI without --effective-config")
             no_canary(t, "CLI stdout without the flag", plain.stdout, plain)
             no_canary(t, "CLI stderr without the flag", plain.stderr, plain)
@@ -177,7 +178,8 @@ def inspect_round(t: T, sb: LocalSandbox, projects: dict, source_present: bool) 
                      [], "without the flag the result has neither new member nor settingsSources (CT-093)")
                 t.eq(result_errors(pdoc, CONTRACT.sl_result_schema), [],
                      "the result validates against the settings-and-logging@v1 schema (CT-093)")
-                again = sb.aibox_run(sb.inspect_args(project, effective=False), env, stubs=True)
+                again = sb.aibox_run(sb.inspect_args(project, *LOG_ARGS, effective=False), env, stubs=True)
+                log.unlink(missing_ok=True)
                 adoc = parse_json_doc(t, again, "second run without the flag")
                 if adoc is not None:
                     t.eq(without_observed_at(adoc), without_observed_at(pdoc),
@@ -187,10 +189,9 @@ def inspect_round(t: T, sb: LocalSandbox, projects: dict, source_present: bool) 
                 label = "MCP with effectiveConfig" if effective else "MCP without effectiveConfig"
                 if not t.check(mdoc is not None, f"{label} returned an operation result", result=transcript, actual=err):
                     continue
-                mlog = Path(sb.cwd) / MCP_LOG_FILE
-                if mlog.exists():
-                    no_canary(t, f"the MCP log file {MCP_LOG_FILE}", mlog.read_bytes(), transcript)
-                    mlog.unlink()
+                if log.exists():
+                    no_canary(t, f"the MCP log file {LOG_FILE}", log.read_bytes(), transcript)
+                    log.unlink()
                 no_canary(t, f"the {label} transcript", transcript.stdout + b"\n" + transcript.stderr, transcript)
                 t.eq(result_errors(mdoc, CONTRACT.result_schema if effective else CONTRACT.sl_result_schema), [],
                      f"{label} result validates against its schema (CT-090, CT-093)")
@@ -203,9 +204,8 @@ def inspect_round(t: T, sb: LocalSandbox, projects: dict, source_present: bool) 
                     t.check(not [k for k in (mdoc.get("data") or {}) if k.startswith("credentialDelivery")],
                             "MCP without effectiveConfig has no credentialDelivery (CT-093)")
                     if pdoc is not None:
-                        t.eq(comparable(mdoc, NOT_COMPARED | {"logging.level", "logging.format"}),
-                             comparable(pdoc, NOT_COMPARED | {"logging.level", "logging.format"}),
-                             "CLI and MCP data are identical without the flag")
+                        t.eq(comparable(mdoc), comparable(pdoc),
+                             "CLI and MCP data are identical without the flag, compared as CT-090 defines (CT-093)")
     return docs
 
 
@@ -304,6 +304,8 @@ def j_ct_06(t: T) -> None:
                             ("classification", ("classification", "expected.json")),
                             ("canary-project", ("canary-project", "expected.json"))):
             t.eq(validate(CONTRACT.fixture_json(*path), schema), [], f"the golden of {label} is valid")
+        t.eq([c["name"] for c in wrong_type_cases() if validate(c["expected"], schema)], [],
+             "every expected list of wrong-types.json is valid against credential-delivery.schema.json")
     before_home = tree_files(sb.home)
     # (a) the negative fixture
     with t.case("(a) malicious-project"):
@@ -378,6 +380,31 @@ def j_ct_06(t: T) -> None:
         if doc is not None:
             t.eq(delivery(doc), [e for e in want if not e["input"].startswith("/mounts")],
                  "the non-array mounts produces no entry and the rest is unchanged (CT-096)", result=res)
+    run_wrong_types(t, sb)
+
+
+def wrong_type_cases() -> list[dict]:
+    """fixtures/classification/wrong-types.json: name, definition, expected."""
+    return CONTRACT.fixture_json("classification", "wrong-types.json")
+
+
+def case_dir_name(index: int) -> str:
+    return f"wrong-{index:03d}"
+
+
+def run_wrong_types(t: T, sb: LocalSandbox) -> None:
+    """J-CT-06 (d): every case of wrong-types.json through inspect, each in its own workspace folder (CT-092, CT-105, CT-106)."""
+    cases = wrong_type_cases()
+    t.check(len(cases) >= 54, "wrong-types.json holds the 54 cases of the contract", actual=len(cases))
+    for i, case in enumerate(cases):
+        with t.case(f"(d) wrong-types {case['name']}"):
+            project = write_project(sb, case_dir_name(i), case["definition"])
+            res = sb.aibox_run(sb.inspect_args(project))
+            doc = expect_success(t, res, "inspect")
+            if doc is not None:
+                t.eq(delivery(doc), case["expected"], "credentialDelivery equals the case's expected (CT-105, CT-106)", result=res)
+                t.eq(result_errors(doc), [], "the result validates against its schema")
+            t.check(not os.path.exists(f"{project}/host-hook-ran"), "no hook ran")
 
 
 def write_project(sb: LocalSandbox, name: str, cfg: dict) -> str:

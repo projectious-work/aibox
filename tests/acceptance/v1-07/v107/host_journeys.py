@@ -517,6 +517,8 @@ def j_ct_16(t: T, run: HostRun) -> None:
     probe: dict = {"cliVersion": None, "engineVersion": None, "buildxVersion": None, "exitCodeWithSecret": None,
                    "exitCodeWithoutSecret": None, "imageProducedWithoutSecret": None, "failingStep": None,
                    "selectedBranch": "probe_invalid"}
+    # CT-107: the record-only read-configuration probe comes first, before EXAMPLE_FIXTURE_TOKEN is set.
+    run.evidence["read-configuration-probe"] = read_configuration_probe(t, run)
     facts = engine_facts(run)
     probe["cliVersion"], probe["engineVersion"] = facts.get("cliVersion"), facts.get("engineVersion")
     bx = run.docker(["buildx", "version"], env, capture="native_cli_output")
@@ -544,6 +546,74 @@ def j_ct_16(t: T, run: HostRun) -> None:
     t.check(probe["selectedBranch"] in ("A", "B"), "the probe selects a branch")
     run.evidence["buildkit-probe"] = probe
     recorder_check(t, run, [("build", "buildx build")], since)
+
+
+PROBE_MEMBERS = ("mounts", "privileged", "workspaceMount", "capAdd", "securityOpt", "containerEnv")
+CWF = "${containerWorkspaceFolder}"
+
+
+def json_type(v) -> str:
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "boolean"
+    if isinstance(v, (int, float)):
+        return "number"
+    return {str: "string", list: "array", dict: "object"}.get(type(v), "other")
+
+
+def probe_projects(repo: Path | None = None) -> list[tuple[str, Path]]:
+    """Exactly the projects of evidence.readConfigurationProbe: never malicious-project or classification."""
+    out = [(ex["root"], (repo or CONTRACT.repo) / ex["root"]) for ex in CONTRACT.credential_examples.values()]
+    out += [(f"fixtures/{n}", CONTRACT.fixture(n)) for n in ("type-probe", "type-probe-mounts", "buildkit-project", "canary-project")]
+    return out
+
+
+def probe_record(project: str, exit_code: int | None, merged) -> dict:
+    """The record of one project: only exit code, JSON types and counts, member names, and booleans. Never a value."""
+    rec: dict = {"project": project, "exitCode": exit_code, "members": {}, "mountElements": [],
+                 "containsContainerWorkspaceFolder": {"mounts": [], "runArgs": []}}
+    if not isinstance(merged, dict):
+        return rec
+    for name in PROBE_MEMBERS:
+        if name not in merged:
+            continue                       # an absent member has no JSON type: nothing is recorded
+        v = merged[name]
+        rec["members"][name] = {"type": json_type(v), "count": len(v) if isinstance(v, (list, dict)) else None}
+    mounts = merged.get("mounts")
+    if isinstance(mounts, list):
+        for el in mounts:
+            item = {"type": json_type(el)}
+            if isinstance(el, dict):
+                item["members"] = {str(k): json_type(v) for k, v in el.items()}
+            rec["mountElements"].append(item)
+            if isinstance(el, str):
+                rec["containsContainerWorkspaceFolder"]["mounts"].append(CWF in el)
+    run_args = merged.get("runArgs")
+    if isinstance(run_args, list):
+        rec["containsContainerWorkspaceFolder"]["runArgs"] = [CWF in a for a in run_args if isinstance(a, str)]
+    return rec
+
+
+def read_configuration_probe(t: T, run: HostRun) -> dict:
+    """`devcontainer read-configuration --include-merged-configuration` on each probe project. Stdout is
+    parsed in memory and never captured or written. Record-only: no check depends on the outcome."""
+    import json as _json
+    records = []
+    for label, src in probe_projects(run.repo):
+        exit_code, merged = None, None
+        if src.is_dir():
+            ws = prepare_project(run, src, "probe-" + label.replace("/", "-"))
+            res = run.dc(["read-configuration", "--include-merged-configuration", "--workspace-folder", ws], run.env(), ws,
+                         T_DOCKER, capture=None)
+            exit_code = res.exit
+            try:
+                merged = (_json.loads(res.out.strip().splitlines()[-1]) if res.out.strip() else {}).get("mergedConfiguration")
+            except (ValueError, IndexError, AttributeError):
+                merged = None
+        records.append(probe_record(label, exit_code, merged))
+    t.check("EXAMPLE_FIXTURE_TOKEN" not in run.env(), "the read-configuration probe ran before EXAMPLE_FIXTURE_TOKEN is set (CT-107)")
+    return {"projects": records}
 
 
 def failing_step(output: str) -> str | None:
@@ -923,6 +993,10 @@ def buildkit_common(t: T, run: HostRun, jid: str, branch: str) -> None:
     t.check(res.ok, "the build with the secret succeeds (CT-061, CT-062)", actual=res.describe(t.ctx.writer.scrub))
     n_before_up = len(run.recorder_calls())
     s.image = image
+    # host_process_env is allowed for the process that runs the build only (CT-070 v2): the build's
+    # environment is the only one that holds the secret; up and exec run without it (READINGS R-29).
+    build_env = run.env(s.env_extra)
+    s.env_extra = {}
     up = s.up()
     t.check(up.ok and s.cid is not None, "the image runs")
     if branch == "B":
@@ -932,11 +1006,13 @@ def buildkit_common(t: T, run: HostRun, jid: str, branch: str) -> None:
         no_secrets = s.sh("test ! -e /run/secrets && echo absent", capture=None)
         t.check("absent" in no_secrets.out, "/run/secrets does not exist at runtime (CT-058)")
         run.keep_container(s, "buildkit", [])
-    table_env = run.env(s.env_extra)
-    # For the buildkit mode the environment of the process that invokes the build is an allowed
-    # location when the source is env= (READINGS R-29).
-    finish_scan(t, run, jid, "buildkit", s, table_env, started=started, extra_allowed=["host_process_env"])
-    ev["hostProcessEnvAllowed"] = True
+    # Only the build process's environment is collected as host_process_env, and it is allowed
+    # there because the source is env=; the up and exec environments must not hold the canary.
+    runtime_env = run.env(s.env_extra)
+    t.check(not any(contains(f"{k}={v}".encode(), canary) for k, v in runtime_env.items()),
+            "the environment of up and exec does not hold the secret (CT-070 v2)")
+    finish_scan(t, run, jid, "buildkit", s, build_env, started=started)
+    ev["hostProcessEnvAllowedFor"] = "build process only"
     with t.case("variable unset"):
         tag2 = run.image_tag(f"bk{branch.lower()}-unset")
         s2 = Session(run, ws, {})

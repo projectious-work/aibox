@@ -194,12 +194,49 @@ ref = importlib.util.module_from_spec(spec); spec.loader.exec_module(ref)
 MODE = os.environ.get("FAKE_MODE", "")
 LEAK = {leak!r}
 
+SPEC = os.path.join({repo!r}, "spec", "credential-transfer", "v2")
+BASE = ref.load(os.path.join(SPEC, "fixtures", "classification", "devcontainer.json"))
+WANT = json.load(open(os.path.join(SPEC, "fixtures", "classification", "expected.json")))
+WRONG = json.load(open(os.path.join(SPEC, "fixtures", "classification", "wrong-types.json")))
+
+
+def esc(k):
+    return k.replace("~", "~0").replace("/", "~1")
+
+
+def classify(doc):
+    """A stand-in for the product: the v2 goldens for the fixtures and their variants, else the v1 reference."""
+    if json.dumps(doc, sort_keys=True) == json.dumps(BASE, sort_keys=True):
+        return WANT, False
+    for c in WRONG:
+        if json.dumps(doc, sort_keys=True) == json.dumps(c["definition"], sort_keys=True):    # 1 is not true
+            return c["expected"], False
+    rest = lambda d, k: {{a: b for a, b in d.items() if a != k}}
+    if isinstance(doc.get("mounts"), str) and rest(doc, "mounts") == rest(BASE, "mounts"):
+        return [e for e in WANT if not e["input"].startswith("/mounts")], False
+    if isinstance(doc.get("containerEnv"), dict) and rest(doc, "containerEnv") == rest(BASE, "containerEnv"):
+        extra = [k for k in doc["containerEnv"] if k not in BASE["containerEnv"]]
+        entries = []
+        for k in extra:
+            e = {{"kind": "container_env", "class": "ordinary", "sourceForm": "literal", "target": k,
+                 "access": "not_applicable", "input": "/containerEnv/" + esc(k)}}
+            if len(k) > 512:
+                e["target"] = k[:509] + "..."
+            if len(e["input"]) > 256:
+                e["input"] = e["input"][:253] + "..."
+            entries.append(e)
+        idx = max(i for i, e in enumerate(WANT) if e["input"].startswith("/containerEnv/"))
+        full = WANT[:idx + 1] + entries + WANT[idx + 1:]
+        return full[:256], len(full) > 256
+    return ref.classify(doc)
+
+
 def result(project, effective):
     path = os.path.join(project, ".devcontainer", "devcontainer.json")
     doc = ref.load(path)
     data = {{"state": "absent", "resources": [], "configuration": [], "observedAt": "2026-12-04T10:00:00Z"}}
     if effective:
-        entries, truncated = ref.classify(doc)
+        entries, truncated = classify(doc)
         data["settingsSources"] = []
         data["credentialDelivery"] = entries
         if truncated:
@@ -256,6 +293,6 @@ sys.exit(main(sys.argv[1:]))
 
 def write_fake_aibox(path: Path) -> str:
     ref = REPO / "scripts" / "spec" / "credential_delivery_reference.py"
-    path.write_text(FAKE_AIBOX.format(python=sys.executable, ref=str(ref), leak=""))
+    path.write_text(FAKE_AIBOX.format(python=sys.executable, ref=str(ref), leak="", repo=str(REPO)))
     path.chmod(0o755)
     return str(path)

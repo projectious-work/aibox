@@ -27,19 +27,17 @@ class T7Compare(unittest.TestCase):
                {"key": "logging.file", "value": file}, {"key": "x", "value": 1}]
         return {"data": {"observedAt": "t", "configuration": cfg, "state": "absent"}}
 
-    def test_format_and_file_are_not_compared(self):
-        self.assertEqual(ji.comparable(self.doc("json", "trace", "i.log")), ji.comparable(self.doc("mcp", "trace", "m.log")))
+    def test_only_the_output_format_entry_is_not_compared(self):
+        self.assertEqual(ji.NOT_COMPARED, {"output.format"})
+        self.assertEqual(ji.comparable(self.doc("json", "trace", "i.log")), ji.comparable(self.doc("mcp", "trace", "i.log")))
 
     def test_other_entries_are_compared(self):
         self.assertNotEqual(ji.comparable(self.doc("json", "trace", "i.log")), ji.comparable(self.doc("json", "info", "i.log")))
+        self.assertNotEqual(ji.comparable(self.doc("json", "trace", "i.log")), ji.comparable(self.doc("json", "trace", "m.log")))
 
-    def test_level_can_be_dropped_too(self):
-        d = ji.NOT_COMPARED | {"logging.level"}
-        self.assertEqual(ji.comparable(self.doc("json", "trace", "a"), d), ji.comparable(self.doc("json", "info", "b"), d))
-
-    def test_mcp_starts_with_the_logging_flags_and_a_separate_file(self):
-        self.assertEqual(ji.MCP_FLAGS[:4], ["--log-level", "trace", "--log-format", "jsonl"])
-        self.assertNotEqual(ji.MCP_FLAGS[-1], ji.LOG_FILE)
+    def test_both_sides_get_the_same_log_flags(self):
+        self.assertEqual(ji.MCP_FLAGS, ji.LOG_ARGS)
+        self.assertEqual(ji.LOG_ARGS[-1], ji.LOG_FILE)
 
 
 if __name__ == "__main__":

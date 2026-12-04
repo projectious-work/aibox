@@ -12,6 +12,7 @@ from . import support
 from v107 import devcfg, jsonc
 from v107.contract import CONTRACT, REPO
 from v107.framework import strict_equal
+from v107 import journeys_inspect as ji
 from v107.journeys_inspect import (PROJECT_CANARIES, env_entry, insert_after_container_env, substitute_canaries)
 from v107.schema import UnsupportedKeyword, validate
 
@@ -117,49 +118,37 @@ class PointerTests(unittest.TestCase):
 
 @unittest.skipUnless(REF_PATH.is_file(), "the reference classifier is not in this checkout")
 class ReferenceClassifierTests(unittest.TestCase):
-    """The spec's non-normative reference classifier reproduces the goldens, so the
-    expected values the journeys construct are derived the same way."""
+    """The v1 reference classifier still reproduces the goldens that v2 did not change."""
 
     @classmethod
     def setUpClass(cls):
         cls.ref = reference()
 
-    def test_goldens(self):
-        for rel, golden in ((("classification", "devcontainer.json"), ("classification", "expected.json")),
-                            (("malicious-project", ".devcontainer", "devcontainer.json"),
-                             ("credential-delivery", "malicious-project.expected.json"))):
-            entries, truncated = self.ref.classify(self.ref.load(CONTRACT.fixture(*rel)))
-            self.assertFalse(truncated)
-            self.assertTrue(strict_equal(entries, CONTRACT.fixture_json(*golden)), rel)
-
-    def test_the_three_limit_cases_match_the_constructed_expectations(self):
-        base = devcfg.load(CONTRACT.fixture("classification", "devcontainer.json"))
-        want = CONTRACT.fixture_json("classification", "expected.json")
-        many = copy.deepcopy(base)
-        extra = {f"ZZ_EXTRA_{n:03d}": "v" for n in range(300)}
-        many["containerEnv"] = {**many["containerEnv"], **extra}
-        entries, truncated = self.ref.classify(many)
-        self.assertTrue(truncated)
-        self.assertEqual(entries, insert_after_container_env(want, [env_entry(k, k) for k in extra])[:256])
-        long_key = "K" * 600
-        cfg = copy.deepcopy(base)
-        cfg["containerEnv"] = {**cfg["containerEnv"], long_key: "v"}
-        entries, truncated = self.ref.classify(cfg)
-        entry = env_entry(long_key, long_key)
-        entry["target"] = long_key[:509] + "..."
-        entry["input"] = ("/containerEnv/" + long_key)[:253] + "..."
+    def test_unchanged_goldens(self):
+        entries, truncated = self.ref.classify(self.ref.load(CONTRACT.fixture("malicious-project", ".devcontainer", "devcontainer.json")))
         self.assertFalse(truncated)
-        self.assertEqual(entries, insert_after_container_env(want, [entry]))
-        self.assertEqual(validate(entries, CONTRACT.delivery_schema), [])
-        cfg = copy.deepcopy(base)
-        cfg["mounts"] = "type=bind,source=/etc,target=/x"
-        entries, _ = self.ref.classify(cfg)
-        self.assertEqual(entries, [e for e in want if not e["input"].startswith("/mounts")])
+        self.assertTrue(strict_equal(entries, CONTRACT.fixture_json("credential-delivery", "malicious-project.expected.json")))
 
     def test_example_goldens(self):
         for name, ex in CONTRACT.credential_examples.items():
             entries, _ = self.ref.classify(devcfg.load(CONTRACT.spec / ex["referenceRequests"]))
             self.assertEqual(entries, CONTRACT.fixture_json("examples", f"{name}.expected.json"))
+
+
+class WrongTypesFixtureTests(unittest.TestCase):
+    def test_the_54_cases_are_well_formed(self):
+        cases = ji.wrong_type_cases()
+        self.assertEqual(len(cases), 54)
+        self.assertEqual(len({c["name"] for c in cases}), 54)
+        for c in cases:
+            self.assertEqual(validate(c["expected"], CONTRACT.delivery_schema), [], c["name"])
+
+    def test_inserted_env_entries_follow_the_last_container_env_entry(self):
+        want = CONTRACT.fixture_json("classification", "expected.json")
+        out = insert_after_container_env(want, [env_entry("ZZ", "ZZ")])
+        idx = max(i for i, e in enumerate(want) if e["input"].startswith("/containerEnv/"))
+        self.assertEqual(out[idx + 1]["input"], "/containerEnv/ZZ")
+        self.assertEqual(len(out), len(want) + 1)
 
 
 class StrictEqualTests(unittest.TestCase):
