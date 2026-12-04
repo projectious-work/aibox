@@ -9,7 +9,10 @@
       "recipePath": "docs-site/content/docs/credentials/no-secret.md",
       "example": null,
       "absentBehavior": "not applicable; no input",
-      "allowedLocations": []
+      "allowedLocations": [],
+      "qualifiedTargets": [
+        "linux/amd64+docker"
+      ]
     },
     "persistent-home": {
       "title": "Persistent container home",
@@ -18,8 +21,13 @@
       "recipePath": "docs-site/content/docs/credentials/persistent-home.md",
       "example": null,
       "absentBehavior": "the user logs in inside the container; nothing is transferred",
-      "allowedLocations": ["home_volume"],
-      "note": "A credential the user creates inside the container. Not a host transfer."
+      "allowedLocations": [
+        "home_volume"
+      ],
+      "note": "A credential the user creates inside the container. Not a host transfer.",
+      "qualifiedTargets": [
+        "linux/amd64+docker"
+      ]
     },
     "file-bind": {
       "title": "Explicit read-only file bind",
@@ -32,8 +40,17 @@
         "mounts string: type=bind,source=<HOST_FILE>,target=<CONTAINER_TARGET>,readonly",
         "mounts object: {\"type\":\"bind\",\"source\":\"<HOST_FILE>\",\"target\":\"<CONTAINER_TARGET>\",\"readOnly\":true} where the pinned CLI accepts it"
       ],
-      "allowedTargets": ["/run/secrets/<NAME>", "$HOME/<LEAST_SCOPE_PATH>"],
-      "allowedLocations": ["host_source", "container_target"]
+      "allowedTargets": [
+        "/run/secrets/<NAME>",
+        "$HOME/<LEAST_SCOPE_PATH>"
+      ],
+      "allowedLocations": [
+        "host_source",
+        "container_target"
+      ],
+      "qualifiedTargets": [
+        "linux/amd64+docker"
+      ]
     },
     "agent-socket": {
       "title": "SSH agent or provider socket forwarding",
@@ -43,8 +60,23 @@
       "example": "credential-agent",
       "absentBehavior": "the start fails, or ssh-add -l reports no agent; no key file is created",
       "variable": "SSH_AUTH_SOCK",
-      "allowedLocations": ["agent_process", "socket_path"],
-      "note": "The private key never enters the container. The canary is the private key of a per-run agent."
+      "allowedLocations": [
+        "agent_process",
+        "socket_path"
+      ],
+      "note": "The private key never enters the container. The canary is the private key of a per-run agent.",
+      "qualifiedTargets": [
+        "linux/amd64+docker"
+      ],
+      "socketPaths": {
+        "linux/amd64+docker": "the host path in SSH_AUTH_SOCK, bind-mounted read-write at /run/host-agent.sock in the container; the recipe states the exact mount"
+      },
+      "untestedTargets": [
+        "darwin/arm64+docker-desktop",
+        "linux/arm64",
+        "podman",
+        "remote-daemon"
+      ]
     },
     "env-var": {
       "title": "Native environment variable",
@@ -53,7 +85,14 @@
       "recipePath": "docs-site/content/docs/credentials/env-var.md",
       "example": "credential-env",
       "absentBehavior": "the variable is unset in the container; the tool reports its own missing-credential error",
-      "allowedLocations": ["host_process_env", "container_process_env", "runtime_inspect_env"]
+      "allowedLocations": [
+        "host_process_env",
+        "container_process_env",
+        "runtime_inspect_env"
+      ],
+      "qualifiedTargets": [
+        "linux/amd64+docker"
+      ]
     },
     "sops-age": {
       "title": "SOPS/age encrypted file",
@@ -62,34 +101,102 @@
       "recipePath": "docs-site/content/docs/credentials/sops-age.md",
       "example": "credential-sops",
       "absentBehavior": "the explicit decrypt step fails with sops' exit status; no plaintext file remains; the start step is not run",
-      "allowedLocations": ["host_ciphertext", "host_private_plaintext", "container_target"]
+      "allowedLocations": [
+        "host_ciphertext",
+        "host_private_plaintext",
+        "container_target"
+      ],
+      "qualifiedTargets": [
+        "linux/amd64+docker"
+      ]
     },
     "broker-openbao": {
       "title": "OpenBao or another established broker",
-      "status": "pending_owner_decision",
-      "statusNote": "OQ-4: qualified or manual",
+      "status": "manual",
       "riskClass": "lease_bound",
       "recipePath": "docs-site/content/docs/credentials/broker-openbao.md",
       "example": null,
-      "absentBehavior": "the broker agent reports the outage; the rendered file is removed or marked expired",
-      "allowedLocations": ["broker_store", "container_target"]
+      "absentBehavior": "not tested by aibox; the recipe describes what the broker agent does, from the broker documentation",
+      "allowedLocations": [],
+      "note": "Manual native workflow (owner decision OQ-4). aibox ships no fragment and runs no journey for this mode."
     },
     "buildkit": {
       "title": "BuildKit build secret or SSH forwarding",
-      "status": "pending_owner_decision",
-      "statusNote": "OQ-6: invocation route",
+      "status": "conditional",
+      "statusNote": "Branch decided by the first host run (J-CT-16), owner decision OQ-6.",
       "riskClass": "build_time_only",
       "recipePath": "docs-site/content/docs/credentials/buildkit.md",
       "example": null,
       "fixture": "fixtures/buildkit-project",
       "absentBehavior": "the build fails at the RUN step that needs the secret; no empty substitute",
-      "allowedLocations": ["host_source", "build_step_tmpfs"]
+      "allowedLocations": [
+        "host_source",
+        "build_step_tmpfs"
+      ],
+      "branches": {
+        "A": {
+          "when": "J-CT-16 shows that the pinned Dev Container CLI passes a build secret",
+          "invocation": "devcontainer.json build.options: [\"--secret\",\"id=<SECRET_NAME>,env=<NAME>\"] and the native devcontainer build",
+          "requirements": [
+            "CT-061"
+          ],
+          "journey": "J-CT-23"
+        },
+        "B": {
+          "when": "J-CT-16 shows that it does not",
+          "invocation": "docker buildx build --secret id=<SECRET_NAME>,env=<NAME> to a local image tag, then \"image\" in devcontainer.json",
+          "requirements": [
+            "CT-062"
+          ],
+          "journey": "J-CT-24"
+        }
+      },
+      "selectedBranch": null,
+      "selectionRecord": "evidence/v1/V1-07-<commit>/buildkit-probe.json, and the status line of the recipe page"
     }
   },
   "recipe": {
-    "sections": ["when_to_use", "do_not_use_when", "risk", "visibility", "prerequisites", "review_card", "configuration", "run", "failure_behavior", "cleanup", "rotation", "revocation", "platform_support", "evidence"],
-    "placeholders": ["<HOST_FILE>", "<CONTAINER_TARGET>", "<NAME>", "<LEAST_SCOPE_PATH>", "<SECRET_NAME>", "<AGENT_SOCKET>", "<CIPHERTEXT_FILE>", "<AGE_KEY_FILE>", "<PRIVATE_DIR>", "<BROKER_ADDR>", "<ROLE_NAME>"],
-    "reviewCard": ["mode", "hostSource", "containerTarget", "access", "permissions", "lifetime", "providerCommand", "devcontainerInput", "cleanupStep", "revocationOwner"],
+    "sections": [
+      "when_to_use",
+      "do_not_use_when",
+      "risk",
+      "visibility",
+      "prerequisites",
+      "review_card",
+      "configuration",
+      "run",
+      "failure_behavior",
+      "cleanup",
+      "rotation",
+      "revocation",
+      "platform_support",
+      "evidence"
+    ],
+    "placeholders": [
+      "<HOST_FILE>",
+      "<CONTAINER_TARGET>",
+      "<NAME>",
+      "<LEAST_SCOPE_PATH>",
+      "<SECRET_NAME>",
+      "<AGENT_SOCKET>",
+      "<CIPHERTEXT_FILE>",
+      "<AGE_KEY_FILE>",
+      "<PRIVATE_DIR>",
+      "<BROKER_ADDR>",
+      "<ROLE_NAME>"
+    ],
+    "reviewCard": [
+      "mode",
+      "hostSource",
+      "containerTarget",
+      "access",
+      "permissions",
+      "lifetime",
+      "providerCommand",
+      "devcontainerInput",
+      "cleanupStep",
+      "revocationOwner"
+    ],
     "visibility": {
       "file-bind": "any process of the container user that can read the target",
       "agent-socket": "any process with access to the socket can sign as the user while connected",
@@ -105,29 +212,58 @@
       "credential-file-bind": {
         "mode": "file-bind",
         "root": "examples/credential-file-bind",
-        "ignore": [".env", "*.key", "secrets/"],
-        "neverTracked": ["*.key", "*.pem", "id_*", "secrets/*"],
+        "ignore": [
+          ".env",
+          "*.key",
+          "secrets/"
+        ],
+        "neverTracked": [
+          "*.key",
+          "*.pem",
+          "id_*",
+          "secrets/*"
+        ],
         "input": "a file at <HOST_FILE> chosen by the operator"
       },
       "credential-agent": {
         "mode": "agent-socket",
         "root": "examples/credential-agent",
-        "ignore": [".env"],
-        "neverTracked": ["*.key", "*.pem", "id_*"],
+        "ignore": [
+          ".env"
+        ],
+        "neverTracked": [
+          "*.key",
+          "*.pem",
+          "id_*"
+        ],
         "input": "an ssh-agent socket at <AGENT_SOCKET>"
       },
       "credential-env": {
         "mode": "env-var",
         "root": "examples/credential-env",
-        "ignore": ["*.env", "compose.local.yaml"],
-        "neverTracked": ["*.env", "compose.local.yaml"],
+        "ignore": [
+          "*.env",
+          "compose.local.yaml"
+        ],
+        "neverTracked": [
+          "*.env",
+          "compose.local.yaml"
+        ],
         "input": "a private provider env file or one host environment variable"
       },
       "credential-sops": {
         "mode": "sops-age",
         "root": "examples/credential-sops",
-        "ignore": ["*.dec", "secrets.dec/", "*.agekey"],
-        "neverTracked": ["*.dec", "*.agekey", "keys.txt"],
+        "ignore": [
+          "*.dec",
+          "secrets.dec/",
+          "*.agekey"
+        ],
+        "neverTracked": [
+          "*.dec",
+          "*.agekey",
+          "keys.txt"
+        ],
         "input": "a SOPS ciphertext <CIPHERTEXT_FILE> and an age key <AGE_KEY_FILE> outside the project"
       }
     },
@@ -135,8 +271,13 @@
     "demo": {
       "mode": "file-bind",
       "example": "credential-file-bind",
-      "status": "pending_owner_decision",
-      "statusNote": "OQ-1: roadmap demo command"
+      "status": "decided",
+      "cli": "aibox inspect --context local --project examples/credential-file-bind --effective-config --format json",
+      "mcpTool": "inspect_workspace",
+      "input": {
+        "effectiveConfig": true
+      },
+      "note": "Replaces the roadmap V1-07 demo command (owner decision OQ-1)."
     }
   },
   "envVariants": {
@@ -146,16 +287,48 @@
     "compose-env_file": "Compose env_file in a Compose-based definition"
   },
   "sensitiveRequests": {
-    "kinds": ["broad_bind_mount", "runtime_socket_mount", "privileged_container", "host_hook", "host_home_or_dotdir_mount", "device_mount", "secret_literal"],
-    "broadMountSources": ["$HOME", "~", "~/.ssh", "~/.config", "~/.aws", "~/.gnupg", "/", "/etc", "/var/run", "${localEnv:HOME}"],
-    "runtimeSockets": ["/var/run/docker.sock", "/run/docker.sock", "/run/podman/podman.sock", "$XDG_RUNTIME_DIR/podman/podman.sock"],
-    "hostHooks": ["initializeCommand"],
+    "kinds": [
+      "broad_bind_mount",
+      "runtime_socket_mount",
+      "privileged_container",
+      "host_hook",
+      "host_home_or_dotdir_mount",
+      "device_mount",
+      "secret_literal"
+    ],
+    "broadMountSources": [
+      "$HOME",
+      "~",
+      "~/.ssh",
+      "~/.config",
+      "~/.aws",
+      "~/.gnupg",
+      "/",
+      "/etc",
+      "/var/run",
+      "${localEnv:HOME}"
+    ],
+    "runtimeSockets": [
+      "/var/run/docker.sock",
+      "/run/docker.sock",
+      "/run/podman/podman.sock",
+      "$XDG_RUNTIME_DIR/podman/podman.sock"
+    ],
+    "hostHooks": [
+      "initializeCommand"
+    ],
     "negativeFixture": "fixtures/malicious-project"
   },
   "canary": {
     "format": "AIBOX-CANARY-<32 lowercase hex digits from a CSPRNG>",
     "generated": "per run by the test harness, never committed, never reused",
-    "forms": ["raw", "hex", "base64-offset-0", "base64-offset-1", "base64-offset-2"],
+    "forms": [
+      "raw",
+      "hex",
+      "base64-offset-0",
+      "base64-offset-1",
+      "base64-offset-2"
+    ],
     "keyCanary": "for agent-socket, an ed25519 private key generated per run; the canary is the base64 body of the private key file",
     "selfTest": "the scanner is run on a planted copy of each form before every run and must find each"
   },
@@ -187,35 +360,166 @@
   },
   "inspection": {
     "readOnly": true,
-    "status": "pending_owner_decision",
-    "statusNote": "OQ-1. The recommended option adds the credentialDelivery field. Without it V1-07 changes no aibox output.",
-    "cli": "aibox inspect --context local --project examples/<credential-example> --effective-config --format json",
+    "status": "decided",
+    "cli": "aibox inspect --context local --project examples/credential-file-bind --effective-config --format json",
     "mcpTool": "inspect_workspace",
     "addedField": "data.credentialDelivery",
     "schema": "schemas/credential-delivery.schema.json",
     "credentialDelivery": {
-      "entryFields": ["kind", "class", "sourceForm", "target", "access", "input"],
-      "kinds": ["bind_mount", "named_volume_mount", "runtime_socket_mount", "agent_socket_mount", "container_env", "remote_env", "run_args_env", "compose_env_file", "host_hook", "build_secret", "privileged"],
-      "classes": ["sensitive", "ordinary"],
-      "sourceForm": ["absolute_path", "variable_reference", "workspace_relative", "volume_name", "none"],
-      "neverReported": ["a value", "the content of a source", "a decrypted result"]
-    }
+      "entryFields": [
+        "kind",
+        "class",
+        "sourceForm",
+        "target",
+        "access",
+        "input"
+      ],
+      "kinds": [
+        "bind_mount",
+        "named_volume_mount",
+        "runtime_socket_mount",
+        "agent_socket_mount",
+        "container_env",
+        "remote_env",
+        "run_args_env",
+        "host_hook",
+        "build_secret",
+        "privileged"
+      ],
+      "classes": [
+        "sensitive",
+        "ordinary"
+      ],
+      "sourceForm": [
+        "absolute_path",
+        "variable_reference",
+        "workspace_relative",
+        "volume_name",
+        "literal",
+        "none"
+      ],
+      "access": [
+        "read_only",
+        "read_write",
+        "not_applicable"
+      ],
+      "classification": [
+        {
+          "kind": "runtime_socket_mount",
+          "rule": "a bind mount whose source is listed in sensitiveRequests.runtimeSockets",
+          "class": "sensitive"
+        },
+        {
+          "kind": "agent_socket_mount",
+          "rule": "a bind mount, not a runtime socket, whose source ends in .sock or whose source is ${localEnv:SSH_AUTH_SOCK}",
+          "class": "sensitive"
+        },
+        {
+          "kind": "bind_mount",
+          "rule": "any other bind mount; sourceForm workspace_relative (source starts with ${localWorkspaceFolder} or ${containerWorkspaceFolder}) is ordinary, every other sourceForm is sensitive",
+          "class": "ordinary or sensitive"
+        },
+        {
+          "kind": "named_volume_mount",
+          "rule": "a mount of type volume",
+          "class": "ordinary"
+        },
+        {
+          "kind": "container_env | remote_env",
+          "rule": "sensitive when the value contains ${localEnv: or the name matches settings redaction.secretNamePattern; otherwise ordinary",
+          "class": "ordinary or sensitive"
+        },
+        {
+          "kind": "run_args_env",
+          "rule": "a runArgs element --env, -e or --env-file",
+          "class": "sensitive"
+        },
+        {
+          "kind": "host_hook",
+          "rule": "initializeCommand is present",
+          "class": "sensitive"
+        },
+        {
+          "kind": "build_secret",
+          "rule": "a build.options element --secret or --ssh",
+          "class": "sensitive"
+        },
+        {
+          "kind": "privileged",
+          "rule": "privileged is true or runArgs holds --privileged, --device, --cap-add or --security-opt",
+          "class": "sensitive"
+        }
+      ],
+      "fieldRules": {
+        "target": "mounts: the container path; env: the variable name; runArgs: the flag name; host_hook: initializeCommand; privileged: the member or flag name; build_secret: the flag name. Never a source path, a value, a secret id or argument text. Redacted with settings redaction.",
+        "access": "read_only when the mount has readonly, ro or readOnly true; read_write for any other mount; not_applicable otherwise",
+        "input": "JSON pointer of the member, for example /mounts/1 or /containerEnv/EXAMPLE_API_TOKEN"
+      },
+      "neverReported": [
+        "a value",
+        "a source path",
+        "the content of a source",
+        "a decrypted result",
+        "a secret id"
+      ]
+    },
+    "resultSchema": "schemas/operation-result.schema.json",
+    "resultSchemaNote": "The result schema of settings-and-logging@v1 with data.credentialDelivery added to inspect_workspace; nothing else differs.",
+    "presence": "data.credentialDelivery is present, possibly empty, exactly when effectiveConfig is true; otherwise it is absent and the result equals that of settings-and-logging@v1.",
+    "scope": "Members of the selected .devcontainer/devcontainer.json only: each element of mounts; each key of containerEnv and remoteEnv; each runArgs element that is --privileged, --env, -e, --env-file, --device, --cap-add, --security-opt, --volume or -v; privileged; initializeCommand; build.options elements that are --secret or --ssh. Compose files, Features and lifecycle commands other than initializeCommand are not parsed.",
+    "order": "document order of the member in devcontainer.json; within a member, array order or key order of the file",
+    "maxEntries": 256
   },
-  "noNewOperations": ["build", "up", "exec", "stop", "remove", "doctor", "logs"],
+  "noNewOperations": [
+    "build",
+    "up",
+    "exec",
+    "stop",
+    "remove",
+    "doctor",
+    "logs"
+  ],
   "noNewErrorCodes": true,
   "targets": {
-    "offline": ["gate image localhost/aibox-docs-build:go1.27.0 (linux)"],
+    "offline": [
+      "gate image localhost/aibox-docs-build:go1.27.0 (linux)"
+    ],
+    "qualified": [
+      "linux/amd64+docker"
+    ],
     "hostRuns": {
-      "linux/amd64+docker": ["J-CT-10", "J-CT-11", "J-CT-12", "J-CT-13", "J-CT-14", "J-CT-16", "J-CT-17", "J-CT-18", "J-CT-19", "J-CT-20", "J-CT-21"],
-      "darwin/arm64+docker-desktop": ["J-CT-10", "J-CT-11", "J-CT-12", "J-CT-13", "J-CT-14", "J-CT-16", "J-CT-20"],
-      "linux/arm64+docker": "pending_owner_decision (OQ-7)",
-      "remote-daemon": "pending_owner_decision (OQ-7)",
-      "podman": "pending_owner_decision (OQ-7)"
+      "linux/amd64+docker": [
+        "J-CT-10",
+        "J-CT-11",
+        "J-CT-12",
+        "J-CT-13",
+        "J-CT-14",
+        "J-CT-16",
+        "J-CT-17",
+        "J-CT-18",
+        "J-CT-19",
+        "J-CT-20",
+        "J-CT-21",
+        "J-CT-23 or J-CT-24 (the selected BuildKit branch)"
+      ]
     },
-    "note": "Target qualification of the full matrix is V1-22. V1-07 records per-mode support for the targets it ran."
+    "untestedUntilV1-22": [
+      "darwin/arm64+docker-desktop",
+      "linux/arm64",
+      "podman",
+      "remote-daemon"
+    ],
+    "note": "Owner decision OQ-7: linux/amd64 with Docker only. Every recipe marks other targets untested or manual. Target qualification is V1-22."
   },
   "evidence": {
     "hostRunScript": "scripts/verify-v1-07-host.py",
-    "perMode": ["target", "engine and version", "native CLI version", "operator authorization (who reviewed the card)", "scan table: location by result", "cleanup state"]
+    "perMode": [
+      "target",
+      "engine and version",
+      "native CLI version",
+      "operator authorization (who reviewed the card)",
+      "scan table: location by result",
+      "cleanup state"
+    ]
   }
 }

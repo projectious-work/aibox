@@ -1,0 +1,43 @@
+[
+  {
+    "kind": "host_hook",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "initializeCommand",
+    "access": "not_applicable",
+    "input": "/initializeCommand",
+    "value": "x"
+  },
+  {
+    "kind": "host_hook",
+    "class": "secret",
+    "sourceForm": "none",
+    "target": "initializeCommand",
+    "access": "not_applicable",
+    "input": "/initializeCommand"
+  },
+  {
+    "kind": "host_hook",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "initializeCommand",
+    "access": "not_applicable"
+  },
+  {
+    "kind": "host_hook",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "initializeCommand",
+    "access": "not_applicable",
+    "input": "mounts/0"
+  },
+  {
+    "kind": "host_hook",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "initializeCommand",
+    "access": "not_applicable",
+    "input": "/initializeCommand",
+    "source": "/home/u/.ssh"
+  }
+]

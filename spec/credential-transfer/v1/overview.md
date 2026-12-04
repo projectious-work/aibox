@@ -2,9 +2,8 @@
 
 This file is not normative. The contract is `requirements.md`,
 `interfaces.json`, `journeys.md`, the schema and the fixtures. This version
-is a **draft**: requirements marked **Open** depend on the owner questions in
-`OWNER-QUESTIONS.md` (repository root of the draft branch), and it must not
-be frozen before they are answered.
+is a **draft** that has the owner's decisions of 2026-12-04 applied (see
+"Owner decisions"). It is not reviewed and not frozen.
 
 ## Goal
 
@@ -40,13 +39,14 @@ delivers and what a test can observe:
 | Eight recipe pages (one per mode), with risk, cleanup and rotation on the page, a review card each, and an index with per-mode status | `docs-site/content/docs/credentials/` | Offline (J-CT-04) |
 | Four disposable examples (file bind, agent socket, env, SOPS/age) with placeholders only, plus a BuildKit fixture and a negative fixture | `examples/credential-*`, `spec/credential-transfer/v1/fixtures/` | Offline (J-CT-02), host (J-CT-10 to J-CT-16) |
 | `inspect` and `inspect_workspace` on those examples and on the negative fixture never carry a canary and take no side effect | the built binary | Offline (J-CT-05, J-CT-06) |
-| *Proposed (OQ-1):* a read-only `data.credentialDelivery` list that classifies each credential-bearing request of the selected `devcontainer.json` as `sensitive` or `ordinary`, without a value | the built binary | Offline (J-CT-05, J-CT-06) |
-| Canary absence per mode over the scan locations, failure behaviour and cleanup | native tools in a disposable container | **Host** (J-CT-10 to J-CT-22) |
+| A read-only `data.credentialDelivery` list under `--effective-config` that classifies each credential-bearing request of the selected `devcontainer.json` as `sensitive` or `ordinary`, without a value, source path or secret id; CLI and MCP | the built binary | Offline (J-CT-05, J-CT-06) |
+| Canary absence per mode over the scan locations, failure behaviour and cleanup, on `linux/amd64` with Docker | native tools in a disposable container | **Host** (J-CT-10 to J-CT-14, J-CT-16 to J-CT-21, J-CT-23 or J-CT-24) |
 
-The roadmap demo runs `aibox inspect ... --project examples/customized`, an
+The roadmap demo ran `aibox inspect ... --project examples/customized`, an
 example that delivers no credential. That cannot show "an opt-in
-credential-transfer example". OQ-1 asks the owner to approve the change of
-the demo command (as D15 did for V1-06).
+credential-transfer example", so the demo command changes to
+`aibox inspect --context local --project examples/credential-file-bind --effective-config --format json`
+(decision D1; `roadmap.yaml` is changed with this version, as D15 did for V1-06).
 
 What V1-07 deliberately does not do:
 
@@ -54,7 +54,7 @@ What V1-07 deliberately does not do:
   "explicit host approval" of the roadmap summary is, in V1-07, a human's
   review of a card against the checked-in configuration (CT-030 to CT-032).
   Digest-bound authorization, expiry and denial before side effects need the
-  operator mode of V1-08 and V1-09 (OQ-3).
+  operator mode of V1-08 and V1-09 (D3).
 - `doctor` statuses (`missing`, `not_authorized`, `unknown`) belong to V1-16
   (CT-095).
 - Attack-style escalation tests belong to V1-21. V1-07 checks the static
@@ -64,19 +64,21 @@ What V1-07 deliberately does not do:
 
 In scope: the eight modes of `interfaces.json` `modes` (no-secret,
 persistent home, file bind, agent socket, environment, SOPS/age, broker,
-BuildKit), their recipes, four examples, two fixtures, the canary scan
-method, the `inspect` behaviour with canaries, and per-mode evidence for the
-targets of `targets.hostRuns`.
+BuildKit), their recipes, four examples, the fixtures, the canary scan
+method, the `inspect` classification and its behaviour with canaries, and
+per-mode evidence for `linux/amd64` with Docker. The broker mode is a manual
+workflow (D4); the BuildKit invocation is decided by the first host run (D6).
 
 Out of scope, with the phase that takes it:
 
 | Topic | Taken by | Why not here |
 |---|---|---|
 | Aibox-run build, start, stop, remove with credential delivery | V1-08 | No lifecycle in the binary. |
-| Operator policy classification, digest-bound approval and denial | V1-08, V1-09 | No operator mode. |
+| Operator policy classification, digest-bound approval and denial (D3) | V1-08, V1-09 | No operator mode. |
 | `doctor` credential findings and in-container local doctor | V1-16 | `doctor` does not exist. |
 | Forged-mode, symlink-race and policy-rewrite attacks from inside the container | V1-21 | Trust-boundary hardening. |
-| Full host/runtime/architecture matrix, remote daemon, Podman, arm64 | V1-22 (unless OQ-7 pulls some in) | Target qualification. |
+| macOS arm64, Docker Desktop, Podman, `linux/arm64`, remote daemon | V1-22 | Target qualification (D7). Untested until then. |
+| Backup of the persistent home, migration of a host auth directory | V1-20 | No backup operation exists before it (D8). |
 | Migration of v0 credentials and personal state | V1-20 | Migration. |
 | Kubernetes Secrets Store CSI, KBS/Trustee | none | Outside the v1 Dev Container target (chapter 17). |
 
@@ -100,17 +102,18 @@ Each has a journey that decides it; a surprise is a baseline change.
    decides which `envVariants` are `recommended`. CT-048 makes the recipe
    follow the evidence.
 2. Whether the pinned Dev Container CLI (0.89.0) passes build secrets
-   (`build.options`). J-CT-16, OQ-6.
-3. How the agent socket path differs between Linux Docker, Docker Desktop on
-   macOS and Podman. CT-046 requires the path per target.
+   (`build.options`). J-CT-16 decides the BuildKit branch (D6).
+3. The exact agent socket mount on `linux/amd64` with Docker. CT-046
+   requires it; other targets are untested.
 4. Whether the `readOnly` object form of a mount is accepted by the pinned
    CLI; otherwise the string form with `readonly` is the only syntax
    (`modes.file-bind.syntax`).
 
 ## Readings applied (the owner confirms at the freeze)
 
-Chapter 17 reads two ways in a few places. These are the readings drafted; the
-owner may reverse any of them without affecting the owner questions.
+Chapter 17 reads two ways in a few places. The owner accepted these readings
+on 2026-12-04, unless a decision below changes one (R5, R7 and R8 follow D1, D3
+and D4).
 
 | # | Question | Draft reading |
 |---|---|---|
@@ -118,18 +121,35 @@ owner may reverse any of them without affecting the owner questions.
 | R2 | "Assert no canary in ... CLI/MCP stdout/stderr, logs" next to "Native environment variable ... may be visible to other container processes, runtime inspection". | The canary is absent everywhere except the locations the mode names as allowed (`modes.<mode>.allowedLocations`). For `env-var` that includes the container environment and runtime inspection, as the docs warn (CT-049, CT-070). |
 | R3 | "Treat the entire volume as sensitive" and "Never claim these stores contain no secrets" against "no canary in ... diagnostics". | The home volume is excluded from the absence scan except for the items of J-CT-19 (CT-076). |
 | R4 | "Examples for a single read-only SSH configuration/key file ... a private provider env file". | One file-bind example and one env example. SSH is the sample provider of the file-bind and agent examples; no key type is mandated. |
-| R5 | "Aibox may document/integrate a standard Feature/Compose fragment after qualification". | Until OQ-4 is answered the broker mode is `pending_owner_decision`; the draft requirements describe the qualified variant. |
+| R5 | "Aibox may document/integrate a standard Feature/Compose fragment after qualification". | The broker mode is `manual`; no fragment is shipped (D4). |
 | R6 | "doctor reports ... missing/not_authorized/unknown" in a chapter that V1-07 implements. | `doctor` is V1-16. V1-07 reserves the statuses and produces none (CT-095). |
-| R7 | The roadmap demo expects "A disposable opt-in credential-transfer example works without exposing a canary" but runs `inspect` on `examples/customized`. | The demo command names a credential example (OQ-1). |
-| R8 | The AC list names "changed input digest" and "malicious project-requested broad mount/hook" as tests. | The first is deferred with V1-08/V1-09; the second is tested as `inspect` classification and a negative fixture, not as an aibox denial (J-CT-06, OQ-3). |
+| R7 | The roadmap demo expects "A disposable opt-in credential-transfer example works without exposing a canary" but runs `inspect` on `examples/customized`. | The demo command names a credential example (D1). |
+| R8 | The AC list names "changed input digest" and "malicious project-requested broad mount/hook" as tests. | The first is deferred with V1-08/V1-09; the second is tested as `inspect` classification and a negative fixture, not as an aibox denial (J-CT-06, D3). |
 
-## User-facing behaviour and alternatives
+## User-facing behaviour and chosen alternative
 
 The feature adds a new way for a user to reach credential delivery (a new
-mental model: "review, then deliver"). The baseline standard requires at
-least three alternatives with mockups and an owner decision. They are in
-`OWNER-QUESTIONS.md`, OQ-2. The requirements as drafted (CT-010 to CT-012,
-CT-030, CT-092) follow the recommended alternative.
+mental model: "review, then deliver"). The baseline standard asks for at
+least three alternatives with mockups. They were put to the owner and are
+kept here as the record:
+
+- **A. Recipe pages plus one example directory per mode** (chosen). One place
+  per mode, risk and cleanup beside the snippet, nothing to uncomment.
+- **B. One annotated `customized`-style file with commented credential
+  blocks** (not chosen). One uncomment turns a secret path into a committed
+  request, and the warnings sit far from the lines.
+- **C. Review card first, driven by `inspect`** (chosen as an addition to A).
+  The operator sees what the project requests before acting:
+
+```text
+$ aibox inspect --project . --effective-config
+credentialDelivery:
+  SENSITIVE bind_mount  -> /run/secrets/NAME   read_only   /mounts/1
+  ordinary  named_volume_mount -> /home/aibox  read_write  /mounts/0
+```
+
+Requirements: CT-010 to CT-012 and CT-030 (A), CT-092 to CT-094 (C). The
+human rendering of the table is not a contract; the JSON field is.
 
 ## Sources
 
@@ -140,6 +160,37 @@ CT-030, CT-092) follow the recommended alternative.
   `native-starters@v1` (examples and the pinned Dev Container CLI).
 - Company standards in `.standards/`: specification layout and lifecycle,
   spec-driven development cycle, security and software supply chain.
+
+## Owner decisions
+
+Decided by the owner on 2026-12-04, in session with the integration owner
+(claude-opus-5-5), on the eight questions of the first draft (`36bd38a0`).
+The questions file was folded into this section.
+
+| # | Decision | Effect |
+|---|---|---|
+| D1 (OQ-1) | **Option B.** A read-only classification `data.credentialDelivery` under `--effective-config`, on CLI and MCP, never a value. The roadmap demo command becomes `inspect` on `examples/credential-file-bind` with `--effective-config`. | CT-090 to CT-094, `schemas/`, J-CT-05, J-CT-06; `roadmap.yaml` demo changed. **Specification change** to the `inspect_workspace` result of `settings-and-logging@v1`. |
+| D2 (OQ-2) | **Option A plus C's inspect table.** | CT-010 to CT-012, CT-030, CT-092. |
+| D3 (OQ-3) | **Option A.** Human review card. Digest binding and denial are V1-08 and V1-09 work. | CT-030 to CT-032. "Changed input digest" and denial before side effects are not verified here. |
+| D4 (OQ-4) | **Option A.** Broker is a manual workflow marked `manual`; nothing is shipped. | CT-055, CT-056 retired; CT-064; J-CT-15 retired. |
+| D5 (OQ-5) | **Option A.** Manual SOPS steps and manual cleanup; no wrapper script. | CT-051, CT-054, J-CT-14. |
+| D6 (OQ-6) | **Conditional.** Branch A (`build.options` secret) if the host probe shows CLI 0.89.0 passes build secrets; otherwise branch B (`docker buildx build --secret`, then `image`). The first host run decides. | CT-057, CT-061 to CT-063; J-CT-16 (probe), J-CT-23 (A), J-CT-24 (B). Only the selected branch applies. |
+| D7 (OQ-7) | **Option C, not the draft recommendation.** `linux/amd64` with Docker only. macOS arm64, Podman, remote daemon and `linux/arm64` are untested or manual until V1-22; the agent-socket path is qualified for `linux/amd64` Docker only. | CT-046, CT-060; J-CT-22 retired; `targets`. |
+| D8 (OQ-8) | **Option A.** Document only. Backup handling is owned by V1-20. | CT-041, CT-076, J-CT-19. |
+
+Readings R1 to R8 were accepted as drafted, subject to D1, D3 and D4.
+
+Items the owner decision does not settle are in "Remaining open points".
+
+## Remaining open points
+
+- The BuildKit branch (D6) is open until the first host run; both branches
+  are written, only one will apply.
+- The `${localEnv:...}` metadata-label premise (premise 1) can make some
+  `envVariants` `not_recommended`; the recipes follow the evidence.
+- The classification rules of `inspection.credentialDelivery` (for example,
+  that a `${localEnv:...}` value or a secret-looking name makes an env entry
+  `sensitive`) were drafted by the author and are for the reviewer to check.
 
 ## Review
 

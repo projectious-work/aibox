@@ -7,9 +7,10 @@ import copy
 import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import CONTRACTS, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
+from spec_paths import CREDENTIAL_TRANSFER, CONTRACTS, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
 schemas = {p.name: json.loads(p.read_text()) for p in [*CONTRACTS.glob("*.schema.json"), *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
+schemas.update({"credential-delivery.schema.json": json.loads((CREDENTIAL_TRANSFER / "schemas/credential-delivery.schema.json").read_text()), "credential-transfer-result.schema.json": json.loads((CREDENTIAL_TRANSFER / "schemas/operation-result.schema.json").read_text())})
 registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in schemas.values())
 validators = {}
 for name, schema in schemas.items():
@@ -241,6 +242,23 @@ assert (TEMPLATES.parent.parent / starters["devcontainerCli"]["archive"]).is_fil
 for name in starters["templates"]["ids"]:
     for relative in starters["templates"]["files"]:
         assert (TEMPLATES / name / relative).is_file(), f"{name}: {relative}"
+
+# credential-transfer@v1: credentialDelivery schema, the result schema that embeds it, fixtures.
+ct = CREDENTIAL_TRANSFER / "fixtures/credential-delivery"
+expected = json.loads((ct / "malicious-project.expected.json").read_text())
+check("credential-delivery.schema.json", expected)
+check("credential-delivery.schema.json", [])
+for entry in json.loads((ct / "invalid-entries.json").read_text()):
+    check("credential-delivery.schema.json", [entry], False)
+embedded = schemas["credential-transfer-result.schema.json"]["$defs"]["inspect_workspace"]["properties"]["credentialDelivery"]
+standalone = {k: v for k, v in schemas["credential-delivery.schema.json"].items() if k not in ("$schema", "$id", "title", "description")}
+assert embedded == standalone, "embedded credentialDelivery differs from schemas/credential-delivery.schema.json"
+ct_spec = json.loads((CREDENTIAL_TRANSFER / "interfaces.json").read_text())
+assert ct_spec["inspection"]["credentialDelivery"]["kinds"] == standalone["items"]["properties"]["kind"]["enum"]
+assert ct_spec["inspection"]["credentialDelivery"]["sourceForm"] == standalone["items"]["properties"]["sourceForm"]["enum"]
+ct_malicious = (CREDENTIAL_TRANSFER / "fixtures/malicious-project/.devcontainer/devcontainer.json").read_text()
+assert "initializeCommand" in ct_malicious and "docker.sock" in ct_malicious
+print(f"Credential-transfer contracts passed: {len(expected)} expected entries, interface/schema agreement.")
 
 print(f"Draft 2020-12 validation passed: {len(schemas)} schemas, {count} contract fixtures.")
 print(f"Native starter contracts passed: {template_checks} Template metadata and rendered example fixtures.")
