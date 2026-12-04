@@ -498,6 +498,11 @@ func TestSecondVersionMountAmbiguities(t *testing.T) {
 		`{"mounts":["type=Bind,source=/a,target=/b"]}`,
 		`{"mounts":["SRC=/a,type=bind,target=/b"]}`,
 		`{"runArgs":["-v","${localEnv:X}"]}`,
+		`{"mounts":["type=bind,source=${localWorkspaceFolder},target=/w,consistency=a,consistency=b"]}`,
+		`{"mounts":["type=bind,source=${localWorkspaceFolder},target=/w,bind-propagation=a,bind-propagation=b"]}`,
+		`{"mounts":["type=volume,source=v,target=/w,volume-subpath=a,volume-subpath=b"]}`,
+		`{"mounts":[{"type":"bind","source":"${localWorkspaceFolder}","target":"/w","readOnly":"${localEnv:X}"}]}`,
+		`{"mounts":[{"type":"bind","source":"${localWorkspaceFolder}","target":"/w","readOnly":"true,src=/home/u"}]}`,
 	} {
 		entries, _ := classify(t, declaration)
 		if len(entries) != 1 || entries[0].Kind != "unrecognized" || entries[0].Class != "sensitive" {

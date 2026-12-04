@@ -411,7 +411,11 @@ func parseMount(text string) *mount {
 		if strings.Contains(value, "${") && key != "source" && key != "src" && key != "target" && key != "destination" && key != "dst" {
 			return nil
 		}
-		if name, grouped := group[key]; grouped {
+		name, grouped := group[key]
+		if !grouped {
+			name = key
+		}
+		if key != "volume-opt" {
 			if seenGroup[name] {
 				return nil
 			}
@@ -505,6 +509,11 @@ func parseMountObject(object node) *mount {
 				parsed.target = entry.value.text
 			}
 		case "readOnly", "readonly":
+			// The CLI joins every member into the mount string: a string member
+			// with a comma or a ${ could add keys.
+			if entry.value.kind == stringNode && (strings.Contains(entry.value.text, ",") || strings.Contains(entry.value.text, "${")) {
+				return nil
+			}
 			value := entry.value
 			if entry.key == "readOnly" {
 				readOnlyValue = &value
