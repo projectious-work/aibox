@@ -1,43 +1,99 @@
 [
   {
-    "kind": "host_hook",
+    "kind": "bind_mount",
     "class": "sensitive",
-    "sourceForm": "none",
-    "target": "initializeCommand",
-    "access": "not_applicable",
-    "input": "/initializeCommand",
+    "sourceForm": "absolute_path",
+    "target": "/x",
+    "access": "read_write",
+    "input": "/mounts/0",
     "value": "x"
   },
   {
-    "kind": "host_hook",
+    "kind": "bind_mount",
     "class": "secret",
-    "sourceForm": "none",
-    "target": "initializeCommand",
-    "access": "not_applicable",
-    "input": "/initializeCommand"
+    "sourceForm": "absolute_path",
+    "target": "/x",
+    "access": "read_write",
+    "input": "/mounts/0"
   },
   {
-    "kind": "host_hook",
+    "kind": "bind_mount",
     "class": "sensitive",
-    "sourceForm": "none",
-    "target": "initializeCommand",
-    "access": "not_applicable"
+    "sourceForm": "absolute_path",
+    "target": "/x",
+    "access": "read_write"
   },
   {
-    "kind": "host_hook",
+    "kind": "bind_mount",
     "class": "sensitive",
-    "sourceForm": "none",
-    "target": "initializeCommand",
-    "access": "not_applicable",
+    "sourceForm": "absolute_path",
+    "target": "/x",
+    "access": "read_write",
     "input": "mounts/0"
   },
   {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "/x",
+    "access": "read_write",
+    "input": "/mounts/0",
+    "source": "/home/u/.ssh"
+  },
+  {
     "kind": "host_hook",
     "class": "sensitive",
     "sourceForm": "none",
-    "target": "initializeCommand",
+    "target": "echo hi",
     "access": "not_applicable",
-    "input": "/initializeCommand",
-    "source": "/home/u/.ssh"
+    "input": "/mounts/0"
+  },
+  {
+    "kind": "runtime_socket_mount",
+    "class": "ordinary",
+    "sourceForm": "absolute_path",
+    "target": "/x",
+    "access": "read_write",
+    "input": "/mounts/0"
+  },
+  {
+    "kind": "named_volume_mount",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "/x",
+    "access": "read_write",
+    "input": "/mounts/0"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "/x",
+    "access": "not_applicable",
+    "input": "/mounts/0"
+  },
+  {
+    "kind": "privileged",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--cpus",
+    "access": "not_applicable",
+    "input": "/mounts/0"
+  },
+  {
+    "kind": "sandwich",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "/x",
+    "access": "read_write",
+    "input": "/mounts/0"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "",
+    "access": "read_write",
+    "input": "/mounts/0"
   }
 ]

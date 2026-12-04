@@ -16,7 +16,7 @@
     "input": "/runArgs/0"
   },
   {
-    "kind": "bind_mount",
+    "kind": "broad_bind_mount",
     "class": "sensitive",
     "sourceForm": "variable_reference",
     "target": "/home/aibox/host-home",
@@ -24,7 +24,7 @@
     "input": "/mounts/0"
   },
   {
-    "kind": "bind_mount",
+    "kind": "broad_bind_mount",
     "class": "sensitive",
     "sourceForm": "variable_reference",
     "target": "/home/aibox/.ssh",
