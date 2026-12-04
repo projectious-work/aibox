@@ -1,6 +1,6 @@
 {
   "catalogVersion": "operation-core@v1",
-  "precedence": "The schemas under schemas/ prevail over this file; both prevail over requirements.md and journeys.md; the chapters cited in overview.md are provenance only; a divergence is a defect fixed in operation-core@v2. For inspect and inspect_workspace the result schema of credential-transfer@v1 prevails over that of settings-and-logging@v1, which prevailed over schemas/operation-result.schema.json (overview.md, Result schema precedence).",
+  "precedence": "The schemas under schemas/ prevail over this file; both prevail over requirements.md and journeys.md; the chapters cited in overview.md are provenance only; a divergence is a defect fixed in operation-core@v2. For inspect and inspect_workspace the result schema of settings-and-logging@v1 replaced schemas/operation-result.schema.json and applies today; credential-transfer@v1 is the target contract once V1-07 implements it (overview.md, Result schema precedence).",
   "schemas": {
     "request": {
       "path": "schemas/operation-request.schema.json",

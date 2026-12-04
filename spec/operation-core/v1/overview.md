@@ -54,14 +54,19 @@ Three frozen or draft specifications carry a file named
 |---|---|---|
 | `operation-core@v1` | `schemas/operation-result.schema.json` | **Base contract.** The chapter 18 envelope and the closed payload of every operation. It is the contract for every operation but `inspect_workspace`, for the envelope rules, and for the schemas that embed it (the record schema `$ref`s it). |
 | `settings-and-logging@v1` | `schemas/operation-result.schema.json` | The base schema plus the optional `settingsSources` of `data` and the `overridden` list of a configuration entry (its decision D3). For `inspect` and `inspect_workspace` it replaced the base schema. |
-| `credential-transfer@v1` | `schemas/operation-result.schema.json` | The previous schema plus `credentialDelivery` and `credentialDeliveryTruncated` (its decisions D1 and D11). For `inspect` and `inspect_workspace` it replaces both earlier schemas; `settings-and-logging@v2` was not created. |
+| `credential-transfer@v1` | `schemas/operation-result.schema.json` | The previous schema plus `credentialDelivery` and `credentialDeliveryTruncated` (its decisions D1 and D11). For `inspect` and `inspect_workspace` it is the target contract that replaces both earlier schemas once V1-07 implements it; `settings-and-logging@v2` was not created. |
 
 Consequences:
 
-- A result of `inspect` validates against the schema of
-  `credential-transfer@v1`. The same document validated against the base
-  schema is rejected where it carries a later member, because every schema is
-  closed. A result without those members validates against all three.
+- `credential-transfer@v1` is the target contract for `inspect` once V1-07
+  implements its decisions D1 and D11. Until then the binary's effective-config
+  result conforms to `settings-and-logging@v1` and is rejected by the
+  `credential-transfer@v1` schema, whose `inspect_workspace` payload requires
+  `credentialDelivery` next to `settingsSources`; no Go code constructs that
+  member. The same document validated against the base schema is rejected where
+  it carries a later member, because every schema is closed. A result without
+  `settingsSources`, `overridden` or the credential members validates against
+  all three.
 - Today the Go tests and the V1-06 acceptance suite
   (`tests/acceptance/v1-06`, `contract.py`) validate against the schema of
   `settings-and-logging@v1`; decision D11 of `credential-transfer@v1` re-points

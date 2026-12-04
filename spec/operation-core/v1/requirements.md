@@ -11,14 +11,17 @@ IDs are never reused.
 - The four schemas under `schemas/` prevail over `interfaces.json`, and both
   prevail over this file and over `journeys.md`. A difference is a defect fixed
   in `operation-core@v2`.
-- This version is the **base contract**. Two later frozen versions replace its
-  result schema for the operation they extend (`overview.md`, "Result schema
-  precedence"): for `inspect_workspace` and `inspect`,
-  `credential-transfer@v1` replaces `settings-and-logging@v1`, which replaced
-  this version's `schemas/operation-result.schema.json`. The operation-core
-  schema stays the contract for every other operation and for the envelope
-  rules below. Where this file and a later schema differ for `inspect`, the
-  later schema wins.
+- This version is the **base contract**. The result schema has two later
+  versions: `settings-and-logging@v1` replaced it for `inspect` and
+  `inspect_workspace` (adding `settingsSources` and `overridden`), and
+  `credential-transfer@v1` is the **target** contract for them once V1-07
+  implements its decisions D1 and D11 (adding `credentialDelivery`). Until then
+  the binary's effective-config result conforms to `settings-and-logging@v1`
+  and is rejected by the `credential-transfer@v1` schema, which requires
+  `credentialDelivery` next to `settingsSources`. The operation-core schema
+  stays the contract for every other operation and for the envelope rules
+  below. Where this file and a later schema differ for `inspect`, the later
+  schema in force wins.
 - `interfaces.json` of `settings-and-logging@v1` owns the settings layers, the
   `inspect` command line, log events, output formats and the exit codes of
   settings failures. This version owns the envelope, the closed request,
@@ -36,18 +39,18 @@ IDs are never reused.
 | OPC-002 | `operation` shall be one of the values of `operations` or `invalid_request`. | J-OC-02 |
 | OPC-003 | `outcome` shall be one of the values of `outcomes`. | J-OC-02 |
 | OPC-004 | `requestId` shall match `ids.pattern`: 1 to 128 characters, the first alphanumeric, the others alphanumeric or one of `._:-`. | J-OC-02 |
-| OPC-005 | `actors` shall carry a non-empty `initiator` and `executor`, each at most 4096 characters, and aibox shall treat both as attribution labels, never as authorization. | C: `TestResultEnvelope` |
+| OPC-005 | `actors` shall carry a non-empty `initiator` and `executor`, each at most 4096 characters, and aibox shall treat both as attribution labels, never as authorization. | C: `Result.ValidateEnvelope` checks it; `TestResultEnvelope` does not test empty actors or the 4096 limit |
 | OPC-006 | Where `target` is present, it shall carry `scope` `local` or `operator` and an absolute `workspaceRoot` of at most 4096 characters, and it shall carry `runtimeContext` or `resourceId` only when that identity is known. | J-OC-02 |
 | OPC-007 | Where `inputDigest` is present, it shall match `ids.digest`, `sha256:` followed by 64 lower-case hexadecimal digits. | J-OC-02 |
-| OPC-008 | aibox shall emit `changedResources`, `warnings` and `evidence` as arrays, empty when nothing applies, and never as `null`; each holds at most 1000 strings of 1 to 4096 characters. | C: `TestResultEnvelope` |
-| OPC-009 | Where `outcome` is `succeeded`, `no_change` or `rebuild_required`, the result shall carry `data`, `target` and `inputDigest` and no `error`. | J-OC-02, J-OC-03 |
-| OPC-010 | Where `outcome` is `failed`, `partial`, `refused`, `timed_out` or `cancelled`, the result shall carry an `error`. | J-OC-02, J-OC-03 |
-| OPC-011 | An `error` shall carry `code`, `category`, `message`, `retryable` and `nextAction`, where `category` is one of `errors.categories`, `nextAction` is one of `errors.nextActions`, and `message` is 1 to 4096 characters; the message shall explain the action and shall never be executable recovery text. | J-OC-02 |
+| OPC-008 | aibox shall emit `changedResources`, `warnings` and `evidence` as arrays, empty when nothing applies, and never as `null`; each holds at most 1000 strings of 1 to 4096 characters. | C: `TestResultEnvelope` (arrays present); the item bounds are checked by the schema only, J-OC-04 |
+| OPC-009 | Where `outcome` is `succeeded`, `no_change` or `rebuild_required`, the result shall carry `data`, `target` and `inputDigest` and no `error`. | J-OC-02 |
+| OPC-010 | Where `outcome` is `failed`, `partial`, `refused`, `timed_out` or `cancelled`, the result shall carry an `error`. | J-OC-03; J-OC-04 (error fixtures) |
+| OPC-011 | An `error` shall carry `code`, `category`, `message`, `retryable` and `nextAction`, where `category` is one of `errors.categories`, `nextAction` is one of `errors.nextActions`, and `message` is 1 to 4096 characters; the message shall explain the action and shall never be executable recovery text. | J-OC-03; J-OC-04 (error fixtures) |
 | OPC-012 | Where `outcome` is `partial`, the result shall carry both `completedEffects` and `unknownEffects`, even when empty; where it is not, aibox shall carry neither. | C: `TestResultEnvelope` |
-| OPC-013 | Each effect shall carry `resource`, `action` (each 1 to 4096 characters) and `status` `confirmed` or `unknown`. | J-OC-02 |
-| OPC-014 | Where `operation` is `invalid_request`, `outcome` shall be `failed` or `refused`, and the result shall carry no `target` and no `inputDigest`. | J-OC-03 |
+| OPC-013 | Each effect shall carry `resource`, `action` (each 1 to 4096 characters) and `status` `confirmed` or `unknown`. | Not separately verified (schema only; no check fills an effect) |
+| OPC-014 | Where `operation` is `invalid_request`, `outcome` shall be `failed` or `refused`, and the result shall carry no `target` and no `inputDigest`; `settings-and-logging@v1` (OUT-006) owns the pre-operation failure path of `inspect`. | C: `TestRejectedCallIsInvalidRequest`; J-OC-04 (positive `invalid_request` fixture). The absence of `target` and `inputDigest` holds by construction (`InvalidRequestResult`); neither the schema nor the envelope check enforces it, and no check asserts it |
 | OPC-015 | `data` shall be an object that conforms to the closed payload of its operation in `$defs`; the Go envelope check does not validate the payload, so only the schema proves operation-specific conformance. | J-OC-02 |
-| OPC-016 | The Go envelope check (`Result.ValidateEnvelope`) shall reject a result that violates OPC-001 to OPC-014 before an adapter serializes it. | C: `TestResultEnvelope` |
+| OPC-016 | The Go envelope check (`Result.ValidateEnvelope`) shall reject a result whose schema version, operation or `requestId` is invalid; whose actors are empty or over 4096 characters; whose lists are `nil`; whose target scope is not `local` or `operator`, whose `workspaceRoot` is not absolute or is over 4096 characters; whose input digest does not match `ids.digest`; whose `invalid_request` outcome is not `failed` or `refused`; that violates OPC-009 or OPC-010; whose error code does not match `ids.pattern`, whose message is empty or over 4096 characters, or whose category or next action is not closed; or that violates OPC-012. It does not check the list item bounds (OPC-008), the effect members (OPC-013), the absence of `target` and `inputDigest` of OPC-014, or `data` (OPC-015). | C: `TestResultEnvelope` |
 
 ## Exit codes
 
@@ -90,8 +93,8 @@ IDs are never reused.
 | OPC-052 | `Save` shall refuse a record whose encoding exceeds one MiB, and a record with more than 64 resources or more than 1000 completed or unknown effects. | C: `TestOperationRecordStoreRejectsUnsafeStorageAndRecords` |
 | OPC-053 | `Save` shall accept the first record of an operation ID only in state `validated`. | C: `TestOperationRecordStoreRejectsIdentityChangeAndBackwardState` |
 | OPC-054 | `Save` shall refuse an update that changes the operation ID's request fingerprint, operation, project root, config path, input digest, policy digest, grant ID, creation time or executor. | C: `TestOperationRecordStoreRejectsIdentityChangeAndBackwardState` |
-| OPC-055 | `Save` shall refuse an update that moves `updatedAt` backward, that leaves a terminal state (`succeeded`, `no_change`, `failed`, `cancelled`, `partial`, `timed_out`, `refused`, `rebuild_required`) or that makes a transition other than those of `record.transitions`. | C: `TestOperationRecordStoreRejectsIdentityChangeAndBackwardState` |
-| OPC-056 | `Read` shall return a record only by an exact operation ID, shall refuse a symbolic link, a file that is not regular, private and owned by the effective user, a file over one MiB, an unknown member, trailing JSON, an invalid record and a record whose ID differs from its file name. | C: `TestOperationRecordStoreRejectsUnsafeStorageAndRecords` |
+| OPC-055 | `Save` shall refuse an update that moves `updatedAt` backward, that changes or repeats a terminal state (`succeeded`, `no_change`, `failed`, `cancelled`, `partial`, `timed_out`, `refused`, `rebuild_required`), or that makes a transition other than those of `record.transitions`. `Save` shall accept an update that stays in the same non-terminal state. | C: `TestOperationRecordStoreRejectsIdentityChangeAndBackwardState` |
+| OPC-056 | `Read` shall return a record only by an exact operation ID, shall refuse a symbolic link that leaves the store, a file that is not regular, private and owned by the effective user, a file over one MiB, an unknown member, trailing JSON, an invalid record and a record whose ID differs from its file name. | C: `TestOperationRecordStoreRejectsUnsafeStorageAndRecords` |
 | OPC-057 | A record shall be valid only where its `result`, if present, passes the envelope check (OPC-016) and has the record's operation ID as `requestId` and the record's `operation`. | C: `TestOperationRecordStorePersistsAndReplacesAtomically` |
 | OPC-058 | The caller of `Save` shall hold the lock of OPC-060 for the record's environment; aibox shall not detect a missing lock. | Not separately verified |
 | OPC-059 | The record store shall not choose its own location; the caller supplies the directory. | Not separately verified |
@@ -145,41 +148,41 @@ IDs are never reused.
 
 | ID | Requirement | Verified by |
 |---|---|---|
-| OPC-100 | `InspectInterruption` shall inspect each candidate effect after the child has exited, within 10 seconds in total. | C: `TestInspectInterruptionClassifiesObservedAndUnknownEffects` |
+| OPC-100 | `InspectInterruption` shall inspect each candidate effect within 10 seconds in total; its caller shall call it only after the child has exited. | C: `TestInspectInterruptionClassifiesObservedAndUnknownEffects` (the 10 seconds); the caller obligation is not separately verified |
 | OPC-101 | `InspectInterruption` shall report an observed effect as a confirmed completed effect, and an effect whose inspection fails, whose candidate is incomplete, or which the time limit left uninspected, as an unknown effect. | C: `TestInspectInterruptionClassifiesObservedAndUnknownEffects` |
 | OPC-102 | Where there is no candidate or no inspector, `InspectInterruption` shall report the unknown effect `unresolved-target`. | C: `TestInspectInterruptionNeedsProofForNoEffect` |
 | OPC-103 | Where a completed or unknown effect exists, the outcome shall be `partial` with next action `inspect_operation`. | C: `TestInspectInterruptionClassifiesObservedAndUnknownEffects` |
-| OPC-104 | Only where every candidate is proved absent, the outcome shall be `timed_out` with error `operation_timeout` where the cause is a passed deadline, and `cancelled` with error `operation_cancelled` otherwise. | C: `TestInspectInterruptionNeedsProofForNoEffect` |
+| OPC-104 | Only where every candidate is proved absent, the outcome shall be `timed_out` with error `operation_timeout` where the cause is a passed deadline, and `cancelled` with error `operation_cancelled` otherwise, each with `retryable` false and next action `none` (unlike OPC-130 and OPC-131). | C: `TestInspectInterruptionNeedsProofForNoEffect` |
 
 ## Local workspace inspection
 
 | ID | Requirement | Verified by |
 |---|---|---|
-| OPC-110 | `inspect_workspace` shall read only `.devcontainer/devcontainer.json` of the canonical project root, as a regular file whose resolved path stays inside the root, of at most 2 MiB, parsed as JSON with comments; it shall refuse a declaration that resolves outside the root. | C: `TestWorkspaceReadsOnlyDeclaredConfig`, `TestWorkspaceRejectsMissingAndSymlinkedDeclaration` |
+| OPC-110 | In reading the native declaration, `inspect_workspace` shall read only `.devcontainer/devcontainer.json` of the canonical project root, as a regular file whose resolved path stays inside the root, of at most 2 MiB, parsed as JSON with comments; it shall refuse a declaration that resolves outside the root. | C: `TestWorkspaceReadsOnlyDeclaredConfig`, `TestWorkspaceRejectsMissingAndSymlinkedDeclaration` |
 | OPC-111 | `inspect_workspace` shall report `data.state` `unknown`, an empty `resources` list, and a `configuration` entry `devcontainer.config` of layer `project` and domain `native`. | J-OC-02 |
 | OPC-112 | Where the declaration selects Features, `inspect_workspace` shall add the entry `devcontainer.features` with the sorted Feature references, without options or secrets, and shall add no such entry where none are selected. | C: `TestWorkspaceReportsSelectedFeaturesWithoutOptionsOrSecrets`, `TestWorkspaceOmitsFeaturesWhenNoneAreSelected` |
 | OPC-113 | `inspect_workspace` shall return the input digest of the manifest of `.devcontainer/devcontainer.json`, and a `target` of scope `local` with the canonical root. | J-OC-02 |
-| OPC-114 | If the project root is missing or not a directory, or the declaration is missing, is a symbolic link, is malformed or is too large, then `inspect_workspace` shall return outcome `failed` with error `invalid_input` and category `invalid_input`, no `target` and no `inputDigest`, and shall exit 2. | J-OC-03; C: `TestWorkspaceRejectsMalformedDeclaration` |
-| OPC-115 | `inspect_workspace` shall write nothing and contact no runtime, container engine or network. | Not separately verified |
+| OPC-114 | If the project root is missing or not a directory, or the declaration is missing, resolves outside the root or to a file that is not regular, is malformed or is too large, then `inspect_workspace` shall return outcome `failed` with error `invalid_input` and category `invalid_input`, no `target` and no `inputDigest`, and shall exit 2. | J-OC-03; C: `TestWorkspaceRejectsMalformedDeclaration` |
+| OPC-115 | The inspection itself (`internal/inspection`) shall write nothing and contact no runtime, container engine or network. | Not separately verified |
 | OPC-116 | `inspect_workspace` shall return the same outcome, target, input digest and `data` (apart from `observedAt`), and for a missing project the same error, through the CLI (`inspect --context local`) and through the MCP tool. | J-OC-05 |
 
 ## MCP tool
 
 | ID | Requirement | Verified by |
 |---|---|---|
-| OPC-120 | `aibox mcp serve` shall expose over stdio the single tool `inspect_workspace`, marked read-only and closed-world, and no mutating tool. | J-OC-05 |
-| OPC-121 | The tool's input schema shall be closed and shall accept `requestId`, `projectRoot` (absolute) and `effectiveConfig`; it shall accept no actor, policy, executable, runtime selector or settings key. | J-OC-05 |
+| OPC-120 | `aibox mcp serve` shall expose over stdio the single tool `inspect_workspace`, marked read-only and closed-world, and no mutating tool. | J-OC-05 (one read-only tool); the closed-world mark is not separately verified (no test checks `OpenWorldHint`) |
+| OPC-121 | The tool's input schema shall be closed and shall accept `requestId`, `projectRoot` (absolute) and `effectiveConfig`; it shall accept no actor, policy, executable, runtime selector or settings key. | C: `TestMCPViewParityAndEvents` (rejects `logLevel`, `logging`, `outputFormat`); actor, policy and executable members are not separately verified |
 | OPC-122 | The MCP adapter shall require a canonical absolute project root and shall refuse a root that does not resolve to itself. | C: `TestPreviewBinaryMCPParity` |
 | OPC-123 | The MCP adapter shall check the envelope (OPC-016) before it returns a result, shall return the result as the tool's structured output and shall mark the call as an error (`isError`) unless the outcome is `succeeded`. | J-OC-05 |
-| OPC-124 | Where the project layer of an MCP call is rejected before the operation starts, the MCP adapter shall return operation `invalid_request` with outcome `failed`, error `invalid_input`, the client's `requestId` and `initiator` `mcp`. | C: `TestRejectedCallIsInvalidRequest` |
+| OPC-124 | Where the project layer of an MCP call is rejected before the operation starts, the MCP adapter shall return operation `invalid_request` with outcome `failed`, error `invalid_input`, the client's `requestId` and `initiator` `mcp`; `settings-and-logging@v1` (LOG-006, OUT-006) owns the rejection, and the CLI path (`reject` in `cmd/aibox/main.go`) is described there. | C: `TestRejectedCallIsInvalidRequest` checks the result and the event; the `initiator` `mcp` is not separately verified |
 | OPC-125 | aibox shall not register an operator or knowledge registry, a runtime client, an `approve` tool, a policy loader or any lifecycle tool. | Not separately verified |
 
 ## Time limits
 
 | ID | Requirement | Verified by |
 |---|---|---|
-| OPC-130 | Where a use case exceeds its time limit, aibox shall return outcome `timed_out` with error `operation_timeout` (category `timeout`, retryable, next action `retry_read`). | C: `TestTimeoutOutcome` |
-| OPC-131 | Where the context of a use case is cancelled, aibox shall return outcome `cancelled` with error `operation_cancelled` (category `interrupted`, retryable, next action `retry_read`). | C: `TestCancellationOutcome` |
+| OPC-130 | Where a use case exceeds its time limit, aibox shall (as `settings-and-logging@v1` EXE-002 also states) return outcome `timed_out` with error `operation_timeout` (category `timeout`, retryable, next action `retry_read`). | C: `TestTimeoutOutcome` |
+| OPC-131 | Where the context of a use case is cancelled, aibox shall (as `settings-and-logging@v1` LOG-008 also states) return outcome `cancelled` with error `operation_cancelled` (category `interrupted`, retryable, next action `retry_read`). | C: `TestCancellationOutcome` |
 | OPC-132 | Where a mutating use case runs with `logging.required` true and a failed file sink, aibox shall return outcome `refused` with error `operation_record_unavailable` before the body runs; `settings-and-logging@v1` owns the rule (LOG-031). | C: `TestRequiredSinkRefusesMutatingOperationBeforeAnyEffect` |
 
 ## Boundaries
@@ -187,5 +190,5 @@ IDs are never reused.
 | ID | Requirement | Verified by |
 |---|---|---|
 | OPC-140 | The V1-03 binary shall provide only `version`, `help`, `inspect --context local` and `mcp serve`; the other operations of `operations` are wire shapes without an implementation. | J-OC-02 |
-| OPC-141 | aibox shall not claim a supported lifecycle operation, host authority or an installable release for this version. | Not separately verified |
+| OPC-141 | aibox shall not claim a supported lifecycle operation, host authority or an installable release for this version. | Not separately verified (no command checks the documentation statement) |
 | OPC-142 | The wire shapes of operator policy, operation records of lifecycle operations, and the payloads of operations other than `inspect_workspace` shall be checked only by schema fixtures, which prove coherence and not runtime behaviour. | J-OC-04 |
