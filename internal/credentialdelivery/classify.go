@@ -177,23 +177,17 @@ func (c *classifier) member(key string, value node) {
 	pointer := "/" + escape(key)
 	switch key {
 	case "mounts":
-		if value.kind != arrayNode {
-			c.unrecognized("mounts", pointer)
-			return
-		}
 		for index, item := range value.items {
 			c.mountMember(item, pointer+"/"+itoa(index), "mounts", "")
 		}
 	case "workspaceMount":
-		c.mountMember(value, pointer, "mounts", "workspace_mount")
+		if value.kind == stringNode {
+			c.mountMember(value, pointer, "mounts", "workspace_mount")
+		}
 	case "containerEnv", "remoteEnv":
 		kind := "container_env"
 		if key == "remoteEnv" {
 			kind = "remote_env"
-		}
-		if value.kind != objectNode {
-			c.unrecognized(key, pointer)
-			return
 		}
 		for _, entry := range value.members {
 			at := pointer + "/" + escape(entry.key)
@@ -207,14 +201,8 @@ func (c *classifier) member(key string, value node) {
 		switch {
 		case value.kind == boolNode && value.flag:
 			c.add("privileged", sensitive, formNone, "privileged", notApplicable, pointer, key)
-		case value.kind != boolNode:
-			c.unrecognized(key, pointer)
 		}
 	case "capAdd", "securityOpt":
-		if value.kind != arrayNode {
-			c.unrecognized(key, pointer)
-			return
-		}
 		for index := range value.items {
 			c.add("privileged", sensitive, formNone, key, notApplicable, pointer+"/"+itoa(index), key)
 		}
@@ -227,10 +215,6 @@ func (c *classifier) member(key string, value node) {
 	case "features":
 		c.features(value, pointer)
 	case "runArgs":
-		if value.kind != arrayNode {
-			c.unrecognized("runArgs", pointer)
-			return
-		}
 		c.runArgs(value.items, pointer)
 	case "build":
 		c.build(value, pointer)
@@ -238,10 +222,6 @@ func (c *classifier) member(key string, value node) {
 }
 
 func (c *classifier) features(value node, pointer string) {
-	if value.kind != objectNode {
-		c.unrecognized("features", pointer)
-		return
-	}
 	for _, feature := range value.members {
 		at := pointer + "/" + escape(feature.key)
 		c.add("not_inspected", sensitive, formNone, feature.key, notApplicable, at, "features")
@@ -258,28 +238,16 @@ func (c *classifier) features(value node, pointer string) {
 }
 
 func (c *classifier) build(value node, pointer string) {
-	if value.kind != objectNode {
-		c.unrecognized("build", pointer)
-		return
-	}
 	for _, entry := range value.members {
 		at := pointer + "/" + escape(entry.key)
 		switch entry.key {
 		case "args":
-			if entry.value.kind != objectNode {
-				c.unrecognized("build", at)
-				continue
-			}
 			for _, arg := range entry.value.members {
 				if arg.value.kind == stringNode && valueSensitive(arg.key, arg.value.text) {
 					c.add("build_arg", sensitive, valueForm(arg.value.text), arg.key, notApplicable, at+"/"+escape(arg.key), "build")
 				}
 			}
 		case "options":
-			if entry.value.kind != arrayNode {
-				c.unrecognized("build", at)
-				continue
-			}
 			c.buildOptions(entry.value.items, at)
 		}
 	}

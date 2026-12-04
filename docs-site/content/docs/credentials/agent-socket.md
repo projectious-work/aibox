@@ -77,7 +77,7 @@ devcontainer exec --workspace-folder examples/credential-agent ssh-add -l
 
 ## Failure behavior
 
-If the agent socket is absent, the start fails with the engine's missing-source error; if the agent holds no key, `ssh-add -l` reports it. In both cases no private key file is created and none is used as a fallback.
+If the agent socket is absent, the start fails with the engine's missing-source error; if the agent holds no key, `ssh-add -l` reports it. In both cases no private key file is created and none is used as a fallback. A failed delivery is reported by the native tool at the step that failed, and you record the failed step and the mode (`agent-socket`); the message holds no credential value, and no alternative delivery is started.
 
 ## Cleanup
 

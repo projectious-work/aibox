@@ -240,8 +240,10 @@ func TestNoValueSourcePathOrSecretIDIsReported(t *testing.T) {
 	}
 }
 
-func TestUnparsableMembersAreUnrecognized(t *testing.T) {
-	// defaultRule; schema validity of the result.
+func TestWrongTypedContainersProduceNoEntry(t *testing.T) {
+	// J-CT-06 (c): a mounts member that is not an array produces no entry and the
+	// run still succeeds; the same holds for every container member of the scope
+	// whose type is wrong, because the native tool rejects it and no element exists.
 	entries, _ := classify(t, `{
 	  "mounts":"type=bind,source=/a,target=/b",
 	  "containerEnv":["x"],
@@ -252,13 +254,24 @@ func TestUnparsableMembersAreUnrecognized(t *testing.T) {
 	  "features":["a"],
 	  "build":{"args":["x"],"options":"x"}
 	}`)
+	if len(entries) != 0 {
+		t.Fatalf("%+v", entries)
+	}
+	if entries, _ = classify(t, `{"build":5,"securityOpt":{"a":1}}`); len(entries) != 0 {
+		t.Fatalf("%+v", entries)
+	}
+}
+
+func TestUnparsableElementsAreUnrecognized(t *testing.T) {
+	// defaultRule: an element that no rule accepts is unrecognized and sensitive.
+	entries, _ := classify(t, `{"mounts":[5,null,[],"not a mount",{"type":"bind","extra":1}],"containerEnv":{"A":5},"runArgs":[1,{}]}`)
+	if len(entries) != 8 {
+		t.Fatalf("%d %+v", len(entries), entries)
+	}
 	for _, entry := range entries {
 		if entry.Kind != "unrecognized" || entry.Class != "sensitive" {
 			t.Fatalf("%+v", entry)
 		}
-	}
-	if len(entries) != 9 {
-		t.Fatalf("%d %+v", len(entries), entries)
 	}
 	validateEntries(t, entries)
 }

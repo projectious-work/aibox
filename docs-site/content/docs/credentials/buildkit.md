@@ -85,7 +85,7 @@ docker buildx build --secret id=<SECRET_NAME>,env=<NAME> --tag <local-tag> <dir>
 
 ## Failure behavior
 
-The build fails at the `RUN` step that needs the secret; there is no empty substitute and, with `required=true`, no image is produced.
+The build fails at the `RUN` step that needs the secret; there is no empty substitute and, with `required=true`, no image is produced. A failed delivery is reported by the native tool at the step that failed, and you record the failed step and the mode (`buildkit`); the message holds no credential value, and no alternative delivery is started.
 
 ## Cleanup
 

@@ -83,7 +83,7 @@ Run the native tool yourself, after you have reviewed the card. To see the reque
 
 ## Failure behavior
 
-If the file is absent, the native tool fails the start with the engine's missing-source error. There is no fallback to another mode and no empty substitute. The container user cannot write, append, replace or delete the target; each attempt fails with a read-only error.
+If the file is absent, the native tool fails the start with the engine's missing-source error. There is no fallback to another mode and no empty substitute. The container user cannot write, append, replace or delete the target; each attempt fails with a read-only error. A failed delivery is reported by the native tool at the step that failed, and you record the failed step and the mode (`file-bind`); the message holds no credential value, and no alternative delivery is started.
 
 ## Cleanup
 

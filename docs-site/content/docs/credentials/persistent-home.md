@@ -69,7 +69,7 @@ The login happens in the container; nothing is transferred from the host.
 
 ## Failure behavior
 
-Not applicable: there is no host input. If the login fails, the provider tool reports it; no file is created from a fallback.
+Not applicable: there is no host input. If the login fails, the provider tool reports it; no file is created from a fallback. A failed delivery is reported by the native tool at the step that failed, and you record the failed step and the mode (`persistent-home`); the message holds no credential value, and no alternative delivery is started.
 
 ## Cleanup
 

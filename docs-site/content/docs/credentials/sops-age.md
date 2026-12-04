@@ -81,7 +81,7 @@ The precheck, not `sops`, enforces the directory mode. After the container stops
 
 ## Failure behavior
 
-If the age key is missing, the ciphertext is corrupt, the output directory is not private, or the output cannot be written with mode 0600, the decrypt step fails with `sops`' exit status and a message without a value. No plaintext file remains, the container is not started, and no stale or empty substitute is used.
+If the age key is missing, the ciphertext is corrupt, the output directory is not private, or the output cannot be written with mode 0600, the decrypt step fails with `sops`' exit status and a message without a value. No plaintext file remains, the container is not started, and no stale or empty substitute is used. A failed delivery is reported by the native tool at the step that failed, and you record the failed step and the mode (`sops-age`); the message holds no credential value, and no alternative delivery is started.
 
 ## Cleanup
 

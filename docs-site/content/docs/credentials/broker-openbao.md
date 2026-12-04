@@ -71,7 +71,7 @@ Start the broker agent or sidecar with the broker's own tooling, confirm that th
 
 ## Failure behavior
 
-Not tested by aibox. By design an outage or an expired lease must be visible (the tool fails or the file disappears); a stale plaintext copy must never replace it.
+Not tested by aibox. By design an outage or an expired lease must be visible (the tool fails or the file disappears); a stale plaintext copy must never replace it. A failed delivery is reported by the native tool at the step that failed, and you record the failed step and the mode (`broker-openbao`); the message holds no credential value, and no alternative delivery is started.
 
 ## Cleanup
 

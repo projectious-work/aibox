@@ -84,7 +84,7 @@ Do not print the value. Leak locations to expect: the host process environment, 
 
 ## Failure behavior
 
-With the variable unset on the host, the container variable is unset and the tool reports its own missing-credential error. Nothing falls back to another mode.
+With the variable unset on the host, the container variable is unset and the tool reports its own missing-credential error. Nothing falls back to another mode. A failed delivery is reported by the native tool at the step that failed, and you record the failed step and the mode (`env-var`); the message holds no credential value, and no alternative delivery is started.
 
 ## Cleanup
 

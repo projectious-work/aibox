@@ -74,7 +74,7 @@ devcontainer exec --workspace-folder <dir> env
 
 ## Failure behavior
 
-Not applicable: there is no input that can be absent. The workspace starts without any credential.
+Not applicable: there is no input that can be absent. The workspace starts without any credential. A failed delivery is reported by the native tool at the step that failed, and you record the failed step and the mode (`no-secret`); the message holds no credential value, and no alternative delivery is started.
 
 ## Cleanup
 
