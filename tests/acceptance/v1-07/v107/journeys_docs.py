@@ -248,9 +248,10 @@ def j_ct_04(t: T) -> None:
                 if not t.check(html is not None, "the built site has the recipe page"):
                     continue
                 body = html.read_text(errors="replace")
-                missing = [a for a in CONTRACT.sections if f'id="{a.replace("_", "-")}"' not in body]
+                ids = html_ids(body)
+                missing = [a for a in CONTRACT.sections if a.replace("_", "-") not in ids]
                 t.eq(missing, [], "every section anchor exists in the built page, with _ as -")
-                order = [body.find(f'id="{a.replace("_", "-")}"') for a in CONTRACT.sections]
+                order = [ids.get(a.replace("_", "-"), -1) for a in CONTRACT.sections]
                 t.check(order == sorted(order), "the anchors appear in the order of recipe.sections")
 
 
@@ -297,9 +298,26 @@ def check_snippet(t: T, mode: str, page: docs.Page, repo: Path) -> None:
                         "the snippet is byte-identical to the marked region of the example (CT-012)")
 
 
+ID_ATTR = re.compile(r"""(?is)<[a-z][a-z0-9]*\b[^>]*?\sid\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))""")
+STORE = re.compile(r"(?i)\b(persistent home|named home|home volume|home|container|image|volume)\b")
+
+
+def html_ids(body: str) -> dict[str, int]:
+    """id attribute value -> offset of its element, for quoted and unquoted (minified) HTML."""
+    out: dict[str, int] = {}
+    for m in ID_ATTR.finditer(body):
+        out.setdefault(m.group(1) or m.group(2) or m.group(3) or "", m.start())
+    return out
+
+
+def claims_empty_store(s: str) -> bool:
+    """CT-014: a sentence that names a store (home, container, image, volume) and claims it holds no secrets."""
+    return bool(NO_SECRETS_CLAIM.search(s) and STORE.search(s) and not NEGATION.search(s))
+
+
 def check_claims(t: T, prose: str) -> None:
     for s in docs.sentences(prose):
-        if NO_SECRETS_CLAIM.search(s) and not NEGATION.search(s):
+        if claims_empty_store(s):
             t.check(False, "the page claims a store holds no secrets (CT-014)", actual=s[:200])
         if REDACTION_OK.search(s) and not NEGATION.search(s):
             t.check(False, "the page says redaction makes printing a value acceptable (CT-075)", actual=s[:200])
@@ -348,5 +366,5 @@ def check_global_claims(t: T, all_text: str, pages: dict[str, docs.Page]) -> Non
         t.check("malicious-project" in all_text, "the documentation names fixtures/malicious-project as the negative example (CT-036)")
         t.eq(claims_mediation(all_text), [], "the documentation does not claim aibox policy mediates an independent native tool (CT-032)")
         for s in docs.sentences(all_text):
-            if NO_SECRETS_CLAIM.search(s) and not NEGATION.search(s):
+            if claims_empty_store(s):
                 t.check(False, "the documentation claims a store holds no secrets (CT-014)", actual=s[:200])

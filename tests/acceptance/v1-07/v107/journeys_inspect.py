@@ -52,6 +52,7 @@ def mcp_inspect(sb: LocalSandbox, env: dict, project: str, effective: bool, rid:
     """(doc, transcript) of one inspect_workspace call through `mcp serve`."""
     doc = None
     err = None
+    env = sb.env(env, stubs=True)          # the same fresh HOME and PATH as the CLI calls
     try:
         session = MCPSession([sb.aibox, "mcp", "serve", "--context", "local"], env, sb.cwd)
     except OSError as exc:

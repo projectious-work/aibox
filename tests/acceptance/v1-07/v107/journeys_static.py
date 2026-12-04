@@ -224,7 +224,7 @@ def normalise_access(text: str) -> str | None:
     s = text.lower().replace("`", "")
     if re.search(r"read[- ]?only|\bro\b|readonly", s):
         return "read_only"
-    if re.search(r"read[- ]?write|\brw\b", s):
+    if re.search(r"read[- ]?(and[- ]|/)?write|\brw\b", s):
         return "read_write"
     return None
 
