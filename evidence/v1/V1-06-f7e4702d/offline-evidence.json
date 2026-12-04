@@ -1,0 +1,86 @@
+{
+  "phase": "V1-06",
+  "verification": "offline",
+  "spec": "settings-and-logging@v1",
+  "sourceCommit": "f7e4702d8ef0978f71553f56b566a8da057c6d87",
+  "startedAt": "2026-12-04T20:34:08Z",
+  "finishedAt": "2026-12-04T20:34:11Z",
+  "actor": "claude-opus-5-5",
+  "host": {
+    "platform": "linux",
+    "arch": "arm64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068"
+  },
+  "go": {
+    "nativeTarget": "linux/arm64",
+    "binary": "aibox",
+    "static": true,
+    "binaryDigest": "sha256:e9c824314ba85bfe50513fa0b15c70a2dee6793eaf1721e65171583b513648e6",
+    "darwinArm64Binary": "aibox-darwin-arm64",
+    "darwinArm64Digest": "sha256:3e93e6186ee0f9251696555ab01234e517c6266837bbff86c8392faa6f4f9a80"
+  },
+  "demo": {
+    "command": "aibox inspect --context local --project examples/customized --effective-config --format json",
+    "userSettings": {
+      "logging": {
+        "level": "debug"
+      }
+    },
+    "result": "inspect-customized-effective.json",
+    "resultDigest": "sha256:75cc72a177fceae830a5273f4030814831f0de9f55215d8e5fb6d8197a7d6a07",
+    "outcome": "succeeded",
+    "loggingLevel": {
+      "value": "debug",
+      "layer": "user"
+    }
+  },
+  "documentation": {
+    "command": "./scripts/build-docs.sh",
+    "pages": 57,
+    "result": "passed"
+  },
+  "v0": {
+    "current": true,
+    "check": "no change under cli/ or images/ since 70a750f467cc4180224498a57da278ec335ccf12"
+  },
+  "checks": [
+    "FREEZE.sha256 and no change to spec/settings-and-logging/v1",
+    "gofmt -l",
+    "go vet ./...",
+    "go test ./...",
+    "go test -race ./...",
+    "go mod verify",
+    "static Linux build and macOS arm64 cross build",
+    "roadmap demo with --effective-config",
+    "specification and example checks",
+    "Draft 2020-12 fixtures",
+    "v1 Hugo build",
+    "git diff --check",
+    "no v0 source change"
+  ],
+  "containerAcceptance": {
+    "runner": "tests/acceptance/v1-06/run.sh",
+    "harnessUnitTests": "tests/acceptance/v1-06/unit",
+    "status": "passed",
+    "recorded": true,
+    "spec": "settings-and-logging@v1",
+    "startedAt": "2026-12-04T20:33:26Z",
+    "finishedAt": "2026-12-04T20:34:08Z",
+    "counts": {
+      "passed": 41,
+      "failed": 0,
+      "not_run": 0,
+      "total": 41
+    },
+    "summaryDigest": "sha256:1c815bb50c83d1dc4dc722379bee11a0e6f65db889c4fb3e2d95da954ff635d1"
+  },
+  "artifacts": [
+    "aibox",
+    "aibox-darwin-arm64",
+    "hugo-build.txt",
+    "inspect-customized-effective.json",
+    "inspect-customized-effective.stderr"
+  ],
+  "failed": [],
+  "skipped": []
+}
