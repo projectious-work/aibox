@@ -250,6 +250,30 @@ class W2Precheck(unittest.TestCase):
             self.assertFalse(r["ok"] or r["outsideProject"])
 
 
+class NewOneBranchA(unittest.TestCase):
+    def test_up_runs_the_built_image_and_the_unset_build_keeps_its_build_config(self):
+        import json as _json
+        up_json = _json.dumps({"outcome": "success", "containerId": "cid1"}).encode()
+        run, runner = make_run(lambda argv, env: (0, up_json) if "up" in argv else None)
+        try:
+            t = make_t(run, "J-CT-23")
+            hj.buildkit_common(t, run, "J-CT-23", "A")
+            ups = [c["argv"] for c in runner.calls if "up" in c["argv"] and "--workspace-folder" in c["argv"]]
+            builds = [c["argv"] for c in runner.calls if "build" in c["argv"] and "--workspace-folder" in c["argv"]]
+            self.assertEqual(len(ups), 1)
+            up_ws = ups[0][ups[0].index("--workspace-folder") + 1]
+            cfg = _json.loads(Path(up_ws, ".devcontainer", "devcontainer.json").read_text())
+            self.assertNotIn("build", cfg)
+            self.assertEqual(cfg["image"], run.image_tag("bka"))
+            self.assertEqual(len(builds), 2)                                  # with and without the secret
+            build_ws = {b[b.index("--workspace-folder") + 1] for b in builds}
+            self.assertNotIn(up_ws, build_ws)
+            cfg_build = _json.loads(Path(next(iter(build_ws)), ".devcontainer", "devcontainer.json").read_text())
+            self.assertIn("build", cfg_build)
+        finally:
+            run.cleanup()
+
+
 class DerivedImage(unittest.TestCase):
     def test_the_layer_is_appended_to_a_copy_only(self):
         with tempfile.TemporaryDirectory() as d:
@@ -325,6 +349,29 @@ class RunHostScript(unittest.TestCase):
         self.assertEqual(self.run_sh("macos").returncode, 2)
         res = self.run_sh("debian-13-amd64", "--output", "relative/dir")
         self.assertNotEqual(res.returncode, 0)
+
+    def test_snapshot_packages_are_pinned_with_downgrades_and_the_rest_is_recorded(self):
+        text = self.script.read_text()
+        for pin in ("docker.io=26.1.5+dfsg1-9+deb13u1", "docker-buildx=0.13.1+ds1-3", "openssh-client=1:10.0p1-7+deb13u4",
+                    "age=1.2.1-1+b5", "zstd=1.5.7+dfsg-1", "libzstd1=1.5.7+dfsg-1"):
+            self.assertIn(pin, text)
+        self.assertIn("--allow-downgrades", text)
+        self.assertIn("live-mirror (not pinned)", text)
+
+    def test_the_host_script_writes_its_own_log_and_keeps_the_terminal(self):
+        text = self.script.read_text()
+        self.assertIn("run-host.log", text)
+        self.assertIn("[ -t 0 ]", text)
+
+    def test_the_interactive_wrapper_keeps_the_terminal_and_salvages_evidence(self):
+        w = (SUITE.parent / "run-orbstack-amd64.sh").read_text()
+        self.assertLess(w.index("exec 3>&1 4>&2"), w.index('exec > >(tee -a "$log")'))
+        self.assertIn("</dev/tty >&3 2>&4", w)
+        self.assertIn("test -t 0 && test -t 1", w)                       # the preflight
+        self.assertLess(w.index("test -t 0 && test -t 1"), w.index('orb -m "$machine" sh -c "$run_cmd" </dev/tty'))
+        cleanup = w[w.index("cleanup() {"):w.index("trap cleanup EXIT")]
+        self.assertLess(cleanup.index("salvage_evidence"), cleanup.index("orb delete"))
+        self.assertIn("trap 'exit 130' INT TERM", w)
 
     def test_the_wrapper_has_an_interactive_mode(self):
         wrapper = (SUITE.parent / "run-orbstack-amd64.sh").read_text()

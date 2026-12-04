@@ -200,6 +200,9 @@ WANT = json.load(open(os.path.join(SPEC, "fixtures", "classification", "expected
 WRONG = json.load(open(os.path.join(SPEC, "fixtures", "classification", "wrong-types.json")))
 
 
+DERIVED = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "derived-cases.json")))
+
+
 def esc(k):
     return k.replace("~", "~0").replace("/", "~1")
 
@@ -210,6 +213,9 @@ def classify(doc):
         return WANT, False
     for c in WRONG:
         if json.dumps(doc, sort_keys=True) == json.dumps(c["definition"], sort_keys=True):    # 1 is not true
+            return c["expected"], False
+    for c in DERIVED:
+        if json.dumps(doc, sort_keys=True) == json.dumps(c["definition"], sort_keys=True):
             return c["expected"], False
     rest = lambda d, k: {{a: b for a, b in d.items() if a != k}}
     if isinstance(doc.get("mounts"), str) and rest(doc, "mounts") == rest(BASE, "mounts"):
@@ -293,6 +299,8 @@ sys.exit(main(sys.argv[1:]))
 
 def write_fake_aibox(path: Path) -> str:
     ref = REPO / "scripts" / "spec" / "credential_delivery_reference.py"
-    path.write_text(FAKE_AIBOX.format(python=sys.executable, ref=str(ref), leak="", repo=str(REPO)))
+    from v107.journeys_inspect import derived_cases
+    (path.parent / "derived-cases.json").write_text(json.dumps(derived_cases()))
+    path.write_text(FAKE_AIBOX.format(python=sys.executable, ref=str(ref), leak="", repo=str(REPO), suite=str(SUITE)))
     path.chmod(0o755)
     return str(path)

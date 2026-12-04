@@ -392,10 +392,47 @@ def case_dir_name(index: int) -> str:
     return f"wrong-{index:03d}"
 
 
+def unrecognized(target: str, pointer: str) -> list[dict]:
+    return [{"kind": "unrecognized", "class": "sensitive", "sourceForm": "none", "target": target,
+             "access": "not_applicable", "input": pointer}]
+
+
+def derived_cases() -> list[dict]:
+    """Cases derived from the v2 text of CT-105 and mountGrammar (not in wrong-types.json): a repeated key other
+    than volume-opt, and a comma or ${ in any string member of an object-form mount. Each is unrecognized and
+    sensitive in mounts, workspaceMount and runArgs --mount (rule 1; the target names where it sits)."""
+    strings = {
+        "repeated-consistency": "type=bind,source=${localWorkspaceFolder}/x,target=/t,consistency=a,consistency=b",
+        "repeated-bind-propagation": "type=bind,source=${localWorkspaceFolder}/x,target=/t,bind-propagation=rprivate,bind-propagation=shared",
+        "repeated-volume-subpath": "type=volume,source=v,target=/a,volume-subpath=a,volume-subpath=b",
+        "repeated-volume-driver": "type=volume,source=v,target=/a,volume-driver=local,volume-driver=local",
+    }
+    out: list[dict] = []
+    for name, value in strings.items():
+        out.append({"name": f"derived-mounts-{name}", "definition": {"mounts": [value]}, "expected": unrecognized("mounts", "/mounts/0")})
+        out.append({"name": f"derived-workspaceMount-{name}", "definition": {"workspaceMount": value},
+                    "expected": unrecognized("mounts", "/workspaceMount")})
+        out.append({"name": f"derived-runArgs-mount-{name}", "definition": {"runArgs": ["--mount", value]},
+                    "expected": unrecognized("runArgs", "/runArgs/0")})
+        out.append({"name": f"derived-runArgs-mount-equals-{name}", "definition": {"runArgs": ["--mount=" + value]},
+                    "expected": unrecognized("runArgs", "/runArgs/0")})
+    for name, member in (("readOnly-dollar-brace", "${localEnv:X}"), ("readOnly-comma", "true,src=/home/u"),
+                         ("readonly-comma", "true,src=/home/u")):
+        key = "readonly" if name.startswith("readonly") else "readOnly"
+        out.append({"name": f"derived-mounts-object-{name}",
+                    "definition": {"mounts": [{"type": "volume", "source": "v", "target": "/a", key: member}]},
+                    "expected": unrecognized("mounts", "/mounts/0")})
+    out.append({"name": "derived-mounts-object-consistency-dollar-brace",
+                "definition": {"mounts": [{"type": "volume", "source": "v", "target": "/a", "consistency": "${containerWorkspaceFolder}"}]},
+                "expected": unrecognized("mounts", "/mounts/0")})
+    return out
+
+
 def run_wrong_types(t: T, sb: LocalSandbox) -> None:
     """J-CT-06 (d): every case of wrong-types.json through inspect, each in its own workspace folder (CT-092, CT-105, CT-106)."""
     cases = wrong_type_cases()
     t.check(len(cases) >= 54, "wrong-types.json holds the 54 cases of the contract", actual=len(cases))
+    cases = cases + derived_cases()
     for i, case in enumerate(cases):
         with t.case(f"(d) wrong-types {case['name']}"):
             project = write_project(sb, case_dir_name(i), case["definition"])
