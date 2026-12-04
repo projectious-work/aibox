@@ -299,7 +299,10 @@ def check_snippet(t: T, mode: str, page: docs.Page, repo: Path) -> None:
 
 
 ID_ATTR = re.compile(r"""(?is)<[a-z][a-z0-9]*\b[^>]*?\sid\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))""")
-STORE = re.compile(r"(?i)\b(persistent home|named home|home volume|home|container|image|volume)\b")
+STORE_NOUN = r"(?:persistent home|named home|home volume|named volume|home|container|image|volume)"
+STORE_SUBJECT = re.compile(r"(?i)\b(?:the|a|an|this|that|your|its)?\s*(?:\w+\s+){0,2}?" + STORE_NOUN +
+                           r"\s+(?:\w+\s+){0,2}?(?:contains?|holds?|has|keeps?|stores?)\s+no\s+(?:secrets?|credentials?)\b")
+NOT_STORE_SUBJECT = re.compile(r"(?i)\b(?:the message|this recipe|the recipe)\b")
 
 
 def html_ids(body: str) -> dict[str, int]:
@@ -311,8 +314,14 @@ def html_ids(body: str) -> dict[str, int]:
 
 
 def claims_empty_store(s: str) -> bool:
-    """CT-014: a sentence that names a store (home, container, image, volume) and claims it holds no secrets."""
-    return bool(NO_SECRETS_CLAIM.search(s) and STORE.search(s) and not NEGATION.search(s))
+    """CT-014: a store noun (home, volume, container, image) is the subject of 'contains/holds/has no secret'.
+
+    Code spans and mode names are ignored, and so are sentences about the message or the recipe."""
+    text = re.sub(r"`[^`]*`", " ", s)
+    if NOT_STORE_SUBJECT.search(text):
+        return False
+    free = re.search(r"(?i)\b(?:secret|credential)[- ]free\s+" + STORE_NOUN + r"\b", text)
+    return bool((STORE_SUBJECT.search(text) or free) and not NEGATION.search(text))
 
 
 def check_claims(t: T, prose: str) -> None:
