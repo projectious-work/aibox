@@ -205,7 +205,9 @@ def j_ct_04(t: T) -> None:
             for variant, v in CONTRACT.interfaces["envVariants"].items():
                 if isinstance(v, dict):
                     find(t, text, re.escape(variant), f"the variant {variant} is named and marked", "CT-048")
-            manual = re.search(r"(?i)manual native workflow|is a manual", text) is not None
+            status = env_var_page_status(index_row("env-var", index), text)
+            t.check(status is not None, "the env-var page or the index states its status, qualified or manual (CT-102)")
+            manual = status != "qualified"
             if manual:
                 find(t, text, r"file-bind", "a manual env-var recipe points to file-bind", "CT-102")
                 find(t, text, r"agent-socket", "a manual env-var recipe points to agent-socket", "CT-102")
@@ -215,9 +217,9 @@ def j_ct_04(t: T) -> None:
     if "buildkit" in pages:
         with t.case("buildkit: selected branch"):
             text = pages["buildkit"].text
-            m = re.search(r"(?i)selected branch[^A-Za-z0-9]{1,12}(A|B)\b|\bbranch (A|B)\b", text)
-            t.check(m is not None, "the recipe page states the selected branch, A or B (CT-063)")
-            branch = (m.group(1) or m.group(2)).upper() if m else None
+            m = selected_branch(pages["buildkit"])
+            t.check(m is not None, "the recipe page states the selected branch, A or B, outside the review card (CT-063)")
+            branch = m
             if branch == "A":
                 find(t, text, r'build\.options', "branch A declares build.options", "CT-061")
                 find(t, text, r'"--secret",\s*"id=<SECRET_NAME>,env=<NAME>"', "branch A uses the placeholder secret option", "CT-061")
@@ -298,11 +300,39 @@ def check_snippet(t: T, mode: str, page: docs.Page, repo: Path) -> None:
                         "the snippet is byte-identical to the marked region of the example (CT-012)")
 
 
+SELECTED_BRANCH = re.compile(r"(?i)\bselected\s+branch\b[^A-Za-z0-9\n]{0,12}(?:is\s+)?(?:branch\s+)?([AB])\b")
+
+
+def index_row(mode: str, index: "docs.Page | None") -> str:
+    if index is None:
+        return ""
+    info = CONTRACT.modes[mode]
+    return next((ln for ln in index.text.splitlines() if mode in ln or info["title"].lower() in ln.lower()), "")
+
+
+def selected_branch(page: docs.Page) -> str | None:
+    """The branch the recipe states as selected: a 'selected branch' statement outside the review card.
+    The card's own '(branch A)' cell does not count (T-A)."""
+    text = "\n".join("\n".join(sec.lines) for sec in page.sections if sec.anchor != "review-card")
+    m = SELECTED_BRANCH.search(text)
+    return m.group(1).upper() if m else None
+
+
+def env_var_page_status(index_line: str, page_text: str) -> str | None:
+    """qualified or manual, from the page's status statement or the index row (T-B). None if neither says."""
+    for rx in (r"(?i)\bstatus\b[^.\n|]{0,30}?\b(qualified|manual)\b",
+               r"(?i)\b(?:is|as)\s+an?\s+(qualified|manual)\s+(?:native\s+)?(?:workflow|recipe|mode)\b"):
+        m = re.search(rx, page_text)
+        if m:
+            return m.group(1).lower()
+    m = re.search(r"(?i)\b(qualified|manual)\b", index_line or "")
+    return m.group(1).lower() if m else None
+
+
 ID_ATTR = re.compile(r"""(?is)<[a-z][a-z0-9]*\b[^>]*?\sid\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))""")
 STORE_NOUN = r"(?:persistent home|named home|home volume|named volume|home|container|image|volume)"
 STORE_SUBJECT = re.compile(r"(?i)\b(?:the|a|an|this|that|your|its)?\s*(?:\w+\s+){0,2}?" + STORE_NOUN +
                            r"\s+(?:\w+\s+){0,2}?(?:contains?|holds?|has|keeps?|stores?)\s+no\s+(?:secrets?|credentials?)\b")
-NOT_STORE_SUBJECT = re.compile(r"(?i)\b(?:the message|this recipe|the recipe)\b")
 
 
 def html_ids(body: str) -> dict[str, int]:
@@ -316,10 +346,8 @@ def html_ids(body: str) -> dict[str, int]:
 def claims_empty_store(s: str) -> bool:
     """CT-014: a store noun (home, volume, container, image) is the subject of 'contains/holds/has no secret'.
 
-    Code spans and mode names are ignored, and so are sentences about the message or the recipe."""
+    Code spans and mode names are ignored, and so are claims whose subject is the message or the recipe (they name no store)."""
     text = re.sub(r"`[^`]*`", " ", s)
-    if NOT_STORE_SUBJECT.search(text):
-        return False
     free = re.search(r"(?i)\b(?:secret|credential)[- ]free\s+" + STORE_NOUN + r"\b", text)
     return bool((STORE_SUBJECT.search(text) or free) and not NEGATION.search(text))
 

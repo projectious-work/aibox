@@ -54,7 +54,7 @@ PER_MODE_TEXT = {
                      "is copied into the container. Use a dedicated work key held with ssh-add -c, or a "
                      "destination-constrained key. A process with socket access can act as the user while connected. "
                      "No runtime socket such as docker.sock is mounted. A bind source is resolved on the daemon host."),
-    "env-var": ("Other container processes, process descendants and runtime inspection can read the value. A file or an "
+    "env-var": ("Status: manual. Other container processes, process descendants and runtime inspection can read the value. A file or an "
                 "agent is preferred where available. The aibox process --env-file and AIBOX_ENV_FILE do not inject "
                 "values into the container. inspect does not read Compose files or Feature metadata and reports them as "
                 "not_inspected. No secret literal belongs in devcontainer.json. Variants containerEnv-localEnv, "
@@ -75,7 +75,7 @@ PER_MODE_TEXT = {
                  "secret is not a runtime credential. The selected branch A is recorded in buildkit-probe.json. Use "
                  'build.options ["--secret","id=<SECRET_NAME>,env=<NAME>"] and the native devcontainer build.'),
 }
-PREREQ = {"agent-socket": "ssh-agent and ssh-add are installed; check with command -v ssh-add.",
+PREREQ = {"agent-socket": "ssh-agent and ssh-add are installed; check with `command -v ssh-add`.",
           "sops-age": "sops and age are installed; check with command -v sops age.",
           "buildkit": "BuildKit (buildx) is available; check with docker buildx version."}
 VIS = {"file-bind": "Any process of the container user that can read the target.",

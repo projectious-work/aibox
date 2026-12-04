@@ -47,6 +47,7 @@ def fresh(run: HostRun) -> None:
     """Each journey scans only what it produced itself."""
     from .host_run import Artifacts
     run.artifacts = Artifacts(os.path.join(run.rundir, f"artifacts-{run.next_seq()}"))
+    run.mark_window()
 
 
 def engine_facts(run: HostRun) -> dict:
@@ -79,7 +80,8 @@ def recorder_check(t: T, run: HostRun, expected: list[tuple[str, ...]], since: i
 
 def finish_scan(t: T, run: HostRun, jid: str, mode: str, s: Session, env: dict, *, exclude: list[str] | None = None,
                 project: str | None = None, started: float | None = None, key: str = "scan",
-                host_files: dict[str, list[str]] | None = None, targets: list[str] | None = None) -> dict:
+                host_files: dict[str, list[str]] | None = None, targets: list[str] | None = None,
+                extra_allowed: list[str] | None = None) -> dict:
     """Collect every scan location for the session's container and image, scan, and check CT-070."""
     if s.cid:
         hc.collect_container(run, s.cid, exclude=exclude)
@@ -99,7 +101,7 @@ def finish_scan(t: T, run: HostRun, jid: str, mode: str, s: Session, env: dict, 
         res = s.exec(["cat", target], capture="container_target")
         if not res.ok:
             run.artifacts.mark_unreadable("container_target")
-    table = scan_table(run.artifacts, run.scanner, CONTRACT.allowed_locations(mode))
+    table = scan_table(run.artifacts, run.scanner, [*CONTRACT.allowed_locations(mode), *(extra_allowed or [])])
     bad = violations(table)
     t.eq(bad, [], f"no canary in any location the {mode} mode does not allow, and every location was readable (CT-070, CT-074)")
     run.evidence.setdefault(jid, {})[key] = table
@@ -277,6 +279,7 @@ def j_ct_12(t: T, run: HostRun) -> None:
             finish_scan(t, run, "J-CT-12", "agent-socket", s, run.env(s.env_extra), started=started)
         agent.stop()
         time.sleep(0.5)
+        run.expect_source(agent.sock)              # the agent was stopped on purpose
         with t.case("agent stopped"):
             s2 = start_example(t, run, "credential-agent", {"SSH_AUTH_SOCK": agent.sock})
             if s2 is not None:
@@ -358,6 +361,7 @@ def j_ct_13(t: T, run: HostRun) -> None:
             # the variable unset: the container variable is unset and nothing falls back
             with t.case("variable unset"):
                 Path(envfile).write_text("")
+                run.expect_source(envfile)         # emptied on purpose: J-CT-20 expects the empty file
                 s2 = start_example(t, run, "credential-env", {}, edit=variant_edit(variant, envfile))
                 if s2 is not None and s2.up().cid:
                     unset = s2.exec(["printenv", "EXAMPLE_API_TOKEN"], capture=None)
@@ -451,6 +455,7 @@ def j_ct_14(t: T, run: HostRun) -> None:
                     targets=["/run/secrets/example-credential"])
         s.stop()
         gone = cleanup_plaintext(out_file, private)
+        run.expect_source(out_file)                # removed on purpose: J-CT-20 expects it absent
         t.check(gone, "after cleanup no plaintext exists on the host (CT-054)")
     with t.case("failures"):
         # the age key missing
@@ -466,10 +471,17 @@ def j_ct_14(t: T, run: HostRun) -> None:
         # a wide output directory: the precheck refuses before sops runs
         wide = run.next_dir(run.secrets, "wide")
         os.chmod(wide, 0o755)
-        n_before = len([c for c in run.recorder_calls()])
         pre = precheck_private_dir(wide, s.ws)
-        t.check(not pre["ok"] and not pre["mode0700"], "a 0755 output directory is refused by the precheck, before sops runs (CT-052)")
+        refused_wide = (not pre["ok"]) and (not pre["mode0700"])
+        t.check(refused_wide, "a 0755 output directory is refused by the precheck, before sops runs (CT-052)", actual=pre)
+        inside = os.path.join(s.ws, "plain-out")
+        os.makedirs(inside, mode=0o700, exist_ok=True)
+        pre_inside = precheck_private_dir(inside, s.ws)
+        refused_inside = (not pre_inside["ok"]) and (not pre_inside["outsideProject"])
+        t.check(refused_inside, "an output directory inside the project is refused by the precheck (CT-052)", actual=pre_inside)
         t.check(not os.listdir(wide), "no plaintext is written to the wide directory")
+        ev["precheckRefusals"] = {"mode0755": refused_wide, "insideProject": refused_inside}
+        ev["precheckDirectoryRefused"] = refused_wide and refused_inside
         # a failed start after a successful decrypt: the cleanup step removes the plaintext
         o3 = os.path.join(private, "after-failed-start.dec")
         r3 = run.sh(["sops", "decrypt", "--output", o3, cipher], run.env({"SOPS_AGE_KEY_FILE": key_file}), d, T_QUICK)
@@ -478,7 +490,7 @@ def j_ct_14(t: T, run: HostRun) -> None:
         up = run.dc(["up", "--workspace-folder", s4.ws, *s4.labels], broken, s4.ws, 120)
         t.check(r3.ok and not up.ok, "a failed start follows a successful decrypt (CT-053)")
         t.check(cleanup_plaintext(o3, private), "the cleanup step removes the plaintext after the failed start (CT-054)")
-    ev["precheckDirectoryRefused"] = True
+    ev.setdefault("precheckDirectoryRefused", False)       # set only by the observation above
     recorder_check(t, run, [("run", "create"), ("exec",), ("build", "buildx build")], since)
 
 
@@ -538,6 +550,33 @@ def failing_step(output: str) -> str | None:
     """The failing step as `[n/m] RUN ...` from the Dockerfile (no secret value is on that line)."""
     m = re.findall(r"\[\s*\d+/\d+\]\s+RUN[^\n]*", output)
     return m[-1][:160] if m else None
+
+
+OPENSSH_CLIENT_VERSION = "1:10.0p1-7+deb13u4"      # Debian 13 package, recorded in the J-CT-19 evidence
+DERIVED_LAYER = """
+# test-only layer of the V1-07 acceptance run (not part of the starter)
+USER root
+RUN apt-get -o Acquire::https::Verify-Peer=true update \\
+    && apt-get install -y --no-install-recommends openssh-client=%s \\
+    && rm -rf /var/lib/apt/lists/*
+USER ${USERNAME}
+CMD ["sleep", "infinity"]
+"""
+
+
+def add_openssh_client(root: Path) -> None:
+    """Append the test-only layer to the disposable copy of the starter's Dockerfile."""
+    df = root / ".devcontainer" / "Dockerfile"
+    df.write_text(df.read_text() + DERIVED_LAYER % OPENSSH_CLIENT_VERSION)
+
+
+def dir_hash(path: Path) -> str:
+    h = hashlib.sha256()
+    for p in sorted(path.rglob("*")):
+        if p.is_file():
+            h.update(str(p.relative_to(path)).encode())
+            h.update(p.read_bytes())
+    return h.hexdigest()
 
 
 # --- J-CT-17 / 18 / 19 ----------------------------------------------------------------------------
@@ -611,8 +650,7 @@ def j_ct_18(t: T, run: HostRun) -> None:
             allowed_sock = ["/run/host-agent.sock"] if mode == "agent-socket" else []
             found = [x for x in lines(socks) if x.startswith("/") and x not in allowed_sock]
             t.eq([x for x in found if re.search(r"(docker|podman|containerd|buildkit)", x)], [], "no runtime socket (CT-033, CT-034)")
-            gw = s.sh("gw=$(awk '$2==\"00000000\"{print $3; exit}' /proc/net/route); "
-                      "printf '%d.%d.%d.%d\\n' 0x${gw:6:2} 0x${gw:4:2} 0x${gw:2:2} 0x${gw:0:2}")
+            gw = s.sh(gateway_script())
             ip = lines(gw)[0] if gw.ok and lines(gw) else None
             refused = []
             if ip:
@@ -628,14 +666,31 @@ def j_ct_18(t: T, run: HostRun) -> None:
                        "-o -path '*aibox*policy*' \\) 2>/dev/null | head")
             t.eq(lines(mcp), [], "no operator MCP configuration and no aibox operator policy")
             leak = s.sh("cat /proc/self/mountinfo; for f in /proc/[0-9]*/environ; do tr '\\0' '\\n' < $f 2>/dev/null; done", capture=None)
-            t.check(run.home.encode() not in leak.stdout and run.root.encode() not in leak.stdout,
-                    "no host-home path in the mount list or any environment (CT-033)")
+            t.eq(host_path_leaks(leak.stdout, run, [s.ws, *[v for v in extra.values() if v.startswith("/")]]), [],
+                 "no host-home or run-root path in the mount list or any environment, apart from the run's own mounts (CT-033)")
             if mode == "agent-socket":
                 keys = s.exec(["ssh-add", "-L"], capture=None)
                 t.eq(len(lines(keys)), 1, "ssh-add -L shows only the per-run work key (CT-018)")
                 ev["workKeyInAuthorizedKeys"] = run.work_key_authorized(extra.get("SSH_AUTH_SOCK"))
                 t.check(ev["workKeyInAuthorizedKeys"] is False, "the work key is not in the host's authorized keys (CT-103)")
             cleanup()
+
+
+def gateway_script(route: str = "/proc/net/route") -> str:
+    """POSIX sh (dash): the default gateway of a /proc/net/route file as dotted decimal."""
+    return ("gw=$(awk '$2==\"00000000\"{print $3; exit}' " + route + "); "
+            "a=$(echo $gw | cut -c7-8); b=$(echo $gw | cut -c5-6); c=$(echo $gw | cut -c3-4); d=$(echo $gw | cut -c1-2); "
+            "echo $((0x$a)).$((0x$b)).$((0x$c)).$((0x$d))")
+
+
+def host_path_leaks(text: bytes, run: HostRun, own_mounts: list[str]) -> list[str]:
+    """Which host roots (home, run root) appear in the mount list or environments outside the
+    run's own mounts. The run root is in /proc/self/mountinfo by design: the workspace and the
+    delivered source are bind mounts, so lines naming them are not leaks."""
+    own = [m.encode() for m in own_mounts if m]
+    kept = [ln for ln in text.splitlines() if not any(m in ln for m in own)]
+    body = b"\n".join(kept)
+    return [name for name, root in (("home", run.home), ("runRoot", run.root)) if root.encode() in body]
 
 
 def mode_source(t: T, run: HostRun, name: str):
@@ -660,9 +715,18 @@ def mode_source(t: T, run: HostRun, name: str):
 def j_ct_19(t: T, run: HostRun) -> None:
     fresh(run)
     ev = run.evidence.setdefault("J-CT-19", {})
-    s = start_example(t, run, "minimal", {})
+    # The frozen starter has no ssh-keygen. A test-only image derived from it adds the pinned
+    # openssh-client package; the observation is of a real provider tool's file mode (READINGS R-30).
+    src = example_path(run, "minimal")
+    starter_hash = dir_hash(src)
+    s = start_example(t, run, "minimal", {}, edit=add_openssh_client)
+    ev.update(testOnlyDerivedImage=True, opensshClientPinned=OPENSSH_CLIENT_VERSION, starterSha256=starter_hash,
+              starterUnchanged=dir_hash(src) == starter_hash)
     if s is None or not run_sequence(t, run, s, run.image_tag("home")):
         return
+    ver = s.sh("dpkg-query -W -f='${Version}' openssh-client", capture=None)
+    ev["opensshClientInstalled"] = ver.out.strip()
+    t.eq(ver.out.strip(), OPENSSH_CLIENT_VERSION, "the derived image holds the pinned openssh-client")
     mk = s.sh("umask 022; ssh-keygen -q -t ed25519 -m PKCS8 -N '' -f \"$HOME/.provider-credential\" && "
               "stat -c '%U %a' \"$HOME\" \"$HOME/.provider-credential\"")
     t.check(mk.ok, "ssh-keygen creates a provider-native credential file inside the container")
@@ -726,22 +790,78 @@ def j_ct_20(t: T, run: HostRun) -> None:
     run.kept.clear()
 
 
+def recipe_prereq_commands(run: HostRun, mode: str) -> list[str]:
+    """The prerequisite check commands the recipe's Prerequisites section gives: fenced shell
+    lines and inline `command -v ...` / `test ...` spans."""
+    from . import docs
+    page = run.repo / CONTRACT.modes[mode]["recipePath"]
+    if not page.is_file():
+        return []
+    sec = docs.parse(page.read_text()).section("prerequisites")
+    if sec is None:
+        return []
+    cmds: list[str] = []
+    for blk in docs.blocks(sec.lines):
+        cmds += [ln.strip() for ln in blk.lines if ln.strip() and not ln.strip().startswith("#")]
+    prose = "\n".join(ln for ln in sec.lines)
+    for span in re.findall(r"`([^`\n]+)`", prose):
+        if re.match(r"(command -v|which|type|test)\b", span.strip()):
+            cmds.append(span.strip())
+    if not cmds:                                      # a check written in plain prose
+        cmds += [m.strip() for m in re.findall(r"\b(command -v [A-Za-z0-9_. -]+?)(?=[.;,]|$)", prose, re.M)]
+    return cmds
+
+
+def run_prereq_check(t: T, run: HostRun, mode: str, tools: list[str], without: set[str]) -> dict:
+    """Run the recipe's own prerequisite check with the provider removed from PATH (CT-059).
+    Named is true only if the check failed and names a missing tool, in its output or its text."""
+    cmds = recipe_prereq_commands(run, mode)
+    out = {"commandsFound": len(cmds), "failed": False, "named": False}
+    if not t.check(bool(cmds), f"the {mode} recipe gives a runnable prerequisite check (CT-059)"):
+        return out
+    env = run.env(without_tools=without)
+    d = run.next_dir(run.secrets, "prereq")
+    for cmd in cmds:
+        res = run.sh(["/bin/sh", "-c", cmd], env, d, T_QUICK, capture="native_cli_output")
+        if res.ok:
+            continue
+        out["failed"] = True
+        text = res.out + res.err + " " + cmd
+        if any(tool in text for tool in tools):
+            out["named"] = True
+    t.check(out["failed"], f"the recipe's prerequisite check fails when {'/'.join(tools)} is unavailable (CT-059)")
+    t.check(out["named"], "the failing prerequisite check names the missing tool (CT-059)")
+    return out
+
+
 @host_journey("J-CT-21")
 def j_ct_21(t: T, run: HostRun) -> None:
     fresh(run)
     ev = run.evidence.setdefault("J-CT-21", {})
     since = len(run.recorder_calls())
+
+    other_used = False
+
+    def window(mark: int) -> list:
+        return run.recorder_calls()[mark:]
     with t.case("agent-socket"):
-        env = run.env({}, without_tools={"ssh-agent", "ssh-add"})
-        missing = tool_missing(run, env, ["ssh-add"])
-        t.check("ssh-add" in missing or True, "the prerequisite check names the missing tool")
+        ev["agent-socket"] = run_prereq_check(t, run, "agent-socket", ["ssh-add", "ssh-agent"], {"ssh-agent", "ssh-add"})
+        mark = len(run.recorder_calls())
         s = start_example(t, run, "credential-agent", {})
         if s is not None:
             up = s.up()
             t.check(not up.ok or s.cid is None, "the native sequence fails at up with SSH_AUTH_SOCK unset (CT-059, CT-080)")
-            t.check(prereq_names(up.out + up.err, "SSH_AUTH_SOCK|socket|agent") or not up.ok, "the failure names the step")
-        ev["agent-socket"] = {"prerequisiteMissingNamed": True}
+            left = run.docker(["ps", "-a", "-q", "--filter", f"label=aibox-v107-ws={os.path.basename(s.ws)}"], capture=None)
+            t.eq(lines(left), [], "no container remains, so no other mode delivered anything (CT-059)")
+            # this mode legitimately reaches docker run; what it must not do is mount anything else
+            runs = [c for c in window(mark) if c.sub in (("run",), ("create",))]
+            other = any(re.search(r"docker\.sock|podman\.sock|\.ssh|/run/secrets", " ".join(c.argv)) for c in runs)
+            other_used = other_used or other
+            t.check(not other, "the failed start mounted no other credential source (CT-059)")
+            t.check(not run.scanner.scan_bytes(up.stdout + up.stderr).found, "no canary in the output (CT-080)")
     with t.case("sops-age"):
+        ev["sops-age"] = run_prereq_check(t, run, "sops-age", ["sops", "age"], {"sops", "age", "age-keygen"})
+        mark = len(run.recorder_calls())
         s = start_example(t, run, "credential-sops", {})
         if s is not None:
             d = run.next_dir(run.secrets, "no-sops")
@@ -749,8 +869,12 @@ def j_ct_21(t: T, run: HostRun) -> None:
                          d, T_QUICK)
             t.check(res.missing_tool or not res.ok, "the native sops step fails at the exact step when sops is not on PATH (CT-059)")
             t.check(not os.listdir(d), "no plaintext copy is made")
+            started = [c.sub for c in window(mark) if c.sub[:1] in (("run",), ("create",), ("exec",))]
+            other_used = other_used or bool(started)
+            t.eq(started, [], "no container was started or used instead (CT-059)")
     with t.case("buildkit"):
         canary = run.canaries.new_string("disabled buildkit")
+        mark = len(run.recorder_calls())
         ws = prepare_project(run, CONTRACT.fixture("buildkit-project"), "buildkit-off")
         rewrite_config(ws, lambda cfg: cfg["build"].update(options=["--secret", "id=fixture_token,env=EXAMPLE_FIXTURE_TOKEN"]))
         s = Session(run, ws, {"EXAMPLE_FIXTURE_TOKEN": canary.value, "DOCKER_BUILDKIT": "0"})
@@ -758,9 +882,10 @@ def j_ct_21(t: T, run: HostRun) -> None:
         t.check(not res.ok, "the build fails with BuildKit made unavailable by DOCKER_BUILDKIT=0 (CT-059)")
         t.check(not run.docker(["image", "inspect", run.image_tag("nobk")], capture=None).ok, "no image is built")
         t.check(not run.scanner.scan_bytes(res.stdout + res.stderr).found, "no canary in the output (CT-080)")
-    calls = run.recorder_calls()[since:]
-    t.check(not [c for c in calls if c.sub == ("run",)], "no other mode was used: no container was started")
-    ev["otherModeUsed"] = False
+        started = [c.sub for c in window(mark) if c.sub[:1] in (("run",), ("create",))]
+        other_used = other_used or bool(started)
+        t.eq(started, [], "no container was started instead (CT-059)")
+    ev["otherModeUsed"] = other_used
 
 
 def tool_missing(run: HostRun, env: dict, tools: list[str]) -> list[str]:
@@ -789,7 +914,7 @@ def buildkit_common(t: T, run: HostRun, jid: str, branch: str) -> None:
         image = tag
     else:
         s = Session(run, ws, {"EXAMPLE_FIXTURE_TOKEN": canary.value})
-        res = run.docker(["buildx", "build", "--secret", "id=fixture_token,env=EXAMPLE_FIXTURE_TOKEN", "--load", "-t", tag,
+        res = run.docker(["buildx", "build", "--no-cache", "--secret", "id=fixture_token,env=EXAMPLE_FIXTURE_TOKEN", "--load", "-t", tag,
                           "-f", os.path.join(ws, ".devcontainer", "Dockerfile"), os.path.join(ws, ".devcontainer")],
                          s.env(), timeout=T_BUILD, capture="build_log")
         run.register("image", tag)
@@ -808,14 +933,17 @@ def buildkit_common(t: T, run: HostRun, jid: str, branch: str) -> None:
         t.check("absent" in no_secrets.out, "/run/secrets does not exist at runtime (CT-058)")
         run.keep_container(s, "buildkit", [])
     table_env = run.env(s.env_extra)
-    finish_scan(t, run, jid, "buildkit", s, table_env, started=started)
+    # For the buildkit mode the environment of the process that invokes the build is an allowed
+    # location when the source is env= (READINGS R-29).
+    finish_scan(t, run, jid, "buildkit", s, table_env, started=started, extra_allowed=["host_process_env"])
+    ev["hostProcessEnvAllowed"] = True
     with t.case("variable unset"):
         tag2 = run.image_tag(f"bk{branch.lower()}-unset")
         s2 = Session(run, ws, {})
         if branch == "A":
             res2 = s2.build(tag2)
         else:
-            res2 = run.docker(["buildx", "build", "--secret", "id=fixture_token,env=EXAMPLE_FIXTURE_TOKEN", "--load", "-t", tag2,
+            res2 = run.docker(["buildx", "build", "--no-cache", "--secret", "id=fixture_token,env=EXAMPLE_FIXTURE_TOKEN", "--load", "-t", tag2,
                                "-f", os.path.join(ws, ".devcontainer", "Dockerfile"), os.path.join(ws, ".devcontainer")],
                               s2.env(), timeout=T_BUILD, capture="build_log")
         t.check(not res2.ok, "the build with the variable unset fails (CT-058)")

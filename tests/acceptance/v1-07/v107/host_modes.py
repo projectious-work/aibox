@@ -86,14 +86,14 @@ class Session:
         return self.run.dc(["read-configuration", "--workspace-folder", self.ws], self.env(), self.ws, T_DOCKER)
 
     def build(self, tag: str) -> CmdResult:
-        res = self.run.dc(["build", "--workspace-folder", self.ws, "--image-name", tag], self.env(), self.ws, T_BUILD,
+        res = self.run.dc(["build", "--workspace-folder", self.ws, "--no-cache", "--image-name", tag], self.env(), self.ws, T_BUILD,
                           capture="build_log")
         self.run.register("image", tag)
         self.image = tag
         return res
 
     def up(self) -> CmdResult:
-        res = self.run.dc(["up", "--workspace-folder", self.ws, *self.labels], self.env(), self.ws, T_UP)
+        res = self.run.dc(["up", "--workspace-folder", self.ws, "--build-no-cache", *self.labels], self.env(), self.ws, T_UP)
         obj = parse_up_output(res.out)
         if obj and obj.get("outcome") == "success" and obj.get("containerId"):
             self.cid = obj["containerId"]
@@ -155,12 +155,17 @@ def file_state(path: str) -> dict | None:
     """Content hash, mode, owner and group of a file; None when it does not exist."""
     import hashlib
     try:
-        st = os.stat(path)
+        st = os.lstat(path)
     except FileNotFoundError:
         return None
+    state = {"mode": stat.S_IMODE(st.st_mode), "uid": st.st_uid, "gid": st.st_gid}
+    if stat.S_ISSOCK(st.st_mode):
+        return {"kind": "socket", **state}          # a socket is stat-ed, never opened (H-1)
+    if not stat.S_ISREG(st.st_mode):
+        return {"kind": "other", **state}
     with open(path, "rb") as fh:
         digest = hashlib.sha256(fh.read()).hexdigest()
-    return {"sha256": digest, "mode": stat.S_IMODE(st.st_mode), "uid": st.st_uid, "gid": st.st_gid}
+    return {"kind": "file", "sha256": digest, **state}
 
 
 @dataclass
