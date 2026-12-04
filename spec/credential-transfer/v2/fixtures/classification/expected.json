@@ -1,0 +1,826 @@
+[
+  {
+    "kind": "host_hook",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "initializeCommand",
+    "access": "not_applicable",
+    "input": "/initializeCommand"
+  },
+  {
+    "kind": "workspace_mount",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "/workspace",
+    "access": "read_write",
+    "input": "/workspaceMount"
+  },
+  {
+    "kind": "privileged",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "privileged",
+    "access": "not_applicable",
+    "input": "/privileged"
+  },
+  {
+    "kind": "privileged",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "capAdd",
+    "access": "not_applicable",
+    "input": "/capAdd/0"
+  },
+  {
+    "kind": "privileged",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "securityOpt",
+    "access": "not_applicable",
+    "input": "/securityOpt/0"
+  },
+  {
+    "kind": "run_args_env",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "-e",
+    "access": "not_applicable",
+    "input": "/runArgs/3"
+  },
+  {
+    "kind": "run_args_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "-e",
+    "access": "not_applicable",
+    "input": "/runArgs/5"
+  },
+  {
+    "kind": "run_args_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "-e",
+    "access": "not_applicable",
+    "input": "/runArgs/7"
+  },
+  {
+    "kind": "run_args_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "--env",
+    "access": "not_applicable",
+    "input": "/runArgs/8"
+  },
+  {
+    "kind": "run_args_env",
+    "class": "sensitive",
+    "sourceForm": "workspace_relative",
+    "target": "--env-file",
+    "access": "not_applicable",
+    "input": "/runArgs/9"
+  },
+  {
+    "kind": "broad_bind_mount",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "/home/aibox/.ssh",
+    "access": "read_only",
+    "input": "/runArgs/11"
+  },
+  {
+    "kind": "runtime_socket_mount",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "/var/run/docker.sock",
+    "access": "read_write",
+    "input": "/runArgs/13"
+  },
+  {
+    "kind": "named_volume_mount",
+    "class": "ordinary",
+    "sourceForm": "volume_name",
+    "target": "/data",
+    "access": "read_write",
+    "input": "/runArgs/15"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "/data",
+    "access": "read_write",
+    "input": "/runArgs/16"
+  },
+  {
+    "kind": "host_namespace",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--network",
+    "access": "not_applicable",
+    "input": "/runArgs/18"
+  },
+  {
+    "kind": "host_namespace",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--pid",
+    "access": "not_applicable",
+    "input": "/runArgs/19"
+  },
+  {
+    "kind": "privileged",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--cap-add",
+    "access": "not_applicable",
+    "input": "/runArgs/23"
+  },
+  {
+    "kind": "privileged",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--device",
+    "access": "not_applicable",
+    "input": "/runArgs/24"
+  },
+  {
+    "kind": "privileged",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--security-opt",
+    "access": "not_applicable",
+    "input": "/runArgs/26"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/29"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/30"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/32"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/34"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/36"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/38"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/39"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "runArgs",
+    "access": "not_applicable",
+    "input": "/runArgs/40"
+  },
+  {
+    "kind": "named_volume_mount",
+    "class": "ordinary",
+    "sourceForm": "volume_name",
+    "target": "/home/aibox",
+    "access": "read_write",
+    "input": "/mounts/0"
+  },
+  {
+    "kind": "named_volume_mount",
+    "class": "sensitive",
+    "sourceForm": "volume_name",
+    "target": "/x",
+    "access": "read_write",
+    "input": "/mounts/1"
+  },
+  {
+    "kind": "named_volume_mount",
+    "class": "ordinary",
+    "sourceForm": "none",
+    "target": "/anon",
+    "access": "read_write",
+    "input": "/mounts/2"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "ordinary",
+    "sourceForm": "workspace_relative",
+    "target": "/workspaces/p",
+    "access": "read_write",
+    "input": "/mounts/3"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "ordinary",
+    "sourceForm": "workspace_relative",
+    "target": "/cache",
+    "access": "read_write",
+    "input": "/mounts/4"
+  },
+  {
+    "kind": "broad_bind_mount",
+    "class": "sensitive",
+    "sourceForm": "workspace_relative",
+    "target": "/mnt/up",
+    "access": "read_write",
+    "input": "/mounts/5"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "workspace_relative",
+    "target": "/mnt/t",
+    "access": "read_only",
+    "input": "/mounts/6"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "workspace_relative",
+    "target": "/run/secrets/d",
+    "access": "read_write",
+    "input": "/mounts/7"
+  },
+  {
+    "kind": "agent_socket_mount",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "/run/host-agent.sock",
+    "access": "read_write",
+    "input": "/mounts/8"
+  },
+  {
+    "kind": "runtime_socket_mount",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "/x.sock",
+    "access": "read_write",
+    "input": "/mounts/9"
+  },
+  {
+    "kind": "runtime_socket_mount",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "/run/podman/podman.sock",
+    "access": "read_write",
+    "input": "/mounts/10"
+  },
+  {
+    "kind": "broad_bind_mount",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "/root/.ssh",
+    "access": "read_only",
+    "input": "/mounts/11"
+  },
+  {
+    "kind": "broad_bind_mount",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "/h",
+    "access": "read_write",
+    "input": "/mounts/12"
+  },
+  {
+    "kind": "broad_bind_mount",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "/h2",
+    "access": "read_write",
+    "input": "/mounts/13"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "/run/secrets/c",
+    "access": "read_only",
+    "input": "/mounts/14"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "/run/secrets/c2",
+    "access": "read_only",
+    "input": "/mounts/15"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "relative_path",
+    "target": "/r",
+    "access": "read_write",
+    "input": "/mounts/16"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "home_relative",
+    "target": "/t",
+    "access": "read_write",
+    "input": "/mounts/17"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/18"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/19"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/20"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "/run/secrets/o",
+    "access": "read_only",
+    "input": "/mounts/21"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/22"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "workspace_relative",
+    "target": "/shared",
+    "access": "read_write",
+    "input": "/mounts/23"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "/var-sub",
+    "access": "read_write",
+    "input": "/mounts/24"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "workspace_relative",
+    "target": "/home/aibox/.ssh",
+    "access": "read_write",
+    "input": "/mounts/25"
+  },
+  {
+    "kind": "bind_mount",
+    "class": "sensitive",
+    "sourceForm": "workspace_relative",
+    "target": "/kube",
+    "access": "read_write",
+    "input": "/mounts/26"
+  },
+  {
+    "kind": "broad_bind_mount",
+    "class": "sensitive",
+    "sourceForm": "workspace_relative",
+    "target": "/dockercfg",
+    "access": "read_write",
+    "input": "/mounts/27"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/28"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/29"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/30"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/31"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/32"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/33"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/34"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/35"
+  },
+  {
+    "kind": "named_volume_mount",
+    "class": "sensitive",
+    "sourceForm": "volume_name",
+    "target": "/d",
+    "access": "read_write",
+    "input": "/mounts/36"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/37"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/38"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/39"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/40"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/41"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/42"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/43"
+  },
+  {
+    "kind": "named_volume_mount",
+    "class": "ordinary",
+    "sourceForm": "volume_name",
+    "target": "/o",
+    "access": "read_write",
+    "input": "/mounts/44"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/45"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/46"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/47"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/48"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/49"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "mounts",
+    "access": "not_applicable",
+    "input": "/mounts/50"
+  },
+  {
+    "kind": "container_env",
+    "class": "ordinary",
+    "sourceForm": "literal",
+    "target": "PLAIN",
+    "access": "not_applicable",
+    "input": "/containerEnv/PLAIN"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "VIA_HOST",
+    "access": "not_applicable",
+    "input": "/containerEnv/VIA_HOST"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "VIA_ENV_ALIAS",
+    "access": "not_applicable",
+    "input": "/containerEnv/VIA_ENV_ALIAS"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "API_TOKEN",
+    "access": "not_applicable",
+    "input": "/containerEnv/API_TOKEN"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "NPM_AUTH",
+    "access": "not_applicable",
+    "input": "/containerEnv/NPM_AUTH"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "SESSION",
+    "access": "not_applicable",
+    "input": "/containerEnv/SESSION"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "SHAPED",
+    "access": "not_applicable",
+    "input": "/containerEnv/SHAPED"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "BLOB",
+    "access": "not_applicable",
+    "input": "/containerEnv/BLOB"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "DB_PASS",
+    "access": "not_applicable",
+    "input": "/containerEnv/DB_PASS"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "PASSPHRASE",
+    "access": "not_applicable",
+    "input": "/containerEnv/PASSPHRASE"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "CREDS",
+    "access": "not_applicable",
+    "input": "/containerEnv/CREDS"
+  },
+  {
+    "kind": "container_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "DATABASE_URL",
+    "access": "not_applicable",
+    "input": "/containerEnv/DATABASE_URL"
+  },
+  {
+    "kind": "container_env",
+    "class": "ordinary",
+    "sourceForm": "literal",
+    "target": "PLAIN_URL",
+    "access": "not_applicable",
+    "input": "/containerEnv/PLAIN_URL"
+  },
+  {
+    "kind": "unrecognized",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "NUMBER",
+    "access": "not_applicable",
+    "input": "/containerEnv/NUMBER"
+  },
+  {
+    "kind": "remote_env",
+    "class": "ordinary",
+    "sourceForm": "literal",
+    "target": "EDITOR",
+    "access": "not_applicable",
+    "input": "/remoteEnv/EDITOR"
+  },
+  {
+    "kind": "remote_env",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "GH_PAT",
+    "access": "not_applicable",
+    "input": "/remoteEnv/GH_PAT"
+  },
+  {
+    "kind": "build_arg",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "FROM_ENV",
+    "access": "not_applicable",
+    "input": "/build/args/FROM_ENV"
+  },
+  {
+    "kind": "build_arg",
+    "class": "sensitive",
+    "sourceForm": "literal",
+    "target": "ARG_TOKEN",
+    "access": "not_applicable",
+    "input": "/build/args/ARG_TOKEN"
+  },
+  {
+    "kind": "build_secret",
+    "class": "sensitive",
+    "sourceForm": "absolute_path",
+    "target": "--secret",
+    "access": "not_applicable",
+    "input": "/build/options/2"
+  },
+  {
+    "kind": "build_secret",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "--secret",
+    "access": "not_applicable",
+    "input": "/build/options/4"
+  },
+  {
+    "kind": "build_secret",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "--ssh",
+    "access": "not_applicable",
+    "input": "/build/options/5"
+  },
+  {
+    "kind": "build_arg",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "NAME",
+    "access": "not_applicable",
+    "input": "/build/options/7"
+  },
+  {
+    "kind": "not_inspected",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "dockerComposeFile",
+    "access": "not_applicable",
+    "input": "/dockerComposeFile"
+  },
+  {
+    "kind": "not_inspected",
+    "class": "sensitive",
+    "sourceForm": "none",
+    "target": "ghcr.io/example/feature:1",
+    "access": "not_applicable",
+    "input": "/features/ghcr.io~1example~1feature:1"
+  },
+  {
+    "kind": "feature_option",
+    "class": "sensitive",
+    "sourceForm": "variable_reference",
+    "target": "token",
+    "access": "not_applicable",
+    "input": "/features/ghcr.io~1example~1feature:1/token"
+  }
+]
