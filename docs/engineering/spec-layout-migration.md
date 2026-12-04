@@ -19,6 +19,9 @@ the commands and paths of the run it records.
 | `spec/v1/feature-catalog.schema.json` | `spec/tool-catalog/v1/schemas/feature-catalog.schema.json` | Contract: `tool-catalog@v1` |
 | `spec/v1/fixtures/v1-05-*` | `spec/tool-catalog/v1/fixtures/v1-05-*` | Contract: `tool-catalog@v1` |
 | `spec/v1/customization.schema.json` | `spec/workspace-customization/v1/schemas/customization.schema.json` | Contract: `workspace-customization@v1` |
+| `spec/v1/operation-request.schema.json`, `operation-result.schema.json`, `operation-record.schema.json`, `operator-policy.schema.json` | `spec/operation-core/v1/schemas/` (same file names) | Contract: `operation-core@v1` |
+| `spec/v1/log-event.schema.json`, `spec/v1/process-settings.schema.json` | `spec/settings-and-logging/v1/schemas/` (same file names; copies already frozen there) | Contract: `settings-and-logging@v1` |
+| `spec/v1/fixtures/baseline/v0.35.0.json` | `evidence/v1/fixtures/baseline/v0.35.0.json` | Evidence: V1-01 baseline |
 
 Paths in `roadmap.yaml` are relative to the repository root. The validators in
 `scripts/spec/` read every location from `scripts/spec/paths.mjs` and
@@ -40,13 +43,29 @@ draft that the owner freezes:
 - `native-starters@v1` (V1-04): no contract file; it cites
   `workspace-customization@v1`.
 - `operation-core@v1` (V1-03): the operation request, result, record and
-  operator-policy schemas; it waits for V1-06, which changes the result
-  schema.
+  operator-policy schemas. It is the base contract. `settings-and-logging@v1`
+  then `credential-transfer@v1` replace its result schema for `inspect`; the
+  precedence is stated in the `overview.md` of `operation-core@v1`. Each
+  schema's `$id` and the `$ref` of the record schema to the result schema name
+  the new path, so those files differ from the former ones in those lines only.
+  The generator `scripts/spec/contracts.mjs` writes to the new directory, and
+  `validate-contracts.py` checks `interfaces.json` against the schemas.
+- `settings-and-logging@v1`: `spec/v1/log-event.schema.json` and
+  `spec/v1/process-settings.schema.json` were the earlier, unfrozen forms of
+  the frozen schemas of the same name. They are equal to them except for
+  `$id` and formatting, so they were deleted, not moved. The validators read the
+  frozen copies.
+- V1-01 baseline: `fixtures/baseline/v0.35.0.json` is evidence of the v0
+  baseline, not a contract. It lives with the other V1-01 evidence;
+  `scripts/spec/baseline.mjs` reads it from there, and `paths.mjs` and
+  `spec_paths.py` name it.
 
-Until `spec/v1/` is empty, `python3 .standards/standards.py check-specs`
-fails on `spec/v1` with `unexpected entries`. With `--base`, it also reports
-every file moved out of `spec/v1/` as a deleted specification file, because
-it compares without rename detection. `spec/v1/` was never a versioned
-feature specification, so these moves delete no frozen version; the
-exception is recorded in
+`spec/v1/` is now empty and does not exist. `python3 .standards/standards.py
+check-specs` passes without `--base`; `operation-core@v1` is a draft, so no tag
+is expected yet. With `--base`, the check still reports every file moved out of
+`spec/v1/` as a deleted specification file, because it compares without rename
+detection. Against `main` before this step it reports exactly seven files: the
+four operation schemas, the two schema copies and the baseline fixture.
+`spec/v1/` was never a versioned feature specification, so these moves delete no
+frozen version; the exception is recorded in
 [`standards-applicability.md`](standards-applicability.md).

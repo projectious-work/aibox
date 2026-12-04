@@ -28,7 +28,7 @@ consulted, so inspection reports `state: unknown`.
 
 Every operation returns one envelope, `aibox.operation-result/v1`, defined in
 [`internal/contract`](https://github.com/projectious-work/aibox/blob/main/internal/contract/result.go)
-and `spec/v1/operation-result.schema.json`. It carries the request ID,
+and `spec/operation-core/v1/schemas/operation-result.schema.json`. It carries the request ID,
 attributed actors, target, input digest, outcome, changed resources,
 warnings, evidence, and either data or a structured error with a closed
 `nextAction`. Adapters validate the envelope before they emit it.

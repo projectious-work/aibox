@@ -1,6 +1,6 @@
-// Locations of the v1 specification material (issue #504). Contract files
-// (schemas, catalog/, fixtures/) stay under spec/v1/ until each moves into its
-// feature specification; change only this file when they do.
+// Locations of the v1 specification material (issue #504). Every contract
+// file lives in its feature specification under spec/<slug>/vN/; change only
+// this file when one moves.
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -11,7 +11,9 @@ export const examples = path.join(repo, 'examples');
 export const scripts = path.join(repo, 'scripts/spec');
 export const roadmap = path.join(repo, 'roadmap.yaml');
 export const roadmapSchema = path.join(repo, 'roadmap.schema.json');
-export const contracts = path.join(repo, 'spec/v1');
+export const operationCore = path.join(repo, 'spec/operation-core/v1');
+export const settingsAndLogging = path.join(repo, 'spec/settings-and-logging/v1');
+export const baselineFixtures = path.join(repo, 'evidence/v1/fixtures/baseline');
 export const toolCatalog = path.join(repo, 'spec/tool-catalog/v1');
 export const nativeStarters = path.join(repo, 'spec/native-starters/v1');
 export const workspaceCustomization = path.join(repo, 'spec/workspace-customization/v1');

@@ -1,0 +1,623 @@
+{
+  "catalogVersion": "operation-core@v1",
+  "precedence": "The schemas under schemas/ prevail over this file; both prevail over requirements.md and journeys.md; the chapters cited in overview.md are provenance only; a divergence is a defect fixed in operation-core@v2. For inspect and inspect_workspace the result schema of settings-and-logging@v1 replaced schemas/operation-result.schema.json and applies today; credential-transfer@v1 is the target contract once V1-07 implements it (overview.md, Result schema precedence).",
+  "schemas": {
+    "request": {
+      "path": "schemas/operation-request.schema.json",
+      "schemaVersion": "aibox.operation-request/v1",
+      "closed": true,
+      "shape": "oneOf, one branch per operation; each branch is closed"
+    },
+    "result": {
+      "path": "schemas/operation-result.schema.json",
+      "schemaVersion": "aibox.operation-result/v1",
+      "closed": true,
+      "supersededFor": {
+        "inspect_workspace": [
+          "settings-and-logging@v1",
+          "credential-transfer@v1"
+        ]
+      },
+      "payloads": "$defs, one closed payload per operation, selected by allOf if/then on operation"
+    },
+    "record": {
+      "path": "schemas/operation-record.schema.json",
+      "schemaVersion": "aibox.operation-record/v1",
+      "closed": true
+    },
+    "policy": {
+      "path": "schemas/operator-policy.schema.json",
+      "schemaVersion": "aibox.operator-policy/v1",
+      "closed": true,
+      "implemented": "schema only; no loader or authorization in V1-03"
+    },
+    "generator": {
+      "command": "node scripts/spec/contracts.mjs",
+      "check": "node scripts/spec/contracts.mjs --check",
+      "writes": "the four schemas under schemas/"
+    }
+  },
+  "ids": {
+    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+    "digest": "^sha256:[0-9a-f]{64}$",
+    "applyTo": [
+      "requestId",
+      "operationId",
+      "error.code",
+      "runtimeContext",
+      "resourceId",
+      "grant.id"
+    ],
+    "inputManifestVersion": "aibox.input-manifest/v1"
+  },
+  "operations": [
+    "build_environment",
+    "start_environment",
+    "stop_environment",
+    "remove_environment",
+    "rebuild_environment",
+    "inspect_environment",
+    "check_environment",
+    "inspect_workspace",
+    "check_workspace",
+    "refresh_workspace",
+    "read_logs",
+    "inspect_operation",
+    "migrate_preview",
+    "migrate_apply",
+    "migrate_rollback"
+  ],
+  "invalidRequest": {
+    "operation": "invalid_request",
+    "outcomes": [
+      "failed",
+      "refused"
+    ],
+    "target": "absent",
+    "inputDigest": "absent"
+  },
+  "implementedOperations": [
+    "inspect_workspace"
+  ],
+  "outcomes": [
+    "succeeded",
+    "no_change",
+    "rebuild_required",
+    "failed",
+    "cancelled",
+    "partial",
+    "refused",
+    "timed_out"
+  ],
+  "outcomeRules": {
+    "dataTargetDigestRequired": [
+      "succeeded",
+      "no_change",
+      "rebuild_required"
+    ],
+    "errorRequired": [
+      "failed",
+      "partial",
+      "refused",
+      "timed_out",
+      "cancelled"
+    ],
+    "effectListsRequired": [
+      "partial"
+    ]
+  },
+  "errors": {
+    "categories": [
+      "invalid_input",
+      "denied",
+      "missing_dependency",
+      "incompatible",
+      "timeout",
+      "interrupted",
+      "child_failure",
+      "partial_failure",
+      "internal"
+    ],
+    "nextActions": [
+      "none",
+      "edit_configuration",
+      "inspect_environment",
+      "inspect_operation",
+      "request_authorization",
+      "install_dependency",
+      "retry_read",
+      "manual_recovery",
+      "rebuild_environment",
+      "restart_session",
+      "read_guide"
+    ],
+    "codes": {
+      "invalid_input": {
+        "category": "invalid_input",
+        "retryable": false,
+        "nextAction": "edit_configuration",
+        "exit": 2
+      },
+      "operation_timeout": {
+        "category": "timeout",
+        "retryable": true,
+        "nextAction": "retry_read",
+        "exit": 124
+      },
+      "operation_cancelled": {
+        "category": "interrupted",
+        "retryable": true,
+        "nextAction": "retry_read",
+        "exit": 130
+      },
+      "operation_record_unavailable": {
+        "category": "internal",
+        "retryable": false,
+        "nextAction": "manual_recovery",
+        "exit": 5
+      }
+    },
+    "interruptionReport": {
+      "timed_out": {
+        "code": "operation_timeout",
+        "category": "timeout",
+        "retryable": false,
+        "nextAction": "none"
+      },
+      "cancelled": {
+        "code": "operation_cancelled",
+        "category": "interrupted",
+        "retryable": false,
+        "nextAction": "none"
+      },
+      "partial": {
+        "nextAction": "inspect_operation"
+      }
+    }
+  },
+  "exitCodes": {
+    "order": [
+      "outcome succeeded or no_change: 0",
+      "outcome timed_out or code operation_timeout: 124",
+      "outcome cancelled or code operation_cancelled: 130",
+      "code rebuild_required, session_restart_required, migration_conflict or recovery_required: 6",
+      "category invalid_input: 2",
+      "category denied: 3",
+      "category missing_dependency or incompatible: 4",
+      "outcome rebuild_required: 6",
+      "otherwise: 5"
+    ]
+  },
+  "target": {
+    "scopes": [
+      "local",
+      "operator"
+    ],
+    "workspaceRoot": "absolute, at most 4096 characters",
+    "optional": [
+      "runtimeContext",
+      "resourceId"
+    ]
+  },
+  "effect": {
+    "members": [
+      "resource",
+      "action",
+      "status"
+    ],
+    "status": [
+      "confirmed",
+      "unknown"
+    ],
+    "maxItems": 1000
+  },
+  "resultLists": {
+    "members": [
+      "changedResources",
+      "warnings",
+      "evidence"
+    ],
+    "maxItems": 1000,
+    "itemLength": [
+      1,
+      4096
+    ],
+    "emptyIsArray": true
+  },
+  "requests": {
+    "build_environment": {
+      "required": [
+        "expectedInputDigest",
+        "runtimeContext"
+      ],
+      "optional": [
+        "configPath",
+        "frozenLockfile",
+        "noCache"
+      ]
+    },
+    "start_environment": {
+      "required": [
+        "expectedInputDigest",
+        "runtimeContext"
+      ],
+      "optional": [
+        "configPath",
+        "frozenLockfile"
+      ]
+    },
+    "stop_environment": {
+      "required": [
+        "expectedInputDigest",
+        "runtimeContext",
+        "resourceId"
+      ],
+      "optional": [
+        "configPath"
+      ]
+    },
+    "remove_environment": {
+      "required": [
+        "expectedInputDigest",
+        "runtimeContext",
+        "resourceId",
+        "acknowledgeDisruption"
+      ],
+      "optional": [
+        "configPath"
+      ]
+    },
+    "rebuild_environment": {
+      "required": [
+        "expectedInputDigest",
+        "runtimeContext",
+        "resourceId",
+        "acknowledgeDisruption"
+      ],
+      "optional": [
+        "configPath",
+        "frozenLockfile",
+        "noCache"
+      ]
+    },
+    "inspect_environment": {
+      "required": [
+        "runtimeContext"
+      ],
+      "optional": [
+        "configPath",
+        "expectedInputDigest",
+        "resourceId",
+        "effectiveConfig"
+      ]
+    },
+    "check_environment": {
+      "required": [],
+      "optional": [
+        "configPath",
+        "expectedInputDigest",
+        "runtimeContext",
+        "offline",
+        "checks"
+      ]
+    },
+    "inspect_workspace": {
+      "required": [],
+      "optional": [
+        "configPath",
+        "expectedInputDigest",
+        "effectiveConfig"
+      ]
+    },
+    "check_workspace": {
+      "required": [],
+      "optional": [
+        "configPath",
+        "expectedInputDigest",
+        "offline",
+        "checks"
+      ]
+    },
+    "refresh_workspace": {
+      "required": [
+        "expectedInputDigest",
+        "scope"
+      ],
+      "optional": [
+        "configPath",
+        "theme",
+        "mode",
+        "layout"
+      ]
+    },
+    "read_logs": {
+      "required": [
+        "source",
+        "tailLines"
+      ],
+      "optional": [
+        "configPath",
+        "expectedInputDigest",
+        "runtimeContext",
+        "resourceId",
+        "since"
+      ]
+    },
+    "inspect_operation": {
+      "required": [
+        "operationId"
+      ],
+      "optional": []
+    },
+    "migrate_preview": {
+      "required": [
+        "sourceRoot",
+        "destinationRoot"
+      ],
+      "optional": []
+    },
+    "migrate_apply": {
+      "required": [
+        "planId",
+        "expectedInputDigest"
+      ],
+      "optional": []
+    },
+    "migrate_rollback": {
+      "required": [
+        "planId",
+        "expectedInputDigest"
+      ],
+      "optional": []
+    }
+  },
+  "limits": {
+    "pathCharacters": 4096,
+    "identifierCharacters": 128,
+    "readLogsTailLines": [
+      1,
+      1000
+    ],
+    "checkList": 64,
+    "note": "Only the limits that a schema or a Go constant enforces are listed; chapter 18 limits without an enforcing check are not part of this version."
+  },
+  "record": {
+    "required": [
+      "schemaVersion",
+      "operationId",
+      "requestFingerprint",
+      "operation",
+      "projectRoot",
+      "inputDigest",
+      "createdAt",
+      "updatedAt",
+      "executor",
+      "state",
+      "lastConfirmedStep",
+      "resources",
+      "completedEffects",
+      "unknownEffects"
+    ],
+    "states": [
+      "validated",
+      "authorized",
+      "executing",
+      "inspected",
+      "succeeded",
+      "no_change",
+      "failed",
+      "cancelled",
+      "partial",
+      "timed_out",
+      "refused",
+      "rebuild_required"
+    ],
+    "terminalStates": [
+      "succeeded",
+      "no_change",
+      "failed",
+      "cancelled",
+      "partial",
+      "timed_out",
+      "refused",
+      "rebuild_required"
+    ],
+    "transitions": {
+      "validated": [
+        "authorized",
+        "refused",
+        "failed"
+      ],
+      "authorized": [
+        "executing",
+        "inspected",
+        "no_change",
+        "refused",
+        "failed"
+      ],
+      "executing": [
+        "inspected",
+        "partial",
+        "failed",
+        "cancelled",
+        "timed_out"
+      ],
+      "inspected": "any terminal state"
+    },
+    "firstState": "validated",
+    "immutable": [
+      "operationId",
+      "requestFingerprint",
+      "operation",
+      "projectRoot",
+      "configPath",
+      "inputDigest",
+      "policyDigest",
+      "grantId",
+      "createdAt",
+      "executor"
+    ],
+    "resource": {
+      "kind": [
+        "container",
+        "image",
+        "network",
+        "volume",
+        "file"
+      ],
+      "role": [
+        "primary",
+        "sidecar",
+        "shared",
+        "artifact"
+      ],
+      "state": [
+        "running",
+        "stopped",
+        "absent",
+        "unknown",
+        "built"
+      ],
+      "maxItems": 64
+    },
+    "effectsMaxItems": 1000,
+    "maxBytes": 1048576,
+    "store": {
+      "directoryMode": "0700",
+      "fileMode": "0600",
+      "file": "<operationId>.json",
+      "write": "temporary file, fsync, rename, fsync directory",
+      "owner": "effective user",
+      "location": "chosen by the caller",
+      "platforms": [
+        "linux",
+        "darwin"
+      ]
+    }
+  },
+  "lock": {
+    "key": "sha256(projectRoot NUL configPath NUL endpoint)",
+    "file": "<hex>.lock in a private store directory",
+    "mode": "0600",
+    "poll": "25ms",
+    "kept": "file is retained after Release",
+    "platforms": [
+      "linux",
+      "darwin"
+    ]
+  },
+  "process": {
+    "diagnosticTailBytes": 262144,
+    "terminationGraceSeconds": 5,
+    "maxRedactionPatterns": 64,
+    "maxRedactionPatternBytes": 4096,
+    "signals": [
+      "SIGTERM",
+      "SIGKILL"
+    ],
+    "environment": "exactly the request's entries",
+    "shell": false,
+    "platforms": [
+      "linux",
+      "darwin"
+    ]
+  },
+  "executable": {
+    "maxBytes": 134217728,
+    "digest": "sha256",
+    "refuses": [
+      "project path",
+      "writable file",
+      "writable parent",
+      "not owner root or effective user"
+    ]
+  },
+  "inputManifest": {
+    "maxFiles": 512,
+    "maxFileBytes": 33554432,
+    "maxTotalBytes": 134217728,
+    "sort": "path",
+    "encoding": "compact JSON of the manifest",
+    "digest": "sha256"
+  },
+  "interruption": {
+    "inspectionLimitSeconds": 10,
+    "unresolvedTarget": {
+      "resource": "unresolved-target",
+      "action": "inspect",
+      "status": "unknown"
+    }
+  },
+  "inspectWorkspace": {
+    "declaration": ".devcontainer/devcontainer.json",
+    "maxBytes": 2097152,
+    "format": "JSON with comments",
+    "data": {
+      "state": "unknown",
+      "resources": [],
+      "configuration": [
+        "devcontainer.config",
+        "devcontainer.features"
+      ],
+      "observedAt": "RFC 3339 UTC"
+    },
+    "configurationEntry": {
+      "layer": "project",
+      "domain": "native",
+      "invocationOnly": false
+    },
+    "target": {
+      "scope": "local"
+    },
+    "owner": "settings-and-logging@v1 owns the command line, settings view and logs; credential-transfer@v1 owns the credential classification"
+  },
+  "cli": {
+    "commands": [
+      "version",
+      "help",
+      "inspect",
+      "mcp serve"
+    ],
+    "inspectContext": "local",
+    "owner": "settings-and-logging@v1 interfaces.json cli.syntax"
+  },
+  "mcp": {
+    "transport": "stdio",
+    "command": "aibox mcp serve --context local",
+    "tools": [
+      {
+        "name": "inspect_workspace",
+        "readOnly": true,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot"
+          ],
+          "optional": [
+            "effectiveConfig"
+          ],
+          "projectRoot": "canonical absolute path"
+        },
+        "isErrorUnless": "succeeded"
+      }
+    ]
+  },
+  "packages": {
+    "contract": "internal/contract",
+    "operation": "internal/operation",
+    "process": "internal/process",
+    "project": "internal/project",
+    "inspection": "internal/inspection",
+    "usecase": "internal/usecase",
+    "mcp": "internal/mcpserver"
+  },
+  "notImplemented": [
+    "operator policy loading and authorization",
+    "runtime-specific effect inspection",
+    "lifecycle operations other than inspect_workspace",
+    "knowledge and operator MCP registries",
+    "migration operations",
+    "reading operation records from the CLI or MCP"
+  ]
+}
