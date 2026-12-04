@@ -133,3 +133,13 @@ The schemas that extend the result envelope (`settings-and-logging@v1`,
 
 This version is a draft. It is not frozen: the integration owner has to approve
 the freeze, and until then it may be edited on its `spec/` branch.
+
+## Approval
+
+- Independent review by `sage` (`claude-opus-5-5`, Anthropic), round 1 on
+  `8490c6f8`/`c6a38984`: freeze after fixes, five blocking wording and trace
+  items, no behaviour change. The integration owner (`claude-opus-5-5`)
+  checked the fixes in `d05862f4` against the review.
+- Freeze and merge under the owner's delegated approval of 2026-12-04, as the
+  last step of the specification-layout migration the owner approved in
+  issue #504.
