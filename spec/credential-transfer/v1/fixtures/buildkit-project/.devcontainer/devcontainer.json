@@ -1,0 +1,7 @@
+// Fixture for credential-transfer@v1 (buildkit mode). Holds no credential.
+// J-CT-16 and J-CT-23 add build.options to a copy of this file; J-CT-24 builds
+// the Dockerfile with docker buildx and references the tag as "image".
+{
+  "name": "buildkit-fixture",
+  "build": {"dockerfile": "Dockerfile", "context": "."}
+}

@@ -7,9 +7,10 @@ import copy
 import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import CONTRACTS, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
+from spec_paths import CREDENTIAL_TRANSFER, CONTRACTS, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
 schemas = {p.name: json.loads(p.read_text()) for p in [*CONTRACTS.glob("*.schema.json"), *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
+schemas.update({"credential-delivery.schema.json": json.loads((CREDENTIAL_TRANSFER / "schemas/credential-delivery.schema.json").read_text()), "credential-transfer-result.schema.json": json.loads((CREDENTIAL_TRANSFER / "schemas/operation-result.schema.json").read_text())})
 registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in schemas.values())
 validators = {}
 for name, schema in schemas.items():
@@ -241,6 +242,59 @@ assert (TEMPLATES.parent.parent / starters["devcontainerCli"]["archive"]).is_fil
 for name in starters["templates"]["ids"]:
     for relative in starters["templates"]["files"]:
         assert (TEMPLATES / name / relative).is_file(), f"{name}: {relative}"
+
+# credential-transfer@v1: credentialDelivery schema, the result schema that embeds it, goldens.
+import sys
+import re
+import credential_delivery_reference as ref
+ct = CREDENTIAL_TRANSFER / "fixtures"
+golden = 0
+def golden_check(source, expected_path, text=None):
+    global golden
+    doc = json.loads(ref.strip_jsonc(text if text is not None else source.read_text()))
+    produced, truncated = ref.classify(doc)
+    assert not truncated, source
+    assert produced == json.loads(expected_path.read_text()), f"golden differs: {source.name} / {expected_path.name}"
+    check("credential-delivery.schema.json", produced)
+    golden += 1
+golden_check(ct / "classification/devcontainer.json", ct / "classification/expected.json")
+golden_check(ct / "malicious-project/.devcontainer/devcontainer.json", ct / "credential-delivery/malicious-project.expected.json")
+canary_template = (ct / "canary-project/.devcontainer/devcontainer.json").read_text()
+golden_check(None, ct / "canary-project/expected.json", re.sub(r"@@CANARY_(\d)@@", lambda m: "AIBOX-CANARY-" + m.group(1) * 32, canary_template))
+for name in ["credential-file-bind", "credential-agent", "credential-env", "credential-sops"]:
+    golden_check(ct / f"examples/{name}.devcontainer.json", ct / f"examples/{name}.expected.json")
+kinds_seen = {e["kind"] for e in json.loads((ct / "classification/expected.json").read_text())}
+assert kinds_seen == set(json.loads((CREDENTIAL_TRANSFER / "interfaces.json").read_text())["inspection"]["credentialDelivery"]["kinds"]), "classification fixture must exercise every kind"
+check("credential-delivery.schema.json", [])
+for entry in json.loads((ct / "credential-delivery/invalid-entries.json").read_text()):
+    check("credential-delivery.schema.json", [entry], False)
+check("credential-delivery.schema.json", [json.loads((ct / "classification/expected.json").read_text())[0]] * 257, False)
+result_schema = schemas["credential-transfer-result.schema.json"]
+embedded = result_schema["$defs"]["inspect_workspace"]["properties"]["credentialDelivery"]
+standalone = {k: v for k, v in schemas["credential-delivery.schema.json"].items() if k not in ("$schema", "$id", "title", "description")}
+assert embedded == standalone, "embedded credentialDelivery differs from schemas/credential-delivery.schema.json"
+data_schema = {"$schema": result_schema["$schema"], "$ref": "#/$defs/inspect_workspace", "$defs": result_schema["$defs"]}
+data_validator = Draft202012Validator(data_schema, format_checker=FormatChecker())
+base_data = dict(state="unknown", resources=[], configuration=[], observedAt=t)
+def data_ok(extra, valid):
+    global golden
+    assert bool(list(data_validator.iter_errors(dict(base_data, **extra)))) != valid, extra
+    golden += 1
+data_ok({}, True)
+data_ok(dict(settingsSources=[], credentialDelivery=[]), True)
+data_ok(dict(settingsSources=[], credentialDelivery=[], credentialDeliveryTruncated=True), True)
+data_ok(dict(credentialDelivery=[]), False)
+data_ok(dict(settingsSources=[]), False)
+data_ok(dict(settingsSources=[], credentialDelivery=[], credentialDeliveryTruncated=False), False)
+data_ok(dict(settingsSources=[], credentialDeliveryTruncated=True), False)
+ct_spec = json.loads((CREDENTIAL_TRANSFER / "interfaces.json").read_text())
+cdi = ct_spec["inspection"]["credentialDelivery"]
+props = standalone["items"]["properties"]
+assert cdi["kinds"] == props["kind"]["enum"] and cdi["sourceForm"] == props["sourceForm"]["enum"] and cdi["access"] == props["access"]["enum"]
+for mode, info in ct_spec["modes"].items():
+    assert set(info["allowedLocations"]) <= set(ct_spec["scanLocations"]), mode
+assert not {"runtime_inspect_labels", "evidence"} & {x for info in ct_spec["modes"].values() for x in info["allowedLocations"]}
+print(f"Credential-transfer contracts passed: {golden} golden and schema checks, interface/schema agreement.")
 
 print(f"Draft 2020-12 validation passed: {len(schemas)} schemas, {count} contract fixtures.")
 print(f"Native starter contracts passed: {template_checks} Template metadata and rendered example fixtures.")
