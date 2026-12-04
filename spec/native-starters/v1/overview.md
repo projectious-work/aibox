@@ -64,3 +64,10 @@ V1-04 is `done` at implementation commit `85cc0c9a`: the offline gate and two
 macOS arm64 Docker host runs, recorded in `evidence/v1/V1-04-85cc0c9a/` and
 [`dev-notes/V1-04-native-workspace-starters.md`](../../../dev-notes/V1-04-native-workspace-starters.md).
 `journeys.md` states what that evidence covers.
+
+## Approval
+
+- Owner approval, 2026-11-19, in session (issue #504): freeze of
+  `native-starters@v1` as drafted at commit `19f1aca1`, and its merge. This is the owner's
+  direct request under the small-change path of the spec-driven cycle; no
+  further review round was held.
