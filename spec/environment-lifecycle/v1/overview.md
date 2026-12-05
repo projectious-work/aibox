@@ -17,6 +17,10 @@ through CLI and MCP.
 
 ## Scope
 
+- Compose definitions (`dockerComposeFile`) with exact per-member identity,
+  stop and remove of the members only (owner decision OD-5).
+- Opt-in purge of the one proven home volume (`remove --purge-home`, owner
+  decision OD-3).
 - Seven operations: `build_environment`, `start_environment`,
   `stop_environment`, `remove_environment`, `rebuild_environment`,
   `inspect_environment`, `inspect_operation`; CLI `build`, `up`, `stop`,
@@ -30,10 +34,11 @@ through CLI and MCP.
 
 ## Non-goals
 
-No Compose, no `prune` or volume, image or network removal, no remote daemon,
-no Podman, no macOS, no tmux session or harness launch, no `check_environment`
+No `prune`, no image or network removal, no volume removal other than the one
+proven home volume of `--purge-home`, no `compose down` or any project-wide
+operation, no remote daemon, no Podman, no macOS, no tmux session or harness launch, no `check_environment`
 or `read_logs`, no credential transfer changes, no in-container denial tests.
-Retained data is reported, never deleted.
+Retained data is reported, and deleted only by `--purge-home`.
 
 ## Decisions
 
@@ -46,7 +51,7 @@ Retained data is reported, never deleted.
 | D5 | The input digest covers the declared input set (config, Dockerfile, build context files, referenced local files) with bounds; it does not cover images pulled, features resolved remotely or the engine. | Bounded, deterministic; limits documented. |
 | D6 | The CLI binds to its own computed digest; MCP needs `expectedInputDigest` obtained from `inspect_environment`. | Removes the chicken-and-egg without weakening MCP. |
 | D7 | Remove is idempotent (`no_change`) only with a proving record; without proof it is `identity_changed`. | A missing container could be another one removed. |
-| D8 | Retention: remove deletes the container only; volumes, bind sources, networks (non-default) and images are listed in `retainedData`. | Home volume holds user state and credentials; deletion is a separate decision. |
+| D8 | Retention: remove deletes the container (every member for Compose); volumes, bind sources, networks (non-default) and images are listed in `retainedData`. Only `--purge-home` deletes one volume (D23). | Home volume holds user state and credentials; deletion is explicit. |
 | D9 | `start_environment` on a changed input returns `rebuild_required` (exit 6) and creates nothing. | The frozen outcome; the operator decides on a disruptive rebuild. |
 | D10 | Rebuild is preflight build, stop, remove, up; a failed preflight touches nothing. | Keeps the old container until a replacement is buildable. |
 | D11 | Write-ahead record: unknown effects are recorded before an effect and moved to completed on confirmation. | A crash leaves honest evidence. |
@@ -56,13 +61,40 @@ Retained data is reported, never deleted.
 | D15 | Cancellation: SIGTERM to the process group, 5 s, SIGKILL; outcome `cancelled` (no effect) or `partial` (effect exists), exit 130. Time limit: `timed_out`/`partial`, exit 124. | Matches operation-core. |
 | D16 | N-b (issue 530): the operation record is separate from logging. With `logging.level` `off` the record is still written. With `logging.required` true and no opened sink, a mutating operation is refused `operation_record_unavailable` before any effect; read-only operations still run. A flag cannot lower `logging.required`. | A required sink that is not open is a failure, not silence. |
 | D17 | Approval: CLI `--yes` plus resource ID and digest for destructive operations, typed confirmation (first 12 ID characters) at a terminal; MCP only by operator-policy grants bound to requester, project, config, operation, context, digest and resource; policy loaded once at server start. | The frozen policy model; agents cannot approve themselves. |
-| D18 | Sensitive definitions (Compose, runtime socket, privileged, host namespaces, broad binds, host hooks without grant) are refused using the credential-transfer@v2 classifier. | Reuse, no second classifier. |
+| D18 | Sensitive definitions (runtime socket, privileged, host namespaces, broad binds, host hooks without grant) are refused using the credential-transfer@v2 classifier. | Reuse, no second classifier. |
 | D19 | Children get a closed environment (`PATH`, `HOME`, `LANG`, `DOCKER_HOST` if `unix://`, `TERM` for attach); credentials and `DOCKER_CONFIG`/`DOCKER_CONTEXT` never pass. | Credential boundary. |
 | D20 | "Disposable" for the demo means: a copy of `examples/minimal` in a run directory, resources labelled by path and recorded IDs, removed by ID after proof, on a host a human confirmed as disposable. | Safe repeatability. |
 | D21 | Host harness safety: run ID of 8 hex digits, `--confirm-disposable` required, refusals (remote `DOCKER_HOST`, non-amd64, root, run directory in HOME), cleanup of only resources it created by full ID after proof, a recorder shim, evidence with booleans, digests and counts only. | A harness must not harm a shared host. |
+| D23 (OD-3) | `remove --purge-home --home-volume NAME` removes, after the container, exactly the volume NAME with `volume rm NAME`, only if proven: name pattern, mounted by the primary under `/home/` or `/root`, a record of this environment lists it as retained (creator proof), driver `local`, no options, no foreign labels, referenced by no container that is not removed. The proof runs before any effect, so a refusal leaves the container in place. | A deletion of user data must be exact, never a shared or unknown volume. |
+| D24 (OD-3) | Purge confirmation names the volume: CLI `--yes` needs `--home-volume` as well as ID and digest, a typed confirmation shows and requires the volume name; over MCP a grant with `allowPurgeHome` and `homeVolume`, distinct from a remove grant in both directions. | Separate, narrower authority than remove. |
+| D25 (OD-3) | The frozen closed request and grant shapes are extended by lifecycle-local schemas (`operation-request`, `operator-policy`) for `remove_environment` only; the gap proof lists `volume` as unknown in the CLI. | operation-core@v1 has no purge member; see question 9. |
+| D26 (OD-5) | Compose is supported: build, up and exec delegated unchanged; aibox never runs `compose`; identity is project name, service and container ID read from labels; the primary is the workspace, sidecars are members; stop and remove act on member IDs only, primary first then sidecars by service name, halting at the first failure. | The product baseline requires Compose (05 F10, 09, 08); exactness is kept by acting on IDs. |
+| D27 (OD-5) | Compose membership is exclusive only if no other workspace's primary carries the project; shared membership refuses mutation with `ambiguous_environment`; orphans of the project are listed `owned` false and never touched; networks and Compose volumes are retained and reported. | No project-wide action; no shared member is touched. |
+| D28 (OD-5) | Compose inspection is a closed allowlist of keys (`compose.inspectedKeys`, `compose.ordinaryKeys`), mapped onto the credential-transfer@v2 kinds; `include`, `extends` outside the root, unknown keys, interpolation in inspected values, unparseable YAML and URL contexts are refused `unsupported_definition`, never trusted. File order is `dockerComposeFile` order; `compose.local.yaml` is user-owned, read only if listed, never written; the input digest covers every file in order, `.env`, `env_file` files and build inputs. | Uninspectable is not ordinary. |
 | D22 | Result `data` payloads are extended by a lifecycle result schema; the record schema is the frozen one with narrowed operations. | Testable, no contradiction of operation-core. |
 
-## Owner questions
+## Owner decisions of 2026-12-05
+
+Recorded by the owner on 2026-12-05 and applied in this version.
+
+1. N-b: option A (refuse with `operation_record_unavailable`; the record is independent of logging).
+2. Approval: option A (ID-bound `--yes` plus ID plus digest, or typed confirmation at a terminal; MCP approval by operator-policy grants).
+3. Home volume: option B, `--purge-home` (OD-3; D23 to D25, LC-310 to LC-319, J-LC-27 and J-LC-41). Replaces the original question 4.
+4. Accepted as recommended: remove without a record gives `identity_changed`; the input digest covers declared files within bounds; host evidence holds booleans, digests and counts only; host journeys run only on disposable linux/amd64 Docker.
+5. Compose: supported in V1-08 (OD-5; D26 to D28, LC-330 to LC-349, J-LC-28, J-LC-29 and J-LC-42). Replaces the original question 6.
+
+## Coexistence with harness-state@v1
+
+`harness-state@v1` (V1-10) extends the result of `inspect_workspace`
+(credential-transfer@v2 result plus an optional `data.harnessState`). This
+version does not define, copy or redefine that result: its result schema covers
+only the seven lifecycle operations and `invalid_request`, and `inspect_workspace`
+stays with `credential-transfer@v2` and, after V1-10, `harness-state@v1`. The
+two chains are disjoint by operation, so both can be served by one MCP registry
+because result schemas select by `operation`. The classifier of
+`credential-transfer@v2` is shared by reference and not extended here.
+
+## Owner questions (original, answered above)
 
 Each item: question, options, recommendation, what changes per option.
 
@@ -78,7 +110,7 @@ Each item: question, options, recommendation, what changes per option.
    Options: (A) `identity_changed` without proof; (B) `no_change` if nothing carries the labels; (C) `no_change` only with the old container ID and a matching label history.
    Recommendation **A (applied)**: a missing ID may be someone else's removal.
    Per option: B changes LC-142 and J-LC-07 step 3; C requires a stored label history.
-4. **Retention of the home volume on remove.**
+4. **Retention of the home volume on remove (answered: option B).**
    Options: (A) always retain, report; (B) retain unless `--purge-home`; (C) remove with confirmation.
    Recommendation **A (applied)**: purge belongs to V1-20.
    Per option: B adds a flag, a requirement and a journey; C adds volume removal to the native effects and to the gap proof.
@@ -86,7 +118,7 @@ Each item: question, options, recommendation, what changes per option.
    Options: (A) declared files with bounds (applied); (B) config file only; (C) also resolved remote features.
    Recommendation **A**: B misses a Dockerfile change, C needs network.
    Per option: B shrinks `inputSet` and J-LC-04; C adds network access to approval.
-6. **Compose-based definitions.**
+6. **Compose-based definitions (answered: supported, OD-5).**
    Options: (A) refuse `unsupported_definition` (applied); (B) delegate with the CLI and no identity proof; (C) support with per-service identity.
    Recommendation **A**: exact identity of multiple containers is unproven.
    Per option: B weakens LC-040; C needs a new identity model and a version 2.
@@ -98,6 +130,31 @@ Each item: question, options, recommendation, what changes per option.
    Options: (A) a disposable `linux/amd64` Docker host only (applied); (B) also a shared CI host; (C) also macOS.
    Recommendation **A**: matches V1-05 and V1-22 sequencing.
    Per option: B requires stronger refusals; C is V1-22.
+
+### New questions raised by the 2026-12-05 decisions
+
+Written with the recommendation applied and marked.
+
+9. **How are the closed request and grant shapes of operation-core@v1 extended for purge?**
+   Options: (A) lifecycle-local schemas that add `purgeHome`, `homeVolume`, `allowPurgeHome` for `remove_environment` only (recommended, applied); (B) wait for a new version of operation-core before V1-08 can purge; (C) a separate operation `purge_home_environment`.
+   Recommendation A: smallest change, nothing else differs; B blocks the phase; C needs a new operation in a frozen enum.
+   Per option: B removes LC-318 and the purge from this version; C changes the operation list, MCP tools and every purge requirement.
+10. **Creator proof for a purge.**
+   Options: (A) a record of this environment lists the volume as retained (recommended, applied); (B) labels only, which a CLI-created home volume does not carry; (C) no purge by aibox, native only.
+   Recommendation A: it is the same recorded proof as for containers. Consequence: an environment that aibox never started cannot be purged by aibox.
+   Per option: B weakens LC-312 (c) and is not exact; C removes `--purge-home`.
+11. **Compose `devices`, `cap_add`, `security_opt`.**
+   Options: (A) refused always like `privileged` (recommended, applied); (B) approvable like other sensitive entries.
+   Recommendation A until a case needs them. Per option: B moves these keys from the refused kinds to `needsApproval` in `compose.classification`.
+12. **Compose keys outside the allowlist.**
+   Options: (A) refuse (recommended, applied); (B) warn and treat as ordinary.
+   Recommendation A: an unknown key may carry paths or credentials. Per option: B weakens LC-334 and J-LC-29 and needs a periodic review of new Compose keys.
+13. **Order of stop and remove across members.**
+   Options: (A) primary first, then sidecars by service name (recommended, applied); (B) reverse dependency order.
+   Recommendation A: deterministic without reading `depends_on`. Per option: B needs `depends_on` parsing in LC-341 and LC-342.
+14. **Compose project shared by two workspaces.**
+   Options: (A) refuse mutation (recommended, applied); (B) act only on this workspace's primary.
+   Recommendation A: a sidecar belongs to the project. Per option: B changes LC-338 and the membership rule.
 
 ## Open questions
 

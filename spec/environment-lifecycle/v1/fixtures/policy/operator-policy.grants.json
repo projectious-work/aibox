@@ -77,6 +77,19 @@
       "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "runtimeContext": "fake",
       "expiresAt": "2020-01-01T00:00:00Z"
+    },
+    {
+      "id": "g-purge",
+      "requester": "agent-1",
+      "projectRoot": "/tmp/lc/P",
+      "configPath": "/tmp/lc/P/.devcontainer/devcontainer.json",
+      "operation": "remove_environment",
+      "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "runtimeContext": "fake",
+      "expiresAt": "2099-01-01T00:00:00Z",
+      "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "allowPurgeHome": true,
+      "homeVolume": "aibox-home-0a1b2c3d"
     }
   ]
 }

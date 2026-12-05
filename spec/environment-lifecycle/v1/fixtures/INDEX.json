@@ -2,6 +2,40 @@
   "description": "Inventory of the fixtures of environment-lifecycle@v1; validated by scripts/spec/validate-contracts.py.",
   "files": [
     "fixtures/definitions/broad-bind/.devcontainer/devcontainer.json",
+    "fixtures/definitions/compose-bad-yaml/.devcontainer/Dockerfile",
+    "fixtures/definitions/compose-bad-yaml/.devcontainer/compose.yaml",
+    "fixtures/definitions/compose-bad-yaml/.devcontainer/devcontainer.json",
+    "fixtures/definitions/compose-devices/.devcontainer/Dockerfile",
+    "fixtures/definitions/compose-devices/.devcontainer/compose.yaml",
+    "fixtures/definitions/compose-devices/.devcontainer/devcontainer.json",
+    "fixtures/definitions/compose-env-secret/.devcontainer/.env.app",
+    "fixtures/definitions/compose-env-secret/.devcontainer/Dockerfile",
+    "fixtures/definitions/compose-env-secret/.devcontainer/compose.yaml",
+    "fixtures/definitions/compose-env-secret/.devcontainer/devcontainer.json",
+    "fixtures/definitions/compose-extends-outside/.devcontainer/Dockerfile",
+    "fixtures/definitions/compose-extends-outside/.devcontainer/compose.yaml",
+    "fixtures/definitions/compose-extends-outside/.devcontainer/devcontainer.json",
+    "fixtures/definitions/compose-host-network/.devcontainer/Dockerfile",
+    "fixtures/definitions/compose-host-network/.devcontainer/compose.yaml",
+    "fixtures/definitions/compose-host-network/.devcontainer/devcontainer.json",
+    "fixtures/definitions/compose-include/.devcontainer/Dockerfile",
+    "fixtures/definitions/compose-include/.devcontainer/compose.yaml",
+    "fixtures/definitions/compose-include/.devcontainer/devcontainer.json",
+    "fixtures/definitions/compose-interpolated-mount/.devcontainer/Dockerfile",
+    "fixtures/definitions/compose-interpolated-mount/.devcontainer/compose.yaml",
+    "fixtures/definitions/compose-interpolated-mount/.devcontainer/devcontainer.json",
+    "fixtures/definitions/compose-privileged/.devcontainer/Dockerfile",
+    "fixtures/definitions/compose-privileged/.devcontainer/compose.yaml",
+    "fixtures/definitions/compose-privileged/.devcontainer/devcontainer.json",
+    "fixtures/definitions/compose-sensitive/.devcontainer/Dockerfile",
+    "fixtures/definitions/compose-sensitive/.devcontainer/compose.yaml",
+    "fixtures/definitions/compose-sensitive/.devcontainer/devcontainer.json",
+    "fixtures/definitions/compose-unknown-key/.devcontainer/Dockerfile",
+    "fixtures/definitions/compose-unknown-key/.devcontainer/compose.yaml",
+    "fixtures/definitions/compose-unknown-key/.devcontainer/devcontainer.json",
+    "fixtures/definitions/compose/.devcontainer/Dockerfile",
+    "fixtures/definitions/compose/.devcontainer/compose.local.yaml",
+    "fixtures/definitions/compose/.devcontainer/compose.yaml",
     "fixtures/definitions/compose/.devcontainer/devcontainer.json",
     "fixtures/definitions/credential-file-bind/.devcontainer/devcontainer.json",
     "fixtures/definitions/expected.json",
@@ -24,6 +58,13 @@
     "fixtures/records/record.partial-reconciled.json",
     "fixtures/records/record.remove-succeeded.json",
     "fixtures/records/record.validated-only.json",
+    "fixtures/requests/invalid/bad-volume-name.json",
+    "fixtures/requests/invalid/purge-false.json",
+    "fixtures/requests/invalid/purge-on-stop.json",
+    "fixtures/requests/invalid/purge-without-volume.json",
+    "fixtures/requests/invalid/volume-without-purge.json",
+    "fixtures/requests/valid/remove-purge.json",
+    "fixtures/requests/valid/remove.json",
     "fixtures/results/invalid/i01-code-wrong-category.json",
     "fixtures/results/invalid/i02-partial-without-effects.json",
     "fixtures/results/invalid/i03-rebuild-required-without-rebuild.json",
@@ -58,6 +99,15 @@
     "fixtures/results/r22-remove-partial-stale-recon.json",
     "fixtures/results/r23-remove-retained.json",
     "fixtures/results/r24-rebuild-preflight-failed.json",
+    "fixtures/results/r25-purge-succeeded.json",
+    "fixtures/results/r26-purge-no-change.json",
+    "fixtures/results/r27-purge-refused.json",
+    "fixtures/results/r28-purge-partial.json",
+    "fixtures/results/r29-compose-status.json",
+    "fixtures/results/r30-compose-stop-succeeded.json",
+    "fixtures/results/r31-compose-remove-succeeded.json",
+    "fixtures/results/r32-compose-shared.json",
+    "fixtures/results/r33-compose-stop-failed.json",
     "fixtures/scenarios/s01-build-success.json",
     "fixtures/scenarios/s02-build-child-failure.json",
     "fixtures/scenarios/s03-up-create.json",
@@ -71,7 +121,11 @@
     "fixtures/scenarios/s11-cancel-during-up.json",
     "fixtures/scenarios/s12-retained-data.json",
     "fixtures/scenarios/s13-cancel-before-effect.json",
-    "fixtures/scenarios/s14-timeout-before-effect.json"
+    "fixtures/scenarios/s14-timeout-before-effect.json",
+    "fixtures/scenarios/s15-purge-home.json",
+    "fixtures/scenarios/s16-purge-refusals.json",
+    "fixtures/scenarios/s17-compose-two-services.json",
+    "fixtures/scenarios/s18-compose-shared-membership.json"
   ],
   "valid": {
     "results": [
@@ -98,7 +152,16 @@
       "fixtures/results/r21-invalid-request.json",
       "fixtures/results/r22-remove-partial-stale-recon.json",
       "fixtures/results/r23-remove-retained.json",
-      "fixtures/results/r24-rebuild-preflight-failed.json"
+      "fixtures/results/r24-rebuild-preflight-failed.json",
+      "fixtures/results/r25-purge-succeeded.json",
+      "fixtures/results/r26-purge-no-change.json",
+      "fixtures/results/r27-purge-refused.json",
+      "fixtures/results/r28-purge-partial.json",
+      "fixtures/results/r29-compose-status.json",
+      "fixtures/results/r30-compose-stop-succeeded.json",
+      "fixtures/results/r31-compose-remove-succeeded.json",
+      "fixtures/results/r32-compose-shared.json",
+      "fixtures/results/r33-compose-stop-failed.json"
     ],
     "invalidResults": [
       "fixtures/results/invalid/i01-code-wrong-category.json",
@@ -126,13 +189,28 @@
       "fixtures/scenarios/s11-cancel-during-up.json",
       "fixtures/scenarios/s12-retained-data.json",
       "fixtures/scenarios/s13-cancel-before-effect.json",
-      "fixtures/scenarios/s14-timeout-before-effect.json"
+      "fixtures/scenarios/s14-timeout-before-effect.json",
+      "fixtures/scenarios/s15-purge-home.json",
+      "fixtures/scenarios/s16-purge-refusals.json",
+      "fixtures/scenarios/s17-compose-two-services.json",
+      "fixtures/scenarios/s18-compose-shared-membership.json"
     ],
     "records": [
       "fixtures/records/record.executing-stale.json",
       "fixtures/records/record.partial-reconciled.json",
       "fixtures/records/record.remove-succeeded.json",
       "fixtures/records/record.validated-only.json"
+    ],
+    "requests": [
+      "fixtures/requests/valid/remove-purge.json",
+      "fixtures/requests/valid/remove.json"
+    ],
+    "invalidRequests": [
+      "fixtures/requests/invalid/bad-volume-name.json",
+      "fixtures/requests/invalid/purge-false.json",
+      "fixtures/requests/invalid/purge-on-stop.json",
+      "fixtures/requests/invalid/purge-without-volume.json",
+      "fixtures/requests/invalid/volume-without-purge.json"
     ],
     "evidence": [
       "fixtures/evidence/host-evidence.example.json"
@@ -153,7 +231,9 @@
     "after_stop_confirmed",
     "after_rm_writeahead",
     "after_rm_effect_before_confirm",
-    "after_rm_confirmed_before_terminal"
+    "after_rm_confirmed_before_terminal",
+    "after_purge_writeahead",
+    "after_purge_effect_before_confirm"
   ],
   "partialMatrix": [
     {
@@ -285,6 +365,54 @@
       ]
     },
     {
+      "id": "purge-volume-appears-after-removal",
+      "scenario": "s16-purge-refusals",
+      "change": "after rm of C1 a new container references the volume",
+      "outcome": "partial",
+      "code": "postcondition_failed",
+      "completed": [
+        "container:<C1> remove"
+      ],
+      "unknown": []
+    },
+    {
+      "id": "purge-rm-exit1",
+      "scenario": "s15-purge-home",
+      "change": "docker.faults: volume rm exit 1, applyEffect false",
+      "outcome": "partial",
+      "code": "child_failed",
+      "completed": [
+        "container:<C1> remove"
+      ],
+      "unknown": []
+    },
+    {
+      "id": "purge-rm-exit0-present",
+      "scenario": "s15-purge-home",
+      "change": "docker.faults: volume rm exit 0, applyEffect false",
+      "outcome": "partial",
+      "code": "postcondition_failed",
+      "completed": [
+        "container:<C1> remove"
+      ],
+      "unknown": [
+        "volume:<NAME> purge"
+      ]
+    },
+    {
+      "id": "compose-sidecar-rm-fails",
+      "scenario": "s17-compose-two-services",
+      "change": "docker.faults: rm of C2 exit 1 after C1 removed",
+      "outcome": "partial",
+      "code": "child_failed",
+      "completed": [
+        "container:<C1> stop",
+        "container:<C2> stop",
+        "container:<C1> remove"
+      ],
+      "unknown": []
+    },
+    {
       "id": "record-save-fails-after-effect",
       "scenario": "s05-stop-running-and-again",
       "change": "the operations directory becomes read-only after the stop",
@@ -375,6 +503,7 @@
     "lockfile_missing": "J-LC-04 step 1",
     "ambiguous_environment": "J-LC-08 step 1",
     "unknown_operation": "J-LC-24 step 4",
+    "volume_not_proven": "J-LC-27 step 5",
     "not_authorized": "J-LC-09 step 1",
     "approval_expired": "J-LC-10 step 5",
     "identity_changed": "J-LC-06 step 4",

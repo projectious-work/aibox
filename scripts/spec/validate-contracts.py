@@ -13,7 +13,7 @@ schemas = {p.name: json.loads(p.read_text()) for p in [*OPERATION_CORE.glob("sch
 CT_VERSIONS = {"v1": CREDENTIAL_TRANSFER, "v2": CREDENTIAL_TRANSFER_V2}
 for tag, root in CT_VERSIONS.items():
     schemas.update({f"credential-delivery.{tag}.schema.json": json.loads((root / "schemas/credential-delivery.schema.json").read_text()), f"credential-transfer-result.{tag}.schema.json": json.loads((root / "schemas/operation-result.schema.json").read_text())})
-LC_NAMES = {"lc-result": "operation-result", "lc-record": "operation-record", "lc-scenario": "fake-scenario", "lc-evidence": "host-evidence"}
+LC_NAMES = {"lc-result": "operation-result", "lc-record": "operation-record", "lc-scenario": "fake-scenario", "lc-evidence": "host-evidence", "lc-request": "operation-request", "lc-policy": "operator-policy"}
 for key, fname in LC_NAMES.items():
     schemas[f"{key}.schema.json"] = json.loads((ENVIRONMENT_LIFECYCLE / f"schemas/{fname}.schema.json").read_text())
 registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in schemas.values())
@@ -377,11 +377,17 @@ def lifecycle_checks():
         check("lc-evidence.schema.json", load(rel), False)
     for case in load("fixtures/policy/invalid.json"):
         if case["rule"] == "schema":
-            check("operator-policy.schema.json", case["document"], False)
+            check("lc-policy.schema.json", case["document"], False)
         else:
-            check("operator-policy.schema.json", case["document"])
+            check("lc-policy.schema.json", case["document"])
+    check("lc-policy.schema.json", load("fixtures/policy/operator-policy.valid.json"))
+    check("lc-policy.schema.json", load("fixtures/policy/operator-policy.grants.json"))
     check("operator-policy.schema.json", load("fixtures/policy/operator-policy.valid.json"))
-    check("operator-policy.schema.json", load("fixtures/policy/operator-policy.grants.json"))
+    for rel in idx["valid"]["requests"]:
+        check("lc-request.schema.json", load(rel))
+        check("operation-request.schema.json", load(rel), "purge" not in rel)
+    for rel in idx["valid"]["invalidRequests"]:
+        check("lc-request.schema.json", load(rel), False)
     # interface/schema agreement
     result = schemas["lc-result.schema.json"]
     assert set(spec["errors"]["codes"]) == set(result["properties"]["error"]["properties"]["code"]["enum"]), "error codes differ from schema"

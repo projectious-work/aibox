@@ -1,0 +1,8 @@
+// Compose: the sidecar mounts the runtime socket (refused even with --yes).
+// Synthetic fixture of environment-lifecycle@v1. Never open it with a container tool.
+{
+  "name": "lc-compose-sensitive",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-sensitive"
+}

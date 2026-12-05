@@ -42,6 +42,7 @@
       "volume:aibox-home-0a1b2c3d",
       "volume:f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2"
     ],
-    "previousState": "stopped"
+    "previousState": "stopped",
+    "purged": []
   }
 }

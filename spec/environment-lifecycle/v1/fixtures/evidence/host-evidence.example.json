@@ -40,6 +40,44 @@
         "homeVolumeRetained": true,
         "secondRemoveNoChange": true
       }
+    },
+    {
+      "id": "J-LC-41",
+      "passed": true,
+      "checks": 22,
+      "failures": 0,
+      "durationSeconds": 150,
+      "effects": {
+        "containersCreated": 3,
+        "containersStopped": 2,
+        "containersRemoved": 2,
+        "imagesBuilt": 1,
+        "volumesRetained": 0
+      },
+      "observations": {
+        "homeVolumeAbsentAfterPurge": true,
+        "decoyVolumeIntact": true,
+        "sharedVolumeRefused": true
+      }
+    },
+    {
+      "id": "J-LC-42",
+      "passed": true,
+      "checks": 34,
+      "failures": 0,
+      "durationSeconds": 260,
+      "effects": {
+        "containersCreated": 2,
+        "containersStopped": 2,
+        "containersRemoved": 2,
+        "imagesBuilt": 1,
+        "volumesRetained": 2
+      },
+      "observations": {
+        "onlyMembersActedOn": true,
+        "orphanIntact": true,
+        "sensitiveSidecarRefused": true
+      }
     }
   ],
   "premises": [
@@ -84,6 +122,8 @@
     },
     "aiboxForbiddenCalls": 0,
     "pruneCalls": 0,
+    "composeCallsByAibox": 0,
+    "volumeRmCallsByAibox": 1,
     "decoysCreated": 2,
     "decoysChanged": 0,
     "unlabelledResourcesTouched": 0,
@@ -93,11 +133,13 @@
     "containersRemoved": 3,
     "imagesRemoved": 1,
     "volumesRemoved": 1,
+    "networksRemoved": 0,
     "refusedByProof": 0,
     "leftovers": {
       "containers": 0,
       "images": 0,
-      "volumes": 0
+      "volumes": 0,
+      "networks": 0
     },
     "runDirectoryRemoved": true,
     "inventoryRestored": true

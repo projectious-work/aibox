@@ -1,0 +1,639 @@
+{
+  "id": "s17-compose-two-services",
+  "journeys": [
+    "J-LC-28"
+  ],
+  "description": "Compose project lcproj: primary app, sidecar db, an orphan service old, and a container of another project with service db.",
+  "engine": {
+    "id": "FAKE:ENGN:0001",
+    "endpoint": "unix:///var/run/docker.sock",
+    "kind": "docker",
+    "fingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+  },
+  "containers": [
+    {
+      "id": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "name": "/lcproj-app-1",
+      "status": "running",
+      "labels": {
+        "com.docker.compose.project": "lcproj",
+        "com.docker.compose.service": "app",
+        "com.docker.compose.oneoff": "False",
+        "devcontainer.local_folder": "<ROOT>",
+        "devcontainer.config_file": "<CONFIG>"
+      },
+      "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "aibox-home-0a1b2c3d",
+          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Destination": "/home/aibox"
+        }
+      ],
+      "networks": [
+        "bridge"
+      ],
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2",
+      "name": "/lcproj-db-1",
+      "status": "running",
+      "labels": {
+        "com.docker.compose.project": "lcproj",
+        "com.docker.compose.service": "db",
+        "com.docker.compose.oneoff": "False"
+      },
+      "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "aibox-home-0a1b2c3d",
+          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Destination": "/home/aibox"
+        }
+      ],
+      "networks": [
+        "bridge"
+      ],
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+      "name": "/lcproj-old-1",
+      "status": "running",
+      "labels": {
+        "com.docker.compose.project": "lcproj",
+        "com.docker.compose.service": "old",
+        "com.docker.compose.oneoff": "False"
+      },
+      "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "aibox-home-0a1b2c3d",
+          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Destination": "/home/aibox"
+        }
+      ],
+      "networks": [
+        "bridge"
+      ],
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+      "name": "/other-db-1",
+      "status": "running",
+      "labels": {
+        "com.docker.compose.project": "other",
+        "com.docker.compose.service": "db",
+        "com.docker.compose.oneoff": "False"
+      },
+      "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "aibox-home-0a1b2c3d",
+          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Destination": "/home/aibox"
+        }
+      ],
+      "networks": [
+        "bridge"
+      ],
+      "createdAt": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "images": [
+    {
+      "id": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "names": [
+        "vsc-lc-app-0a1b2c:latest"
+      ],
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  ],
+  "devcontainer": {
+    "version": "0.89.0",
+    "build": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "effect": "none",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    },
+    "up": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "effect": "none",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    },
+    "exec": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "effect": "none",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    }
+  },
+  "docker": {
+    "faults": [],
+    "swaps": []
+  },
+  "steps": [
+    {
+      "name": "status",
+      "invoke": {
+        "kind": "cli",
+        "argv": [
+          "status",
+          "--project",
+          "<ROOT>",
+          "--runtime-context",
+          "fake",
+          "--policy",
+          "<POLICY>",
+          "--format",
+          "json",
+          "--log-format",
+          "jsonl",
+          "--request-id",
+          "lc-s17-1"
+        ]
+      },
+      "policy": "operator-policy.valid",
+      "expectCalls": [
+        [
+          "<DEVCONTAINER>",
+          "--version"
+        ],
+        [
+          "<RUNTIME>",
+          "context",
+          "inspect",
+          "--format",
+          "{{.Endpoints.docker.Host}}"
+        ],
+        [
+          "<RUNTIME>",
+          "info",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=com.docker.compose.project=lcproj",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1"
+        ]
+      ],
+      "expect": {
+        "outcome": "succeeded",
+        "errorCode": null,
+        "exit": 0,
+        "result": "results/r29-compose-status.json",
+        "warnings": []
+      }
+    },
+    {
+      "name": "stop",
+      "invoke": {
+        "kind": "cli",
+        "argv": [
+          "stop",
+          "--resource-id",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+          "--expected-input-digest",
+          "<DIGEST>",
+          "--project",
+          "<ROOT>",
+          "--runtime-context",
+          "fake",
+          "--policy",
+          "<POLICY>",
+          "--format",
+          "json",
+          "--log-format",
+          "jsonl",
+          "--request-id",
+          "lc-s17-2"
+        ]
+      },
+      "policy": "operator-policy.valid",
+      "expectCalls": [
+        [
+          "<DEVCONTAINER>",
+          "--version"
+        ],
+        [
+          "<RUNTIME>",
+          "context",
+          "inspect",
+          "--format",
+          "{{.Endpoints.docker.Host}}"
+        ],
+        [
+          "<RUNTIME>",
+          "info",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=com.docker.compose.project=lcproj",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=com.docker.compose.project=lcproj",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1"
+        ],
+        [
+          "<RUNTIME>",
+          "stop",
+          "--time",
+          "10",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+        ],
+        [
+          "<RUNTIME>",
+          "stop",
+          "--time",
+          "10",
+          "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"
+        ]
+      ],
+      "expect": {
+        "outcome": "succeeded",
+        "errorCode": null,
+        "exit": 0,
+        "result": "results/r30-compose-stop-succeeded.json",
+        "warnings": []
+      }
+    },
+    {
+      "name": "remove",
+      "invoke": {
+        "kind": "cli",
+        "argv": [
+          "remove",
+          "--resource-id",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+          "--expected-input-digest",
+          "<DIGEST>",
+          "--yes",
+          "--project",
+          "<ROOT>",
+          "--runtime-context",
+          "fake",
+          "--policy",
+          "<POLICY>",
+          "--format",
+          "json",
+          "--log-format",
+          "jsonl",
+          "--request-id",
+          "lc-s17-3"
+        ]
+      },
+      "policy": "operator-policy.valid",
+      "expectCalls": [
+        [
+          "<DEVCONTAINER>",
+          "--version"
+        ],
+        [
+          "<RUNTIME>",
+          "context",
+          "inspect",
+          "--format",
+          "{{.Endpoints.docker.Host}}"
+        ],
+        [
+          "<RUNTIME>",
+          "info",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=com.docker.compose.project=lcproj",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=com.docker.compose.project=lcproj",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1"
+        ],
+        [
+          "<RUNTIME>",
+          "rm",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "id=c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "rm",
+          "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "id=c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2",
+          "--format",
+          "{{.ID}}"
+        ]
+      ],
+      "expect": {
+        "outcome": "succeeded",
+        "errorCode": null,
+        "exit": 0,
+        "result": "results/r31-compose-remove-succeeded.json",
+        "warnings": []
+      }
+    }
+  ],
+  "volumes": [
+    {
+      "name": "lcproj_dbdata",
+      "driver": "local",
+      "options": {},
+      "labels": {
+        "com.docker.compose.project": "lcproj"
+      }
+    },
+    {
+      "name": "aibox-home-0a1b2c3d",
+      "driver": "local",
+      "options": {},
+      "labels": {}
+    }
+  ],
+  "variants": [
+    {
+      "name": "stopped-start",
+      "change": "C1 and C2 exited; step up",
+      "expect": {
+        "outcome": "succeeded",
+        "note": "one devcontainer up with the unchanged argv, no compose call"
+      }
+    },
+    {
+      "name": "primary-stop-fails",
+      "change": "docker.faults: stop of C1 exit 1, applyEffect false",
+      "expect": {
+        "outcome": "failed",
+        "errorCode": "child_failed",
+        "exit": 5,
+        "result": "results/r33-compose-stop-failed.json",
+        "note": "no call for C2"
+      }
+    },
+    {
+      "name": "sidecar-rm-fails",
+      "change": "docker.faults: rm of C2 exit 1 after C1 was removed",
+      "expect": {
+        "outcome": "partial",
+        "errorCode": "child_failed",
+        "exit": 5,
+        "note": "C1 stop, C2 stop and C1 remove completed, C2 present"
+      }
+    },
+    {
+      "name": "member-disappears",
+      "change": "docker.swaps: C2 removed between the pre-lock and the under-lock discovery",
+      "expect": {
+        "outcome": "refused",
+        "errorCode": "identity_changed",
+        "exit": 3
+      }
+    },
+    {
+      "name": "third-service-appears",
+      "change": "a container of service cache with the project label appears under the lock",
+      "expect": {
+        "outcome": "refused",
+        "errorCode": "identity_changed",
+        "exit": 3
+      }
+    }
+  ]
+}

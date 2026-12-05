@@ -148,7 +148,8 @@
             "sensitive_request_refused",
             "unknown_operation",
             "unsupported_definition",
-            "unsupported_state"
+            "unsupported_state",
+            "volume_not_proven"
           ]
         },
         "category": {
@@ -206,7 +207,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4096,
-            "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$"
+            "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[A-Za-z0-9_.-]{1,100}$"
           },
           "action": {
             "enum": [
@@ -214,6 +215,7 @@
               "up",
               "stop",
               "remove",
+              "purge",
               "inspect"
             ]
           },
@@ -242,7 +244,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4096,
-            "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$"
+            "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[A-Za-z0-9_.-]{1,100}$"
           },
           "action": {
             "enum": [
@@ -250,6 +252,7 @@
               "up",
               "stop",
               "remove",
+              "purge",
               "inspect"
             ]
           },
@@ -1345,6 +1348,47 @@
     {
       "if": {
         "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "volume_not_proven"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "refused"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "denied"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "inspect_environment"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
           "outcome": {
             "const": "timed_out"
           },
@@ -1762,6 +1806,11 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 64
+        },
+        "service": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
         }
       },
       "required": [
@@ -1854,6 +1903,77 @@
         },
         "rebuild": {
           "$ref": "#/$defs/rebuild"
+        },
+        "compose": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "project",
+            "service",
+            "files",
+            "members"
+          ],
+          "properties": {
+            "project": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "service": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "minItems": 1,
+              "maxItems": 512
+            },
+            "members": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "service",
+                  "id",
+                  "state",
+                  "role"
+                ],
+                "properties": {
+                  "service": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "state": {
+                    "enum": [
+                      "running",
+                      "stopped",
+                      "unknown",
+                      "absent"
+                    ]
+                  },
+                  "role": {
+                    "enum": [
+                      "primary",
+                      "sidecar"
+                    ]
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "required": [
@@ -1909,6 +2029,77 @@
             "stopped",
             "absent"
           ]
+        },
+        "compose": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "project",
+            "service",
+            "files",
+            "members"
+          ],
+          "properties": {
+            "project": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "service": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "minItems": 1,
+              "maxItems": 512
+            },
+            "members": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "service",
+                  "id",
+                  "state",
+                  "role"
+                ],
+                "properties": {
+                  "service": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "state": {
+                    "enum": [
+                      "running",
+                      "stopped",
+                      "unknown",
+                      "absent"
+                    ]
+                  },
+                  "role": {
+                    "enum": [
+                      "primary",
+                      "sidecar"
+                    ]
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "required": [
@@ -1943,12 +2134,93 @@
             "stopped",
             "absent"
           ]
+        },
+        "purged": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^volume:aibox-home-[A-Za-z0-9_.-]{1,100}$"
+          },
+          "maxItems": 1,
+          "uniqueItems": true
+        },
+        "compose": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "project",
+            "service",
+            "files",
+            "members"
+          ],
+          "properties": {
+            "project": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "service": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "minItems": 1,
+              "maxItems": 512
+            },
+            "members": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "service",
+                  "id",
+                  "state",
+                  "role"
+                ],
+                "properties": {
+                  "service": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "state": {
+                    "enum": [
+                      "running",
+                      "stopped",
+                      "unknown",
+                      "absent"
+                    ]
+                  },
+                  "role": {
+                    "enum": [
+                      "primary",
+                      "sidecar"
+                    ]
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "required": [
         "resources",
         "retainedData",
-        "previousState"
+        "previousState",
+        "purged"
       ]
     },
     "rebuild_environment": {
@@ -1984,6 +2256,77 @@
         },
         "rebuild": {
           "$ref": "#/$defs/rebuild"
+        },
+        "compose": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "project",
+            "service",
+            "files",
+            "members"
+          ],
+          "properties": {
+            "project": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "service": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "minItems": 1,
+              "maxItems": 512
+            },
+            "members": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "service",
+                  "id",
+                  "state",
+                  "role"
+                ],
+                "properties": {
+                  "service": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "state": {
+                    "enum": [
+                      "running",
+                      "stopped",
+                      "unknown",
+                      "absent"
+                    ]
+                  },
+                  "role": {
+                    "enum": [
+                      "primary",
+                      "sidecar"
+                    ]
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "required": [
@@ -2112,7 +2455,7 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "pattern": "^[a-z_]+:(sensitive|ordinary)$"
+                "pattern": "^([A-Za-z0-9_.-]{1,64}/)?[a-z_]+:(sensitive|ordinary)$"
               },
               "maxItems": 256
             }
@@ -2152,6 +2495,77 @@
         "observedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "compose": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "project",
+            "service",
+            "files",
+            "members"
+          ],
+          "properties": {
+            "project": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "service": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "minItems": 1,
+              "maxItems": 512
+            },
+            "members": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "service",
+                  "id",
+                  "state",
+                  "role"
+                ],
+                "properties": {
+                  "service": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "state": {
+                    "enum": [
+                      "running",
+                      "stopped",
+                      "unknown",
+                      "absent"
+                    ]
+                  },
+                  "role": {
+                    "enum": [
+                      "primary",
+                      "sidecar"
+                    ]
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "required": [
@@ -2221,7 +2635,7 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 4096,
-                "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$"
+                "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[A-Za-z0-9_.-]{1,100}$"
               },
               "action": {
                 "enum": [
@@ -2229,6 +2643,7 @@
                   "up",
                   "stop",
                   "remove",
+                  "purge",
                   "inspect"
                 ]
               },
@@ -2257,7 +2672,7 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 4096,
-                "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$"
+                "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[A-Za-z0-9_.-]{1,100}$"
               },
               "action": {
                 "enum": [
@@ -2265,6 +2680,7 @@
                   "up",
                   "stop",
                   "remove",
+                  "purge",
                   "inspect"
                 ]
               },
@@ -2317,7 +2733,8 @@
                   "running",
                   "stopped",
                   "absent",
-                  "unknown"
+                  "unknown",
+                  "present"
                 ]
               }
             },

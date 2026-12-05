@@ -10,10 +10,10 @@
       "credential-transfer@v2"
     ],
     "relation": {
-      "operation-core@v1": "This version supplies the lifecycle operations whose request and policy shapes operation-core@v1 froze (OPC-030, OPC-040), uses its record store, lock, process runner, executable resolver and input manifest, and for the seven operations of `operations` its result schema is replaced by schemas/operation-result.schema.json (same envelope, narrower operation, closed codes, closed payloads). OPC-085 and OPC-125 are superseded for the operator context only.",
+      "operation-core@v1": "This version supplies the lifecycle operations whose request and policy shapes operation-core@v1 froze (OPC-030, OPC-040), uses its record store, lock, process runner, executable resolver and input manifest, and for the seven operations of `operations` its result schema is replaced by schemas/operation-result.schema.json (same envelope, narrower operation, closed codes, closed payloads). OPC-085 and OPC-125 are superseded for the operator context only. Two statements are superseded for the lifecycle operations only, by schemas of this version (LC-318): the closed `remove_environment` request gains the optional members purgeHome and homeVolume, and the closed grant gains allowPurgeHome and homeVolume; every other member and rule is unchanged.",
       "settings-and-logging@v1": "Settings keys, layers, log schema, redaction and exit codes of settings failures are used unchanged. This version adds commands, events and the N-b decision (LC-205); it adds no settings key.",
       "native-starters@v1": "The pinned Dev Container CLI version, the starters and the examples are used unchanged.",
-      "credential-transfer@v2": "The classifier of inspection.credentialDelivery is used unchanged for approval (LC-073 to LC-076). Lifecycle delivers no credential (LC-280)."
+      "credential-transfer@v2": "The classifier of inspection.credentialDelivery is used unchanged for approval (LC-073 to LC-076). Lifecycle delivers no credential (LC-280). For Compose the same kinds are applied to the services of the Compose files by the mapping of `compose.classification`; `inspect_workspace` and its result are not redefined here, and a sibling spec (harness-state@v1) may extend that result further."
     }
   },
   "operations": [
@@ -43,7 +43,7 @@
       "cli": "remove",
       "class": "mutating, destructive",
       "kind": "native",
-      "effect": "container stop (if running) and remove"
+      "effect": "container stop (if running) and remove, for every member of a Compose environment; with purgeHome also the one proven home volume"
     },
     {
       "operation": "rebuild_environment",
@@ -190,7 +190,9 @@
         "flags": [
           "--resource-id ID",
           "--expected-input-digest DIGEST",
-          "--yes"
+          "--yes",
+          "--purge-home",
+          "--home-volume NAME"
         ]
       },
       {
@@ -238,7 +240,8 @@
       "allowHostHooks": "requires --expected-input-digest",
       "mapping": "--no-cache is noCache; --yes with the confirmation is acknowledgeDisruption true; --frozen-lockfile is frozenLockfile; --resource-id is resourceId; --expected-input-digest is expectedInputDigest; --runtime-context is runtimeContext; --config is configPath; --project is projectRoot after canonicalization",
       "usageErrors": "settings-and-logging@v1 CFG-056 applies: an unknown flag, a repeated non-repeatable flag, a flag not listed for the command and any positional argument other than the one listed are usage_error (exit 2)"
-    }
+    },
+    "purgeHome": "--purge-home requires --home-volume NAME; with --yes it additionally requires --resource-id and --expected-input-digest; NAME must equal the home volume that LC-312 proves; accepted by remove only"
   },
   "mcp": {
     "transport": "stdio",
@@ -352,8 +355,11 @@
             "acknowledgeDisruption"
           ],
           "optional": [
-            "configPath"
-          ]
+            "configPath",
+            "purgeHome",
+            "homeVolume"
+          ],
+          "note": "purgeHome and homeVolume are members of schemas/operation-request.schema.json of this version (LC-318), together required"
         }
       },
       {
@@ -603,6 +609,28 @@
           "<runtime>",
           "rm",
           "<id>"
+        ],
+        "volumeInspect": [
+          "<runtime>",
+          "volume",
+          "inspect",
+          "<name>"
+        ],
+        "volumeReferences": [
+          "<runtime>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "volume=<name>",
+          "--format",
+          "{{.ID}}"
+        ],
+        "volumeRm": [
+          "<runtime>",
+          "volume",
+          "rm",
+          "<name>"
         ]
       },
       "inspectMembers": {
@@ -625,11 +653,19 @@
           "RepoTags",
           "Architecture",
           "Os"
+        ],
+        "volume": [
+          "Name",
+          "Driver",
+          "Options",
+          "Labels",
+          "Mountpoint"
         ]
       },
       "native": [
         "stop",
-        "rm"
+        "rm",
+        "volumeRm"
       ],
       "readOnly": [
         "engineId",
@@ -638,7 +674,9 @@
         "inspectContainer",
         "exists",
         "imageList",
-        "imageInspect"
+        "imageInspect",
+        "volumeInspect",
+        "volumeReferences"
       ],
       "forbidden": [
         "rm with -f, --force, -v, --volumes, -l or --link",
@@ -649,7 +687,7 @@
         "update",
         "prune of any kind",
         "system",
-        "volume (any subcommand that changes state)",
+        "volume prune, volume create, volume rm with any option, and volume rm of any name that LC-312 does not prove",
         "network (any subcommand that changes state)",
         "image rm",
         "image prune",
@@ -658,7 +696,8 @@
         "container prune",
         "any argument that is a name, a prefix or a wildcard instead of a full ID"
       ],
-      "order": "For one operation aibox runs, in this order: devcontainer version, endpoint, engineId, then the operation's reads and effects; each probe runs once per operation."
+      "order": "For one operation aibox runs, in this order: devcontainer version, endpoint, engineId, then the operation's reads and effects; each probe runs once per operation.",
+      "volumeNameRule": "NAME matches ^aibox-home-[A-Za-z0-9_.-]{1,100}$, so that it can never start with `-` or hold a path, a wildcard or a space; `volume rm` takes an exact name, which is the identity of a volume (a volume has no ID)"
     },
     "gapProof": {
       "cli": "@devcontainers/cli 0.89.0",
@@ -681,11 +720,14 @@
         "remove",
         "rm",
         "delete",
-        "kill"
+        "kill",
+        "volume"
       ],
       "unknownBehaviour": "`devcontainer <name>` prints the command list and `Unknown argument: <name>` and exits 1",
       "removeExistingContainer": "`up --remove-existing-container` is documented as \"Removes the dev container if it already exists\"; it selects by Dev Container id labels, not by container ID, and only on the path that then creates and starts a container; it has no stop-only or remove-only form",
-      "probe": "J-LC-01 extracts the archive, checks its SHA-256, runs the CLI and compares the list; a change of any of these values is a change of the pin and needs a new version of this specification"
+      "probe": "J-LC-01 extracts the archive, checks its SHA-256, runs the CLI and compares the list; a change of any of these values is a change of the pin and needs a new version of this specification",
+      "volume": "The ten commands have no command that lists or removes a volume or a network; `devcontainer volume` exits 1 as unknown; the only native volume effect of this version is `volume rm NAME` under LC-310 to LC-319",
+      "compose": "The CLI has no command that stops or removes a Compose member or a Compose project; `up --remove-existing-container` selects by id labels, not by member ID"
     }
   },
   "identity": {
@@ -738,7 +780,6 @@
     ],
     "lockfile": "as above",
     "refused": [
-      "dockerComposeFile (unsupported_definition)",
       "a path outside the canonical root",
       "a symbolic link resolving outside the root"
     ],
@@ -758,7 +799,8 @@
         "not_inspected"
       ]
     },
-    "note": "The digest detects changes of the declared file set only; build context content beyond it, referenced remote content and script dependencies are not covered (operation-core OPC-096)."
+    "note": "The digest detects changes of the declared file set only; build context content beyond it, referenced remote content and script dependencies are not covered (operation-core OPC-096).",
+    "compose": "Where the definition has dockerComposeFile the input set is extended as `compose.inputSet` says"
   },
   "policy": {
     "schema": "operation-core@v1 schemas/operator-policy.schema.json",
@@ -854,7 +896,15 @@
       "a Git author",
       "the initialize metadata of the client",
       "a repository file"
-    ]
+    ],
+    "purgeHome": {
+      "cli": [
+        "--yes with --resource-id, --expected-input-digest and --home-volume NAME",
+        "a typed confirmation at a terminal that shows the volume name and requires NAME typed exactly"
+      ],
+      "mcp": "a grant with allowPurgeHome true, operation remove_environment, resourceId and homeVolume equal to the request, otherwise not_authorized; a grant without allowPurgeHome never authorizes purgeHome and a grant with allowPurgeHome authorizes only purgeHome requests",
+      "summary": "the summary members of approval.summary plus the volume name, driver and the list of containers that reference it"
+    }
   },
   "lock": {
     "key": "operation-core@v1 OPC-060 over (canonical root, canonical config path, endpoint identity)",
@@ -894,14 +944,16 @@
       "stop_confirmed",
       "remove_confirmed",
       "inspected",
-      "reconciled"
+      "reconciled",
+      "purge_confirmed"
     ],
-    "effectResource": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$",
+    "effectResource": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[A-Za-z0-9_.-]{1,100}$",
     "effectActions": [
       "build",
       "up",
       "stop",
       "remove",
+      "purge",
       "inspect"
     ],
     "writeAhead": "Before a child or a native effect starts: Save in state executing with one unknownEffects entry {resource, action, status unknown}. After the postcondition is confirmed by inspection: Save with the entry moved to completedEffects with status confirmed and lastConfirmedStep set.",
@@ -937,10 +989,12 @@
         "validated",
         "authorized",
         "revalidated",
-        "[executing: stop unknown, only where running]",
+        "[executing: stop unknown, only where running; for Compose one per running member]",
         "stop_confirmed",
-        "[executing: remove unknown]",
+        "[executing: remove unknown, one per member]",
         "remove_confirmed",
+        "[executing: purge unknown, only with purgeHome]",
+        "purge_confirmed",
         "inspected",
         "terminal"
       ],
@@ -972,7 +1026,8 @@
       "unresolvable": "recovery_required"
     },
     "stale": "a non-terminal record while the environment lock is free; never decided by a process ID",
-    "forbiddenMembers": "log lines, child output, environment values, argument vectors"
+    "forbiddenMembers": "log lines, child output, environment values, argument vectors",
+    "purge": "A purge writes volume:NAME with action purge as unknownEffects before `volume rm` and moves it to completedEffects after `volume inspect` shows the volume absent; reconciliation observes the volume as present or absent and never runs `volume rm`."
   },
   "results": {
     "schema": "schemas/operation-result.schema.json",
@@ -1122,6 +1177,15 @@
         ],
         "retryable": false,
         "nextAction": "edit_configuration",
+        "exit": 3
+      },
+      "volume_not_proven": {
+        "category": "denied",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_environment",
         "exit": 3
       },
       "dependency_missing": {
@@ -1533,10 +1597,11 @@
       "non-default networks of the container",
       "project files",
       "operation records",
-      "the home volume (a named volume such as aibox-home-<devcontainerId>)"
+      "the home volume (a named volume such as aibox-home-<devcontainerId>) unless --purge-home removes it"
     ],
     "deleted": [
-      "the container itself (remove, rebuild)"
+      "the container itself (remove, rebuild)",
+      "with --purge-home only: the one home volume that LC-312 proves"
     ],
     "form": [
       "volume:<name>",
@@ -1549,7 +1614,9 @@
       "host",
       "none"
     ],
-    "noPurge": "aibox deletes no volume, image, network or file in this version; removing them is a native action of the operator and belongs to V1-20 (F08)."
+    "noPurge": "Apart from the single home volume of a proven --purge-home, aibox deletes no volume, image, network or file in this version; removing them is a native action of the operator and belongs to V1-20 (F08).",
+    "purged": "data.purged lists volume:NAME of a confirmed purge; a purged volume is not in retainedData",
+    "compose": "For a Compose environment retainedData is the union over the removed members, including networks and volumes that Compose created; aibox never runs compose down"
   },
   "targets": {
     "offline": [
@@ -1569,7 +1636,9 @@
       "J-LC-37",
       "J-LC-38",
       "J-LC-39",
-      "J-LC-40"
+      "J-LC-40",
+      "J-LC-41",
+      "J-LC-42"
     ],
     "untestedUntilV1-22": [
       "darwin/arm64+docker-desktop",
@@ -1661,14 +1730,15 @@
     "cleanup": {
       "containers": "label aibox-v108-run=<runId> or devcontainer.local_folder equal to a run directory, re-inspected by full ID immediately before removal",
       "images": "IDs that results of the run reported, or tags with the image prefix",
-      "volumes": "names that retainedData of results of the run listed, used by no container outside the run",
+      "volumes": "names that retainedData or purged data of results of the run listed, and volumes of containers of the run, used by no container outside the run",
       "directory": "the run directory",
       "never": [
         "prune",
         "name-pattern-only removal",
         "a resource that fails the proof",
         "a resource of another run"
-      ]
+      ],
+      "networks": "names that retainedData of results of the run listed, created for the run's Compose project, used by no container outside the run"
     },
     "recorder": {
       "shim": "the policy's runtime executable",
@@ -1681,7 +1751,11 @@
     "decoys": {
       "sameNameOtherFolder": "a container created with docker run, labelled aibox-v108-run=<runId> and devcontainer.local_folder=<another run directory>, named like the run's container",
       "unlabelledSameName": "a container labelled only aibox-v108-run=<runId>, named like the run's container",
-      "secondCandidate": "created in J-LC-34 only: a second container carrying the run directory's labels, to provoke ambiguous_environment"
+      "secondCandidate": "created in J-LC-34 only: a second container carrying the run directory's labels, to provoke ambiguous_environment",
+      "orphanComposeContainer": "J-LC-42: a container with the run's Compose project label and a service name that no Compose file of the run declares",
+      "foreignProjectSidecar": "J-LC-42: a container with another project label and the service name of the sidecar",
+      "unrelatedVolume": "J-LC-41: a volume created by the harness, labelled with the run ID and mounted by no environment container",
+      "sharedVolumeContainer": "J-LC-41: a container created by docker run that mounts the home volume of the environment"
     },
     "evidenceSchema": "schemas/host-evidence.schema.json",
     "evidencePath": "evidence/v1/V1-08-<commit>/host-evidence.json"
@@ -1721,6 +1795,16 @@
       "id": "P7",
       "text": "A direct devcontainer build and the wrapped build of the same project yield the same image ID when the cache is warm (J-LC-31 records it; it is not a requirement).",
       "effect": "records only"
+    },
+    {
+      "id": "P8",
+      "text": "devcontainer up on a Compose definition labels the primary container devcontainer.local_folder=<root> and devcontainer.config_file=<config>, and Compose labels every member com.docker.compose.project and com.docker.compose.service (J-LC-30, J-LC-42). If it does not, LC-336 needs a version 2.",
+      "effect": "LC-349: Compose mutations refused if false"
+    },
+    {
+      "id": "P9",
+      "text": "docker ps --filter volume=<name> lists the containers (running or not) that mount a volume, and docker volume rm of an unreferenced local volume exits 0 and of a referenced one exits non-zero (J-LC-30).",
+      "effect": "blocks J-LC-41 and LC-312 (e) if false; purge refused"
     }
   ],
   "parity": [
@@ -1868,7 +1952,8 @@
       "docs-site/content/docs/lifecycle/commands.md",
       "docs-site/content/docs/lifecycle/retention.md",
       "docs-site/content/docs/lifecycle/recovery.md",
-      "docs-site/content/docs/lifecycle/approval.md"
+      "docs-site/content/docs/lifecycle/approval.md",
+      "docs-site/content/docs/lifecycle/compose.md"
     ],
     "sections": {
       "commands.md": [
@@ -1887,7 +1972,8 @@
         "what-is-removed",
         "the-home-volume",
         "images",
-        "manual-cleanup"
+        "manual-cleanup",
+        "purging-the-home-volume"
       ],
       "recovery.md": [
         "partial-results",
@@ -1903,6 +1989,14 @@
         "grants",
         "host-hooks",
         "sensitive-requests"
+      ],
+      "compose.md": [
+        "detection",
+        "identity-and-members",
+        "stop-and-remove",
+        "retained-data",
+        "sensitive-and-uninspectable",
+        "override-files"
       ]
     },
     "examples": [
@@ -1911,7 +2005,8 @@
       "aibox status --project examples/minimal --format json",
       "aibox stop --project examples/minimal --format json",
       "aibox remove --project examples/minimal --resource-id <ID> --expected-input-digest <DIGEST> --yes --format json",
-      "aibox operation status <OPERATION_ID> --project examples/minimal --format json"
+      "aibox operation status <OPERATION_ID> --project examples/minimal --format json",
+      "aibox remove --project examples/minimal --resource-id <ID> --expected-input-digest <DIGEST> --purge-home --home-volume <NAME> --yes --format json"
     ],
     "markup": "Level-2 headings whose anchors are the section names above; credential-transfer@v2 recipe.markup applies the same rule.",
     "mustMention": {
@@ -1920,7 +2015,17 @@
         "does not revoke",
         "sensitive",
         "never removes an image",
-        "manual cleanup"
+        "manual cleanup",
+        "--purge-home",
+        "only that volume"
+      ],
+      "compose.md": [
+        "never runs compose down",
+        "members",
+        "orphan",
+        "compose.local.yaml",
+        "refused",
+        "uninspectable"
       ],
       "recovery.md": [
         "operation status",
@@ -1934,7 +2039,9 @@
         "--yes",
         "grant",
         "initializeCommand",
-        "sensitive"
+        "sensitive",
+        "allowPurgeHome",
+        "--home-volume"
       ],
       "commands.md": [
         "input digest",
@@ -1980,8 +2087,209 @@
     "results": "fixtures/results (valid) and fixtures/results/invalid (each must fail the result schema)",
     "records": "fixtures/records",
     "policy": "fixtures/policy",
-    "definitions": "fixtures/definitions and fixtures/definitions/expected.json",
+    "definitions": "fixtures/definitions and fixtures/definitions/expected.json (includes the compose-* definitions)",
     "evidence": "fixtures/evidence"
   },
-  "supersedes": null
+  "supersedes": null,
+  "compose": {
+    "detection": "the configuration has dockerComposeFile (a string, or an array of strings) and service (a string); runServices is read for reporting only",
+    "delegation": "build, up and exec through the pinned CLI with the argv of delegation.devcontainer.argv unchanged; aibox adds no -f, --project-name, --profile, --env-file or compose option; aibox never runs compose, docker-compose or compose down",
+    "inputSet": {
+      "order": [
+        "the dockerComposeFile entries in the order given, resolved against the directory of the configuration file",
+        "extends.file files of inspected services, in order of first use",
+        "`.env` of the directory of the first Compose file, where it exists",
+        "env_file files of inspected services in service-name then listed order",
+        "for every service with build, the Dockerfile and the context files of delegation inputSet (not recursive), resolved against the declaring Compose file"
+      ],
+      "userOwned": "compose.local.yaml and any other override file is read only if named by dockerComposeFile; aibox never creates, edits or deletes it; a named file that is absent is invalid_input",
+      "limits": {
+        "files": 512,
+        "fileBytes": 33554432,
+        "totalBytes": 134217728,
+        "yamlDepth": 64,
+        "aliasExpansionDepth": 10,
+        "services": 64
+      },
+      "digest": "HashInputManifest over all of them in the order above, each as a path relative to the root and the file bytes; reordering dockerComposeFile changes the digest; a file outside the set does not"
+    },
+    "inspectedKeys": {
+      "service": [
+        "volumes",
+        "privileged",
+        "cap_add",
+        "security_opt",
+        "devices",
+        "network_mode",
+        "pid",
+        "ipc",
+        "uts",
+        "userns_mode",
+        "environment",
+        "env_file",
+        "secrets",
+        "configs",
+        "extends",
+        "build",
+        "profiles",
+        "image",
+        "command",
+        "entrypoint",
+        "labels"
+      ],
+      "build": [
+        "context",
+        "dockerfile",
+        "args",
+        "secrets",
+        "ssh",
+        "additional_contexts"
+      ],
+      "top": [
+        "services",
+        "volumes",
+        "networks",
+        "secrets",
+        "configs",
+        "name"
+      ],
+      "readForReportingOnly": [
+        "image",
+        "command",
+        "entrypoint",
+        "labels",
+        "profiles"
+      ]
+    },
+    "ordinaryKeys": [
+      "container_name",
+      "depends_on",
+      "expose",
+      "ports",
+      "healthcheck",
+      "restart",
+      "working_dir",
+      "user",
+      "hostname",
+      "domainname",
+      "stop_grace_period",
+      "stop_signal",
+      "init",
+      "tty",
+      "stdin_open",
+      "read_only",
+      "tmpfs",
+      "shm_size",
+      "ulimits",
+      "sysctls",
+      "dns",
+      "dns_search",
+      "extra_hosts",
+      "platform",
+      "pull_policy",
+      "deploy",
+      "networks",
+      "logging",
+      "cpus",
+      "mem_limit",
+      "mem_reservation",
+      "memswap_limit",
+      "cpu_shares",
+      "oom_kill_disable",
+      "pids_limit",
+      "runtime",
+      "scale",
+      "annotations",
+      "attach",
+      "post_start",
+      "pre_stop",
+      "develop",
+      "group_add",
+      "mac_address"
+    ],
+    "uninspectable": {
+      "refusedWith": "unsupported_definition; the message names the file, the service and the key, never a value",
+      "cases": [
+        "a top-level include",
+        "extends.file outside the root, absent, unreadable, beyond the bounds, or a cycle",
+        "a service key in neither inspectedKeys nor ordinaryKeys",
+        "a YAML document that does not parse, uses a non-core tag, exceeds the limits or the alias depth",
+        "build.context that is not a path inside the root (a URL, a git reference)",
+        "a value with ${ under volumes, devices, environment, env_file, network_mode, pid, ipc, uts, userns_mode, cap_add, security_opt, privileged or extends",
+        "a profiles entry that leaves the primary service inactive"
+      ]
+    },
+    "classification": {
+      "reuses": "credential-transfer@v2 inspection.credentialDelivery kinds and classes; the entry is reported as <service>/<kind>:<class>",
+      "map": [
+        {
+          "key": "volumes (short src:dst[:mode], long type/source/target)",
+          "rule": "synthesize the mount string type=<bind|volume>,source=<src>,target=<dst>[,readonly] and apply mountRules of credential-transfer@v2 (runtime_socket_mount, agent_socket_mount, broad_bind_mount, bind_mount, named_volume_mount)"
+        },
+        {
+          "key": "privileged: true",
+          "kind": "privileged",
+          "class": "sensitive"
+        },
+        {
+          "key": "cap_add (any), security_opt (any), devices (any)",
+          "kind": "privileged",
+          "class": "sensitive"
+        },
+        {
+          "key": "network_mode: host, pid: host, ipc: host, uts: host, userns_mode: host, network_mode: service:/container: of a non-member",
+          "kind": "host_namespace",
+          "class": "sensitive"
+        },
+        {
+          "key": "environment (a list item without = : host pass-through; a map entry with a null value; a name that credential-transfer envRules matches)",
+          "kind": "container_env",
+          "class": "sensitive per envRules, else ordinary"
+        },
+        {
+          "key": "env_file",
+          "kind": "container_env",
+          "class": "sensitive; the content is hashed for the digest and never parsed or output"
+        },
+        {
+          "key": "secrets, configs with file source",
+          "kind": "bind_mount",
+          "class": "sensitive"
+        },
+        {
+          "key": "build.args, build.secrets, build.ssh",
+          "kind": "build_arg or build_secret",
+          "class": "per credential-transfer@v2 rules"
+        },
+        {
+          "key": "any other key of inspectedKeys that does not map",
+          "kind": "not_inspected",
+          "class": "sensitive, warn only"
+        }
+      ],
+      "refusal": "as inputSet.approvalKinds: runtime_socket_mount, privileged, host_namespace and broad_bind_mount of any service are refused even with --yes; every other sensitive entry needs confirmation or grant"
+    },
+    "identity": {
+      "primary": "the container that carries devcontainer.local_folder and devcontainer.config_file of LC-041 and com.docker.compose.service equal to the definition's service",
+      "project": "the value of com.docker.compose.project of the primary, never computed",
+      "member": "com.docker.compose.project equals the project, com.docker.compose.oneoff is not True, and com.docker.compose.service names a service of the Compose input set",
+      "orphan": "any other container of the project; listed owned false; never acted on",
+      "exclusive": "no container of the project carries another root or another config label, and no member is a member of another recorded environment",
+      "shared": "otherwise; every mutating operation is refused ambiguous_environment"
+    },
+    "reads": {
+      "members": [
+        "<runtime>",
+        "ps",
+        "-a",
+        "--no-trunc",
+        "--filter",
+        "label=com.docker.compose.project=<project>",
+        "--format",
+        "{{.ID}}"
+      ]
+    },
+    "order": "primary first, then sidecars in ascending service name, for stop and for rm; halt at the first failure; members not attempted stay unchanged",
+    "retention": "networks and volumes created by Compose are retained and reported in retainedData; aibox never removes them; --purge-home applies only to the proven home volume of the primary"
+  }
 }

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "aibox.operation-request/v1",
+  "operation": "stop_environment",
+  "requestId": "lc-req-1",
+  "projectRoot": "/tmp/lc/P",
+  "expectedInputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "runtimeContext": "fake",
+  "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+  "purgeHome": true,
+  "homeVolume": "aibox-home-0a1b2c3d"
+}

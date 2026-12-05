@@ -76,7 +76,8 @@
         "image:sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
         "volume:aibox-home-0a1b2c3d"
       ],
-      "previousState": "running"
+      "previousState": "running",
+      "purged": []
     }
   }
 }

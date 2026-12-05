@@ -84,6 +84,8 @@
     },
     "aiboxForbiddenCalls": 0,
     "pruneCalls": 0,
+    "composeCallsByAibox": 0,
+    "volumeRmCallsByAibox": 0,
     "decoysCreated": 2,
     "decoysChanged": 0,
     "unlabelledResourcesTouched": 0,
@@ -93,11 +95,13 @@
     "containersRemoved": 3,
     "imagesRemoved": 1,
     "volumesRemoved": 1,
+    "networksRemoved": 0,
     "refusedByProof": 0,
     "leftovers": {
       "containers": 0,
       "images": 0,
-      "volumes": 1
+      "volumes": 1,
+      "networks": 0
     },
     "runDirectoryRemoved": true,
     "inventoryRestored": true

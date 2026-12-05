@@ -82,6 +82,65 @@
     "priorRecord": {
       "type": "object"
     },
+    "volumes": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "driver",
+          "options",
+          "labels"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "driver": {
+            "type": "string"
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "change",
+          "expect"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "change": {
+            "type": "string"
+          },
+          "expect": {
+            "type": "object"
+          }
+        }
+      }
+    },
     "devcontainer": {
       "type": "object",
       "additionalProperties": false,
@@ -312,7 +371,8 @@
                       "sensitive_request_refused",
                       "unknown_operation",
                       "unsupported_definition",
-                      "unsupported_state"
+                      "unsupported_state",
+                      "volume_not_proven"
                     ]
                   }
                 ]

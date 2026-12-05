@@ -1,8 +1,11 @@
-// Compose: refused, unsupported_definition.
+// Compose: primary app, sidecar db, user-owned override listed (accepted).
 // Synthetic fixture of environment-lifecycle@v1. Never open it with a container tool.
 {
-  "name": "lc-fixture",
-  "image": "debian:trixie-slim",
-  "dockerComposeFile": "compose.yaml",
-  "service": "app"
+  "name": "lc-compose",
+  "dockerComposeFile": [
+    "compose.yaml",
+    "compose.local.yaml"
+  ],
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose"
 }

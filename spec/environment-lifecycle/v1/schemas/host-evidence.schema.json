@@ -132,7 +132,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^J-LC-3[0-9]$|^J-LC-40$"
+            "pattern": "^J-LC-3[0-9]$|^J-LC-4[0-2]$"
           },
           "passed": {
             "type": "boolean"
@@ -226,6 +226,8 @@
         "recorderCalls",
         "aiboxForbiddenCalls",
         "pruneCalls",
+        "composeCallsByAibox",
+        "volumeRmCallsByAibox",
         "decoysCreated",
         "decoysChanged",
         "unlabelledResourcesTouched",
@@ -248,6 +250,14 @@
         },
         "pruneCalls": {
           "const": 0
+        },
+        "composeCallsByAibox": {
+          "const": 0
+        },
+        "volumeRmCallsByAibox": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
         },
         "decoysCreated": {
           "type": "integer",
@@ -272,6 +282,7 @@
         "containersRemoved",
         "imagesRemoved",
         "volumesRemoved",
+        "networksRemoved",
         "refusedByProof",
         "leftovers",
         "runDirectoryRemoved",
@@ -293,6 +304,11 @@
           "minimum": 0,
           "maximum": 1000000
         },
+        "networksRemoved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
         "refusedByProof": {
           "type": "integer",
           "minimum": 0,
@@ -304,7 +320,8 @@
           "required": [
             "containers",
             "images",
-            "volumes"
+            "volumes",
+            "networks"
           ],
           "properties": {
             "containers": {
@@ -314,6 +331,9 @@
               "const": 0
             },
             "volumes": {
+              "const": 0
+            },
+            "networks": {
               "const": 0
             }
           }

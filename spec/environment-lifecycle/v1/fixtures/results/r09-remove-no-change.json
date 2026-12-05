@@ -34,6 +34,7 @@
       }
     ],
     "retainedData": [],
-    "previousState": "absent"
+    "previousState": "absent",
+    "purged": []
   }
 }
