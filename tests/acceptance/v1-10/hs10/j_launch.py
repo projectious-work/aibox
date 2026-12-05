@@ -176,6 +176,22 @@ def j_hs_07(t: T) -> None:
             t.check(("binary_version_mismatch", "claude") not in codes, "no version mismatch for the matching stub", reqs="HS-104")
             if not any(os.path.exists(s) for s in RUNTIME_SOCKETS):
                 t.eq(d["probe"]["runtimeEndpointVisible"], False, "runtimeEndpointVisible is false", reqs="HS-028")
+    with t.case("plan --probe not-installed-cursor-unknown (HS-028, v2)"):
+        pc = make_project(t, "not-installed-cursor-unknown", name="pcursor")
+        res = t.harness(["plan", "--probe", "--project", str(pc), "--format", "json", *flags], home=home, cwd=str(pc), path=path_env)
+        d = None
+        try:
+            d = res.json()
+        except ValueError:
+            d = None
+        if t.check(res.exit == 0 and isinstance(d, dict), "the probe prints one document", reqs="HS-028", result=res):
+            t.eq(js.validate(d, hs)[:5], [], "the probed document validates", reqs="HS-028", result=res)
+            rows = {h["id"]: h for h in d["harnesses"]}
+            cur = rows.get("cursor", {})
+            t.check(cur.get("kind") == "host_only" and "binaryPresent" not in cur and "binaryVersionMatches" not in cur,
+                    "the cursor row holds neither binaryPresent nor binaryVersionMatches", reqs=["HS-028", "HS-003"], result=res, actual=sorted(cur))
+            cont = [h for h in d["harnesses"] if h.get("kind") == "container"]
+            t.check(bool(cont) and all("binaryPresent" in h for h in cont), "every container row holds binaryPresent", reqs="HS-028", result=res)
     with t.case("plan --probe version mismatch"):
         other = make_stubs(root / "bin2", out, claude_version="0.0.1")
         res = t.harness(["plan", "--probe", "--project", str(proj), "--format", "json", "--test-bin-dir", str(other), "--test-home", str(home), "--test-shell", str(shell)],

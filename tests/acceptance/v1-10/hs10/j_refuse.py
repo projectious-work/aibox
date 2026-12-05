@@ -18,11 +18,9 @@ REASONS_OK = {"native_file_unparseable", "native_shape_mismatch", "path_escape",
               "write_failed", "duplicate_marker"}
 
 
-def merge_schema_errors(doc: dict, schema: dict, allow_unsupported_harness: bool = False) -> list[str]:
-    errs = js.validate(doc, schema)
-    if allow_unsupported_harness:
-        errs = [e for e in errs if not (".harness:" in e and "not in enum" in e)]
-    return errs[:6]
+def merge_schema_errors(doc: dict, schema: dict) -> list[str]:
+    """v2 (SD-1): every row, `unsupported` rows of all twelve identities included, validates as it is."""
+    return js.validate(doc, schema)[:6]
 
 
 def multi_definition(harnesses: list[str]) -> dict:
@@ -144,7 +142,7 @@ def j_hs_06(t: T) -> None:
         res = t.harness(merge_args(proj, [src_mcp], None, "mcp"), home=home)
         doc = result_doc(res)
         if t.check(res.exit == 0 and doc is not None, "exit 0", reqs=["HS-052", "HS-056"], result=res):
-            t.eq(merge_schema_errors(doc, rs, True), [], "the result validates", reqs="HS-050", result=res)
+            t.eq(merge_schema_errors(doc, rs), [], "the result validates", reqs="HS-050", result=res)
             t.check((proj / ".mcp.json").is_file(), ".mcp.json is written", reqs="HS-052")
             for rel in (".codex", ".gemini", ".cursor", ".continue", ".pi"):
                 t.check(not (proj / rel).exists(), f"{rel} does not exist", reqs="HS-052", result=res)
@@ -192,20 +190,33 @@ def j_hs_06(t: T) -> None:
         res = t.harness(merge_args(proj, [src_mcp], ["claude"], "mcp"), home=home)
         t.check(res.exit in (2, 3), "refused (exit 2 or the file refused with exit 3)", reqs="HS-097", result=res, actual=res.exit)
         t.eq(tree_digest(proj), d0, "no partial effect", reqs="HS-097", result=res)
-    with t.case("(f) a definition of 2 MiB"):
-        proj, home = t.tmp("f3"), t.tmp("f3-home")
-        doc = installed_definition("claude")
-        doc["name"] = "x" * (2 * 1024 * 1024)
-        put_definition(proj, doc)
-        d0 = tree_digest(proj)
-        res = t.aibox([*INSPECT, "--project", str(proj)], home=home)
-        try:
-            d = res.json()
-        except ValueError:
-            d = {}
-        refused = res.exit != 0 or (d.get("outcome") not in ("succeeded", "no_change") if d else True) or "harnessState" not in (d.get("data") or {})
-        t.check(refused, "aibox inspect refuses a definition above 1 MiB", reqs="HS-097", result=res)
-        t.eq(tree_digest(proj), d0, "no partial effect", reqs="HS-097", result=res)
+    for label, size, accepted in (("3 MiB", 3 * 1024 * 1024, False), ("exactly 2 MiB", 2 * 1024 * 1024, True)):
+        with t.case(f"(f) a definition of {label}"):
+            proj, home = t.tmp("f3"), t.tmp("f3-home")
+            doc = installed_definition("claude")
+            doc["name"] = ""
+            base = len(json.dumps(doc, indent=2).encode()) + 1
+            doc["name"] = "x" * (size - base)
+            text = json.dumps(doc, indent=2) + "\n"
+            write(proj / ".devcontainer" / "devcontainer.json", text)
+            t.eq(len(text.encode()), size, "the definition has exactly the intended size", reqs="HS-097")
+            d0 = tree_digest(proj)
+            ins = t.aibox([*INSPECT, "--project", str(proj)], home=home)
+            pln = t.harness(["plan", "--project", str(proj), "--format", "json"], home=home)
+            lch = t.harness(["launch", "claude", "--project", str(proj), "--dry-run", "--format", "json"], home=home)
+            try:
+                d = ins.json()
+            except ValueError:
+                d = {}
+            if accepted:  # HS-097 (v2): the limit is 2 MiB, inclusive
+                t.check(ins.exit == 0 and "harnessState" in (d.get("data") or {}), "aibox inspect accepts a definition of exactly 2 MiB", reqs="HS-097", result=ins)
+                t.eq(pln.exit, 0, "aibox-harness plan accepts it", reqs="HS-097", result=pln)
+                t.eq(lch.exit, 0, "aibox-harness launch --dry-run accepts it", reqs="HS-097", result=lch)
+            else:
+                t.check(ins.exit != 0 and b"invalid_input" in (ins.stdout + ins.stderr), "aibox inspect refuses it with invalid_input", reqs="HS-097", result=ins)
+                t.eq(pln.exit, 2, "aibox-harness plan refuses it with exit 2", reqs=["HS-097", "HS-056"], result=pln)
+                t.eq(lch.exit, 2, "aibox-harness launch --dry-run refuses it with exit 2", reqs=["HS-097", "HS-056"], result=lch)
+            t.eq(tree_digest(proj), d0, "no partial effect", reqs="HS-097", result=ins)
 
     # (g) aider and pi
     with t.case("(g) aider selected"):
@@ -217,7 +228,7 @@ def j_hs_06(t: T) -> None:
         if t.check(res.exit == 0 and doc is not None, "exit 0 without --harness aider", reqs=["HS-031", "HS-056"], result=res):
             ai = [f for f in doc["files"] if f.get("harness") == "aider"]
             t.check(any(f["action"] == "unsupported" and f["reason"] == "no_native_target" for f in ai), "aider is reported unsupported with no_native_target", reqs="HS-031", result=res, actual=ai)
-            t.eq(merge_schema_errors(doc, rs, True), [], "the result validates (the harness enum aside for the unsupported element)", reqs="HS-050", result=res)
+            t.eq(merge_schema_errors(doc, rs), [], "the result validates against merge-result.schema.json as it is (v2 lists all twelve harnesses)", reqs="HS-050", result=res)
         t.eq(project_files(proj), {}, "no file is created", reqs="HS-031", result=res)
         res = t.harness(merge_args(proj, [src_mcp], ["aider"], "mcp"), home=home)
         t.eq(res.exit, 2, "with --harness aider: exit 2", reqs=["HS-031", "HS-056"], result=res)

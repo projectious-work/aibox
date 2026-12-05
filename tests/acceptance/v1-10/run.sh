@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# V1-10 offline acceptance suite (harness-state@v1, journeys J-HS-01 to J-HS-09).
+# V1-10 offline acceptance suite (harness-state@v2, journeys J-HS-01 to J-HS-09).
 #   run.sh --aibox PATH --harness-test PATH --evidence DIR [--journey ID ...]
 # Exit 0: every selected journey passed; 1: a journey failed (a missing input
 # fails the journey and is named); 2: usage or infrastructure error.

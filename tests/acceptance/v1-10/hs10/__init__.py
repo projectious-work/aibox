@@ -1,1 +1,1 @@
-"""Black-box acceptance suite for harness-state@v1 (roadmap phase V1-10)."""
+"""Black-box acceptance suite for harness-state@v2 (roadmap phase V1-10)."""

@@ -10,9 +10,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import runner  # noqa: E402
 from hs10 import core, schema as js  # noqa: E402
-from hs10.j_authority import ALLOWED_RM, forbidden_packages, pattern_hits, starter_exclusions, trace_problems  # noqa: E402
+from hs10.j_authority import ALLOWED_RM, SEARCH_PATTERNS, allowed_hits, forbidden_packages, pattern_hits, starter_exclusions, trace_problems  # noqa: E402
 from hs10.j_catalog import before_problems, forbidden_present, lockfile_problems, semver_tuple  # noqa: E402
-from hs10.j_docs import anchors_of, code_fence_violations, cursor_problems, feature_list_ok, unpublished_comment, delete_commands, harness_row_problems, missing_names, norm, sections  # noqa: E402
+from hs10.j_docs import anchors_of, code_fence_violations, cursor_problems, features_exact, harness_arg_none, unpublished_comment, delete_commands, harness_row_problems, missing_names, norm, sections  # noqa: E402
 from hs10.j_merge import marker_of, preservation_problems  # noqa: E402
 
 
@@ -228,29 +228,17 @@ class Readings23to27(unittest.TestCase):
         self.assertFalse(unpublished_comment('{"note": "unpublished"}\n'))
         self.assertFalse(unpublished_comment("// the references are fine\n"))
 
-    def test_r30_example_features_with_node(self):
-        listed = ["r/ai/claude:1", "r/ai/pi:1"]
-        self.assertTrue(feature_list_ok(listed, listed))
-        self.assertTrue(feature_list_ok(listed + ["r/node/node:1"], listed))
-        self.assertFalse(feature_list_ok(listed + ["ghcr.io/someone-else/node/node:1"], listed))  # R2-N-4: the same registry prefix only
-        self.assertFalse(feature_list_ok(listed + ["r/node/node:1", "r/node/node:2"], listed))
-        self.assertFalse(feature_list_ok(listed + ["r/other:1"], listed))
-        self.assertFalse(feature_list_ok(["r/ai/claude:1"], listed))
+    def test_v2_example_features_exact_and_ordered(self):
+        listed = ["r/ai/claude:1", "r/node/node:1", "r/ai/pi:1"]
+        self.assertTrue(features_exact(dict.fromkeys(listed), listed))
+        self.assertFalse(features_exact(["r/ai/claude:1", "r/ai/pi:1", "r/node/node:1"], listed))  # order matters
+        self.assertFalse(features_exact(listed[:2], listed))
+        self.assertFalse(features_exact(listed + ["r/other:1"], listed))
 
-    def test_r33_only_the_listed_rm_lines_are_allowed(self):
-        lib = 'cleanup() {\n  rm -rf "$AF_TMP"\n  rm -rf "$af_path"\n}\n'
-        self.assertEqual(pattern_hits("features/src/workspace/runtime/lib/aibox-feature.sh", lib, ["rm -rf"]), [])
-        bad = lib + '  rm -rf "$HOME/x"\n'
-        self.assertEqual(len(pattern_hits("features/src/workspace/runtime/lib/aibox-feature.sh", bad, ["rm -rf"])), 1)
-        # the same text in another file is not allowed; neither is a pattern, nor a respelled variant of an allowed line
-        self.assertTrue(pattern_hits("features/src/ai/pi/install.sh", 'rm -rf "$AF_TMP"\n', ["rm -rf"]))
-        self.assertTrue(pattern_hits("features/src/ai/pi/lib/aibox-feature.sh", 'rm -rf "$AF_TMP"/*\n', ["rm -rf"]))
-        self.assertEqual(pattern_hits("features/src/ai/pi/install.sh", 'rm -rf "$prefix"\n', ["rm -rf"]), [])
-        self.assertTrue(all(isinstance(x, tuple) and len(x) == 2 for x in ALLOWED_RM))
-
-    def test_r34_go_packages_are_searched_for_removeall(self):
-        self.assertTrue(pattern_hits("internal/harnessmerge/run.go", 'os.RemoveAll(dir)\n', ["os.RemoveAll"]))
-        self.assertEqual(pattern_hits("internal/harnessmerge/run.go", 'os.Remove(f)\n', ["os.RemoveAll"]), [])
+    def test_v2_harness_arg(self):
+        self.assertTrue(harness_arg_none("FROM x\nARG HARNESS=none\nRUN y\n"))
+        self.assertFalse(harness_arg_none("ARG HARNESS=codex\n"))
+        self.assertFalse(harness_arg_none("# ARG HARNESS=none is a comment? no: ARG HARNESS=nonexistent\n"))
 
 
 if __name__ == "__main__":

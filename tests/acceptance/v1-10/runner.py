@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1-10 black-box acceptance suite for harness-state@v1 (offline journeys J-HS-01 to J-HS-09).
+"""V1-10 black-box acceptance suite for harness-state@v2 (offline journeys J-HS-01 to J-HS-09).
 
 Usage:
   tests/acceptance/v1-10/run.sh --aibox PATH --harness-test PATH --evidence DIR [--journey ID ...]
@@ -42,7 +42,7 @@ from hs10 import (j_authority, j_catalog, j_docs, j_launch, j_merge, j_plan, j_r
 from hs10.core import (CANARY_RE, DEFAULT_REPO, ORDER, REGISTRY, Contract, InfrastructureError, Privilege, Tools,  # noqa: E402
                        canary_forms, run_journey, scanner_self_test, sha256_file)
 
-SPEC_ID = "harness-state@v1"
+SPEC_ID = "harness-state@v2"
 
 
 def now() -> str:
