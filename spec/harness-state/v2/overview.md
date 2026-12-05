@@ -11,8 +11,10 @@ below); it is not reviewed and not frozen.
 This version supersedes `harness-state@v1` (frozen; see `CHANGES.md`). On
 2026-12-05 the owner decided "harness-state@v2 now" to fix the contract
 defects that the implementation and the independent verification of V1-10
-found (SD-1 to SD-4 and SD-6), with "2 MiB everywhere" for SD-3. Nothing else
-changed. Requirement IDs are stable and no ID is added. Decisions:
+found (SD-1 to SD-4, SD-6 and SD-7), with "2 MiB everywhere" for SD-3. SD-7
+(the wording of HS-064 for removals of self-created paths) was found in the same
+verification and is included on the integration owner's decision; the owner is
+informed and may veto it. Nothing else changed. Requirement IDs are stable and no ID is added. Decisions:
 
 | # | Decision | Effect |
 |---|---|---|
@@ -21,7 +23,7 @@ changed. Requirement IDs are stable and no ID is added. Decisions:
 | V2-3 (SD-3) | One definition limit, 2 MiB, as OPC-110 of `operation-core@v1`. | HS-097, J-HS-06 (f). |
 | V2-4 (SD-4) | Integrity digests (`crypto/sha256`) are allowed; secret handling and encryption packages stay forbidden. | J-HS-09 (b). |
 | V2-5 (SD-6) | The example selects `node/node` and the starter sets `HARNESS=none`. | `example.features`, `example.buildArgs`, HS-114, the host journeys. |
-| V2-6 (R33) | A removal of a path that the script or Feature created or owns is no state deletion. | HS-064, J-HS-09 (d). |
+| V2-6 (SD-7, R33) | A removal of a path that the script or Feature created or owns is no state deletion. | HS-064, J-HS-09 (d). |
 
 ## Goal
 
