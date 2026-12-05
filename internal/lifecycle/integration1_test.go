@@ -304,3 +304,67 @@ func TestAbsentContainerViewComesFromTheProvingRecord(t *testing.T) { // D8
 	_ = os.Remove
 	_ = filepath.Join
 }
+
+func TestReplayMakesNoChildCall(t *testing.T) { // P12, LC-107
+	f := newSvc(t, "minimal")
+	req := f.req(contract.BuildEnvironment, nil)
+	first := f.svc.Execute(context.Background(), req)
+	wantOutcome(t, first, contract.Succeeded, "")
+	f.box.reset()
+	again := f.svc.Execute(context.Background(), req)
+	wantOutcome(t, again, contract.Succeeded, "")
+	if calls := f.box.callLines(); len(calls) != 0 {
+		t.Fatalf("calls for a replayed request: %v", calls)
+	}
+	if !hasString(again.Warnings, warningReplayed) {
+		t.Fatalf("%v", again.Warnings)
+	}
+	// the same ID with other content is still request_id_reused
+	other := req
+	other.NoCache = true
+	f.box.reset()
+	wantOutcome(t, f.svc.Execute(context.Background(), other), contract.Refused, CodeRequestIDReused)
+	if len(f.box.callLines()) != 0 {
+		t.Fatalf("%v", f.box.callLines())
+	}
+}
+
+func TestSourcePathEvidenceDropsOnlyDotElements(t *testing.T) { // P13, D12
+	f := newSvc(t, "minimal")
+	for given, want := range map[string]bool{".": false, "./": false, "./.": false, "./sub/..": true, "../x": true} {
+		res := f.run(contract.InspectEnvironment, func(r *Request) {
+			r.SourceProject, r.SourceBase, r.ProjectRoot = given, f.root, f.root
+		})
+		if got := len(res.Evidence) == 1 && res.Evidence[0] == "source-path:"+given; got != want {
+			t.Fatalf("%q: evidence %v", given, res.Evidence)
+		}
+	}
+}
+
+func TestCancelledUpNamesTheCreatedContainer(t *testing.T) { // P14, LC-182, r13
+	g := newSvc(t, "minimal")
+	ctx, cancel := context.WithCancel(context.Background())
+	g.box.hook = func(a []string) (string, string, int, bool) {
+		if a[0] == "devcontainer" && len(a) > 1 && a[1] == "up" {
+			g.addContainer(cid("c1"), "running", g.homeMount())
+			cancel()
+			return "", "", 0, true
+		}
+		return g.hook(a)
+	}
+	res := g.svc.Execute(ctx, g.req(contract.StartEnvironment, nil))
+	wantOutcome(t, res, contract.Partial, CodeCancelled)
+	if res.Target == nil || res.Target.ResourceID != cid("c1") {
+		t.Fatalf("%s", mustJSON(res))
+	}
+}
+
+func TestComposeParseRefusalCarriesTheInputDigest(t *testing.T) { // P15, D5, r38
+	f := newSvc(t, "compose-name-interpolated")
+	f.box.reset()
+	res := f.run(contract.StartEnvironment, nil)
+	wantOutcome(t, res, contract.Refused, CodeUnsupportedDefinition)
+	if !digestPattern.MatchString(res.InputDigest) || len(res.Evidence) != 0 || len(f.box.callLines()) != 0 {
+		t.Fatalf("calls %v %s", f.box.callLines(), mustJSON(res))
+	}
+}

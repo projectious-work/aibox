@@ -102,6 +102,9 @@ type Request struct {
 	// SourceProject is the original --project text where the adapter anchored
 	// ProjectRoot; LC-357 keeps it as evidence and uses it for nothing else.
 	SourceProject string
+	// SourceBase is the working directory that anchored a relative
+	// SourceProject (reading D12).
+	SourceBase string
 	// RuntimeContext is the name of the policy context; empty selects the only one.
 	RuntimeContext string
 
@@ -348,6 +351,26 @@ func (f *flow) checkPolicy() *contract.Result {
 	return nil
 }
 
+// dropDots anchors a relative path to base and removes only the `.` elements
+// and repeated separators; `..` and symbolic links are not resolved (reading
+// D12 of LC-357: "differs" means that this text is not the canonical root).
+func dropDots(base, given string) string {
+	if !filepath.IsAbs(given) && base != "" {
+		given = base + "/" + given
+	}
+	var parts []string
+	for _, part := range strings.Split(given, "/") {
+		if part != "" && part != "." {
+			parts = append(parts, part)
+		}
+	}
+	joined := strings.Join(parts, "/")
+	if strings.HasPrefix(given, "/") {
+		return "/" + joined
+	}
+	return joined
+}
+
 // sourceEvidence is LC-357: the original selectors, where they differ.
 func (f *flow) sourceEvidence() {
 	cut := func(text string) string {
@@ -360,7 +383,7 @@ func (f *flow) sourceEvidence() {
 	if given == "" {
 		given = f.req.ProjectRoot
 	}
-	if given != "" && given != f.root {
+	if given != "" && dropDots(f.req.SourceBase, given) != f.root {
 		f.evidence = append(f.evidence, "source-path:"+cut(given))
 	}
 	if given := f.req.ConfigPath; given != "" && given != f.config {
@@ -376,6 +399,13 @@ func (f *flow) prepare() *contract.Result {
 	}
 	def, err := LoadDefinition(f.root, nil)
 	if err != nil {
+		if def != nil && def.InputFiles != nil {
+			// a Compose parse refusal: the digest of the known input set, no child call
+			f.def, f.config = def, def.ConfigPath
+			if f.resolveTools() == nil {
+				_ = f.computeDigest()
+			}
+		}
 		return f.fromError(err)
 	}
 	f.def = def
@@ -413,6 +443,15 @@ func (f *flow) prepare() *contract.Result {
 	if isMutating(f.op) {
 		if res := f.bindDigest(); res != nil {
 			return res
+		}
+		// LC-107: the saved result of a terminal record is returned before any
+		// probe call. A request that names a container needs the probe to
+		// observe it, and a record that is not terminal needs the lock; both
+		// go on to replay().
+		if !f.explicitIDRequired() {
+			if res := f.savedResult(); res != nil {
+				return res
+			}
 		}
 	} else if f.req.ExpectedInputDigest != "" && f.req.ExpectedInputDigest != f.digest {
 		return f.fail(CodeInputChanged, contract.Refused, "The declared input changed since the expected digest was computed.")

@@ -131,7 +131,21 @@ func LoadDefinition(root string, redact func(string) string) (*Definition, error
 		}
 		compose, refusal := loadCompose(canonical, configDir, composeFiles, service, runServices)
 		if refusal != nil {
-			return nil, refusal
+			// The refusal carries the input set that is known without the
+			// Compose analysis, so that the refused result has an
+			// inputDigest (reading D5): the native inputs and the declared
+			// Compose files that exist inside the root.
+			for _, file := range composeFiles {
+				abs := filepath.Join(configDir, filepath.FromSlash(file))
+				if _, err := project.ConfinedRegularFile(canonical, abs); err != nil {
+					continue
+				}
+				if rel, err := filepath.Rel(canonical, abs); err == nil {
+					inputs = append(inputs, filepath.ToSlash(rel))
+				}
+			}
+			d.InputFiles = dedupe(inputs)
+			return d, refusal
 		}
 		d.Compose = compose
 		d.Classification = append(d.Classification, compose.Entries...)
