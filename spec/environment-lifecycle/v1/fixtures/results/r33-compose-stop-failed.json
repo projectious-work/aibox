@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "stop_environment",
+  "requestId": "lc-s17-4",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "failed",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s17-4"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "child_failed",
+    "category": "child_failure",
+    "message": "stop of the primary container exited with status 1; no further member was touched.",
+    "retryable": false,
+    "nextAction": "inspect_operation"
+  }
+}

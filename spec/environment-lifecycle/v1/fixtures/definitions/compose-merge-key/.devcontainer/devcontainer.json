@@ -1,0 +1,8 @@
+// Compose: a YAML merge key, resolved before classification (accepted).
+// Synthetic fixture of environment-lifecycle@v1. Never open it with a container tool.
+{
+  "name": "lc-compose-merge-key",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-merge-key"
+}

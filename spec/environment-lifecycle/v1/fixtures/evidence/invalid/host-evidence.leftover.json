@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "aibox.lifecycle-host-evidence/v1",
+  "spec": "environment-lifecycle@v1",
+  "commit": "0000000000000000000000000000000000000000",
+  "worktreeDirty": false,
+  "runId": "0a1b2c3d",
+  "target": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "engineVersion": "27.5.1",
+    "rootless": false,
+    "devcontainerCliVersion": "0.89.0",
+    "devcontainerCliArchiveSha256": "49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b",
+    "aiboxBinarySha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "policySha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "hostUid": 1000,
+    "containerUid": 1000
+  },
+  "confirmation": {
+    "disposableConfirmed": true,
+    "planPrinted": true,
+    "operatorIsHuman": true
+  },
+  "journeys": [
+    {
+      "id": "J-LC-32",
+      "passed": true,
+      "checks": 41,
+      "failures": 0,
+      "durationSeconds": 212,
+      "effects": {
+        "containersCreated": 2,
+        "containersStopped": 2,
+        "containersRemoved": 1,
+        "imagesBuilt": 1,
+        "volumesRetained": 1
+      },
+      "observations": {
+        "homeVolumeRetained": true,
+        "secondRemoveNoChange": true
+      }
+    }
+  ],
+  "premises": [
+    {
+      "id": "P1",
+      "held": true
+    },
+    {
+      "id": "P2",
+      "held": true
+    },
+    {
+      "id": "P3",
+      "held": true
+    },
+    {
+      "id": "P4",
+      "held": true
+    },
+    {
+      "id": "P5",
+      "held": true
+    },
+    {
+      "id": "P6",
+      "held": true
+    },
+    {
+      "id": "P7",
+      "held": true
+    }
+  ],
+  "safety": {
+    "recorderCalls": {
+      "ps": 40,
+      "inspect": 52,
+      "stop": 2,
+      "rm": 1,
+      "image ls": 3,
+      "info": 18,
+      "context inspect": 18
+    },
+    "aiboxForbiddenCalls": 0,
+    "pruneCalls": 0,
+    "composeCallsByAibox": 0,
+    "volumeRmCallsByAibox": 0,
+    "decoysCreated": 2,
+    "decoysChanged": 0,
+    "unlabelledResourcesTouched": 0,
+    "forceFlagsByAibox": 0
+  },
+  "cleanup": {
+    "containersRemoved": 3,
+    "imagesRemoved": 1,
+    "volumesRemoved": 1,
+    "networksRemoved": 0,
+    "refusedByProof": 0,
+    "leftovers": {
+      "containers": 0,
+      "images": 0,
+      "volumes": 1,
+      "networks": 0
+    },
+    "runDirectoryRemoved": true,
+    "inventoryRestored": true
+  },
+  "scan": {
+    "canariesGenerated": 3,
+    "locationsScanned": 9,
+    "matches": 0
+  }
+}

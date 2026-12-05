@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "inspect_environment",
+  "requestId": "lc-s17-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "succeeded",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s17-1"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "data": {
+    "state": "running",
+    "resources": [
+      {
+        "kind": "container",
+        "id": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+        "role": "primary",
+        "state": "running",
+        "owned": true,
+        "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "names": [
+          "/lcproj-app-1"
+        ],
+        "service": "app"
+      },
+      {
+        "kind": "container",
+        "id": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2",
+        "role": "sidecar",
+        "state": "running",
+        "owned": true,
+        "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "names": [
+          "/lcproj-db-1"
+        ],
+        "service": "db"
+      },
+      {
+        "kind": "container",
+        "id": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+        "role": "sidecar",
+        "state": "running",
+        "owned": false,
+        "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "names": [
+          "/lcproj-old-1"
+        ],
+        "service": "old"
+      }
+    ],
+    "configuration": [],
+    "declared": {
+      "configPath": "/ROOT/.devcontainer/devcontainer.json",
+      "inputFiles": [
+        ".devcontainer/compose.yaml",
+        ".devcontainer/compose.local.yaml",
+        ".devcontainer/devcontainer.json"
+      ],
+      "hostHooks": [],
+      "composeBased": true,
+      "classification": [
+        "db/named_volume_mount:ordinary"
+      ]
+    },
+    "observed": {
+      "runtimeContext": "fake",
+      "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee",
+      "candidateCount": 1
+    },
+    "observedAt": "2026-01-01T00:00:00Z",
+    "compose": {
+      "project": "lcproj",
+      "service": "app",
+      "files": [
+        ".devcontainer/compose.yaml",
+        ".devcontainer/compose.local.yaml"
+      ],
+      "members": [
+        {
+          "service": "app",
+          "id": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+          "state": "running",
+          "role": "primary"
+        },
+        {
+          "service": "db",
+          "id": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2",
+          "state": "running",
+          "role": "sidecar"
+        }
+      ]
+    }
+  }
+}
