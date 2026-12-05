@@ -40,11 +40,12 @@ func Probe(state *contract.HarnessState, config ProbeConfig) *contract.HarnessSt
 	for index := range probed.Harnesses {
 		entry := &probed.Harnesses[index]
 		identity, _ := Lookup(entry.ID)
-		present := false
-		entry.BinaryPresent = &present
 		if identity.HostOnly {
+			// SD-2: a host-only identity has no container executable, so neither member is present.
 			continue
 		}
+		present := false
+		entry.BinaryPresent = &present
 		path := filepath.Join(config.BinDir, identity.Binary)
 		switch Executable(path) {
 		case executableYes:

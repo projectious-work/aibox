@@ -143,3 +143,58 @@ func TestMergeExitCodes(t *testing.T) {
 		t.Fatalf("exit %d", code)
 	}
 }
+
+const withCursor = `{"remoteUser":"aibox","mounts":["source=h,target=/home/aibox,type=volume"],
+ "features":{"ghcr.io/projectious-work/aibox-features/ai/claude:1":{}},
+ "customizations":{"aibox":{"harnesses":{"order":["claude","cursor"]}}}}`
+
+// SD-2: cursor has neither binaryPresent nor binaryVersionMatches, with and without --probe.
+func TestPlanOmitsBinaryMembersForCursor(t *testing.T) {
+	dir := project(t, withCursor)
+	for _, args := range [][]string{{"plan", "--project", dir, "--format", "json"}, {"plan", "--probe", "--project", dir, "--format", "json"}} {
+		code, out, _ := invoke(t, args...)
+		if code != 0 {
+			t.Fatalf("%v: exit %d", args, code)
+		}
+		var state struct {
+			Harnesses []map[string]any `json:"harnesses"`
+		}
+		if err := json.Unmarshal([]byte(out), &state); err != nil {
+			t.Fatal(err)
+		}
+		seen := false
+		for _, row := range state.Harnesses {
+			if row["id"] != "cursor" {
+				continue
+			}
+			seen = true
+			for _, member := range []string{"binaryPresent", "binaryVersionMatches"} {
+				if _, ok := row[member]; ok {
+					t.Errorf("%v: cursor has %s", args, member)
+				}
+			}
+		}
+		if !seen {
+			t.Fatalf("%v: no cursor row", args)
+		}
+	}
+}
+
+// SD-3, HS-097: plan and launch read a definition of exactly 2 MiB and refuse one of 2 MiB + 1 with exit 2.
+func TestDefinitionLimitIsTwoMiB(t *testing.T) {
+	pad := func(size int) string {
+		const head = `{"remoteUser":"aibox"}`
+		return head + strings.Repeat(" ", size-len(head))
+	}
+	const limit = 2 * 1024 * 1024
+	for _, args := range [][]string{{"plan", "--format", "json"}, {"launch", "--dry-run", "--format", "json"}} {
+		ok := project(t, pad(limit))
+		if code, _, stderr := invoke(t, append(args, "--project", ok)...); code == exitInvalid {
+			t.Errorf("%v: exactly 2 MiB refused: %s", args, stderr)
+		}
+		big := project(t, pad(limit+1))
+		if code, _, _ := invoke(t, append(args, "--project", big)...); code != exitInvalid {
+			t.Errorf("%v: 2 MiB + 1 gave exit %d, want %d", args, code, exitInvalid)
+		}
+	}
+}

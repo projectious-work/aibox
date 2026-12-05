@@ -13,7 +13,7 @@ import (
 func specDir(t *testing.T) string {
 	t.Helper()
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "harness-state", "v1")
+	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "harness-state", "v2")
 }
 
 func decode(t *testing.T, data []byte) any {

@@ -1,5 +1,5 @@
 // Package harnessstate computes the harness state projection of
-// harness-state@v1: which harnesses are installed, which are launched and in
+// harness-state@v2: which harnesses are installed, which are launched and in
 // which pane order, where the private home state lives and whether the
 // definition asks for host authority. It is a pure function of the text of
 // .devcontainer/devcontainer.json; the optional probe (probe.go) only looks at

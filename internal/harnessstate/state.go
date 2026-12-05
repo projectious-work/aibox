@@ -16,8 +16,8 @@ import (
 )
 
 // MaxDefinitionBytes is the HS-097 bound on the definition that aibox and
-// aibox-harness read.
-const MaxDefinitionBytes = 1 << 20
+// aibox-harness read: 2 MiB (SD-3, OPC-110 of operation-core@v1).
+const MaxDefinitionBytes = 2 << 20
 
 // ErrTooLarge is returned for a definition over MaxDefinitionBytes.
 var ErrTooLarge = errors.New("definition exceeds the harness state limit")
