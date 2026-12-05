@@ -368,3 +368,97 @@ func TestComposeParseRefusalCarriesTheInputDigest(t *testing.T) { // P15, D5, r3
 		t.Fatalf("calls %v %s", f.box.callLines(), mustJSON(res))
 	}
 }
+
+// Verification round 1, P-B1: the top-level volumes, secrets and configs are
+// merged across the Compose files before the services are classified.
+func composeGate(t *testing.T, files map[string]string, order ...string) (*Definition, string, Gate) {
+	t.Helper()
+	root := composeRoot(t, files, order...)
+	def, code := loadCode(t, root)
+	if def == nil {
+		return nil, code, Gate{}
+	}
+	gate, err := def.Gate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return def, "", gate
+}
+
+func TestTopLevelVolumeInAnotherFileIsClassified(t *testing.T) {
+	for name, files := range map[string]map[string]string{
+		"definition in the second file": {
+			".devcontainer/compose.yaml":       appBase + "    volumes: ['data:/d']\n",
+			".devcontainer/compose.local.yaml": "volumes:\n  data:\n    driver_opts: {type: none, o: bind, device: /}\n",
+		},
+		"definition in the first file": {
+			".devcontainer/compose.yaml":       appBase + "volumes:\n  data:\n    driver_opts: {type: none, o: bind, device: /}\n",
+			".devcontainer/compose.local.yaml": "services:\n  app:\n    volumes: ['data:/d']\n",
+		},
+		"external volume": {
+			".devcontainer/compose.yaml": appBase + "    volumes: ['data:/d']\nvolumes:\n  data:\n    external: true\n    name: aibox-home-other\n",
+		},
+	} {
+		def, code, gate := composeGate(t, files, "compose.yaml", "compose.local.yaml")
+		if name == "external volume" {
+			def, code, gate = composeGate(t, files, "compose.yaml")
+		}
+		if def == nil || !gate.NeedsApproval || !strings.Contains(strings.Join(def.ClassificationStrings(), " "), "named_volume_mount:sensitive") {
+			t.Fatalf("%s: %v %s %+v", name, def, code, gate)
+		}
+	}
+}
+
+func TestSecretInAnotherFileIsClassified(t *testing.T) {
+	def, code, gate := composeGate(t, map[string]string{
+		".devcontainer/compose.yaml":       appBase + "    secrets: [s]\n",
+		".devcontainer/compose.local.yaml": "secrets:\n  s:\n    file: /etc/shadow\n",
+	}, "compose.yaml", "compose.local.yaml")
+	if def == nil || !gate.NeedsApproval || !strings.Contains(strings.Join(def.ClassificationStrings(), " "), "bind_mount:sensitive") {
+		t.Fatalf("%v %s %+v", def, code, gate)
+	}
+}
+
+func TestUnresolvedTopLevelReferenceIsRefused(t *testing.T) {
+	for name, y := range map[string]string{
+		"secret": appBase + "    secrets: [s]\n",
+		"config": appBase + "    configs: [c]\n",
+		"volume": appBase + "    volumes: ['data:/d']\n",
+	} {
+		_, code, _ := composeGate(t, map[string]string{".devcontainer/compose.yaml": y}, "compose.yaml")
+		if code != CodeUnsupportedDefinition {
+			t.Fatalf("%s: %q", name, code)
+		}
+	}
+}
+
+func TestPolicyParentSymlinkIsResolved(t *testing.T) { // P-N1, LC-080
+	base, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	shared := filepath.Join(base, "shared")
+	real := filepath.Join(shared, "cfg")
+	for _, d := range []string{shared, real} {
+		if err := os.Mkdir(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	link := filepath.Join(base, "link")
+	if err := os.Symlink(real, link); err != nil {
+		t.Fatal(err)
+	}
+	data := `{"schemaVersion":"aibox.operator-policy/v1","principal":"p","allowedRoots":[],"executables":{"devcontainer":"/a","runtime":"/b"},"runtimeContexts":[],"operations":[],"grants":[]}`
+	if err := os.WriteFile(filepath.Join(real, "policy.json"), []byte(data), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	via := filepath.Join(link, "policy.json")
+	// the real ancestors are checked: a group-writable real parent is refused
+	if err := os.Chmod(shared, 0o777); err != nil {
+		t.Fatal(err)
+	}
+	_, err = LoadPolicy(via, "p")
+	if err == nil || !strings.Contains(err.Error(), "parent directory") {
+		t.Fatalf("a writable real ancestor behind a link: %v", err)
+	}
+}

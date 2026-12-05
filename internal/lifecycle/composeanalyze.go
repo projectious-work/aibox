@@ -245,10 +245,6 @@ func (l *composeLoader) secretsAndConfigs(doc *composeDoc, service, key string, 
 	if value.kind != cSeq {
 		return unsupported(doc.rel, service, key, "the value is not a list")
 	}
-	definitions := doc.secrets
-	if key == "configs" {
-		definitions = doc.configs
-	}
 	for _, item := range value.items {
 		source := ""
 		switch {
@@ -259,11 +255,21 @@ func (l *composeLoader) secretsAndConfigs(doc *composeDoc, service, key string, 
 		default:
 			return unsupported(doc.rel, service, key, "an entry is not a name")
 		}
-		definition := definitions.get(source)
+		defs := l.topLevel(doc, key, source)
+		if len(defs) == 0 {
+			return unsupported(doc.rel, service, key, "the reference names no top-level definition in the Compose files")
+		}
+		// Compose merges the files; where several declare the name, the
+		// stricter reading applies (LC-334: never ordinary by default).
+		file, env := false, false
+		for _, definition := range defs {
+			file = file || definition.get("file") != nil
+			env = env || definition.get("environment") != nil
+		}
 		switch {
-		case definition.get("file") != nil:
+		case file:
 			l.add(service, "bind_mount", classSensitive, "relative_path", key, "read_only", key)
-		case definition.get("environment") != nil:
+		case env:
 			l.add(service, "container_env", classSensitive, formReference, key, notApplicable, key)
 		default:
 			l.add(service, "not_inspected", classSensitive, formNone, key, notApplicable, key)
@@ -357,8 +363,14 @@ func (l *composeLoader) mount(doc *composeDoc, service, kind, source, target str
 	}
 	if kind == "volume" {
 		extra := ""
-		if definition, ok := topLevelDefinition(doc.volumes, source); ok && disguisedVolume(definition) {
-			extra = ",volume-opt=disguised"
+		defs := l.topLevel(doc, "volumes", source)
+		if source != "" && len(defs) == 0 {
+			return unsupported(doc.rel, service, "volumes", "a named volume has no top-level definition in the Compose files")
+		}
+		for _, definition := range defs {
+			if disguisedVolume(definition) {
+				extra = ",volume-opt=disguised"
+			}
 		}
 		spec := "type=volume,"
 		if source != "" {
@@ -389,16 +401,37 @@ func (l *composeLoader) mount(doc *composeDoc, service, kind, source, target str
 	return nil
 }
 
-func topLevelDefinition(volumes *cnode, name string) (*cnode, bool) {
-	if volumes == nil || volumes.kind != cMap {
-		return nil, false
+// topLevel returns every definition of a top-level volume, secret or config
+// (key volumes, secrets or configs) in the Compose files of the definition and
+// in the file that holds the service (an extended base), in override order.
+func (l *composeLoader) topLevel(doc *composeDoc, key, name string) []*cnode {
+	docs := append([]*composeDoc{}, l.mainDocs...)
+	inMain := false
+	for _, d := range docs {
+		inMain = inMain || d == doc
 	}
-	for i, key := range volumes.keys {
-		if key == name {
-			return volumes.vals[i], true
+	if !inMain {
+		docs = append(docs, doc)
+	}
+	var out []*cnode
+	for _, d := range docs {
+		section := d.volumes
+		switch key {
+		case "secrets":
+			section = d.secrets
+		case "configs":
+			section = d.configs
+		}
+		if section == nil || section.kind != cMap {
+			continue
+		}
+		for i, k := range section.keys {
+			if k == name {
+				out = append(out, section.vals[i])
+			}
 		}
 	}
-	return nil, false
+	return out
 }
 
 // disguisedVolume is a top-level volume with a driver other than local or
@@ -409,6 +442,14 @@ func disguisedVolume(definition *cnode) bool {
 	}
 	if definition.get("driver_opts") != nil {
 		return true
+	}
+	// an external volume names any volume of the engine, for example the home
+	// volume of another environment; the contract is silent on it, so it is
+	// classified like a disguised volume
+	if external := definition.get("external"); external != nil {
+		if on, ok := truthy(external); on || !ok {
+			return true
+		}
 	}
 	driver := definition.get("driver")
 	return driver != nil && driver.text != "" && driver.text != "local"
