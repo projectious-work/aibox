@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# V1-08 offline acceptance suite (environment-lifecycle@v1, J-LC-01 to J-LC-29).
+# V1-08 offline acceptance suite (environment-lifecycle@v2, J-LC-01 to J-LC-29).
 #   run.sh --aibox PATH --evidence DIR [--journey ID ...]
 # Exit 0: every journey passed; 1: a journey failed or was not run;
 # 2: usage or infrastructure error. See runner.py for details.

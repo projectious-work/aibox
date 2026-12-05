@@ -42,31 +42,14 @@ def new_sandbox(ctx: Ctx, sid: str, **kw) -> Sandbox:
 
 
 def canon_golden(doc):
-    """Coordinator decision: where a golden contradicts requirement text, the text wins.
-    retainedData (LC-141), inputFiles order and configuration (LC-145, LC-332) and the
-    classification order are removed from golden comparisons; the requirement text is
-    asserted by dedicated checks (J-LC-24, J-LC-04)."""
+    """Goldens of environment-lifecycle@v2 are compared as they are, with one tolerance: the classification entries are
+    compared as a set (their order is asserted by J-LC-24 and J-LC-29)."""
     data = doc.get("data")
     if isinstance(data, dict):
-        data.pop("configuration", None)
         decl = data.get("declared")
-        if isinstance(decl, dict):
-            decl.pop("inputFiles", None)      # D4: per inputSet.files / LC-332 (incl. .gitignore); asserted in J-LC-24
-            if isinstance(decl.get("classification"), list):
-                decl["classification"] = sorted(set(decl["classification"]))
+        if isinstance(decl, dict) and isinstance(decl.get("classification"), list):
+            decl["classification"] = sorted(set(decl["classification"]))
     return doc
-
-
-def apply_lc141(want: dict) -> dict:
-    """LC-141: stop, remove and rebuild list the image of every removed container; the goldens predate that.
-    retainedData is then compared exactly (T-B1); only the image: entries are added to the golden."""
-    d = want.get("data")
-    if isinstance(d, dict) and want.get("outcome") in ("succeeded", "no_change") and \
-            want.get("operation") in ("stop_environment", "remove_environment", "rebuild_environment") and "retainedData" in d:
-        imgs = {f"image:{r['imageId']}" for r in d.get("resources", [])
-                if isinstance(r, dict) and r.get("imageId") and r.get("state") != "absent"}   # T28: an absent container removed nothing
-        d["retainedData"] = sorted(set(d["retainedData"]) | imgs)
-    return want
 
 
 def denormalize(sb: Sandbox, doc, digest: str):
@@ -114,9 +97,6 @@ def run_steps(ctx: Ctx, sb: Sandbox, sid: str, *, only: set[str] | None = None,
         if only and st["name"] not in only:
             continue
         argv = st["invoke"]["argv"]
-        if sid.startswith("s19") and argv[0] in ("up", "build") and "--yes" not in argv:
-            # D9: the compose definition needs approval (db/container_env:sensitive); documented deviation from the s19 argv
-            argv = argv + ["--yes", "--expected-input-digest", "<DIGEST>"]
         needs_digest = any("<DIGEST>" in a for a in argv) or sid.startswith(("s04", "s15", "s16"))
         if needs_digest and digest is None:
             digest = sb.digest()
@@ -161,19 +141,8 @@ def compare_step(ctx: Ctx, sb: Sandbox, st: dict, o: Outcome, label: str) -> Non
         for d in (want, got):
             d.get("error", {}).pop("message", None)
             canon_golden(d)
-        apply_lc141(want)
-        if ex["result"].startswith(("results/r18", "results/r29", "results/r38")) or want.get("operation") == "inspect_environment":
-            want["evidence"] = []         # D4/D5: a read or a refusal before the lock leaves no record (LC-088, LC-100, LC-103)
-        if ex["result"].startswith("results/r29"):
-            want["data"]["declared"]["classification"] = sorted({"db/named_volume_mount:ordinary", "app/named_volume_mount:ordinary", "db/container_env:sensitive"})
         ctx.check(got == want, f"{label}: envelope equals {ex['result']} after normalization",
                   {"got": got, "want": want})
-    want_calls = [] if label.startswith("s22-") else sb.norm_expected(st["expectCalls"])  # definition refusals precede any call (LC-075)
-    img_ls = ["<RUNTIME>", "image", "ls", "--no-trunc", "--format", "{{.ID}}"]
-    if label.startswith(("s02-", "s10-")):
-        want_calls = want_calls + [img_ls]   # D2: inspection after the failed build proves no new image (LC-015, LC-161)
-    if label == "s15-purge-home/purge-again":
-        # D3: the under-lock discovery of LC-103; the extra under-lock volume inspect calls are a product defect
-        want_calls = want_calls + [["<RUNTIME>", "ps", "-a", "--no-trunc", "--filter", "label=devcontainer.local_folder=<ROOT>", "--format", "{{.ID}}"]]
+    want_calls = sb.norm_expected(st["expectCalls"])      # s02, s10, s15 and s22 carry v2's calls
     ctx.eq(sb.norm_calls(), want_calls, f"{label}: calls.log argument vectors")
     ctx.eq(sb.unexpected(), [], f"{label}: unexpected.log is empty")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """V1-08 black-box acceptance suite (offline journeys J-LC-01 to J-LC-29).
 
-Runs the offline journeys of spec/environment-lifecycle/v1/journeys.md against a
+Runs the offline journeys of spec/environment-lifecycle/v2/journeys.md against a
 built aibox executable with fake `devcontainer` and runtime executables written
 from the `fakes` protocol and the scenarios of fixtures/scenarios. The host
 journeys J-LC-30 to J-LC-42 are driven by scripts/verify-v1-08-host.py.
@@ -37,7 +37,7 @@ from v108 import (journeys_core, journeys_ops, journeys_more, journeys_purge)  #
 from v108.framework import REGISTRY, dump, run_journey  # noqa: E402
 from v108.proc import InfrastructureError  # noqa: E402
 
-SPEC_ID = "environment-lifecycle@v1"
+SPEC_ID = "environment-lifecycle@v2"
 OFFLINE = [f"J-LC-{n:02d}" for n in range(1, 30)]
 
 
