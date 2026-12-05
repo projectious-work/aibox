@@ -1,0 +1,20 @@
+{
+  "dockerComposeFile": "compose.yaml",
+  "service": "workspace",
+  "remoteUser": "aibox",
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/ai/vibe:1": {}
+  },
+  "customizations": {
+    "aibox": {
+      "schemaVersion": "1",
+      "harnesses": {
+        "launch": {
+          "vibe": {
+            "enabled": true
+          }
+        }
+      }
+    }
+  }
+}

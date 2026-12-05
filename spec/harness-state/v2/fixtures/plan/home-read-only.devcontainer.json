@@ -1,0 +1,24 @@
+{
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "containerUser": "aibox",
+  "remoteUser": "aibox",
+  "mounts": [
+    "source=aibox-home-${devcontainerId},target=/home/aibox,type=volume,readonly"
+  ],
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/ai/copilot:1": {}
+  },
+  "customizations": {
+    "aibox": {
+      "schemaVersion": "1",
+      "harnesses": {
+        "order": [
+          "copilot"
+        ]
+      }
+    }
+  }
+}

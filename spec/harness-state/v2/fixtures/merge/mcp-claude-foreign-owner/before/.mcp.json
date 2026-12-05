@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "pk-gateway": {
+      "command": "pk-gateway",
+      "args": [
+        "--stdio"
+      ],
+      "_aibox_managed": {
+        "owner": "processkit",
+        "name": "pk-gateway",
+        "sha256": "c20db4e2badc92b4a4386e30b6374dd3e4ace3f55684cfc174a3abe7dc5b4454"
+      }
+    }
+  }
+}

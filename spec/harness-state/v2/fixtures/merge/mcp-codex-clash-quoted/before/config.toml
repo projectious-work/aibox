@@ -1,0 +1,6 @@
+# user config
+model = "x"
+
+[mcp_servers."docs-search"]
+command = "mine"
+args = []
