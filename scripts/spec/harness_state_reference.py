@@ -8,7 +8,9 @@ fixtures. The rules, not this file, are the contract.
 import copy
 import hashlib
 import json
+import os
 import re
+import tomllib
 
 import credential_delivery_reference as ct
 
@@ -188,6 +190,60 @@ HOOK_TARGETS = {"claude": (".claude/settings.json", "groups", ["SessionStart", "
                 "codex": (".codex/hooks.json", "groups", ["SessionStart", "UserPromptSubmit", "PreToolUse"]),
                 "gemini": (".gemini/settings.json", "groups", ["BeforeAgent", "AfterAgent", "Notification", "SessionEnd"]),
                 "cursor": (".cursor/hooks.json", "flat", ["preToolUse", "beforeMCPExecution"])}
+REFUSE_REASONS = ["native_file_unparseable", "native_shape_mismatch", "path_escape", "not_regular_file", "write_failed", "duplicate_marker"]
+
+
+class Refuse(Exception):
+    """The file (or the whole run, for path rules) is refused and nothing is written."""
+
+    def __init__(self, reason):
+        super().__init__(reason)
+        self.reason = reason
+
+
+def _no_dups(pairs):
+    d = {}
+    for k, v in pairs:
+        if k in d:
+            raise ValueError("duplicate key")
+        d[k] = v
+    return d
+
+
+def load_json(text):
+    """Strict JSON: no comment, no trailing comma, no duplicate key, no NaN."""
+    def bad(_):
+        raise ValueError("non-finite number")
+    try:
+        return json.loads(text, object_pairs_hook=_no_dups, parse_constant=bad)
+    except ValueError:
+        raise Refuse("native_file_unparseable")
+
+
+def check_project(project, home):
+    """B6: the project directory must not be the home, an ancestor of it or inside it (symlinks resolved first)."""
+    p = os.path.realpath(project)
+    h = os.path.realpath(home)
+    if p == h or h.startswith(p.rstrip("/") + "/") or p.startswith(h.rstrip("/") + "/"):
+        raise Refuse("path_escape")
+    return p
+
+
+def check_target(project, rel):
+    """M4: the target stays inside the project; no component below the project is a symlink; a file is regular."""
+    base = os.path.realpath(project)
+    path = os.path.join(project, rel)
+    real = os.path.realpath(path)
+    if real != base and not real.startswith(base + "/"):
+        raise Refuse("path_escape")
+    cur = project
+    for part in rel.split("/"):
+        cur = os.path.join(cur, part)
+        if os.path.islink(cur):
+            raise Refuse("not_regular_file")
+    if os.path.lexists(path) and not os.path.isfile(path):
+        raise Refuse("not_regular_file")
+    return real
 
 
 def digest(value):
@@ -221,18 +277,42 @@ def toml_body(name, entry):
 
 
 FENCE = re.compile(r"^# aibox-managed:begin owner=(\S+) name=(\S+) sha256=([0-9a-f]{64})\n(.*?)^# aibox-managed:end\n", re.M | re.S)
-TABLE = re.compile(r"^\[mcp_servers\.([A-Za-z0-9_-]+)\]\s*$", re.M)
+
+
+def _toml(text):
+    try:
+        return tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        raise Refuse("native_file_unparseable")
 
 
 def merge_toml(text, owner, wanted, results):
-    """wanted: name -> (entry|None, reason). Byte-preserving outside fences."""
-    blocks = {m.group(2): m for m in FENCE.finditer(text) if m.group(1) == owner}
-    foreign = {m.group(2) for m in FENCE.finditer(text) if m.group(1) != owner}
-    fenced_spans = [m.span() for m in FENCE.finditer(text)]
-    unfenced = set()
-    for m in TABLE.finditer(text):
-        if not any(a <= m.start() < b for a, b in fenced_spans):
-            unfenced.add(m.group(1))
+    """wanted: name -> (entry|None, reason). Byte-preserving outside fences.
+
+    The whole file is parsed before (TOML 1.0) and after the merge; a collision is the parsed key
+    mcp_servers.<name> whatever the syntax. A fence must hold exactly its own table, and that parsed table must
+    equal the parsed table of the whole file, so keys or sub-tables added outside the fence refuse the file."""
+    whole = _toml(text)
+    fences = list(FENCE.finditer(text))
+    if text.count("# aibox-managed:begin") != len(fences) or text.count("# aibox-managed:end") != len(fences):
+        raise Refuse("native_shape_mismatch")
+    servers = whole.get("mcp_servers", {})
+    if not isinstance(servers, dict):
+        raise Refuse("native_shape_mismatch")
+    seen = set()
+    for m in fences:
+        key = (m.group(1), m.group(2))
+        if key in seen:
+            raise Refuse("duplicate_marker")
+        seen.add(key)
+        body = _toml(m.group(4))
+        if set(body) != {"mcp_servers"} or set(body["mcp_servers"]) != {m.group(2)}:
+            raise Refuse("native_shape_mismatch")
+        if servers.get(m.group(2)) != body["mcp_servers"][m.group(2)]:
+            raise Refuse("native_shape_mismatch")
+    blocks = {m.group(2): m for m in fences if m.group(1) == owner}
+    foreign = {m.group(2) for m in fences if m.group(1) != owner}
+    unfenced = set(servers) - {m.group(2) for m in fences}
     out = text
     for name in sorted(set(blocks) | set(wanted)):
         entry, reason = wanted.get(name, (None, None))
@@ -259,6 +339,8 @@ def merge_toml(text, owner, wanted, results):
             if hashlib.sha256(m.group(4).encode()).hexdigest() != m.group(3):
                 results.append((name, "skipped", "user_edited")); continue
             out = out.replace(m.group(0), ""); results.append((name, "removed", None))
+    if out != text:
+        _toml(out)  # the result must parse; otherwise nothing is written
     return out
 
 
@@ -267,23 +349,38 @@ def marker(owner, name, entry):
 
 
 def strip_marker(entry):
-    e = {k: v for k, v in entry.items() if k != "_aibox_managed"}
-    return e
+    return {k: v for k, v in entry.items() if k != "_aibox_managed"}
 
 
-def merge_json_map(container, owner, wanted, results):
-    """container: dict name -> entry (mcpServers). wanted: name -> (entry, reason)."""
-    for name in sorted(set(wanted) | {n for n, e in container.items() if isinstance(e, dict) and isinstance(e.get("_aibox_managed"), dict) and e["_aibox_managed"].get("owner") == owner}):
+def _marker_of(entry):
+    mk = entry.get("_aibox_managed") if isinstance(entry, dict) else None
+    return mk if isinstance(mk, dict) else None
+
+
+def merge_json_map(container, owner, wanted, results, harness=None):
+    """container: dict name -> entry (mcpServers). wanted: name -> (entry, reason).
+
+    A marker counts only when its name equals the key of the entry; otherwise the entry is unmarked (the user's).
+    For pi, names equal after '-' <-> '_' normalisation are the same server."""
+    norm = (lambda n: n.replace("-", "_")) if harness == "pi" else (lambda n: n)
+    def valid(name, cur):
+        mk = _marker_of(cur)
+        return mk if mk is not None and mk.get("name") == name else None
+    mine_names = {n for n, e in container.items() if (valid(n, e) or {}).get("owner") == owner}
+    for name in sorted(set(wanted) | mine_names):
         cur = container.get(name)
         entry, reason = wanted.get(name, (None, None))
-        mk = cur.get("_aibox_managed") if isinstance(cur, dict) else None
-        mine = isinstance(mk, dict) and mk.get("owner") == owner
+        mk = valid(name, cur) if cur is not None else None
+        mine = mk is not None and mk.get("owner") == owner
         if name in wanted and entry is None:
             results.append((name, "skipped", reason)); continue
         if name in wanted:
             new = dict(entry, _aibox_managed=marker(owner, name, entry))
             if cur is None:
-                container[name] = new; results.append((name, "added", None))
+                if any(k != name and norm(k) == norm(name) for k in container):
+                    results.append((name, "skipped", "name_collision"))
+                else:
+                    container[name] = new; results.append((name, "added", None))
             elif mine:
                 if digest(strip_marker(cur)) != mk.get("sha256"):
                     results.append((name, "skipped", "user_edited"))
@@ -291,7 +388,7 @@ def merge_json_map(container, owner, wanted, results):
                     results.append((name, "unchanged", None))
                 else:
                     container[name] = new; results.append((name, "updated", None))
-            elif isinstance(mk, dict):
+            elif mk is not None:
                 results.append((name, "skipped", "foreign_owner"))
             else:
                 results.append((name, "skipped", "name_collision"))
@@ -308,7 +405,7 @@ def dumps(doc):
 
 def merge_mcp(harness, existing_text, source):
     """Merge one source document into the native MCP file of `harness`. Returns (new_text, results).
-    existing_text None means the file is absent. For `continue` use merge_perfile."""
+    existing_text None means the file is absent. For `continue` use merge_perfile. Raises Refuse."""
     owner = source["owner"]
     wanted = {}
     for spec in source.get("mcpServers", []):
@@ -321,21 +418,26 @@ def merge_mcp(harness, existing_text, source):
         text = merge_toml(existing_text or "", owner, wanted, results)
         results.sort(key=lambda r: r[0])
         return text, results
-    doc = json.loads(existing_text) if existing_text else {}
+    doc = load_json(existing_text) if existing_text else {}
+    if not isinstance(doc, dict) or not isinstance(doc.get("mcpServers", {}), dict):
+        raise Refuse("native_shape_mismatch")
     servers = doc.setdefault("mcpServers", {})
-    merge_json_map(servers, owner, wanted, results)
+    merge_json_map(servers, owner, wanted, results, harness)
     results.sort(key=lambda r: r[0])
     return dumps(doc), results
 
 
 def merge_perfile(existing, source):
-    """existing: name -> file text or None. Returns (name -> new text|None(delete), results)."""
+    """existing: stem -> file text for every file of the directory. Returns (stem -> new text | None (delete), results).
+    A file counts as managed only when its marker name equals its file stem."""
     owner = source["owner"]
     out, results = {}, []
+    wanted = {}
     for spec in source.get("mcpServers", []):
         if spec.get("harnesses") and "continue" not in spec["harnesses"]:
             continue
-        name = spec["name"]
+        wanted[spec["name"]] = spec
+    for name, spec in sorted(wanted.items()):
         entry, reason = mcp_entry("continue", spec)
         cur = existing.get(name)
         if entry is None:
@@ -343,9 +445,11 @@ def merge_perfile(existing, source):
         new = dict(entry, _aibox_managed=marker(owner, name, entry))
         if cur is None:
             out[name] = dumps(new); results.append((name, "added", None)); continue
-        doc = json.loads(cur)
-        mk = doc.get("_aibox_managed")
-        if not isinstance(mk, dict):
+        doc = load_json(cur)
+        if not isinstance(doc, dict):
+            raise Refuse("native_shape_mismatch")
+        mk = _marker_of(doc)
+        if mk is None or mk.get("name") != name:
             results.append((name, "skipped", "name_collision"))
         elif mk.get("owner") != owner:
             results.append((name, "skipped", "foreign_owner"))
@@ -355,6 +459,20 @@ def merge_perfile(existing, source):
             results.append((name, "unchanged", None))
         else:
             out[name] = dumps(new); results.append((name, "updated", None))
+    for name, text in sorted(existing.items()):
+        if name in wanted:
+            continue
+        try:
+            doc = load_json(text)
+        except Refuse:
+            continue
+        mk = _marker_of(doc)
+        if mk is None or mk.get("name") != name or mk.get("owner") != owner:
+            continue
+        if digest(strip_marker(doc)) != mk.get("sha256"):
+            results.append((name, "skipped", "user_edited"))
+        else:
+            out[name] = None; results.append((name, "removed", None))
     results.sort(key=lambda r: r[0])
     return out, results
 
@@ -366,10 +484,15 @@ def hook_group(harness, spec):
     return entry
 
 
+FLAT_SUFFIX = re.compile(r" # aibox-managed owner=(\S+) name=(\S+) sha256=([0-9a-f]{64})$")
+
+
 def merge_hooks(harness, existing_text, source):
     owner = source["owner"]
     _, shape, events = HOOK_TARGETS[harness]
-    doc = json.loads(existing_text) if existing_text else ({"version": 1} if shape == "flat" else {})
+    doc = load_json(existing_text) if existing_text else ({"version": 1} if shape == "flat" else {})
+    if not isinstance(doc, dict) or not isinstance(doc.get("hooks", {}), dict) or any(not isinstance(v, list) for v in doc.get("hooks", {}).values()):
+        raise Refuse("native_shape_mismatch")
     hooks = doc.setdefault("hooks", {})
     results = []
     wanted = {}
@@ -379,50 +502,70 @@ def merge_hooks(harness, existing_text, source):
         if spec["event"] not in events:
             results.append((spec["name"], "skipped", "unsupported_event")); continue
         wanted[spec["name"]] = spec
-    def mine(item, name=None):
+
+    def mk_of(item):
         if shape == "groups":
-            mk = item.get("_aibox_managed") if isinstance(item, dict) else None
-            return mk if isinstance(mk, dict) and mk.get("owner") == owner and (name is None or mk.get("name") == name) else None
-        m = re.search(r" # aibox-managed owner=(\S+) name=(\S+) sha256=([0-9a-f]{64})$", item.get("command", "") if isinstance(item, dict) else "")
-        return {"owner": m.group(1), "name": m.group(2), "sha256": m.group(3)} if m and m.group(1) == owner and (name is None or m.group(2) == name) else None
+            mk = _marker_of(item)
+            return dict(mk) if mk and set(mk) >= {"owner", "name"} else None
+        m = FLAT_SUFFIX.search(item.get("command", "")) if isinstance(item, dict) else None
+        return {"owner": m.group(1), "name": m.group(2), "sha256": m.group(3)} if m else None
+
     def plain(item):
         if shape == "groups":
             return strip_marker(item)
-        return dict(item, command=re.sub(r" # aibox-managed .*$", "", item["command"]))
-    def foreign(item):
-        if shape == "groups":
-            return isinstance(item, dict) and isinstance(item.get("_aibox_managed"), dict)
-        return isinstance(item, dict) and " # aibox-managed owner=" in item.get("command", "")
+        return dict(item, command=FLAT_SUFFIX.sub("", item["command"]))
+
     def build(spec):
         if shape == "groups":
             g = hook_group(harness, spec)
             return dict(g, _aibox_managed=marker(owner, spec["name"], g))
         g = {"command": spec["command"]}
         return dict(g, command="%s # aibox-managed owner=%s name=%s sha256=%s" % (spec["command"], owner, spec["name"], digest(g)))
+
+    # duplicate markers of this owner anywhere in the file refuse the whole file
+    counts = {}
+    for arr in hooks.values():
+        for it in arr:
+            mk = mk_of(it)
+            if mk and mk["owner"] == owner:
+                counts[mk["name"]] = counts.get(mk["name"], 0) + 1
+    if any(c > 1 for c in counts.values()):
+        raise Refuse("duplicate_marker")
+
+    def locate(name):
+        for ev, arr in hooks.items():
+            for i, it in enumerate(arr):
+                mk = mk_of(it)
+                if mk and mk["owner"] == owner and mk["name"] == name:
+                    return ev, i
+        return None
+
     for name, spec in sorted(wanted.items()):
-        arr = hooks.setdefault(spec["event"], [])
-        pos = next((i for i, it in enumerate(arr) if mine(it, name)), None)
         new = build(spec)
-        if pos is None:
-            if any(foreign(it) and not mine(it) and ((it.get("_aibox_managed") or {}).get("name") == name if shape == "groups" else (" name=%s " % name) in it.get("command", "")) for it in arr):
+        loc = locate(name)
+        if loc is None:
+            if any((mk_of(it) or {}).get("name") == name for arr in hooks.values() for it in arr):
                 results.append((name, "skipped", "foreign_owner")); continue
-            arr.append(new); results.append((name, "added", None))
+            hooks.setdefault(spec["event"], []).append(new); results.append((name, "added", None)); continue
+        ev, i = loc
+        cur = hooks[ev][i]
+        if digest(plain(cur)) != mk_of(cur)["sha256"]:
+            results.append((name, "skipped", "user_edited"))
+        elif ev != spec["event"]:
+            del hooks[ev][i]
+            if not hooks[ev]:
+                del hooks[ev]
+            hooks.setdefault(spec["event"], []).append(new); results.append((name, "updated", None))
+        elif cur == new:
+            results.append((name, "unchanged", None))
         else:
-            mk = mine(arr[pos])
-            if digest(plain(arr[pos]) if shape == "groups" else {"command": plain(arr[pos])["command"]}) != mk["sha256"]:
-                results.append((name, "skipped", "user_edited"))
-            elif arr[pos] == new:
-                results.append((name, "unchanged", None))
-            else:
-                arr[pos] = new; results.append((name, "updated", None))
+            hooks[ev][i] = new; results.append((name, "updated", None))
     for event, arr in list(hooks.items()):
-        if not isinstance(arr, list):
-            continue
         removed_here = False
         for it in list(arr):
-            mk = mine(it)
-            if mk and mk["name"] not in wanted:
-                if digest(plain(it) if shape == "groups" else {"command": plain(it)["command"]}) != mk["sha256"]:
+            mk = mk_of(it)
+            if mk and mk["owner"] == owner and mk["name"] not in wanted:
+                if digest(plain(it)) != mk["sha256"]:
                     results.append((mk["name"], "skipped", "user_edited"))
                 else:
                     arr.remove(it); removed_here = True; results.append((mk["name"], "removed", None))

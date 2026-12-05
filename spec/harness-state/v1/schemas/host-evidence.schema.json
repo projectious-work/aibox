@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/projectious-work/aibox/blob/main/spec/harness-state/v1/schemas/host-evidence.schema.json",
-  "title": "harness-state host-run evidence (booleans, hashes and counts only)",
+  "title": "harness-state host-run evidence (booleans, counts, digests, ids and the closed fields of HS-116 only)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -107,6 +107,35 @@
                 "sha256": {
                   "type": "string",
                   "pattern": "^[0-9a-f]{64}$"
+                },
+                "names": {
+                  "type": "array",
+                  "maxItems": 32,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      ".aider",
+                      ".bash_history",
+                      ".bashrc",
+                      ".cache",
+                      ".claude",
+                      ".claude.json",
+                      ".codex",
+                      ".config",
+                      ".continue",
+                      ".gemini",
+                      ".gitconfig",
+                      ".local",
+                      ".npm",
+                      ".pi",
+                      ".profile",
+                      ".vibe"
+                    ]
+                  }
+                },
+                "otherCount": {
+                  "type": "integer",
+                  "minimum": 0
                 }
               }
             }

@@ -59,7 +59,7 @@
     "environmentAdded": {
       "type": "array",
       "items": {
-        "const": "AIBOX_HARNESS"
+        "const": "AIBOX_AGENT_HARNESS"
       },
       "maxItems": 1
     }

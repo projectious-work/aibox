@@ -379,10 +379,20 @@ def harness_state_checks():
             continue
         if ident.get("ownedFeature"):
             of = iface["ownedFeatures"]["ai/" + ident["id"]]
-            assert "ai/" + ident["id"] not in feats, "tool-catalog now has the row: make the block informative"
+            newest = max((d for d in TOOL_CATALOG.parent.glob("v[0-9]*") if d.is_dir()), key=lambda d: int(d.name[1:]))
+            newest_ids = set()
+            for cf in (newest / "catalog").glob("*.json"):
+                cdoc = json.loads(cf.read_text())
+                newest_ids |= {f["id"] for f in cdoc.get("features", [])} if isinstance(cdoc, dict) else set()
+            assert "ai/" + ident["id"] not in newest_ids, f"{newest.name} of tool-catalog now has the row: make the owned block informative (D18)"
             assert of["options"]["version"]["default"] == ident["pinnedVersion"] == hsr.PINS[ident["id"]] and of["options"]["version"]["enum"] == [ident["pinnedVersion"]]
             assert ident["binary"] in of["tool"]["commands"] and ident["stateDirs"] == hsr.STATE_DIRS[ident["id"]]
-            assert of["requires"] == ["node/node"] and {"22.23.4", "24.22.2", "26.13.0"} == set(feats["node/node"]["options"]["version"]["enum"])
+            assert of["requires"] == ["node/node"]
+            engines = tuple(int(x) for x in of["tool"]["engines"].lstrip(">=").split("."))
+            assert all(tuple(int(x) for x in v.split(".")) >= engines for v in feats["node/node"]["options"]["version"]["enum"]), "a node/node version is older than the engines range of pi"
+            inst = of["installation"]
+            assert "npm ci --ignore-scripts" in inst["command"] and "--before" not in inst["command"] and "lockfile" in inst
+            assert of["tool"]["integrity"].startswith("sha512-")
             continue
         f = feats["ai/" + ident["id"]]
         opt = f["options"]["version"]
@@ -390,6 +400,18 @@ def harness_state_checks():
         assert ident["binary"] in f["tools"][0]["commands"], ident["id"]
         assert ident["stateDirs"] == hsr.STATE_DIRS[ident["id"]]
     assert "ai/mistral" not in feats
+    assert set(iface["ownedFeatures"]) == {"note", "ai/pi", "workspace/runtime"}
+    rt = iface["ownedFeatures"]["workspace/runtime"]
+    assert rt["targets"] == feats["ai/claude"]["targets"] == iface["ownedFeatures"]["ai/pi"]["targets"] and rt["tool"]["commands"] == ["aibox-harness"]
+    assert "-trimpath" in rt["tool"]["build"]["command"] and "SHA256SUMS" in rt["tool"]["shipping"] and rt["tool"]["provenance"] and rt["forbiddenMetadata"]
+    forb = json.loads((TOOL_CATALOG / "interfaces.json").read_text())["forbiddenMetadata"]
+    assert all(k in rt["forbiddenMetadata"] for k in ("mounts", "privileged", "lifecycle hook")) and "onCreateCommand" in forb
+    assert any(k.endswith("workspace/runtime:1") for k in iface["example"]["features"]) or any("workspace/runtime:1" in k for k in iface["example"]["features"])
+    reg_env = json.loads((SETTINGS_AND_LOGGING / "fixtures/registered-environment.json").read_text())
+    reg_names = reg_env if isinstance(reg_env, list) else next(v for v in reg_env.values() if isinstance(v, list))
+    assert "AIBOX_AGENT_HARNESS" in reg_names and "AIBOX_AGENT_HARNESS" in iface["launcher"]["launchSemantics"]["exec"]
+    assert not [n for n in re.findall(r"AIBOX_[A-Z_]+", json.dumps(iface["launcher"]["launchSemantics"])) if n != "AIBOX_AGENT_HARNESS"]
+    assert not (set(re.findall(r"AIBOX_[A-Z_]+", json.dumps(iface["launcher"]["testSeams"]["testExecutable"]))))
     hs_schema = sch["harness-state.schema.json"]
     codes = [f["code"] for f in iface["findings"]["static"]] + [f["code"] for f in iface["findings"]["probe"]]
     assert codes == hs_schema["properties"]["findings"]["items"]["properties"]["code"]["enum"] and codes[:len(hsr.FINDING_ORDER)] == hsr.FINDING_ORDER
@@ -430,28 +452,40 @@ def harness_state_checks():
         ok("managed-entries.schema.json", json.loads(p.read_text()))
     ok("managed-entries.schema.json", {"schemaVersion": "aibox.managed-entries/v1", "owner": "aibox", "mcpServers": [{"name": "x", "command": "c", "env": {"A": "b"}}]}, False)
     ok("managed-entries.schema.json", {"schemaVersion": "aibox.managed-entries/v1", "owner": "aibox"}, False)
+    assert {c["id"] for c in mcases} >= {"refuse-toml-unparseable", "refuse-toml-trailing-keys", "refuse-toml-subtable-outside", "refuse-duplicate-marker-groups", "refuse-duplicate-marker-flat", "mcp-codex-clash-quoted", "mcp-codex-clash-inline", "mcp-codex-clash-dotted", "mcp-codex-clash-comment", "mcp-codex-keys-inside", "mcp-claude-marker-name-mismatch", "hooks-cursor-member-added", "mcp-continue-removed", "mcp-pi-name-equivalence", "hooks-claude-event-changed"}
+    assert set(iface["mcp"]["resultActions"]["refuseReasons"]) == set(hsr.REFUSE_REASONS)
+    refuse_enum = set(sch["merge-result.schema.json"]["properties"]["files"]["items"]["properties"]["reason"]["enum"])
+    assert set(hsr.REFUSE_REASONS) <= refuse_enum
     for c in mcases:
         src = json.loads((mroot / c["source"]).read_text())
-        before = (mroot / c["before"]).read_text() if c["before"] else None
-        if c.get("refused"):
-            if c["refused"] == "native_file_unparseable":
-                try:
-                    json.loads(before)
-                except ValueError:
-                    pass
-                else:
-                    raise AssertionError("must not parse")
-            else:
-                assert not isinstance(json.loads(before)["mcpServers"], dict)
-            continue
-        if c["kind"] == "mcp" and c["harness"] == "continue":
-            out, res = hsr.merge_perfile({}, src)
-            assert sorted(c["after"]) == sorted(f"mcp-continue/after/{k}.json" for k in out)
-            for rel in c["after"]:
-                assert (mroot / rel).read_text() == out[rel.split("/")[-1][:-5]]
+        if c["harness"] == "continue":
+            existing = {}
+            for rel in (c["before"] or []):
+                existing[rel.split("/")[-1][:-5]] = (mroot / rel).read_text()
+            out, res = hsr.merge_perfile(existing, src)
+            kept = sorted(f"{c['id']}/after/{k}.json" for k, v in out.items() if v is not None)
+            assert sorted(c["after"] or []) == kept, c["id"]
+            assert c["deleted"] == sorted(k for k, v in out.items() if v is None), c["id"]
+            for rel in kept:
+                assert (mroot / rel).read_text() == out[rel.split("/")[-1][:-5]], rel
         else:
-            text, res = (hsr.merge_mcp if c["kind"] == "mcp" else hsr.merge_hooks)(c["harness"], before, src)
+            before = (mroot / c["before"]).read_text() if c["before"] else None
+            fn = hsr.merge_mcp if c["kind"] == "mcp" else hsr.merge_hooks
+            if c.get("refused"):
+                try:
+                    fn(c["harness"], before, src)
+                except hsr.Refuse as e:
+                    assert e.reason == c["refused"], (c["id"], e.reason)
+                else:
+                    raise AssertionError(c["id"] + " must be refused")
+                assert c["after"] is None and c["results"] == []
+                continue
+            text, res = fn(c["harness"], before, src)
+            if c["harness"] == "codex" and c["kind"] == "mcp":
+                import tomllib as _tl
+                _tl.loads(text)
             if c["after"] is None:
+                assert text == (before or "") or not any(a in ("added", "updated", "removed") for _, a, _ in res), c["id"]
                 assert not any(a in ("added", "updated", "removed") for _, a, _ in res), c["id"]
             else:
                 assert (mroot / c["after"]).read_text() == text, c["id"]
@@ -461,8 +495,33 @@ def harness_state_checks():
         files = [dict(harness=c["harness"], kind=c["kind"], path="x", format="json", action="updated", reason=None, entries=c["results"])]
         cnt = {k: sum(1 for r in c["results"] if r["action"] == k) for k in ("added", "updated", "unchanged", "removed", "skipped")}
         ok("merge-result.schema.json", dict(schemaVersion="aibox.harness-merge/v1", dryRun=False, owners=[src["owner"]], files=files, counts=dict(cnt, refused=0)))
+    # path rules (B6, N7): built in a temporary directory
+    import os as _os, tempfile as _tf
+    pcases = json.loads((mroot / "path-cases.json").read_text())
+    assert {p["refused"] for p in pcases} == {None, "path_escape", "not_regular_file"}
+    for pc in pcases:
+        with _tf.TemporaryDirectory() as td:
+            for d in pc["dirs"]:
+                _os.makedirs(_os.path.join(td, d), exist_ok=True)
+            for f in pc["files"]:
+                _os.makedirs(_os.path.dirname(_os.path.join(td, f)), exist_ok=True); open(_os.path.join(td, f), "w").write("{}")
+            for ln in pc["links"]:
+                _os.makedirs(_os.path.dirname(_os.path.join(td, ln["path"])), exist_ok=True)
+                _os.symlink(_os.path.relpath(_os.path.join(td, ln["to"]), _os.path.dirname(_os.path.join(td, ln["path"]))), _os.path.join(td, ln["path"]))
+            def run():
+                hsr.check_project(_os.path.join(td, pc["project"]), _os.path.join(td, pc["home"]))
+                hsr.check_target(_os.path.join(td, pc["project"]), pc["target"])
+            if pc["refused"]:
+                try:
+                    run()
+                except hsr.Refuse as e:
+                    assert e.reason == pc["refused"], (pc["id"], e.reason)
+                else:
+                    raise AssertionError(pc["id"])
+            else:
+                run()
     ok("merge-result.schema.json", {"schemaVersion": "aibox.harness-merge/v1", "dryRun": False, "owners": [], "files": [], "counts": {"added": 0}}, False)
-    launch = dict(schemaVersion="aibox.harness-launch/v1", harness="claude", decision="exec", reason="launched", argv=["/usr/local/bin/claude"], warning=None, environmentAdded=["AIBOX_HARNESS"])
+    launch = dict(schemaVersion="aibox.harness-launch/v1", harness="claude", decision="exec", reason="launched", argv=["/usr/local/bin/claude"], warning=None, environmentAdded=["AIBOX_AGENT_HARNESS"])
     ok("launch-decision.schema.json", launch)
     ok("launch-decision.schema.json", dict(launch, decision="shell_fallback"), False)
     ok("launch-decision.schema.json", dict(launch, decision="shell_fallback", reason="binary_missing", argv=[], warning="aibox-harness: binary_missing harness=claude not found", environmentAdded=[]))

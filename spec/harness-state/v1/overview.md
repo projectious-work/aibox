@@ -95,18 +95,24 @@ applied as recommended.
 | D12 | Nothing in aibox deletes state. Disable, Feature removal, rebuild, remove all keep it. There is no purge; the documentation gives the native commands. | 12: "Purge is a separately specified future operation"; v0's `purge_disabled_harness_state` is not carried over; the converter reports it manual. | HS-063, HS-064 |
 | D13 | Host journeys use surrogate login canaries, not real credentials. | The journeys must run unattended on a disposable host; a canary also proves that no copy leaks into image, Git, logs or evidence. A real login is an optional human step (OQ-12). | `state.surrogates`, J-HS-11 |
 | D14 | Upstream change is handled by exact pins, native build failure, a missing-binary fallback, and a read-only probe that reports shadowing and version drift. | Nothing silently updates; every deviation is visible and none is repaired. | `upstreamChange` |
-| D15 | Evidence holds booleans, hashes and counts only, in `host-run.json`, validated by a schema. | Same discipline as V1-07. | HS-116, `evidence` |
+| D15 | Evidence holds booleans, counts, digests, ids and a short closed list of other fields (commit, engine version, constants, the two UIDs, allowlisted directory names), in `host-run.json`, validated by a schema. | Same discipline as V1-07. | HS-116, `evidence` |
 | D16 | `inspect` shows `harnessState` statically; runtime facts come from `aibox-harness plan --probe` in the container. | `inspect` stays read-only and never looks at a running container (V1-06); the local helper may look at its own filesystem. | HS-022, HS-028, HS-090 |
-| D18 | `ai/pi` is specified here, in `ownedFeatures`, following the conventions of `tool-catalog@v1`, because that catalog is frozen. The next tool-catalog version takes the row over (owned follow-up); this block then becomes informative and the validator test that asserts "tool-catalog has no `ai/pi`" is removed with it. | Keeps the owner decision implementable without unfreezing a spec; the Feature is a copy of the `ai/codex` npm pattern. | HS-121, `ownedFeatures` |
-| D19 | `inspect_workspace` result chain: this version (credential-transfer@v2 result schema plus `harnessState`) stays the owner of the `inspect_workspace` result. `environment-lifecycle@v1` (V1-08, PR #537), drafted in parallel, adds only the result schemas of its own lifecycle operations. Host journeys here keep using the pinned Dev Container CLI directly, not V1-08 commands. | Avoids two specs owning one result; V1-08 is not a dependency of V1-10. | HS-091, HS-111, HS-119 |
 | D17 | The result schema of this version copies that of `credential-transfer@v2` and adds the optional member. | Same supersession mechanism as V1-07 D11 and D20; no `settings-and-logging@v2`. | HS-091 |
+| D18 | `ai/pi` is specified here, in `ownedFeatures`, following the conventions of `tool-catalog@v1`, because that catalog is frozen. The next tool-catalog version takes the row over (owned follow-up); this block then becomes informative and the validator test that asserts that the newest registered `tool-catalog` version has no `ai/pi` row is removed with it (it fires when a newer version adds the row). | Keeps the owner decision implementable without unfreezing a spec. The Feature is not a copy of the `ai/codex` pattern: it freezes the whole dependency tree with a committed lockfile and `npm ci --ignore-scripts`, because the date cut-off of the other npm Features (2026-10-29) cannot resolve pi's dependencies, which were published on 2026-12-03. | HS-121, `ownedFeatures` |
+| D19 | `inspect_workspace` result chain: this version (credential-transfer@v2 result schema plus `harnessState`) stays the owner of the `inspect_workspace` result. `environment-lifecycle@v1` (V1-08, PR #537), drafted in parallel, adds only the result schemas of its own lifecycle operations. Host journeys here keep using the pinned Dev Container CLI directly, not V1-08 commands. | Avoids two specs owning one result; V1-08 is not a dependency of V1-10. | HS-091, HS-111, HS-119 |
+| D20 | `ARG:Commands.Emergency.harness` goes to V1-08 together with `CMD:Commands.Emergency`; this version specifies only the launch path `aibox-harness launch <id>` that the entry reuses (HS-029, no tmux) and adds no requirement for the argument. | One owner for the recovery entry; the parallel `environment-lifecycle@v1` draft listed the argument under V1-10 without a requirement, which is withdrawn here. | `v0Mapping.commandRows` |
+| D21 | A state migration across major versions with a backup and a provider-compatibility check (chapter 12) is out of scope and belongs to V1-20, which has no `specs` entry yet and takes it into its first specification. This version only guarantees that it never deletes or rewrites state. | Migration needs the v0 converter and the interruption-recovery design of V1-20. | `v0Mapping.crossMajorMigration` |
+| D22 | v0 re-registered MCP and hooks automatically on sync and start. v1 does not: the merge is explicit (`aibox-harness merge --source`), and V1-10 ships no managed source (HS-041); V1-15 and V1-20 supply sources. | No hidden writes into user-owned files; the deviation from v0 is deliberate (D8). | HS-041, `v0Mapping` |
+| D23 | Test seams are not environment names: the shipped `aibox-harness` honours no directory, home or shell override from the environment or flags; offline journeys use a separate `aibox-harness-test` built with a build tag. The only `AIBOX_*` name used is the registered v0 name `AIBOX_AGENT_HARNESS`. | CFG-040 rejects unregistered `AIBOX_*` names, and a production seam would let a project definition redirect the pinned launcher. | HS-007, HS-123 |
+| D24 | `workspace/runtime` is specified in `ownedFeatures`: the binary is built from this repository with `-trimpath`, shipped inside the Feature package with `SHA256SUMS` and a release attestation; there is one delivery route for the host journeys. | The Feature is the only owner of the executable (OQ-6); a route that differs between spec text and journeys cannot be tested. | HS-118, `ownedFeatures` |
+| D25 | Merge hardening: TOML is parsed as a whole before and after, collisions are decided on the parsed key, the ownership hash covers the whole entry, the marker name must equal the entry key, duplicate markers and a project directory at or below the home refuse the run, and a symbolic link target is never rewritten. | Review round 1 (B4 to B6, N7): the merge must not corrupt or take over user-owned content. | HS-053, HS-124 to HS-126 |
 
 ## The projection in one example
 
-For `examples/harnesses` (Features `ai/claude`, `ai/opencode`, `ai/codex`;
+For `examples/harnesses` (Features `ai/claude`, `ai/opencode`, `ai/codex`, `ai/pi` and `workspace/runtime`;
 `order` `["claude", "opencode"]`; `codex` `enabled` false) the projection
 reads: `claude` and `opencode` `launchable` at positions 1 and 2, `codex`
-`installed_not_launched` (finding `installed_not_launched`, info), `panes`
+`installed_not_launched` (finding `installed_not_launched`, info), `pi` likewise, `panes`
 `["claude", "opencode"]`, `home` `/home/aibox` with a `named_volume` mount and
 `persistent` true, `authority` 0. Changing only the Feature list never changes
 `panes`; changing only `customizations.aibox.harnesses` never changes the
@@ -147,7 +153,7 @@ a harness that rejects the marker moves to the unsupported list.
 - **A missing harness never blocks.** A pane that cannot start its harness
   prints one warning line and gives a shell. The container always starts.
 - **A personal MCP entry is never replaced.** If the project and a person both
-  define `docs-search`, the person's wins and the merge says so.
+  define `docs-search` in the same file, the person's wins and the merge says so. Across scopes the order is the harness's own: in pi and Claude Code an entry in the project file overrides one of the same name at user scope, and the documentation says so.
 - **State is private and sticky.** Disabling a harness does not touch its
   login; deleting state is a native command with a warning, documented, never
   an aibox command.
@@ -211,7 +217,7 @@ options would change.
 
 | # | Question | Options | Recommendation and why | Changes per option |
 |---|---|---|---|---|
-| OQ-1 | Which harnesses are in v1, and which are dropped (v0 parity rows `CFG:ai.harness*`, `CFG:ai.providers`)? | **A.** Ten container harnesses (claude, codex, gemini, aider, continue, copilot, opencode, hermes, tau, vibe) plus host-only cursor = 11; `mistral` dropped as an identity (converter manual), `openai` is an alias. **B.** As A without the new `vibe` (10 identities). **C.** A plus `mistral` kept as a parse-only identity mapped to `vibe`. | **A** (applied). It matches the catalog the owner already decided (`ai/vibe` NEW, `ai-mistral` removed) and the "eleven identities" of chapter 11. | B: remove `vibe` from the identity table, the plan fixtures and HS-001; C: add an alias row, HS-004 changes to "maps to vibe" and the converter must infer a product from another, which A forbids. |
+| OQ-1 | Which harnesses are in v1, and which are dropped (v0 parity rows `CFG:ai.harness*`, `CFG:ai.providers`)? | **A.** Ten container harnesses (claude, codex, gemini, aider, continue, copilot, opencode, hermes, tau, vibe) plus host-only cursor (11 at the time of the question; the owner added `pi`, so the applied set is 12 identities: eleven container and host-only cursor); `mistral` dropped as an identity (converter manual), `openai` is an alias. **B.** As A without the new `vibe` (10 identities). **C.** A plus `mistral` kept as a parse-only identity mapped to `vibe`. | **A** (applied). It matches the catalog the owner already decided (`ai/vibe` NEW, `ai-mistral` removed) and the "eleven identities" of chapter 11. | B: remove `vibe` from the identity table, the plan fixtures and HS-001; C: add an alias row, HS-004 changes to "maps to vibe" and the converter must infer a product from another, which A forbids. |
 | OQ-2 | Auto-launch default: what starts when a harness is installed and no `harnesses` section exists? | **A.** Nothing; launch is opt-in through `order` or `enabled`. **B.** Every installed harness (v0: default `[claude]`). **C.** The first installed harness. | **A** (applied). "Never equate installed with enabled"; an unauthenticated CLI would otherwise start in every session after a Feature is added; the starters carry no harness Feature by default. | B: rule R3 becomes `requested = explicit, else ordered or installed`, HS-012 and the statuses lose `installed_not_launched`; C: add "first installed in catalog order" to R4, HS-012 changes. |
 | OQ-3 | Host targets for the host journeys. | **A.** `linux/amd64` with Docker only (as V1-07). **B.** A plus macOS arm64 Docker Desktop/OrbStack. **C.** A plus Podman. | **A** (applied). Consistent with V1-07 and with V1-22 qualification; the three real Features are amd64-proven; adding targets before V1-22 duplicates its work. | B: add a second row in `targets.hostRuns`, the `host-evidence` `target` enum and the amd64-only premises; C: add engine kind `podman` and rootless variants to `host-evidence`. |
 | OQ-4 | Which harness files does the merge support? | **A.** The v0 set: MCP for Claude, Cursor, Gemini, Codex, Continue; hooks for Claude, Codex, Gemini, Cursor; others reported `unsupported`. **B.** A plus MCP for opencode, Copilot, Vibe, Hermes (formats taken from vendor documentation). **C.** MCP only, no hooks. | **A** (applied). Parity without unverified formats; "unsupported" is visible, not silent. | B: add targets and fixtures after verifying each upstream format; C: remove HS-030 to HS-034 and `hooks`. |
@@ -237,6 +243,17 @@ options would change.
   switch as information (HS-106).
 - **Processkit hook scripts** under `context/`: V1-15 supplies the source
   documents; this version only guarantees the mechanism.
+
+## Review fixes (round 1, 2026-12-05)
+
+Applied from `v110-spec-r1`: B1 `AIBOX_AGENT_HARNESS` and test-only seams
+(D23); B2 lockfile install of `ai/pi` with provenance recorded (D18); B3
+`workspace/runtime` specified (D24); B4 to B6 merge hardening (D25); B7 closed
+evidence fields; B8 permission steps as uid 65534; B9 D20 and D21; B10
+`harness_not_in_catalog` reads "not one of `harnesses.order`"; N1/N2 pi facts
+in clash detection and docs; N4 newest `tool-catalog` version; N5 Cursor runs
+on the host; N7 symlink targets refused; N9 hook event change; N10 RFC 8785;
+N11 `none documented`; N12 to N15 journey and text fixes (D22).
 
 ## Review
 

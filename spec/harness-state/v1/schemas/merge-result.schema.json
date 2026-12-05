@@ -90,6 +90,7 @@
               "path_escape",
               "not_regular_file",
               "write_failed",
+              "duplicate_marker",
               "no_native_target",
               "harness_not_selected"
             ]
