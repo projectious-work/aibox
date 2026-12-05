@@ -511,6 +511,18 @@ def harness_state_checks():
             def run():
                 hsr.check_project(_os.path.join(td, pc["project"]), _os.path.join(td, pc["home"]))
                 hsr.check_target(_os.path.join(td, pc["project"]), pc["target"])
+            try:
+                hsr.check_project(_os.path.join(td, pc["project"]), "")
+            except hsr.Refuse as e:
+                assert e.reason == "path_escape"
+            else:
+                raise AssertionError("an empty HOME must refuse")
+            try:
+                hsr.check_project(_os.path.join(td, "work"), _os.path.join(td, "elsewhere"), _os.path.join(td, "work", "inner"))
+            except hsr.Refuse as e:
+                assert e.reason == "path_escape"
+            else:
+                raise AssertionError("the passwd home must be checked too")
             if pc["refused"]:
                 try:
                     run()

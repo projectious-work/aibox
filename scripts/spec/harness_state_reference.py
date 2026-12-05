@@ -220,12 +220,18 @@ def load_json(text):
         raise Refuse("native_file_unparseable")
 
 
-def check_project(project, home):
-    """B6: the project directory must not be the home, an ancestor of it or inside it (symlinks resolved first)."""
-    p = os.path.realpath(project)
-    h = os.path.realpath(home)
-    if p == h or h.startswith(p.rstrip("/") + "/") or p.startswith(h.rstrip("/") + "/"):
+def check_project(project, home, passwd_home=None):
+    """B6: the project directory must not be a home, an ancestor of one or inside one (symlinks resolved first).
+    The homes are $HOME and the passwd home of the effective user; an unset or empty HOME refuses."""
+    if not home:
         raise Refuse("path_escape")
+    p = os.path.realpath(project)
+    for hm in (home, passwd_home):
+        if not hm:
+            continue
+        h = os.path.realpath(hm)
+        if p == h or h.startswith(p.rstrip("/") + "/") or p.startswith(h.rstrip("/") + "/"):
+            raise Refuse("path_escape")
     return p
 
 

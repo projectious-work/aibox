@@ -723,5 +723,53 @@
         "reason": null
       }
     ]
+  },
+  {
+    "id": "hooks-gemini-same-name-as-server",
+    "harness": "gemini",
+    "kind": "hooks",
+    "source": "source-gemini-shared.json",
+    "note": "the hook shared is added next to the MCP server shared in the same file: different containers are no duplicate",
+    "before": "hooks-gemini-same-name-as-server/before/settings.json",
+    "after": "hooks-gemini-same-name-as-server/after/settings.json",
+    "results": [
+      {
+        "name": "shared",
+        "action": "added",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "mcp-gemini-same-name-as-hook",
+    "harness": "gemini",
+    "kind": "mcp",
+    "source": "source-gemini-shared.json",
+    "note": "a second MCP run over the file that also holds the hook shared is unchanged, not refused",
+    "before": "mcp-gemini-same-name-as-hook/before/settings.json",
+    "after": null,
+    "results": [
+      {
+        "name": "shared",
+        "action": "unchanged",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "hooks-gemini-same-name-idempotent",
+    "harness": "gemini",
+    "kind": "hooks",
+    "source": "source-gemini-shared.json",
+    "note": "a second hook run is unchanged, not refused",
+    "before": "hooks-gemini-same-name-idempotent/before/settings.json",
+    "after": null,
+    "results": [
+      {
+        "name": "shared",
+        "action": "unchanged",
+        "reason": null
+      }
+    ]
   }
 ]
