@@ -3,7 +3,8 @@
 # OrbStack.
 #
 #   tests/acceptance/run-orbstack-amd64.sh PHASE [--commit SHA] [--runs N]
-#       [--evidence-dir ABS_DIR] [--keep-machine] [--yes] [-- runner options]
+#       [--evidence-dir ABS_DIR] [--keep-machine] [--yes] [--interactive]
+#       [-- runner options]
 #
 # PHASE is a roadmap phase such as V1-05. The phase provides
 # tests/acceptance/<phase>/run-host.sh TARGET --output ABS_DIR [runner options]
@@ -16,6 +17,11 @@
 # operator.json that names the operator, the Mac and the machine, and deletes
 # the machine. All output also goes to orbstack-amd64-<UTC time>.log in the
 # evidence folder; a failing step names itself there and on the terminal.
+#
+# --interactive runs the phase's run-host.sh in the foreground with the Mac's terminal
+# on its stdin, for a phase with a human step (V1-07 J-CT-14: read the review card,
+# type approve). Ctrl-C then goes to the run itself. Without it no command reads the
+# terminal.
 #
 # Needs: macOS on Apple silicon, OrbStack with the `orb` CLI, about 80 GB free
 # disk, and the network access the phase's handoff lists. No credentials.
@@ -34,6 +40,7 @@ runs=1
 evidence_root="$HOME/aibox-$phase_dir-evidence"
 keep=0
 assume_yes=0
+interactive=0
 runner_args=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -42,6 +49,7 @@ while [ $# -gt 0 ]; do
     --evidence-dir) evidence_root=${2:?--evidence-dir needs a path}; shift 2 ;;
     --keep-machine) keep=1; shift ;;
     --yes) assume_yes=1; shift ;;
+    --interactive) interactive=1; shift ;;
     --) shift; runner_args=("$@"); break ;;
     *) echo "unknown option: $1 (runner options go after --)" >&2; exit 2 ;;
   esac
@@ -212,11 +220,17 @@ while [ "$run" -le "$runs" ]; do
   # builds and writes its evidence, and the copy below still happens. The
   # host script records its process ID and execs the runner under it.
   # A failing run is reported below, not by the ERR trap.
-  ( trap - ERR
-    in_user sh -c "cd \"\$HOME/aibox\" && echo \$\$ > \"\$HOME/run.pid\" && exec $host_script \
-      debian-13-amd64 --output \"\$HOME/evidence/$run_dir\"$quoted_args" ) &
-  run_pid=$!
+  run_cmd="cd \"\$HOME/aibox\" && echo \$\$ > \"\$HOME/run.pid\" && exec $host_script \
+      debian-13-amd64 --output \"\$HOME/evidence/$run_dir\"$quoted_args"
   interrupted=0
+  if [ "$interactive" = 1 ]; then
+    # Foreground, terminal on stdin: the human step of the phase reads from it.
+    status=0
+    ( trap - ERR; orb -m "$machine" sh -c "$run_cmd" ) || status=$?
+  else
+  ( trap - ERR
+    in_user sh -c "$run_cmd" ) &
+  run_pid=$!
   trap 'interrupted=1; echo; echo "Interrupt: asking the runner to stop and write its evidence"; in_user sh -c "kill -INT \$(cat \"\$HOME/run.pid\")" || true' INT
   status=
   while [ -z "$status" ]; do
@@ -228,6 +242,7 @@ while [ "$run" -le "$runs" ]; do
       if [ "$status" -gt 128 ] && kill -0 "$run_pid" 2>/dev/null; then status=; fi
     fi
   done
+  fi
   if [ "$interrupted" = 1 ]; then
     # orb may have ended with the interrupt; give the runner up to ten minutes
     # to finish its evidence before it is copied.

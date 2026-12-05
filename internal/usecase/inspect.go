@@ -29,10 +29,17 @@ func NewRequestID() (string, error) {
 // the canonical root, the input digest and the payload.
 type Inspector func(ctx context.Context, root string) (string, string, contract.WorkspaceData, error)
 
+// DeliveryClassifier is the port to the read-only classification of the
+// credential-bearing requests of the selected devcontainer.json.
+type DeliveryClassifier func(ctx context.Context, root string, redact func(string) string) (contract.CredentialDelivery, bool, error)
+
 // Workspace is the inspect_workspace use case with its ports.
 type Workspace struct {
 	// Inspect reads the native declaration; inspection.Workspace by default.
 	Inspect Inspector
+	// Classify classifies credential delivery for the effective-configuration
+	// view; inspection.CredentialDelivery by default.
+	Classify DeliveryClassifier
 	// Health reports the file sink state.
 	Health SinkHealth
 	// Redactor redacts the effective-configuration view.
@@ -116,7 +123,19 @@ func (w Workspace) inspect(ctx context.Context, inspect Inspector, resolved *set
 				entries, sources := EffectiveConfiguration(resolved, w.Redactor, settings.ReadClassLimitSeconds)
 				data.Configuration = append(data.Configuration, entries...)
 				data.SettingsSources = sources
+				classify := w.Classify
+				if classify == nil {
+					classify = inspection.CredentialDelivery
+				}
+				var delivery contract.CredentialDelivery
+				delivery, data.CredentialDeliveryTruncated, err = classify(ctx, root, w.Redactor.Secrets)
+				if delivery == nil {
+					delivery = contract.CredentialDelivery{}
+				}
+				data.CredentialDelivery = &delivery
 			}
+		}
+		if err == nil {
 			result.Target = &contract.Target{Scope: "local", WorkspaceRoot: root}
 			result.InputDigest = digest
 			result.Outcome = contract.Succeeded

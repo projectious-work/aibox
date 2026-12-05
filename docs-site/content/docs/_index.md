@@ -34,3 +34,8 @@ settings and how to see which value won; [logging and redaction](logging.md)
 covers the diagnostic events, the log file and what is redacted; and
 [troubleshooting](troubleshooting.md) lists every rejection reason and how to
 capture the diagnostics of `mcp serve` under systemd and launchd.
+
+The [credentials](credentials/_index.md) section explains how to give a
+workspace a credential with the native tools, one reviewed recipe per mode, and
+how `aibox inspect --effective-config` lists the credential-bearing requests of
+a project before you approve anything.

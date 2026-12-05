@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/credentialdelivery"
 	"github.com/projectious-work/aibox/internal/project"
 	"github.com/tailscale/hujson"
 )
@@ -77,6 +78,34 @@ func Workspace(ctx context.Context, root string) (string, string, WorkspaceData,
 // leaves the full option objects and all other native fields to the upstream
 // Dev Container CLI, and never echoes values that might contain credentials.
 func selectedFeatureRefs(root string) ([]string, error) {
+	contents, err := readDeclaration(root)
+	if err != nil {
+		return nil, err
+	}
+	standard, err := hujson.Standardize(contents)
+	if err != nil {
+		return nil, err
+	}
+	// A wrong-typed declaration or features member gives no references.
+	var native any
+	if err := json.Unmarshal(standard, &native); err != nil {
+		return nil, err
+	}
+	refs := []string{}
+	if object, ok := native.(map[string]any); ok {
+		if features, ok := object["features"].(map[string]any); ok {
+			for ref := range features {
+				refs = append(refs, ref)
+			}
+		}
+	}
+	sort.Strings(refs)
+	return refs, nil
+}
+
+// readDeclaration reads the selected native declaration within the
+// inspection size limit.
+func readDeclaration(root string) ([]byte, error) {
 	filePath, err := project.ConfinedRegularFile(root, filepath.Join(root, ".devcontainer/devcontainer.json"))
 	if err != nil {
 		return nil, err
@@ -94,20 +123,26 @@ func selectedFeatureRefs(root string) ([]string, error) {
 	if err != nil || len(contents) > maxNativeDeclarationBytes {
 		return nil, errors.New("native declaration cannot be read within inspection limit")
 	}
-	standard, err := hujson.Standardize(contents)
+	return contents, nil
+}
+
+// CredentialDelivery classifies the credential-bearing requests of the
+// selected devcontainer.json for the effective-configuration view
+// (credential-transfer@v1, CT-092). It reads only the file that Workspace
+// already reads, under the same confinement and size limit, and never a
+// source that a request names. redact is applied to target and input.
+func CredentialDelivery(ctx context.Context, root string, redact func(string) string) (contract.CredentialDelivery, bool, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, false, err
+	}
+	canonicalRoot, err := project.CanonicalRoot(root)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
-	var native struct {
-		Features map[string]json.RawMessage `json:"features"`
+	contents, err := readDeclaration(canonicalRoot)
+	if err != nil {
+		return nil, false, err
 	}
-	if err := json.Unmarshal(standard, &native); err != nil {
-		return nil, err
-	}
-	refs := make([]string, 0, len(native.Features))
-	for ref := range native.Features {
-		refs = append(refs, ref)
-	}
-	sort.Strings(refs)
-	return refs, nil
+	entries, truncated, err := credentialdelivery.Classify(contents, redact)
+	return contract.CredentialDelivery(entries), truncated, err
 }
