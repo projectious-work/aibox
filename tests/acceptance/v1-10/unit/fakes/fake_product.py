@@ -111,8 +111,8 @@ def role_aibox(args):
                 open(f).read()
     if logfile:
         open(logfile, "w").write("2026-12-05T00:00:00Z INFO operation.started\n")
-    if "inspect_log_leaks_mount" in MUT and logfile:
-        open(logfile, "a").write("mount %s\n" % json.dumps(doc.get("mounts")))
+    if "inspect_log_leaks_mount" in MUT:
+        sys.stderr.write("mount %s\n" % json.dumps(doc.get("mounts")))
     out(envelope(project, st))
 
 

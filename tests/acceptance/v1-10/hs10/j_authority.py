@@ -24,6 +24,21 @@ OPEN_OK = ("/proc/", "/sys/", "/dev/", "/usr/lib/", "/lib/", "/lib64/", "/usr/li
            "/etc/passwd", "/etc/nsswitch.conf", "/etc/group", "/usr/share/zoneinfo/")
 
 
+def template_lines(repo: Path, name: str) -> set[str]:
+    """R27: the lines of the frozen native-starters template files with this name."""
+    out: set[str] = set()
+    for tpl in (repo / "templates" / "src").glob(f"*/.devcontainer/{name}"):
+        out |= {ln.strip() for ln in tpl.read_text(errors="replace").splitlines()}
+    return out
+
+
+def starter_exclusions(repo: Path, p: Path, text: str, pat: str) -> bool:
+    """True when every line holding the pattern also occurs in the frozen starter template of the same name."""
+    lines = [ln.strip() for ln in text.splitlines() if pat in ln]
+    known = template_lines(repo, p.name)
+    return bool(lines) and all(ln in known for ln in lines)
+
+
 def forbidden_packages(deps: list[str]) -> list[str]:
     return [d for d in deps if any(re.search(p, d) for p in FORBIDDEN_PKG)]
 
@@ -133,6 +148,9 @@ def j_hs_09(t: T) -> None:
                 txt = p.read_text(errors="replace")
                 for pat in SEARCH_PATTERNS:
                     if pat in txt:
+                        if base.name == "harnesses" and p.parent.name == ".devcontainer" and starter_exclusions(repo, p, txt, pat):
+                            t.note(f"excluded: {p.relative_to(repo)} holds {pat!r} only in lines of the frozen starter template")
+                            continue
                         hits.append(f"{p.relative_to(repo)}: {pat}")
     docdir = repo / PAGES_DIR
     if docdir.is_dir():

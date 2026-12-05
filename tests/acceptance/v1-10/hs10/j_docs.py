@@ -79,8 +79,31 @@ def section_by_anchor(md: str, anchor: str) -> str | None:
     return None
 
 
+DELETE_RE = re.compile(r"\b(rm|rmdir|unlink)\b|volume rm")
+
+
+def delete_commands(md: str) -> dict[str, list[str]]:
+    """R26: native delete commands per harness id, from fenced blocks in which a comment line
+    `# <id>` introduces the commands of that harness."""
+    out: dict[str, list[str]] = {}
+    infence, cur = False, None
+    for ln in md.splitlines():
+        if ln.lstrip().startswith("```"):
+            infence, cur = not infence, None
+            continue
+        if not infence:
+            continue
+        m = re.match(r"^\s*#\s*([a-z][a-z0-9_-]*)\s*$", ln)
+        if m:
+            cur = m.group(1)
+        elif cur and DELETE_RE.search(ln):
+            out.setdefault(cur, []).append(ln.strip())
+    return out
+
+
 def harness_row_problems(text: str, ident: dict) -> list[str]:
-    """A table row that names the Feature id, the pin, the stateDirs and a native delete command."""
+    """A table row names the Feature id, the pin and every stateDir; a native delete command for
+    the harness appears on the pages, in its row or in a native-cleanup fence (HS-113)."""
     rows = [ln for ln in text.splitlines() if ln.lstrip().startswith("|") and f"ai/{ident['id']}" in ln.replace("`", "")]
     best: list[str] | None = None
     for row in rows:
@@ -91,13 +114,18 @@ def harness_row_problems(text: str, ident: dict) -> list[str]:
         for sd in ident["stateDirs"]:
             if sd not in r:
                 need.append(f"stateDir {sd}")
-        if not re.search(r"\brm\b|volume rm|rmdir|unlink", r):
-            need.append("native delete command")
-        if best is None or len(need) < len(best):
+        if need and (best is None or len(need) < len(best)):
             best = need
         if not need:
-            return []
-    return best if best is not None else [f"no table row with ai/{ident['id']}"]
+            best = []
+            break
+    if best is None:
+        return [f"no table row with ai/{ident['id']}"]
+    if not best:
+        have = bool(delete_commands(text).get(ident["id"])) or any(DELETE_RE.search(r) for r in rows if ident["pinnedVersion"] in r)
+        if not have:
+            best = ["native delete command"]
+    return best
 
 
 def code_fence_violations(md: str, patterns: list[str]) -> list[str]:

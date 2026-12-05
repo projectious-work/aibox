@@ -168,8 +168,7 @@ def j_hs_04(t: T) -> None:
     for label, proj in projects.items():
         for eff in (False, True):
             with t.case(f"{label} effective-config={eff}"):
-                log = work / f"{label}-{eff}.log"
-                args = [*INSPECT, "--project", str(proj), "--log-level", "trace", "--log-file", str(log)]
+                args = [*INSPECT, "--project", str(proj), "--log-level", "trace"]  # trace output goes to stderr, which is scanned; a --log-file must lie in the log directory (R24)
                 if eff:
                     args.append("--effective-config")
                 res = t.aibox(args, home=home, cwd=str(work), extra_env=env_canaries, drop=True)
@@ -182,7 +181,7 @@ def j_hs_04(t: T) -> None:
                         t.eq(js.validate(res.json(), opres)[:5], [], "the result validates", reqs="HS-091")
                     except ValueError:
                         pass
-                blob = res.stdout + res.stderr + (log.read_bytes() if log.exists() else b"")
+                blob = res.stdout + res.stderr + b""
                 leaks += [f"{label}/cli/{eff}: {h}" for h in scan_bytes(blob, canaries)]
                 # MCP
                 argv = priv.wrap([t.tools.aibox, "mcp", "serve", "--context", "local"])

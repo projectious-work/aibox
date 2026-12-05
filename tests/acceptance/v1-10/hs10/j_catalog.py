@@ -70,6 +70,18 @@ def lockfile_problems(lock: dict, pin_integrity: str, package: str, version: str
     return problems
 
 
+def before_problems(install: str, lib: str | None) -> list[str]:
+    """HS-121 (R23): the commands install.sh runs use no --before date. Comments are dead text;
+    shared-library code counts only when install.sh calls a function whose body holds --before."""
+    live = [ln for ln in install.splitlines() if not ln.lstrip().startswith("#")]
+    probs = [f"install.sh: {ln.strip()[:80]}" for ln in live if "--before" in ln]
+    if lib:
+        for m in re.finditer(r"^(\w+)\(\)\s*\{(.*?)^\}", lib, re.M | re.S):
+            if "--before" in m.group(2) and any(re.search(rf"\b{m.group(1)}\b", ln) for ln in live):
+                probs.append(f"install.sh calls {m.group(1)}, whose body uses --before")
+    return probs
+
+
 def forbidden_present(meta: dict, forbidden: list[str]) -> list[str]:
     return [k for k in forbidden if k in meta]
 
@@ -152,7 +164,8 @@ def j_hs_01(t: T) -> None:
             t.missing("features/src/ai/pi/install.sh", "installer of ai/pi", reqs="HS-121")
         else:
             text = inst.read_text()
-            t.check("--before" not in text, "pi install uses no --before date", reqs="HS-121")
+            lib = c.repo / "features/src/ai/pi/lib/aibox-feature.sh"
+            t.eq(before_problems(text, lib.read_text() if lib.is_file() else None), [], "the install path of pi uses no --before date (dead text in the shared library is not a violation)", reqs="HS-121")
             t.check("npm ci" in text and "--ignore-scripts" in text, "pi installs with npm ci --ignore-scripts", reqs="HS-121")
             t.check("/usr/local/lib/aibox-pi" in text, "pi installs into the private tree /usr/local/lib/aibox-pi", reqs="HS-121")
             t.check("@mariozechner" not in text, "the old pi package is not used", reqs="HS-121")
