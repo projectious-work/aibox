@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "command": "echo user"
+      },
+      {
+        "command": "python3 tools/gate.py # aibox-managed owner=aibox name=gate sha256=606020c964197bc75dbc28877be5bf4141fe929296f423f5dadcd916b662fbc9"
+      }
+    ]
+  }
+}

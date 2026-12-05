@@ -1,0 +1,349 @@
+{
+  "id": "s15-purge-home",
+  "journeys": [
+    "J-LC-27"
+  ],
+  "description": "A stopped container mounts the home volume; a record proves the creator; purge removes the container, then exactly that volume. The second purge, which finds neither container nor volume before the lock, takes the lock and runs only the discovery ps under it (LC-103); it repeats no volume inspect (LC-313 repeats the proofs only before a volume rm).",
+  "engine": {
+    "id": "FAKE:ENGN:0001",
+    "endpoint": "unix:///var/run/docker.sock",
+    "kind": "docker",
+    "fingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+  },
+  "containers": [
+    {
+      "id": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "name": "/lc-minimal",
+      "status": "exited",
+      "labels": {
+        "devcontainer.local_folder": "<ROOT>",
+        "devcontainer.config_file": "<CONFIG>"
+      },
+      "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "Source": "/var/lib/docker/volumes/aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr/_data",
+          "Destination": "/home/aibox"
+        }
+      ],
+      "networks": [
+        "bridge"
+      ],
+      "createdAt": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "images": [
+    {
+      "id": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "names": [
+        "vsc-lc-minimal-0a1b2c:latest"
+      ],
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  ],
+  "devcontainer": {
+    "version": "0.89.0",
+    "build": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "effect": "none",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    },
+    "up": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "effect": "none",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    },
+    "exec": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "effect": "none",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    }
+  },
+  "docker": {
+    "faults": [],
+    "swaps": []
+  },
+  "steps": [
+    {
+      "name": "purge",
+      "invoke": {
+        "kind": "cli",
+        "argv": [
+          "remove",
+          "--resource-id",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+          "--expected-input-digest",
+          "<DIGEST>",
+          "--purge-home",
+          "--home-volume",
+          "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "--yes",
+          "--project",
+          "<ROOT>",
+          "--runtime-context",
+          "fake",
+          "--policy",
+          "<POLICY>",
+          "--format",
+          "json",
+          "--log-format",
+          "jsonl",
+          "--request-id",
+          "lc-s15-1"
+        ]
+      },
+      "policy": "operator-policy.valid",
+      "expectCalls": [
+        [
+          "<DEVCONTAINER>",
+          "--version"
+        ],
+        [
+          "<RUNTIME>",
+          "context",
+          "inspect",
+          "--format",
+          "{{.Endpoints.docker.Host}}"
+        ],
+        [
+          "<RUNTIME>",
+          "info",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+        ],
+        [
+          "<RUNTIME>",
+          "volume",
+          "inspect",
+          "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "volume=aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+        ],
+        [
+          "<RUNTIME>",
+          "volume",
+          "inspect",
+          "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "volume=aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "rm",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "id=c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "volume",
+          "inspect",
+          "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "volume=aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "volume",
+          "rm",
+          "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
+        ],
+        [
+          "<RUNTIME>",
+          "volume",
+          "inspect",
+          "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
+        ]
+      ],
+      "expect": {
+        "outcome": "succeeded",
+        "errorCode": null,
+        "exit": 0,
+        "result": "results/r25-purge-succeeded.json",
+        "warnings": []
+      }
+    },
+    {
+      "name": "purge-again",
+      "invoke": {
+        "kind": "cli",
+        "argv": [
+          "remove",
+          "--resource-id",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+          "--expected-input-digest",
+          "<DIGEST>",
+          "--purge-home",
+          "--home-volume",
+          "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "--yes",
+          "--project",
+          "<ROOT>",
+          "--runtime-context",
+          "fake",
+          "--policy",
+          "<POLICY>",
+          "--format",
+          "json",
+          "--log-format",
+          "jsonl",
+          "--request-id",
+          "lc-s15-2"
+        ]
+      },
+      "policy": "operator-policy.valid",
+      "expectCalls": [
+        [
+          "<DEVCONTAINER>",
+          "--version"
+        ],
+        [
+          "<RUNTIME>",
+          "context",
+          "inspect",
+          "--format",
+          "{{.Endpoints.docker.Host}}"
+        ],
+        [
+          "<RUNTIME>",
+          "info",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "volume",
+          "inspect",
+          "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ]
+      ],
+      "expect": {
+        "outcome": "no_change",
+        "errorCode": null,
+        "exit": 0,
+        "result": "results/r26-purge-no-change.json",
+        "warnings": []
+      }
+    }
+  ],
+  "volumes": [
+    {
+      "name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+      "driver": "local",
+      "options": {},
+      "labels": {}
+    }
+  ],
+  "priorRecord": {
+    "operation": "start_environment",
+    "state": "succeeded",
+    "retainedData": [
+      "volume:aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
+    ],
+    "note": "a record of this environment, created before the scenario starts"
+  }
+}

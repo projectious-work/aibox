@@ -1,0 +1,9 @@
+# Frozen 2026-12-06 after two independent review rounds (sage, rounds 1 and 2)
+# and the integration owner's check of the round-2 fixes.
+slug = "environment-lifecycle"
+version = 2
+status = "frozen"
+supersedes = "environment-lifecycle@v1"
+roadmap = ["V1-08"]
+issues = ["530"]
+decisions = []

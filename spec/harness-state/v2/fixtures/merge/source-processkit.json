@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.managed-entries/v1",
+  "owner": "processkit",
+  "mcpServers": [
+    {
+      "name": "pk-gateway",
+      "command": "pk-gateway",
+      "args": [
+        "--stdio"
+      ]
+    }
+  ]
+}
