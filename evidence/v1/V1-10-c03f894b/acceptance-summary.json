@@ -1,0 +1,233 @@
+{
+  "spec": "harness-state@v2",
+  "commit": "c03f894bcf4c078899e8052b616f42cb79520106",
+  "started": "2026-12-05T22:28:34Z",
+  "journeys": [
+    {
+      "journey": "J-HS-01",
+      "covers": [
+        "HS-001",
+        "HS-002",
+        "HS-003",
+        "HS-004",
+        "HS-005",
+        "HS-006",
+        "HS-100",
+        "HS-121",
+        "HS-118",
+        "HS-007"
+      ],
+      "outcome": "passed",
+      "checksPassed": 146,
+      "checksFailed": 0,
+      "durationSeconds": 12.35
+    },
+    {
+      "journey": "J-HS-02",
+      "covers": [
+        "HS-007",
+        "HS-020",
+        "HS-060",
+        "HS-091"
+      ],
+      "outcome": "passed",
+      "checksPassed": 116,
+      "checksFailed": 0,
+      "durationSeconds": 0.013
+    },
+    {
+      "journey": "J-HS-03",
+      "covers": [
+        "HS-001",
+        "HS-003",
+        "HS-010",
+        "HS-011",
+        "HS-012",
+        "HS-013",
+        "HS-014",
+        "HS-015",
+        "HS-016",
+        "HS-017",
+        "HS-020",
+        "HS-021",
+        "HS-022",
+        "HS-066",
+        "HS-067",
+        "HS-068",
+        "HS-073",
+        "HS-081",
+        "HS-090",
+        "HS-091",
+        "HS-095",
+        "HS-096"
+      ],
+      "outcome": "passed",
+      "checksPassed": 135,
+      "checksFailed": 0,
+      "durationSeconds": 0.054
+    },
+    {
+      "journey": "J-HS-04",
+      "covers": [
+        "HS-017",
+        "HS-065",
+        "HS-068",
+        "HS-069",
+        "HS-092",
+        "HS-093",
+        "HS-094",
+        "HS-096",
+        "HS-127"
+      ],
+      "outcome": "passed",
+      "checksPassed": 36,
+      "checksFailed": 0,
+      "durationSeconds": 0.066
+    },
+    {
+      "journey": "J-HS-05",
+      "covers": [
+        "HS-122",
+        "HS-030",
+        "HS-032",
+        "HS-033",
+        "HS-040",
+        "HS-042",
+        "HS-044",
+        "HS-045",
+        "HS-046",
+        "HS-047",
+        "HS-050",
+        "HS-051",
+        "HS-054",
+        "HS-055",
+        "HS-057",
+        "HS-058",
+        "HS-059",
+        "HS-124",
+        "HS-125",
+        "HS-048"
+      ],
+      "outcome": "passed",
+      "checksPassed": 410,
+      "checksFailed": 0,
+      "durationSeconds": 0.089
+    },
+    {
+      "journey": "J-HS-06",
+      "covers": [
+        "HS-122",
+        "HS-031",
+        "HS-041",
+        "HS-043",
+        "HS-047",
+        "HS-048",
+        "HS-049",
+        "HS-050",
+        "HS-052",
+        "HS-053",
+        "HS-056",
+        "HS-097",
+        "HS-105",
+        "HS-120",
+        "HS-124",
+        "HS-125",
+        "HS-126",
+        "HS-127"
+      ],
+      "outcome": "passed",
+      "checksPassed": 376,
+      "checksFailed": 0,
+      "durationSeconds": 0.57
+    },
+    {
+      "journey": "J-HS-07",
+      "covers": [
+        "HS-012",
+        "HS-014",
+        "HS-018",
+        "HS-023",
+        "HS-024",
+        "HS-025",
+        "HS-026",
+        "HS-027",
+        "HS-028",
+        "HS-029",
+        "HS-069",
+        "HS-082",
+        "HS-103",
+        "HS-104",
+        "HS-123",
+        "HS-127"
+      ],
+      "outcome": "passed",
+      "checksPassed": 97,
+      "checksFailed": 0,
+      "durationSeconds": 2.987
+    },
+    {
+      "journey": "J-HS-08",
+      "covers": [
+        "HS-122",
+        "HS-003",
+        "HS-034",
+        "HS-085",
+        "HS-106",
+        "HS-110",
+        "HS-112",
+        "HS-113",
+        "HS-114",
+        "HS-115",
+        "HS-128"
+      ],
+      "outcome": "passed",
+      "checksPassed": 94,
+      "checksFailed": 0,
+      "durationSeconds": 0.839
+    },
+    {
+      "journey": "J-HS-09",
+      "covers": [
+        "HS-018",
+        "HS-064",
+        "HS-065",
+        "HS-080",
+        "HS-084",
+        "HS-055",
+        "HS-057",
+        "HS-120"
+      ],
+      "outcome": "passed",
+      "checksPassed": 60,
+      "checksFailed": 0,
+      "durationSeconds": 0.374
+    }
+  ],
+  "permissionMode": "setpriv",
+  "partial": false,
+  "aibox": {
+    "name": "aibox",
+    "sha256": "14ddf9868a34c41815318f184690802bef85e3e4e46d484992daca97c0363546"
+  },
+  "harnessTest": {
+    "name": "aibox-harness-test",
+    "sha256": "a5960b711cd5725ae16c7226b6aaea3665d22523dc3e8be3f39d8dbf54903ada"
+  },
+  "tools": {
+    "go": "go version go1.27.0 linux/arm64",
+    "hugo": "hugo v0.167.0-3fff6fb5c267dacb26280c78dbe8c344054249c8+extended linux/arm64 BuildDate=2026-09-28T14:50:38Z VendorInfo=gohugoio",
+    "node": "v26.13.0",
+    "setpriv": "setpriv from util-linux 2.41.5"
+  },
+  "frozenInputs": {
+    "missing": [],
+    "changed": []
+  },
+  "counts": {
+    "passed": 9,
+    "failed": 0,
+    "not_run": 0,
+    "total": 9
+  },
+  "finished": "2026-12-05T22:28:51Z"
+}
