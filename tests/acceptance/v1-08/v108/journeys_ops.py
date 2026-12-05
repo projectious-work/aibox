@@ -451,7 +451,9 @@ def j13(ctx: Ctx):
     sb.edit_state(lambda st: st["containers"].update({C.C2: c2}))
     sb.reset_calls()
     o = sb.op("remove", "--resource-id", C.C1, "--expected-input-digest", d, "--yes")
-    ctx.check(o.code == "identity_changed" and not safety.mentions(sb.calls(), [C.C2]), "step 4: C1 is identity_changed and C2 is never named", o.brief())
+    on_c2 = safety.named_in_effect(sb.calls(), [C.C2])      # R-T25: reads of C2 are allowed; an effect on it is not
+    ctx.notes["callsNamingC2AsTarget"] = len(on_c2)
+    ctx.check(o.code == "identity_changed" and not on_c2, "step 4: C1 is identity_changed and C2 is not stopped, removed or named in an effect", (o.brief(), on_c2))
     # step 5: inspect fails during reconciliation
     sb = new_sandbox(ctx, "s06-remove-running-and-again")
     d = sb.digest()
