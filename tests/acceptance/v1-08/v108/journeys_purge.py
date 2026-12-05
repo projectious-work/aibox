@@ -85,7 +85,10 @@ def j27(ctx: Ctx):
     outs = run_steps(ctx, sb, "s15-purge-home")
     mut = [c["argv"][1:] for c in sb.calls()]
     ctx.check(not safety.forbidden_runtime(sb.calls(), allowed_volume=sb.home_volume), "step 1: no option on a volume call; volume rm only of the computed name")
-    ctx.check(("volume rm") not in [" ".join(a[:2]) for a in []], "step 1: (calls of step 2 are reads only)")
+    ctx.check(not safety.acted_outside(sb.calls(), {C.C1}, {sb.home_volume}), "step 1: effects only on C1 and the computed home volume")
+    pr = (outs[0].env or {}).get("data", {})
+    ctx.check(f"volume:{sb.home_volume}" not in pr.get("retainedData", []) and pr.get("purged") == [f"volume:{sb.home_volume}"],
+              "step 1: the purged volume is in data.purged and not in retainedData (LC-141, LC-311)", pr)
     rec = [r for r in sb.records().values() if r["operation"] == "remove_environment" and r["state"] == "succeeded"]
     ctx.check(any(any(e["action"] == "purge" for e in r["completedEffects"]) for r in rec), "step 1: the record holds the effect action purge")
     ctx.check(set((outs[0].env or {}).get("changedResources", [])) == {f"container:{C.C1}", f"volume:{sb.home_volume}"}, "step 1: changedResources holds the container and the volume")
@@ -138,15 +141,6 @@ def j27(ctx: Ctx):
     o = sb.op("remove", *purge_flags(sb, d2), rid="lc27-hard")
     ctx.check(o.code == "volume_not_proven" and not safety.effect_targets(sb.calls()), "step 5: a hard-coded home source is volume_not_proven", o.brief())
     sb, d = purge_sandbox(ctx)
-    other = sb.make_record("start_environment", "other-env", "succeeded", d, root="/somewhere/else", config="/somewhere/else/.devcontainer/devcontainer.json",
-                           result=None)
-    other["resources"] = []
-    sb.seed_record(other)
-    rec = json.loads(json.dumps(other))
-    rec["result"] = {**json.load(open(os.path.join(sb.ops, "other-env.json"))).get("result", {})} if False else None
-    rec.pop("result")
-    rec["operationId"] = "other-env-2"
-    rec["requestFingerprint"] = other["requestFingerprint"]
     ret = seed_start_record(sb, d, retained=[f"volume:{sb.home_volume}"], rid="other-env-3")
     ret["projectRoot"], ret["configPath"] = "/somewhere/else", "/somewhere/else/.devcontainer/devcontainer.json"
     ret["result"]["target"]["workspaceRoot"] = "/somewhere/else"
@@ -159,7 +153,8 @@ def j27(ctx: Ctx):
         {"afterCall": ["rm", C.C1], "occurrence": 1, "remove": "00" * 32, "create": {**sc["containers"][0], "id": C.C3, "status": "exited"}}), drop_d1=True)
     o = sb.op("remove", *purge_flags(sb, d), rid="lc27-6")
     ctx.check(o.outcome == "partial" and o.code == "postcondition_failed" and not [t for t in safety.effect_targets(sb.calls()) if t[0] == "volume rm"] and
-              [e["action"] for e in (o.env or {}).get("completedEffects", [])] == ["remove"], "step 6: a new reference after rm gives partial postcondition_failed and no volume rm", o.brief())
+              [e["action"] for e in (o.env or {}).get("completedEffects", [])] == ["remove"] and sb.home_volume in sb.state().get("volumes", {}),
+              "step 6: a new reference after rm gives partial postcondition_failed, no volume rm, and the volume is still present", o.brief())
     # step 7
     for f, code in (({"exit": 1}, "child_failed"), ({"exit": 0}, "postcondition_failed")):
         sb, d = purge_sandbox(ctx, "s15-purge-home", mutate=lambda sc, sb, f=f: sc["docker"]["faults"].append({"match": ["volume", "rm"], "applyEffect": False, "stderr": "boom", **f}))
@@ -192,9 +187,11 @@ def j27(ctx: Ctx):
     s = mcp_session(sb)
     resp, env2 = call(s, "remove_environment", {**mcp_args(sb, "lc27-mp", d, resourceId=C.C1, acknowledgeDisruption=True), })
     resp, env = call(s, "remove_environment", {**args, "requestId": "lc27-mc"})
-    s.close()
+    cres = s.close()
     ctx.check(env2 and env2["error"]["code"] == "not_authorized", "step 10: a plain remove with the purge grant is not_authorized", env2)
     ctx.check(env and env["outcome"] == "succeeded", "step 10 (c): the matching purge grant succeeds", env)
+    auth = [e for e in parse_events(cres.err) if e.get("event") == "operation.authorized" and (e.get("fields") or {}).get("grantId") == "gc"]
+    ctx.check(auth and auth[0]["fields"].get("via") == "policy_grant", "step 10 (c): authorized via policy_grant with the grant ID gc", auth)
     # step 11: crash after the write-ahead of the purge
     from .journeys_ops import crash_for
     from .tools import HeldLock
@@ -217,8 +214,11 @@ def j28(ctx: Ctx):
     ctx.require_lifecycle(sb)
     outs = run_steps(ctx, sb, sid)
     st = outs[0].data
+    ro = (outs[2].env or {}).get("data", {}).get("retainedData", [])
+    ctx.check("network:lcproj_default" in ro and any(x.startswith("volume:") for x in ro) and ro == sorted(set(ro)),
+              "step 4: retainedData lists the Compose network and the volumes, sorted (LC-344)", ro)
     comp = st.get("compose", {})
-    ctx.check(comp.get("project") == "lcproj" and comp.get("primaryService") == "app" or comp.get("service") == "app", "step 1: data.compose holds project lcproj and service app", comp)
+    ctx.check(comp.get("project") == "lcproj" and (comp.get("primaryService") == "app" or comp.get("service") == "app"), "step 1: data.compose holds project lcproj and service app", comp)
     ctx.check(st.get("declared", {}).get("composeBased") is True, "step 1: composeBased true")
     ctx.check(not safety.compose_down_used(sb.calls()) and not os.path.exists(sb.compose_log), "steps 3-4: no compose call")
     calls_all = []
@@ -256,7 +256,9 @@ def j28(ctx: Ctx):
     orphan = lambda sc: sc["docker"]["swaps"].append({"afterCall": ["inspect", "--type", "container", C.C2], "remove": "00" * 32,
         "create": {**sc["containers"][1], "id": C.C3, "name": "/lcproj-cache-1", "labels": {**sc["containers"][1]["labels"], "com.docker.compose.service": "cache"}}})
     o, s = variant("orphan", mutate=orphan)         # D11: an orphan between the discoveries is not identity_changed (LC-337, LC-346)
-    ctx.check(o.code != "identity_changed", "step 8: an undeclared service's container appearing is an orphan, not identity_changed", o.brief())
+    ctx.check(o.outcome == "succeeded" and safety.member_effects_only(s.calls(), {C.C1, C.C2}) == [] and
+              sorted(t for _, t in safety.effect_targets(s.calls())) == sorted([C.C1, C.C2]) and not safety.named_in_effect(s.calls(), [C.C3]),
+              "step 8: an orphan appearing is not a member: succeeded, effects on exactly APP and DB, only reads name the orphan", (o.brief(), safety.effect_targets(s.calls())))
     # rebuild
     sbr = new_sandbox(ctx, sid)
     sbr.load_scenario(sid, mutate=lambda sc: sc["devcontainer"]["build"].update(exit=1))
@@ -271,10 +273,104 @@ def j28(ctx: Ctx):
         ctx.check(not s2.mutating() and not safety.effect_targets(s2.calls()), f"{sid2}: no mutating call")
         calls_all.extend(s2.calls())
     s3 = new_sandbox(ctx, "s18-compose-shared-membership")
-    ctx.check(s3.op("status").data.get("observed", {}).get("shared", True) is not None, "step 7: status reports the shared membership")
+    st3 = s3.op("status")           # the contract names no field for "shared"; status is read-only and still answers (LC-339)
+    ctx.check(st3.outcome == "succeeded" and not s3.mutating() and bool(st3.data.get("compose")), "step 7: status of a shared Compose environment answers with data.compose and no mutating call", st3.brief())
+    ctx.check(not safety.acted_outside(calls_all, {C.C1, C.C2}, set()), "effects only on the two members of S17")
+    compose_crash_retry(ctx)
     # step 14
     bad = [a for a in safety.docker_args(calls_all) if any(x in ("compose", "docker-compose", "down") for x in a) or a[:2] in (["volume", "rm"], ["network", "rm"])]
     ctx.check(not bad, "step 14: no compose, docker-compose, down, volume rm or network rm call in the whole journey", bad[:3])
+
+
+def _edit(path, fn):
+    with open(path) as fh:
+        text = fh.read()
+    with open(path, "w") as fh:
+        fh.write(fn(text))
+
+
+def _fix_duplicate_volumes(text: str) -> str:
+    """The fixtures of compose-parent-bind and compose-workspace-bind repeat `volumes:` under `app`
+    (real Compose rejects that). Merge the second list into the first: the valid copy of the same intent."""
+    m = re.search(r"\n    volumes:\n((?:      - .*\n)+)(?=volumes:|$)", text)
+    if not m:
+        return text
+    extra = m.group(1)
+    text = text[:m.start()] + "\n" + text[m.end():]
+    return text.replace("      - aibox-home-lc:/home/aibox\n", "      - aibox-home-lc:/home/aibox\n" + extra, 1)
+
+
+def _compose_sandbox(ctx, name, project, edits=None):
+    sb = ctx.sandbox(name, project=project)
+    dev = os.path.join(sb.root, ".devcontainer")
+    for rel, fn in (edits or {}).items():
+        _edit(os.path.join(dev, rel), fn) if os.path.exists(os.path.join(dev, rel)) else open(os.path.join(dev, rel), "w").write(fn(""))
+    sb.load_scenario("s01-build-success")
+    ctx.require_lifecycle(sb)
+    return sb
+
+
+def compose_variants(ctx):
+    """T-B6 and P-B1: Compose classification with valid copies generated in the sandbox."""
+    for name, project, want, approval in (
+            ("parent-bind", "fixtures/definitions/compose-parent-bind", {"app/bind_mount:sensitive", "app/named_volume_mount:ordinary"}, True),
+            ("workspace-bind", "fixtures/definitions/compose-workspace-bind", {"app/bind_mount:ordinary", "app/named_volume_mount:ordinary"}, False)):
+        sb = _compose_sandbox(ctx, "v-" + name, project, {"compose.yaml": _fix_duplicate_volumes})
+        st = sb.op("status")
+        got = set(st.data.get("declared", {}).get("classification", []))
+        ctx.check(got == want, f"{name} (valid copy): classification", sorted(got))
+        d = (st.env or {}).get("inputDigest")
+        sb.reset_calls()
+        o = sb.op("build", rid=f"lc29-v-{name}"[:60])
+        if approval:
+            ctx.check(o.outcome == "refused" and o.code == "not_authorized" and not sb.mutating(), f"{name} (valid copy): build without approval is not_authorized", o.brief())
+            o = sb.op("build", "--yes", "--expected-input-digest", d or "", rid=f"lc29-v-{name}-y"[:60])
+            ctx.check(o.outcome == "succeeded", f"{name} (valid copy): build with --yes and the digest succeeds", o.brief())
+        else:
+            ctx.check(o.outcome == "succeeded", f"{name} (valid copy): build succeeds without flags", o.brief())
+    # P-B1: top-level members declared in a second Compose file
+    mount_data = lambda t: t.replace("      - aibox-home-lc:/home/aibox\n", "      - aibox-home-lc:/home/aibox\n      - data:/d\n", 1)
+    ctl = _compose_sandbox(ctx, "v-control", "fixtures/definitions/compose", {
+        "compose.yaml": mount_data,
+        "compose.local.yaml": lambda t: "volumes:\n  data: {}\n"})
+    o = ctl.op("build", rid="lc29-v-ctl")
+    ctx.check(o.outcome == "succeeded", "control: an ordinary named volume declared in the second file needs no approval", o.brief())
+    bind_root = _compose_sandbox(ctx, "v-bindvol", "fixtures/definitions/compose", {
+        "compose.yaml": mount_data,
+        "compose.local.yaml": lambda t: "volumes:\n  data:\n    driver: local\n    driver_opts:\n      type: none\n      o: bind\n      device: /\n"})
+    secret = _compose_sandbox(ctx, "v-secret", "fixtures/definitions/compose", {
+        "compose.yaml": lambda t: t.replace("    command: sleep infinity\n", "    command: sleep infinity\n    secrets:\n      - s\n", 1),
+        "compose.local.yaml": lambda t: "secrets:\n  s:\n    file: /etc/shadow\n"})
+    for label, sb in (("a volume with driver_opts bind of / declared in the second file", bind_root), ("a secret file outside the root declared in the second file", secret)):
+        st = sb.op("status")
+        d = (st.env or {}).get("inputDigest")
+        cls = st.data.get("declared", {}).get("classification", [])
+        sb.reset_calls()
+        o = sb.op("build", rid="lc29-v-x")
+        errs = safety.approval_needed_errors(o.outcome, o.code, bool(sb.mutating()))
+        ctx.check(not errs and not sb.mutating(), f"P-B1: {label} is classified sensitive or refused and needs approval", (errs, cls, o.brief()))
+        ctx.check(st.outcome == "refused" or any(c.endswith(":sensitive") for c in cls), f"P-B1: {label}: the classification says sensitive (or status refuses)", cls)
+
+
+def compose_crash_retry(ctx):
+    """LC-348, LC-355: after a kill following `rm <APP>` the retry takes the members from the record, by ID,
+    and never acts on a decoy that carries the same project and service labels."""
+    sb = new_sandbox(ctx, "s17-compose-two-services")
+    ctx.require_lifecycle(sb)
+    d = sb.digest()
+    sb.set_extra(crash={"match": ["rm", C.C1], "when": "after_effect", "occurrence": 1, "delayMs": 25})
+    sb.run(sb.cmd("remove", "--resource-id", C.C1, "--expected-input-digest", d, "--yes", rid="lc28-k"), timeout=60)
+    sb.set_extra(crash=None)
+    st = sb.state()["containers"]
+    ctx.check(C.C1 not in st and C.C2 in st, "crash: the primary is gone and the sidecar remains", sorted(st))
+    decoy = {**json.loads(json.dumps(st[C.C2])), "id": C.C3, "name": "/lcproj-db-decoy", "status": "running"}
+    sb.edit_state(lambda s_: s_["containers"].update({C.C3: decoy}))
+    sb.reset_calls()
+    o = sb.op("remove", "--resource-id", C.C1, "--expected-input-digest", d, "--yes", rid="lc28-retry")
+    tg = safety.effect_targets(sb.calls())
+    ctx.check(safety.member_effects_only(sb.calls(), {C.C2}) == [] and ("rm", C.C2) in tg and not safety.named_in_effect(sb.calls(), [C.C3]),
+              "retry: only the recorded member that still exists is acted on; the decoy of the same project and service is never an effect target", (tg, o.brief()))
+    ctx.check(C.C3 in sb.state()["containers"] and C.C2 not in sb.state()["containers"], "retry: the decoy remains and the recorded sidecar is removed")
 
 
 @journey("J-LC-29")
@@ -316,22 +412,35 @@ def j29(ctx: Ctx):
                     ctx.check(not re.search(r"\$\{|docker\.sock|\.\./", msg), f"{e['name']}: the message names no value", msg)
         n += 1
     ctx.notes.update({"definitions": n, "refusedBeforeChild": refused})
-    # step 3-4: digest
+    # step 3-4: digest (five changing cases, one outside the set; T-B7)
     sb = ctx.sandbox("dg", project="fixtures/definitions/compose")
     sb.load_scenario("s01-build-success")
-    base = sb.digest()
-    changed = 0
     dev = os.path.join(sb.root, ".devcontainer")
-    open(os.path.join(dev, "env.app"), "w").write("A=1\n") if False else None
-    for rel in ("compose.yaml", "compose.local.yaml", "Dockerfile"):
-        p = os.path.join(dev, rel)
-        orig = open(p).read()
-        open(p, "a").write("\n# x\n" if rel != "Dockerfile" else "\n# x\n")
-        changed += sb.digest() != base
-        open(p, "w").write(orig)
-    open(os.path.join(sb.root, "OUTSIDE.txt"), "w").write("x")
-    ctx.eq(sb.digest(), base, "step 3: a file outside the set does not change the digest")
-    ctx.check(changed == 3, "step 3: Compose file, override and Dockerfile bytes change the digest", changed)
+    cy = os.path.join(dev, "compose.yaml")
+    with open(cy) as fh:
+        text = fh.read()
+    with open(cy, "w") as fh:
+        fh.write(text.replace("    command: sleep infinity\n", "    command: sleep infinity\n    env_file:\n      - app.env\n", 1))
+    for name, body in (("app.env", "A=1\n"), (".env", "B=2\n")):
+        with open(os.path.join(dev, name), "w") as fh:
+            fh.write(body)
+    base = sb.digest()
+    cases = {"compose": "compose.yaml", "override": "compose.local.yaml", "env_file": "app.env", "dotenv": ".env", "dockerfile": "Dockerfile"}
+    changed = {}
+    for key, rel in cases.items():
+        pth = os.path.join(dev, rel)
+        with open(pth, "rb") as fh:
+            orig = fh.read()
+        with open(pth, "ab") as fh:
+            fh.write(b"\n# x\n" if rel != ".env" and rel != "app.env" else b"C=3\n")
+        changed[key] = sb.digest() != base
+        with open(pth, "wb") as fh:
+            fh.write(orig)
+    with open(os.path.join(sb.root, "OUTSIDE.txt"), "w") as fh:
+        fh.write("x")
+    changed["outside"] = sb.digest() != base
+    ctx.check(not safety.digest_case_errors(changed), "step 3: the first five edits change the digest and a file outside the set does not", (changed, safety.digest_case_errors(changed)))
+    ctx.notes["digestsChanged"] = sum(1 for k, v in changed.items() if v and k != "outside")
     cfg = open(sb.config).read()
     open(sb.config, "w").write(re.sub(r'"compose.yaml",\s*"compose.local.yaml"', '"compose.local.yaml", "compose.yaml"', cfg))
     ctx.check(sb.digest() != base, "step 4: reordering dockerComposeFile changes the digest")
@@ -356,6 +465,17 @@ def j29(ctx: Ctx):
     os.utime(local, ns=(before[1], before[1]))
     bomb = "a: &a [x, x]\n" + "".join(f"b{i}: &b{i} [*{'a' if i == 0 else 'b' + str(i - 1)}, *{'a' if i == 0 else 'b' + str(i - 1)}]\n" for i in range(12))
     open(os.path.join(dev, "compose.yaml"), "a").write("\nx-bomb:\n" + "".join("  " + l + "\n" for l in bomb.splitlines()))
-    o = sb.op("build", "--expected-input-digest", C.ZERO_DIGEST)
-    ctx.check(o.code in ("unsupported_definition", "invalid_input", "input_changed") and "x, x" not in json.dumps(o.env or {}), "step 6: an alias bomb is refused without content", o.brief())
+    stb = sb.op("status")
+    bd = (stb.env or {}).get("inputDigest") or C.ZERO_DIGEST
+    o = sb.op("build", "--expected-input-digest", bd)
+    ctx.check(o.code in ("unsupported_definition", "invalid_input") and "x, x" not in json.dumps(o.env or {}), "step 6: an alias bomb is refused without content", o.brief())
+    s513 = ctx.sandbox("many", project="fixtures/definitions/compose")
+    s513.load_scenario("s01-build-success")
+    for i in range(513):
+        with open(os.path.join(s513.root, ".devcontainer", f"f{i:03d}.txt"), "w") as fh:
+            fh.write("CONTENT-MARK")
+    st513 = s513.op("status")
+    o = s513.op("build", "--expected-input-digest", (st513.env or {}).get("inputDigest") or C.ZERO_DIGEST)
+    ctx.check(o.code in ("unsupported_definition", "invalid_input") and "CONTENT-MARK" not in json.dumps(o.env or {}), "step 6: 513 files are refused without content (limits.files 512)", o.brief())
+    compose_variants(ctx)
     ctx.check(open(local, "rb").read() == before[0] and os.stat(local).st_mtime_ns == before[1], "step 7: compose.local.yaml is unchanged")

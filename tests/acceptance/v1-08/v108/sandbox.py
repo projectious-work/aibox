@@ -286,7 +286,12 @@ class Sandbox:
     def signals(self) -> list[dict]:
         return self._log("signals.log")
 
+    def all_unexpected(self) -> list:
+        """Every unexpected.log entry of the sandbox's life, including entries that reset_calls consumed (T-B2)."""
+        return list(getattr(self, "_unexpected_seen", [])) + self.unexpected()
+
     def reset_calls(self) -> None:
+        self._unexpected_seen = list(getattr(self, "_unexpected_seen", [])) + self.unexpected()
         for n in ("calls.log", "ends.log", "unexpected.log", "signals.log"):
             p = os.path.join(self.sdir, n)
             if os.path.exists(p):

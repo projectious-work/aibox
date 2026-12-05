@@ -76,6 +76,13 @@ class Ctx:
             self.check(False, "the lifecycle commands exist (inputs of this journey)", cache["why"])
             raise Blocked(cache["why"])
 
+    def check_unexpected(self) -> None:
+        """T-B2: an argument vector the fakes do not know fails the journey, whichever step made it."""
+        for sb in self.sandboxes:
+            u = sb.all_unexpected()
+            if u:
+                self.check(False, f"unexpected.log is empty in sandbox {os.path.basename(sb.base)}", u[:5])
+
     def cleanup(self) -> None:
         for sb in self.sandboxes:
             sb.cleanup()
@@ -95,7 +102,10 @@ def run_journey(jd: JourneyDef, aibox: str, work: str, keep: bool, shared: dict)
         ctx.check(False, "the journey ran to its end", traceback.format_exc()[-1500:])
         reason = "journey code raised"
     finally:
-        ctx.cleanup()
+        try:
+            ctx.check_unexpected()
+        finally:
+            ctx.cleanup()
     failed = [c for c in ctx.checks if not c["ok"]]
     return {"journey": jd.jid, "covers": jd.covers, "outcome": "passed" if ctx.checks and not failed else "failed",
             "checks": len(ctx.checks), "checksFailed": len(failed),

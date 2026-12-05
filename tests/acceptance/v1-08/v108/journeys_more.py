@@ -484,6 +484,7 @@ def j24(ctx: Ctx):
         ctx.check(any(f.endswith(".devcontainer/.gitignore") for f in decl.get("inputFiles", [])) or sid.startswith("s08"),
                   f"step 1 {label}: inputFiles lists every regular file of the build context, including .gitignore (D4)", decl.get("inputFiles"))
         ctx.check(not (o.env or {}).get("evidence"), f"step 1 {label}: a read has empty evidence (D4)", (o.env or {}).get("evidence"))
+        ctx.check(bool(d.get("configuration")), f"step 1 {label}: data.configuration holds the devcontainer.config entry (LC-145)", d.get("configuration"))
         ctx.eq("resourceId" in (o.env or {}).get("target", {}), single, f"step 1 {label}: target.resourceId only for exactly one candidate")
         reads = [tuple(c["argv"][1:3]) for c in sb.calls()]
         ctx.check(not sb.mutating() and not safety.effect_targets(sb.calls()), f"step 2 {label}: only read-only argument vectors")

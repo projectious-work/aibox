@@ -101,3 +101,26 @@ Owner decisions applied as expectations:
 ## Integration run 3: R-T25
 
 - **R-T25 (J-LC-13 step 4).** The contract says C2 is not "stopped, removed or named in an effect", and the evidence counts "calls that name C2 as a target". Read-only calls (`inspect`, `ps`) may name C2. The check is now `safety.named_in_effect` (docker `stop`, `rm`, `volume rm`, and a devcontainer call with `--container-id`), and `callsNamingC2AsTarget` in the journey notes is counted the same way. A unit test shows reads pass and any effect on C2 fails.
+
+## Verification round 1: offline test fixes (T-B1 to T-B7, T-N1 to T-N8, P-B1 cases)
+
+| ID | Fix |
+|---|---|
+| T-B1 | `retainedData` is compared exactly (`canon_golden` no longer drops it). Only the `image:` entries that LC-141 adds for stop, remove and rebuild results are added to the golden (`apply_lc141`, from the `imageId` of `data.resources`); start results and no_change results keep the golden's list. Explicit checks: J-LC-07 step 4 (home volume listed, sorted, no duplicates), J-LC-27 step 1 (the purged volume is in `data.purged` and not in `retainedData`), J-LC-28 step 4 (network and volumes of the Compose project). |
+| T-B2 | `Sandbox.reset_calls` keeps what it deletes (`all_unexpected`), and every journey ends with a check that no sandbox ever logged an unexpected argument vector (`Ctx.check_unexpected`). |
+| T-B3 | `safety.named_in_effect` is an allowlist: only `inspect`, `ps`, `volume inspect`, `image inspect`/`ls`, `info`, `context inspect` and `version` may name the ID; anything else, including any devcontainer call, is an effect. |
+| T-B4 | LC-348 and LC-355: `compose_crash_retry` (called from J-LC-13 step 6 and J-LC-28) kills aibox after `rm <APP>` on S17, adds a decoy of the same project and service under a new ID, retries `remove`, and requires effects only on the recorded sidecar that still exists, none naming the decoy, the decoy intact. |
+| T-B5 | The D11 orphan variant requires `succeeded`, effects on exactly APP and DB, and only reads naming the orphan. |
+| T-B6 | Compose classification coverage with valid copies generated in the sandbox: the duplicate `volumes:` keys of the parent-bind and workspace-bind fixtures are merged into one list (`_fix_duplicate_volumes`), then parent bind is `bind_mount:sensitive` and needs approval, workspace bind is `bind_mount:ordinary` and succeeds. The vacuous status check is replaced. |
+| P-B1 cases | In a second Compose file: a top-level volume with `driver_opts` bind of `/`, and a secret `file:` outside the root. Both must be refused without approval and classified sensitive (or the status refused); a control with an ordinary volume in the second file succeeds without flags, which proves the check can tell them apart. |
+| T-B7 | J-LC-29 step 3 runs all five digest-change cases (Compose file, override, `env_file`, `.env`, Dockerfile) plus the outside file, on a copy that gains an `env_file` and a `.devcontainer/.env`. |
+| T-N1 | The alias bomb runs with the real digest and accepts only `unsupported_definition` or `invalid_input`; a 513-file context is added and must be refused without content. |
+| T-N2 | J-LC-13 step 8 requires `replayed_result` and no effect. |
+| T-N3 | The purge crash points allow at most one `volume rm`, of the computed home volume; the others allow none. |
+| T-N4 | Removed or fixed: the empty-list membership test, the `shared` check (the contract names no such field; the check now requires `data.compose` and no mutating call), the `or True` on the child working directory, and the `and`/`or` precedence of the J-LC-28 compose check. |
+| T-N5 | The input-set oracle merges Compose files in order (later value wins, `env_file` lists concatenate) and lists the lockfile of a Compose definition. It still proves which files are listed, not which are hashed (T-B7 covers hashing). |
+| T-N6 | `safety.acted_outside` is now applied in J-LC-27 step 1 and J-LC-28. The mutation tests are still stand-in-product tests; they prove the check functions, and the journeys call them. |
+| T-N7 | J-LC-24 requires a non-empty `data.configuration` (LC-145). The golden comparison still drops it because r29 has it empty (owner decision). |
+| T-N8 | J-LC-27 step 10(c) checks the `policy_grant` authorization and grant ID, step 6 checks the volume is still present, and the J-LC-16 purge rows compare completed and unknown effects. Not done: the J-LC-09 step 7 "no prompt" check, and the J-LC-29 step 1 message naming file, service and key (the product track decides how the message names them; DISPUTABLE). |
+
+Mutation tests added (`VerifyRound1Tests`): empty or unsorted `retainedData`; an unexpected call that `reset_calls` used to hide; `kill`, `start`, `restart`, `container rm`, `exec` and devcontainer calls on C2; effects on a decoy, an orphan or the absent primary; a sensitive construct built without approval; a digest that ignores `env_file` or `.env`, or changes for an outside file; the valid-copy generator for the duplicate-key fixtures; later-file-wins in the oracle.

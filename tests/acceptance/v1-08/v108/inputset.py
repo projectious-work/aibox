@@ -132,11 +132,17 @@ def expected_input_files(root: str, config: str) -> list[str]:
     if "dockerComposeFile" in doc:
         cf = doc["dockerComposeFile"]
         cfs = [os.path.normpath(os.path.join(cfgdir, f)) for f in ([cf] if isinstance(cf, str) else cf)]
-        files += cfs
+        lock = os.path.join(cfgdir, ".devcontainer-lock.json" if os.path.basename(config) == ".devcontainer.json" else "devcontainer-lock.json")
+        files += cfs + ([lock] if os.path.isfile(lock) else [])
         svcs: dict = {}
         for f in cfs:
             for k, v in _compose_services(f).items():
-                svcs.setdefault(k, v)
+                if k not in svcs:
+                    svcs[k] = v
+                    continue
+                old = svcs[k]           # Compose merges files in order; the later value wins, env_file lists concatenate
+                svcs[k] = {"build": v["build"] or old["build"], "env_file": old["env_file"] + v["env_file"],
+                           "extends_file": v["extends_file"] or old["extends_file"]}
         for k in sorted(svcs):
             if svcs[k]["extends_file"]:
                 files.append(os.path.normpath(os.path.join(os.path.dirname(cfs[0]), svcs[k]["extends_file"])))

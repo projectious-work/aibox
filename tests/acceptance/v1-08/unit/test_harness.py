@@ -239,6 +239,92 @@ class RunTwoFixTests(Base):
         self.assertEqual(doc["services"]["c"]["k"], "1")
 
 
+class VerifyRound1Tests(Base):
+    """One mutation test per check that the first independent verification found weakened (T-B1 to T-B7)."""
+
+    def call(self, role, *argv):
+        return {"role": role, "argv": ["x", *argv], "cwd": "/r", "env": []}
+
+    def test_tb1_empty_retained_data_fails(self):
+        want = ["volume:aibox-home-x", "image:sha256:e1"]
+        self.assertEqual(safety.retained_errors(want, sorted(want)), [])
+        self.assertTrue(safety.retained_errors(want, []))
+        self.assertTrue(safety.retained_errors(want, ["volume:aibox-home-x"]))
+        self.assertTrue(safety.retained_errors(want, ["volume:aibox-home-x", "image:sha256:e1"]))
+
+    def test_tb1_apply_lc141_adds_only_image_entries_and_keeps_the_rest_exact(self):
+        from v108.scenarios import apply_lc141
+        w = {"operation": "remove_environment", "outcome": "succeeded",
+             "data": {"retainedData": ["volume:v"], "resources": [{"imageId": "sha256:e1"}]}}
+        self.assertEqual(apply_lc141(w)["data"]["retainedData"], ["image:sha256:e1", "volume:v"])
+        up = {"operation": "start_environment", "outcome": "succeeded", "data": {"retainedData": ["volume:v"], "resources": [{"imageId": "sha256:e1"}]}}
+        self.assertEqual(apply_lc141(up)["data"]["retainedData"], ["volume:v"])
+
+    def test_tb2_unexpected_log_survives_reset_calls(self):
+        sb = self.sandbox("s06-remove-running-and-again")
+        subprocess.run([sb.runtime, "kill", C.C1], env={"PATH": "/usr/bin:/bin"}, capture_output=True, timeout=30)
+        sb.reset_calls()
+        self.assertEqual(sb.unexpected(), [])
+        self.assertTrue(sb.all_unexpected())
+
+    def test_tb2_a_journey_fails_on_an_unexpected_call(self):
+        from v108.framework import Ctx
+        sb_ctx = Ctx("J-LC-99", "x", self.tmp)
+        sb = sb_ctx.sandbox("u", project="examples/minimal")
+        sb.load_scenario("s06-remove-running-and-again")
+        subprocess.run([sb.runtime, "kill", C.C1], env={"PATH": "/usr/bin:/bin"}, capture_output=True, timeout=30)
+        sb.reset_calls()
+        sb_ctx.check_unexpected()
+        self.assertFalse(sb_ctx.checks[-1]["ok"])
+
+    def test_tb3_allowlist_flags_every_non_read_on_c2(self):
+        for argv in (("kill", C.C2), ("start", C.C2), ("restart", C.C2), ("container", "rm", C.C2), ("exec", C.C2, "sh"), ("stop", C.C2), ("rm", C.C2)):
+            self.assertTrue(safety.named_in_effect([self.call("docker", *argv)], [C.C2]), argv)
+        self.assertTrue(safety.named_in_effect([self.call("devcontainer", "up", "--container-id", C.C2)], [C.C2]))
+        for argv in (("inspect", "--type", "container", C.C2), ("ps", "-a", "--filter", f"id={C.C2}"), ("volume", "inspect", "v")):
+            self.assertEqual(safety.named_in_effect([self.call("docker", *argv)], [C.C2]), [], argv)
+
+    def test_tb4_tb5_effects_on_a_decoy_or_orphan_are_flagged(self):
+        ok = [self.call("docker", "rm", C.C2)]
+        self.assertEqual(safety.member_effects_only(ok, {C.C2}), [])
+        bad = ok + [self.call("docker", "rm", C.C3), self.call("docker", "stop", "--time", "10", C.C3)]
+        self.assertEqual(len(safety.member_effects_only(bad, {C.C2})), 2)
+        self.assertTrue(safety.member_effects_only([self.call("docker", "rm", C.C1)], {C.C2}))     # rm of the absent primary by name or ID
+
+    def test_tb6_sensitive_construct_built_without_approval_fails(self):
+        self.assertTrue(safety.approval_needed_errors("succeeded", None, False))
+        self.assertTrue(safety.approval_needed_errors("refused", "not_authorized", True))
+        self.assertTrue(safety.approval_needed_errors("refused", "child_failed", False))
+        self.assertEqual(safety.approval_needed_errors("refused", "not_authorized", False), [])
+
+    def test_tb6_the_valid_copy_of_the_duplicate_key_fixtures_has_one_volumes_key(self):
+        from v108.journeys_purge import _fix_duplicate_volumes
+        for n, bind in (("compose-parent-bind", "../..:/p"), ("compose-workspace-bind", "..:/workspaces/x")):
+            text = (C.SPEC / "fixtures" / "definitions" / n / ".devcontainer" / "compose.yaml").read_text()
+            self.assertEqual(text.count("    volumes:"), 2)
+            fixed = _fix_duplicate_volumes(text)
+            self.assertEqual(fixed.count("    volumes:"), 1)
+            self.assertIn(bind, fixed)
+            self.assertIn("aibox-home-lc:/home/aibox", fixed)
+
+    def test_tb7_a_digest_that_ignores_env_files_fails(self):
+        every = {"compose": True, "override": True, "env_file": True, "dotenv": True, "dockerfile": True, "outside": False}
+        self.assertEqual(safety.digest_case_errors(every), [])
+        for k in ("env_file", "dotenv"):
+            self.assertTrue(safety.digest_case_errors({**every, k: False}), k)
+        self.assertTrue(safety.digest_case_errors({**every, "outside": True}))
+        self.assertTrue(safety.digest_case_errors({k: v for k, v in every.items() if k != "dotenv"}))
+
+    def test_n5_later_compose_file_wins_and_env_files_concatenate(self):
+        d = Path(self.tmp) / "proj"
+        (d / ".devcontainer").mkdir(parents=True)
+        (d / ".devcontainer" / "devcontainer.json").write_text('{"dockerComposeFile": ["a.yaml", "b.yaml"], "service": "app"}')
+        (d / ".devcontainer" / "a.yaml").write_text("services:\n  app:\n    env_file:\n      - one.env\n")
+        (d / ".devcontainer" / "b.yaml").write_text("services:\n  app:\n    env_file:\n      - two.env\n")
+        files = inputset.expected_input_files(str(d), str(d / ".devcontainer" / "devcontainer.json"))
+        self.assertEqual(files[-2:], [".devcontainer/one.env", ".devcontainer/two.env"])
+
+
 class Mutations(Base):
     """One mutation per safety check: the good stand-in passes, the mutated one is caught."""
 

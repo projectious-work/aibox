@@ -48,7 +48,6 @@ def canon_golden(doc):
     asserted by dedicated checks (J-LC-24, J-LC-04)."""
     data = doc.get("data")
     if isinstance(data, dict):
-        data.pop("retainedData", None)
         data.pop("configuration", None)
         decl = data.get("declared")
         if isinstance(decl, dict):
@@ -56,6 +55,17 @@ def canon_golden(doc):
             if isinstance(decl.get("classification"), list):
                 decl["classification"] = sorted(set(decl["classification"]))
     return doc
+
+
+def apply_lc141(want: dict) -> dict:
+    """LC-141: stop, remove and rebuild list the image of every removed container; the goldens predate that.
+    retainedData is then compared exactly (T-B1); only the image: entries are added to the golden."""
+    d = want.get("data")
+    if isinstance(d, dict) and want.get("outcome") == "succeeded" and \
+            want.get("operation") in ("stop_environment", "remove_environment", "rebuild_environment") and "retainedData" in d:
+        imgs = {f"image:{r['imageId']}" for r in d.get("resources", []) if isinstance(r, dict) and r.get("imageId")}
+        d["retainedData"] = sorted(set(d["retainedData"]) | imgs)
+    return want
 
 
 def denormalize(sb: Sandbox, doc, digest: str):
@@ -150,6 +160,7 @@ def compare_step(ctx: Ctx, sb: Sandbox, st: dict, o: Outcome, label: str) -> Non
         for d in (want, got):
             d.get("error", {}).pop("message", None)
             canon_golden(d)
+        apply_lc141(want)
         if ex["result"].startswith(("results/r18", "results/r29", "results/r38")) or want.get("operation") == "inspect_environment":
             want["evidence"] = []         # D4/D5: a read or a refusal before the lock leaves no record (LC-088, LC-100, LC-103)
         if ex["result"].startswith("results/r29"):
