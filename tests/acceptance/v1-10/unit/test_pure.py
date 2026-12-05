@@ -12,7 +12,7 @@ import runner  # noqa: E402
 from hs10 import core, schema as js  # noqa: E402
 from hs10.j_authority import forbidden_packages, starter_exclusions, trace_problems  # noqa: E402
 from hs10.j_catalog import before_problems, forbidden_present, lockfile_problems, semver_tuple  # noqa: E402
-from hs10.j_docs import anchors_of, code_fence_violations, delete_commands, harness_row_problems, missing_names, norm, sections  # noqa: E402
+from hs10.j_docs import anchors_of, code_fence_violations, cursor_problems, unpublished_comment, delete_commands, harness_row_problems, missing_names, norm, sections  # noqa: E402
 from hs10.j_merge import marker_of, preservation_problems  # noqa: E402
 
 
@@ -212,6 +212,20 @@ class Readings23to27(unittest.TestCase):
             added = same + "RUN rm -rf /home/aibox/.claude\n"
             self.assertFalse(starter_exclusions(repo, p, added, "rm -rf"))
             self.assertFalse(starter_exclusions(repo, repo / "x/other.sh", same, "rm -rf"))
+
+    def test_r28_cursor_heading_counts(self):
+        ok = "## Host-only Cursor {#host-only-cursor}\n\nCursor is an editor on the host. It has no Feature, no executable in the container and no pane.\n"
+        self.assertEqual(cursor_problems(ok), [])
+        self.assertEqual(cursor_problems("## Cursor\n\nCursor is an editor on the host. It has no executable in the container.\n"), [])
+        self.assertTrue(cursor_problems("## Cursor\n\nCursor works in the container.\n"))
+        self.assertEqual(cursor_problems("## Host-only Cursor\n\nIt is nice.\n"), ["no statement that the container has no Cursor executable"])
+
+    def test_r29_unpublished_must_be_in_a_comment(self):
+        self.assertTrue(unpublished_comment("// the Feature references below are not published yet\n{}"))
+        self.assertTrue(unpublished_comment("  // unpublished example\n"))
+        self.assertTrue(unpublished_comment("// not yet published\n"))
+        self.assertFalse(unpublished_comment('{"note": "unpublished"}\n'))
+        self.assertFalse(unpublished_comment("// the references are fine\n"))
 
 
 if __name__ == "__main__":
