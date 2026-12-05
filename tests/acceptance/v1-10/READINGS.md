@@ -27,6 +27,11 @@ change. Where the text is exact the tests follow it and do not appear here.
 | R20 | HS-127 | Permission steps use setpriv as uid and gid 65534; no setpriv or no root fails the journey. |
 | R21 | host | J-HS-10..17 need a registry: `registry:2` (option `--registry-image`) on 127.0.0.1:5000, labelled with the run id. Go for the host `aibox` comes from go.dev with its published SHA-256; Node and the CLI are checksum-pinned. |
 | R22 | host | Some sub-assertions are simplified (J-HS-14 uses `script` for a pseudo-terminal and a stub env/mount/fd probe through the dry-run decision; J-HS-15 reads findmnt and socket facts; J-HS-12 compares the surrogate state, not the bind owner beyond existence). The script was not run. |
+| R23 | HS-121 | "No `--before`" applies to the commands `install.sh` runs. Comment lines and the unused generic npm-global code of the shared library `lib/aibox-feature.sh` are dead text; the library counts only when `install.sh` calls a function whose body uses `--before`. |
+| R24 | HS-069, 090, 094, 127 | `--log-file` must lie inside the log directory (settings-and-logging@v1, `path_escape`). The J-HS-04 inspect runs pass `--log-level trace` without `--log-file`; trace output on stderr is scanned for canaries. |
+| R25 | HS-043, 124 | The duplicate-marker cases run exactly as `cases.json` defines them: one source and one harness. A second valid target is checked only for the cases whose kind is mcp. |
+| R26 | HS-113 | The pages list stateDirs, Feature id and pin in a table row per harness. The native delete command may be anywhere on the pages, matched per harness (a fenced block where `# <id>` introduces its `rm` lines, or the row). |
+| R27 | HS-064, 065, 080 | "Every script, Feature and doc of this version" means the files V1-10 introduces. The example's `.devcontainer/Dockerfile` and `install-tools.sh` are copies of the frozen starter; a hit there is excluded only when every line holding the pattern also occurs in the template file of the same name under `templates/src`, and the exclusion is recorded as a note in the evidence. |
 
 ## Not testable from the specification alone
 

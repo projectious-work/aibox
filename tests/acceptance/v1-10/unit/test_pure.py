@@ -10,9 +10,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import runner  # noqa: E402
 from hs10 import core, schema as js  # noqa: E402
-from hs10.j_authority import forbidden_packages, trace_problems  # noqa: E402
-from hs10.j_catalog import forbidden_present, lockfile_problems, semver_tuple  # noqa: E402
-from hs10.j_docs import anchors_of, code_fence_violations, harness_row_problems, missing_names, norm, sections  # noqa: E402
+from hs10.j_authority import forbidden_packages, starter_exclusions, trace_problems  # noqa: E402
+from hs10.j_catalog import before_problems, forbidden_present, lockfile_problems, semver_tuple  # noqa: E402
+from hs10.j_docs import anchors_of, code_fence_violations, delete_commands, harness_row_problems, missing_names, norm, sections  # noqa: E402
 from hs10.j_merge import marker_of, preservation_problems  # noqa: E402
 
 
@@ -170,6 +170,48 @@ class MergeModel(unittest.TestCase):
         hb = {"hooks": {"Stop": [{"command": "user"}, {"command": "m # aibox-managed owner=aibox name=g sha256=" + "a" * 64}]}}
         self.assertEqual(preservation_problems(hb, {"hooks": {"Stop": [{"command": "user"}]}}, "aibox"), [])
         self.assertTrue(preservation_problems(hb, {"hooks": {"Stop": []}}, "aibox"))
+
+
+class Readings23to27(unittest.TestCase):
+    def test_r23_before_only_on_the_executed_path(self):
+        lib = "npm_global() {\n  npm install --before 2025-01-01 \"$1\"\n}\nother() {\n  true\n}\n"
+        ok = "# no --before here\nnpm ci --ignore-scripts\nother\n"
+        self.assertEqual(before_problems(ok, lib), [])
+        self.assertTrue(before_problems("npm ci --before 2025-01-01\n", lib))
+        self.assertTrue(before_problems("npm_global pkg\n", lib))
+
+    def test_r24_inspect_uses_no_log_file_outside_the_log_directory(self):
+        self.assertNotIn("--log-file", (Path(__file__).resolve().parents[1] / "hs10/j_plan.py").read_text().split("INSPECT")[2].split("# trace output")[0])
+
+    def test_r25_hooks_refusal_cases_run_one_source_one_harness(self):
+        src = (Path(__file__).resolve().parents[1] / "hs10/j_refuse.py").read_text()
+        self.assertIn("merge_args(proj, [src], [h, other] if other else [h], kind)", src)
+        self.assertNotIn("source-hooks-cursor.json\" if other", src)
+
+    def test_r26_delete_command_from_fence_per_harness(self):
+        ident = {"id": "claude", "pinnedVersion": "2.1.308", "stateDirs": [".claude", ".claude.json"]}
+        row = "| `ai/claude` | 2.1.308 | `.claude`, `.claude.json` |"
+        fence = "Native cleanup:\n\n```sh\n# claude\nrm -r ~/.claude ~/.claude.json\n# codex\nrm -r ~/.codex\n```\n"
+        self.assertEqual(delete_commands(fence), {"claude": ["rm -r ~/.claude ~/.claude.json"], "codex": ["rm -r ~/.codex"]})
+        self.assertEqual(harness_row_problems(row + "\n" + fence, ident), [])
+        self.assertEqual(harness_row_problems(row, ident), ["native delete command"])
+        other = row + "\n```sh\n# codex\nrm -r ~/.codex\n```\n"
+        self.assertEqual(harness_row_problems(other, ident), ["native delete command"])
+        self.assertTrue(harness_row_problems("| ai/claude | 2.1.0 | .claude |\n" + fence, ident))
+
+    def test_r27_starter_lines_are_excluded_by_content_not_by_name(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            tpl = repo / "templates/src/minimal/.devcontainer"
+            tpl.mkdir(parents=True)
+            (tpl / "Dockerfile").write_text("RUN apt-get update && rm -rf /var/lib/apt/lists/*\n")
+            p = repo / "examples/harnesses/.devcontainer/Dockerfile"
+            same = "FROM x\nRUN apt-get update && rm -rf /var/lib/apt/lists/*\n"
+            self.assertTrue(starter_exclusions(repo, p, same, "rm -rf"))
+            added = same + "RUN rm -rf /home/aibox/.claude\n"
+            self.assertFalse(starter_exclusions(repo, p, added, "rm -rf"))
+            self.assertFalse(starter_exclusions(repo, repo / "x/other.sh", same, "rm -rf"))
 
 
 if __name__ == "__main__":
