@@ -47,7 +47,7 @@ def find_key(node, key, path=""):
             yield from find_key(v, key, f"{path}/{i}")
 
 
-def negative_states(valid: dict, with_cursor: dict) -> dict[str, dict]:
+def negative_states(valid: dict, with_cursor: dict, probed: dict | None = None) -> dict[str, dict]:
     """Invalid harness-state documents, each differing from a valid one by one fault."""
     out = {}
     s = copy.deepcopy(valid)
@@ -78,6 +78,14 @@ def negative_states(valid: dict, with_cursor: dict) -> dict[str, dict]:
     s = copy.deepcopy(valid)
     s["harnesses"][0]["binaryPresent"] = True
     out["probed false with binaryPresent"] = s
+    if probed is not None:  # SD-2 (v2): a probed host-only row holds neither member; a probed container row holds binaryPresent
+        for member in ("binaryPresent", "binaryVersionMatches"):
+            s = copy.deepcopy(probed)
+            next(h for h in s["harnesses"] if h["id"] == "cursor")[member] = False
+            out[f"probed cursor row with {member}"] = s
+        s = copy.deepcopy(probed)
+        del next(h for h in s["harnesses"] if h["kind"] == "container")["binaryPresent"]
+        out["probed container row without binaryPresent"] = s
     return out
 
 
@@ -106,6 +114,13 @@ def j_hs_02(t: T) -> None:
         for src in sorted(glob.glob(str(c.spec / "fixtures/merge/source-*.json"))):
             doc = json.load(open(src))
             t.eq(js.validate(doc, loaded[name])[:5], [], f"{src.rsplit('/', 1)[1]} validates against managed-entries.schema.json", reqs="HS-040")
+    for f in sorted(glob.glob(str(c.spec / "fixtures/probe/*.json"))):
+        with t.case(f"probe/{f.rsplit('/', 1)[1]}"):
+            t.eq(js.validate(json.load(open(f)), hs)[:5], [], "the probed fixture validates against harness-state.schema.json", reqs="HS-020")
+    with t.case("merge/unsupported-rows"):
+        rows = c.json("fixtures/merge/unsupported-rows.json")
+        t.eq(js.validate(rows, loaded["merge-result"])[:5], [], "unsupported-rows.json validates against merge-result.schema.json", reqs=["HS-031", "HS-050"])
+        t.check(any(f.get("action") == "unsupported" and f.get("harness") in ("aider", "opencode", "vibe") for f in rows["files"]), "it holds unsupported rows of the extra harnesses", reqs="HS-031")
     # (c) embedded member and the diff to credential-transfer@v2
     opres = loaded["operation-result"]
     embedded = opres["$defs"]["inspect_workspace"]["properties"].get("harnessState")
@@ -136,12 +151,17 @@ def j_hs_02(t: T) -> None:
     # (e) negative cases
     valid = valid_cases["ordered"]
     cursor_state = valid_cases["not-installed-cursor-unknown"]
-    for label, bad in negative_states(valid, cursor_state).items():
+    probed_doc = c.json("fixtures/probe/probed-host-only.json")
+    with t.case("negative: a merge-result row with a 13th harness"):
+        rows = c.json("fixtures/merge/unsupported-rows.json")
+        rows["files"][0]["harness"] = "mistral"
+        t.check(bool(js.validate(rows, loaded["merge-result"])), "the merge-result schema rejects a 13th harness", reqs="HS-050")
+    for label, bad in negative_states(valid, cursor_state, probed_doc).items():
         with t.case(f"negative: {label}"):
             t.check(bool(js.validate(bad, hs)), "the schema rejects it", reqs="HS-020")
     # the same negatives through the embedded member of the result schema
     cache = {}
-    for label, bad in negative_states(valid, cursor_state).items():
+    for label, bad in negative_states(valid, cursor_state, probed_doc).items():
         with t.case(f"negative in result: {label}"):
             envelope = {"schemaVersion": "aibox.operation-result/v1", "operation": "inspect_workspace", "requestId": "j-hs-02",
                         "actors": {"initiator": "cli", "executor": "aibox"}, "target": {"scope": "local", "workspaceRoot": "/w"},

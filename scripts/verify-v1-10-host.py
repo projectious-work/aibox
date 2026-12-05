@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1-10 host gate: journeys J-HS-10 to J-HS-17 of harness-state@v1 (linux/amd64 + Docker).
+"""V1-10 host gate: journeys J-HS-10 to J-HS-17 of harness-state@v2 (linux/amd64 + Docker).
 
 Run it only on a disposable Docker host (a throwaway VM or a CI runner):
 
@@ -57,7 +57,7 @@ CLI_SHA256 = "49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b"
 NODE_VERSION = "20.19.5"
 NODE_SHA256 = "4eba5fbe1fb10753bc06e42f001a91c5cec16798b7764a3e9257adc59af47fe1"  # linux-x64
 CLI_ARCHIVE = REPO / "tools/vendor/devcontainer-cli-0.89.0.tgz"
-SPEC = REPO / "spec/harness-state/v1"
+SPEC = REPO / "spec/harness-state/v2"
 ALL_JOURNEYS = [f"J-HS-{n}" for n in range(10, 18)]
 HARNESSES = {"claude": "claude", "opencode": "opencode", "codex": "codex", "pi": "pi"}
 DELETING = re.compile(r"\b(volume (rm|prune)|system prune|container prune|image prune|network prune|rm -v)\b")
@@ -484,6 +484,8 @@ class Host:
     def j10(self):
         J = "J-HS-10"
         p = self.project = self.prepare_project()
+        feats = json.loads((p / ".devcontainer/devcontainer.json").read_text()).get("features", {})
+        self.ev.check(J, "example_six_feature_keys", len(feats) == 6 and any(k.endswith("/node/node:1") for k in feats), count=len(feats))  # v2 (SD-6)
         cfg = self.dc("read-configuration", "--workspace-folder", str(p))
         self.ev.check(J, "read_configuration", cfg.returncode == 0)
         built = self.dc("build", "--workspace-folder", str(p), "--image-name", f"aibox-verify/{self.rec.run_id}-build:latest")

@@ -71,12 +71,14 @@ def anchors_of(md: str) -> set[str]:
     return out
 
 
-def feature_list_ok(keys, listed) -> bool:
-    """R30: the example's Features are the listed ones, plus the node Feature that ai/codex and ai/pi require (node/node)."""
-    extra = sorted(set(keys) - set(listed))
-    prefixes = {k.rsplit("/ai/", 1)[0] for k in listed if "/ai/" in k} | {k.rsplit("/workspace/", 1)[0] for k in listed if "/workspace/" in k}
-    ok_extra = all(any(k == f"{pre}/node/node" or re.fullmatch(re.escape(pre) + r"/node/node:[^/]+", k) for pre in prefixes) for k in extra)
-    return not (set(listed) - set(keys)) and ok_extra and len(extra) <= 1
+def features_exact(keys, listed) -> bool:
+    """v2 (SD-6): the Feature keys of the example equal example.features, node/node included, in that order."""
+    return list(keys) == list(listed)
+
+
+def harness_arg_none(dockerfile: str) -> bool:
+    """v2 (SD-6): the starter Dockerfile sets ARG HARNESS=none."""
+    return re.search(r"^ARG HARNESS=none\s*$", dockerfile, re.M) is not None
 
 
 def cursor_problems(heading_and_body: str) -> list[str]:
@@ -261,7 +263,9 @@ def j_hs_08(t: T) -> None:
         t.eq((doc.get("containerUser"), doc.get("remoteUser")), ("aibox", "aibox"), "containerUser and remoteUser are aibox", reqs="HS-114")
         mounts = doc.get("mounts")
         t.check(isinstance(mounts, list) and len(mounts) == 1, "exactly one home mount", reqs=["HS-114", "HS-060"])
-        t.check(feature_list_ok(doc.get("features", {}), d["example"]["features"]), "the Feature references of example.features (and the node/node Feature they require)", reqs="HS-114", actual=sorted(doc.get("features", {})))
+        t.check(features_exact(doc.get("features", {}), d["example"]["features"]), "the Feature keys equal example.features, node/node included, in order", reqs=["HS-114", "HS-121"], actual=list(doc.get("features", {})))
+        df = ex / ".devcontainer" / "Dockerfile"
+        t.check(df.is_file() and harness_arg_none(df.read_text()), "the starter Dockerfile sets ARG HARNESS=none", reqs="HS-114")
         aib = (doc.get("customizations") or {}).get("aibox", {})
         t.eq(aib.get("harnesses"), d["example"]["harnesses"], "customizations.aibox.harnesses is order [claude, opencode], codex disabled", reqs="HS-114")
         cust = c.json("spec/workspace-customization/v1/schemas/customization.schema.json", base="repo")
@@ -302,10 +306,10 @@ def j_hs_08(t: T) -> None:
     # roadmap and path files
     rm = (repo / "roadmap.yaml").read_text()
     m = re.search(r'\{"id":"V1-10".*?"specs":\[([^\]]*)\]', rm)
-    t.check(m is not None and [x.strip().strip('"') for x in m.group(1).split(",")] == ["harness-state@v1"], 'roadmap.yaml V1-10 specs is ["harness-state@v1"]', reqs="HS-115",
+    t.check(m is not None and [x.strip().strip('"') for x in m.group(1).split(",")] == ["harness-state@v2"], 'roadmap.yaml V1-10 specs is ["harness-state@v2"]', reqs="HS-115",
             actual=m.group(1) if m else None)
     m = re.search(r'"V1-10":\s*\{"run":"([^"]*)"', rm)
     t.eq(m.group(1) if m else None, "aibox inspect --context local --project examples/harnesses --format json", "the V1-10 demo run inspects examples/harnesses", reqs="HS-115")
     for rel in ("scripts/spec/spec_paths.py", "scripts/spec/paths.mjs"):
         txt = (repo / rel).read_text()
-        t.check("spec/harness-state/v1" in txt, f"{rel} registers harness-state/v1", reqs="HS-115")
+        t.check("spec/harness-state/v2" in txt, f"{rel} registers harness-state/v2", reqs="HS-115")

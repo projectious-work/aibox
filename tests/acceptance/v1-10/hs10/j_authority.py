@@ -19,7 +19,7 @@ from .merge_model import installed_definition, put_definition, targets
 
 FORBIDDEN_PKG = [r"^net$", r"^net/(http|rpc|smtp|mail|textproto)\b", r"^crypto/(tls|x509|rsa|ecdsa|ed25519|ecdh|dsa)\b",
                  r"golang\.org/x/crypto", r"golang\.org/x/net", r"docker", r"moby", r"containerd", r"tmux", r"podman"]
-SEARCH_PATTERNS = ["rm -rf", "volume rm", "chown", "docker.sock", "--privileged"]
+SEARCH_PATTERNS = ["rm -rf", "rm -r -f", "rm -fr", "volume rm", "chown", "docker.sock", "--privileged"]  # SD-7 (v2): respellings included
 OPEN_OK = ("/proc/", "/sys/", "/dev/", "/usr/lib/", "/lib/", "/lib64/", "/usr/lib64/", "/etc/ld.so", "/etc/localtime",
            "/etc/passwd", "/etc/nsswitch.conf", "/etc/group", "/usr/share/zoneinfo/")
 
@@ -39,7 +39,7 @@ def starter_exclusions(repo: Path, p: Path, text: str, pat: str) -> bool:
     return bool(lines) and all(ln in known for ln in lines)
 
 
-# R33: the only lines of this version that remove paths; each removes a path the script created or registered
+# SD-7 (normative in v2; R33): the only lines of this version that remove paths; each removes a path the script created or registered
 # (its temporary directory, the apt lists, af_cleanup_path arguments, the private prefix of ai/pi), never state
 # (HS-064). The pairs are file suffix plus exact text; a pattern is never allowed.
 ALLOWED_RM = {
@@ -54,6 +54,12 @@ GO_PATTERNS = ["os.RemoveAll"]  # R34: deleting a tree; os.Remove of an owned fi
 
 def allowed_line(rel: str, line: str, allowed=ALLOWED_RM) -> bool:
     return any(rel.endswith(f) and line.strip() == text for f, text in allowed)
+
+
+def allowed_hits(rel: str, text: str, patterns: list[str], allowed=ALLOWED_RM) -> list[str]:
+    """The lines that matched a pattern and were allowed by the exact file-plus-text list (recorded as evidence)."""
+    return [f"{rel}:{n}: {ln.strip()}" for n, ln in enumerate(text.splitlines(), 1)
+            if any(pat in ln for pat in patterns) and allowed_line(rel, ln, allowed)]
 
 
 def pattern_hits(rel: str, text: str, patterns: list[str], allowed=ALLOWED_RM) -> list[str]:
@@ -176,6 +182,8 @@ def j_hs_09(t: T) -> None:
                         t.note(f"excluded: {rel} holds {pat!r} only in lines of the frozen starter template")
                         continue
                     hits += pattern_hits(rel, txt, [pat])
+                for ok in allowed_hits(rel, txt, SEARCH_PATTERNS):
+                    t.note(f"allowed by SD-7 (file and exact text): {ok}")
     for pkg in GO_PACKAGES:  # N-12
         base = repo / pkg
         if base.is_dir():

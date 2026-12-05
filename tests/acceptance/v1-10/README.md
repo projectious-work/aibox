@@ -1,6 +1,6 @@
-# V1-10 acceptance tests (harness-state@v1)
+# V1-10 acceptance tests (harness-state@v2)
 
-Black-box tests written from the frozen specification `spec/harness-state/v1`
+Black-box tests written from the frozen specification `spec/harness-state/v2` (supersedes v1)
 (requirements HS-001 to HS-128, journeys J-HS-01 to J-HS-17). They never read the
 product code. The only test seams are the ones the specification defines:
 `aibox-harness-test` (build tag `harnesstest`) with `--test-bin-dir`, `--test-home` and
@@ -58,7 +58,7 @@ linux/amd64 and Docker, and the product.
 
 `unit/fakes/fake_product.py` is a fake `aibox`, `aibox-harness-test` and shipped
 `aibox-harness` built on `scripts/spec/harness_state_reference.py`. The correct fake must
-pass J-HS-02 to J-HS-07. Each of 28 named mutations breaks one rule (a merge replacing a
+pass J-HS-02 to J-HS-07. Each of 30 named mutations breaks one rule (a merge replacing a
 user entry, writes into the home, the launcher run from the home, a launch without
 `order` or `enabled`, a leak into stderr or the log, ...) and the owning journey must
 fail. `unit/overlay.py` regenerates the 15 claude `.mcp.json` fixtures when the

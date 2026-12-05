@@ -17,7 +17,7 @@ from unit.support import REPO  # noqa: E402
 spec = importlib.util.spec_from_file_location("host", REPO / "scripts/verify-v1-10-host.py")
 host = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(host)
-SCHEMA = json.loads((REPO / "spec/harness-state/v1/schemas/host-evidence.schema.json").read_text())
+SCHEMA = json.loads((REPO / "spec/harness-state/v2/schemas/host-evidence.schema.json").read_text())
 RUN = {"commit": "a" * 40, "target": "linux/amd64+docker", "engineKind": "docker", "engineVersion": "27.3.1", "rootless": False,
        "devcontainerCliVersion": "0.89.0", "hostUid": 1000, "containerUid": 1001}
 
@@ -92,7 +92,7 @@ class Evidence(unittest.TestCase):
         self.assertTrue(core.scan_bytes((json.dumps(d) + cn).encode(), [cn]))
 
     def test_names_helper(self):
-        names, other = host.unique_names([".claude", ".secret", ".x", ".claude"], json.loads((REPO / "spec/harness-state/v1/interfaces.json").read_text())["evidence"]["allowedNames"])
+        names, other = host.unique_names([".claude", ".secret", ".x", ".claude"], json.loads((REPO / "spec/harness-state/v2/interfaces.json").read_text())["evidence"]["allowedNames"])
         self.assertEqual((names, other), ([".claude"], 2))
 
 

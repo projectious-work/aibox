@@ -27,7 +27,7 @@ from . import schema as jschema
 
 SUITE = Path(__file__).resolve().parent.parent
 DEFAULT_REPO = SUITE.parent.parent.parent
-SPEC_REL = "spec/harness-state/v1"
+SPEC_REL = "spec/harness-state/v2"
 UNPRIV_UID = 65534
 TIMEOUT = 120
 

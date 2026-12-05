@@ -30,7 +30,7 @@ if os.environ.get("LC_CTYPE") == "C.UTF-8":
     del os.environ["LC_CTYPE"]  # python's locale coercion; not part of the fake's behaviour
 BIN_DIR = "/usr/local/bin"
 BINARY = {"continue": "cn"}
-SPEC = os.path.join(REPO, "spec/harness-state/v1")
+SPEC = os.path.join(REPO, "spec/harness-state/v2")
 IFACE = json.load(open(os.path.join(SPEC, "interfaces.json")))
 
 
@@ -43,8 +43,8 @@ def definition(project):
     if not os.path.isfile(p):
         sys.stderr.write("definition not found\n")
         sys.exit(2)
-    if os.path.getsize(p) > (1 << 20):
-        sys.stderr.write("definition too large\n")
+    if os.path.getsize(p) > (2 << 20):  # v2 (SD-3): 2 MiB, inclusive
+        sys.stderr.write("invalid_input: definition too large\n")
         sys.exit(2)
     text = ref.ct.strip_jsonc(open(p).read()) if hasattr(ref.ct, "strip_jsonc") else open(p).read()
     try:
@@ -208,6 +208,8 @@ def plan(o):
         extra = []
         for h in st["harnesses"]:
             if h["kind"] != "container":
+                if "probe_cursor_binary_present" in MUT:
+                    h["binaryPresent"] = False  # SD-2 violated: a host-only row claims an expected executable
                 continue
             path = os.path.join(o.bin_dir, binary_of(h["id"]))
             present = os.path.isfile(path) and os.access(path, os.X_OK)
