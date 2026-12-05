@@ -312,6 +312,92 @@ class ToolTests(HostCase):
             self.h.verify_tools(r)
 
 
+class ComposeJourneyTests(HostCase):
+    """HB2-1: the orphan decoy is released before the step-6 up; an ambiguous_environment there fails loudly."""
+
+    def drive(self, up6):
+        h = self.h
+        a = self.args("--aibox", "/bin/true", "--docker", "/bin/false")
+        r = h.Run(a)
+        for p in (r.dir, r.home, r.dir / "bin", r.home / "state"):
+            p.mkdir(parents=True, exist_ok=True)
+        j = h.J(r, "J-LC-42")
+        events = []
+        mk = lambda cid, svc: {"Id": cid, "State": {"StartedAt": "t"}, "Config": {"Labels": {"com.docker.compose.service": svc, "com.docker.compose.project": "p",
+                                                                                               "devcontainer.local_folder": "/x", "devcontainer.config_file": "/x/.devcontainer/devcontainer.json"}}}
+        members = [mk("a" * 64, "app"), mk("b" * 64, "db")]
+        state = {"members": members}
+        ok = lambda **kw: {"outcome": "succeeded", "inputDigest": "sha256:" + "1" * 64, "data": kw}
+        calls = {"up": 0}
+
+        def op(cmd, root, *extra, **kw):
+            events.append(cmd)
+            if cmd == "up":
+                calls["up"] += 1
+                if calls["up"] == 3:
+                    if up6 == "ambiguous":
+                        state["members"] = []
+                        return {"outcome": "refused", "error": {"code": "ambiguous_environment"}}, None
+                return ok(resources=[{"kind": "container", "owned": True, "id": m["Id"]} for m in members]), None
+            if cmd == "remove":
+                return ok(retainedData=["network:n", "volume:v"]), None
+            return ok(resources=[]), None
+        j.op, j.digest = op, lambda w: "sha256:" + "1" * 64
+        h.compose_members = lambda r_, w: list(state["members"])
+        h.create_decoy = lambda j_, name, labels, volumes=(): events.append("decoy " + name) or ("d" + name)
+        r.release_decoy = lambda ident: events.append("release " + ident)
+        r.check_decoys = lambda: 0
+        r.state = lambda cid: None if events.count("remove") else "exited" if "stop" in events and events.count("up") < 2 else "running"
+        r.inspect = lambda kind, ident: {"Name": ident}
+        h.aibox_calls_since = lambda r_, n0, sub: [1, 2]
+        err = None
+        try:
+            h.j42(j)
+        except RuntimeError as e:
+            err = str(e)
+        return j, events, err
+
+    def test_orphan_is_released_before_the_step_6_up(self):
+        j, events, err = self.drive("ok")
+        i = events.index("release ddecoy-orphan") if "release ddecoy-orphan" in events else events.index("release dorphan")
+        self.assertLess(events.index("remove"), i)
+        self.assertLess(i, [k for k, e in enumerate(events) if e == "up"][2])
+
+    def test_step_6_fails_loudly_on_ambiguous_environment(self):
+        j, events, err = self.drive("ambiguous")
+        self.assertIsNotNone(err, "a missing primary raises instead of substituting an ID")
+        self.assertIn("missing", err)
+        self.assertGreater(j.failures, 0)
+        self.assertNotIn("x", [e for e in events if e == "x"])
+
+    def test_step_7_is_not_vacuous_on_empty_sets(self):
+        src = HOST.read_text()
+        self.assertIn("bool(n1) and bool(after)", src)
+        self.assertNotRegex(src, r'--resource-id", [a-z0-9]+ or "x"')
+
+    def test_compose_fixture_is_pinned_in_the_copy_only(self):
+        w = self.tmp / "c"
+        shutil.copytree(SPEC / "fixtures" / "definitions" / "compose", w)
+        self.h.pin_compose_fixture(w)
+        self.assertIn("postgres:17@sha256:", (w / ".devcontainer" / "compose.yaml").read_text())
+        self.assertIn("FROM " + self.h.PINNED_IMAGE, (w / ".devcontainer" / "Dockerfile").read_text())
+        self.assertNotIn("@sha256", (SPEC / "fixtures" / "definitions" / "compose" / ".devcontainer" / "compose.yaml").read_text())
+
+    def test_principal_comes_from_the_passwd_entry_of_the_effective_uid(self):
+        src = HOST.read_text()
+        self.assertIn("pwd.getpwuid(os.geteuid()).pw_name", src)
+        self.assertNotIn("getpass", src)
+
+    def test_journey_slice_of_the_recorder_log(self):
+        a = self.args()
+        r = self.h.Run(a)
+        r.dir.mkdir(parents=True)
+        r.log.write_text(json.dumps({"t": 1, "argv": ["ps"], "aibox": True, "forbidden": False}) + "\n")
+        j = self.h.J(r, "J-LC-32")
+        r.log.write_text(r.log.read_text() + json.dumps({"t": 2, "argv": ["stop", "x"], "aibox": True, "forbidden": False}) + "\n")
+        self.assertEqual([c["argv"][0] for c in j.calls()], ["stop"])
+
+
 class FixtureTests(HostCase):
     """H-B8: the slow-* fixtures get a Dockerfile; every fixture the journeys copy exists."""
 
@@ -363,7 +449,8 @@ class JourneyHelperTests(HostCase):
             p.mkdir(parents=True, exist_ok=True)
         (r.dir / "policy.json").write_text("{}")
         j = self.h.J(r, "J-LC-39")
-        self.h.j39(j)
+        with self.assertRaises(RuntimeError):      # no container ID: the journey stops loudly after the first call
+            self.h.j39(j)
         lines = [l for l in argv_log.read_text().splitlines() if "--log-file" in l]
         self.assertTrue(lines)
         for l in lines:
@@ -380,11 +467,12 @@ class JourneyHelperTests(HostCase):
             p.mkdir(parents=True, exist_ok=True)
         (r.dir / "policy.json").write_text("{}")
         j = self.h.J(r, "J-LC-39")
-        self.h.j39(j)
+        with self.assertRaises(RuntimeError):      # no container ID: the journey stops loudly after the first call
+            self.h.j39(j)
         text = argv_log.read_text()
         self.assertIn(f"GH_TOKEN={r.canaries[0]}", text, "the canary reaches aibox's environment, as the journey requires")
         self.assertNotRegex(re.sub(r"(GH_TOKEN|FOO_SECRET)=\S+", "", text.split("env")[0]), re.escape(r.canaries[0]))
-        self.assertGreaterEqual(j.checks, 5)
+        self.assertGreaterEqual(j.failures, 1)
 
     def test_mcp_normalization_ignores_paths_ids_and_names_but_not_outcomes(self):
         h = self.h
