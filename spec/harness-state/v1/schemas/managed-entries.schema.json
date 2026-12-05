@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/harness-state/v1/schemas/managed-entries.schema.json",
+  "title": "Managed MCP and hook entries (input of aibox-harness merge)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "owner"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "mcpServers"
+      ]
+    },
+    {
+      "required": [
+        "hooks"
+      ]
+    }
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.managed-entries/v1"
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$"
+    },
+    "mcpServers": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "command"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "^[^\\n\\r]+$"
+          },
+          "args": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "maxLength": 512,
+              "pattern": "^[^\\n\\r]*$"
+            }
+          },
+          "envPassthrough": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z_][A-Z0-9_]{0,63}$"
+            }
+          },
+          "harnesses": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "claude",
+                "cursor",
+                "gemini",
+                "codex",
+                "continue"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "hooks": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "event",
+          "command"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "event": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9]{0,63}$"
+          },
+          "matcher": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\\n\\r]+$"
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "pattern": "^[^\\n\\r]+$"
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "harnesses": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "claude",
+                "codex",
+                "gemini",
+                "cursor"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

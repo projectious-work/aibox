@@ -349,5 +349,148 @@ def credential_transfer_checks(tag, CT_ROOT):
 golden = 0
 for tag, root in CT_VERSIONS.items():
     credential_transfer_checks(tag, root)
+
+# harness-state@v1: schemas, plan and merge goldens, interface/ledger/catalog agreement, requirement and journey traceability.
+import re as _re
+import harness_state_reference as hsr
+from spec_paths import HARNESS_STATE, LEDGER
+def harness_state_checks():
+    root = HARNESS_STATE
+    iface = json.loads((root / "interfaces.json").read_text())
+    sch = {p.name: json.loads(p.read_text()) for p in (root / "schemas").glob("*.schema.json")}
+    assert set(sch) == {"harness-state.schema.json", "operation-result.schema.json", "managed-entries.schema.json", "merge-result.schema.json", "launch-decision.schema.json", "host-evidence.schema.json"}
+    val = {}
+    for name, schema in sch.items():
+        Draft202012Validator.check_schema(schema)
+        val[name] = Draft202012Validator(schema, format_checker=FormatChecker())
+    n = 0
+    def ok(name, value, valid=True):
+        nonlocal n
+        errs = list(val[name].iter_errors(value))
+        assert bool(errs) != valid, (name, valid, [e.message for e in errs][:3], value)
+        n += 1
+    cat = json.loads((TOOL_CATALOG / "catalog/v1-05-features.json").read_text())
+    feats = {f["id"]: f for f in cat["features"]}
+    ids = [i["id"] for i in iface["harnesses"]["identities"]]
+    assert ids == hsr.IDS == iface["harnesses"]["order"] and len(ids) == 11
+    for ident in iface["harnesses"]["identities"]:
+        if ident["kind"] == "host_only":
+            assert ident["feature"] is None and ident["stateDirs"] == [] and ident["id"] in hsr.HOST_ONLY
+            continue
+        f = feats["ai/" + ident["id"]]
+        opt = f["options"]["version"]
+        assert opt["default"] == ident["pinnedVersion"] == hsr.PINS[ident["id"]] and opt["enum"] == [ident["pinnedVersion"]], ident["id"]
+        assert ident["binary"] in f["tools"][0]["commands"], ident["id"]
+        assert ident["stateDirs"] == hsr.STATE_DIRS[ident["id"]]
+    assert "ai/mistral" not in feats
+    hs_schema = sch["harness-state.schema.json"]
+    codes = [f["code"] for f in iface["findings"]["static"]] + [f["code"] for f in iface["findings"]["probe"]]
+    assert codes == hs_schema["properties"]["findings"]["items"]["properties"]["code"]["enum"] and codes[:len(hsr.FINDING_ORDER)] == hsr.FINDING_ORDER
+    assert set(iface["selection"]["statuses"]) == set(hs_schema["properties"]["harnesses"]["items"]["properties"]["status"]["enum"])
+    assert iface["authority"]["sensitiveKinds"] == hs_schema["properties"]["authority"]["properties"]["kinds"]["items"]["enum"] == hsr.SENSITIVE_KINDS
+    assert sorted(iface["mcp"]["supported"]) == sorted(hsr.MCP_TARGETS) and sorted(iface["hooks"]["supported"]) == sorted(hsr.HOOK_TARGETS)
+    emb = sch["operation-result.schema.json"]["$defs"]["inspect_workspace"]["properties"]["harnessState"]
+    assert emb == {k: v for k, v in hs_schema.items() if k not in ("$schema", "$id", "title")}
+    a = json.loads(json.dumps(sch["operation-result.schema.json"])); b = json.loads((CREDENTIAL_TRANSFER_V2 / "schemas/operation-result.schema.json").read_text())
+    del a["$id"], a["title"], b["$id"], b["title"], a["$defs"]["inspect_workspace"]["properties"]["harnessState"]
+    assert a == b, "result schema differs from credential-transfer@v2 beyond harnessState"
+    result_schema = sch["operation-result.schema.json"]
+    data_validator = Draft202012Validator({"$schema": result_schema["$schema"], "$ref": "#/$defs/inspect_workspace", "$defs": result_schema["$defs"]}, format_checker=FormatChecker())
+    base_data = dict(state="unknown", resources=[], configuration=[], observedAt=t)
+    assert not list(data_validator.iter_errors(base_data))
+    plan = root / "fixtures/plan"
+    cases = sorted(p.name[:-len(".devcontainer.json")] for p in plan.glob("*.devcontainer.json"))
+    assert cases == sorted(iface["fixtures"]["plan"]["cases"])
+    seen = set()
+    for c in cases:
+        doc = json.loads(ref.strip_jsonc((plan / f"{c}.devcontainer.json").read_text()))
+        exp = json.loads((plan / f"{c}.expected.json").read_text())
+        assert hsr.state(doc) == exp, c
+        ok("harness-state.schema.json", exp)
+        assert not list(data_validator.iter_errors(dict(base_data, harnessState=exp))), c
+        seen |= {h["status"] for h in exp["harnesses"]}
+    assert seen == set(iface["fixtures"]["plan"]["statusesCovered"])
+    assert hsr.state({})["harnesses"] == [] and hsr.state({})["findings"] == []
+    empty = hsr.state({})
+    for bad in (dict(empty, extra=1), dict(empty, probed=True), dict(empty, panes=["cursor"]), dict(empty, panes=["claude", "claude"])):
+        ok("harness-state.schema.json", bad, False)
+    st = json.loads((plan / "ordered.expected.json").read_text())
+    host = json.loads(json.dumps(st)); host["harnesses"][0]["kind"] = "host_only"; ok("harness-state.schema.json", host, False)
+    ok("harness-state.schema.json", dict(st, harnesses=st["harnesses"] * 4), False)
+    mroot = root / "fixtures/merge"
+    mcases = json.loads((mroot / "cases.json").read_text())
+    for p in mroot.glob("source-*.json"):
+        ok("managed-entries.schema.json", json.loads(p.read_text()))
+    ok("managed-entries.schema.json", {"schemaVersion": "aibox.managed-entries/v1", "owner": "aibox", "mcpServers": [{"name": "x", "command": "c", "env": {"A": "b"}}]}, False)
+    ok("managed-entries.schema.json", {"schemaVersion": "aibox.managed-entries/v1", "owner": "aibox"}, False)
+    for c in mcases:
+        src = json.loads((mroot / c["source"]).read_text())
+        before = (mroot / c["before"]).read_text() if c["before"] else None
+        if c.get("refused"):
+            if c["refused"] == "native_file_unparseable":
+                try:
+                    json.loads(before)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("must not parse")
+            else:
+                assert not isinstance(json.loads(before)["mcpServers"], dict)
+            continue
+        if c["kind"] == "mcp" and c["harness"] == "continue":
+            out, res = hsr.merge_perfile({}, src)
+            assert sorted(c["after"]) == sorted(f"mcp-continue/after/{k}.json" for k in out)
+            for rel in c["after"]:
+                assert (mroot / rel).read_text() == out[rel.split("/")[-1][:-5]]
+        else:
+            text, res = (hsr.merge_mcp if c["kind"] == "mcp" else hsr.merge_hooks)(c["harness"], before, src)
+            if c["after"] is None:
+                assert not any(a in ("added", "updated", "removed") for _, a, _ in res), c["id"]
+            else:
+                assert (mroot / c["after"]).read_text() == text, c["id"]
+        assert [(r["name"], r["action"], r["reason"]) for r in c["results"]] == res, c["id"]
+        names = [r["name"] for r in c["results"]]
+        assert names == sorted(names)
+        files = [dict(harness=c["harness"], kind=c["kind"], path="x", format="json", action="updated", reason=None, entries=c["results"])]
+        cnt = {k: sum(1 for r in c["results"] if r["action"] == k) for k in ("added", "updated", "unchanged", "removed", "skipped")}
+        ok("merge-result.schema.json", dict(schemaVersion="aibox.harness-merge/v1", dryRun=False, owners=[src["owner"]], files=files, counts=dict(cnt, refused=0)))
+    ok("merge-result.schema.json", {"schemaVersion": "aibox.harness-merge/v1", "dryRun": False, "owners": [], "files": [], "counts": {"added": 0}}, False)
+    launch = dict(schemaVersion="aibox.harness-launch/v1", harness="claude", decision="exec", reason="launched", argv=["/usr/local/bin/claude"], warning=None, environmentAdded=["AIBOX_HARNESS"])
+    ok("launch-decision.schema.json", launch)
+    ok("launch-decision.schema.json", dict(launch, decision="shell_fallback"), False)
+    ok("launch-decision.schema.json", dict(launch, decision="shell_fallback", reason="binary_missing", argv=[], warning="aibox-harness: binary_missing harness=claude not found", environmentAdded=[]))
+    ok("launch-decision.schema.json", dict(launch, harness=None, decision="shell_fallback", reason="no_selection", argv=[], warning="aibox-harness: no_selection no harness selected", environmentAdded=[]))
+    ev = dict(schemaVersion="aibox.harness-evidence/v1", run=dict(commit="0" * 40, target="linux/amd64+docker", engineKind="docker", engineVersion="27.0.1", rootless=False, devcontainerCliVersion="0.89.0", hostUid=1000, containerUid=1000),
+              journeys=[dict(id="J-HS-10", result="pass", checks=[dict(id="pinned_version_ok", ok=True, count=3)])], scan=[dict(location="home_volume", scanned=True, matches=3)], cleanup=dict(containersRemoved=1, imagesRemoved=1, volumesRemoved=1, homeVolumeRetainedUntilCleanup=True))
+    ok("host-evidence.schema.json", ev)
+    ok("host-evidence.schema.json", dict(ev, extra=1), False)
+    ledger_ids = {r["id"] for r in json.loads((LEDGER / "configuration.json").read_text())}
+    groups = iface["v0Mapping"]["rowGroups"]
+    allrows = [r for g in groups.values() for r in g["rows"]]
+    assert len(allrows) == len(set(allrows)) and set(allrows) <= ledger_ids
+    must = {i for i in ledger_ids if _re.match(r"CFG:ai\.harness|CFG:ai\.providers|CFG:ai\.model_providers|CFG:apply\..*harness|CFG:(ai\.|local\.)?mcp\.servers\[\]|CFG:ai\.execution|CFG:(ai\.|local\.)?mcp\.permissions", i)}
+    assert must <= set(allrows), sorted(must - set(allrows))
+    req = (root / "requirements.md").read_text(); jr = (root / "journeys.md").read_text()
+    req_ids = _re.findall(r"^\| (HS-\d{3}) \|", req, _re.M)
+    assert len(req_ids) == len(set(req_ids)) >= 90
+    jr_ids = _re.findall(r"^\| (J-HS-\d{2}) \|", jr, _re.M)
+    assert len(jr_ids) == len(set(jr_ids))
+    def expand(text):
+        out = set()
+        for m in _re.finditer(r"HS-(\d{3})(?: to HS-(\d{3}))?", text):
+            a_ = int(m.group(1)); b_ = int(m.group(2) or a_)
+            out |= {f"HS-{k:03d}" for k in range(a_, b_ + 1)}
+        return out
+    for line in jr.splitlines():
+        if line.startswith("| J-HS-"):
+            assert expand(line.split("|")[3]) <= set(req_ids), line[:40]
+    for line in req.splitlines():
+        m = _re.match(r"^\| (HS-\d{3}) \|", line)
+        if m:
+            refs = set(_re.findall(r"J-HS-\d{2}", line.split("|")[-2]))
+            assert refs <= set(jr_ids), m.group(1)
+    assert '"specs":["harness-state@v1"]' in ROADMAP.read_text()
+    print(f"Harness-state@v1 contracts passed: {len(req_ids)} requirements, {len(jr_ids)} journeys, {len(cases)} plan goldens, {len(mcases)} merge cases, {n} schema checks.")
+harness_state_checks()
 print(f"Draft 2020-12 validation passed: {len(schemas)} schemas, {count} contract fixtures.")
 print(f"Native starter contracts passed: {template_checks} Template metadata and rendered example fixtures.")

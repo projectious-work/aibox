@@ -1,0 +1,367 @@
+[
+  {
+    "id": "mcp-claude-collision",
+    "harness": "claude",
+    "kind": "mcp",
+    "source": "source-aibox.json",
+    "note": "personal entry and theme member preserved; the personal docs-search is not replaced; local-notes added",
+    "before": "mcp-claude-collision/before/.mcp.json",
+    "after": "mcp-claude-collision/after/.mcp.json",
+    "results": [
+      {
+        "name": "docs-search",
+        "action": "skipped",
+        "reason": "name_collision"
+      },
+      {
+        "name": "local-notes",
+        "action": "added",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "mcp-claude-create",
+    "harness": "claude",
+    "kind": "mcp",
+    "source": "source-aibox.json",
+    "note": "file absent: created with two managed entries",
+    "before": null,
+    "after": "mcp-claude-create/after/.mcp.json",
+    "results": [
+      {
+        "name": "docs-search",
+        "action": "added",
+        "reason": null
+      },
+      {
+        "name": "local-notes",
+        "action": "added",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "mcp-claude-idempotent",
+    "harness": "claude",
+    "kind": "mcp",
+    "source": "source-aibox.json",
+    "note": "second run: nothing changes and the file is not written",
+    "before": "mcp-claude-idempotent/before/.mcp.json",
+    "after": null,
+    "results": [
+      {
+        "name": "docs-search",
+        "action": "unchanged",
+        "reason": null
+      },
+      {
+        "name": "local-notes",
+        "action": "unchanged",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "mcp-claude-foreign-owner",
+    "harness": "claude",
+    "kind": "mcp",
+    "source": "source-aibox.json",
+    "note": "the processkit-owned entry is untouched by an aibox merge",
+    "before": "mcp-claude-foreign-owner/before/.mcp.json",
+    "after": "mcp-claude-foreign-owner/after/.mcp.json",
+    "results": [
+      {
+        "name": "docs-search",
+        "action": "added",
+        "reason": null
+      },
+      {
+        "name": "local-notes",
+        "action": "added",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "mcp-claude-user-edited",
+    "harness": "claude",
+    "kind": "mcp",
+    "source": "source-aibox.json",
+    "note": "a managed entry edited by the user is not overwritten",
+    "before": "mcp-claude-user-edited/before/.mcp.json",
+    "after": null,
+    "results": [
+      {
+        "name": "docs-search",
+        "action": "unchanged",
+        "reason": null
+      },
+      {
+        "name": "local-notes",
+        "action": "skipped",
+        "reason": "user_edited"
+      }
+    ]
+  },
+  {
+    "id": "mcp-claude-removed",
+    "harness": "claude",
+    "kind": "mcp",
+    "source": "source-aibox-small.json",
+    "note": "an unedited managed entry that left the source is removed",
+    "before": "mcp-claude-removed/before/.mcp.json",
+    "after": "mcp-claude-removed/after/.mcp.json",
+    "results": [
+      {
+        "name": "docs-search",
+        "action": "unchanged",
+        "reason": null
+      },
+      {
+        "name": "local-notes",
+        "action": "removed",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "mcp-gemini",
+    "harness": "gemini",
+    "kind": "mcp",
+    "source": "source-aibox.json",
+    "note": "gemini env reference syntax",
+    "before": "mcp-gemini/before/.gemini/settings.json",
+    "after": "mcp-gemini/after/.gemini/settings.json",
+    "results": [
+      {
+        "name": "docs-search",
+        "action": "added",
+        "reason": null
+      },
+      {
+        "name": "local-notes",
+        "action": "added",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "mcp-cursor",
+    "harness": "cursor",
+    "kind": "mcp",
+    "source": "source-aibox.json",
+    "note": "cursor env reference syntax",
+    "before": null,
+    "after": "mcp-cursor/after/.cursor/mcp.json",
+    "results": [
+      {
+        "name": "docs-search",
+        "action": "added",
+        "reason": null
+      },
+      {
+        "name": "local-notes",
+        "action": "added",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "mcp-codex-toml",
+    "harness": "codex",
+    "kind": "mcp",
+    "source": "source-aibox.json",
+    "note": "bytes outside the fences are unchanged; the user table of the same name is a collision",
+    "before": "mcp-codex-toml/before/config.toml",
+    "after": "mcp-codex-toml/after/config.toml",
+    "results": [
+      {
+        "name": "docs-search",
+        "action": "skipped",
+        "reason": "name_collision"
+      },
+      {
+        "name": "local-notes",
+        "action": "added",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "mcp-codex-idempotent",
+    "harness": "codex",
+    "kind": "mcp",
+    "source": "source-aibox.json",
+    "note": "second run is a no-op",
+    "before": "mcp-codex-idempotent/before/config.toml",
+    "after": null,
+    "results": [
+      {
+        "name": "docs-search",
+        "action": "skipped",
+        "reason": "name_collision"
+      },
+      {
+        "name": "local-notes",
+        "action": "unchanged",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "mcp-continue",
+    "harness": "continue",
+    "kind": "mcp",
+    "source": "source-aibox.json",
+    "before": null,
+    "after": [
+      "mcp-continue/after/local-notes.json"
+    ],
+    "note": "one file per server; env passthrough is unsupported for continue",
+    "results": [
+      {
+        "name": "docs-search",
+        "action": "skipped",
+        "reason": "env_reference_unsupported"
+      },
+      {
+        "name": "local-notes",
+        "action": "added",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "hooks-claude",
+    "harness": "claude",
+    "kind": "hooks",
+    "source": "source-hooks.json",
+    "note": "user hook groups, the empty Stop array and the permissions member are preserved; unknown event skipped",
+    "before": "hooks-claude/before/settings.json",
+    "after": "hooks-claude/after/settings.json",
+    "results": [
+      {
+        "name": "bad",
+        "action": "skipped",
+        "reason": "unsupported_event"
+      },
+      {
+        "name": "banner",
+        "action": "added",
+        "reason": null
+      },
+      {
+        "name": "gate",
+        "action": "added",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "hooks-claude-idempotent",
+    "harness": "claude",
+    "kind": "hooks",
+    "source": "source-hooks.json",
+    "note": "second run is a no-op",
+    "before": "hooks-claude-idempotent/before/settings.json",
+    "after": null,
+    "results": [
+      {
+        "name": "bad",
+        "action": "skipped",
+        "reason": "unsupported_event"
+      },
+      {
+        "name": "banner",
+        "action": "unchanged",
+        "reason": null
+      },
+      {
+        "name": "gate",
+        "action": "unchanged",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "hooks-claude-removed",
+    "harness": "claude",
+    "kind": "hooks",
+    "source": "source-hooks-small.json",
+    "note": "the unedited managed gate hook that left the source is removed; the user hook group stays",
+    "before": "hooks-claude-removed/before/settings.json",
+    "after": "hooks-claude-removed/after/settings.json",
+    "results": [
+      {
+        "name": "banner",
+        "action": "unchanged",
+        "reason": null
+      },
+      {
+        "name": "gate",
+        "action": "removed",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "hooks-cursor",
+    "harness": "cursor",
+    "kind": "hooks",
+    "source": "source-hooks-cursor.json",
+    "note": "flat entries carry the marker as a command suffix",
+    "before": "hooks-cursor/before/hooks.json",
+    "after": "hooks-cursor/after/hooks.json",
+    "results": [
+      {
+        "name": "gate",
+        "action": "added",
+        "reason": null
+      }
+    ]
+  },
+  {
+    "id": "mcp-claude-operator-endpoint",
+    "harness": "claude",
+    "kind": "mcp",
+    "source": "source-operator-endpoint.json",
+    "note": "an entry that starts the aibox executable is never written into a harness file",
+    "before": null,
+    "after": "mcp-claude-operator-endpoint/after/.mcp.json",
+    "results": [
+      {
+        "name": "local-notes",
+        "action": "added",
+        "reason": null
+      },
+      {
+        "name": "operator",
+        "action": "skipped",
+        "reason": "operator_endpoint"
+      }
+    ]
+  },
+  {
+    "id": "refuse-unparseable",
+    "harness": "claude",
+    "kind": "mcp",
+    "source": "source-aibox.json",
+    "before": "refuse-unparseable/before/.mcp.json",
+    "after": null,
+    "note": "not strict JSON: the file is refused and left byte-identical",
+    "refused": "native_file_unparseable",
+    "results": []
+  },
+  {
+    "id": "refuse-shape",
+    "harness": "claude",
+    "kind": "mcp",
+    "source": "source-aibox.json",
+    "before": "refuse-shape/before/.mcp.json",
+    "after": null,
+    "note": "mcpServers is not an object: refused and left byte-identical",
+    "refused": "native_shape_mismatch",
+    "results": []
+  }
+]

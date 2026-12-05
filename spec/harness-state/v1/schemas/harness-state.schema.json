@@ -1,0 +1,444 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/harness-state/v1/schemas/harness-state.schema.json",
+  "title": "aibox harness state projection (harness-state@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "probed",
+    "harnesses",
+    "panes",
+    "home",
+    "authority",
+    "findings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.harness-state/v1"
+    },
+    "probed": {
+      "type": "boolean"
+    },
+    "harnesses": {
+      "type": "array",
+      "maxItems": 11,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "feature",
+          "launch",
+          "stateDirs"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "claude",
+              "codex",
+              "gemini",
+              "aider",
+              "continue",
+              "cursor",
+              "copilot",
+              "opencode",
+              "hermes",
+              "tau",
+              "vibe"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "container",
+              "host_only"
+            ]
+          },
+          "status": {
+            "enum": [
+              "launchable",
+              "installed_not_launched",
+              "requested_not_installed",
+              "not_requested",
+              "host_only"
+            ]
+          },
+          "feature": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "selected",
+              "selectedVersion"
+            ],
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^ai/[a-z]+$"
+              },
+              "selected": {
+                "type": "boolean"
+              },
+              "selectedVersion": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9][0-9A-Za-z.+-]{0,31}$"
+              }
+            }
+          },
+          "launch": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "enabled",
+              "ordered",
+              "requested",
+              "position"
+            ],
+            "properties": {
+              "enabled": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "ordered": {
+                "type": "boolean"
+              },
+              "requested": {
+                "type": "boolean"
+              },
+              "position": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 11
+              }
+            }
+          },
+          "stateDirs": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "pattern": "^[.][A-Za-z0-9_./-]{1,64}$"
+            }
+          },
+          "binaryPresent": {
+            "type": "boolean"
+          },
+          "binaryVersionMatches": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "host_only"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "host_only"
+                },
+                "feature": {
+                  "properties": {
+                    "id": {
+                      "const": null
+                    },
+                    "selected": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "container"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "feature": {
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "panes": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 10,
+      "items": {
+        "enum": [
+          "claude",
+          "codex",
+          "gemini",
+          "aider",
+          "continue",
+          "copilot",
+          "opencode",
+          "hermes",
+          "tau",
+          "vibe"
+        ]
+      }
+    },
+    "home": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user",
+        "path",
+        "mount",
+        "persistent"
+      ],
+      "properties": {
+        "user": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z_][a-z0-9_-]{0,31}$"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^/(root|home/[a-z_][a-z0-9_-]{0,31})$"
+        },
+        "mount": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "readOnly"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "named_volume",
+                "bind",
+                "other",
+                "none",
+                "not_inspected"
+              ]
+            },
+            "readOnly": {
+              "type": "boolean"
+            }
+          }
+        },
+        "persistent": {
+          "type": "boolean"
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sensitiveRequestCount",
+        "kinds"
+      ],
+      "properties": {
+        "sensitiveRequestCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "kinds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "broad_bind_mount",
+              "runtime_socket_mount",
+              "privileged",
+              "host_namespace",
+              "host_hook"
+            ]
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "harness"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "launch_config_invalid",
+              "harness_invalid_id",
+              "harness_not_in_catalog",
+              "launch_requested_not_installed",
+              "installed_not_launched",
+              "order_entry_disabled",
+              "host_only_no_pane",
+              "version_unsupported",
+              "home_user_unknown",
+              "home_not_persistent",
+              "home_not_inspected",
+              "home_read_only",
+              "sensitive_request_present",
+              "binary_missing",
+              "binary_not_executable",
+              "binary_version_mismatch",
+              "home_copy_present",
+              "runtime_endpoint_visible"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "warning",
+              "info"
+            ]
+          },
+          "harness": {
+            "enum": [
+              "claude",
+              "codex",
+              "gemini",
+              "aider",
+              "continue",
+              "cursor",
+              "copilot",
+              "opencode",
+              "hermes",
+              "tau",
+              "vibe",
+              null
+            ]
+          }
+        }
+      }
+    },
+    "probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "binDir",
+        "runtimeEndpointVisible"
+      ],
+      "properties": {
+        "binDir": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "runtimeEndpointVisible": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "probed": {
+            "const": true
+          }
+        },
+        "required": [
+          "probed"
+        ]
+      },
+      "then": {
+        "required": [
+          "probe"
+        ],
+        "properties": {
+          "harnesses": {
+            "items": {
+              "required": [
+                "binaryPresent"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "probed": {
+            "const": false
+          }
+        },
+        "required": [
+          "probed"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "probe"
+          ]
+        },
+        "properties": {
+          "harnesses": {
+            "items": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "binaryPresent"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "binaryVersionMatches"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

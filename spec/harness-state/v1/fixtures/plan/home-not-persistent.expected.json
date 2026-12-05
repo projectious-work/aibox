@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "aibox.harness-state/v1",
+  "probed": false,
+  "harnesses": [
+    {
+      "id": "claude",
+      "kind": "container",
+      "status": "installed_not_launched",
+      "feature": {
+        "id": "ai/claude",
+        "selected": true,
+        "selectedVersion": "2.1.308"
+      },
+      "launch": {
+        "enabled": null,
+        "ordered": false,
+        "requested": false,
+        "position": null
+      },
+      "stateDirs": [
+        ".claude",
+        ".claude.json"
+      ]
+    }
+  ],
+  "panes": [],
+  "home": {
+    "user": "dev",
+    "path": "/home/dev",
+    "mount": {
+      "kind": "none",
+      "readOnly": false
+    },
+    "persistent": false
+  },
+  "authority": {
+    "sensitiveRequestCount": 0,
+    "kinds": []
+  },
+  "findings": [
+    {
+      "code": "installed_not_launched",
+      "severity": "info",
+      "harness": "claude"
+    },
+    {
+      "code": "home_not_persistent",
+      "severity": "warning",
+      "harness": null
+    }
+  ]
+}

@@ -19,4 +19,5 @@ export const nativeStarters = path.join(repo, 'spec/native-starters/v1');
 export const workspaceCustomization = path.join(repo, 'spec/workspace-customization/v1');
 export const credentialTransfer = path.join(repo, 'spec/credential-transfer/v1');
 export const credentialTransferV2 = path.join(repo, 'spec/credential-transfer/v2');
+export const harnessState = path.join(repo, 'spec/harness-state/v1');
 export const templates = path.join(repo, 'templates/src');

@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/harness-state/v1/schemas/launch-decision.schema.json",
+  "title": "aibox-harness launch decision (--dry-run)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "harness",
+    "decision",
+    "reason",
+    "argv",
+    "warning",
+    "environmentAdded"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.harness-launch/v1"
+    },
+    "harness": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+    },
+    "decision": {
+      "enum": [
+        "exec",
+        "shell_fallback"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "launched",
+        "no_selection",
+        "not_requested",
+        "not_in_catalog",
+        "host_only",
+        "binary_missing",
+        "binary_not_executable"
+      ]
+    },
+    "argv": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^/"
+      }
+    },
+    "warning": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300
+    },
+    "environmentAdded": {
+      "type": "array",
+      "items": {
+        "const": "AIBOX_HARNESS"
+      },
+      "maxItems": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "exec"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "const": "launched"
+          },
+          "argv": {
+            "minItems": 1
+          },
+          "warning": {
+            "const": null
+          },
+          "environmentAdded": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "reason": {
+            "not": {
+              "const": "launched"
+            }
+          },
+          "argv": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

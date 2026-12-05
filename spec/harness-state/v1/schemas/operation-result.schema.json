@@ -1,0 +1,2777 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/harness-state/v1/schemas/operation-result.schema.json",
+  "title": "aibox CLI/MCP operation result (harness-state@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.operation-result/v1"
+    },
+    "operation": {
+      "enum": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "check_environment",
+        "inspect_workspace",
+        "check_workspace",
+        "refresh_workspace",
+        "read_logs",
+        "inspect_operation",
+        "migrate_preview",
+        "migrate_apply",
+        "migrate_rollback",
+        "invalid_request"
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "actors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "initiator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "executor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "initiator",
+        "executor"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "enum": [
+            "local",
+            "operator"
+          ]
+        },
+        "workspaceRoot": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 4096
+        },
+        "runtimeContext": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "resourceId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        }
+      },
+      "required": [
+        "scope",
+        "workspaceRoot"
+      ]
+    },
+    "inputDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "outcome": {
+      "enum": [
+        "succeeded",
+        "no_change",
+        "rebuild_required",
+        "failed",
+        "cancelled",
+        "partial",
+        "refused",
+        "timed_out"
+      ]
+    },
+    "changedResources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "maxItems": 1000
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "maxItems": 1000
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "maxItems": 1000
+    },
+    "data": {
+      "type": "object"
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "category": {
+          "enum": [
+            "invalid_input",
+            "denied",
+            "missing_dependency",
+            "incompatible",
+            "timeout",
+            "interrupted",
+            "child_failure",
+            "partial_failure",
+            "internal"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "nextAction": {
+          "enum": [
+            "none",
+            "edit_configuration",
+            "inspect_environment",
+            "inspect_operation",
+            "request_authorization",
+            "install_dependency",
+            "retry_read",
+            "manual_recovery",
+            "rebuild_environment",
+            "restart_session",
+            "read_guide"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "category",
+        "message",
+        "retryable",
+        "nextAction"
+      ]
+    },
+    "completedEffects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "resource": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "resource",
+          "action",
+          "status"
+        ]
+      },
+      "maxItems": 1000
+    },
+    "unknownEffects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "resource": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "resource",
+          "action",
+          "status"
+        ]
+      },
+      "maxItems": 1000
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "operation",
+    "requestId",
+    "actors",
+    "outcome",
+    "changedResources",
+    "warnings",
+    "evidence"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "succeeded",
+              "no_change",
+              "rebuild_required"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data",
+          "target",
+          "inputDigest"
+        ],
+        "not": {
+          "required": [
+            "error"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "failed",
+              "partial",
+              "refused",
+              "timed_out",
+              "cancelled"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "partial"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "completedEffects",
+          "unknownEffects"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "invalid_request"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "failed",
+              "refused"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "build_environment"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/build_environment"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "start_environment"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/start_environment"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "stop_environment"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/stop_environment"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "remove_environment"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/remove_environment"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "rebuild_environment"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/rebuild_environment"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "inspect_environment"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/inspect_environment"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "check_environment"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/check_environment"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "inspect_workspace"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/inspect_workspace"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "check_workspace"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/check_workspace"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "refresh_workspace"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/refresh_workspace"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "read_logs"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/read_logs"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "inspect_operation"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/inspect_operation"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "migrate_preview"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/migrate_preview"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "migrate_apply"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/migrate_apply"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "migrate_rollback"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/migrate_rollback"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "build_environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "container",
+                  "image",
+                  "network",
+                  "volume",
+                  "file"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "role": {
+                "enum": [
+                  "primary",
+                  "sidecar",
+                  "shared",
+                  "artifact"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "stopped",
+                  "absent",
+                  "unknown",
+                  "built"
+                ]
+              },
+              "owned": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "role",
+              "state",
+              "owned"
+            ]
+          },
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "images"
+      ]
+    },
+    "inspect_environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "absent",
+            "running",
+            "stopped",
+            "ambiguous",
+            "unknown"
+          ]
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "container",
+                  "image",
+                  "network",
+                  "volume",
+                  "file"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "role": {
+                "enum": [
+                  "primary",
+                  "sidecar",
+                  "shared",
+                  "artifact"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "stopped",
+                  "absent",
+                  "unknown",
+                  "built"
+                ]
+              },
+              "owned": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "role",
+              "state",
+              "owned"
+            ]
+          },
+          "maxItems": 64
+        },
+        "configuration": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "array",
+                  "object",
+                  "null"
+                ]
+              },
+              "redacted": {
+                "type": "boolean"
+              },
+              "layer": {
+                "enum": [
+                  "built_in",
+                  "system",
+                  "user",
+                  "project",
+                  "env_file",
+                  "environment",
+                  "invocation",
+                  "native_override"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "domain": {
+                "enum": [
+                  "process",
+                  "native",
+                  "workspace",
+                  "native_override"
+                ]
+              },
+              "invocationOnly": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "key",
+              "value",
+              "redacted",
+              "layer",
+              "source",
+              "domain",
+              "invocationOnly"
+            ]
+          },
+          "maxItems": 4096
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "state",
+        "resources",
+        "configuration",
+        "observedAt"
+      ]
+    },
+    "check_environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "severity": {
+                "enum": [
+                  "error",
+                  "warning",
+                  "info"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "skipped",
+                  "unavailable",
+                  "not_authorized"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "observedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "remediation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "code",
+              "severity",
+              "status",
+              "message",
+              "source",
+              "observedAt",
+              "remediation"
+            ]
+          },
+          "maxItems": 4096
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "findings",
+        "complete"
+      ]
+    },
+    "read_logs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": [
+            "aibox",
+            "runtime",
+            "session"
+          ]
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 16384
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "text"
+            ]
+          },
+          "maxItems": 1000
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source",
+        "entries",
+        "truncated"
+      ]
+    },
+    "refresh_workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "changedFiles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "maxItems": 1000
+        },
+        "rebuildRequired": {
+          "type": "boolean"
+        },
+        "sessionRestartRequired": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "changedFiles",
+        "rebuildRequired",
+        "sessionRestartRequired"
+      ]
+    },
+    "inspect_operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operationId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "originalOperation": {
+          "enum": [
+            "build_environment",
+            "start_environment",
+            "stop_environment",
+            "remove_environment",
+            "rebuild_environment",
+            "inspect_environment",
+            "check_environment",
+            "inspect_workspace",
+            "check_workspace",
+            "refresh_workspace",
+            "read_logs",
+            "inspect_operation",
+            "migrate_preview",
+            "migrate_apply",
+            "migrate_rollback"
+          ]
+        },
+        "state": {
+          "enum": [
+            "validated",
+            "authorized",
+            "executing",
+            "inspected",
+            "succeeded",
+            "no_change",
+            "failed",
+            "cancelled",
+            "partial",
+            "timed_out",
+            "refused",
+            "rebuild_required"
+          ]
+        },
+        "lastConfirmedStep": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "completedEffects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "resource": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "status": {
+                "enum": [
+                  "confirmed",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "resource",
+              "action",
+              "status"
+            ]
+          },
+          "maxItems": 1000
+        },
+        "unknownEffects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "resource": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "status": {
+                "enum": [
+                  "confirmed",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "resource",
+              "action",
+              "status"
+            ]
+          },
+          "maxItems": 1000
+        },
+        "nextAction": {
+          "enum": [
+            "none",
+            "edit_configuration",
+            "inspect_environment",
+            "inspect_operation",
+            "request_authorization",
+            "install_dependency",
+            "retry_read",
+            "manual_recovery",
+            "rebuild_environment",
+            "restart_session",
+            "read_guide"
+          ]
+        }
+      },
+      "required": [
+        "operationId",
+        "originalOperation",
+        "state",
+        "lastConfirmedStep",
+        "completedEffects",
+        "unknownEffects",
+        "nextAction"
+      ]
+    },
+    "start_environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "container",
+                  "image",
+                  "network",
+                  "volume",
+                  "file"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "role": {
+                "enum": [
+                  "primary",
+                  "sidecar",
+                  "shared",
+                  "artifact"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "stopped",
+                  "absent",
+                  "unknown",
+                  "built"
+                ]
+              },
+              "owned": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "role",
+              "state",
+              "owned"
+            ]
+          },
+          "maxItems": 64
+        },
+        "retainedData": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "resources",
+        "retainedData"
+      ]
+    },
+    "stop_environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "container",
+                  "image",
+                  "network",
+                  "volume",
+                  "file"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "role": {
+                "enum": [
+                  "primary",
+                  "sidecar",
+                  "shared",
+                  "artifact"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "stopped",
+                  "absent",
+                  "unknown",
+                  "built"
+                ]
+              },
+              "owned": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "role",
+              "state",
+              "owned"
+            ]
+          },
+          "maxItems": 64
+        },
+        "retainedData": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "resources",
+        "retainedData"
+      ]
+    },
+    "remove_environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "container",
+                  "image",
+                  "network",
+                  "volume",
+                  "file"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "role": {
+                "enum": [
+                  "primary",
+                  "sidecar",
+                  "shared",
+                  "artifact"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "stopped",
+                  "absent",
+                  "unknown",
+                  "built"
+                ]
+              },
+              "owned": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "role",
+              "state",
+              "owned"
+            ]
+          },
+          "maxItems": 64
+        },
+        "retainedData": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "resources",
+        "retainedData"
+      ]
+    },
+    "rebuild_environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "container",
+                  "image",
+                  "network",
+                  "volume",
+                  "file"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "role": {
+                "enum": [
+                  "primary",
+                  "sidecar",
+                  "shared",
+                  "artifact"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "stopped",
+                  "absent",
+                  "unknown",
+                  "built"
+                ]
+              },
+              "owned": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "role",
+              "state",
+              "owned"
+            ]
+          },
+          "maxItems": 64
+        },
+        "retainedData": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "resources",
+        "retainedData"
+      ]
+    },
+    "inspect_workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "absent",
+            "running",
+            "stopped",
+            "ambiguous",
+            "unknown"
+          ]
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "container",
+                  "image",
+                  "network",
+                  "volume",
+                  "file"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "role": {
+                "enum": [
+                  "primary",
+                  "sidecar",
+                  "shared",
+                  "artifact"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "stopped",
+                  "absent",
+                  "unknown",
+                  "built"
+                ]
+              },
+              "owned": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "role",
+              "state",
+              "owned"
+            ]
+          },
+          "maxItems": 64
+        },
+        "configuration": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "array",
+                  "object",
+                  "null"
+                ]
+              },
+              "redacted": {
+                "type": "boolean"
+              },
+              "layer": {
+                "enum": [
+                  "built_in",
+                  "system",
+                  "user",
+                  "project",
+                  "env_file",
+                  "environment",
+                  "invocation",
+                  "native_override"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "domain": {
+                "enum": [
+                  "process",
+                  "native",
+                  "workspace",
+                  "native_override"
+                ]
+              },
+              "invocationOnly": {
+                "type": "boolean"
+              },
+              "overridden": {
+                "type": "array",
+                "maxItems": 32,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "layer": {
+                      "enum": [
+                        "system",
+                        "user",
+                        "project",
+                        "env_file",
+                        "environment",
+                        "invocation"
+                      ]
+                    },
+                    "source": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    },
+                    "value": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean",
+                        "array",
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "redacted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "layer",
+                    "source",
+                    "value",
+                    "redacted"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "key",
+              "value",
+              "redacted",
+              "layer",
+              "source",
+              "domain",
+              "invocationOnly"
+            ]
+          },
+          "maxItems": 4096
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "settingsSources": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "layer": {
+                "enum": [
+                  "system",
+                  "user",
+                  "project",
+                  "env_file"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "state": {
+                "enum": [
+                  "loaded",
+                  "absent"
+                ]
+              }
+            },
+            "required": [
+              "layer",
+              "path",
+              "state"
+            ]
+          }
+        },
+        "credentialDelivery": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "class",
+              "sourceForm",
+              "target",
+              "access",
+              "input"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "bind_mount",
+                  "broad_bind_mount",
+                  "named_volume_mount",
+                  "runtime_socket_mount",
+                  "agent_socket_mount",
+                  "workspace_mount",
+                  "container_env",
+                  "remote_env",
+                  "run_args_env",
+                  "build_arg",
+                  "feature_option",
+                  "host_hook",
+                  "build_secret",
+                  "privileged",
+                  "host_namespace",
+                  "unrecognized",
+                  "not_inspected"
+                ]
+              },
+              "class": {
+                "enum": [
+                  "sensitive",
+                  "ordinary"
+                ]
+              },
+              "sourceForm": {
+                "enum": [
+                  "absolute_path",
+                  "home_relative",
+                  "relative_path",
+                  "workspace_relative",
+                  "variable_reference",
+                  "volume_name",
+                  "literal",
+                  "none"
+                ]
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "access": {
+                "enum": [
+                  "read_only",
+                  "read_write",
+                  "not_applicable"
+                ]
+              },
+              "input": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 256,
+                "pattern": "^/",
+                "description": "RFC 6901 JSON pointer of the devcontainer.json member, escaped, redacted, and cut to 253 characters plus ... when longer"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "broad_bind_mount",
+                        "runtime_socket_mount",
+                        "agent_socket_mount",
+                        "run_args_env",
+                        "build_arg",
+                        "feature_option",
+                        "host_hook",
+                        "build_secret",
+                        "privileged",
+                        "host_namespace",
+                        "unrecognized",
+                        "not_inspected"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "class": {
+                      "const": "sensitive"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "named_volume_mount"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "sourceForm": {
+                      "enum": [
+                        "volume_name",
+                        "none"
+                      ]
+                    },
+                    "access": {
+                      "enum": [
+                        "read_only",
+                        "read_write"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "bind_mount",
+                        "broad_bind_mount",
+                        "runtime_socket_mount",
+                        "agent_socket_mount",
+                        "workspace_mount"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "sourceForm": {
+                      "enum": [
+                        "absolute_path",
+                        "home_relative",
+                        "relative_path",
+                        "workspace_relative",
+                        "variable_reference"
+                      ]
+                    },
+                    "access": {
+                      "enum": [
+                        "read_only",
+                        "read_write"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "container_env",
+                        "remote_env",
+                        "build_arg",
+                        "feature_option"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "sourceForm": {
+                      "enum": [
+                        "literal",
+                        "variable_reference"
+                      ]
+                    },
+                    "access": {
+                      "const": "not_applicable"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "run_args_env"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "sourceForm": {
+                      "enum": [
+                        "literal",
+                        "variable_reference",
+                        "absolute_path",
+                        "home_relative",
+                        "relative_path",
+                        "workspace_relative"
+                      ]
+                    },
+                    "target": {
+                      "enum": [
+                        "--env",
+                        "-e",
+                        "--env-file"
+                      ]
+                    },
+                    "access": {
+                      "const": "not_applicable"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "host_hook"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "sourceForm": {
+                      "const": "none"
+                    },
+                    "target": {
+                      "const": "initializeCommand"
+                    },
+                    "access": {
+                      "const": "not_applicable"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "build_secret"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "sourceForm": {
+                      "enum": [
+                        "none",
+                        "variable_reference",
+                        "absolute_path",
+                        "home_relative",
+                        "relative_path",
+                        "workspace_relative"
+                      ]
+                    },
+                    "target": {
+                      "enum": [
+                        "--secret",
+                        "--ssh"
+                      ]
+                    },
+                    "access": {
+                      "const": "not_applicable"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "privileged"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "sourceForm": {
+                      "const": "none"
+                    },
+                    "target": {
+                      "enum": [
+                        "privileged",
+                        "capAdd",
+                        "securityOpt",
+                        "--privileged",
+                        "--cap-add",
+                        "--security-opt",
+                        "--device"
+                      ]
+                    },
+                    "access": {
+                      "const": "not_applicable"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "host_namespace"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "sourceForm": {
+                      "const": "none"
+                    },
+                    "target": {
+                      "enum": [
+                        "--network",
+                        "--net",
+                        "--pid",
+                        "--ipc",
+                        "--userns",
+                        "--uts"
+                      ]
+                    },
+                    "access": {
+                      "const": "not_applicable"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "unrecognized"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "sourceForm": {
+                      "const": "none"
+                    },
+                    "access": {
+                      "const": "not_applicable"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "not_inspected"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "sourceForm": {
+                      "const": "none"
+                    },
+                    "access": {
+                      "const": "not_applicable"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "credentialDeliveryTruncated": {
+          "const": true
+        },
+        "harnessState": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schemaVersion",
+            "probed",
+            "harnesses",
+            "panes",
+            "home",
+            "authority",
+            "findings"
+          ],
+          "properties": {
+            "schemaVersion": {
+              "const": "aibox.harness-state/v1"
+            },
+            "probed": {
+              "type": "boolean"
+            },
+            "harnesses": {
+              "type": "array",
+              "maxItems": 11,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "status",
+                  "feature",
+                  "launch",
+                  "stateDirs"
+                ],
+                "properties": {
+                  "id": {
+                    "enum": [
+                      "claude",
+                      "codex",
+                      "gemini",
+                      "aider",
+                      "continue",
+                      "cursor",
+                      "copilot",
+                      "opencode",
+                      "hermes",
+                      "tau",
+                      "vibe"
+                    ]
+                  },
+                  "kind": {
+                    "enum": [
+                      "container",
+                      "host_only"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "launchable",
+                      "installed_not_launched",
+                      "requested_not_installed",
+                      "not_requested",
+                      "host_only"
+                    ]
+                  },
+                  "feature": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "selected",
+                      "selectedVersion"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^ai/[a-z]+$"
+                      },
+                      "selected": {
+                        "type": "boolean"
+                      },
+                      "selectedVersion": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^[0-9][0-9A-Za-z.+-]{0,31}$"
+                      }
+                    }
+                  },
+                  "launch": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "enabled",
+                      "ordered",
+                      "requested",
+                      "position"
+                    ],
+                    "properties": {
+                      "enabled": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "ordered": {
+                        "type": "boolean"
+                      },
+                      "requested": {
+                        "type": "boolean"
+                      },
+                      "position": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 11
+                      }
+                    }
+                  },
+                  "stateDirs": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[.][A-Za-z0-9_./-]{1,64}$"
+                    }
+                  },
+                  "binaryPresent": {
+                    "type": "boolean"
+                  },
+                  "binaryVersionMatches": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "kind": {
+                          "const": "host_only"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "status": {
+                          "const": "host_only"
+                        },
+                        "feature": {
+                          "properties": {
+                            "id": {
+                              "const": null
+                            },
+                            "selected": {
+                              "const": false
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "kind": {
+                          "const": "container"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "feature": {
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "panes": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 10,
+              "items": {
+                "enum": [
+                  "claude",
+                  "codex",
+                  "gemini",
+                  "aider",
+                  "continue",
+                  "copilot",
+                  "opencode",
+                  "hermes",
+                  "tau",
+                  "vibe"
+                ]
+              }
+            },
+            "home": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "user",
+                "path",
+                "mount",
+                "persistent"
+              ],
+              "properties": {
+                "user": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[a-z_][a-z0-9_-]{0,31}$"
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^/(root|home/[a-z_][a-z0-9_-]{0,31})$"
+                },
+                "mount": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "readOnly"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "named_volume",
+                        "bind",
+                        "other",
+                        "none",
+                        "not_inspected"
+                      ]
+                    },
+                    "readOnly": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "persistent": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "authority": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sensitiveRequestCount",
+                "kinds"
+              ],
+              "properties": {
+                "sensitiveRequestCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 256
+                },
+                "kinds": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "broad_bind_mount",
+                      "runtime_socket_mount",
+                      "privileged",
+                      "host_namespace",
+                      "host_hook"
+                    ]
+                  }
+                }
+              }
+            },
+            "findings": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code",
+                  "severity",
+                  "harness"
+                ],
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "launch_config_invalid",
+                      "harness_invalid_id",
+                      "harness_not_in_catalog",
+                      "launch_requested_not_installed",
+                      "installed_not_launched",
+                      "order_entry_disabled",
+                      "host_only_no_pane",
+                      "version_unsupported",
+                      "home_user_unknown",
+                      "home_not_persistent",
+                      "home_not_inspected",
+                      "home_read_only",
+                      "sensitive_request_present",
+                      "binary_missing",
+                      "binary_not_executable",
+                      "binary_version_mismatch",
+                      "home_copy_present",
+                      "runtime_endpoint_visible"
+                    ]
+                  },
+                  "severity": {
+                    "enum": [
+                      "warning",
+                      "info"
+                    ]
+                  },
+                  "harness": {
+                    "enum": [
+                      "claude",
+                      "codex",
+                      "gemini",
+                      "aider",
+                      "continue",
+                      "cursor",
+                      "copilot",
+                      "opencode",
+                      "hermes",
+                      "tau",
+                      "vibe",
+                      null
+                    ]
+                  }
+                }
+              }
+            },
+            "probe": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "binDir",
+                "runtimeEndpointVisible"
+              ],
+              "properties": {
+                "binDir": {
+                  "type": "string",
+                  "pattern": "^/"
+                },
+                "runtimeEndpointVisible": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "probed": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "probed"
+                ]
+              },
+              "then": {
+                "required": [
+                  "probe"
+                ],
+                "properties": {
+                  "harnesses": {
+                    "items": {
+                      "required": [
+                        "binaryPresent"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "probed": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "probed"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "probe"
+                  ]
+                },
+                "properties": {
+                  "harnesses": {
+                    "items": {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "binaryPresent"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "binaryVersionMatches"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "resources",
+        "configuration",
+        "observedAt"
+      ],
+      "dependentRequired": {
+        "credentialDelivery": [
+          "settingsSources"
+        ],
+        "settingsSources": [
+          "credentialDelivery"
+        ],
+        "credentialDeliveryTruncated": [
+          "credentialDelivery"
+        ]
+      }
+    },
+    "check_workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "severity": {
+                "enum": [
+                  "error",
+                  "warning",
+                  "info"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "skipped",
+                  "unavailable",
+                  "not_authorized"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "observedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "remediation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "code",
+              "severity",
+              "status",
+              "message",
+              "source",
+              "observedAt",
+              "remediation"
+            ]
+          },
+          "maxItems": 4096
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "findings",
+        "complete"
+      ]
+    },
+    "migrate_preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "planId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "manifest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "severity": {
+                "enum": [
+                  "error",
+                  "warning",
+                  "info"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "skipped",
+                  "unavailable",
+                  "not_authorized"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "observedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "remediation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "code",
+              "severity",
+              "status",
+              "message",
+              "source",
+              "observedAt",
+              "remediation"
+            ]
+          },
+          "maxItems": 1000
+        },
+        "activated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "planId",
+        "manifest",
+        "conflicts",
+        "activated"
+      ]
+    },
+    "migrate_apply": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "planId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "manifest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "severity": {
+                "enum": [
+                  "error",
+                  "warning",
+                  "info"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "skipped",
+                  "unavailable",
+                  "not_authorized"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "observedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "remediation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "code",
+              "severity",
+              "status",
+              "message",
+              "source",
+              "observedAt",
+              "remediation"
+            ]
+          },
+          "maxItems": 1000
+        },
+        "activated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "planId",
+        "manifest",
+        "conflicts",
+        "activated"
+      ]
+    },
+    "migrate_rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "planId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "manifest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "severity": {
+                "enum": [
+                  "error",
+                  "warning",
+                  "info"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "skipped",
+                  "unavailable",
+                  "not_authorized"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "observedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "remediation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "code",
+              "severity",
+              "status",
+              "message",
+              "source",
+              "observedAt",
+              "remediation"
+            ]
+          },
+          "maxItems": 1000
+        },
+        "activated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "planId",
+        "manifest",
+        "conflicts",
+        "activated"
+      ]
+    }
+  }
+}
