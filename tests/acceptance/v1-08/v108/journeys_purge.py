@@ -75,12 +75,13 @@ def _compose_sandbox(ctx, name, project, edits=None):
 def compose_variants(ctx):
     """T-B6 and P-B1: Compose classification with valid copies generated in the sandbox."""
     for name, project, want, approval in (
-            ("parent-bind", "fixtures/definitions/compose-parent-bind", {"app/bind_mount:sensitive", "app/named_volume_mount:ordinary"}, True),
-            ("workspace-bind", "fixtures/definitions/compose-workspace-bind", {"app/bind_mount:ordinary", "app/named_volume_mount:ordinary"}, False)):
+            ("parent-bind", "fixtures/definitions/compose-parent-bind", ["app/bind_mount:sensitive", "app/named_volume_mount:ordinary"], True),
+            ("workspace-bind", "fixtures/definitions/compose-workspace-bind", ["app/bind_mount:ordinary", "app/named_volume_mount:ordinary"], False)):
         sb = _compose_sandbox(ctx, "v-" + name, project, None)
         st = sb.op("status")
-        got = set(st.data.get("declared", {}).get("classification", []))
-        ctx.check(got == want, f"{name} (valid copy): classification", sorted(got))
+        got = st.data.get("declared", {}).get("classification", [])
+        ctx.eq(got, want, f"{name}: classification in order")
+        ctx.eq(safety.classification_errors(got), [], f"{name}: classification order and no duplicates")
         d = (st.env or {}).get("inputDigest")
         sb.reset_calls()
         o = sb.op("build", rid=f"lc29-v-{name}"[:60])
@@ -150,7 +151,9 @@ def j29(ctx: Ctx):
             ctx.check(st.outcome == e["status"]["outcome"] and st.code == e["status"]["code"] and st.exit == e["status"]["exit"],
                       f"{e['name']}: status is {e['status']['outcome']} {e['status']['code']} (v2)", st.brief())
         else:
-            ctx.eq(sorted(set(st.data.get("declared", {}).get("classification", []))), sorted(set(e["status"]["classification"])), f"{e['name']}: classification")
+            got_cls = st.data.get("declared", {}).get("classification", [])
+            ctx.eq(got_cls, e["status"]["classification"], f"{e['name']}: classification, in the order of compose.classification.order")
+            ctx.eq(safety.classification_errors(got_cls), [], f"{e['name']}: classification order and no duplicates")
         if "inputFiles" in st.data.get("declared", {}):
             ctx.eq(st.data["declared"]["inputFiles"], inputset.expected_input_files(sb.root, sb.config), f"{e['name']}: inputFiles in LC-332 order (D4)")
         if e["name"] == "compose-host-hook":

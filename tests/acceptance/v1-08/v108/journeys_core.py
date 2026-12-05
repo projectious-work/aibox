@@ -233,7 +233,8 @@ def j04(ctx: Ctx):
         st = sb.op("status")
         d = st.env.get("inputDigest") if st.env else None
         decl = st.data.get("declared", {})
-        ctx.eq(sorted(decl.get("classification", [])), sorted(e["status"]["classification"]), f"{e['name']}: classification")
+        ctx.eq(decl.get("classification", []), e["status"]["classification"], f"{e['name']}: classification, in the order of compose.classification.order")
+        ctx.eq(safety.classification_errors(decl.get("classification", [])), [], f"{e['name']}: classification order and no duplicates")
         ctx.eq(decl.get("hostHooks"), e["status"]["hostHooks"], f"{e['name']}: hostHooks")
         if "inputFiles" in decl:
             ctx.eq(decl["inputFiles"], inputset.expected_input_files(sb.root, sb.config), f"{e['name']}: inputFiles (D4)")
@@ -346,6 +347,7 @@ def j04(ctx: Ctx):
     except (ValueError, KeyError, TypeError):
         kinds = None
     mine = sorted(x for x in st.data.get("declared", {}).get("classification", []))
+    ctx.eq(safety.classification_errors(st.data.get("declared", {}).get("classification", [])), [], "step 8: status classification is ordered and has no duplicates")
     ctx.check(kinds is not None and kinds == mine, "step 8: status classification equals inspect --effective-config", (kinds, mine))
 
 

@@ -240,3 +240,21 @@ def required_sink_ok(row: dict, outcome: str | None, code: str | None, exit_code
 def sub_placeholders(items: list[str], c1: str, c2: str, home_volume: str) -> list[str]:
     """Matrix rows of J-LC-16 name <C1>, <C2> and <NAME> (the home volume of that row's own sandbox)."""
     return [i.replace("<C1>", c1).replace("<C2>", c2).replace("<NAME>", home_volume) for i in items]
+
+
+def classification_errors(entries) -> list[str]:
+    """compose.classification.order (v2): ordered by service (entries without a service first), then kind (the target is
+    not in the string; ties keep document order); each distinct `<service>/<kind>:<class>` once."""
+    out = []
+    if not isinstance(entries, list):
+        return ["classification is not a list"]
+    if len(set(entries)) != len(entries):
+        out.append("duplicate entries: " + ", ".join(sorted({e for e in entries if entries.count(e) > 1})))
+
+    def key(e):
+        svc, _, rest = e.rpartition("/")
+        return (svc != "", svc, rest.split(":")[0])
+    keys = [key(e) for e in entries]
+    if keys != sorted(keys):
+        out.append(f"not ordered by service, then kind: {entries}")
+    return out
