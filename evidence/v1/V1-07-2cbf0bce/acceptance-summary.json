@@ -1,0 +1,207 @@
+{
+  "spec": "credential-transfer@v1",
+  "commit": "2cbf0bceedf80b75cca265f44cdeb2ed76b88f49",
+  "aibox": "aibox",
+  "aiboxSha256": "49591c8d4cffd0e0528f3478a7f21e80b468d923f978aeee0f660ce80e3484f4",
+  "started": "2026-12-04T22:02:26Z",
+  "journeys": [
+    {
+      "journey": "J-CT-01",
+      "covers": [
+        "CT-001",
+        "CT-002",
+        "CT-003",
+        "CT-005"
+      ],
+      "outcome": "passed",
+      "checksPassed": 21,
+      "checksFailed": 0,
+      "inputsMissing": 0
+    },
+    {
+      "journey": "J-CT-02",
+      "covers": [
+        "CT-012",
+        "CT-020",
+        "CT-021",
+        "CT-023",
+        "CT-024",
+        "CT-043",
+        "CT-045",
+        "CT-046",
+        "CT-050"
+      ],
+      "outcome": "passed",
+      "checksPassed": 108,
+      "checksFailed": 0,
+      "inputsMissing": 0
+    },
+    {
+      "journey": "J-CT-03",
+      "covers": [
+        "CT-019",
+        "CT-071",
+        "CT-075"
+      ],
+      "outcome": "passed",
+      "checksPassed": 53,
+      "checksFailed": 0,
+      "inputsMissing": 0
+    },
+    {
+      "journey": "J-CT-04",
+      "covers": [
+        "CT-006",
+        "CT-010",
+        "CT-011",
+        "CT-012",
+        "CT-013",
+        "CT-014",
+        "CT-015",
+        "CT-016",
+        "CT-017",
+        "CT-018",
+        "CT-030",
+        "CT-031",
+        "CT-032",
+        "CT-036",
+        "CT-041",
+        "CT-042",
+        "CT-060",
+        "CT-064",
+        "CT-102",
+        "CT-103",
+        "CT-104",
+        "CT-075",
+        "CT-082"
+      ],
+      "outcome": "passed",
+      "checksPassed": 641,
+      "checksFailed": 0,
+      "inputsMissing": 0
+    },
+    {
+      "journey": "J-CT-05",
+      "covers": [
+        "CT-004",
+        "CT-016",
+        "CT-021",
+        "CT-035",
+        "CT-072",
+        "CT-073",
+        "CT-090",
+        "CT-091",
+        "CT-092",
+        "CT-093",
+        "CT-094",
+        "CT-095",
+        "CT-099"
+      ],
+      "outcome": "passed",
+      "checksPassed": 334,
+      "checksFailed": 0,
+      "inputsMissing": 0
+    },
+    {
+      "journey": "J-CT-06",
+      "covers": [
+        "CT-035",
+        "CT-036",
+        "CT-045",
+        "CT-094",
+        "CT-096",
+        "CT-097",
+        "CT-098",
+        "CT-099"
+      ],
+      "outcome": "passed",
+      "checksPassed": 37,
+      "checksFailed": 0,
+      "inputsMissing": 0
+    }
+  ],
+  "outOfScope": [
+    {
+      "journey": "J-CT-10",
+      "kind": "Host",
+      "reason": "run by scripts/verify-v1-07-host.py"
+    },
+    {
+      "journey": "J-CT-11",
+      "kind": "Host",
+      "reason": "run by scripts/verify-v1-07-host.py"
+    },
+    {
+      "journey": "J-CT-12",
+      "kind": "Host",
+      "reason": "run by scripts/verify-v1-07-host.py"
+    },
+    {
+      "journey": "J-CT-13",
+      "kind": "Host",
+      "reason": "run by scripts/verify-v1-07-host.py"
+    },
+    {
+      "journey": "J-CT-14",
+      "kind": "Host, human",
+      "reason": "run by scripts/verify-v1-07-host.py"
+    },
+    {
+      "journey": "J-CT-15",
+      "kind": "Retired",
+      "reason": "retired, no journey runs"
+    },
+    {
+      "journey": "J-CT-16",
+      "kind": "Host",
+      "reason": "run by scripts/verify-v1-07-host.py"
+    },
+    {
+      "journey": "J-CT-17",
+      "kind": "Host",
+      "reason": "run by scripts/verify-v1-07-host.py"
+    },
+    {
+      "journey": "J-CT-18",
+      "kind": "Host",
+      "reason": "run by scripts/verify-v1-07-host.py"
+    },
+    {
+      "journey": "J-CT-19",
+      "kind": "Host",
+      "reason": "run by scripts/verify-v1-07-host.py"
+    },
+    {
+      "journey": "J-CT-20",
+      "kind": "Host",
+      "reason": "run by scripts/verify-v1-07-host.py"
+    },
+    {
+      "journey": "J-CT-21",
+      "kind": "Host",
+      "reason": "run by scripts/verify-v1-07-host.py"
+    },
+    {
+      "journey": "J-CT-22",
+      "kind": "Retired",
+      "reason": "retired, no journey runs"
+    },
+    {
+      "journey": "J-CT-23",
+      "kind": "Host, Conditional",
+      "reason": "run by scripts/verify-v1-07-host.py"
+    },
+    {
+      "journey": "J-CT-24",
+      "kind": "Host, Conditional",
+      "reason": "run by scripts/verify-v1-07-host.py"
+    }
+  ],
+  "counts": {
+    "passed": 6,
+    "failed": 0,
+    "not_run": 0,
+    "total": 6
+  },
+  "finished": "2026-12-04T22:02:30Z"
+}

@@ -132,6 +132,23 @@ func writeWorkspace(b *strings.Builder, data contract.WorkspaceData) {
 			fmt.Fprintf(b, "    %s: %s (%s)\n", source.Layer, source.Path, source.State)
 		}
 	}
+	writeCredentialDelivery(b, data)
+}
+
+func writeCredentialDelivery(b *strings.Builder, data contract.WorkspaceData) {
+	if data.CredentialDelivery == nil {
+		return
+	}
+	b.WriteString("  credential delivery (review aid, read-only):\n")
+	if len(*data.CredentialDelivery) == 0 {
+		b.WriteString("    none requested\n")
+	}
+	for _, entry := range *data.CredentialDelivery {
+		fmt.Fprintf(b, "    %s %s -> %s %s %s\n", entry.Class, entry.Kind, humanValue(entry.Target), entry.Access, humanValue(entry.Input))
+	}
+	if data.CredentialDeliveryTruncated {
+		b.WriteString("    truncated at 256 entries\n")
+	}
 }
 
 func humanValue(value any) string {

@@ -98,7 +98,14 @@ func (h *harness) result() map[string]any {
 
 func validate(t *testing.T, schemaName string, document []byte) {
 	t.Helper()
-	schema, err := schematest.Load(schemaName)
+	var schema *schematest.Schema
+	var err error
+	if schemaName == "schemas/operation-result.schema.json" {
+		// credential-transfer@v1 replaces the result schema for inspect (D11).
+		schema, err = schematest.LoadResult()
+	} else {
+		schema, err = schematest.Load(schemaName)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}

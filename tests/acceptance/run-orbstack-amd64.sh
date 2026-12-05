@@ -3,7 +3,8 @@
 # OrbStack.
 #
 #   tests/acceptance/run-orbstack-amd64.sh PHASE [--commit SHA] [--runs N]
-#       [--evidence-dir ABS_DIR] [--keep-machine] [--yes] [-- runner options]
+#       [--evidence-dir ABS_DIR] [--keep-machine] [--yes] [--interactive]
+#       [-- runner options]
 #
 # PHASE is a roadmap phase such as V1-05. The phase provides
 # tests/acceptance/<phase>/run-host.sh TARGET --output ABS_DIR [runner options]
@@ -16,6 +17,11 @@
 # operator.json that names the operator, the Mac and the machine, and deletes
 # the machine. All output also goes to orbstack-amd64-<UTC time>.log in the
 # evidence folder; a failing step names itself there and on the terminal.
+#
+# --interactive runs the phase's run-host.sh in the foreground with the Mac's terminal
+# on its stdin, for a phase with a human step (V1-07 J-CT-14: read the review card,
+# type approve). Ctrl-C then goes to the run itself. Without it no command reads the
+# terminal.
 #
 # Needs: macOS on Apple silicon, OrbStack with the `orb` CLI, about 80 GB free
 # disk, and the network access the phase's handoff lists. No credentials.
@@ -34,6 +40,7 @@ runs=1
 evidence_root="$HOME/aibox-$phase_dir-evidence"
 keep=0
 assume_yes=0
+interactive=0
 runner_args=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -42,6 +49,7 @@ while [ $# -gt 0 ]; do
     --evidence-dir) evidence_root=${2:?--evidence-dir needs a path}; shift 2 ;;
     --keep-machine) keep=1; shift ;;
     --yes) assume_yes=1; shift ;;
+    --interactive) interactive=1; shift ;;
     --) shift; runner_args=("$@"); break ;;
     *) echo "unknown option: $1 (runner options go after --)" >&2; exit 2 ;;
   esac
@@ -98,6 +106,9 @@ authorized_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 # on the Mac, and a failing step names itself and shows the log's tail.
 mkdir -p "$evidence_root"
 log="$evidence_root/orbstack-amd64-$stamp.log"
+# Keep the terminal's descriptors before the output goes through tee: the interactive run needs a
+# terminal on all of stdin, stdout and stderr (R2-3).
+exec 3>&1 4>&2
 exec > >(tee -a "$log") 2>&1
 step="start"
 on_error() {
@@ -109,8 +120,22 @@ on_error() {
 trap 'on_error $LINENO "$BASH_COMMAND"' ERR
 
 candidate_ref=refs/aibox-acceptance/orbstack-candidate-$phase_dir
+# Copy whatever evidence the machine holds and the Mac does not yet, so an interrupted run (Ctrl-C ends this
+# script too) keeps its evidence before the machine is deleted (R2-N2).
+salvage_evidence() {
+  local name
+  for name in $(orb -m "$machine" sh -c 'ls "$HOME/evidence" 2>/dev/null' </dev/null 2>/dev/null); do
+    [ -d "$evidence_root/$name" ] && continue
+    mkdir -p "$evidence_root/$name"
+    orb -m "$machine" sh -c "tar -C \"\$HOME/evidence/$name\" -cf - ." </dev/null 2>/dev/null \
+      | tar -C "$evidence_root/$name" -xf - 2>/dev/null \
+      && echo "Salvaged evidence $name into $evidence_root/$name" || true
+  done
+}
 cleanup() {
+  trap - EXIT INT TERM
   git -C "$repo" update-ref -d "$candidate_ref" 2>/dev/null || true
+  salvage_evidence || true
   if [ "$keep" = 1 ]; then
     echo "Machine kept: $machine (remove with: orb delete -f $machine)"
   else
@@ -118,6 +143,7 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
+trap 'exit 130' INT TERM
 
 say "Creating $machine"
 orb create --arch amd64 debian:trixie "$machine"
@@ -212,11 +238,21 @@ while [ "$run" -le "$runs" ]; do
   # builds and writes its evidence, and the copy below still happens. The
   # host script records its process ID and execs the runner under it.
   # A failing run is reported below, not by the ERR trap.
-  ( trap - ERR
-    in_user sh -c "cd \"\$HOME/aibox\" && echo \$\$ > \"\$HOME/run.pid\" && exec $host_script \
-      debian-13-amd64 --output \"\$HOME/evidence/$run_dir\"$quoted_args" ) &
-  run_pid=$!
+  run_cmd="cd \"\$HOME/aibox\" && echo \$\$ > \"\$HOME/run.pid\" && exec $host_script \
+      debian-13-amd64 --output \"\$HOME/evidence/$run_dir\"$quoted_args"
   interrupted=0
+  if [ "$interactive" = 1 ]; then
+    # Foreground, terminal on stdin: the human step of the phase reads from it.
+    status=0
+    # Preflight: stop now, not hours later, if the machine would see no terminal.
+    [ -r /dev/tty ] || die "--interactive needs a terminal on this Mac"
+    orb -m "$machine" sh -c 'test -t 0 && test -t 1' </dev/tty >&3 2>&4 \
+      || die "no terminal reaches the machine, so the human step could not run; run from a Terminal window or without --interactive"
+    ( trap - ERR; orb -m "$machine" sh -c "$run_cmd" </dev/tty >&3 2>&4 ) || status=$?
+  else
+  ( trap - ERR
+    in_user sh -c "$run_cmd" ) &
+  run_pid=$!
   trap 'interrupted=1; echo; echo "Interrupt: asking the runner to stop and write its evidence"; in_user sh -c "kill -INT \$(cat \"\$HOME/run.pid\")" || true' INT
   status=
   while [ -z "$status" ]; do
@@ -228,6 +264,7 @@ while [ "$run" -le "$runs" ]; do
       if [ "$status" -gt 128 ] && kill -0 "$run_pid" 2>/dev/null; then status=; fi
     fi
   done
+  fi
   if [ "$interrupted" = 1 ]; then
     # orb may have ended with the interrupt; give the runner up to ten minutes
     # to finish its evidence before it is copied.

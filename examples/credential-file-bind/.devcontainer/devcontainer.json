@@ -1,0 +1,22 @@
+// aibox v1 example: explicit read-only file bind (recipe: file-bind).
+// Disposable, opt-in credential-transfer example (credential-transfer@v2). It
+// holds no credential: the input below is a placeholder that the operator
+// supplies after reviewing the card of the recipe page. aibox neither reads
+// nor delivers it; the native tools do.
+// Before use, set EXAMPLE_CREDENTIAL_FILE to <HOST_FILE>, the real path of one
+// work-scoped credential file on the daemon host (check: test ! -L <HOST_FILE>).
+{
+  "name": "credential-file-bind-example",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "containerUser": "aibox",
+  "remoteUser": "aibox",
+// BEGIN recipe:file-bind
+  "mounts": [
+    "source=aibox-home-${devcontainerId},target=/home/aibox,type=volume",
+    "type=bind,source=${localEnv:EXAMPLE_CREDENTIAL_FILE},target=/run/secrets/example-credential,readonly"
+  ]
+// END recipe:file-bind
+}

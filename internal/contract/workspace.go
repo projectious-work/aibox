@@ -43,14 +43,40 @@ type SettingsSource struct {
 	State string `json:"state"`
 }
 
-// WorkspaceData is the closed inspect_workspace payload. SettingsSources is
-// present only in the effective-configuration view (CFG-067).
+// CredentialEntry is one element of data.credentialDelivery: the read-only
+// classification of one credential-bearing request of the selected
+// devcontainer.json (credential-transfer@v1, CT-092). It never holds a value,
+// a source path or a secret id.
+type CredentialEntry struct {
+	// Kind is one of inspection.credentialDelivery.kinds.
+	Kind string `json:"kind"`
+	// Class is sensitive or ordinary.
+	Class string `json:"class"`
+	// SourceForm is the form of the source, never the source.
+	SourceForm string `json:"sourceForm"`
+	// Target is the container path, a name or a flag, redacted and cut.
+	Target string `json:"target"`
+	// Access is read_only, read_write or not_applicable.
+	Access string `json:"access"`
+	// Input is the RFC 6901 pointer of the member, escaped, redacted and cut.
+	Input string `json:"input"`
+}
+
+// CredentialDelivery is data.credentialDelivery; empty is not absent.
+type CredentialDelivery []CredentialEntry
+
+// WorkspaceData is the closed inspect_workspace payload. SettingsSources and
+// CredentialDelivery are present only in the effective-configuration view
+// (CFG-067, CT-092); CredentialDeliveryTruncated only after an overflow
+// (CT-098).
 type WorkspaceData struct {
-	State           string               `json:"state"`
-	Resources       []any                `json:"resources"`
-	Configuration   []ConfigurationEntry `json:"configuration"`
-	ObservedAt      string               `json:"observedAt"`
-	SettingsSources []SettingsSource     `json:"settingsSources,omitempty"`
+	State                       string               `json:"state"`
+	Resources                   []any                `json:"resources"`
+	Configuration               []ConfigurationEntry `json:"configuration"`
+	ObservedAt                  string               `json:"observedAt"`
+	SettingsSources             []SettingsSource     `json:"settingsSources,omitempty"`
+	CredentialDelivery          *CredentialDelivery  `json:"credentialDelivery,omitempty"`
+	CredentialDeliveryTruncated bool                 `json:"credentialDeliveryTruncated,omitempty"`
 }
 
 // The structured errors of this version (interfaces.json, errors).

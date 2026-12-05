@@ -29,10 +29,34 @@ func ContractPath(name string) string {
 	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "settings-and-logging", "v1", name)
 }
 
-// Load reads a schema of the frozen contract, for example
-// "schemas/log-event.schema.json".
+// CredentialTransferPath returns the path of a file of the frozen
+// credential-transfer@v2 contract.
+func CredentialTransferPath(name string) string {
+	_, file, _, _ := runtime.Caller(0)
+	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "credential-transfer", "v2", name)
+}
+
+// Load reads a schema of the frozen settings-and-logging@v1 contract, for
+// example "schemas/log-event.schema.json".
 func Load(name string) (*Schema, error) {
-	contents, err := os.ReadFile(ContractPath(name))
+	return loadFile(ContractPath(name))
+}
+
+// LoadResult reads the result schema in force for inspect and
+// inspect_workspace: the one of credential-transfer@v2, which replaces that
+// of settings-and-logging@v1 (decision D11).
+func LoadResult() (*Schema, error) {
+	return loadFile(CredentialTransferPath("schemas/operation-result.schema.json"))
+}
+
+// LoadCredentialDelivery reads the credentialDelivery schema of
+// credential-transfer@v1.
+func LoadCredentialDelivery() (*Schema, error) {
+	return loadFile(CredentialTransferPath("schemas/credential-delivery.schema.json"))
+}
+
+func loadFile(path string) (*Schema, error) {
+	contents, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
@@ -92,6 +116,21 @@ func (s *Schema) keyword(schema map[string]any, keyword string, value any, at st
 		for _, name := range rule.([]any) {
 			if _, present := object[name.(string)]; !present {
 				return fmt.Errorf("%s: %s is required", at, name)
+			}
+		}
+	case "dependentRequired":
+		object, ok := value.(map[string]any)
+		if !ok {
+			return nil
+		}
+		for name, needed := range rule.(map[string]any) {
+			if _, present := object[name]; !present {
+				continue
+			}
+			for _, other := range needed.([]any) {
+				if _, present := object[other.(string)]; !present {
+					return fmt.Errorf("%s: %s requires %s", at, name, other)
+				}
 			}
 		}
 	case "properties", "additionalProperties":

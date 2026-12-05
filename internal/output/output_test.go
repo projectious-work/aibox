@@ -206,3 +206,22 @@ func TestTerminalDetection(t *testing.T) {
 		t.Fatal("a pipe or /dev/null counted as a terminal")
 	}
 }
+
+func TestHumanCredentialDeliveryHasNoControlSequences(t *testing.T) {
+	// CT-099: a target with control characters cannot break the human view.
+	result := sampleResult()
+	data := result.Data.(contract.WorkspaceData)
+	delivery := contract.CredentialDelivery{{Kind: "container_env", Class: "sensitive", SourceForm: "literal", Target: "A\x1b[31m\nB", Access: "not_applicable", Input: "/containerEnv/A"}}
+	data.CredentialDelivery, data.CredentialDeliveryTruncated = &delivery, true
+	result.Data = data
+	text := render(t, result, Options{Format: Human})
+	if strings.Contains(text, "\x1b") || !strings.Contains(text, "credential delivery") || !strings.Contains(text, "truncated at 256") {
+		t.Fatalf("%q", text)
+	}
+	empty := contract.CredentialDelivery{}
+	data.CredentialDelivery, data.CredentialDeliveryTruncated = &empty, false
+	result.Data = data
+	if text = render(t, result, Options{Format: Human}); !strings.Contains(text, "none requested") {
+		t.Fatalf("%q", text)
+	}
+}

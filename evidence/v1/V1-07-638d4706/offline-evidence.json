@@ -1,0 +1,92 @@
+{
+  "phase": "V1-07",
+  "verification": "offline",
+  "spec": "credential-transfer@v2",
+  "contractCommit": "5c9adf388693165732ebd133ffd3e6c076962401",
+  "sourceCommit": "638d4706bab1af7a17f879f53c50fd062b528a09",
+  "startedAt": "2026-12-04T22:53:39Z",
+  "finishedAt": "2026-12-04T22:53:44Z",
+  "actor": "claude-opus-5-5",
+  "host": {
+    "platform": "linux",
+    "arch": "arm64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068"
+  },
+  "go": {
+    "nativeTarget": "linux/arm64",
+    "binary": "aibox",
+    "static": true,
+    "binaryDigest": "sha256:2cd9b709d072d8830b531c00870fe5dae490f78c9d50046165fff1c9cb22885e",
+    "darwinArm64Binary": "aibox-darwin-arm64",
+    "darwinArm64Digest": "sha256:9e78c8a847401b42681ab2bac8229aca39fc6a954677bec38f393a668ff3d8b5"
+  },
+  "demo": {
+    "command": "aibox inspect --context local --project examples/credential-file-bind --effective-config --format json",
+    "result": "inspect-credential-file-bind.json",
+    "resultDigest": "sha256:36aa41689aa0a7fe8a7938e873b21e615b0ad79b4ffb5bdcdc6e6af2c49b35fb",
+    "outcome": "succeeded",
+    "credentialDelivery": [
+      {
+        "kind": "named_volume_mount",
+        "class": "ordinary",
+        "sourceForm": "volume_name",
+        "access": "read_write"
+      },
+      {
+        "kind": "bind_mount",
+        "class": "sensitive",
+        "sourceForm": "variable_reference",
+        "access": "read_only"
+      }
+    ]
+  },
+  "credentialInspect": {
+    "script": "scripts/spec/check-credential-inspect.py",
+    "projects": 8,
+    "failed": []
+  },
+  "documentation": {
+    "command": "./scripts/build-docs.sh",
+    "pages": 77,
+    "result": "passed"
+  },
+  "v0": {
+    "current": true,
+    "check": "no change under cli/ or images/ since 5c9adf388693165732ebd133ffd3e6c076962401"
+  },
+  "checks": [
+    "FREEZE.sha256 and no change to spec/credential-transfer/v2 since its tag",
+    "gofmt -l",
+    "go vet ./...",
+    "go test ./...",
+    "go test -race ./...",
+    "go mod verify",
+    "static Linux build and macOS arm64 cross build",
+    "roadmap demo with --effective-config",
+    "credential examples and fixtures against their goldens through the binary",
+    "recipe pages, snippets and examples",
+    "specification and example checks",
+    "Draft 2020-12 fixtures",
+    "v1 Hugo build",
+    "git diff --check",
+    "no v0 source change"
+  ],
+  "notRun": [
+    "host journeys J-CT-10 to J-CT-24 (linux/amd64 with Docker; scripts/verify-v1-07-host.py)"
+  ],
+  "containerAcceptance": {
+    "runner": "tests/acceptance/v1-07/run.sh",
+    "status": "separate",
+    "recorded": false
+  },
+  "artifacts": [
+    "aibox",
+    "aibox-darwin-arm64",
+    "credential-inspect",
+    "hugo-build.txt",
+    "inspect-credential-file-bind.json",
+    "inspect-credential-file-bind.stderr"
+  ],
+  "failed": [],
+  "skipped": []
+}
