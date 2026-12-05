@@ -2,6 +2,8 @@ package lifecycle
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"os"
 	"path/filepath"
@@ -461,4 +463,130 @@ func TestPolicyParentSymlinkIsResolved(t *testing.T) { // P-N1, LC-080
 	if err == nil || !strings.Contains(err.Error(), "parent directory") {
 		t.Fatalf("a writable real ancestor behind a link: %v", err)
 	}
+}
+
+func writePolicyText(t *testing.T, text string) string {
+	t.Helper()
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "policy.json")
+	if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+// B1 of environment-lifecycle@v2: the binding digest is SHA-256 of the JCS
+// (RFC 8785) bytes of the policy as parsed, without grants.
+func TestPolicyBindingIsJCS(t *testing.T) {
+	// the path holds U+2028 and the control character U+0001, a quote and a
+	// backslash; members are written out of order and with a grant
+	text := `{"grants":[],"operations":["build_environment"],"schemaVersion":"aibox.operator-policy/v1","principal":"p",` +
+		`"runtimeContexts":[],"executables":{"runtime":"/b","devcontainer":"/a"},` +
+		`"allowedRoots":["/a b\u0001c\"d\\e\u007f<>&\n"]}`
+	policy, err := LoadPolicy(writePolicyText(t, text), "p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `{"allowedRoots":["/a` + " " + `b\u0001c\"d\\e` + "\u007f" + `<>&\n"],"executables":{"devcontainer":"/a","runtime":"/b"},` +
+		`"operations":["build_environment"],"principal":"p","runtimeContexts":[],"schemaVersion":"aibox.operator-policy/v1"}`
+	sum := sha256.Sum256([]byte(want))
+	if got := "sha256:" + hex.EncodeToString(sum[:]); policy.InputBinding() != got {
+		t.Fatalf("binding %s, want %s", policy.InputBinding(), got)
+	}
+	// the typed document gives the same digest (a Policy built in code)
+	typed := &Policy{PolicyDocument: policy.PolicyDocument, Digest: policy.Digest}
+	if typed.InputBinding() != policy.InputBinding() {
+		t.Fatal("the typed document hashes differently")
+	}
+	// JCS details: UTF-16 key order and the string escapes
+	got, err := jcs(map[string]any{"\U0001F600": true, "ﬁ": nil, "a\tb": "\x1f\b\f\r"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != "{\"a\\tb\":\"\\u001f\\b\\f\\r\",\"\U0001F600\":true,\"ﬁ\":null}" {
+		t.Fatalf("%s", got)
+	}
+	for in, want := range map[float64]string{1: "1", 0.5: "0.5", 1e21: "1e+21", 1e-7: "1e-7", 123456789: "123456789", -2.5: "-2.5"} {
+		if got := jcsNumber(in); got != want {
+			t.Fatalf("%v: %s", in, got)
+		}
+	}
+}
+
+func TestPolicyRefusesWhatATypedDecoderWouldRepair(t *testing.T) {
+	base := func(extra string) string {
+		return `{"schemaVersion":"aibox.operator-policy/v1","principal":"p","allowedRoots":["/r"],"executables":{"devcontainer":"/a","runtime":"/b"},` +
+			`"runtimeContexts":[],"operations":[],"grants":[]` + extra + `}`
+	}
+	if _, err := LoadPolicy(writePolicyText(t, base("")), "p"); err != nil {
+		t.Fatal(err)
+	}
+	for name, text := range map[string]string{
+		"duplicate member":      strings.Replace(base(""), `"principal":"p",`, `"principal":"p","principal":"p",`, 1),
+		"member differing case": base(`,"Principal":"p"`),
+		"nested duplicate":      strings.Replace(base(""), `"runtime":"/b"`, `"runtime":"/b","runtime":"/c"`, 1),
+		"invalid UTF-8":         strings.Replace(base(""), `"/r"`, "\"/r\xff\"", 1),
+	} {
+		if _, err := LoadPolicy(writePolicyText(t, text), "p"); err == nil {
+			t.Fatalf("%s was accepted", name)
+		}
+	}
+}
+
+func TestComposeVolumeNameIsSensitive(t *testing.T) { // B3
+	def, code, gate := composeGate(t, map[string]string{
+		".devcontainer/compose.yaml": appBase + "    volumes: ['data:/d']\nvolumes:\n  data:\n    name: some-other-volume\n",
+	}, "compose.yaml")
+	if def == nil || !gate.NeedsApproval || !strings.Contains(strings.Join(def.ClassificationStrings(), " "), "named_volume_mount:sensitive") {
+		t.Fatalf("%v %s %+v", def, code, gate)
+	}
+}
+
+func TestForeignHomeVolumeIsSensitive(t *testing.T) { // B3
+	foreign := "aibox-home-" + strings.Repeat("a", 52)
+	// Compose: another environment's home volume as a source
+	def, code, gate := composeGate(t, map[string]string{
+		".devcontainer/compose.yaml": appBase + "    volumes: ['" + foreign + ":/h']\nvolumes:\n  " + foreign + ":\n",
+	}, "compose.yaml")
+	if def == nil || !gate.NeedsApproval {
+		t.Fatalf("compose %v %s %+v", def, code, gate)
+	}
+	// native mounts, in both syntaxes
+	for name, mounts := range map[string]string{
+		"string": `"source=` + foreign + `,target=/h,type=volume"`,
+		"object": `{"type":"volume","source":"` + foreign + `","target":"/h"}`,
+	} {
+		f := newSvc(t, "minimal")
+		cfg, _ := os.ReadFile(f.config)
+		text := strings.Replace(string(cfg), `"mounts": ["source=aibox-home-${devcontainerId},target=/home/aibox,type=volume"]`, `"mounts": [`+mounts+`]`, 1)
+		if text == string(cfg) {
+			t.Fatal("the mounts line of the example changed")
+		}
+		if err := os.WriteFile(f.config, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		d, err := LoadDefinition(f.root, nil)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		gate, err := d.Gate()
+		if err != nil || !gate.NeedsApproval || !strings.Contains(strings.Join(d.ClassificationStrings(), " "), "named_volume_mount:sensitive") {
+			t.Fatalf("%s: %v %v %+v", name, d.ClassificationStrings(), err, gate)
+		}
+	}
+	// the environment's own computed home volume is ordinary, in Compose and natively
+	f := newSvc(t, "minimal")
+	own := HomeVolumeName(f.root, f.config)
+	if foreignHomeVolume(own, f.root) || foreignHomeVolume("aibox-home-lc", f.root) || !foreignHomeVolume(foreign, f.root) {
+		t.Fatal("foreignHomeVolume")
+	}
+}
+
+func TestStatusOfARefusedDefinitionIsRefused(t *testing.T) { // F-N3
+	f := newSvc(t, "compose-name-interpolated")
+	res := f.run(contract.InspectEnvironment, nil)
+	wantOutcome(t, res, contract.Refused, CodeUnsupportedDefinition)
 }

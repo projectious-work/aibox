@@ -81,6 +81,8 @@ type Policy struct {
 	Path string
 	// Digest is sha256: and the hex SHA-256 of the file bytes.
 	Digest string
+	// binding is InputBinding of a loaded file, from the text as parsed.
+	binding string
 }
 
 var lifecycleOperations = []string{"build_environment", "start_environment", "stop_environment", "remove_environment",
@@ -195,6 +197,17 @@ func LoadPolicy(path, principal string) (*Policy, error) {
 		return nil, errors.New("the policy file is too large")
 	}
 	policy := &Policy{Path: path}
+	parsed, err := parsePolicyValue(data)
+	if err != nil {
+		return nil, err
+	}
+	if object, ok := parsed.(map[string]any); ok {
+		delete(object, "grants")
+		if canonical, err := jcs(object); err == nil {
+			sum := sha256.Sum256(canonical)
+			policy.binding = "sha256:" + hex.EncodeToString(sum[:])
+		}
+	}
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&policy.PolicyDocument); err != nil {
@@ -216,29 +229,30 @@ func LoadPolicy(path, principal string) (*Policy, error) {
 }
 
 // InputBinding is the policy digest that enters inputDigest (reading D1 of
-// environment-lifecycle@v1): the SHA-256 of the canonical JSON of the policy
-// without its grants member. A grant names inputDigest, and a grant is part of
-// the policy file, so the whole-file digest could never be named by a grant.
-// The record keeps the whole-file digest as policyDigest (LC-086).
+// environment-lifecycle@v1, B1 of v2): the SHA-256 of the RFC 8785 (JCS)
+// serialization of the policy document as parsed, without its grants member.
+// A grant names inputDigest, and a grant is part of the policy file, so the
+// whole-file digest could never be named by a grant. The record keeps the
+// whole-file digest as policyDigest (LC-086).
 func (p *Policy) InputBinding() string {
+	if p.binding != "" {
+		return p.binding
+	}
 	data, err := json.Marshal(p.PolicyDocument)
 	if err != nil {
 		return p.Digest
 	}
-	var value map[string]any
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode(&value); err != nil {
+	value, err := parsePolicyValue(data)
+	object, ok := value.(map[string]any)
+	if err != nil || !ok {
 		return p.Digest
 	}
-	delete(value, "grants")
-	var buf bytes.Buffer
-	encoder := json.NewEncoder(&buf)
-	encoder.SetEscapeHTML(false)
-	if err := encoder.Encode(value); err != nil { // maps encode with sorted keys
+	delete(object, "grants")
+	canonical, err := jcs(object)
+	if err != nil {
 		return p.Digest
 	}
-	sum := sha256.Sum256(bytes.TrimRight(buf.Bytes(), "\n"))
+	sum := sha256.Sum256(canonical)
 	return "sha256:" + hex.EncodeToString(sum[:])
 }
 
