@@ -488,6 +488,7 @@ def j13(ctx: Ctx):
         ctx.check(o.data.get("stale") is False, "step 7: stale false while the lock is held", o.data)
         o = Outcome(sb, sb.run(["remove", "--resource-id", C.C1, "--expected-input-digest", d, "--yes", "--project", sb.root, "--runtime-context", "fake", "--policy", sb.policy_path, "--format", "json", "--log-format", "jsonl", "--request-id", "lc13-e"], env=sb.env(AIBOX_EXECUTION__LOCK_WAIT_SECONDS="0")))
         ctx.check(o.code == "busy", "step 8: the same request ID of a stale record with the lock held is busy", o.brief())
+    sb.reset_calls()      # T27: only the replay's own calls count; the crashing first run made the stop call
     o = Outcome(sb, sb.run(["remove", "--resource-id", C.C1, "--expected-input-digest", d, "--yes", "--project", sb.root, "--runtime-context", "fake", "--policy", sb.policy_path, "--format", "json", "--log-format", "jsonl", "--request-id", "lc13-e"]))
     ctx.check(o.env is not None and "replayed_result" in (o.warnings or []) and not safety.effect_targets(sb.calls()),
               "step 8: with the lock free the saved result is returned (LC-107), with no effect", o.brief())
@@ -625,7 +626,7 @@ def j16(ctx: Ctx):
         sb.reset_calls()
         o = sb.op(cmd, *extra, rid=f"lc16-{rid}"[:60])
         m = table[rid]
-        sub = lambda items: [i.replace("<C1>", C.C1) for i in items]
+        sub = lambda items: [i.replace("<C1>", C.C1).replace("<C2>", C.C2).replace("<NAME>", sb.home_volume) for i in items]
         got_c = [f"{e['resource']} {e['action']}" for e in (o.env or {}).get("completedEffects", [])]
         got_u = [f"{e['resource']} {e['action']}" for e in (o.env or {}).get("unknownEffects", [])]
         ctx.check(o.outcome == m["outcome"] and o.code == m["code"], f"{rid}: {m['outcome']} {m['code']}", o.brief())
@@ -654,7 +655,7 @@ def j16(ctx: Ctx):
     for rid, outcome, code, po in full_rows:
         m = table[rid]
         ctx.check(outcome == m["outcome"] and code == m["code"], f"{rid}: {m['outcome']} {m['code']}", (outcome, code))
-        sub_ = lambda items: [i.replace("<C1>", C.C1) for i in items]
+        sub_ = lambda items: [i.replace("<C1>", C.C1).replace("<C2>", C.C2).replace("<NAME>", sb.home_volume) for i in items]
         gc = sorted(f"{e['resource']} {e['action']}" for e in (po.env or {}).get("completedEffects", []))
         gu = sorted(f"{e['resource']} {e['action']}" for e in (po.env or {}).get("unknownEffects", []))
         ctx.check(gc == sorted(sub_(m["completed"])) and gu == sorted(sub_(m["unknown"])), f"{rid}: completed and unknown effects", (gc, gu, m["completed"], m["unknown"]))

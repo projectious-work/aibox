@@ -315,6 +315,19 @@ class VerifyRound1Tests(Base):
         self.assertTrue(safety.digest_case_errors({**every, "outside": True}))
         self.assertTrue(safety.digest_case_errors({k: v for k, v in every.items() if k != "dotenv"}))
 
+    def test_run5_no_change_golden_gets_the_image_and_s17_members_are_realistic(self):
+        from v108.scenarios import apply_lc141
+        w = {"operation": "stop_environment", "outcome": "no_change",
+             "data": {"retainedData": ["volume:v"], "resources": [{"imageId": C.IMAGE_ID}]}}
+        self.assertEqual(apply_lc141(w)["data"]["retainedData"], [f"image:{C.IMAGE_ID}", "volume:v"])
+        from v108.sandbox import Sandbox
+        res = C.scenario("s17-compose-two-services")
+        Sandbox.s17_realistic_members(res)
+        for c in res["containers"]:
+            if c["id"] in (C.C1, C.C2):
+                self.assertEqual(c["networks"], ["lcproj_default"])
+                self.assertEqual({m["Name"] for m in c["mounts"]}, {"lcproj_aibox-home-lc", "lcproj_dbdata"})
+
     def test_n5_later_compose_file_wins_and_env_files_concatenate(self):
         d = Path(self.tmp) / "proj"
         (d / ".devcontainer").mkdir(parents=True)

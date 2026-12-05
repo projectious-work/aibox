@@ -29,6 +29,7 @@ EXPECTED_DEFS = load(FIX / "definitions" / "expected.json")
 GOLDEN = load(FIX / "devcontainer-id" / "golden.json")
 IDS = INDEX["ids"]
 C1, C2, C3, D1, D2 = (IDS[k] for k in ("C1", "C2", "C3", "D1", "D2"))
+IMAGE_ID = "sha256:" + "e1" * 32
 GOLDEN_HOME = GOLDEN["cases"][0]["homeVolume"]
 ZERO_DIGEST = INDEX["normalization"]["inputDigest"]
 FAKE_FINGERPRINT = IDS["endpointFingerprint"]
