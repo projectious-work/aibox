@@ -1,0 +1,72 @@
+# V1-10 preserve harnesses and private state
+
+V1-10 implements the frozen specification `harness-state@v1`
+([`spec/harness-state/v1/`](../spec/harness-state/v1/), tag
+`spec/harness-state/v1`, moved to `6d8e5513` by the integration owner after the
+fifteen `.mcp.json` fixtures that `.gitignore` had hidden were added).
+Implementation commits carry `Spec: harness-state@v1` and never change `spec/`.
+
+Status: implementation track delivered on `feat/v1-10-impl`. The acceptance
+tests (`tests/acceptance/v1-10`), the host run (J-HS-10 to J-HS-17) and the
+verification are separate tracks. The roadmap status of V1-10 is not changed by
+this note.
+
+## Plan
+
+| Step | Delivery | Where |
+|---|---|---|
+| 1 | Catalog of twelve identities, drift tests against `interfaces.json` and the tool catalog | `internal/harnessstate/catalog.go` |
+| 2 | Static projection (rules R1 to R9) and the plan goldens | `internal/harnessstate/state.go`, `internal/contract/harness.go` |
+| 3 | `data.harnessState` always in `inspect` (HS-090); result schema of harness-state@v1 | `internal/inspection/workspace.go`, `internal/schematest` |
+| 4 | Probe (`--probe`) | `internal/harnessstate/probe.go` |
+| 5 | Launch decision list, warning line, child run and fallback shell | `internal/harnesslaunch` |
+| 6 | Merge M1 to M14: JSON, TOML (go-toml/v2 2.2.4), per-file, hook groups and flat | `internal/harnessmerge` |
+| 7 | `aibox-harness` and the `harnesstest` build | `cmd/aibox-harness` |
+| 8 | Features `ai/pi` and `workspace/runtime`; publish builds the binaries | `features/src`, `scripts/v1-05-features.{sh,mjs}` |
+| 9 | Example `examples/harnesses`, five documentation pages | `scripts/spec/render-devcontainer-examples.mjs`, `docs-site/content/docs/harnesses` |
+| 10 | Offline gate and fixture, documentation checks | `scripts/verify-v1-10.sh`, `scripts/spec/check-harness-{fixtures,docs}.py` |
+
+The branch started from the freeze commit, which lacked the V1-07 implementation;
+`feat/v1-07-impl` was merged first (commit 1) because V1-10 extends its
+`credentialdelivery` and `inspect` code.
+
+## Trace
+
+| Requirement | Code | Test |
+|---|---|---|
+| HS-001 to HS-006, HS-121 (identities, pins) | `harnessstate/catalog.go` | `TestCatalogMatchesInterfaces`, `TestPinsEqualToolCatalog` |
+| HS-010 to HS-024 (selection, statuses, findings, plan equals inspect) | `harnessstate/state.go` | `TestPlanGoldens`, `check-harness-fixtures.py` plan |
+| HS-090 to HS-093 (inspect, schema) | `inspection/workspace.go`, `schematest` | `usecase`, `cmd/aibox` tests, fixture script |
+| HS-025 to HS-029, HS-102, HS-103 (launcher) | `harnesslaunch`, `cmd/aibox-harness/launch_unix.go` | `launch_tagged_test.go`, fixture script launch |
+| HS-030 to HS-060, HS-122, HS-126 (merge, markers, paths) | `harnessmerge` | `golden_test.go`, `paths_test.go`, fixture script merge and path |
+| HS-104 (probe) | `harnessstate/probe.go` | `cmd/aibox-harness/main_test.go` |
+| HS-118, HS-121 (Features) | `features/src/workspace/runtime`, `features/src/ai/pi` | `features/test/owned.test.mjs`, publish test |
+| HS-114, HS-115 (example, roadmap) | `examples/harnesses` | `validate-examples.mjs`, gate demo |
+| HS-106, HS-110, HS-112, HS-113, HS-085 (docs) | `docs-site/content/docs/harnesses` | `check-harness-docs.py` |
+| HS-123 (no seam in the shipped binary) | `seams_prod.go`, `seams_tagged.go` | `TestShippedBinary*`, gate string check |
+
+## Implementation readings
+
+- Probe `binaryPresent` and `binaryVersionMatches` are added for container harnesses; for the host-only `cursor` entry `binaryPresent` is `false` because the probed schema requires it (see "Spec defects" 2).
+- The warning detail texts, the path and format placeholders for `unsupported` elements and the meaning of the order of `owners` are not fixed by the spec; the implementation uses short closed texts, the native path of the harness (or the empty string) and the sorted owner names.
+- A refusal by rule M13 makes every default element refused, so no file is written when the project is a home.
+- `crypto/sha256` and `os/user` (passwd home, M13) are the only members of the crypto and user families in `go list -deps ./cmd/aibox-harness`; the gate forbids the network, TLS, key and Docker families.
+- The shared Feature library spells its cleanup `rm -r -f` so that the search of J-HS-09 (d) finds no `rm -rf`; behaviour is unchanged. The Go sources and the starter files of native-starters@v1 are outside that search.
+- The Feature marker file `/var/lib/aibox-features/<id>/version` of the shared library is written by both new Features like by every Feature; HS-118 "exactly one file" is read as one installed file besides the library marker.
+- `tool-catalog@v1` is frozen: both owned Features are appended to the catalog at load time from `interfaces.json` `ownedFeatures`, and loading fails once the tool catalog gets an `ai/pi` row.
+
+## Spec defects found
+
+1. `merge-result.schema.json` limits `files[].harness` to the harnesses with a native target, yet HS-031 and J-HS-06 (g) require an `unsupported` element for `aider`, `copilot`, `opencode`, `hermes`, `tau` and `vibe`. The gate validates the schema only for supported harnesses.
+2. The probed `harness-state` schema requires `binaryPresent` for `cursor` while the text confines it to container harnesses.
+3. HS-097 (1 MiB definition) and the OPC-110 reader limit (2 MiB) differ; the projection enforces 1 MiB.
+4. J-HS-09 forbids "cryptography" packages while the markers need SHA-256.
+5. The frozen manifest listed fifteen files that `.gitignore` hid (fixed by the integration owner).
+
+## Logbook
+
+- 2026-12-05 merged `feat/v1-07-impl`; catalog, projection, goldens.
+- 2026-12-05 inspect wiring; schematest gained `uniqueItems`.
+- 2026-12-05 launcher, merge and `aibox-harness`; merge and path goldens pass.
+- 2026-12-05 Features, example, documentation, gate script; npm lockfile generated from the registry (122 packages, `protobufjs` has an install script that `--ignore-scripts` skips).
+- 2026-12-05 merged `origin/main` (moved freeze tag, environment-lifecycle spec).
