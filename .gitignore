@@ -24,6 +24,8 @@ tmp/
 .codex/config.toml
 .codex/hooks.json
 .continue/mcpServers/
+# Frozen specification fixtures hold files with these names; they are tracked.
+!spec/**/fixtures/**
 
 # Rust build artifacts
 cli/target/
