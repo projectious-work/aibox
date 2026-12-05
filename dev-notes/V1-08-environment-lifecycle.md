@@ -36,6 +36,16 @@ under the reading ID.
 | R-LC-103-finish-route | LC-103, `record.earlyTerminal` | none | operation-core allows only some transitions. `Journal.Finish` saves a terminal state directly where the transition is allowed (`no_change`, `refused`, `failed` from `authorized`; `failed`, `refused` from `validated`; `partial`, `failed`, `cancelled`, `timed_out` from `executing`) and otherwise passes through `inspected` (for example `succeeded` from `executing`, `cancelled` or `rebuild_required` from `authorized`) and, for a record still `validated`, through `authorized`. |
 | R-LC-139-environment-match | LC-107, LC-139 | none | An operation record has no runtime context member. The records of an environment are those with the same canonical root and configuration path; the lock key and the endpoint fingerprint already bind the runtime. |
 | R-LC-012-podman-first | LC-012, LC-047 | none | A policy context of kind `podman` is refused with `dependency_incompatible` before `--version` and before any other call, so a refused request makes no call. |
+| R-LC-141-retained-all | LC-141, LC-132 | `r03`, `r04`, `r05`, `r06`, `r07`, `r17` | `retainedData` of stop, remove and rebuild lists volumes, bind sources, the container's image and non-default networks (LC-141); the goldens of stop and rebuild omit the image. Start lists volumes and bind sources only (LC-132), as `r03` does. |
+| R-LC-088-no-read-record | LC-088, `results.evidence` | `r18`, `r29` | A read takes no lock and saves no record, so its `evidence` is empty; `r18` and `r29` name an `operation-record:` that does not exist. |
+| R-LC-145-configuration-entry | LC-145 | `r29` | `data.configuration` always holds the entry `devcontainer.config` (layer project, domain native), also for Compose; `r29` has `[]`. `inputFiles` of a native definition are sorted by path (LC-070) and those of a Compose definition keep the digest order of LC-332 (configuration first); `r29` lists the configuration last. |
+| R-LC-139-absent-view | LC-139, LC-315 | `r09`, `r26` | An absent container is reported with kind, ID, role, state and owned only; no record keeps its image ID or name, so `imageId` and `names` of `r09` and `r26` are not reproducible. |
+| R-LC-015-build-failure-inspected | LC-015, LC-161 | `s02` | A failed build is `failed` only where `image ls` after the build shows no new image; the run makes one more `image ls` call than `s02` lists. Where a new image appears the outcome is `partial`. |
+| R-LC-103-deferred-refusal | LC-103, `record.earlyTerminal` | `s08`, `s16`, `r32`, `r36` | A refusal that the reads before the lock already decided (ambiguity, a foreign ID, an unproven purge) still takes the lock and is saved as a `refused` record, as `r11`, `r27`, `r32` and `r36` show; the discovery under the lock is skipped (`MutationParams.Before.Err`), so the calls are those of the fixtures. Definition refusals (LC-074 to LC-075, `purge_not_supported`, `lockfile_missing`) leave no record. |
+| R-LC-312-endpoint-proof | LC-312 (c) | `s15` | Records have no endpoint fingerprint member, so the creator proof matches the canonical root and configuration path only; the endpoint is part of the lock key and of every discovery. |
+| R-LC-136-earliest-creation | LC-136, LC-354 | none | `CreationInput` reads the earliest record whose confirmed `up` names the container: a later `up` of a stopped container starts it and does not create it. |
+| R-LC-142-rebuild-artifacts | LC-142 | `r17` | `data.resources` of a rebuild lists the new primary and the images of the preflight as artifacts; the container's own image is `imageId` of the primary. |
+| R-LC-082-id-bound-yes | LC-082, LC-083 | `r20` | `--yes` approves the container ID and the digest that it carries (`Request.Yes` with `ResourceID` and `ExpectedInputDigest` supplied by the user); a different discovered ID is `identity_changed` under the lock, never an approval of another container. |
 
 ## WP2: runtime adapter, identity, record and lock (API for the operations layer)
 
@@ -45,3 +55,18 @@ effects, `build`/`up`), `identity.go` (inspect parsing, `Probe`, `Discover`,
 replay, record queries), `mutation.go` (lock, `BeginMutation`, N-b). A failure
 that a step reports to the flow is a `*refusal` (read it with `RefusalFor`);
 a record that cannot be saved is a `*SaveError`.
+
+## WP3a: the application core (API for the CLI and the MCP adapter)
+
+Files: `service.go` (Config, Request, Service, the flow up to the policy and the
+discovery), `approval.go` (CLI invocation and confirmation, MCP grant, retained
+data), `mutate.go` (target, replay, sink gate, `BeginMutation`, `Finish`),
+`effects.go` (stop/remove steps, interruption, partial results), `ops_*.go` and
+`purge.go` (the operations), `views.go` (data payloads), `events.go` (log events),
+`attach.go`.
+
+One request type, one `contract.Result`: `New(Config).Execute(ctx, Request)`.
+The order is parse, policy, definition and gate, probe, discovery, LC-008
+resolution, digest binding, approval, replay, sink gate, lock and record,
+effects, `Finish`. `Attach(ctx, AttachRequest, AttachIO)` is the human-only
+command: it takes no lock, saves no record and returns the child's exit status.

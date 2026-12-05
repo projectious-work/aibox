@@ -1,0 +1,105 @@
+package lifecycle
+
+import (
+	"strconv"
+
+	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/logging"
+)
+
+// event emits one log event of logging.events with the members of the request.
+func (f *flow) event(name string, severity logging.Severity, component string, fields map[string]string) {
+	if f.s.cfg.Events == nil {
+		return
+	}
+	clean := map[string]string{}
+	for k, v := range fields {
+		if v != "" {
+			clean[k] = v
+		}
+	}
+	if len(clean) == 0 {
+		clean = nil
+	}
+	f.s.cfg.Events.Emit(logging.Event{
+		Severity: severity, Name: name, Component: component, Operation: string(f.op), RequestID: f.req.RequestID,
+		Initiator: f.req.Initiator, Executor: Executor, Fields: clean,
+	})
+}
+
+// emitEnd emits the closing events of the request: operation.refused,
+// operation.cancelled or operation.timed_out where they apply, then
+// operation.finished.
+func (f *flow) emitEnd(res *contract.Result) {
+	if f.s.cfg.Events == nil || f.reported {
+		return
+	}
+	f.reported = true
+	category := ""
+	code := ""
+	if res.Error != nil {
+		category, code = res.Error.Category, res.Error.Code
+	}
+	emit := func(name string, severity logging.Severity, fields map[string]string) {
+		f.s.cfg.Events.Emit(logging.Event{
+			Severity: severity, Name: name, Component: "usecase", Operation: string(f.op), RequestID: f.req.RequestID,
+			Initiator: f.req.Initiator, Executor: Executor, Outcome: string(res.Outcome), ErrorCategory: category, Fields: fields,
+		})
+	}
+	switch res.Outcome {
+	case contract.Refused:
+		emit("operation.refused", logging.Warn, map[string]string{"code": code})
+	case contract.Cancelled:
+		emit("operation.cancelled", logging.Warn, nil)
+	case contract.TimedOut:
+		emit("operation.timed_out", logging.Warn, nil)
+	}
+	emit("operation.finished", logging.Info, nil)
+}
+
+// onChild turns a ChildEvent into child.started and child.finished (LC-203).
+func (f *flow) onChild(c ChildEvent) {
+	if f.s.cfg.Events == nil {
+		return
+	}
+	event := logging.Event{
+		Component: "runtime", Operation: string(f.op), RequestID: f.req.RequestID,
+		Initiator: f.req.Initiator, Executor: Executor, ChildTool: c.Tool,
+		Fields: map[string]string{"subcommand": c.Subcommand},
+	}
+	if !c.Finished {
+		event.Name, event.Severity = "child.started", logging.Info
+	} else {
+		event.Name, event.Severity = "child.finished", logging.Info
+		if c.ExitCode != 0 {
+			event.Severity = logging.Warn
+		}
+		event.Fields["exitCode"] = strconv.Itoa(c.ExitCode)
+		event.Fields["stdoutBytes"] = strconv.FormatUint(c.StdoutSize, 10)
+		event.Fields["stderrBytes"] = strconv.FormatUint(c.StderrSize, 10)
+		event.Fields["outputDropped"] = "false"
+		if c.StderrTail != "" {
+			event.Fields["stderrTail"] = c.StderrTail
+		}
+	}
+	f.s.cfg.Events.Emit(event)
+}
+
+// observer is the MutationObserver that turns lock and record steps into events.
+func (f *flow) observer() *MutationObserver {
+	return &MutationObserver{
+		Lock: func(name string) {
+			if name == "lock.waiting" {
+				f.event(name, logging.Info, "lifecycle", map[string]string{"waitLimitSeconds": strconv.Itoa(int(f.s.cfg.LockWait.Seconds()))})
+				return
+			}
+			f.event(name, logging.Debug, "lifecycle", nil)
+		},
+		Saved: func(state, step string) {
+			f.event("record.saved", logging.Debug, "lifecycle", map[string]string{"state": state, "step": step})
+		},
+		Effect: func(resource, action, status string) {
+			f.event("effect.recorded", logging.Info, "lifecycle", map[string]string{"resource": resource, "action": action, "status": status})
+		},
+	}
+}
