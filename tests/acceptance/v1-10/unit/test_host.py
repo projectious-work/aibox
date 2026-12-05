@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -125,6 +126,103 @@ class Recorder(unittest.TestCase):
         self.assertFalse(host.DELETING.search("rm abc123"))
         self.assertTrue(host.AIBOX_LIFECYCLE.search("aibox up"))
         self.assertFalse(host.DELETING.search("exec abc sh -c ls"))
+
+
+import io  # noqa: E402
+import tarfile  # noqa: E402
+
+
+def make_tar(path, members):
+    with tarfile.open(path, "w") as t:
+        for name, data in members.items():
+            ti = tarfile.TarInfo(name)
+            ti.size = len(data)
+            t.addfile(ti, io.BytesIO(data))
+
+
+def nested(inner_members):
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as t:
+        for name, data in inner_members.items():
+            ti = tarfile.TarInfo(name)
+            ti.size = len(data)
+            t.addfile(ti, io.BytesIO(data))
+    return buf.getvalue()
+
+
+class HostChecks(unittest.TestCase):
+    def test_w2_scan_tar_finds_nested_canary_and_flags_incomplete(self):
+        cn = core.new_canary()
+        with tempfile.TemporaryDirectory() as d:
+            good = Path(d) / "good.tar"
+            make_tar(good, {"blobs/sha256/aa/layer.tar": nested({"etc/x": b"pad" + cn.encode()}), "manifest.json": b"{}"})
+            self.assertEqual(host.scan_tar(good, [cn]), (1, True))
+            clean = Path(d) / "clean.tar"
+            make_tar(clean, {"a": b"nothing", "blobs/b/layer.tar": nested({"f": b"nothing"})})
+            self.assertEqual(host.scan_tar(clean, [cn]), (0, True))
+            bad = Path(d) / "bad.tar"
+            bad.write_bytes(good.read_bytes()[:700])  # truncated: not complete, never 'scanned, 0 matches'
+            self.assertFalse(host.scan_tar(bad, [cn])[1])
+
+    def test_w3_probe_uses_bash(self):
+        cmd = host.tcp_probe_cmd("172.17.0.1", 2375)
+        self.assertIn("bash -c", cmd)
+        self.assertIn("/dev/tcp/172.17.0.1/2375", cmd)
+
+    def test_w4_launch_process_seen(self):
+        listing = "sh\n-c\n#\n/usr/local/bin/opencode\n#\nnode\n/usr/local/bin/pi\n#\n"
+        self.assertTrue(host.launch_process_seen(listing, "/usr/local/bin/opencode"))
+        self.assertTrue(host.launch_process_seen(listing, "/usr/local/bin/pi"))
+        self.assertFalse(host.launch_process_seen("sh\n-c\n#\n/home/aibox/.local/bin/opencode\n#\n", "/usr/local/bin/opencode"))
+        self.assertFalse(host.launch_process_seen("", "/usr/local/bin/opencode"))
+
+    def test_w1_vacuous_surrogates_do_not_pass(self):
+        h = object.__new__(host.Host)
+        h.surrogates = {}
+        self.assertFalse(h.surrogates_equal())
+        h.surrogates = {"claude": (".claude/x", None)}
+        self.assertFalse(h.surrogates_equal())
+        h.out_of = lambda cmd, user=None: "not-a-digest"
+        self.assertIsNone(h.surrogate_state("x"))
+        h.out_of = lambda cmd, user=None: "a" * 64 + "\n1000:1000 600 5"
+        self.assertEqual(h.surrogate_state("x"), ("a" * 64, "1000:1000 600 5"))
+        h.surrogates = {"claude": ("x", h.surrogate_state("x"))}
+        self.assertTrue(h.surrogates_equal())
+        h.out_of = lambda cmd, user=None: "b" * 64 + "\n1000:1000 600 5"
+        self.assertFalse(h.surrogates_equal())
+
+    def test_h6_lock_tree_by_path(self):
+        locked = {"": {}, "node_modules/a": {"version": "1"}, "node_modules/x/node_modules/a": {"version": "2"}}
+        good = {"node_modules/a": {"version": "1"}, "node_modules/x/node_modules/a": {"version": "2"}}
+        self.assertEqual(host.lock_tree_problems(good, locked), [])
+        self.assertTrue(host.lock_tree_problems({"node_modules/a": {"version": "2"}}, locked))
+        self.assertTrue(host.lock_tree_problems({"node_modules/zz": {"version": "1"}}, locked))
+        self.assertTrue(host.lock_tree_problems({}, locked))
+
+    def test_adapt_definition(self):
+        text = '// c\n{"build": {"dockerfile": "Dockerfile", "args": {"HARNESS": "codex"}}, "features": {"r/ai/pi:1": {}, "r/ai/claude:1": {}, "r/node/node:1": {}}}'
+        d = json.loads(host.adapt_definition(text, ("ai/pi",)))
+        self.assertEqual(d["build"]["args"]["HARNESS"], "none")
+        self.assertEqual(sorted(d["features"]), ["r/ai/claude:1", "r/node/node:1"])
+        self.assertEqual(sorted(json.loads(host.adapt_definition(text))["features"]), ["r/ai/claude:1", "r/ai/pi:1", "r/node/node:1"])
+
+    def test_h2_go_on_the_allowlisted_path(self):
+        with tempfile.TemporaryDirectory() as d:
+            gobin = Path(d) / "go" / "bin"
+            gobin.mkdir(parents=True)
+            (gobin / "go").write_text("#!/bin/sh\n")
+            (gobin / "go").chmod(0o755)
+            old = os.environ["PATH"]
+            os.environ["PATH"] = f"{gobin}:{old}"
+            try:
+                if not shutil.which("docker"):
+                    (gobin / "docker").write_text("#!/bin/sh\n")
+                    (gobin / "docker").chmod(0o755)
+                rec = host.Recorder(Path(d) / "w", "r", None)
+                self.assertIn(str(gobin), rec.env()["PATH"])
+                self.assertEqual(rec.env()["GOTOOLCHAIN"], "local")
+            finally:
+                os.environ["PATH"] = old
 
 
 if __name__ == "__main__":

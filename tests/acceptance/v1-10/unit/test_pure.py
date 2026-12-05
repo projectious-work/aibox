@@ -12,7 +12,7 @@ import runner  # noqa: E402
 from hs10 import core, schema as js  # noqa: E402
 from hs10.j_authority import forbidden_packages, starter_exclusions, trace_problems  # noqa: E402
 from hs10.j_catalog import before_problems, forbidden_present, lockfile_problems, semver_tuple  # noqa: E402
-from hs10.j_docs import anchors_of, code_fence_violations, cursor_problems, unpublished_comment, delete_commands, harness_row_problems, missing_names, norm, sections  # noqa: E402
+from hs10.j_docs import anchors_of, code_fence_violations, cursor_problems, feature_list_ok, unpublished_comment, delete_commands, harness_row_problems, missing_names, norm, sections  # noqa: E402
 from hs10.j_merge import marker_of, preservation_problems  # noqa: E402
 
 
@@ -183,10 +183,11 @@ class Readings23to27(unittest.TestCase):
     def test_r24_inspect_uses_no_log_file_outside_the_log_directory(self):
         self.assertNotIn("--log-file", (Path(__file__).resolve().parents[1] / "hs10/j_plan.py").read_text().split("INSPECT")[2].split("# trace output")[0])
 
-    def test_r25_hooks_refusal_cases_run_one_source_one_harness(self):
+    def test_r25_every_refused_case_has_a_second_valid_target(self):
         src = (Path(__file__).resolve().parents[1] / "hs10/j_refuse.py").read_text()
-        self.assertIn("merge_args(proj, [src], [h, other] if other else [h], kind)", src)
-        self.assertNotIn("source-hooks-cursor.json\" if other", src)
+        self.assertIn("merge_args(proj, srcs, [h, other], kind)", src)
+        self.assertIn('"second"', src)  # the distinct hook name of the second cursor-case source
+        self.assertNotIn("if other:", src)  # the second-target checks are unconditional (the mutation test covers the behaviour)
 
     def test_r26_delete_command_from_fence_per_harness(self):
         ident = {"id": "claude", "pinnedVersion": "2.1.308", "stateDirs": [".claude", ".claude.json"]}
@@ -226,6 +227,13 @@ class Readings23to27(unittest.TestCase):
         self.assertTrue(unpublished_comment("// not yet published\n"))
         self.assertFalse(unpublished_comment('{"note": "unpublished"}\n'))
         self.assertFalse(unpublished_comment("// the references are fine\n"))
+
+    def test_r30_example_features_with_node(self):
+        listed = ["r/ai/claude:1", "r/ai/pi:1"]
+        self.assertTrue(feature_list_ok(listed, listed))
+        self.assertTrue(feature_list_ok(listed + ["ghcr.io/x/aibox-features/node/node:1"], listed))
+        self.assertFalse(feature_list_ok(listed + ["r/other:1"], listed))
+        self.assertFalse(feature_list_ok(["r/ai/claude:1"], listed))
 
 
 if __name__ == "__main__":

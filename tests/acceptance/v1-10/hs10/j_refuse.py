@@ -78,17 +78,26 @@ def j_hs_06(t: T) -> None:
             for f in file_list(case.get("before")):
                 c.path(f"fixtures/merge/{f}")
             h = case["harness"]
-            hooks = case["kind"] == "hooks"  # R25: a hooks case runs as the case defines it: one source, one harness
-            other = None if hooks else ("codex" if tg[(h, case["kind"])].format != "toml" else "claude")
+            hooks = case["kind"] == "hooks"
+            if hooks:
+                other = "codex" if h == "claude" else "claude"
+            else:
+                other = "codex" if tg[(h, case["kind"])].format != "toml" else "claude"
             proj, home = t.tmp(case["id"]), t.tmp(case["id"] + "-home")
-            put_definition(proj, multi_definition([h, other] if other else [h]))
+            put_definition(proj, multi_definition([h, other]))
             files = case_files(c, case, "before")
             for rel, data in files.items():
                 age(write(proj / rel, data), OLD)
             before = {rel: file_state(proj / rel) for rel in files}
             src = c.path(f"fixtures/merge/{case['source']}")
             kind = case["kind"]
-            res = t.harness(merge_args(proj, [src], [h, other] if other else [h], kind), home=home)
+            srcs = [src]
+            if hooks and h == "cursor":
+                # R25: the cursor source holds no event of claude; a second source with a distinct hook name gives the second target
+                srcs.append(write(t.tmp(case["id"] + "-src") / "source-second.json", json.dumps({
+                    "schemaVersion": "aibox.managed-entries/v1", "owner": "aibox",
+                    "hooks": [{"name": "second", "event": "PreToolUse", "command": "echo second"}]})))
+            res = t.harness(merge_args(proj, srcs, [h, other], kind), home=home)
             doc = result_doc(res)
             t.eq(res.exit, 3, "exit 3: a native file was refused", reqs=["HS-043", "HS-056"], result=res)
             if not t.check(doc is not None, "a JSON result is printed", reqs="HS-050", result=res):
@@ -99,10 +108,9 @@ def j_hs_06(t: T) -> None:
                     actual=(f or {}).get("reason"))
             for rel in files:
                 t.eq(file_state(proj / rel), before[rel], f"{rel} is byte-identical and unmodified", reqs=["HS-043", "HS-124"], result=res)
-            if other:
-                o = find_file(doc, other, kind)
-                t.check(o is not None and o["action"] == "created", "the second valid target is merged in the same run", reqs="HS-043", result=res, actual=(o or {}).get("action"))
-                t.check((proj / tg[(other, kind)].path).is_file(), "the second target file exists", reqs="HS-043")
+            o = find_file(doc, other, kind)
+            t.check(o is not None and o["action"] == "created", "the second valid target is merged in the same run", reqs="HS-043", result=res, actual=(o or {}).get("action"))
+            t.check((proj / tg[(other, kind)].path).is_file(), "the second target file exists", reqs="HS-043")
             t.eq(doc["counts"]["refused"], 1, "counts.refused is 1", reqs="HS-050")
 
     # (c) path cases
