@@ -45,12 +45,21 @@ type Dependencies struct {
 	Logger *logging.Logger
 	// Workspace is the inspect_workspace use case.
 	Workspace usecase.Workspace
+	// Operator is set for mcp serve --context operator: the registry then
+	// holds the seven operator tools of environment-lifecycle@v1 and no
+	// other (mcp.contexts). Nil is the local context.
+	Operator *Operator
 }
 
-// New creates the fixed local registry. It has no operator mode or runtime
-// client and never registers a mutation tool.
+// New creates the fixed registry of the context: the local registry has no
+// runtime client and never registers a mutation tool; the operator registry
+// holds only the tools of environment-lifecycle@v1.
 func New(deps Dependencies) *mcp.Server {
 	server := mcp.NewServer(&mcp.Implementation{Name: "aibox", Version: deps.Version}, nil)
+	if deps.Operator != nil {
+		deps.addOperatorTools(server)
+		return server
+	}
 	closedWorld := false
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "inspect_workspace",
