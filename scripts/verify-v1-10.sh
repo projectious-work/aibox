@@ -54,9 +54,10 @@ go test -race ./...
 go mod verify
 
 # aibox-harness has no network, Docker or tmux code (A4, J-HS-09 b). crypto/sha256 stays: the
-# managed-entry marker is a SHA-256 over the entry.
+# managed-entry marker is a SHA-256 over the entry (its internal crypto packages come with it), and os/user
+# stays for the passwd home of rule M13.
 go list -deps ./cmd/aibox-harness > "$evidence_dir/harness-deps.txt"
-if grep -E '^(net|net/.*|crypto/tls|crypto/x509|crypto/rsa|crypto/ecdsa|crypto/aes|crypto/cipher|os/user|plugin)$|docker|podman|tmux|containerd' "$evidence_dir/harness-deps.txt"; then
+if grep -E '^(net|net/.*|crypto/tls|crypto/x509|crypto/rsa|crypto/ecdsa|crypto/ed25519|crypto/ecdh|crypto/hmac|crypto/rand|plugin)$|docker|podman|tmux|containerd' "$evidence_dir/harness-deps.txt"; then
   printf 'aibox-harness depends on a forbidden package family.\n' >&2
   exit 1
 fi
