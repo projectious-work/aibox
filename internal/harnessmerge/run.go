@@ -285,7 +285,7 @@ func (r *runner) file(harness, kind string) FileResult {
 	if found.Format == "toml" {
 		out, results, err = r.mergeTOMLFile(text, harness)
 	} else {
-		out, results, err = r.mergeJSONFile(text, harness, kind, found.Format)
+		out, results, err = r.mergeJSONFile(text, exists, harness, kind, found.Format)
 	}
 	if err != nil {
 		var refused_ refusal
@@ -334,9 +334,10 @@ func (r *runner) read(relative string) (text string, exists bool, reason string)
 	return string(data), true, ""
 }
 
-func (r *runner) mergeJSONFile(text, harness, kind, format string) (string, []EntryResult, error) {
+func (r *runner) mergeJSONFile(text string, exists bool, harness, kind, format string) (string, []EntryResult, error) {
 	document := NewObject()
-	if text != "" {
+	// An existing zero-byte file is not a JSON document (M2); only an absent file starts empty.
+	if exists {
 		value, err := ParseStrict([]byte(text))
 		if err != nil {
 			return "", nil, refusal(ReasonUnparseable)
@@ -560,8 +561,13 @@ func makeDirectories(directory, project string) error {
 	if err := makeDirectories(filepath.Dir(directory), project); err != nil {
 		return err
 	}
-	if err := os.Mkdir(directory, 0o755); err != nil && !os.IsExist(err) {
+	if err := os.Mkdir(directory, 0o755); err != nil {
+		if os.IsExist(err) {
+			// Created by someone else since the Stat: leave its mode and target alone.
+			return nil
+		}
 		return err
 	}
+	// The mode is fixed against the umask only for the directory this call created.
 	return os.Chmod(directory, 0o755)
 }

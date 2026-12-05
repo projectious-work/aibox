@@ -174,18 +174,16 @@ func mergeJSONMap(container *Object, owner, harness string, wanted map[string]wa
 			results = append(results, EntryResult{name, ActionSkipped, want.reason})
 		case isWanted:
 			fresh := withMarker(owner, name, want.entry)
+			collides := false
+			for _, key := range container.keys {
+				collides = collides || (key != name && normal(key) == normal(name))
+			}
 			switch {
+			case collides:
+				results = append(results, EntryResult{name, ActionSkipped, SkipCollision})
 			case !exists:
-				collides := false
-				for _, key := range container.keys {
-					collides = collides || (key != name && normal(key) == normal(name))
-				}
-				if collides {
-					results = append(results, EntryResult{name, ActionSkipped, SkipCollision})
-				} else {
-					container.Set(name, fresh)
-					results = append(results, EntryResult{name, ActionAdded, ""})
-				}
+				container.Set(name, fresh)
+				results = append(results, EntryResult{name, ActionAdded, ""})
 			case mine:
 				switch {
 				case Digest(stripMarker(current)) != markerText(marker, "sha256"):
