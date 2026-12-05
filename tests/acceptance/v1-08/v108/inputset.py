@@ -49,40 +49,79 @@ def _regular_files(directory: str) -> list[str]:
     return sorted(os.path.join(directory, f) for f in os.listdir(directory) if os.path.isfile(os.path.join(directory, f)))
 
 
+def _scalar(v: str):
+    v = v.strip()
+    if v.startswith("[") and v.endswith("]"):
+        return [x.strip().strip("'\"") for x in v[1:-1].split(",") if x.strip()]
+    return v.strip("'\"")
+
+
+def parse_yaml(text: str) -> dict:
+    """Block-style YAML subset: mappings, sequences, scalars, flow lists, anchors (&), aliases (*) and
+    merge keys (<<). It resolves what LC-334 requires before classification (T24); it is not full YAML."""
+    lines = []
+    for raw in text.splitlines():
+        line = re.sub(r"(^|\s)#.*$", "", raw).rstrip()
+        if line.strip() and not line.strip().startswith("---"):
+            lines.append((len(line) - len(line.lstrip()), line.strip()))
+    anchors: dict = {}
+    pos = [0]
+
+    def block(indent: int):
+        if pos[0] >= len(lines):
+            return None
+        if lines[pos[0]][1].startswith("- "):
+            seq = []
+            while pos[0] < len(lines) and lines[pos[0]][0] == indent and lines[pos[0]][1].startswith("- "):
+                seq.append(_scalar(lines[pos[0]][1][2:]))
+                pos[0] += 1
+            return seq
+        out: dict = {}
+        while pos[0] < len(lines) and lines[pos[0]][0] == indent and not lines[pos[0]][1].startswith("- "):
+            content = lines[pos[0]][1]
+            key, _, rest = content.partition(":")
+            rest = rest.strip()
+            pos[0] += 1
+            anchor = None
+            m = re.match(r"&(\S+)\s*(.*)$", rest)
+            if m:
+                anchor, rest = m.group(1), m.group(2)
+            if rest.startswith("*"):
+                val = anchors.get(rest[1:].strip())
+            elif rest:
+                val = _scalar(rest)
+            elif pos[0] < len(lines) and (lines[pos[0]][0] > indent or (lines[pos[0]][0] == indent and lines[pos[0]][1].startswith("- "))):
+                val = block(lines[pos[0]][0])
+            else:
+                val = None
+            if anchor:
+                anchors[anchor] = val
+            if key == "<<" and isinstance(val, dict):
+                for k, v in val.items():
+                    out.setdefault(k, v)
+            else:
+                out[key] = val
+        return out
+
+    return block(lines[0][0]) if lines else {}
+
+
 def _compose_services(path: str) -> dict:
     """services -> {build: {context, dockerfile} | None, env_file: [..], extends_file: str | None}"""
+    doc = parse_yaml(open(path).read()) or {}
     svcs: dict = {}
-    cur = sect = None
-    in_services = False
-    for raw in open(path).read().splitlines():
-        line = raw.split(" #")[0].rstrip()
-        if not line.strip() or line.lstrip().startswith("#"):
-            continue
-        ind = len(line) - len(line.lstrip())
-        t = line.strip()
-        if ind == 0:
-            in_services = t == "services:"
-            cur = sect = None
-        elif in_services and ind == 2 and t.endswith(":"):
-            cur = svcs.setdefault(t[:-1], {"build": None, "env_file": [], "extends_file": None})
-            sect = None
-        elif cur is not None and ind == 4:
-            k, _, v = t.partition(":")
-            v = v.strip()
-            sect = k
-            if k == "build":
-                cur["build"] = {"context": v or ".", "dockerfile": "Dockerfile"} if v else {"context": ".", "dockerfile": "Dockerfile"}
-            elif k == "env_file" and v:
-                cur["env_file"].append(v)
-        elif cur is not None and ind >= 6:
-            if sect == "build" and ":" in t:
-                k, _, v = t.partition(":")
-                if k in ("context", "dockerfile"):
-                    cur["build"][k] = v.strip()
-            elif sect == "env_file" and t.startswith("- "):
-                cur["env_file"].append(t[2:].strip())
-            elif sect == "extends" and t.startswith("file:"):
-                cur["extends_file"] = t.split(":", 1)[1].strip()
+    for name, svc in (doc.get("services") or {}).items():
+        svc = svc or {}
+        b = svc.get("build")
+        if isinstance(b, str):
+            b = {"context": b}
+        elif isinstance(b, dict):
+            b = dict(b)
+        ef = svc.get("env_file") or []
+        ext = svc.get("extends")
+        svcs[name] = {"build": ({"context": ".", "dockerfile": "Dockerfile", **b} if b is not None else None),
+                      "env_file": [ef] if isinstance(ef, str) else list(ef),
+                      "extends_file": ext.get("file") if isinstance(ext, dict) else None}
     return svcs
 
 

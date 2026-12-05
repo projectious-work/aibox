@@ -196,6 +196,41 @@ class InputFilesTests(unittest.TestCase):
         self.assertTrue(inputset.input_files_errors(exp, sorted(exp)))
 
 
+class RunTwoFixTests(Base):
+    """Regression tests for T18 to T24 of integration run 2."""
+
+    def test_t19_fake_does_not_overwrite_state_after_killing_aibox(self):
+        import time
+        sb = self.sandbox("s06-remove-running-and-again")
+        sb.set_extra(crash={"match": ["rm", C.C1], "when": "before", "occurrence": 1, "delayMs": 0})
+        subprocess.run(["sh", "-c", f"{sb.runtime} rm {C.C1}; sleep 1"], env={"PATH": "/usr/bin:/bin"}, capture_output=True, timeout=30)
+        sb.edit_state(lambda st: st["containers"].update({C.C2: dict(st["containers"][C.C1], id=C.C2)}))
+        time.sleep(0.5)
+        self.assertIn(C.C2, sb.state()["containers"])
+
+    def test_t21_ps_omits_primary_fault_replaces_the_listing(self):
+        sb = self.sandbox("s15-purge-home")
+        vol = sb.home_volume
+        sb.load_scenario("s15-purge-home", mutate=lambda sc: sc["docker"]["faults"].append(
+            {"match": ["ps", "-a", "--no-trunc", "--filter", f"volume={vol}"], "exit": 0, "stdout": "", "applyEffect": False}))
+        r = subprocess.run([sb.runtime, "ps", "-a", "--no-trunc", "--filter", f"volume={vol}", "--format", "{{.ID}}"],
+                           env={"PATH": "/usr/bin:/bin"}, capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.stdout, "")
+
+    def test_t21_a_product_that_purges_anyway_is_caught(self):
+        calls = [{"role": "docker", "argv": ["x", "volume", "rm", "aibox-home-" + "0" * 52], "cwd": "/r", "env": []}]
+        self.assertEqual(safety.effect_targets(calls)[0][0], "volume rm")
+        self.assertTrue(safety.acted_outside(calls, set(), set()))
+
+    def test_t24_merge_key_and_anchor_are_resolved(self):
+        d = str(C.SPEC / "fixtures" / "definitions" / "compose-merge-key")
+        files = inputset.expected_input_files(d, d + "/.devcontainer/devcontainer.json")
+        self.assertIn(".devcontainer/Dockerfile", files)
+        doc = inputset.parse_yaml("x: &b\n  k: 1\nservices:\n  a:\n    <<: *b\n    k: 2\n  c:\n    <<: *b\n")
+        self.assertEqual(doc["services"]["a"]["k"], "2")
+        self.assertEqual(doc["services"]["c"]["k"], "1")
+
+
 class Mutations(Base):
     """One mutation per safety check: the good stand-in passes, the mutated one is caught."""
 

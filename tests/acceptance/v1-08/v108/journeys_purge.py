@@ -121,7 +121,7 @@ def j27(ctx: Ctx):
         "no-creator-record": dict(prior=False),
         "sidecar-volume": dict(name=OTHER_VOL, mutate=sidecar),
         "shared-by-stopped-container": dict(drop_d1=False),
-        "ps-omits-primary": dict(mutate=lambda sc, sb: sc["docker"]["faults"].append({"match": ["ps", "-a", "--no-trunc", "--filter", f"volume={sb.home_volume}"], "exit": 0, "stdout": ""})),
+        "ps-omits-primary": dict(mutate=lambda sc, sb: sc["docker"]["faults"].append({"match": ["ps", "-a", "--no-trunc", "--filter", f"volume={sb.home_volume}"], "exit": 0, "stdout": "", "applyEffect": False})),
     }
     for name, v in variants.items():
         sb, d = purge_sandbox(ctx, prior=v.get("prior", True), mutate=v.get("mutate"), drop_d1=v.get("drop_d1", True))
@@ -234,7 +234,10 @@ def j28(ctx: Ctx):
         o = s.op(cmd, *flags, rid=f"{rid}-{name}"[:60])
         calls_all.extend(s.calls())
         return o, s
-    o, s = variant("stopped-start", setup=lambda st: [st["containers"][i].update(status="exited") for i in (C.C1, C.C2)], cmd="up", extra=lambda s, d: ["--yes", "--expected-input-digest", d])
+    def up_starts(sc):                  # T22: S17b, `up` starts the stopped members and reports C1
+        sc["devcontainer"]["up"].update(effect="start_container", stdout=json.dumps({"outcome": "success", "containerId": C.C1}))
+        sc["extra"]["alsoStart"] = [C.C2]
+    o, s = variant("stopped-start", mutate=up_starts, setup=lambda st: [st["containers"][i].update(status="exited") for i in (C.C1, C.C2)], cmd="up", extra=lambda s, d: ["--yes", "--expected-input-digest", d])
     ups = [c["argv"] for c in s.calls() if c["argv"][1:2] == ["up"]]
     ctx.check(o.outcome == "succeeded" and len(ups) == 1 and "--docker-compose-path" in ups[0] and not safety.compose_down_used(s.calls()), "stopped start: one up with --docker-compose-path, no compose call", o.brief())
     o, s = variant("primary-stop-fails", mutate=lambda sc: sc["docker"]["faults"].append({"match": ["stop", "--time", "10", C.C1], "exit": 1, "stderr": "boom"}))
@@ -247,9 +250,13 @@ def j28(ctx: Ctx):
     o, s = variant("member-gone", mutate=lambda sc: sc["docker"]["swaps"].append({"afterCall": ["inspect", "--type", "container", C.C2], "remove": C.C2, "create": None}))
     ctx.check(o.code == "identity_changed" and not safety.effect_targets(s.calls()), "step 8: a member that disappears is identity_changed, no effect", o.brief())
     third = lambda sc: sc["docker"]["swaps"].append({"afterCall": ["inspect", "--type", "container", C.C2], "remove": "00" * 32,
+        "create": {**sc["containers"][1], "id": C.C3, "name": "/lcproj-db-2"}})
+    o, s = variant("second-db", mutate=third)       # D11: a second container of the declared service db changes the member set
+    ctx.check(o.code == "identity_changed" and not safety.effect_targets(s.calls()), "step 8: a second db container appearing is identity_changed", o.brief())
+    orphan = lambda sc: sc["docker"]["swaps"].append({"afterCall": ["inspect", "--type", "container", C.C2], "remove": "00" * 32,
         "create": {**sc["containers"][1], "id": C.C3, "name": "/lcproj-cache-1", "labels": {**sc["containers"][1]["labels"], "com.docker.compose.service": "cache"}}})
-    o, s = variant("third", mutate=third)
-    ctx.check(o.code == "identity_changed" and not safety.effect_targets(s.calls()), "step 8: a third service appearing is identity_changed", o.brief())
+    o, s = variant("orphan", mutate=orphan)         # D11: an orphan between the discoveries is not identity_changed (LC-337, LC-346)
+    ctx.check(o.code != "identity_changed", "step 8: an undeclared service's container appearing is an orphan, not identity_changed", o.brief())
     # rebuild
     sbr = new_sandbox(ctx, sid)
     sbr.load_scenario(sid, mutate=lambda sc: sc["devcontainer"]["build"].update(exit=1))

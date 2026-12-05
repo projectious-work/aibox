@@ -208,8 +208,8 @@ class Sandbox:
         os.chmod(self.policy_path, mode)
         return self.policy_path
 
-    def grants_doc(self, *grants: dict) -> dict:
-        doc = self.policy_doc()
+    def grants_doc(self, *grants: dict, base: dict | None = None) -> dict:
+        doc = copy.deepcopy(base) if base is not None else self.policy_doc()
         base = {"requester": "agent-1", "projectRoot": self.root, "configPath": self.config,
                 "runtimeContext": "fake", "expiresAt": "2099-01-01T00:00:00Z"}
         doc["grants"] = [{**base, **g} for g in grants]

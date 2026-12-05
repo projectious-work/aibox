@@ -84,3 +84,16 @@ Owner decisions applied as expectations:
 - **D6** The `stop-exit1-gone` row expects `partial`, `child_failed`, stop unknown (`partialMatrix`); unchanged.
 - **D7** J-LC-13 step 4 expects `identity_changed`; J-LC-11 step 2 expects `no_change`; unchanged.
 - **D8** An absent container shows `imageId` and `names` from the proving record; r09 and r26 are compared as the goldens say; unchanged.
+
+## Integration run 2: test fixes T18 to T24 and decisions D10 to D12
+
+| ID | Fix |
+|---|---|
+| T18 / D10 | The digest is checked before the endpoint fingerprint (R-LC-071-digest-order), and the fingerprint is part of the digest (D1 removes only `grants`). J-LC-08 step 4 and J-LC-20 step 1 pass the current digest instead of zeros. J-LC-19 reads the digest after its policy edit, and its MCP grant document keeps the same edit (`grants_doc(..., base=edited)`). |
+| T19 | The fake exits without saving again after it kills aibox, so the harness's insertion of C2 (J-LC-13 step 4) survives. Unit test `test_t19_...`. |
+| T20 | `invalid_request` is the operation; the error code is `invalid_input` (CLI and MCP legs of J-LC-20 step 3). |
+| T21 | The ps-omits-primary fault carries `applyEffect: false`, so the listing really is empty. J-LC-27 step 5 still fails against a product that purges anyway (`volume_not_proven` and no `rm`/`volume rm` are required). Unit tests assert the fault empties the listing and that a `volume rm` is flagged. No other read fault replaces output with exit 0. |
+| T22 | The stopped-start variant (S17b) makes `up` start the container (`effect: start_container`, stdout carries C1) and the fake also starts the sidecar (`alsoStart`). Reading: a Compose `up` starts every member. |
+| T23 / D11 | J-LC-28 step 8 uses a second container of the declared service `db`. An orphan (an undeclared service) that appears between the two discoveries is not `identity_changed` (LC-337, LC-346); a check asserts that. The journey's "third service" wording goes to environment-lifecycle@v2. |
+| T24 | `inputset.parse_yaml` resolves anchors, aliases and `<<` merge keys, so `compose-merge-key` expects the Dockerfile that `app` gets through `<<: *base`. The environment has no YAML module; the parser covers block-style YAML only. |
+| D12 | LC-357 "differs": the `--project` text joined to the working directory with only `.` elements removed is compared with the canonical root. No test change; J-LC-09 step 8 already matches. |
