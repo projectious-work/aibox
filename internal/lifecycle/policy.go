@@ -9,9 +9,9 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/user"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -114,10 +114,25 @@ func DefaultPolicyPath(environ []string) string {
 }
 
 // EffectiveUserName is the login name of the effective user. The binary is
-// static, so the user database is read without cgo.
+// static and imports no os/user (CFG-024), so the name is the first entry of
+// /etc/passwd for the effective user ID; "" where there is none.
 func EffectiveUserName() string {
-	if current, err := user.Current(); err == nil && current.Username != "" {
-		return current.Username
+	return userNameFromPasswd("/etc/passwd", os.Geteuid())
+}
+
+// userNameFromPasswd returns the name of the first entry of a passwd file with
+// the given numeric user ID.
+func userNameFromPasswd(path string, uid int) string {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return ""
+	}
+	want := strconv.Itoa(uid)
+	for _, line := range strings.Split(string(data), "\n") {
+		fields := strings.Split(line, ":")
+		if len(fields) >= 3 && fields[2] == want && fields[0] != "" && !strings.HasPrefix(fields[0], "#") {
+			return fields[0]
+		}
 	}
 	return ""
 }
