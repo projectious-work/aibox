@@ -305,6 +305,28 @@ class VerifyRound1Tests(Base):
         self.assertTrue(all(c["networks"] == ["lcproj_default"] for c in members))
         self.assertEqual({m["Name"] for c in members for m in c["mounts"]}, {"lcproj_aibox-home-lc", "lcproj_dbdata"})
 
+    def test_v2_goldens_obey_the_classification_order_and_the_check_catches_violations(self):
+        for e in C.EXPECTED_DEFS:
+            self.assertEqual(safety.classification_errors(e["status"].get("classification", [])), [], e["name"])
+        self.assertEqual(safety.classification_errors(["host_hook:sensitive", "app/named_volume_mount:ordinary", "db/container_env:sensitive"]), [])
+        self.assertTrue(safety.classification_errors(["db/x:ordinary", "app/x:ordinary"]))
+        self.assertTrue(safety.classification_errors(["app/x:ordinary", "host_hook:sensitive"]))
+        self.assertTrue(safety.classification_errors(["app/x:ordinary", "app/x:ordinary"]))
+        self.assertTrue(safety.classification_errors(["app/named_volume_mount:ordinary", "app/bind_mount:sensitive"]))
+
+    def test_t30_every_offline_journey_of_the_spec_is_registered(self):
+        import re
+        from v108 import framework, journeys_core, journeys_ops, journeys_more, journeys_purge  # noqa: F401
+        text = (C.SPEC / "journeys.md").read_text()
+        want = set()
+        for m in re.finditer(r"^### (J-LC-\d+):.*\n\n\*\*Kind:\*\* ([a-z]+)", text, re.M):
+            if m.group(2) == "offline":
+                want.add(m.group(1))
+        self.assertEqual(len(want), 29)
+        reg = getattr(framework, "JOURNEYS", None) or getattr(framework, "REGISTRY")
+        have = set(reg if not isinstance(reg, dict) else reg.keys())
+        self.assertEqual(sorted(want - have), [])
+
     def test_v2_policy_binding_vector_is_self_consistent(self):
         import hashlib
         v = C.load(C.FIX / "policy" / "binding-digest.vector.json")

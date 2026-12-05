@@ -42,13 +42,8 @@ def new_sandbox(ctx: Ctx, sid: str, **kw) -> Sandbox:
 
 
 def canon_golden(doc):
-    """Goldens of environment-lifecycle@v2 are compared as they are, with one tolerance: the classification entries are
-    compared as a set (their order is asserted by J-LC-24 and J-LC-29)."""
-    data = doc.get("data")
-    if isinstance(data, dict):
-        decl = data.get("declared")
-        if isinstance(decl, dict) and isinstance(decl.get("classification"), list):
-            decl["classification"] = sorted(set(decl["classification"]))
+    """Goldens of environment-lifecycle@v2 are compared exactly as they stand, including the order of
+    `declared.classification` (compose.classification.order). Nothing is dropped or sorted."""
     return doc
 
 
