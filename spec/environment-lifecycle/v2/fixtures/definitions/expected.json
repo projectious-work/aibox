@@ -333,11 +333,9 @@
     "name": "compose-include",
     "source": "fixtures/definitions/compose-include",
     "status": {
-      "classification": [
-        "not_inspected:sensitive"
-      ],
-      "hostHooks": [],
-      "composeBased": true
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
     },
     "build": {
       "flags": [],
@@ -351,11 +349,9 @@
     "name": "compose-extends-outside",
     "source": "fixtures/definitions/compose-extends-outside",
     "status": {
-      "classification": [
-        "not_inspected:sensitive"
-      ],
-      "hostHooks": [],
-      "composeBased": true
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
     },
     "build": {
       "flags": [],
@@ -369,11 +365,9 @@
     "name": "compose-unknown-key",
     "source": "fixtures/definitions/compose-unknown-key",
     "status": {
-      "classification": [
-        "not_inspected:sensitive"
-      ],
-      "hostHooks": [],
-      "composeBased": true
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
     },
     "build": {
       "flags": [],
@@ -387,11 +381,9 @@
     "name": "compose-interpolated-mount",
     "source": "fixtures/definitions/compose-interpolated-mount",
     "status": {
-      "classification": [
-        "not_inspected:sensitive"
-      ],
-      "hostHooks": [],
-      "composeBased": true
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
     },
     "build": {
       "flags": [],
@@ -405,11 +397,9 @@
     "name": "compose-bad-yaml",
     "source": "fixtures/definitions/compose-bad-yaml",
     "status": {
-      "classification": [
-        "not_inspected:sensitive"
-      ],
-      "hostHooks": [],
-      "composeBased": true
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
     },
     "build": {
       "flags": [],
@@ -534,11 +524,9 @@
     "name": "compose-cache-to",
     "source": "fixtures/definitions/compose-cache-to",
     "status": {
-      "classification": [
-        "not_inspected:sensitive"
-      ],
-      "hostHooks": [],
-      "composeBased": true
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
     },
     "build": {
       "flags": [],
@@ -591,11 +579,9 @@
     "name": "compose-name-interpolated",
     "source": "fixtures/definitions/compose-name-interpolated",
     "status": {
-      "classification": [
-        "not_inspected:sensitive"
-      ],
-      "hostHooks": [],
-      "composeBased": true
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
     },
     "build": {
       "flags": [],
@@ -725,11 +711,9 @@
     "name": "compose-volume-unresolved",
     "source": "fixtures/definitions/compose-volume-unresolved",
     "status": {
-      "classification": [
-        "not_inspected:sensitive"
-      ],
-      "hostHooks": [],
-      "composeBased": true
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
     },
     "build": {
       "flags": [],
@@ -743,11 +727,9 @@
     "name": "compose-secret-unresolved",
     "source": "fixtures/definitions/compose-secret-unresolved",
     "status": {
-      "classification": [
-        "not_inspected:sensitive"
-      ],
-      "hostHooks": [],
-      "composeBased": true
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
     },
     "build": {
       "flags": [],
@@ -755,6 +737,122 @@
       "code": "unsupported_definition",
       "exit": 4,
       "childCalls": false
+    }
+  },
+  {
+    "name": "compose-volume-name",
+    "source": "fixtures/definitions/compose-volume-name",
+    "status": {
+      "classification": [
+        "app/named_volume_mount:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-volume-foreign-home",
+    "source": "fixtures/definitions/compose-volume-foreign-home",
+    "status": {
+      "classification": [
+        "app/named_volume_mount:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-secret-stricter",
+    "source": "fixtures/definitions/compose-secret-stricter",
+    "status": {
+      "classification": [
+        "app/bind_mount:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "foreign-home-volume",
+    "source": "fixtures/definitions/foreign-home-volume",
+    "status": {
+      "classification": [
+        "named_volume_mount:ordinary",
+        "named_volume_mount:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
     }
   }
 ]

@@ -15,7 +15,7 @@
       "settings-and-logging@v1": "Settings keys, layers, log schema, redaction and exit codes of settings failures are used unchanged. This version adds commands, events and the N-b decision (LC-205); it adds no settings key.",
       "native-starters@v1": "The pinned Dev Container CLI version, the starters and the examples are used unchanged.",
       "credential-transfer@v2": "The classifier of inspection.credentialDelivery is used unchanged for approval (LC-073 to LC-076). Lifecycle delivers no credential (LC-280). For Compose the same kinds are applied to the services of the Compose files by the mapping of `compose.classification`; `inspect_workspace` and its result are not redefined here, and a sibling spec (harness-state@v1) may extend that result further. The classifier reports `host_hook` for initializeCommand; this version refuses every such entry (LC-075).",
-      "harness-state@v1": "Used for `attach --harness` only: the identities, `binaryPath` values and the alias `openai` of `harnesses` and `identityAliases` (HS-024, HS-070, `binDirRule`); nothing of it is redefined here."
+      "harness-state@v1": "Kept on purpose: harness-state@v2 supersedes it without changing what is used here. Used for `attach --harness` only: the identities, `binaryPath` values and the alias `openai` of `harnesses` and `identityAliases` (HS-024, HS-070, `binDirRule`); nothing of it is redefined here."
     }
   },
   "operations": [
@@ -827,7 +827,7 @@
       "executables.devcontainer and executables.runtime resolve by ResolveExecutable"
     ],
     "digest": "sha256: + hex of the SHA-256 of the file bytes (policyDigest of the record, LC-086)",
-    "bindingDigest": "sha256: + hex of the SHA-256 of the canonical JSON (object members sorted by key at every level, no insignificant white space, UTF-8, no escaping of <, > and &) of the policy document without its top-level grants member; it is the policy digest that enters inputDigest (LC-070). Grants are excluded because a grant is a member of the policy file and names inputDigest (LC-084); every other member, including endpointFingerprint, is covered. operation-core OPC-094 only requires an optional policy digest of ids.digest form, so this choice is within it.",
+    "bindingDigest": "sha256: + hex of the SHA-256 of the RFC 8785 (JCS) serialization, as UTF-8, of the policy document without its top-level grants member: the members of the schema-valid document under the names the schema spells (a policy with invalid UTF-8, a duplicate member name or member names that differ only in case is refused not_authorized as invalid, LC-080), sorted by UTF-16 code units at every level, no white space, strings escaped per RFC 8785 3.2.2.2 (U+2028 and U+007F raw, other C0 controls as lowercase \\u00xx), arrays in document order, absent optional members absent; test vector fixtures/policy/binding-digest.vector.json; it is the policy digest that enters inputDigest (LC-070). Grants are excluded because a grant is a member of the policy file and names inputDigest (LC-084); every other member, including endpointFingerprint, is covered. operation-core OPC-094 only requires an optional policy digest of ids.digest form, so this choice is within it.",
     "operationsMeaning": "the capability list; an operation not in it is refused (LC-081)",
     "grants": "digest-bound and expiring; match rules in approval.mcp"
   },
@@ -894,9 +894,12 @@
       "validate",
       "establish principal",
       "resolve selectors",
-      "check the policy (LC-080, LC-081; an executable that does not resolve is not_authorized, with no call)",
-      "read the definition, compute the input digest from the files and bind the request to it (LC-071: a stale expectedInputDigest is input_changed here, before the first probe call)",
-      "classify the definition and apply the refusals of the definition (LC-074, LC-075, LC-334, lockfile_missing, purge_not_supported): decided from files alone, with no child call, no record, evidence [] and the inputDigest (EL-5)",
+      "check the policy (LC-080, LC-081)",
+      "read the definition; a refusal of the analysis of the Compose files (for example name: ${X}) ends here and carries the digest of the input set known so far",
+      "resolve the executables of the policy (one that does not resolve is not_authorized, with no call)",
+      "compute the input digest from the files (EL-5)",
+      "apply the refusals of the definition (LC-074, LC-075, LC-334, lockfile_missing, purge_not_supported): decided from files alone, with no child call, no record, evidence [] and the inputDigest; they come before the stale-digest check (EL-5)",
+      "bind the request to the input digest (LC-071: a stale expectedInputDigest is input_changed here, before the first probe call)",
       "replay lookup for a request that names no container (build_environment and start_environment): where a terminal record has the same requestId and requestFingerprint and the digest equals the record's, return the saved result with replayed_result, with no child call, no lock and before the approval step (EL-6; LC-107)",
       "probe the runtime and discover the environment",
       "authorize (CLI invocation or confirmation, or MCP grant; a refusal here leaves no record)",
@@ -2360,7 +2363,7 @@
           "class": "sensitive, warn only"
         },
         {
-          "key": "named volume source (not a path) whose merged top-level definition has external: true, driver_opts, or a driver other than local",
+          "key": "named volume source (not a path) whose merged top-level definition has external: true, a name: member, driver_opts, or a driver other than local; or whose name has the shape of another environment's home volume",
           "kind": "named_volume_mount",
           "class": "sensitive"
         },
@@ -2381,10 +2384,13 @@
         }
       ],
       "topLevel": {
-        "merge": "The top-level volumes, secrets and configs of every Compose file of the input set and of every file named by extends.file are merged by name, in the order of compose.inputSet, before any service is classified. A service is classified through the merged definition, never through the file that declares the service alone (EL-8; v1 looked only at the declaring file).",
-        "stricter": "Where several files define the same name, the stricter definition wins, not the later one: the definition that classifies sensitive over one that classifies ordinary (an empty definition is ordinary).",
+        "merge": "The top-level volumes, secrets and configs of every Compose file named by dockerComposeFile, and of the extends.file of the service that declares the reference (not of an unrelated extended file), are merged by name, in the order of compose.inputSet, before any service is classified. A service is classified through the merged definition, never through the file that declares the service alone (EL-8; v1 looked only at the declaring file).",
+        "stricter": "Where several files define the same name, the stricter definition wins, not the later one. Order: a definition that needs approval (named_volume_mount, bind_mount or container_env sensitive) over one that only warns (not_inspected) over an ordinary one (an empty definition is ordinary); for secrets and configs a definition with file wins over one with environment, which wins over any other definition (content, external).",
         "unresolved": "A named volume source, a secrets entry or a configs entry of a service whose name no file of the merged set defines is refused unsupported_definition (file, service and key named, never a value); it is never not_inspected and never ordinary.",
-        "external": "A volume with external: true is named_volume_mount:sensitive in every case: it may be the home volume of another environment, which this version never mounts without approval. A name: override on a volume is not evaluated in this version (deferred, see CHANGES.md)."
+        "external": "A volume with external: true is named_volume_mount:sensitive in every case: it may be the home volume of another environment, which this version never mounts without approval.",
+        "name": "A Compose volume with a name: member (any value) is named_volume_mount:sensitive in the same way as external: true; the name need not be evaluated, because it can select another environment's volume.",
+        "foreignHome": "A volume source (a native mounts entry of type volume, a Compose named volume key, or the name: of a Compose volume) that has the shape of a computed home volume, ^aibox-home-[0-9a-v]{52}$, and is not the home volume that LC-312 (f) computes for this environment, is named_volume_mount:sensitive. A key such as aibox-home-lc, which Compose scopes to the project, is not that shape. This raises a class that credential-transfer@v2 reports as ordinary; J-LC-04 step 8 compares kinds and classes except for such entries.",
+        "driverBind": "A named volume whose driver_opts bind a host path, also of /, is named_volume_mount:sensitive and needs approval, while a native bind of / is broad_bind_mount and refused even with --yes. This is deliberate: the definition of the volume names no mount type that the classifier of credential-transfer@v2 can refuse, and refusing it would make the stricter-wins merge depend on a driver option (EL-8; F-N2 of review round 1)."
       },
       "order": "data.declared.classification and the status strings are ordered by service name (entries with no service, which come from devcontainer.json, first), then kind, then target; entries that tie keep document order; the strings list each distinct <service>/<kind>:<class> once.",
       "refusal": "as inputSet.approvalKinds: runtime_socket_mount, privileged, host_namespace and broad_bind_mount of any service are refused even with --yes; every other sensitive entry needs confirmation or grant",
