@@ -1,0 +1,192 @@
+{
+  "id": "s10-rebuild-preflight-failure",
+  "journeys": [
+    "J-LC-21"
+  ],
+  "description": "The preflight build fails; the old container stays.",
+  "engine": {
+    "id": "FAKE:ENGN:0001",
+    "endpoint": "unix:///var/run/docker.sock",
+    "kind": "docker",
+    "fingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+  },
+  "containers": [
+    {
+      "id": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "name": "/lc-minimal",
+      "status": "running",
+      "labels": {
+        "devcontainer.local_folder": "<ROOT>",
+        "devcontainer.config_file": "<CONFIG>"
+      },
+      "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "aibox-home-0a1b2c3d",
+          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Destination": "/home/aibox"
+        }
+      ],
+      "networks": [
+        "bridge"
+      ],
+      "createdAt": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "images": [
+    {
+      "id": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "names": [
+        "vsc-lc-minimal-0a1b2c:latest"
+      ],
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  ],
+  "devcontainer": {
+    "version": "0.89.0",
+    "build": {
+      "exit": 1,
+      "stdout": "{\"outcome\":\"error\",\"message\":\"An error occurred building the container.\",\"description\":\"An error occurred building the container.\"}",
+      "stderr": "preflight failed",
+      "effect": "none",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    },
+    "up": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "effect": "none",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    },
+    "exec": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "effect": "none",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    }
+  },
+  "docker": {
+    "faults": [],
+    "swaps": []
+  },
+  "steps": [
+    {
+      "name": "rebuild",
+      "invoke": {
+        "kind": "cli",
+        "argv": [
+          "rebuild",
+          "--resource-id",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+          "--expected-input-digest",
+          "<DIGEST>",
+          "--yes",
+          "--project",
+          "<ROOT>",
+          "--runtime-context",
+          "fake",
+          "--policy",
+          "<POLICY>",
+          "--format",
+          "json",
+          "--log-format",
+          "jsonl",
+          "--request-id",
+          "lc-s10-1"
+        ]
+      },
+      "policy": "operator-policy.valid",
+      "expectCalls": [
+        [
+          "<DEVCONTAINER>",
+          "--version"
+        ],
+        [
+          "<RUNTIME>",
+          "context",
+          "inspect",
+          "--format",
+          "{{.Endpoints.docker.Host}}"
+        ],
+        [
+          "<RUNTIME>",
+          "info",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+        ],
+        [
+          "<RUNTIME>",
+          "image",
+          "ls",
+          "--no-trunc",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<DEVCONTAINER>",
+          "build",
+          "--workspace-folder",
+          "<ROOT>",
+          "--config",
+          "<CONFIG>",
+          "--docker-path",
+          "<RUNTIME>",
+          "--frozen-lockfile"
+        ]
+      ],
+      "expect": {
+        "outcome": "failed",
+        "errorCode": "child_failed",
+        "exit": 5,
+        "result": "results/r24-rebuild-preflight-failed.json",
+        "warnings": []
+      }
+    }
+  ]
+}

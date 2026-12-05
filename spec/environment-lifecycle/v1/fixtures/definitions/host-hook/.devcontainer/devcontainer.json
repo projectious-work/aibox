@@ -1,0 +1,10 @@
+// Host hook: host_hook_not_approved without approval.
+// Synthetic fixture of environment-lifecycle@v1. Never open it with a container tool.
+{
+  "name": "lc-fixture",
+  "image": "debian:trixie-slim",
+  "initializeCommand": [
+    "touch",
+    "host-hook-ran"
+  ]
+}

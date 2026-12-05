@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "remove_environment",
+  "requestId": "lc-s12-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "succeeded",
+  "changedResources": [
+    "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  ],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s12-1"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "data": {
+    "resources": [
+      {
+        "kind": "container",
+        "id": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+        "role": "primary",
+        "state": "absent",
+        "owned": true,
+        "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "names": [
+          "/lc-minimal"
+        ]
+      }
+    ],
+    "retainedData": [
+      "bind:/ROOT",
+      "image:sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "network:custom-net",
+      "volume:aibox-home-0a1b2c3d",
+      "volume:f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2f3b2"
+    ],
+    "previousState": "stopped"
+  }
+}

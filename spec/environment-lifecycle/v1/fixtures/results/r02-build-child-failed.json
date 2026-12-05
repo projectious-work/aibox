@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "build_environment",
+  "requestId": "lc-s02-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "failed",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s02-1"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "child_failed",
+    "category": "child_failure",
+    "message": "devcontainer build exited with status 1; see operation record lc-s02-1 and the events of this request.",
+    "retryable": false,
+    "nextAction": "inspect_operation"
+  }
+}

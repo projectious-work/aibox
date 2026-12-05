@@ -1,0 +1,435 @@
+[
+  {
+    "name": "relative-allowed-root",
+    "rule": "schema",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "principal": "operator",
+      "allowedRoots": [
+        "tmp"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": []
+    }
+  },
+  {
+    "name": "unknown-member",
+    "rule": "schema",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "principal": "operator",
+      "allowedRoots": [
+        "/tmp"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": [],
+      "callerSupplied": true
+    }
+  },
+  {
+    "name": "missing-runtime-executable",
+    "rule": "schema",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "principal": "operator",
+      "allowedRoots": [
+        "/tmp"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": []
+    }
+  },
+  {
+    "name": "grant-without-expiry",
+    "rule": "schema",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "principal": "operator",
+      "allowedRoots": [
+        "/tmp"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": [
+        {
+          "id": "g",
+          "requester": "agent-1",
+          "projectRoot": "/tmp/lc/P",
+          "configPath": "/tmp/lc/P/.devcontainer/devcontainer.json",
+          "operation": "build_environment",
+          "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "runtimeContext": "fake"
+        }
+      ]
+    }
+  },
+  {
+    "name": "podman-kind-accepted-by-schema",
+    "rule": "semantic",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "principal": "operator",
+      "allowedRoots": [
+        "/tmp"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "podman",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": []
+    },
+    "expect": "dependency_incompatible"
+  },
+  {
+    "name": "principal-of-another-user",
+    "rule": "semantic",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "principal": "someone-else",
+      "allowedRoots": [
+        "/tmp"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": []
+    },
+    "expect": "not_authorized"
+  },
+  {
+    "name": "group-writable-file",
+    "rule": "file",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "principal": "operator",
+      "allowedRoots": [
+        "/tmp"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": []
+    },
+    "fileMode": "0664",
+    "expect": "not_authorized"
+  },
+  {
+    "name": "owned-by-another-user",
+    "rule": "file",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "principal": "operator",
+      "allowedRoots": [
+        "/tmp"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": []
+    },
+    "fileOwner": "other",
+    "expect": "not_authorized"
+  },
+  {
+    "name": "inside-the-project",
+    "rule": "file",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "principal": "operator",
+      "allowedRoots": [
+        "/tmp"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": []
+    },
+    "filePlacement": "project",
+    "expect": "not_authorized"
+  },
+  {
+    "name": "executable-inside-the-project",
+    "rule": "file",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "principal": "operator",
+      "allowedRoots": [
+        "/tmp"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": []
+    },
+    "executablePlacement": "project",
+    "expect": "not_authorized"
+  },
+  {
+    "name": "root-outside-allowed-roots",
+    "rule": "semantic",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "principal": "operator",
+      "allowedRoots": [
+        "/srv/elsewhere"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": []
+    },
+    "expect": "not_authorized"
+  },
+  {
+    "name": "operation-not-listed",
+    "rule": "semantic",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "principal": "operator",
+      "allowedRoots": [
+        "/tmp"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "inspect_environment"
+      ],
+      "grants": []
+    },
+    "expect": "not_authorized"
+  },
+  {
+    "name": "unknown-runtime-context",
+    "rule": "semantic",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "principal": "operator",
+      "allowedRoots": [
+        "/tmp"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "other",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": []
+    },
+    "expect": "not_authorized"
+  }
+]

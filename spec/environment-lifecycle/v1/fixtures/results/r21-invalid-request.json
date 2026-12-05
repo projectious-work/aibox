@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "invalid_request",
+  "requestId": "lc-invalid-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "failed",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "error": {
+    "code": "invalid_input",
+    "category": "invalid_input",
+    "message": "The request could not be parsed.",
+    "retryable": false,
+    "nextAction": "edit_configuration"
+  }
+}

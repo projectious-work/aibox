@@ -1,0 +1,412 @@
+{
+  "description": "Inventory of the fixtures of environment-lifecycle@v1; validated by scripts/spec/validate-contracts.py.",
+  "files": [
+    "fixtures/definitions/broad-bind/.devcontainer/devcontainer.json",
+    "fixtures/definitions/compose/.devcontainer/devcontainer.json",
+    "fixtures/definitions/credential-file-bind/.devcontainer/devcontainer.json",
+    "fixtures/definitions/expected.json",
+    "fixtures/definitions/features-nolock/.devcontainer/devcontainer.json",
+    "fixtures/definitions/host-hook/.devcontainer/devcontainer.json",
+    "fixtures/definitions/host-namespace/.devcontainer/devcontainer.json",
+    "fixtures/definitions/privileged/.devcontainer/devcontainer.json",
+    "fixtures/definitions/runtime-socket/.devcontainer/devcontainer.json",
+    "fixtures/definitions/slow-build/.devcontainer/devcontainer.json",
+    "fixtures/definitions/slow-post-create/.devcontainer/devcontainer.json",
+    "fixtures/evidence/host-evidence.example.json",
+    "fixtures/evidence/invalid/host-evidence.canary-found.json",
+    "fixtures/evidence/invalid/host-evidence.leftover.json",
+    "fixtures/evidence/invalid/host-evidence.prune-called.json",
+    "fixtures/evidence/invalid/host-evidence.wrong-arch.json",
+    "fixtures/policy/invalid.json",
+    "fixtures/policy/operator-policy.grants.json",
+    "fixtures/policy/operator-policy.valid.json",
+    "fixtures/records/record.executing-stale.json",
+    "fixtures/records/record.partial-reconciled.json",
+    "fixtures/records/record.remove-succeeded.json",
+    "fixtures/records/record.validated-only.json",
+    "fixtures/results/invalid/i01-code-wrong-category.json",
+    "fixtures/results/invalid/i02-partial-without-effects.json",
+    "fixtures/results/invalid/i03-rebuild-required-without-rebuild.json",
+    "fixtures/results/invalid/i04-container-id-not-64-hex.json",
+    "fixtures/results/invalid/i05-image-owned-true.json",
+    "fixtures/results/invalid/i06-build-without-image.json",
+    "fixtures/results/invalid/i07-timed-out-next-action.json",
+    "fixtures/results/invalid/i08-unknown-code.json",
+    "fixtures/results/invalid/i09-operation-not-lifecycle.json",
+    "fixtures/results/invalid/i10-partial-cancel-next-action.json",
+    "fixtures/results/r01-build-succeeded.json",
+    "fixtures/results/r02-build-child-failed.json",
+    "fixtures/results/r03-up-succeeded.json",
+    "fixtures/results/r04-up-no-change.json",
+    "fixtures/results/r05-up-rebuild-required.json",
+    "fixtures/results/r06-stop-succeeded.json",
+    "fixtures/results/r07-stop-no-change.json",
+    "fixtures/results/r08-remove-succeeded.json",
+    "fixtures/results/r09-remove-no-change.json",
+    "fixtures/results/r10-stop-identity-changed.json",
+    "fixtures/results/r11-up-ambiguous.json",
+    "fixtures/results/r12-up-partial-postcondition.json",
+    "fixtures/results/r13-cancel-partial.json",
+    "fixtures/results/r14-cancelled.json",
+    "fixtures/results/r15-timed-out.json",
+    "fixtures/results/r16-busy.json",
+    "fixtures/results/r17-rebuild-succeeded.json",
+    "fixtures/results/r18-status-running.json",
+    "fixtures/results/r19-operation-status-stale.json",
+    "fixtures/results/r20-refused-not-authorized.json",
+    "fixtures/results/r21-invalid-request.json",
+    "fixtures/results/r22-remove-partial-stale-recon.json",
+    "fixtures/results/r23-remove-retained.json",
+    "fixtures/results/r24-rebuild-preflight-failed.json",
+    "fixtures/scenarios/s01-build-success.json",
+    "fixtures/scenarios/s02-build-child-failure.json",
+    "fixtures/scenarios/s03-up-create.json",
+    "fixtures/scenarios/s04-up-running-no-change.json",
+    "fixtures/scenarios/s05-stop-running-and-again.json",
+    "fixtures/scenarios/s06-remove-running-and-again.json",
+    "fixtures/scenarios/s07-identity-swap.json",
+    "fixtures/scenarios/s08-ambiguous-and-decoys.json",
+    "fixtures/scenarios/s09-up-exit0-no-container.json",
+    "fixtures/scenarios/s10-rebuild-preflight-failure.json",
+    "fixtures/scenarios/s11-cancel-during-up.json",
+    "fixtures/scenarios/s12-retained-data.json",
+    "fixtures/scenarios/s13-cancel-before-effect.json",
+    "fixtures/scenarios/s14-timeout-before-effect.json"
+  ],
+  "valid": {
+    "results": [
+      "fixtures/results/r01-build-succeeded.json",
+      "fixtures/results/r02-build-child-failed.json",
+      "fixtures/results/r03-up-succeeded.json",
+      "fixtures/results/r04-up-no-change.json",
+      "fixtures/results/r05-up-rebuild-required.json",
+      "fixtures/results/r06-stop-succeeded.json",
+      "fixtures/results/r07-stop-no-change.json",
+      "fixtures/results/r08-remove-succeeded.json",
+      "fixtures/results/r09-remove-no-change.json",
+      "fixtures/results/r10-stop-identity-changed.json",
+      "fixtures/results/r11-up-ambiguous.json",
+      "fixtures/results/r12-up-partial-postcondition.json",
+      "fixtures/results/r13-cancel-partial.json",
+      "fixtures/results/r14-cancelled.json",
+      "fixtures/results/r15-timed-out.json",
+      "fixtures/results/r16-busy.json",
+      "fixtures/results/r17-rebuild-succeeded.json",
+      "fixtures/results/r18-status-running.json",
+      "fixtures/results/r19-operation-status-stale.json",
+      "fixtures/results/r20-refused-not-authorized.json",
+      "fixtures/results/r21-invalid-request.json",
+      "fixtures/results/r22-remove-partial-stale-recon.json",
+      "fixtures/results/r23-remove-retained.json",
+      "fixtures/results/r24-rebuild-preflight-failed.json"
+    ],
+    "invalidResults": [
+      "fixtures/results/invalid/i01-code-wrong-category.json",
+      "fixtures/results/invalid/i02-partial-without-effects.json",
+      "fixtures/results/invalid/i03-rebuild-required-without-rebuild.json",
+      "fixtures/results/invalid/i04-container-id-not-64-hex.json",
+      "fixtures/results/invalid/i05-image-owned-true.json",
+      "fixtures/results/invalid/i06-build-without-image.json",
+      "fixtures/results/invalid/i07-timed-out-next-action.json",
+      "fixtures/results/invalid/i08-unknown-code.json",
+      "fixtures/results/invalid/i09-operation-not-lifecycle.json",
+      "fixtures/results/invalid/i10-partial-cancel-next-action.json"
+    ],
+    "scenarios": [
+      "fixtures/scenarios/s01-build-success.json",
+      "fixtures/scenarios/s02-build-child-failure.json",
+      "fixtures/scenarios/s03-up-create.json",
+      "fixtures/scenarios/s04-up-running-no-change.json",
+      "fixtures/scenarios/s05-stop-running-and-again.json",
+      "fixtures/scenarios/s06-remove-running-and-again.json",
+      "fixtures/scenarios/s07-identity-swap.json",
+      "fixtures/scenarios/s08-ambiguous-and-decoys.json",
+      "fixtures/scenarios/s09-up-exit0-no-container.json",
+      "fixtures/scenarios/s10-rebuild-preflight-failure.json",
+      "fixtures/scenarios/s11-cancel-during-up.json",
+      "fixtures/scenarios/s12-retained-data.json",
+      "fixtures/scenarios/s13-cancel-before-effect.json",
+      "fixtures/scenarios/s14-timeout-before-effect.json"
+    ],
+    "records": [
+      "fixtures/records/record.executing-stale.json",
+      "fixtures/records/record.partial-reconciled.json",
+      "fixtures/records/record.remove-succeeded.json",
+      "fixtures/records/record.validated-only.json"
+    ],
+    "evidence": [
+      "fixtures/evidence/host-evidence.example.json"
+    ],
+    "invalidEvidence": [
+      "fixtures/evidence/invalid/host-evidence.canary-found.json",
+      "fixtures/evidence/invalid/host-evidence.leftover.json",
+      "fixtures/evidence/invalid/host-evidence.prune-called.json",
+      "fixtures/evidence/invalid/host-evidence.wrong-arch.json"
+    ]
+  },
+  "crashPoints": [
+    "before_record",
+    "after_validated",
+    "after_authorized",
+    "after_stop_writeahead",
+    "after_stop_effect_before_confirm",
+    "after_stop_confirmed",
+    "after_rm_writeahead",
+    "after_rm_effect_before_confirm",
+    "after_rm_confirmed_before_terminal"
+  ],
+  "partialMatrix": [
+    {
+      "id": "up-exit0-no-container",
+      "scenario": "s09-up-exit0-no-container",
+      "change": "none",
+      "outcome": "partial",
+      "code": "postcondition_failed",
+      "completed": [],
+      "unknown": [
+        "container:unresolved up"
+      ]
+    },
+    {
+      "id": "up-exit1-container-created",
+      "scenario": "s03-up-create",
+      "change": "devcontainer.up: exit 1, effect create_container",
+      "outcome": "partial",
+      "code": "child_failed",
+      "completed": [
+        "container:<C1> up"
+      ],
+      "unknown": []
+    },
+    {
+      "id": "up-exit1-no-container",
+      "scenario": "s03-up-create",
+      "change": "devcontainer.up: exit 1, effect none",
+      "outcome": "failed",
+      "code": "child_failed",
+      "completed": [],
+      "unknown": []
+    },
+    {
+      "id": "up-containerid-differs",
+      "scenario": "s03-up-create",
+      "change": "the JSON containerId is C3, discovery finds C1",
+      "outcome": "partial",
+      "code": "postcondition_failed",
+      "completed": [
+        "container:<C1> up"
+      ],
+      "unknown": []
+    },
+    {
+      "id": "up-two-candidates",
+      "scenario": "s03-up-create",
+      "change": "after up, a second container carries the labels",
+      "outcome": "partial",
+      "code": "postcondition_failed",
+      "completed": [],
+      "unknown": [
+        "container:unresolved up"
+      ]
+    },
+    {
+      "id": "stop-exit0-still-running",
+      "scenario": "s05-stop-running-and-again",
+      "change": "docker.faults: stop exit 0, applyEffect false",
+      "outcome": "partial",
+      "code": "postcondition_failed",
+      "completed": [],
+      "unknown": [
+        "container:<C1> stop"
+      ]
+    },
+    {
+      "id": "stop-exit1-running",
+      "scenario": "s05-stop-running-and-again",
+      "change": "docker.faults: stop exit 1, applyEffect false",
+      "outcome": "failed",
+      "code": "child_failed",
+      "completed": [],
+      "unknown": []
+    },
+    {
+      "id": "stop-exit1-gone",
+      "scenario": "s05-stop-running-and-again",
+      "change": "docker.faults: stop exit 1 and the container disappears",
+      "outcome": "partial",
+      "code": "child_failed",
+      "completed": [],
+      "unknown": [
+        "container:<C1> stop"
+      ]
+    },
+    {
+      "id": "rm-exit0-present",
+      "scenario": "s06-remove-running-and-again",
+      "change": "docker.faults: rm exit 0, applyEffect false",
+      "outcome": "partial",
+      "code": "postcondition_failed",
+      "completed": [
+        "container:<C1> stop"
+      ],
+      "unknown": [
+        "container:<C1> remove"
+      ]
+    },
+    {
+      "id": "rm-exit1-intact",
+      "scenario": "s06-remove-running-and-again",
+      "change": "docker.faults: rm exit 1, applyEffect false",
+      "outcome": "failed",
+      "code": "child_failed",
+      "completed": [],
+      "unknown": []
+    },
+    {
+      "id": "build-no-imagename",
+      "scenario": "s01-build-success",
+      "change": "devcontainer.build prints {\"outcome\":\"success\"} without imageName",
+      "outcome": "partial",
+      "code": "postcondition_failed",
+      "completed": [],
+      "unknown": [
+        "image:unresolved build"
+      ]
+    },
+    {
+      "id": "build-image-inspect-fails",
+      "scenario": "s01-build-success",
+      "change": "docker.faults: image inspect exit 1",
+      "outcome": "partial",
+      "code": "postcondition_failed",
+      "completed": [],
+      "unknown": [
+        "image:unresolved build"
+      ]
+    },
+    {
+      "id": "record-save-fails-after-effect",
+      "scenario": "s05-stop-running-and-again",
+      "change": "the operations directory becomes read-only after the stop",
+      "outcome": "partial",
+      "code": "operation_record_unavailable",
+      "completed": [],
+      "unknown": [
+        "container:<C1> stop"
+      ]
+    }
+  ],
+  "requiredSinkMatrix": [
+    {
+      "level": "off",
+      "required": true,
+      "file": "none",
+      "outcome": "refused",
+      "code": "operation_record_unavailable",
+      "childCalls": false
+    },
+    {
+      "level": "off",
+      "required": true,
+      "file": "writable",
+      "outcome": "refused",
+      "code": "operation_record_unavailable",
+      "childCalls": false
+    },
+    {
+      "level": "off",
+      "required": false,
+      "file": "none",
+      "outcome": "succeeded",
+      "code": null,
+      "childCalls": true,
+      "stderrEmpty": true,
+      "recordWritten": true
+    },
+    {
+      "level": "info",
+      "required": true,
+      "file": "writable",
+      "outcome": "succeeded",
+      "code": null,
+      "childCalls": true
+    },
+    {
+      "level": "info",
+      "required": true,
+      "file": "unwritable-directory",
+      "outcome": "refused",
+      "code": "operation_record_unavailable",
+      "childCalls": false
+    },
+    {
+      "level": "info",
+      "required": true,
+      "file": "none",
+      "outcome": "refused",
+      "code": "operation_record_unavailable",
+      "childCalls": false
+    },
+    {
+      "level": "error",
+      "required": true,
+      "file": "writable",
+      "outcome": "succeeded",
+      "code": null,
+      "childCalls": true
+    },
+    {
+      "level": "info",
+      "required": false,
+      "file": "unwritable-directory",
+      "outcome": "succeeded",
+      "code": null,
+      "childCalls": true,
+      "warnings": [
+        "log_sink_degraded"
+      ]
+    }
+  ],
+  "errorCodeScenarios": {
+    "invalid_input": "J-LC-06 step 3",
+    "input_changed": "J-LC-04 step 4",
+    "request_id_reused": "J-LC-12 step 4",
+    "unsupported_state": "J-LC-06 step 6",
+    "lockfile_missing": "J-LC-04 step 1",
+    "ambiguous_environment": "J-LC-08 step 1",
+    "unknown_operation": "J-LC-24 step 4",
+    "not_authorized": "J-LC-09 step 1",
+    "approval_expired": "J-LC-10 step 5",
+    "identity_changed": "J-LC-06 step 4",
+    "host_hook_not_approved": "J-LC-04 step 1",
+    "sensitive_request_refused": "J-LC-04 step 1",
+    "dependency_missing": "J-LC-22 step 1",
+    "dependency_incompatible": "J-LC-22 step 1",
+    "unsupported_definition": "J-LC-04 step 1",
+    "remote_runtime_unsupported": "J-LC-22 step 2",
+    "busy": "J-LC-11 step 1",
+    "child_failed": "J-LC-03 step 4",
+    "postcondition_failed": "J-LC-16 step 1",
+    "operation_record_unavailable": "J-LC-12 step 5",
+    "recovery_required": "J-LC-13 step 5",
+    "operation_timeout": "J-LC-15 step 1",
+    "operation_cancelled": "J-LC-14 step 1"
+  },
+  "normalization": {
+    "root": "/ROOT",
+    "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "observedAt": "2026-01-01T00:00:00Z",
+    "note": "The fixtures hold normalized values; a test replaces the actual canonical root, actual input digests and observedAt before it compares."
+  },
+  "ids": {
+    "C1": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+    "C2": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2",
+    "C3": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "D1": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+    "D2": "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2",
+    "I1": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+    "I2": "sha256:e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2",
+    "engineId": "FAKE:ENGN:0001",
+    "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+  }
+}

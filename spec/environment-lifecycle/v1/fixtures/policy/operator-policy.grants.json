@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "aibox.operator-policy/v1",
+  "principal": "operator",
+  "allowedRoots": [
+    "/tmp"
+  ],
+  "executables": {
+    "devcontainer": "/opt/lc-fakes/devcontainer",
+    "runtime": "/opt/lc-fakes/docker"
+  },
+  "runtimeContexts": [
+    {
+      "name": "fake",
+      "kind": "docker",
+      "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+    }
+  ],
+  "operations": [
+    "build_environment",
+    "start_environment",
+    "stop_environment",
+    "remove_environment",
+    "rebuild_environment",
+    "inspect_environment",
+    "inspect_operation"
+  ],
+  "grants": [
+    {
+      "id": "g-build",
+      "requester": "agent-1",
+      "projectRoot": "/tmp/lc/P",
+      "configPath": "/tmp/lc/P/.devcontainer/devcontainer.json",
+      "operation": "build_environment",
+      "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "runtimeContext": "fake",
+      "expiresAt": "2099-01-01T00:00:00Z"
+    },
+    {
+      "id": "g-up",
+      "requester": "agent-1",
+      "projectRoot": "/tmp/lc/P",
+      "configPath": "/tmp/lc/P/.devcontainer/devcontainer.json",
+      "operation": "start_environment",
+      "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "runtimeContext": "fake",
+      "expiresAt": "2099-01-01T00:00:00Z",
+      "allowHostHooks": true
+    },
+    {
+      "id": "g-stop",
+      "requester": "agent-1",
+      "projectRoot": "/tmp/lc/P",
+      "configPath": "/tmp/lc/P/.devcontainer/devcontainer.json",
+      "operation": "stop_environment",
+      "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "runtimeContext": "fake",
+      "expiresAt": "2099-01-01T00:00:00Z",
+      "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    },
+    {
+      "id": "g-remove",
+      "requester": "agent-1",
+      "projectRoot": "/tmp/lc/P",
+      "configPath": "/tmp/lc/P/.devcontainer/devcontainer.json",
+      "operation": "remove_environment",
+      "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "runtimeContext": "fake",
+      "expiresAt": "2099-01-01T00:00:00Z",
+      "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    },
+    {
+      "id": "g-expired",
+      "requester": "agent-1",
+      "projectRoot": "/tmp/lc/P",
+      "configPath": "/tmp/lc/P/.devcontainer/devcontainer.json",
+      "operation": "build_environment",
+      "inputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "runtimeContext": "fake",
+      "expiresAt": "2020-01-01T00:00:00Z"
+    }
+  ]
+}

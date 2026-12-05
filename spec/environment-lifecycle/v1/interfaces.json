@@ -1,0 +1,1987 @@
+{
+  "catalogVersion": "environment-lifecycle@v1",
+  "status": "draft",
+  "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and fixtures; overview.md is not normative; the chapters cited in requirements.md are provenance only. A divergence is a defect fixed in environment-lifecycle@v2.",
+  "baseline": {
+    "frozen": [
+      "operation-core@v1",
+      "settings-and-logging@v1",
+      "native-starters@v1",
+      "credential-transfer@v2"
+    ],
+    "relation": {
+      "operation-core@v1": "This version supplies the lifecycle operations whose request and policy shapes operation-core@v1 froze (OPC-030, OPC-040), uses its record store, lock, process runner, executable resolver and input manifest, and for the seven operations of `operations` its result schema is replaced by schemas/operation-result.schema.json (same envelope, narrower operation, closed codes, closed payloads). OPC-085 and OPC-125 are superseded for the operator context only.",
+      "settings-and-logging@v1": "Settings keys, layers, log schema, redaction and exit codes of settings failures are used unchanged. This version adds commands, events and the N-b decision (LC-205); it adds no settings key.",
+      "native-starters@v1": "The pinned Dev Container CLI version, the starters and the examples are used unchanged.",
+      "credential-transfer@v2": "The classifier of inspection.credentialDelivery is used unchanged for approval (LC-073 to LC-076). Lifecycle delivers no credential (LC-280)."
+    }
+  },
+  "operations": [
+    {
+      "operation": "build_environment",
+      "cli": "build",
+      "class": "mutating",
+      "kind": "delegated",
+      "effect": "image"
+    },
+    {
+      "operation": "start_environment",
+      "cli": "up",
+      "class": "mutating",
+      "kind": "delegated",
+      "effect": "container create or start"
+    },
+    {
+      "operation": "stop_environment",
+      "cli": "stop",
+      "class": "mutating",
+      "kind": "native",
+      "effect": "container stop"
+    },
+    {
+      "operation": "remove_environment",
+      "cli": "remove",
+      "class": "mutating, destructive",
+      "kind": "native",
+      "effect": "container stop (if running) and remove"
+    },
+    {
+      "operation": "rebuild_environment",
+      "cli": "rebuild",
+      "class": "mutating, destructive",
+      "kind": "composite",
+      "effect": "build, container remove, container create"
+    },
+    {
+      "operation": "inspect_environment",
+      "cli": "status",
+      "class": "read",
+      "kind": "native read",
+      "effect": "none"
+    },
+    {
+      "operation": "inspect_operation",
+      "cli": "operation status",
+      "class": "read",
+      "kind": "record read",
+      "effect": "none"
+    },
+    {
+      "operation": null,
+      "cli": "attach",
+      "class": "interactive",
+      "kind": "delegated",
+      "effect": "a process in the container; no MCP tool, no envelope"
+    }
+  ],
+  "cli": {
+    "style": "flat verbs after `aibox` (Git-style subcommands, a variant of the Unix utility style) as chapter 10 of the v1 description fixes; the style ADR belongs to V1-09",
+    "commonFlags": [
+      {
+        "flag": "--format",
+        "key": "output.format",
+        "values": [
+          "human",
+          "json",
+          "yaml"
+        ]
+      },
+      {
+        "flag": "--color",
+        "key": "output.color"
+      },
+      {
+        "flag": "--log-level",
+        "key": "logging.level"
+      },
+      {
+        "flag": "--log-format",
+        "key": "logging.format"
+      },
+      {
+        "flag": "--log-file",
+        "key": "logging.file"
+      },
+      {
+        "flag": "--timeout",
+        "key": "execution.timeoutSeconds"
+      },
+      {
+        "flag": "--settings-file",
+        "key": null,
+        "selector": true
+      },
+      {
+        "flag": "--env-file",
+        "key": null,
+        "selector": true,
+        "repeatable": true
+      }
+    ],
+    "selectorFlags": [
+      {
+        "flag": "--project",
+        "argument": "PATH",
+        "default": ".",
+        "anchor": "working directory at process start"
+      },
+      {
+        "flag": "--config",
+        "argument": "PATH",
+        "default": ".devcontainer/devcontainer.json, else .devcontainer.json",
+        "note": "a native Dev Container definition, never an aibox settings file"
+      },
+      {
+        "flag": "--runtime-context",
+        "argument": "NAME",
+        "note": "a name of the policy's runtimeContexts; optional where the policy names exactly one"
+      },
+      {
+        "flag": "--policy",
+        "argument": "ABSOLUTE_PATH",
+        "default": "policy.defaultPath"
+      },
+      {
+        "flag": "--request-id",
+        "argument": "ID",
+        "note": "ids.pattern; generated as a UUID where omitted"
+      },
+      {
+        "flag": "--no-input",
+        "argument": null,
+        "note": "disables the typed confirmation prompt"
+      }
+    ],
+    "commands": [
+      {
+        "name": "build",
+        "operation": "build_environment",
+        "flags": [
+          "--expected-input-digest DIGEST",
+          "--frozen-lockfile",
+          "--no-frozen-lockfile",
+          "--no-cache",
+          "--allow-host-hooks",
+          "--yes"
+        ]
+      },
+      {
+        "name": "up",
+        "operation": "start_environment",
+        "flags": [
+          "--expected-input-digest DIGEST",
+          "--frozen-lockfile",
+          "--no-frozen-lockfile",
+          "--allow-host-hooks",
+          "--yes"
+        ]
+      },
+      {
+        "name": "stop",
+        "operation": "stop_environment",
+        "flags": [
+          "--resource-id ID",
+          "--expected-input-digest DIGEST"
+        ]
+      },
+      {
+        "name": "remove",
+        "operation": "remove_environment",
+        "flags": [
+          "--resource-id ID",
+          "--expected-input-digest DIGEST",
+          "--yes"
+        ]
+      },
+      {
+        "name": "rebuild",
+        "operation": "rebuild_environment",
+        "flags": [
+          "--resource-id ID",
+          "--expected-input-digest DIGEST",
+          "--frozen-lockfile",
+          "--no-frozen-lockfile",
+          "--no-cache",
+          "--allow-host-hooks",
+          "--yes"
+        ]
+      },
+      {
+        "name": "status",
+        "operation": "inspect_environment",
+        "flags": [
+          "--resource-id ID",
+          "--expected-input-digest DIGEST"
+        ]
+      },
+      {
+        "name": "operation status",
+        "operation": "inspect_operation",
+        "positional": "OPERATION_ID",
+        "flags": []
+      },
+      {
+        "name": "attach",
+        "operation": null,
+        "flags": [
+          "--resource-id ID"
+        ],
+        "rejects": [
+          "--format json",
+          "--format yaml"
+        ]
+      }
+    ],
+    "flagRules": {
+      "frozenLockfile": "--frozen-lockfile and --no-frozen-lockfile are a pair; the default is frozen (true); both together are a usage_error",
+      "yes": "--yes is the acknowledgement of LC-082 and requires --resource-id and --expected-input-digest on remove and rebuild, and --expected-input-digest on build and up; without them the command fails with the rejection reason usage_error before the operation starts",
+      "allowHostHooks": "requires --expected-input-digest",
+      "mapping": "--no-cache is noCache; --yes with the confirmation is acknowledgeDisruption true; --frozen-lockfile is frozenLockfile; --resource-id is resourceId; --expected-input-digest is expectedInputDigest; --runtime-context is runtimeContext; --config is configPath; --project is projectRoot after canonicalization",
+      "usageErrors": "settings-and-logging@v1 CFG-056 applies: an unknown flag, a repeated non-repeatable flag, a flag not listed for the command and any positional argument other than the one listed are usage_error (exit 2)"
+    }
+  },
+  "mcp": {
+    "transport": "stdio",
+    "launch": "aibox mcp serve --context operator --policy ABSOLUTE_PATH [--requester ID]",
+    "contexts": {
+      "local": [
+        "inspect_workspace"
+      ],
+      "operator": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ]
+    },
+    "options": [
+      {
+        "flag": "--context",
+        "values": [
+          "local",
+          "operator"
+        ]
+      },
+      {
+        "flag": "--policy",
+        "argument": "ABSOLUTE_PATH",
+        "requiredWhen": "context operator"
+      },
+      {
+        "flag": "--requester",
+        "argument": "ID",
+        "default": "the policy principal",
+        "note": "configuration of the launching process; never a tool input"
+      }
+    ],
+    "tools": [
+      {
+        "name": "build_environment",
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot",
+            "expectedInputDigest",
+            "runtimeContext"
+          ],
+          "optional": [
+            "configPath",
+            "frozenLockfile",
+            "noCache"
+          ]
+        }
+      },
+      {
+        "name": "start_environment",
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot",
+            "expectedInputDigest",
+            "runtimeContext"
+          ],
+          "optional": [
+            "configPath",
+            "frozenLockfile"
+          ]
+        }
+      },
+      {
+        "name": "stop_environment",
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot",
+            "expectedInputDigest",
+            "runtimeContext",
+            "resourceId"
+          ],
+          "optional": [
+            "configPath"
+          ]
+        }
+      },
+      {
+        "name": "remove_environment",
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot",
+            "expectedInputDigest",
+            "runtimeContext",
+            "resourceId",
+            "acknowledgeDisruption"
+          ],
+          "optional": [
+            "configPath"
+          ]
+        }
+      },
+      {
+        "name": "rebuild_environment",
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot",
+            "expectedInputDigest",
+            "runtimeContext",
+            "resourceId",
+            "acknowledgeDisruption"
+          ],
+          "optional": [
+            "configPath",
+            "frozenLockfile",
+            "noCache"
+          ]
+        }
+      },
+      {
+        "name": "inspect_environment",
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot",
+            "runtimeContext"
+          ],
+          "optional": [
+            "configPath",
+            "expectedInputDigest",
+            "resourceId",
+            "effectiveConfig"
+          ]
+        },
+        "note": "effectiveConfig true is invalid_input in this version; use inspect_workspace for the effective configuration"
+      },
+      {
+        "name": "inspect_operation",
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot",
+            "operationId"
+          ],
+          "optional": []
+        }
+      }
+    ],
+    "request": "the branch of operation-core@v1 schemas/operation-request.schema.json for the operation, without schemaVersion and operation",
+    "isErrorUnless": [
+      "succeeded",
+      "no_change"
+    ],
+    "notRegistered": [
+      "approve",
+      "grant",
+      "policy editor",
+      "exec",
+      "shell",
+      "prune",
+      "any tool that takes a container name"
+    ]
+  },
+  "environment": {
+    "child": {
+      "names": [
+        "PATH",
+        "HOME",
+        "LANG",
+        "DOCKER_HOST",
+        "TERM"
+      ],
+      "PATH": "<directory of the resolved runtime executable>:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "the home directory of the effective user",
+      "LANG": "C.UTF-8",
+      "DOCKER_HOST": "copied from the aibox process only where set and beginning with unix://; otherwise absent",
+      "TERM": "copied from the aibox process, for attach only, only where set",
+      "nothing": "No other variable, in particular no AIBOX_*, no variable that secretNamePattern of settings-and-logging@v1 matches, no SSH_AUTH_SOCK, no DOCKER_CONFIG and no DOCKER_CONTEXT."
+    },
+    "launcher": "policy.executables.devcontainer names a self-contained launcher: a native executable, or a script whose interpreter is an absolute path, that starts the pinned CLI without a PATH lookup"
+  },
+  "delegation": {
+    "devcontainer": {
+      "version": "0.89.0",
+      "versionSource": "native-starters@v1 interfaces.json devcontainerCli.version",
+      "archive": "tools/vendor/devcontainer-cli-0.89.0.tgz",
+      "archiveSha256": "49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b",
+      "workingDirectory": "the canonical project root",
+      "argv": {
+        "version": [
+          "<devcontainer>",
+          "--version"
+        ],
+        "build": [
+          "<devcontainer>",
+          "build",
+          "--workspace-folder",
+          "<root>",
+          "--config",
+          "<config>",
+          "--docker-path",
+          "<runtime>",
+          "[--no-cache if noCache]",
+          "[--frozen-lockfile if frozenLockfile]"
+        ],
+        "up": [
+          "<devcontainer>",
+          "up",
+          "--workspace-folder",
+          "<root>",
+          "--config",
+          "<config>",
+          "--docker-path",
+          "<runtime>",
+          "[--build-no-cache if noCache (rebuild only)]",
+          "[--frozen-lockfile if frozenLockfile]"
+        ],
+        "exec": [
+          "<devcontainer>",
+          "exec",
+          "--workspace-folder",
+          "<root>",
+          "--config",
+          "<config>",
+          "--docker-path",
+          "<runtime>",
+          "--container-id",
+          "<id>",
+          "bash"
+        ]
+      },
+      "argvNote": "Bracketed items are present only where the condition holds, in this order. <root> and <config> are canonical absolute paths; <runtime> is the resolved runtime executable; <devcontainer> the resolved launcher.",
+      "output": {
+        "build": "one JSON object on standard output: {\"outcome\":\"success\",\"imageName\":<string or array of strings>} or {\"outcome\":\"error\",\"message\":<string>,\"description\":<string>}",
+        "up": "one JSON object on standard output: {\"outcome\":\"success\",\"containerId\":<64 hex>,...} or the error object of build",
+        "decoding": "aibox reads only `outcome`, `imageName` and `containerId`; every other member and all of standard error are diagnostics (LC-014)."
+      },
+      "neverPassed": [
+        "--id-label",
+        "--override-config",
+        "--remote-env",
+        "--secrets-file",
+        "--mount",
+        "--additional-features",
+        "--dotfiles-repository",
+        "--dotfiles-install-command",
+        "--dotfiles-target-path",
+        "--remove-existing-container",
+        "--skip-post-create",
+        "--skip-non-blocking-commands",
+        "--skip-post-attach",
+        "--prebuild",
+        "--user-data-folder",
+        "--container-data-folder",
+        "--cache-from",
+        "--cache-to",
+        "--push",
+        "--output",
+        "--label",
+        "--platform",
+        "--image-name",
+        "--buildkit",
+        "--no-lockfile",
+        "--expect-existing-container",
+        "--include-configuration",
+        "--include-merged-configuration"
+      ]
+    },
+    "runtime": {
+      "kind": "docker",
+      "argv": {
+        "engineId": [
+          "<runtime>",
+          "info",
+          "--format",
+          "{{.ID}}"
+        ],
+        "endpoint": [
+          "<runtime>",
+          "context",
+          "inspect",
+          "--format",
+          "{{.Endpoints.docker.Host}}"
+        ],
+        "discover": [
+          "<runtime>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<root>",
+          "--format",
+          "{{.ID}}"
+        ],
+        "inspectContainer": [
+          "<runtime>",
+          "inspect",
+          "--type",
+          "container",
+          "<id>"
+        ],
+        "exists": [
+          "<runtime>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "id=<id>",
+          "--format",
+          "{{.ID}}"
+        ],
+        "imageList": [
+          "<runtime>",
+          "image",
+          "ls",
+          "--no-trunc",
+          "--format",
+          "{{.ID}}"
+        ],
+        "imageInspect": [
+          "<runtime>",
+          "image",
+          "inspect",
+          "<reference>"
+        ],
+        "stop": [
+          "<runtime>",
+          "stop",
+          "--time",
+          "10",
+          "<id>"
+        ],
+        "rm": [
+          "<runtime>",
+          "rm",
+          "<id>"
+        ]
+      },
+      "inspectMembers": {
+        "container": [
+          "Id",
+          "Created",
+          "Name",
+          "State.Status",
+          "State.Running",
+          "Config.Labels",
+          "Config.Image",
+          "Image",
+          "Mounts[].Type",
+          "Mounts[].Name",
+          "Mounts[].Source",
+          "NetworkSettings.Networks"
+        ],
+        "image": [
+          "Id",
+          "RepoTags",
+          "Architecture",
+          "Os"
+        ]
+      },
+      "native": [
+        "stop",
+        "rm"
+      ],
+      "readOnly": [
+        "engineId",
+        "endpoint",
+        "discover",
+        "inspectContainer",
+        "exists",
+        "imageList",
+        "imageInspect"
+      ],
+      "forbidden": [
+        "rm with -f, --force, -v, --volumes, -l or --link",
+        "kill",
+        "restart",
+        "pause",
+        "unpause",
+        "update",
+        "prune of any kind",
+        "system",
+        "volume (any subcommand that changes state)",
+        "network (any subcommand that changes state)",
+        "image rm",
+        "image prune",
+        "rmi",
+        "compose",
+        "container prune",
+        "any argument that is a name, a prefix or a wildcard instead of a full ID"
+      ],
+      "order": "For one operation aibox runs, in this order: devcontainer version, endpoint, engineId, then the operation's reads and effects; each probe runs once per operation."
+    },
+    "gapProof": {
+      "cli": "@devcontainers/cli 0.89.0",
+      "archive": "tools/vendor/devcontainer-cli-0.89.0.tgz",
+      "commands": [
+        "up",
+        "set-up",
+        "build",
+        "run-user-commands",
+        "read-configuration",
+        "outdated",
+        "upgrade",
+        "features",
+        "templates",
+        "exec"
+      ],
+      "unknown": [
+        "stop",
+        "down",
+        "remove",
+        "rm",
+        "delete",
+        "kill"
+      ],
+      "unknownBehaviour": "`devcontainer <name>` prints the command list and `Unknown argument: <name>` and exits 1",
+      "removeExistingContainer": "`up --remove-existing-container` is documented as \"Removes the dev container if it already exists\"; it selects by Dev Container id labels, not by container ID, and only on the path that then creates and starts a container; it has no stop-only or remove-only form",
+      "probe": "J-LC-01 extracts the archive, checks its SHA-256, runs the CLI and compares the list; a change of any of these values is a change of the pin and needs a new version of this specification"
+    }
+  },
+  "identity": {
+    "tuple": [
+      "runtime kind",
+      "endpoint fingerprint",
+      "runtime context name",
+      "container ID (64 lower-case hexadecimal digits)"
+    ],
+    "labels": {
+      "workspace": "devcontainer.local_folder",
+      "config": "devcontainer.config_file"
+    },
+    "idPattern": "^[0-9a-f]{64}$",
+    "candidate": "a container whose label devcontainer.local_folder equals the canonical root and whose label devcontainer.config_file, where present, equals the selected configuration path",
+    "states": {
+      "running": "running",
+      "created": "stopped",
+      "exited": "stopped",
+      "paused": "unknown",
+      "restarting": "unknown",
+      "removing": "unknown",
+      "dead": "unknown"
+    },
+    "endpointFingerprint": "sha256: + hex of SHA-256 of `docker`, LF, trimmed output of engineId, LF",
+    "owned": "true only for a candidate; false for an image and for a container that is not a unique candidate",
+    "never": [
+      "select by name",
+      "select by prefix",
+      "select the first of several",
+      "act on an unlabelled resource",
+      "act on a resource not found through the labels or through an ID recorded in a record of the same environment"
+    ]
+  },
+  "inputSet": {
+    "files": [
+      "the selected configuration file",
+      "the file named by build.dockerfile, resolved against the directory of the configuration file, where the definition has a build member",
+      "the lockfile: devcontainer-lock.json beside the configuration file, or .devcontainer-lock.json where the configuration is named .devcontainer.json, where it exists",
+      "every regular file directly inside the build context directory (build.context resolved against the configuration directory, default that directory), not recursive, where the definition has a build member"
+    ],
+    "limits": {
+      "files": 512,
+      "fileBytes": 33554432,
+      "totalBytes": 134217728
+    },
+    "binds": [
+      "policy file digest",
+      "resolved devcontainer launcher digest"
+    ],
+    "lockfile": "as above",
+    "refused": [
+      "dockerComposeFile (unsupported_definition)",
+      "a path outside the canonical root",
+      "a symbolic link resolving outside the root"
+    ],
+    "classifier": "credential-transfer@v2 inspection.credentialDelivery",
+    "approvalKinds": {
+      "refusedAlways": [
+        "runtime_socket_mount",
+        "privileged",
+        "host_namespace",
+        "broad_bind_mount"
+      ],
+      "hostHook": [
+        "host_hook"
+      ],
+      "needsApproval": "every other entry of class sensitive except not_inspected",
+      "warnOnly": [
+        "not_inspected"
+      ]
+    },
+    "note": "The digest detects changes of the declared file set only; build context content beyond it, referenced remote content and script dependencies are not covered (operation-core OPC-096)."
+  },
+  "policy": {
+    "schema": "operation-core@v1 schemas/operator-policy.schema.json",
+    "defaultPath": "${XDG_CONFIG_HOME:-$HOME/.config}/aibox/operator-policy.json",
+    "xdg": "XDG_CONFIG_HOME is used only where it is an absolute path",
+    "loaded": "once, at the start of the command or of mcp serve",
+    "checks": [
+      "an absolute path to a regular file owned by the effective user whose mode has no group or other write bit",
+      "not inside the canonical project root, and no parent directory writable by group or others (a root-owned sticky directory excepted)",
+      "valid against the schema, with no unknown member",
+      "principal equals the login name of the effective user",
+      "executables.devcontainer and executables.runtime resolve by ResolveExecutable"
+    ],
+    "digest": "sha256: + hex of the SHA-256 of the file bytes (policyDigest of the record)",
+    "operationsMeaning": "the capability list; an operation not in it is refused (LC-081)",
+    "grants": "digest-bound and expiring; match rules in approval.mcp"
+  },
+  "approval": {
+    "cli": {
+      "invocation": [
+        "stop",
+        "status",
+        "operation status"
+      ],
+      "invocationUnlessSensitive": [
+        "build",
+        "up"
+      ],
+      "confirmation": [
+        "remove",
+        "rebuild",
+        "build and up where inputSet.approvalKinds.needsApproval holds",
+        "any command with an entry of host_hook (additionally --allow-host-hooks)"
+      ],
+      "confirmationForms": [
+        "--yes with --resource-id (remove, rebuild) and --expected-input-digest",
+        "typed confirmation of the first 12 characters of the container ID where stdin and stderr are terminals and --no-input is absent (for build and up: the first 12 hexadecimal digits of the input digest)"
+      ],
+      "grantId": "cli-<requestId>",
+      "paths": [
+        "cli_invocation",
+        "cli_confirmation"
+      ]
+    },
+    "summary": {
+      "shownOn": "standard error, before the prompt",
+      "members": [
+        "operation",
+        "canonical project root",
+        "configuration path",
+        "runtime context",
+        "container ID (full)",
+        "container name",
+        "container state",
+        "image ID",
+        "input digest (full)",
+        "retained data list",
+        "one sentence: the consequence of the operation"
+      ]
+    },
+    "mcp": {
+      "grantMatch": [
+        "requester",
+        "projectRoot",
+        "configPath",
+        "operation",
+        "runtimeContext",
+        "inputDigest",
+        "resourceId (where the request has one)",
+        "expiresAt in the future"
+      ],
+      "extra": "allowHostHooks true for a definition with host_hook",
+      "path": "policy_grant",
+      "noGrantTool": true,
+      "expiredOnly": "approval_expired where every member matches except expiresAt"
+    },
+    "order": [
+      "parse",
+      "validate",
+      "establish principal",
+      "resolve selectors",
+      "authorize",
+      "acquire lock",
+      "revalidate digest and identity",
+      "persist record",
+      "execute"
+    ],
+    "neverApproval": [
+      "tool visibility",
+      "tool annotations",
+      "client UI confirmation",
+      "prompt text",
+      "a Git author",
+      "the initialize metadata of the client",
+      "a repository file"
+    ]
+  },
+  "lock": {
+    "key": "operation-core@v1 OPC-060 over (canonical root, canonical config path, endpoint identity)",
+    "endpointIdentity": "the endpoint fingerprint of identity",
+    "store": "the lock directory chosen by the caller: ${XDG_STATE_HOME:-$HOME/.local/state}/aibox/locks (0700)",
+    "wait": "execution.lockWaitSeconds (settings-and-logging@v1), default 30; 0 means one attempt",
+    "heldBy": [
+      "build",
+      "up",
+      "stop",
+      "remove",
+      "rebuild"
+    ],
+    "notHeldBy": [
+      "status",
+      "operation status",
+      "attach"
+    ]
+  },
+  "record": {
+    "schema": "operation-core@v1 schemas/operation-record.schema.json",
+    "directory": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/operations",
+    "independentOf": [
+      "logging.level",
+      "logging.format",
+      "logging.file",
+      "logging.required"
+    ],
+    "executor": "aibox",
+    "steps": [
+      "validated",
+      "authorized",
+      "revalidated",
+      "preflight_confirmed",
+      "build_confirmed",
+      "up_confirmed",
+      "stop_confirmed",
+      "remove_confirmed",
+      "inspected",
+      "reconciled"
+    ],
+    "effectResource": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$",
+    "effectActions": [
+      "build",
+      "up",
+      "stop",
+      "remove",
+      "inspect"
+    ],
+    "writeAhead": "Before a child or a native effect starts: Save in state executing with one unknownEffects entry {resource, action, status unknown}. After the postcondition is confirmed by inspection: Save with the entry moved to completedEffects with status confirmed and lastConfirmedStep set.",
+    "sequences": {
+      "build_environment": [
+        "validated",
+        "authorized",
+        "revalidated",
+        "[executing: build unknown]",
+        "build_confirmed",
+        "inspected",
+        "terminal"
+      ],
+      "start_environment": [
+        "validated",
+        "authorized",
+        "revalidated",
+        "[executing: up unknown]",
+        "up_confirmed",
+        "inspected",
+        "terminal"
+      ],
+      "stop_environment": [
+        "validated",
+        "authorized",
+        "revalidated",
+        "[executing: stop unknown]",
+        "stop_confirmed",
+        "inspected",
+        "terminal"
+      ],
+      "remove_environment": [
+        "validated",
+        "authorized",
+        "revalidated",
+        "[executing: stop unknown, only where running]",
+        "stop_confirmed",
+        "[executing: remove unknown]",
+        "remove_confirmed",
+        "inspected",
+        "terminal"
+      ],
+      "rebuild_environment": [
+        "validated",
+        "authorized",
+        "revalidated",
+        "[executing: build unknown]",
+        "preflight_confirmed",
+        "[executing: stop unknown, only where running]",
+        "stop_confirmed",
+        "[executing: remove unknown]",
+        "remove_confirmed",
+        "[executing: up unknown]",
+        "up_confirmed",
+        "inspected",
+        "terminal"
+      ]
+    },
+    "earlyTerminal": {
+      "no_change": "authorized -> no_change, after revalidated, with no executing state",
+      "refused": "validated or authorized -> refused (input_changed, identity_changed, unsupported_state, ambiguous_environment, sensitive_request_refused, recovery_required)",
+      "failed": "authorized -> failed"
+    },
+    "resultEmbedded": "every terminal record embeds the envelope as `result`, with requestId equal to operationId (OPC-057)",
+    "reconcile": {
+      "trigger": "a non-terminal record of the same environment while the environment lock is held",
+      "action": "read-only inspection of each unknown effect; Save to partial (from executing or inspected) or failed (from validated or authorized); lastConfirmedStep reconciled; embed a result",
+      "unresolvable": "recovery_required"
+    },
+    "stale": "a non-terminal record while the environment lock is free; never decided by a process ID",
+    "forbiddenMembers": "log lines, child output, environment values, argument vectors"
+  },
+  "results": {
+    "schema": "schemas/operation-result.schema.json",
+    "schemaVersion": "aibox.operation-result/v1",
+    "target": {
+      "scope": "operator",
+      "workspaceRoot": "canonical root",
+      "runtimeContext": "the request's context",
+      "resourceId": "the container ID once known; absent for build"
+    },
+    "changedResources": "sorted strings container:<id> and image:<id>",
+    "evidence": [
+      "operation-record:<operationId> for every request that took the lock"
+    ],
+    "warnings": [
+      "log_sink_degraded",
+      "features_not_inspected",
+      "input_binding_unproven",
+      "interrupted_operation_reconciled",
+      "replayed_result"
+    ],
+    "dataPayloads": "closed $defs of the schema, one per operation",
+    "replay": "the saved terminal result, with the warning replayed_result appended",
+    "normalization": {
+      "root": "/ROOT",
+      "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "observedAt": "2026-01-01T00:00:00Z",
+      "note": "The fixtures hold normalized values; a test replaces the actual canonical root, actual input digests and observedAt before it compares."
+    }
+  },
+  "errors": {
+    "categories": [
+      "invalid_input",
+      "denied",
+      "missing_dependency",
+      "incompatible",
+      "timeout",
+      "interrupted",
+      "child_failure",
+      "partial_failure",
+      "internal"
+    ],
+    "codes": {
+      "invalid_input": {
+        "category": "invalid_input",
+        "outcomes": [
+          "failed"
+        ],
+        "retryable": false,
+        "nextAction": "edit_configuration",
+        "exit": 2
+      },
+      "input_changed": {
+        "category": "invalid_input",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_environment",
+        "exit": 2
+      },
+      "request_id_reused": {
+        "category": "invalid_input",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "none",
+        "exit": 2
+      },
+      "unsupported_state": {
+        "category": "invalid_input",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_environment",
+        "exit": 2
+      },
+      "lockfile_missing": {
+        "category": "invalid_input",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "edit_configuration",
+        "exit": 2
+      },
+      "ambiguous_environment": {
+        "category": "invalid_input",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_environment",
+        "exit": 2
+      },
+      "unknown_operation": {
+        "category": "invalid_input",
+        "outcomes": [
+          "failed"
+        ],
+        "retryable": false,
+        "nextAction": "none",
+        "exit": 2
+      },
+      "not_authorized": {
+        "category": "denied",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "request_authorization",
+        "exit": 3
+      },
+      "approval_expired": {
+        "category": "denied",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "request_authorization",
+        "exit": 3
+      },
+      "identity_changed": {
+        "category": "denied",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_environment",
+        "exit": 3
+      },
+      "host_hook_not_approved": {
+        "category": "denied",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "request_authorization",
+        "exit": 3
+      },
+      "sensitive_request_refused": {
+        "category": "denied",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "edit_configuration",
+        "exit": 3
+      },
+      "dependency_missing": {
+        "category": "missing_dependency",
+        "outcomes": [
+          "failed"
+        ],
+        "retryable": false,
+        "nextAction": "install_dependency",
+        "exit": 4
+      },
+      "dependency_incompatible": {
+        "category": "incompatible",
+        "outcomes": [
+          "failed"
+        ],
+        "retryable": false,
+        "nextAction": "install_dependency",
+        "exit": 4
+      },
+      "unsupported_definition": {
+        "category": "incompatible",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "edit_configuration",
+        "exit": 4
+      },
+      "remote_runtime_unsupported": {
+        "category": "incompatible",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "read_guide",
+        "exit": 4
+      },
+      "busy": {
+        "category": "internal",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": true,
+        "nextAction": "inspect_operation",
+        "exit": 5
+      },
+      "child_failed": {
+        "category": "child_failure",
+        "outcomes": [
+          "failed",
+          "partial"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_operation",
+        "exit": 5
+      },
+      "postcondition_failed": {
+        "category": "partial_failure",
+        "outcomes": [
+          "partial"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_operation",
+        "exit": 5
+      },
+      "operation_record_unavailable": {
+        "category": "internal",
+        "outcomes": [
+          "refused",
+          "partial"
+        ],
+        "retryable": false,
+        "nextAction": "manual_recovery",
+        "exit": 5
+      },
+      "internal_error": {
+        "category": "internal",
+        "outcomes": [
+          "failed",
+          "partial"
+        ],
+        "retryable": false,
+        "nextAction": "manual_recovery",
+        "exit": 5
+      },
+      "recovery_required": {
+        "category": "partial_failure",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_operation",
+        "exit": 6
+      },
+      "operation_timeout": {
+        "category": "timeout",
+        "outcomes": [
+          "timed_out",
+          "partial"
+        ],
+        "retryable": false,
+        "nextAction": "none for timed_out and cancelled, inspect_operation for partial",
+        "exit": 124
+      },
+      "operation_cancelled": {
+        "category": "interrupted",
+        "outcomes": [
+          "cancelled",
+          "partial"
+        ],
+        "retryable": false,
+        "nextAction": "none for timed_out and cancelled, inspect_operation for partial",
+        "exit": 130
+      }
+    },
+    "exitOrder": "operation-core@v1 exitCodes.order, unchanged",
+    "extraCodesOf": {
+      "settings and command line": "A failure before the operation starts uses invalid_request, invalid_input and exit 2 (settings-and-logging@v1 OUT-006, OUT-007)."
+    }
+  },
+  "timeouts": {
+    "class": "mutating for build, up, stop, remove, rebuild; read for status and operation status; none for attach",
+    "classDefaults": {
+      "read": 30,
+      "mutating": 3600
+    },
+    "source": "settings-and-logging@v1 execution.classDefaults and execution.timeoutSeconds",
+    "counts": "from the start of the operation, including the wait for the lock",
+    "signals": {
+      "SIGINT": 130,
+      "SIGTERM": 130
+    },
+    "grace": "5 seconds (operation-core@v1 OPC-074)",
+    "inspectionLimit": "10 seconds (operation-core@v1 OPC-100)",
+    "outcomes": {
+      "no effect proved absent": [
+        "timed_out",
+        "cancelled"
+      ],
+      "effect or uncertainty": [
+        "partial"
+      ]
+    }
+  },
+  "logging": {
+    "schema": "settings-and-logging@v1 schemas/log-event.schema.json",
+    "components": [
+      "cli",
+      "mcp",
+      "settings",
+      "logging",
+      "usecase",
+      "lifecycle",
+      "runtime"
+    ],
+    "events": [
+      {
+        "event": "operation.started",
+        "severity": "info",
+        "component": "usecase",
+        "members": [
+          "operation",
+          "initiator",
+          "executor"
+        ],
+        "fields": {
+          "projectRoot": "as in settings-and-logging@v1",
+          "runtimeContext": "name"
+        }
+      },
+      {
+        "event": "operation.validated",
+        "severity": "debug",
+        "component": "usecase",
+        "members": [
+          "operation",
+          "initiator",
+          "executor"
+        ],
+        "fields": {}
+      },
+      {
+        "event": "operation.authorized",
+        "severity": "info",
+        "component": "lifecycle",
+        "members": [
+          "operation",
+          "initiator",
+          "executor"
+        ],
+        "fields": {
+          "via": "policy_grant, cli_invocation or cli_confirmation",
+          "grantId": "where one exists",
+          "policyDigest": "sha256:..."
+        }
+      },
+      {
+        "event": "lock.waiting",
+        "severity": "info",
+        "component": "lifecycle",
+        "members": [
+          "operation",
+          "executor"
+        ],
+        "fields": {
+          "waitLimitSeconds": "number"
+        },
+        "when": "the first attempt did not acquire the lock"
+      },
+      {
+        "event": "lock.acquired",
+        "severity": "debug",
+        "component": "lifecycle",
+        "members": [
+          "operation",
+          "executor"
+        ],
+        "fields": {}
+      },
+      {
+        "event": "record.saved",
+        "severity": "debug",
+        "component": "lifecycle",
+        "members": [
+          "operation",
+          "executor"
+        ],
+        "fields": {
+          "state": "record state",
+          "step": "lastConfirmedStep"
+        }
+      },
+      {
+        "event": "recovery.reconciled",
+        "severity": "warn",
+        "component": "lifecycle",
+        "members": [
+          "operation",
+          "executor"
+        ],
+        "fields": {
+          "operationId": "the reconciled record",
+          "state": "partial or failed"
+        }
+      },
+      {
+        "event": "effect.recorded",
+        "severity": "info",
+        "component": "lifecycle",
+        "members": [
+          "operation",
+          "executor"
+        ],
+        "fields": {
+          "resource": "effectResource",
+          "action": "effectActions",
+          "status": "unknown or confirmed"
+        }
+      },
+      {
+        "event": "child.started",
+        "severity": "info",
+        "component": "runtime",
+        "members": [
+          "operation",
+          "executor",
+          "childTool"
+        ],
+        "fields": {
+          "subcommand": "build, up, exec, stop, rm, inspect, ps, info, context, image"
+        }
+      },
+      {
+        "event": "child.finished",
+        "severity": "info for exit 0, warn otherwise",
+        "component": "runtime",
+        "members": [
+          "operation",
+          "executor",
+          "childTool"
+        ],
+        "fields": {
+          "subcommand": "as child.started",
+          "exitCode": "number",
+          "stdoutBytes": "number",
+          "stderrBytes": "number",
+          "outputDropped": "true or false",
+          "stderrTail": "only for a non-zero exit, at most 2048 characters, redacted"
+        }
+      },
+      {
+        "event": "operation.refused",
+        "severity": "warn",
+        "component": "usecase",
+        "members": [
+          "operation",
+          "initiator",
+          "executor",
+          "outcome=refused",
+          "errorCategory"
+        ],
+        "fields": {
+          "code": "error code"
+        }
+      },
+      {
+        "event": "operation.cancelled",
+        "severity": "warn",
+        "component": "usecase",
+        "members": [
+          "operation",
+          "initiator",
+          "executor",
+          "outcome",
+          "errorCategory=interrupted"
+        ],
+        "fields": {}
+      },
+      {
+        "event": "operation.timed_out",
+        "severity": "warn",
+        "component": "usecase",
+        "members": [
+          "operation",
+          "initiator",
+          "executor",
+          "outcome",
+          "errorCategory=timeout"
+        ],
+        "fields": {}
+      },
+      {
+        "event": "operation.finished",
+        "severity": "info",
+        "component": "usecase",
+        "members": [
+          "operation",
+          "initiator",
+          "executor",
+          "outcome",
+          "errorCategory only where the outcome carries an error"
+        ],
+        "fields": {}
+      }
+    ],
+    "eventOrder": {
+      "lifecycle command": [
+        "settings.resolved",
+        "operation.started",
+        "operation.validated",
+        "operation.authorized",
+        "[lock.waiting]",
+        "lock.acquired",
+        "record.saved ... interleaved with [recovery.reconciled], effect.recorded and child.started/child.finished pairs",
+        "[operation.refused | operation.cancelled | operation.timed_out]",
+        "operation.finished"
+      ],
+      "constraints": [
+        "sequence starts at 0 and increases by 1 (LOG-003)",
+        "every child.started precedes its child.finished",
+        "the effect.recorded with status unknown for an effect precedes the child.started of that effect",
+        "operation.finished is last",
+        "a request refused before the lock emits no lock.* and no record.saved event"
+      ]
+    },
+    "streams": {
+      "result": "stdout",
+      "events": "stderr",
+      "childStdout": "decoded only for the documented JSON; never forwarded",
+      "childStderr": "events only (stderrTail), never stdout"
+    },
+    "requiredSink": {
+      "rule": "A mutating operation requires, where logging.required is true, a file sink that is open and writable at the start of the operation.",
+      "levelOff": "At logging.level off no sink is opened; with logging.required true the operation is refused with operation_record_unavailable before any effect.",
+      "noFile": "With logging.required true and no logging.file, no file sink exists; the operation is refused in the same way.",
+      "notRequired": "With logging.required false the operation runs; log_sink_degraded is added where the sink failed.",
+      "record": "The operation record does not depend on the sink.",
+      "decision": "overview.md D12; owner question OQ-5; issue #530 N-b"
+    }
+  },
+  "output": {
+    "formats": [
+      "human",
+      "json",
+      "yaml"
+    ],
+    "attach": {
+      "terminal": "stdout and stdin are the terminal session; --format json and yaml are rejected with the reason usage_error",
+      "diagnostic": "^aibox: [a-z_]+: .+$ as the last line of stderr for a failure before the child starts",
+      "exit": "the child exit status once started; the codes of errors before"
+    },
+    "humanContains": [
+      "operation",
+      "outcome",
+      "error code where any",
+      "image ID (build)",
+      "container ID and state (up, stop, remove, rebuild, status)",
+      "retained data (stop, remove)",
+      "operation ID"
+    ]
+  },
+  "retention": {
+    "kept": [
+      "named volumes of the container",
+      "bind sources of the container",
+      "anonymous volumes of the container",
+      "the image of the container and every image",
+      "non-default networks of the container",
+      "project files",
+      "operation records",
+      "the home volume (a named volume such as aibox-home-<devcontainerId>)"
+    ],
+    "deleted": [
+      "the container itself (remove, rebuild)"
+    ],
+    "form": [
+      "volume:<name>",
+      "bind:<source>",
+      "image:<id>",
+      "network:<name>"
+    ],
+    "excludedNetworks": [
+      "bridge",
+      "host",
+      "none"
+    ],
+    "noPurge": "aibox deletes no volume, image, network or file in this version; removing them is a native action of the operator and belongs to V1-20 (F08)."
+  },
+  "targets": {
+    "offline": [
+      "gate image localhost/aibox-docs-build:go1.27.0 (linux), no container engine"
+    ],
+    "qualified": [
+      "linux/amd64+docker"
+    ],
+    "hostRuns": [
+      "J-LC-30",
+      "J-LC-31",
+      "J-LC-32",
+      "J-LC-33",
+      "J-LC-34",
+      "J-LC-35",
+      "J-LC-36",
+      "J-LC-37",
+      "J-LC-38",
+      "J-LC-39",
+      "J-LC-40"
+    ],
+    "untestedUntilV1-22": [
+      "darwin/arm64+docker-desktop",
+      "darwin/arm64+orbstack",
+      "darwin/amd64+docker",
+      "linux/arm64",
+      "podman",
+      "remote-daemon"
+    ],
+    "note": "Owner question OQ-1 (recommended): linux/amd64 with Docker only, as V1-07 decided. Refusals of podman and remote endpoints are tested offline."
+  },
+  "fakes": {
+    "purpose": "Offline journeys run aibox against fake executables that the test track writes; the fakes are not part of aibox.",
+    "launcher": "A script per scenario that bakes the absolute path of the scenario file and a private state directory, so that no environment variable is needed.",
+    "scenarioSchema": "schemas/fake-scenario.schema.json",
+    "docker": {
+      "recognizes": [
+        "info --format {{.ID}}",
+        "context inspect --format {{.Endpoints.docker.Host}}",
+        "ps -a --no-trunc --filter label=<k>=<v> --format {{.ID}}",
+        "ps -a --no-trunc --filter id=<id> --format {{.ID}}",
+        "inspect --type container <id>",
+        "image ls --no-trunc --format {{.ID}}",
+        "image inspect <reference>",
+        "stop --time 10 <id>",
+        "rm <id>"
+      ],
+      "outputs": {
+        "info": "the engine ID and LF",
+        "context inspect": "the endpoint and LF",
+        "ps": "one 64-hex ID per line in ascending order, empty for none",
+        "inspect": "a JSON array of one object with the members of delegation.runtime.inspectMembers.container",
+        "image ls": "one image ID per line",
+        "image inspect": "a JSON array of one object",
+        "stop": "the ID and LF; the container becomes exited",
+        "rm": "the ID and LF; the container disappears; a running container is refused with exit 1"
+      },
+      "anythingElse": "exit 125, one line `unexpected argv` on standard error, and the argv is appended to unexpected.log of the private state directory; a journey fails where unexpected.log is not empty",
+      "log": "every argv, one JSON array per line, to calls.log of the private state directory"
+    },
+    "devcontainer": {
+      "recognizes": [
+        "--version",
+        "build ...",
+        "up ...",
+        "exec ..."
+      ],
+      "behaviour": "per scenario: exit, standard output, standard error, an effect (create_container, start_container, build_image, none) and whether the effect happens before or after the exit, an optional delay in milliseconds, and an optional hang until killed",
+      "log": "every argv, working directory and the environment variable names to calls.log"
+    },
+    "scenarios": "fixtures/scenarios/*.json",
+    "placeholders": [
+      "<ROOT>",
+      "<CONFIG>",
+      "<RUNTIME>",
+      "<DEVCONTAINER>",
+      "<ID>"
+    ]
+  },
+  "hostHarness": {
+    "script": "scripts/verify-v1-08-host.py (implementation, not part of this version)",
+    "flags": [
+      "--confirm-disposable (required)",
+      "--devcontainer PATH (required)",
+      "--docker PATH",
+      "--journey ID (repeatable)",
+      "--evidence DIR",
+      "--work-dir DIR",
+      "--allow-root",
+      "--keep",
+      "--list",
+      "--plan",
+      "--selftest"
+    ],
+    "runId": "^[0-9a-f]{8}$",
+    "runLabel": "aibox-v108-run=<runId>",
+    "workspaceDirectory": "<work-dir>/aibox-v108-<runId>-<name>, outside HOME",
+    "imagePrefix": "vsc-aibox-v108-<runId>-",
+    "refusals": [
+      "no --confirm-disposable",
+      "no --devcontainer",
+      "not linux/amd64",
+      "DOCKER_HOST or the current context not unix://",
+      "root without --allow-root",
+      "a run directory inside HOME",
+      "a Docker engine that does not answer within 30 seconds"
+    ],
+    "plan": "the run ID, the run directory, the patterns it may create and remove, and the policy it writes",
+    "cleanup": {
+      "containers": "label aibox-v108-run=<runId> or devcontainer.local_folder equal to a run directory, re-inspected by full ID immediately before removal",
+      "images": "IDs that results of the run reported, or tags with the image prefix",
+      "volumes": "names that retainedData of results of the run listed, used by no container outside the run",
+      "directory": "the run directory",
+      "never": [
+        "prune",
+        "name-pattern-only removal",
+        "a resource that fails the proof",
+        "a resource of another run"
+      ]
+    },
+    "recorder": {
+      "shim": "the policy's runtime executable",
+      "records": [
+        "argv",
+        "whether the parent process was aibox"
+      ],
+      "fails": "a call that delegation.runtime.forbidden lists, made by aibox"
+    },
+    "decoys": {
+      "sameNameOtherFolder": "a container created with docker run, labelled aibox-v108-run=<runId> and devcontainer.local_folder=<another run directory>, named like the run's container",
+      "unlabelledSameName": "a container labelled only aibox-v108-run=<runId>, named like the run's container",
+      "secondCandidate": "created in J-LC-34 only: a second container carrying the run directory's labels, to provoke ambiguous_environment"
+    },
+    "evidenceSchema": "schemas/host-evidence.schema.json",
+    "evidencePath": "evidence/v1/V1-08-<commit>/host-evidence.json"
+  },
+  "premises": [
+    {
+      "id": "P1",
+      "text": "devcontainer up --workspace-folder <root> --config <config> labels the container devcontainer.local_folder=<root> and devcontainer.config_file=<config> (J-LC-30). If it does not, LC-041 needs a version 2.",
+      "effect": "blocks J-LC-32 if false"
+    },
+    {
+      "id": "P2",
+      "text": "devcontainer up prints one JSON object with containerId on standard output and logs on standard error.",
+      "effect": "blocks LC-132 if false"
+    },
+    {
+      "id": "P3",
+      "text": "devcontainer build prints one JSON object with imageName on standard output.",
+      "effect": "blocks LC-130 if false"
+    },
+    {
+      "id": "P4",
+      "text": "docker stop and docker rm of an ID exit 0 on success and non-zero on failure; docker rm refuses a running container.",
+      "effect": "records only"
+    },
+    {
+      "id": "P5",
+      "text": "devcontainer exec --container-id <id> bash runs a shell for the configured remote user with a pipe on standard input.",
+      "effect": "blocks J-LC-32 attach step if false"
+    },
+    {
+      "id": "P6",
+      "text": "docker context inspect with no name reports the endpoint that DOCKER_HOST or the current context selects.",
+      "effect": "blocks LC-047 if false"
+    },
+    {
+      "id": "P7",
+      "text": "A direct devcontainer build and the wrapped build of the same project yield the same image ID when the cache is warm (J-LC-31 records it; it is not a requirement).",
+      "effect": "records only"
+    }
+  ],
+  "parity": [
+    {
+      "row": "CMD:Commands.Apply",
+      "disposition": "split into build, rebuild, local refresh, or one-time conversion by effect",
+      "owner": "build, rebuild",
+      "requirements": [
+        "LC-130",
+        "LC-142"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Apply.no_cache",
+      "disposition": "explicit build/rebuild operations",
+      "owner": "--no-cache",
+      "requirements": [
+        "LC-017"
+      ]
+    },
+    {
+      "row": "CMD:Commands.Up",
+      "disposition": "start_environment; interactive attachment is a separate CLI step",
+      "owner": "up, attach",
+      "requirements": [
+        "LC-132",
+        "LC-134",
+        "LC-147"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Up.layout",
+      "disposition": "start_environment; attachment separate",
+      "owner": "V1-11",
+      "requirements": []
+    },
+    {
+      "row": "ARG:Commands.Up.apply",
+      "disposition": "start_environment; attachment separate",
+      "owner": "not accepted: no implicit configuration rewrite or content upgrade by up",
+      "requirements": [
+        "LC-011"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Up.forget_tmux_state",
+      "disposition": "start_environment; attachment separate",
+      "owner": "V1-11",
+      "requirements": []
+    },
+    {
+      "row": "CMD:Commands.Down",
+      "disposition": "stop_environment",
+      "owner": "stop",
+      "requirements": [
+        "LC-137",
+        "LC-140"
+      ]
+    },
+    {
+      "row": "CMD:DeleteResource.Runtime",
+      "disposition": "remove_environment",
+      "owner": "remove",
+      "requirements": [
+        "LC-138",
+        "LC-139",
+        "LC-141"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Delete.yes",
+      "disposition": "remove_environment",
+      "owner": "--yes with exact ID and digest",
+      "requirements": [
+        "LC-082",
+        "LC-083"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Delete.resource",
+      "disposition": "remove_environment or processkit-owned workflow, by resource",
+      "owner": "remove takes the runtime only",
+      "requirements": [
+        "LC-040"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Delete.name",
+      "disposition": "remove_environment or processkit-owned workflow, by resource",
+      "owner": "not accepted: no name selector",
+      "requirements": [
+        "LC-003",
+        "LC-040"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Delete.reason",
+      "disposition": "remove_environment or processkit-owned workflow, by resource",
+      "owner": "not accepted: attribution is the actors of the envelope",
+      "requirements": []
+    },
+    {
+      "row": "ARG:Commands.Delete.apply",
+      "disposition": "remove_environment or processkit-owned workflow, by resource",
+      "owner": "not accepted: the confirmation of LC-082",
+      "requirements": [
+        "LC-082"
+      ]
+    },
+    {
+      "row": "CMD:GetResource.Runtime",
+      "disposition": "inspect_environment",
+      "owner": "status",
+      "requirements": [
+        "LC-145"
+      ]
+    },
+    {
+      "row": "CMD:DescribeResource.Runtime",
+      "disposition": "inspect_environment",
+      "owner": "status",
+      "requirements": [
+        "LC-145"
+      ]
+    },
+    {
+      "row": "CMD:Commands.Emergency",
+      "disposition": "attach recovery path, bypassing tmux/Yazi/status",
+      "owner": "attach",
+      "requirements": [
+        "LC-147",
+        "LC-148"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Emergency.harness",
+      "disposition": "attach recovery path",
+      "owner": "V1-10 (harness launch)",
+      "requirements": []
+    }
+  ],
+  "docs": {
+    "pages": [
+      "docs-site/content/docs/lifecycle/_index.md",
+      "docs-site/content/docs/lifecycle/commands.md",
+      "docs-site/content/docs/lifecycle/retention.md",
+      "docs-site/content/docs/lifecycle/recovery.md",
+      "docs-site/content/docs/lifecycle/approval.md"
+    ],
+    "sections": {
+      "commands.md": [
+        "build",
+        "up",
+        "status",
+        "attach",
+        "stop",
+        "remove",
+        "rebuild",
+        "operation-status",
+        "mcp-tools"
+      ],
+      "retention.md": [
+        "what-is-kept",
+        "what-is-removed",
+        "the-home-volume",
+        "images",
+        "manual-cleanup"
+      ],
+      "recovery.md": [
+        "partial-results",
+        "operation-status",
+        "stale-operations",
+        "interrupted-up",
+        "identity-changed",
+        "busy"
+      ],
+      "approval.md": [
+        "cli-confirmation",
+        "policy-file",
+        "grants",
+        "host-hooks",
+        "sensitive-requests"
+      ]
+    },
+    "examples": [
+      "aibox build --project examples/minimal --format json",
+      "aibox up --project examples/minimal --format json",
+      "aibox status --project examples/minimal --format json",
+      "aibox stop --project examples/minimal --format json",
+      "aibox remove --project examples/minimal --resource-id <ID> --expected-input-digest <DIGEST> --yes --format json",
+      "aibox operation status <OPERATION_ID> --project examples/minimal --format json"
+    ],
+    "markup": "Level-2 headings whose anchors are the section names above; credential-transfer@v2 recipe.markup applies the same rule.",
+    "mustMention": {
+      "retention.md": [
+        "home volume",
+        "does not revoke",
+        "sensitive",
+        "never removes an image",
+        "manual cleanup"
+      ],
+      "recovery.md": [
+        "operation status",
+        "stale",
+        "partial",
+        "identity_changed",
+        "busy"
+      ],
+      "approval.md": [
+        "policy file",
+        "--yes",
+        "grant",
+        "initializeCommand",
+        "sensitive"
+      ],
+      "commands.md": [
+        "input digest",
+        "does not cover",
+        "native Dev Container CLI"
+      ],
+      "_index.md": [
+        "disposable",
+        "pinned Dev Container CLI 0.89.0"
+      ]
+    }
+  },
+  "evidence": {
+    "hostScript": "scripts/verify-v1-08-host.py",
+    "schema": "schemas/host-evidence.schema.json",
+    "recordedValues": "only booleans, digests, counts, versions and fixed identifiers",
+    "perJourney": [
+      "id",
+      "passed",
+      "checks",
+      "failures",
+      "durationSeconds",
+      "effects",
+      "observations"
+    ],
+    "perRun": [
+      "target",
+      "engine and version, rootful or rootless",
+      "devcontainer CLI version and archive digest",
+      "aibox binary digest",
+      "policy digest",
+      "operator confirmation of disposability",
+      "recorder counts",
+      "decoy counts",
+      "cleanup and leftovers",
+      "premises P1 to P7"
+    ],
+    "offline": "the gate prints the number of journeys and checks run; it writes no evidence file"
+  },
+  "fixtures": {
+    "index": "fixtures/INDEX.json",
+    "scenarios": "fixtures/scenarios",
+    "results": "fixtures/results (valid) and fixtures/results/invalid (each must fail the result schema)",
+    "records": "fixtures/records",
+    "policy": "fixtures/policy",
+    "definitions": "fixtures/definitions and fixtures/definitions/expected.json",
+    "evidence": "fixtures/evidence"
+  },
+  "supersedes": null
+}

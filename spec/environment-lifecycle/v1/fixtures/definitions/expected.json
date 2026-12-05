@@ -1,0 +1,211 @@
+[
+  {
+    "name": "minimal",
+    "source": "examples/minimal",
+    "status": {
+      "classification": [
+        "named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose",
+    "source": "fixtures/definitions/compose",
+    "status": {
+      "classification": [
+        "not_inspected:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "runtime-socket",
+    "source": "fixtures/definitions/runtime-socket",
+    "status": {
+      "classification": [
+        "runtime_socket_mount:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "refused",
+      "code": "sensitive_request_refused",
+      "exit": 3,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "privileged",
+    "source": "fixtures/definitions/privileged",
+    "status": {
+      "classification": [
+        "privileged:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "refused",
+      "code": "sensitive_request_refused",
+      "exit": 3,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "host-namespace",
+    "source": "fixtures/definitions/host-namespace",
+    "status": {
+      "classification": [
+        "host_namespace:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "refused",
+      "code": "sensitive_request_refused",
+      "exit": 3,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "broad-bind",
+    "source": "fixtures/definitions/broad-bind",
+    "status": {
+      "classification": [
+        "broad_bind_mount:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "refused",
+      "code": "sensitive_request_refused",
+      "exit": 3,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "host-hook",
+    "source": "fixtures/definitions/host-hook",
+    "status": {
+      "classification": [
+        "host_hook:sensitive"
+      ],
+      "hostHooks": [
+        "initializeCommand"
+      ],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "host_hook_not_approved",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--allow-host-hooks",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "features-nolock",
+    "source": "fixtures/definitions/features-nolock",
+    "status": {
+      "classification": [
+        "not_inspected:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "lockfile_missing",
+      "exit": 2,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--no-frozen-lockfile"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true,
+      "warnings": [
+        "features_not_inspected"
+      ]
+    }
+  },
+  {
+    "name": "credential-file-bind",
+    "source": "fixtures/definitions/credential-file-bind",
+    "status": {
+      "classification": [
+        "named_volume_mount:ordinary",
+        "bind_mount:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  }
+]
