@@ -44,6 +44,18 @@ type InputManifest struct {
 // the canonical root, checks the opened file identity, and returns stable
 // JSON-hash material. The caller re-hashes after locking and before effects.
 func HashInputManifest(root string, paths []string, policyDigest, executableDigest string) (InputManifest, string, error) {
+	return hashInputManifest(root, paths, policyDigest, executableDigest, true)
+}
+
+// HashOrderedInputManifest is HashInputManifest for a file set whose order is
+// part of its meaning (the Compose file order of environment-lifecycle@v1
+// LC-332): the files keep the order given and are not sorted, so reordering
+// them changes the digest.
+func HashOrderedInputManifest(root string, paths []string, policyDigest, executableDigest string) (InputManifest, string, error) {
+	return hashInputManifest(root, paths, policyDigest, executableDigest, false)
+}
+
+func hashInputManifest(root string, paths []string, policyDigest, executableDigest string, sortFiles bool) (InputManifest, string, error) {
 	if len(paths) == 0 || len(paths) > maxManifestFiles {
 		return InputManifest{}, "", errors.New("input manifest needs a bounded file set")
 	}
@@ -102,7 +114,11 @@ func HashInputManifest(root string, paths []string, policyDigest, executableDige
 		}
 		manifest.Files = append(manifest.Files, ManifestFile{Path: normalized, Digest: "sha256:" + hex.EncodeToString(hash.Sum(nil)), Size: size})
 	}
-	sort.Slice(manifest.Files, func(i, j int) bool { return manifest.Files[i].Path < manifest.Files[j].Path })
+	if sortFiles {
+		sort.Slice(manifest.Files, func(i, j int) bool { return manifest.Files[i].Path < manifest.Files[j].Path })
+	} else {
+		manifest.Version = "aibox.input-manifest.ordered/v1"
+	}
 	encoded, err := json.Marshal(manifest)
 	if err != nil {
 		return InputManifest{}, "", fmt.Errorf("encode input manifest: %w", err)

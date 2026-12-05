@@ -141,6 +141,15 @@ func (l *Logger) FileSinkFailed() bool {
 	return l.fileFailed
 }
 
+// FileSinkOpen reports whether the file sink was opened and has not failed:
+// the condition under which a required sink exists (LC-205). At level off, or
+// without logging.file, no sink is opened and this is false.
+func (l *Logger) FileSinkOpen() bool {
+	l.state.Lock()
+	defer l.state.Unlock()
+	return l.config.File != nil && !l.fileFailed
+}
+
 // ReportOpenFailure emits logging.sink_degraded once when the file sink
 // could not be opened at start.
 func (l *Logger) ReportOpenFailure(scope *Scope) {
@@ -179,6 +188,7 @@ func (l *Logger) redact(event Event) Event {
 	event.Name, event.Component, event.Operation = r.Secrets(event.Name), r.Secrets(event.Component), r.Secrets(event.Operation)
 	event.RequestID, event.Initiator, event.Executor = r.Secrets(event.RequestID), r.Secrets(event.Initiator), r.Secrets(event.Executor)
 	event.Outcome, event.ErrorCategory = r.Secrets(event.Outcome), r.Secrets(event.ErrorCategory)
+	event.ChildTool = r.Secrets(event.ChildTool)
 	if event.Fields != nil {
 		fields := make(map[string]string, len(event.Fields))
 		for name, value := range event.Fields {

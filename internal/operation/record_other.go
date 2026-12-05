@@ -25,3 +25,8 @@ func (*OperationRecordStore) Save(OperationRecord) error {
 func (*OperationRecordStore) Read(string) (OperationRecord, error) {
 	return OperationRecord{}, errors.New("durable operation records are unsupported on this platform")
 }
+
+// List fails closed on unsupported platforms.
+func (*OperationRecordStore) List() ([]OperationRecord, error) {
+	return nil, errors.New("durable operation records are unsupported on this platform")
+}
