@@ -235,3 +235,8 @@ def required_sink_ok(row: dict, outcome: str | None, code: str | None, exit_code
     elif not records:
         bad.append("no operation record exists")
     return bad
+
+
+def sub_placeholders(items: list[str], c1: str, c2: str, home_volume: str) -> list[str]:
+    """Matrix rows of J-LC-16 name <C1>, <C2> and <NAME> (the home volume of that row's own sandbox)."""
+    return [i.replace("<C1>", c1).replace("<C2>", c2).replace("<NAME>", home_volume) for i in items]

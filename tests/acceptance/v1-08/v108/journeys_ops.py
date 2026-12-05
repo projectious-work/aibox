@@ -655,7 +655,7 @@ def j16(ctx: Ctx):
     for rid, outcome, code, po in full_rows:
         m = table[rid]
         ctx.check(outcome == m["outcome"] and code == m["code"], f"{rid}: {m['outcome']} {m['code']}", (outcome, code))
-        sub_ = lambda items: [i.replace("<C1>", C.C1).replace("<C2>", C.C2).replace("<NAME>", sb.home_volume) for i in items]
+        sub_ = lambda items: safety.sub_placeholders(items, C.C1, C.C2, po.sb.home_volume)   # the row's own sandbox, not the loop's last
         gc = sorted(f"{e['resource']} {e['action']}" for e in (po.env or {}).get("completedEffects", []))
         gu = sorted(f"{e['resource']} {e['action']}" for e in (po.env or {}).get("unknownEffects", []))
         ctx.check(gc == sorted(sub_(m["completed"])) and gu == sorted(sub_(m["unknown"])), f"{rid}: completed and unknown effects", (gc, gu, m["completed"], m["unknown"]))

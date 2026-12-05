@@ -328,6 +328,15 @@ class VerifyRound1Tests(Base):
                 self.assertEqual(c["networks"], ["lcproj_default"])
                 self.assertEqual({m["Name"] for m in c["mounts"]}, {"lcproj_aibox-home-lc", "lcproj_dbdata"})
 
+    def test_run6_absent_resources_add_no_image_and_the_purge_row_substitutes(self):
+        from v108.scenarios import apply_lc141
+        w = {"operation": "remove_environment", "outcome": "no_change",
+             "data": {"retainedData": [], "resources": [{"imageId": C.IMAGE_ID, "state": "absent"}]}}
+        self.assertEqual(apply_lc141(w)["data"]["retainedData"], [])
+        row = {"completed": ["container:<C1> remove"], "unknown": ["volume:<NAME> purge"]}
+        self.assertEqual(safety.sub_placeholders(row["completed"], C.C1, C.C2, "aibox-home-x"), [f"container:{C.C1} remove"])
+        self.assertEqual(safety.sub_placeholders(row["unknown"], C.C1, C.C2, "aibox-home-x"), ["volume:aibox-home-x purge"])
+
     def test_n5_later_compose_file_wins_and_env_files_concatenate(self):
         d = Path(self.tmp) / "proj"
         (d / ".devcontainer").mkdir(parents=True)

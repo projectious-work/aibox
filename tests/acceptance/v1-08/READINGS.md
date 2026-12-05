@@ -164,3 +164,8 @@ Remaining or disputable:
 - T26 / D14: a golden that omits the container image (r07, a no_change stop) gets `image:<id>` added under the exact `retainedData` comparison (`apply_lc141` now covers `no_change` as well as `succeeded`). Documented golden deviation, LC-141.
 - T27: J-LC-13 step 8 calls `reset_calls()` before the lock-free replay, so only the replay's own calls are checked. The saved `partial`/`operation_cancelled` result with `replayed_result` is correct (LC-107, LC-120).
 - D13: when scenario s17 is loaded, `Sandbox.s17_realistic_members` makes C1 and C2 mount `lcproj_aibox-home-lc` and `lcproj_dbdata` (instead of the native home volume) and attach to `lcproj_default` (instead of `bridge`). Documented deviation from the frozen s17, which cannot yield r30/r31; recorded for environment-lifecycle@v2. r30, r31 and J-LC-28 step 4 are compared exactly (LC-344).
+
+## Run 6 fixes (T28, T25 completed)
+
+- T28: `apply_lc141` adds `image:<id>` only for resources whose state is not `absent`. An absent container carries `imageId` from the proving record (D8) but a no-change remove removed nothing, so r09 and r26 keep `retainedData: []`. r07 (stop no-change of an existing stopped container) keeps its image (D14).
+- T25 completed: the J-LC-16 full-row loop substituted `<NAME>` with `sb.home_volume` of whichever sandbox the earlier loop left in `sb` (the record-save sandbox), not of the row's own purge sandbox. It now uses the row's sandbox (`po.sb`) through `safety.sub_placeholders`, unit-tested on the purge-rm-exit0-present row.
