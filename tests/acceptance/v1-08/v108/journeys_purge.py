@@ -8,6 +8,7 @@ import re
 import shutil
 
 from . import contract as C
+from . import inputset
 from . import safety
 from .framework import Ctx, journey
 from .mcp import is_rejected
@@ -288,6 +289,8 @@ def j29(ctx: Ctx):
             ctx.check(set(e["status"]["classification"]) <= got, f"{e['name']}: the golden entry is a subset of the classification", sorted(got))
         else:
             ctx.eq(sorted(set(st.data.get("declared", {}).get("classification", []))), sorted(set(e["status"]["classification"])), f"{e['name']}: classification")
+        if "inputFiles" in st.data.get("declared", {}):
+            ctx.eq(st.data["declared"]["inputFiles"], inputset.expected_input_files(sb.root, sb.config), f"{e['name']}: inputFiles in LC-332 order (D4)")
         if e["name"] == "compose-host-hook":
             ctx.check(bool(st.data.get("declared", {}).get("hostHooks")), "compose-host-hook: the hook is listed (LC-075 over the golden)", st.data.get("declared"))
         for key in ("build", "buildApproved"):

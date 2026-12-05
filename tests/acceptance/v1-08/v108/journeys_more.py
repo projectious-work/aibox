@@ -15,6 +15,7 @@ from . import safety, schema
 from .framework import Ctx, journey
 from .mcp import is_rejected
 from .sandbox import Outcome, parse_events
+from .inputset import expected_input_files, input_files_errors
 from .scenarios import new_sandbox, run_steps, seed_start_record
 from .tools import call, mcp_args, mcp_session, run_tty
 
@@ -475,6 +476,8 @@ def j24(ctx: Ctx):
         ctx.check(d.get("state") == state and {"resources", "declared", "observed", "observedAt"} <= set(d) and (o.env or {}).get("inputDigest"), f"step 1 {label}: state {state} and the data members", d.get("state"))
         decl = d.get("declared", {})
         ctx.check({"configPath", "inputFiles", "hostHooks", "composeBased", "classification"} <= set(decl) and decl.get("inputFiles") == sorted(decl.get("inputFiles", [])), f"step 1 {label}: declared members, inputFiles sorted")
+        ctx.check(not input_files_errors(expected_input_files(sb.root, sb.config), decl.get("inputFiles")),
+                  f"step 1 {label}: inputFiles equal the declared input set exactly", input_files_errors(expected_input_files(sb.root, sb.config), decl.get("inputFiles")))
         ctx.check(any(f.endswith(".devcontainer/.gitignore") for f in decl.get("inputFiles", [])) or sid.startswith("s08"),
                   f"step 1 {label}: inputFiles lists every regular file of the build context, including .gitignore (D4)", decl.get("inputFiles"))
         ctx.check(not (o.env or {}).get("evidence"), f"step 1 {label}: a read has empty evidence (D4)", (o.env or {}).get("evidence"))

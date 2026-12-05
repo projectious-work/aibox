@@ -21,7 +21,7 @@ from pathlib import Path
 SUITE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SUITE))
 
-from v108 import contract as C, safety, schema  # noqa: E402
+from v108 import contract as C, inputset, safety, schema  # noqa: E402
 from v108.sandbox import Sandbox  # noqa: E402
 
 MINI = str(Path(__file__).resolve().parent / "mini_product.py")
@@ -160,6 +160,40 @@ class FixBatchTests(Base):
         self.assertTrue(sb.log_dir.startswith(sb.state_home))
         p = sb.write_user_settings(required=True)
         self.assertEqual(json.load(open(p)), {"schemaVersion": "1", "logging": {"required": True}})
+
+
+class InputFilesTests(unittest.TestCase):
+    def native(self):
+        root = str(C.REPO / "examples" / "minimal")
+        return inputset.expected_input_files(root, root + "/.devcontainer/devcontainer.json")
+
+    def test_native_list_is_sorted_and_has_gitignore_and_dockerfile(self):
+        files = self.native()
+        self.assertEqual(files, sorted(files))
+        self.assertIn(".devcontainer/.gitignore", files)
+        self.assertIn(".devcontainer/Dockerfile", files)
+
+    def test_compose_list_follows_lc_332_order(self):
+        d = str(C.SPEC / "fixtures" / "definitions" / "compose")
+        files = inputset.expected_input_files(d, d + "/.devcontainer/devcontainer.json")
+        self.assertEqual(files, [".devcontainer/devcontainer.json", ".devcontainer/compose.yaml",
+                                 ".devcontainer/compose.local.yaml", ".devcontainer/Dockerfile"])
+
+    def test_exact_list_passes(self):
+        self.assertEqual(inputset.input_files_errors(self.native(), self.native()), [])
+
+    def test_missing_input_file_fails(self):
+        got = [f for f in self.native() if not f.endswith(".gitignore")]
+        self.assertTrue([e for e in inputset.input_files_errors(self.native(), got) if e.startswith("missing")])
+
+    def test_extra_input_file_fails(self):
+        got = self.native() + [".devcontainer/extra.txt"]
+        self.assertTrue([e for e in inputset.input_files_errors(self.native(), got) if e.startswith("extra")])
+
+    def test_misordered_compose_list_fails(self):
+        d = str(C.SPEC / "fixtures" / "definitions" / "compose")
+        exp = inputset.expected_input_files(d, d + "/.devcontainer/devcontainer.json")
+        self.assertTrue(inputset.input_files_errors(exp, sorted(exp)))
 
 
 class Mutations(Base):

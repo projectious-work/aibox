@@ -11,7 +11,7 @@ import subprocess
 import tarfile
 import tempfile
 
-from . import contract as C
+from . import inputset, contract as C
 from . import safety, schema
 from .framework import Ctx, journey
 from .sandbox import Outcome, canon
@@ -235,6 +235,8 @@ def j04(ctx: Ctx):
         decl = st.data.get("declared", {})
         ctx.eq(sorted(decl.get("classification", [])), sorted(e["status"]["classification"]), f"{e['name']}: classification")
         ctx.eq(decl.get("hostHooks"), e["status"]["hostHooks"], f"{e['name']}: hostHooks")
+        if "inputFiles" in decl:
+            ctx.eq(decl["inputFiles"], inputset.expected_input_files(sb.root, sb.config), f"{e['name']}: inputFiles (D4)")
         ctx.eq(decl.get("composeBased"), e["status"]["composeBased"], f"{e['name']}: composeBased")
         for key in ("build", "buildApproved"):
             if key not in e:

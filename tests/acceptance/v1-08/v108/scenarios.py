@@ -9,6 +9,7 @@ import os
 from . import contract as C
 from . import schema
 from .framework import Ctx
+from . import inputset
 from .sandbox import Live, Outcome, Sandbox, is_dc_child_started, subst
 
 COMPOSE_LCPROJ = {"s17-compose-two-services", "s18-compose-shared-membership",
@@ -140,6 +141,10 @@ def compare_step(ctx: Ctx, sb: Sandbox, st: dict, o: Outcome, label: str) -> Non
         ctx.eq(sorted(o.warnings or []), sorted(ex["warnings"]), f"{label}: warnings")
         errs = schema.validate("operation-result", o.env)
         ctx.check(not errs, f"{label}: envelope is valid against the result schema", errs[:3])
+        got_files = ((o.env.get("data") or {}).get("declared") or {}).get("inputFiles")
+        if got_files is not None:
+            errs_f = inputset.input_files_errors(inputset.expected_input_files(sb.root, sb.config), got_files)
+            ctx.check(not errs_f, f"{label}: inputFiles equal the declared input set (inputSet.files, LC-332)", errs_f)
         want = copy.deepcopy(C.result_fixture(ex["result"]))
         got = sb.normalize(o.env)
         for d in (want, got):
