@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -200,6 +201,9 @@ func LoadPolicy(path, principal string) (*Policy, error) {
 	parsed, err := parsePolicyValue(data)
 	if err != nil {
 		return nil, err
+	}
+	if !exactNames(parsed, reflect.TypeOf(PolicyDocument{})) {
+		return nil, errors.New("the policy does not match its schema")
 	}
 	if object, ok := parsed.(map[string]any); ok {
 		delete(object, "grants")

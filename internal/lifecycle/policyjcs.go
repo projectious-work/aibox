@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"math"
+	"reflect"
 	"sort"
 	"strconv"
 	"strings"
@@ -19,7 +20,7 @@ import (
 // environment-lifecycle@v2). Numbers keep their text.
 func parsePolicyValue(data []byte) (any, error) {
 	bad := errors.New("the policy does not match its schema")
-	if !utf8.Valid(data) {
+	if !utf8.Valid(data) || hasLoneSurrogateEscape(data) {
 		return nil, bad
 	}
 	decoder := json.NewDecoder(bytes.NewReader(data))
@@ -220,4 +221,114 @@ func jcsNumber(f float64) string {
 		return sign + digits + "e" + expSign + strconv.Itoa(abs)
 	}
 	return sign + digits[:1] + "." + digits[1:] + "e" + expSign + strconv.Itoa(abs)
+}
+
+// hasLoneSurrogateEscape is true where a JSON string holds a \uD800 to \uDFFF
+// escape that is not one half of a valid pair. Such a string is not I-JSON
+// (RFC 7493, 2.1), and a decoder would turn it into U+FFFD.
+func hasLoneSurrogateEscape(data []byte) bool {
+	hex4 := func(at int) (rune, bool) {
+		if at+4 > len(data) {
+			return 0, false
+		}
+		var r rune
+		for _, c := range data[at : at+4] {
+			switch {
+			case c >= '0' && c <= '9':
+				r = r<<4 | rune(c-'0')
+			case c >= 'a' && c <= 'f':
+				r = r<<4 | rune(c-'a'+10)
+			case c >= 'A' && c <= 'F':
+				r = r<<4 | rune(c-'A'+10)
+			default:
+				return 0, false
+			}
+		}
+		return r, true
+	}
+	inString := false
+	for i := 0; i < len(data); i++ {
+		c := data[i]
+		if !inString {
+			inString = c == '"'
+			continue
+		}
+		switch c {
+		case '"':
+			inString = false
+		case '\\':
+			if i+1 >= len(data) {
+				return false
+			}
+			if data[i+1] != 'u' {
+				i++
+				continue
+			}
+			r, ok := hex4(i + 2)
+			if !ok {
+				return false // the decoder refuses it
+			}
+			i += 5
+			switch {
+			case r >= 0xDC00 && r <= 0xDFFF:
+				return true
+			case r >= 0xD800 && r <= 0xDBFF:
+				if i+6 < len(data) && data[i+1] == '\\' && data[i+2] == 'u' {
+					if low, ok := hex4(i + 3); ok && low >= 0xDC00 && low <= 0xDFFF {
+						i += 6
+						continue
+					}
+				}
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// exactNames checks that every member name of value is exactly a name of the
+// schema type t, at every depth. A typed decoder matches names without regard
+// to case and to Unicode folds (for example the long s), which would let a
+// name other than the schema's pass.
+func exactNames(value any, t reflect.Type) bool {
+	switch t.Kind() {
+	case reflect.Slice:
+		list, ok := value.([]any)
+		if !ok {
+			return true
+		}
+		for _, item := range list {
+			if !exactNames(item, t.Elem()) {
+				return false
+			}
+		}
+	case reflect.Ptr:
+		return exactNames(value, t.Elem())
+	case reflect.Struct:
+		object, ok := value.(map[string]any)
+		if !ok {
+			return true
+		}
+		fields := map[string]reflect.Type{}
+		for i := 0; i < t.NumField(); i++ {
+			name, _, _ := strings.Cut(t.Field(i).Tag.Get("json"), ",")
+			if name == "" || name == "-" {
+				if t.Field(i).Anonymous {
+					for j := 0; j < t.Field(i).Type.NumField(); j++ {
+						inner, _, _ := strings.Cut(t.Field(i).Type.Field(j).Tag.Get("json"), ",")
+						fields[inner] = t.Field(i).Type.Field(j).Type
+					}
+				}
+				continue
+			}
+			fields[name] = t.Field(i).Type
+		}
+		for key, item := range object {
+			ft, known := fields[key]
+			if !known || !exactNames(item, ft) {
+				return false
+			}
+		}
+	}
+	return true
 }

@@ -86,7 +86,7 @@ func LoadDefinition(root string, redact func(string) string) (*Definition, error
 	if err := json.Unmarshal(standard, &native); err != nil {
 		return nil, refuse(CodeInvalidInput, "the configuration file is not a JSON object")
 	}
-	entries, _, err := credentialdelivery.Classify(declaration, redact)
+	entries, _, err := credentialdelivery.ClassifyWithVolumes(declaration, redact, func(source string) bool { return foreignHomeVolume(source, canonical) })
 	if err != nil {
 		return nil, refuse(CodeInvalidInput, "the configuration file cannot be classified")
 	}
@@ -94,14 +94,6 @@ func LoadDefinition(root string, redact func(string) string) (*Definition, error
 	d := &Definition{Root: canonical, ConfigPath: configAbs}
 	d.HasFeatures = len(asMap(native["features"])) > 0
 	d.MountSources = mountSources(native["mounts"])
-
-	for _, source := range d.MountSources {
-		if foreignHomeVolume(source, canonical) {
-			entry := credentialdelivery.MountEntry("type=volume,source=" + source + ",target=/mnt,volume-opt=disguised")
-			entry.Input = "/mounts"
-			d.Classification = append(d.Classification, Entry{CredentialEntry: entry})
-		}
-	}
 
 	composeFiles, isCompose, refusal := composeFileList(native)
 	if refusal != nil {
