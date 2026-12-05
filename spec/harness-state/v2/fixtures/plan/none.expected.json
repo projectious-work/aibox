@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "aibox.harness-state/v1",
+  "probed": false,
+  "harnesses": [],
+  "panes": [],
+  "home": {
+    "user": "aibox",
+    "path": "/home/aibox",
+    "mount": {
+      "kind": "named_volume",
+      "readOnly": false
+    },
+    "persistent": true
+  },
+  "authority": {
+    "sensitiveRequestCount": 0,
+    "kinds": []
+  },
+  "findings": []
+}

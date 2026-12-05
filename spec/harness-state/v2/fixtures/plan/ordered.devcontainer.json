@@ -1,0 +1,34 @@
+{
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "containerUser": "aibox",
+  "remoteUser": "aibox",
+  "mounts": [
+    "source=aibox-home-${devcontainerId},target=/home/aibox,type=volume"
+  ],
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+    "localhost:5000/aibox-features/ai/opencode:1": {
+      "version": "1.19.5"
+    },
+    "ghcr.io/projectious-work/aibox-features/ai/codex:1": {}
+  },
+  "customizations": {
+    "aibox": {
+      "schemaVersion": "1",
+      "harnesses": {
+        "order": [
+          "opencode",
+          "claude"
+        ],
+        "launch": {
+          "codex": {
+            "enabled": true
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "theme": "x",
+  "mcpServers": {
+    "docs-search": {
+      "command": "uvx",
+      "args": [
+        "docs-mcp",
+        "--stdio"
+      ],
+      "env": {
+        "DOCS_API_URL": "$DOCS_API_URL"
+      },
+      "_aibox_managed": {
+        "owner": "aibox",
+        "name": "docs-search",
+        "sha256": "85231d23b00572c115b9dd79a48fbf4f5de428dad228a1cf51ba3b75cea9c7a6"
+      }
+    },
+    "local-notes": {
+      "command": "/usr/local/bin/notes-mcp",
+      "args": [],
+      "_aibox_managed": {
+        "owner": "aibox",
+        "name": "local-notes",
+        "sha256": "3320bf405d0b46e3267272b2cfd341c951224b7071f1c9dfd2dbb0f6f08decc7"
+      }
+    }
+  }
+}

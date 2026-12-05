@@ -1,0 +1,16 @@
+# user
+model = "x"
+
+# aibox-managed:begin owner=aibox name=docs-search sha256=afb7f70f0eea65eeb457a36f5155904033e0978a52f8591f436e939ecf3161d4
+[mcp_servers.docs-search]
+command = "uvx"
+args = ["docs-mcp", "--stdio"]
+env_vars = ["DOCS_API_URL"]
+# aibox-managed:end
+
+# aibox-managed:begin owner=aibox name=local-notes sha256=2d0a585fcae112688a888b0593f0bf2240688493a50cd17fb3f1347961f5074a
+[mcp_servers.local-notes]
+command = "/usr/local/bin/notes-mcp"
+args = []
+# aibox-managed:end
+startup_timeout_sec = 5
