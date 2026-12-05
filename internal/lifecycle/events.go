@@ -46,12 +46,14 @@ func (f *flow) emitEnd(res *contract.Result) {
 			Initiator: f.req.Initiator, Executor: Executor, Outcome: string(res.Outcome), ErrorCategory: category, Fields: fields,
 		})
 	}
-	switch res.Outcome {
-	case contract.Refused:
+	// operation.cancelled and operation.timed_out follow the error category
+	// (LC-202), so a partial result of an interruption reports them too.
+	switch {
+	case res.Outcome == contract.Refused:
 		emit("operation.refused", logging.Warn, map[string]string{"code": code})
-	case contract.Cancelled:
+	case res.Outcome == contract.Cancelled || category == "interrupted":
 		emit("operation.cancelled", logging.Warn, nil)
-	case contract.TimedOut:
+	case res.Outcome == contract.TimedOut || category == "timeout":
 		emit("operation.timed_out", logging.Warn, nil)
 	}
 	emit("operation.finished", logging.Info, nil)

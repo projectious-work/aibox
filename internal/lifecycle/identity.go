@@ -514,6 +514,8 @@ func (rt *Runtime) PreUpCheck(ctx context.Context, spec EnvSpec) error {
 	if err != nil {
 		return err
 	}
+	// Every listed ID is inspected, then an unproven one is refused (LC-350).
+	unproven := false
 	for _, id := range ids {
 		c, err := rt.Inspect(ctx, id)
 		if errors.Is(err, ErrNotFound) {
@@ -524,8 +526,11 @@ func (rt *Runtime) PreUpCheck(ctx context.Context, spec EnvSpec) error {
 		}
 		belongs := spec.RecordedIDs[id] || (IsCandidate(c, spec.Root, spec.ConfigPath) && c.Labels[LabelLocalFolder] == spec.Root && spec.Compose.MemberLabels(c.Labels))
 		if !belongs {
-			return refuse(CodeAmbiguous, "a container of the derived Compose project is not proven to belong to this environment")
+			unproven = true
 		}
+	}
+	if unproven {
+		return refuse(CodeAmbiguous, "a container of the derived Compose project is not proven to belong to this environment")
 	}
 	return nil
 }

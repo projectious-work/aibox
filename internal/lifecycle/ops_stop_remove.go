@@ -1,6 +1,8 @@
 package lifecycle
 
 import (
+	"encoding/json"
+
 	"github.com/projectious-work/aibox/internal/contract"
 	"github.com/projectious-work/aibox/internal/operation"
 )
@@ -24,7 +26,11 @@ func (f *flow) resolve() (*target, *contract.Result) {
 			return nil, f.fail(CodeIdentityChanged, contract.Refused, "The container named by the request is not the container that carries the labels of this workspace; nothing was changed.")
 		}
 		f.targetID = primary.ID
-		return &target{containers: ownedContainers(f.disc)}, nil
+		owned := ownedContainers(f.disc)
+		if res := f.refuseUnknownState(owned); res != nil {
+			return nil, res
+		}
+		return &target{containers: owned}, nil
 	}
 	t := &target{primaryAbsent: true}
 	if f.def.Compose != nil {
@@ -39,6 +45,18 @@ func (f *flow) resolve() (*target, *contract.Result) {
 		}
 	}
 	return t, nil
+}
+
+// refuseUnknownState is LC-049: a container whose state is not running or
+// stopped (paused, restarting, dead, ...) maps to `unknown`, and no mutating
+// operation acts on it.
+func (f *flow) refuseUnknownState(containers []*Container) *contract.Result {
+	for _, c := range containers {
+		if c.State == StateUnknown {
+			return f.fail(CodeUnsupportedState, contract.Refused, "A container of this environment is in a state that aibox does not support for this operation (for example paused); nothing was changed.")
+		}
+	}
+	return nil
 }
 
 func stateOverride(changed map[string]string) func(*Container) string {
@@ -126,14 +144,14 @@ func (f *flow) doRemove() *contract.Result {
 	if res != nil {
 		return res
 	}
+	primary := f.disc.Primary()
+	if primary == nil {
+		return f.removeAbsent(t)
+	}
 	if f.req.PurgeHome {
 		if err := f.proveHome(); err != nil {
 			return f.fromError(err)
 		}
-	}
-	primary := f.disc.Primary()
-	if primary == nil {
-		return f.removeAbsent(t)
 	}
 	previous := primary.State
 	gone := map[string]string{}
@@ -192,19 +210,16 @@ func (f *flow) removeAbsent(t *target) *contract.Result {
 			changed = append(changed, "container:"+id)
 		}
 	}
-	if f.req.PurgeHome {
-		vol, err := f.rt.InspectVolume(f.ctx, f.req.HomeVolume)
-		if err != nil {
-			return f.stepError(err)
+	if f.req.PurgeHome && !f.homeAbsent {
+		// The read before the lock proved the volume present: purgeVolume
+		// repeats (d) and (e) itself (LC-313). Where that read found it
+		// absent nothing is read again under the lock (reading D3).
+		var res *contract.Result
+		purged, retained, res = f.purgeVolume(retained)
+		if res != nil {
+			return res
 		}
-		if vol != nil {
-			var res *contract.Result
-			purged, retained, res = f.purgeVolume(retained)
-			if res != nil {
-				return res
-			}
-			changed = append(changed, purged...)
-		}
+		changed = append(changed, purged...)
 	}
 	outcome := contract.NoChange
 	if len(changed) > 0 {
@@ -217,7 +232,25 @@ func (f *flow) removeAbsent(t *target) *contract.Result {
 // absentViews lists the recorded containers of the environment as absent, the
 // requested primary first (LC-342, LC-355).
 func absentViews(records []operation.OperationRecord, id string) []ResourceView {
-	out := []ResourceView{{Kind: "container", ID: id, Role: "primary", State: StateAbsent, Owned: true}}
+	primary := ResourceView{Kind: "container", ID: id, Role: "primary", State: StateAbsent, Owned: true}
+	// The image ID and the names come from the embedded result of the record
+	// that proves the removal (reading D8); nothing is read from the runtime.
+	if rec := removalRecord(records, id); rec != nil && rec.Result != nil && rec.Result.Data != nil {
+		if raw, err := json.Marshal(rec.Result.Data); err == nil {
+			var d struct {
+				Resources []ResourceView `json:"resources"`
+			}
+			if json.Unmarshal(raw, &d) == nil {
+				for _, v := range d.Resources {
+					if v.Kind == "container" && v.ID == id {
+						primary.ImageID, primary.Names = v.ImageID, v.Names
+						break
+					}
+				}
+			}
+		}
+	}
+	out := []ResourceView{primary}
 	for _, member := range LatestMembers(records) {
 		if member.ID != id {
 			out = append(out, ResourceView{Kind: "container", ID: member.ID, Role: "sidecar", State: StateAbsent, Owned: true})

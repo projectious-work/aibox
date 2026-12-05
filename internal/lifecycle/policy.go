@@ -209,6 +209,33 @@ func LoadPolicy(path, principal string) (*Policy, error) {
 	return policy, nil
 }
 
+// InputBinding is the policy digest that enters inputDigest (reading D1 of
+// environment-lifecycle@v1): the SHA-256 of the canonical JSON of the policy
+// without its grants member. A grant names inputDigest, and a grant is part of
+// the policy file, so the whole-file digest could never be named by a grant.
+// The record keeps the whole-file digest as policyDigest (LC-086).
+func (p *Policy) InputBinding() string {
+	data, err := json.Marshal(p.PolicyDocument)
+	if err != nil {
+		return p.Digest
+	}
+	var value map[string]any
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	if err := decoder.Decode(&value); err != nil {
+		return p.Digest
+	}
+	delete(value, "grants")
+	var buf bytes.Buffer
+	encoder := json.NewEncoder(&buf)
+	encoder.SetEscapeHTML(false)
+	if err := encoder.Encode(value); err != nil { // maps encode with sorted keys
+		return p.Digest
+	}
+	sum := sha256.Sum256(bytes.TrimRight(buf.Bytes(), "\n"))
+	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
 // validate checks operator-policy.schema.json (version 1 of this spec) by
 // hand: the file is small and closed, and the member rules are fixed.
 func (p *Policy) validate() error {

@@ -121,12 +121,8 @@ func TestGoldenBuildUpStatusStop(t *testing.T) {
 	f.box.containers[cid("c1")].Status = "running"
 	rm := chain(stop, func(r *Request) { r.Yes = true })
 	f.matches(t, f.run(contract.RemoveEnvironment, chain(rm, withID("lc-s06-1"))), "r08-remove-succeeded.json", nil)
-	// r09 gives an absent container the image and name of its last inspection, which nothing keeps (reading)
-	f.matches(t, f.run(contract.RemoveEnvironment, chain(rm, withID("lc-s06-2"))), "r09-remove-no-change.json", func(m map[string]any) {
-		r := m["data"].(map[string]any)["resources"].([]any)[0].(map[string]any)
-		delete(r, "imageId")
-		delete(r, "names")
-	})
+	// r09: the image and the names come from the record that proves the removal (reading D8)
+	f.matches(t, f.run(contract.RemoveEnvironment, chain(rm, withID("lc-s06-2"))), "r09-remove-no-change.json", nil)
 }
 
 func TestGoldenFailuresAndRebuild(t *testing.T) {
@@ -163,9 +159,5 @@ func TestGoldenPurge(t *testing.T) {
 		r.Yes, r.ResourceID, r.ExpectedInputDigest, r.PurgeHome, r.HomeVolume = true, cid("c1"), digest, true, name
 	}
 	f.matches(t, f.run(contract.RemoveEnvironment, chain(purge, withID("lc-s15-1"))), "r25-purge-succeeded.json", nil)
-	f.matches(t, f.run(contract.RemoveEnvironment, chain(purge, withID("lc-s15-2"))), "r26-purge-no-change.json", func(m map[string]any) {
-		r := m["data"].(map[string]any)["resources"].([]any)[0].(map[string]any)
-		delete(r, "imageId")
-		delete(r, "names")
-	})
+	f.matches(t, f.run(contract.RemoveEnvironment, chain(purge, withID("lc-s15-2"))), "r26-purge-no-change.json", nil)
 }

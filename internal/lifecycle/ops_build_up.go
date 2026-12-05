@@ -127,10 +127,16 @@ func (f *flow) runUp(existing *Container, noCache bool) (*Discovery, *contract.R
 	occurred := primary != nil && (existing == nil || primary.Running)
 	if runErr != nil {
 		if !occurred && len(disc.Candidates) == 0 || existing != nil && primary != nil && !primary.Running {
+			message := childFailure("devcontainer up", runErr) + " See the operation record " + f.req.RequestID + "."
+			if completed, _ := j.Effects(); len(completed) > 0 {
+				// earlier steps of this operation took effect (a rebuild after
+				// stop and rm): the up stays unknown (LC-143, LC-160).
+				return nil, f.partial(CodeChildFailed, message)
+			}
 			if err := j.Drop(resource, "up"); err != nil {
 				return nil, f.stepError(err)
 			}
-			return nil, f.fail(CodeChildFailed, contract.Failed, childFailure("devcontainer up", runErr)+" See the operation record "+f.req.RequestID+".")
+			return nil, f.fail(CodeChildFailed, contract.Failed, message)
 		}
 		if primary != nil {
 			if err := j.Confirm(resource, "container:"+primary.ID, "up", StepUp); err != nil {
@@ -185,6 +191,9 @@ func (f *flow) doUp() *contract.Result {
 		}
 	}
 	primary := f.disc.Primary()
+	if res := f.refuseUnknownState(ownedContainers(f.disc)); res != nil {
+		return res
+	}
 	if primary != nil && primary.Running {
 		recorded, known := f.creationInput(primary.ID)
 		switch {
