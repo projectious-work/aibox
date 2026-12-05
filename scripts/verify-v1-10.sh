@@ -117,11 +117,12 @@ node scripts/v1-05-features.mjs check
 node --test features/test/*.test.mjs > "$evidence_dir/feature-tests.txt"
 node scripts/v1-05-features.mjs stage --registry localhost:5000/aibox-features --out "$evidence_dir/stage" \
   --feature workspace/runtime --runtime-bin-dir "$evidence_dir" > /dev/null
+runtime_package="$evidence_dir/stage/namespace-1/runtime"
 for arch in amd64 arm64; do
   grep -q "^$(sha256sum "$evidence_dir/aibox-harness-linux-$arch" | cut -d ' ' -f 1)  bin/aibox-harness-linux-$arch\$" \
-    "$evidence_dir"/stage/localhost:5000/aibox-features/workspace/runtime/SHA256SUMS
+    "$runtime_package/SHA256SUMS"
 done
-(cd "$evidence_dir"/stage/localhost:5000/aibox-features/workspace/runtime && sha256sum --quiet -c SHA256SUMS)
+(cd "$runtime_package" && sha256sum --quiet -c SHA256SUMS)
 
 node scripts/spec/validate.mjs
 node scripts/spec/validate-examples.mjs
