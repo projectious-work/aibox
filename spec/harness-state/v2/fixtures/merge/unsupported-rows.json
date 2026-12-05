@@ -1,0 +1,257 @@
+{
+  "schemaVersion": "aibox.harness-merge/v1",
+  "dryRun": false,
+  "owners": [
+    "aibox"
+  ],
+  "files": [
+    {
+      "harness": "claude",
+      "kind": "mcp",
+      "path": ".mcp.json",
+      "format": "json",
+      "action": "created",
+      "reason": null,
+      "entries": [
+        {
+          "name": "docs-search",
+          "action": "added",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "harness": "cursor",
+      "kind": "mcp",
+      "path": ".cursor/mcp.json",
+      "format": "json",
+      "action": "not_selected",
+      "reason": "harness_not_selected",
+      "entries": []
+    },
+    {
+      "harness": "gemini",
+      "kind": "mcp",
+      "path": ".gemini/settings.json",
+      "format": "json",
+      "action": "not_selected",
+      "reason": "harness_not_selected",
+      "entries": []
+    },
+    {
+      "harness": "codex",
+      "kind": "mcp",
+      "path": ".codex/config.toml",
+      "format": "toml",
+      "action": "not_selected",
+      "reason": "harness_not_selected",
+      "entries": []
+    },
+    {
+      "harness": "continue",
+      "kind": "mcp",
+      "path": ".continue/mcpServers/{name}.json",
+      "format": "perfile",
+      "action": "unchanged",
+      "reason": null,
+      "entries": [
+        {
+          "name": "docs-search",
+          "action": "skipped",
+          "reason": "env_reference_unsupported"
+        }
+      ]
+    },
+    {
+      "harness": "pi",
+      "kind": "mcp",
+      "path": ".pi/mcp.json",
+      "format": "json",
+      "action": "created",
+      "reason": null,
+      "entries": [
+        {
+          "name": "docs-search",
+          "action": "added",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "harness": "aider",
+      "kind": "mcp",
+      "path": "none",
+      "format": "json",
+      "action": "unsupported",
+      "reason": "no_native_target",
+      "entries": []
+    },
+    {
+      "harness": "copilot",
+      "kind": "mcp",
+      "path": "none",
+      "format": "json",
+      "action": "unsupported",
+      "reason": "no_native_target",
+      "entries": []
+    },
+    {
+      "harness": "opencode",
+      "kind": "mcp",
+      "path": "none",
+      "format": "json",
+      "action": "unsupported",
+      "reason": "no_native_target",
+      "entries": []
+    },
+    {
+      "harness": "hermes",
+      "kind": "mcp",
+      "path": "none",
+      "format": "json",
+      "action": "unsupported",
+      "reason": "no_native_target",
+      "entries": []
+    },
+    {
+      "harness": "tau",
+      "kind": "mcp",
+      "path": "none",
+      "format": "json",
+      "action": "unsupported",
+      "reason": "no_native_target",
+      "entries": []
+    },
+    {
+      "harness": "vibe",
+      "kind": "mcp",
+      "path": "none",
+      "format": "json",
+      "action": "unsupported",
+      "reason": "no_native_target",
+      "entries": []
+    },
+    {
+      "harness": "claude",
+      "kind": "hooks",
+      "path": ".claude/settings.json",
+      "format": "groups",
+      "action": "created",
+      "reason": null,
+      "entries": [
+        {
+          "name": "banner",
+          "action": "added",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "harness": "codex",
+      "kind": "hooks",
+      "path": ".codex/hooks.json",
+      "format": "groups",
+      "action": "not_selected",
+      "reason": "harness_not_selected",
+      "entries": []
+    },
+    {
+      "harness": "gemini",
+      "kind": "hooks",
+      "path": ".gemini/settings.json",
+      "format": "groups",
+      "action": "not_selected",
+      "reason": "harness_not_selected",
+      "entries": []
+    },
+    {
+      "harness": "cursor",
+      "kind": "hooks",
+      "path": ".cursor/hooks.json",
+      "format": "flat",
+      "action": "not_selected",
+      "reason": "harness_not_selected",
+      "entries": []
+    },
+    {
+      "harness": "aider",
+      "kind": "hooks",
+      "path": "none",
+      "format": "groups",
+      "action": "unsupported",
+      "reason": "no_native_target",
+      "entries": []
+    },
+    {
+      "harness": "continue",
+      "kind": "hooks",
+      "path": "none",
+      "format": "groups",
+      "action": "unsupported",
+      "reason": "no_native_target",
+      "entries": []
+    },
+    {
+      "harness": "copilot",
+      "kind": "hooks",
+      "path": "none",
+      "format": "groups",
+      "action": "unsupported",
+      "reason": "no_native_target",
+      "entries": []
+    },
+    {
+      "harness": "opencode",
+      "kind": "hooks",
+      "path": "none",
+      "format": "groups",
+      "action": "unsupported",
+      "reason": "no_native_target",
+      "entries": []
+    },
+    {
+      "harness": "hermes",
+      "kind": "hooks",
+      "path": "none",
+      "format": "groups",
+      "action": "unsupported",
+      "reason": "no_native_target",
+      "entries": []
+    },
+    {
+      "harness": "tau",
+      "kind": "hooks",
+      "path": "none",
+      "format": "groups",
+      "action": "unsupported",
+      "reason": "no_native_target",
+      "entries": []
+    },
+    {
+      "harness": "vibe",
+      "kind": "hooks",
+      "path": "none",
+      "format": "groups",
+      "action": "unsupported",
+      "reason": "no_native_target",
+      "entries": []
+    },
+    {
+      "harness": "pi",
+      "kind": "hooks",
+      "path": "none",
+      "format": "groups",
+      "action": "unsupported",
+      "reason": "no_native_target",
+      "entries": []
+    }
+  ],
+  "counts": {
+    "added": 3,
+    "updated": 0,
+    "unchanged": 0,
+    "removed": 0,
+    "skipped": 1,
+    "refused": 0
+  }
+}

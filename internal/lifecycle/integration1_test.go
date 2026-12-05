@@ -4,9 +4,11 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -554,14 +556,19 @@ func TestForeignHomeVolumeIsSensitive(t *testing.T) { // B3
 	if def == nil || !gate.NeedsApproval {
 		t.Fatalf("compose %v %s %+v", def, code, gate)
 	}
-	// native mounts, in both syntaxes
-	for name, mounts := range map[string]string{
-		"string": `"source=` + foreign + `,target=/h,type=volume"`,
-		"object": `{"type":"volume","source":"` + foreign + `","target":"/h"}`,
+	// every native volume source: mounts (both syntaxes), runArgs -v, --volume
+	// and --mount, and workspaceMount; the real entry is sensitive (P-R2-2)
+	for name, members := range map[string]string{
+		"mounts string":  `"mounts": ["source=` + foreign + `,target=/h,type=volume"]`,
+		"mounts object":  `"mounts": [{"type":"volume","source":"` + foreign + `","target":"/h"}]`,
+		"runArgs -v":     `"mounts": [], "runArgs": ["-v", "` + foreign + `:/h"]`,
+		"runArgs volume": `"mounts": [], "runArgs": ["--volume=` + foreign + `:/h"]`,
+		"runArgs mount":  `"mounts": [], "runArgs": ["--mount", "type=volume,source=` + foreign + `,target=/h"]`,
+		"workspaceMount": `"mounts": [], "workspaceMount": "type=volume,source=` + foreign + `,target=/workspaces/x"`,
 	} {
 		f := newSvc(t, "minimal")
 		cfg, _ := os.ReadFile(f.config)
-		text := strings.Replace(string(cfg), `"mounts": ["source=aibox-home-${devcontainerId},target=/home/aibox,type=volume"]`, `"mounts": [`+mounts+`]`, 1)
+		text := strings.Replace(string(cfg), `"mounts": ["source=aibox-home-${devcontainerId},target=/home/aibox,type=volume"]`, members, 1)
 		if text == string(cfg) {
 			t.Fatal("the mounts line of the example changed")
 		}
@@ -573,10 +580,28 @@ func TestForeignHomeVolumeIsSensitive(t *testing.T) { // B3
 			t.Fatalf("%s: %v", name, err)
 		}
 		gate, err := d.Gate()
-		if err != nil || !gate.NeedsApproval || !strings.Contains(strings.Join(d.ClassificationStrings(), " "), "named_volume_mount:sensitive") {
+		if err != nil || !gate.NeedsApproval {
 			t.Fatalf("%s: %v %v %+v", name, d.ClassificationStrings(), err, gate)
 		}
+		mustEqual(t, d.ClassificationStrings(), []string{"named_volume_mount:sensitive"})
+		for _, e := range d.Classification {
+			if e.Target == "/mnt" {
+				t.Fatalf("%s: a synthesized entry", name)
+			}
+		}
 	}
+	// the same form with the own home volume is ordinary
+	f0 := newSvc(t, "minimal")
+	cfg0, _ := os.ReadFile(f0.config)
+	own0 := strings.Replace(string(cfg0), `"mounts": ["source=aibox-home-${devcontainerId},target=/home/aibox,type=volume"]`, `"mounts": [], "runArgs": ["-v", "`+HomeVolumeName(f0.root, f0.config)+`:/h"]`, 1)
+	if err := os.WriteFile(f0.config, []byte(own0), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	d0, err := LoadDefinition(f0.root, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustEqual(t, d0.ClassificationStrings(), []string{"named_volume_mount:ordinary"})
 	// the environment's own computed home volume is ordinary, in Compose and natively
 	f := newSvc(t, "minimal")
 	own := HomeVolumeName(f.root, f.config)
@@ -589,4 +614,128 @@ func TestStatusOfARefusedDefinitionIsRefused(t *testing.T) { // F-N3
 	f := newSvc(t, "compose-name-interpolated")
 	res := f.run(contract.InspectEnvironment, nil)
 	wantOutcome(t, res, contract.Refused, CodeUnsupportedDefinition)
+}
+
+func TestPolicyRefusesLoneSurrogatesAndInexactNames(t *testing.T) { // R2-B2, P-R2-1
+	good := `{"schemaVersion":"aibox.operator-policy/v1","principal":"p","allowedRoots":["/r"],"executables":{"devcontainer":"/a","runtime":"/b"},"runtimeContexts":[],"operations":[],"grants":[]}`
+	if _, err := LoadPolicy(writePolicyText(t, good), "p"); err != nil {
+		t.Fatal(err)
+	}
+	// a valid pair is fine; an escaped backslash before u is not an escape
+	for name, text := range map[string]string{
+		"pair":           strings.Replace(good, `"/r"`, `"/r😀"`, 1),
+		"escaped u text": strings.Replace(good, `"/r"`, `"/r\\ud800"`, 1),
+	} {
+		if _, err := LoadPolicy(writePolicyText(t, text), "p"); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+	}
+	for name, text := range map[string]string{
+		"lone high":              strings.Replace(good, `"/r"`, `"/r\ud800"`, 1),
+		"lone low":               strings.Replace(good, `"/r"`, `"/r\udc00x"`, 1),
+		"high then other escape": strings.Replace(good, `"/r"`, `"/r\ud800A"`, 1),
+		"in a member name":       strings.Replace(good, `"principal"`, `"princip\ud800al"`, 1),
+		"upper case name":        strings.Replace(good, `"principal"`, `"PRINCIPAL"`, 1),
+		"long s name":            strings.Replace(good, `"schemaVersion"`, `"ſchemaVersion"`, 1),
+		"nested case name":       strings.Replace(good, `"devcontainer"`, `"Devcontainer"`, 1),
+		"unknown name":           strings.Replace(good, `"grants":[]`, `"grants":[],"extra":1`, 1),
+	} {
+		if _, err := LoadPolicy(writePolicyText(t, text), "p"); err == nil {
+			t.Fatalf("%s was accepted", name)
+		}
+	}
+}
+
+const specPolicy = "../../spec/environment-lifecycle/v2/fixtures/policy"
+
+// The vector of the spec: the binding digest of a policy with U+2028, U+0001
+// and a tab in a path (EL-1).
+func TestPolicyBindingVector(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join(specPolicy, "binding-digest.vector.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var vector struct {
+		Policy        json.RawMessage `json:"policy"`
+		JCSHex        string          `json:"jcsHex"`
+		BindingDigest string          `json:"bindingDigest"`
+	}
+	if err := json.Unmarshal(raw, &vector); err != nil {
+		t.Fatal(err)
+	}
+	policy, err := LoadPolicy(writePolicyText(t, string(vector.Policy)), "operator")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := policy.InputBinding(); got != vector.BindingDigest {
+		t.Fatalf("binding %s, want %s", got, vector.BindingDigest)
+	}
+	parsed, err := parsePolicyValue(vector.Policy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	object := parsed.(map[string]any)
+	delete(object, "grants")
+	canonical, err := jcs(object)
+	if err != nil || hex.EncodeToString(canonical) != vector.JCSHex {
+		t.Fatalf("%s %v", canonical, err)
+	}
+	// the typed document gives the same digest
+	typed := &Policy{PolicyDocument: policy.PolicyDocument, Digest: policy.Digest}
+	if typed.InputBinding() != vector.BindingDigest {
+		t.Fatal("the typed document hashes differently")
+	}
+}
+
+// Every case of invalid.json whose rule a bare load can check is refused.
+func TestInvalidPolicyFixturesAreRefused(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join(specPolicy, "invalid.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []struct {
+		Name     string          `json:"name"`
+		Rule     string          `json:"rule"`
+		Document json.RawMessage `json:"document"`
+		FileMode string          `json:"fileMode"`
+	}
+	if err := json.Unmarshal(raw, &cases); err != nil {
+		t.Fatal(err)
+	}
+	// the cases that a bare load (path, principal) cannot decide: they need the
+	// project, the request or the operator's fakes
+	needsRequest := map[string]bool{"podman-kind-accepted-by-schema": true, "root-outside-allowed-roots": true,
+		"operation-not-listed": true, "unknown-runtime-context": true, "inside-the-project": true,
+		"executable-inside-the-project": true, "owned-by-another-user": true}
+	checked := 0
+	for _, c := range cases {
+		if needsRequest[c.Name] {
+			continue
+		}
+		path := writePolicyText(t, string(c.Document))
+		if c.FileMode != "" {
+			mode, err := strconv.ParseUint(c.FileMode, 8, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Chmod(path, os.FileMode(mode)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if _, err := LoadPolicy(path, "operator"); err == nil {
+			t.Errorf("%s (%s) was loaded", c.Name, c.Rule)
+		}
+		checked++
+	}
+	if checked < 13 {
+		t.Fatalf("only %d cases checked", checked)
+	}
+	// the valid fixture still loads
+	valid, err := os.ReadFile(filepath.Join(specPolicy, "operator-policy.valid.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadPolicy(writePolicyText(t, string(valid)), "operator"); err != nil {
+		t.Fatalf("valid fixture: %v", err)
+	}
 }

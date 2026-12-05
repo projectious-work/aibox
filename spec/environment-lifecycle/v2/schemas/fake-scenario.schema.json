@@ -1,0 +1,572 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/environment-lifecycle/v2/schemas/fake-scenario.schema.json",
+  "title": "Scenario of the fake devcontainer and runtime executables (offline journeys)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "journeys",
+    "description",
+    "engine",
+    "containers",
+    "images",
+    "devcontainer",
+    "docker",
+    "steps"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^s[0-9]{2}-[a-z0-9-]+$"
+    },
+    "journeys": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^J-LC-[0-9]{2}$"
+      },
+      "minItems": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "endpoint",
+        "kind",
+        "fingerprint"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "endpoint": {
+          "type": "string",
+          "pattern": "^[a-z]+://"
+        },
+        "kind": {
+          "enum": [
+            "docker",
+            "podman"
+          ]
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "containers": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/container"
+      }
+    },
+    "images": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/image"
+      }
+    },
+    "buildResultImage": {
+      "$ref": "#/$defs/image"
+    },
+    "priorRecord": {
+      "type": "object"
+    },
+    "definition": {
+      "type": "string",
+      "pattern": "^fixtures/definitions/[a-z0-9-]+$"
+    },
+    "volumes": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "driver",
+          "options",
+          "labels"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "driver": {
+            "type": "string"
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "change",
+          "expect"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "change": {
+            "type": "string"
+          },
+          "expect": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "devcontainer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "build",
+        "up",
+        "exec"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "build": {
+          "$ref": "#/$defs/behavior"
+        },
+        "up": {
+          "$ref": "#/$defs/behavior"
+        },
+        "exec": {
+          "$ref": "#/$defs/behavior"
+        }
+      }
+    },
+    "docker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "faults",
+        "swaps"
+      ],
+      "properties": {
+        "faults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "match",
+              "exit"
+            ],
+            "properties": {
+              "match": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              },
+              "exit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "stdout": {
+                "type": "string"
+              },
+              "stderr": {
+                "type": "string"
+              },
+              "applyEffect": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "swaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "afterCall",
+              "remove",
+              "create"
+            ],
+            "properties": {
+              "afterCall": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              },
+              "remove": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "create": {
+                "$ref": "#/$defs/container"
+              }
+            }
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "invoke",
+          "policy",
+          "expectCalls",
+          "expect"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "invoke": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "argv"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "cli",
+                  "mcp"
+                ]
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "tool": {
+                "type": "string"
+              },
+              "input": {
+                "type": "object"
+              }
+            }
+          },
+          "signal": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "after"
+            ],
+            "properties": {
+              "name": {
+                "enum": [
+                  "SIGINT",
+                  "SIGTERM"
+                ]
+              },
+              "after": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "policy": {
+            "type": "string",
+            "pattern": "^operator-policy\\.[a-z0-9-]+$"
+          },
+          "expectCalls": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          },
+          "expect": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "outcome",
+              "errorCode",
+              "exit",
+              "result",
+              "warnings"
+            ],
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "succeeded",
+                  "no_change",
+                  "rebuild_required",
+                  "failed",
+                  "cancelled",
+                  "partial",
+                  "refused",
+                  "timed_out"
+                ]
+              },
+              "errorCode": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "enum": [
+                      "ambiguous_environment",
+                      "approval_expired",
+                      "busy",
+                      "child_failed",
+                      "dependency_incompatible",
+                      "dependency_missing",
+                      "identity_changed",
+                      "input_changed",
+                      "internal_error",
+                      "invalid_input",
+                      "lockfile_missing",
+                      "not_authorized",
+                      "operation_cancelled",
+                      "operation_record_unavailable",
+                      "operation_timeout",
+                      "postcondition_failed",
+                      "purge_not_supported",
+                      "recovery_required",
+                      "remote_runtime_unsupported",
+                      "request_id_reused",
+                      "sensitive_request_refused",
+                      "unknown_operation",
+                      "unsupported_definition",
+                      "unsupported_state",
+                      "volume_not_proven"
+                    ]
+                  }
+                ]
+              },
+              "exit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "result": {
+                "type": "string",
+                "pattern": "^results/[a-z0-9-]+\\.json$"
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "container": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "status",
+        "labels",
+        "imageId",
+        "mounts",
+        "networks",
+        "createdAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "running",
+            "exited",
+            "created",
+            "paused",
+            "restarting",
+            "removing",
+            "dead"
+          ]
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "imageId": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "mounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "Type",
+              "Name",
+              "Source",
+              "Destination"
+            ],
+            "properties": {
+              "Type": {
+                "enum": [
+                  "volume",
+                  "bind"
+                ]
+              },
+              "Name": {
+                "type": "string"
+              },
+              "Source": {
+                "type": "string"
+              },
+              "Destination": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "networks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "names",
+        "architecture",
+        "os"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        }
+      }
+    },
+    "behavior": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exit",
+        "stdout",
+        "stderr",
+        "effect",
+        "effectOrder",
+        "delayMillis",
+        "hang",
+        "ignoreSigterm"
+      ],
+      "properties": {
+        "exit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "stdout": {
+          "type": "string"
+        },
+        "stderr": {
+          "type": "string"
+        },
+        "effect": {
+          "enum": [
+            "none",
+            "build_image",
+            "create_container",
+            "start_container"
+          ]
+        },
+        "effectOrder": {
+          "enum": [
+            "before_exit",
+            "never"
+          ]
+        },
+        "delayMillis": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600000
+        },
+        "hang": {
+          "type": "boolean"
+        },
+        "ignoreSigterm": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

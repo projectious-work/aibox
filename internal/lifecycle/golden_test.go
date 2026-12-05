@@ -10,7 +10,7 @@ import (
 	"github.com/projectious-work/aibox/internal/contract"
 )
 
-const specResults = "../../spec/environment-lifecycle/v1/fixtures/results"
+const specResults = "../../spec/environment-lifecycle/v2/fixtures/results"
 
 const goldenHome = "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
 
@@ -36,8 +36,8 @@ func (f *svcFixture) normalized(res *contract.Result) map[string]any {
 	return m
 }
 
-// golden reads a frozen result; adjust applies the readings of the dev note
-// where the requirement text wins over the fixture.
+// golden reads a frozen result; adjust, where a test needs it, changes the
+// golden (none does in v2).
 func golden(t *testing.T, name string, adjust func(map[string]any)) map[string]any {
 	t.Helper()
 	raw, err := os.ReadFile(filepath.Join(specResults, name))
@@ -92,9 +92,7 @@ func chain(fs ...func(*Request)) func(*Request) {
 }
 
 func goldenFixture(t *testing.T) *svcFixture {
-	f := newSvc(t, "minimal")
-	_ = os.Remove(filepath.Join(f.root, ".devcontainer", ".gitignore"))
-	return f
+	return newSvc(t, "minimal")
 }
 
 func TestGoldenBuildUpStatusStop(t *testing.T) {
@@ -102,26 +100,15 @@ func TestGoldenBuildUpStatusStop(t *testing.T) {
 	f.imageID = imgOld
 	f.matches(t, f.run(contract.BuildEnvironment, withID("lc-s01-1")), "r01-build-succeeded.json", nil)
 	f.matches(t, f.run(contract.StartEnvironment, withID("lc-s03-1")), "r03-up-succeeded.json", nil)
-	// r18 holds the evidence of a record that a read never takes (LC-088)
-	f.matches(t, f.run(contract.InspectEnvironment, withID("lc-s03-3")), "r18-status-running.json", func(m map[string]any) { m["evidence"] = []any{} })
-	f.matches(t, f.run(contract.StartEnvironment, withID("lc-s04-1")), "r04-up-no-change.json", func(m map[string]any) {
-		// the creation input is recorded, so no warning
-	})
+	f.matches(t, f.run(contract.InspectEnvironment, withID("lc-s03-3")), "r18-status-running.json", nil)
+	f.matches(t, f.run(contract.StartEnvironment, withID("lc-s04-1")), "r04-up-no-change.json", nil)
 	digest := f.digest()
 	stop := chain(func(r *Request) { r.ResourceID, r.ExpectedInputDigest = cid("c1"), digest })
-	// r06 lists only the volume; LC-141 lists the image of the container too (reading)
-	f.matches(t, f.run(contract.StopEnvironment, chain(stop, withID("lc-s05-1"))), "r06-stop-succeeded.json", func(m map[string]any) {
-		d := m["data"].(map[string]any)
-		d["retainedData"] = []any{"image:" + imgOld, "volume:" + goldenHome}
-	})
-	f.matches(t, f.run(contract.StopEnvironment, chain(stop, withID("lc-s05-2"))), "r07-stop-no-change.json", func(m map[string]any) {
-		d := m["data"].(map[string]any)
-		d["retainedData"] = []any{"image:" + imgOld, "volume:" + goldenHome}
-	})
+	f.matches(t, f.run(contract.StopEnvironment, chain(stop, withID("lc-s05-1"))), "r06-stop-succeeded.json", nil)
+	f.matches(t, f.run(contract.StopEnvironment, chain(stop, withID("lc-s05-2"))), "r07-stop-no-change.json", nil)
 	f.box.containers[cid("c1")].Status = "running"
 	rm := chain(stop, func(r *Request) { r.Yes = true })
 	f.matches(t, f.run(contract.RemoveEnvironment, chain(rm, withID("lc-s06-1"))), "r08-remove-succeeded.json", nil)
-	// r09: the image and the names come from the record that proves the removal (reading D8)
 	f.matches(t, f.run(contract.RemoveEnvironment, chain(rm, withID("lc-s06-2"))), "r09-remove-no-change.json", nil)
 }
 
@@ -142,10 +129,7 @@ func TestGoldenFailuresAndRebuild(t *testing.T) {
 	h.buildExit = 1
 	h.matches(t, h.run(contract.RebuildEnvironment, chain(yes, withID("lc-s10-1"))), "r24-rebuild-preflight-failed.json", nil)
 	h.buildExit = 0
-	// LC-141 lists the image of the removed container as retained
-	h.matches(t, h.run(contract.RebuildEnvironment, chain(yes, withID("lc-s10-2"))), "r17-rebuild-succeeded.json", func(m map[string]any) {
-		m["data"].(map[string]any)["retainedData"] = []any{"image:" + imgOld, "volume:" + goldenHome}
-	})
+	h.matches(t, h.run(contract.RebuildEnvironment, chain(yes, withID("lc-s10-2"))), "r17-rebuild-succeeded.json", nil)
 }
 
 func TestGoldenPurge(t *testing.T) {

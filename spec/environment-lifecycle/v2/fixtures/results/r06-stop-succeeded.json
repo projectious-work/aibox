@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "stop_environment",
+  "requestId": "lc-s05-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "succeeded",
+  "changedResources": [
+    "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  ],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s05-1"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "data": {
+    "resources": [
+      {
+        "kind": "container",
+        "id": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+        "role": "primary",
+        "state": "stopped",
+        "owned": true,
+        "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+        "names": [
+          "/lc-minimal"
+        ]
+      }
+    ],
+    "retainedData": [
+      "image:sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "volume:aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
+    ],
+    "previousState": "running"
+  }
+}

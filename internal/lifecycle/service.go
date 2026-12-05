@@ -133,7 +133,7 @@ type Request struct {
 	Confirm Confirmer
 }
 
-// Service runs the operations of environment-lifecycle@v1.
+// Service runs the operations of environment-lifecycle@v2.
 type Service struct{ cfg Config }
 
 // New returns a Service for the shared configuration.
@@ -174,7 +174,7 @@ type flow struct {
 	engine       Engine
 	policyDigest string
 	// boundPolicy is the policy digest that enters inputDigest: the policy
-	// without its grants member (environment-lifecycle@v1 reading D1).
+	// without its grants member (environment-lifecycle@v2 reading D1).
 	boundPolicy string
 	launcher    string
 	digest      string

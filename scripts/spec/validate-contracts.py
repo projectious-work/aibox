@@ -353,7 +353,7 @@ golden = 0
 for tag, root in CT_VERSIONS.items():
     credential_transfer_checks(tag, root)
 
-# environment-lifecycle@v1: schemas, fixtures, interface/schema agreement.
+# environment-lifecycle@v2: schemas, fixtures, interface/schema agreement.
 def lifecycle_checks():
     global count
     root = ENVIRONMENT_LIFECYCLE
@@ -417,9 +417,9 @@ def lifecycle_checks():
     assert refs <= jids, refs - jids
     assert jids <= set(_re.findall(r"J-LC-\d{2}", reqs)), "journey without requirement"
     assert set(_re.findall(r"LC-\d{3}", jr)) <= ids, "journey cites unknown requirement"
-    print(f"Environment-lifecycle@v1 contracts passed: {len(ids)} requirements, {len(jids)} journeys, {len(idx['files'])} fixture files.")
+    print(f"Environment-lifecycle@v2 contracts passed: {len(ids)} requirements, {len(jids)} journeys, {len(idx['files'])} fixture files.")
 lifecycle_checks()
-# harness-state@v1: schemas, plan and merge goldens, interface/ledger/catalog agreement, requirement and journey traceability.
+# harness-state@v2: schemas, plan and merge goldens, interface/ledger/catalog agreement, requirement and journey traceability.
 import re as _re
 import harness_state_reference as hsr
 from spec_paths import HARNESS_STATE, LEDGER
@@ -636,8 +636,8 @@ def harness_state_checks():
         if m:
             refs = set(_re.findall(r"J-HS-\d{2}", line.split("|")[-2]))
             assert refs <= set(jr_ids), m.group(1)
-    assert '"specs":["harness-state@v1"]' in ROADMAP.read_text()
-    print(f"Harness-state@v1 contracts passed: {len(req_ids)} requirements, {len(jr_ids)} journeys, {len(cases)} plan goldens, {len(mcases)} merge cases, {n} schema checks.")
+    assert '"specs":["harness-state@v2"]' in ROADMAP.read_text()
+    print(f"Harness-state@v2 contracts passed: {len(req_ids)} requirements, {len(jr_ids)} journeys, {len(cases)} plan goldens, {len(mcases)} merge cases, {n} schema checks.")
 harness_state_checks()
 print(f"Draft 2020-12 validation passed: {len(schemas)} schemas, {count} contract fixtures.")
 print(f"Native starter contracts passed: {template_checks} Template metadata and rendered example fixtures.")

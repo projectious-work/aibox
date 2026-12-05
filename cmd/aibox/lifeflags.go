@@ -9,7 +9,7 @@ import (
 	"github.com/projectious-work/aibox/internal/settings"
 )
 
-// idPattern is ids.pattern of environment-lifecycle@v1: request IDs, resource
+// idPattern is ids.pattern of environment-lifecycle@v2: request IDs, resource
 // IDs, operation IDs and runtime context names.
 var idPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$`)
 
@@ -41,7 +41,7 @@ var (
 )
 
 // extraFlags are the flags of the lifecycle commands and of mcp serve
-// --context operator (environment-lifecycle@v1 cli and mcp). The flags of
+// --context operator (environment-lifecycle@v2 cli and mcp). The flags of
 // settings-and-logging@v1 stay in flagTable, which a drift test compares.
 var extraFlags = []flagSpec{
 	{name: "--format", takesValue: true, setting: true, commands: lifeAll},

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "aibox.harness-state/v1",
+  "probed": false,
+  "harnesses": [
+    {
+      "id": "continue",
+      "kind": "container",
+      "status": "installed_not_launched",
+      "feature": {
+        "id": "ai/continue",
+        "selected": true,
+        "selectedVersion": "1.5.47"
+      },
+      "launch": {
+        "enabled": null,
+        "ordered": false,
+        "requested": false,
+        "position": null
+      },
+      "stateDirs": [
+        ".continue"
+      ]
+    }
+  ],
+  "panes": [],
+  "home": {
+    "user": null,
+    "path": null,
+    "mount": {
+      "kind": "none",
+      "readOnly": false
+    },
+    "persistent": false
+  },
+  "authority": {
+    "sensitiveRequestCount": 0,
+    "kinds": []
+  },
+  "findings": [
+    {
+      "code": "installed_not_launched",
+      "severity": "info",
+      "harness": "continue"
+    },
+    {
+      "code": "home_user_unknown",
+      "severity": "info",
+      "harness": null
+    }
+  ]
+}

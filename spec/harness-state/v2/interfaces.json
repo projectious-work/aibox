@@ -1,0 +1,1442 @@
+{
+  "catalogVersion": "harness-state@v2",
+  "supersedes": "harness-state@v1",
+  "status": "draft",
+  "precedence": "This file and the schemas prevail over requirements.md and journeys.md; the chapters cited in overview.md are provenance only; a divergence is a defect fixed in the next version of this specification.",
+  "dependsOn": {
+    "workspace-customization@v1": "customizations.aibox.harnesses.order and harnesses.launch.<name>.enabled (the only members; the schema is closed and this specification adds none)",
+    "native-starters@v1": "the user aibox, the home /home/aibox, the single named-volume home mount, the examples shape, the pinned Dev Container CLI 0.89.0",
+    "tool-catalog@v1": "Features ai/aider, ai/claude, ai/codex, ai/continue, ai/copilot, ai/gemini, ai/hermes, ai/opencode, ai/tau, ai/vibe, their version pins, their forbidden metadata (no mounts, no privileged) and their publish procedure",
+    "credential-transfer@v2": "logins are private state and never a host credential copy; the credentialDelivery classification (reused for authority.sensitiveRequestCount); canary and scan vocabulary; host isolation",
+    "settings-and-logging@v1": "the inspect result, its redaction rules and its CLI/MCP equivalence rules",
+    "operation-core@v1": "operation names, the result envelope, refresh_workspace scopes; no operation, error code or MCP tool is added"
+  },
+  "harnesses": {
+    "count": 12,
+    "containerCount": 11,
+    "hostOnly": [
+      "cursor"
+    ],
+    "order": [
+      "claude",
+      "codex",
+      "gemini",
+      "aider",
+      "continue",
+      "cursor",
+      "copilot",
+      "opencode",
+      "hermes",
+      "tau",
+      "vibe",
+      "pi"
+    ],
+    "orderRule": "catalog order is this list; it is the order of data.harnessState.harnesses and the tie-break for panes",
+    "identities": [
+      {
+        "id": "claude",
+        "name": "Claude Code",
+        "kind": "container",
+        "feature": "ai/claude",
+        "featureReference": "ghcr.io/projectious-work/aibox-features/ai/claude:1",
+        "pinnedVersion": "2.1.308",
+        "ownedFeature": false,
+        "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/claude].options.version.default (and its single enum value)",
+        "binary": "claude",
+        "binaryPath": "/usr/local/bin/claude",
+        "stateDirs": [
+          ".claude",
+          ".claude.json"
+        ],
+        "stateDirsProvenance": "v0 config_dir() of the harness",
+        "v0": {
+          "enumVariant": "Claude",
+          "configDir": ".claude",
+          "addon": "ai-claude",
+          "binaryName": "claude",
+          "newInV1": false
+        },
+        "mcpTarget": ".mcp.json",
+        "hookTarget": ".claude/settings.json"
+      },
+      {
+        "id": "codex",
+        "name": "OpenAI Codex CLI",
+        "kind": "container",
+        "feature": "ai/codex",
+        "featureReference": "ghcr.io/projectious-work/aibox-features/ai/codex:1",
+        "pinnedVersion": "0.165.0",
+        "ownedFeature": false,
+        "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/codex].options.version.default (and its single enum value)",
+        "binary": "codex",
+        "binaryPath": "/usr/local/bin/codex",
+        "stateDirs": [
+          ".codex"
+        ],
+        "stateDirsProvenance": "v0 config_dir() of the harness",
+        "v0": {
+          "enumVariant": "Codex",
+          "configDir": ".codex",
+          "addon": "ai-codex",
+          "binaryName": "codex",
+          "newInV1": false
+        },
+        "mcpTarget": ".codex/config.toml",
+        "hookTarget": ".codex/hooks.json"
+      },
+      {
+        "id": "gemini",
+        "name": "Gemini CLI",
+        "kind": "container",
+        "feature": "ai/gemini",
+        "featureReference": "ghcr.io/projectious-work/aibox-features/ai/gemini:1",
+        "pinnedVersion": "0.66.0",
+        "ownedFeature": false,
+        "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/gemini].options.version.default (and its single enum value)",
+        "binary": "gemini",
+        "binaryPath": "/usr/local/bin/gemini",
+        "stateDirs": [
+          ".gemini"
+        ],
+        "stateDirsProvenance": "v0 config_dir() of the harness",
+        "v0": {
+          "enumVariant": "Gemini",
+          "configDir": ".gemini",
+          "addon": "ai-gemini",
+          "binaryName": "gemini",
+          "newInV1": false
+        },
+        "mcpTarget": ".gemini/settings.json",
+        "hookTarget": ".gemini/settings.json"
+      },
+      {
+        "id": "aider",
+        "name": "Aider",
+        "kind": "container",
+        "feature": "ai/aider",
+        "featureReference": "ghcr.io/projectious-work/aibox-features/ai/aider:1",
+        "pinnedVersion": "0.86.2",
+        "ownedFeature": false,
+        "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/aider].options.version.default (and its single enum value)",
+        "binary": "aider",
+        "binaryPath": "/usr/local/bin/aider",
+        "stateDirs": [
+          ".aider"
+        ],
+        "stateDirsProvenance": "v0 config_dir() of the harness",
+        "v0": {
+          "enumVariant": "Aider",
+          "configDir": ".aider",
+          "addon": "ai-aider",
+          "binaryName": "aider",
+          "newInV1": false
+        },
+        "mcpTarget": null,
+        "hookTarget": null
+      },
+      {
+        "id": "continue",
+        "name": "Continue CLI",
+        "kind": "container",
+        "feature": "ai/continue",
+        "featureReference": "ghcr.io/projectious-work/aibox-features/ai/continue:1",
+        "pinnedVersion": "1.5.47",
+        "ownedFeature": false,
+        "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/continue].options.version.default (and its single enum value)",
+        "binary": "cn",
+        "binaryPath": "/usr/local/bin/cn",
+        "stateDirs": [
+          ".continue"
+        ],
+        "stateDirsProvenance": "v0 config_dir() of the harness",
+        "v0": {
+          "enumVariant": "Continue",
+          "configDir": ".continue",
+          "addon": "ai-continue",
+          "binaryName": "cn",
+          "newInV1": false
+        },
+        "mcpTarget": ".continue/mcpServers/{name}.json",
+        "hookTarget": null
+      },
+      {
+        "id": "cursor",
+        "name": "Cursor (host editor)",
+        "kind": "host_only",
+        "feature": null,
+        "featureReference": null,
+        "pinnedVersion": null,
+        "ownedFeature": false,
+        "pinSource": null,
+        "binary": null,
+        "binaryPath": null,
+        "stateDirs": [],
+        "stateDirsProvenance": "none: host-only; the editor runs on the host and keeps its own state there",
+        "v0": {
+          "enumVariant": "Cursor",
+          "configDir": ".cursor",
+          "addon": null,
+          "binaryName": null,
+          "newInV1": false
+        },
+        "mcpTarget": ".cursor/mcp.json",
+        "hookTarget": ".cursor/hooks.json"
+      },
+      {
+        "id": "copilot",
+        "name": "GitHub Copilot CLI",
+        "kind": "container",
+        "feature": "ai/copilot",
+        "featureReference": "ghcr.io/projectious-work/aibox-features/ai/copilot:1",
+        "pinnedVersion": "1.0.105",
+        "ownedFeature": false,
+        "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/copilot].options.version.default (and its single enum value)",
+        "binary": "copilot",
+        "binaryPath": "/usr/local/bin/copilot",
+        "stateDirs": [
+          ".copilot"
+        ],
+        "stateDirsProvenance": "v0 config_dir() of the harness",
+        "v0": {
+          "enumVariant": "Copilot",
+          "configDir": ".copilot",
+          "addon": "ai-copilot",
+          "binaryName": "copilot",
+          "newInV1": false
+        },
+        "mcpTarget": null,
+        "hookTarget": null
+      },
+      {
+        "id": "opencode",
+        "name": "opencode (anomalyco)",
+        "kind": "container",
+        "feature": "ai/opencode",
+        "featureReference": "ghcr.io/projectious-work/aibox-features/ai/opencode:1",
+        "pinnedVersion": "1.19.5",
+        "ownedFeature": false,
+        "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/opencode].options.version.default (and its single enum value)",
+        "binary": "opencode",
+        "binaryPath": "/usr/local/bin/opencode",
+        "stateDirs": [
+          ".config/opencode",
+          ".local/share/opencode",
+          ".local/state/opencode"
+        ],
+        "stateDirsProvenance": "vendor documentation of the pinned version, not verified before the first host run (unverifiedPremises)",
+        "v0": {
+          "enumVariant": "OpenCode",
+          "configDir": ".opencode",
+          "addon": "ai-opencode",
+          "binaryName": "opencode",
+          "newInV1": false
+        },
+        "mcpTarget": null,
+        "hookTarget": null
+      },
+      {
+        "id": "hermes",
+        "name": "Hermes Agent",
+        "kind": "container",
+        "feature": "ai/hermes",
+        "featureReference": "ghcr.io/projectious-work/aibox-features/ai/hermes:1",
+        "pinnedVersion": "0.19.0",
+        "ownedFeature": false,
+        "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/hermes].options.version.default (and its single enum value)",
+        "binary": "hermes",
+        "binaryPath": "/usr/local/bin/hermes",
+        "stateDirs": [
+          ".hermes"
+        ],
+        "stateDirsProvenance": "v0 config_dir() of the harness",
+        "v0": {
+          "enumVariant": "Hermes",
+          "configDir": ".hermes",
+          "addon": "ai-hermes",
+          "binaryName": "hermes",
+          "newInV1": false
+        },
+        "mcpTarget": null,
+        "hookTarget": null
+      },
+      {
+        "id": "tau",
+        "name": "Tau",
+        "kind": "container",
+        "feature": "ai/tau",
+        "featureReference": "ghcr.io/projectious-work/aibox-features/ai/tau:1",
+        "pinnedVersion": "0.3.13",
+        "ownedFeature": false,
+        "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/tau].options.version.default (and its single enum value)",
+        "binary": "tau",
+        "binaryPath": "/usr/local/bin/tau",
+        "stateDirs": [
+          ".tau"
+        ],
+        "stateDirsProvenance": "v0 config_dir() of the harness",
+        "v0": {
+          "enumVariant": "Tau",
+          "configDir": ".tau",
+          "addon": "ai-tau",
+          "binaryName": "tau",
+          "newInV1": false
+        },
+        "mcpTarget": null,
+        "hookTarget": null
+      },
+      {
+        "id": "vibe",
+        "name": "Mistral Vibe",
+        "kind": "container",
+        "feature": "ai/vibe",
+        "featureReference": "ghcr.io/projectious-work/aibox-features/ai/vibe:1",
+        "pinnedVersion": "3.0.3",
+        "ownedFeature": false,
+        "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/vibe].options.version.default (and its single enum value)",
+        "binary": "vibe",
+        "binaryPath": "/usr/local/bin/vibe",
+        "stateDirs": [
+          ".vibe"
+        ],
+        "stateDirsProvenance": "vendor documentation of the pinned version, not verified before the first host run (unverifiedPremises)",
+        "v0": {
+          "enumVariant": null,
+          "configDir": null,
+          "addon": null,
+          "binaryName": null,
+          "newInV1": true
+        },
+        "mcpTarget": null,
+        "hookTarget": null
+      },
+      {
+        "id": "pi",
+        "name": "pi coding agent",
+        "kind": "container",
+        "feature": "ai/pi",
+        "featureReference": "ghcr.io/projectious-work/aibox-features/ai/pi:1",
+        "pinnedVersion": "1.8.0",
+        "ownedFeature": true,
+        "pinSource": "harness-state@v2 interfaces.json ownedFeatures[ai/pi].options.version.default (the next tool-catalog version takes over the row)",
+        "binary": "pi",
+        "binaryPath": "/usr/local/bin/pi",
+        "stateDirs": [
+          ".pi"
+        ],
+        "stateDirsProvenance": "pi documentation: packages/coding-agent/docs/configuration.md of earendil-works/pi (agent directory ~/.pi/agent holds auth.json, settings.json, mcp.json, models.json, sessions/, extensions/, skills/; the project .pi holds project settings and mcp.json)",
+        "v0": {
+          "enumVariant": null,
+          "configDir": null,
+          "addon": null,
+          "binaryName": null,
+          "newInV1": true
+        },
+        "mcpTarget": ".pi/mcp.json",
+        "hookTarget": null
+      }
+    ],
+    "idPattern": "^[a-z][a-z0-9_-]{0,31}$",
+    "binDir": "/usr/local/bin",
+    "binDirRule": "the Features of tool-catalog@v1 install every harness executable into /usr/local/bin (image layer, outside the home mount); aibox-harness runs a harness only from there",
+    "pinRule": "Each pinnedVersion equals the default and the only enum value of the version option of the Feature in tool-catalog@v1. A newer upstream version needs a new tool-catalog version and a new version of this specification; nothing here follows an upstream \"latest\".",
+    "notIdentities": {
+      "mistral": "v0 enum variant kept only so that old configuration parsed; the catalog of tool-catalog@v1 removed ADDON:ai-mistral/mistral (DEC-20261029_0835-HumbleBridge). Converter-only alias, disposition manual (v0Mapping).",
+      "openai": "v0 serde alias of codex; converter-only."
+    }
+  },
+  "v0Mapping": {
+    "crossMajorMigration": "Out of scope here (decision D21): a state migration across major versions with a backup and a provider-compatibility check belongs to V1-20 (docs/product/v1/12-migration-and-state.md). This version only guarantees that nothing it specifies deletes or rewrites state, so a V1-20 backup can read the home unchanged. V1-20 has no specs entry in roadmap.yaml yet; its first specification takes this item.",
+    "owner": "V1-20 executes the conversion; this phase fixes the target identities and what is retained",
+    "identityAliases": {
+      "openai": "codex",
+      "mistral": {
+        "disposition": "manual",
+        "reason": "no CLI; the Python SDK belongs in project dependencies; vibe is a different product and is never inferred"
+      }
+    },
+    "rowGroups": {
+      "selection": {
+        "rows": [
+          "CFG:ai.harness.{key}.enabled",
+          "CFG:ai.harness.{key}.install",
+          "CFG:ai.harness.{key}.version",
+          "CFG:ai.harness_order",
+          "CFG:ai.harnesses",
+          "CFG:ai.harnesses[].enabled",
+          "CFG:ai.harnesses[].harness",
+          "CFG:ai.harnesses[].install",
+          "CFG:ai.harnesses[].version",
+          "CFG:ai.model_providers",
+          "CFG:ai.providers"
+        ],
+        "target": "harness Feature selection (tool-catalog@v1) for install and version, plus customizations.aibox.harnesses for order and enabled; ai.model_providers and ai.providers are native harness choices with no aibox input",
+        "ownedBy": "V1-10"
+      },
+      "retention": {
+        "rows": [
+          "CFG:apply.preserve_disabled_harness_state",
+          "CFG:apply.purge_disabled_harness_state"
+        ],
+        "target": "retention only: state of a disabled harness is always kept; no purge is performed by refresh, rebuild, remove or migration (state.retention)",
+        "ownedBy": "V1-10 (behaviour), V1-20 (acknowledgement of the change)"
+      },
+      "mcpServers": {
+        "rows": [
+          "CFG:ai.mcp.servers[].args",
+          "CFG:ai.mcp.servers[].command",
+          "CFG:ai.mcp.servers[].env",
+          "CFG:ai.mcp.servers[].name",
+          "CFG:local.mcp.servers[].args",
+          "CFG:local.mcp.servers[].command",
+          "CFG:local.mcp.servers[].env",
+          "CFG:local.mcp.servers[].name",
+          "CFG:mcp.servers[].args",
+          "CFG:mcp.servers[].command",
+          "CFG:mcp.servers[].env",
+          "CFG:mcp.servers[].name"
+        ],
+        "target": "entries of a managed-entries document (schemas/managed-entries.schema.json) merged into each selected harness native MCP file; private (local.*) entries go to the user own native files, never into project files",
+        "ownedBy": "V1-10 (merge), V1-20 (writing the document from v0)"
+      },
+      "gateway": {
+        "rows": [
+          "CFG:ai.mcp.gateway.host",
+          "CFG:ai.mcp.gateway.lazy_catalog",
+          "CFG:ai.mcp.gateway.mode",
+          "CFG:ai.mcp.gateway.path",
+          "CFG:ai.mcp.gateway.port",
+          "CFG:local.mcp.gateway.host",
+          "CFG:local.mcp.gateway.lazy_catalog",
+          "CFG:local.mcp.gateway.mode",
+          "CFG:local.mcp.gateway.path",
+          "CFG:local.mcp.gateway.port",
+          "CFG:mcp.gateway.host",
+          "CFG:mcp.gateway.lazy_catalog",
+          "CFG:mcp.gateway.mode",
+          "CFG:mcp.gateway.path",
+          "CFG:mcp.gateway.port"
+        ],
+        "target": "the gateway own launch configuration; not specified here",
+        "ownedBy": "V1-15"
+      },
+      "authorityRequests": {
+        "rows": [
+          "CFG:ai.execution.approval",
+          "CFG:ai.execution.filesystem",
+          "CFG:ai.execution.network",
+          "CFG:ai.execution.{harness}.approval",
+          "CFG:ai.execution.{harness}.filesystem",
+          "CFG:ai.execution.{harness}.network",
+          "CFG:ai.harness.{key}.execution.approval",
+          "CFG:ai.harness.{key}.execution.filesystem",
+          "CFG:ai.harness.{key}.execution.network",
+          "CFG:ai.mcp.permissions.allow_patterns",
+          "CFG:ai.mcp.permissions.default_mode",
+          "CFG:ai.mcp.permissions.deny_patterns",
+          "CFG:ai.mcp.permissions.harness.{key}.allow_patterns",
+          "CFG:ai.mcp.permissions.harness.{key}.default_mode",
+          "CFG:ai.mcp.permissions.harness.{key}.deny_patterns",
+          "CFG:ai.mcp.permissions.harness.{key}.enabled",
+          "CFG:local.mcp.permissions.allow_patterns",
+          "CFG:local.mcp.permissions.default_mode",
+          "CFG:local.mcp.permissions.deny_patterns",
+          "CFG:local.mcp.permissions.harness.{key}.allow_patterns",
+          "CFG:local.mcp.permissions.harness.{key}.default_mode",
+          "CFG:local.mcp.permissions.harness.{key}.deny_patterns",
+          "CFG:local.mcp.permissions.harness.{key}.enabled",
+          "CFG:mcp.permissions.allow_patterns",
+          "CFG:mcp.permissions.default_mode",
+          "CFG:mcp.permissions.deny_patterns",
+          "CFG:mcp.permissions.harness.{key}.allow_patterns",
+          "CFG:mcp.permissions.harness.{key}.default_mode",
+          "CFG:mcp.permissions.harness.{key}.deny_patterns",
+          "CFG:mcp.permissions.harness.{key}.enabled",
+          "CFG:security.acknowledge_seccomp_unconfined"
+        ],
+        "target": "no aibox input and no generated key: native harness policy only; a v0 value is a request that the converter reports as manual",
+        "ownedBy": "V1-10 (nothing is written), V1-20 (report), V1-21 (denial proof)"
+      },
+      "related": {
+        "rows": [
+          "CFG:integrations.github.credential_helper",
+          "CFG:local.container.extra_volumes[].source",
+          "CFG:local.container.extra_volumes[].target",
+          "CFG:local.container.extra_volumes[].read_only",
+          "CFG:local.container.environment"
+        ],
+        "target": "native Git or Compose configuration",
+        "ownedBy": "V1-07 / V1-20"
+      }
+    },
+    "commandRows": {
+      "CMD:Commands.Emergency": "V1-08 (recovery entry); aibox-harness launch is only the pane glue, see launcher.recoveryNote",
+      "ARG:Commands.Emergency.harness": "V1-08, together with CMD:Commands.Emergency (decision D20; environment-lifecycle@v1 assigns it to V1-08 as well, D34 and LC-358): the emergency entry takes the harness id and starts the same direct launch as aibox-harness launch <id> (HS-029, no tmux); V1-10 specifies only that launch path and adds no requirement for the argument itself",
+      "ASSET:cli/src/templates/aibox-agent-signal.sh": "V1-11",
+      "ASSET:cli/src/templates/aibox-codex-notify.sh": "V1-11"
+    },
+    "featureRows": {
+      "F12": "state (home, login, cache, retention)",
+      "F14": "selection, launch, ordered panes, hooks",
+      "F15": "mcp (V1-15 owns processkit entries)",
+      "F16": "authority (no widening written)",
+      "F05": "V1-08",
+      "F24": "V1-11",
+      "F46": "V1-22"
+    }
+  },
+  "selection": {
+    "installed": {
+      "definition": "A harness is installed when the merged devcontainer.json `features` selects its Feature: a key whose text matches featureKeyPattern. Installation never depends on customizations.aibox.",
+      "featureKeyPattern": "^(?:[a-z0-9.-]+(?::[0-9]+)?/)(?:[a-z0-9._/-]+/)?aibox-features/ai/([a-z]+)(?:[:@].+)?$",
+      "featureKeyNote": "group 1 is the harness id; the pattern accepts the registry of tool-catalog@v1 and the local test registry; an id that is not in the catalog is ignored.",
+      "versionRule": "The option `version` (object member, or the string shorthand) selects the version. Absent: the pin. Equal to the pin: the pin. Any other value: selectedVersion null and finding version_unsupported; the Feature itself fails the build with AIBOX_FEATURE_UNSUPPORTED_VERSION. Options other than `version` are never echoed.",
+      "hostOnly": "cursor has no Feature and is never installed in the container."
+    },
+    "launch": {
+      "definition": "Launch intent comes only from customizations.aibox.harnesses (workspace-customization@v1).",
+      "rules": [
+        "R1 named(h): h appears in `order` or as a key of `launch`.",
+        "R2 explicit(h) is launch.<h>.enabled when present, else null.",
+        "R3 requested(h) = explicit(h) when it is not null, else (h is in `order`).",
+        "R4 panes = the ids of `order` in `order` sequence that are requested, container kind and valid, then the remaining requested container ids in catalog order.",
+        "R5 a harness that is installed and not requested is never launched (status installed_not_launched).",
+        "R6 a harness that is requested and not installed keeps its pane position and starts a shell with a warning (status requested_not_installed).",
+        "R7 cursor is never in panes.",
+        "R8 an id that fails idPattern, or that is not in the catalog, is ignored and reported once as a finding without echoing it.",
+        "R9 when `harnesses` is not an object that matches the schema of workspace-customization@v1 (a non-array order, a non-object launch entry, a non-boolean enabled, a duplicate in order, an unknown member), it is ignored as a whole and reported as launch_config_invalid."
+      ],
+      "defaultWhenAbsent": "No `harnesses` section means no named harness, no pane and no launch. Installing a Feature never makes a harness launch. (owner question OQ-2, option A)"
+    },
+    "statuses": {
+      "launchable": "installed and requested",
+      "installed_not_launched": "installed and not requested",
+      "requested_not_installed": "not installed and requested (container kind)",
+      "not_requested": "named, not installed, not requested",
+      "host_only": "cursor, named"
+    },
+    "included": "A harness appears in data.harnessState.harnesses when it is installed or named; entries are in catalog order."
+  },
+  "launcher": {
+    "executable": "aibox-harness",
+    "path": "/usr/local/bin/aibox-harness",
+    "runsAs": "the container user; never root-only; no privilege change",
+    "delivery": "One route only: the aibox-owned Feature workspace/runtime (owner question OQ-6, option A; ownedFeatures[workspace/runtime]) installs it. The Feature package carries the binary, which the publish step builds from this repository with the pinned build command; the host journeys publish that Feature to the test registry with scripts/v1-05-features.sh publish, extended for workspace/runtime by the implementation. No other install path exists in this version.",
+    "reach": "none: no network connection, no runtime or Docker call, no host path, no MCP tool, no operation of operation-core. It reads the project definition and the files named below and writes only the files of `merge`.",
+    "commands": {
+      "version": {
+        "synopsis": "aibox-harness --version",
+        "effect": "prints one line, aibox-harness <version>, where version is the version option value of workspace/runtime; exit 0"
+      },
+      "plan": {
+        "synopsis": "aibox-harness plan [--project DIR] [--probe] [--format json|human]",
+        "effect": "prints the harnessState object (schemas/harness-state.schema.json); read-only",
+        "default": {
+          "project": "the current working directory",
+          "format": "human"
+        },
+        "probe": "With --probe, probed is true and, for each included container harness (never for the host-only cursor, which gets neither member), binaryPresent (a regular executable file at binDir/<binary>) and binaryVersionMatches (run `<path> --version` once, stdin /dev/null, an environment of PATH, HOME and LANG only, 10 s limit, output cut at 4096 bytes; true when the output matches the regular expression (^|[^0-9.])<pin>([^0-9]|$); false when it does not; null when it timed out or exited non-zero) are added; the probe object holds binDir and runtimeEndpointVisible; the probe findings of `findings.probe` may be added.",
+        "equivalence": "Without --probe, the JSON equals data.harnessState of `aibox inspect --context local --project DIR --format json` byte for byte after canonical re-serialization."
+      },
+      "launch": {
+        "synopsis": "aibox-harness launch [ID] [--project DIR] [--dry-run] [--format json|human]",
+        "effect": "pane glue (see launch semantics); with --dry-run prints schemas/launch-decision.schema.json and starts nothing",
+        "id": "Without ID the first entry of panes is used; with an empty panes list the decision is shell_fallback with reason no_selection and harness null."
+      },
+      "merge": {
+        "synopsis": "aibox-harness merge --source FILE [--source FILE ...] [--project DIR] [--harness ID ...] [--kind mcp|hooks|all] [--dry-run] [--format json|human]",
+        "effect": "merges managed entries into project-scope native files (the `mcp` and `hooks` sections)",
+        "default": {
+          "kind": "all",
+          "harness": "every included container harness and cursor if named, among the supported ones",
+          "format": "human"
+        }
+      }
+    },
+    "exitCodes": {
+      "0": "success, including skipped entries and unsupported or not selected harnesses that were not asked for with --harness",
+      "2": "invalid input: unknown option, unreadable or schema-invalid source or definition, an unknown or unsupported id after --harness",
+      "3": "merge: at least one native file was refused",
+      "70": "internal failure"
+    },
+    "warningLine": {
+      "format": "aibox-harness: <code> harness=<id> <detail>",
+      "stream": "stderr",
+      "maxLength": 300,
+      "codes": [
+        "no_selection",
+        "not_requested",
+        "not_in_catalog",
+        "host_only",
+        "binary_missing",
+        "binary_not_executable",
+        "harness_exited"
+      ],
+      "detail": "harness_exited: status=<n>; the others: a fixed text without paths or values",
+      "secrets": "a line never holds a value of an environment variable, a file or a credential"
+    },
+    "launchSemantics": {
+      "decision": [
+        "no id and no pane: shell_fallback no_selection",
+        "id not matching idPattern or not in the catalog: shell_fallback not_in_catalog",
+        "id is cursor: shell_fallback host_only",
+        "id not in panes: shell_fallback not_requested",
+        "binDir/<binary> missing: shell_fallback binary_missing",
+        "present and not an executable regular file: shell_fallback binary_not_executable",
+        "otherwise exec reason launched"
+      ],
+      "exec": "Run the single executable path binDir/<binary> as a child with no argument, the inherited environment plus AIBOX_AGENT_HARNESS=<id>, stdin, stdout and stderr inherited, in the current directory. After the child exits with any status the launcher starts the fallback shell. A non-zero status prints the warning line harness_exited first.",
+      "shellFallback": "Print the warning line of the reason (not for launched), then replace the launcher with the shell: $SHELL when it is an absolute executable path, else /bin/bash (the test executable takes --test-shell, see testSeams); interactive and login-like exactly as the pane would start it.",
+      "neverDoes": [
+        "install, download or update anything",
+        "authenticate, prompt for or read a credential",
+        "run the harness with an argument, a permission-widening flag or a changed working directory",
+        "search PATH, the home directory or any directory other than binDir for the executable",
+        "add an environment variable other than AIBOX_AGENT_HARNESS",
+        "start a tmux session (tmux layouts are V1-11)"
+      ]
+    },
+    "recoveryNote": "A pane or a container entry that finds no harness, or a harness that fails, ends in a normal shell. The explicit recovery entry that bypasses tmux and all status plugins is the `emergency` outcome of V1-08; this phase only guarantees that the launcher path itself never depends on tmux.",
+    "testSeams": {
+      "rule": "The shipped aibox-harness reads no directory, home, shell or other override from the environment or from a flag; it ignores every AIBOX_HARNESS_* name and the only AIBOX_* name it touches is the one it exports, AIBOX_AGENT_HARNESS. No AIBOX_* name is added to the registered environment of settings-and-logging@v1 (CFG-040), and the process environment of aibox is never used as a seam.",
+      "testExecutable": {
+        "name": "aibox-harness-test",
+        "build": "the same sources and the same command as aibox-harness with the Go build tag harnesstest",
+        "flags": {
+          "--test-bin-dir DIR": "replaces binDir (/usr/local/bin)",
+          "--test-home DIR": "replaces the home used by the probe ($HOME)",
+          "--test-shell PATH": "replaces the fallback shell"
+        },
+        "never": "shipped, installed in an image, published to a registry or run in a host journey"
+      },
+      "productionCheck": "Offline journey J-HS-07: the shipped binary rejects each --test-* flag as an unknown option (exit 2), and with AIBOX_HARNESS_BIN_DIR, AIBOX_HARNESS_HOME and AIBOX_HARNESS_SHELL set to stub values it still resolves binDir /usr/local/bin and the real shell. Host journey J-HS-14(c) repeats this in the container.",
+      "registeredName": "AIBOX_AGENT_HARNESS is listed in spec/settings-and-logging/v1/fixtures/registered-environment.json and is the v0 ENV row AIBOX_AGENT_HARNESS; aibox-harness exports it to the harness and its children, aibox never sets or reads it."
+    }
+  },
+  "hooks": {
+    "scope": "Project-scope native files only. Files in the home volume (provider login and private configuration) are never written.",
+    "supported": {
+      "claude": {
+        "file": ".claude/settings.json",
+        "shape": "groups",
+        "events": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse",
+          "PostToolUse",
+          "Notification",
+          "Stop",
+          "SessionEnd"
+        ]
+      },
+      "codex": {
+        "file": ".codex/hooks.json",
+        "shape": "groups",
+        "events": [
+          "SessionStart",
+          "UserPromptSubmit",
+          "PreToolUse"
+        ]
+      },
+      "gemini": {
+        "file": ".gemini/settings.json",
+        "shape": "groups",
+        "events": [
+          "BeforeAgent",
+          "AfterAgent",
+          "Notification",
+          "SessionEnd"
+        ]
+      },
+      "cursor": {
+        "file": ".cursor/hooks.json",
+        "shape": "flat",
+        "events": [
+          "preToolUse",
+          "beforeMCPExecution"
+        ]
+      }
+    },
+    "unsupported": [
+      "aider",
+      "continue",
+      "copilot",
+      "opencode",
+      "hermes",
+      "tau",
+      "vibe",
+      "pi"
+    ],
+    "piNote": "pi has no hook configuration file; its hooks are TypeScript extensions in ~/.pi/agent/extensions and .pi/extensions (docs/extensions.md), which are executable code and not a data file that can be merged; pi is therefore unsupported for hooks.",
+    "unsupportedBehaviour": "A selected harness without a hook target gets one files[] element with action unsupported and reason no_native_target; the exit code stays 0 unless the harness was named with --harness (then 2). It is never reported as success and never silently ignored.",
+    "coverage": "Hook state coverage is native, partial, wrapper or manual per capability and is never claimed uniform (AC-HARNESS). This specification fixes only the merge mechanism and the ownership rules; the attention signals themselves are V1-11.",
+    "shapes": {
+      "groups": {
+        "file": "{\"hooks\":{\"<Event>\":[{\"matcher\":\"<m>\"?,\"hooks\":[{\"type\":\"command\",\"command\":\"<c>\",\"timeout\":<t>?}],\"_aibox_managed\":{\"owner\":\"<o>\",\"name\":\"<n>\",\"sha256\":\"<h>\"}}]}}",
+        "identity": "owner and name in the marker; sha256 over the whole group (every member) without the marker"
+      },
+      "flat": {
+        "file": "{\"version\":1,\"hooks\":{\"<event>\":[{\"command\":\"<c> # aibox-managed owner=<o> name=<n> sha256=<h>\"}]}}",
+        "identity": "the suffix; sha256 over the whole item (every member) with the suffix removed from command, serialized as JSON like the json marker; the suffix is separated by one space, one # and one space; a member added by the user changes the hash"
+      }
+    },
+    "newFile": {
+      "groups": "{}",
+      "flat": "{\"version\":1}"
+    }
+  },
+  "mcp": {
+    "scope": "Project-scope native files only.",
+    "supported": {
+      "claude": {
+        "file": ".mcp.json",
+        "format": "json",
+        "envReference": "${%s}"
+      },
+      "cursor": {
+        "file": ".cursor/mcp.json",
+        "format": "json",
+        "envReference": "${env:%s}"
+      },
+      "gemini": {
+        "file": ".gemini/settings.json",
+        "format": "json",
+        "envReference": "$%s"
+      },
+      "codex": {
+        "file": ".codex/config.toml",
+        "format": "toml",
+        "envReference": "env_vars list of names"
+      },
+      "continue": {
+        "file": ".continue/mcpServers/{name}.json",
+        "format": "perfile",
+        "envReference": "unsupported"
+      },
+      "pi": {
+        "file": ".pi/mcp.json",
+        "format": "json",
+        "envReference": "${%s}"
+      }
+    },
+    "unsupported": {
+      "aider": "no native MCP client (v0 also wrote nothing)",
+      "copilot": "not a v0 merge target; a new target needs a new version of this specification (owner question OQ-4)",
+      "opencode": "not a v0 merge target; a new target needs a new version of this specification (owner question OQ-4)",
+      "hermes": "not a v0 merge target; a new target needs a new version of this specification (owner question OQ-4)",
+      "tau": "not a v0 merge target; a new target needs a new version of this specification (owner question OQ-4)",
+      "vibe": "not a v0 merge target; a new target needs a new version of this specification (owner question OQ-4)"
+    },
+    "piNote": "pi has a native project MCP file, .pi/mcp.json, in the mcpServers shape with ${NAME} references (packages/coding-agent/docs/mcp.md of earendil-works/pi). pi reads it only after the user grants project trust (docs/security.md); the merge writes the file and never grants trust. pi keeps unknown members at load time (mcp.md), so the _aibox_managed marker is tolerated. A project entry replaces a user-level entry of the same name, and pi treats names that differ only by - and _ as one server and rejects the second (so the merge reports name_collision for them). Installing pi-mcp-adapter, or the -builtin:mcp package, makes pi ignore mcp.json altogether. Writing .pi/mcp.json makes pi ask for project trust, and granting that trust also loads .pi/extensions, which is executable code; aibox never grants trust. Added by the owner decision of 2026-12-05.",
+    "sourceDocument": "schemas/managed-entries.schema.json; a document has one owner; entries carry only name, command, args and the NAMES of environment variables to pass through. A value of a variable, a token, a URL with credentials or a header is not representable.",
+    "owner": {
+      "pattern": "^[a-z][a-z0-9-]{0,31}$",
+      "known": [
+        "aibox",
+        "processkit",
+        "migration"
+      ],
+      "rule": "The owner is the namespace of the entries. A run touches only entries it owns. V1-10 ships no managed entry of its own: the merge writes nothing unless a source is given. processkit entries are written by V1-15 under owner processkit; v0 entries are written by V1-20 under owner migration."
+    },
+    "operatorEndpoint": "An entry whose command has the basename aibox is skipped with reason operator_endpoint: an operator capability is host-side and is never registered for a local agent. This is an intent guard, not a security boundary: it does not see env aibox, sh -c, a trailing slash or a link alias. Inside the container no aibox executable exists (A3), so such an entry could not start the operator anyway.",
+    "cursorHostNote": "The files .cursor/mcp.json and .cursor/hooks.json are read by the Cursor editor on the host, not in the container. A merged Cursor entry therefore runs with host authority. The refusal of an aibox command does not protect that case against other commands, so the documentation says that a merged Cursor entry runs on the host, and the merge writes Cursor files only for a cursor that is named (selected) in the definition.",
+    "userScopeShadowing": "In pi and in Claude Code an entry in the project file overrides an entry of the same name at user scope; the documentation of mcp-and-hooks#ownership states this and does not say that the personal entry wins across scopes. Within one file the personal entry always wins (name_collision).",
+    "markers": {
+      "json": "member _aibox_managed {\"owner\",\"name\",\"sha256\"} on the entry (mcpServers value, hook group, per-file document); the marker counts only when its name equals the key of the entry (the file stem for a per-file target); sha256 is the lowercase hex SHA-256 of the whole entry, every member, without that member, serialized as JSON with sorted keys, separators \",\" and \":\" and UTF-8 without ASCII escaping",
+      "toml": "a fence of two comment lines around the whole table text: \"# aibox-managed:begin owner=<o> name=<n> sha256=<h>\" before and \"# aibox-managed:end\" after; sha256 is over the exact bytes between the two lines, each line ending LF; the name equals the table name mcp_servers.<name> that the fence holds",
+      "flat": "see hooks.shapes.flat"
+    },
+    "algorithm": [
+      "M1 Select targets: the harnesses of --harness, else every included harness (installed or named). A selected harness with no target is reported unsupported. A harness that is not selected is never written and no file or directory is created for it.",
+      "M2 For each target file: absent means an empty document; present must be a regular file (M4) and must parse as a whole: strict JSON (no comment, no duplicate key, no trailing comma) or strict TOML 1.0 with a pinned TOML parser module inside aibox-harness (the version is in go.sum; the reference model uses Python tomllib). Otherwise the file is refused with reason native_file_unparseable and left byte-identical. For TOML the merged result is parsed again before anything is written; a result that does not parse refuses the file with native_file_unparseable and writes nothing.",
+      "M3 The container must have the native shape (JSON: mcpServers an object, hooks an object whose event values are arrays; TOML: mcp_servers a table). For TOML each fence must hold exactly one table mcp_servers.<name> with the name of its marker, the parsed table of the whole file at that key must equal the parsed table of the fence, and the number of begin and end lines must equal the number of fences; a key or sub-table that belongs to a managed table and lies outside its fence (for example a key after the end line) is a mismatch. Otherwise refused with native_shape_mismatch, byte-identical.",
+      "M4 Path safety, applied to each target before it is read: the target path resolves below the resolved project directory, else refused with path_escape; no component below the project directory (the file or any parent) is a symbolic link, else refused with not_regular_file, so a link inside the project is never rewritten as a regular file; an existing target that is not a regular file is refused with not_regular_file. Nothing is written outside the project directory.",
+      "M13 Project root: before any target is considered, the project directory (--project, default the working directory) and the home directory are resolved with symlinks followed. The home is the union of $HOME and the passwd home directory of the effective user, each resolved; when HOME is unset or empty the merge is refused for every target with path_escape. A project directory that equals either home, contains one (an ancestor) or lies inside one is refused for every target with path_escape and exit 3, because the files below the home are the private user-scope files (HS-053).",
+      "M5 For each wanted entry of the owner, by name: absent -> added; present with the marker of the same owner and a current sha256 equal to the marker -> replaced when the wanted entry differs (updated) or left (unchanged); present with the marker of the same owner and a current sha256 different from the marker -> skipped user_edited; present with the marker of another owner -> skipped foreign_owner; present without a marker, or with a marker whose name differs from the key of the entry -> skipped name_collision. The hash covers the whole entry, every member, so a member added by the user is an edit. The entry is never replaced in the last three cases. A collision is decided on the parsed name, whatever the syntax: for JSON the member key, for TOML the parsed key mcp_servers.<name> (quoted keys, inline tables, dotted keys, a header with a trailing comment all count). For pi the names that are equal after replacing - by _ count as one name. Names are processed in code-point order, so when a source renames an owned pi entry and the new name sorts before the old one (a_b to a-b, since - is 0x2d and _ is 0x5f), the first run skips the new name as name_collision and removes the old one and the second run adds it; when the old name sorts first (a-b to a_b), the old name is removed first and one run completes the rename. Nothing of the user is lost in either case.",
+      "M14 Duplicate markers, counted within one container: the mcpServers map (or the TOML mcp_servers table), or all hook arrays of the file taken together. When two or more entries of the run owner in one container carry the same name in their marker (a copied hook group or Cursor hook, a repeated TOML fence), the file is refused with duplicate_marker and left byte-identical. A TOML fence repeated for one table also fails the strict parse first, which is the same refusal outcome. The same name in different containers is legitimate and is never a duplicate: in .gemini/settings.json an MCP server and a hook may both be named x (fixtures mcp-gemini-same-name-as-hook and hooks-gemini-same-name-as-server).",
+      "M6 An entry of the owner (marker name equal to its key) that is present, unedited and not wanted any more is removed (removed); an edited one is skipped user_edited. An entry of another owner, without a marker, or with a marker whose name differs from its key is never removed. A removal that empties an event array deletes the event key (an array that was empty before the run stays, M7; \"before the run\" is the state at the start of that run, and the merge keeps no record across runs, so an array that aibox filled and now empties again is deleted even when it was empty before the first run). A managed hook whose event changed in the source is removed from the old event when unedited and added to the new one (updated); when edited it is skipped user_edited.",
+      "M7 Everything not owned by the run is preserved: JSON members, entries and array elements keep their parsed value and order, including empty arrays; TOML bytes outside the fences are byte-identical. A key that the user adds inside a fence changes its checksum, so the block is user_edited and kept whole; a key that the user adds after the end line is refused by M3; no user key is ever left behind by an update or removal.",
+      "M8 A file is written only when at least one entry was added, updated or removed (or the file was absent and an entry is added). Otherwise it is not opened for writing, its bytes and modification time are unchanged and its action is unchanged.",
+      "M9 A written JSON file is serialized with two-space indentation, keys in their existing order with new members appended, no ASCII escaping, LF and one final newline. A new TOML block is appended after one blank line. A write goes to a temporary file in the same directory and is renamed over the target; mode and, when permitted, owner and group are those of the replaced file; a new file has mode 0644 and its new parent directories 0755.",
+      "M10 --dry-run performs M1 to M6 and writes nothing, creates no directory and returns the same result with dryRun true.",
+      "M11 entries are reported in name order (code point order); files in the order claude, cursor, gemini, codex, continue, pi for mcp, then claude, codex, gemini, cursor for hooks; after the files of a kind come the rows of the selected harnesses without a native target for that kind (action unsupported, path none, format json for mcp and groups for hooks), in catalog order, or in the order named with --harness; for hooks they are aider, continue, copilot, opencode, hermes, tau, vibe, pi.",
+      "M12 Per-file targets (continue) are one document per server at the path with {name}; the marker rules apply per file and the marker name must equal the file stem; a file of the owner that the source no longer lists is deleted only when unedited (fixtures mcp-continue-removed, -removed-edited, -marker-name)."
+    ],
+    "permissionsRule": "The merge never writes an allow, deny, ask, permission, approval, sandbox, trust or network member, never a flag that widens access, and never edits any such member that exists. Project values do not authorize anything (owner question OQ-7, option A).",
+    "resultActions": {
+      "file": [
+        "created",
+        "updated",
+        "unchanged",
+        "refused",
+        "unsupported",
+        "not_selected"
+      ],
+      "entry": [
+        "added",
+        "updated",
+        "unchanged",
+        "removed",
+        "skipped"
+      ],
+      "skipReasons": [
+        "name_collision",
+        "foreign_owner",
+        "user_edited",
+        "env_reference_unsupported",
+        "unsupported_event",
+        "operator_endpoint"
+      ],
+      "refuseReasons": [
+        "native_file_unparseable",
+        "native_shape_mismatch",
+        "path_escape",
+        "not_regular_file",
+        "write_failed",
+        "duplicate_marker"
+      ]
+    },
+    "result": "schemas/merge-result.schema.json",
+    "cases": "fixtures/merge/cases.json",
+    "pathCases": "fixtures/merge/path-cases.json"
+  },
+  "state": {
+    "model": "One home mount holds all private state. The starter mount of native-starters@v1 (project-scoped named volume at /home/aibox) or a bind mount is the only persistence mechanism; aibox adds no volume, no per-harness mount and no reconciler. The v0 per-directory mounts (.claude, .codex, .config, .cache, .local, .tmux, .ssh, ...) are not recreated.",
+    "userHomeRule": "user = remoteUser, else containerUser; invalid or absent -> unknown. path = /root for root, else /home/<user>. This is the rule of native-starters@v1 (aibox -> /home/aibox, dev -> /home/dev).",
+    "mountRule": "The mount whose target equals path (a trailing slash ignored), found in `mounts` (string or object form). kind: named_volume (type volume), bind (type bind), other (any other type or none given). none when no mount has that target; not_inspected when none has it and dockerComposeFile is set. readOnly: the mount has readonly, ro, readOnly true. persistent: kind in named_volume, bind, other, and not readOnly.",
+    "categories": {
+      "login": "files a harness writes after its own login, below stateDirs",
+      "home": "the rest of the user home (shell history, editor and tool configuration, tmux plugins)",
+      "cache": "~/.cache, ~/.local/share, ~/.local/state, ~/.npm and similar tool caches",
+      "binary": "harness executables: image layer in /usr/local/bin, not state"
+    },
+    "retention": [
+      {
+        "event": "container stop",
+        "home": "kept",
+        "project": "kept"
+      },
+      {
+        "event": "container remove (remove_environment or native docker rm of the exact container)",
+        "home": "kept",
+        "project": "kept"
+      },
+      {
+        "event": "image rebuild with a new image ID (rebuild, build, a changed Feature, a changed base)",
+        "home": "kept",
+        "project": "kept",
+        "note": "the harness executables come from the new image; the pinned path decides which one runs"
+      },
+      {
+        "event": "a harness is disabled (launch.<id>.enabled false, removed from order)",
+        "home": "kept",
+        "project": "kept"
+      },
+      {
+        "event": "a harness Feature is removed from the definition and the image is rebuilt",
+        "home": "kept",
+        "project": "kept",
+        "note": "its stateDirs stay as inert files; a later reinstall finds the login again"
+      },
+      {
+        "event": "customizations.aibox edited, theme changed, aibox-harness merge run",
+        "home": "kept",
+        "project": "only the managed entries change"
+      },
+      {
+        "event": "the project folder is moved or renamed",
+        "home": "the old named volume stays; devcontainerId changes so a new empty volume is created",
+        "project": "kept",
+        "note": "native behaviour verified in V1-04; the documentation states it"
+      },
+      {
+        "event": "the user deletes the volume or the bind directory with a native command",
+        "home": "lost",
+        "project": "kept",
+        "note": "not an aibox operation"
+      }
+    ],
+    "neverDeletes": "No aibox command, operation, option or script of this specification removes, empties, chowns or rewrites the home volume, a bind home or a stateDir. There is no purge. apply.purge_disabled_harness_state is not implemented (v0Mapping.rowGroups.retention). The documentation lists the native commands for deleting state, each with a warning that it destroys every login.",
+    "noSeeding": "aibox never copies a host file into the home as a side effect (credential-transfer@v2 CT-004). First use of a harness creates its state through the harness itself.",
+    "surrogates": "Journeys never log in to a provider. A surrogate login file is a canary written by the harness of the test into a declared stateDir path inside the container; it stands for a login.",
+    "permissions": "Files below the home keep the owner and mode that the harness gave them; aibox changes none."
+  },
+  "authority": {
+    "invariants": [
+      "A1 No example, starter or Feature of this phase mounts a runtime socket (docker.sock, podman.sock), sets privileged, capAdd, securityOpt or a host namespace, runs a host hook, or mounts a broad host directory; data.harnessState.authority.sensitiveRequestCount is 0 for each of them.",
+      "A2 A harness process receives the environment of the container user plus AIBOX_AGENT_HARNESS and nothing else from aibox; DOCKER_HOST, CONTAINER_HOST, DOCKER_CONFIG and a credential are not added.",
+      "A3 The container holds no docker, podman or nerdctl executable because of this phase, no operator MCP configuration, no aibox operator policy and no host-management credential.",
+      "A4 aibox-harness opens no network connection and starts no process other than the harness and its --version probe.",
+      "A5 A login is a file made by the harness in the home; aibox never reads, copies, prints, logs or transfers it. Credential delivery from the host stays credential-transfer@v2 and is explicit.",
+      "A6 The merge writes no permission, approval or sandbox member and registers no aibox executable as an MCP server.",
+      "A7 A local agent can edit its own project files and run aibox-harness as the container user; it cannot start, stop, rebuild or remove the container."
+    ],
+    "sensitiveKinds": [
+      "broad_bind_mount",
+      "runtime_socket_mount",
+      "privileged",
+      "host_namespace",
+      "host_hook"
+    ],
+    "runtimeEndpoints": {
+      "env": [
+        "DOCKER_HOST",
+        "CONTAINER_HOST"
+      ],
+      "sockets": [
+        "/var/run/docker.sock",
+        "/run/docker.sock",
+        "/run/podman/podman.sock"
+      ],
+      "executables": [
+        "docker",
+        "podman",
+        "nerdctl"
+      ]
+    }
+  },
+  "upstreamChange": {
+    "pins": "harnesses.pinRule",
+    "unavailableVersion": "A Feature whose download or verification fails stops the build with the error line of tool-catalog@v1 (AIBOX_FEATURE_DOWNLOAD_FAILED, AIBOX_FEATURE_VERIFICATION_FAILED, AIBOX_FEATURE_UNSUPPORTED_VERSION); no image is produced and the home volume is untouched.",
+    "missingBinary": "A requested harness whose executable is missing starts a shell with the warning binary_missing; the container starts; the other panes are unaffected.",
+    "shadowing": "A copy of the harness in the home (for example from a self-update) is never used by aibox-harness; with --probe it is reported as the info finding home_copy_present. After a rebuild the pinned executable runs again.",
+    "versionDrift": "With --probe a harness whose --version output does not contain the pin is reported as binary_version_mismatch (warning); nothing is changed.",
+    "nativeFormatChange": "When a native file of a harness no longer has the shape of mcp.algorithm M3, the merge refuses that file with native_shape_mismatch and leaves it byte-identical. A new format is a new version of this specification.",
+    "selfUpdateVariables": "aibox sets no environment variable that enables or disables a harness self-update; documentation lists the documented switch of each harness as upstream information (Claude Code: DISABLE_UPDATES), without a guarantee."
+  },
+  "findings": {
+    "static": [
+      {
+        "code": "launch_config_invalid",
+        "severity": "warning",
+        "meaning": "the harnesses section does not match the schema and was ignored"
+      },
+      {
+        "code": "harness_invalid_id",
+        "severity": "warning",
+        "meaning": "an id in order or launch fails idPattern (not echoed)"
+      },
+      {
+        "code": "harness_not_in_catalog",
+        "severity": "warning",
+        "meaning": "a valid id that is not one of harnesses.order (not echoed)"
+      },
+      {
+        "code": "launch_requested_not_installed",
+        "severity": "warning",
+        "meaning": "requested, container kind, Feature not selected"
+      },
+      {
+        "code": "installed_not_launched",
+        "severity": "info",
+        "meaning": "Feature selected, not requested"
+      },
+      {
+        "code": "order_entry_disabled",
+        "severity": "info",
+        "meaning": "in order with enabled false"
+      },
+      {
+        "code": "host_only_no_pane",
+        "severity": "info",
+        "meaning": "cursor named; it never has a pane"
+      },
+      {
+        "code": "version_unsupported",
+        "severity": "warning",
+        "meaning": "version option is not the pin"
+      },
+      {
+        "code": "home_user_unknown",
+        "severity": "info",
+        "meaning": "no valid remoteUser or containerUser"
+      },
+      {
+        "code": "home_not_persistent",
+        "severity": "warning",
+        "meaning": "no mount at the home path"
+      },
+      {
+        "code": "home_not_inspected",
+        "severity": "info",
+        "meaning": "no mount in devcontainer.json and dockerComposeFile is set"
+      },
+      {
+        "code": "home_read_only",
+        "severity": "warning",
+        "meaning": "the home mount is read-only"
+      },
+      {
+        "code": "sensitive_request_present",
+        "severity": "warning",
+        "meaning": "authority.sensitiveRequestCount is greater than 0"
+      }
+    ],
+    "probe": [
+      {
+        "code": "binary_missing",
+        "severity": "warning",
+        "meaning": "harness selected, executable absent (probe)"
+      },
+      {
+        "code": "binary_not_executable",
+        "severity": "warning",
+        "meaning": "present, not an executable regular file (probe)"
+      },
+      {
+        "code": "binary_version_mismatch",
+        "severity": "warning",
+        "meaning": "--version output does not contain the pin (probe)"
+      },
+      {
+        "code": "home_copy_present",
+        "severity": "info",
+        "meaning": "a file named like the binary in ~/.local/bin (probe)"
+      },
+      {
+        "code": "runtime_endpoint_visible",
+        "severity": "warning",
+        "meaning": "DOCKER_HOST or CONTAINER_HOST is set or a runtime socket exists (probe, harness null)"
+      }
+    ],
+    "order": "static findings in the order of this list, then by catalog order of the harness; probe findings after them in the order of the list; duplicates removed",
+    "noEcho": "A finding never holds an id, a path or a value taken from the project; only the closed codes and catalog ids."
+  },
+  "inspection": {
+    "readOnly": true,
+    "cli": "aibox inspect --context local --project examples/harnesses --format json",
+    "mcpTool": "inspect_workspace",
+    "addedField": "data.harnessState",
+    "schema": "schemas/harness-state.schema.json",
+    "resultSchema": "schemas/operation-result.schema.json",
+    "presence": "Present on every successful inspect and inspect_workspace result, with or without --effective-config (owner question OQ-9, option A). Absent from other operations. It never holds a value of a file, a variable or a secret.",
+    "static": "inspect reads only the project definition; probed is false and no executable, process or container is looked at.",
+    "equivalence": "CLI and MCP give data identical after removing observedAt and the output.format configuration entry (credential-transfer@v2 CT-090); data.harnessState is identical byte for byte.",
+    "determinism": "The object depends only on the definition text; the same definition gives the same bytes.",
+    "supersession": "For inspect and inspect_workspace the result schema of this version replaces that of credential-transfer@v2, which replaced that of settings-and-logging@v1. The only difference is the optional member data.harnessState. No operation, error code or MCP tool is added.",
+    "schemaNote": "harnessState is optional in the schema so that existing V1-06 and V1-07 unit fixtures stay valid; requirement HS-090 makes it mandatory for aibox."
+  },
+  "fixtures": {
+    "plan": {
+      "dir": "fixtures/plan",
+      "cases": [
+        "pi-only",
+        "none",
+        "installed-only",
+        "ordered",
+        "disabled-in-order",
+        "not-installed-cursor-unknown",
+        "home-not-persistent",
+        "custom-user-version",
+        "invalid-config",
+        "sensitive-request",
+        "compose-home",
+        "home-read-only",
+        "no-user"
+      ],
+      "files": "<case>.devcontainer.json and <case>.expected.json (harnessState)",
+      "statusesCovered": [
+        "launchable",
+        "installed_not_launched",
+        "requested_not_installed",
+        "not_requested",
+        "host_only"
+      ]
+    },
+    "merge": {
+      "dir": "fixtures/merge",
+      "index": "fixtures/merge/cases.json",
+      "note": "cases.json lists, per case, harness, kind, source, before (file or null), after (file, list or null when the file is not written) and the expected entry results; refused cases carry the refusal reason and no after."
+    },
+    "probe": {
+      "dir": "fixtures/probe",
+      "files": [
+        "probed-host-only.json"
+      ],
+      "note": "A probed harnessState that selects the host-only cursor: the cursor row has neither binaryPresent nor binaryVersionMatches, every container row has binaryPresent. Validates against harness-state.schema.json (J-HS-02 (b)); J-HS-02 (e) holds the negative cases."
+    },
+    "mergeUnsupported": {
+      "file": "fixtures/merge/unsupported-rows.json",
+      "note": "One real run of aibox-harness merge, kind all, with two sources (one mcp server, one hook), for claude and pi installed and aider, continue, copilot, opencode, hermes, tau and vibe in order: 24 rows including every unsupported row. Validates against merge-result.schema.json (J-HS-02 (b)). The row path none for unsupported rows is an observed value, not a requirement."
+    },
+    "reference": "scripts/spec/harness_state_reference.py derives the goldens; it is not normative"
+  },
+  "example": {
+    "id": "harnesses",
+    "root": "examples/harnesses",
+    "status": "new in V1-10 (owner question OQ-8, option A)",
+    "shape": "the examples shape of native-starters@v1 (NS-040, NS-041, NS-042): build Dockerfile and context, install-tools.sh, containerUser and remoteUser aibox, exactly one home mount, no image, no dockerComposeFile, no top-level aibox member, every option of the customization schema shown as a comment",
+    "features": [
+      "ghcr.io/projectious-work/aibox-features/ai/claude:1",
+      "ghcr.io/projectious-work/aibox-features/ai/opencode:1",
+      "ghcr.io/projectious-work/aibox-features/ai/codex:1",
+      "ghcr.io/projectious-work/aibox-features/node/node:1",
+      "ghcr.io/projectious-work/aibox-features/ai/pi:1",
+      "ghcr.io/projectious-work/aibox-features/workspace/runtime:1"
+    ],
+    "featuresNote": "node/node is listed because ai/codex and ai/pi require it (requires); a build without it fails with DEPENDENCY_MISSING.",
+    "buildArgs": {
+      "HARNESS": "none"
+    },
+    "buildArgsNote": "The starter Dockerfile of the example sets ARG HARNESS=none, because the Feature ai/codex installs codex and the starter would otherwise install it a second time.",
+    "harnesses": {
+      "order": [
+        "claude",
+        "opencode"
+      ],
+      "launch": {
+        "codex": {
+          "enabled": false
+        }
+      }
+    },
+    "expectedPanes": [
+      "claude",
+      "opencode"
+    ],
+    "expectedStatuses": {
+      "claude": "launchable",
+      "opencode": "launchable",
+      "codex": "installed_not_launched",
+      "pi": "installed_not_launched"
+    },
+    "managedEntriesSample": ".devcontainer/managed-entries.example.json (owner aibox, one local server, one hook); not applied by any lifecycle step",
+    "publication": "The references use the registry of tool-catalog@v1. Until publication evidence exists (tool-catalog@v1 publish), host journeys publish the Features used to the test registry and run a copy of the example with the registry prefix replaced (owner question OQ-11). The committed example is marked unpublished in its comments.",
+    "roadmapDemo": "roadmap.yaml V1-10 run: aibox inspect --context local --project examples/harnesses --format json"
+  },
+  "docs": {
+    "dir": "docs-site/content/docs/harnesses",
+    "pages": {
+      "_index.md": {
+        "title": "Harnesses",
+        "sections": [
+          "catalog",
+          "statuses",
+          "install_versus_launch"
+        ]
+      },
+      "selection-and-launch.md": {
+        "title": "Selecting and launching harnesses",
+        "sections": [
+          "install",
+          "launch",
+          "ordered_panes",
+          "unavailable_harness",
+          "inspect",
+          "upstream_changes"
+        ]
+      },
+      "login-and-state.md": {
+        "title": "Login and private state",
+        "sections": [
+          "where_state_lives",
+          "what_survives",
+          "disable_and_remove",
+          "moving_a_project",
+          "deleting_state",
+          "custom_user_and_bind_home",
+          "not_a_secret_store"
+        ]
+      },
+      "mcp-and-hooks.md": {
+        "title": "MCP files and hooks",
+        "sections": [
+          "ownership",
+          "merge_rules",
+          "supported_harnesses",
+          "unsupported_harnesses",
+          "permissions",
+          "example"
+        ]
+      },
+      "local-agent-limits.md": {
+        "title": "What a local agent can and cannot do",
+        "sections": [
+          "authority_model",
+          "no_host_access",
+          "what_the_launcher_does",
+          "host_only_cursor"
+        ]
+      }
+    },
+    "markup": "each section is a level-2 heading whose anchor is the identifier with underscores replaced by hyphens",
+    "requiredStatements": [
+      "The entire home volume is sensitive data (credential-transfer@v2 CT-014).",
+      "Installing a harness does not launch it.",
+      "No harness receives the Docker socket or a host credential.",
+      "State of a disabled or removed harness is kept; there is no purge.",
+      "Supported hosts: linux/amd64 with Docker; other targets are untested until V1-22.",
+      "An entry in the project MCP file of pi or Claude Code overrides an entry of the same name at user scope.",
+      "The files .cursor/mcp.json and .cursor/hooks.json are executed on the host by Cursor, not in the container; a merged Cursor entry runs on the host.",
+      "pi reads .pi/mcp.json only after the user grants project trust, granting it also loads .pi/extensions (executable code), and pi ignores mcp.json when pi-mcp-adapter or -builtin:mcp is installed; aibox never grants trust."
+    ]
+  },
+  "targets": {
+    "offline": [
+      "gate image localhost/aibox-docs-build:go1.27.0 (linux)"
+    ],
+    "offlinePermissionSteps": "The gate image runs as root, which ignores mode bits. Every offline step that needs a permission failure (a read-only directory for write_failed, state files of mode 000 for the no-read proof) runs as the unprivileged uid and gid 65534 through setpriv --reuid=65534 --regid=65534 --clear-groups, in a directory that the journey creates and chowns to 65534; the journey fails, and is never skipped, when setpriv or the uid switch is unavailable. Steps that need no permission failure run as the gate user.",
+    "qualified": [
+      "linux/amd64+docker"
+    ],
+    "hostRuns": {
+      "linux/amd64+docker": [
+        "J-HS-10",
+        "J-HS-11",
+        "J-HS-12",
+        "J-HS-13",
+        "J-HS-14",
+        "J-HS-15",
+        "J-HS-16",
+        "J-HS-17"
+      ]
+    },
+    "untestedUntilV1-22": [
+      "darwin/arm64+docker-desktop",
+      "linux/arm64",
+      "podman",
+      "remote-daemon"
+    ],
+    "note": "Owner question OQ-3, option A: the same single target as V1-07."
+  },
+  "hostRun": {
+    "cli": "the pinned Dev Container CLI 0.89.0 of native-starters@v1 (read-configuration, build, up, exec) with native docker for stop and remove by exact container ID; no aibox lifecycle command (V1-08 is not available)",
+    "script": "scripts/verify-v1-10-host.py (implementation, not part of this version)",
+    "features": "the four ai Features, node/node and workspace/runtime are published to the test registry localhost:5000/aibox-features with scripts/v1-05-features.sh publish (extended for the owned Features, ownedFeatures); the project copy points to it",
+    "harnessesInstalled": [
+      "ai/claude",
+      "ai/opencode",
+      "ai/codex",
+      "ai/pi"
+    ],
+    "note": "The host journeys install these four Features for real (producer-release, producer-release, npm, npm). The other eight are covered by the offline plan and by the tool-catalog@v1 journeys."
+  },
+  "ownedFeatures": {
+    "note": "tool-catalog@v1 is frozen and has no ai/pi. This version specifies the Feature, following the conventions of tool-catalog@v1; the next tool-catalog version takes the row over (owned follow-up), after which this block is informative.",
+    "ai/pi": {
+      "id": "ai/pi",
+      "group": "ai-pi",
+      "role": "tool",
+      "owner": "aibox",
+      "featureVersion": "1.0.0",
+      "targets": [
+        "debian-13-amd64",
+        "debian-13-arm64"
+      ],
+      "options": {
+        "version": {
+          "type": "string",
+          "enum": [
+            "1.8.0"
+          ],
+          "default": "1.8.0"
+        }
+      },
+      "dependsOn": [],
+      "requires": [
+        "node/node"
+      ],
+      "installsAfter": [
+        "ghcr.io/projectious-work/aibox-features/node/node"
+      ],
+      "tool": {
+        "name": "pi",
+        "rows": [],
+        "method": "npm-global",
+        "docsUrl": "https://github.com/earendil-works/pi",
+        "source": "npm install -g @earendil-works/pi-coding-agent@{version}",
+        "package": "@earendil-works/pi-coding-agent",
+        "integrity": "sha512-0ZsEDc+/Gl/ag6TNpPGecIWfC0DGsaVJonAT/8erGfBbSBwd8y/MQHZ+27uKT6SdWRsNjORQgcOz+dBILLep5g==",
+        "verification": "npm-lockfile: a committed package-lock.json with the integrity of every package of the tree, installed with npm ci --ignore-scripts and no --before (see installation); the registry sha512 of the pi-coding-agent 1.8.0 tarball below must equal the lockfile integrity of that package",
+        "license": "MIT",
+        "engines": ">=22.19.0",
+        "checks": [
+          {
+            "kind": "version",
+            "argv": [
+              "pi",
+              "--version"
+            ],
+            "regex": "(^|[^0-9.]){version}([^0-9]|$)"
+          }
+        ],
+        "commands": [
+          "pi"
+        ],
+        "notes": "Repository https://github.com/earendil-works/pi (formerly badlogic/pi-mono). npm latest 1.8.0 (published 2026-12-03). bin pi -> dist/bundle/cli.js; engines node >=22.19.0 (packages/coding-agent/package.json). The old package @mariozechner/pi-coding-agent stopped at 0.73.1 and must not be used. The version output format is inferred, not observed."
+      },
+      "installation": {
+        "lockfile": "features/src/ai/pi/package-lock.json (the catalog layout features/src/ai/<id>/), lockfileVersion 3, generated once from the registry for the single root dependency @earendil-works/pi-coding-agent@1.8.0 (exact) and committed with the Feature; every package entry other than the root has resolved (https registry URL) and a sha512 integrity, none is a link, git or file dependency; the root dependency integrity equals ownedFeatures[ai/pi].tool.integrity",
+        "command": "npm ci --ignore-scripts --omit=dev --no-audit --no-fund in a staging directory that holds the wrapper package.json (one dependency, the exact pin) and the lockfile, then the whole staging tree, with every dependency nested in its own node_modules, is copied to the private prefix /usr/local/lib/aibox-pi/ and /usr/local/bin/pi is a symbolic link to /usr/local/lib/aibox-pi/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js; npm_config_cache and logs go to the build temporary directory",
+        "privateTree": "Nothing outside /usr/local/lib/aibox-pi/ and the link /usr/local/bin/pi is created or changed: no file of /usr/local/lib/node_modules (the global node_modules of node/node and of other npm Features) is added, replaced or removed, so the roughly one hundred dependencies of pi cannot shadow or be shadowed by another global package.",
+        "noCutoff": "No --before date is used. The convention of the other npm Features (af_npm_install with AF_RESOLUTION_DATE 2026-10-29T23:59:59Z) cannot resolve pi: its exact-pinned @earendil-works/pi-* dependencies (agent-core, ai, mcp, tui, codemode, schema) were all published on 2026-12-03, after that date. The lockfile fixes the whole tree by integrity instead, which is stricter than a date cut-off; the other npm Features keep the date rule until the next tool-catalog version decides on one rule for all.",
+        "failure": "a missing or mismatching integrity, a package outside the lockfile or an install script that npm would run (hasInstallScript without being ignored) fails the build with AIBOX_FEATURE_VERIFICATION_FAILED and produces no image",
+        "provenance": "The 1.8.0 tarball of @earendil-works/pi-coding-agent carries an npm SLSA provenance attestation (predicateType https://slsa.dev/provenance/v1; registry attestations endpoint). The catalog conventions have no provenance verification kind, so it is recorded and checked record-only by J-HS-10 (npm audit signatures over the lockfile install in a scratch directory; the result is evidence, not a build gate) and a verification kind for it is a follow-up of the next tool-catalog version."
+      },
+      "node": {
+        "rule": "The Feature requires the node/node Feature of tool-catalog@v1 exactly as ai/codex does (requires and installsAfter). Every version in the enum of node/node (22.23.4, 24.22.2, 26.13.0; default 26.13.0) satisfies engines node >=22.19.0, so no extra constraint is needed; without node/node the build fails with AIBOX_FEATURE_DEPENDENCY_MISSING."
+      },
+      "disable": "Not selecting the Feature leaves no pi executable (command -v pi fails); explicit disable means absence, as for every Feature of tool-catalog@v1.",
+      "versionOption": "Only 1.8.0 is accepted; any other value fails the build with AIBOX_FEATURE_UNSUPPORTED_VERSION.",
+      "forbiddenMetadata": "the Feature declares none of tool-catalog@v1 forbiddenMetadata (no mounts, no privileged, no lifecycle hook).",
+      "unverified": "pi 1.8.0 runs with install scripts disabled (it declares none); recorded in unverifiedPremises until J-HS-10 has run.",
+      "conformance": "present and version are run in J-HS-10, unsupported-version in J-HS-16; the other tool-catalog journey items (absent, depends, unsupported-target) are the follow-up of the next tool-catalog version."
+    },
+    "workspace/runtime": {
+      "id": "workspace/runtime",
+      "group": "workspace-runtime",
+      "role": "tool",
+      "owner": "aibox",
+      "featureVersion": "1.0.0",
+      "targets": [
+        "debian-13-amd64",
+        "debian-13-arm64"
+      ],
+      "options": {
+        "version": {
+          "type": "string",
+          "enum": [
+            "1.0.0"
+          ],
+          "default": "1.0.0"
+        }
+      },
+      "dependsOn": [],
+      "requires": [],
+      "tool": {
+        "name": "aibox-harness",
+        "rows": [],
+        "method": "built-from-repository",
+        "docsUrl": "docs-site/content/docs/harnesses/local-agent-limits.md",
+        "source": "the Go module of this repository, package ./cmd/aibox-harness at the commit of the Feature version",
+        "license": "the licence of this repository",
+        "checks": [
+          {
+            "kind": "version",
+            "argv": [
+              "aibox-harness",
+              "--version"
+            ],
+            "regex": "(^|[^0-9.]){version}([^0-9]|$)"
+          }
+        ],
+        "commands": [
+          "aibox-harness"
+        ],
+        "build": {
+          "command": "CGO_ENABLED=0 GOOS=linux GOARCH=<amd64|arm64> go build -trimpath -buildvcs=false -ldflags \"-s -w -buildid=\" -o aibox-harness ./cmd/aibox-harness",
+          "toolchain": "the Go version of go.mod (toolchain directive) in the gate image localhost/aibox-docs-build:go1.27.0; module dependencies are the versions in go.sum, fetched with GOFLAGS=-mod=readonly and checked by the Go checksum database",
+          "reproducible": "two builds of the same commit with the same command give the same SHA-256 per architecture (offline journey J-HS-01(e)); the flag set above removes build path, VCS stamp and build id from the result",
+          "runs": "the binary is statically linked, runs as any user and needs no package",
+          "version": "the version printed by --version is a constant in the source (no -X linker flag), so two builds stay byte-identical"
+        },
+        "shipping": "The Feature package holds, per target, bin/aibox-harness-linux-amd64 and bin/aibox-harness-linux-arm64 and a SHA256SUMS file over both, all built by the publish step from the commit under publication; install.sh selects the file by dpkg --print-architecture (as TOOL-040 of tool-catalog@v1 does for the target check) and verifies its sha256 against SHA256SUMS before it installs it with mode 0755, owner root, at /usr/local/bin/aibox-harness; a mismatch fails the build with AIBOX_FEATURE_VERIFICATION_FAILED",
+        "digest": "The OCI digest of the published Feature package identifies the artifact; the installed file digest equals the SHA256SUMS entry and, for a host run, the digest of the reproducible build of the commit under test (evidence check runtime_digest_matches_build). SHA256SUMS travels inside the package, so it proves integrity and not authenticity; authenticity rests on the OCI digest, the reproducible build and the release attestation. The per-target sha256 is recorded at the first release, in the catalog row of the next tool-catalog version.",
+        "provenance": "A release publication attaches a GitHub artifact attestation (SLSA provenance, predicate https://slsa.dev/provenance/v1) for the binaries and the Feature package, built from the tagged commit by the release workflow; the test registry run has no attestation, and the digest check above stands in for it. Verification of the attestation by the Feature is a follow-up (the catalog has no such kind).",
+        "notes": "The binary has no network, Docker or tmux code (A4, J-HS-09). It is installed by this Feature only; no ai/* Feature installs it."
+      },
+      "forbiddenMetadata": "the Feature declares none of tool-catalog@v1 forbiddenMetadata (no mounts, no privileged, no capAdd, no securityOpt, no init, no entrypoint, no lifecycle hook, no containerEnv).",
+      "installs": "exactly one file, /usr/local/bin/aibox-harness; no other file, directory, user, service or environment variable (HS-118).",
+      "disable": "Not selecting the Feature leaves no aibox-harness executable.",
+      "conformance": "present and version run in J-HS-10, unsupported-version in J-HS-16 (option version 0.0.1), absent in J-HS-15 when the Feature is not selected; the reproducible-build check is J-HS-01(e)."
+    }
+  },
+  "hostIsolation": {
+    "reuse": "credential-transfer@v2 interfaces.json hostIsolation and canary apply unchanged: env -i with an allowlist, fresh HOME, per-run files, the docker recorder on PATH, canaries generated per run and never committed, scanner self-test first. The recorder log must show the expected docker calls and none of: volume rm, volume prune, system prune, container prune, image prune, rm -v, rmi of an image other than the run image."
+  },
+  "evidence": {
+    "dir": "evidence/v1/V1-10-<commit>/",
+    "file": "host-run.json",
+    "schema": "schemas/host-evidence.schema.json",
+    "recordedValues": "Booleans, counts, SHA-256 digests, journey and check ids, and exactly these other fields of host-evidence.schema.json: run.commit (40 hex), run.target, run.engineKind and run.devcontainerCliVersion (constants), run.engineVersion (a version pattern), run.hostUid and run.containerUid (non-negative integers, kept to prove that the container user is not the host user), journeys[].checks[].names (top-level home directory names, only from the closed list evidence.allowedNames) with names outside the list counted in otherCount, and scan locations from a closed list. Never a path of the host, a user name, an environment value or a login file content; the evidence is scanned before it is written.",
+    "allowedNames": [
+      ".aider",
+      ".bash_history",
+      ".bashrc",
+      ".cache",
+      ".claude",
+      ".claude.json",
+      ".codex",
+      ".config",
+      ".continue",
+      ".gemini",
+      ".gitconfig",
+      ".local",
+      ".npm",
+      ".pi",
+      ".profile",
+      ".vibe"
+    ],
+    "checkIds": [
+      "pinned_version_ok",
+      "binary_in_usr_local_bin",
+      "binary_not_in_home",
+      "plan_equals_inspect",
+      "state_survives_stop",
+      "state_survives_remove",
+      "state_survives_rebuild",
+      "state_survives_disable",
+      "owner_mode_preserved",
+      "no_canary_outside_home",
+      "merge_user_entries_preserved",
+      "merge_idempotent",
+      "no_runtime_socket",
+      "no_runtime_executable",
+      "no_runtime_env",
+      "mounts_expected",
+      "fallback_shell_reached",
+      "recorder_clean",
+      "volume_retained",
+      "runtime_digest_matches_build",
+      "pi_tree_matches_lockfile",
+      "pi_provenance_recorded"
+    ]
+  },
+  "scanLocations": {
+    "reuse": "credential-transfer@v2 scanLocations",
+    "harnessRule": "The surrogate login canary is allowed in exactly one scanned location: home_volume (the file itself). It must be absent from git, image_layers, image_history, container_env, container_inspect, logs, evidence and project_files."
+  },
+  "unverifiedPremises": [
+    "stateDirs of opencode (three XDG paths) and vibe (.vibe) for the pinned versions (J-HS-11 records what each harness creates on first start, as counts and names of top-level directories only)",
+    "the native shapes of the codex and gemini hook files and of the continue per-file MCP document (J-HS-13 only checks that the file is well-formed and merged; whether the harness accepts the _aibox_managed member is recorded by a record-only probe of --version and a config load, not asserted)",
+    "each supported harness tolerates the marker member _aibox_managed in its file (record-only; a harness that rejects it moves to the unsupported list in the next version)",
+    "claude, opencode, codex and pi run --version without network access or login",
+    "the four Features install on linux/amd64 from the test registry; ai/pi on linux/arm64 is not run",
+    "pi loads .pi/mcp.json only after project trust is granted, and tolerates the _aibox_managed member (documented: unknown members are kept; record-only)",
+    "a read-only bind or volume home makes harness logins fail visibly (not exercised)",
+    "pi 1.8.0 runs with npm install scripts disabled (it declares none) and works from a tree installed by npm ci from the lockfile (J-HS-10 records it)",
+    "setpriv exists in the gate image so that the permission steps can run as uid 65534 (the journey fails when it does not)",
+    "the built-from-repository route of workspace/runtime is added to scripts/v1-05-features.sh publish by the implementation (the script only knows catalog Features today)"
+  ],
+  "ownerQuestions": {
+    "OQ-1": "A",
+    "OQ-2": "A",
+    "OQ-3": "A",
+    "OQ-4": "A",
+    "OQ-5": "A",
+    "OQ-6": "A",
+    "OQ-7": "A",
+    "OQ-8": "A",
+    "OQ-9": "A",
+    "OQ-10": "A",
+    "OQ-11": "A",
+    "OQ-12": "A",
+    "note": "Each applied option is the recommendation; see overview.md \"Owner questions\"."
+  },
+  "decisionPointers": {
+    "D20": "ARG:Commands.Emergency.harness belongs to V1-08 with CMD:Commands.Emergency; V1-10 only specifies the launch path it reuses",
+    "D21": "cross-major state migration with a backup and a provider-compatibility check belongs to V1-20; V1-10 only keeps state intact",
+    "D22": "v0 re-registration of MCP and hooks on sync and start is not reproduced: the merge is explicit (aibox-harness merge) and V1-10 ships no managed source of its own"
+  },
+  "noNewOperations": [
+    "build",
+    "up",
+    "exec",
+    "stop",
+    "remove",
+    "rebuild",
+    "doctor",
+    "logs",
+    "refresh"
+  ],
+  "noNewErrorCodes": true
+}

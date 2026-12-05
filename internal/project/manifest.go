@@ -48,7 +48,7 @@ func HashInputManifest(root string, paths []string, policyDigest, executableDige
 }
 
 // HashOrderedInputManifest is HashInputManifest for a file set whose order is
-// part of its meaning (the Compose file order of environment-lifecycle@v1
+// part of its meaning (the Compose file order of environment-lifecycle@v2
 // LC-332): the files keep the order given and are not sorted, so reordering
 // them changes the digest.
 func HashOrderedInputManifest(root string, paths []string, policyDigest, executableDigest string) (InputManifest, string, error) {

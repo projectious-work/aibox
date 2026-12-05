@@ -13,7 +13,7 @@ import (
 )
 
 // Operator is the fixed configuration of the operator context of mcp serve
-// (environment-lifecycle@v1 mcp). The policy is loaded once, at start, into
+// (environment-lifecycle@v2 mcp). The policy is loaded once, at start, into
 // Config; no tool input changes it and no tool approves, grants or edits it
 // (LC-085). The adapter never sets Request.Confirm: an MCP request is
 // authorized only by a policy grant.

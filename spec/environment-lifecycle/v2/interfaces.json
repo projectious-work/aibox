@@ -1,0 +1,2503 @@
+{
+  "catalogVersion": "environment-lifecycle@v2",
+  "status": "draft",
+  "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and fixtures; overview.md is not normative; the chapters cited in requirements.md are provenance only. A divergence is a defect fixed in environment-lifecycle@v2.",
+  "baseline": {
+    "frozen": [
+      "operation-core@v1",
+      "settings-and-logging@v1",
+      "native-starters@v1",
+      "credential-transfer@v2",
+      "harness-state@v1"
+    ],
+    "relation": {
+      "operation-core@v1": "This version supplies the lifecycle operations whose request and policy shapes operation-core@v1 froze (OPC-030, OPC-040), uses its record store, lock, process runner, executable resolver and input manifest (the policy digest that OPC-094 binds is the binding digest of `policy.bindingDigest`, and a Compose definition hashes its files in the order of LC-332 instead of sorted), and for the seven operations of `operations` its result schema is replaced by schemas/operation-result.schema.json (same envelope, narrower operation, closed codes, closed payloads). OPC-085 and OPC-125 are superseded for the operator context only. Two statements are superseded for the lifecycle operations only, by schemas of this version (LC-318): the closed `remove_environment` request gains the optional members purgeHome and homeVolume, and the closed grant gains allowPurgeHome and homeVolume; every other member and rule is unchanged. The lifecycle operator-policy schema is the operator-policy schema in force under the unchanged schemaVersion aibox.operator-policy/v1, and V1-09 shall start from it, because one policy file needs one validator. `executables.compose` of the operator policy exists in the frozen schema (optional); this version requires it for a Compose definition (LC-352).",
+      "settings-and-logging@v1": "Settings keys, layers, log schema, redaction and exit codes of settings failures are used unchanged. This version adds commands, events and the N-b decision (LC-205); it adds no settings key.",
+      "native-starters@v1": "The pinned Dev Container CLI version, the starters and the examples are used unchanged.",
+      "credential-transfer@v2": "The classifier of inspection.credentialDelivery is used unchanged for approval (LC-073 to LC-076). Lifecycle delivers no credential (LC-280). For Compose the same kinds are applied to the services of the Compose files by the mapping of `compose.classification`; `inspect_workspace` and its result are not redefined here, and a sibling spec (harness-state@v1) may extend that result further. The classifier reports `host_hook` for initializeCommand; this version refuses every such entry (LC-075).",
+      "harness-state@v1": "Kept on purpose: harness-state@v2 supersedes it without changing what is used here. Used for `attach --harness` only: the identities, `binaryPath` values and the alias `openai` of `harnesses` and `identityAliases` (HS-024, HS-070, `binDirRule`); nothing of it is redefined here."
+    }
+  },
+  "operations": [
+    {
+      "operation": "build_environment",
+      "cli": "build",
+      "class": "mutating",
+      "kind": "delegated",
+      "effect": "image"
+    },
+    {
+      "operation": "start_environment",
+      "cli": "up",
+      "class": "mutating",
+      "kind": "delegated",
+      "effect": "container create or start"
+    },
+    {
+      "operation": "stop_environment",
+      "cli": "stop",
+      "class": "mutating",
+      "kind": "native",
+      "effect": "container stop"
+    },
+    {
+      "operation": "remove_environment",
+      "cli": "remove",
+      "class": "mutating, destructive",
+      "kind": "native",
+      "effect": "container stop (if running) and remove, for every member of a Compose environment; with purgeHome also the one proven home volume"
+    },
+    {
+      "operation": "rebuild_environment",
+      "cli": "rebuild",
+      "class": "mutating, destructive",
+      "kind": "composite",
+      "effect": "build, container remove, container create"
+    },
+    {
+      "operation": "inspect_environment",
+      "cli": "status",
+      "class": "read",
+      "kind": "native read",
+      "effect": "none"
+    },
+    {
+      "operation": "inspect_operation",
+      "cli": "operation status",
+      "class": "read",
+      "kind": "record read",
+      "effect": "none"
+    },
+    {
+      "operation": null,
+      "cli": "attach",
+      "class": "interactive",
+      "kind": "delegated",
+      "effect": "a process in the container; no MCP tool, no envelope"
+    }
+  ],
+  "cli": {
+    "style": "flat verbs after `aibox` (Git-style subcommands, a variant of the Unix utility style) as chapter 10 of the v1 description fixes; the style ADR belongs to V1-09",
+    "commonFlags": [
+      {
+        "flag": "--format",
+        "key": "output.format",
+        "values": [
+          "human",
+          "json",
+          "yaml"
+        ]
+      },
+      {
+        "flag": "--color",
+        "key": "output.color"
+      },
+      {
+        "flag": "--log-level",
+        "key": "logging.level"
+      },
+      {
+        "flag": "--log-format",
+        "key": "logging.format"
+      },
+      {
+        "flag": "--log-file",
+        "key": "logging.file"
+      },
+      {
+        "flag": "--timeout",
+        "key": "execution.timeoutSeconds"
+      },
+      {
+        "flag": "--settings-file",
+        "key": null,
+        "selector": true
+      },
+      {
+        "flag": "--env-file",
+        "key": null,
+        "selector": true,
+        "repeatable": true
+      }
+    ],
+    "selectorFlags": [
+      {
+        "flag": "--project",
+        "argument": "PATH",
+        "default": ".",
+        "anchor": "working directory at process start"
+      },
+      {
+        "flag": "--config",
+        "argument": "PATH",
+        "default": ".devcontainer/devcontainer.json, else .devcontainer.json",
+        "note": "a native Dev Container definition, never an aibox settings file"
+      },
+      {
+        "flag": "--runtime-context",
+        "argument": "NAME",
+        "note": "a name of the policy's runtimeContexts; optional where the policy names exactly one"
+      },
+      {
+        "flag": "--policy",
+        "argument": "ABSOLUTE_PATH",
+        "default": "policy.defaultPath"
+      },
+      {
+        "flag": "--request-id",
+        "argument": "ID",
+        "note": "ids.pattern; generated as a UUID where omitted"
+      },
+      {
+        "flag": "--no-input",
+        "argument": null,
+        "note": "disables the typed confirmation prompt"
+      }
+    ],
+    "commands": [
+      {
+        "name": "build",
+        "operation": "build_environment",
+        "flags": [
+          "--expected-input-digest DIGEST",
+          "--frozen-lockfile",
+          "--no-frozen-lockfile",
+          "--no-cache",
+          "--yes"
+        ]
+      },
+      {
+        "name": "up",
+        "operation": "start_environment",
+        "flags": [
+          "--expected-input-digest DIGEST",
+          "--frozen-lockfile",
+          "--no-frozen-lockfile",
+          "--yes"
+        ]
+      },
+      {
+        "name": "stop",
+        "operation": "stop_environment",
+        "flags": [
+          "--resource-id ID",
+          "--expected-input-digest DIGEST"
+        ]
+      },
+      {
+        "name": "remove",
+        "operation": "remove_environment",
+        "flags": [
+          "--resource-id ID",
+          "--expected-input-digest DIGEST",
+          "--yes",
+          "--purge-home",
+          "--home-volume NAME"
+        ]
+      },
+      {
+        "name": "rebuild",
+        "operation": "rebuild_environment",
+        "flags": [
+          "--resource-id ID",
+          "--expected-input-digest DIGEST",
+          "--frozen-lockfile",
+          "--no-frozen-lockfile",
+          "--no-cache",
+          "--yes"
+        ]
+      },
+      {
+        "name": "status",
+        "operation": "inspect_environment",
+        "flags": [
+          "--resource-id ID",
+          "--expected-input-digest DIGEST"
+        ]
+      },
+      {
+        "name": "operation status",
+        "operation": "inspect_operation",
+        "positional": "OPERATION_ID",
+        "flags": []
+      },
+      {
+        "name": "attach",
+        "operation": null,
+        "flags": [
+          "--resource-id ID",
+          "--harness NAME"
+        ],
+        "rejects": [
+          "--format json",
+          "--format yaml"
+        ]
+      }
+    ],
+    "flagRules": {
+      "frozenLockfile": "--frozen-lockfile and --no-frozen-lockfile are a pair; the default is frozen (true); both together are a usage_error",
+      "yes": "--yes is the acknowledgement of LC-082 and requires --resource-id and --expected-input-digest on remove and rebuild, and --expected-input-digest on build and up; without them the command fails with the rejection reason usage_error before the operation starts",
+      "mapping": "--no-cache is noCache; --yes with the confirmation is acknowledgeDisruption true; --frozen-lockfile is frozenLockfile; --resource-id is resourceId; --expected-input-digest is expectedInputDigest; --runtime-context is runtimeContext; --config is configPath; --project is projectRoot after canonicalization",
+      "usageErrors": "settings-and-logging@v1 CFG-056 applies: an unknown flag, a repeated non-repeatable flag, a flag not listed for the command and any positional argument other than the one listed are usage_error (exit 2)"
+    },
+    "purgeHome": "--purge-home requires --home-volume NAME; with --yes it additionally requires --resource-id and --expected-input-digest; NAME must equal the home volume that LC-312 proves; accepted by remove only"
+  },
+  "mcp": {
+    "transport": "stdio",
+    "launch": "aibox mcp serve --context operator --policy ABSOLUTE_PATH [--requester ID]",
+    "contexts": {
+      "local": [
+        "inspect_workspace"
+      ],
+      "operator": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ]
+    },
+    "options": [
+      {
+        "flag": "--context",
+        "values": [
+          "local",
+          "operator"
+        ]
+      },
+      {
+        "flag": "--policy",
+        "argument": "ABSOLUTE_PATH",
+        "requiredWhen": "context operator"
+      },
+      {
+        "flag": "--requester",
+        "argument": "ID",
+        "default": "the policy principal",
+        "note": "configuration of the launching process; never a tool input"
+      }
+    ],
+    "tools": [
+      {
+        "name": "build_environment",
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot",
+            "expectedInputDigest",
+            "runtimeContext"
+          ],
+          "optional": [
+            "configPath",
+            "frozenLockfile",
+            "noCache"
+          ]
+        }
+      },
+      {
+        "name": "start_environment",
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot",
+            "expectedInputDigest",
+            "runtimeContext"
+          ],
+          "optional": [
+            "configPath",
+            "frozenLockfile"
+          ]
+        }
+      },
+      {
+        "name": "stop_environment",
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot",
+            "expectedInputDigest",
+            "runtimeContext",
+            "resourceId"
+          ],
+          "optional": [
+            "configPath"
+          ]
+        }
+      },
+      {
+        "name": "remove_environment",
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot",
+            "expectedInputDigest",
+            "runtimeContext",
+            "resourceId",
+            "acknowledgeDisruption"
+          ],
+          "optional": [
+            "configPath",
+            "purgeHome",
+            "homeVolume"
+          ],
+          "note": "purgeHome and homeVolume are members of schemas/operation-request.schema.json of this version (LC-318), together required"
+        }
+      },
+      {
+        "name": "rebuild_environment",
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot",
+            "expectedInputDigest",
+            "runtimeContext",
+            "resourceId",
+            "acknowledgeDisruption"
+          ],
+          "optional": [
+            "configPath",
+            "frozenLockfile",
+            "noCache"
+          ]
+        }
+      },
+      {
+        "name": "inspect_environment",
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot",
+            "runtimeContext"
+          ],
+          "optional": [
+            "configPath",
+            "expectedInputDigest",
+            "resourceId",
+            "effectiveConfig"
+          ]
+        },
+        "note": "effectiveConfig true is invalid_input in this version; use inspect_workspace for the effective configuration"
+      },
+      {
+        "name": "inspect_operation",
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true,
+        "closedWorld": true,
+        "input": {
+          "required": [
+            "requestId",
+            "projectRoot",
+            "operationId"
+          ],
+          "optional": []
+        }
+      }
+    ],
+    "request": "the branch of operation-core@v1 schemas/operation-request.schema.json for the operation, without schemaVersion and operation",
+    "isErrorUnless": [
+      "succeeded",
+      "no_change"
+    ],
+    "notRegistered": [
+      "approve",
+      "grant",
+      "policy editor",
+      "exec",
+      "shell",
+      "prune",
+      "any tool that takes a container name"
+    ]
+  },
+  "environment": {
+    "child": {
+      "names": [
+        "PATH",
+        "HOME",
+        "LANG",
+        "DOCKER_HOST",
+        "TERM"
+      ],
+      "PATH": "<directory of the resolved runtime executable>:/usr/local/bin:/usr/bin:/bin",
+      "HOME": "the home directory of the effective user",
+      "LANG": "C.UTF-8",
+      "DOCKER_HOST": "copied from the aibox process only where set and beginning with unix://; otherwise absent",
+      "TERM": "copied from the aibox process, for attach only, only where set",
+      "nothing": "No other variable, in particular no AIBOX_*, no variable that secretNamePattern of settings-and-logging@v1 matches, no SSH_AUTH_SOCK, no DOCKER_CONFIG and no DOCKER_CONTEXT."
+    },
+    "launcher": "policy.executables.devcontainer names a self-contained launcher: a native executable, or a script whose interpreter is an absolute path, that starts the pinned CLI without a PATH lookup"
+  },
+  "delegation": {
+    "devcontainer": {
+      "version": "0.89.0",
+      "versionSource": "native-starters@v1 interfaces.json devcontainerCli.version",
+      "archive": "tools/vendor/devcontainer-cli-0.89.0.tgz",
+      "archiveSha256": "49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b",
+      "workingDirectory": "the canonical project root",
+      "argv": {
+        "version": [
+          "<devcontainer>",
+          "--version"
+        ],
+        "build": [
+          "<devcontainer>",
+          "build",
+          "--workspace-folder",
+          "<root>",
+          "--config",
+          "<config>",
+          "--docker-path",
+          "<runtime>",
+          "[--no-cache if noCache]",
+          "[--frozen-lockfile if frozenLockfile]"
+        ],
+        "up": [
+          "<devcontainer>",
+          "up",
+          "--workspace-folder",
+          "<root>",
+          "--config",
+          "<config>",
+          "--docker-path",
+          "<runtime>",
+          "[--build-no-cache if noCache (rebuild only)]",
+          "[--frozen-lockfile if frozenLockfile]"
+        ],
+        "exec": [
+          "<devcontainer>",
+          "exec",
+          "--workspace-folder",
+          "<root>",
+          "--config",
+          "<config>",
+          "--docker-path",
+          "<runtime>",
+          "--container-id",
+          "<id>",
+          "bash"
+        ]
+      },
+      "argvNote": "Bracketed items are present only where the condition holds, in this order. <root> and <config> are canonical absolute paths; <runtime> is the resolved runtime executable; <devcontainer> the resolved launcher.",
+      "output": {
+        "build": "one JSON object on standard output: {\"outcome\":\"success\",\"imageName\":<string or array of strings>} or {\"outcome\":\"error\",\"message\":<string>,\"description\":<string>}",
+        "up": "one JSON object on standard output: {\"outcome\":\"success\",\"containerId\":<64 hex>,...} or the error object of build",
+        "decoding": "aibox reads only `outcome`, `imageName` and `containerId`; every other member and all of standard error are diagnostics (LC-014)."
+      },
+      "neverPassed": [
+        "--id-label",
+        "--override-config",
+        "--remote-env",
+        "--secrets-file",
+        "--mount",
+        "--additional-features",
+        "--dotfiles-repository",
+        "--dotfiles-install-command",
+        "--dotfiles-target-path",
+        "--remove-existing-container",
+        "--skip-post-create",
+        "--skip-non-blocking-commands",
+        "--skip-post-attach",
+        "--prebuild",
+        "--user-data-folder",
+        "--container-data-folder",
+        "--cache-from",
+        "--cache-to",
+        "--push",
+        "--output",
+        "--label",
+        "--platform",
+        "--image-name",
+        "--buildkit",
+        "--no-lockfile",
+        "--expect-existing-container",
+        "--include-configuration",
+        "--include-merged-configuration"
+      ],
+      "composeArgv": "For a Compose definition `--docker-compose-path <compose>` is appended after `--docker-path <runtime>` of build, up and exec (LC-352); <compose> is policy.executables.compose resolved by ResolveExecutable"
+    },
+    "runtime": {
+      "kind": "docker",
+      "argv": {
+        "engineId": [
+          "<runtime>",
+          "info",
+          "--format",
+          "{{.ID}}"
+        ],
+        "endpoint": [
+          "<runtime>",
+          "context",
+          "inspect",
+          "--format",
+          "{{.Endpoints.docker.Host}}"
+        ],
+        "discover": [
+          "<runtime>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<root>",
+          "--format",
+          "{{.ID}}"
+        ],
+        "inspectContainer": [
+          "<runtime>",
+          "inspect",
+          "--type",
+          "container",
+          "<id>"
+        ],
+        "exists": [
+          "<runtime>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "id=<id>",
+          "--format",
+          "{{.ID}}"
+        ],
+        "imageList": [
+          "<runtime>",
+          "image",
+          "ls",
+          "--no-trunc",
+          "--format",
+          "{{.ID}}"
+        ],
+        "imageInspect": [
+          "<runtime>",
+          "image",
+          "inspect",
+          "<reference>"
+        ],
+        "stop": [
+          "<runtime>",
+          "stop",
+          "--time",
+          "10",
+          "<id>"
+        ],
+        "rm": [
+          "<runtime>",
+          "rm",
+          "<id>"
+        ],
+        "volumeInspect": [
+          "<runtime>",
+          "volume",
+          "inspect",
+          "<name>"
+        ],
+        "volumeReferences": [
+          "<runtime>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "volume=<name>",
+          "--format",
+          "{{.ID}}"
+        ],
+        "volumeRm": [
+          "<runtime>",
+          "volume",
+          "rm",
+          "<name>"
+        ]
+      },
+      "inspectMembers": {
+        "container": [
+          "Id",
+          "Created",
+          "Name",
+          "State.Status",
+          "State.Running",
+          "Config.Labels",
+          "Config.Image",
+          "Image",
+          "Mounts[].Type",
+          "Mounts[].Name",
+          "Mounts[].Source",
+          "NetworkSettings.Networks"
+        ],
+        "image": [
+          "Id",
+          "RepoTags",
+          "Architecture",
+          "Os"
+        ],
+        "volume": [
+          "Name",
+          "Driver",
+          "Options",
+          "Labels",
+          "Mountpoint"
+        ]
+      },
+      "native": [
+        "stop",
+        "rm",
+        "volumeRm"
+      ],
+      "readOnly": [
+        "engineId",
+        "endpoint",
+        "discover",
+        "inspectContainer",
+        "exists",
+        "imageList",
+        "imageInspect",
+        "volumeInspect",
+        "volumeReferences"
+      ],
+      "forbidden": [
+        "rm with -f, --force, -v, --volumes, -l or --link",
+        "kill",
+        "restart",
+        "pause",
+        "unpause",
+        "update",
+        "prune of any kind",
+        "system",
+        "volume prune, volume create, volume rm with any option, and volume rm of any name that LC-312 does not prove",
+        "network (any subcommand that changes state)",
+        "image rm",
+        "image prune",
+        "rmi",
+        "compose",
+        "container prune",
+        "any argument that is a name, a prefix or a wildcard instead of a full ID"
+      ],
+      "order": "For one operation aibox runs, in this order: devcontainer version, endpoint, engineId, then the operation's reads and effects; each probe runs once per operation.",
+      "volumeNameRule": "NAME matches ^aibox-home-[0-9a-v]{52}$ and equals aibox-home- plus the devcontainerId computed as devcontainerId below, so that it can never start with `-` or hold a path, a wildcard or a space; `volume rm` takes an exact name, which is the identity of a volume (a volume has no ID)",
+      "devcontainerId": {
+        "source": "pinned CLI 0.89.0, dist/spec-node/devContainersSpecCLI.js, function Q_",
+        "algorithm": "JSON.stringify of the object {devcontainer.config_file: <canonical config path>, devcontainer.local_folder: <canonical root>} with its keys sorted, SHA-256 of its UTF-8 bytes, the digest read as a big-endian integer, written in base 32 with the digits 0-9a-v, left-padded with 0 to 52 characters",
+        "golden": "fixtures/devcontainer-id/golden.json"
+      }
+    },
+    "gapProof": {
+      "cli": "@devcontainers/cli 0.89.0",
+      "archive": "tools/vendor/devcontainer-cli-0.89.0.tgz",
+      "commands": [
+        "up",
+        "set-up",
+        "build",
+        "run-user-commands",
+        "read-configuration",
+        "outdated",
+        "upgrade",
+        "features",
+        "templates",
+        "exec"
+      ],
+      "unknown": [
+        "stop",
+        "down",
+        "remove",
+        "rm",
+        "delete",
+        "kill",
+        "volume"
+      ],
+      "unknownBehaviour": "`devcontainer <name>` prints the command list and `Unknown argument: <name>` and exits 1",
+      "removeExistingContainer": "`up --remove-existing-container` is documented as \"Removes the dev container if it already exists\"; it selects by Dev Container id labels (for Compose, by the project and service labels, removing with rm -f), not by container ID, and only on the path that then creates and starts a container; it has no stop-only or remove-only form",
+      "probe": "J-LC-01 extracts the archive, checks its SHA-256, runs the CLI and compares the list; a change of any of these values is a change of the pin and needs a new version of this specification",
+      "volume": "The ten commands have no command that lists or removes a volume or a network; `devcontainer volume` exits 1 as unknown; the only native volume effect of this version is `volume rm NAME` under LC-310 to LC-319",
+      "compose": "The CLI has no command that stops or removes a Compose member or a Compose project; `up --remove-existing-container` selects by id labels, not by member ID"
+    },
+    "compose": {
+      "executable": "policy.executables.compose, resolved as the other executables (OPC-080 to OPC-083); required for a Compose definition, else dependency_missing",
+      "reason": "The pinned CLI runs `<runtime> compose version --short` and, where it fails, `<docker-compose-path> version --short` with the default `docker-compose` looked up on PATH (function `lg`); passing the path removes the PATH lookup",
+      "recorderCheck": "every devcontainer call for a Compose definition holds --docker-compose-path <resolved>; a decoy docker-compose never runs; `<runtime> compose version --short` made by the CLI is not a call of aibox"
+    }
+  },
+  "identity": {
+    "tuple": [
+      "runtime kind",
+      "endpoint fingerprint",
+      "runtime context name",
+      "container ID (64 lower-case hexadecimal digits)"
+    ],
+    "labels": {
+      "workspace": "devcontainer.local_folder",
+      "config": "devcontainer.config_file"
+    },
+    "idPattern": "^[0-9a-f]{64}$",
+    "candidate": "a container whose label devcontainer.local_folder equals the canonical root and whose label devcontainer.config_file, where present, equals the selected configuration path",
+    "states": {
+      "running": "running",
+      "created": "stopped",
+      "exited": "stopped",
+      "paused": "unknown",
+      "restarting": "unknown",
+      "removing": "unknown",
+      "dead": "unknown"
+    },
+    "endpointFingerprint": "sha256: + hex of SHA-256 of `docker`, LF, trimmed output of engineId, LF",
+    "owned": "true only for a candidate; false for an image and for a container that is not a unique candidate",
+    "never": [
+      "select by name",
+      "select by prefix",
+      "select the first of several",
+      "act on an unlabelled resource",
+      "act on a resource not found through the labels or through an ID recorded in a record of the same environment"
+    ]
+  },
+  "inputSet": {
+    "files": [
+      "the selected configuration file",
+      "the file named by build.dockerfile, resolved against the directory of the configuration file, where the definition has a build member",
+      "the lockfile: devcontainer-lock.json beside the configuration file (only .devcontainer/devcontainer.json is selectable in this version, LC-007), where it exists",
+      "every regular file directly inside the build context directory (build.context resolved against the configuration directory, default that directory), not recursive, where the definition has a build member; files whose names begin with a dot (for example .gitignore) count, directories do not"
+    ],
+    "limits": {
+      "files": 512,
+      "fileBytes": 33554432,
+      "totalBytes": 134217728
+    },
+    "binds": [
+      "policy binding digest: SHA-256 of the canonical JSON of the policy document without its grants member (policy.bindingDigest; EL-1)",
+      "resolved devcontainer launcher digest"
+    ],
+    "lockfile": "as above",
+    "refused": [
+      "a path outside the canonical root",
+      "a symbolic link resolving outside the root"
+    ],
+    "classifier": "credential-transfer@v2 inspection.credentialDelivery",
+    "approvalKinds": {
+      "refusedAlways": [
+        "runtime_socket_mount",
+        "privileged",
+        "host_namespace",
+        "broad_bind_mount"
+      ],
+      "hostHook": [],
+      "needsApproval": "every other entry of class sensitive except not_inspected",
+      "warnOnly": [
+        "not_inspected"
+      ]
+    },
+    "foreignHome": "A volume source that a definition can name and that has the shape of a computed home volume, ^aibox-home-[0-9a-v]{52}$, and is not the home volume that LC-312 (f) computes for this environment, is classified sensitive (it can mount the home volume of another environment): in native mounts (type=volume), in runArgs -v / --volume (a source that is a volume, not a bind) and --mount (type=volume), and in workspaceMount (type=volume), with kind named_volume_mount, because the credential-delivery schema of credential-transfer@v2 allows workspace_mount only with path sources; in Compose through compose.classification.topLevel. It raises a class that credential-transfer@v2 reports as ordinary; J-LC-04 step 8 compares kinds and classes except for such entries. EL-8, review round 2 R2-B1.",
+    "note": "The digest detects changes of the declared file set only; build context content beyond it, referenced remote content and script dependencies are not covered (operation-core OPC-096).",
+    "compose": "Where the definition has dockerComposeFile the input set is extended as `compose.inputSet` says",
+    "hostHooksRefused": {
+      "rule": "every entry of kind host_hook (initializeCommand) is refused unsupported_definition naming the member, with no approval path (LC-075)",
+      "followUp": "The chapter 18 operator-controlled read-only snapshot of host-executed code is a follow-up owned by V1-09 (operator policy expansion); until then no host hook runs"
+    }
+  },
+  "policy": {
+    "schema": "operation-core@v1 schemas/operator-policy.schema.json",
+    "defaultPath": "${XDG_CONFIG_HOME:-$HOME/.config}/aibox/operator-policy.json",
+    "xdg": "XDG_CONFIG_HOME is used only where it is an absolute path",
+    "loaded": "once, at the start of the command or of mcp serve",
+    "checks": [
+      "an absolute path to a regular file owned by the effective user whose mode has no group or other write bit",
+      "not inside the canonical project root, and no parent directory writable by group or others (a root-owned sticky directory excepted)",
+      "valid against the schema, with no unknown member",
+      "principal equals the login name of the effective user",
+      "executables.devcontainer and executables.runtime resolve by ResolveExecutable"
+    ],
+    "digest": "sha256: + hex of the SHA-256 of the file bytes (policyDigest of the record, LC-086)",
+    "bindingDigest": "sha256: + hex of the SHA-256 of the RFC 8785 (JCS) serialization, as UTF-8, of the policy document without its top-level grants member: the members of the schema-valid document under the names the schema spells (a policy with invalid UTF-8, an escaped lone surrogate, a duplicate member name or a member name that is not exactly a schema name, a case variant or Unicode fold included, is refused not_authorized as invalid, LC-080), sorted by UTF-16 code units at every level, no white space, strings escaped per RFC 8785 3.2.2.2 (U+2028 and U+007F raw, other C0 controls as lowercase \\u00xx), arrays in document order, absent optional members absent; test vector fixtures/policy/binding-digest.vector.json; it is the policy digest that enters inputDigest (LC-070). Grants are excluded because a grant is a member of the policy file and names inputDigest (LC-084); every other member, including endpointFingerprint, is covered. operation-core OPC-094 only requires an optional policy digest of ids.digest form, so this choice is within it.",
+    "operationsMeaning": "the capability list; an operation not in it is refused (LC-081)",
+    "grants": "digest-bound and expiring; match rules in approval.mcp"
+  },
+  "approval": {
+    "cli": {
+      "invocation": [
+        "stop",
+        "status",
+        "operation status"
+      ],
+      "invocationUnlessSensitive": [
+        "build",
+        "up"
+      ],
+      "confirmation": [
+        "remove",
+        "rebuild",
+        "build and up where inputSet.approvalKinds.needsApproval holds"
+      ],
+      "confirmationForms": [
+        "--yes with --resource-id (remove, rebuild) and --expected-input-digest",
+        "typed confirmation of the first 12 characters of the container ID where stdin and stderr are terminals and --no-input is absent (for build and up: the first 12 hexadecimal digits of the input digest)"
+      ],
+      "grantId": "cli-<requestId>",
+      "paths": [
+        "cli_invocation",
+        "cli_confirmation"
+      ]
+    },
+    "summary": {
+      "shownOn": "standard error, before the prompt",
+      "members": [
+        "operation",
+        "canonical project root",
+        "configuration path",
+        "runtime context",
+        "container ID (full)",
+        "container name",
+        "container state",
+        "image ID",
+        "input digest (full)",
+        "retained data list",
+        "one sentence: the consequence of the operation"
+      ]
+    },
+    "mcp": {
+      "grantMatch": [
+        "requester",
+        "projectRoot",
+        "configPath",
+        "operation",
+        "runtimeContext",
+        "inputDigest",
+        "resourceId (where the request has one)",
+        "expiresAt in the future"
+      ],
+      "extra": "none: allowHostHooks has no effect in this version; allowPurgeHome only with purgeHome (approval.purgeHome)",
+      "path": "policy_grant",
+      "noGrantTool": true,
+      "expiredOnly": "approval_expired where every member matches except expiresAt"
+    },
+    "order": [
+      "parse",
+      "validate",
+      "establish principal",
+      "resolve selectors",
+      "check the policy (LC-080, LC-081)",
+      "read the definition; a refusal of the analysis of the Compose files (for example name: ${X}) ends here and carries the digest of the input set known so far",
+      "check that the policy names the executables devcontainer and runtime (dependency_missing, with no call), then resolve them (one that does not resolve is not_authorized, with no call)",
+      "compute the input digest from the files (EL-5)",
+      "apply the refusals of the definition in this order (purge_not_supported, LC-074, LC-075, LC-334, then dependency_missing where a Compose definition has no executables.compose, LC-352, then lockfile_missing): decided from files alone, with no child call, no record, evidence [] and the inputDigest; they come before the stale-digest check (EL-5)",
+      "bind the request to the input digest (LC-071: a stale expectedInputDigest is input_changed here, before the first probe call)",
+      "replay lookup for a request that names no container (build_environment and start_environment): where a terminal record has the same requestId and requestFingerprint and the digest equals the record's, return the saved result with replayed_result, with no child call, no lock and before the approval step (EL-6; LC-107)",
+      "probe the runtime and discover the environment",
+      "authorize (CLI invocation or confirmation, or MCP grant; a refusal here leaves no record)",
+      "replay for a request that names a container (stop_environment, remove_environment, rebuild_environment): after the probe, the observation of the container and the authorization (LC-107)",
+      "acquire lock",
+      "persist record validated",
+      "save authorized",
+      "revalidate digest and identity (a refusal here saves the record refused)",
+      "execute"
+    ],
+    "replayDisclosure": "A replay of build_environment or start_environment is answered before the approval step, so a caller that holds no grant, or another requester, receives the saved terminal result of a request that carries the same requestId and the same normalized request. It applies no effect and takes no lock, and the same data is readable without any grant through inspect_operation (LC-088), because the request ID is the operation ID (LC-106) and request IDs are not secrets. A replay of a request that names a container (stop, remove, rebuild) follows the authorization. Whether to scope request IDs per requester is deferred (CHANGES.md).",
+  "neverApproval": [
+      "tool visibility",
+      "tool annotations",
+      "client UI confirmation",
+      "prompt text",
+      "a Git author",
+      "the initialize metadata of the client",
+      "a repository file"
+    ],
+    "purgeHome": {
+      "cli": [
+        "--yes with --resource-id, --expected-input-digest and --home-volume NAME",
+        "a typed confirmation at a terminal that shows the volume name and requires NAME typed exactly"
+      ],
+      "mcp": "a grant with allowPurgeHome true, operation remove_environment, resourceId and homeVolume equal to the request, otherwise not_authorized; a grant without allowPurgeHome never authorizes purgeHome and a grant with allowPurgeHome authorizes only purgeHome requests",
+      "summary": "the summary members of approval.summary plus the volume name, driver and the list of containers that reference it"
+    }
+  },
+  "lock": {
+    "key": "operation-core@v1 OPC-060 over (canonical root, canonical config path, endpoint identity)",
+    "endpointIdentity": "the endpoint fingerprint of identity",
+    "store": "the lock directory chosen by the caller: ${XDG_STATE_HOME:-$HOME/.local/state}/aibox/locks (0700)",
+    "wait": "execution.lockWaitSeconds (settings-and-logging@v1), default 30; 0 means one attempt",
+    "heldBy": [
+      "build",
+      "up",
+      "stop",
+      "remove",
+      "rebuild"
+    ],
+    "notHeldBy": [
+      "status",
+      "operation status",
+      "attach"
+    ]
+  },
+  "record": {
+    "schema": "operation-core@v1 schemas/operation-record.schema.json",
+    "directory": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/operations",
+    "independentOf": [
+      "logging.level",
+      "logging.format",
+      "logging.file",
+      "logging.required"
+    ],
+    "executor": "aibox",
+    "steps": [
+      "validated",
+      "authorized",
+      "revalidated",
+      "preflight_confirmed",
+      "build_confirmed",
+      "up_confirmed",
+      "stop_confirmed",
+      "remove_confirmed",
+      "inspected",
+      "reconciled",
+      "purge_confirmed"
+    ],
+    "effectResource": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[0-9a-v]{52}$",
+    "effectActions": [
+      "build",
+      "up",
+      "stop",
+      "remove",
+      "purge",
+      "inspect"
+    ],
+    "writeAhead": "Before a child or a native effect starts: Save in state executing with one unknownEffects entry {resource, action, status unknown}. After the postcondition is confirmed by inspection: Save with the entry moved to completedEffects with status confirmed and lastConfirmedStep set. For an `up` of a container that already exists and is known by ID (a stopped container) the entry is container:<ID>; container:unresolved is used only for a creation (LC-354).",
+    "sequences": {
+      "build_environment": [
+        "validated",
+        "authorized",
+        "revalidated",
+        "[executing: build unknown]",
+        "build_confirmed",
+        "inspected",
+        "terminal"
+      ],
+      "start_environment": [
+        "validated",
+        "authorized",
+        "revalidated",
+        "[executing: up unknown]",
+        "up_confirmed",
+        "inspected",
+        "terminal"
+      ],
+      "stop_environment": [
+        "validated",
+        "authorized",
+        "revalidated",
+        "[executing: stop unknown, once per running member (Compose: primary first, then sidecars by service name)]",
+        "stop_confirmed",
+        "inspected",
+        "terminal"
+      ],
+      "remove_environment": [
+        "validated",
+        "authorized",
+        "revalidated",
+        "[executing: stop unknown, only where running; for Compose one per running member]",
+        "stop_confirmed",
+        "[executing: remove unknown, one per member]",
+        "remove_confirmed",
+        "[executing: purge unknown, only with purgeHome]",
+        "purge_confirmed",
+        "inspected",
+        "terminal"
+      ],
+      "rebuild_environment": [
+        "validated",
+        "authorized",
+        "revalidated",
+        "[executing: build unknown]",
+        "preflight_confirmed",
+        "[executing: stop unknown, once per running member]",
+        "stop_confirmed",
+        "[executing: remove unknown, once per member]",
+        "remove_confirmed",
+        "[executing: up unknown]",
+        "up_confirmed",
+        "inspected",
+        "terminal"
+      ]
+    },
+    "earlyTerminal": {
+      "no_change": "authorized -> no_change, after revalidated, with no executing state",
+      "refused": "validated or authorized -> refused, after the revalidation step or by a later check under the lock (input_changed, identity_changed, unsupported_state, ambiguous_environment, sensitive_request_refused, unsupported_definition, recovery_required, volume_not_proven, purge_not_supported); a refusal before the lock leaves no record",
+      "failed": "authorized -> failed"
+    },
+    "resultEmbedded": "every terminal record embeds the envelope as `result`, with requestId equal to operationId (OPC-057)",
+    "reconcile": {
+      "trigger": "a non-terminal record of the same environment while the environment lock is held",
+      "observe": {
+        "stop": "inspect the container by ID",
+        "remove": "ps -a --no-trunc --filter id=<ID>",
+        "purge": "volume inspect NAME",
+        "up (container:unresolved)": "discover the candidates by the labels of identity (and compose.identity) and inspect each by ID; exactly one candidate matches, else recovery_required",
+        "build (image:unresolved)": "not observable; the entry stays unknown and does not block"
+      },
+      "promote": "an unknown effect moves to completedEffects with status confirmed when its postcondition is observed: stop (stopped or absent), remove (absent), purge (volume absent), up (one candidate whose Created is not earlier than the record createdAt, which replaces container:unresolved by container:<ID> and, for start and rebuild, is the container whose creation input is the record inputDigest); an effect observed not to have happened is removed from unknownEffects and not listed as completed",
+      "save": "Save to partial (from executing or inspected) or failed (from validated or authorized); lastConfirmedStep reconciled; embed a result",
+      "composeMembers": "a retried Compose operation with the primary gone takes the member IDs from the latest record that lists members, acts only on listed IDs that exist and still carry the recorded labels, and never rediscovers by project or service name",
+      "unresolvable": "recovery_required"
+    },
+    "stale": "a non-terminal record while the environment lock is free; never decided by a process ID",
+    "forbiddenMembers": "log lines, child output, environment values, argument vectors",
+    "purge": "A purge writes volume:NAME with action purge as unknownEffects before `volume rm` and moves it to completedEffects after `volume inspect` shows the volume absent; reconciliation observes the volume as present or absent and never runs `volume rm`."
+  },
+  "results": {
+    "schema": "schemas/operation-result.schema.json",
+    "schemaVersion": "aibox.operation-result/v1",
+    "target": {
+      "scope": "operator",
+      "workspaceRoot": "canonical root",
+      "runtimeContext": "the request's context",
+      "resourceId": "the container ID once known; absent for build"
+    },
+    "changedResources": "sorted strings container:<id> and image:<id>",
+    "evidence": [
+      "operation-record:<operationId> for every request that took the lock"
+    ],
+    "warnings": [
+      "log_sink_degraded",
+      "features_not_inspected",
+      "input_binding_unproven",
+      "interrupted_operation_reconciled",
+      "replayed_result"
+    ],
+    "dataPayloads": "closed $defs of the schema, one per operation",
+    "replay": "the saved terminal result, with the warning replayed_result appended",
+    "normalization": {
+      "root": "/ROOT",
+      "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "observedAt": "2026-01-01T00:00:00Z",
+      "note": "The fixtures hold normalized values; a test replaces the actual canonical root, actual input digests and observedAt before it compares."
+    }
+  },
+  "errors": {
+    "categories": [
+      "invalid_input",
+      "denied",
+      "missing_dependency",
+      "incompatible",
+      "timeout",
+      "interrupted",
+      "child_failure",
+      "partial_failure",
+      "internal"
+    ],
+    "codes": {
+      "invalid_input": {
+        "category": "invalid_input",
+        "outcomes": [
+          "failed"
+        ],
+        "retryable": false,
+        "nextAction": "edit_configuration",
+        "exit": 2
+      },
+      "input_changed": {
+        "category": "invalid_input",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_environment",
+        "exit": 2
+      },
+      "request_id_reused": {
+        "category": "invalid_input",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "none",
+        "exit": 2
+      },
+      "unsupported_state": {
+        "category": "invalid_input",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_environment",
+        "exit": 2
+      },
+      "lockfile_missing": {
+        "category": "invalid_input",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "edit_configuration",
+        "exit": 2
+      },
+      "ambiguous_environment": {
+        "category": "invalid_input",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_environment",
+        "exit": 2
+      },
+      "unknown_operation": {
+        "category": "invalid_input",
+        "outcomes": [
+          "failed"
+        ],
+        "retryable": false,
+        "nextAction": "none",
+        "exit": 2
+      },
+      "not_authorized": {
+        "category": "denied",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "request_authorization",
+        "exit": 3
+      },
+      "approval_expired": {
+        "category": "denied",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "request_authorization",
+        "exit": 3
+      },
+      "identity_changed": {
+        "category": "denied",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_environment",
+        "exit": 3
+      },
+      "sensitive_request_refused": {
+        "category": "denied",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "edit_configuration",
+        "exit": 3
+      },
+      "volume_not_proven": {
+        "category": "denied",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_environment",
+        "exit": 3
+      },
+      "purge_not_supported": {
+        "category": "incompatible",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "read_guide",
+        "exit": 4
+      },
+      "dependency_missing": {
+        "category": "missing_dependency",
+        "outcomes": [
+          "failed"
+        ],
+        "retryable": false,
+        "nextAction": "install_dependency",
+        "exit": 4
+      },
+      "dependency_incompatible": {
+        "category": "incompatible",
+        "outcomes": [
+          "failed"
+        ],
+        "retryable": false,
+        "nextAction": "install_dependency",
+        "exit": 4
+      },
+      "unsupported_definition": {
+        "category": "incompatible",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "edit_configuration",
+        "exit": 4
+      },
+      "remote_runtime_unsupported": {
+        "category": "incompatible",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "read_guide",
+        "exit": 4
+      },
+      "busy": {
+        "category": "internal",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": true,
+        "nextAction": "inspect_operation",
+        "exit": 5
+      },
+      "child_failed": {
+        "category": "child_failure",
+        "outcomes": [
+          "failed",
+          "partial"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_operation",
+        "exit": 5
+      },
+      "postcondition_failed": {
+        "category": "partial_failure",
+        "outcomes": [
+          "partial"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_operation",
+        "exit": 5
+      },
+      "operation_record_unavailable": {
+        "category": "internal",
+        "outcomes": [
+          "refused",
+          "partial"
+        ],
+        "retryable": false,
+        "nextAction": "manual_recovery",
+        "exit": 5
+      },
+      "internal_error": {
+        "category": "internal",
+        "outcomes": [
+          "failed",
+          "partial"
+        ],
+        "retryable": false,
+        "nextAction": "manual_recovery",
+        "exit": 5
+      },
+      "recovery_required": {
+        "category": "partial_failure",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "inspect_operation",
+        "exit": 6
+      },
+      "operation_timeout": {
+        "category": "timeout",
+        "outcomes": [
+          "timed_out",
+          "partial"
+        ],
+        "retryable": false,
+        "nextAction": "none for timed_out and cancelled, inspect_operation for partial",
+        "exit": 124
+      },
+      "operation_cancelled": {
+        "category": "interrupted",
+        "outcomes": [
+          "cancelled",
+          "partial"
+        ],
+        "retryable": false,
+        "nextAction": "none for timed_out and cancelled, inspect_operation for partial",
+        "exit": 130
+      }
+    },
+    "exitOrder": "operation-core@v1 exitCodes.order, unchanged",
+    "extraCodesOf": {
+      "settings and command line": "A failure before the operation starts uses invalid_request, invalid_input and exit 2 (settings-and-logging@v1 OUT-006, OUT-007)."
+    }
+  },
+  "timeouts": {
+    "class": "mutating for build, up, stop, remove, rebuild; read for status and operation status; none for attach",
+    "classDefaults": {
+      "read": 30,
+      "mutating": 3600
+    },
+    "source": "settings-and-logging@v1 execution.classDefaults and execution.timeoutSeconds",
+    "counts": "from the start of the operation, including the wait for the lock",
+    "signals": {
+      "SIGINT": 130,
+      "SIGTERM": 130
+    },
+    "grace": "5 seconds (operation-core@v1 OPC-074)",
+    "inspectionLimit": "10 seconds (operation-core@v1 OPC-100)",
+    "outcomes": {
+      "no effect proved absent": [
+        "timed_out",
+        "cancelled"
+      ],
+      "effect or uncertainty": [
+        "partial"
+      ]
+    }
+  },
+  "logging": {
+    "schema": "settings-and-logging@v1 schemas/log-event.schema.json",
+    "components": [
+      "cli",
+      "mcp",
+      "settings",
+      "logging",
+      "usecase",
+      "lifecycle",
+      "runtime"
+    ],
+    "events": [
+      {
+        "event": "operation.started",
+        "severity": "info",
+        "component": "usecase",
+        "members": [
+          "operation",
+          "initiator",
+          "executor"
+        ],
+        "fields": {
+          "projectRoot": "as in settings-and-logging@v1",
+          "runtimeContext": "name"
+        }
+      },
+      {
+        "event": "operation.validated",
+        "severity": "debug",
+        "component": "usecase",
+        "members": [
+          "operation",
+          "initiator",
+          "executor"
+        ],
+        "fields": {}
+      },
+      {
+        "event": "operation.authorized",
+        "severity": "info",
+        "component": "lifecycle",
+        "members": [
+          "operation",
+          "initiator",
+          "executor"
+        ],
+        "fields": {
+          "via": "policy_grant, cli_invocation or cli_confirmation",
+          "grantId": "where one exists",
+          "policyDigest": "sha256:..."
+        }
+      },
+      {
+        "event": "lock.waiting",
+        "severity": "info",
+        "component": "lifecycle",
+        "members": [
+          "operation",
+          "executor"
+        ],
+        "fields": {
+          "waitLimitSeconds": "number"
+        },
+        "when": "the first attempt did not acquire the lock"
+      },
+      {
+        "event": "lock.acquired",
+        "severity": "debug",
+        "component": "lifecycle",
+        "members": [
+          "operation",
+          "executor"
+        ],
+        "fields": {}
+      },
+      {
+        "event": "record.saved",
+        "severity": "debug",
+        "component": "lifecycle",
+        "members": [
+          "operation",
+          "executor"
+        ],
+        "fields": {
+          "state": "record state",
+          "step": "lastConfirmedStep"
+        }
+      },
+      {
+        "event": "recovery.reconciled",
+        "severity": "warn",
+        "component": "lifecycle",
+        "members": [
+          "operation",
+          "executor"
+        ],
+        "fields": {
+          "operationId": "the reconciled record",
+          "state": "partial or failed"
+        }
+      },
+      {
+        "event": "effect.recorded",
+        "severity": "info",
+        "component": "lifecycle",
+        "members": [
+          "operation",
+          "executor"
+        ],
+        "fields": {
+          "resource": "effectResource",
+          "action": "effectActions",
+          "status": "unknown or confirmed"
+        }
+      },
+      {
+        "event": "child.started",
+        "severity": "info",
+        "component": "runtime",
+        "members": [
+          "operation",
+          "executor",
+          "childTool"
+        ],
+        "fields": {
+          "subcommand": "build, up, exec, stop, rm, inspect, ps, info, context, image"
+        }
+      },
+      {
+        "event": "child.finished",
+        "severity": "info for exit 0, warn otherwise",
+        "component": "runtime",
+        "members": [
+          "operation",
+          "executor",
+          "childTool"
+        ],
+        "fields": {
+          "subcommand": "as child.started",
+          "exitCode": "number",
+          "stdoutBytes": "number",
+          "stderrBytes": "number",
+          "outputDropped": "true or false",
+          "stderrTail": "only for a non-zero exit, at most 2048 characters, redacted"
+        }
+      },
+      {
+        "event": "operation.refused",
+        "severity": "warn",
+        "component": "usecase",
+        "members": [
+          "operation",
+          "initiator",
+          "executor",
+          "outcome=refused",
+          "errorCategory"
+        ],
+        "fields": {
+          "code": "error code"
+        }
+      },
+      {
+        "event": "operation.cancelled",
+        "severity": "warn",
+        "component": "usecase",
+        "members": [
+          "operation",
+          "initiator",
+          "executor",
+          "outcome",
+          "errorCategory=interrupted"
+        ],
+        "fields": {}
+      },
+      {
+        "event": "operation.timed_out",
+        "severity": "warn",
+        "component": "usecase",
+        "members": [
+          "operation",
+          "initiator",
+          "executor",
+          "outcome",
+          "errorCategory=timeout"
+        ],
+        "fields": {}
+      },
+      {
+        "event": "operation.finished",
+        "severity": "info",
+        "component": "usecase",
+        "members": [
+          "operation",
+          "initiator",
+          "executor",
+          "outcome",
+          "errorCategory only where the outcome carries an error"
+        ],
+        "fields": {}
+      }
+    ],
+    "eventOrder": {
+      "lifecycle command": [
+        "settings.resolved",
+        "operation.started",
+        "operation.validated",
+        "operation.authorized",
+        "[lock.waiting]",
+        "lock.acquired",
+        "record.saved ... interleaved with [recovery.reconciled], effect.recorded and child.started/child.finished pairs",
+        "[operation.refused | operation.cancelled | operation.timed_out]",
+        "operation.finished"
+      ],
+      "constraints": [
+        "sequence starts at 0 and increases by 1 (LOG-003)",
+        "every child.started precedes its child.finished",
+        "the effect.recorded with status unknown for an effect precedes the child.started of that effect",
+        "operation.finished is last",
+        "a request refused before the lock emits no lock.* and no record.saved event"
+      ]
+    },
+    "streams": {
+      "result": "stdout",
+      "events": "stderr",
+      "childStdout": "decoded only for the documented JSON; never forwarded",
+      "childStderr": "events only (stderrTail), never stdout"
+    },
+    "requiredSink": {
+      "rule": "A mutating operation requires, where logging.required is true, a file sink that is open and writable at the start of the operation.",
+      "levelOff": "At logging.level off no sink is opened; with logging.required true the operation is refused with operation_record_unavailable before any effect.",
+      "noFile": "With logging.required true and no logging.file, no file sink exists; the operation is refused in the same way.",
+      "notRequired": "With logging.required false the operation runs; log_sink_degraded is added where the sink failed.",
+      "record": "The operation record does not depend on the sink.",
+      "decision": "overview.md D12; owner question OQ-5; issue #530 N-b"
+    }
+  },
+  "output": {
+    "formats": [
+      "human",
+      "json",
+      "yaml"
+    ],
+    "attach": {
+      "terminal": "stdout and stdin are the terminal session; --format json and yaml are rejected with the reason usage_error",
+      "diagnostic": "^aibox: [a-z_]+: .+$ as the last line of stderr for a failure before the child starts",
+      "exit": "the child exit status once started; the codes of errors before",
+      "harnesses": {
+        "source": "harness-state@v1 interfaces.json harnesses.identities (kind container) and identityAliases",
+        "ids": [
+          "claude",
+          "codex",
+          "gemini",
+          "aider",
+          "continue",
+          "copilot",
+          "opencode",
+          "hermes",
+          "tau",
+          "vibe",
+          "pi"
+        ],
+        "binaryPath": {
+          "claude": "/usr/local/bin/claude",
+          "codex": "/usr/local/bin/codex",
+          "gemini": "/usr/local/bin/gemini",
+          "aider": "/usr/local/bin/aider",
+          "continue": "/usr/local/bin/cn",
+          "copilot": "/usr/local/bin/copilot",
+          "opencode": "/usr/local/bin/opencode",
+          "hermes": "/usr/local/bin/hermes",
+          "tau": "/usr/local/bin/tau",
+          "vibe": "/usr/local/bin/vibe",
+          "pi": "/usr/local/bin/pi"
+        },
+        "alias": {
+          "openai": "codex"
+        },
+        "refused": [
+          "cursor (host-only)",
+          "mistral",
+          "any other name"
+        ]
+      },
+      "briefing": {
+        "shownOn": "standard error, before the child starts",
+        "members": [
+          "container ID",
+          "container state",
+          "canonical root",
+          "native recovery commands: docker ps, docker logs <ID>, devcontainer exec"
+        ],
+        "harnessArgv": "the exec argv of delegation.devcontainer.argv.exec with the absolute binaryPath in place of bash, never a bare name",
+        "refused": "a NAME outside harnesses is invalid_input before any child starts"
+      }
+    },
+    "humanContains": [
+      "operation",
+      "outcome",
+      "error code where any",
+      "image ID (build)",
+      "container ID and state (up, stop, remove, rebuild, status)",
+      "retained data (stop, remove)",
+      "operation ID"
+    ]
+  },
+  "retention": {
+    "kept": [
+      "named volumes of the container",
+      "bind sources of the container",
+      "anonymous volumes of the container",
+      "the image of the container and every image",
+      "non-default networks of the container",
+      "project files",
+      "operation records",
+      "the home volume (a named volume such as aibox-home-<devcontainerId>) unless --purge-home removes it"
+    ],
+    "deleted": [
+      "the container itself (remove, rebuild)",
+      "with --purge-home only: the one home volume that LC-312 proves"
+    ],
+    "form": [
+      "volume:<name>",
+      "bind:<source>",
+      "image:<id>",
+      "network:<name>"
+    ],
+    "excludedNetworks": [
+      "bridge",
+      "host",
+      "none"
+    ],
+    "noPurge": "Apart from the single home volume of a proven --purge-home, aibox deletes no volume, image, network or file in this version; removing them is a native action of the operator and belongs to V1-20 (F08).",
+    "purged": "data.purged lists volume:NAME of a confirmed purge; a purged volume is not in retainedData",
+    "compose": "For a Compose environment retainedData is the union over the removed members, including networks and volumes that Compose created; aibox never runs compose down"
+  },
+  "targets": {
+    "offline": [
+      "gate image localhost/aibox-docs-build:go1.27.0 (linux), no container engine"
+    ],
+    "qualified": [
+      "linux/amd64+docker"
+    ],
+    "hostRuns": [
+      "J-LC-30",
+      "J-LC-31",
+      "J-LC-32",
+      "J-LC-33",
+      "J-LC-34",
+      "J-LC-35",
+      "J-LC-36",
+      "J-LC-37",
+      "J-LC-38",
+      "J-LC-39",
+      "J-LC-40",
+      "J-LC-41",
+      "J-LC-42"
+    ],
+    "untestedUntilV1-22": [
+      "darwin/arm64+docker-desktop",
+      "darwin/arm64+orbstack",
+      "darwin/amd64+docker",
+      "linux/arm64",
+      "podman",
+      "remote-daemon"
+    ],
+    "note": "Owner question OQ-1 (recommended): linux/amd64 with Docker only, as V1-07 decided. Refusals of podman and remote endpoints are tested offline."
+  },
+  "fakes": {
+    "purpose": "Offline journeys run aibox against fake executables that the test track writes; the fakes are not part of aibox.",
+    "launcher": "A script per scenario that bakes the absolute path of the scenario file and a private state directory, so that no environment variable is needed.",
+    "scenarioSchema": "schemas/fake-scenario.schema.json",
+    "docker": {
+      "recognizes": [
+        "info --format {{.ID}}",
+        "context inspect --format {{.Endpoints.docker.Host}}",
+        "ps -a --no-trunc --filter label=<k>=<v> --format {{.ID}}",
+        "ps -a --no-trunc --filter id=<id> --format {{.ID}}",
+        "inspect --type container <id>",
+        "image ls --no-trunc --format {{.ID}}",
+        "image inspect <reference>",
+        "stop --time 10 <id>",
+        "rm <id>"
+      ],
+      "outputs": {
+        "info": "the engine ID and LF",
+        "context inspect": "the endpoint and LF",
+        "ps": "one 64-hex ID per line in ascending order, empty for none",
+        "inspect": "a JSON array of one object with the members of delegation.runtime.inspectMembers.container",
+        "image ls": "one image ID per line",
+        "image inspect": "a JSON array of one object",
+        "stop": "the ID and LF; the container becomes exited",
+        "rm": "the ID and LF; the container disappears; a running container is refused with exit 1"
+      },
+      "anythingElse": "exit 125, one line `unexpected argv` on standard error, and the argv is appended to unexpected.log of the private state directory; a journey fails where unexpected.log is not empty",
+      "log": "every argv, one JSON array per line, to calls.log of the private state directory"
+    },
+    "devcontainer": {
+      "recognizes": [
+        "--version",
+        "build ...",
+        "up ...",
+        "exec ..."
+      ],
+      "behaviour": "per scenario: exit, standard output, standard error, an effect (create_container, start_container, build_image, none) and whether the effect happens before or after the exit, an optional delay in milliseconds, and an optional hang until killed",
+      "log": "every argv, working directory and the environment variable names to calls.log"
+    },
+    "scenarios": "fixtures/scenarios/*.json",
+    "placeholders": [
+      "<ROOT>",
+      "<CONFIG>",
+      "<RUNTIME>",
+      "<DEVCONTAINER>",
+      "<ID>"
+    ]
+  },
+  "hostHarness": {
+    "script": "scripts/verify-v1-08-host.py (implementation, not part of this version)",
+    "flags": [
+      "--confirm-disposable (required)",
+      "--devcontainer PATH (required)",
+      "--docker PATH",
+      "--journey ID (repeatable)",
+      "--evidence DIR",
+      "--work-dir DIR",
+      "--allow-root",
+      "--keep",
+      "--list",
+      "--plan",
+      "--selftest"
+    ],
+    "runId": "^[0-9a-f]{8}$",
+    "runLabel": "aibox-v108-run=<runId>",
+    "workspaceDirectory": "<work-dir>/aibox-v108-<runId>-<name>, outside HOME",
+    "imagePrefix": "vsc-aibox-v108-<runId>-",
+    "refusals": [
+      "no --confirm-disposable",
+      "no --devcontainer",
+      "not linux/amd64",
+      "DOCKER_HOST or the current context not unix://",
+      "root without --allow-root",
+      "a run directory inside HOME",
+      "a Docker engine that does not answer within 30 seconds"
+    ],
+    "plan": "the run ID, the run directory, the patterns it may create and remove, and the policy it writes",
+    "cleanup": {
+      "containers": "label aibox-v108-run=<runId> or devcontainer.local_folder equal to a run directory, re-inspected by full ID immediately before removal",
+      "images": "IDs that results of the run reported, or tags with the image prefix",
+      "volumes": "names that retainedData or purged data of results of the run listed, and volumes of containers of the run, used by no container outside the run",
+      "directory": "the run directory",
+      "never": [
+        "prune",
+        "name-pattern-only removal",
+        "a resource that fails the proof",
+        "a resource of another run"
+      ],
+      "networks": "names that retainedData of results of the run listed, created for the run's Compose project, used by no container outside the run"
+    },
+    "recorder": {
+      "shim": "the policy's runtime executable",
+      "records": [
+        "argv",
+        "whether the parent process was aibox"
+      ],
+      "fails": "a call that delegation.runtime.forbidden lists, made by aibox"
+    },
+    "decoys": {
+      "sameNameOtherFolder": "a container created with docker run, labelled aibox-v108-run=<runId> and devcontainer.local_folder=<another run directory>, named like the run's container",
+      "unlabelledSameName": "a container labelled only aibox-v108-run=<runId>, named like the run's container",
+      "secondCandidate": "created in J-LC-34 only: a second container carrying the run directory's labels, to provoke ambiguous_environment",
+      "orphanComposeContainer": "J-LC-42: a container with the run's Compose project label and a service name that no Compose file of the run declares",
+      "foreignProjectSidecar": "J-LC-42: a container with another project label and the service name of the sidecar",
+      "unrelatedVolume": "J-LC-41: a volume created by the harness, labelled with the run ID and mounted by no environment container",
+      "sharedVolumeContainer": "J-LC-41: a container created by docker run that mounts the home volume of the environment"
+    },
+    "evidenceSchema": "schemas/host-evidence.schema.json",
+    "evidencePath": "evidence/v1/V1-08-<commit>/host-evidence.json",
+    "offlineOnly": "Two runtime contexts and failed hooks are exercised offline only (J-LC-08, J-LC-16, J-LC-22); the host journeys use the single disposable Docker host (owner decision)"
+  },
+  "premises": [
+    {
+      "id": "P1",
+      "text": "devcontainer up --workspace-folder <root> --config <config> labels the container devcontainer.local_folder=<root> and devcontainer.config_file=<config> (J-LC-30). If it does not, LC-041 needs a version 2.",
+      "effect": "blocks J-LC-32 if false"
+    },
+    {
+      "id": "P2",
+      "text": "devcontainer up prints one JSON object with containerId on standard output and logs on standard error.",
+      "effect": "blocks LC-132 if false"
+    },
+    {
+      "id": "P3",
+      "text": "devcontainer build prints one JSON object with imageName on standard output.",
+      "effect": "blocks LC-130 if false"
+    },
+    {
+      "id": "P4",
+      "text": "docker stop and docker rm of an ID exit 0 on success and non-zero on failure; docker rm refuses a running container.",
+      "effect": "records only"
+    },
+    {
+      "id": "P5",
+      "text": "devcontainer exec --container-id <id> bash runs a shell for the configured remote user with a pipe on standard input.",
+      "effect": "blocks J-LC-32 attach step if false"
+    },
+    {
+      "id": "P6",
+      "text": "docker context inspect with no name reports the endpoint that DOCKER_HOST or the current context selects.",
+      "effect": "blocks LC-047 if false"
+    },
+    {
+      "id": "P7",
+      "text": "A direct devcontainer build and the wrapped build of the same project yield the same image ID when the cache is warm (J-LC-31 records it; it is not a requirement).",
+      "effect": "records only"
+    },
+    {
+      "id": "P8",
+      "text": "devcontainer up on a Compose definition labels the primary container devcontainer.local_folder=<root> and devcontainer.config_file=<config>, and Compose labels every member com.docker.compose.project, com.docker.compose.service, com.docker.compose.project.working_dir and com.docker.compose.project.config_files, under the project name derived as the pinned CLI does (J-LC-30, J-LC-42). Pinned CLI behaviour; observed as a condition by LC-349.",
+      "effect": "LC-349: a primary without the labels is refused"
+    },
+    {
+      "id": "P9",
+      "text": "Docker engine fact: docker ps --filter volume=<name> lists every container, running or not, that mounts the volume, and docker volume rm of a referenced volume exits non-zero (J-LC-30). The positive control of LC-356 makes a silently empty listing unusable.",
+      "effect": "LC-356: a listing that omits the primary refuses the purge"
+    }
+  ],
+  "parity": [
+    {
+      "row": "CMD:Commands.Apply",
+      "disposition": "split into build, rebuild, local refresh, or one-time conversion by effect",
+      "owner": "build, rebuild",
+      "requirements": [
+        "LC-130",
+        "LC-142"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Apply.no_cache",
+      "disposition": "explicit build/rebuild operations",
+      "owner": "--no-cache",
+      "requirements": [
+        "LC-017"
+      ]
+    },
+    {
+      "row": "CMD:Commands.Up",
+      "disposition": "start_environment; interactive attachment is a separate CLI step",
+      "owner": "up, attach",
+      "requirements": [
+        "LC-132",
+        "LC-134",
+        "LC-147"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Up.layout",
+      "disposition": "start_environment; attachment separate",
+      "owner": "V1-11",
+      "requirements": []
+    },
+    {
+      "row": "ARG:Commands.Up.apply",
+      "disposition": "start_environment; attachment separate",
+      "owner": "not accepted: no implicit configuration rewrite or content upgrade by up",
+      "requirements": [
+        "LC-011"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Up.forget_tmux_state",
+      "disposition": "start_environment; attachment separate",
+      "owner": "V1-11",
+      "requirements": []
+    },
+    {
+      "row": "CMD:Commands.Down",
+      "disposition": "stop_environment",
+      "owner": "stop",
+      "requirements": [
+        "LC-137",
+        "LC-140"
+      ]
+    },
+    {
+      "row": "CMD:DeleteResource.Runtime",
+      "disposition": "remove_environment",
+      "owner": "remove",
+      "requirements": [
+        "LC-138",
+        "LC-139",
+        "LC-141"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Delete.yes",
+      "disposition": "remove_environment",
+      "owner": "--yes with exact ID and digest",
+      "requirements": [
+        "LC-082",
+        "LC-083"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Delete.resource",
+      "disposition": "remove_environment or processkit-owned workflow, by resource",
+      "owner": "remove takes the runtime only",
+      "requirements": [
+        "LC-040"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Delete.name",
+      "disposition": "remove_environment or processkit-owned workflow, by resource",
+      "owner": "not accepted: no name selector",
+      "requirements": [
+        "LC-003",
+        "LC-040"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Delete.reason",
+      "disposition": "remove_environment or processkit-owned workflow, by resource",
+      "owner": "not accepted: attribution is the actors of the envelope",
+      "requirements": []
+    },
+    {
+      "row": "ARG:Commands.Delete.apply",
+      "disposition": "remove_environment or processkit-owned workflow, by resource",
+      "owner": "not accepted: the confirmation of LC-082",
+      "requirements": [
+        "LC-082"
+      ]
+    },
+    {
+      "row": "CMD:GetResource.Runtime",
+      "disposition": "inspect_environment",
+      "owner": "status",
+      "requirements": [
+        "LC-145"
+      ]
+    },
+    {
+      "row": "CMD:DescribeResource.Runtime",
+      "disposition": "inspect_environment",
+      "owner": "status",
+      "requirements": [
+        "LC-145"
+      ]
+    },
+    {
+      "row": "CMD:Commands.Emergency",
+      "disposition": "attach --harness NAME: the emergency entry, bypassing tmux, Yazi and status tooling",
+      "owner": "attach",
+      "requirements": [
+        "LC-147",
+        "LC-148",
+        "LC-358"
+      ]
+    },
+    {
+      "row": "ARG:Commands.Emergency.harness",
+      "disposition": "attach --harness NAME",
+      "owner": "V1-08 (attach --harness)",
+      "requirements": [
+        "LC-358"
+      ]
+    }
+  ],
+  "docs": {
+    "pages": [
+      "docs-site/content/docs/lifecycle/_index.md",
+      "docs-site/content/docs/lifecycle/commands.md",
+      "docs-site/content/docs/lifecycle/retention.md",
+      "docs-site/content/docs/lifecycle/recovery.md",
+      "docs-site/content/docs/lifecycle/approval.md",
+      "docs-site/content/docs/lifecycle/compose.md"
+    ],
+    "sections": {
+      "commands.md": [
+        "build",
+        "up",
+        "status",
+        "attach",
+        "stop",
+        "remove",
+        "rebuild",
+        "operation-status",
+        "mcp-tools"
+      ],
+      "retention.md": [
+        "what-is-kept",
+        "what-is-removed",
+        "the-home-volume",
+        "images",
+        "manual-cleanup",
+        "purging-the-home-volume"
+      ],
+      "recovery.md": [
+        "partial-results",
+        "operation-status",
+        "stale-operations",
+        "interrupted-up",
+        "identity-changed",
+        "busy"
+      ],
+      "approval.md": [
+        "cli-confirmation",
+        "policy-file",
+        "grants",
+        "host-hooks",
+        "sensitive-requests"
+      ],
+      "compose.md": [
+        "detection",
+        "identity-and-members",
+        "stop-and-remove",
+        "retained-data",
+        "sensitive-and-uninspectable",
+        "override-files"
+      ]
+    },
+    "examples": [
+      "aibox build --project examples/minimal --format json",
+      "aibox up --project examples/minimal --format json",
+      "aibox status --project examples/minimal --format json",
+      "aibox stop --project examples/minimal --format json",
+      "aibox remove --project examples/minimal --resource-id <ID> --expected-input-digest <DIGEST> --yes --format json",
+      "aibox operation status <OPERATION_ID> --project examples/minimal --format json",
+      "aibox remove --project examples/minimal --resource-id <ID> --expected-input-digest <DIGEST> --purge-home --home-volume <NAME> --yes --format json"
+    ],
+    "markup": "Level-2 headings whose anchors are the section names above; credential-transfer@v2 recipe.markup applies the same rule.",
+    "mustMention": {
+      "retention.md": [
+        "home volume",
+        "does not revoke",
+        "sensitive",
+        "never removes an image",
+        "manual cleanup",
+        "--purge-home",
+        "only that volume"
+      ],
+      "compose.md": [
+        "never runs compose down",
+        "members",
+        "orphan",
+        "compose.local.yaml",
+        "refused",
+        "uninspectable"
+      ],
+      "recovery.md": [
+        "operation status",
+        "stale",
+        "partial",
+        "identity_changed",
+        "busy"
+      ],
+      "approval.md": [
+        "policy file",
+        "--yes",
+        "grant",
+        "initializeCommand",
+        "sensitive",
+        "allowPurgeHome",
+        "--home-volume"
+      ],
+      "commands.md": [
+        "input digest",
+        "does not cover",
+        "native Dev Container CLI"
+      ],
+      "_index.md": [
+        "disposable",
+        "pinned Dev Container CLI 0.89.0"
+      ]
+    }
+  },
+  "evidence": {
+    "hostScript": "scripts/verify-v1-08-host.py",
+    "schema": "schemas/host-evidence.schema.json",
+    "recordedValues": "only booleans, digests, counts, versions and fixed identifiers",
+    "perJourney": [
+      "id",
+      "passed",
+      "checks",
+      "failures",
+      "durationSeconds",
+      "effects",
+      "observations"
+    ],
+    "perRun": [
+      "target",
+      "engine and version, rootful or rootless",
+      "devcontainer CLI version and archive digest",
+      "aibox binary digest",
+      "policy digest",
+      "operator confirmation of disposability",
+      "recorder counts",
+      "decoy counts",
+      "cleanup and leftovers",
+      "premises P1 to P7"
+    ],
+    "offline": "the gate prints the number of journeys and checks run; it writes no evidence file"
+  },
+  "fixtures": {
+    "index": "fixtures/INDEX.json",
+    "scenarios": "fixtures/scenarios",
+    "results": "fixtures/results (valid) and fixtures/results/invalid (each must fail the result schema)",
+    "records": "fixtures/records",
+    "policy": "fixtures/policy",
+    "definitions": "fixtures/definitions and fixtures/definitions/expected.json (includes the compose-* definitions)",
+    "evidence": "fixtures/evidence"
+  },
+  "supersedes": null,
+  "compose": {
+    "detection": "the configuration has dockerComposeFile (a string, or an array of strings) and service (a string); runServices is read for reporting only",
+    "delegation": "build, up and exec through the pinned CLI with the argv of delegation.devcontainer.argv unchanged; aibox adds no -f, --project-name, --profile, --env-file or compose option; aibox never runs compose, docker-compose or compose down",
+    "inputSet": {
+      "order": [
+        "the files that inputSet.files selects for the native definition: the configuration file, the lockfile where it exists, and the build inputs of a build member of devcontainer.json (none for the usual Compose definition)",
+        "the dockerComposeFile entries in the order given, resolved against the directory of the configuration file",
+        "extends.file files of inspected services, in order of first use",
+        "`.env` of the directory of the first Compose file, where it exists",
+        "`.env` of the canonical root, where it exists (the file in which the pinned CLI reads COMPOSE_PROJECT_NAME)",
+        "env_file files of inspected services in service-name then listed order",
+        "for every service with build, in service-name order: the Dockerfile, then every regular file directly inside the build context in path order (not recursive; dot files such as .gitignore included), resolved against the declaring Compose file"
+      ],
+      "userOwned": "compose.local.yaml and any other override file is read only if named by dockerComposeFile; aibox never creates, edits or deletes it; a named file that is absent is invalid_input",
+      "limits": {
+        "files": 512,
+        "fileBytes": 33554432,
+        "totalBytes": 134217728,
+        "yamlDepth": 64,
+        "aliasExpansionDepth": 10,
+        "services": 64
+      },
+      "unique": "a file that an earlier entry already listed is listed once, at its first position (data.declared.inputFiles lists the same order)",
+      "digest": "the manifest of HashInputManifest (aibox.input-manifest/v1) over all of them in the order above and not sorted, each as a path relative to the root and the file bytes; reordering dockerComposeFile changes the digest; a file outside the set does not (the sorting of OPC-094 applies to native definitions only)"
+    },
+    "inspectedKeys": {
+      "service": [
+        "volumes",
+        "privileged",
+        "cap_add",
+        "security_opt",
+        "devices",
+        "network_mode",
+        "pid",
+        "ipc",
+        "uts",
+        "userns_mode",
+        "environment",
+        "env_file",
+        "secrets",
+        "configs",
+        "extends",
+        "build",
+        "profiles",
+        "image",
+        "command",
+        "entrypoint",
+        "labels"
+      ],
+      "build": [
+        "context",
+        "dockerfile",
+        "args",
+        "secrets",
+        "ssh",
+        "additional_contexts",
+        "network",
+        "privileged",
+        "entitlements"
+      ],
+      "top": [
+        "services",
+        "volumes",
+        "networks",
+        "secrets",
+        "configs",
+        "name"
+      ],
+      "readForReportingOnly": [
+        "image",
+        "command",
+        "entrypoint",
+        "labels",
+        "profiles"
+      ]
+    },
+    "ordinaryKeys": [
+      "container_name",
+      "depends_on",
+      "expose",
+      "ports",
+      "healthcheck",
+      "restart",
+      "working_dir",
+      "user",
+      "hostname",
+      "domainname",
+      "stop_grace_period",
+      "stop_signal",
+      "init",
+      "tty",
+      "stdin_open",
+      "read_only",
+      "tmpfs",
+      "shm_size",
+      "ulimits",
+      "sysctls",
+      "dns",
+      "dns_search",
+      "extra_hosts",
+      "platform",
+      "pull_policy",
+      "deploy",
+      "networks",
+      "logging",
+      "cpus",
+      "mem_limit",
+      "mem_reservation",
+      "memswap_limit",
+      "cpu_shares",
+      "oom_kill_disable",
+      "pids_limit",
+      "runtime",
+      "scale",
+      "annotations",
+      "attach",
+      "post_start",
+      "pre_stop",
+      "develop",
+      "group_add",
+      "mac_address",
+      "cap_drop",
+      "links",
+      "external_links"
+    ],
+    "uninspectable": {
+      "refusedWith": "unsupported_definition; the message names the file, the service and the key, never a value",
+      "cases": [
+        "a top-level include",
+        "extends.file outside the root, absent, unreadable, beyond the bounds, or a cycle",
+        "a service key in neither inspectedKeys nor ordinaryKeys",
+        "a YAML document that does not parse, uses a non-core tag, exceeds the limits or the alias depth",
+        "build.context that is not a path inside the root (a URL, a git reference)",
+        "a profiles entry that leaves the primary service inactive",
+        "a named volume source, secrets entry or configs entry of a service that no merged top-level volumes, secrets or configs definition resolves (compose.classification.topLevel)",
+        "a value with ${ under volumes, devices, env_file, network_mode, pid, ipc, uts, userns_mode, cap_add, security_opt, privileged or extends (an environment value with ${ is classified container_env sensitive instead)",
+        "build.cache_to or any build key outside buildKeys",
+        "a host-executed hook (refused, see inputSet.hostHooksRefused)"
+      ]
+    },
+    "classification": {
+      "reuses": "credential-transfer@v2 inspection.credentialDelivery kinds and classes; the entry is reported as <service>/<kind>:<class>",
+      "map": [
+        {
+          "key": "volumes (short src:dst[:mode], long type/source/target)",
+          "rule": "synthesize the mount string type=<bind|volume>,source=<src>,target=<dst>[,readonly] and apply mountRules of credential-transfer@v2 (runtime_socket_mount, agent_socket_mount, broad_bind_mount, bind_mount, named_volume_mount)"
+        },
+        {
+          "key": "privileged: true",
+          "kind": "privileged",
+          "class": "sensitive"
+        },
+        {
+          "key": "cap_add (any), security_opt (any), devices (any)",
+          "kind": "privileged",
+          "class": "sensitive"
+        },
+        {
+          "key": "network_mode: host, pid: host, ipc: host, uts: host, userns_mode: host, network_mode: service:/container: of a non-member",
+          "kind": "host_namespace",
+          "class": "sensitive"
+        },
+        {
+          "key": "environment (a list item without = : host pass-through; a map entry with a null value; a name that credential-transfer envRules matches)",
+          "kind": "container_env",
+          "class": "sensitive per envRules, else ordinary"
+        },
+        {
+          "key": "env_file",
+          "kind": "container_env",
+          "class": "sensitive; the content is hashed for the digest and never parsed or output"
+        },
+        {
+          "key": "secrets, configs reference whose merged top-level definition has file",
+          "kind": "bind_mount",
+          "class": "sensitive"
+        },
+        {
+          "key": "secrets, configs reference whose merged top-level definition has environment",
+          "kind": "container_env",
+          "class": "sensitive"
+        },
+        {
+          "key": "secrets, configs reference whose merged top-level definition has neither file nor environment (content, external)",
+          "kind": "not_inspected",
+          "class": "sensitive, warn only"
+        },
+        {
+          "key": "named volume source (not a path) whose merged top-level definition has external: true, a name: member, driver_opts, or a driver other than local; or whose name has the shape of another environment's home volume",
+          "kind": "named_volume_mount",
+          "class": "sensitive"
+        },
+        {
+          "key": "build.args, build.secrets, build.ssh",
+          "kind": "build_arg or build_secret",
+          "class": "per credential-transfer@v2 rules"
+        },
+        {
+          "key": "any other key of inspectedKeys that does not map",
+          "kind": "not_inspected",
+          "class": "sensitive, warn only"
+        },
+        {
+          "key": "environment value that holds ${",
+          "kind": "container_env",
+          "class": "sensitive (needs approval); the value is never output"
+        }
+      ],
+      "topLevel": {
+        "merge": "The top-level volumes, secrets and configs of every Compose file named by dockerComposeFile, and of the extends.file of the service that declares the reference (not of an unrelated extended file), are merged by name, in the order of compose.inputSet, before any service is classified. A service is classified through the merged definition, never through the file that declares the service alone (EL-8; v1 looked only at the declaring file).",
+        "stricter": "Where several files define the same name, the stricter definition wins, not the later one. Order: a definition that needs approval (named_volume_mount, bind_mount or container_env sensitive) over one that only warns (not_inspected) over an ordinary one (an empty definition is ordinary); for secrets and configs a definition with file wins over one with environment, which wins over any other definition (content, external).",
+        "unresolved": "A named volume source, a secrets entry or a configs entry of a service whose name no file of the merged set defines is refused unsupported_definition (file, service and key named, never a value); it is never not_inspected and never ordinary.",
+        "external": "A volume with external: true is named_volume_mount:sensitive in every case: it may be the home volume of another environment, which this version never mounts without approval.",
+        "name": "A Compose volume with a name: member (any value) is named_volume_mount:sensitive in the same way as external: true; the name need not be evaluated, because it can select another environment's volume.",
+        "foreignHome": "As inputSet.foreignHome (the rule covers every volume source of a definition): in Compose a named volume key, or the name: of a Compose volume, of the shape ^aibox-home-[0-9a-v]{52}$ that is not the home volume of this environment is named_volume_mount:sensitive. A key such as aibox-home-lc, which Compose scopes to the project, is not that shape.",
+        "driverBind": "A named volume whose driver_opts bind a host path, also of /, is named_volume_mount:sensitive and needs approval, while a native bind of / is broad_bind_mount and refused even with --yes. This is deliberate: the definition of the volume names no mount type that the classifier of credential-transfer@v2 can refuse, and refusing it would make the stricter-wins merge depend on a driver option (EL-8; F-N2 of review round 1)."
+      },
+      "order": "data.declared.classification and the status strings are ordered by service name (entries with no service, which come from devcontainer.json, first), then kind, then target; entries that tie keep document order; the strings list each distinct <service>/<kind>:<class> once.",
+      "refusal": "as inputSet.approvalKinds: runtime_socket_mount, privileged, host_namespace and broad_bind_mount of any service are refused even with --yes; every other sensitive entry needs confirmation or grant",
+      "relativeBind": {
+        "rule": "a bind source (short or long syntax) that is a relative path is resolved against the directory of the Compose file that declares it and normalized lexically (`.` and `..` segments, no symlink resolution; a symlink that leaves the root is refused by LC-072); a source that equals the root or lies inside it is rewritten to ${localWorkspaceFolder} or ${localWorkspaceFolder}/<subpath> and classified by rule 6 of credential-transfer@v2 (so `..:/workspaces/x` from <root>/.devcontainer is bind_mount ordinary); a source outside the root is classified by rules 3, 4, 5 and 7 of credential-transfer@v2 on the absolute path (so `../..:/p` is bind_mount sensitive)",
+        "examples": [
+          {
+            "declaredIn": "<root>/.devcontainer/compose.yaml",
+            "source": "..",
+            "result": "bind_mount:ordinary"
+          },
+          {
+            "declaredIn": "<root>/.devcontainer/compose.yaml",
+            "source": "../..",
+            "result": "bind_mount:sensitive"
+          },
+          {
+            "declaredIn": "<root>/.devcontainer/compose.yaml",
+            "source": ".",
+            "result": "bind_mount:ordinary (the .devcontainer directory, inside the root)"
+          }
+        ]
+      },
+      "mergeKeys": "the YAML 1.1 merge key << is accepted and resolved, from mappings only, before classification; a non-mapping merge source is refused"
+    },
+    "identity": {
+      "primary": "the container that carries devcontainer.local_folder and devcontainer.config_file of LC-041 and com.docker.compose.service equal to the definition's service",
+      "project": "the value of com.docker.compose.project of the primary, never computed",
+      "member": "com.docker.compose.project equals the project, com.docker.compose.oneoff is not True, and com.docker.compose.service names a service of the Compose input set",
+      "orphan": "any other container of the project; listed owned false; never acted on",
+      "exclusive": "no container of the project carries another root or another config label, and no member is a member of another recorded environment",
+      "shared": "otherwise; every mutating operation is refused ambiguous_environment",
+      "projectName": {
+        "source": "pinned CLI 0.89.0, dist/spec-node/devContainersSpecCLI.js, functions yp (name resolution), Qg (docker compose config) and cg (normalization)",
+        "order": [
+          "COMPOSE_PROJECT_NAME of the child environment (aibox passes none)",
+          "COMPOSE_PROJECT_NAME in <root>/.env, first line matching ^COMPOSE_PROJECT_NAME=(.+)$, trimmed",
+          "the project name that Compose computes for the listed files, evaluated by aibox itself (aibox does not run Compose): (a) COMPOSE_PROJECT_NAME in the .env of the directory of the first Compose file (same line rule), else (b) the value of the last top-level name: among the listed files in order, else (c) the basename of the directory of the first Compose file; a result `devcontainer` counts only from (a) or (b), otherwise the next rule applies",
+          "<basename(root)>_devcontainer where the first Compose file is in <root>/.devcontainer, else the basename of the directory of the first Compose file"
+        ],
+        "normalization": "lower-case, then remove every character outside [-_a-z0-9]",
+        "existingContainerLookup": "The pinned CLI finds an existing container by ps -a -q --filter label=com.docker.compose.project=<p> --filter label=com.docker.compose.service=<svc> (function bG), not by devcontainer.local_folder, and runs compose up -d without --no-recreate when none is found; hence the check below",
+        "refused": "a `${` in any top-level name: of a listed file, or in any COMPOSE_PROJECT_NAME value of either .env that the derivation reads, is refused unsupported_definition naming the file and never the value (LC-336)",
+        "inputSet": "both .env files that the derivation reads (the root .env and the .env of the first Compose file's directory) are part of compose.inputSet"
+      },
+      "preUpCheck": {
+        "read": [
+          "<runtime>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=com.docker.compose.project=<derived>",
+          "--format",
+          "{{.ID}}"
+        ],
+        "rule": "every returned container is inspected; any not proven to belong to this environment (labels of identity.labels for this root and the labels below for these files, or an ID in a record of this environment) is refused ambiguous_environment before any build, up or stop (LC-350)"
+      },
+      "memberLabels": {
+        "com.docker.compose.project": "equals the project",
+        "com.docker.compose.service": "names a service of the Compose input set",
+        "com.docker.compose.project.working_dir": "equals the directory of the first Compose file under this root",
+        "com.docker.compose.project.config_files": "begins with the Compose input files in dockerComposeFile order, as absolute paths under this root; every further comma-separated entry lies outside the root and has a basename matching ^docker-compose\\.devcontainer\\.(build|containerFeatures)-[0-9]+\\.yml$ (the CLI override files added with -f, function eW)",
+        "com.docker.compose.oneoff": "is not True"
+      },
+      "primaryLabelsMissing": "a primary without com.docker.compose.project or com.docker.compose.service, or with a value that differs from the derived project or the definition's service, is refused unsupported_definition naming the label (LC-349)"
+    },
+    "reads": {
+      "members": [
+        "<runtime>",
+        "ps",
+        "-a",
+        "--no-trunc",
+        "--filter",
+        "label=com.docker.compose.project=<project>",
+        "--format",
+        "{{.ID}}"
+      ]
+    },
+    "order": "primary first, then sidecars in ascending service name, for stop and for rm; halt at the first failure; members not attempted stay unchanged",
+    "retention": "networks and volumes created by Compose are retained and reported; aibox never removes them",
+    "buildKeys": {
+      "ordinary": [
+        "target",
+        "cache_from",
+        "shm_size",
+        "labels",
+        "platforms",
+        "tags",
+        "pull",
+        "isolation",
+        "extra_hosts",
+        "ulimits",
+        "no_cache",
+        "dockerfile_inline"
+      ],
+      "inspected": "context, dockerfile, additional_contexts (a path inside the root, else refused); args (build_arg per credential-transfer@v2); secrets and ssh (build_secret, sensitive); network: host (host_namespace, sensitive; other values ordinary); privileged: true and entitlements (privileged, sensitive)",
+      "refused": [
+        "cache_to",
+        "any other build key"
+      ]
+    },
+    "purge": {
+      "supported": false,
+      "rule": "--purge-home for a Compose environment is refused purge_not_supported before any effect (LC-345); a Compose home volume is named <project>_<key> and cannot be bound to the Dev Container id labels (LC-312 f)",
+      "followUp": "exact scoped purge of Compose volumes, owned by V1-20 (F08)"
+    }
+  }
+}

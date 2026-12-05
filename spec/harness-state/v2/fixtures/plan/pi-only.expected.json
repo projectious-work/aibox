@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "aibox.harness-state/v1",
+  "probed": false,
+  "harnesses": [
+    {
+      "id": "pi",
+      "kind": "container",
+      "status": "launchable",
+      "feature": {
+        "id": "ai/pi",
+        "selected": true,
+        "selectedVersion": "1.8.0"
+      },
+      "launch": {
+        "enabled": true,
+        "ordered": false,
+        "requested": true,
+        "position": 1
+      },
+      "stateDirs": [
+        ".pi"
+      ]
+    }
+  ],
+  "panes": [
+    "pi"
+  ],
+  "home": {
+    "user": "aibox",
+    "path": "/home/aibox",
+    "mount": {
+      "kind": "named_volume",
+      "readOnly": false
+    },
+    "persistent": true
+  },
+  "authority": {
+    "sensitiveRequestCount": 0,
+    "kinds": []
+  },
+  "findings": []
+}

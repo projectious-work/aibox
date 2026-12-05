@@ -163,7 +163,7 @@ func humanValue(value any) string {
 	return strings.TrimSuffix(b.String(), "\n")
 }
 
-// writeLifecycle adds what a person needs of an environment-lifecycle@v1
+// writeLifecycle adds what a person needs of an environment-lifecycle@v2
 // result: the resources with their IDs and states (the image ID of a build,
 // the container ID and state of the others), the retained data and the
 // operation ID of the record. Its wording is not a contract (D6).

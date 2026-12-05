@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -201,6 +202,9 @@ func LoadPolicy(path, principal string) (*Policy, error) {
 	if err != nil {
 		return nil, err
 	}
+	if !exactNames(parsed, reflect.TypeOf(PolicyDocument{})) {
+		return nil, errors.New("the policy does not match its schema")
+	}
 	if object, ok := parsed.(map[string]any); ok {
 		delete(object, "grants")
 		if canonical, err := jcs(object); err == nil {
@@ -228,8 +232,8 @@ func LoadPolicy(path, principal string) (*Policy, error) {
 	return policy, nil
 }
 
-// InputBinding is the policy digest that enters inputDigest (reading D1 of
-// environment-lifecycle@v1, B1 of v2): the SHA-256 of the RFC 8785 (JCS)
+// InputBinding is the policy digest that enters inputDigest (LC-070 of
+// environment-lifecycle@v2): the SHA-256 of the RFC 8785 (JCS)
 // serialization of the policy document as parsed, without its grants member.
 // A grant names inputDigest, and a grant is part of the policy file, so the
 // whole-file digest could never be named by a grant. The record keeps the

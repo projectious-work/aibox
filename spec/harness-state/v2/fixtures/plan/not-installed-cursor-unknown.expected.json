@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "aibox.harness-state/v1",
+  "probed": false,
+  "harnesses": [
+    {
+      "id": "aider",
+      "kind": "container",
+      "status": "requested_not_installed",
+      "feature": {
+        "id": "ai/aider",
+        "selected": false,
+        "selectedVersion": null
+      },
+      "launch": {
+        "enabled": null,
+        "ordered": true,
+        "requested": true,
+        "position": 1
+      },
+      "stateDirs": [
+        ".aider"
+      ]
+    },
+    {
+      "id": "cursor",
+      "kind": "host_only",
+      "status": "host_only",
+      "feature": {
+        "id": null,
+        "selected": false,
+        "selectedVersion": null
+      },
+      "launch": {
+        "enabled": null,
+        "ordered": true,
+        "requested": true,
+        "position": null
+      },
+      "stateDirs": []
+    },
+    {
+      "id": "vibe",
+      "kind": "container",
+      "status": "not_requested",
+      "feature": {
+        "id": "ai/vibe",
+        "selected": false,
+        "selectedVersion": null
+      },
+      "launch": {
+        "enabled": false,
+        "ordered": false,
+        "requested": false,
+        "position": null
+      },
+      "stateDirs": [
+        ".vibe"
+      ]
+    }
+  ],
+  "panes": [
+    "aider"
+  ],
+  "home": {
+    "user": "aibox",
+    "path": "/home/aibox",
+    "mount": {
+      "kind": "named_volume",
+      "readOnly": false
+    },
+    "persistent": true
+  },
+  "authority": {
+    "sensitiveRequestCount": 0,
+    "kinds": []
+  },
+  "findings": [
+    {
+      "code": "harness_invalid_id",
+      "severity": "warning",
+      "harness": null
+    },
+    {
+      "code": "harness_not_in_catalog",
+      "severity": "warning",
+      "harness": null
+    },
+    {
+      "code": "launch_requested_not_installed",
+      "severity": "warning",
+      "harness": "aider"
+    },
+    {
+      "code": "host_only_no_pane",
+      "severity": "info",
+      "harness": "cursor"
+    }
+  ]
+}

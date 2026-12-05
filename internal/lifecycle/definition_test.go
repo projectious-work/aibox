@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const specFixtures = "../../spec/environment-lifecycle/v1/fixtures/definitions"
+const specFixtures = "../../spec/environment-lifecycle/v2/fixtures/definitions"
 
 type expectedCase struct {
 	Name   string `json:"name"`
@@ -19,34 +19,13 @@ type expectedCase struct {
 		Classification []string `json:"classification"`
 		HostHooks      []string `json:"hostHooks"`
 		ComposeBased   bool     `json:"composeBased"`
+		Outcome        string   `json:"outcome"`
+		Code           string   `json:"code"`
 	} `json:"status"`
 	Build struct {
 		Code *string `json:"code"`
 	} `json:"build"`
 }
-
-// deviations are the cases in which the frozen requirement text and the
-// golden disagree; the requirement text wins (dev-notes/V1-08-environment-lifecycle.md,
-// "Implementation readings"). Each maps to the outcome that the text gives.
-var deviations = map[string]struct {
-	reading        string
-	code           string
-	classification []string
-	hostHooks      []string
-}{
-	"compose-parent-bind":    {reading: "R-LC-334-duplicate-key", code: "unsupported_definition"},
-	"compose-workspace-bind": {reading: "R-LC-334-duplicate-key", code: "unsupported_definition"},
-	"compose-host-hook": {reading: "R-LC-075-hook-listed", code: "unsupported_definition",
-		classification: []string{"host_hook:sensitive"}, hostHooks: []string{"initializeCommand"}},
-	"compose-merge-key": {reading: "R-LC-335-merge-key-golden", code: "", classification: []string{}},
-	"compose": {reading: "R-LC-335-env-auth-name", code: "not_authorized",
-		classification: []string{"app/named_volume_mount:ordinary", "db/container_env:sensitive", "db/named_volume_mount:ordinary"}},
-}
-
-// refusedSubset lists the goldens of refused-always cases that name only the
-// refusing entry (reading R-LC-335-golden-subset).
-var refusedSubset = map[string]bool{"compose-sensitive": true, "compose-privileged": true, "compose-host-network": true,
-	"compose-devices": true, "compose-host-hook": true}
 
 func copyTree(t *testing.T, from, to string) {
 	t.Helper()
@@ -116,30 +95,19 @@ func TestDefinitionFixtures(t *testing.T) {
 			if c.Build.Code != nil {
 				wantCode = *c.Build.Code
 			}
-			if dev, ok := deviations[c.Name]; ok {
-				wantCode = dev.code
-				if dev.reading != "" && (dev.classification != nil || dev.hostHooks != nil) {
-					wantClass, wantHooks = dev.classification, dev.hostHooks
-				}
-			}
 			if code != wantCode {
 				t.Fatalf("code %q, want %q", code, wantCode)
 			}
 			if def == nil {
-				return // refused while loading: the golden classification is "not_inspected:sensitive"
-			}
-			got := def.ClassificationStrings()
-			if refusedSubset[c.Name] {
-				for _, want := range wantClass {
-					found := false
-					for _, entry := range got {
-						found = found || entry == want
-					}
-					if !found {
-						t.Fatalf("classification %v lacks %s", got, want)
-					}
+				// refused while loading: status answers refused with the same code (F-N3)
+				if c.Status.Outcome != "refused" || c.Status.Code != wantCode {
+					t.Fatalf("status %q %q for a refused load %q", c.Status.Outcome, c.Status.Code, wantCode)
 				}
-			} else if !reflect.DeepEqual(got, sortedCopy(wantClass)) && !(len(got) == 0 && len(wantClass) == 0) {
+				return
+			}
+			// the golden order is the order of the classification (service, kind, target)
+			got := def.ClassificationStrings()
+			if !reflect.DeepEqual(got, wantClass) && !(len(got) == 0 && len(wantClass) == 0) {
 				t.Fatalf("classification %v, want %v", got, wantClass)
 			}
 			if hooks := def.HostHooks; !(len(hooks) == 0 && len(wantHooks) == 0) && !reflect.DeepEqual(hooks, wantHooks) {
@@ -150,24 +118,4 @@ func TestDefinitionFixtures(t *testing.T) {
 			}
 		})
 	}
-}
-
-// sortedCopy orders golden entries as the classification is ordered: by
-// service, kind and target. The goldens list the entries in discovery order.
-func sortedCopy(list []string) []string {
-	out := append([]string(nil), list...)
-	for i := 1; i < len(out); i++ {
-		for j := i; j > 0 && orderKey(out[j]) < orderKey(out[j-1]); j-- {
-			out[j], out[j-1] = out[j-1], out[j]
-		}
-	}
-	return out
-}
-
-func orderKey(entry string) string {
-	service, rest, found := strings.Cut(entry, "/")
-	if !found {
-		return "\x00" + entry
-	}
-	return service + "\x01" + rest
 }
