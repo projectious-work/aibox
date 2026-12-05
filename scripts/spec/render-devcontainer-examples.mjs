@@ -6,8 +6,8 @@ import * as at from './paths.mjs';
 
 const schema = JSON.parse(readFileSync(path.join(at.workspaceCustomization, 'schemas', 'customization.schema.json'), 'utf8'));
 const harnessExample = JSON.parse(readFileSync(path.join(at.harnessState, 'interfaces.json'), 'utf8')).example;
-// Reading SD-6: ai/codex and ai/pi require node/node, which the frozen example.features omits.
-const harnessFeatures = harnessExample.features.toSpliced(harnessExample.features.indexOf('ghcr.io/projectious-work/aibox-features/ai/pi:1'), 0, 'ghcr.io/projectious-work/aibox-features/node/node:1');
+// harness-state@v2 SD-6: example.features already lists node/node (ai/codex and ai/pi require it).
+const harnessFeatures = harnessExample.features;
 const nativeFeatureFixture = JSON.parse(readFileSync(path.join(at.toolCatalog, 'fixtures/v1-05-native-features.json'), 'utf8'));
 const check = process.argv.includes('--check');
 
