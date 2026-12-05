@@ -6,6 +6,8 @@ import * as at from './paths.mjs';
 
 const schema = JSON.parse(readFileSync(path.join(at.workspaceCustomization, 'schemas', 'customization.schema.json'), 'utf8'));
 const harnessExample = JSON.parse(readFileSync(path.join(at.harnessState, 'interfaces.json'), 'utf8')).example;
+// Reading SD-6: ai/codex and ai/pi require node/node, which the frozen example.features omits.
+const harnessFeatures = harnessExample.features.toSpliced(harnessExample.features.indexOf('ghcr.io/projectious-work/aibox-features/ai/pi:1'), 0, 'ghcr.io/projectious-work/aibox-features/node/node:1');
 const nativeFeatureFixture = JSON.parse(readFileSync(path.join(at.toolCatalog, 'fixtures/v1-05-native-features.json'), 'utf8'));
 const check = process.argv.includes('--check');
 
@@ -266,7 +268,7 @@ function render(flavor) {
     'devcontainer.mounts': bindHome
       ? [{source: '${localWorkspaceFolder}/.aibox-home', target: '/home/aibox', type: 'bind'}]
       : [`source=aibox-home-\${devcontainerId},target=/home/${username},type=volume`],
-    'devcontainer.features': harnesses ? Object.fromEntries(harnessExample.features.map(ref => [ref, {}])) : nativeFeatureFixture.selected,
+    'devcontainer.features': harnesses ? Object.fromEntries(harnessFeatures.map(ref => [ref, {}])) : nativeFeatureFixture.selected,
     'aibox.harnesses': harnessExample.harnesses,
     'aibox.harnesses.order': harnessExample.harnesses.order,
     'aibox.harnesses.launch': harnessExample.harnesses.launch,
@@ -292,6 +294,7 @@ function render(flavor) {
     ...(harnesses ? [
       '// Harnesses example (harness-state@v1): the Feature references below are not published yet; a host run publishes',
       '// them to a test registry and replaces the registry prefix in a copy of this file.',
+      '// ai/codex and ai/pi require node/node, so the example selects it (see the V1-10 dev note, SD-6).',
       '// Installing a harness does not launch it: the panes are claude and opencode; codex and pi are installed, not launched.',
       '// .devcontainer/managed-entries.example.json is a sample for aibox-harness merge; no lifecycle step applies it.',
     ] : []),
@@ -343,8 +346,8 @@ for (const flavor of ['minimal', 'customized', 'custom-user', 'bind-home', 'harn
   if (flavor === 'customized' && active.customizations?.aibox?.schemaVersion !== '1')
     throw Error('The customized example must select the current aibox schema');
   if (flavor === 'harnesses') {
-    if (active.features === undefined || Object.keys(active.features).join() !== harnessExample.features.join())
-      throw Error('The harnesses example must select the Features of harness-state@v1');
+    if (active.features === undefined || Object.keys(active.features).join() !== harnessFeatures.join())
+      throw Error('The harnesses example must select the Features of harness-state@v1 plus node/node (SD-6)');
     const sample = path.join(path.dirname(file), 'managed-entries.example.json');
     if (check) { if (readFileSync(sample, 'utf8') !== managedEntriesSample) throw Error(`Example sample drift: ${sample}`); }
     else { mkdirSync(path.dirname(sample), {recursive: true}); writeFileSync(sample, managedEntriesSample); }
@@ -357,6 +360,7 @@ for (const flavor of ['minimal', 'customized', 'custom-user', 'bind-home', 'harn
   for (const name of ['Dockerfile', 'install-tools.sh', '.gitignore', ...(template === 'curated' ? ['tmux.conf'] : [])]) {
     let content = readFileSync(path.join(sourceRoot, name), 'utf8');
     if (flavor === 'custom-user' && name === 'Dockerfile') content = content.replace('ARG USERNAME=aibox', 'ARG USERNAME=dev');
+    if (flavor === 'harnesses' && name === 'Dockerfile') content = content.replace('ARG HARNESS=codex', '# The ai/codex Feature installs codex; the starter must not install a second copy.\nARG HARNESS=none');
     const destination = path.join(path.dirname(file), name);
     if (check) {
       if (readFileSync(destination, 'utf8') !== content) throw Error(`Example native file drift: ${destination}`);

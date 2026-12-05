@@ -2,7 +2,8 @@
 # The index digest contains linux/amd64 and linux/arm64 manifests.
 FROM debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a
 ARG USERNAME=aibox
-ARG HARNESS=codex
+# The ai/codex Feature installs codex; the starter must not install a second copy.
+ARG HARNESS=none
 # One immutable Debian snapshot pins package versions and their transitive
 # repository for the trixie, trixie-updates and trixie-security suites.
 RUN printf '%s\n' \

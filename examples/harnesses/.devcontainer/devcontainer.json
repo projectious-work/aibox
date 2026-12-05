@@ -8,6 +8,7 @@
 // Feature-specific options come from each selected Feature manifest, not this file.
 // Harnesses example (harness-state@v1): the Feature references below are not published yet; a host run publishes
 // them to a test registry and replaces the registry prefix in a copy of this file.
+// ai/codex and ai/pi require node/node, so the example selects it (see the V1-10 dev note, SD-6).
 // Installing a harness does not launch it: the panes are claude and opencode; codex and pi are installed, not launched.
 // .devcontainer/managed-entries.example.json is a sample for aibox-harness merge; no lifecycle step applies it.
 {
@@ -45,7 +46,7 @@
 
   // --- Tools, environment and connectivity ---
   // Install selected, pinned Features; their own manifests define valid option keys. Valid: map of selected Feature IDs to their declared option objects.
-  "features": {"ghcr.io/projectious-work/aibox-features/ai/claude:1":{},"ghcr.io/projectious-work/aibox-features/ai/opencode:1":{},"ghcr.io/projectious-work/aibox-features/ai/codex:1":{},"ghcr.io/projectious-work/aibox-features/ai/pi:1":{},"ghcr.io/projectious-work/aibox-features/workspace/runtime:1":{}},
+  "features": {"ghcr.io/projectious-work/aibox-features/ai/claude:1":{},"ghcr.io/projectious-work/aibox-features/ai/opencode:1":{},"ghcr.io/projectious-work/aibox-features/ai/codex:1":{},"ghcr.io/projectious-work/aibox-features/node/node:1":{},"ghcr.io/projectious-work/aibox-features/ai/pi:1":{},"ghcr.io/projectious-work/aibox-features/workspace/runtime:1":{}},
   // Set non-secret variables for all container processes; rebuild after changes. Valid: object with named entries.
   // "containerEnv": {"EXAMPLE":"value"},
   // Set non-secret variables for connected tools and their child processes. Valid: object with named entries.

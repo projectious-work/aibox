@@ -105,7 +105,12 @@ for (const name of exampleNames) {
   // harness-state@v1 (HS-114): the harnesses example selects the five Features and the ordered panes.
   const harnessExample = JSON.parse(readFileSync(path.join(at.harnessState, 'interfaces.json'), 'utf8')).example;
   const harnesses = examples.get('harnesses');
-  assert(JSON.stringify(Object.keys(harnesses.features)) === JSON.stringify(harnessExample.features),
+  // Reading SD-6 (dev note V1-10): ai/codex and ai/pi require node/node, so the example selects it besides
+  // the five enumerated Features, which keep their order.
+  const nodeFeature = 'ghcr.io/projectious-work/aibox-features/node/node:1';
+  const selected = Object.keys(harnesses.features);
+  assert(selected.includes(nodeFeature), 'harnesses: node/node is required by ai/codex and ai/pi');
+  assert(JSON.stringify(selected.filter(key => key !== nodeFeature)) === JSON.stringify(harnessExample.features),
     'harnesses: Feature selection must match harness-state@v1');
   checkSchema(harnesses.customizations?.aibox, customizationSchema, '$.customizations.aibox');
   assert(JSON.stringify(harnesses.customizations.aibox.harnesses) === JSON.stringify(harnessExample.harnesses),
