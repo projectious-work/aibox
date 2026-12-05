@@ -39,6 +39,29 @@ def starter_exclusions(repo: Path, p: Path, text: str, pat: str) -> bool:
     return bool(lines) and all(ln in known for ln in lines)
 
 
+# R33: the only lines of this version that remove paths; each removes a path the script created or registered
+# (its temporary directory, the apt lists, af_cleanup_path arguments, the private prefix of ai/pi), never state
+# (HS-064). The pairs are file suffix plus exact text; a pattern is never allowed.
+ALLOWED_RM = {
+    ("lib/aibox-feature.sh", 'rm -rf "$af_path"'),
+    ("lib/aibox-feature.sh", 'rm -rf "$AF_APT_LISTS"/*'),
+    ("lib/aibox-feature.sh", 'rm -rf "$AF_TMP"'),
+    ("ai/pi/install.sh", 'rm -rf "$prefix"'),
+}
+GO_PACKAGES = ["internal/harnessmerge", "internal/harnesslaunch", "internal/harnessstate"]
+GO_PATTERNS = ["os.RemoveAll"]  # R34: deleting a tree; os.Remove of an owned file and the owner-preserving chown of a rewrite are specified
+
+
+def allowed_line(rel: str, line: str, allowed=ALLOWED_RM) -> bool:
+    return any(rel.endswith(f) and line.strip() == text for f, text in allowed)
+
+
+def pattern_hits(rel: str, text: str, patterns: list[str], allowed=ALLOWED_RM) -> list[str]:
+    """Lines holding a pattern, except the exactly listed file-plus-text pairs."""
+    return [f"{rel}:{n}: {pat}" for n, ln in enumerate(text.splitlines(), 1) for pat in patterns
+            if pat in ln and not allowed_line(rel, ln, allowed)]
+
+
 def forbidden_packages(deps: list[str]) -> list[str]:
     return [d for d in deps if any(re.search(p, d) for p in FORBIDDEN_PKG)]
 
@@ -146,12 +169,19 @@ def j_hs_09(t: T) -> None:
         for p in base.rglob("*"):
             if p.is_file() and p.suffix in (".sh", ".json", ".md", ".go", ".yaml", ".yml", "") and p.stat().st_size < 2_000_000:
                 txt = p.read_text(errors="replace")
+                rel = str(p.relative_to(repo))
+                starter = base.name == "harnesses" and p.parent.name == ".devcontainer"
                 for pat in SEARCH_PATTERNS:
-                    if pat in txt:
-                        if base.name == "harnesses" and p.parent.name == ".devcontainer" and starter_exclusions(repo, p, txt, pat):
-                            t.note(f"excluded: {p.relative_to(repo)} holds {pat!r} only in lines of the frozen starter template")
-                            continue
-                        hits.append(f"{p.relative_to(repo)}: {pat}")
+                    if pat in txt and starter and starter_exclusions(repo, p, txt, pat):
+                        t.note(f"excluded: {rel} holds {pat!r} only in lines of the frozen starter template")
+                        continue
+                    hits += pattern_hits(rel, txt, [pat])
+    for pkg in GO_PACKAGES:  # N-12
+        base = repo / pkg
+        if base.is_dir():
+            for p in base.rglob("*.go"):
+                if not p.name.endswith("_test.go"):
+                    hits += pattern_hits(str(p.relative_to(repo)), p.read_text(errors="replace"), GO_PATTERNS)
     docdir = repo / PAGES_DIR
     if docdir.is_dir():
         for p in sorted(docdir.glob("*.md")):
