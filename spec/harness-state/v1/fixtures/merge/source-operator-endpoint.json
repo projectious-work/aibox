@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "aibox.managed-entries/v1",
+  "owner": "aibox",
+  "mcpServers": [
+    {
+      "name": "operator",
+      "command": "/usr/local/bin/aibox",
+      "args": [
+        "mcp",
+        "serve"
+      ]
+    },
+    {
+      "name": "local-notes",
+      "command": "/usr/local/bin/notes-mcp",
+      "args": []
+    }
+  ]
+}

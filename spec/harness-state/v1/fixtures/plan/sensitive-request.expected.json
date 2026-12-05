@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "aibox.harness-state/v1",
+  "probed": false,
+  "harnesses": [
+    {
+      "id": "claude",
+      "kind": "container",
+      "status": "launchable",
+      "feature": {
+        "id": "ai/claude",
+        "selected": true,
+        "selectedVersion": "2.1.308"
+      },
+      "launch": {
+        "enabled": null,
+        "ordered": true,
+        "requested": true,
+        "position": 1
+      },
+      "stateDirs": [
+        ".claude",
+        ".claude.json"
+      ]
+    }
+  ],
+  "panes": [
+    "claude"
+  ],
+  "home": {
+    "user": "aibox",
+    "path": "/home/aibox",
+    "mount": {
+      "kind": "named_volume",
+      "readOnly": false
+    },
+    "persistent": true
+  },
+  "authority": {
+    "sensitiveRequestCount": 1,
+    "kinds": [
+      "runtime_socket_mount"
+    ]
+  },
+  "findings": [
+    {
+      "code": "sensitive_request_present",
+      "severity": "warning",
+      "harness": null
+    }
+  ]
+}
