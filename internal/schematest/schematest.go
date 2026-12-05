@@ -42,11 +42,19 @@ func Load(name string) (*Schema, error) {
 	return loadFile(ContractPath(name))
 }
 
+// HarnessStatePath returns the path of a file of the frozen harness-state@v1
+// contract.
+func HarnessStatePath(name string) string {
+	_, file, _, _ := runtime.Caller(0)
+	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "harness-state", "v1", name)
+}
+
 // LoadResult reads the result schema in force for inspect and
-// inspect_workspace: the one of credential-transfer@v2, which replaces that
-// of settings-and-logging@v1 (decision D11).
+// inspect_workspace: the one of harness-state@v1, which replaces that of
+// credential-transfer@v2 (HS-091, D17), which replaced that of
+// settings-and-logging@v1.
 func LoadResult() (*Schema, error) {
-	return loadFile(CredentialTransferPath("schemas/operation-result.schema.json"))
+	return loadFile(HarnessStatePath("schemas/operation-result.schema.json"))
 }
 
 // LoadCredentialDelivery reads the credentialDelivery schema of
@@ -146,6 +154,16 @@ func (s *Schema) keyword(schema map[string]any, keyword string, value any, at st
 	case "maxItems", "minItems":
 		if array, ok := value.([]any); ok && !within(keyword, float64(len(array)), rule) {
 			return fmt.Errorf("%s: %d items violate %s", at, len(array), keyword)
+		}
+	case "uniqueItems":
+		if array, ok := value.([]any); ok && rule == true {
+			for left := range array {
+				for right := left + 1; right < len(array); right++ {
+					if equal(array[left], array[right]) {
+						return fmt.Errorf("%s: items %d and %d are equal", at, left, right)
+					}
+				}
+			}
 		}
 	case "minLength", "maxLength":
 		if text, ok := value.(string); ok && !within(keyword, float64(utf8.RuneCountInString(text)), rule) {
