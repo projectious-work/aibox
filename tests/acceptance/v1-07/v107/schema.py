@@ -9,12 +9,13 @@ validated silently by ignoring a keyword. `format` is an annotation, as the
 from __future__ import annotations
 
 import re
+import json
 from typing import Any
 
 ANNOTATIONS = {"$schema", "$id", "title", "description", "$comment", "format", "default",
                "examples", "$defs"}
 ASSERTIONS = {"type", "properties", "additionalProperties", "required", "enum", "const",
-              "pattern", "minLength", "maxLength", "items", "maxItems", "minItems",
+              "pattern", "minLength", "maxLength", "items", "maxItems", "minItems", "uniqueItems",
               "minimum", "maximum", "allOf", "if", "then", "else", "not", "$ref",
               "dependentRequired"}
 
@@ -104,6 +105,8 @@ class Validator:
                 out.append(f"{path}: more than {schema['maxItems']} items")
             if "minItems" in schema and len(inst) < schema["minItems"]:
                 out.append(f"{path}: fewer than {schema['minItems']} items")
+            if schema.get("uniqueItems") and len({json.dumps(i, sort_keys=True) for i in inst}) != len(inst):
+                out.append(f"{path}: items are not unique")
             if "items" in schema:
                 for i, item in enumerate(inst):
                     self._validate(item, schema["items"], f"{path}[{i}]", out)

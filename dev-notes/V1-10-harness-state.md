@@ -55,6 +55,8 @@ The branch started from the freeze commit, which lacked the V1-07 implementation
 - The Feature marker file `/var/lib/aibox-features/<id>/version` of the shared library is written by both new Features like by every Feature; HS-118 "exactly one file" is read as one installed file besides the library marker.
 - `tool-catalog@v1` is frozen: both owned Features are appended to the catalog at load time from `interfaces.json` `ownedFeatures`, and loading fails once the tool catalog gets an `ai/pi` row.
 
+- Older suites validate `inspect` with the in-force schema (D17, same supersession mechanism as V1-07 D11): `RESULT_SCHEMA` of tests/acceptance/v1-06, the result-schema constants and labels of tests/acceptance/v1-07 (including the CT-093 check) and `scripts/verify-v1-03.sh` point to `spec/harness-state/v1/schemas/operation-result.schema.json`. Only schema paths and labels changed; the home-made validators of both suites gained `uniqueItems`, which that schema uses.
+
 ## Spec defects found
 
 1. `merge-result.schema.json` limits `files[].harness` to the harnesses with a native target, yet HS-031 and J-HS-06 (g) require an `unsupported` element for `aider`, `copilot`, `opencode`, `hermes`, `tau` and `vibe`. The gate validates the schema only for supported harnesses.
@@ -70,3 +72,4 @@ The branch started from the freeze commit, which lacked the V1-07 implementation
 - 2026-12-05 launcher, merge and `aibox-harness`; merge and path goldens pass.
 - 2026-12-05 Features, example, documentation, gate script; npm lockfile generated from the registry (122 packages, `protobufjs` has an install script that `--ignore-scripts` skips).
 - 2026-12-05 merged `origin/main` (moved freeze tag, environment-lifecycle spec).
+- 2026-12-05 integration run 1: V1-06 and V1-07 suites re-pointed to the harness-state result schema; V1-07 6/6, V1-06 41/41, unit tests 44 and 192 pass on the gate binary.
