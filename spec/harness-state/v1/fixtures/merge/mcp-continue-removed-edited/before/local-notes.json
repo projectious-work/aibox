@@ -1,0 +1,12 @@
+{
+  "name": "local-notes",
+  "command": "/usr/local/bin/notes-mcp",
+  "args": [
+    "--mine"
+  ],
+  "_aibox_managed": {
+    "owner": "aibox",
+    "name": "local-notes",
+    "sha256": "0d4fbb5f5a69ed01f19a98a7d0b495dece295cb8feb02eeb5aa81e21236a7000"
+  }
+}

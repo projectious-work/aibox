@@ -1,0 +1,29 @@
+{
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "containerUser": "aibox",
+  "remoteUser": "aibox",
+  "mounts": [
+    "source=aibox-home-${devcontainerId},target=/home/aibox,type=volume"
+  ],
+  "customizations": {
+    "aibox": {
+      "schemaVersion": "1",
+      "harnesses": {
+        "order": [
+          "aider",
+          "cursor",
+          "nosuch",
+          "BAD ID"
+        ],
+        "launch": {
+          "vibe": {
+            "enabled": false
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,170 @@
+[
+  {
+    "id": "path-ok",
+    "note": "a project beside the home",
+    "home": "home",
+    "project": "work",
+    "links": [],
+    "files": [],
+    "dirs": [
+      "home",
+      "work"
+    ],
+    "target": ".mcp.json",
+    "refused": null
+  },
+  {
+    "id": "path-project-is-home",
+    "note": "--project $HOME",
+    "home": "home",
+    "project": "home",
+    "links": [],
+    "files": [],
+    "dirs": [
+      "home"
+    ],
+    "target": ".claude/settings.json",
+    "refused": "path_escape"
+  },
+  {
+    "id": "path-project-inside-home",
+    "note": "a workspaceFolder inside the home mount",
+    "home": "home",
+    "project": "home/work",
+    "links": [],
+    "files": [],
+    "dirs": [
+      "home/work"
+    ],
+    "target": ".mcp.json",
+    "refused": "path_escape"
+  },
+  {
+    "id": "path-project-ancestor-of-home",
+    "note": "the project directory contains the home",
+    "home": "work/home",
+    "project": "work",
+    "links": [],
+    "files": [],
+    "dirs": [
+      "work/home"
+    ],
+    "target": ".mcp.json",
+    "refused": "path_escape"
+  },
+  {
+    "id": "path-project-link-to-home",
+    "note": "the project path is a symbolic link to the home: resolved first",
+    "home": "home",
+    "project": "proj",
+    "links": [
+      {
+        "path": "proj",
+        "to": "home"
+      }
+    ],
+    "files": [],
+    "dirs": [
+      "home"
+    ],
+    "target": ".mcp.json",
+    "refused": "path_escape"
+  },
+  {
+    "id": "path-target-link-outside",
+    "note": "the target is a link to a file outside the project",
+    "home": "home",
+    "project": "work",
+    "links": [
+      {
+        "path": "work/.mcp.json",
+        "to": "outside/secret.json"
+      }
+    ],
+    "files": [
+      "outside/secret.json"
+    ],
+    "dirs": [
+      "home",
+      "work"
+    ],
+    "target": ".mcp.json",
+    "refused": "path_escape"
+  },
+  {
+    "id": "path-parent-link-outside",
+    "note": "the parent directory is a link out of the project",
+    "home": "home",
+    "project": "work",
+    "links": [
+      {
+        "path": "work/.cursor",
+        "to": "outside"
+      }
+    ],
+    "files": [],
+    "dirs": [
+      "home",
+      "work",
+      "outside"
+    ],
+    "target": ".cursor/mcp.json",
+    "refused": "path_escape"
+  },
+  {
+    "id": "path-target-link-inside",
+    "note": "the target is a link to another file inside the project: never rewritten as a regular file",
+    "home": "home",
+    "project": "work",
+    "links": [
+      {
+        "path": "work/.mcp.json",
+        "to": "work/secrets.json"
+      }
+    ],
+    "files": [
+      "work/secrets.json"
+    ],
+    "dirs": [
+      "home",
+      "work"
+    ],
+    "target": ".mcp.json",
+    "refused": "not_regular_file"
+  },
+  {
+    "id": "path-parent-link-inside",
+    "note": "the parent directory is a link that stays inside the project",
+    "home": "home",
+    "project": "work",
+    "links": [
+      {
+        "path": "work/.cursor",
+        "to": "work/real"
+      }
+    ],
+    "files": [],
+    "dirs": [
+      "home",
+      "work",
+      "work/real"
+    ],
+    "target": ".cursor/mcp.json",
+    "refused": "not_regular_file"
+  },
+  {
+    "id": "path-target-directory",
+    "note": "the target is a directory",
+    "home": "home",
+    "project": "work",
+    "links": [],
+    "files": [],
+    "dirs": [
+      "home",
+      "work",
+      "work/.mcp.json"
+    ],
+    "target": ".mcp.json",
+    "refused": "not_regular_file"
+  }
+]

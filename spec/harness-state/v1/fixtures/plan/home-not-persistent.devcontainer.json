@@ -1,0 +1,11 @@
+{
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "containerUser": "dev",
+  "remoteUser": "dev",
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/ai/claude:1": {}
+  }
+}
