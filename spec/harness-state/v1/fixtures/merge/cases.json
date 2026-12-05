@@ -168,6 +168,27 @@
     ]
   },
   {
+    "id": "mcp-pi",
+    "harness": "pi",
+    "kind": "mcp",
+    "source": "source-aibox.json",
+    "note": "pi reads .pi/mcp.json in the Claude shape with ${NAME} references",
+    "before": null,
+    "after": "mcp-pi/after/mcp.json",
+    "results": [
+      {
+        "name": "docs-search",
+        "action": "added",
+        "reason": null
+      },
+      {
+        "name": "local-notes",
+        "action": "added",
+        "reason": null
+      }
+    ]
+  },
+  {
     "id": "mcp-codex-toml",
     "harness": "codex",
     "kind": "mcp",

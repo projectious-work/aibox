@@ -76,7 +76,8 @@
                 "cursor",
                 "gemini",
                 "codex",
-                "continue"
+                "continue",
+                "pi"
               ]
             }
           }

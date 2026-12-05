@@ -11,8 +11,8 @@
     "operation-core@v1": "operation names, the result envelope, refresh_workspace scopes; no operation, error code or MCP tool is added"
   },
   "harnesses": {
-    "count": 11,
-    "containerCount": 10,
+    "count": 12,
+    "containerCount": 11,
     "hostOnly": [
       "cursor"
     ],
@@ -27,7 +27,8 @@
       "opencode",
       "hermes",
       "tau",
-      "vibe"
+      "vibe",
+      "pi"
     ],
     "orderRule": "catalog order is this list; it is the order of data.harnessState.harnesses and the tie-break for panes",
     "identities": [
@@ -38,6 +39,7 @@
         "feature": "ai/claude",
         "featureReference": "ghcr.io/projectious-work/aibox-features/ai/claude:1",
         "pinnedVersion": "2.1.308",
+        "ownedFeature": false,
         "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/claude].options.version.default (and its single enum value)",
         "binary": "claude",
         "binaryPath": "/usr/local/bin/claude",
@@ -63,6 +65,7 @@
         "feature": "ai/codex",
         "featureReference": "ghcr.io/projectious-work/aibox-features/ai/codex:1",
         "pinnedVersion": "0.165.0",
+        "ownedFeature": false,
         "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/codex].options.version.default (and its single enum value)",
         "binary": "codex",
         "binaryPath": "/usr/local/bin/codex",
@@ -87,6 +90,7 @@
         "feature": "ai/gemini",
         "featureReference": "ghcr.io/projectious-work/aibox-features/ai/gemini:1",
         "pinnedVersion": "0.66.0",
+        "ownedFeature": false,
         "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/gemini].options.version.default (and its single enum value)",
         "binary": "gemini",
         "binaryPath": "/usr/local/bin/gemini",
@@ -111,6 +115,7 @@
         "feature": "ai/aider",
         "featureReference": "ghcr.io/projectious-work/aibox-features/ai/aider:1",
         "pinnedVersion": "0.86.2",
+        "ownedFeature": false,
         "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/aider].options.version.default (and its single enum value)",
         "binary": "aider",
         "binaryPath": "/usr/local/bin/aider",
@@ -135,6 +140,7 @@
         "feature": "ai/continue",
         "featureReference": "ghcr.io/projectious-work/aibox-features/ai/continue:1",
         "pinnedVersion": "1.5.47",
+        "ownedFeature": false,
         "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/continue].options.version.default (and its single enum value)",
         "binary": "cn",
         "binaryPath": "/usr/local/bin/cn",
@@ -159,6 +165,7 @@
         "feature": null,
         "featureReference": null,
         "pinnedVersion": null,
+        "ownedFeature": false,
         "pinSource": null,
         "binary": null,
         "binaryPath": null,
@@ -181,6 +188,7 @@
         "feature": "ai/copilot",
         "featureReference": "ghcr.io/projectious-work/aibox-features/ai/copilot:1",
         "pinnedVersion": "1.0.105",
+        "ownedFeature": false,
         "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/copilot].options.version.default (and its single enum value)",
         "binary": "copilot",
         "binaryPath": "/usr/local/bin/copilot",
@@ -205,6 +213,7 @@
         "feature": "ai/opencode",
         "featureReference": "ghcr.io/projectious-work/aibox-features/ai/opencode:1",
         "pinnedVersion": "1.19.5",
+        "ownedFeature": false,
         "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/opencode].options.version.default (and its single enum value)",
         "binary": "opencode",
         "binaryPath": "/usr/local/bin/opencode",
@@ -231,6 +240,7 @@
         "feature": "ai/hermes",
         "featureReference": "ghcr.io/projectious-work/aibox-features/ai/hermes:1",
         "pinnedVersion": "0.19.0",
+        "ownedFeature": false,
         "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/hermes].options.version.default (and its single enum value)",
         "binary": "hermes",
         "binaryPath": "/usr/local/bin/hermes",
@@ -255,6 +265,7 @@
         "feature": "ai/tau",
         "featureReference": "ghcr.io/projectious-work/aibox-features/ai/tau:1",
         "pinnedVersion": "0.3.13",
+        "ownedFeature": false,
         "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/tau].options.version.default (and its single enum value)",
         "binary": "tau",
         "binaryPath": "/usr/local/bin/tau",
@@ -279,6 +290,7 @@
         "feature": "ai/vibe",
         "featureReference": "ghcr.io/projectious-work/aibox-features/ai/vibe:1",
         "pinnedVersion": "3.0.3",
+        "ownedFeature": false,
         "pinSource": "spec/tool-catalog/v1/catalog/v1-05-features.json features[id=ai/vibe].options.version.default (and its single enum value)",
         "binary": "vibe",
         "binaryPath": "/usr/local/bin/vibe",
@@ -294,6 +306,31 @@
           "newInV1": true
         },
         "mcpTarget": null,
+        "hookTarget": null
+      },
+      {
+        "id": "pi",
+        "name": "pi coding agent",
+        "kind": "container",
+        "feature": "ai/pi",
+        "featureReference": "ghcr.io/projectious-work/aibox-features/ai/pi:1",
+        "pinnedVersion": "1.8.0",
+        "ownedFeature": true,
+        "pinSource": "harness-state@v1 interfaces.json ownedFeatures[ai/pi].options.version.default (the next tool-catalog version takes over the row)",
+        "binary": "pi",
+        "binaryPath": "/usr/local/bin/pi",
+        "stateDirs": [
+          ".pi"
+        ],
+        "stateDirsProvenance": "pi documentation: packages/coding-agent/docs/configuration.md of earendil-works/pi (agent directory ~/.pi/agent holds auth.json, settings.json, mcp.json, models.json, sessions/, extensions/, skills/; the project .pi holds project settings and mcp.json)",
+        "v0": {
+          "enumVariant": null,
+          "configDir": null,
+          "addon": null,
+          "binaryName": null,
+          "newInV1": true
+        },
+        "mcpTarget": ".pi/mcp.json",
         "hookTarget": null
       }
     ],
@@ -609,8 +646,10 @@
       "opencode",
       "hermes",
       "tau",
-      "vibe"
+      "vibe",
+      "pi"
     ],
+    "piNote": "pi has no hook configuration file; its hooks are TypeScript extensions in ~/.pi/agent/extensions and .pi/extensions (docs/extensions.md), which are executable code and not a data file that can be merged; pi is therefore unsupported for hooks.",
     "unsupportedBehaviour": "A selected harness without a hook target gets one files[] element with action unsupported and reason no_native_target; the exit code stays 0 unless the harness was named with --harness (then 2). It is never reported as success and never silently ignored.",
     "coverage": "Hook state coverage is native, partial, wrapper or manual per capability and is never claimed uniform (AC-HARNESS). This specification fixes only the merge mechanism and the ownership rules; the attention signals themselves are V1-11.",
     "shapes": {
@@ -655,6 +694,11 @@
         "file": ".continue/mcpServers/{name}.json",
         "format": "perfile",
         "envReference": "unsupported"
+      },
+      "pi": {
+        "file": ".pi/mcp.json",
+        "format": "json",
+        "envReference": "${%s}"
       }
     },
     "unsupported": {
@@ -665,6 +709,7 @@
       "tau": "not a v0 merge target; a new target needs a new version of this specification (owner question OQ-4)",
       "vibe": "not a v0 merge target; a new target needs a new version of this specification (owner question OQ-4)"
     },
+    "piNote": "pi has a native project MCP file, .pi/mcp.json, in the mcpServers shape with ${NAME} references (packages/coding-agent/docs/mcp.md of earendil-works/pi). pi reads it only after the user grants project trust (docs/security.md); the merge writes the file and never grants trust. pi keeps unknown members at load time (mcp.md), so the _aibox_managed marker is tolerated. Added by the owner decision of 2026-12-05.",
     "sourceDocument": "schemas/managed-entries.schema.json; a document has one owner; entries carry only name, command, args and the NAMES of environment variables to pass through. A value of a variable, a token, a URL with credentials or a header is not representable.",
     "owner": {
       "pattern": "^[a-z][a-z0-9-]{0,31}$",
@@ -951,6 +996,7 @@
     "plan": {
       "dir": "fixtures/plan",
       "cases": [
+        "pi-only",
         "none",
         "installed-only",
         "ordered",
@@ -989,6 +1035,7 @@
       "ghcr.io/projectious-work/aibox-features/ai/claude:1",
       "ghcr.io/projectious-work/aibox-features/ai/opencode:1",
       "ghcr.io/projectious-work/aibox-features/ai/codex:1",
+      "ghcr.io/projectious-work/aibox-features/ai/pi:1",
       "ghcr.io/projectious-work/aibox-features/workspace/runtime:1"
     ],
     "harnesses": {
@@ -1009,7 +1056,8 @@
     "expectedStatuses": {
       "claude": "launchable",
       "opencode": "launchable",
-      "codex": "installed_not_launched"
+      "codex": "installed_not_launched",
+      "pi": "installed_not_launched"
     },
     "managedEntriesSample": ".devcontainer/managed-entries.example.json (owner aibox, one local server, one hook); not applied by any lifecycle step",
     "publication": "The references use the registry of tool-catalog@v1. Until publication evidence exists (tool-catalog@v1 publish), host journeys publish the Features used to the test registry and run a copy of the example with the registry prefix replaced (owner question OQ-11). The committed example is marked unpublished in its comments.",
@@ -1113,9 +1161,72 @@
     "harnessesInstalled": [
       "ai/claude",
       "ai/opencode",
-      "ai/codex"
+      "ai/codex",
+      "ai/pi"
     ],
-    "note": "The host journeys install these three Features for real (producer-release, producer-release, npm). The other seven are covered by the offline plan and by the tool-catalog@v1 journeys."
+    "note": "The host journeys install these four Features for real (producer-release, producer-release, npm, npm). The other eight are covered by the offline plan and by the tool-catalog@v1 journeys."
+  },
+  "ownedFeatures": {
+    "note": "tool-catalog@v1 is frozen and has no ai/pi. This version specifies the Feature, following the conventions of tool-catalog@v1; the next tool-catalog version takes the row over (owned follow-up), after which this block is informative.",
+    "ai/pi": {
+      "id": "ai/pi",
+      "group": "ai-pi",
+      "role": "tool",
+      "owner": "aibox",
+      "featureVersion": "1.0.0",
+      "targets": [
+        "debian-13-amd64",
+        "debian-13-arm64"
+      ],
+      "options": {
+        "version": {
+          "type": "string",
+          "enum": [
+            "1.8.0"
+          ],
+          "default": "1.8.0"
+        }
+      },
+      "dependsOn": [],
+      "requires": [
+        "node/node"
+      ],
+      "installsAfter": [
+        "ghcr.io/projectious-work/aibox-features/node/node"
+      ],
+      "tool": {
+        "name": "pi",
+        "rows": [],
+        "method": "npm-global",
+        "docsUrl": "https://github.com/earendil-works/pi",
+        "source": "npm install -g @earendil-works/pi-coding-agent@{version}",
+        "package": "@earendil-works/pi-coding-agent",
+        "integrity": "sha512-0ZsEDc+/Gl/ag6TNpPGecIWfC0DGsaVJonAT/8erGfBbSBwd8y/MQHZ+27uKT6SdWRsNjORQgcOz+dBILLep5g==",
+        "verification": "npm-integrity (the registry sha512 of the 1.8.0 tarball, checked as for ai/codex; installed with --ignore-scripts)",
+        "license": "MIT",
+        "checks": [
+          {
+            "kind": "version",
+            "argv": [
+              "pi",
+              "--version"
+            ],
+            "regex": "(^|[^0-9.]){version}([^0-9]|$)"
+          }
+        ],
+        "commands": [
+          "pi"
+        ],
+        "notes": "Repository https://github.com/earendil-works/pi (formerly badlogic/pi-mono). npm latest 1.8.0 (published 2026-12-03). bin pi -> dist/bundle/cli.js; engines node >=22.19.0 (packages/coding-agent/package.json). The old package @mariozechner/pi-coding-agent stopped at 0.73.1 and must not be used. The version output format is inferred, not observed."
+      },
+      "node": {
+        "rule": "The Feature requires the node/node Feature of tool-catalog@v1 exactly as ai/codex does (requires and installsAfter). Every version in the enum of node/node (22.23.4, 24.22.2, 26.13.0; default 26.13.0) satisfies engines node >=22.19.0, so no extra constraint is needed; without node/node the build fails with AIBOX_FEATURE_DEPENDENCY_MISSING."
+      },
+      "disable": "Not selecting the Feature leaves no pi executable (command -v pi fails); explicit disable means absence, as for every Feature of tool-catalog@v1.",
+      "versionOption": "Only 1.8.0 is accepted; any other value fails the build with AIBOX_FEATURE_UNSUPPORTED_VERSION.",
+      "forbiddenMetadata": "the Feature declares none of tool-catalog@v1 forbiddenMetadata (no mounts, no privileged, no lifecycle hook).",
+      "conformance": "present and version are run in J-HS-10, unsupported-version in J-HS-16; the other tool-catalog journey items (absent, depends, unsupported-target) are the follow-up of the next tool-catalog version."
+    }
   },
   "hostIsolation": {
     "reuse": "credential-transfer@v2 interfaces.json hostIsolation and canary apply unchanged: env -i with an allowlist, fresh HOME, per-run files, the docker recorder on PATH, canaries generated per run and never committed, scanner self-test first. The recorder log must show the expected docker calls and none of: volume rm, volume prune, system prune, container prune, image prune, rm -v, rmi of an image other than the run image."
@@ -1155,8 +1266,9 @@
     "stateDirs of opencode (three XDG paths) and vibe (.vibe) for the pinned versions (J-HS-11 records what each harness creates on first start, as counts and names of top-level directories only)",
     "the native shapes of the codex and gemini hook files and of the continue per-file MCP document (J-HS-13 only checks that the file is well-formed and merged; whether the harness accepts the _aibox_managed member is recorded by a record-only probe of --version and a config load, not asserted)",
     "each supported harness tolerates the marker member _aibox_managed in its file (record-only; a harness that rejects it moves to the unsupported list in the next version)",
-    "claude, opencode and codex run --version without network access or login",
-    "the three Features install on linux/amd64 from the test registry",
+    "claude, opencode, codex and pi run --version without network access or login",
+    "the four Features install on linux/amd64 from the test registry; ai/pi on linux/arm64 is not run",
+    "pi loads .pi/mcp.json only after project trust is granted, and tolerates the _aibox_managed member (documented: unknown members are kept; record-only)",
     "a read-only bind or volume home makes harness logins fail visibly (not exercised)"
   ],
   "ownerQuestions": {

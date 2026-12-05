@@ -12,14 +12,14 @@ import re
 
 import credential_delivery_reference as ct
 
-IDS = ["claude", "codex", "gemini", "aider", "continue", "cursor", "copilot", "opencode", "hermes", "tau", "vibe"]
+IDS = ["claude", "codex", "gemini", "aider", "continue", "cursor", "copilot", "opencode", "hermes", "tau", "vibe", "pi"]
 HOST_ONLY = {"cursor"}
 PINS = {"claude": "2.1.308", "codex": "0.165.0", "gemini": "0.66.0", "aider": "0.86.2", "continue": "1.5.47",
-        "copilot": "1.0.105", "opencode": "1.19.5", "hermes": "0.19.0", "tau": "0.3.13", "vibe": "3.0.3"}
+        "copilot": "1.0.105", "opencode": "1.19.5", "hermes": "0.19.0", "tau": "0.3.13", "vibe": "3.0.3", "pi": "1.8.0"}
 STATE_DIRS = {"claude": [".claude", ".claude.json"], "codex": [".codex"], "gemini": [".gemini"], "aider": [".aider"],
               "continue": [".continue"], "cursor": [], "copilot": [".copilot"],
               "opencode": [".config/opencode", ".local/share/opencode", ".local/state/opencode"],
-              "hermes": [".hermes"], "tau": [".tau"], "vibe": [".vibe"]}
+              "hermes": [".hermes"], "tau": [".tau"], "vibe": [".vibe"], "pi": [".pi"]}
 ID_RE = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
 FEATURE_RE = re.compile(r"^(?:[a-z0-9.-]+(?::[0-9]+)?/)(?:[a-z0-9._/-]+/)?aibox-features/ai/([a-z]+)(?:[:@].+)?$")
 USER_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
@@ -182,7 +182,8 @@ def state(doc):
 
 MCP_TARGETS = {"claude": (".mcp.json", "json", "${%s}"), "cursor": (".cursor/mcp.json", "json", "${env:%s}"),
                "gemini": (".gemini/settings.json", "json", "$%s"), "codex": (".codex/config.toml", "toml", None),
-               "continue": (".continue/mcpServers/{name}.json", "perfile", None)}
+               "continue": (".continue/mcpServers/{name}.json", "perfile", None),
+               "pi": (".pi/mcp.json", "json", "${%s}")}
 HOOK_TARGETS = {"claude": (".claude/settings.json", "groups", ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Notification", "Stop", "SessionEnd"]),
                 "codex": (".codex/hooks.json", "groups", ["SessionStart", "UserPromptSubmit", "PreToolUse"]),
                 "gemini": (".gemini/settings.json", "groups", ["BeforeAgent", "AfterAgent", "Notification", "SessionEnd"]),

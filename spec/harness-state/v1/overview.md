@@ -48,7 +48,7 @@ not an operation of `operation-core@v1`.
 
 In scope:
 
-- the catalog of eleven identities and the pin source of each (D1);
+- the catalog of twelve identities (eleven container harnesses and host-only Cursor) and the pin source of each (D1, D18);
 - install versus launch, the rules that compute panes (D2, D3, D4);
 - the launcher: decisions, fallback shell, no silent install (D5, D6);
 - hook and MCP files: ownership markers, merge, preservation, refusals (D7 to D10);
@@ -81,7 +81,7 @@ applied as recommended.
 
 | # | Decision | Rationale | Where |
 |---|---|---|---|
-| D1 | Eleven identities: ten container harnesses (the nine v0 active ones except `cursor`, plus new `vibe`) and host-only `cursor`. `mistral` is not an identity (converter alias, manual); `openai` maps to `codex`. The pin source is the `version` default of the Feature in `tool-catalog@v1`; this file keeps a copy that a test compares. | v0 had eleven enum variants with `mistral` but no CLI; the catalog already removed `ai-mistral` and added `ai/vibe`; the count 11 holds. A copy plus a test shows drift. | HS-001 to HS-005, `harnesses` |
+| D1 | Twelve identities: eleven container harnesses (the nine v0 active ones except `cursor`, plus new `vibe` and new `pi`) and host-only `cursor`. `mistral` is not an identity (converter alias, manual); `openai` maps to `codex`. The pin source is the `version` default of the Feature in `tool-catalog@v1`, except `pi`, whose Feature this version owns (D18); this file keeps a copy that a test compares. | v0 had eleven enum variants with `mistral` but no CLI; the catalog already removed `ai-mistral` and added `ai/vibe`; the owner added `pi` on 2026-12-05. A copy plus a test shows drift. | HS-001 to HS-005, `harnesses` |
 | D2 | Installed means "the Feature key is in `features`". It is decided by a pattern that accepts the real registry and the local test registry. | The project definition is the single owner of installation (08); no aibox input duplicates it. | HS-010, `selection.installed` |
 | D3 | Launch rules R1 to R9: named, explicit, requested, ordered panes; explicit `enabled` wins over `order`; an unrequested installed harness never launches; an invalid section is ignored whole and reported. | Gives the closed schema a deterministic meaning without a new key; the "ignored whole" rule avoids half-applied partial configuration. | HS-011 to HS-016 |
 | D4 | A requested but not installed harness keeps its pane position and starts a shell with a warning. | Pane positions stay stable when one harness is absent; v0 `tool_or_shell` did the same; nothing installs silently. | HS-014, HS-025 |
@@ -97,6 +97,8 @@ applied as recommended.
 | D14 | Upstream change is handled by exact pins, native build failure, a missing-binary fallback, and a read-only probe that reports shadowing and version drift. | Nothing silently updates; every deviation is visible and none is repaired. | `upstreamChange` |
 | D15 | Evidence holds booleans, hashes and counts only, in `host-run.json`, validated by a schema. | Same discipline as V1-07. | HS-116, `evidence` |
 | D16 | `inspect` shows `harnessState` statically; runtime facts come from `aibox-harness plan --probe` in the container. | `inspect` stays read-only and never looks at a running container (V1-06); the local helper may look at its own filesystem. | HS-022, HS-028, HS-090 |
+| D18 | `ai/pi` is specified here, in `ownedFeatures`, following the conventions of `tool-catalog@v1`, because that catalog is frozen. The next tool-catalog version takes the row over (owned follow-up); this block then becomes informative and the validator test that asserts "tool-catalog has no `ai/pi`" is removed with it. | Keeps the owner decision implementable without unfreezing a spec; the Feature is a copy of the `ai/codex` npm pattern. | HS-121, `ownedFeatures` |
+| D19 | `inspect_workspace` result chain: this version (credential-transfer@v2 result schema plus `harnessState`) stays the owner of the `inspect_workspace` result. `environment-lifecycle@v1` (V1-08, PR #537), drafted in parallel, adds only the result schemas of its own lifecycle operations. Host journeys here keep using the pinned Dev Container CLI directly, not V1-08 commands. | Avoids two specs owning one result; V1-08 is not a dependency of V1-10. | HS-091, HS-111, HS-119 |
 | D17 | The result schema of this version copies that of `credential-transfer@v2` and adds the optional member. | Same supersession mechanism as V1-07 D11 and D20; no `settings-and-logging@v2`. | HS-091 |
 
 ## The projection in one example
@@ -167,6 +169,39 @@ a harness that rejects the marker moves to the unsupported list.
 - Frozen specifications: `workspace-customization@v1`, `native-starters@v1`,
   `tool-catalog@v1`, `credential-transfer@v2`, `settings-and-logging@v1`,
   `operation-core@v1`.
+
+## Owner decisions (2026-12-05)
+
+The owner decided the twelve questions below on 2026-12-05 and the integration
+owner recorded them here.
+
+- OQ-1 accepted with one change: **`pi` is added as an eleventh container
+  harness.** It is the pi coding agent, verified by the integration owner on
+  2026-12-05: repository https://github.com/earendil-works/pi (formerly
+  badlogic/pi-mono); npm package `@earendil-works/pi-coding-agent`, latest
+  `1.8.0` (published 2026-12-03), MIT; binary `pi` (`dist/bundle/cli.js`);
+  engines `node >=22.19.0`. The old `@mariozechner/pi-coding-agent` stopped at
+  0.73.1 and is not used.
+- OQ-2 to OQ-12 accepted as recommended (option A), including OQ-6 (the new
+  aibox-owned Feature `workspace/runtime`, catalog addition approved) and the
+  refusal of merged MCP entries whose command basename is `aibox`
+  (HS-055, `operator_endpoint`).
+- Because `tool-catalog@v1` is frozen and has no `ai/pi`, this version
+  specifies the Feature (`interfaces.json` `ownedFeatures`); the next
+  tool-catalog version takes the row over as an owned follow-up (D18).
+- Cross-spec: `environment-lifecycle@v1` (V1-08, PR #537) is drafted in
+  parallel and adds the result schemas of its own lifecycle operations. The
+  `inspect` result chain of this version (credential-transfer@v2 plus
+  `harnessState`) stays the owner of the `inspect_workspace` result (D19).
+
+### Facts about pi (from its own repository, at `main`, package 1.8.0)
+
+| Question | Finding | Source |
+|---|---|---|
+| State and login | Agent directory `~/.pi/agent` (override `PI_CODING_AGENT_DIR`): `auth.json` (API keys and OAuth credentials), `settings.json`, `keybindings.json`, `mcp.json`, `models.json`, `sessions/`, `extensions/`, `skills/`, `prompts/`, `themes/`, `mcp.log`. Project directory `.pi/`. `stateDirs` is therefore `.pi`. | `packages/coding-agent/docs/configuration.md`, `sessions.md`, `mcp.md`; `package.json` `piConfig.configDir` is `.pi` |
+| Native MCP | **Yes (differs from the integration owner's expectation).** pi connects to MCP servers natively (stdio and streamable HTTP). User file `~/.pi/agent/mcp.json`, project file `.pi/mcp.json`, the `mcpServers` shape of other clients, `${VAR}` references in `env`/`headers`, unknown members kept at load. Project entries load only after project trust is granted. So `pi` is a supported MCP merge target (project scope, `.pi/mcp.json`). The extension `pi-mcp-adapter` is not needed for 1.8.0. | `docs/mcp.md`, `docs/security.md` ("Resources protected by project trust"); monorepo package `packages/mcp` |
+| Hooks | **No hook configuration file.** Lifecycle behaviour is written as TypeScript extensions (`~/.pi/agent/extensions/`, `.pi/extensions/`) that run in the pi process; they are code, not data a merge can own. `pi` is `unsupported` for hooks (visible `no_native_target`). | `docs/extensions.md`, `docs/settings.md` |
+| Install | npm global, `engines node >=22.19.0`; the `node/node` Feature offers 22.23.4, 24.22.2 and 26.13.0, all sufficient. | `package.json`; `tool-catalog@v1` `node/node` |
 
 ## Owner questions
 

@@ -1997,7 +1997,7 @@
             },
             "harnesses": {
               "type": "array",
-              "maxItems": 11,
+              "maxItems": 12,
               "items": {
                 "type": "object",
                 "additionalProperties": false,
@@ -2022,7 +2022,8 @@
                       "opencode",
                       "hermes",
                       "tau",
-                      "vibe"
+                      "vibe",
+                      "pi"
                     ]
                   },
                   "kind": {
@@ -2177,7 +2178,7 @@
             "panes": {
               "type": "array",
               "uniqueItems": true,
-              "maxItems": 10,
+              "maxItems": 11,
               "items": {
                 "enum": [
                   "claude",
@@ -2189,7 +2190,8 @@
                   "opencode",
                   "hermes",
                   "tau",
-                  "vibe"
+                  "vibe",
+                  "pi"
                 ]
               }
             },
@@ -2325,6 +2327,7 @@
                       "hermes",
                       "tau",
                       "vibe",
+                      "pi",
                       null
                     ]
                   }

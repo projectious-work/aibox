@@ -372,10 +372,17 @@ def harness_state_checks():
     cat = json.loads((TOOL_CATALOG / "catalog/v1-05-features.json").read_text())
     feats = {f["id"]: f for f in cat["features"]}
     ids = [i["id"] for i in iface["harnesses"]["identities"]]
-    assert ids == hsr.IDS == iface["harnesses"]["order"] and len(ids) == 11
+    assert ids == hsr.IDS == iface["harnesses"]["order"] and len(ids) == 12
     for ident in iface["harnesses"]["identities"]:
         if ident["kind"] == "host_only":
             assert ident["feature"] is None and ident["stateDirs"] == [] and ident["id"] in hsr.HOST_ONLY
+            continue
+        if ident.get("ownedFeature"):
+            of = iface["ownedFeatures"]["ai/" + ident["id"]]
+            assert "ai/" + ident["id"] not in feats, "tool-catalog now has the row: make the block informative"
+            assert of["options"]["version"]["default"] == ident["pinnedVersion"] == hsr.PINS[ident["id"]] and of["options"]["version"]["enum"] == [ident["pinnedVersion"]]
+            assert ident["binary"] in of["tool"]["commands"] and ident["stateDirs"] == hsr.STATE_DIRS[ident["id"]]
+            assert of["requires"] == ["node/node"] and {"22.23.4", "24.22.2", "26.13.0"} == set(feats["node/node"]["options"]["version"]["enum"])
             continue
         f = feats["ai/" + ident["id"]]
         opt = f["options"]["version"]
@@ -416,7 +423,7 @@ def harness_state_checks():
         ok("harness-state.schema.json", bad, False)
     st = json.loads((plan / "ordered.expected.json").read_text())
     host = json.loads(json.dumps(st)); host["harnesses"][0]["kind"] = "host_only"; ok("harness-state.schema.json", host, False)
-    ok("harness-state.schema.json", dict(st, harnesses=st["harnesses"] * 4), False)
+    ok("harness-state.schema.json", dict(st, harnesses=st["harnesses"] * 5), False)
     mroot = root / "fixtures/merge"
     mcases = json.loads((mroot / "cases.json").read_text())
     for p in mroot.glob("source-*.json"):
