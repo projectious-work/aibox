@@ -916,7 +916,7 @@
     "source": "fixtures/definitions/foreign-home-workspace-mount",
     "status": {
       "classification": [
-        "workspace_mount:sensitive"
+        "named_volume_mount:sensitive"
       ],
       "hostHooks": [],
       "composeBased": false
