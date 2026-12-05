@@ -1,10 +1,12 @@
 # V1-10 preserve harnesses and private state
 
-V1-10 implements the frozen specification `harness-state@v1`
-([`spec/harness-state/v1/`](../spec/harness-state/v1/), tag
-`spec/harness-state/v1`, moved to `6d8e5513` by the integration owner after the
-fifteen `.mcp.json` fixtures that `.gitignore` had hidden were added).
-Implementation commits carry `Spec: harness-state@v1` and never change `spec/`.
+V1-10 implements the frozen specification `harness-state@v2`
+([`spec/harness-state/v2/`](../spec/harness-state/v2/), tag
+`spec/harness-state/v2`, frozen by #539 at `4c6b910f`), which supersedes
+`harness-state@v1` (v1 stays in the tree as the earlier frozen version, see
+[`CHANGES.md`](../spec/harness-state/v2/CHANGES.md)). Implementation commits
+carry `Spec: harness-state@v2` and never change `spec/`. Wire constants
+(`aibox.harness-state/v1`, `aibox.harness-merge/v1`) are unchanged.
 
 Status: implementation track delivered on `feat/v1-10-impl`. The acceptance
 tests (`tests/acceptance/v1-10`), the host run (J-HS-10 to J-HS-17) and the
@@ -47,7 +49,7 @@ The branch started from the freeze commit, which lacked the V1-07 implementation
 
 ## Implementation readings
 
-- Probe `binaryPresent` and `binaryVersionMatches` are added for container harnesses; for the host-only `cursor` entry `binaryPresent` is `false` because the probed schema requires it (see "Spec defects" 2).
+- Probe `binaryPresent` and `binaryVersionMatches` are added for container harnesses; for the host-only `cursor` entry neither member is present, with or without `--probe` (SD-2 of harness-state@v2; before the move `binaryPresent` was `false` because the v1 probed schema required it, see "Spec defects" 2).
 - The warning detail texts, the path and format placeholders for `unsupported` elements and the meaning of the order of `owners` are not fixed by the spec; the implementation uses short closed texts, the native path of the harness (or the empty string) and the sorted owner names.
 - A refusal by rule M13 makes every default element refused, so no file is written when the project is a home.
 - `crypto/sha256` and `os/user` (passwd home, M13) are the only members of the crypto and user families in `go list -deps ./cmd/aibox-harness`; the gate forbids the network, TLS, key and Docker families.
@@ -63,7 +65,7 @@ The branch started from the freeze commit, which lacked the V1-07 implementation
 
 1. `merge-result.schema.json` limits `files[].harness` to the harnesses with a native target, yet HS-031 and J-HS-06 (g) require an `unsupported` element for `aider`, `copilot`, `opencode`, `hermes`, `tau` and `vibe`. The gate validates the schema only for supported harnesses.
 2. The probed `harness-state` schema requires `binaryPresent` for `cursor` while the text confines it to container harnesses.
-3. HS-097 (1 MiB definition) and the OPC-110 reader limit (2 MiB) differ; the projection enforces 1 MiB.
+3. HS-097 (1 MiB definition) and the OPC-110 reader limit (2 MiB) differ; the projection enforced 1 MiB; harness-state@v2 (SD-3) sets 2 MiB everywhere and `MaxDefinitionBytes` is `2 << 20`.
 4. J-HS-09 forbids "cryptography" packages while the markers need SHA-256.
 5. The frozen manifest listed fifteen files that `.gitignore` hid (fixed by the integration owner).
 6. (SD-6) `example.features` lacks `node/node`, which `ai/codex` and `ai/pi` require; read as in "Implementation readings", fix in harness-state@v2.
@@ -81,3 +83,4 @@ The branch started from the freeze commit, which lacked the V1-07 implementation
 - 2026-12-05 Integration run 3 at `fd194b43`: offline gate passed; **9 of 9** V1-10 offline journeys, **6 of 6** V1-07 and **41 of 41** V1-06 journeys on the gate binary (SHA-256 `7019e09f…`, `-trimpath`); harness unit tests 71 (V1-10), 192 (V1-07), 44 (V1-06) passed. Evidence: [`evidence/v1/V1-10-fd194b43/`](../evidence/v1/V1-10-fd194b43/). Open spec defects of harness-state@v1 for the next version: merge-result harness enum lacks the unsupported harnesses; `binaryPresent` required for host-only cursor; HS-097 1 MiB vs OPC-110 2 MiB; J-HS-09 "cryptography forbidden" vs `crypto/sha256`. Next: independent verification, then the owner's linux/amd64 host run (J-HS-10..17). V1-10 also depends on V1-07, which closes first.
 - 2026-12-05 Independent verification round 1 (sage, Opus) at `30b6ad11`: **ready after fixes**. Blocking: B-1/B-2 (readings R25/R24 had weakened J-HS-06(b) and J-HS-04(a)); H-1 (the example lacked `node/node`, SD-6); H-2..H-8 and W-1..W-4 in the host harness. Integration-owner decisions: SD-6 reading (frozen list plus `node/node`; `HARNESS=none`); H-8 is a test defect (codex not in `order` is `not_requested`); readable `rm -rf` restored on the four self-created paths, allowed by exact file and text in both the docs check and J-HS-09(d) (T9, R33).
 - 2026-12-05 Integration run 4 at `1a7f1121`: 8/9 (J-HS-09(d), T9). Integration run 5 at `12b668c7`: gate passed; **9 of 9** V1-10, **6 of 6** V1-07, **41 of 41** V1-06 offline journeys; harness unit tests 82, 194, 46 passed; aibox SHA-256 unchanged `7019e09f…`. Evidence: [`evidence/v1/V1-10-12b668c7/`](../evidence/v1/V1-10-12b668c7/).
+- 2026-12-05 Move to harness-state@v2 (#539, `4c6b910f`): SD-2 (`binaryPresent` and `binaryVersionMatches` absent for `cursor` in `plan`, `plan --probe` and `inspect`), SD-3 (`MaxDefinitionBytes` 2 MiB; exactly 2 MiB accepted, 2 MiB + 1 refused by `inspect`, `plan` and `launch`); schemas, spec paths, `verify-v1-10.sh` (freeze manifest and tag `spec/harness-state/v2`), the docs check, the in-force result schema of the V1-06 and V1-07 suites and the Feature tooling name v2. Unit tests: SD-2, SD-3, the M11 row order against `fixtures/merge/unsupported-rows.json` and the M5 pi rename in both directions (both already conformed).
