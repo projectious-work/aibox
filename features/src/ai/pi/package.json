@@ -1,0 +1,9 @@
+{
+  "name": "aibox-feature-ai-pi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wrapper package of the aibox ai/pi Feature: the lockfile fixes the whole dependency tree of pi.",
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.8.0"
+  }
+}

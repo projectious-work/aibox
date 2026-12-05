@@ -59,6 +59,25 @@ publish() {
   version="$("${cli[@]}" --version 2>/dev/null)" || fail 'the Dev Container CLI does not run'
   [[ "$version" == "$cli_version" ]] || fail "Dev Container CLI $cli_version is required, found ${version:-nothing}"
 
+  # workspace/runtime ships aibox-harness built from this commit (harness-state@v1):
+  # one reproducible static binary per architecture, with a SHA256SUMS file.
+  local selects_runtime=1 arg
+  if ((${#args[@]})); then
+    selects_runtime=0
+    for arg in "${args[@]}"; do [[ "$arg" == workspace/runtime ]] && selects_runtime=1; done
+  fi
+  if ((selects_runtime)) && [[ -z "$features_dir" ]]; then
+    command -v go >/dev/null 2>&1 || fail 'the Go toolchain is required to build workspace/runtime (go not found on PATH)'
+    local arch
+    mkdir -p "$work/runtime-bin"
+    for arch in amd64 arm64; do
+      (cd "$repo_root" && CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -buildvcs=false \
+        -ldflags "-s -w -buildid=" -o "$work/runtime-bin/aibox-harness-linux-$arch" ./cmd/aibox-harness) \
+        || fail "building aibox-harness for linux/$arch failed"
+    done
+    args+=(--runtime-bin-dir "$work/runtime-bin")
+  fi
+
   local staged
   staged="$(node "$repo_root/scripts/v1-05-features.mjs" stage --registry "$registry" --out "$work/stage" "${args[@]}")" \
     || fail 'Feature sources are not ready to publish'
