@@ -46,7 +46,7 @@ The panes are the requested container harnesses in `order` sequence, followed by
 
 ## Unavailable harness {#unavailable-harness}
 
-When the executable is missing or not executable, the container still starts, the pane shows the warning line and a shell, and no other pane is affected. The warning line has the form `aibox-harness: <code> harness=<id> <detail>` and names one of `binary_missing`, `binary_not_executable`, `not_installed`, `host_only`, `not_requested`, `not_in_catalog` or `no_selection`. A copy of a harness in the home, for example from a self-update, is never run by `aibox-harness`; after a rebuild the pinned executable runs again. Run `aibox-harness plan --probe` to see `binary_missing`, `binary_not_executable`, `binary_version_mismatch` and `home_copy_present`.
+When the executable is missing or not executable, the container still starts, the pane shows the warning line and a shell, and no other pane is affected. The warning line has the form `aibox-harness: <code> harness=<id> <detail>` and names one of `binary_missing`, `binary_not_executable`, `host_only`, `not_requested`, `not_in_catalog`, `no_selection` or `harness_exited`. A copy of a harness in the home, for example from a self-update, is never run by `aibox-harness`; after a rebuild the pinned executable runs again. Run `aibox-harness plan --probe` to see `binary_missing`, `binary_not_executable`, `binary_version_mismatch` and `home_copy_present`.
 
 ## Inspect {#inspect}
 
