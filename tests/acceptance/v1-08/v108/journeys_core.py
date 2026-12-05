@@ -530,8 +530,10 @@ def j08(ctx: Ctx):
     doc = sb.policy_doc()
     doc["runtimeContexts"] = [dict(doc["runtimeContexts"][0], name="ctxB"), dict(doc["runtimeContexts"][0], name="ctxA", endpointFingerprint="sha256:" + "ab" * 32)]
     sb.write_policy(doc)
-    o = Outcome(sb, sb.run(sb.cmd("stop", "--resource-id", C.C1, "--expected-input-digest", C.ZERO_DIGEST)[:-8] + ["--runtime-context", "ctxA"] + sb.common()[-6:]))
-    o = Outcome(sb, sb.run(["stop", "--resource-id", C.C1, "--expected-input-digest", C.ZERO_DIGEST, "--project", sb.root, "--runtime-context", "ctxA", "--policy", sb.policy_path, "--format", "json", "--log-format", "jsonl", "--request-id", "lc08-ctx"]))
+    pre = sb.run(["status", "--project", sb.root, "--runtime-context", "ctxA", "--policy", sb.policy_path, "--format", "json", "--log-format", "jsonl", "--request-id", "lc08-dg"])
+    cur = (Outcome(sb, pre).env or {}).get("inputDigest") or C.ZERO_DIGEST   # D10: the digest is checked before the fingerprint
+    sb.reset_calls()
+    o = Outcome(sb, sb.run(["stop", "--resource-id", C.C1, "--expected-input-digest", cur, "--project", sb.root, "--runtime-context", "ctxA", "--policy", sb.policy_path, "--format", "json", "--log-format", "jsonl", "--request-id", "lc08-ctx"]))
     ctx.check(o.code == "identity_changed" and o.exit == 3 and not sb.mutating() and not safety.effect_targets(sb.calls()), "step 4: wrong endpoint fingerprint is identity_changed", o.brief())
     # step 5: S07
     sb = new_sandbox(ctx, "s07-identity-swap")

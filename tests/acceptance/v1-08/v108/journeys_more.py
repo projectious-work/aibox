@@ -89,11 +89,9 @@ SCEN = {"build": "s01-build-success", "start": "s03-up-create", "stop": "s05-sto
 
 def pair_env(sb, op, case, via):
     """One logical request in the sandbox `sb`; via is 'cli' or 'mcp'. Returns (envelope, exit/isError)."""
-    d = sb.digest()
     rid = f"lc19-{op}-{case}"
     args = {}
-    if case == "input_changed":
-        d = "sha256:" + "cd" * 32
+    edited = None
     if op in ("stop", "remove", "rebuild"):
         args["resourceId"] = ("ab" * 32) if case == "identity_changed" else C.C1
     if op == "inspect_environment" and case == "identity_changed":
@@ -104,10 +102,15 @@ def pair_env(sb, op, case, via):
         doc = sb.policy_doc()
         doc["runtimeContexts"][0]["endpointFingerprint"] = "sha256:" + "ab" * 32
         sb.write_policy(doc)
+        edited = doc
     if case == "not_authorized":
         doc = sb.policy_doc()
         doc["operations"] = [o for o in doc["operations"] if o != TOOL[op]]
         sb.write_policy(doc)
+        edited = doc
+    d = sb.digest()                     # D10: after the policy edit; the fingerprint is part of the digest
+    if case == "input_changed":
+        d = "sha256:" + "cd" * 32
     if via == "cli":
         argv = CLI[op].split(" ")
         if op == "inspect_operation":
@@ -127,7 +130,7 @@ def pair_env(sb, op, case, via):
     if "resourceId" in args:
         grant["resourceId"] = args["resourceId"]
     if case != "not_authorized" and op not in ("inspect_environment", "inspect_operation"):
-        sb.write_policy(sb.grants_doc(grant) if case != "identity_changed" or op in ("stop", "remove", "rebuild") else sb.grants_doc(grant))
+        sb.write_policy(sb.grants_doc(grant, base=edited))
     elif case != "not_authorized":
         pass
     s = mcp_session(sb)
@@ -223,7 +226,7 @@ def code_scenarios():
     S["input_changed"] = _simple("s01-build-success", "build", "--expected-input-digest", "sha256:" + "cd" * 32)
     S["unsupported_state"] = _simple("s05-stop-running-and-again", "stop", st, after=lambda sb: sb.edit_state(lambda s: s["containers"][C.C1].update(status="paused")))
     S["ambiguous_environment"] = _simple("s08-ambiguous-and-decoys", "up")
-    S["identity_changed"] = _simple("s05-stop-running-and-again", "stop", "--resource-id", "ab" * 32, "--expected-input-digest", C.ZERO_DIGEST)
+    S["identity_changed"] = _simple("s05-stop-running-and-again", "stop", "--resource-id", "ab" * 32, "--expected-input-digest", lambda sb: [sb.digest()])
     S["not_authorized"] = _simple("s06-remove-running-and-again", "remove", st)
     S["child_failed"] = _simple("s02-build-child-failure", "build")
     S["postcondition_failed"] = _simple("s09-up-exit0-no-container", "up")
@@ -257,12 +260,12 @@ def j20(ctx: Ctx):
     ctx.eq(bad, [], "step 2: the five-plus invalid fixtures are rejected by the schema")
     r = probe.run(["build", "--format", "json", "--no-such-flag"])
     o = Outcome(probe, r)
-    ctx.check(r.exit == 2 and (o.env is None or (o.outcome in ("failed", "refused") and o.code == "invalid_request" and "target" not in o.env and "inputDigest" not in o.env)),
-              "step 3: an unparseable CLI call is exit 2 (invalid_request without target and inputDigest where an envelope is written)", (r.exit, r.out[:200]))
+    ctx.check(r.exit == 2 and (o.env is None or (o.outcome in ("failed", "refused") and o.env.get("operation") == "invalid_request" and o.code == "invalid_input" and "target" not in o.env and "inputDigest" not in o.env)),
+              "step 3: an unparseable CLI call is exit 2 (operation invalid_request, code invalid_input, no target and inputDigest where an envelope is written)", (r.exit, r.out[:200]))
     s = mcp_session(probe)
     resp, env = call(s, "stop_environment", {"requestId": "bad id with spaces", "projectRoot": "relative"})
     s.close()
-    ctx.check(env is None or (env.get("error", {}).get("code") == "invalid_request" and "target" not in env), "step 3: an unparseable MCP call", resp)
+    ctx.check(env is None or (env.get("operation") == "invalid_request" and env.get("error", {}).get("code") == "invalid_input" and "target" not in env), "step 3: an unparseable MCP call", resp)
     ctx.notes["internal_error"] = "component test TestInternalErrorMapping (no input causes it)"
 
 

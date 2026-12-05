@@ -96,7 +96,7 @@ class Engine:
         if self._count(st, f"crash:{when}:{' '.join(c['match'])}") == c.get("occurrence", 1):
             self.save(st)
             os.kill(os.getppid(), signal.SIGKILL)
-            time.sleep(0.2)
+            os._exit(137)       # T19: never save again; the harness may edit the state once aibox is dead
 
     def _out(self, text: str) -> None:
         sys.stdout.write(text)
@@ -324,6 +324,9 @@ class Engine:
                 c["createdAt"] = _now() if self.extra.get("freshCreatedAt", True) else c["createdAt"]
                 st["containers"][cid] = c
                 self._ensure_volumes(st, c)
+            for other in self.extra.get("alsoStart", []):
+                if other in st["containers"]:
+                    st["containers"][other]["status"] = "running"
             for extra_c in self.extra.get("alsoCreate", []):
                 st["containers"][extra_c["id"]] = dict(extra_c)
 
