@@ -109,7 +109,7 @@ class Engine:
                     continue
                 if f.get("vanish"):
                     st["containers"].pop(f["vanish"], None)
-                if f["exit"] == 0 or f.get("applyEffect"):
+                if f.get("applyEffect", f["exit"] == 0):
                     self._effect(st, args)
                 sys.stdout.write(f.get("stdout", ""))
                 sys.stderr.write(f.get("stderr", ""))
@@ -311,7 +311,8 @@ class Engine:
             try:
                 cid = json.loads(b["stdout"])["containerId"]
             except (ValueError, KeyError):
-                cid = next(iter(st["containers"]), None)
+                cid = (next(iter(st["containers"]), None)
+                       or next((c["id"] for c in sc["containers"]), None) or "c1" * 32)
             cid = self.extra.get("createId", cid)
             tmpl = next((c for c in sc["containers"] if c["id"] == cid), None)
             if eff == "start_container" and cid in st["containers"]:

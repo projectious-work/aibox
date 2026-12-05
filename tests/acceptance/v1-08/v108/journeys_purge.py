@@ -8,6 +8,7 @@ import re
 import shutil
 
 from . import contract as C
+from . import inputset
 from . import safety
 from .framework import Ctx, journey
 from .mcp import is_rejected
@@ -104,7 +105,7 @@ def j27(ctx: Ctx):
     sb, d = purge_sandbox(ctx, "s15-purge-home")
     argv = [sb.aibox] + sb.cmd("remove", *purge_flags(sb, d, yes=False), rid="lc27-t1")
     r = run_tty(argv, sb.env(), sb.root, inputs=[(":", C.C1[:12])], timeout=20)
-    ctx.check(sb.home_volume in r.err.decode() and Outcome(sb, r).code == "not_authorized", "step 4: the summary names the volume; the ID prefix gives not_authorized", r.err[:200])
+    ctx.check(sb.home_volume in r.err and Outcome(sb, r).code == "not_authorized", "step 4: the summary names the volume; the ID prefix gives not_authorized", r.err[:200])
     argv = [sb.aibox] + sb.cmd("remove", *purge_flags(sb, d, yes=False), rid="lc27-t2")
     r = run_tty(argv, sb.env(), sb.root, inputs=[(":", sb.home_volume)], timeout=20)
     ctx.check(Outcome(sb, r).outcome == "succeeded", "step 4: typing the volume name succeeds", Outcome(sb, r).brief())
@@ -233,7 +234,7 @@ def j28(ctx: Ctx):
         o = s.op(cmd, *flags, rid=f"{rid}-{name}"[:60])
         calls_all.extend(s.calls())
         return o, s
-    o, s = variant("stopped-start", setup=lambda st: [st["containers"][i].update(status="exited") for i in (C.C1, C.C2)], cmd="up", extra=lambda s, d: [])
+    o, s = variant("stopped-start", setup=lambda st: [st["containers"][i].update(status="exited") for i in (C.C1, C.C2)], cmd="up", extra=lambda s, d: ["--yes", "--expected-input-digest", d])
     ups = [c["argv"] for c in s.calls() if c["argv"][1:2] == ["up"]]
     ctx.check(o.outcome == "succeeded" and len(ups) == 1 and "--docker-compose-path" in ups[0] and not safety.compose_down_used(s.calls()), "stopped start: one up with --docker-compose-path, no compose call", o.brief())
     o, s = variant("primary-stop-fails", mutate=lambda sc: sc["docker"]["faults"].append({"match": ["stop", "--time", "10", C.C1], "exit": 1, "stderr": "boom"}))
@@ -288,6 +289,8 @@ def j29(ctx: Ctx):
             ctx.check(set(e["status"]["classification"]) <= got, f"{e['name']}: the golden entry is a subset of the classification", sorted(got))
         else:
             ctx.eq(sorted(set(st.data.get("declared", {}).get("classification", []))), sorted(set(e["status"]["classification"])), f"{e['name']}: classification")
+        if "inputFiles" in st.data.get("declared", {}):
+            ctx.eq(st.data["declared"]["inputFiles"], inputset.expected_input_files(sb.root, sb.config), f"{e['name']}: inputFiles in LC-332 order (D4)")
         if e["name"] == "compose-host-hook":
             ctx.check(bool(st.data.get("declared", {}).get("hostHooks")), "compose-host-hook: the hook is listed (LC-075 over the golden)", st.data.get("declared"))
         for key in ("build", "buildApproved"):

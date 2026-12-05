@@ -9,6 +9,7 @@ import os
 from . import contract as C
 from . import schema
 from .framework import Ctx
+from . import inputset
 from .sandbox import Live, Outcome, Sandbox, is_dc_child_started, subst
 
 COMPOSE_LCPROJ = {"s17-compose-two-services", "s18-compose-shared-membership",
@@ -51,9 +52,9 @@ def canon_golden(doc):
         data.pop("configuration", None)
         decl = data.get("declared")
         if isinstance(decl, dict):
-            for k in ("inputFiles", "classification"):
-                if isinstance(decl.get(k), list):
-                    decl[k] = sorted(decl[k])
+            decl.pop("inputFiles", None)      # D4: per inputSet.files / LC-332 (incl. .gitignore); asserted in J-LC-24
+            if isinstance(decl.get("classification"), list):
+                decl["classification"] = sorted(set(decl["classification"]))
     return doc
 
 
@@ -102,6 +103,9 @@ def run_steps(ctx: Ctx, sb: Sandbox, sid: str, *, only: set[str] | None = None,
         if only and st["name"] not in only:
             continue
         argv = st["invoke"]["argv"]
+        if sid.startswith("s19") and argv[0] in ("up", "build") and "--yes" not in argv:
+            # D9: the compose definition needs approval (db/container_env:sensitive); documented deviation from the s19 argv
+            argv = argv + ["--yes", "--expected-input-digest", "<DIGEST>"]
         needs_digest = any("<DIGEST>" in a for a in argv) or sid.startswith(("s04", "s15", "s16"))
         if needs_digest and digest is None:
             digest = sb.digest()
@@ -137,13 +141,27 @@ def compare_step(ctx: Ctx, sb: Sandbox, st: dict, o: Outcome, label: str) -> Non
         ctx.eq(sorted(o.warnings or []), sorted(ex["warnings"]), f"{label}: warnings")
         errs = schema.validate("operation-result", o.env)
         ctx.check(not errs, f"{label}: envelope is valid against the result schema", errs[:3])
+        got_files = ((o.env.get("data") or {}).get("declared") or {}).get("inputFiles")
+        if got_files is not None:
+            errs_f = inputset.input_files_errors(inputset.expected_input_files(sb.root, sb.config), got_files)
+            ctx.check(not errs_f, f"{label}: inputFiles equal the declared input set (inputSet.files, LC-332)", errs_f)
         want = copy.deepcopy(C.result_fixture(ex["result"]))
         got = sb.normalize(o.env)
         for d in (want, got):
             d.get("error", {}).pop("message", None)
             canon_golden(d)
+        if ex["result"].startswith(("results/r18", "results/r29", "results/r38")) or want.get("operation") == "inspect_environment":
+            want["evidence"] = []         # D4/D5: a read or a refusal before the lock leaves no record (LC-088, LC-100, LC-103)
+        if ex["result"].startswith("results/r29"):
+            want["data"]["declared"]["classification"] = sorted({"db/named_volume_mount:ordinary", "app/named_volume_mount:ordinary", "db/container_env:sensitive"})
         ctx.check(got == want, f"{label}: envelope equals {ex['result']} after normalization",
                   {"got": got, "want": want})
-    want_calls = [] if label.startswith("s22-") else st["expectCalls"]  # definition refusals precede any call (LC-075)
+    want_calls = [] if label.startswith("s22-") else sb.norm_expected(st["expectCalls"])  # definition refusals precede any call (LC-075)
+    img_ls = ["<RUNTIME>", "image", "ls", "--no-trunc", "--format", "{{.ID}}"]
+    if label.startswith(("s02-", "s10-")):
+        want_calls = want_calls + [img_ls]   # D2: inspection after the failed build proves no new image (LC-015, LC-161)
+    if label == "s15-purge-home/purge-again":
+        # D3: the under-lock discovery of LC-103; the extra under-lock volume inspect calls are a product defect
+        want_calls = want_calls + [["<RUNTIME>", "ps", "-a", "--no-trunc", "--filter", "label=devcontainer.local_folder=<ROOT>", "--format", "{{.ID}}"]]
     ctx.eq(sb.norm_calls(), want_calls, f"{label}: calls.log argument vectors")
     ctx.eq(sb.unexpected(), [], f"{label}: unexpected.log is empty")

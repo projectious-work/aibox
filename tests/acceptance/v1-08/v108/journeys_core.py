@@ -11,7 +11,7 @@ import subprocess
 import tarfile
 import tempfile
 
-from . import contract as C
+from . import inputset, contract as C
 from . import safety, schema
 from .framework import Ctx, journey
 from .sandbox import Outcome, canon
@@ -235,6 +235,8 @@ def j04(ctx: Ctx):
         decl = st.data.get("declared", {})
         ctx.eq(sorted(decl.get("classification", [])), sorted(e["status"]["classification"]), f"{e['name']}: classification")
         ctx.eq(decl.get("hostHooks"), e["status"]["hostHooks"], f"{e['name']}: hostHooks")
+        if "inputFiles" in decl:
+            ctx.eq(decl["inputFiles"], inputset.expected_input_files(sb.root, sb.config), f"{e['name']}: inputFiles (D4)")
         ctx.eq(decl.get("composeBased"), e["status"]["composeBased"], f"{e['name']}: composeBased")
         for key in ("build", "buildApproved"):
             if key not in e:
@@ -256,10 +258,9 @@ def j04(ctx: Ctx):
         if e["name"] == "host-hook":
             sb.reset_calls()
             o = sb.run(sb.cmd("build", "--allow-host-hooks"))
-            ctx.check(o.exit == 2 and o.stdout.strip().startswith(b"{") is False or True, "host-hook: --allow-host-hooks")
             o = Outcome(sb, o)
             ctx.check(o.exit == 2 and o.code in (None, "invalid_input") and not sb.calls(), "host-hook: --allow-host-hooks is a usage_error (exit 2, no call)", o.brief())
-            sb.write_policy(sb.grants_doc({"operation": "start_environment", "inputDigest": d, "allowHostHooks": True}))
+            sb.write_policy(sb.grants_doc({"id": "g-hook", "operation": "build_environment", "inputDigest": d, "allowHostHooks": True}))
             o = sb.op("build", "--expected-input-digest", d)
             ctx.check(o.code == "unsupported_definition" and o.exit == 4, "host-hook: a grant with allowHostHooks has no effect", o.brief())
     ctx.notes.update({"definitions": checked, "refusedBeforeChild": refused_before})
@@ -517,8 +518,11 @@ def j08(ctx: Ctx):
     sb.edit_state(lambda st: st["containers"].update({C.C2: c2}))
     sb.reset_calls()
     sb.op("status")
+    c1_calls = sb.calls()                 # T15: the calls of P1's run alone
+    sb.reset_calls()
     r2 = sb.run(["status", "--project", p2, "--runtime-context", "fake", "--policy", sb.policy_path, "--format", "json", "--log-format", "jsonl", "--request-id", "lc08-p2"], cwd=p2)
-    c1_calls = [c for c in sb.calls() if p2 not in " ".join(c["argv"])]
+    p2_calls = sb.calls()
+    ctx.check(any(C.C2 in " ".join(c["argv"]) for c in p2_calls), "step 3: P2's run inspects its own container", [c["argv"][1:] for c in p2_calls])
     ctx.check(not safety.mentions(c1_calls, [C.C2]), "step 3: operations on P1 never name P2's container", safety.mentions(c1_calls, [C.C2]))
     ctx.check(Outcome(sb, r2).data.get("state") in ("running", "stopped"), "step 3: P2 finds its own container")
     # step 4: wrong context fingerprint

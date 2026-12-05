@@ -146,7 +146,14 @@ def child_env_violations(calls: list[dict], runtime_dir: str, *, attach: bool = 
 
 
 def compose_down_used(calls: list[dict]) -> bool:
-    return any("compose" in x or x == "down" for a in docker_args(calls) for x in a)
+    """A Compose invocation: the subcommand `compose`, an executable named docker-compose, or `down`.
+    A filter value such as `label=com.docker.compose.project=x` is a legitimate read (T14)."""
+    for a in docker_args(calls):
+        if a[:1] in (["compose"], ["docker-compose"]) or a[:2] == ["compose", "down"]:
+            return True
+        if any(x in ("down", "docker-compose") or x.endswith("/docker-compose") for x in a):
+            return True
+    return False
 
 
 def hook_ran(root: str, marker: str = "pwn") -> bool:

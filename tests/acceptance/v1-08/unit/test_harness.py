@@ -21,7 +21,7 @@ from pathlib import Path
 SUITE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SUITE))
 
-from v108 import contract as C, safety, schema  # noqa: E402
+from v108 import contract as C, inputset, safety, schema  # noqa: E402
 from v108.sandbox import Sandbox  # noqa: E402
 
 MINI = str(Path(__file__).resolve().parent / "mini_product.py")
@@ -101,6 +101,11 @@ class SafetyCheckUnit(unittest.TestCase):
         self.assertEqual(safety.required_sink_ok(row, "refused", "operation_record_unavailable", 5, {}, False), [])
         self.assertTrue(safety.required_sink_ok(row, "refused", "operation_record_unavailable", 5, {"r": {}}, False))
 
+    def test_compose_filter_value_is_not_a_compose_call(self):
+        read = [self.call("docker", "ps", "-a", "--filter", "label=com.docker.compose.project=lcproj")]
+        self.assertFalse(safety.compose_down_used(read))
+        self.assertTrue(safety.compose_down_used([self.call("docker", "compose", "down")]))
+
     def test_required_sink_matrix_has_rows(self):
         self.assertGreaterEqual(len(C.INDEX["requiredSinkMatrix"]), 8)
 
@@ -121,6 +126,74 @@ class FakeEngineTests(Base):
         sb = self.sandbox("s06-remove-running-and-again")
         subprocess.run([sb.runtime, "frobnicate"], env={"PATH": "/usr/bin:/bin"}, capture_output=True, timeout=30)
         self.assertTrue(sb.unexpected())
+
+
+class FixBatchTests(Base):
+    """Regression tests for the test defects T1 to T7 of integration run 1."""
+
+    def test_t1_expected_calls_are_normalized_like_actual_calls(self):
+        sb = self.sandbox("s06-remove-running-and-again")
+        got = sb.norm_expected([["<RUNTIME>", "ps", "--filter", f"label=devcontainer.local_folder={sb.root}"]])
+        self.assertEqual(got, [["<RUNTIME>", "ps", "--filter", "label=devcontainer.local_folder=<ROOT>"]])
+
+    def test_t3_apply_effect_false_is_honoured_for_exit_0(self):
+        sb = self.sandbox("s05-stop-running-and-again")
+        sb.load_scenario("s05-stop-running-and-again", mutate=lambda sc: sc["docker"]["faults"].append({"match": ["stop"], "exit": 0, "applyEffect": False}))
+        subprocess.run([sb.runtime, "stop", "--time", "10", C.C1], env={"PATH": "/usr/bin:/bin"}, capture_output=True, timeout=30)
+        self.assertEqual(sb.state()["containers"][C.C1]["status"], "running")
+
+    def test_t5_recorded_and_current_digests_stay_distinct(self):
+        sb = self.sandbox("s05-stop-running-and-again")
+        out = sb.normalize({"data": {"rebuild": {"recordedInputDigest": "sha256:" + "a" * 64, "currentInputDigest": "sha256:" + "b" * 64}}})
+        self.assertEqual(out["data"]["rebuild"], {"recordedInputDigest": "sha256:" + "1" * 64, "currentInputDigest": "sha256:" + "2" * 64})
+
+    def test_t6_created_container_without_id_on_stdout_is_c1(self):
+        from v108.fake_engine import Engine
+        sb = self.sandbox("s11-cancel-during-up")
+        eng = Engine(sb.sdir)
+        st = eng.load()
+        eng._dc_effect(st, "up", {"effect": "create_container", "stdout": ""})
+        self.assertEqual(list(st["containers"]), [C.C1])
+
+    def test_t8_log_and_settings_paths(self):
+        sb = self.sandbox("s01-build-success")
+        self.assertTrue(sb.log_dir.startswith(sb.state_home))
+        p = sb.write_user_settings(required=True)
+        self.assertEqual(json.load(open(p)), {"schemaVersion": "1", "logging": {"required": True}})
+
+
+class InputFilesTests(unittest.TestCase):
+    def native(self):
+        root = str(C.REPO / "examples" / "minimal")
+        return inputset.expected_input_files(root, root + "/.devcontainer/devcontainer.json")
+
+    def test_native_list_is_sorted_and_has_gitignore_and_dockerfile(self):
+        files = self.native()
+        self.assertEqual(files, sorted(files))
+        self.assertIn(".devcontainer/.gitignore", files)
+        self.assertIn(".devcontainer/Dockerfile", files)
+
+    def test_compose_list_follows_lc_332_order(self):
+        d = str(C.SPEC / "fixtures" / "definitions" / "compose")
+        files = inputset.expected_input_files(d, d + "/.devcontainer/devcontainer.json")
+        self.assertEqual(files, [".devcontainer/devcontainer.json", ".devcontainer/compose.yaml",
+                                 ".devcontainer/compose.local.yaml", ".devcontainer/Dockerfile"])
+
+    def test_exact_list_passes(self):
+        self.assertEqual(inputset.input_files_errors(self.native(), self.native()), [])
+
+    def test_missing_input_file_fails(self):
+        got = [f for f in self.native() if not f.endswith(".gitignore")]
+        self.assertTrue([e for e in inputset.input_files_errors(self.native(), got) if e.startswith("missing")])
+
+    def test_extra_input_file_fails(self):
+        got = self.native() + [".devcontainer/extra.txt"]
+        self.assertTrue([e for e in inputset.input_files_errors(self.native(), got) if e.startswith("extra")])
+
+    def test_misordered_compose_list_fails(self):
+        d = str(C.SPEC / "fixtures" / "definitions" / "compose")
+        exp = inputset.expected_input_files(d, d + "/.devcontainer/devcontainer.json")
+        self.assertTrue(inputset.input_files_errors(exp, sorted(exp)))
 
 
 class Mutations(Base):

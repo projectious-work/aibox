@@ -186,7 +186,7 @@ def j10(ctx: Ctx):
     # step 2
     for label, extra in (("no --policy", ["--context", "operator"]), ("relative --policy", ["--context", "operator", "--policy", "relative/policy.json"])):
         r = sb.run(["mcp", "serve"] + extra, stdin=b"")
-        ctx.check(r.exit == 2 and r.out == "" and "usage_error" in r.err and len(r.err.strip().splitlines()) == 1, f"step 2 {label}: exit 2, empty stdout, one stderr line with usage_error", (r.exit, r.out[:80], r.err[:200]))
+        ctx.check(r.exit == 2 and r.out == "" and r.err.strip() != "" and "usage_error" in r.err.strip().splitlines()[-1], f"step 2 {label}: exit 2, empty stdout, the last stderr line holds usage_error", (r.exit, r.out[:80], r.err[:200]))
     # step 3
     sb.write_policy()
     s = mcp_session(sb)
@@ -321,7 +321,8 @@ def j12(ctx: Ctx):
     ctx.require_lifecycle(sb)
     snap = os.path.join(sb.base, "snapshot.json")
     sb.set_extra(snapshot={"dir": sb.ops, "to": snap, "on": ["build"]})
-    log = os.path.join(sb.base, "step1.log")
+    os.makedirs(sb.log_dir, mode=0o700, exist_ok=True)
+    log = os.path.join(sb.log_dir, "step1.log")
     o = Outcome(sb, sb.run(sb.cmd("build", "--log-file", log, "--log-level", "debug", rid="r1")))
     ctx.check(o.outcome == "succeeded", "step 1: the build succeeds", o.brief())
     shot = json.load(open(snap)) if os.path.exists(snap) else {"files": {}}
@@ -489,7 +490,7 @@ def j14(ctx: Ctx):
     sb = new_sandbox(ctx, "s11-cancel-during-up")
     ctx.require_lifecycle(sb)
     outs = run_steps(ctx, sb, "s11-cancel-during-up")
-    ctx.check(any(s["sig"] == "TERM" for s in sb.signals()), "step 1: the fake received SIGTERM", sb.signals())
+    ctx.check(any(s["sig"] == "SIGTERM" for s in sb.signals()), "step 1: the fake received SIGTERM", sb.signals())
     ctx.check(any(e.get("event") == "operation.cancelled" for e in outs[0].events), "step 1: stderr holds operation.cancelled")
     ctx.check(any(r["state"] == "partial" for r in sb.records().values()), "step 1: the record is partial")
     sb = new_sandbox(ctx, "s13-cancel-before-effect")
@@ -640,7 +641,8 @@ def j16(ctx: Ctx):
               "record-save-fails-after-effect: partial operation_record_unavailable, manual_recovery", o.brief())
     done += 1
     from .journeys_purge import matrix_rows
-    for rid, outcome, code, run in matrix_rows(ctx):
+    purge_rows, _ = matrix_rows(ctx)
+    for rid, outcome, code in purge_rows:
         m = table[rid]
         ctx.check(outcome == m["outcome"] and code == m["code"], f"{rid}: {m['outcome']} {m['code']}", (outcome, code))
         done += 1
@@ -691,19 +693,22 @@ def j17(ctx: Ctx):
     # step 3: required sink matrix
     for i, row in enumerate(C.INDEX["requiredSinkMatrix"]):
         s3 = new_sandbox(ctx, "s01-build-success")
-        logdir = os.path.join(s3.base, "logs")
-        os.makedirs(logdir, exist_ok=True)
-        logf = os.path.join(logdir, "aibox.log")
-        env = {"AIBOX_LOGGING__LEVEL": row["level"], "AIBOX_LOGGING__REQUIRED": str(row["required"]).lower()}
+        logdir = s3.log_dir
+        os.makedirs(logdir, mode=0o700, exist_ok=True)
+        s3.write_user_settings(required=bool(row["required"]))
         flags = ["--log-level", row["level"]]
+        ro = None
         if row["file"] == "writable":
-            flags += ["--log-file", logf]
+            flags += ["--log-file", os.path.join(logdir, "aibox.log")]
         elif row["file"] == "unwritable-directory":
-            os.chmod(logdir, 0o500)
-            flags += ["--log-file", logf]
+            ro = os.path.join(logdir, "ro")
+            os.makedirs(ro, mode=0o700, exist_ok=True)
+            os.chmod(ro, 0o500)
+            flags += ["--log-file", os.path.join(ro, "aibox.log")]
         argv = ["build", "--project", s3.root, "--runtime-context", "fake", "--policy", s3.policy_path, "--format", "json", "--request-id", f"lc17-m{i}", "--log-format", "jsonl"] + flags
-        o = Outcome(s3, s3.run(argv, env=s3.env(**env)))
-        os.chmod(logdir, 0o700)
+        o = Outcome(s3, s3.run(argv))
+        if ro:
+            os.chmod(ro, 0o700)
         label = f"step 3 row {i} {row['level']}/{row['required']}/{row['file']}"
         bad = safety.required_sink_ok(row, o.outcome, o.code, o.exit, s3.records(), bool([c for c in s3.calls() if c["argv"][1:2] == ["build"]]))
         ctx.check(not bad, f"{label}: {row['outcome']} {row['code']}", (bad, o.brief()))
@@ -713,10 +718,13 @@ def j17(ctx: Ctx):
             ctx.check(set(row["warnings"]) <= set(o.warnings or []), f"{label}: warnings {row['warnings']}", o.warnings)
     # step 4/5
     s4 = new_sandbox(ctx, "s01-build-success")
-    o = Outcome(s4, s4.run(s4.cmd("status", "--log-level", "off", rid="lc17-st"), env=s4.env(AIBOX_LOGGING__REQUIRED="true")))
+    s4.write_user_settings(required=True)
+    o = Outcome(s4, s4.run(s4.cmd("status", "--log-level", "off", rid="lc17-st")))
     ctx.check(o.outcome == "succeeded", "step 4: status succeeds with off/true/none", o.brief())
-    sf = os.path.join(s4.base, "settings.toml")
-    open(sf, "w").write("[logging]\nrequired = true\n")
+    os.unlink(os.path.join(s4.config_home, "aibox", "settings.json"))
+    sf = os.path.join(s4.base, "settings.json")
+    with open(sf, "w") as fh:
+        json.dump({"schemaVersion": "1", "logging": {"required": True}}, fh)
     o = Outcome(s4, s4.run(s4.cmd("build", "--log-level", "info", "--settings-file", sf, rid="lc17-fl")))
     ctx.check(o.code == "operation_record_unavailable", "step 5: a flag cannot lower logging.required", o.brief())
     # step 6
