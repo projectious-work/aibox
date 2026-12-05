@@ -106,6 +106,14 @@ class SafetyCheckUnit(unittest.TestCase):
         self.assertFalse(safety.compose_down_used(read))
         self.assertTrue(safety.compose_down_used([self.call("docker", "compose", "down")]))
 
+    def test_t25_a_read_of_c2_is_allowed_but_an_effect_on_it_fails(self):
+        read = [self.call("docker", "inspect", "--type", "container", C.C2), self.call("docker", "ps", "-a", "--filter", f"id={C.C2}")]
+        self.assertEqual(safety.named_in_effect(read, [C.C2]), [])
+        for effect in (("stop", "--time", "10", C.C2), ("rm", C.C2)):
+            self.assertTrue(safety.named_in_effect([self.call("docker", *effect)], [C.C2]), effect)
+        self.assertTrue(safety.named_in_effect([self.call("devcontainer", "exec", "--container-id", C.C2, "bash")], [C.C2]))
+        self.assertEqual(safety.named_in_effect([self.call("docker", "rm", C.C1)], [C.C2]), [])
+
     def test_required_sink_matrix_has_rows(self):
         self.assertGreaterEqual(len(C.INDEX["requiredSinkMatrix"]), 8)
 

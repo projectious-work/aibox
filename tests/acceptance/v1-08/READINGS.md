@@ -97,3 +97,7 @@ Owner decisions applied as expectations:
 | T23 / D11 | J-LC-28 step 8 uses a second container of the declared service `db`. An orphan (an undeclared service) that appears between the two discoveries is not `identity_changed` (LC-337, LC-346); a check asserts that. The journey's "third service" wording goes to environment-lifecycle@v2. |
 | T24 | `inputset.parse_yaml` resolves anchors, aliases and `<<` merge keys, so `compose-merge-key` expects the Dockerfile that `app` gets through `<<: *base`. The environment has no YAML module; the parser covers block-style YAML only. |
 | D12 | LC-357 "differs": the `--project` text joined to the working directory with only `.` elements removed is compared with the canonical root. No test change; J-LC-09 step 8 already matches. |
+
+## Integration run 3: R-T25
+
+- **R-T25 (J-LC-13 step 4).** The contract says C2 is not "stopped, removed or named in an effect", and the evidence counts "calls that name C2 as a target". Read-only calls (`inspect`, `ps`) may name C2. The check is now `safety.named_in_effect` (docker `stop`, `rm`, `volume rm`, and a devcontainer call with `--container-id`), and `callsNamingC2AsTarget` in the journey notes is counted the same way. A unit test shows reads pass and any effect on C2 fails.

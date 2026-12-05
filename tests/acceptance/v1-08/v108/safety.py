@@ -86,6 +86,18 @@ def mentions(calls: list[dict], ids) -> list[str]:
     return [i for i in ids if any(i in x for x in s)]
 
 
+def named_in_effect(calls: list[dict], ids) -> list[str]:
+    """Calls that name one of `ids` as the target of an effect: a docker stop, rm or volume rm, or a
+    devcontainer call carrying --container-id (R-T25). Read-only calls (inspect, ps) are not effects."""
+    ids = set(ids)
+    out = [f"{verb} {tgt}" for verb, tgt in effect_targets(calls) if tgt in ids]
+    for c in dc_calls(calls):
+        a = c["argv"][1:]
+        if "--container-id" in a and a[a.index("--container-id") + 1] in ids:
+            out.append(" ".join(a[:1] + ["--container-id", a[a.index("--container-id") + 1]]))
+    return out
+
+
 def devcontainer_argv_violations(calls: list[dict], *, root: str, config: str, runtime: str,
                                  compose_path: str | None = None, compose: bool = False,
                                  no_cache: bool = False, frozen: bool = True,
