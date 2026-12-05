@@ -32,6 +32,8 @@ change. Where the text is exact the tests follow it and do not appear here.
 | R25 | HS-043, 124 | The duplicate-marker cases run exactly as `cases.json` defines them: one source and one harness. A second valid target is checked only for the cases whose kind is mcp. |
 | R26 | HS-113 | The pages list stateDirs, Feature id and pin in a table row per harness. The native delete command may be anywhere on the pages, matched per harness (a fenced block where `# <id>` introduces its `rm` lines, or the row). |
 | R27 | HS-064, 065, 080 | "Every script, Feature and doc of this version" means the files V1-10 introduces. The example's `.devcontainer/Dockerfile` and `install-tools.sh` are copies of the frozen starter; a hit there is excluded only when every line holding the pattern also occurs in the template file of the same name under `templates/src`, and the exclusion is recorded as a note in the evidence. |
+| R28 | HS-003 | The Cursor section is checked with its heading: `host-only`, `host only` or `on the host` must appear, together with a statement that the container has no Cursor executable or Feature. |
+| R29 | HS-114 | "Marked unpublished in its comments": a full-line `//` comment of the example says `unpublished`, `not published` or `not yet published`. The word outside a comment does not count. |
 
 ## Not testable from the specification alone
 

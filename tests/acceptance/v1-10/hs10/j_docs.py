@@ -71,11 +71,28 @@ def anchors_of(md: str) -> set[str]:
     return out
 
 
+def cursor_problems(heading_and_body: str) -> list[str]:
+    """R28: the Cursor section (heading included) says host-only or 'on the host', and that the container has no executable."""
+    s = norm(heading_and_body).lower()
+    probs = []
+    if not re.search(r"host[- ]only|on the host", s):
+        probs.append("not host-only")
+    if not re.search(r"no (in-container|cursor cli in the container|feature|executable)|not installed in the container|has no executable", s):
+        probs.append("no statement that the container has no Cursor executable")
+    return probs
+
+
+def unpublished_comment(text: str) -> bool:
+    """R29: a full-line comment states that the Feature references are not published."""
+    comments = "\n".join(ln for ln in text.splitlines() if ln.lstrip().startswith("//")).lower()
+    return re.search(r"unpublished|not (yet )?published", comments) is not None
+
+
 def section_by_anchor(md: str, anchor: str) -> str | None:
     for h, body in sections(md).items():
         m = re.search(r"\{#([A-Za-z0-9_-]+)\}\s*$", h)
         if m and m.group(1) == anchor:
-            return body
+            return h + "\n" + body
     return None
 
 
@@ -215,9 +232,9 @@ def j_hs_08(t: T) -> None:
     if sec is None:
         t.missing("section host_only_cursor of local-agent-limits.md", "the page on Cursor", reqs="HS-003")
     else:
-        s = norm(sec).lower()
-        t.check("host-only" in s or "host only" in s, "the Cursor section says host-only", reqs="HS-003")
-        t.check(re.search(r"no (in-container|cursor cli in the container|feature)|not installed in the container|has no executable", s) is not None, "it states that no Cursor CLI exists in the container", reqs="HS-003")
+        probs = cursor_problems(sec)
+        t.check("not host-only" not in probs, "the Cursor section says host-only or on the host", reqs="HS-003")
+        t.check(len(probs) == (1 if "not host-only" in probs else 0), "it states that no Cursor executable exists in the container", reqs="HS-003")
     # example
     ex = repo / "examples" / "harnesses"
     dc = ex / ".devcontainer" / "devcontainer.json"
@@ -245,7 +262,7 @@ def j_hs_08(t: T) -> None:
         ref = repo / "examples/customized/.devcontainer/devcontainer.json"
         base_missing = missing_names(ref.read_text(), names) if ref.is_file() else set()
         t.eq(sorted(missing_names(text, names) - base_missing), [], "every option of the customization schema is shown (as the customized example shows them: as comments)", reqs="HS-114")
-        t.check("unpublished" in text.lower(), "the example marks its Feature references as unpublished", reqs="HS-114")
+        t.check(unpublished_comment(text), "a comment of the example states that its Feature references are not published", reqs="HS-114")
         me = ex / ".devcontainer" / "managed-entries.example.json"
         if not me.is_file():
             t.missing("examples/harnesses/.devcontainer/managed-entries.example.json", "managed-entries sample", reqs="HS-114")
