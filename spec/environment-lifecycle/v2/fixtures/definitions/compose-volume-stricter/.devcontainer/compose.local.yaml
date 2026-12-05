@@ -1,0 +1,3 @@
+# user-owned override; aibox never writes it
+volumes:
+  data: {}

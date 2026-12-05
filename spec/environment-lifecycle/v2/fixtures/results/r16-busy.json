@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "start_environment",
+  "requestId": "lc-s03-2",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "refused",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s03-1"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "busy",
+    "category": "internal",
+    "message": "Another operation holds the lock of this environment; inspect operation record lc-s03-1.",
+    "retryable": true,
+    "nextAction": "inspect_operation"
+  }
+}

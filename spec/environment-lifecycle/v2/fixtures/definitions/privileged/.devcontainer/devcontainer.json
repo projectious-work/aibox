@@ -1,0 +1,7 @@
+// Privileged: sensitive_request_refused.
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-fixture",
+  "image": "debian:trixie-slim",
+  "privileged": true
+}

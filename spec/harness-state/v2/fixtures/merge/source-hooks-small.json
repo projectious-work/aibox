@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "aibox.managed-entries/v1",
+  "owner": "aibox",
+  "hooks": [
+    {
+      "name": "banner",
+      "event": "SessionStart",
+      "command": "echo ready"
+    }
+  ]
+}

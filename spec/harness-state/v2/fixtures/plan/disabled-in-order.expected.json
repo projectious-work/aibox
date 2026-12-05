@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "aibox.harness-state/v1",
+  "probed": false,
+  "harnesses": [
+    {
+      "id": "claude",
+      "kind": "container",
+      "status": "launchable",
+      "feature": {
+        "id": "ai/claude",
+        "selected": true,
+        "selectedVersion": "2.1.308"
+      },
+      "launch": {
+        "enabled": null,
+        "ordered": true,
+        "requested": true,
+        "position": 1
+      },
+      "stateDirs": [
+        ".claude",
+        ".claude.json"
+      ]
+    },
+    {
+      "id": "codex",
+      "kind": "container",
+      "status": "installed_not_launched",
+      "feature": {
+        "id": "ai/codex",
+        "selected": true,
+        "selectedVersion": "0.165.0"
+      },
+      "launch": {
+        "enabled": false,
+        "ordered": true,
+        "requested": false,
+        "position": null
+      },
+      "stateDirs": [
+        ".codex"
+      ]
+    }
+  ],
+  "panes": [
+    "claude"
+  ],
+  "home": {
+    "user": "aibox",
+    "path": "/home/aibox",
+    "mount": {
+      "kind": "named_volume",
+      "readOnly": false
+    },
+    "persistent": true
+  },
+  "authority": {
+    "sensitiveRequestCount": 0,
+    "kinds": []
+  },
+  "findings": [
+    {
+      "code": "installed_not_launched",
+      "severity": "info",
+      "harness": "codex"
+    },
+    {
+      "code": "order_entry_disabled",
+      "severity": "info",
+      "harness": "codex"
+    }
+  ]
+}
