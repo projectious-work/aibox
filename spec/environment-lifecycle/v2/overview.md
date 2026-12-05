@@ -1,10 +1,11 @@
 # Environment lifecycle: overview (version 2)
 
 This file is not normative. The contract is `requirements.md`,
-`interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a
-**draft**: it is not reviewed and not frozen. Every owner decision below is
-written into the contract with the recommended option applied and marked
-**(recommended, applied)**.
+`interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is
+**frozen** (2026-12-06) for roadmap phase V1-08, after two independent review
+rounds (sage) and the integration owner's check of the round-2 fixes. Every
+owner decision below is written into the contract with the recommended option
+applied and marked **(recommended, applied)**.
 
 ## Version 2
 

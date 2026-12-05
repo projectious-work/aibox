@@ -7,8 +7,9 @@ integration runs 1 to 5 and the independent verification found in
 and 5 (decisions D1 to D14), verification round 1 (S-B1, P-B1, S-N1, S-N3,
 S-N4, P-N2, P-N3), the implementation readings of the V1-08 dev note and the
 readings of the V1-08 test track. This version supersedes v1 in full: it is a
-complete copy, not a delta, and its status is `draft` (not frozen, no
-`FREEZE.sha256` yet). Requirement and journey IDs are stable; no ID is added,
+complete copy, not a delta, and its status is `frozen` (2026-12-06, after two
+independent review rounds by sage and the integration owner's check of the
+round-2 fixes; `FREEZE.sha256` lists every file). Requirement and journey IDs are stable; no ID is added,
 retired or reused. Wire constants are unchanged (`aibox.operation-result/v1`,
 `aibox.operation-record/v1`, `aibox.lifecycle-host-evidence/v1`,
 `aibox.input-manifest/v1`); the `spec` member of host evidence names
