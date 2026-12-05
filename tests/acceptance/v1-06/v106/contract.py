@@ -14,10 +14,10 @@ from pathlib import Path
 SUITE = Path(__file__).resolve().parent.parent
 REPO = SUITE.parent.parent.parent
 SPEC = REPO / "spec" / "settings-and-logging" / "v1"
-# D11 of credential-transfer@v1, carried by credential-transfer@v2: for inspect and inspect_workspace its result
-# schema replaces that of settings-and-logging@v1. Only the schema location
-# changes; every V1-06 journey keeps its steps and expected values.
-RESULT_SCHEMA = REPO / "spec" / "credential-transfer" / "v2" / "schemas" / "operation-result.schema.json"
+# D11 of credential-transfer@v1, carried by credential-transfer@v2 and then by harness-state@v1 (D17): for
+# inspect and inspect_workspace the result schema of harness-state@v1 replaces that of settings-and-logging@v1.
+# Only the schema location changes; every V1-06 journey keeps its steps and expected values.
+RESULT_SCHEMA = REPO / "spec" / "harness-state" / "v1" / "schemas" / "operation-result.schema.json"
 
 # J-CFG-24: the frozen journey names spec/v1/examples/customized; #504 moved
 # the example to examples/customized before the tracks started (dev-notes,
