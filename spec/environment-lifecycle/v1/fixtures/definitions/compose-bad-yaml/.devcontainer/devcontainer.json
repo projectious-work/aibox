@@ -1,0 +1,8 @@
+// Compose: YAML that does not parse (refused).
+// Synthetic fixture of environment-lifecycle@v1. Never open it with a container tool.
+{
+  "name": "lc-compose-bad-yaml",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-bad-yaml"
+}

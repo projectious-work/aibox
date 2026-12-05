@@ -1,0 +1,374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/environment-lifecycle/v1/schemas/host-evidence.schema.json",
+  "title": "Evidence of a host run of environment-lifecycle@v1 (booleans, digests, counts, versions and fixed identifiers only)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "spec",
+    "commit",
+    "worktreeDirty",
+    "runId",
+    "target",
+    "confirmation",
+    "journeys",
+    "premises",
+    "safety",
+    "cleanup",
+    "scan"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.lifecycle-host-evidence/v1"
+    },
+    "spec": {
+      "const": "environment-lifecycle@v1"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "worktreeDirty": {
+      "type": "boolean"
+    },
+    "runId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "arch",
+        "engine",
+        "engineVersion",
+        "rootless",
+        "devcontainerCliVersion",
+        "devcontainerCliArchiveSha256",
+        "aiboxBinarySha256",
+        "policySha256",
+        "hostUid",
+        "containerUid"
+      ],
+      "properties": {
+        "os": {
+          "const": "linux"
+        },
+        "arch": {
+          "const": "amd64"
+        },
+        "engine": {
+          "const": "docker"
+        },
+        "engineVersion": {
+          "type": "string",
+          "pattern": "^[0-9][0-9A-Za-z.+~-]*$"
+        },
+        "rootless": {
+          "type": "boolean"
+        },
+        "devcontainerCliVersion": {
+          "const": "0.89.0"
+        },
+        "devcontainerCliArchiveSha256": {
+          "const": "49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b"
+        },
+        "aiboxBinarySha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policySha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "hostUid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "containerUid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
+    "confirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposableConfirmed",
+        "planPrinted",
+        "operatorIsHuman"
+      ],
+      "properties": {
+        "disposableConfirmed": {
+          "const": true
+        },
+        "planPrinted": {
+          "type": "boolean"
+        },
+        "operatorIsHuman": {
+          "type": "boolean"
+        }
+      }
+    },
+    "journeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "passed",
+          "checks",
+          "failures",
+          "durationSeconds",
+          "effects"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^J-LC-3[0-9]$|^J-LC-4[0-2]$"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "checks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "failures": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "effects": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "containersCreated",
+              "containersStopped",
+              "containersRemoved",
+              "imagesBuilt",
+              "volumesRetained"
+            ],
+            "properties": {
+              "containersCreated": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "containersStopped": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "containersRemoved": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "imagesBuilt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "volumesRetained": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              }
+            }
+          },
+          "observations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "premises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "held"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^P[1-7]$"
+          },
+          "held": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recorderCalls",
+        "aiboxForbiddenCalls",
+        "pruneCalls",
+        "composeCallsByAibox",
+        "volumeRmCallsByAibox",
+        "decoysCreated",
+        "decoysChanged",
+        "unlabelledResourcesTouched",
+        "forceFlagsByAibox"
+      ],
+      "properties": {
+        "recorderCalls": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z-]*( [a-z][a-z-]*)?$"
+          }
+        },
+        "aiboxForbiddenCalls": {
+          "const": 0
+        },
+        "pruneCalls": {
+          "const": 0
+        },
+        "composeCallsByAibox": {
+          "const": 0
+        },
+        "volumeRmCallsByAibox": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "decoysCreated": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "decoysChanged": {
+          "const": 0
+        },
+        "unlabelledResourcesTouched": {
+          "const": 0
+        },
+        "forceFlagsByAibox": {
+          "const": 0
+        }
+      }
+    },
+    "cleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "containersRemoved",
+        "imagesRemoved",
+        "volumesRemoved",
+        "networksRemoved",
+        "refusedByProof",
+        "leftovers",
+        "runDirectoryRemoved",
+        "inventoryRestored"
+      ],
+      "properties": {
+        "containersRemoved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "imagesRemoved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "volumesRemoved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "networksRemoved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "refusedByProof": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "leftovers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "containers",
+            "images",
+            "volumes",
+            "networks"
+          ],
+          "properties": {
+            "containers": {
+              "const": 0
+            },
+            "images": {
+              "const": 0
+            },
+            "volumes": {
+              "const": 0
+            },
+            "networks": {
+              "const": 0
+            }
+          }
+        },
+        "runDirectoryRemoved": {
+          "const": true
+        },
+        "inventoryRestored": {
+          "const": true
+        }
+      }
+    },
+    "scan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canariesGenerated",
+        "locationsScanned",
+        "matches"
+      ],
+      "properties": {
+        "canariesGenerated": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "locationsScanned": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "matches": {
+          "const": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+      cache_from:
+        - type=registry,ref=example.invalid/cache
+      network: default
+      platforms:
+        - linux/amd64
+      tags:
+        - lc/app:dev
+      args:
+        MODE: dev
+    command: sleep infinity
+volumes:
+  aibox-home-lc:
