@@ -31,7 +31,7 @@ def parse_json_doc(t: T, res: Result, what: str = "stdout", *, schema: dict | No
         t.check(False, f"{what} is a JSON object", result=res)
         return None
     errs = result_errors(doc, schema)
-    t.check(not errs, f"{what} validates against operation-result.schema.json of credential-transfer@v2",
+    t.check(not errs, f"{what} validates against operation-result.schema.json of harness-state@v1 (in force, D17)",
             result=res, actual=errs[:10])
     return doc
 
