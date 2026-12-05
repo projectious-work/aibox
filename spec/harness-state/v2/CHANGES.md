@@ -7,8 +7,7 @@ everywhere". This version supersedes v1 in full: it is a complete copy, not a
 delta. Requirement and journey IDs are stable; no ID is added, retired or
 reused. Wire-format constants (`aibox.harness-state/v1`,
 `aibox.harness-merge/v1`) are unchanged, because the formats are unchanged
-apart from what is listed here. Six defects are corrected (SD-1 to SD-4, SD-6 and SD-7). SD-5 (the fifteen `.mcp.json` fixtures hidden by `.gitignore`) was fixed after v1's freeze by #538, with the tag moved on the owner's approval. Status is `draft`: not reviewed, not frozen,
-no `FREEZE.sha256`.
+apart from what is listed here. Six defects are corrected (SD-1 to SD-4, SD-6 and SD-7). SD-5 (the fifteen `.mcp.json` fixtures hidden by `.gitignore`) was fixed after v1's freeze by #538, with the tag moved on the owner's approval. Status is `frozen` after two independent review rounds (2026-12-05); `FREEZE.sha256` lists every file.
 
 ## Changes
 

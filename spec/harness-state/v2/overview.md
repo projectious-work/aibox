@@ -2,9 +2,9 @@
 
 This file is not normative. The contract is `requirements.md`,
 `interfaces.json`, `journeys.md`, the schemas and the fixtures. This version is
-a **draft** for roadmap phase V1-10, "Preserve harnesses and private state".
+frozen for roadmap phase V1-10, "Preserve harnesses and private state".
 It applies the recommended option of every owner question (OQ-1 to OQ-12,
-below); it is not reviewed and not frozen.
+below); it was reviewed in two independent rounds (2026-12-05).
 
 ## Version 2
 

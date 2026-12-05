@@ -1,6 +1,6 @@
 slug = "harness-state"
 version = 2
-status = "draft"
+status = "frozen"
 supersedes = "harness-state@v1"
 roadmap = ["V1-10"]
 issues = []
