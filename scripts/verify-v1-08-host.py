@@ -8,7 +8,7 @@ Safety model: refuses unless confirmed; refuses root, a non-amd64 host, a non-un
 context chosen in the Docker configuration file), a run directory inside HOME and a silent engine; runs every
 external command with a timeout, in its own process group, with an allowlisted environment; routes aibox through
 a recorder shim that fails forbidden calls; removes only resources that pass a proof by full ID (a running
-container is stopped first, never force-removed); never prunes; compares the engine inventory before and after;
+container is stopped first and removed without -f; the one exception is J-LC-34 step 3, which runs `docker rm -f` on the run's own container C1 by full ID); never prunes; compares the engine inventory before and after;
 writes evidence only after a schema check and a canary scan. Every evidence field is computed from an
 observation. Python standard library only.
 
@@ -18,7 +18,7 @@ PATH=<runtime dir>:/usr/local/bin:/usr/bin:/bin (internal/lifecycle ChildEnviron
 """
 from __future__ import annotations
 
-import argparse, getpass, hashlib, json, os, queue, re, secrets, shutil, signal, subprocess, sys, tempfile, threading, time
+import argparse, hashlib, json, os, pwd, queue, re, secrets, shutil, signal, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
 SPEC_ID = "environment-lifecycle@v1"
@@ -39,6 +39,9 @@ CLI_VERSION = "0.89.0"
 CLI_ARCHIVE_SHA256 = "49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b"
 # The base image of examples/minimal (an index digest): decoys and harness containers use it, never a bare tag (H-N9).
 PINNED_IMAGE = "debian:trixie-slim@sha256:a99cfc517144bc59b1978475ec53b46ecabec7e43635402ee5b77cc54cd1b20a"
+# Official Docker Hub index digest of postgres:17 as read from registry-1.docker.io on 2026-12-06 (the tag moves; the
+# coordinator verifies it). The spec's Compose fixture has the bare tag; the harness pins it in its copy only.
+POSTGRES_17 = "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"
 NON_TERMINAL = ("validated", "authorized", "executing", "inspected")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 DOCKER_SUBCOMMAND_GROUPS = ("volume", "image", "network", "container", "context", "system", "buildx", "compose", "builder")
@@ -415,6 +418,8 @@ class Run:
             info = self.inspect("container", c)
             if info and self.proves_mine(info):
                 self.track(info["Id"])
+                if info.get("Image"):
+                    self.ledger["images"].add(info["Image"])   # built or pulled for this run; kept if present before it
                 proj = (info["Config"].get("Labels") or {}).get("com.docker.compose.project")
                 if proj:
                     self.compose_projects.add(proj)
@@ -434,7 +439,8 @@ class Run:
             f"workspace directories: {self.dir.parent}/aibox-v108-{self.id}-<name>",
             f"may create and remove containers labelled {self.label} or with devcontainer.local_folder under a workspace directory",
             f"may create and remove images tagged {self.image_prefix}* and volumes or networks that results of this run listed",
-            "stops a running container of the run before removing it; never force-removes, never prunes, name-pattern-only removal, removal of a resource that fails the proof",
+            "stops a running container of the run before removing it and never uses -f, except J-LC-34 step 3 (`docker rm -f` of the run's own container C1, by full ID, as the journey says); never prunes; no name-pattern-only removal; no removal of a resource that fails the proof",
+            "images the run built or pulled (Compose images, base images absent before the run) are counted and removed by ID; images present before the run are kept",
             "policy: principal the effective user; one context 'disposable'; operations all seven; no grants;",
             f"  executables.runtime is the recorder shim {self.dir}/bin/docker; executables.devcontainer {self.a.devcontainer}; executables.compose {self.a.compose or '(required for a run)'}",
         ])
@@ -595,7 +601,7 @@ class Run:
                 continue
             tags = info.get("RepoTags") or []
             for t in tags:
-                if t.split("/")[-1].startswith(self.image_prefix):
+                if t.split("/")[-1].startswith((self.image_prefix, self.prefix)):
                     self.d("image", "rm", t)
             if self.inspect("image", info["Id"]):
                 self.d("image", "rm", info["Id"])
@@ -749,6 +755,10 @@ class J:
         self.r.workspaces.add(str(d))
         return d
 
+    def calls(self):
+        """The recorder log of this journey only (H-N8)."""
+        return read_log(self.r.log)[self.log0:] if self.r.log.exists() else []
+
     def policy(self):
         return str(self.r.dir / "policy.json")
 
@@ -804,6 +814,13 @@ def data(env):
     return (env or {}).get("data") or {}
 
 
+def need(value, label):
+    """A missing container ID or digest fails the journey loudly; it is never replaced by a placeholder."""
+    if not value:
+        raise RuntimeError(f"missing {label}")
+    return value
+
+
 def ecode(env):
     return ((env or {}).get("error") or {}).get("code")
 
@@ -831,6 +848,19 @@ def create_decoy(j, name, labels, volumes=()):
         return cid
     j.ok(False, f"decoy {name} not created: {res.stderr[-120:]}")
     return None
+
+
+def pin_compose_fixture(w):
+    """Pin the images of the Compose fixture in the harness's copy (the spec's fixture keeps bare tags); fail if it changed."""
+    cy, df = w / ".devcontainer" / "compose.yaml", w / ".devcontainer" / "Dockerfile"
+    t = cy.read_text()
+    if "image: postgres:17\n" not in t:
+        raise RuntimeError("the compose fixture no longer holds `image: postgres:17`")
+    cy.write_text(t.replace("image: postgres:17\n", f"image: {POSTGRES_17}\n"))
+    t = df.read_text()
+    if not t.startswith("FROM debian:trixie-slim"):
+        raise RuntimeError("the compose fixture Dockerfile no longer starts with FROM debian:trixie-slim")
+    df.write_text(t.replace("FROM debian:trixie-slim", f"FROM {PINNED_IMAGE}", 1))
 
 
 def devcontainer_id(w):
@@ -959,6 +989,7 @@ def j30(j):
     j.ok(j.obs["P9"], "P9 referenced volume refused, unreferenced removed, ps lists the holder")
     # P8: a direct devcontainer up of the compose definition, labels of the primary and of every member
     wc = j.work("probe-compose", "fixtures/definitions/compose")
+    pin_compose_fixture(wc)
     cc = wc / ".devcontainer" / "devcontainer.json"
     cu = j.devcontainer(["up", "--workspace-folder", str(wc), "--config", str(cc)], wc, compose=True, timeout=1800)
     co = stdout_json(cu) or {}
@@ -1052,7 +1083,7 @@ def j32(j):
     r.ledger["volumes"].add(hv)
     j.obs["homeVolumeRetained"] = r.inspect("volume", hv) is not None
     j.ok(j.obs["homeVolumeRetained"], "the home volume is retained")
-    log = [c for c in read_log(r.log) if c["aibox"]]
+    log = [c for c in j.calls() if c["aibox"]]
     j.ok(all(c["argv"][0] in ("ps", "inspect", "info", "stop", "rm", "image", "context", "version", "volume") for c in log), "aibox runtime calls are reads, stop and rm only")
     j.ok(sum(c["argv"][0] == "stop" for c in log) == 2 and sum(c["argv"][0] == "rm" for c in log) == 1, "two stop and one rm by aibox")
     j.ok(not any(c["forbidden"] for c in log), "no forbidden argument")
@@ -1211,7 +1242,7 @@ def j35(j):
         d = j.digest(x)
         st, _ = j.op("status", x)
         c = cid_of(st)
-        e, _ = j.op("remove", x, "--resource-id", c or "x", "--expected-input-digest", d, "--yes")
+        e, _ = j.op("remove", x, "--resource-id", need(c, "c"), "--expected-input-digest", d, "--yes")
         j.ok(e and e["outcome"] in ("succeeded", "no_change") and not r.candidates(x), "remove by aibox succeeds, no container remains")
     j.ok(len(r.candidates(w)) <= 1 and len(r.candidates(w2)) <= 1 and len(r.candidates(w3)) <= 1, "never more than one candidate")
 
@@ -1236,7 +1267,7 @@ def j36(j):
     ids = r.candidates(w)
     j.ok(len(ids) == 1 and peak <= 1, "one container carries the labels at any time")
     d = j.digest(w)
-    (s, _), (u, _) = spawn(j, w, "stop", "--resource-id", ids[0] if ids else "x", "--expected-input-digest", d), spawn(j, w, "up")
+    (s, _), (u, _) = spawn(j, w, "stop", "--resource-id", need(ids[0] if ids else None, "the candidate"), "--expected-input-digest", d), spawn(j, w, "up")
     peak2 = sample_candidates(r, w, [s, u])
     es, _ = reap(s)
     eu, _ = reap(u)
@@ -1411,13 +1442,13 @@ def j38(j):
     m, _ = mcp_call(j, w1, "inspect_environment", {"resourceId": k1} if k1 else {}, [])
     c, _ = j.op("status", w2)
     compare("inspect_environment (running)", m, c, True)
-    m, err = mcp_call(j, w1, "stop_environment", {"expectedInputDigest": d1, "resourceId": k1 or "x"},
-                      [{"id": "g-stop", "operation": "stop_environment", "inputDigest": d1, "resourceId": k1 or "x"}])
-    c, _ = j.op("stop", w2, "--resource-id", k2 or "x", "--expected-input-digest", d2)
+    m, err = mcp_call(j, w1, "stop_environment", {"expectedInputDigest": d1, "resourceId": need(k1, "k1")},
+                      [{"id": "g-stop", "operation": "stop_environment", "inputDigest": d1, "resourceId": need(k1, "k1")}])
+    c, _ = j.op("stop", w2, "--resource-id", need(k2, "k2"), "--expected-input-digest", d2)
     compare("stop_environment", m, c, bool(k1 and k2 and r.state(k1) == r.state(k2) == "exited" and not err))
-    m, err = mcp_call(j, w1, "remove_environment", {"expectedInputDigest": d1, "resourceId": k1 or "x", "acknowledgeDisruption": True},
-                      [{"id": "g-rm", "operation": "remove_environment", "inputDigest": d1, "resourceId": k1 or "x"}])
-    c, _ = j.op("remove", w2, "--resource-id", k2 or "x", "--expected-input-digest", d2, "--yes")
+    m, err = mcp_call(j, w1, "remove_environment", {"expectedInputDigest": d1, "resourceId": need(k1, "k1"), "acknowledgeDisruption": True},
+                      [{"id": "g-rm", "operation": "remove_environment", "inputDigest": d1, "resourceId": need(k1, "k1")}])
+    c, _ = j.op("remove", w2, "--resource-id", need(k2, "k2"), "--expected-input-digest", d2, "--yes")
     compare("remove_environment", m, c, bool(k1 and k2 and r.state(k1) is None and r.state(k2) is None and not err))
     # step 2: no grant
     d3 = j.digest(w3)
@@ -1454,12 +1485,12 @@ def j39(j):
     j.ok(e and e["outcome"] == "succeeded" and c1, "up succeeded with canaries in the environment of aibox")
     st = op("status")
     d = (st or {}).get("inputDigest")
-    info = r.d("inspect", "--type", "container", c1 or "x").stdout
+    info = r.d("inspect", "--type", "container", need(c1, "c1")).stdout
     insp = r.inspect("container", c1) or {}
     img = insp.get("Image") or "x"
     hist = r.d("history", "--no-trunc", img).stdout + r.d("inspect", "--type", "image", img).stdout
-    op("stop", "--resource-id", c1 or "x", "--expected-input-digest", d or "x")
-    e = op("remove", "--resource-id", c1 or "x", "--expected-input-digest", d or "x", "--yes")
+    op("stop", "--resource-id", need(c1, "c1"), "--expected-input-digest", need(d, "d"))
+    e = op("remove", "--resource-id", need(c1, "c1"), "--expected-input-digest", need(d, "d"), "--yes")
     j.ok(e and e["outcome"] == "succeeded", "remove succeeded")
     streams = "".join(outs)
     records_text = "".join(p.read_text(errors="replace") for p in (r.home / "state").rglob("*") if p.is_file() and logdir not in p.parents)
@@ -1567,11 +1598,11 @@ def j41(j):
         r.ledger["volumes"].add(shared)
     cs = cid_of(es)
     ds = j.digest(ws)
-    j.op("stop", ws, "--resource-id", cs or "x", "--expected-input-digest", ds or "x")
+    j.op("stop", ws, "--resource-id", need(cs, "cs"), "--expected-input-digest", need(ds, "ds"))
     own = home_volume(ws)
-    e, _ = j.op("remove", ws, "--resource-id", cs or "x", "--expected-input-digest", ds or "x", *purge_args(ws, own))
+    e, _ = j.op("remove", ws, "--resource-id", need(cs, "cs"), "--expected-input-digest", need(ds, "ds"), *purge_args(ws, own))
     r5a = bool(e and e["outcome"] == "refused" and ecode(e) == "volume_not_proven")
-    e, _ = j.op("remove", ws, "--resource-id", cs or "x", "--expected-input-digest", ds or "x", *purge_args(ws, shared))
+    e, _ = j.op("remove", ws, "--resource-id", need(cs, "cs"), "--expected-input-digest", need(ds, "ds"), *purge_args(ws, shared))
     r5a = r5a and bool(e and e["outcome"] == "refused")
     j.ok(r5a and r.inspect("volume", shared) is not None, "hard-coded aibox-home-shared: refused, the volume is present")
     wb = j.work("purge-second")
@@ -1579,11 +1610,11 @@ def j41(j):
     eb, _ = j.op("up", wb)
     cb = cid_of(eb)
     db = j.digest(wb)
-    j.op("stop", wb, "--resource-id", cb or "x", "--expected-input-digest", db or "x")
-    e, _ = j.op("remove", wb, "--resource-id", cb or "x", "--expected-input-digest", db or "x", *purge_args(wb, vol))
+    j.op("stop", wb, "--resource-id", need(cb, "cb"), "--expected-input-digest", need(db, "db"))
+    e, _ = j.op("remove", wb, "--resource-id", need(cb, "cb"), "--expected-input-digest", need(db, "db"), *purge_args(wb, vol))
     r5b = bool(e and e["outcome"] == "refused" and ecode(e) == "volume_not_proven")
     j.ok(r5b and r.inspect("volume", vol) is not None, "a second environment mounting the first one's home volume: refused, the volume is present")
-    log = [c for c in read_log(r.log) if c["aibox"]]
+    log = [c for c in j.calls() if c["aibox"]]
     vr = [c for c in log if c["argv"][:2] == ["volume", "rm"]]
     j.ok(len(vr) == 1 and vr[0]["argv"][2:] == [f"aibox-home-{devcontainer_id(w)}"], "volume rm was called once by aibox, with the exact name")
     j.ok(all(c["argv"][1] in ("inspect", "rm") for c in log if c["argv"][0] == "volume") and not any("prune" in c["argv"] for c in log), "no volume prune; no volume subcommand besides inspect and rm")
@@ -1607,6 +1638,7 @@ def aibox_calls_since(r, n0, sub):
 
 def j42(j):
     r, w = j.r, j.work("compose", "fixtures/definitions/compose")
+    pin_compose_fixture(w)
     appr = lambda d: ["--yes", "--expected-input-digest", d]
     d = j.digest(w)
     e, _ = j.op("build", w, *appr(d))
@@ -1642,7 +1674,8 @@ def j42(j):
     j.ok(two_stops, "the recorder shows two stop calls by aibox")
     # step 4
     e, _ = j.op("up", w, *appr(d))
-    j.ok(e and e["outcome"] == "succeeded" and r.state(app) == "running" and r.state(db) == "running", "up: the same two container IDs running")
+    now = {m["Id"] for m in compose_members(r, w)}
+    j.ok(e and e["outcome"] == "succeeded" and now == set(ids0) and all(r.state(i) == "running" for i in ids0), "up: the same two container IDs running")
     # step 5
     n0 = len(read_log(r.log))
     e, _ = j.op("remove", w, "--resource-id", app, "--expected-input-digest", d, "--yes")
@@ -1656,22 +1689,33 @@ def j42(j):
     j.ok(bool(nets) and bool(vols) and all(r.inspect("network", n) for n in nets) and all(r.inspect("volume", v) for v in vols), "the network and the volumes exist and are in retainedData")
     two_rm = len(aibox_calls_since(r, n0, "rm")) == 2 and not aibox_calls_since(r, n0, "compose")
     j.ok(two_rm, "two rm and no compose call by aibox")
+    # The orphan decoy of step 2 keeps the project label; with no member left, the step-6 up would (correctly) refuse
+    # ambiguous_environment (LC-350). The frozen journey puts the two in conflict (for v2): the harness removes the decoy,
+    # by full ID with the run-ID proof, once steps 3 to 5 have checked it.
+    if orphan:
+        r.release_decoy(orphan)
     # step 6
     e, _ = j.op("up", w, *appr(d))
+    up6 = bool(e and e["outcome"] in ("succeeded", "no_change"))
+    j.ok(up6, f"step 6: up after the remove succeeds ({ecode(e)})")
     mem2 = compose_members(r, w)
     n1 = {m["Id"]: m["State"]["StartedAt"] for m in mem2}
+    j.ok(len(n1) == 2, "step 6: two members run again")
     app2 = next((m["Id"] for m in mem2 if m["Config"]["Labels"].get("com.docker.compose.service") == "app"), None)
-    e, _ = j.op("remove", w, "--resource-id", app2 or "x", "--expected-input-digest", d, "--purge-home", "--home-volume", f"aibox-home-{'3' * 52}", "--yes")
+    need(app2 and up6, "the primary container after the step-6 up")
+    e, _ = j.op("remove", w, "--resource-id", need(app2, "app2"), "--expected-input-digest", d, "--purge-home", "--home-volume", f"aibox-home-{'3' * 52}", "--yes")
     purge_ok = bool(e and e["outcome"] == "refused" and ecode(e) == "purge_not_supported" and n1 and all(r.state(i) == "running" for i in n1) and all(r.inspect("volume", v) for v in vols))
     j.ok(purge_ok, "purge_not_supported for Compose; nothing removed, the volumes exist")
     # step 7: a second copy with the same directory name under another parent
     w2 = j.work("compose", "fixtures/definitions/compose", parent="parent2")
+    pin_compose_fixture(w2)
     n2 = len(read_log(r.log))
     d2 = j.digest(w2)
     e, _ = j.op("up", w2, *appr(d2))
     after = {m["Id"]: m["State"]["StartedAt"] for m in compose_members(r, w)}
+    j.ok(bool(n1) and bool(after), "step 7: the first environment's containers exist (non-empty before and after)")
     j.ok(e and e["outcome"] == "refused" and ecode(e) == "ambiguous_environment", "the same-named copy is refused ambiguous_environment")
-    j.ok(after == n1, "the first environment's containers are unchanged (IDs and start times)")
+    j.ok(bool(n1) and after == n1, "the first environment's containers are unchanged (IDs and start times)")
     j.ok(not any(mutating(c) for c in read_log(r.log)[n2:]) and not compose_members(r, w2), "the recorder shows no mutating call for the second copy and no container was created for it")
     # step 8 and 9: refusals, no container created
     refusals = []
@@ -1687,9 +1731,9 @@ def j42(j):
             okc = bool(e and e["outcome"] == "refused" and ecode(e) in codes)
             refusals.append(okc)
             j.ok(okc and not j.r.candidates(x) and not compose_members(r, x), f"{name} {cmd} {'with --yes ' if extra else ''}is refused and creates no container")
-    j.ok(tally(read_log(r.log))["composeCallsByAibox"] == 0, "no compose call by aibox")
+    j.ok(tally(j.calls())["composeCallsByAibox"] == 0, "no compose call by aibox")
     j.obs.update(bothMembers=len(mem) == 2, stoppedExactlyTwo=stopped_ok and two_stops, removedExactlyTwo=removed_ok and two_rm, purgeNotSupported=purge_ok,
-                 sameNameRefused=after == n1, refusalsAll=bool(refusals) and all(refusals))
+                 sameNameRefused=bool(n1) and after == n1, refusalsAll=bool(refusals) and all(refusals))
 
 
 RUNNERS = {"J-LC-30": j30, "J-LC-31": j31, "J-LC-32": j32, "J-LC-33": j33, "J-LC-34": j34, "J-LC-35": j35, "J-LC-36": j36,
@@ -1745,7 +1789,7 @@ def prepare(r: Run):
         raise Refusal("the engine ID is empty")
     fp = "sha256:" + hashlib.sha256(f"docker\n{eng}\n".encode()).hexdigest()
     pol = json.loads((SPEC / "fixtures/policy/operator-policy.valid.json").read_text())
-    pol.update(principal=getpass.getuser(), allowedRoots=[str(r.dir.parent)],
+    pol.update(principal=pwd.getpwuid(os.geteuid()).pw_name, allowedRoots=[str(r.dir.parent)],
                executables={"devcontainer": str(Path(r.a.devcontainer).resolve()), "runtime": str(shim), "compose": str(Path(r.a.compose).resolve())})
     pol["runtimeContexts"] = [{"name": "disposable", "kind": "docker", "endpointFingerprint": fp}]
     (r.dir / "policy.json").write_text(json.dumps(pol, indent=2))
