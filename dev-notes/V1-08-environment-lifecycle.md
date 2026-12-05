@@ -87,3 +87,46 @@ they parse, map to `lifecycle.Request` and print the `contract.Result`.
 The `Confirmer` is set only where stdin and stderr are terminals; MCP never
 sets it. `host.seams` replaces the runner, the executable resolution and the
 record store in tests.
+
+## WP4: documentation, the offline gate and this note
+
+Files: `docs-site/content/docs/lifecycle/` (six pages with the anchors of
+`docs.sections`), `scripts/spec/check-lifecycle-docs.mjs` (J-LC-26: pages,
+anchors, `docs.mustMention`, the example commands against `docs.examples`, and
+the statements on purge, host hooks, the Compose purge and ID-bound approval),
+`scripts/verify-v1-08.sh`. The spec puts the fake `devcontainer` and runtime
+executables in the test track (`fakes`: "the fakes are not part of aibox"), so
+the product ships none. The seams for them are product behaviour: the runtime
+and Dev Container CLI executables come only from `executables` of the operator
+policy (`ResolveExecutable`), and the Compose executable from
+`executables.compose`.
+
+## Inventory and trace
+
+**J** is a black-box journey of `journeys.md`; **C** is a component test in the
+package named. Offline journeys run in the test track with fake executables;
+host journeys (J-LC-25 and above, marked host) run on the host track.
+
+| Requirements | Delivered by | Verification |
+|---|---|---|
+| LC-001 to LC-018 (operations, commands, selectors, delegation, environment) | WP1 `definition.go`, `policy.go`; WP2 `runtime.go`; WP3a `service.go`; WP3b `cmd/aibox/lifecycle.go`, `internal/mcpserver/operator.go` | J-LC-01 to J-LC-05, J-LC-19, J-LC-23. C: `internal/lifecycle`, `cmd/aibox` |
+| LC-040 to LC-049 (native stop and remove, exact identity) | WP2 `identity.go` | J-LC-06 to J-LC-08. C: `identity_test.go` |
+| LC-070 to LC-076 (input binding, classification, refused kinds, host hooks) | WP1 `definition.go`, `composeanalyze.go`; WP3a `service.go` | J-LC-04, J-LC-10. C: `definition_test.go` |
+| LC-080 to LC-088 (policy, CLI confirmation, MCP grant, approval path) | WP1 `policy.go`; WP3a `approval.go`; WP3b flags and confirmer | J-LC-09, J-LC-10, J-LC-12, J-LC-24 |
+| LC-100 to LC-109 (lock, record, replay, idempotence) | WP2 `mutation.go`, `journal.go`; WP3a `mutate.go` | J-LC-11, J-LC-13. C: `journal_test.go`, `mutation_test.go` |
+| LC-120 to LC-122, LC-164, LC-165 (reconciliation, partial failure, recovery state) | WP2 `journal.go` (`Reconcile`); WP3a `effects.go`, `ops_read.go` | J-LC-13, J-LC-16, J-LC-24 |
+| LC-130 to LC-148 (operation semantics, `status`, `operation status`, `attach`) | WP3a `ops_build_up.go`, `ops_stop_remove.go`, `ops_rebuild.go`, `ops_read.go`, `attach.go` | J-LC-14 to J-LC-23 |
+| LC-160 to LC-165, LC-180 to LC-184 (failures, cancellation, time limits) | WP3a `effects.go`, `errors.go`; WP2 `runtime.go` | J-LC-15, J-LC-16, J-LC-20 |
+| LC-190 to LC-205 (output, logging, evidence channels) | WP3a `views.go`, `events.go`; WP3b output through `contract.Result` | J-LC-17, J-LC-18 |
+| LC-206 to LC-219, LC-240 to LC-244 (exit codes, errors, MCP tools) | WP3a `errors.go`; WP3b `operator.go`, `lifeflags.go` | J-LC-19, J-LC-38 |
+| LC-260 to LC-269 (disposable environments, host harness, offline fakes) | Test and host tracks (`scripts/verify-v1-08-host.py`, `tests/acceptance/v1-08`); the product honours the seams of WP4 | J-LC-25 to J-LC-34, J-LC-40; offline J-LC-03 |
+| LC-280 to LC-283 (credentials, secrets, no authority in the container) | WP2 `runtime.go` (closed child environment, fixed argv); WP4 pages (LC-282) | J-LC-18, J-LC-26, J-LC-39 |
+| LC-300, LC-301 (documentation) | WP4 pages and `check-lifecycle-docs.mjs` | J-LC-26. Gate: the check against the built site |
+| LC-310 to LC-319 (purge of the home volume) | WP3a `purge.go`, `ops_stop_remove.go`; WP3b `--purge-home` and the typed confirmation | J-LC-27, J-LC-41 |
+| LC-330 to LC-358 (Compose environments, `attach --harness`) | WP1 `compose.go`, `composeyaml.go`, `composeanalyze.go`; WP2 `identity.go`; WP3a `ops_*.go`, `attach.go` | J-LC-28 to J-LC-30, J-LC-42 |
+
+## Logbook
+
+| Date | Entry |
+|---|---|
+| 2026-12-05 | Implementation track, WP1 to WP4 (`claude-sonnet-5-5`, Anthropic) on `feat/v1-08-impl`: definition and Compose classifier, runtime adapter and identity, write-ahead record and reconciliation, the application core, the CLI and the operator MCP context, the lifecycle documentation and `scripts/verify-v1-08.sh`. The offline gate runs in `localhost/aibox-docs-build:go1.27.0`; the acceptance tests, the host run and verification are separate tracks. Open for the integration owner: the reading R-LC-335-env-auth-name (fixture `compose`). |
