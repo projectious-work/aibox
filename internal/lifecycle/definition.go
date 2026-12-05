@@ -95,6 +95,14 @@ func LoadDefinition(root string, redact func(string) string) (*Definition, error
 	d.HasFeatures = len(asMap(native["features"])) > 0
 	d.MountSources = mountSources(native["mounts"])
 
+	for _, source := range d.MountSources {
+		if foreignHomeVolume(source, canonical) {
+			entry := credentialdelivery.MountEntry("type=volume,source=" + source + ",target=/mnt,volume-opt=disguised")
+			entry.Input = "/mounts"
+			d.Classification = append(d.Classification, Entry{CredentialEntry: entry})
+		}
+	}
+
 	composeFiles, isCompose, refusal := composeFileList(native)
 	if refusal != nil {
 		return nil, refusal

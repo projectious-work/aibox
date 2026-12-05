@@ -363,6 +363,9 @@ func (l *composeLoader) mount(doc *composeDoc, service, kind, source, target str
 	}
 	if kind == "volume" {
 		extra := ""
+		if foreignHomeVolume(source, l.canonical) {
+			extra = ",volume-opt=disguised"
+		}
 		defs := l.topLevel(doc, "volumes", source)
 		if source != "" && len(defs) == 0 {
 			return unsupported(doc.rel, service, "volumes", "a named volume has no top-level definition in the Compose files")
@@ -441,6 +444,11 @@ func disguisedVolume(definition *cnode) bool {
 		return false
 	}
 	if definition.get("driver_opts") != nil {
+		return true
+	}
+	// a volume with a name: names any volume of the engine too (reading B3 of
+	// environment-lifecycle@v2)
+	if definition.get("name") != nil {
 		return true
 	}
 	// an external volume names any volume of the engine, for example the home
@@ -611,4 +619,18 @@ func contextFiles(root, dir string) ([]string, *refusal) {
 	}
 	sort.Strings(out)
 	return out, nil
+}
+
+// foreignHomeVolume is true for a volume source of the form of a home volume
+// name (aibox-home- and 52 characters) that is not the home volume that this environment computes (reading B3 of
+// environment-lifecycle@v2): it can be the home volume of another
+// environment.
+func foreignHomeVolume(source, canonicalRoot string) bool {
+	// only a well-formed home volume name can be the volume of an environment;
+	// the v1 fixtures use aibox-home-lc, which no environment computes
+	if !homeVolumePattern.MatchString(source) {
+		return false
+	}
+	config := filepath.Join(canonicalRoot, filepath.FromSlash(ConfigRelPath))
+	return source != HomeVolumeName(canonicalRoot, config)
 }
