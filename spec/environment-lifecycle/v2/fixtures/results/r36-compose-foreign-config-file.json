@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "stop_environment",
+  "requestId": "lc-s20-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "refused",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s20-1"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "ambiguous_environment",
+    "category": "invalid_input",
+    "message": "A container of the Compose project carries a service of this environment but not the config files of this environment; nothing was stopped.",
+    "retryable": false,
+    "nextAction": "inspect_environment"
+  }
+}

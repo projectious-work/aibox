@@ -1,0 +1,7 @@
+slug = "environment-lifecycle"
+version = 2
+status = "draft"
+supersedes = "environment-lifecycle@v1"
+roadmap = ["V1-08"]
+issues = ["530"]
+decisions = []
