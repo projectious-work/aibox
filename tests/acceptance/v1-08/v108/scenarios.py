@@ -63,7 +63,8 @@ def apply_lc141(want: dict) -> dict:
     d = want.get("data")
     if isinstance(d, dict) and want.get("outcome") in ("succeeded", "no_change") and \
             want.get("operation") in ("stop_environment", "remove_environment", "rebuild_environment") and "retainedData" in d:
-        imgs = {f"image:{r['imageId']}" for r in d.get("resources", []) if isinstance(r, dict) and r.get("imageId")}
+        imgs = {f"image:{r['imageId']}" for r in d.get("resources", [])
+                if isinstance(r, dict) and r.get("imageId") and r.get("state") != "absent"}   # T28: an absent container removed nothing
         d["retainedData"] = sorted(set(d["retainedData"]) | imgs)
     return want
 
