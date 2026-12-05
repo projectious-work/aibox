@@ -105,6 +105,8 @@ type refusal struct {
 	code    string
 	outcome contract.Outcome
 	message string
+	// evidence are references such as operation-record:<id> (LC-101, LC-121).
+	evidence []string
 }
 
 func (r *refusal) Error() string { return r.code + ": " + r.message }
