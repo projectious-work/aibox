@@ -99,7 +99,7 @@ func (h host) lifecycleRequest(line commandLine, requestID, project string, conf
 	l := line.life
 	return lifecycle.Request{
 		Operation: lifecycleOperation[line.command], RequestID: requestID, Initiator: lifecycle.InitiatorCLI,
-		ProjectRoot: project, SourceProject: line.project, ConfigPath: l.config, RuntimeContext: l.runtimeContext,
+		ProjectRoot: project, SourceProject: line.project, SourceBase: h.workDir, ConfigPath: l.config, RuntimeContext: l.runtimeContext,
 		ExpectedInputDigest: l.digest, ResourceID: l.resourceID,
 		// The default is frozen (cli.flagRules.frozenLockfile).
 		FrozenLockfile: !l.noFrozen, NoCache: l.noCache, PurgeHome: l.purgeHome, HomeVolume: l.homeVolume,

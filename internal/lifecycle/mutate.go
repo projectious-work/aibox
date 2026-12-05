@@ -126,6 +126,22 @@ func (f *flow) replay() *contract.Result {
 	return f.fail(CodeBusy, contract.Refused, "The record of this request is still not terminal.")
 }
 
+// savedResult is the lookup of replay() that needs no child call.
+func (f *flow) savedResult() *contract.Result {
+	fingerprint, err := RequestFingerprint(f.normalized())
+	if err != nil {
+		return f.fail(CodeInternal, contract.Failed, "The request cannot be fingerprinted.")
+	}
+	replay, err := LookupRequest(f.s.cfg.Store, ReplayCheck{RequestID: f.req.RequestID, RequestFingerprint: fingerprint, InputDigest: f.digest})
+	if err != nil {
+		return f.fromError(err)
+	}
+	if replay.Kind == ReplaySaved {
+		return replay.Result
+	}
+	return nil
+}
+
 func (f *flow) observeResource() (string, error) {
 	c, err := f.rt.Inspect(f.ctx, f.req.ResourceID)
 	if err != nil {

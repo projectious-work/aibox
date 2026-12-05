@@ -14,9 +14,23 @@ import (
 // those of the record.
 func (f *flow) partial(code, message string) *contract.Result {
 	completed, unknown := f.m.Journal.Effects()
+	f.targetFromUp(completed)
 	res := f.fail(code, contract.Partial, message)
 	res.CompletedEffects, res.UnknownEffects = &completed, &unknown
 	return res
+}
+
+// targetFromUp names the container of a confirmed `up` as the target of a
+// result that did not reach its postcondition (LC-182, golden r13).
+func (f *flow) targetFromUp(completed []contract.Effect) {
+	if f.targetID != "" {
+		return
+	}
+	for _, e := range completed {
+		if id, ok := cutPrefix(e.Resource, "container:"); ok && e.Action == "up" && e.Status == "confirmed" && id != "unresolved" {
+			f.targetID = id
+		}
+	}
 }
 
 // failedOrPartial is the result of a failed step: failed only where the record
@@ -104,6 +118,7 @@ func (f *flow) interrupted(cause error) *contract.Result {
 			_ = j.Confirm(e.Resource, target, e.Action, f.stepFor(e.Action))
 		}
 		now, rest := j.Effects()
+		f.targetFromUp(now)
 		res := f.fail(report.Error.Code, contract.Partial, report.Error.Message)
 		res.CompletedEffects, res.UnknownEffects = &now, &rest
 		return res
