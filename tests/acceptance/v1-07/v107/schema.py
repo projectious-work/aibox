@@ -16,7 +16,7 @@ ANNOTATIONS = {"$schema", "$id", "title", "description", "$comment", "format", "
                "examples", "$defs"}
 ASSERTIONS = {"type", "properties", "additionalProperties", "required", "enum", "const",
               "pattern", "minLength", "maxLength", "items", "maxItems", "minItems", "uniqueItems",
-              "minimum", "maximum", "allOf", "if", "then", "else", "not", "$ref",
+              "minimum", "maximum", "allOf", "anyOf", "if", "then", "else", "not", "$ref",
               "dependentRequired"}
 
 
@@ -105,7 +105,7 @@ class Validator:
                 out.append(f"{path}: more than {schema['maxItems']} items")
             if "minItems" in schema and len(inst) < schema["minItems"]:
                 out.append(f"{path}: fewer than {schema['minItems']} items")
-            if schema.get("uniqueItems") and len({json.dumps(i, sort_keys=True) for i in inst}) != len(inst):
+            if schema.get("uniqueItems") and any(_equal(inst[i], inst[j]) for i in range(len(inst)) for j in range(i)):
                 out.append(f"{path}: items are not unique")
             if "items" in schema:
                 for i, item in enumerate(inst):
@@ -128,6 +128,17 @@ class Validator:
                             out.append(f"{path}: {name!r} requires {other!r}")
         for sub in schema.get("allOf", []):
             self._validate(inst, sub, path, out)
+        if "anyOf" in schema:
+            branches = []
+            for sub in schema["anyOf"]:
+                probe: list[str] = []
+                self._validate(inst, sub, path, probe)
+                if not probe:
+                    branches = None
+                    break
+                branches.append(probe)
+            if branches is not None:
+                out.append(f"{path}: matches none of anyOf")
         if "if" in schema:
             probe: list[str] = []
             self._validate(inst, schema["if"], path, probe)
