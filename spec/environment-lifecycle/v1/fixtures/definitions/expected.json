@@ -114,21 +114,13 @@
       "composeBased": false
     },
     "build": {
-      "flags": [],
-      "outcome": "refused",
-      "code": "host_hook_not_approved",
-      "exit": 3,
-      "childCalls": false
-    },
-    "buildApproved": {
       "flags": [
-        "--allow-host-hooks",
         "--expected-input-digest <D>"
       ],
-      "outcome": "succeeded",
-      "code": null,
-      "exit": 0,
-      "childCalls": true
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
     }
   },
   {
@@ -400,6 +392,155 @@
     "status": {
       "classification": [
         "not_inspected:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-workspace-bind",
+    "source": "fixtures/definitions/compose-workspace-bind",
+    "status": {
+      "classification": [
+        "app/bind_mount:ordinary",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-parent-bind",
+    "source": "fixtures/definitions/compose-parent-bind",
+    "status": {
+      "classification": [
+        "app/bind_mount:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-merge-key",
+    "source": "fixtures/definitions/compose-merge-key",
+    "status": {
+      "classification": [
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-build-keys",
+    "source": "fixtures/definitions/compose-build-keys",
+    "status": {
+      "classification": [
+        "app/build_arg:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-env-default",
+    "source": "fixtures/definitions/compose-env-default",
+    "status": {
+      "classification": [
+        "app/container_env:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-cache-to",
+    "source": "fixtures/definitions/compose-cache-to",
+    "status": {
+      "classification": [
+        "not_inspected:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-host-hook",
+    "source": "fixtures/definitions/compose-host-hook",
+    "status": {
+      "classification": [
+        "host_hook:sensitive"
       ],
       "hostHooks": [],
       "composeBased": true

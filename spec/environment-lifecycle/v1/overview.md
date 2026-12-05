@@ -36,7 +36,7 @@ through CLI and MCP.
 
 No `prune`, no image or network removal, no volume removal other than the one
 proven home volume of `--purge-home`, no `compose down` or any project-wide
-operation, no remote daemon, no Podman, no macOS, no tmux session or harness launch, no `check_environment`
+operation, no remote daemon, no Podman, no macOS, no tmux session and no harness launch in managed sessions (only the emergency `attach --harness NAME`, which runs the harness executable in the primary container), no `check_environment`
 or `read_logs`, no credential transfer changes, no in-container denial tests.
 Retained data is reported, and deleted only by `--purge-home`.
 
@@ -61,7 +61,7 @@ Retained data is reported, and deleted only by `--purge-home`.
 | D15 | Cancellation: SIGTERM to the process group, 5 s, SIGKILL; outcome `cancelled` (no effect) or `partial` (effect exists), exit 130. Time limit: `timed_out`/`partial`, exit 124. | Matches operation-core. |
 | D16 | N-b (issue 530): the operation record is separate from logging. With `logging.level` `off` the record is still written. With `logging.required` true and no opened sink, a mutating operation is refused `operation_record_unavailable` before any effect; read-only operations still run. A flag cannot lower `logging.required`. | A required sink that is not open is a failure, not silence. |
 | D17 | Approval: CLI `--yes` plus resource ID and digest for destructive operations, typed confirmation (first 12 ID characters) at a terminal; MCP only by operator-policy grants bound to requester, project, config, operation, context, digest and resource; policy loaded once at server start. | The frozen policy model; agents cannot approve themselves. |
-| D18 | Sensitive definitions (runtime socket, privileged, host namespaces, broad binds, host hooks without grant) are refused using the credential-transfer@v2 classifier. | Reuse, no second classifier. |
+| D18 | Sensitive definitions (runtime socket, privileged, host namespaces, broad binds) are refused, and sensitive entries need approval, using the credential-transfer@v2 classifier; every host-executed hook is refused (D31). | Reuse, no second classifier. |
 | D19 | Children get a closed environment (`PATH`, `HOME`, `LANG`, `DOCKER_HOST` if `unix://`, `TERM` for attach); credentials and `DOCKER_CONFIG`/`DOCKER_CONTEXT` never pass. | Credential boundary. |
 | D20 | "Disposable" for the demo means: a copy of `examples/minimal` in a run directory, resources labelled by path and recorded IDs, removed by ID after proof, on a host a human confirmed as disposable. | Safe repeatability. |
 | D21 | Host harness safety: run ID of 8 hex digits, `--confirm-disposable` required, refusals (remote `DOCKER_HOST`, non-amd64, root, run directory in HOME), cleanup of only resources it created by full ID after proof, a recorder shim, evidence with booleans, digests and counts only. | A harness must not harm a shared host. |
@@ -71,6 +71,12 @@ Retained data is reported, and deleted only by `--purge-home`.
 | D26 (OD-5) | Compose is supported: build, up and exec delegated unchanged; aibox never runs `compose`; identity is project name, service and container ID read from labels; the primary is the workspace, sidecars are members; stop and remove act on member IDs only, primary first then sidecars by service name, halting at the first failure. | The product baseline requires Compose (05 F10, 09, 08); exactness is kept by acting on IDs. |
 | D27 (OD-5) | Compose membership is exclusive only if no other workspace's primary carries the project; shared membership refuses mutation with `ambiguous_environment`; orphans of the project are listed `owned` false and never touched; networks and Compose volumes are retained and reported. | No project-wide action; no shared member is touched. |
 | D28 (OD-5) | Compose inspection is a closed allowlist of keys (`compose.inspectedKeys`, `compose.ordinaryKeys`), mapped onto the credential-transfer@v2 kinds; `include`, `extends` outside the root, unknown keys, interpolation in inspected values, unparseable YAML and URL contexts are refused `unsupported_definition`, never trusted. File order is `dockerComposeFile` order; `compose.local.yaml` is user-owned, read only if listed, never written; the input digest covers every file in order, `.env`, `env_file` files and build inputs. | Uninspectable is not ordinary. |
+| D29 (review r1 B2) | The Compose project name is derived exactly as the pinned CLI derives it (`yp`, `cg`), before the first `up`; any container of that project not proven to be this environment's refuses the operation `ambiguous_environment`; members must also match the `working_dir` and `config_files` labels. | The CLI finds an existing container by project and service labels alone and can recreate another checkout's containers. |
+| D30 (review r1 B3, B4) | The purge proof adds that the definition declares `aibox-home-${devcontainerId}` and no other record lists the volume; `--purge-home` is refused for Compose with `purge_not_supported`. Owned follow-up: exact scoped purge of Compose volumes, V1-20 (F08). | A hard-coded or shared volume name must not be deletable; a Compose volume name cannot be bound to the id labels. |
+| D31 (review r1 B5) | Every host-executed hook (`initializeCommand`) is refused `unsupported_definition`, with no approval path; `--allow-host-hooks` does not exist and `allowHostHooks` has no effect. Owned follow-up: the chapter 18 operator-controlled read-only snapshot of host-executed code, V1-09. | A hook script in the workspace can be edited by the container agent after approval. |
+| D32 (review r1 B6) | aibox always passes `--docker-compose-path <executables.compose resolved by policy>` for a Compose definition and refuses `dependency_missing` without it. | The pinned CLI otherwise falls back to `docker-compose` on `PATH`. |
+| D33 (review r1 B7, B8) | Reconciliation observes and promotes effects by stated rules (LC-353, LC-354), a retried Compose operation takes its member list from the record (LC-355), and one persistence order is stated: authorize, lock, record `validated`, `authorized`, revalidate, execute. | Recovery and record text must be testable. |
+| D34 (integration owner) | `ARG:Commands.Emergency.harness` and `CMD:Commands.Emergency` belong to V1-08: `attach --harness NAME` prints a briefing and runs the harness executable in the primary container, without tmux, Yazi or status tooling. | The v0 emergency entry is a V1-08 recovery path. |
 | D22 | Result `data` payloads are extended by a lifecycle result schema; the record schema is the frozen one with narrowed operations. | Testable, no contradiction of operation-core. |
 
 ## Owner decisions of 2026-12-05
@@ -91,7 +97,10 @@ version does not define, copy or redefine that result: its result schema covers
 only the seven lifecycle operations and `invalid_request`, and `inspect_workspace`
 stays with `credential-transfer@v2` and, after V1-10, `harness-state@v1`. The
 two chains are disjoint by operation, so both can be served by one MCP registry
-because result schemas select by `operation`. The classifier of
+because result schemas select by `operation`. The per-operation result schema in force
+for the seven lifecycle operations is the lifecycle one; the copy that harness-state@v1
+inherits from credential-transfer@v2 for them is superseded here, and its decision list
+should say so. The classifier of
 `credential-transfer@v2` is shared by reference and not extended here.
 
 ## Owner questions (original, answered above)
@@ -112,14 +121,14 @@ Each item: question, options, recommendation, what changes per option.
    Per option: B changes LC-142 and J-LC-07 step 3; C requires a stored label history.
 4. **Retention of the home volume on remove (answered: option B).**
    Options: (A) always retain, report; (B) retain unless `--purge-home`; (C) remove with confirmation.
-   Recommendation **A (applied)**: purge belongs to V1-20.
+   Recommendation A was not taken: the owner chose B on 2026-12-05 (see above).
    Per option: B adds a flag, a requirement and a journey; C adds volume removal to the native effects and to the gap proof.
 5. **Input digest scope.**
    Options: (A) declared files with bounds (applied); (B) config file only; (C) also resolved remote features.
    Recommendation **A**: B misses a Dockerfile change, C needs network.
    Per option: B shrinks `inputSet` and J-LC-04; C adds network access to approval.
 6. **Compose-based definitions (answered: supported, OD-5).**
-   Options: (A) refuse `unsupported_definition` (applied); (B) delegate with the CLI and no identity proof; (C) support with per-service identity.
+   Options: (A) refuse `unsupported_definition`; (B) delegate with the CLI and no identity proof; (C) support with per-service identity. Not taken: the owner chose support on 2026-12-05 (see above).
    Recommendation **A**: exact identity of multiple containers is unproven.
    Per option: B weakens LC-040; C needs a new identity model and a version 2.
 7. **Host evidence retention and scope.**
@@ -155,6 +164,14 @@ Written with the recommendation applied and marked.
 14. **Compose project shared by two workspaces.**
    Options: (A) refuse mutation (recommended, applied); (B) act only on this workspace's primary.
    Recommendation A: a sidecar belongs to the project. Per option: B changes LC-338 and the membership rule.
+
+## Review round 1
+
+Findings B1 to B12 of the independent review (`v108-spec-r1.md`) and its
+non-blocking notes are applied: LC-006, LC-312, LC-334, LC-336 to LC-338,
+LC-345, LC-349, LC-075, LC-103, LC-120, LC-241, and the new LC-350 to LC-358.
+Two runtime contexts and failed hooks are exercised offline only; the host
+journeys use the single disposable Docker host by owner decision.
 
 ## Open questions
 

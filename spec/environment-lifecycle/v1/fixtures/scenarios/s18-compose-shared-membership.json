@@ -19,6 +19,8 @@
         "com.docker.compose.project": "lcproj",
         "com.docker.compose.service": "app",
         "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project.working_dir": "<ROOT>/.devcontainer",
+        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml",
         "devcontainer.local_folder": "<ROOT>",
         "devcontainer.config_file": "<CONFIG>"
       },
@@ -43,7 +45,9 @@
       "labels": {
         "com.docker.compose.project": "lcproj",
         "com.docker.compose.service": "db",
-        "com.docker.compose.oneoff": "False"
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project.working_dir": "<ROOT>/.devcontainer",
+        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml"
       },
       "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
       "mounts": [
@@ -67,6 +71,8 @@
         "com.docker.compose.project": "lcproj",
         "com.docker.compose.service": "app2",
         "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project.working_dir": "<ROOT>/.devcontainer",
+        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml",
         "devcontainer.local_folder": "/other/project",
         "devcontainer.config_file": "/other/project/.devcontainer/devcontainer.json"
       },

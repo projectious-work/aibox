@@ -19,6 +19,8 @@
         "com.docker.compose.project": "lcproj",
         "com.docker.compose.service": "app",
         "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project.working_dir": "<ROOT>/.devcontainer",
+        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml",
         "devcontainer.local_folder": "<ROOT>",
         "devcontainer.config_file": "<CONFIG>"
       },
@@ -43,7 +45,9 @@
       "labels": {
         "com.docker.compose.project": "lcproj",
         "com.docker.compose.service": "db",
-        "com.docker.compose.oneoff": "False"
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project.working_dir": "<ROOT>/.devcontainer",
+        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml"
       },
       "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
       "mounts": [
@@ -66,7 +70,9 @@
       "labels": {
         "com.docker.compose.project": "lcproj",
         "com.docker.compose.service": "old",
-        "com.docker.compose.oneoff": "False"
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project.working_dir": "<ROOT>/.devcontainer",
+        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml"
       },
       "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
       "mounts": [
@@ -89,7 +95,9 @@
       "labels": {
         "com.docker.compose.project": "other",
         "com.docker.compose.service": "db",
-        "com.docker.compose.oneoff": "False"
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project.working_dir": "<ROOT>/.devcontainer",
+        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml"
       },
       "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
       "mounts": [
@@ -581,10 +589,12 @@
       }
     },
     {
-      "name": "aibox-home-0a1b2c3d",
+      "name": "lcproj_aibox-home-lc",
       "driver": "local",
       "options": {},
-      "labels": {}
+      "labels": {
+        "com.docker.compose.project": "lcproj"
+      }
     }
   ],
   "variants": [
@@ -615,6 +625,17 @@
         "errorCode": "child_failed",
         "exit": 5,
         "note": "C1 stop, C2 stop and C1 remove completed, C2 present"
+      }
+    },
+    {
+      "name": "purge-refused",
+      "change": "remove --purge-home --home-volume aibox-home-0a1b2c3d --yes",
+      "expect": {
+        "outcome": "refused",
+        "errorCode": "purge_not_supported",
+        "exit": 4,
+        "result": "results/r35-compose-purge-refused.json",
+        "note": "no call after the probes"
       }
     },
     {

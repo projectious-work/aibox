@@ -131,7 +131,6 @@
             "child_failed",
             "dependency_incompatible",
             "dependency_missing",
-            "host_hook_not_approved",
             "identity_changed",
             "input_changed",
             "internal_error",
@@ -142,6 +141,7 @@
             "operation_record_unavailable",
             "operation_timeout",
             "postcondition_failed",
+            "purge_not_supported",
             "recovery_required",
             "remote_runtime_unsupported",
             "request_id_reused",
@@ -615,47 +615,6 @@
           "error": {
             "properties": {
               "code": {
-                "const": "host_hook_not_approved"
-              }
-            },
-            "required": [
-              "code"
-            ]
-          }
-        },
-        "required": [
-          "error"
-        ]
-      },
-      "then": {
-        "properties": {
-          "outcome": {
-            "enum": [
-              "refused"
-            ]
-          },
-          "error": {
-            "properties": {
-              "category": {
-                "const": "denied"
-              },
-              "retryable": {
-                "const": false
-              },
-              "nextAction": {
-                "const": "request_authorization"
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "error": {
-            "properties": {
-              "code": {
                 "const": "identity_changed"
               }
             },
@@ -1052,6 +1011,47 @@
               },
               "nextAction": {
                 "const": "inspect_operation"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "purge_not_supported"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "refused"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "incompatible"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "read_guide"
               }
             }
           }

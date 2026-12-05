@@ -64,7 +64,7 @@
     "retainedData": [
       "image:sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
       "network:lcproj_default",
-      "volume:aibox-home-0a1b2c3d",
+      "volume:lcproj_aibox-home-lc",
       "volume:lcproj_dbdata"
     ],
     "previousState": "running",

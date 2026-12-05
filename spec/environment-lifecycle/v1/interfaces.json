@@ -10,10 +10,10 @@
       "credential-transfer@v2"
     ],
     "relation": {
-      "operation-core@v1": "This version supplies the lifecycle operations whose request and policy shapes operation-core@v1 froze (OPC-030, OPC-040), uses its record store, lock, process runner, executable resolver and input manifest, and for the seven operations of `operations` its result schema is replaced by schemas/operation-result.schema.json (same envelope, narrower operation, closed codes, closed payloads). OPC-085 and OPC-125 are superseded for the operator context only. Two statements are superseded for the lifecycle operations only, by schemas of this version (LC-318): the closed `remove_environment` request gains the optional members purgeHome and homeVolume, and the closed grant gains allowPurgeHome and homeVolume; every other member and rule is unchanged.",
+      "operation-core@v1": "This version supplies the lifecycle operations whose request and policy shapes operation-core@v1 froze (OPC-030, OPC-040), uses its record store, lock, process runner, executable resolver and input manifest, and for the seven operations of `operations` its result schema is replaced by schemas/operation-result.schema.json (same envelope, narrower operation, closed codes, closed payloads). OPC-085 and OPC-125 are superseded for the operator context only. Two statements are superseded for the lifecycle operations only, by schemas of this version (LC-318): the closed `remove_environment` request gains the optional members purgeHome and homeVolume, and the closed grant gains allowPurgeHome and homeVolume; every other member and rule is unchanged. The lifecycle operator-policy schema is the operator-policy schema in force under the unchanged schemaVersion aibox.operator-policy/v1, and V1-09 shall start from it, because one policy file needs one validator.",
       "settings-and-logging@v1": "Settings keys, layers, log schema, redaction and exit codes of settings failures are used unchanged. This version adds commands, events and the N-b decision (LC-205); it adds no settings key.",
       "native-starters@v1": "The pinned Dev Container CLI version, the starters and the examples are used unchanged.",
-      "credential-transfer@v2": "The classifier of inspection.credentialDelivery is used unchanged for approval (LC-073 to LC-076). Lifecycle delivers no credential (LC-280). For Compose the same kinds are applied to the services of the Compose files by the mapping of `compose.classification`; `inspect_workspace` and its result are not redefined here, and a sibling spec (harness-state@v1) may extend that result further."
+      "credential-transfer@v2": "The classifier of inspection.credentialDelivery is used unchanged for approval (LC-073 to LC-076). Lifecycle delivers no credential (LC-280). For Compose the same kinds are applied to the services of the Compose files by the mapping of `compose.classification`; `inspect_workspace` and its result are not redefined here, and a sibling spec (harness-state@v1) may extend that result further. The classifier reports `host_hook` for initializeCommand; this version refuses every such entry (LC-075)."
     }
   },
   "operations": [
@@ -161,7 +161,6 @@
           "--frozen-lockfile",
           "--no-frozen-lockfile",
           "--no-cache",
-          "--allow-host-hooks",
           "--yes"
         ]
       },
@@ -172,7 +171,6 @@
           "--expected-input-digest DIGEST",
           "--frozen-lockfile",
           "--no-frozen-lockfile",
-          "--allow-host-hooks",
           "--yes"
         ]
       },
@@ -204,7 +202,6 @@
           "--frozen-lockfile",
           "--no-frozen-lockfile",
           "--no-cache",
-          "--allow-host-hooks",
           "--yes"
         ]
       },
@@ -226,7 +223,8 @@
         "name": "attach",
         "operation": null,
         "flags": [
-          "--resource-id ID"
+          "--resource-id ID",
+          "--harness NAME"
         ],
         "rejects": [
           "--format json",
@@ -237,7 +235,6 @@
     "flagRules": {
       "frozenLockfile": "--frozen-lockfile and --no-frozen-lockfile are a pair; the default is frozen (true); both together are a usage_error",
       "yes": "--yes is the acknowledgement of LC-082 and requires --resource-id and --expected-input-digest on remove and rebuild, and --expected-input-digest on build and up; without them the command fails with the rejection reason usage_error before the operation starts",
-      "allowHostHooks": "requires --expected-input-digest",
       "mapping": "--no-cache is noCache; --yes with the confirmation is acknowledgeDisruption true; --frozen-lockfile is frozenLockfile; --resource-id is resourceId; --expected-input-digest is expectedInputDigest; --runtime-context is runtimeContext; --config is configPath; --project is projectRoot after canonicalization",
       "usageErrors": "settings-and-logging@v1 CFG-056 applies: an unknown flag, a repeated non-repeatable flag, a flag not listed for the command and any positional argument other than the one listed are usage_error (exit 2)"
     },
@@ -539,7 +536,8 @@
         "--expect-existing-container",
         "--include-configuration",
         "--include-merged-configuration"
-      ]
+      ],
+      "composeArgv": "For a Compose definition `--docker-compose-path <compose>` is appended after `--docker-path <runtime>` of build, up and exec (LC-352); <compose> is policy.executables.compose resolved by ResolveExecutable"
     },
     "runtime": {
       "kind": "docker",
@@ -724,10 +722,15 @@
         "volume"
       ],
       "unknownBehaviour": "`devcontainer <name>` prints the command list and `Unknown argument: <name>` and exits 1",
-      "removeExistingContainer": "`up --remove-existing-container` is documented as \"Removes the dev container if it already exists\"; it selects by Dev Container id labels, not by container ID, and only on the path that then creates and starts a container; it has no stop-only or remove-only form",
+      "removeExistingContainer": "`up --remove-existing-container` is documented as \"Removes the dev container if it already exists\"; it selects by Dev Container id labels (for Compose, by the project and service labels, removing with rm -f), not by container ID, and only on the path that then creates and starts a container; it has no stop-only or remove-only form",
       "probe": "J-LC-01 extracts the archive, checks its SHA-256, runs the CLI and compares the list; a change of any of these values is a change of the pin and needs a new version of this specification",
       "volume": "The ten commands have no command that lists or removes a volume or a network; `devcontainer volume` exits 1 as unknown; the only native volume effect of this version is `volume rm NAME` under LC-310 to LC-319",
       "compose": "The CLI has no command that stops or removes a Compose member or a Compose project; `up --remove-existing-container` selects by id labels, not by member ID"
+    },
+    "compose": {
+      "executable": "policy.executables.compose, resolved as the other executables (OPC-080 to OPC-083); required for a Compose definition, else dependency_missing",
+      "reason": "The pinned CLI runs `<runtime> compose version --short` and, where it fails, `<docker-compose-path> version --short` with the default `docker-compose` looked up on PATH (function `lg`); passing the path removes the PATH lookup",
+      "recorderCheck": "every devcontainer call for a Compose definition holds --docker-compose-path <resolved>; a decoy docker-compose never runs; `<runtime> compose version --short` made by the CLI is not a call of aibox"
     }
   },
   "identity": {
@@ -791,16 +794,18 @@
         "host_namespace",
         "broad_bind_mount"
       ],
-      "hostHook": [
-        "host_hook"
-      ],
+      "hostHook": [],
       "needsApproval": "every other entry of class sensitive except not_inspected",
       "warnOnly": [
         "not_inspected"
       ]
     },
     "note": "The digest detects changes of the declared file set only; build context content beyond it, referenced remote content and script dependencies are not covered (operation-core OPC-096).",
-    "compose": "Where the definition has dockerComposeFile the input set is extended as `compose.inputSet` says"
+    "compose": "Where the definition has dockerComposeFile the input set is extended as `compose.inputSet` says",
+    "hostHooksRefused": {
+      "rule": "every entry of kind host_hook (initializeCommand) is refused unsupported_definition naming the member, with no approval path (LC-075)",
+      "followUp": "The chapter 18 operator-controlled read-only snapshot of host-executed code is a follow-up owned by V1-09 (operator policy expansion); until then no host hook runs"
+    }
   },
   "policy": {
     "schema": "operation-core@v1 schemas/operator-policy.schema.json",
@@ -832,8 +837,7 @@
       "confirmation": [
         "remove",
         "rebuild",
-        "build and up where inputSet.approvalKinds.needsApproval holds",
-        "any command with an entry of host_hook (additionally --allow-host-hooks)"
+        "build and up where inputSet.approvalKinds.needsApproval holds"
       ],
       "confirmationForms": [
         "--yes with --resource-id (remove, rebuild) and --expected-input-digest",
@@ -872,7 +876,7 @@
         "resourceId (where the request has one)",
         "expiresAt in the future"
       ],
-      "extra": "allowHostHooks true for a definition with host_hook",
+      "extra": "none: allowHostHooks has no effect in this version; allowPurgeHome only with purgeHome (approval.purgeHome)",
       "path": "policy_grant",
       "noGrantTool": true,
       "expiredOnly": "approval_expired where every member matches except expiresAt"
@@ -882,10 +886,11 @@
       "validate",
       "establish principal",
       "resolve selectors",
-      "authorize",
+      "authorize (CLI invocation or confirmation, or MCP grant; a refusal here leaves no record)",
       "acquire lock",
-      "revalidate digest and identity",
-      "persist record",
+      "persist record validated",
+      "save authorized",
+      "revalidate digest and identity (a refusal here saves the record refused)",
       "execute"
     ],
     "neverApproval": [
@@ -980,7 +985,7 @@
         "validated",
         "authorized",
         "revalidated",
-        "[executing: stop unknown]",
+        "[executing: stop unknown, once per running member (Compose: primary first, then sidecars by service name)]",
         "stop_confirmed",
         "inspected",
         "terminal"
@@ -1004,9 +1009,9 @@
         "revalidated",
         "[executing: build unknown]",
         "preflight_confirmed",
-        "[executing: stop unknown, only where running]",
+        "[executing: stop unknown, once per running member]",
         "stop_confirmed",
-        "[executing: remove unknown]",
+        "[executing: remove unknown, once per member]",
         "remove_confirmed",
         "[executing: up unknown]",
         "up_confirmed",
@@ -1016,13 +1021,22 @@
     },
     "earlyTerminal": {
       "no_change": "authorized -> no_change, after revalidated, with no executing state",
-      "refused": "validated or authorized -> refused (input_changed, identity_changed, unsupported_state, ambiguous_environment, sensitive_request_refused, recovery_required)",
+      "refused": "validated or authorized -> refused, after the revalidation step or by a later check under the lock (input_changed, identity_changed, unsupported_state, ambiguous_environment, sensitive_request_refused, unsupported_definition, recovery_required, volume_not_proven, purge_not_supported); a refusal before the lock leaves no record",
       "failed": "authorized -> failed"
     },
     "resultEmbedded": "every terminal record embeds the envelope as `result`, with requestId equal to operationId (OPC-057)",
     "reconcile": {
       "trigger": "a non-terminal record of the same environment while the environment lock is held",
-      "action": "read-only inspection of each unknown effect; Save to partial (from executing or inspected) or failed (from validated or authorized); lastConfirmedStep reconciled; embed a result",
+      "observe": {
+        "stop": "inspect the container by ID",
+        "remove": "ps -a --no-trunc --filter id=<ID>",
+        "purge": "volume inspect NAME",
+        "up (container:unresolved)": "discover the candidates by the labels of identity (and compose.identity) and inspect each by ID; exactly one candidate matches, else recovery_required",
+        "build (image:unresolved)": "not observable; the entry stays unknown and does not block"
+      },
+      "promote": "an unknown effect moves to completedEffects with status confirmed when its postcondition is observed: stop (stopped or absent), remove (absent), purge (volume absent), up (one candidate whose Created is not earlier than the record createdAt, which replaces container:unresolved by container:<ID> and, for start and rebuild, is the container whose creation input is the record inputDigest); an effect observed not to have happened is removed from unknownEffects and not listed as completed",
+      "save": "Save to partial (from executing or inspected) or failed (from validated or authorized); lastConfirmedStep reconciled; embed a result",
+      "composeMembers": "a retried Compose operation with the primary gone takes the member IDs from the latest record that lists members, acts only on listed IDs that exist and still carry the recorded labels, and never rediscovers by project or service name",
       "unresolvable": "recovery_required"
     },
     "stale": "a non-terminal record while the environment lock is free; never decided by a process ID",
@@ -1161,15 +1175,6 @@
         "nextAction": "inspect_environment",
         "exit": 3
       },
-      "host_hook_not_approved": {
-        "category": "denied",
-        "outcomes": [
-          "refused"
-        ],
-        "retryable": false,
-        "nextAction": "request_authorization",
-        "exit": 3
-      },
       "sensitive_request_refused": {
         "category": "denied",
         "outcomes": [
@@ -1187,6 +1192,15 @@
         "retryable": false,
         "nextAction": "inspect_environment",
         "exit": 3
+      },
+      "purge_not_supported": {
+        "category": "incompatible",
+        "outcomes": [
+          "refused"
+        ],
+        "retryable": false,
+        "nextAction": "read_guide",
+        "exit": 4
       },
       "dependency_missing": {
         "category": "missing_dependency",
@@ -1576,7 +1590,25 @@
     "attach": {
       "terminal": "stdout and stdin are the terminal session; --format json and yaml are rejected with the reason usage_error",
       "diagnostic": "^aibox: [a-z_]+: .+$ as the last line of stderr for a failure before the child starts",
-      "exit": "the child exit status once started; the codes of errors before"
+      "exit": "the child exit status once started; the codes of errors before",
+      "harnesses": {
+        "claude": "claude",
+        "openai": "codex",
+        "gemini": "gemini",
+        "continue": "cn",
+        "copilot": "copilot"
+      },
+      "briefing": {
+        "shownOn": "standard error, before the child starts",
+        "members": [
+          "container ID",
+          "container state",
+          "canonical root",
+          "native recovery commands: docker ps, docker logs <ID>, devcontainer exec"
+        ],
+        "harnessArgv": "the exec argv of delegation.devcontainer.argv.exec with the harness executable in place of bash",
+        "refused": "a NAME outside harnesses is invalid_input before any child starts"
+      }
     },
     "humanContains": [
       "operation",
@@ -1758,7 +1790,8 @@
       "sharedVolumeContainer": "J-LC-41: a container created by docker run that mounts the home volume of the environment"
     },
     "evidenceSchema": "schemas/host-evidence.schema.json",
-    "evidencePath": "evidence/v1/V1-08-<commit>/host-evidence.json"
+    "evidencePath": "evidence/v1/V1-08-<commit>/host-evidence.json",
+    "offlineOnly": "Two runtime contexts and failed hooks are exercised offline only (J-LC-08, J-LC-16, J-LC-22); the host journeys use the single disposable Docker host (owner decision)"
   },
   "premises": [
     {
@@ -1798,13 +1831,13 @@
     },
     {
       "id": "P8",
-      "text": "devcontainer up on a Compose definition labels the primary container devcontainer.local_folder=<root> and devcontainer.config_file=<config>, and Compose labels every member com.docker.compose.project and com.docker.compose.service (J-LC-30, J-LC-42). If it does not, LC-336 needs a version 2.",
-      "effect": "LC-349: Compose mutations refused if false"
+      "text": "devcontainer up on a Compose definition labels the primary container devcontainer.local_folder=<root> and devcontainer.config_file=<config>, and Compose labels every member com.docker.compose.project, com.docker.compose.service, com.docker.compose.project.working_dir and com.docker.compose.project.config_files, under the project name derived as the pinned CLI does (J-LC-30, J-LC-42). Pinned CLI behaviour; observed as a condition by LC-349.",
+      "effect": "LC-349: a primary without the labels is refused"
     },
     {
       "id": "P9",
-      "text": "docker ps --filter volume=<name> lists the containers (running or not) that mount a volume, and docker volume rm of an unreferenced local volume exits 0 and of a referenced one exits non-zero (J-LC-30).",
-      "effect": "blocks J-LC-41 and LC-312 (e) if false; purge refused"
+      "text": "Docker engine fact: docker ps --filter volume=<name> lists every container, running or not, that mounts the volume, and docker volume rm of a referenced volume exits non-zero (J-LC-30). The positive control of LC-356 makes a silently empty listing unusable.",
+      "effect": "LC-356: a listing that omits the primary refuses the purge"
     }
   ],
   "parity": [
@@ -1932,18 +1965,21 @@
     },
     {
       "row": "CMD:Commands.Emergency",
-      "disposition": "attach recovery path, bypassing tmux/Yazi/status",
+      "disposition": "attach --harness NAME: the emergency entry, bypassing tmux, Yazi and status tooling",
       "owner": "attach",
       "requirements": [
         "LC-147",
-        "LC-148"
+        "LC-148",
+        "LC-358"
       ]
     },
     {
       "row": "ARG:Commands.Emergency.harness",
-      "disposition": "attach recovery path",
-      "owner": "V1-10 (harness launch)",
-      "requirements": []
+      "disposition": "attach --harness NAME",
+      "owner": "V1-08 (attach --harness)",
+      "requirements": [
+        "LC-358"
+      ]
     }
   ],
   "docs": {
@@ -2098,6 +2134,7 @@
       "order": [
         "the dockerComposeFile entries in the order given, resolved against the directory of the configuration file",
         "extends.file files of inspected services, in order of first use",
+        "`.env` of the canonical root, where it exists (the file in which the pinned CLI reads COMPOSE_PROJECT_NAME)",
         "`.env` of the directory of the first Compose file, where it exists",
         "env_file files of inspected services in service-name then listed order",
         "for every service with build, the Dockerfile and the context files of delegation inputSet (not recursive), resolved against the declaring Compose file"
@@ -2143,7 +2180,10 @@
         "args",
         "secrets",
         "ssh",
-        "additional_contexts"
+        "additional_contexts",
+        "network",
+        "privileged",
+        "entitlements"
       ],
       "top": [
         "services",
@@ -2205,7 +2245,10 @@
       "pre_stop",
       "develop",
       "group_add",
-      "mac_address"
+      "mac_address",
+      "cap_drop",
+      "links",
+      "external_links"
     ],
     "uninspectable": {
       "refusedWith": "unsupported_definition; the message names the file, the service and the key, never a value",
@@ -2215,8 +2258,10 @@
         "a service key in neither inspectedKeys nor ordinaryKeys",
         "a YAML document that does not parse, uses a non-core tag, exceeds the limits or the alias depth",
         "build.context that is not a path inside the root (a URL, a git reference)",
-        "a value with ${ under volumes, devices, environment, env_file, network_mode, pid, ipc, uts, userns_mode, cap_add, security_opt, privileged or extends",
-        "a profiles entry that leaves the primary service inactive"
+        "a profiles entry that leaves the primary service inactive",
+        "a value with ${ under volumes, devices, env_file, network_mode, pid, ipc, uts, userns_mode, cap_add, security_opt, privileged or extends (an environment value with ${ is classified container_env sensitive instead)",
+        "build.cache_to or any build key outside buildKeys",
+        "a host-executed hook (refused, see inputSet.hostHooksRefused)"
       ]
     },
     "classification": {
@@ -2265,9 +2310,35 @@
           "key": "any other key of inspectedKeys that does not map",
           "kind": "not_inspected",
           "class": "sensitive, warn only"
+        },
+        {
+          "key": "environment value that holds ${",
+          "kind": "container_env",
+          "class": "sensitive (needs approval); the value is never output"
         }
       ],
-      "refusal": "as inputSet.approvalKinds: runtime_socket_mount, privileged, host_namespace and broad_bind_mount of any service are refused even with --yes; every other sensitive entry needs confirmation or grant"
+      "refusal": "as inputSet.approvalKinds: runtime_socket_mount, privileged, host_namespace and broad_bind_mount of any service are refused even with --yes; every other sensitive entry needs confirmation or grant",
+      "relativeBind": {
+        "rule": "a bind source (short or long syntax) that is a relative path is resolved against the directory of the Compose file that declares it and normalized lexically (`.` and `..` segments, no symlink resolution; a symlink that leaves the root is refused by LC-072); a source that equals the root or lies inside it is rewritten to ${localWorkspaceFolder} or ${localWorkspaceFolder}/<subpath> and classified by rule 6 of credential-transfer@v2 (so `..:/workspaces/x` from <root>/.devcontainer is bind_mount ordinary); a source outside the root is classified by rules 3, 4, 5 and 7 of credential-transfer@v2 on the absolute path (so `../..:/p` is bind_mount sensitive)",
+        "examples": [
+          {
+            "declaredIn": "<root>/.devcontainer/compose.yaml",
+            "source": "..",
+            "result": "bind_mount:ordinary"
+          },
+          {
+            "declaredIn": "<root>/.devcontainer/compose.yaml",
+            "source": "../..",
+            "result": "bind_mount:sensitive"
+          },
+          {
+            "declaredIn": "<root>/.devcontainer/compose.yaml",
+            "source": ".",
+            "result": "bind_mount:ordinary (the .devcontainer directory, inside the root)"
+          }
+        ]
+      },
+      "mergeKeys": "the YAML 1.1 merge key << is accepted and resolved, from mappings only, before classification; a non-mapping merge source is refused"
     },
     "identity": {
       "primary": "the container that carries devcontainer.local_folder and devcontainer.config_file of LC-041 and com.docker.compose.service equal to the definition's service",
@@ -2275,7 +2346,39 @@
       "member": "com.docker.compose.project equals the project, com.docker.compose.oneoff is not True, and com.docker.compose.service names a service of the Compose input set",
       "orphan": "any other container of the project; listed owned false; never acted on",
       "exclusive": "no container of the project carries another root or another config label, and no member is a member of another recorded environment",
-      "shared": "otherwise; every mutating operation is refused ambiguous_environment"
+      "shared": "otherwise; every mutating operation is refused ambiguous_environment",
+      "projectName": {
+        "source": "pinned CLI 0.89.0, dist/spec-node/devContainersSpecCLI.js, functions yp (name resolution) and cg (normalization)",
+        "order": [
+          "COMPOSE_PROJECT_NAME of the child environment (aibox passes none)",
+          "COMPOSE_PROJECT_NAME in <root>/.env, first line matching ^COMPOSE_PROJECT_NAME=(.+)$",
+          "the top-level name of the merged Compose configuration, where the value `devcontainer` counts only if a listed file sets name itself",
+          "<basename(root)>_devcontainer where the first Compose file is in <root>/.devcontainer, else the basename of the directory of the first Compose file"
+        ],
+        "normalization": "lower-case, then remove every character outside [-_a-z0-9]",
+        "existingContainerLookup": "The pinned CLI finds an existing container by ps -a -q --filter label=com.docker.compose.project=<p> --filter label=com.docker.compose.service=<svc> (function bG), not by devcontainer.local_folder, and runs compose up -d without --no-recreate when none is found; hence the check below"
+      },
+      "preUpCheck": {
+        "read": [
+          "<runtime>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=com.docker.compose.project=<derived>",
+          "--format",
+          "{{.ID}}"
+        ],
+        "rule": "every returned container is inspected; any not proven to belong to this environment (labels of identity.labels for this root and the labels below for these files, or an ID in a record of this environment) is refused ambiguous_environment before any build, up or stop (LC-350)"
+      },
+      "memberLabels": {
+        "com.docker.compose.project": "equals the project",
+        "com.docker.compose.service": "names a service of the Compose input set",
+        "com.docker.compose.project.working_dir": "equals the directory of the first Compose file under this root",
+        "com.docker.compose.project.config_files": "equals the Compose input files in order, comma-separated, as absolute paths under this root",
+        "com.docker.compose.oneoff": "is not True"
+      },
+      "primaryLabelsMissing": "a primary without com.docker.compose.project or com.docker.compose.service, or with a value that differs from the derived project or the definition's service, is refused unsupported_definition naming the label (LC-349)"
     },
     "reads": {
       "members": [
@@ -2290,6 +2393,32 @@
       ]
     },
     "order": "primary first, then sidecars in ascending service name, for stop and for rm; halt at the first failure; members not attempted stay unchanged",
-    "retention": "networks and volumes created by Compose are retained and reported in retainedData; aibox never removes them; --purge-home applies only to the proven home volume of the primary"
+    "retention": "networks and volumes created by Compose are retained and reported; aibox never removes them",
+    "buildKeys": {
+      "ordinary": [
+        "target",
+        "cache_from",
+        "shm_size",
+        "labels",
+        "platforms",
+        "tags",
+        "pull",
+        "isolation",
+        "extra_hosts",
+        "ulimits",
+        "no_cache",
+        "dockerfile_inline"
+      ],
+      "inspected": "context, dockerfile, additional_contexts (a path inside the root, else refused); args (build_arg per credential-transfer@v2); secrets and ssh (build_secret, sensitive); network: host (host_namespace, sensitive; other values ordinary); privileged: true and entitlements (privileged, sensitive)",
+      "refused": [
+        "cache_to",
+        "any other build key"
+      ]
+    },
+    "purge": {
+      "supported": false,
+      "rule": "--purge-home for a Compose environment is refused purge_not_supported before any effect (LC-345); a Compose home volume is named <project>_<key> and cannot be bound to the Dev Container id labels (LC-312 f)",
+      "followUp": "exact scoped purge of Compose volumes, owned by V1-20 (F08)"
+    }
   }
 }

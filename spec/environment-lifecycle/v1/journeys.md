@@ -109,23 +109,25 @@ kinds:
 
 ### J-LC-04: Input binding, guards and classification
 
-**Kind:** offline. **Verifies:** LC-016, LC-070, LC-071, LC-072, LC-073, LC-074, LC-075, LC-076.
+**Kind:** offline. **Verifies:** LC-016, LC-070, LC-071, LC-072, LC-073, LC-074, LC-075, LC-076, LC-103.
 
 **Setup:** Fake runtime; definitions from `fixtures/definitions`; the table `expected.json` gives name, command, flags, outcome, code and exit.
 
 1. **Do:** For each definition of `fixtures/definitions/expected.json` whose name does not start with `compose`, run `aibox status` and `aibox build` with `--yes --expected-input-digest <D from status>` where the table says so.  
-   **Expect:** Each result has the outcome, code and exit that the table states:  `runtime-socket`, `privileged`, `host-namespace`, `broad-bind` refused `sensitive_request_refused` (exit 3) even with `--yes`; `host-hook` refused `host_hook_not_approved` without `--allow-host-hooks` and accepted with it; `features-nolock` refused `lockfile_missing` (exit 2) and, with `--no-frozen-lockfile`, accepted with the warning `features_not_inspected`; `credential-file-bind` refused `not_authorized` without `--yes` and accepted with it; `minimal` accepted. In every refusal `calls.log` shows no `build` or `up` call, and for the four sensitive kinds and `lockfile_missing` no call at all.
-2. **Do:** Run `aibox status` for `host-hook`.  
+   **Expect:** Each result has the outcome, code and exit that the table states:  `runtime-socket`, `privileged`, `host-namespace`, `broad-bind` refused `sensitive_request_refused` (exit 3) even with `--yes`; `host-hook` refused `unsupported_definition` (exit 4) naming `initializeCommand`, with or without a grant that has `allowHostHooks` true, and `--allow-host-hooks` fails with `usage_error`; `features-nolock` refused `lockfile_missing` (exit 2) and, with `--no-frozen-lockfile`, accepted with the warning `features_not_inspected`; `credential-file-bind` refused `not_authorized` without `--yes` and accepted with it; `minimal` accepted. In every refusal `calls.log` shows no `build` or `up` call, and for the four sensitive kinds and `lockfile_missing` no call at all.
+2. **Do:** Use a `host-hook` definition whose `initializeCommand` is `./scripts/init.sh` (the script would create the file `pwn`), approve with every flag and grant available, and run `build`, `up` and `rebuild`.  
+   **Expect:** Each is `refused` `unsupported_definition` naming `initializeCommand` (never its value); no child call; the script never runs (`pwn` does not exist); the same for a Compose definition.
+3. **Do:** Run `aibox status` for `host-hook`.  
    **Expect:** `data.declared.hostHooks` is `["initializeCommand"]`, `composeBased` false, `classification` lists `host_hook:sensitive`.
-3. **Do:** Compute the digest D of `minimal`, change one byte of `.devcontainer/Dockerfile`, compute again; then change a file outside the declared set (`README` in the root, or a subdirectory file of the build context).  
+4. **Do:** Compute the digest D of `minimal`, change one byte of `.devcontainer/Dockerfile`, compute again; then change a file outside the declared set (`README` in the root, or a subdirectory file of the build context).  
    **Expect:** The digest changes for the first change and does not change for the second.
-4. **Do:** Run `aibox build --expected-input-digest <old D>` after the byte change.  
+5. **Do:** Run `aibox build --expected-input-digest <old D>` after the byte change.  
    **Expect:** Outcome `refused`, error `input_changed`, exit 2, no call in `calls.log`, no record file.
-5. **Do:** Change the Dockerfile between the pre-lock digest and the lock (the fake `devcontainer --version` rewrites it).  
+6. **Do:** Change the Dockerfile between the pre-lock digest and the lock (the fake `devcontainer --version` rewrites it).  
    **Expect:** Outcome `refused`, `input_changed`, exit 2; the record is `refused`, no `build` call.
-6. **Do:** Create 513 regular files in the build context, a file over 32 MiB, and a symbolic link to a file outside the root.  
+7. **Do:** Create 513 regular files in the build context, a file over 32 MiB, and a symbolic link to a file outside the root.  
    **Expect:** Each yields `invalid_input` (exit 2), and no message contains a file content.
-7. **Do:** Compare `data.declared.classification` of `status` with the `credentialDelivery` of `aibox inspect --context local --effective-config` for the same file.  
+8. **Do:** Compare `data.declared.classification` of `status` with the `credentialDelivery` of `aibox inspect --context local --effective-config` for the same file.  
    **Expect:** The same kinds and classes.
 
 **Evidence:** Counts of definitions checked (8, the non-Compose rows; J-LC-29 takes the `compose` rows), refused-before-child (7), and booleans for digest changes; digests as equality results.
@@ -194,7 +196,7 @@ kinds:
 
 ### J-LC-08: Exact identity, decoys, contexts
 
-**Kind:** offline. **Verifies:** LC-006, LC-008, LC-040, LC-041, LC-042, LC-043, LC-044, LC-045, LC-046, LC-048.
+**Kind:** offline. **Verifies:** LC-006, LC-008, LC-040, LC-041, LC-042, LC-043, LC-044, LC-045, LC-046, LC-048, LC-103.
 **Scenarios:** `fixtures/scenarios/s07-identity-swap.json`, `fixtures/scenarios/s08-ambiguous-and-decoys.json`.
 
 1. **Do:** Against S08 (two containers carry the project's labels), run `aibox status`, `aibox up`, `aibox stop --resource-id <C1>`.  
@@ -206,7 +208,7 @@ kinds:
 4. **Do:** Run with `--runtime-context ctxA` while the fake engine's ID matches `ctxB`.  
    **Expect:** Outcome `refused`, `identity_changed`, exit 3, no mutating call.
 5. **Do:** Run against S07 (the fake replaces C1 by C2, same name and labels, between the pre-lock and the under-lock discovery).  
-   **Expect:** Outcome `refused`, `identity_changed`; no `stop` or `rm`; C2 is unchanged.
+   **Expect:** Outcome `refused`, `identity_changed`; no `stop` or `rm`; C2 is unchanged; the record of the request is `refused` (an under-lock refusal leaves a record, LC-103).
 6. **Do:** Run against a variant that replaces C1 by C2 after the under-lock inspection and before `rm`.  
    **Expect:** `rm <C1>` is issued by ID and fails; outcome `partial` with `child_failed`; C2 is unchanged and never appears in an effect.
 7. **Do:** Run `aibox stop` in the CLI without `--resource-id`.  
@@ -216,7 +218,7 @@ kinds:
 
 ### J-LC-09: CLI approval
 
-**Kind:** offline. **Verifies:** LC-007, LC-008, LC-071, LC-073, LC-076, LC-080, LC-081, LC-082, LC-083, LC-086, LC-087.
+**Kind:** offline. **Verifies:** LC-007, LC-008, LC-071, LC-073, LC-076, LC-080, LC-081, LC-082, LC-083, LC-086, LC-087, LC-357.
 
 **Setup:** Pseudo-terminal harness for the typed confirmation.
 
@@ -234,8 +236,10 @@ kinds:
    **Expect:** Success; the record holds `grantId` `cli-<requestId>` and `policyDigest` equal to the SHA-256 of the policy file; `operation.authorized` has `via` `cli_confirmation`.
 7. **Do:** Run `remove` under a pseudo-terminal (stdin and stderr terminals). Type a wrong text, then run again and type the first 12 characters of the container ID.  
    **Expect:** stderr shows the summary members of `approval.summary`, with the full container ID and full input digest, before the prompt; the wrong text gives `not_authorized`; the right text succeeds. With `--no-input`, no prompt appears and the result is `not_authorized`.
-8. **Do:** Run `build` on the `credential-file-bind` definition without and with `--yes --expected-input-digest`; and with `--allow-host-hooks` without a digest.  
-   **Expect:** `not_authorized`; success; `usage_error`.
+8. **Do:** Run `aibox build --project ./sub/.. --config ./.devcontainer/../.devcontainer/devcontainer.json` and then `--project .`.  
+   **Expect:** The first result's `evidence` holds `source-path:./sub/..` and `source-config:...` besides `operation-record:<id>`; the second holds neither; in both the recorder, the lock key and the record use only the canonical root.
+9. **Do:** Run `build` on the `credential-file-bind` definition without and with `--yes --expected-input-digest`; and with `--allow-host-hooks`.  
+   **Expect:** `not_authorized`; success; `usage_error` (the flag does not exist).
 
 **Evidence:** Counts: 11 invalid policies refused with zero child calls; booleans for approval paths; the policy digest as an equality result.
 
@@ -256,7 +260,7 @@ kinds:
 5. **Do:** For each of requester, project root, configuration path, operation, runtime context, digest, resource ID (on `stop_environment`), change that one grant member; and set `expiresAt` in the past.  
    **Expect:** Each: `refused`, `not_authorized`; the expired grant: `approval_expired`. No child call.
 6. **Do:** Use a `host_hook` definition with a grant without, then with, `allowHostHooks` true.  
-   **Expect:** `host_hook_not_approved`; then success.
+   **Expect:** `unsupported_definition` in both cases; no child call.
 7. **Do:** Call a tool with an extra member `requester`, `policy`, `executable`, `env`, `actor`; call `remove_environment` with `acknowledgeDisruption` false.  
    **Expect:** Each is an SDK protocol error; no envelope, no effect. A container name as `resourceId` returns `invalid_input` (outcome `failed`).
 8. **Do:** Edit the policy file on disk to add a grant while the server runs, and call again.  
@@ -308,7 +312,7 @@ kinds:
 
 ### J-LC-13: Crash recovery after every recorded step
 
-**Kind:** offline. **Verifies:** LC-045, LC-104, LC-109, LC-120, LC-121, LC-122, LC-146, LC-164, LC-165, LC-319, LC-348.
+**Kind:** offline. **Verifies:** LC-045, LC-104, LC-109, LC-120, LC-121, LC-122, LC-146, LC-164, LC-165, LC-319, LC-348, LC-353, LC-354, LC-355.
 **Scenarios:** `fixtures/scenarios/s06-remove-running-and-again.json`.
 
 1. **Do:** Against S06 for `remove`, kill the `aibox` process (SIGKILL, by the fake) at each point P of `fixtures/INDEX.json` `crashPoints`: before the first write-ahead, before and after the `stop`, before and after the `rm`, before the terminal save.  
@@ -316,14 +320,16 @@ kinds:
 2. **Do:** Run `aibox operation status <id>`.  
    **Expect:** `data.stale` true, the state, the last confirmed step and effects of the record, `data.observed` giving the observation of each unknown effect (`running`, `stopped`, `absent`); the record file is byte-identical afterwards; exit 0.
 3. **Do:** Run a fresh `aibox remove` with a new request ID.  
-   **Expect:** The old record becomes `partial` (or `failed` if it was `validated` or `authorized`) with `reconciled` as last step, the observed effects and an embedded `result`; the new result has the warning `interrupted_operation_reconciled`; the new request continues by its own checks (`no_change` where the removal is proven by the reconciled record, else the remaining steps).
+   **Expect:** The old record becomes `partial` (or `failed` if it was `validated` or `authorized`) with `reconciled` as last step, an unknown `remove` or `stop` whose postcondition is observed (container absent, container stopped) moved to `completedEffects` `confirmed` (LC-354), a `container:unresolved` `up` attributed to the one candidate whose `Created` is not earlier than the record or dropped from `unknownEffects` where none exists (LC-353), and a `build` entry left unknown, the observed effects and an embedded `result`; the new result has the warning `interrupted_operation_reconciled`; the new request continues by its own checks (`no_change` where the removal is proven by the reconciled record, else the remaining steps).
 4. **Do:** After a kill after `rm`, make the fake create a container with the same name and a new ID C2; run `remove --resource-id <C1>`.  
    **Expect:** `identity_changed`; C2 is not stopped, removed or named in an effect.
 5. **Do:** Make the fake's `inspect` fail during reconciliation.  
    **Expect:** `refused`, `recovery_required`, exit 6; the old record stays non-terminal.
-6. **Do:** Hold the lock from another process and run `operation status`.  
+6. **Do:** After the kill after `rm` of the Compose scenario S17 with the primary already gone, run `remove` again.  
+   **Expect:** The member list comes from the record (LC-355): only recorded IDs that still exist and carry the recorded labels are acted on; no discovery by project or service name.
+7. **Do:** Hold the lock from another process and run `operation status`.  
    **Expect:** `stale` false.
-7. **Do:** Run the same request ID as a stale record.  
+8. **Do:** Run the same request ID as a stale record.  
    **Expect:** With the lock free the record is reconciled and its saved result returned under LC-107; with the lock held, `busy`.
 
 **Evidence:** Counts: crash points (11), reconciled records, calls that name C2 as a target (0); booleans for byte-identical record after `operation status`.
@@ -464,7 +470,7 @@ kinds:
 
 ### J-LC-22: Dependencies, executables and runtime guards
 
-**Kind:** offline. **Verifies:** LC-003, LC-007, LC-012, LC-013, LC-018, LC-046, LC-047.
+**Kind:** offline. **Verifies:** LC-003, LC-007, LC-012, LC-013, LC-018, LC-046, LC-047, LC-352, LC-357.
 
 1. **Do:** Point `executables.devcontainer` at a missing file; at a launcher that prints `0.88.0`.  
    **Expect:** `not_authorized` for the unresolvable path (policy check), and `dependency_incompatible` (exit 4) for the version; a launcher that cannot start gives `dependency_missing` (exit 4).
@@ -480,12 +486,14 @@ kinds:
    **Expect:** The argument vectors carry the path intact; the file `pwn` does not exist.
 7. **Do:** Use an executable that is group-writable, or inside the project.  
    **Expect:** `not_authorized`.
+8. **Do:** For a Compose definition, put a decoy `docker-compose` first in `PATH` and in the project directory, then run `build`, `up` and `exec`; then remove `executables.compose` from the policy.  
+   **Expect:** Every `devcontainer` call of the recorder holds `--docker-compose-path <resolved executables.compose>`; the decoy never runs; without `executables.compose`: `dependency_missing` (exit 4), no call.
 
 **Evidence:** Booleans per refusal; counts of children started (0 where refused).
 
 ### J-LC-23: Attach
 
-**Kind:** offline. **Verifies:** LC-002, LC-010, LC-147, LC-148, LC-184.
+**Kind:** offline. **Verifies:** LC-002, LC-010, LC-147, LC-148, LC-184, LC-358.
 
 1. **Do:** Under a pseudo-terminal, run `aibox attach --project P --policy POL --runtime-context fake` with a container running.  
    **Expect:** The fake `exec` is called with `... exec --workspace-folder <P> --config <C> --docker-path <runtime> --container-id <C1> bash`; `TERM` is in its environment names; its banner appears on stdout; no envelope; exit equals the fake's exit status (7).
@@ -495,8 +503,10 @@ kinds:
    **Expect:** The last line of stderr is `aibox: unsupported_state: ...`, `aibox: identity_changed: ...`, `aibox: ambiguous_environment: ...`; stdout is empty; exits 2, 3, 2.
 4. **Do:** Send SIGINT to `aibox`.  
    **Expect:** It reaches the child as for a foreground process; `aibox` exits with the child's status; no envelope.
-5. **Do:** Check `calls.log`.  
-   **Expect:** No `tmux`, `yazi` or status command; the argument vector ends with `bash`.
+5. **Do:** Run `aibox attach --harness claude`, then `--harness openai`, then `--harness cursor`.  
+   **Expect:** stderr first holds the briefing with the container ID, its state, the canonical root and the native recovery commands; then the fake `exec` is called with `... --container-id <C1> claude`, then `... codex`; `cursor` is `invalid_input` (exit 2) with no child call; no tmux, Yazi or status command in any case.
+6. **Do:** Check `calls.log`.  
+   **Expect:** No `tmux`, `yazi` or status command; without `--harness` the argument vector ends with `bash`.
 
 **Evidence:** Booleans for argv, exit codes and stream purity.
 
@@ -564,7 +574,7 @@ kinds:
 3. **Do:** Clean up exactly the resources of this journey.  
    **Expect:** Leftovers zero.
 
-**Evidence:** Booleans P1 to P7, versions, counts. A false P1, P2, P3 or P6 blocks the dependent journeys and is reported as a defect of this version.
+**Evidence:** Booleans P1 to P9, versions, counts. A false P1, P2, P3 or P6 blocks the dependent journeys and is reported as a defect of this version.
 
 ### J-LC-31: Direct and wrapped build
 
@@ -738,7 +748,7 @@ kinds:
 
 ### J-LC-27: Purge of the home volume
 
-**Kind:** offline. **Verifies:** LC-031, LC-044, LC-141, LC-310, LC-311, LC-312, LC-313, LC-314, LC-315, LC-316, LC-317, LC-318, LC-319, LC-345.
+**Kind:** offline. **Verifies:** LC-031, LC-044, LC-141, LC-310, LC-311, LC-312, LC-313, LC-314, LC-315, LC-316, LC-317, LC-318, LC-319, LC-345, LC-354, LC-356.
 **Scenarios:** `fixtures/scenarios/s15-purge-home.json`, `fixtures/scenarios/s16-purge-refusals.json`.
 
 1. **Do:** Against S15 (a stopped container C1 that mounts `aibox-home-0a1b2c3d` at `/home/aibox`; a record of a succeeded start of this environment lists `volume:aibox-home-0a1b2c3d`; the volume is local, without options, referenced only by C1), run `aibox remove --resource-id <C1> --expected-input-digest <D> --purge-home --home-volume aibox-home-0a1b2c3d --yes`.  
@@ -749,22 +759,24 @@ kinds:
    **Expect:** Each fails with `usage_error` or `invalid_input` (exit 2) before any call.
 4. **Do:** Run it at a pseudo-terminal without `--yes`.  
    **Expect:** The summary names the volume `aibox-home-0a1b2c3d`; typing the first 12 characters of the container ID gives `not_authorized`; typing the volume name exactly succeeds.
-5. **Do:** Against S16 variants run the same request when: the name differs from the container's mount; the volume has a label or an option (`type=none`); a second, stopped container that is not removed references it; the creator record is absent; the volume is a sidecar's volume; the volume is a bind source or anonymous.  
+5. **Do:** Against S16 variants run the same request when: the name differs from the container's mount; the volume has a label or an option (`type=none`); a second, stopped container that is not removed references it; the creator record is absent; the volume is a sidecar's volume; the definition hard-codes the source `aibox-home-shared` instead of `aibox-home-${devcontainerId}`; a record of another environment lists the volume; the `ps --filter volume=` listing omits the primary.  
    **Expect:** Each: outcome `refused`, error `volume_not_proven`, exit 3, no `rm` and no `volume rm` call, the container still present.
 6. **Do:** Make the fake create a second container that references the volume after `rm <C1>`.  
-   **Expect:** Outcome `partial`, `postcondition_failed`, completed `[container:<C1> stop?, container:<C1> remove]`, no `volume rm` call, volume present.
+   **Expect:** Outcome `partial`, `postcondition_failed`, completed `[container:<C1> remove]` (the container was already stopped, so no stop effect exists), no `volume rm` call, volume present.
 7. **Do:** Make `volume rm` exit 1 with the volume present, then exit 0 with the volume present.  
    **Expect:** `partial` with `child_failed`, then `partial` with `postcondition_failed`; no second `volume rm` call.
-8. **Do:** Over MCP: call `remove_environment` with `purgeHome` true and `homeVolume`, with (a) a plain remove grant, (b) a grant with `allowPurgeHome` true and a different `homeVolume`, (c) a matching purge grant; then a plain remove with grant (c).  
+8. **Do:** Run `remove --purge-home --home-volume <anonymous 64-hex name>` and a bind path.  
+   **Expect:** `invalid_input` (exit 2), outcome `failed`, before any call (the name does not match the pattern of LC-312 (a)).
+9. **Do:** Over MCP: call `remove_environment` with `purgeHome` true and `homeVolume`, with (a) a plain remove grant, (b) a grant with `allowPurgeHome` true and a different `homeVolume`, (c) a matching purge grant; then a plain remove with grant (c).  
    **Expect:** (a) and (b) `not_authorized`, no call; (c) succeeds with `via` `policy_grant`; the plain remove with (c) `not_authorized`.
-9. **Do:** Kill `aibox` after the write-ahead of the purge and before `volume rm` returns, then run `aibox operation status` and a new remove with `--purge-home`.  
+10. **Do:** Kill `aibox` after the write-ahead of the purge and before `volume rm` returns, then run `aibox operation status` and a new remove with `--purge-home`.  
    **Expect:** `stale` true with `volume:<NAME>` unknown and observed `present` or `absent`; the new request reconciles it and completes the purge by LC-315, and no `volume rm` is run by the reconciliation itself.
 
 **Evidence:** Counts of calls by subcommand; booleans for each refusal with zero mutating calls; the volume name only as an equality result.
 
 ### J-LC-28: Compose: members, exact stop and remove, retention
 
-**Kind:** offline. **Verifies:** LC-005, LC-044, LC-330, LC-331, LC-332, LC-336, LC-337, LC-338, LC-339, LC-340, LC-341, LC-342, LC-343, LC-344, LC-346, LC-347, LC-348.
+**Kind:** offline. **Verifies:** LC-005, LC-006, LC-044, LC-330, LC-331, LC-332, LC-336, LC-337, LC-338, LC-339, LC-340, LC-341, LC-342, LC-343, LC-344, LC-345, LC-346, LC-347, LC-348, LC-349, LC-350, LC-351, LC-352, LC-355.
 **Scenarios:** `fixtures/scenarios/s17-compose-two-services.json`, `fixtures/scenarios/s18-compose-shared-membership.json`.
 
 1. **Do:** Against S17 (project `lcproj`, services `app` (primary) and `db` (sidecar), both running; an orphan container of the project with service `old`; a container of another project with service `db`), run `aibox status`.  
@@ -785,7 +797,11 @@ kinds:
    **Expect:** Each: `identity_changed`, no mutating call.
 9. **Do:** Run `rebuild` with a failing preflight, then with a succeeding one.  
    **Expect:** `failed` with no `stop` or `rm`; then calls in order build, stop and rm of all members, up; a Compose environment with the primary only on `attach` calls `exec --container-id <APP> ... bash` and never the sidecar.
-10. **Do:** Check `calls.log` of the whole journey.  
+10. **Do:** Run `remove --purge-home --home-volume <any aibox-home name>` against the Compose scenario.  
+   **Expect:** `refused` `purge_not_supported` (exit 4) before any call; no container removed.
+11. **Do:** Against S19 (two checkouts with the same directory name, `/ROOT` and `/OTHER/ROOT`, each Compose; A has containers of project `root_devcontainer`; B has none), run `up` for B; then for A containers with a wrong `config_files` label.  
+   **Expect:** B's `up`: `refused`, `ambiguous_environment` (exit 2), the project derived as the pinned CLI does, `ps -a --filter label=com.docker.compose.project=root_devcontainer` and the inspection of A's containers are the only calls after the probes, no `build`, `up` or `stop`; A's containers unchanged. With the wrong label the container is an orphan and the environment shared.
+12. **Do:** Check `calls.log` of the whole journey.  
    **Expect:** No `compose`, `docker-compose`, `down`, `volume rm` or `network rm` call.
 
 **Evidence:** Counts of mutating calls per step; booleans that no orphan, foreign or project-wide call exists.
@@ -797,7 +813,7 @@ kinds:
 **Setup:** Fake runtime; the `compose-*` definitions of `fixtures/definitions`.
 
 1. **Do:** For each definition of `fixtures/definitions/expected.json` that starts with `compose-`, run `aibox status` and `aibox build` with the flags of the table.  
-   **Expect:** The table gives the outcome, code, exit and entries: `compose` (two services, override file `compose.local.yaml` listed) accepted; `compose-sensitive` (docker socket in the sidecar) `sensitive_request_refused`; `compose-privileged`, `compose-host-network`, `compose-devices` refused or needing approval as the table says; `compose-env-secret` (`environment: [GH_TOKEN]` pass-through and an `env_file`) needs confirmation and accepts with it; `compose-include`, `compose-extends-outside`, `compose-unknown-key`, `compose-interpolated-mount`, `compose-bad-yaml` `unsupported_definition`, no child call, and the message names the file, service and key and no value.
+   **Expect:** The table gives the outcome, code, exit and entries: `compose` (two services, override file `compose.local.yaml` listed) accepted; `compose-sensitive` (docker socket in the sidecar) `sensitive_request_refused`; `compose-privileged`, `compose-host-network`, `compose-devices` refused or needing approval as the table says; `compose-env-secret` (`environment: [GH_TOKEN]` pass-through and an `env_file`) needs confirmation and accepts with it; `compose-workspace-bind` (`..:/workspaces/x`, resolving to the root) accepted as `bind_mount` ordinary (v2 rule 6), `compose-parent-bind` (`../..:/p`, outside the root) `bind_mount` sensitive needing approval (v2 rule 7), `compose-merge-key` (`<<: *base`) accepted after the merge is resolved, `compose-build-keys` (`target`, `cache_from`, `network: default`, `platforms`, `tags`, `args`) accepted with the `args` entries classified, `compose-env-default` (`POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}`) needs approval as `container_env` sensitive, and `compose-include`, `compose-extends-outside`, `compose-unknown-key`, `compose-interpolated-mount`, `compose-cache-to`, `compose-host-hook`, `compose-bad-yaml` `unsupported_definition`, no child call, and the message names the file, service and key and no value.
 2. **Do:** Check `data.declared.classification` of `compose` and `compose-env-secret`.  
    **Expect:** Entries carry the service name and the kind of the mapping of `compose.classification`.
 3. **Do:** Compute the digest D of `compose`; change a byte of the first Compose file, of `compose.local.yaml`, of an `env_file`, of `.env`, of a Dockerfile of a service `build`, and of a file outside the set.  
@@ -827,14 +843,16 @@ kinds:
    **Expect:** `refused`, `volume_not_proven`; C1 still present; the volume present. Remove D1 by the harness by ID.
 4. **Do:** Run a purge request naming a volume that the harness created and the environment does not mount; and one naming a volume with `volume-opt`.  
    **Expect:** Both `refused`, `volume_not_proven`; both volumes present.
-5. **Do:** Check the recorder log.  
+5. **Do:** Use a copy whose definition hard-codes the source `aibox-home-shared`, and a second environment whose record lists the home volume of the first; run the purge for each.  
+   **Expect:** Both `refused`, `volume_not_proven`; both volumes present.
+6. **Do:** Check the recorder log.  
    **Expect:** `volume rm` was called once by aibox with the exact name; no `volume prune`; no other `volume` subcommand than `inspect` and `rm`.
 
 **Evidence:** Booleans: volume absent, decoys present; counts: `volume rm` calls by aibox (1), refusals (3).
 
 ### J-LC-42: Compose with a sidecar on a real engine
 
-**Kind:** host. **Verifies:** LC-330, LC-336, LC-340, LC-341, LC-342, LC-344, LC-345, LC-349.
+**Kind:** host. **Verifies:** LC-330, LC-336, LC-340, LC-341, LC-342, LC-344, LC-349, LC-350, LC-351.
 
 **Setup:** Host journeys run on a disposable `linux/amd64` host with Docker (`targets.qualified`), as an ordinary user, through `scripts/verify-v1-08-host.py --confirm-disposable --devcontainer PATH`, with the pinned Dev Container CLI of `native-starters@v1`, a per-run policy file (principal the effective user, one context `disposable` whose fingerprint is the engine's), the recorder shim as the policy's runtime executable, a fresh HOME, and one copy of `examples/minimal` per journey in `aibox-v108-<runId>-<name>` outside HOME.
 
@@ -848,11 +866,13 @@ kinds:
    **Expect:** `succeeded`; the same two container IDs running.
 5. **Do:** `aibox remove --yes ...`.  
    **Expect:** Exactly the two members absent; both decoys unchanged; the Compose network and the volumes exist and appear in `retainedData`; the recorder shows two `rm` and no `compose` call by aibox.
-6. **Do:** `aibox up`, then `aibox remove --purge-home --home-volume NAME --yes`.  
-   **Expect:** Only the home volume of the primary is removed; the sidecar's volume exists.
-7. **Do:** Run `aibox build` and `up` on a copy with a sidecar that mounts `/var/run/docker.sock`, then with `--yes`.  
+6. **Do:** `aibox up`, then `aibox remove --purge-home --home-volume <any aibox-home name> --yes`.  
+   **Expect:** `refused`, `purge_not_supported`; nothing removed; both volumes exist.
+7. **Do:** Make a second copy of the project in another parent directory with the same directory name; `aibox up` for it while the first environment runs.  
+   **Expect:** `refused`, `ambiguous_environment`; the first environment's containers are unchanged (IDs, start times); the recorder shows no `up` for the second copy.
+8. **Do:** Run `aibox build` and `up` on a copy with a sidecar that mounts `/var/run/docker.sock`, then with `--yes`.  
    **Expect:** `sensitive_request_refused`, no container created, even with `--yes`.
-8. **Do:** Run on a copy with `include:`.  
+9. **Do:** Run on a copy with `include:`.  
    **Expect:** `unsupported_definition`, no container created.
 
 **Evidence:** Counts of members acted on (2 stop, 2 rm), decoys unchanged (all), booleans for the refusals.
