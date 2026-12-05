@@ -7,13 +7,15 @@
       "operation-core@v1",
       "settings-and-logging@v1",
       "native-starters@v1",
-      "credential-transfer@v2"
+      "credential-transfer@v2",
+      "harness-state@v1"
     ],
     "relation": {
-      "operation-core@v1": "This version supplies the lifecycle operations whose request and policy shapes operation-core@v1 froze (OPC-030, OPC-040), uses its record store, lock, process runner, executable resolver and input manifest, and for the seven operations of `operations` its result schema is replaced by schemas/operation-result.schema.json (same envelope, narrower operation, closed codes, closed payloads). OPC-085 and OPC-125 are superseded for the operator context only. Two statements are superseded for the lifecycle operations only, by schemas of this version (LC-318): the closed `remove_environment` request gains the optional members purgeHome and homeVolume, and the closed grant gains allowPurgeHome and homeVolume; every other member and rule is unchanged. The lifecycle operator-policy schema is the operator-policy schema in force under the unchanged schemaVersion aibox.operator-policy/v1, and V1-09 shall start from it, because one policy file needs one validator.",
+      "operation-core@v1": "This version supplies the lifecycle operations whose request and policy shapes operation-core@v1 froze (OPC-030, OPC-040), uses its record store, lock, process runner, executable resolver and input manifest, and for the seven operations of `operations` its result schema is replaced by schemas/operation-result.schema.json (same envelope, narrower operation, closed codes, closed payloads). OPC-085 and OPC-125 are superseded for the operator context only. Two statements are superseded for the lifecycle operations only, by schemas of this version (LC-318): the closed `remove_environment` request gains the optional members purgeHome and homeVolume, and the closed grant gains allowPurgeHome and homeVolume; every other member and rule is unchanged. The lifecycle operator-policy schema is the operator-policy schema in force under the unchanged schemaVersion aibox.operator-policy/v1, and V1-09 shall start from it, because one policy file needs one validator. `executables.compose` of the operator policy exists in the frozen schema (optional); this version requires it for a Compose definition (LC-352).",
       "settings-and-logging@v1": "Settings keys, layers, log schema, redaction and exit codes of settings failures are used unchanged. This version adds commands, events and the N-b decision (LC-205); it adds no settings key.",
       "native-starters@v1": "The pinned Dev Container CLI version, the starters and the examples are used unchanged.",
-      "credential-transfer@v2": "The classifier of inspection.credentialDelivery is used unchanged for approval (LC-073 to LC-076). Lifecycle delivers no credential (LC-280). For Compose the same kinds are applied to the services of the Compose files by the mapping of `compose.classification`; `inspect_workspace` and its result are not redefined here, and a sibling spec (harness-state@v1) may extend that result further. The classifier reports `host_hook` for initializeCommand; this version refuses every such entry (LC-075)."
+      "credential-transfer@v2": "The classifier of inspection.credentialDelivery is used unchanged for approval (LC-073 to LC-076). Lifecycle delivers no credential (LC-280). For Compose the same kinds are applied to the services of the Compose files by the mapping of `compose.classification`; `inspect_workspace` and its result are not redefined here, and a sibling spec (harness-state@v1) may extend that result further. The classifier reports `host_hook` for initializeCommand; this version refuses every such entry (LC-075).",
+      "harness-state@v1": "Used for `attach --harness` only: the identities, `binaryPath` values and the alias `openai` of `harnesses` and `identityAliases` (HS-024, HS-070, `binDirRule`); nothing of it is redefined here."
     }
   },
   "operations": [
@@ -695,7 +697,12 @@
         "any argument that is a name, a prefix or a wildcard instead of a full ID"
       ],
       "order": "For one operation aibox runs, in this order: devcontainer version, endpoint, engineId, then the operation's reads and effects; each probe runs once per operation.",
-      "volumeNameRule": "NAME matches ^aibox-home-[A-Za-z0-9_.-]{1,100}$, so that it can never start with `-` or hold a path, a wildcard or a space; `volume rm` takes an exact name, which is the identity of a volume (a volume has no ID)"
+      "volumeNameRule": "NAME matches ^aibox-home-[0-9a-v]{52}$ and equals aibox-home- plus the devcontainerId computed as devcontainerId below, so that it can never start with `-` or hold a path, a wildcard or a space; `volume rm` takes an exact name, which is the identity of a volume (a volume has no ID)",
+      "devcontainerId": {
+        "source": "pinned CLI 0.89.0, dist/spec-node/devContainersSpecCLI.js, function Q_",
+        "algorithm": "JSON.stringify of the object {devcontainer.config_file: <canonical config path>, devcontainer.local_folder: <canonical root>} with its keys sorted, SHA-256 of its UTF-8 bytes, the digest read as a big-endian integer, written in base 32 with the digits 0-9a-v, left-padded with 0 to 52 characters",
+        "golden": "fixtures/devcontainer-id/golden.json"
+      }
     },
     "gapProof": {
       "cli": "@devcontainers/cli 0.89.0",
@@ -952,7 +959,7 @@
       "reconciled",
       "purge_confirmed"
     ],
-    "effectResource": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[A-Za-z0-9_.-]{1,100}$",
+    "effectResource": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[0-9a-v]{52}$",
     "effectActions": [
       "build",
       "up",
@@ -961,7 +968,7 @@
       "purge",
       "inspect"
     ],
-    "writeAhead": "Before a child or a native effect starts: Save in state executing with one unknownEffects entry {resource, action, status unknown}. After the postcondition is confirmed by inspection: Save with the entry moved to completedEffects with status confirmed and lastConfirmedStep set.",
+    "writeAhead": "Before a child or a native effect starts: Save in state executing with one unknownEffects entry {resource, action, status unknown}. After the postcondition is confirmed by inspection: Save with the entry moved to completedEffects with status confirmed and lastConfirmedStep set. For an `up` of a container that already exists and is known by ID (a stopped container) the entry is container:<ID>; container:unresolved is used only for a creation (LC-354).",
     "sequences": {
       "build_environment": [
         "validated",
@@ -1592,11 +1599,41 @@
       "diagnostic": "^aibox: [a-z_]+: .+$ as the last line of stderr for a failure before the child starts",
       "exit": "the child exit status once started; the codes of errors before",
       "harnesses": {
-        "claude": "claude",
-        "openai": "codex",
-        "gemini": "gemini",
-        "continue": "cn",
-        "copilot": "copilot"
+        "source": "harness-state@v1 interfaces.json harnesses.identities (kind container) and identityAliases",
+        "ids": [
+          "claude",
+          "codex",
+          "gemini",
+          "aider",
+          "continue",
+          "copilot",
+          "opencode",
+          "hermes",
+          "tau",
+          "vibe",
+          "pi"
+        ],
+        "binaryPath": {
+          "claude": "/usr/local/bin/claude",
+          "codex": "/usr/local/bin/codex",
+          "gemini": "/usr/local/bin/gemini",
+          "aider": "/usr/local/bin/aider",
+          "continue": "/usr/local/bin/cn",
+          "copilot": "/usr/local/bin/copilot",
+          "opencode": "/usr/local/bin/opencode",
+          "hermes": "/usr/local/bin/hermes",
+          "tau": "/usr/local/bin/tau",
+          "vibe": "/usr/local/bin/vibe",
+          "pi": "/usr/local/bin/pi"
+        },
+        "alias": {
+          "openai": "codex"
+        },
+        "refused": [
+          "cursor (host-only)",
+          "mistral",
+          "any other name"
+        ]
       },
       "briefing": {
         "shownOn": "standard error, before the child starts",
@@ -1606,7 +1643,7 @@
           "canonical root",
           "native recovery commands: docker ps, docker logs <ID>, devcontainer exec"
         ],
-        "harnessArgv": "the exec argv of delegation.devcontainer.argv.exec with the harness executable in place of bash",
+        "harnessArgv": "the exec argv of delegation.devcontainer.argv.exec with the absolute binaryPath in place of bash, never a bare name",
         "refused": "a NAME outside harnesses is invalid_input before any child starts"
       }
     },
@@ -2348,15 +2385,17 @@
       "exclusive": "no container of the project carries another root or another config label, and no member is a member of another recorded environment",
       "shared": "otherwise; every mutating operation is refused ambiguous_environment",
       "projectName": {
-        "source": "pinned CLI 0.89.0, dist/spec-node/devContainersSpecCLI.js, functions yp (name resolution) and cg (normalization)",
+        "source": "pinned CLI 0.89.0, dist/spec-node/devContainersSpecCLI.js, functions yp (name resolution), Qg (docker compose config) and cg (normalization)",
         "order": [
           "COMPOSE_PROJECT_NAME of the child environment (aibox passes none)",
-          "COMPOSE_PROJECT_NAME in <root>/.env, first line matching ^COMPOSE_PROJECT_NAME=(.+)$",
-          "the top-level name of the merged Compose configuration, where the value `devcontainer` counts only if a listed file sets name itself",
+          "COMPOSE_PROJECT_NAME in <root>/.env, first line matching ^COMPOSE_PROJECT_NAME=(.+)$, trimmed",
+          "the project name that Compose computes for the listed files, evaluated by aibox itself (aibox does not run Compose): (a) COMPOSE_PROJECT_NAME in the .env of the directory of the first Compose file (same line rule), else (b) the value of the last top-level name: among the listed files in order, else (c) the basename of the directory of the first Compose file; a result `devcontainer` counts only from (a) or (b), otherwise the next rule applies",
           "<basename(root)>_devcontainer where the first Compose file is in <root>/.devcontainer, else the basename of the directory of the first Compose file"
         ],
         "normalization": "lower-case, then remove every character outside [-_a-z0-9]",
-        "existingContainerLookup": "The pinned CLI finds an existing container by ps -a -q --filter label=com.docker.compose.project=<p> --filter label=com.docker.compose.service=<svc> (function bG), not by devcontainer.local_folder, and runs compose up -d without --no-recreate when none is found; hence the check below"
+        "existingContainerLookup": "The pinned CLI finds an existing container by ps -a -q --filter label=com.docker.compose.project=<p> --filter label=com.docker.compose.service=<svc> (function bG), not by devcontainer.local_folder, and runs compose up -d without --no-recreate when none is found; hence the check below",
+        "refused": "a `${` in any top-level name: of a listed file, or in any COMPOSE_PROJECT_NAME value of either .env that the derivation reads, is refused unsupported_definition naming the file and never the value (LC-336)",
+        "inputSet": "both .env files that the derivation reads (the root .env and the .env of the first Compose file's directory) are part of compose.inputSet"
       },
       "preUpCheck": {
         "read": [
@@ -2375,7 +2414,7 @@
         "com.docker.compose.project": "equals the project",
         "com.docker.compose.service": "names a service of the Compose input set",
         "com.docker.compose.project.working_dir": "equals the directory of the first Compose file under this root",
-        "com.docker.compose.project.config_files": "equals the Compose input files in order, comma-separated, as absolute paths under this root",
+        "com.docker.compose.project.config_files": "begins with the Compose input files in dockerComposeFile order, as absolute paths under this root; every further comma-separated entry lies outside the root and has a basename matching ^docker-compose\\.devcontainer\\.(build|containerFeatures)-[0-9]+\\.yml$ (the CLI override files added with -f, function eW)",
         "com.docker.compose.oneoff": "is not True"
       },
       "primaryLabelsMissing": "a primary without com.docker.compose.project or com.docker.compose.service, or with a value that differs from the derived project or the definition's service, is refused unsupported_definition naming the label (LC-349)"

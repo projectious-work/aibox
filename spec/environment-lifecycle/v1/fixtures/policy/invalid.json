@@ -518,7 +518,7 @@
           "expiresAt": "2099-01-01T00:00:00Z",
           "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
           "allowPurgeHome": true,
-          "homeVolume": "aibox-home-0a1b2c3d"
+          "homeVolume": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
         }
       ]
     }
@@ -563,7 +563,7 @@
           "runtimeContext": "fake",
           "expiresAt": "2099-01-01T00:00:00Z",
           "allowPurgeHome": true,
-          "homeVolume": "aibox-home-0a1b2c3d"
+          "homeVolume": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
         }
       ]
     }

@@ -163,7 +163,7 @@
           },
           "homeVolume": {
             "type": "string",
-            "pattern": "^aibox-home-[A-Za-z0-9_.-]{1,100}$"
+            "pattern": "^aibox-home-[0-9a-v]{52}$"
           }
         },
         "required": [
@@ -221,5 +221,5 @@
     "operations",
     "grants"
   ],
-  "description": "Identical to operation-core@v1 schemas/operator-policy.schema.json except for this $id and the optional grant members allowPurgeHome and homeVolume (LC-317, LC-318). A grant with allowPurgeHome true names remove_environment, a resourceId and a homeVolume."
+  "description": "Identical to operation-core@v1 schemas/operator-policy.schema.json except for this $id and the optional grant members allowPurgeHome and homeVolume (LC-317, LC-318). A grant with allowPurgeHome true names remove_environment, a resourceId and a homeVolume. The optional member executables.compose already exists in the frozen schema; LC-352 requires it for a Compose definition."
 }

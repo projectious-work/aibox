@@ -20,7 +20,7 @@
         "com.docker.compose.service": "app",
         "com.docker.compose.oneoff": "False",
         "com.docker.compose.project.working_dir": "<ROOT>/.devcontainer",
-        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml",
+        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml,/var/tmp/devcontainercli/docker-compose.devcontainer.containerFeatures-1700000000000.yml",
         "devcontainer.local_folder": "<ROOT>",
         "devcontainer.config_file": "<CONFIG>"
       },
@@ -28,8 +28,8 @@
       "mounts": [
         {
           "Type": "volume",
-          "Name": "aibox-home-0a1b2c3d",
-          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "Source": "/var/lib/docker/volumes/aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr/_data",
           "Destination": "/home/aibox"
         }
       ],
@@ -47,14 +47,14 @@
         "com.docker.compose.service": "db",
         "com.docker.compose.oneoff": "False",
         "com.docker.compose.project.working_dir": "<ROOT>/.devcontainer",
-        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml"
+        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml,/var/tmp/devcontainercli/docker-compose.devcontainer.containerFeatures-1700000000000.yml"
       },
       "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
       "mounts": [
         {
           "Type": "volume",
-          "Name": "aibox-home-0a1b2c3d",
-          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "Source": "/var/lib/docker/volumes/aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr/_data",
           "Destination": "/home/aibox"
         }
       ],
@@ -72,14 +72,14 @@
         "com.docker.compose.service": "old",
         "com.docker.compose.oneoff": "False",
         "com.docker.compose.project.working_dir": "<ROOT>/.devcontainer",
-        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml"
+        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml,/var/tmp/devcontainercli/docker-compose.devcontainer.containerFeatures-1700000000000.yml"
       },
       "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
       "mounts": [
         {
           "Type": "volume",
-          "Name": "aibox-home-0a1b2c3d",
-          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "Source": "/var/lib/docker/volumes/aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr/_data",
           "Destination": "/home/aibox"
         }
       ],
@@ -97,14 +97,14 @@
         "com.docker.compose.service": "db",
         "com.docker.compose.oneoff": "False",
         "com.docker.compose.project.working_dir": "<ROOT>/.devcontainer",
-        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml"
+        "com.docker.compose.project.config_files": "<ROOT>/.devcontainer/compose.yaml,<ROOT>/.devcontainer/compose.local.yaml,/var/tmp/devcontainercli/docker-compose.devcontainer.containerFeatures-1700000000000.yml"
       },
       "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
       "mounts": [
         {
           "Type": "volume",
-          "Name": "aibox-home-0a1b2c3d",
-          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "Source": "/var/lib/docker/volumes/aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr/_data",
           "Destination": "/home/aibox"
         }
       ],
@@ -629,7 +629,7 @@
     },
     {
       "name": "purge-refused",
-      "change": "remove --purge-home --home-volume aibox-home-0a1b2c3d --yes",
+      "change": "remove --purge-home --home-volume aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr --yes",
       "expect": {
         "outcome": "refused",
         "errorCode": "purge_not_supported",

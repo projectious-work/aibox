@@ -388,6 +388,21 @@ def lifecycle_checks():
         check("operation-request.schema.json", load(rel), "purge" not in rel)
     for rel in idx["valid"]["invalidRequests"]:
         check("lc-request.schema.json", load(rel), False)
+    import hashlib as _hl
+    def _devid(root_, cfg_):
+        text = json.dumps({"devcontainer.config_file": cfg_, "devcontainer.local_folder": root_}, separators=(",", ":"))
+        n_, out_ = int.from_bytes(_hl.sha256(text.encode()).digest(), "big"), ""
+        while n_:
+            out_ = "0123456789abcdefghijklmnopqrstuv"[n_ % 32] + out_
+            n_ //= 32
+        return out_.rjust(52, "0")
+    golden_ids = load("fixtures/devcontainer-id/golden.json")
+    for case_ in golden_ids["cases"]:
+        assert case_["devcontainerId"] == _devid(case_["root"], case_["configPath"]) and case_["homeVolume"] == "aibox-home-" + case_["devcontainerId"], case_
+    normalized_home = next(c_["homeVolume"] for c_ in golden_ids["cases"] if c_["root"] == "/ROOT")
+    for rel in idx["files"]:
+        if rel.startswith("fixtures/") and rel.endswith(".json") and "devcontainer-id" not in rel and not rel.startswith("fixtures/definitions/"):
+            assert "aibox-home-" not in (root / rel).read_text().replace(normalized_home, "").replace("aibox-home-lc", "") or "invalid" in rel, rel
     # interface/schema agreement
     result = schemas["lc-result.schema.json"]
     assert set(spec["errors"]["codes"]) == set(result["properties"]["error"]["properties"]["code"]["enum"]), "error codes differ from schema"

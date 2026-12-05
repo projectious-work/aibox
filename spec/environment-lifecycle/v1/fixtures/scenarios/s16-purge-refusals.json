@@ -23,8 +23,8 @@
       "mounts": [
         {
           "Type": "volume",
-          "Name": "aibox-home-0a1b2c3d",
-          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "Source": "/var/lib/docker/volumes/aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr/_data",
           "Destination": "/home/aibox"
         }
       ],
@@ -42,8 +42,8 @@
       "mounts": [
         {
           "Type": "volume",
-          "Name": "aibox-home-0a1b2c3d",
-          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "Source": "/var/lib/docker/volumes/aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr/_data",
           "Destination": "/home/aibox"
         }
       ],
@@ -113,7 +113,7 @@
           "<DIGEST>",
           "--purge-home",
           "--home-volume",
-          "aibox-home-0a1b2c3d",
+          "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
           "--yes",
           "--project",
           "<ROOT>",
@@ -169,7 +169,7 @@
           "<RUNTIME>",
           "volume",
           "inspect",
-          "aibox-home-0a1b2c3d"
+          "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
         ],
         [
           "<RUNTIME>",
@@ -177,7 +177,7 @@
           "-a",
           "--no-trunc",
           "--filter",
-          "volume=aibox-home-0a1b2c3d",
+          "volume=aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
           "--format",
           "{{.ID}}"
         ]
@@ -193,7 +193,7 @@
   ],
   "volumes": [
     {
-      "name": "aibox-home-0a1b2c3d",
+      "name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
       "driver": "local",
       "options": {},
       "labels": {}
@@ -203,7 +203,7 @@
     "operation": "start_environment",
     "state": "succeeded",
     "retainedData": [
-      "volume:aibox-home-0a1b2c3d"
+      "volume:aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
     ],
     "note": "a record of this environment, created before the scenario starts"
   },

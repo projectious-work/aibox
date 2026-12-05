@@ -173,6 +173,18 @@ LC-345, LC-349, LC-075, LC-103, LC-120, LC-241, and the new LC-350 to LC-358.
 Two runtime contexts and failed hooks are exercised offline only; the host
 journeys use the single disposable Docker host by owner decision.
 
+## Review round 2
+
+Applied by integration-owner decision: LC-351 accepts the CLI's own override
+files in `config_files` (R1); LC-336 derives the project name as Compose does
+and refuses `${` in `name:` and in `COMPOSE_PROJECT_NAME` (R2); LC-312 (f)
+requires NAME to equal `aibox-home-` plus the devcontainerId computed as the
+CLI does, with or without a primary (R3); `executables.compose` is named in
+LC-318 (R4); `attach --harness` execs the absolute `binaryPath` of
+harness-state@v1 and accepts the 11 container identities plus `openai` (R5);
+LC-335 states that LC-072 covers bind sources, and an `up` of an existing
+container is recorded as `container:<ID>`.
+
 ## Open questions
 
 - Whether a later CLI-style ADR renames the subcommands (`up` versus `start`).

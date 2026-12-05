@@ -17,6 +17,10 @@
     "fixtures/definitions/compose-env-default/.devcontainer/Dockerfile",
     "fixtures/definitions/compose-env-default/.devcontainer/compose.yaml",
     "fixtures/definitions/compose-env-default/.devcontainer/devcontainer.json",
+    "fixtures/definitions/compose-env-name/.devcontainer/.env",
+    "fixtures/definitions/compose-env-name/.devcontainer/Dockerfile",
+    "fixtures/definitions/compose-env-name/.devcontainer/compose.yaml",
+    "fixtures/definitions/compose-env-name/.devcontainer/devcontainer.json",
     "fixtures/definitions/compose-env-secret/.devcontainer/.env.app",
     "fixtures/definitions/compose-env-secret/.devcontainer/Dockerfile",
     "fixtures/definitions/compose-env-secret/.devcontainer/compose.yaml",
@@ -40,6 +44,9 @@
     "fixtures/definitions/compose-merge-key/.devcontainer/Dockerfile",
     "fixtures/definitions/compose-merge-key/.devcontainer/compose.yaml",
     "fixtures/definitions/compose-merge-key/.devcontainer/devcontainer.json",
+    "fixtures/definitions/compose-name-interpolated/.devcontainer/Dockerfile",
+    "fixtures/definitions/compose-name-interpolated/.devcontainer/compose.yaml",
+    "fixtures/definitions/compose-name-interpolated/.devcontainer/devcontainer.json",
     "fixtures/definitions/compose-parent-bind/.devcontainer/Dockerfile",
     "fixtures/definitions/compose-parent-bind/.devcontainer/compose.yaml",
     "fixtures/definitions/compose-parent-bind/.devcontainer/devcontainer.json",
@@ -68,6 +75,7 @@
     "fixtures/definitions/runtime-socket/.devcontainer/devcontainer.json",
     "fixtures/definitions/slow-build/.devcontainer/devcontainer.json",
     "fixtures/definitions/slow-post-create/.devcontainer/devcontainer.json",
+    "fixtures/devcontainer-id/golden.json",
     "fixtures/evidence/host-evidence.example.json",
     "fixtures/evidence/invalid/host-evidence.canary-found.json",
     "fixtures/evidence/invalid/host-evidence.leftover.json",
@@ -132,6 +140,9 @@
     "fixtures/results/r33-compose-stop-failed.json",
     "fixtures/results/r34-compose-same-dirname-refused.json",
     "fixtures/results/r35-compose-purge-refused.json",
+    "fixtures/results/r36-compose-foreign-config-file.json",
+    "fixtures/results/r37-compose-env-name-refused.json",
+    "fixtures/results/r38-compose-name-interpolated.json",
     "fixtures/scenarios/s01-build-success.json",
     "fixtures/scenarios/s02-build-child-failure.json",
     "fixtures/scenarios/s03-up-create.json",
@@ -150,7 +161,10 @@
     "fixtures/scenarios/s16-purge-refusals.json",
     "fixtures/scenarios/s17-compose-two-services.json",
     "fixtures/scenarios/s18-compose-shared-membership.json",
-    "fixtures/scenarios/s19-compose-same-dirname.json"
+    "fixtures/scenarios/s19-compose-same-dirname.json",
+    "fixtures/scenarios/s20-compose-foreign-config-file.json",
+    "fixtures/scenarios/s21-compose-env-name.json",
+    "fixtures/scenarios/s22-compose-name-interpolated.json"
   ],
   "valid": {
     "results": [
@@ -188,7 +202,10 @@
       "fixtures/results/r32-compose-shared.json",
       "fixtures/results/r33-compose-stop-failed.json",
       "fixtures/results/r34-compose-same-dirname-refused.json",
-      "fixtures/results/r35-compose-purge-refused.json"
+      "fixtures/results/r35-compose-purge-refused.json",
+      "fixtures/results/r36-compose-foreign-config-file.json",
+      "fixtures/results/r37-compose-env-name-refused.json",
+      "fixtures/results/r38-compose-name-interpolated.json"
     ],
     "invalidResults": [
       "fixtures/results/invalid/i01-code-wrong-category.json",
@@ -221,7 +238,10 @@
       "fixtures/scenarios/s16-purge-refusals.json",
       "fixtures/scenarios/s17-compose-two-services.json",
       "fixtures/scenarios/s18-compose-shared-membership.json",
-      "fixtures/scenarios/s19-compose-same-dirname.json"
+      "fixtures/scenarios/s19-compose-same-dirname.json",
+      "fixtures/scenarios/s20-compose-foreign-config-file.json",
+      "fixtures/scenarios/s21-compose-env-name.json",
+      "fixtures/scenarios/s22-compose-name-interpolated.json"
     ],
     "records": [
       "fixtures/records/record.executing-stale.json",

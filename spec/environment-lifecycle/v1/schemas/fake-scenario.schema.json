@@ -82,6 +82,10 @@
     "priorRecord": {
       "type": "object"
     },
+    "definition": {
+      "type": "string",
+      "pattern": "^fixtures/definitions/[a-z0-9-]+$"
+    },
     "volumes": {
       "type": "array",
       "maxItems": 16,

@@ -9,7 +9,7 @@
   "outcome": "succeeded",
   "changedResources": [
     "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
-    "volume:aibox-home-0a1b2c3d"
+    "volume:aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
   ],
   "warnings": [],
   "evidence": [
@@ -41,7 +41,7 @@
     ],
     "previousState": "stopped",
     "purged": [
-      "volume:aibox-home-0a1b2c3d"
+      "volume:aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr"
     ]
   }
 }

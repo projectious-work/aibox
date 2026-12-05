@@ -82,9 +82,11 @@ kinds:
    **Expect:** They agree, code by code.
 3. **Do:** Compare `interfaces.json` `cli.commands` operations and `mcp.tools` with the request union of `operation-core@v1`.  
    **Expect:** Every tool input member exists in the union branch; no member is added.
-4. **Do:** Check that every requirement ID of `requirements.md` names a journey that exists and that every journey names only requirements that exist.  
+4. **Do:** Compute the devcontainerId of `fixtures/devcontainer-id/golden.json` (SHA-256 of the sorted-key JSON of the two id labels, base 32, padded to 52) for each case.  
+   **Expect:** Each equals the golden value; the home volume name of every fixture equals `aibox-home-` plus the value for `/ROOT`.
+5. **Do:** Check that every requirement ID of `requirements.md` names a journey that exists and that every journey names only requirements that exist.  
    **Expect:** Both hold; each requirement is verified by a journey or states a component test.
-5. **Do:** Check each row of `interfaces.json` `parity` against `ledger/v0-parity/commands.json` and `command-arguments.json`.  
+6. **Do:** Check each row of `interfaces.json` `parity` against `ledger/v0-parity/commands.json` and `command-arguments.json`.  
    **Expect:** Each `row` exists there, and each listed requirement exists.
 
 **Evidence:** Counts of schemas, fixtures valid and invalid, scenarios, requirements and journeys; no value.
@@ -503,8 +505,8 @@ kinds:
    **Expect:** The last line of stderr is `aibox: unsupported_state: ...`, `aibox: identity_changed: ...`, `aibox: ambiguous_environment: ...`; stdout is empty; exits 2, 3, 2.
 4. **Do:** Send SIGINT to `aibox`.  
    **Expect:** It reaches the child as for a foreground process; `aibox` exits with the child's status; no envelope.
-5. **Do:** Run `aibox attach --harness claude`, then `--harness openai`, then `--harness cursor`.  
-   **Expect:** stderr first holds the briefing with the container ID, its state, the canonical root and the native recovery commands; then the fake `exec` is called with `... --container-id <C1> claude`, then `... codex`; `cursor` is `invalid_input` (exit 2) with no child call; no tmux, Yazi or status command in any case.
+5. **Do:** Run `aibox attach --harness claude`, then `--harness openai`, then `--harness continue`, then `--harness cursor`, `--harness mistral` and `--harness nosuch`.  
+   **Expect:** stderr first holds the briefing with the container ID, its state, the canonical root and the native recovery commands; then the fake `exec` is called with `... --container-id <C1> /usr/local/bin/claude`, then `/usr/local/bin/codex` (the alias), then `/usr/local/bin/cn`, never a bare name; `cursor`, `mistral` and `nosuch` are `invalid_input` (exit 2) with no child call; no tmux, Yazi or status command in any case. The table of identities equals `harnesses.identities` of harness-state@v1 (its `binaryPath` values).
 6. **Do:** Check `calls.log`.  
    **Expect:** No `tmux`, `yazi` or status command; without `--harness` the argument vector ends with `bash`.
 
@@ -751,25 +753,27 @@ kinds:
 **Kind:** offline. **Verifies:** LC-031, LC-044, LC-141, LC-310, LC-311, LC-312, LC-313, LC-314, LC-315, LC-316, LC-317, LC-318, LC-319, LC-345, LC-354, LC-356.
 **Scenarios:** `fixtures/scenarios/s15-purge-home.json`, `fixtures/scenarios/s16-purge-refusals.json`.
 
-1. **Do:** Against S15 (a stopped container C1 that mounts `aibox-home-0a1b2c3d` at `/home/aibox`; a record of a succeeded start of this environment lists `volume:aibox-home-0a1b2c3d`; the volume is local, without options, referenced only by C1), run `aibox remove --resource-id <C1> --expected-input-digest <D> --purge-home --home-volume aibox-home-0a1b2c3d --yes`.  
-   **Expect:** Outcome `succeeded`. The mutating calls are exactly `rm <C1>` then `volume rm aibox-home-0a1b2c3d`; before them `volume inspect aibox-home-0a1b2c3d` and `ps -a --no-trunc --filter volume=aibox-home-0a1b2c3d --format {{.ID}}` ran, and after them `volume inspect` again. `data.purged` is `[volume:aibox-home-0a1b2c3d]`, `retainedData` lacks it, `changedResources` holds `container:<C1>` and `volume:aibox-home-0a1b2c3d`, the record holds the effect action `purge`. No `volume` call has an option.
+1. **Do:** Against S15 (a stopped container C1 that mounts `aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr` at `/home/aibox`; a record of a succeeded start of this environment lists `volume:aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr`; the volume is local, without options, referenced only by C1), run `aibox remove --resource-id <C1> --expected-input-digest <D> --purge-home --home-volume aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr --yes`.  
+   **Expect:** Outcome `succeeded`. The mutating calls are exactly `rm <C1>` then `volume rm aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr`; before them `volume inspect aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr` and `ps -a --no-trunc --filter volume=aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr --format {{.ID}}` ran, and after them `volume inspect` again. `data.purged` is `[volume:aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr]`, `retainedData` lacks it, `changedResources` holds `container:<C1>` and `volume:aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr`, the record holds the effect action `purge`. No `volume` call has an option.
 2. **Do:** Run the same request again with a new request ID.  
    **Expect:** Outcome `no_change`, `data.purged` `[]`, no mutating call.
 3. **Do:** Run `remove --yes --purge-home` without `--home-volume`; `--home-volume` without `--purge-home`; `--purge-home` on `stop`, `rebuild`, `up` and `build`; `--home-volume` with a name that is not `aibox-home-...`.  
    **Expect:** Each fails with `usage_error` or `invalid_input` (exit 2) before any call.
 4. **Do:** Run it at a pseudo-terminal without `--yes`.  
-   **Expect:** The summary names the volume `aibox-home-0a1b2c3d`; typing the first 12 characters of the container ID gives `not_authorized`; typing the volume name exactly succeeds.
+   **Expect:** The summary names the volume `aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr`; typing the first 12 characters of the container ID gives `not_authorized`; typing the volume name exactly succeeds.
 5. **Do:** Against S16 variants run the same request when: the name differs from the container's mount; the volume has a label or an option (`type=none`); a second, stopped container that is not removed references it; the creator record is absent; the volume is a sidecar's volume; the definition hard-codes the source `aibox-home-shared` instead of `aibox-home-${devcontainerId}`; a record of another environment lists the volume; the `ps --filter volume=` listing omits the primary.  
    **Expect:** Each: outcome `refused`, error `volume_not_proven`, exit 3, no `rm` and no `volume rm` call, the container still present.
 6. **Do:** Make the fake create a second container that references the volume after `rm <C1>`.  
    **Expect:** Outcome `partial`, `postcondition_failed`, completed `[container:<C1> remove]` (the container was already stopped, so no stop effect exists), no `volume rm` call, volume present.
 7. **Do:** Make `volume rm` exit 1 with the volume present, then exit 0 with the volume present.  
    **Expect:** `partial` with `child_failed`, then `partial` with `postcondition_failed`; no second `volume rm` call.
-8. **Do:** Run `remove --purge-home --home-volume <anonymous 64-hex name>` and a bind path.  
+8. **Do:** With the container absent (retry), run the purge for a volume `aibox-home-` plus 52 other base-32 characters that an older record of this environment retained.  
+   **Expect:** `refused`, `volume_not_proven` (LC-312 f: the name is not the computed devcontainerId); no `volume rm`.
+9. **Do:** Run `remove --purge-home --home-volume <anonymous 64-hex name>` and a bind path.  
    **Expect:** `invalid_input` (exit 2), outcome `failed`, before any call (the name does not match the pattern of LC-312 (a)).
-9. **Do:** Over MCP: call `remove_environment` with `purgeHome` true and `homeVolume`, with (a) a plain remove grant, (b) a grant with `allowPurgeHome` true and a different `homeVolume`, (c) a matching purge grant; then a plain remove with grant (c).  
+10. **Do:** Over MCP: call `remove_environment` with `purgeHome` true and `homeVolume`, with (a) a plain remove grant, (b) a grant with `allowPurgeHome` true and a different `homeVolume`, (c) a matching purge grant; then a plain remove with grant (c).  
    **Expect:** (a) and (b) `not_authorized`, no call; (c) succeeds with `via` `policy_grant`; the plain remove with (c) `not_authorized`.
-10. **Do:** Kill `aibox` after the write-ahead of the purge and before `volume rm` returns, then run `aibox operation status` and a new remove with `--purge-home`.  
+11. **Do:** Kill `aibox` after the write-ahead of the purge and before `volume rm` returns, then run `aibox operation status` and a new remove with `--purge-home`.  
    **Expect:** `stale` true with `volume:<NAME>` unknown and observed `present` or `absent`; the new request reconciles it and completes the purge by LC-315, and no `volume rm` is run by the reconciliation itself.
 
 **Evidence:** Counts of calls by subcommand; booleans for each refusal with zero mutating calls; the volume name only as an equality result.
@@ -801,7 +805,11 @@ kinds:
    **Expect:** `refused` `purge_not_supported` (exit 4) before any call; no container removed.
 11. **Do:** Against S19 (two checkouts with the same directory name, `/ROOT` and `/OTHER/ROOT`, each Compose; A has containers of project `root_devcontainer`; B has none), run `up` for B; then for A containers with a wrong `config_files` label.  
    **Expect:** B's `up`: `refused`, `ambiguous_environment` (exit 2), the project derived as the pinned CLI does, `ps -a --filter label=com.docker.compose.project=root_devcontainer` and the inspection of A's containers are the only calls after the probes, no `build`, `up` or `stop`; A's containers unchanged. With the wrong label the container is an orphan and the environment shared.
-12. **Do:** Check `calls.log` of the whole journey.  
+12. **Do:** Against S20 (the same two services, but the primary's `config_files` label lists the project files, then the CLI override `docker-compose.devcontainer.containerFeatures-1700000000000.yml` outside the root; and a sidecar whose label lists an extra file `/etc/override.yml`), run `status` and `stop`.  
+   **Expect:** The CLI override entry is accepted: the primary and `db` are members and the environment is exclusive; the sidecar with the foreign extra file is an orphan and the environment is shared, so `stop` is `refused` `ambiguous_environment` with no mutating call (r36).
+13. **Do:** Against S21 (the committed `.devcontainer/.env` sets `COMPOSE_PROJECT_NAME=sharedname`; another checkout's containers carry the project `sharedname`) and S22 (`name: ${X}` in the Compose file), run `up`.  
+   **Expect:** S21: the derived project is `sharedname`, the pre-up read filters on it, the foreign containers are found, `ambiguous_environment`, no `up`. S22: `unsupported_definition` naming the file, no call at all after the probes.
+14. **Do:** Check `calls.log` of the whole journey.  
    **Expect:** No `compose`, `docker-compose`, `down`, `volume rm` or `network rm` call.
 
 **Evidence:** Counts of mutating calls per step; booleans that no orphan, foreign or project-wide call exists.
@@ -813,7 +821,7 @@ kinds:
 **Setup:** Fake runtime; the `compose-*` definitions of `fixtures/definitions`.
 
 1. **Do:** For each definition of `fixtures/definitions/expected.json` that starts with `compose-`, run `aibox status` and `aibox build` with the flags of the table.  
-   **Expect:** The table gives the outcome, code, exit and entries: `compose` (two services, override file `compose.local.yaml` listed) accepted; `compose-sensitive` (docker socket in the sidecar) `sensitive_request_refused`; `compose-privileged`, `compose-host-network`, `compose-devices` refused or needing approval as the table says; `compose-env-secret` (`environment: [GH_TOKEN]` pass-through and an `env_file`) needs confirmation and accepts with it; `compose-workspace-bind` (`..:/workspaces/x`, resolving to the root) accepted as `bind_mount` ordinary (v2 rule 6), `compose-parent-bind` (`../..:/p`, outside the root) `bind_mount` sensitive needing approval (v2 rule 7), `compose-merge-key` (`<<: *base`) accepted after the merge is resolved, `compose-build-keys` (`target`, `cache_from`, `network: default`, `platforms`, `tags`, `args`) accepted with the `args` entries classified, `compose-env-default` (`POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}`) needs approval as `container_env` sensitive, and `compose-include`, `compose-extends-outside`, `compose-unknown-key`, `compose-interpolated-mount`, `compose-cache-to`, `compose-host-hook`, `compose-bad-yaml` `unsupported_definition`, no child call, and the message names the file, service and key and no value.
+   **Expect:** The table gives the outcome, code, exit and entries: `compose` (two services, override file `compose.local.yaml` listed) accepted; `compose-sensitive` (docker socket in the sidecar) `sensitive_request_refused`; `compose-privileged`, `compose-host-network`, `compose-devices` refused or needing approval as the table says; `compose-env-secret` (`environment: [GH_TOKEN]` pass-through and an `env_file`) needs confirmation and accepts with it; `compose-workspace-bind` (`..:/workspaces/x`, resolving to the root) accepted as `bind_mount` ordinary (v2 rule 6), `compose-parent-bind` (`../..:/p`, outside the root) `bind_mount` sensitive needing approval (v2 rule 7), `compose-merge-key` (`<<: *base`) accepted after the merge is resolved, `compose-build-keys` (`target`, `cache_from`, `network: default`, `platforms`, `tags`, `args`) accepted with the `args` entries classified, `compose-env-name` (a committed `.devcontainer/.env` with `COMPOSE_PROJECT_NAME`) accepted with the project name taken from it, `compose-env-default` (`POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}`) needs approval as `container_env` sensitive, and `compose-include`, `compose-extends-outside`, `compose-unknown-key`, `compose-interpolated-mount`, `compose-cache-to`, `compose-host-hook`, `compose-name-interpolated` (`name: ${X}`), `compose-bad-yaml` `unsupported_definition`, no child call, and the message names the file, service and key and no value.
 2. **Do:** Check `data.declared.classification` of `compose` and `compose-env-secret`.  
    **Expect:** Entries carry the service name and the kind of the mapping of `compose.classification`.
 3. **Do:** Compute the digest D of `compose`; change a byte of the first Compose file, of `compose.local.yaml`, of an `env_file`, of `.env`, of a Dockerfile of a service `build`, and of a file outside the set.  

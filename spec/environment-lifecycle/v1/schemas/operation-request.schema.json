@@ -187,7 +187,7 @@
         },
         "homeVolume": {
           "type": "string",
-          "pattern": "^aibox-home-[A-Za-z0-9_.-]{1,100}$"
+          "pattern": "^aibox-home-[0-9a-v]{52}$"
         }
       },
       "required": [

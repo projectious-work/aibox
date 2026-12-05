@@ -1,0 +1,8 @@
+// Compose: a committed .devcontainer/.env sets the project name (accepted; the derivation reads it).
+// Synthetic fixture of environment-lifecycle@v1. Never open it with a container tool.
+{
+  "name": "lc-compose-env-name",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-env-name"
+}

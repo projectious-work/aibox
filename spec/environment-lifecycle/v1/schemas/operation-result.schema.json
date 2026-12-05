@@ -207,7 +207,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4096,
-            "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[A-Za-z0-9_.-]{1,100}$"
+            "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[0-9a-v]{52}$"
           },
           "action": {
             "enum": [
@@ -244,7 +244,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4096,
-            "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[A-Za-z0-9_.-]{1,100}$"
+            "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[0-9a-v]{52}$"
           },
           "action": {
             "enum": [
@@ -2139,7 +2139,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^volume:aibox-home-[A-Za-z0-9_.-]{1,100}$"
+            "pattern": "^volume:aibox-home-[0-9a-v]{52}$"
           },
           "maxItems": 1,
           "uniqueItems": true
@@ -2635,7 +2635,7 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 4096,
-                "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[A-Za-z0-9_.-]{1,100}$"
+                "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[0-9a-v]{52}$"
               },
               "action": {
                 "enum": [
@@ -2672,7 +2672,7 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 4096,
-                "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[A-Za-z0-9_.-]{1,100}$"
+                "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[0-9a-v]{52}$"
               },
               "action": {
                 "enum": [

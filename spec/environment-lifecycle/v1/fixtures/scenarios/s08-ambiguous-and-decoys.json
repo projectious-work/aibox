@@ -23,8 +23,8 @@
       "mounts": [
         {
           "Type": "volume",
-          "Name": "aibox-home-0a1b2c3d",
-          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "Source": "/var/lib/docker/volumes/aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr/_data",
           "Destination": "/home/aibox"
         }
       ],
@@ -45,8 +45,8 @@
       "mounts": [
         {
           "Type": "volume",
-          "Name": "aibox-home-0a1b2c3d",
-          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "Source": "/var/lib/docker/volumes/aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr/_data",
           "Destination": "/home/aibox"
         }
       ],
@@ -67,8 +67,8 @@
       "mounts": [
         {
           "Type": "volume",
-          "Name": "aibox-home-0a1b2c3d",
-          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "Source": "/var/lib/docker/volumes/aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr/_data",
           "Destination": "/home/aibox"
         }
       ],
@@ -86,8 +86,8 @@
       "mounts": [
         {
           "Type": "volume",
-          "Name": "aibox-home-0a1b2c3d",
-          "Source": "/var/lib/docker/volumes/aibox-home-0a1b2c3d/_data",
+          "Name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "Source": "/var/lib/docker/volumes/aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr/_data",
           "Destination": "/home/aibox"
         }
       ],

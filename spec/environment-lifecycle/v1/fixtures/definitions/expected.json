@@ -552,5 +552,41 @@
       "exit": 4,
       "childCalls": false
     }
+  },
+  {
+    "name": "compose-env-name",
+    "source": "fixtures/definitions/compose-env-name",
+    "status": {
+      "classification": [
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-name-interpolated",
+    "source": "fixtures/definitions/compose-name-interpolated",
+    "status": {
+      "classification": [
+        "not_inspected:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
   }
 ]
