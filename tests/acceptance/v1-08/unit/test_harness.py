@@ -101,6 +101,11 @@ class SafetyCheckUnit(unittest.TestCase):
         self.assertEqual(safety.required_sink_ok(row, "refused", "operation_record_unavailable", 5, {}, False), [])
         self.assertTrue(safety.required_sink_ok(row, "refused", "operation_record_unavailable", 5, {"r": {}}, False))
 
+    def test_compose_filter_value_is_not_a_compose_call(self):
+        read = [self.call("docker", "ps", "-a", "--filter", "label=com.docker.compose.project=lcproj")]
+        self.assertFalse(safety.compose_down_used(read))
+        self.assertTrue(safety.compose_down_used([self.call("docker", "compose", "down")]))
+
     def test_required_sink_matrix_has_rows(self):
         self.assertGreaterEqual(len(C.INDEX["requiredSinkMatrix"]), 8)
 
@@ -121,6 +126,40 @@ class FakeEngineTests(Base):
         sb = self.sandbox("s06-remove-running-and-again")
         subprocess.run([sb.runtime, "frobnicate"], env={"PATH": "/usr/bin:/bin"}, capture_output=True, timeout=30)
         self.assertTrue(sb.unexpected())
+
+
+class FixBatchTests(Base):
+    """Regression tests for the test defects T1 to T7 of integration run 1."""
+
+    def test_t1_expected_calls_are_normalized_like_actual_calls(self):
+        sb = self.sandbox("s06-remove-running-and-again")
+        got = sb.norm_expected([["<RUNTIME>", "ps", "--filter", f"label=devcontainer.local_folder={sb.root}"]])
+        self.assertEqual(got, [["<RUNTIME>", "ps", "--filter", "label=devcontainer.local_folder=<ROOT>"]])
+
+    def test_t3_apply_effect_false_is_honoured_for_exit_0(self):
+        sb = self.sandbox("s05-stop-running-and-again")
+        sb.load_scenario("s05-stop-running-and-again", mutate=lambda sc: sc["docker"]["faults"].append({"match": ["stop"], "exit": 0, "applyEffect": False}))
+        subprocess.run([sb.runtime, "stop", "--time", "10", C.C1], env={"PATH": "/usr/bin:/bin"}, capture_output=True, timeout=30)
+        self.assertEqual(sb.state()["containers"][C.C1]["status"], "running")
+
+    def test_t5_recorded_and_current_digests_stay_distinct(self):
+        sb = self.sandbox("s05-stop-running-and-again")
+        out = sb.normalize({"data": {"rebuild": {"recordedInputDigest": "sha256:" + "a" * 64, "currentInputDigest": "sha256:" + "b" * 64}}})
+        self.assertEqual(out["data"]["rebuild"], {"recordedInputDigest": "sha256:" + "1" * 64, "currentInputDigest": "sha256:" + "2" * 64})
+
+    def test_t6_created_container_without_id_on_stdout_is_c1(self):
+        from v108.fake_engine import Engine
+        sb = self.sandbox("s11-cancel-during-up")
+        eng = Engine(sb.sdir)
+        st = eng.load()
+        eng._dc_effect(st, "up", {"effect": "create_container", "stdout": ""})
+        self.assertEqual(list(st["containers"]), [C.C1])
+
+    def test_t8_log_and_settings_paths(self):
+        sb = self.sandbox("s01-build-success")
+        self.assertTrue(sb.log_dir.startswith(sb.state_home))
+        p = sb.write_user_settings(required=True)
+        self.assertEqual(json.load(open(p)), {"schemaVersion": "1", "logging": {"required": True}})
 
 
 class Mutations(Base):

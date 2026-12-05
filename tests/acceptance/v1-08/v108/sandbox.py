@@ -187,6 +187,21 @@ class Sandbox:
         doc.update(over)
         return doc
 
+    @property
+    def log_dir(self) -> str:
+        """logging.fileSink.permittedRoot (LOG-014)."""
+        return os.path.join(self.state_home, "aibox", "logs")
+
+    def write_user_settings(self, **logging_keys) -> str:
+        """The user settings file (JSON, CFG-014); logging.required is settable only here or in the system layer (CFG-003)."""
+        d = os.path.join(self.config_home, "aibox")
+        os.makedirs(d, mode=0o700, exist_ok=True)
+        p = os.path.join(d, "settings.json")
+        with open(p, "w") as fh:
+            json.dump({"schemaVersion": "1", "logging": logging_keys}, fh)
+        os.chmod(p, 0o600)
+        return p
+
     def write_policy(self, doc: dict | None = None, mode: int = 0o600) -> str:
         doc = doc or self.policy_doc()
         Path(self.policy_path).write_text(json.dumps(doc, indent=2))
@@ -237,9 +252,18 @@ class Sandbox:
         return Outcome(self, res)
 
     def digest(self) -> str:
+        """Read the digest with a status call; the fake engine's state (swap and fault counters) is
+        restored afterwards so the probe never consumes a trigger meant for the step (T2)."""
+        sp = os.path.join(self.sdir, "state.json")
+        saved = open(sp, "rb").read() if os.path.exists(sp) else None
         o = self.op("status", rid=self.rid("dg"))
         d = (o.env or {}).get("inputDigest")
         self.reset_calls()
+        if saved is not None:
+            with open(sp, "wb") as fh:
+                fh.write(saved)
+        elif os.path.exists(sp):
+            os.unlink(sp)
         return d or C.ZERO_DIGEST
 
     # -- fakes' logs ---------------------------------------------------------
@@ -278,6 +302,18 @@ class Sandbox:
             a = a.replace(self.runtime, "<RUNTIME>").replace(self.home_volume, C.GOLDEN_HOME)
             res.append(a)
         return res
+
+    def norm_expected(self, calls: list[list[str]]) -> list[list[str]]:
+        """The scenario's expectCalls hold substituted paths; normalize them as norm_argv does (T1)."""
+        out = []
+        for argv in calls:
+            res = []
+            for a in argv:
+                a = a.replace(self.config, "<CONFIG>").replace(self.root, "<ROOT>")
+                a = a.replace(self.runtime, "<RUNTIME>").replace(self.home_volume, C.GOLDEN_HOME)
+                res.append(a)
+            out.append(res)
+        return out
 
     def norm_calls(self) -> list[list[str]]:
         return [self.norm_argv(c) for c in self.calls()]
@@ -344,7 +380,11 @@ class Sandbox:
         def walk(n):
             if isinstance(n, dict):
                 for k, v in list(n.items()):
-                    if k in ("inputDigest", "recordedInputDigest", "currentInputDigest") and isinstance(v, str):
+                    if k == "recordedInputDigest" and isinstance(v, str):
+                        n[k] = "sha256:" + "1" * 64     # T5: golden r05 keeps the two digests distinct
+                    elif k == "currentInputDigest" and isinstance(v, str):
+                        n[k] = "sha256:" + "2" * 64
+                    elif k == "inputDigest" and isinstance(v, str):
                         n[k] = C.ZERO_DIGEST
                     elif k == "observedAt":
                         n[k] = C.INDEX["normalization"]["observedAt"]

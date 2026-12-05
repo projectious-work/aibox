@@ -40,7 +40,8 @@ def j18(ctx: Ctx):
     ctx.require_lifecycle(sb)
     c1, c2 = "CANARY-" + os.urandom(8).hex(), "CANARY-" + os.urandom(8).hex()
     env = sb.env(GH_TOKEN=c1, FOO_SECRET=c2, SSH_AUTH_SOCK="/tmp/agent.sock", DOCKER_CONFIG="/tmp/dc", DOCKER_CONTEXT="remote")
-    log = os.path.join(sb.base, "j18.log")
+    os.makedirs(sb.log_dir, mode=0o700, exist_ok=True)
+    log = os.path.join(sb.log_dir, "j18.log")
     texts = {}
     for cmd in ("up", "stop", "remove"):
         extra = [] if cmd == "up" else ["--resource-id", C.C1, "--expected-input-digest", sb.digest()] + (["--yes"] if cmd == "remove" else [])
@@ -131,6 +132,8 @@ def pair_env(sb, op, case, via):
     s = mcp_session(sb)
     try:
         a = {"requestId": rid, "projectRoot": sb.root, "runtimeContext": "fake", **args}
+        if op == "inspect_operation":
+            a.pop("runtimeContext")           # the closed inspect_operation branch has no runtimeContext (T10)
         if op != "inspect_operation":
             if op != "inspect_environment" or case == "input_changed":
                 a["expectedInputDigest"] = d
@@ -204,7 +207,9 @@ def _simple(sid, cmd, *extra, mut=None, after=None):
             sb.load_scenario(sid, mutate=mut)
         if after:
             after(sb)
-        flags = list(extra(sb)) if callable(extra) else list(extra)
+        flags = []
+        for x in extra:                       # a callable yields flags from the sandbox (T4)
+            flags += list(x(sb)) if callable(x) else [x]
         return Outcome(sb, sb.run(sb.cmd(cmd, *flags, rid="lc20"))), sb
     return run
 
@@ -298,8 +303,9 @@ def j21(ctx: Ctx):
         sc["devcontainer"]["up"].update(exit=1, effect="none")
     sb3.load_scenario("s10-rebuild-preflight-failure", mutate=up_fail)
     o = sb3.op("rebuild", "--resource-id", C.C1, "--expected-input-digest", sb3.digest(), "--yes", rid="lc21-uf")
-    got = [f"{e['resource']} {e['action']}" for e in (o.env or {}).get("completedEffects", [])]
-    ctx.check(o.outcome == "partial" and o.code == "child_failed" and o.exit == 5 and got == [f"container:{C.C1} stop", f"container:{C.C1} remove"] and
+    got = [e["action"] for e in (o.env or {}).get("completedEffects", [])]
+    # T17: the preflight build is a confirmed effect of the same record (record.sequences.rebuild_environment)
+    ctx.check(o.outcome == "partial" and o.code == "child_failed" and o.exit == 5 and got == ["build", "stop", "remove"] and
               [e["resource"] for e in o.env.get("unknownEffects", [])] == ["container:unresolved"], "step 4: partial child_failed with stop and remove completed, up unknown", o.brief())
     sb3.sc["devcontainer"]["up"].update(exit=0, effect="create_container")
     sb3.sc["devcontainer"]["up"]["stdout"] = json.dumps({"outcome": "success", "containerId": C.C2})
@@ -383,16 +389,17 @@ def j22(ctx: Ctx):
     s7.edit_state(lambda st: st["containers"][C.C1].update(status="exited"))
     for cmd in ("build", "up"):
         s7.reset_calls()
-        s7.op(cmd, "--expected-input-digest", s7.digest()) if cmd == "build" else s7.op(cmd)
+        s7.op(cmd, "--yes", "--expected-input-digest", s7.digest())   # D9: compose needs approval
         dc = [c["argv"] for c in s7.calls() if c["argv"][1:2] == [cmd]]
         comp = os.path.join(s7.fakes, "compose")
         ctx.check(dc and all("--docker-compose-path" in a and a[a.index("--docker-compose-path") + 1] == comp for a in dc), f"step 8 {cmd}: --docker-compose-path <executables.compose>", dc)
     ctx.check(not os.path.exists(s7.compose_log), "step 8: the decoy docker-compose never runs")
+    dgst = s7.digest()
     doc = s7.policy_doc()
     doc["executables"].pop("compose")
     s7.write_policy(doc)
     s7.reset_calls()
-    o = s7.op("up")
+    o = s7.op("up", "--yes", "--expected-input-digest", dgst)
     ctx.check(o.code == "dependency_missing" and o.exit == 4 and not s7.calls(), "step 8: no executables.compose is dependency_missing, no call", (o.brief(), len(s7.calls())))
 
 
@@ -433,7 +440,7 @@ def j23(ctx: Ctx):
     time.sleep(0.5)
     live.signal("SIGINT")
     res = live.finish(timeout=20)
-    ctx.check(any(s["sig"] == "INT" for s in s3.signals()) and res.exit == 130 and not res.out.strip().startswith("{"), "step 4: SIGINT reaches the child, aibox exits with its status, no envelope", (res.exit, s3.signals()))
+    ctx.check(any(s["sig"] == "SIGINT" for s in s3.signals()) and res.exit == 130 and not res.out.strip().startswith("{"), "step 4: SIGINT reaches the child, aibox exits with its status, no envelope", (res.exit, s3.signals()))
     # step 5: harness
     table = C.HARNESSES["binaryPath"]
     for name, binary in (("claude", table["claude"]), ("openai", table["codex"]), ("continue", table["continue"])):
@@ -441,7 +448,7 @@ def j23(ctx: Ctx):
         r = run_tty(attach_argv(s4, "--harness", name), s4.env(TERM="xterm"), s4.root, timeout=30)
         ex = [c["argv"] for c in s4.calls() if c["argv"][1:2] == ["exec"]]
         ctx.check(ex and ex[0][-2:] == [C.C1, binary], f"step 5 {name}: exec with {binary}", ex)
-        ctx.check(C.C1 in r.err.decode() and s4.root in r.err.decode() and "docker logs" in r.err.decode(), f"step 5 {name}: the briefing names ID, root and recovery commands", r.err[:300])
+        ctx.check(C.C1 in r.err and s4.root in r.err and "docker logs" in r.err, f"step 5 {name}: the briefing names ID, root and recovery commands", r.err[:300])
     for name in ("cursor", "mistral", "nosuch"):
         s5 = new_sandbox(ctx, "s05-stop-running-and-again")
         r = s5.run(attach_argv(s5, "--harness", name)[1:])
@@ -468,6 +475,9 @@ def j24(ctx: Ctx):
         ctx.check(d.get("state") == state and {"resources", "declared", "observed", "observedAt"} <= set(d) and (o.env or {}).get("inputDigest"), f"step 1 {label}: state {state} and the data members", d.get("state"))
         decl = d.get("declared", {})
         ctx.check({"configPath", "inputFiles", "hostHooks", "composeBased", "classification"} <= set(decl) and decl.get("inputFiles") == sorted(decl.get("inputFiles", [])), f"step 1 {label}: declared members, inputFiles sorted")
+        ctx.check(any(f.endswith(".devcontainer/.gitignore") for f in decl.get("inputFiles", [])) or sid.startswith("s08"),
+                  f"step 1 {label}: inputFiles lists every regular file of the build context, including .gitignore (D4)", decl.get("inputFiles"))
+        ctx.check(not (o.env or {}).get("evidence"), f"step 1 {label}: a read has empty evidence (D4)", (o.env or {}).get("evidence"))
         ctx.eq("resourceId" in (o.env or {}).get("target", {}), single, f"step 1 {label}: target.resourceId only for exactly one candidate")
         reads = [tuple(c["argv"][1:3]) for c in sb.calls()]
         ctx.check(not sb.mutating() and not safety.effect_targets(sb.calls()), f"step 2 {label}: only read-only argument vectors")
@@ -596,7 +606,8 @@ def j26(ctx: Ctx):
                       f"{page}: level-2 heading with anchor {sec}")
         for phrase in docs["mustMention"].get(os.path.basename(page), []):
             ctx.check(phrase.lower() in text.lower(), f"{page}: mentions {phrase!r}")
-        for cmd in re.findall(r"^\s*(aibox [^\n`]+)$", text, re.M):
+        code = "\n".join(re.findall(r"```[^\n]*\n(.*?)```", text, re.S)) + "\n" + "\n".join(re.findall(r"`(aibox [^`\n]+)`", text))
+        for cmd in re.findall(r"^\s*\$?\s*(aibox [^\n`]+)$", code, re.M):   # T16: fenced and inline code only
             ctx.check(cmd.strip() in docs["examples"], f"{page}: example `{cmd.strip()}` is one of docs.examples")
     jtext = (C.SPEC / "journeys.md").read_text()
     for ex in docs["examples"][:5]:

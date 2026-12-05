@@ -50,3 +50,37 @@ or golden. A reading that a product track may dispute is marked DISPUTABLE.
 - The real 5 s SIGKILL timing: bounded only.
 - `after_rm_confirmed_before_terminal`: racy.
 - Host journeys J-LC-30 to J-LC-42 were written without access to a Docker engine and have run only through `--selftest` (J-LC-25) and syntax checks; the first real run may expose harness defects.
+
+## Integration run 1: test fixes and owner decisions (triage T1 to T17, D1 to D9)
+
+Test defects fixed (the product track fixes P1 to P11 in parallel):
+
+| ID | Fix |
+|---|---|
+| T1 | `expectCalls` of a scenario hold substituted paths; they are now normalized with the same rules as the recorded calls (`Sandbox.norm_expected`). |
+| T2 | `Sandbox.digest()` restores the fake engine's `state.json` (swap and fault counters) after its status probe, so the probe never consumes a trigger meant for the step. |
+| T3 | The fake honours `applyEffect` for exit-0 faults (`applyEffect` defaults to true only for exit 0). |
+| T4 | Four harness crashes: `matrix_rows` result unpacking (J-LC-16), a callable inside `*extra` (J-LC-20), `.decode()` on a `str` (J-LC-23, J-LC-27). |
+| T5 | `recordedInputDigest` normalizes to `1111...`, `currentInputDigest` to `2222...` (golden r05). |
+| T6 | A created container with no `containerId` on stdout gets the scenario's first container ID, else C1. |
+| T7 | Signals are compared as `SIGTERM` and `SIGINT`. |
+| T8 | Log files live under `<XDG_STATE_HOME>/aibox/logs` (LOG-014); an unwritable directory is a 0500 subdirectory of it. `logging.required` is set only through the user settings file in JSON (CFG-003, CFG-014), never through the environment or TOML. |
+| T10 | `inspect_operation` over MCP carries no `runtimeContext`. |
+| T11, D9 | Compose `build` and `up` calls (J-LC-22 step 8, J-LC-28 stopped start, s19 steps) carry `--yes --expected-input-digest`. For s19 the argv of the frozen scenario is extended; a documented deviation under the `compose` decision. |
+| T12 | `mcp serve` without or with a relative `--policy`: the last stderr line holds `usage_error` (one event plus the bootstrap diagnostic are both allowed, LOG-006, OUT-007). |
+| T13 | The host-hook grant has an `id` and the operation `build_environment`. |
+| T14 | `compose_down_used` matches a Compose subcommand or executable, not a filter value that contains `compose`. |
+| T15 | J-LC-08 step 3 resets the calls between the P1 and the P2 run. |
+| T16 | J-LC-26 scans fenced and inline code only for command examples. |
+| T17 | J-LC-21 step 4 expects completed effects `build`, `stop`, `remove` (the preflight build is a confirmed effect of the record). |
+
+Owner decisions applied as expectations:
+
+- **D1** The policy digest inside `inputDigest` excludes `grants`; the MCP grant journeys are unchanged and now expected to work.
+- **D2** s02 and s10 expect an `image ls` after the failed build (LC-015, LC-161).
+- **D3** s15 purge-again expects the under-lock discovery `ps` (LC-103). The extra under-lock `volume inspect` calls are not accepted; the golden call list has none, so they fail as a product defect. The position of the added `ps` (last call) is my reading; DISPUTABLE.
+- **D4** `inputFiles` follow `inputSet.files` and LC-332 (including `.gitignore` and the Compose Dockerfile) and are no longer compared to the goldens; J-LC-24 asserts `.devcontainer/.gitignore` is listed. r29 classification is `db/named_volume_mount:ordinary`, `app/named_volume_mount:ordinary`, `db/container_env:sensitive`. Reads have empty `evidence`.
+- **D5** A refused definition result keeps its `inputDigest` (golden r38) and has `evidence: []`.
+- **D6** The `stop-exit1-gone` row expects `partial`, `child_failed`, stop unknown (`partialMatrix`); unchanged.
+- **D7** J-LC-13 step 4 expects `identity_changed`; J-LC-11 step 2 expects `no_change`; unchanged.
+- **D8** An absent container shows `imageId` and `names` from the proving record; r09 and r26 are compared as the goldens say; unchanged.
