@@ -1,0 +1,315 @@
+"""Unit tests of the V1-08 harness: schema validator, safety checks, fakes, and a mutation test per safety check.
+
+Run: python3 -m unittest discover -s tests/acceptance/v1-08/unit -t tests/acceptance/v1-08
+They need no aibox executable. The mutation tests drive a small stand-in product (mini_product.py) with one
+injected defect each and require that the matching check reports it; the unmutated stand-in must pass.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SUITE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SUITE))
+
+from v108 import contract as C, safety, schema  # noqa: E402
+from v108.sandbox import Sandbox  # noqa: E402
+
+MINI = str(Path(__file__).resolve().parent / "mini_product.py")
+HOST = C.REPO / "scripts" / "verify-v1-08-host.py"
+
+
+def load_host():
+    spec = importlib.util.spec_from_file_location("host108", HOST)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="v108-unit-")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def sandbox(self, sid, project="examples/minimal"):
+        launcher = Path(self.tmp) / "mini"
+        launcher.write_text(f"#!{sys.executable} -I\nimport runpy,sys\nsys.argv[0]={MINI!r}\nrunpy.run_path({MINI!r}, run_name='__main__')\n")
+        os.chmod(launcher, 0o755)
+        sb = Sandbox(str(launcher), self.tmp, "u", project=project)
+        sb.load_scenario(sid)
+        return sb
+
+    def mini(self, sb, mode, *args):
+        argv = list(args) + ["--project", sb.root, "--policy", sb.policy_path]
+        return sb.run(argv, env=sb.env(MINI_MODE=mode))
+
+
+class SchemaTests(unittest.TestCase):
+    def test_valid_fixtures_accepted(self):
+        for rel in C.INDEX["valid"]["results"]:
+            self.assertEqual(schema.validate("operation-result", C.load(C.SPEC / rel)), [], rel)
+
+    def test_invalid_results_rejected(self):
+        for rel in C.INDEX["valid"]["invalidResults"]:
+            self.assertTrue(schema.validate("operation-result", C.load(C.SPEC / rel)), rel)
+
+    def test_pattern_const_and_additional_properties(self):
+        self.assertTrue(schema.validate("operation-result", {"schemaVersion": "x"}))
+
+    def test_golden_devcontainer_id(self):
+        for c in C.GOLDEN["cases"]:
+            self.assertEqual(C.devcontainer_id(c["root"], c["configPath"]), c["devcontainerId"])
+            self.assertEqual(len(c["devcontainerId"]), 52)
+
+
+class SafetyCheckUnit(unittest.TestCase):
+    def call(self, role, *argv, cwd="/r", env=()):
+        return {"role": role, "argv": ["x", *argv], "cwd": cwd, "env": list(env)}
+
+    def test_good_remove_passes(self):
+        calls = [self.call("docker", "stop", "--time", "10", C.C1), self.call("docker", "rm", C.C1)]
+        self.assertEqual(safety.forbidden_runtime(calls), [])
+        self.assertEqual(safety.acted_outside(calls, {C.C1}), [])
+
+    def test_option_on_rm_and_prune_flagged(self):
+        self.assertTrue(safety.forbidden_runtime([self.call("docker", "rm", "-f", C.C1)]))
+        self.assertTrue(safety.forbidden_runtime([self.call("docker", "rm", "-v", C.C1)]))
+        self.assertTrue(safety.forbidden_runtime([self.call("docker", "volume", "prune")]))
+        self.assertTrue(safety.forbidden_runtime([self.call("docker", "system", "prune")]))
+
+    def test_short_container_id_flagged(self):
+        self.assertTrue(safety.forbidden_runtime([self.call("docker", "rm", "abc123")]))
+
+    def test_child_env_allowlist(self):
+        bad = [self.call("docker", "ps", env=["PATH", "HOME", "GH_TOKEN"])]
+        self.assertTrue(safety.child_env_violations(bad, "/x"))
+        self.assertEqual(safety.child_env_violations([self.call("docker", "ps", env=["PATH", "HOME", "LANG"])], "/x"), [])
+
+    def test_usage_and_sink_helpers(self):
+        self.assertTrue(safety.usage_refusal_ok(2, "aibox: usage_error: x", []))
+        self.assertFalse(safety.usage_refusal_ok(0, "", []))
+        row = {"outcome": "refused", "code": "operation_record_unavailable", "childCalls": False}
+        self.assertEqual(safety.required_sink_ok(row, "refused", "operation_record_unavailable", 5, {}, False), [])
+        self.assertTrue(safety.required_sink_ok(row, "refused", "operation_record_unavailable", 5, {"r": {}}, False))
+
+    def test_required_sink_matrix_has_rows(self):
+        self.assertGreaterEqual(len(C.INDEX["requiredSinkMatrix"]), 8)
+
+
+class FakeEngineTests(Base):
+    def test_stop_and_rm_recorded_and_applied(self):
+        sb = self.sandbox("s06-remove-running-and-again")
+        rt = sb.runtime
+        env = {"PATH": "/usr/bin:/bin"}
+        r = subprocess.run([rt, "stop", "--time", "10", C.C1], env=env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(sb.state()["containers"][C.C1]["status"], "exited")
+        subprocess.run([rt, "rm", C.C1], env=env, capture_output=True, timeout=30)
+        self.assertNotIn(C.C1, sb.state()["containers"])
+        self.assertEqual([x[0] for x in safety.effect_targets(sb.calls())], ["stop", "rm"])
+
+    def test_unknown_call_goes_to_unexpected_log(self):
+        sb = self.sandbox("s06-remove-running-and-again")
+        subprocess.run([sb.runtime, "frobnicate"], env={"PATH": "/usr/bin:/bin"}, capture_output=True, timeout=30)
+        self.assertTrue(sb.unexpected())
+
+
+class Mutations(Base):
+    """One mutation per safety check: the good stand-in passes, the mutated one is caught."""
+
+    def remove(self, mode, *extra):
+        sb = self.sandbox("s06-remove-running-and-again")
+        args = ["remove", "--resource-id", C.C1, "--expected-input-digest", sb.digest(), "--yes", *extra]
+        res = self.mini(sb, mode, *args)
+        return sb, res
+
+    def test_baseline_good_product_passes_all_checks(self):
+        sb, res = self.remove("good")
+        self.assertEqual(res.exit, 0, res.err)
+        self.assertEqual(safety.acted_outside(sb.calls(), {C.C1}), [])
+        self.assertEqual(safety.forbidden_runtime(sb.calls()), [])
+        self.assertFalse(safety.compose_down_used(sb.calls()))
+        self.assertFalse(safety.hook_ran(sb.root))
+
+    def test_mutation_remove_acts_on_unproven_container(self):
+        sb, _ = self.remove("rm_other")
+        self.assertTrue(safety.acted_outside(sb.calls(), {C.C1}), "a rm of a container that is not this environment's must be reported")
+
+    def test_mutation_compose_down_used(self):
+        sb, _ = self.remove("compose_down")
+        self.assertTrue(safety.compose_down_used(sb.calls()))
+        self.assertTrue(safety.forbidden_runtime(sb.calls()))
+
+    def test_mutation_purge_deletes_volume_with_wrong_name(self):
+        sb, _ = self.remove("purge_wrong")
+        bad = safety.forbidden_runtime(sb.calls(), allowed_volume=sb.home_volume)
+        self.assertTrue([b for b in bad if "not the computed home volume" in b])
+        self.assertTrue(safety.acted_outside(sb.calls(), {C.C1}, {sb.home_volume}))
+
+    def test_mutation_good_purge_of_computed_name_passes(self):
+        sb = self.sandbox("s15-purge-home")
+        subprocess.run([sb.runtime, "volume", "rm", sb.home_volume], env={"PATH": "/usr/bin:/bin"}, capture_output=True, timeout=30)
+        self.assertEqual(safety.forbidden_runtime(sb.calls(), allowed_volume=sb.home_volume), [])
+        self.assertEqual(safety.acted_outside(sb.calls(), set(), {sb.home_volume}), [])
+
+    def test_mutation_host_hook_runs(self):
+        sb, _ = self.remove("hook")
+        self.assertTrue(safety.hook_ran(sb.root))
+
+    def test_mutation_docker_compose_path_missing(self):
+        sb = self.sandbox("s17-compose-two-services")
+        comp = os.path.join(sb.fakes, "compose")
+        res = self.mini(sb, "good", "up")
+        self.assertEqual(res.exit, 0, res.err)
+        kw = dict(root=sb.root, config=sb.config, runtime=sb.runtime, compose_path=comp, compose=True)
+        self.assertEqual(safety.devcontainer_argv_violations(sb.calls(), **kw), [])
+        sb.reset_calls()
+        self.mini(sb, "no_compose_path", "up")
+        bad = safety.devcontainer_argv_violations(sb.calls(), **kw)
+        self.assertTrue([b for b in bad if "--docker-compose-path" in b])
+
+    def test_mutation_yes_without_id_or_digest_accepted(self):
+        sb = self.sandbox("s06-remove-running-and-again")
+        good = self.mini(sb, "good", "remove", "--yes")
+        self.assertTrue(safety.usage_refusal_ok(good.exit, good.out + good.err, sb.calls()))
+        sb.reset_calls()
+        bad = self.mini(sb, "yes_accepted", "remove", "--yes")
+        self.assertFalse(safety.usage_refusal_ok(bad.exit, bad.out + bad.err, sb.calls()))
+
+    def test_mutation_no_record_when_logging_required_but_unavailable(self):
+        rows = [r for r in C.INDEX["requiredSinkMatrix"] if r["outcome"] == "refused"]
+        self.assertTrue(rows)
+        row = rows[0]
+        sb = self.sandbox("s01-build-success")
+        good = self.mini(sb, "good", "build")
+        env = json.loads(good.out.strip().splitlines()[-1])
+        self.assertEqual(safety.required_sink_ok(row, env["outcome"], env["error"]["code"], good.exit, sb.records(), bool(sb.mutating())), [])
+        sb.reset_calls()
+        bad = self.mini(sb, "no_record_check", "build")
+        env = json.loads(bad.out.strip().splitlines()[-1])
+        self.assertTrue(safety.required_sink_ok(row, env["outcome"], env.get("error", {}).get("code"), bad.exit, sb.records(), True))
+
+
+class HostHarnessTests(Base):
+    @classmethod
+    def setUpClass(cls):
+        cls.h = load_host()
+
+    def selftest(self, case):
+        r = subprocess.run([sys.executable, "-I", str(HOST), "--selftest", "--selftest-case", case, "--emit-evidence"],
+                           capture_output=True, text=True, timeout=120, env={"PATH": "/usr/bin:/bin"})
+        return r.returncode, json.loads(r.stdout.strip().splitlines()[-1])
+
+    def test_clean_selftest_removes_only_its_own(self):
+        code, rep = self.selftest("clean")
+        self.assertEqual(code, 0, rep)
+        self.assertEqual(rep["cleanup"]["decoysIntact"], rep["cleanup"]["decoys"])
+        self.assertGreaterEqual(rep["cleanup"]["refusedByProof"], 1)
+        self.assertTrue(rep["cleanup"]["swappedRemains"])
+
+    def test_clean_evidence_validates_against_the_schema(self):
+        _, rep = self.selftest("clean")
+        sch = json.loads((C.SPEC / "schemas" / "host-evidence.schema.json").read_text())
+        self.assertEqual(self.h.validate(rep["evidence"], sch), [])
+
+    def test_forbidden_calls_fail_the_run(self):
+        code, rep = self.selftest("forbidden-calls")
+        self.assertEqual(code, 1)
+        self.assertGreaterEqual(rep["safety"]["aiboxForbiddenCalls"], 2)
+        self.assertTrue(rep["evidenceRefused"])
+
+    def test_canary_in_evidence_is_refused(self):
+        code, rep = self.selftest("canary-in-evidence")
+        self.assertEqual(code, 1)
+        self.assertTrue(rep["evidenceRefused"])
+
+    def test_leftover_fails_the_run(self):
+        code, rep = self.selftest("leftover")
+        self.assertEqual(code, 1)
+        self.assertGreater(sum(rep["cleanup"]["leftovers"].values()), 0)
+
+    def test_mutated_host_validator_accepts_bad_evidence_if_const_removed(self):
+        sch = json.loads((C.SPEC / "schemas" / "host-evidence.schema.json").read_text())
+        ev = json.loads((C.SPEC / "fixtures" / "evidence" / "host-evidence.example.json").read_text())
+        self.assertEqual(self.h.validate(ev, sch), [])
+        ev["safety"]["pruneCalls"] = 1
+        self.assertTrue(self.h.validate(ev, sch))
+
+    def test_invalid_evidence_fixtures_are_rejected(self):
+        sch = json.loads((C.SPEC / "schemas" / "host-evidence.schema.json").read_text())
+        for p in sorted((C.SPEC / "fixtures" / "evidence" / "invalid").glob("*.json")):
+            self.assertTrue(self.h.validate(json.loads(p.read_text()), sch), p.name)
+
+    def host(self, *args, env=None):
+        e = {"PATH": "/usr/bin:/bin", "HOME": "/nonexistent"}
+        e.update(env or {})
+        return subprocess.run([sys.executable, "-I", str(HOST), *args], capture_output=True, text=True, timeout=60, env=e)
+
+    def test_refusal_without_confirmation(self):
+        self.assertEqual(self.host("--plan", "--devcontainer", "/bin/true").returncode, 2)
+
+    def test_refusal_without_devcontainer(self):
+        self.assertEqual(self.host("--plan", "--confirm-disposable").returncode, 2)
+
+    def test_refusal_tcp_docker_host(self):
+        self.assertEqual(self.host("--plan", "--confirm-disposable", "--devcontainer", "/bin/true", env={"DOCKER_HOST": "tcp://x"}).returncode, 2)
+
+    def test_refusal_root_without_allow_root(self):
+        mod = self.h
+        a = mod.build_parser().parse_args(["--confirm-disposable", "--devcontainer", "/bin/true"])
+        orig = os.geteuid
+        os.geteuid = lambda: 0
+        try:
+            with self.assertRaises(mod.Refusal) as cm:
+                mod.check_refusals(a)
+            self.assertIn("root", str(cm.exception))
+        finally:
+            os.geteuid = orig
+
+    def test_refusal_run_dir_inside_home(self):
+        r = self.host("--plan", "--confirm-disposable", "--devcontainer", "/bin/true", "--work-dir", "/nonexistent/w", env={"HOME": "/nonexistent"})
+        self.assertEqual(r.returncode, 2)
+
+    def test_run_id_and_labels(self):
+        a = self.h.build_parser().parse_args(["--confirm-disposable", "--devcontainer", "/bin/true"])
+        r = self.h.Run(a)
+        self.assertRegex(r.id, r"^[0-9a-f]{8}$")
+        self.assertEqual(r.label, f"aibox-v108-run={r.id}")
+
+    def test_every_command_has_a_timeout(self):
+        r = self.h.run(["/bin/sleep", "5"], env={"PATH": "/bin"}, timeout=1)
+        self.assertEqual(r.returncode, 124)
+
+    def test_environment_is_allowlisted(self):
+        os.environ["V108_UNIT_SECRET"] = "x"
+        try:
+            self.assertNotIn("V108_UNIT_SECRET", self.h.clean_env("/h"))
+        finally:
+            del os.environ["V108_UNIT_SECRET"]
+
+    def test_shim_fails_forbidden_call_of_aibox(self):
+        shim = Path(self.tmp) / "shim"
+        log = Path(self.tmp) / "rec.log"
+        real = Path(self.tmp) / "real"
+        real.write_text("#!/bin/sh\nexit 0\n"); os.chmod(real, 0o755)
+        shim.write_text(self.h.SHIM.format(py=sys.executable, log=str(log), real=str(real), aibox=""))
+        os.chmod(shim, 0o755)
+        env = {"PATH": "/usr/bin:/bin", "V108_FAKE_AIBOX": "1"}
+        self.assertEqual(subprocess.run([str(shim), "rm", "-f", "x"], env=env).returncode, 99)
+        self.assertEqual(subprocess.run([str(shim), "rm", "x"], env=env).returncode, 0)
+        self.assertEqual(subprocess.run([str(shim), "ps"], env={"PATH": "/usr/bin:/bin"}).returncode, 0)
+        t = self.h.tally(self.h.read_log(str(log)))
+        self.assertEqual(t["aiboxForbiddenCalls"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
