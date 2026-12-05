@@ -132,25 +132,11 @@ class Sandbox:
                         "homeVolume": self.home_volume}
         if extra:
             res["extra"].update(extra)
-        if sid == "s17-compose-two-services":
-            self.s17_realistic_members(res)
         if mutate:
             mutate(res)
         self.sc = res
         self.write_state()
         return res
-
-    @staticmethod
-    def s17_realistic_members(res: dict) -> None:
-        """D13: frozen s17 gives every member the native home volume and only `bridge`, so r30/r31 and LC-344
-        cannot be derived from it. The members carry what Compose creates: the project's home and data volumes,
-        and the project's default network. Documented deviation; recorded for environment-lifecycle@v2."""
-        for c in res.get("containers", []):
-            if c.get("labels", {}).get("com.docker.compose.project") != "lcproj" or c["id"] not in (C.C1, C.C2):
-                continue
-            c["mounts"] = [{"Type": "volume", "Name": n, "Source": f"/var/lib/docker/volumes/{n}/_data", "Destination": d}
-                           for n, d in (("lcproj_aibox-home-lc", "/home/aibox"), ("lcproj_dbdata", "/var/lib/postgresql/data"))]
-            c["networks"] = ["lcproj_default"]
 
     def replace_project(self, definition: str) -> None:
         shutil.rmtree(self.root)

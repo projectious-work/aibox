@@ -25,7 +25,7 @@ from pathlib import Path
 SUITE = Path(__file__).resolve().parent.parent
 REPO = SUITE.parent.parent.parent
 HOST = REPO / "scripts" / "verify-v1-08-host.py"
-SPEC = REPO / "spec" / "environment-lifecycle" / "v1"
+SPEC = REPO / "spec" / "environment-lifecycle" / "v2"
 
 
 def load_host():

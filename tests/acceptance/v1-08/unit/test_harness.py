@@ -252,14 +252,6 @@ class VerifyRound1Tests(Base):
         self.assertTrue(safety.retained_errors(want, ["volume:aibox-home-x"]))
         self.assertTrue(safety.retained_errors(want, ["volume:aibox-home-x", "image:sha256:e1"]))
 
-    def test_tb1_apply_lc141_adds_only_image_entries_and_keeps_the_rest_exact(self):
-        from v108.scenarios import apply_lc141
-        w = {"operation": "remove_environment", "outcome": "succeeded",
-             "data": {"retainedData": ["volume:v"], "resources": [{"imageId": "sha256:e1"}]}}
-        self.assertEqual(apply_lc141(w)["data"]["retainedData"], ["image:sha256:e1", "volume:v"])
-        up = {"operation": "start_environment", "outcome": "succeeded", "data": {"retainedData": ["volume:v"], "resources": [{"imageId": "sha256:e1"}]}}
-        self.assertEqual(apply_lc141(up)["data"]["retainedData"], ["volume:v"])
-
     def test_tb2_unexpected_log_survives_reset_calls(self):
         sb = self.sandbox("s06-remove-running-and-again")
         subprocess.run([sb.runtime, "kill", C.C1], env={"PATH": "/usr/bin:/bin"}, capture_output=True, timeout=30)
@@ -297,16 +289,6 @@ class VerifyRound1Tests(Base):
         self.assertTrue(safety.approval_needed_errors("refused", "child_failed", False))
         self.assertEqual(safety.approval_needed_errors("refused", "not_authorized", False), [])
 
-    def test_tb6_the_valid_copy_of_the_duplicate_key_fixtures_has_one_volumes_key(self):
-        from v108.journeys_purge import _fix_duplicate_volumes
-        for n, bind in (("compose-parent-bind", "../..:/p"), ("compose-workspace-bind", "..:/workspaces/x")):
-            text = (C.SPEC / "fixtures" / "definitions" / n / ".devcontainer" / "compose.yaml").read_text()
-            self.assertEqual(text.count("    volumes:"), 2)
-            fixed = _fix_duplicate_volumes(text)
-            self.assertEqual(fixed.count("    volumes:"), 1)
-            self.assertIn(bind, fixed)
-            self.assertIn("aibox-home-lc:/home/aibox", fixed)
-
     def test_tb7_a_digest_that_ignores_env_files_fails(self):
         every = {"compose": True, "override": True, "env_file": True, "dotenv": True, "dockerfile": True, "outside": False}
         self.assertEqual(safety.digest_case_errors(every), [])
@@ -315,24 +297,23 @@ class VerifyRound1Tests(Base):
         self.assertTrue(safety.digest_case_errors({**every, "outside": True}))
         self.assertTrue(safety.digest_case_errors({k: v for k, v in every.items() if k != "dotenv"}))
 
-    def test_run5_no_change_golden_gets_the_image_and_s17_members_are_realistic(self):
-        from v108.scenarios import apply_lc141
-        w = {"operation": "stop_environment", "outcome": "no_change",
-             "data": {"retainedData": ["volume:v"], "resources": [{"imageId": C.IMAGE_ID}]}}
-        self.assertEqual(apply_lc141(w)["data"]["retainedData"], [f"image:{C.IMAGE_ID}", "volume:v"])
-        from v108.sandbox import Sandbox
+    def test_v2_goldens_carry_the_lc141_images_and_s17_the_compose_members(self):
+        for r in ("r06-stop-succeeded", "r07-stop-no-change", "r17-rebuild-succeeded"):
+            self.assertTrue(any(x.startswith("image:") for x in C.result_fixture(f"results/{r}.json")["data"]["retainedData"]), r)
         res = C.scenario("s17-compose-two-services")
-        Sandbox.s17_realistic_members(res)
-        for c in res["containers"]:
-            if c["id"] in (C.C1, C.C2):
-                self.assertEqual(c["networks"], ["lcproj_default"])
-                self.assertEqual({m["Name"] for m in c["mounts"]}, {"lcproj_aibox-home-lc", "lcproj_dbdata"})
+        members = [c for c in res["containers"] if c["id"] in (C.C1, C.C2)]
+        self.assertTrue(all(c["networks"] == ["lcproj_default"] for c in members))
+        self.assertEqual({m["Name"] for c in members for m in c["mounts"]}, {"lcproj_aibox-home-lc", "lcproj_dbdata"})
 
-    def test_run6_absent_resources_add_no_image_and_the_purge_row_substitutes(self):
-        from v108.scenarios import apply_lc141
-        w = {"operation": "remove_environment", "outcome": "no_change",
-             "data": {"retainedData": [], "resources": [{"imageId": C.IMAGE_ID, "state": "absent"}]}}
-        self.assertEqual(apply_lc141(w)["data"]["retainedData"], [])
+    def test_v2_policy_binding_vector_is_self_consistent(self):
+        import hashlib
+        v = C.load(C.FIX / "policy" / "binding-digest.vector.json")
+        doc = {k: x for k, x in v["policy"].items() if k != "grants"}
+        jcs = json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        self.assertEqual(jcs, v["jcs"])
+        self.assertEqual("sha256:" + hashlib.sha256(jcs.encode()).hexdigest(), v["bindingDigest"])
+
+    def test_run6_the_purge_row_substitutes(self):
         row = {"completed": ["container:<C1> remove"], "unknown": ["volume:<NAME> purge"]}
         self.assertEqual(safety.sub_placeholders(row["completed"], C.C1, C.C2, "aibox-home-x"), [f"container:{C.C1} remove"])
         self.assertEqual(safety.sub_placeholders(row["unknown"], C.C1, C.C2, "aibox-home-x"), ["volume:aibox-home-x purge"])

@@ -1,6 +1,6 @@
-# V1-08 acceptance tests (environment-lifecycle@v1)
+# V1-08 acceptance tests (environment-lifecycle@v2)
 
-Black-box tests written against the frozen contract `spec/environment-lifecycle/v1`. They contain no product
+Black-box tests written against the frozen contract `spec/environment-lifecycle/v2`. They contain no product
 code and read none.
 
 ## Offline journeys J-LC-01 to J-LC-29

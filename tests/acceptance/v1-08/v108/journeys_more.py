@@ -393,7 +393,7 @@ def j22(ctx: Ctx):
     s7.edit_state(lambda st: st["containers"][C.C1].update(status="exited"))
     for cmd in ("build", "up"):
         s7.reset_calls()
-        s7.op(cmd, "--yes", "--expected-input-digest", s7.digest())   # D9: compose needs approval
+        s7.op(cmd, "--yes", "--expected-input-digest", s7.digest())   # v2 (s19, J-LC-22 step 8): the compose definition needs approval
         dc = [c["argv"] for c in s7.calls() if c["argv"][1:2] == [cmd]]
         comp = os.path.join(s7.fakes, "compose")
         ctx.check(dc and all("--docker-compose-path" in a and a[a.index("--docker-compose-path") + 1] == comp for a in dc), f"step 8 {cmd}: --docker-compose-path <executables.compose>", dc)

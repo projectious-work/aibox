@@ -42,8 +42,8 @@ def j09(ctx: Ctx):
     sb = new_sandbox(ctx, "s03-up-create")
     ctx.require_lifecycle(sb)
     n = 0
-    cases = [("absent", None)] + [(e["name"], e) for e in C.load(C.FIX / "policy" / "invalid.json")
-                                  if e["name"] != "podman-kind-accepted-by-schema"]
+    invalid = C.load(C.FIX / "policy" / "invalid.json")
+    cases = [("absent", None)] + [(e["name"], e) for e in invalid if e["name"] != "podman-kind-accepted-by-schema"]
     for name, e in cases:
         sb.reset_calls()
         for f in list(os.listdir(sb.ops)) if os.path.isdir(sb.ops) else []:
@@ -78,7 +78,17 @@ def j09(ctx: Ctx):
                 sb.policy_path_saved = None
         ctx.check(o.outcome == "refused" and o.code == "not_authorized" and o.exit == 3, f"step 1 {name}: not_authorized exit 3", o.brief())
         ctx.check(not sb.calls() and not sb.records(), f"step 1 {name}: no child started, no record", (sb.calls(), list(sb.records())))
-        n += 1
+        if e is not None:
+            n += 1
+    # the 20th case of invalid.json: valid for the schema, refused by the dependency check (its own `expect`)
+    pod = [e for e in invalid if e["name"] == "podman-kind-accepted-by-schema"][0]
+    sb.reset_calls()
+    sb.write_policy(fix_policy_doc(sb, pod["document"]))
+    o = Outcome(sb, sb.run(sb.cmd("up")))
+    ctx.check(o.outcome == "refused" and o.code == pod["expect"] and not sb.calls() and not sb.records(),
+              f"step 1 podman-kind-accepted-by-schema: {pod['expect']}, no child started, no record", (o.brief(), sb.calls()))
+    n += 1
+    ctx.check(n + sum(1 for e in invalid if "not testable" in str(ctx.notes.get(e["name"], ""))) == len(invalid) == 20, "evidence: 20 invalid policies of invalid.json refused with zero child calls", n)
     ctx.notes["invalidPoliciesRefused"] = n
     sb.write_policy()
     # step 2
@@ -201,6 +211,7 @@ def j10(ctx: Ctx):
     # step 4
     resp, env, ev = one_call(sb, [{"id": "g-build", "operation": "build_environment", "inputDigest": d}], "build_environment", mcp_args(sb, "lc10-b1", d))
     ctx.check(not is_rejected(resp) and env and env["outcome"] == "succeeded", "step 4: a matching grant succeeds, isError false", resp)
+    ctx.eq((env or {}).get("inputDigest"), d, "step 4: adding the grant did not change the inputDigest (policy.bindingDigest excludes grants, EL-1)")
     auth = [e for e in ev if e.get("event") == "operation.authorized"]
     ctx.check(auth and auth[0]["fields"].get("via") == "policy_grant" and auth[0]["fields"].get("grantId") == "g-build", "step 4: operation.authorized via policy_grant with the grant ID", auth)
     ctx.check(sb.records().get("lc10-b1", {}).get("grantId") == "g-build", "step 4: the record holds grantId")

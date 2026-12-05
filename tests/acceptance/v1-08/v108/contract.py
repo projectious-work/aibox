@@ -1,4 +1,4 @@
-"""The frozen contract of environment-lifecycle@v1, read from the repository.
+"""The frozen contract of environment-lifecycle@v2, read from the repository.
 
 Nothing here is a reading of the contract: values come from the spec files so a
 change of the freeze is noticed. Interpretations live in READINGS.md.
@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
-SPEC = REPO / "spec" / "environment-lifecycle" / "v1"
+SPEC = REPO / "spec" / "environment-lifecycle" / "v2"
 FIX = SPEC / "fixtures"
 SCHEMAS = SPEC / "schemas"
 CLI_ARCHIVE = REPO / "tools" / "vendor" / "devcontainer-cli-0.89.0.tgz"

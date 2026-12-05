@@ -264,6 +264,7 @@ def j04(ctx: Ctx):
             o = sb.op("build", "--expected-input-digest", d)
             ctx.check(o.code == "unsupported_definition" and o.exit == 4, "host-hook: a grant with allowHostHooks has no effect", o.brief())
     ctx.notes.update({"definitions": checked, "refusedBeforeChild": refused_before})
+    ctx.check(checked == 12 and refused_before == 11, "evidence counts of v2: 12 non-Compose definitions, 11 refused before a child", (checked, refused_before))
     # step 2: the hook script never runs
     for src in ("fixtures/definitions/host-hook", "fixtures/definitions/compose-host-hook"):
         sb = _definition_sandbox(ctx, src)
