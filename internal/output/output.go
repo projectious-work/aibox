@@ -177,6 +177,12 @@ func writeLifecycle(b *strings.Builder, result contract.Result, encoded []byte) 
 				State   string `json:"state"`
 				ImageID string `json:"imageId"`
 			} `json:"resources"`
+			// Images is data.images of a build: the image ID and its names.
+			Images []struct {
+				ID    string   `json:"id"`
+				State string   `json:"state"`
+				Names []string `json:"names"`
+			} `json:"images"`
 			RetainedData  []string `json:"retainedData"`
 			PreviousState string   `json:"previousState"`
 		} `json:"data"`
@@ -187,6 +193,16 @@ func writeLifecycle(b *strings.Builder, result contract.Result, encoded []byte) 
 	data := envelope.Data
 	if data.PreviousState != "" {
 		fmt.Fprintf(b, "  previous state: %s\n", data.PreviousState)
+	}
+	for _, image := range data.Images {
+		fmt.Fprintf(b, "  image %s", image.ID)
+		if image.State != "" {
+			fmt.Fprintf(b, " (%s)", image.State)
+		}
+		if len(image.Names) > 0 {
+			fmt.Fprintf(b, " %s", strings.Join(image.Names, ", "))
+		}
+		b.WriteString("\n")
 	}
 	for _, resource := range data.Resources {
 		fmt.Fprintf(b, "  %s %s", resource.Kind, resource.ID)

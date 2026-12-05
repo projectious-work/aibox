@@ -242,3 +242,18 @@ func TestHumanLifecycleSummary(t *testing.T) {
 		}
 	}
 }
+
+func TestHumanBuildListsTheImageID(t *testing.T) { // P7, output.humanContains
+	result := contract.NewResult(contract.BuildEnvironment, "req-2", "cli")
+	result.Outcome = contract.Succeeded
+	result.Data = map[string]any{"images": []map[string]any{{"kind": "image", "id": "sha256:abc", "state": "built", "names": []string{"vsc-x:latest"}}}}
+	var out bytes.Buffer
+	if err := Write(&out, result, Options{Format: Human}); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"build_environment succeeded", "image sha256:abc (built) vsc-x:latest"} {
+		if !strings.Contains(out.String(), want) {
+			t.Fatalf("%q lacks %q", out.String(), want)
+		}
+	}
+}
