@@ -34,6 +34,12 @@ func CheckRecordSink(required bool, sink FileSink) error {
 // newest non-terminal record of the environment as evidence. A cancelled ctx
 // returns its error.
 func AcquireEnvironmentLock(ctx context.Context, store *operation.OperationRecordStore, dir string, key operation.LockKey, wait time.Duration) (*operation.Lock, error) {
+	return acquireLock(ctx, store, dir, key, wait, nil)
+}
+
+// acquireLock is AcquireEnvironmentLock with a callback for the first failed
+// attempt of a lock that waits (the event lock.waiting).
+func acquireLock(ctx context.Context, store *operation.OperationRecordStore, dir string, key operation.LockKey, wait time.Duration, onWaiting func()) (*operation.Lock, error) {
 	var (
 		lock *operation.Lock
 		err  error
@@ -41,6 +47,12 @@ func AcquireEnvironmentLock(ctx context.Context, store *operation.OperationRecor
 	if wait <= 0 {
 		lock, err = operation.TryAcquire(ctx, dir, key)
 	} else {
+		lock, err = operation.TryAcquire(ctx, dir, key)
+		if errors.Is(err, operation.ErrBusy) && onWaiting != nil {
+			onWaiting()
+		}
+	}
+	if wait > 0 && errors.Is(err, operation.ErrBusy) {
 		waitCtx, cancel := context.WithTimeout(ctx, wait)
 		defer cancel()
 		lock, err = operation.Acquire(waitCtx, dir, key)
@@ -88,6 +100,12 @@ type MutationParams struct {
 	// RecomputeDigest recomputes the input digest by read-only means.
 	RecomputeDigest func(ctx context.Context) (string, error)
 	Now             func() time.Time
+	// NoDiscovery skips the discovery under the lock (build: no container is
+	// part of its identity); Mutation.Discovery is then nil.
+	NoDiscovery bool
+	// Observer, where set, is told of lock events, saved records and recorded
+	// effects, for the log events of LC-202.
+	Observer *MutationObserver
 }
 
 // Mutation is a mutating request that holds the lock and has saved
@@ -118,11 +136,18 @@ func (m *Mutation) Release() error { return m.Lock.Release() }
 // The refusals are input_changed, identity_changed, recovery_required and the
 // errors of the discovery.
 func BeginMutation(ctx context.Context, p MutationParams) (*Mutation, error) {
-	lock, err := AcquireEnvironmentLock(ctx, p.Store, p.LockDir, p.LockKey, p.Wait)
+	var onWaiting func()
+	if p.Observer != nil && p.Observer.Lock != nil {
+		onWaiting = func() { p.Observer.Lock("lock.waiting") }
+	}
+	lock, err := acquireLock(ctx, p.Store, p.LockDir, p.LockKey, p.Wait, onWaiting)
 	if err != nil {
 		return nil, err
 	}
-	journal, err := OpenJournal(p.Store, p.Header, p.Now)
+	if p.Observer != nil && p.Observer.Lock != nil {
+		p.Observer.Lock("lock.acquired")
+	}
+	journal, err := openJournal(p.Store, p.Header, p.Now, p.Observer)
 	if err != nil {
 		_ = lock.Release()
 		return nil, refuse(CodeRecordUnavailable, "the operation record cannot be saved")
@@ -146,12 +171,21 @@ func BeginMutation(ctx context.Context, p MutationParams) (*Mutation, error) {
 	if digest != p.Header.InputDigest {
 		return m, refuse(CodeInputChanged, "the declared input changed since the request was validated")
 	}
-	m.Discovery, err = p.Runtime.Discover(ctx, p.Spec)
-	if err != nil {
-		return m, err
-	}
-	if p.Before != nil && p.Before.Signature() != m.Discovery.Signature() {
-		return m, refuse(CodeIdentityChanged, "the environment changed between the discovery and the lock")
+	switch {
+	case p.NoDiscovery:
+		// build reads no container: the environment is not part of its identity
+	case p.Before != nil && p.Before.Err() != nil:
+		// an ambiguity seen before the lock is refused under the lock without a
+		// second listing: nothing can change that into an environment to act on
+		m.Discovery = p.Before
+	default:
+		m.Discovery, err = p.Runtime.Discover(ctx, p.Spec)
+		if err != nil {
+			return m, err
+		}
+		if p.Before != nil && p.Before.Signature() != m.Discovery.Signature() {
+			return m, refuse(CodeIdentityChanged, "the environment changed between the discovery and the lock")
+		}
 	}
 	if err := journal.Revalidated(); err != nil {
 		return m, refuse(CodeRecordUnavailable, "the operation record cannot be saved")

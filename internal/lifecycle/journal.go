@@ -69,6 +69,7 @@ type Journal struct {
 	store *operation.OperationRecordStore
 	rec   operation.OperationRecord
 	now   func() time.Time
+	obs   *MutationObserver
 }
 
 // RequestFingerprint is LC-106: sha256: and the hex SHA-256 of the canonical
@@ -101,11 +102,25 @@ func RequestFingerprint(normalized any) (string, error) {
 // OpenJournal persists, before anything else under the lock, the record in
 // state `validated` (LC-103). now may be nil.
 func OpenJournal(store *operation.OperationRecordStore, h Header, now func() time.Time) (*Journal, error) {
+	return openJournal(store, h, now, nil)
+}
+
+// MutationObserver receives the observable steps of a mutation: Lock gets
+// "lock.waiting" and "lock.acquired", Saved every saved record (state and
+// lastConfirmedStep), Effect every recorded effect with status unknown or
+// confirmed. Any member may be nil.
+type MutationObserver struct {
+	Lock   func(event string)
+	Saved  func(state, step string)
+	Effect func(resource, action, status string)
+}
+
+func openJournal(store *operation.OperationRecordStore, h Header, now func() time.Time, obs *MutationObserver) (*Journal, error) {
 	if now == nil {
 		now = time.Now
 	}
 	stamp := now().UTC().Format(time.RFC3339Nano)
-	j := &Journal{store: store, now: now, rec: operation.OperationRecord{
+	j := &Journal{store: store, now: now, obs: obs, rec: operation.OperationRecord{
 		SchemaVersion: operation.OperationRecordSchemaVersion, OperationID: h.OperationID,
 		RequestFingerprint: h.RequestFingerprint, Operation: h.Operation, ProjectRoot: h.ProjectRoot,
 		ConfigPath: h.ConfigPath, InputDigest: h.InputDigest, PolicyDigest: h.PolicyDigest, GrantID: h.GrantID,
@@ -146,7 +161,16 @@ func (j *Journal) save() error {
 	if err := j.store.Save(j.rec); err != nil {
 		return &SaveError{Err: err}
 	}
+	if j.obs != nil && j.obs.Saved != nil {
+		j.obs.Saved(j.rec.State, j.rec.LastConfirmedStep)
+	}
 	return nil
+}
+
+func (j *Journal) effect(resource, action, status string) {
+	if j.obs != nil && j.obs.Effect != nil {
+		j.obs.Effect(resource, action, status)
+	}
 }
 
 // Authorize saves `authorized`.
@@ -181,7 +205,11 @@ func (j *Journal) WriteAhead(resource, action string) error {
 		j.rec.UnknownEffects = append(j.rec.UnknownEffects, entry)
 	}
 	j.rec.State = "executing"
-	return j.save()
+	if err := j.save(); err != nil {
+		return err
+	}
+	j.effect(resource, action, "unknown")
+	return nil
 }
 
 // Confirm moves the unknown effect to completedEffects with status confirmed
@@ -208,7 +236,11 @@ func (j *Journal) Confirm(resource, newResource, action, step string) error {
 		j.rec.CompletedEffects = append(j.rec.CompletedEffects, done)
 	}
 	j.rec.LastConfirmedStep = step
-	return j.save()
+	if err := j.save(); err != nil {
+		return err
+	}
+	j.effect(newResource, action, "confirmed")
+	return nil
 }
 
 // Drop removes an unknown effect that is observed not to have happened, and

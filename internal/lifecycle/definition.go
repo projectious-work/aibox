@@ -39,6 +39,9 @@ type Definition struct {
 	// InputFiles are the files of the input digest, relative to the root, in
 	// the order of selection.
 	InputFiles []string
+	// MountSources are the sources of the `mounts` entries of devcontainer.json,
+	// in order (LC-312 f).
+	MountSources []string
 }
 
 // ClassificationStrings are the distinct entries as <service>/<kind>:<class>,
@@ -90,6 +93,7 @@ func LoadDefinition(root string, redact func(string) string) (*Definition, error
 	configDir := filepath.Dir(configAbs)
 	d := &Definition{Root: canonical, ConfigPath: configAbs}
 	d.HasFeatures = len(asMap(native["features"])) > 0
+	d.MountSources = mountSources(native["mounts"])
 
 	composeFiles, isCompose, refusal := composeFileList(native)
 	if refusal != nil {
@@ -328,4 +332,29 @@ func appendOnce(list []string, item string) []string {
 		}
 	}
 	return append(list, item)
+}
+
+// mountSources reads the `source` (or `src`) of every entry of `mounts`,
+// whether the entry is a string of comma-separated key=value pairs or an
+// object.
+func mountSources(value any) []string {
+	var out []string
+	for _, entry := range asList(value) {
+		switch item := entry.(type) {
+		case string:
+			for _, pair := range strings.Split(item, ",") {
+				key, val, ok := strings.Cut(strings.TrimSpace(pair), "=")
+				if ok && (key == "source" || key == "src") {
+					out = append(out, val)
+				}
+			}
+		case map[string]any:
+			for _, key := range []string{"source", "src"} {
+				if text, ok := item[key].(string); ok {
+					out = append(out, text)
+				}
+			}
+		}
+	}
+	return out
 }
