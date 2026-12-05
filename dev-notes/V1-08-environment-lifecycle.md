@@ -46,6 +46,11 @@ under the reading ID.
 | R-LC-136-earliest-creation | LC-136, LC-354 | none | `CreationInput` reads the earliest record whose confirmed `up` names the container: a later `up` of a stopped container starts it and does not create it. |
 | R-LC-142-rebuild-artifacts | LC-142 | `r17` | `data.resources` of a rebuild lists the new primary and the images of the preflight as artifacts; the container's own image is `imageId` of the primary. |
 | R-LC-082-id-bound-yes | LC-082, LC-083 | `r20` | `--yes` approves the container ID and the digest that it carries (`Request.Yes` with `ResourceID` and `ExpectedInputDigest` supplied by the user); a different discovered ID is `identity_changed` under the lock, never an approval of another container. |
+| R-LC-082-yes-is-boolean | LC-082, `cli.flagRules.yes` | none | `--yes` is a boolean flag, not a value: the ID and the digest that bind it are the separate `--resource-id` and `--expected-input-digest`, which `--yes` requires (`usage_error` otherwise). |
+| R-LC-147-effective-config | `cli.commands`, `mcp.tools` | none | `status` has no `--effective-config` flag (an unlisted flag is `usage_error`, CFG-056); the MCP `effectiveConfig: true` of `inspect_environment` is an `invalid_request` result with `invalid_input`. |
+| R-LC-007-selectors | LC-007, LC-357 | none | The CLI anchors a relative `--project` to the working directory at start; `--config` is passed as given and resolved against the root by the use case. `--policy` and the MCP `--policy` must be absolute (`usage_error`). |
+| R-CFG-024-user-name | CFG-024, LC-080 | none | The principal check reads the effective user name from `/etc/passwd` and not from `os/user`, because the binary must not import `os/user` (`TestStaticBinaryWithoutUserDatabase`). |
+| R-LC-130-mcp-contexts | `mcp.contexts` | none | `mcp serve --context operator` registers only the seven operator tools; the local context keeps only `inspect_workspace`. `--policy` and `--requester` are `usage_error` outside the operator context. |
 
 ## WP2: runtime adapter, identity, record and lock (API for the operations layer)
 
@@ -70,3 +75,15 @@ The order is parse, policy, definition and gate, probe, discovery, LC-008
 resolution, digest binding, approval, replay, sink gate, lock and record,
 effects, `Finish`. `Attach(ctx, AttachRequest, AttachIO)` is the human-only
 command: it takes no lock, saves no record and returns the child's exit status.
+
+## WP3b: the CLI and MCP adapters
+
+Files: `cmd/aibox/lifeflags.go` (the lifecycle flag table, `extraFlags`, kept
+apart from the settings-and-logging `flagTable` that a drift test compares),
+`cmd/aibox/lifecycle.go` (configuration from the settings, request mapping,
+`attach`, the typed confirmation), `internal/mcpserver/operator.go` (the seven
+operator tools and their closed schemas). The adapters hold no lifecycle logic:
+they parse, map to `lifecycle.Request` and print the `contract.Result`.
+The `Confirmer` is set only where stdin and stderr are terminals; MCP never
+sets it. `host.seams` replaces the runner, the executable resolution and the
+record store in tests.

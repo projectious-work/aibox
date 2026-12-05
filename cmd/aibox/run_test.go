@@ -191,7 +191,7 @@ func TestRejectionWithBootstrapDiagnostic(t *testing.T) {
 	if lines := strings.Split(strings.TrimSuffix(h.stderr.String(), "\n"), "\n"); len(lines) != 1 || bootstrapPattern.FindStringSubmatch(lines[0])[1] != "invalid_value" {
 		t.Fatalf("%q", h.stderr.String())
 	}
-	if code := h.run("build"); code != 2 || !strings.Contains(h.stderr.String(), "not available") {
+	if code := h.run("migrate"); code != 2 || !strings.Contains(h.stderr.String(), "not available") {
 		t.Fatalf("exit %d %q", code, h.stderr.String())
 	}
 }

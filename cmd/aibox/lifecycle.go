@@ -1,0 +1,240 @@
+package main
+
+import (
+	"bufio"
+	"context"
+	"fmt"
+	"io"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/lifecycle"
+	"github.com/projectious-work/aibox/internal/logging"
+	"github.com/projectious-work/aibox/internal/mcpserver"
+	"github.com/projectious-work/aibox/internal/operation"
+	"github.com/projectious-work/aibox/internal/output"
+	"github.com/projectious-work/aibox/internal/redact"
+	"github.com/projectious-work/aibox/internal/settings"
+)
+
+// lifecycleOperation maps a command to its operation (cli.commands).
+var lifecycleOperation = map[string]contract.Operation{
+	commandBuild:           contract.BuildEnvironment,
+	commandUp:              contract.StartEnvironment,
+	commandStop:            contract.StopEnvironment,
+	commandRemove:          contract.RemoveEnvironment,
+	commandRebuild:         contract.RebuildEnvironment,
+	commandStatus:          contract.InspectEnvironment,
+	commandOperationStatus: contract.InspectOperation,
+}
+
+// lifecycleConfig builds the shared configuration of the lifecycle service
+// from the resolved settings: the policy is loaded once (LC-080), the record
+// store and the lock directory are the per-user state directories, and the
+// logger is the file sink of the N-b decision. Events is left to the caller,
+// which owns the scope. A returned error is an operation_record_unavailable
+// failure: no record can be kept.
+func (h host) lifecycleConfig(resolved *settings.Resolved, logger *logging.Logger, policyPath string) (lifecycle.Config, *contract.Error) {
+	cfg := lifecycle.Config{
+		LoggingRequired: resolved.Flag(settings.LoggingRequired),
+		LockWait:        time.Duration(resolved.Integer(settings.ExecutionLockWait)) * time.Second,
+		Sink:            logger, Environ: h.environ, Home: resolved.Paths.Home,
+	}
+	if policyPath == "" {
+		policyPath = lifecycle.DefaultPolicyPath(h.environ)
+	}
+	// A policy that cannot be loaded leaves Policy nil: every request is then
+	// not_authorized (LC-080).
+	if policy, err := lifecycle.LoadPolicy(policyPath, lifecycle.EffectiveUserName()); err == nil {
+		cfg.Policy = policy
+	}
+	if h.seams != nil {
+		h.seams(&cfg)
+	}
+	if cfg.Store != nil {
+		return cfg, nil
+	}
+	state := resolved.Paths.StateHome
+	if state == "" {
+		return cfg, contract.OperationRecordUnavailable("The per-user state directory is unknown.")
+	}
+	records := resolved.Paths.OperationRecordDirectory()
+	cfg.LockDir = filepath.Join(state, "aibox", "locks")
+	for _, dir := range []string{records, cfg.LockDir} {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			return cfg, contract.OperationRecordUnavailable("A state directory cannot be created.")
+		}
+	}
+	store, err := operation.OpenOperationRecordStore(records)
+	if err != nil {
+		return cfg, contract.OperationRecordUnavailable("The operation record store cannot be opened.")
+	}
+	cfg.Store = store
+	return cfg, nil
+}
+
+// closeStore releases the record store that lifecycleConfig opened.
+func closeStore(cfg lifecycle.Config) {
+	if cfg.Store != nil {
+		_ = cfg.Store.Close()
+	}
+}
+
+// unavailableResult is the failure of an operation whose state directories
+// are unusable.
+func unavailableResult(op contract.Operation, requestID, initiator string, failure *contract.Error) contract.Result {
+	result := contract.NewResult(op, requestID, initiator)
+	result.Outcome = contract.Failed
+	result.Error = failure
+	return result
+}
+
+// lifecycleRequest turns a parsed command line into the one request of the use cases.
+func (h host) lifecycleRequest(line commandLine, requestID, project string, confirm lifecycle.Confirmer) lifecycle.Request {
+	l := line.life
+	return lifecycle.Request{
+		Operation: lifecycleOperation[line.command], RequestID: requestID, Initiator: lifecycle.InitiatorCLI,
+		ProjectRoot: project, ConfigPath: l.config, RuntimeContext: l.runtimeContext,
+		ExpectedInputDigest: l.digest, ResourceID: l.resourceID,
+		// The default is frozen (cli.flagRules.frozenLockfile).
+		FrozenLockfile: !l.noFrozen, NoCache: l.noCache, PurgeHome: l.purgeHome, HomeVolume: l.homeVolume,
+		OperationID: l.operationID, Yes: l.yes, NoInput: l.noInput, Confirm: confirm,
+	}
+}
+
+func (h host) anchored(path string) string {
+	if filepath.IsAbs(path) {
+		return path
+	}
+	return filepath.Join(h.workDir, path)
+}
+
+// runLifecycle runs one of the seven operations (or attach) of the CLI.
+func (h host) runLifecycle(line commandLine, requestID string, loaded *settings.Loaded, redactor *redact.Redactor) int {
+	resolved, rejection := loaded.Resolve(nil)
+	if rejection != nil {
+		return h.reject(line, requestID, rejection, redactor)
+	}
+	logger, release := h.startLogger(resolved, redactor)
+	defer release()
+	scope := logger.Scope(requestID)
+	scope.Emit(resolvedEvent(resolved))
+	logger.ReportOpenFailure(scope)
+	cfg, unavailable := h.lifecycleConfig(resolved, logger, line.life.policy)
+	defer closeStore(cfg)
+	cfg.Events = scope
+	project := h.anchored(line.project)
+	if line.command == commandAttach {
+		code := h.attach(line, project, cfg)
+		logger.Close(scope)
+		return code
+	}
+	op := lifecycleOperation[line.command]
+	limit := settings.MutatingLimitSeconds
+	if op == contract.InspectEnvironment || op == contract.InspectOperation {
+		limit = settings.ReadClassLimitSeconds
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	ctx, cancel := context.WithTimeout(ctx, time.Duration(resolved.TimeLimitSeconds(limit))*time.Second)
+	var result contract.Result
+	if unavailable != nil {
+		result = unavailableResult(op, requestID, lifecycle.InitiatorCLI, unavailable)
+	} else {
+		var confirm lifecycle.Confirmer
+		if h.stdinTerminal && h.stderrTerminal && h.stdin != nil {
+			confirm = &terminalConfirmer{in: bufio.NewReader(h.stdin), out: h.stderr, redactor: redactor}
+		}
+		result = *lifecycle.New(cfg).Execute(ctx, h.lifecycleRequest(line, requestID, project, confirm))
+	}
+	cancel()
+	stop()
+	logger.Close(scope)
+	if logger.FileSinkFailed() {
+		result.AddWarning(contract.WarningLogSinkDegraded)
+	}
+	if err := result.ValidateEnvelope(); err != nil {
+		fmt.Fprintf(h.stderr, "aibox: invalid operation result: %v\n", err)
+		return 5
+	}
+	format := resolved.Text(settings.OutputFormat)
+	color := output.ColorEnabled(format, resolved.Text(settings.OutputColor), environValue(h.environ, "NO_COLOR"), h.stdoutTerminal)
+	if err := output.Write(h.stdout, result, output.Options{Format: format, Color: color, Redactor: redactor}); err != nil {
+		return 5
+	}
+	return result.ExitCode()
+}
+
+// attach runs the human-only command: the child's exit status is the exit
+// status of aibox, and a failure before the child started is one diagnostic
+// line on standard error (output.attach).
+func (h host) attach(line commandLine, project string, cfg lifecycle.Config) int {
+	if cfg.Store == nil {
+		fmt.Fprintln(h.stderr, "aibox: operation_record_unavailable: The operation record store cannot be opened.")
+		return 5
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM)
+	defer stop()
+	l := line.life
+	code, failure := lifecycle.New(cfg).Attach(ctx, lifecycle.AttachRequest{
+		ProjectRoot: project, ConfigPath: l.config, RuntimeContext: l.runtimeContext, ResourceID: l.resourceID, Harness: l.harness,
+	}, lifecycle.AttachIO{Stdin: h.stdin, Stdout: h.stdout, Stderr: h.stderr})
+	if failure != nil {
+		fmt.Fprintln(h.stderr, failure.Line())
+		return failure.Exit
+	}
+	return code
+}
+
+// terminalConfirmer is the typed confirmation of LC-082: it shows the summary
+// on standard error and accepts exactly the wanted text.
+type terminalConfirmer struct {
+	in       *bufio.Reader
+	out      io.Writer
+	redactor *redact.Redactor
+}
+
+// Confirm implements lifecycle.Confirmer.
+func (c *terminalConfirmer) Confirm(summary lifecycle.Summary, want string) bool {
+	var b strings.Builder
+	row := func(name, value string) {
+		if value != "" {
+			fmt.Fprintf(&b, "  %-16s %s\n", name+":", value)
+		}
+	}
+	fmt.Fprintf(&b, "%s needs your confirmation.\n", summary.Operation)
+	row("project", summary.Root)
+	row("configuration", summary.Config)
+	row("runtime context", summary.RuntimeContext)
+	row("container", summary.ContainerID)
+	row("name", summary.ContainerName)
+	row("state", summary.ContainerState)
+	row("image", summary.ImageID)
+	for _, member := range summary.Members {
+		row("member", member.Service+" "+member.ID+" "+member.State)
+	}
+	row("input digest", summary.InputDigest)
+	row("home volume", summary.Volume)
+	row("volume driver", summary.VolumeDriver)
+	row("volume users", strings.Join(summary.VolumeContainers, ", "))
+	row("retained data", strings.Join(summary.RetainedData, "; "))
+	fmt.Fprintf(&b, "%s\nType %s to continue: ", summary.Consequence, want)
+	_, _ = io.WriteString(c.out, c.redactor.All(b.String()))
+	text, _ := c.in.ReadString('\n')
+	return strings.TrimRight(text, "\r\n") == want
+}
+
+// operatorDependencies prepares the operator context of mcp serve: the
+// policy is loaded once (LC-080) and the requester is a launch option.
+func (h host) operatorDependencies(line commandLine, resolved *settings.Resolved, logger *logging.Logger) *mcpserver.Operator {
+	cfg, unavailable := h.lifecycleConfig(resolved, logger, line.operator.policy)
+	return &mcpserver.Operator{
+		Config: cfg, Requester: line.operator.requester, Unavailable: unavailable,
+		ReadLimit:     time.Duration(resolved.TimeLimitSeconds(settings.ReadClassLimitSeconds)) * time.Second,
+		MutatingLimit: time.Duration(resolved.TimeLimitSeconds(settings.MutatingLimitSeconds)) * time.Second,
+	}
+}
