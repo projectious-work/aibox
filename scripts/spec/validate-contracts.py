@@ -353,7 +353,7 @@ golden = 0
 for tag, root in CT_VERSIONS.items():
     credential_transfer_checks(tag, root)
 
-# environment-lifecycle@v1: schemas, fixtures, interface/schema agreement.
+# environment-lifecycle@v2: schemas, fixtures, interface/schema agreement.
 def lifecycle_checks():
     global count
     root = ENVIRONMENT_LIFECYCLE
@@ -417,7 +417,7 @@ def lifecycle_checks():
     assert refs <= jids, refs - jids
     assert jids <= set(_re.findall(r"J-LC-\d{2}", reqs)), "journey without requirement"
     assert set(_re.findall(r"LC-\d{3}", jr)) <= ids, "journey cites unknown requirement"
-    print(f"Environment-lifecycle@v1 contracts passed: {len(ids)} requirements, {len(jids)} journeys, {len(idx['files'])} fixture files.")
+    print(f"Environment-lifecycle@v2 contracts passed: {len(ids)} requirements, {len(jids)} journeys, {len(idx['files'])} fixture files.")
 lifecycle_checks()
 # harness-state@v2: schemas, plan and merge goldens, interface/ledger/catalog agreement, requirement and journey traceability.
 import re as _re
