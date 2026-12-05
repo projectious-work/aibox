@@ -1,7 +1,7 @@
 #!/bin/sh
 # workspace/runtime: installs the aibox-harness binary built from this repository. The package holds
 # bin/aibox-harness-linux-<arch> for each architecture and a SHA256SUMS file over them; the
-# architecture comes from dpkg --print-architecture (harness-state@v1 ownedFeatures[workspace/runtime]).
+# architecture comes from dpkg --print-architecture (harness-state@v2 ownedFeatures[workspace/runtime]).
 set -eu
 feature_dir=$(cd "${0%/*}" && pwd)
 . "$feature_dir/lib/catalog.sh"

@@ -177,7 +177,7 @@ def inspect_round(t: T, sb: LocalSandbox, projects: dict, source_present: bool) 
                 t.eq(sorted(k for k in data if k in ("credentialDelivery", "credentialDeliveryTruncated", "settingsSources")),
                      [], "without the flag the result has neither new member nor settingsSources (CT-093)")
                 t.eq(result_errors(pdoc, CONTRACT.result_schema), [],
-                     "the result validates against the in-force result schema of harness-state@v1 (CT-093, D17)")
+                     "the result validates against the in-force result schema of harness-state@v2 (CT-093, D17)")
                 again = sb.aibox_run(sb.inspect_args(project, *LOG_ARGS, effective=False), env, stubs=True)
                 log.unlink(missing_ok=True)
                 adoc = parse_json_doc(t, again, "second run without the flag")

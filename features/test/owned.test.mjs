@@ -1,4 +1,4 @@
-// Component tests for the Features owned by harness-state@v1: workspace/runtime
+// Component tests for the Features owned by harness-state@v2: workspace/runtime
 // and ai/pi. Ports replaced with Test Doubles: the filesystem root, dpkg and a
 // fake npm; node and the shared library are real.
 import assert from 'node:assert/strict';
@@ -125,7 +125,7 @@ describe('ai/pi', () => {
 
 describe('ai/pi lockfile', () => {
   const lock = JSON.parse(readFileSync(join(featureCopy('ai/pi'), 'package-lock.json'), 'utf8'));
-  it('has the shape harness-state@v1 requires', () => {
+  it('has the shape harness-state@v2 requires', () => {
     assert.equal(lock.lockfileVersion, 3);
     assert.deepEqual(lock.packages[''].dependencies, {'@earendil-works/pi-coding-agent': '1.8.0'});
     assert.equal(lock.packages['node_modules/@earendil-works/pi-coding-agent'].integrity,

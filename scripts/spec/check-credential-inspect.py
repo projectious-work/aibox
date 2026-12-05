@@ -29,7 +29,7 @@ from spec_paths import CREDENTIAL_TRANSFER_V2 as CREDENTIAL_TRANSFER, EXAMPLES, 
 
 binary, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
-# harness-state@v1 supersedes the result schema of credential-transfer@v2 for inspect (HS-091).
+# harness-state@v2 supersedes the result schema of credential-transfer@v2 for inspect (HS-091).
 schema = json.loads((HARNESS_STATE / "schemas/operation-result.schema.json").read_text())
 validator = Draft202012Validator(schema, format_checker=FormatChecker())
 fixtures = CREDENTIAL_TRANSFER / "fixtures"

@@ -6,7 +6,7 @@
 // Optional aibox keys come from spec/workspace-customization/v1/schemas/customization.schema.json, not a parallel build schema.
 // For unconstrained strings, comments state schema-valid types; check runtime support before activation.
 // Feature-specific options come from each selected Feature manifest, not this file.
-// Harnesses example (harness-state@v1): the Feature references below are not published yet; a host run publishes
+// Harnesses example (harness-state@v2): the Feature references below are not published yet; a host run publishes
 // them to a test registry and replaces the registry prefix in a copy of this file.
 // ai/codex and ai/pi require node/node, so the example selects it (see the V1-10 dev note, SD-6).
 // Installing a harness does not launch it: the panes are claude and opencode; codex and pi are installed, not launched.

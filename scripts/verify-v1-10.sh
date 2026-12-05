@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify V1-10's offline gate (harness-state@v1): the frozen contract is
+# Verify V1-10's offline gate (harness-state@v2): the frozen contract is
 # unchanged, Go format/vet/tests (also with the harnesstest tag and -race), the
 # dependency families of aibox-harness, the reproducible static builds, the
 # plan and merge fixtures through the real binaries, the launch decisions, the
@@ -31,13 +31,13 @@ fi
 evidence_dir="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-10-offline.XXXXXX")"
 candidate_sha="$(git rev-parse HEAD)"
 started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-contract_tag=spec/harness-state/v1
+contract_tag=spec/harness-state/v2
 
 # The frozen contract is unchanged: its checksum list and the freeze tag.
-(cd spec/harness-state/v1 && sha256sum --quiet -c FREEZE.sha256)
+(cd spec/harness-state/v2 && sha256sum --quiet -c FREEZE.sha256)
 contract_commit="$(git rev-parse "$contract_tag^{commit}")"
-if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/harness-state/v1)" ]]; then
-  printf 'spec/harness-state/v1 differs from the tag %s.\n' "$contract_tag" >&2
+if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/harness-state/v2)" ]]; then
+  printf 'spec/harness-state/v2 differs from the tag %s.\n' "$contract_tag" >&2
   exit 1
 fi
 
@@ -195,7 +195,7 @@ function acceptance() {
 }
 const statuses = Object.fromEntries(state.harnesses.map(entry => [entry.id, entry.status]));
 const evidence = {
-  phase: 'V1-10', verification: 'offline', spec: 'harness-state@v1', contractCommit, sourceCommit, startedAt, finishedAt,
+  phase: 'V1-10', verification: 'offline', spec: 'harness-state@v2', contractCommit, sourceCommit, startedAt, finishedAt,
   actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   go: {nativeTarget: `${process.platform}/${process.arch}`, binary: 'aibox', static: true, binaryDigest: digest('aibox'),
@@ -213,7 +213,7 @@ const evidence = {
   network: {method: networkMethod},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-harness-docs.py'},
   v0: {current: true, check: `no change under cli/ or images/ since ${v1Base}`},
-  checks: ['FREEZE.sha256 and no change to spec/harness-state/v1 since its tag', 'gofmt -l', 'go vet ./... and with the harnesstest tag',
+  checks: ['FREEZE.sha256 and no change to spec/harness-state/v2 since its tag', 'gofmt -l', 'go vet ./... and with the harnesstest tag',
     'go test ./... and with the harnesstest tag', 'go test -race ./...', 'go mod verify', 'dependency families of aibox-harness',
     'static Linux build and macOS arm64 cross build', 'reproducible aibox-harness builds for amd64 and arm64',
     'no test seam in the shipped binary', 'roadmap demo on examples/harnesses', 'plan equals inspect',

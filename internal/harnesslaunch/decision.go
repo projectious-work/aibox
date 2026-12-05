@@ -1,5 +1,5 @@
 // Package harnesslaunch decides and performs the launch of one harness in a
-// pane (harness-state@v1, launcher.launchSemantics). The decision is a pure
+// pane (harness-state@v2, launcher.launchSemantics). The decision is a pure
 // function of the projection and the file system state of the harness
 // executable; the launch itself runs one path with no argument.
 package harnesslaunch

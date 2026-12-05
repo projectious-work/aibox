@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the harness documentation of harness-state@v1 (HS-106, HS-110, HS-112, HS-113, J-HS-08, J-HS-09 d).
+"""Check the harness documentation of harness-state@v2 (HS-106, HS-110, HS-112, HS-113, J-HS-08, J-HS-09 d).
 
 Usage: check-harness-docs.py <built-site-dir>
 
@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-spec = json.loads((REPO / "spec/harness-state/v1/interfaces.json").read_text())
+spec = json.loads((REPO / "spec/harness-state/v2/interfaces.json").read_text())
 docs = spec["docs"]
 site = Path(sys.argv[1])
 source_dir = REPO / docs["dir"]

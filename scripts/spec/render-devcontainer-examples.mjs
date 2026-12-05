@@ -292,7 +292,7 @@ function render(flavor) {
     '// For unconstrained strings, comments state schema-valid types; check runtime support before activation.',
     '// Feature-specific options come from each selected Feature manifest, not this file.',
     ...(harnesses ? [
-      '// Harnesses example (harness-state@v1): the Feature references below are not published yet; a host run publishes',
+      '// Harnesses example (harness-state@v2): the Feature references below are not published yet; a host run publishes',
       '// them to a test registry and replaces the registry prefix in a copy of this file.',
       '// ai/codex and ai/pi require node/node, so the example selects it (see the V1-10 dev note, SD-6).',
       '// Installing a harness does not launch it: the panes are claude and opencode; codex and pi are installed, not launched.',
@@ -347,7 +347,7 @@ for (const flavor of ['minimal', 'customized', 'custom-user', 'bind-home', 'harn
     throw Error('The customized example must select the current aibox schema');
   if (flavor === 'harnesses') {
     if (active.features === undefined || Object.keys(active.features).join() !== harnessFeatures.join())
-      throw Error('The harnesses example must select the Features of harness-state@v1 plus node/node (SD-6)');
+      throw Error('The harnesses example must select the Features of harness-state@v2 plus node/node (SD-6)');
     const sample = path.join(path.dirname(file), 'managed-entries.example.json');
     if (check) { if (readFileSync(sample, 'utf8') !== managedEntriesSample) throw Error(`Example sample drift: ${sample}`); }
     else { mkdirSync(path.dirname(sample), {recursive: true}); writeFileSync(sample, managedEntriesSample); }

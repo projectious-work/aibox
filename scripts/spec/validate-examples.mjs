@@ -102,7 +102,7 @@ for (const name of exampleNames) {
 }
 
 {
-  // harness-state@v1 (HS-114): the harnesses example selects the five Features and the ordered panes.
+  // harness-state@v2 (HS-114): the harnesses example selects the five Features and the ordered panes.
   const harnessExample = JSON.parse(readFileSync(path.join(at.harnessState, 'interfaces.json'), 'utf8')).example;
   const harnesses = examples.get('harnesses');
   // Reading SD-6 (dev note V1-10): ai/codex and ai/pi require node/node, so the example selects it besides
@@ -111,10 +111,10 @@ for (const name of exampleNames) {
   const selected = Object.keys(harnesses.features);
   assert(selected.includes(nodeFeature), 'harnesses: node/node is required by ai/codex and ai/pi');
   assert(JSON.stringify(selected.filter(key => key !== nodeFeature)) === JSON.stringify(harnessExample.features),
-    'harnesses: Feature selection must match harness-state@v1');
+    'harnesses: Feature selection must match harness-state@v2');
   checkSchema(harnesses.customizations?.aibox, customizationSchema, '$.customizations.aibox');
   assert(JSON.stringify(harnesses.customizations.aibox.harnesses) === JSON.stringify(harnessExample.harnesses),
-    'harnesses: harness selection must match harness-state@v1');
+    'harnesses: harness selection must match harness-state@v2');
   assert(existsSync(path.join(at.examples, 'harnesses/.devcontainer/managed-entries.example.json')),
     'harnesses: missing managed-entries.example.json');
 }

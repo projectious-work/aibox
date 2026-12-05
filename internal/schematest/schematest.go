@@ -42,15 +42,15 @@ func Load(name string) (*Schema, error) {
 	return loadFile(ContractPath(name))
 }
 
-// HarnessStatePath returns the path of a file of the frozen harness-state@v1
+// HarnessStatePath returns the path of a file of the frozen harness-state@v2
 // contract.
 func HarnessStatePath(name string) string {
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "harness-state", "v1", name)
+	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "harness-state", "v2", name)
 }
 
 // LoadResult reads the result schema in force for inspect and
-// inspect_workspace: the one of harness-state@v1, which replaces that of
+// inspect_workspace: the one of harness-state@v2, which replaces that of
 // credential-transfer@v2 (HS-091, D17), which replaced that of
 // settings-and-logging@v1.
 func LoadResult() (*Schema, error) {

@@ -59,7 +59,7 @@ func Workspace(ctx context.Context, root string) (string, string, WorkspaceData,
 	if err != nil {
 		return "", "", WorkspaceData{}, err
 	}
-	// harness-state@v1: the static projection is part of every result
+	// harness-state@v2: the static projection is part of every result
 	// (HS-090, HS-093); it reads only the text of the definition.
 	harnessState, err := harnessstate.FromDeclaration(contents)
 	if err != nil {

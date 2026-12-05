@@ -59,7 +59,7 @@ publish() {
   version="$("${cli[@]}" --version 2>/dev/null)" || fail 'the Dev Container CLI does not run'
   [[ "$version" == "$cli_version" ]] || fail "Dev Container CLI $cli_version is required, found ${version:-nothing}"
 
-  # workspace/runtime ships aibox-harness built from this commit (harness-state@v1):
+  # workspace/runtime ships aibox-harness built from this commit (harness-state@v2):
   # one reproducible static binary per architecture, with a SHA256SUMS file.
   local selects_runtime=1 arg
   if ((${#args[@]})); then

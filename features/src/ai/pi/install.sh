@@ -1,6 +1,6 @@
 #!/bin/sh
 # ai/pi: the npm package @earendil-works/pi-coding-agent, installed from the committed package-lock.json
-# with npm ci into the private prefix /usr/local/lib/aibox-pi (harness-state@v1 ownedFeatures[ai/pi]).
+# with npm ci into the private prefix /usr/local/lib/aibox-pi (harness-state@v2 ownedFeatures[ai/pi]).
 # The lockfile fixes the whole dependency tree by sha512 integrity; no --before date is used.
 set -eu
 feature_dir=$(cd "${0%/*}" && pwd)

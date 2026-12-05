@@ -1,4 +1,4 @@
-// Command aibox-harness is the container-local helper of harness-state@v1: it
+// Command aibox-harness is the container-local helper of harness-state@v2: it
 // prints the harness plan, starts one harness in a pane with a fallback shell,
 // and merges managed MCP and hook entries into project-scope native files.
 // It opens no network connection, installs nothing, authenticates nothing and

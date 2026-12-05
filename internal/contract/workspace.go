@@ -77,7 +77,7 @@ type WorkspaceData struct {
 	SettingsSources             []SettingsSource     `json:"settingsSources,omitempty"`
 	CredentialDelivery          *CredentialDelivery  `json:"credentialDelivery,omitempty"`
 	CredentialDeliveryTruncated bool                 `json:"credentialDeliveryTruncated,omitempty"`
-	// HarnessState is present on every successful inspect (harness-state@v1,
+	// HarnessState is present on every successful inspect (harness-state@v2,
 	// HS-090), with or without the effective-configuration view.
 	HarnessState *HarnessState `json:"harnessState,omitempty"`
 }

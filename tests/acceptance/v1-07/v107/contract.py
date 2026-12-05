@@ -43,7 +43,7 @@ class Contract:
 
     @cached_property
     def result_schema(self) -> dict:
-        # D17 of harness-state@v1 (same supersession as D11): its result schema is in force for inspect.
+        # D17 of harness-state@v2 (same supersession as D11): its result schema is in force for inspect.
         return json.loads((self.hs / "schemas" / "operation-result.schema.json").read_text())
 
     @cached_property

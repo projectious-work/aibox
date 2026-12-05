@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["jsonschema[format]==4.23.0", "referencing==0.35.1"]
 # ///
-"""Run the harness-state@v1 fixtures through the built binaries (J-HS-01, J-HS-02, J-HS-05, J-HS-06).
+"""Run the harness-state@v2 fixtures through the built binaries (J-HS-01, J-HS-02, J-HS-05, J-HS-06).
 
 Usage: check-harness-fixtures.py <aibox> <aibox-harness> <aibox-harness-test> <evidence-dir>
 

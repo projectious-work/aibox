@@ -1,5 +1,5 @@
 // Package harnessmerge merges managed MCP and hook entries into the
-// project-scope native files of the harnesses (harness-state@v1, rules M1 to
+// project-scope native files of the harnesses (harness-state@v2, rules M1 to
 // M14). It treats every project file as untrusted data: it executes nothing,
 // writes only below the resolved project directory and keeps everything that
 // it does not own.

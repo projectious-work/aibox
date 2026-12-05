@@ -4,7 +4,7 @@ package contract
 const HarnessStateSchemaVersion = "aibox.harness-state/v1"
 
 // HarnessState is data.harnessState of inspect_workspace and the document of
-// `aibox-harness plan` (harness-state@v1, schemas/harness-state.schema.json).
+// `aibox-harness plan` (harness-state@v2, schemas/harness-state.schema.json).
 // It holds only closed values and catalog identifiers; it never echoes a
 // project string, a path, a mount source or a value (HS-094).
 type HarnessState struct {

@@ -12,7 +12,7 @@ import (
 func fixtures(t *testing.T) string {
 	t.Helper()
 	_, file, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "harness-state", "v1", "fixtures", "merge")
+	return filepath.Join(filepath.Dir(file), "..", "..", "spec", "harness-state", "v2", "fixtures", "merge")
 }
 
 type mergeCase struct {
