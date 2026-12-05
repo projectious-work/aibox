@@ -94,6 +94,15 @@ FORBIDDEN = re.compile(r"rm -rf|volume rm|chown|docker\.sock|--privileged")
 # Scripts, Features and docs of this version. The Go sources (the runtime endpoint list names
 # /var/run/docker.sock as a socket to detect) and the starter files that native-starters@v1
 # owns are not part of this search.
+# Reading R30 (dev note): the shared Feature library removes only paths it created or registered for
+# removal (its temporary directory, the apt lists, af_cleanup_path arguments), and ai/pi replaces its
+# own private prefix. These exact lines are not state deletion (HS-064) and are listed, not pattern-matched.
+ALLOWED_RM = {
+    ("lib/aibox-feature.sh", 'rm -rf "$af_path"'),
+    ("lib/aibox-feature.sh", 'rm -rf "$AF_APT_LISTS"/*'),
+    ("lib/aibox-feature.sh", 'rm -rf "$AF_TMP"'),
+    ("ai/pi/install.sh", 'rm -rf "$prefix"'),
+}
 roots = ["docs-site/content/docs/harnesses", "features/src/ai/pi", "features/src/workspace/runtime"]
 for root in roots:
     for file in sorted((REPO / root).rglob("*")):
@@ -103,6 +112,8 @@ for root in roots:
         for number, line in enumerate(file.read_text(errors="replace").splitlines(), 1):
             if line.startswith("```"):
                 fenced = (not fenced) and "native-cleanup" in line
+                continue
+            if (str(file.relative_to(REPO)).split("features/src/", 1)[-1].replace("workspace/runtime/", "").replace("ai/pi/lib/", "lib/"), line.strip()) in ALLOWED_RM:
                 continue
             if FORBIDDEN.search(line) and not fenced:
                 problems.append(f"{file.relative_to(REPO)}:{number}: {FORBIDDEN.search(line).group(0)} outside a native-cleanup fence")
