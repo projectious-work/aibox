@@ -124,7 +124,7 @@ func TestComposeClassification(t *testing.T) {
 		{"parent bind", appBase + "    volumes: ['../..:/p']\n", []string{"app/bind_mount:sensitive"}},
 		{"socket long syntax", appBase + "    volumes:\n      - {type: bind, source: /var/run/docker.sock, target: /s}\n", []string{"app/runtime_socket_mount:sensitive"}},
 		{"home bind", appBase + "    volumes: ['~/.ssh:/ssh']\n", []string{"app/broad_bind_mount:sensitive"}},
-		{"named and anonymous", appBase + "    volumes: ['data:/d', '/anon']\n", []string{"app/named_volume_mount:ordinary"}},
+		{"named and anonymous", appBase + "    volumes: ['data:/d', '/anon']\nvolumes:\n  data:\n", []string{"app/named_volume_mount:ordinary"}},
 		{"disguised volume", appBase + "    volumes: ['data:/d']\nvolumes:\n  data:\n    driver_opts: {type: none, o: bind, device: /}\n", []string{"app/named_volume_mount:sensitive"}},
 		{"privileged", appBase + "    privileged: true\n", []string{"app/privileged:sensitive"}},
 		{"privileged false", appBase + "    privileged: false\n", []string{}},

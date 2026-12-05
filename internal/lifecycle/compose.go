@@ -104,8 +104,11 @@ type serviceFiles struct {
 }
 
 type composeLoader struct {
-	root       string
-	canonical  string
+	root      string
+	canonical string
+	// mainDocs are the Compose files of the definition in Compose's override
+	// order; their top-level volumes, secrets and configs are merged.
+	mainDocs   []*composeDoc
 	docs       map[string]*composeDoc
 	total      int64
 	allNames   map[string]bool
@@ -269,6 +272,7 @@ func loadCompose(root, configDir string, files []string, service string, runServ
 			l.allNames[name] = true
 		}
 	}
+	l.mainDocs = docs
 	if len(l.allNames) > composeMaxServices {
 		return nil, refuse(CodeUnsupportedDefinition, "the Compose files define more than 64 services")
 	}

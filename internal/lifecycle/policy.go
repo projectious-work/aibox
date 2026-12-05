@@ -168,7 +168,13 @@ func LoadPolicy(path, principal string) (*Policy, error) {
 	if opened.Mode().Perm()&0o022 != 0 {
 		return nil, errors.New("the policy file is writable by group or others")
 	}
-	for directory := filepath.Dir(path); ; directory = filepath.Dir(directory) {
+	// The walk starts at the resolved directory, so a symbolic link in a parent
+	// cannot hide a writable real ancestor.
+	start, err := filepath.EvalSymlinks(filepath.Dir(path))
+	if err != nil {
+		return nil, errors.New("a parent directory of the policy cannot be read")
+	}
+	for directory := start; ; directory = filepath.Dir(directory) {
 		dirInfo, err := os.Stat(directory)
 		if err != nil {
 			return nil, errors.New("a parent directory of the policy cannot be read")
