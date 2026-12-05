@@ -80,7 +80,7 @@ native_arch="$(go env GOARCH)"
 cp "$evidence_dir/aibox-harness-linux-$native_arch" "$evidence_dir/aibox-harness"
 # aibox-harness-test: the same program with the three test flags (HS-123); never shipped.
 CGO_ENABLED=0 go build -trimpath -buildvcs=false -tags harnesstest -o "$evidence_dir/aibox-harness-test" ./cmd/aibox-harness
-if grep -a -q -e '--test-bin-dir' "$evidence_dir/aibox-harness"; then
+if grep -a -q -e '--test-bin-dir' -e '--test-home' -e '--test-shell' -e 'harnesstest' "$evidence_dir/aibox-harness"; then
   printf 'The shipped aibox-harness holds a test seam.\n' >&2
   exit 1
 fi
@@ -91,6 +91,21 @@ demo_home="$(mktemp -d)"
 env -i HOME="$demo_home" PATH="$PATH" "$evidence_dir/aibox" inspect --context local \
   --project examples/harnesses --format json \
   > "$evidence_dir/inspect-harnesses.json" 2> "$evidence_dir/inspect-harnesses.stderr"
+# The evidence copy holds no local path: the workspace root is written relative to the repository.
+python3 - "$evidence_dir/inspect-harnesses.json" "$PWD" <<'PY'
+import json, sys
+path, root = sys.argv[1:3]
+with open(path) as handle:
+    document = json.load(handle)
+target = document["target"]
+if target["workspaceRoot"].startswith(root + "/"):
+    target["workspaceRoot"] = target["workspaceRoot"][len(root) + 1:]
+if target["workspaceRoot"].startswith("/"):
+    raise SystemExit("inspect-harnesses.json still holds an absolute workspace root")
+with open(path, "w") as handle:
+    json.dump(document, handle, separators=(",", ":"))
+    handle.write("\n")
+PY
 # No network, Docker or runtime: the plan, the launch decision and the merge of the example run in
 # an empty network namespace where the kernel allows one (J-HS-09 c); the method is recorded.
 network_method=none
