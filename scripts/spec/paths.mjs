@@ -20,5 +20,6 @@ export const workspaceCustomization = path.join(repo, 'spec/workspace-customizat
 export const credentialTransfer = path.join(repo, 'spec/credential-transfer/v1');
 export const credentialTransferV2 = path.join(repo, 'spec/credential-transfer/v2');
 export const environmentLifecycle = path.join(repo, 'spec/environment-lifecycle/v1');
-export const harnessState = path.join(repo, 'spec/harness-state/v1');
+export const harnessStateV1 = path.join(repo, 'spec/harness-state/v1');
+export const harnessState = path.join(repo, 'spec/harness-state/v2');
 export const templates = path.join(repo, 'templates/src');

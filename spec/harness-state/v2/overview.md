@@ -21,7 +21,7 @@ informed and may veto it. Nothing else changed. Requirement IDs are stable and n
 | V2-1 (SD-1) | The merge result may hold rows for every one of the twelve identities. | `merge-result.schema.json` `files[].harness` lists all twelve; `fixtures/merge/unsupported-rows.json`. |
 | V2-2 (SD-2) | `binaryPresent` and `binaryVersionMatches` are absent for the host-only `cursor`, because the container has no Cursor executable to probe (HS-003) and a `false` would claim one is expected. | The probed branch of `harness-state.schema.json` and of `operation-result.schema.json` requires `binaryPresent` only for `kind` `container`. |
 | V2-3 (SD-3) | One definition limit, 2 MiB, as OPC-110 of `operation-core@v1`. | HS-097, J-HS-06 (f). |
-| V2-4 (SD-4) | Integrity digests (`crypto/sha256`) are allowed; secret handling and encryption packages stay forbidden. | J-HS-09 (b). |
+| V2-4 (SD-4) | The forbidden package families of J-HS-09 (b) stay forbidden; the integrity digest `crypto/sha256` and the standard-library packages it imports are allowed. | J-HS-09 (b). |
 | V2-5 (SD-6) | The example selects `node/node` and the starter sets `HARNESS=none`. | `example.features`, `example.buildArgs`, HS-114, the host journeys. |
 | V2-6 (SD-7, R33) | A removal of a path that the script or Feature created or owns is no state deletion. | HS-064, J-HS-09 (d). |
 
