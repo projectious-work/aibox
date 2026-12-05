@@ -85,8 +85,9 @@ def j09(ctx: Ctx):
     sb.reset_calls()
     sb.write_policy(fix_policy_doc(sb, pod["document"]))
     o = Outcome(sb, sb.run(sb.cmd("up")))
-    ctx.check(o.outcome == "refused" and o.code == pod["expect"] and not sb.calls() and not sb.records(),
-              f"step 1 podman-kind-accepted-by-schema: {pod['expect']}, no child started, no record", (o.brief(), sb.calls()))
+    ent = C.INTERFACES["errors"]["codes"][pod["expect"]]      # outcome and exit come from the errors table (T29)
+    ctx.check(o.outcome in ent["outcomes"] and o.code == pod["expect"] and o.exit == ent["exit"] and not sb.calls() and not sb.records(),
+              f"step 1 podman-kind-accepted-by-schema: {ent['outcomes']} {pod['expect']} exit {ent['exit']}, no child started, no record", (o.brief(), sb.calls()))
     n += 1
     ctx.check(n + sum(1 for e in invalid if "not testable" in str(ctx.notes.get(e["name"], ""))) == len(invalid) == 20, "evidence: 20 invalid policies of invalid.json refused with zero child calls", n)
     ctx.notes["invalidPoliciesRefused"] = n

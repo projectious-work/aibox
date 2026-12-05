@@ -314,6 +314,19 @@ class VerifyRound1Tests(Base):
         self.assertTrue(safety.classification_errors(["app/x:ordinary", "app/x:ordinary"]))
         self.assertTrue(safety.classification_errors(["app/named_volume_mount:ordinary", "app/bind_mount:sensitive"]))
 
+    def test_t30_every_offline_journey_of_the_spec_is_registered(self):
+        import re
+        from v108 import framework, journeys_core, journeys_ops, journeys_more, journeys_purge  # noqa: F401
+        text = (C.SPEC / "journeys.md").read_text()
+        want = set()
+        for m in re.finditer(r"^### (J-LC-\d+):.*\n\n\*\*Kind:\*\* ([a-z]+)", text, re.M):
+            if m.group(2) == "offline":
+                want.add(m.group(1))
+        self.assertEqual(len(want), 29)
+        reg = getattr(framework, "JOURNEYS", None) or getattr(framework, "REGISTRY")
+        have = set(reg if not isinstance(reg, dict) else reg.keys())
+        self.assertEqual(sorted(want - have), [])
+
     def test_v2_policy_binding_vector_is_self_consistent(self):
         import hashlib
         v = C.load(C.FIX / "policy" / "binding-digest.vector.json")
