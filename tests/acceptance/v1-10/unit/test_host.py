@@ -225,5 +225,40 @@ class HostChecks(unittest.TestCase):
                 os.environ["PATH"] = old
 
 
+class RoundTwo(unittest.TestCase):
+    def test_proxy_variables_only(self):
+        env = {"HTTPS_PROXY": "http://p:3128", "no_proxy": "localhost", "GH_TOKEN": "x", "HTTP_PROXY": ""}
+        self.assertEqual(host.proxy_env(env), {"HTTPS_PROXY": "http://p:3128", "no_proxy": "localhost"})
+
+    def test_j15_alone_is_refused(self):
+        self.assertTrue(host.journey_dependencies(["J-HS-15"]))
+        self.assertEqual(host.journey_dependencies(["J-HS-11", "J-HS-15"]), [])
+        self.assertEqual(host.journey_dependencies(host.ALL_JOURNEYS), [])
+        cp = subprocess.run([sys.executable, "-I", str(REPO / "scripts/verify-v1-10-host.py"), "--confirm-disposable", "--allow-root",
+                             "--aibox", "/bin/true", "--journey", "J-HS-15", "--output", "/tmp/never-created-v110"], capture_output=True, text=True)
+        self.assertIn(cp.returncode, (2,))
+        self.assertFalse(Path("/tmp/never-created-v110").exists())
+
+    def test_diff_listings_names_the_paths(self):
+        a = "aa  /m/x\nbb  /m/y\nentry x\n"
+        self.assertEqual(host.diff_listings(a, a), [])
+        self.assertEqual(host.diff_listings(a, "aa  /m/x\ncc  /m/y\nentry x\n"), ["/m/y"])
+        self.assertEqual(host.diff_listings(a, "aa  /m/x\nentry x\n"), ["/m/y"])
+
+    def test_registry_is_pinned_by_digest(self):
+        self.assertRegex(host.REGISTRY_IMAGE, r"@sha256:[0-9a-f]{64}$")
+
+    def test_run_host_script_pins_and_forwards_signals(self):
+        t = (REPO / "tests/acceptance/v1-10/run-host.sh").read_text()
+        self.assertRegex(t, r"go_sha256=[0-9a-f]{64}")
+        self.assertIn("-mod=readonly -modcacherw", t)
+        self.assertIn("trap 'kill -TERM", t)
+        self.assertIn("timeout 30 docker version", t)
+        self.assertNotIn("-mod=mod", t)
+
+    def test_launch_keeps_stdin_open(self):
+        self.assertIn("sleep 30 | script -qec", (REPO / "scripts/verify-v1-10-host.py").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()

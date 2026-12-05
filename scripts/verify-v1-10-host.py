@@ -50,6 +50,8 @@ sys.path.insert(0, str(SUITE))
 from hs10 import schema as js  # noqa: E402
 from hs10.core import canary_forms, new_canary, scan_bytes, scanner_self_test  # noqa: E402
 
+# R2-H-7: the official registry:2 index, pinned by digest (resolved 2026-12-05 from registry-1.docker.io)
+REGISTRY_IMAGE = "docker.io/library/registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373"
 CLI_VERSION = "0.89.0"
 CLI_SHA256 = "49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b"
 NODE_VERSION = "20.19.5"
@@ -129,6 +131,7 @@ class Recorder:
         e = {"PATH": ":".join(self.path_prefix + ["/usr/local/bin", "/usr/bin", "/bin"]), "HOME": str(self.home), "TMPDIR": str(self.work / "tmp"), "LANG": "C", **self.go_env}
         if self.docker_host:
             e["DOCKER_HOST"] = self.docker_host
+        e.update(proxy_env(os.environ))
         e.update(extra or {})
         return e
 
@@ -193,6 +196,28 @@ def finalize_evidence(doc: dict, schema: dict, canaries: list[str]) -> bytes:
 def unique_names(entries: list[str], allowed: list[str]) -> tuple[list[str], int]:
     names = sorted({e for e in entries if e in allowed})
     return names, len({e for e in entries if e not in allowed})
+
+
+PROXY_VARS = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy")
+
+
+def proxy_env(environ) -> dict:
+    """R2-H-5: the proxy variables, when set, are the only addition to the env -i allowlist."""
+    return {k: environ[k] for k in PROXY_VARS if environ.get(k)}
+
+
+def journey_dependencies(selected: list[str]) -> list[str]:
+    """R2-H-4: a journey that reads state another one writes is refused when run alone."""
+    needs = {"J-HS-15": "J-HS-11"}
+    return [f"{j} needs {n} (it reads the surrogates that {n} writes); select both" for j, n in needs.items() if j in selected and n not in selected]
+
+
+def diff_listings(a: str, b: str) -> list[str]:
+    """R2-H-3: paths whose hash differs between two `sha256sum` listings (or that exist in one only)."""
+    def parse(t):
+        return {ln.split(None, 1)[1]: ln.split(None, 1)[0] for ln in t.splitlines() if len(ln.split(None, 1)) == 2}
+    pa, pb = parse(a), parse(b)
+    return sorted(k for k in set(pa) | set(pb) if pa.get(k) != pb.get(k))
 
 
 def strip_comments(text: str) -> str:
@@ -507,7 +532,7 @@ class Host:
         audit = self.rec.run(["sh", "-c", f'cd "{self.rec.work}" && mkdir -p audit && cp "{lock}" audit/package-lock.json && cd audit && printf "{{}}" > package.json && npm audit signatures'], timeout=300)
         self.ev.check(J, "pi_provenance_recorded", True, count=int(audit.returncode == 0))
 
-    GLOBALS = "ls -A /usr/local/lib/node_modules; find /usr/local/lib/node_modules -type f -print0 | sort -z | xargs -0 -r sha256sum | sha256sum"
+    GLOBALS = "find /usr/local/lib/node_modules -type f -print0 | sort -z | xargs -0 -r sha256sum; ls -A /usr/local/lib/node_modules | sed 's/^/entry /'"
 
     def global_modules_unchanged(self) -> bool:
         """H-5: build the example without ai/pi, then compare the listing and hash of /usr/local/lib/node_modules."""
@@ -518,7 +543,10 @@ class Host:
         self.rec.images.append(tag)
         base = self.docker("run", "--rm", "--entrypoint", "sh", tag, "-c", self.GLOBALS).stdout.decode().strip()
         final = self.out_of(self.GLOBALS)
-        return bool(base) and base == final
+        diff = diff_listings(base, final)
+        if diff:  # the evidence schema holds no path; the differing names go to stderr for the operator
+            print("node_modules differs at: " + ", ".join(diff[:20]), file=sys.stderr)
+        return bool(base) and not diff
 
     def build_runtime_digest(self) -> str | None:
         from hs10.build import build, MissingInput  # reproducible go build of the commit under test
@@ -704,7 +732,7 @@ class Host:
         d = self.out_of("aibox-harness launch claude --dry-run --format json")
         ok = '"exec"' in d and "/usr/local/bin/claude" in d
         # W-4: a real launch under a pseudo-terminal; the process that runs must be /usr/local/bin/opencode (no `|| true`)
-        self.docker("exec", "-d", *(["-w", self.wd] if self.wd else []), self.cid, "sh", "-c", "script -qec 'aibox-harness launch opencode' /dev/null </dev/null")
+        self.docker("exec", "-d", *(["-w", self.wd] if self.wd else []), self.cid, "sh", "-c", "sleep 30 | script -qec 'aibox-harness launch opencode' /dev/null")  # stdin stays open (R2-H-2)
         seen = False
         for _ in range(15):
             procs = self.out_of("for p in /proc/[0-9]*; do tr '\\0' '\\n' < $p/cmdline 2>/dev/null | head -2; echo '#'; done")
@@ -730,6 +758,8 @@ class Host:
 
     def j15(self):
         J = "J-HS-15"
+        if not self.surrogates:
+            raise Infrastructure("J-HS-15 needs J-HS-11 (the surrogates it scans for)")
         self.up(self.project)
         mounts = self.out_of("findmnt -rn -o TARGET | grep -v '^/proc\\|^/sys\\|^/dev\\|^/etc/\\|^/run' ")
         self.ev.check(J, "mounts_expected", len([m for m in mounts.split() if m not in ("/",)]) <= 3 and "docker.sock" not in mounts)
@@ -848,7 +878,7 @@ def main(argv=None) -> int:
     ap.add_argument("--aibox", required=True, help="the built host aibox executable (inspect, mcp serve)")
     ap.add_argument("--output", help="new absolute evidence directory")
     ap.add_argument("--journey", action="append", default=[])
-    ap.add_argument("--registry-image", default="registry:2")
+    ap.add_argument("--registry-image", default=REGISTRY_IMAGE)
     args = ap.parse_args(argv)
     problems = refusals(args)
     if problems:
@@ -860,6 +890,14 @@ def main(argv=None) -> int:
         print(f"verify-v1-10-host: unknown journeys {unknown}", file=sys.stderr)
         return 2
     selected = args.journey or ALL_JOURNEYS
+    deps = journey_dependencies(selected)
+    if deps:
+        for d in deps:
+            print(f"verify-v1-10-host: {d}", file=sys.stderr)
+        return 2
+    import signal
+    signal.signal(signal.SIGINT, signal.default_int_handler)  # a background job inherits SIG_IGN; cleanup must run on INT and TERM
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     aibox = Path(args.aibox).resolve()
     if not os.access(aibox, os.X_OK):
         print("verify-v1-10-host: --aibox is not an executable file", file=sys.stderr)
@@ -894,6 +932,9 @@ def main(argv=None) -> int:
         code = 0 if all(ev.journeys.get(j, {}).get("result") == "pass" for j in selected) else 1
     except (Infrastructure, Refusal) as exc:
         print(f"verify-v1-10-host: {exc}", file=sys.stderr)
+        code = 2
+    except KeyboardInterrupt:
+        print("verify-v1-10-host: interrupted; cleaning up", file=sys.stderr)
         code = 2
     finally:
         if host:
