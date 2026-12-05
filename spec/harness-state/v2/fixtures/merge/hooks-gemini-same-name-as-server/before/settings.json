@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "shared": {
+      "command": "/usr/local/bin/shared-mcp",
+      "args": [],
+      "_aibox_managed": {
+        "owner": "aibox",
+        "name": "shared",
+        "sha256": "606f181e63f64f7557d6cb5c572327c12361770563ba0c6fa28ae0a6b8186b68"
+      }
+    }
+  }
+}

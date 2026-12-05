@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "aibox.managed-entries/v1",
+  "owner": "aibox",
+  "hooks": [
+    {
+      "name": "gate",
+      "event": "preToolUse",
+      "command": "python3 tools/gate.py"
+    }
+  ]
+}
