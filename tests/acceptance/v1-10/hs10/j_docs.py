@@ -74,7 +74,9 @@ def anchors_of(md: str) -> set[str]:
 def feature_list_ok(keys, listed) -> bool:
     """R30: the example's Features are the listed ones, plus the node Feature that ai/codex and ai/pi require (node/node)."""
     extra = sorted(set(keys) - set(listed))
-    return not (set(listed) - set(keys)) and all(re.search(r"/node/node(:[^/]+)?$", k) for k in extra) and len(extra) <= 1
+    prefixes = {k.rsplit("/ai/", 1)[0] for k in listed if "/ai/" in k} | {k.rsplit("/workspace/", 1)[0] for k in listed if "/workspace/" in k}
+    ok_extra = all(any(k == f"{pre}/node/node" or re.fullmatch(re.escape(pre) + r"/node/node:[^/]+", k) for pre in prefixes) for k in extra)
+    return not (set(listed) - set(keys)) and ok_extra and len(extra) <= 1
 
 
 def cursor_problems(heading_and_body: str) -> list[str]:

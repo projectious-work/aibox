@@ -231,7 +231,9 @@ class Readings23to27(unittest.TestCase):
     def test_r30_example_features_with_node(self):
         listed = ["r/ai/claude:1", "r/ai/pi:1"]
         self.assertTrue(feature_list_ok(listed, listed))
-        self.assertTrue(feature_list_ok(listed + ["ghcr.io/x/aibox-features/node/node:1"], listed))
+        self.assertTrue(feature_list_ok(listed + ["r/node/node:1"], listed))
+        self.assertFalse(feature_list_ok(listed + ["ghcr.io/someone-else/node/node:1"], listed))  # R2-N-4: the same registry prefix only
+        self.assertFalse(feature_list_ok(listed + ["r/node/node:1", "r/node/node:2"], listed))
         self.assertFalse(feature_list_ok(listed + ["r/other:1"], listed))
         self.assertFalse(feature_list_ok(["r/ai/claude:1"], listed))
 
