@@ -53,7 +53,7 @@ af_cleanup() {
   af_status=$?
   set +e
   for af_path in $AF_CLEANUP_PATHS; do
-    rm -rf "$af_path"
+    rm -r -f "$af_path"
   done
   if [ -n "$AF_HELPERS" ]; then
     # shellcheck disable=SC2086
@@ -67,10 +67,10 @@ af_cleanup() {
     apt-get clean >/dev/null 2>&1
   fi
   if [ "$AF_APT_CLEAN_LISTS" = 1 ]; then
-    rm -rf "$AF_APT_LISTS"/*
+    rm -r -f "$AF_APT_LISTS"/*
   fi
   if [ -n "$AF_TMP" ]; then
-    rm -rf "$AF_TMP"
+    rm -r -f "$AF_TMP"
   fi
   exit "$af_status"
 }

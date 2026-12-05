@@ -42,7 +42,7 @@ npm_config_cache="$AF_TMP/npm-cache" npm_config_logs_dir="$AF_TMP/npm-logs" \
 
 prefix="$AF_ROOT/usr/local/lib/aibox-pi"
 cli="$prefix/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js"
-rm -rf "$prefix"
+rm -r -f "$prefix"
 install -d "$prefix"
 cp -a "$stage/." "$prefix/"
 chmod 0755 "$cli"
