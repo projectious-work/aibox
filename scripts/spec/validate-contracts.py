@@ -7,12 +7,15 @@ import copy
 import json
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
+from spec_paths import CREDENTIAL_TRANSFER, CREDENTIAL_TRANSFER_V2, ENVIRONMENT_LIFECYCLE, OPERATION_CORE, SETTINGS_AND_LOGGING, EXAMPLES, NATIVE_STARTERS, ROADMAP, ROADMAP_SCHEMA, TEMPLATES, TOOL_CATALOG, WORKSPACE_CUSTOMIZATION
 
 schemas = {p.name: json.loads(p.read_text()) for p in [*OPERATION_CORE.glob("schemas/*.schema.json"), SETTINGS_AND_LOGGING / "schemas/log-event.schema.json", SETTINGS_AND_LOGGING / "schemas/process-settings.schema.json", *TOOL_CATALOG.glob("schemas/*.schema.json"), *WORKSPACE_CUSTOMIZATION.glob("schemas/*.schema.json"), ROADMAP_SCHEMA]}
 CT_VERSIONS = {"v1": CREDENTIAL_TRANSFER, "v2": CREDENTIAL_TRANSFER_V2}
 for tag, root in CT_VERSIONS.items():
     schemas.update({f"credential-delivery.{tag}.schema.json": json.loads((root / "schemas/credential-delivery.schema.json").read_text()), f"credential-transfer-result.{tag}.schema.json": json.loads((root / "schemas/operation-result.schema.json").read_text())})
+LC_NAMES = {"lc-result": "operation-result", "lc-record": "operation-record", "lc-scenario": "fake-scenario", "lc-evidence": "host-evidence", "lc-request": "operation-request", "lc-policy": "operator-policy"}
+for key, fname in LC_NAMES.items():
+    schemas[f"{key}.schema.json"] = json.loads((ENVIRONMENT_LIFECYCLE / f"schemas/{fname}.schema.json").read_text())
 registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in schemas.values())
 validators = {}
 for name, schema in schemas.items():
@@ -350,7 +353,73 @@ golden = 0
 for tag, root in CT_VERSIONS.items():
     credential_transfer_checks(tag, root)
 
-# harness-state@v1: schemas, plan and merge goldens, interface/ledger/catalog agreement, requirement and journey traceability.
+# environment-lifecycle@v1: schemas, fixtures, interface/schema agreement.
+def lifecycle_checks():
+    global count
+    root = ENVIRONMENT_LIFECYCLE
+    load = lambda rel: json.loads((root / rel).read_text())
+    idx = load("fixtures/INDEX.json")
+    spec = load("interfaces.json")
+    for rel in idx["valid"]["results"]:
+        check("lc-result.schema.json", load(rel))
+    for rel in idx["valid"]["invalidResults"]:
+        check("lc-result.schema.json", load(rel), False)
+    for rel in idx["valid"]["scenarios"]:
+        sc = load(rel)
+        check("lc-scenario.schema.json", sc)
+        for st in sc["steps"]:
+            assert (root / "fixtures" / st["expect"]["result"]).is_file(), (rel, st["expect"]["result"])
+    for rel in idx["valid"]["records"]:
+        check("lc-record.schema.json", load(rel))
+    for rel in idx["valid"]["evidence"]:
+        check("lc-evidence.schema.json", load(rel))
+    for rel in idx["valid"]["invalidEvidence"]:
+        check("lc-evidence.schema.json", load(rel), False)
+    for case in load("fixtures/policy/invalid.json"):
+        if case["rule"] == "schema":
+            check("lc-policy.schema.json", case["document"], False)
+        else:
+            check("lc-policy.schema.json", case["document"])
+    check("lc-policy.schema.json", load("fixtures/policy/operator-policy.valid.json"))
+    check("lc-policy.schema.json", load("fixtures/policy/operator-policy.grants.json"))
+    check("operator-policy.schema.json", load("fixtures/policy/operator-policy.valid.json"))
+    for rel in idx["valid"]["requests"]:
+        check("lc-request.schema.json", load(rel))
+        check("operation-request.schema.json", load(rel), "purge" not in rel)
+    for rel in idx["valid"]["invalidRequests"]:
+        check("lc-request.schema.json", load(rel), False)
+    import hashlib as _hl
+    def _devid(root_, cfg_):
+        text = json.dumps({"devcontainer.config_file": cfg_, "devcontainer.local_folder": root_}, separators=(",", ":"))
+        n_, out_ = int.from_bytes(_hl.sha256(text.encode()).digest(), "big"), ""
+        while n_:
+            out_ = "0123456789abcdefghijklmnopqrstuv"[n_ % 32] + out_
+            n_ //= 32
+        return out_.rjust(52, "0")
+    golden_ids = load("fixtures/devcontainer-id/golden.json")
+    for case_ in golden_ids["cases"]:
+        assert case_["devcontainerId"] == _devid(case_["root"], case_["configPath"]) and case_["homeVolume"] == "aibox-home-" + case_["devcontainerId"], case_
+    normalized_home = next(c_["homeVolume"] for c_ in golden_ids["cases"] if c_["root"] == "/ROOT")
+    for rel in idx["files"]:
+        if rel.startswith("fixtures/") and rel.endswith(".json") and "devcontainer-id" not in rel and not rel.startswith("fixtures/definitions/"):
+            assert "aibox-home-" not in (root / rel).read_text().replace(normalized_home, "").replace("aibox-home-lc", "") or "invalid" in rel, rel
+    # interface/schema agreement
+    result = schemas["lc-result.schema.json"]
+    assert set(spec["errors"]["codes"]) == set(result["properties"]["error"]["properties"]["code"]["enum"]), "error codes differ from schema"
+    assert set(spec["errors"]["codes"]) >= set(idx["errorCodeScenarios"]), "scenario for an unknown code"
+    assert set(spec["errors"]["codes"]) - set(idx["errorCodeScenarios"]) == {"internal_error"}
+    reqs = (root / "requirements.md").read_text()
+    jr = (root / "journeys.md").read_text()
+    import re as _re
+    ids = set(_re.findall(r"^\| (LC-\d{3}) \|", reqs, _re.M))
+    jids = set(_re.findall(r"^### (J-LC-\d{2}):", jr, _re.M))
+    refs = set(_re.findall(r"J-LC-\d{2}", reqs))
+    assert refs <= jids, refs - jids
+    assert jids <= set(_re.findall(r"J-LC-\d{2}", reqs)), "journey without requirement"
+    assert set(_re.findall(r"LC-\d{3}", jr)) <= ids, "journey cites unknown requirement"
+    print(f"Environment-lifecycle@v1 contracts passed: {len(ids)} requirements, {len(jids)} journeys, {len(idx['files'])} fixture files.")
+lifecycle_checks()
+# harness-state@v2: schemas, plan and merge goldens, interface/ledger/catalog agreement, requirement and journey traceability.
 import re as _re
 import harness_state_reference as hsr
 from spec_paths import HARNESS_STATE, LEDGER
@@ -567,8 +636,8 @@ def harness_state_checks():
         if m:
             refs = set(_re.findall(r"J-HS-\d{2}", line.split("|")[-2]))
             assert refs <= set(jr_ids), m.group(1)
-    assert '"specs":["harness-state@v1"]' in ROADMAP.read_text()
-    print(f"Harness-state@v1 contracts passed: {len(req_ids)} requirements, {len(jr_ids)} journeys, {len(cases)} plan goldens, {len(mcases)} merge cases, {n} schema checks.")
+    assert '"specs":["harness-state@v2"]' in ROADMAP.read_text()
+    print(f"Harness-state@v2 contracts passed: {len(req_ids)} requirements, {len(jr_ids)} journeys, {len(cases)} plan goldens, {len(mcases)} merge cases, {n} schema checks.")
 harness_state_checks()
 print(f"Draft 2020-12 validation passed: {len(schemas)} schemas, {count} contract fixtures.")
 print(f"Native starter contracts passed: {template_checks} Template metadata and rendered example fixtures.")

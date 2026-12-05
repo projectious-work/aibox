@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "personal": {
+      "command": "my-mcp",
+      "args": [
+        "--x"
+      ]
+    },
+    "docs-search": {
+      "command": "mine",
+      "args": []
+    }
+  },
+  "theme": "dark"
+}

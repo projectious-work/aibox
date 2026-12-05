@@ -1,0 +1,8 @@
+// Compose: `../..` resolves outside the root (v2 rule 7, sensitive).
+// Synthetic fixture of environment-lifecycle@v1. Never open it with a container tool.
+{
+  "name": "lc-compose-parent-bind",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-parent-bind"
+}

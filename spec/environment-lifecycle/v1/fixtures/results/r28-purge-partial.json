@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "remove_environment",
+  "requestId": "lc-s16-2",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "partial",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s16-2"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "completedEffects": [
+    {
+      "resource": "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "action": "remove",
+      "status": "confirmed"
+    }
+  ],
+  "unknownEffects": [],
+  "error": {
+    "code": "postcondition_failed",
+    "category": "partial_failure",
+    "message": "The home volume is referenced by another container after the removal; volume rm was not run.",
+    "retryable": false,
+    "nextAction": "inspect_operation"
+  }
+}

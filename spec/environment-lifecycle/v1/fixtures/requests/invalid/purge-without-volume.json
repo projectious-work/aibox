@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "aibox.operation-request/v1",
+  "operation": "remove_environment",
+  "requestId": "lc-req-1",
+  "projectRoot": "/tmp/lc/P",
+  "expectedInputDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "runtimeContext": "fake",
+  "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+  "acknowledgeDisruption": true,
+  "purgeHome": true
+}

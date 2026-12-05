@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "remove_environment",
+  "requestId": "lc-s17-5",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "refused",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s17-5"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "purge_not_supported",
+    "category": "incompatible",
+    "message": "--purge-home is not supported for a Compose environment in this version; nothing was removed.",
+    "retryable": false,
+    "nextAction": "read_guide"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "aibox.harness-state/v1",
+  "probed": false,
+  "harnesses": [
+    {
+      "id": "codex",
+      "kind": "container",
+      "status": "installed_not_launched",
+      "feature": {
+        "id": "ai/codex",
+        "selected": true,
+        "selectedVersion": null
+      },
+      "launch": {
+        "enabled": null,
+        "ordered": false,
+        "requested": false,
+        "position": null
+      },
+      "stateDirs": [
+        ".codex"
+      ]
+    },
+    {
+      "id": "hermes",
+      "kind": "container",
+      "status": "launchable",
+      "feature": {
+        "id": "ai/hermes",
+        "selected": true,
+        "selectedVersion": "0.19.0"
+      },
+      "launch": {
+        "enabled": null,
+        "ordered": true,
+        "requested": true,
+        "position": 1
+      },
+      "stateDirs": [
+        ".hermes"
+      ]
+    },
+    {
+      "id": "tau",
+      "kind": "container",
+      "status": "installed_not_launched",
+      "feature": {
+        "id": "ai/tau",
+        "selected": true,
+        "selectedVersion": "0.3.13"
+      },
+      "launch": {
+        "enabled": null,
+        "ordered": false,
+        "requested": false,
+        "position": null
+      },
+      "stateDirs": [
+        ".tau"
+      ]
+    }
+  ],
+  "panes": [
+    "hermes"
+  ],
+  "home": {
+    "user": "dev",
+    "path": "/home/dev",
+    "mount": {
+      "kind": "bind",
+      "readOnly": false
+    },
+    "persistent": true
+  },
+  "authority": {
+    "sensitiveRequestCount": 0,
+    "kinds": []
+  },
+  "findings": [
+    {
+      "code": "installed_not_launched",
+      "severity": "info",
+      "harness": "codex"
+    },
+    {
+      "code": "installed_not_launched",
+      "severity": "info",
+      "harness": "tau"
+    },
+    {
+      "code": "version_unsupported",
+      "severity": "warning",
+      "harness": "codex"
+    }
+  ]
+}

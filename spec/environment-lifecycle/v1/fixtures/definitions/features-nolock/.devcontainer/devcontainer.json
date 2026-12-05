@@ -1,0 +1,9 @@
+// Features without a lockfile: lockfile_missing when frozen.
+// Synthetic fixture of environment-lifecycle@v1. Never open it with a container tool.
+{
+  "name": "lc-fixture",
+  "image": "debian:trixie-slim",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {}
+  }
+}

@@ -1,0 +1,11 @@
+# user config
+model = "x"
+
+[mcp_servers]
+docs-search = { command = "mine", args = [] }
+
+# aibox-managed:begin owner=aibox name=local-notes sha256=2d0a585fcae112688a888b0593f0bf2240688493a50cd17fb3f1347961f5074a
+[mcp_servers.local-notes]
+command = "/usr/local/bin/notes-mcp"
+args = []
+# aibox-managed:end
