@@ -135,7 +135,7 @@ def j09(ctx: Ctx):
     ev = (o.env or {}).get("evidence", [])
     ctx.check(any(e == "source-path:./sub/.." for e in ev) and any(e.startswith("source-config:") for e in ev) and "operation-record:lc09-sp" in ev,
               "step 8: evidence holds source-path, source-config and the record", ev)
-    ctx.check(all(s4.root in c["cwd"] or True for c in s4.calls()) and not any("./sub" in " ".join(c["argv"]) for c in s4.calls()), "step 8: children only get canonical paths")
+    ctx.check(all(c["cwd"] == s4.root for c in s4.calls()) and not any("./sub" in " ".join(c["argv"]) for c in s4.calls()), "step 8: children only get canonical paths")
     o = Outcome(s4, s4.run(["build", "--project", ".", "--runtime-context", "fake", "--policy", s4.policy_path, "--format", "json", "--log-format", "jsonl", "--request-id", "lc09-sq"]))
     ctx.check(not [e for e in (o.env or {}).get("evidence", []) if e.startswith("source-")], "step 8: --project . adds no source evidence")
     # step 9
@@ -439,7 +439,10 @@ def j13(ctx: Ctx):
         ctx.check(new.get("state") == want and new.get("lastConfirmedStep") == "reconciled" and "result" in new, f"{point}: the old record is {want} with reconciled and a result", {k: new.get(k) for k in ("state", "lastConfirmedStep")})
         ctx.check("interrupted_operation_reconciled" in (o.warnings or []), f"{point}: the new result has interrupted_operation_reconciled", o.warnings)
         reconciled += 1
-        ctx.check(not [t for t in safety.effect_targets(sb.calls()) if t[0] == "volume rm"] or purge, f"{point}: reconciliation ran no volume rm")
+        vrm = [t for t in safety.effect_targets(sb.calls()) if t[0] == "volume rm"]
+        # LC-319: reconciliation itself never runs volume rm; only the new purge request may, once, on the home volume
+        ctx.check(not vrm if not purge else (len(vrm) <= 1 and all(t[1] == sb.home_volume for t in vrm)),
+                  f"{point}: no volume rm by reconciliation (at most the request's own purge of the home volume)", vrm)
     ctx.notes["reconciled"] = reconciled
     # step 4: C2 appears after the kill after rm
     sb = new_sandbox(ctx, "s06-remove-running-and-again")
@@ -466,6 +469,9 @@ def j13(ctx: Ctx):
     o = sb.op("remove", "--resource-id", C.C1, "--expected-input-digest", d, "--yes")
     ctx.check(o.outcome == "refused" and o.code == "recovery_required" and o.exit == 6, "step 5: recovery_required, exit 6", o.brief())
     ctx.check(sb.records().get("lc13-d", {}).get("state") == "executing", "step 5: the old record stays non-terminal", sb.records().get("lc13-d", {}).get("state"))
+    # step 6 (LC-348, LC-355): Compose, primary already gone, members only by recorded ID
+    from .journeys_purge import compose_crash_retry
+    compose_crash_retry(ctx)
     # step 7/8: lock held
     sb = new_sandbox(ctx, "s06-remove-running-and-again")
     d = sb.digest()
@@ -483,7 +489,8 @@ def j13(ctx: Ctx):
         o = Outcome(sb, sb.run(["remove", "--resource-id", C.C1, "--expected-input-digest", d, "--yes", "--project", sb.root, "--runtime-context", "fake", "--policy", sb.policy_path, "--format", "json", "--log-format", "jsonl", "--request-id", "lc13-e"], env=sb.env(AIBOX_EXECUTION__LOCK_WAIT_SECONDS="0")))
         ctx.check(o.code == "busy", "step 8: the same request ID of a stale record with the lock held is busy", o.brief())
     o = Outcome(sb, sb.run(["remove", "--resource-id", C.C1, "--expected-input-digest", d, "--yes", "--project", sb.root, "--runtime-context", "fake", "--policy", sb.policy_path, "--format", "json", "--log-format", "jsonl", "--request-id", "lc13-e"]))
-    ctx.check(o.env is not None and "replayed_result" in (o.warnings or []) or o.env is not None, "step 8: with the lock free the saved result is returned", o.brief())
+    ctx.check(o.env is not None and "replayed_result" in (o.warnings or []) and not safety.effect_targets(sb.calls()),
+              "step 8: with the lock free the saved result is returned (LC-107), with no effect", o.brief())
 
 
 # -- J-LC-14 / 15 ------------------------------------------------------------
@@ -643,10 +650,14 @@ def j16(ctx: Ctx):
               "record-save-fails-after-effect: partial operation_record_unavailable, manual_recovery", o.brief())
     done += 1
     from .journeys_purge import matrix_rows
-    purge_rows, _ = matrix_rows(ctx)
-    for rid, outcome, code in purge_rows:
+    _, full_rows = matrix_rows(ctx)
+    for rid, outcome, code, po in full_rows:
         m = table[rid]
         ctx.check(outcome == m["outcome"] and code == m["code"], f"{rid}: {m['outcome']} {m['code']}", (outcome, code))
+        sub_ = lambda items: [i.replace("<C1>", C.C1) for i in items]
+        gc = sorted(f"{e['resource']} {e['action']}" for e in (po.env or {}).get("completedEffects", []))
+        gu = sorted(f"{e['resource']} {e['action']}" for e in (po.env or {}).get("unknownEffects", []))
+        ctx.check(gc == sorted(sub_(m["completed"])) and gu == sorted(sub_(m["unknown"])), f"{rid}: completed and unknown effects", (gc, gu, m["completed"], m["unknown"]))
         done += 1
     ctx.notes.update({"rows": done, "retries": retries, "forbiddenCommands": forbidden})
     ctx.eq(retries, 0, "no mutating command ran twice")

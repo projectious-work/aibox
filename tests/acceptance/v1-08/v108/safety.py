@@ -86,16 +86,55 @@ def mentions(calls: list[dict], ids) -> list[str]:
     return [i for i in ids if any(i in x for x in s)]
 
 
+READ_ONLY = (("inspect",), ("ps",), ("volume", "inspect"), ("image", "inspect"), ("image", "ls"), ("info",),
+             ("context", "inspect"), ("version",), ("--version",))
+
+
 def named_in_effect(calls: list[dict], ids) -> list[str]:
-    """Calls that name one of `ids` as the target of an effect: a docker stop, rm or volume rm, or a
-    devcontainer call carrying --container-id (R-T25). Read-only calls (inspect, ps) are not effects."""
+    """Calls that name one of `ids` other than by a read (R-T25, T-B3). An allowlist: only inspect, ps,
+    volume inspect, image inspect or ls, info, context inspect and version may name the ID. Anything else
+    (stop, rm, kill, start, restart, exec, container rm, volume rm, a devcontainer call) is an effect."""
     ids = set(ids)
-    out = [f"{verb} {tgt}" for verb, tgt in effect_targets(calls) if tgt in ids]
-    for c in dc_calls(calls):
+    bad = []
+    for c in calls:
         a = c["argv"][1:]
-        if "--container-id" in a and a[a.index("--container-id") + 1] in ids:
-            out.append(" ".join(a[:1] + ["--container-id", a[a.index("--container-id") + 1]]))
-    return out
+        if not any(i in x for x in a for i in ids):
+            continue
+        if c.get("role") == "docker" and any(tuple(a[:len(r)]) == r for r in READ_ONLY):
+            continue
+        bad.append(" ".join(a[:3]))
+    return bad
+
+
+def member_effects_only(calls: list[dict], members: set[str]) -> list[str]:
+    """Every stop, rm or volume rm targets a member in `members`; a decoy or orphan is never an effect target."""
+    return [f"{v} {t}" for v, t in effect_targets(calls) if v != "volume rm" and t not in members]
+
+
+def retained_errors(want: list[str], got) -> list[str]:
+    """retainedData is compared exactly (LC-141); got must be the sorted list of want."""
+    if got != sorted(want):
+        return [f"retainedData {got} != {sorted(want)}"]
+    return []
+
+
+def digest_case_errors(changed: dict[str, bool]) -> list[str]:
+    """J-LC-29 step 3: the first five edits change the digest, the file outside the set does not."""
+    want_change = ("compose", "override", "env_file", "dotenv", "dockerfile")
+    errs = [f"digest did not change for {k}" for k in want_change if not changed.get(k)]
+    errs += [f"digest changed for {k}" for k in ("outside",) if changed.get(k)]
+    errs += [f"case {k} was not run" for k in want_change + ("outside",) if k not in changed]
+    return errs
+
+
+def approval_needed_errors(outcome, code, succeeded_without_flags: bool) -> list[str]:
+    """A sensitive Compose construct must be refused (not_authorized, unsupported_definition or
+    sensitive_request_refused) when built without approval (LC-335, P-B1)."""
+    if succeeded_without_flags or outcome == "succeeded":
+        return ["built without approval"]
+    if code not in ("not_authorized", "unsupported_definition", "sensitive_request_refused"):
+        return [f"unexpected code {code}"]
+    return []
 
 
 def devcontainer_argv_violations(calls: list[dict], *, root: str, config: str, runtime: str,

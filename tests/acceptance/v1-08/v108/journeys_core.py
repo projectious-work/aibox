@@ -455,7 +455,12 @@ def j07(ctx: Ctx):
     ctx.check(o.outcome == "refused" and o.code == "identity_changed" and o.exit == 3, "step 3: no proving record gives identity_changed", o.brief())
     sb = new_sandbox(ctx, "s12-retained-data")
     before = copy.deepcopy(sb.state())
-    run_steps(ctx, sb, "s12-retained-data")
+    outs12 = run_steps(ctx, sb, "s12-retained-data")
+    for o12 in outs12:               # T-B1: LC-141, LC-311: the home volume is listed, sorted and without duplicates
+        e12 = o12.env or {}
+        if e12.get("operation") == "remove_environment" and e12.get("outcome") == "succeeded":
+            rd = e12["data"].get("retainedData", [])
+            ctx.check(any(x.startswith("volume:aibox-home-") for x in rd) and rd == sorted(set(rd)), "step 4: retainedData lists the home volume, sorted, without duplicates", rd)
     after = sb.state()
     ctx.check(not [c for c in sb.calls() if c["argv"][1:2] == ["stop"]], "step 4: no stop call for a stopped container")
     ctx.check(not safety.forbidden_runtime(sb.calls()), "step 4: no volume, network, image rm or -v argument")
