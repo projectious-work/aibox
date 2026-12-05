@@ -1,0 +1,7 @@
+# Pinned host tools for tests/acceptance/v1-08/run-host.sh.
+# Columns: name version url sha256 (sha256 of the downloaded file).
+# run-host.sh refuses to install a tool whose sha256 is not 64 hexadecimal digits, so an unpinned
+# entry stops the run with the entry's name. The integration owner pins each entry once, on a host
+# with network access, from the publisher's checksum file, and commits the result.
+node 22.11.0 https://nodejs.org/dist/v22.11.0/node-v22.11.0-linux-x64.tar.xz UNPINNED
+docker-compose 2.29.7 https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-x86_64 UNPINNED
