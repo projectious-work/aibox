@@ -993,7 +993,7 @@ func TestMCPGrants(t *testing.T) {
 func TestDefinitionRefusalsMakeNoChildCall(t *testing.T) {
 	for source, code := range map[string]string{
 		"runtime-socket": CodeSensitiveRefused, "privileged": CodeSensitiveRefused, "host-hook": CodeUnsupportedDefinition,
-		"compose-host-hook": CodeUnsupportedDefinition, "compose-parent-bind": CodeUnsupportedDefinition,
+		"compose-host-hook":         CodeUnsupportedDefinition,
 		"compose-name-interpolated": CodeUnsupportedDefinition, "compose-include": CodeUnsupportedDefinition,
 	} {
 		f := newSvc(t, source)
@@ -1005,10 +1005,22 @@ func TestDefinitionRefusalsMakeNoChildCall(t *testing.T) {
 			t.Fatalf("%s: calls before the definition refusal: %v", source, f.box.callLines())
 		}
 	}
-	// the sensitive entry of the fixture `compose` needs approval, and then it runs
-	f := newSvc(t, "compose")
-	res := f.run(contract.StartEnvironment, nil)
-	wantOutcome(t, res, contract.Refused, CodeNotAuthorized)
+	// a valid parent bind and the sensitive entry of the fixture `compose` need
+	// approval (not_authorized, no child call, no record), and then they run
+	for _, source := range []string{"compose-parent-bind", "compose"} {
+		f := newSvc(t, source)
+		res := f.run(contract.StartEnvironment, nil)
+		wantOutcome(t, res, contract.Refused, CodeNotAuthorized)
+		// the probe reads run; no build, up or other effect does
+		for _, c := range f.calls() {
+			if strings.HasPrefix(c, "devcontainer") || strings.HasPrefix(c, "docker stop") || strings.HasPrefix(c, "docker rm") {
+				t.Fatalf("%s: effect %s", source, c)
+			}
+		}
+		if len(res.Evidence) != 0 || res.InputDigest == "" {
+			t.Fatalf("%s: %s", source, mustJSON(res))
+		}
+	}
 }
 
 func TestComposePurgeRefused(t *testing.T) {

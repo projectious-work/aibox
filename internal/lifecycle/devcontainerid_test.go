@@ -7,7 +7,7 @@ import (
 )
 
 func TestDevcontainerIDGolden(t *testing.T) {
-	raw, err := os.ReadFile("../../spec/environment-lifecycle/v1/fixtures/devcontainer-id/golden.json")
+	raw, err := os.ReadFile("../../spec/environment-lifecycle/v2/fixtures/devcontainer-id/golden.json")
 	if err != nil {
 		t.Fatal(err)
 	}

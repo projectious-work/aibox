@@ -4,9 +4,11 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -641,5 +643,99 @@ func TestPolicyRefusesLoneSurrogatesAndInexactNames(t *testing.T) { // R2-B2, P-
 		if _, err := LoadPolicy(writePolicyText(t, text), "p"); err == nil {
 			t.Fatalf("%s was accepted", name)
 		}
+	}
+}
+
+const specPolicy = "../../spec/environment-lifecycle/v2/fixtures/policy"
+
+// The vector of the spec: the binding digest of a policy with U+2028, U+0001
+// and a tab in a path (EL-1).
+func TestPolicyBindingVector(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join(specPolicy, "binding-digest.vector.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var vector struct {
+		Policy        json.RawMessage `json:"policy"`
+		JCSHex        string          `json:"jcsHex"`
+		BindingDigest string          `json:"bindingDigest"`
+	}
+	if err := json.Unmarshal(raw, &vector); err != nil {
+		t.Fatal(err)
+	}
+	policy, err := LoadPolicy(writePolicyText(t, string(vector.Policy)), "operator")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := policy.InputBinding(); got != vector.BindingDigest {
+		t.Fatalf("binding %s, want %s", got, vector.BindingDigest)
+	}
+	parsed, err := parsePolicyValue(vector.Policy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	object := parsed.(map[string]any)
+	delete(object, "grants")
+	canonical, err := jcs(object)
+	if err != nil || hex.EncodeToString(canonical) != vector.JCSHex {
+		t.Fatalf("%s %v", canonical, err)
+	}
+	// the typed document gives the same digest
+	typed := &Policy{PolicyDocument: policy.PolicyDocument, Digest: policy.Digest}
+	if typed.InputBinding() != vector.BindingDigest {
+		t.Fatal("the typed document hashes differently")
+	}
+}
+
+// Every case of invalid.json whose rule a bare load can check is refused.
+func TestInvalidPolicyFixturesAreRefused(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join(specPolicy, "invalid.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []struct {
+		Name     string          `json:"name"`
+		Rule     string          `json:"rule"`
+		Document json.RawMessage `json:"document"`
+		FileMode string          `json:"fileMode"`
+	}
+	if err := json.Unmarshal(raw, &cases); err != nil {
+		t.Fatal(err)
+	}
+	// the cases that a bare load (path, principal) cannot decide: they need the
+	// project, the request or the operator's fakes
+	needsRequest := map[string]bool{"podman-kind-accepted-by-schema": true, "root-outside-allowed-roots": true,
+		"operation-not-listed": true, "unknown-runtime-context": true, "inside-the-project": true,
+		"executable-inside-the-project": true, "owned-by-another-user": true}
+	checked := 0
+	for _, c := range cases {
+		if needsRequest[c.Name] {
+			continue
+		}
+		path := writePolicyText(t, string(c.Document))
+		if c.FileMode != "" {
+			mode, err := strconv.ParseUint(c.FileMode, 8, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Chmod(path, os.FileMode(mode)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if _, err := LoadPolicy(path, "operator"); err == nil {
+			t.Errorf("%s (%s) was loaded", c.Name, c.Rule)
+		}
+		checked++
+	}
+	if checked < 13 {
+		t.Fatalf("only %d cases checked", checked)
+	}
+	// the valid fixture still loads
+	valid, err := os.ReadFile(filepath.Join(specPolicy, "operator-policy.valid.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadPolicy(writePolicyText(t, string(valid)), "operator"); err != nil {
+		t.Fatalf("valid fixture: %v", err)
 	}
 }

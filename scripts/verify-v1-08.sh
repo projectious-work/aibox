@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify V1-08's offline gate (environment-lifecycle@v1): the frozen contract is
+# Verify V1-08's offline gate (environment-lifecycle@v2): the frozen contract is
 # unchanged, Go format/vet/tests (also with -race), the static build, a black-box
 # smoke of the built binary that needs no container engine (a mutating command
 # without an operator policy is refused with not_authorized and exit 3, and the
@@ -32,13 +32,13 @@ fi
 evidence_dir="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-08-offline.XXXXXX")"
 candidate_sha="$(git rev-parse HEAD)"
 started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-contract_tag=spec/environment-lifecycle/v1
+contract_tag=spec/environment-lifecycle/v2
 
 # The frozen contract is unchanged: its checksum list and the freeze tag.
-(cd spec/environment-lifecycle/v1 && sha256sum --quiet -c FREEZE.sha256)
+(cd spec/environment-lifecycle/v2 && sha256sum --quiet -c FREEZE.sha256)
 contract_commit="$(git rev-parse "$contract_tag^{commit}")"
-if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/environment-lifecycle/v1)" ]]; then
-  printf 'spec/environment-lifecycle/v1 differs from the tag %s.\n' "$contract_tag" >&2
+if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/environment-lifecycle/v2)" ]]; then
+  printf 'spec/environment-lifecycle/v2 differs from the tag %s.\n' "$contract_tag" >&2
   exit 1
 fi
 
@@ -124,7 +124,7 @@ function acceptance() {
     counts, summaryDigest: 'sha256:' + createHash('sha256').update(raw).digest('hex')};
 }
 const evidence = {
-  phase: 'V1-08', verification: 'offline', spec: 'environment-lifecycle@v1', contractCommit, sourceCommit, startedAt, finishedAt,
+  phase: 'V1-08', verification: 'offline', spec: 'environment-lifecycle@v2', contractCommit, sourceCommit, startedAt, finishedAt,
   actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   go: {nativeTarget: `${process.platform}/${process.arch}`, binary: 'aibox', static: true, binaryDigest: digest('aibox'),
@@ -134,7 +134,7 @@ const evidence = {
     outcome: smoke.outcome, errorCode: smoke.error && smoke.error.code},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-lifecycle-docs.mjs'},
   v0: {current: true, check: `no change under cli/ or images/ since ${v1Base}`},
-  checks: ['FREEZE.sha256 and no change to spec/environment-lifecycle/v1 since its tag', 'gofmt -l', 'go vet ./...',
+  checks: ['FREEZE.sha256 and no change to spec/environment-lifecycle/v2 since its tag', 'gofmt -l', 'go vet ./...',
     'go test ./...', 'go test -race ./...', 'go mod verify', 'static Linux build and macOS arm64 cross build',
     'lifecycle commands registered and refusal without a policy through the binary',
     'specification, schema and fixture checks', 'Draft 2020-12 fixtures', 'example checks',

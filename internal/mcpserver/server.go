@@ -46,14 +46,14 @@ type Dependencies struct {
 	// Workspace is the inspect_workspace use case.
 	Workspace usecase.Workspace
 	// Operator is set for mcp serve --context operator: the registry then
-	// holds the seven operator tools of environment-lifecycle@v1 and no
+	// holds the seven operator tools of environment-lifecycle@v2 and no
 	// other (mcp.contexts). Nil is the local context.
 	Operator *Operator
 }
 
 // New creates the fixed registry of the context: the local registry has no
 // runtime client and never registers a mutation tool; the operator registry
-// holds only the tools of environment-lifecycle@v1.
+// holds only the tools of environment-lifecycle@v2.
 func New(deps Dependencies) *mcp.Server {
 	server := mcp.NewServer(&mcp.Implementation{Name: "aibox", Version: deps.Version}, nil)
 	if deps.Operator != nil {

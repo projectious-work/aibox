@@ -1,4 +1,4 @@
-// Offline check of the lifecycle documentation of environment-lifecycle@v1
+// Offline check of the lifecycle documentation of environment-lifecycle@v2
 // (LC-282, LC-300, LC-301, J-LC-26). Usage: check-lifecycle-docs.mjs [<built-site-dir>]
 //
 // * every page of interfaces.json docs.pages exists, with exactly the level-2

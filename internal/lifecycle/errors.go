@@ -1,4 +1,4 @@
-// Package lifecycle implements the operations of environment-lifecycle@v1:
+// Package lifecycle implements the operations of environment-lifecycle@v2:
 // build, start, stop, remove and rebuild an exact Dev Container environment,
 // and inspect an environment or an operation record. The CLI and the MCP
 // adapter share it. Native effects are only `stop`, `rm` and, for a proven

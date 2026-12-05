@@ -16,7 +16,7 @@ const (
 	commandHelp     = "help"
 )
 
-// The lifecycle commands of environment-lifecycle@v1 (cli.commands).
+// The lifecycle commands of environment-lifecycle@v2 (cli.commands).
 const (
 	commandBuild           = "build"
 	commandUp              = "up"
