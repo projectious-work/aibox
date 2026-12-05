@@ -163,6 +163,6 @@ func (f *flow) checkAttachPolicy() *contract.Result {
 		}
 		return f.fail(CodeInvalidInput, contract.Failed, "The runtime context cannot be selected.")
 	}
-	f.rctx, f.policyDigest = rc, policy.Digest
+	f.rctx, f.policyDigest, f.boundPolicy = rc, policy.Digest, policy.InputBinding()
 	return nil
 }

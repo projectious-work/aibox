@@ -1,0 +1,306 @@
+package lifecycle
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/process"
+)
+
+// Tests of the integration-run-1 fixes (P1 to P11 and D1 to D8 of the
+// triage; see dev-notes/V1-08-environment-lifecycle.md).
+
+func TestPausedContainerIsUnsupportedState(t *testing.T) { // P1, LC-049
+	for name, op := range map[string]contract.Operation{"stop": contract.StopEnvironment, "remove": contract.RemoveEnvironment, "rebuild": contract.RebuildEnvironment} {
+		f := newSvc(t, "minimal")
+		f.addContainer(cid("c1"), "paused")
+		digest := f.digest()
+		f.box.reset()
+		res := f.run(op, func(r *Request) { r.Yes, r.ResourceID, r.ExpectedInputDigest = true, cid("c1"), digest })
+		if res.Outcome != contract.Refused || res.Error == nil || res.Error.Code != CodeUnsupportedState {
+			t.Fatalf("%s: %s", name, mustJSON(res))
+		}
+		for _, c := range f.calls() {
+			if strings.HasPrefix(c, "docker stop") || strings.HasPrefix(c, "docker rm") || strings.HasPrefix(c, "devcontainer") {
+				t.Fatalf("%s: effect %s", name, c)
+			}
+		}
+	}
+	f := newSvc(t, "minimal")
+	f.addContainer(cid("c1"), "paused")
+	res := f.run(contract.StartEnvironment, nil)
+	wantOutcome(t, res, contract.Refused, CodeUnsupportedState)
+}
+
+func TestUnresolvableExecutableIsNotAuthorized(t *testing.T) { // P2, LC-080
+	f := newSvc(t, "minimal")
+	good := f.cfg.Resolve
+	cfg := f.cfg
+	cfg.Resolve = func(path, root string) (process.ExecutableIdentity, error) {
+		if path == fakeCLI {
+			return process.ExecutableIdentity{}, errors.New("inside the project")
+		}
+		return good(path, root)
+	}
+	f.svc = New(cfg)
+	f.box.reset()
+	res := f.run(contract.BuildEnvironment, nil)
+	wantOutcome(t, res, contract.Refused, CodeNotAuthorized)
+	if res.ExitCode() != 3 || len(f.box.callLines()) != 0 || len(res.Evidence) != 0 {
+		t.Fatalf("exit %d calls %v %s", res.ExitCode(), f.box.callLines(), mustJSON(res))
+	}
+}
+
+func TestStaleDigestIsRefusedBeforeTheProbe(t *testing.T) { // P3, LC-071
+	f := newSvc(t, "minimal")
+	f.box.reset()
+	res := f.run(contract.StartEnvironment, func(r *Request) { r.ExpectedInputDigest = digestA })
+	wantOutcome(t, res, contract.Refused, CodeInputChanged)
+	if len(f.box.callLines()) != 0 {
+		t.Fatalf("calls before the digest check: %v", f.box.callLines())
+	}
+	res = f.run(contract.InspectEnvironment, func(r *Request) { r.ExpectedInputDigest = digestA })
+	wantOutcome(t, res, contract.Refused, CodeInputChanged)
+	if len(f.box.callLines()) != 0 {
+		t.Fatalf("calls before the digest check: %v", f.box.callLines())
+	}
+}
+
+func TestSourcePathEvidenceKeepsTheOriginalText(t *testing.T) { // P4, LC-357
+	f := newSvc(t, "minimal")
+	res := f.run(contract.InspectEnvironment, func(r *Request) { r.SourceProject = "./sub/.." })
+	if len(res.Evidence) != 1 || res.Evidence[0] != "source-path:./sub/.." {
+		t.Fatalf("%v", res.Evidence)
+	}
+	res = f.run(contract.InspectEnvironment, func(r *Request) { r.SourceProject = f.root })
+	if len(res.Evidence) != 0 {
+		t.Fatalf("%v", res.Evidence)
+	}
+}
+
+func TestUpDecidesUnderTheLockWhenTheContainerAppeared(t *testing.T) { // P5, D7(b), LC-133
+	f := newSvc(t, "minimal")
+	listings := 0
+	f.box.hook = func(a []string) (string, string, int, bool) {
+		if len(a) > 2 && a[1] == "ps" && strings.Contains(strings.Join(a, " "), "label=devcontainer.local_folder") {
+			listings++
+			if listings == 2 { // the lock was waited for: another up created the container
+				f.addContainer(cid("c1"), "running", f.homeMount())
+			}
+		}
+		return f.hook(a)
+	}
+	f.box.reset()
+	res := f.run(contract.StartEnvironment, nil)
+	wantOutcome(t, res, contract.NoChange, "")
+	for _, c := range f.calls() {
+		if strings.HasPrefix(c, "devcontainer up") {
+			t.Fatalf("up ran: %s", c)
+		}
+	}
+}
+
+func TestOperationCancelledEventForAPartialCancellation(t *testing.T) { // P6, LC-202
+	g := newSvc(t, "minimal")
+	ctx, cancel := context.WithCancel(context.Background())
+	g.box.hook = func(a []string) (string, string, int, bool) {
+		if a[0] == "devcontainer" && len(a) > 1 && a[1] == "up" {
+			g.addContainer(cid("c1"), "running", g.homeMount())
+			cancel()
+			return "", "", 0, true
+		}
+		return g.hook(a)
+	}
+	res := g.svc.Execute(ctx, g.req(contract.StartEnvironment, nil))
+	wantOutcome(t, res, contract.Partial, CodeCancelled)
+	names := g.events.names()
+	found := false
+	for _, n := range names {
+		found = found || n == "operation.cancelled"
+	}
+	if !found || names[len(names)-1] != "operation.finished" {
+		t.Fatalf("%v", names)
+	}
+}
+
+func TestPreUpCheckInspectsEveryContainer(t *testing.T) { // P9, LC-350
+	def, spec := composeEnv(t)
+	f := newFakeBox()
+	rt := newTestRuntime(f, def.Root, def.ConfigPath)
+	foreign := composeLabels(def, "app", map[string]string{LabelLocalFolder: "/OTHER/ROOT", LabelConfigFile: "/OTHER/ROOT/.devcontainer/devcontainer.json"})
+	f.add(&fakeContainer{ID: hexID("1"), Status: "running", Labels: foreign})
+	f.add(&fakeContainer{ID: hexID("2"), Status: "running", Labels: foreign})
+	err := rt.PreUpCheck(context.Background(), spec)
+	if code, _, _, _, _ := RefusalFor(err); code != CodeAmbiguous {
+		t.Fatalf("%v", err)
+	}
+	inspects := 0
+	for _, c := range f.callLines() {
+		if strings.HasPrefix(c, "docker inspect") {
+			inspects++
+		}
+	}
+	if inspects != 2 {
+		t.Fatalf("inspected %d containers: %v", inspects, f.callLines())
+	}
+}
+
+func TestFailedStepAfterConfirmedEffectsIsPartial(t *testing.T) { // P10, LC-143, LC-160, LC-161
+	// rebuild: the up fails after stop and rm
+	f := newSvc(t, "minimal")
+	f.addContainer(cid("c1"), "running", f.homeMount())
+	digest := f.digest()
+	f.upExit = 1
+	res := f.run(contract.RebuildEnvironment, func(r *Request) { r.Yes, r.ResourceID, r.ExpectedInputDigest = true, cid("c1"), digest })
+	wantOutcome(t, res, contract.Partial, CodeChildFailed)
+	var actions []string
+	for _, e := range *res.CompletedEffects {
+		actions = append(actions, e.Action)
+	}
+	mustEqual(t, actions, []string{"build", "stop", "remove"})
+	if len(*res.UnknownEffects) != 1 || (*res.UnknownEffects)[0].Action != "up" {
+		t.Fatalf("%s", mustJSON(res))
+	}
+	// remove: the rm fails after the confirmed stop
+	g := newSvc(t, "minimal")
+	g.addContainer(cid("c1"), "running", g.homeMount())
+	d := g.digest()
+	g.box.hook = func(a []string) (string, string, int, bool) {
+		if len(a) == 3 && a[1] == "rm" {
+			return "", "no", 1, true
+		}
+		return g.hook(a)
+	}
+	res = g.run(contract.RemoveEnvironment, func(r *Request) { r.Yes, r.ResourceID, r.ExpectedInputDigest = true, cid("c1"), d })
+	wantOutcome(t, res, contract.Partial, CodeChildFailed)
+	mustEqual(t, *res.CompletedEffects, []contract.Effect{{Resource: "container:" + cid("c1"), Action: "stop", Status: "confirmed"}})
+	mustEqual(t, *res.UnknownEffects, []contract.Effect{})
+}
+
+func TestPolicyDigestInInputDigestIgnoresGrants(t *testing.T) { // D1
+	f := newSvc(t, "minimal")
+	before := f.digest()
+	f.policy.Grants = append(f.policy.Grants, grantFor(f, contract.StopEnvironment, before, cid("c1")))
+	if after := f.digest(); after != before {
+		t.Fatalf("a grant changed the input digest: %s != %s", before, after)
+	}
+	f.policy.Operations = append(f.policy.Operations, "read_logs")
+	if changed := f.digest(); changed == before {
+		t.Fatal("another policy member did not change the input digest")
+	}
+	// the whole-file digest stays the record's policyDigest (LC-086)
+	if f.policy.InputBinding() == f.policy.Digest {
+		t.Fatal("the binding must not be the file digest")
+	}
+}
+
+func TestPurgeAgainReadsNoVolumeUnderTheLock(t *testing.T) { // D3
+	f := newSvc(t, "minimal")
+	name := HomeVolumeName(f.root, f.config)
+	f.box.volumes[name] = true
+	f.addContainer(cid("c1"), "exited", f.homeMount())
+	f.record(contract.StartEnvironment, "succeeded", map[string]any{"retainedData": []string{"volume:" + name}})
+	digest := f.digest()
+	purge := func(r *Request) {
+		r.Yes, r.ResourceID, r.ExpectedInputDigest, r.PurgeHome, r.HomeVolume = true, cid("c1"), digest, true, name
+	}
+	wantOutcome(t, f.run(contract.RemoveEnvironment, purge), contract.Succeeded, "")
+	f.box.reset()
+	res := f.run(contract.RemoveEnvironment, purge)
+	wantOutcome(t, res, contract.NoChange, "")
+	var got []string
+	for _, c := range f.calls() {
+		got = append(got, strings.ReplaceAll(c, name, "NAME"))
+	}
+	// before the lock: ps and one volume inspect; under the lock: ps only
+	mustEqual(t, got, []string{"docker ps -a -N --filter LBL=" + f.root, "docker volume inspect NAME", "docker ps -a -N --filter LBL=" + f.root})
+}
+
+func TestDefinitionRefusalCarriesTheInputDigest(t *testing.T) { // D5
+	f := newSvc(t, "privileged")
+	f.box.reset()
+	res := f.run(contract.StartEnvironment, nil)
+	wantOutcome(t, res, contract.Refused, CodeSensitiveRefused)
+	if res.InputDigest == "" || len(res.Evidence) != 0 || len(f.box.callLines()) != 0 {
+		t.Fatalf("calls %v %s", f.box.callLines(), mustJSON(res))
+	}
+	if !digestPattern.MatchString(res.InputDigest) {
+		t.Fatalf("%q", res.InputDigest)
+	}
+}
+
+func TestStopExitOneWithTheContainerGone(t *testing.T) { // D6, partialMatrix
+	f := newSvc(t, "minimal")
+	f.addContainer(cid("c1"), "running")
+	digest := f.digest()
+	f.box.hook = func(a []string) (string, string, int, bool) {
+		if len(a) > 3 && a[1] == "stop" {
+			delete(f.box.containers, cid("c1"))
+			return "", "x", 1, true
+		}
+		return f.hook(a)
+	}
+	res := f.run(contract.StopEnvironment, func(r *Request) { r.ResourceID, r.ExpectedInputDigest = cid("c1"), digest })
+	wantOutcome(t, res, contract.Partial, CodeChildFailed)
+	mustEqual(t, *res.CompletedEffects, []contract.Effect{})
+	mustEqual(t, *res.UnknownEffects, []contract.Effect{{Resource: "container:" + cid("c1"), Action: "stop", Status: "unknown"}})
+}
+
+func TestRemoveAbsentWithAnotherContainerIsIdentityChanged(t *testing.T) { // D7(a), LC-122
+	f := newSvc(t, "minimal")
+	f.addContainer(cid("c1"), "running", f.homeMount())
+	digest := f.digest()
+	yes := func(r *Request) { r.Yes, r.ResourceID, r.ExpectedInputDigest = true, cid("c1"), digest }
+	wantOutcome(t, f.run(contract.RemoveEnvironment, yes), contract.Succeeded, "")
+	// a container with the same labels and a new ID appears
+	f.addContainer(cid("c2"), "running", f.homeMount())
+	f.box.reset()
+	res := f.run(contract.RemoveEnvironment, yes)
+	wantOutcome(t, res, contract.Refused, CodeIdentityChanged)
+	for _, c := range f.calls() {
+		if strings.HasPrefix(c, "docker stop") || strings.HasPrefix(c, "docker rm") {
+			t.Fatalf("effect %s", c)
+		}
+	}
+	// a foreign container that the pre-lock listing did not show appears only
+	// at the revalidation under the lock
+	delete(f.box.containers, cid("c2"))
+	listings := 0
+	f.box.hook = func(a []string) (string, string, int, bool) {
+		if len(a) > 2 && a[1] == "ps" && strings.Contains(strings.Join(a, " "), "label=devcontainer.local_folder") {
+			listings++
+			if listings == 2 {
+				f.addContainer(cid("c2"), "running", f.homeMount())
+			}
+		}
+		return f.hook(a)
+	}
+	res = f.run(contract.RemoveEnvironment, yes)
+	wantOutcome(t, res, contract.Refused, CodeIdentityChanged)
+}
+
+func TestAbsentContainerViewComesFromTheProvingRecord(t *testing.T) { // D8
+	f := newSvc(t, "minimal")
+	f.addContainer(cid("c1"), "running", f.homeMount())
+	digest := f.digest()
+	yes := func(r *Request) { r.Yes, r.ResourceID, r.ExpectedInputDigest = true, cid("c1"), digest }
+	first := f.run(contract.RemoveEnvironment, yes)
+	wantOutcome(t, first, contract.Succeeded, "")
+	f.box.reset()
+	res := f.run(contract.RemoveEnvironment, yes)
+	wantOutcome(t, res, contract.NoChange, "")
+	view := dataMap(t, res)["resources"].([]any)[0].(map[string]any)
+	if view["imageId"] != "sha256:"+strings.Repeat("e", 64) || view["state"] != "absent" {
+		t.Fatalf("%v", view)
+	}
+	if names, _ := view["names"].([]any); len(names) != 1 || names[0] != "/lc-minimal" {
+		t.Fatalf("%v", view)
+	}
+	_ = os.Remove
+	_ = filepath.Join
+}

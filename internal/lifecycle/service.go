@@ -99,6 +99,9 @@ type Request struct {
 	// case canonicalizes them. An empty ConfigPath selects the default.
 	ProjectRoot string
 	ConfigPath  string
+	// SourceProject is the original --project text where the adapter anchored
+	// ProjectRoot; LC-357 keeps it as evidence and uses it for nothing else.
+	SourceProject string
 	// RuntimeContext is the name of the policy context; empty selects the only one.
 	RuntimeContext string
 
@@ -167,13 +170,16 @@ type flow struct {
 	rt           *Runtime
 	engine       Engine
 	policyDigest string
-	launcher     string
-	digest       string
-	disc         *Discovery
-	records      []operation.OperationRecord
-	targetID     string
-	warnings     []string
-	evidence     []string
+	// boundPolicy is the policy digest that enters inputDigest: the policy
+	// without its grants member (environment-lifecycle@v1 reading D1).
+	boundPolicy string
+	launcher    string
+	digest      string
+	disc        *Discovery
+	records     []operation.OperationRecord
+	targetID    string
+	warnings    []string
+	evidence    []string
 
 	// the mutation
 	m          *Mutation
@@ -188,6 +194,9 @@ type flow struct {
 	// deferred is a refusal that the pre-lock reads already decided: it is
 	// saved as a refused record under the lock (LC-103).
 	deferred error
+	// homeAbsent is set where the read before the lock found neither a
+	// primary container nor the home volume of a purge (LC-315).
+	homeAbsent bool
 	// event state
 	opened   bool
 	childOp  string
@@ -335,6 +344,7 @@ func (f *flow) checkPolicy() *contract.Result {
 	}
 	f.rctx = rc
 	f.policyDigest = policy.Digest
+	f.boundPolicy = policy.InputBinding()
 	return nil
 }
 
@@ -346,7 +356,11 @@ func (f *flow) sourceEvidence() {
 		}
 		return text
 	}
-	if given := f.req.ProjectRoot; given != "" && given != f.root {
+	given := f.req.SourceProject
+	if given == "" {
+		given = f.req.ProjectRoot
+	}
+	if given != "" && given != f.root {
 		f.evidence = append(f.evidence, "source-path:"+cut(given))
 	}
 	if given := f.req.ConfigPath; given != "" && given != f.config {
@@ -366,11 +380,19 @@ func (f *flow) prepare() *contract.Result {
 	}
 	f.def = def
 	f.config = def.ConfigPath
-	if f.req.PurgeHome && def.Compose != nil {
-		return f.fail(CodePurgeNotSupported, contract.Refused, "The home volume of a Compose environment cannot be purged in this version.")
-	}
 	if f.s.cfg.Policy.Executables.Devcontainer == "" || f.s.cfg.Policy.Executables.Runtime == "" {
 		return f.fail(CodeDependencyMissing, contract.Failed, "The operator policy names no executable for the Dev Container CLI or the runtime.")
+	}
+	// The digest needs no child call: it is established before a definition
+	// refusal, so that the refused result carries it (reading D5).
+	if res := f.resolveTools(); res != nil {
+		return res
+	}
+	if res := f.computeDigest(); res != nil {
+		return res
+	}
+	if f.req.PurgeHome && def.Compose != nil {
+		return f.fail(CodePurgeNotSupported, contract.Refused, "The home volume of a Compose environment cannot be purged in this version.")
 	}
 	if isMutating(f.op) && f.op != contract.StopEnvironment && f.op != contract.RemoveEnvironment {
 		gate, err := def.Gate()
@@ -387,11 +409,13 @@ func (f *flow) prepare() *contract.Result {
 		f.req.FrozenLockfile && def.HasFeatures && !def.HasLockfile {
 		return f.fail(CodeLockfileMissing, contract.Refused, "The definition selects Features but has no devcontainer-lock.json; frozen lockfile needs one.")
 	}
-	if res := f.resolveTools(); res != nil {
-		return res
-	}
-	if res := f.computeDigest(); res != nil {
-		return res
+	// LC-071: a stale expected digest is refused before any probe call.
+	if isMutating(f.op) {
+		if res := f.bindDigest(); res != nil {
+			return res
+		}
+	} else if f.req.ExpectedInputDigest != "" && f.req.ExpectedInputDigest != f.digest {
+		return f.fail(CodeInputChanged, contract.Refused, "The declared input changed since the expected digest was computed.")
 	}
 	engine, err := f.rt.Probe(f.ctx, f.rctx)
 	if err != nil {
@@ -409,18 +433,18 @@ func (f *flow) resolveTools() *contract.Result {
 	resolve := func(path string) (process.ExecutableIdentity, error) { return f.s.cfg.Resolve(path, f.root) }
 	cli, err := resolve(policy.Executables.Devcontainer)
 	if err != nil {
-		return f.fail(CodeDependencyMissing, contract.Failed, "The Dev Container CLI of the operator policy cannot be used.")
+		return f.fail(CodeNotAuthorized, contract.Refused, "The Dev Container CLI of the operator policy cannot be used.")
 	}
 	run, err := resolve(policy.Executables.Runtime)
 	if err != nil {
-		return f.fail(CodeDependencyMissing, contract.Failed, "The container runtime of the operator policy cannot be used.")
+		return f.fail(CodeNotAuthorized, contract.Refused, "The container runtime of the operator policy cannot be used.")
 	}
 	tools := Tools{Devcontainer: cli.Path, Runtime: run.Path, Root: f.root, Config: f.config,
 		Env: ChildEnvironment(run.Path, f.s.cfg.Home, f.s.cfg.Environ, false)}
 	if policy.Executables.Compose != "" {
 		comp, err := resolve(policy.Executables.Compose)
 		if err != nil {
-			return f.fail(CodeDependencyMissing, contract.Failed, "The Compose executable of the operator policy cannot be used.")
+			return f.fail(CodeNotAuthorized, contract.Refused, "The Compose executable of the operator policy cannot be used.")
 		}
 		tools.Compose = comp.Path
 	}
@@ -431,7 +455,7 @@ func (f *flow) resolveTools() *contract.Result {
 }
 
 func (f *flow) computeDigest() *contract.Result {
-	_, digest, err := f.def.InputDigest(f.policyDigest, f.launcher)
+	_, digest, err := f.def.InputDigest(f.boundPolicy, f.launcher)
 	if err != nil {
 		return f.fromError(err)
 	}

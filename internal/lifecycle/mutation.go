@@ -103,6 +103,11 @@ type MutationParams struct {
 	// NoDiscovery skips the discovery under the lock (build: no container is
 	// part of its identity); Mutation.Discovery is then nil.
 	NoDiscovery bool
+	// DecideUnderLock is set for a request that names no container (`up`): the
+	// discovery under the lock decides, and it need not equal the one before
+	// the lock (LC-133; reading D7). A request that names a container keeps the
+	// equality rule of LC-043.
+	DecideUnderLock bool
 	// Observer, where set, is told of lock events, saved records and recorded
 	// effects, for the log events of LC-202.
 	Observer *MutationObserver
@@ -183,7 +188,7 @@ func BeginMutation(ctx context.Context, p MutationParams) (*Mutation, error) {
 		if err != nil {
 			return m, err
 		}
-		if p.Before != nil && p.Before.Signature() != m.Discovery.Signature() {
+		if p.Before != nil && !p.DecideUnderLock && p.Before.Signature() != m.Discovery.Signature() {
 			return m, refuse(CodeIdentityChanged, "the environment changed between the discovery and the lock")
 		}
 	}

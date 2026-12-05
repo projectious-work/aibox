@@ -424,17 +424,23 @@ func LatestMembers(records []operation.OperationRecord) []operation.Resource {
 // `partial` whose completedEffects hold container:<id> with action `remove`
 // and status confirmed. Records are expected after reconciliation (LC-354).
 func RemovedByRecord(records []operation.OperationRecord, id string) bool {
-	for _, rec := range records {
+	return removalRecord(records, id) != nil
+}
+
+// removalRecord is the first record that proves the removal of the container
+// (LC-139), or nil.
+func removalRecord(records []operation.OperationRecord, id string) *operation.OperationRecord {
+	for i, rec := range records {
 		if rec.State != "succeeded" && rec.State != "partial" {
 			continue
 		}
 		for _, e := range rec.CompletedEffects {
 			if e.Resource == "container:"+id && e.Action == "remove" && e.Status == "confirmed" {
-				return true
+				return &records[i]
 			}
 		}
 	}
-	return false
+	return nil
 }
 
 // CreationInput is LC-136: the inputDigest of the record of the

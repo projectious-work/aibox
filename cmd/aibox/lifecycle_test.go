@@ -286,3 +286,21 @@ func TestMCPServeOperatorContextBuildsTheOperatorRegistry(t *testing.T) {
 		t.Fatalf("operator without a policy: exit %d", code)
 	}
 }
+
+func TestAttachDiagnosticIsTheLastLineOfStandardError(t *testing.T) { // P11, output.attach.diagnostic
+	h, policy := lifecycleHarness(t)
+	box := &miniBox{}
+	code := h.runLifecycle(box, "attach", "--project", h.project, "--policy", policy, "--log-format", "jsonl", "--log-level", "debug")
+	lines := strings.Split(strings.TrimRight(h.stderr.String(), "\n"), "\n")
+	if code == 0 || len(lines) < 2 {
+		t.Fatalf("exit %d stderr %q", code, h.stderr.String())
+	}
+	if last := lines[len(lines)-1]; !strings.HasPrefix(last, "aibox: identity_changed: ") {
+		t.Fatalf("last line %q of %q", last, h.stderr.String())
+	}
+	for _, line := range lines[:len(lines)-1] {
+		if strings.HasPrefix(line, "aibox: ") {
+			t.Fatalf("a second diagnostic: %q", line)
+		}
+	}
+}

@@ -100,6 +100,9 @@ func (f *flow) proveVolume(name string, primary *Container) error {
 		if primary != nil {
 			return unproven("The container's home volume does not exist.")
 		}
+		if f.m == nil {
+			f.homeAbsent = true // the read before the lock (LC-315)
+		}
 		return nil // LC-315: nothing left to prove or remove
 	}
 	if vol.Driver != "local" || len(vol.Options) != 0 || len(vol.Labels) != 0 {

@@ -99,7 +99,7 @@ func (h host) lifecycleRequest(line commandLine, requestID, project string, conf
 	l := line.life
 	return lifecycle.Request{
 		Operation: lifecycleOperation[line.command], RequestID: requestID, Initiator: lifecycle.InitiatorCLI,
-		ProjectRoot: project, ConfigPath: l.config, RuntimeContext: l.runtimeContext,
+		ProjectRoot: project, SourceProject: line.project, ConfigPath: l.config, RuntimeContext: l.runtimeContext,
 		ExpectedInputDigest: l.digest, ResourceID: l.resourceID,
 		// The default is frozen (cli.flagRules.frozenLockfile).
 		FrozenLockfile: !l.noFrozen, NoCache: l.noCache, PurgeHome: l.purgeHome, HomeVolume: l.homeVolume,
@@ -130,8 +130,13 @@ func (h host) runLifecycle(line commandLine, requestID string, loaded *settings.
 	cfg.Events = scope
 	project := h.anchored(line.project)
 	if line.command == commandAttach {
-		code := h.attach(line, project, cfg)
+		code, diagnostic := h.attach(line, project, cfg)
 		logger.Close(scope)
+		// output.attach.diagnostic: the last line of standard error, after the
+		// final log event has been flushed.
+		if diagnostic != "" {
+			fmt.Fprintln(h.stderr, diagnostic)
+		}
 		return code
 	}
 	op := lifecycleOperation[line.command]
@@ -172,10 +177,9 @@ func (h host) runLifecycle(line commandLine, requestID string, loaded *settings.
 // attach runs the human-only command: the child's exit status is the exit
 // status of aibox, and a failure before the child started is one diagnostic
 // line on standard error (output.attach).
-func (h host) attach(line commandLine, project string, cfg lifecycle.Config) int {
+func (h host) attach(line commandLine, project string, cfg lifecycle.Config) (int, string) {
 	if cfg.Store == nil {
-		fmt.Fprintln(h.stderr, "aibox: operation_record_unavailable: The operation record store cannot be opened.")
-		return 5
+		return 5, "aibox: operation_record_unavailable: The operation record store cannot be opened."
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM)
 	defer stop()
@@ -184,10 +188,9 @@ func (h host) attach(line commandLine, project string, cfg lifecycle.Config) int
 		ProjectRoot: project, ConfigPath: l.config, RuntimeContext: l.runtimeContext, ResourceID: l.resourceID, Harness: l.harness,
 	}, lifecycle.AttachIO{Stdin: h.stdin, Stdout: h.stdout, Stderr: h.stderr})
 	if failure != nil {
-		fmt.Fprintln(h.stderr, failure.Line())
-		return failure.Exit
+		return failure.Exit, failure.Line()
 	}
-	return code
+	return code, ""
 }
 
 // terminalConfirmer is the typed confirmation of LC-082: it shows the summary

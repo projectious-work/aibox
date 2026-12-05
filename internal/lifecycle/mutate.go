@@ -18,9 +18,6 @@ func (f *flow) mutate() *contract.Result {
 	if res := f.resolveTarget(); res != nil {
 		return res
 	}
-	if res := f.bindDigest(); res != nil {
-		return res
-	}
 	if res := f.authorize(); res != nil {
 		return res
 	}
@@ -184,7 +181,8 @@ func (f *flow) locked() *contract.Result {
 		Store: f.s.cfg.Store, LockDir: f.s.cfg.LockDir, LockKey: f.lockKey(), Wait: f.s.cfg.LockWait,
 		Header: header, Runtime: f.rt, Spec: f.envSpec, Before: f.disc, RuntimeContext: f.rctx.Name,
 		Now: f.s.cfg.Now, Observer: f.observer(),
-		NoDiscovery: f.disc == nil || f.deferred != nil,
+		NoDiscovery:     f.disc == nil || f.deferred != nil,
+		DecideUnderLock: f.op == contract.StartEnvironment,
 		RecomputeDigest: func(ctx context.Context) (string, error) {
 			return f.recompute(ctx)
 		},
@@ -233,9 +231,9 @@ func (f *flow) recompute(ctx context.Context) (string, error) {
 	}
 	cli, err := f.s.cfg.Resolve(f.s.cfg.Policy.Executables.Devcontainer, f.root)
 	if err != nil {
-		return "", refuse(CodeDependencyMissing, "The Dev Container CLI of the operator policy cannot be used.")
+		return "", refuse(CodeNotAuthorized, "The Dev Container CLI of the operator policy cannot be used.")
 	}
-	_, digest, err := def.InputDigest(f.policyDigest, cli.Digest)
+	_, digest, err := def.InputDigest(f.boundPolicy, cli.Digest)
 	return digest, err
 }
 

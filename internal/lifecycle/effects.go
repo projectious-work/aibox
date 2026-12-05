@@ -19,6 +19,16 @@ func (f *flow) partial(code, message string) *contract.Result {
 	return res
 }
 
+// failedOrPartial is the result of a failed step: failed only where the record
+// holds no confirmed effect of this operation (LC-015, LC-160, LC-161), else
+// partial with the effects of the record.
+func (f *flow) failedOrPartial(code, message string) *contract.Result {
+	if completed, _ := f.m.Journal.Effects(); len(completed) > 0 {
+		return f.partial(code, message)
+	}
+	return f.fail(code, contract.Failed, message)
+}
+
 // childFailure describes a child that did not succeed.
 func childFailure(tool string, err error) string {
 	var exit *ExitError
@@ -220,11 +230,16 @@ func (f *flow) stopMember(c *Container) *contract.Result {
 			if err := j.Drop(resource, "stop"); err != nil {
 				return f.stepError(err)
 			}
-			return f.fail(CodeChildFailed, contract.Failed, childFailure("stop", runErr))
+			return f.failedOrPartial(CodeChildFailed, childFailure("stop", runErr))
 		}
 		return f.partial(CodePostcondition, "stop exited 0 but the container is still running.")
 	case inspectErr != nil && !errors.Is(inspectErr, ErrNotFound):
 		return f.partial(CodePostcondition, "The state of the container after stop cannot be read.")
+	}
+	if errors.Is(inspectErr, ErrNotFound) && runErr != nil {
+		// A vanished container does not show that this stop caused it: the
+		// effect stays unknown (reading D6, partialMatrix).
+		return f.partial(CodeChildFailed, childFailure("stop", runErr)+" The container is gone.")
 	}
 	// stopped or gone: the effect is observed
 	if err := j.Confirm(resource, "", "stop", StepStop); err != nil {
@@ -262,7 +277,7 @@ func (f *flow) removeMember(c *Container) *contract.Result {
 		if err := j.Drop(resource, "remove"); err != nil {
 			return f.stepError(err)
 		}
-		return f.fail(CodeChildFailed, contract.Failed, childFailure("rm", runErr))
+		return f.failedOrPartial(CodeChildFailed, childFailure("rm", runErr))
 	case exists:
 		return f.partial(CodePostcondition, "rm exited 0 but the container still exists.")
 	}
