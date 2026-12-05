@@ -97,12 +97,23 @@ class Baseline(Base):
         self.assertEqual(cp.returncode, 2, "a host journey is not run by the offline runner")
 
     def test_a_missing_input_fails_the_journey_and_names_it(self):
-        rc, summary, ev, cp = self.run_one("missing", journeys=["J-HS-09"])
+        # T8: self-contained; a repository root without examples/harnesses, whatever the product tree holds
+        repo = self.root / "repo-no-example"
+        shutil.copytree(self.repo, repo, symlinks=True)
+        ex = repo / "examples"
+        real = ex.resolve()
+        ex.unlink()
+        ex.mkdir()
+        for e in real.iterdir():
+            if e.name != "harnesses":
+                (ex / e.name).symlink_to(e)
+        d = self.root / "missing"
+        d.mkdir()
+        rc, summary, ev, cp = run_suite(d, journeys=["J-HS-09"], repo=repo)
         self.assertEqual(rc, 1)
         rec = json.loads((ev / "journeys" / "J-HS-09.json").read_text())
-        names = " ".join(f["check"] for f in rec["failures"])
-        self.assertIn("missing input", names)
-        self.assertIn("examples/harnesses", names)
+        names = [f["check"] for f in rec["failures"]]
+        self.assertTrue(any(n.startswith("missing input: examples/harnesses") for n in names), names)
 
     def test_partial_run_is_marked(self):
         rc, summary, ev, cp = self.run_one("partial", journeys=["J-HS-02"])
