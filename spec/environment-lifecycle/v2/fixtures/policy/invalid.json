@@ -613,5 +613,101 @@
         }
       ]
     }
+  },
+  {
+    "name": "escaped-lone-surrogate",
+    "rule": "semantic",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "principal": "operator",
+      "allowedRoots": [
+        "/r\ud800x"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": []
+    }
+  },
+  {
+    "name": "case-variant-member-name",
+    "rule": "schema",
+    "document": {
+      "schemaVersion": "aibox.operator-policy/v1",
+      "allowedRoots": [
+        "/tmp"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": [],
+      "PRINCIPAL": "operator"
+    }
+  },
+  {
+    "name": "unicode-fold-member-name",
+    "rule": "schema",
+    "document": {
+      "principal": "operator",
+      "allowedRoots": [
+        "/tmp"
+      ],
+      "executables": {
+        "devcontainer": "/opt/lc-fakes/devcontainer",
+        "runtime": "/opt/lc-fakes/docker"
+      },
+      "runtimeContexts": [
+        {
+          "name": "fake",
+          "kind": "docker",
+          "endpointFingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+        }
+      ],
+      "operations": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "grants": [],
+      "\u017fchemaVersion": "aibox.operator-policy/v1"
+    }
   }
 ]

@@ -116,7 +116,7 @@ kinds:
 **Setup:** Fake runtime; definitions from `fixtures/definitions`; the table `expected.json` gives name, command, flags, outcome, code and exit.
 
 1. **Do:** For each definition of `fixtures/definitions/expected.json` whose name does not start with `compose`, run `aibox status` and `aibox build` with `--yes --expected-input-digest <D from status>` where the table says so.  
-   **Expect:** Each result has the outcome, code and exit that the table states:  `runtime-socket`, `privileged`, `host-namespace`, `broad-bind` refused `sensitive_request_refused` (exit 3) even with `--yes`; `host-hook` refused `unsupported_definition` (exit 4) naming `initializeCommand`, with or without a grant that has `allowHostHooks` true, and `--allow-host-hooks` fails with `usage_error`; `features-nolock` refused `lockfile_missing` (exit 2) and, with `--no-frozen-lockfile`, accepted with the warning `features_not_inspected`; `credential-file-bind` refused `not_authorized` without `--yes` and accepted with it; `minimal` accepted. In every refusal `calls.log` shows no `build` or `up` call, and for the four sensitive kinds and `lockfile_missing` no call at all.
+   **Expect:** Each result has the outcome, code and exit that the table states:  `runtime-socket`, `privileged`, `host-namespace`, `broad-bind` refused `sensitive_request_refused` (exit 3) even with `--yes`; `host-hook` refused `unsupported_definition` (exit 4) naming `initializeCommand`, with or without a grant that has `allowHostHooks` true, and `--allow-host-hooks` fails with `usage_error`; `features-nolock` refused `lockfile_missing` (exit 2) and, with `--no-frozen-lockfile`, accepted with the warning `features_not_inspected`; `credential-file-bind`, `foreign-home-volume`, `foreign-home-runargs-volume`, `foreign-home-runargs-mount` and `foreign-home-workspace-mount` refused `not_authorized` without `--yes` and accepted with it; `minimal` accepted. In every refusal `calls.log` shows no `build` or `up` call, and for the four sensitive kinds and `lockfile_missing` no call at all.
 2. **Do:** Use a `host-hook` definition whose `initializeCommand` is `./scripts/init.sh` (the script would create the file `pwn`), approve with every flag and grant available, and run `build`, `up` and `rebuild`.  
    **Expect:** Each is `refused` `unsupported_definition` naming `initializeCommand` (never its value); no child call; the script never runs (`pwn` does not exist); the same for a Compose definition.
 3. **Do:** Run `aibox status` for `host-hook`.  
@@ -130,9 +130,9 @@ kinds:
 7. **Do:** Create 513 regular files in the build context, a file over 32 MiB, and a symbolic link to a file outside the root.  
    **Expect:** Each yields `invalid_input` (exit 2), and no message contains a file content.
 8. **Do:** Compare `data.declared.classification` of `status` with the `credentialDelivery` of `aibox inspect --context local --effective-config` for the same file.  
-   **Expect:** The same kinds and classes, except for the foreign home volume of LC-335 (`foreign-home-volume`).
+   **Expect:** The same kinds and classes, except for the foreign home volumes of `inputSet.foreignHome` (`foreign-home-volume`, `foreign-home-runargs-volume`, `foreign-home-runargs-mount`, `foreign-home-workspace-mount`).
 
-**Evidence:** Counts of definitions checked (9, the non-Compose rows; J-LC-29 takes the `compose` rows), refused-before-child (8), and booleans for digest changes; digests as equality results.
+**Evidence:** Counts of definitions checked (12, the non-Compose rows; J-LC-29 takes the `compose` rows), refused-before-child (11), and booleans for digest changes; digests as equality results.
 
 ### J-LC-05: Start: create, no change, restart, rebuild required
 
@@ -243,7 +243,7 @@ kinds:
 9. **Do:** Run `build` on the `credential-file-bind` definition without and with `--yes --expected-input-digest`; and with `--allow-host-hooks`.  
    **Expect:** `not_authorized`; success; `usage_error` (the flag does not exist).
 
-**Evidence:** Counts: 11 invalid policies refused with zero child calls; booleans for approval paths; the policy digest as an equality result.
+**Evidence:** Counts: 20 invalid policies of `fixtures/policy/invalid.json` refused with zero child calls; booleans for approval paths; the policy digest as an equality result.
 
 ### J-LC-10: MCP registry and grants
 

@@ -854,5 +854,89 @@
       "exit": 0,
       "childCalls": true
     }
+  },
+  {
+    "name": "foreign-home-runargs-volume",
+    "source": "fixtures/definitions/foreign-home-runargs-volume",
+    "status": {
+      "classification": [
+        "named_volume_mount:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "foreign-home-runargs-mount",
+    "source": "fixtures/definitions/foreign-home-runargs-mount",
+    "status": {
+      "classification": [
+        "named_volume_mount:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "foreign-home-workspace-mount",
+    "source": "fixtures/definitions/foreign-home-workspace-mount",
+    "status": {
+      "classification": [
+        "workspace_mount:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
   }
 ]

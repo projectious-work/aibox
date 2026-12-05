@@ -1,0 +1,8 @@
+// Native: workspaceMount of type volume names another environment's home volume: workspace_mount sensitive (EL-8).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-fixture",
+  "image": "debian:trixie-slim",
+  "workspaceMount": "type=volume,source=aibox-home-0123456789abcdefghijklmnopqrstuv0123456789abcdefghij,target=/workspaces/x",
+  "workspaceFolder": "/workspaces/x"
+}
