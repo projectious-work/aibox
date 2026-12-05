@@ -441,8 +441,9 @@ func RemovedByRecord(records []operation.OperationRecord, id string) bool {
 // start_environment or rebuild_environment that created the container, and
 // false where no such record is in the store.
 func CreationInput(records []operation.OperationRecord, id string) (string, bool) {
-	for i := len(records) - 1; i >= 0; i-- {
-		rec := records[i]
+	// the earliest record wins: a later `up` of a stopped container is a start
+	// of the same container, not its creation
+	for _, rec := range records {
 		if rec.Operation != contract.StartEnvironment && rec.Operation != contract.RebuildEnvironment {
 			continue
 		}
