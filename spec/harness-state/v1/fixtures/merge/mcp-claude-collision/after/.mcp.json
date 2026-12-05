@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "personal": {
+      "command": "my-mcp",
+      "args": [
+        "--x"
+      ]
+    },
+    "docs-search": {
+      "command": "mine",
+      "args": []
+    },
+    "local-notes": {
+      "command": "/usr/local/bin/notes-mcp",
+      "args": [],
+      "_aibox_managed": {
+        "owner": "aibox",
+        "name": "local-notes",
+        "sha256": "3320bf405d0b46e3267272b2cfd341c951224b7071f1c9dfd2dbb0f6f08decc7"
+      }
+    }
+  },
+  "theme": "dark"
+}
