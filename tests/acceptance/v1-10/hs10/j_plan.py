@@ -158,6 +158,9 @@ def j_hs_04(t: T) -> None:
     t.tools.canaries += canaries
     projects["canary"] = make_project(t, "x", text=json.dumps(leaky_doc, indent=2) + "\n", name="canary")
     work = t.tmp("out")
+    state_home = t.tmp("state")  # R24: XDG_STATE_HOME outside the fresh home; the file sink lies below it
+    priv.own(state_home)
+    env_canaries["XDG_STATE_HOME"] = str(state_home)
     for p in projects.values():
         priv.own(p)
     priv.own(work)
@@ -168,7 +171,7 @@ def j_hs_04(t: T) -> None:
     for label, proj in projects.items():
         for eff in (False, True):
             with t.case(f"{label} effective-config={eff}"):
-                args = [*INSPECT, "--project", str(proj), "--log-level", "trace"]  # trace output goes to stderr, which is scanned; a --log-file must lie in the log directory (R24)
+                args = [*INSPECT, "--project", str(proj), "--log-level", "trace", "--log-file", f"j04-{label}-{eff}.log"]  # relative: inside the log directory (R24)
                 if eff:
                     args.append("--effective-config")
                 res = t.aibox(args, home=home, cwd=str(work), extra_env=env_canaries, drop=True)
@@ -181,7 +184,9 @@ def j_hs_04(t: T) -> None:
                         t.eq(js.validate(res.json(), opres)[:5], [], "the result validates", reqs="HS-091")
                     except ValueError:
                         pass
-                blob = res.stdout + res.stderr + b""
+                logs = [f for f in sorted((state_home / "aibox").rglob("*")) if f.is_file()] if (state_home / "aibox").is_dir() else []
+                t.check(any(f.name == f"j04-{label}-{eff}.log" and f.stat().st_size > 0 for f in logs), "the file sink wrote the trace log (it is scanned below)", reqs=["HS-094", "HS-065"], result=res)
+                blob = res.stdout + res.stderr + b"".join(f.read_bytes() for f in logs)
                 leaks += [f"{label}/cli/{eff}: {h}" for h in scan_bytes(blob, canaries)]
                 # MCP
                 argv = priv.wrap([t.tools.aibox, "mcp", "serve", "--context", "local"])

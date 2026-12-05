@@ -32,6 +32,7 @@ MUTATIONS = {
     "merge_always_writes": ("J-HS-05", "an unchanged file is rewritten"),
     "merge_writes_home": ("J-HS-05", "a merge writes into the home"),
     "merge_loses_mode": ("J-HS-05", "a merge loses the file mode"),
+    "merge_aborts_after_refusal": ("J-HS-06", "a refused file stops the other targets of the run (hooks cases included)"),
     "merge_follows_symlink": ("J-HS-06", "a merge writes through a symbolic link"),
     "merge_no_home_check": ("J-HS-06", "a project at the home is not refused"),
     "launch_unrequested": ("J-HS-07", "a launch without order or enabled starts the harness"),

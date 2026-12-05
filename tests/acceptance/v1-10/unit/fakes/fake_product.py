@@ -110,9 +110,11 @@ def role_aibox(args):
             if os.path.exists(f):
                 open(f).read()
     if logfile:
-        open(logfile, "w").write("2026-12-05T00:00:00Z INFO operation.started\n")
-    if "inspect_log_leaks_mount" in MUT:
-        sys.stderr.write("mount %s\n" % json.dumps(doc.get("mounts")))
+        sd = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.join(os.environ["HOME"], ".local/state"), "aibox", "logs")
+        os.makedirs(sd, exist_ok=True)
+        open(os.path.join(sd, logfile), "w").write("2026-12-05T00:00:00Z INFO operation.started\n")
+    if "inspect_log_leaks_mount" in MUT and logfile:
+        open(os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.join(os.environ["HOME"], ".local/state"), "aibox", "logs", logfile), "a").write("mount %s\n" % json.dumps(doc.get("mounts")))
     out(envelope(project, st))
 
 
@@ -363,6 +365,8 @@ def merge(o):
             if h not in selected:
                 files.append({"harness": h, "kind": kind, "path": path, "format": fmt, "action": "not_selected", "reason": "harness_not_selected", "entries": []})
                 continue
+            if "merge_aborts_after_refusal" in MUT and any(f["action"] == "refused" for f in files):
+                continue  # a refusal stops the run: later targets are never written
             files.append(one_file(o, h, kind, path, fmt, sources, project_error))
     for h in selected:
         for kind in kinds:

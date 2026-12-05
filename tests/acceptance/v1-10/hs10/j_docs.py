@@ -71,6 +71,12 @@ def anchors_of(md: str) -> set[str]:
     return out
 
 
+def feature_list_ok(keys, listed) -> bool:
+    """R30: the example's Features are the listed ones, plus the node Feature that ai/codex and ai/pi require (node/node)."""
+    extra = sorted(set(keys) - set(listed))
+    return not (set(listed) - set(keys)) and all(re.search(r"/node/node(:[^/]+)?$", k) for k in extra) and len(extra) <= 1
+
+
 def cursor_problems(heading_and_body: str) -> list[str]:
     """R28: the Cursor section (heading included) says host-only or 'on the host', and that the container has no executable."""
     s = norm(heading_and_body).lower()
@@ -253,7 +259,7 @@ def j_hs_08(t: T) -> None:
         t.eq((doc.get("containerUser"), doc.get("remoteUser")), ("aibox", "aibox"), "containerUser and remoteUser are aibox", reqs="HS-114")
         mounts = doc.get("mounts")
         t.check(isinstance(mounts, list) and len(mounts) == 1, "exactly one home mount", reqs=["HS-114", "HS-060"])
-        t.eq(sorted(doc.get("features", {})), sorted(d["example"]["features"]), "the five Feature references of example.features", reqs="HS-114")
+        t.check(feature_list_ok(doc.get("features", {}), d["example"]["features"]), "the Feature references of example.features (and the node/node Feature they require)", reqs="HS-114", actual=sorted(doc.get("features", {})))
         aib = (doc.get("customizations") or {}).get("aibox", {})
         t.eq(aib.get("harnesses"), d["example"]["harnesses"], "customizations.aibox.harnesses is order [claude, opencode], codex disabled", reqs="HS-114")
         cust = c.json("spec/workspace-customization/v1/schemas/customization.schema.json", base="repo")

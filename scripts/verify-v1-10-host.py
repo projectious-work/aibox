@@ -104,6 +104,12 @@ class Recorder:
         self.home = work / "home"
         self.bin = work / "bin"
         self.log = work / "docker-calls.log"
+        go = shutil.which("go")
+        self.go_env = {}
+        self.path_prefix = [str(self.bin)]
+        if go:  # H-2: publishing workspace/runtime runs go build, so the Go of run-host.sh is on the allowlist
+            self.path_prefix.append(str(Path(go).resolve().parent))
+            self.go_env = {"GOTOOLCHAIN": "local", "GOCACHE": str(work / "gocache"), "GOPATH": str(work / "gopath"), "GOFLAGS": "-modcacherw"}
         self.containers: list[str] = []
         self.images: list[str] = []
         self.volumes: list[str] = []
@@ -120,7 +126,7 @@ class Recorder:
         self.log.touch()
 
     def env(self, extra: dict | None = None) -> dict:
-        e = {"PATH": f"{self.bin}:/usr/local/bin:/usr/bin:/bin", "HOME": str(self.home), "TMPDIR": str(self.work / "tmp"), "LANG": "C"}
+        e = {"PATH": ":".join(self.path_prefix + ["/usr/local/bin", "/usr/bin", "/bin"]), "HOME": str(self.home), "TMPDIR": str(self.work / "tmp"), "LANG": "C", **self.go_env}
         if self.docker_host:
             e["DOCKER_HOST"] = self.docker_host
         e.update(extra or {})
@@ -189,6 +195,101 @@ def unique_names(entries: list[str], allowed: list[str]) -> tuple[list[str], int
     return names, len({e for e in entries if e not in allowed})
 
 
+def strip_comments(text: str) -> str:
+    return "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("//"))
+
+
+def adapt_definition(text: str, drop_features=()) -> str:
+    """The copy of the example: build argument HARNESS none (the starter's native codex would collide
+    with ai/codex, H-1), and the Features named in drop_features removed by JSON key (HN-2)."""
+    doc = json.loads(strip_comments(text))
+    doc.setdefault("build", {}).setdefault("args", {})["HARNESS"] = "none"
+    for k in [k for k in doc.get("features", {}) if any(f"/{d}:" in k or k.endswith(f"/{d}") for d in drop_features)]:
+        del doc["features"][k]
+    return json.dumps(doc, indent=2) + "\n"
+
+
+def lock_tree_problems(installed: dict, locked: dict) -> list[str]:
+    """H-6: every installed package, by install path, is in the lockfile with the same version; at least one is installed."""
+    probs = [f"{k} is not in the lockfile or differs" for k, v in installed.items()
+             if k and (k not in locked or locked[k].get("version") != v.get("version"))]
+    if not any(installed):
+        probs.append("nothing installed")
+    return probs
+
+
+def tcp_probe_cmd(host: str, port: int) -> str:
+    """W-3: /dev/tcp is a bash feature; dash would fail every connection."""
+    return f"timeout 3 bash -c 'exec 3<>/dev/tcp/{host}/{port}'"
+
+
+def launch_process_seen(listing: str, path: str) -> bool:
+    """W-4: the listing holds blocks of a process's first two argv words ('#' ends a block); true when
+    the executable (argv[0]) or the interpreter's script (argv[1]) is exactly this path."""
+    for block in listing.split("#"):
+        words = [w for w in block.strip().split("\n") if w][:2]
+        if path in words:
+            return True
+    return False
+
+
+def scan_tar(path: Path, canaries: list[str], depth: int = 0) -> tuple[int, bool]:
+    """W-2: stream-scan a (nested) tar without loading it; returns (matches, complete). A file or archive that
+    cannot be read makes the scan incomplete, which fails the journey."""
+    hits, complete = 0, True
+
+    def scan_stream(fobj) -> int:
+        n, tail = 0, b""
+        while True:
+            chunk = fobj.read(8 << 20)
+            if not chunk:
+                return n
+            data = tail + chunk
+            n += len(scan_bytes(data, canaries))
+            tail = data[-512:]
+            if n:  # count files, not occurrences, once the tail overlap would double count
+                tail = b""
+
+    def walk(fobj, level):
+        nonlocal hits, complete
+        try:
+            with tarfile.open(fileobj=fobj, mode="r|*") as tf:
+                for m in tf:
+                    if not m.isfile():
+                        continue
+                    f = tf.extractfile(m)
+                    if f is None:
+                        complete = False
+                        continue
+                    head = f.read(512)
+                    rest = _Rejoin(head, f)
+                    if level < 4 and (m.name.endswith((".tar", ".tar.gz")) or m.name.endswith("layer.tar") or m.name.startswith("blobs/")) and _looks_tar(head):
+                        walk(rest, level + 1)
+                    else:
+                        hits += scan_stream(rest)
+        except (tarfile.TarError, OSError, EOFError):
+            complete = False
+
+    with path.open("rb") as f:
+        walk(f, depth)
+    return hits, complete
+
+
+class _Rejoin:
+    def __init__(self, head: bytes, rest):
+        self.head, self.rest = head, rest
+
+    def read(self, n=-1):
+        if self.head:
+            out, self.head = self.head, b""
+            return out
+        return self.rest.read(n)
+
+
+def _looks_tar(head: bytes) -> bool:
+    return len(head) >= 512 and head[257:262] == b"ustar" or head[:2] == b"\x1f\x8b"
+
+
 # --------------------------------------------------------------------------- tools
 def download(url: str, dest: Path, expected: str):
     h = hashlib.sha256()
@@ -241,9 +342,13 @@ class Host:
         self.commit = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "HEAD"], text=True).strip()
         self.project: Path | None = None
         self.cid: str | None = None
+        self.wd: str | None = None
+        self.container_uid: int | None = None
         self.image: str | None = None
         self.home_volume: str | None = None
         self.surrogates: dict[str, tuple] = {}
+        self.scan_complete = False
+        self.home_canaries_found = False
         self.registry = "localhost:5000/aibox-features"
         self.pins = {i["id"]: i["pinnedVersion"] for i in self.iface["harnesses"]["identities"]}
         self.allowed = self.iface["evidence"]["allowedNames"]
@@ -256,7 +361,7 @@ class Host:
         return self.rec.run(["devcontainer", *a, "--log-level", "info"], timeout=timeout, check=check)
 
     def exec(self, cmd: str, user: str | None = None, timeout=120):
-        a = ["exec"] + (["--user", user] if user else []) + [self.cid, "sh", "-c", cmd]
+        a = ["exec"] + (["--user", user] if user else []) + (["-w", self.wd] if self.wd else []) + [self.cid, "sh", "-c", cmd]
         return self.docker(*a, timeout=timeout)
 
     def out_of(self, cmd, user=None) -> str:
@@ -276,20 +381,20 @@ class Host:
         if cp.returncode != 0:
             raise Infrastructure("publishing the Features failed")
 
-    def prepare_project(self, variant="harnesses", user="aibox"):
+    def prepare_project(self, variant="harnesses", user="aibox", drop_features=(), name=None):
         src = REPO / "examples" / variant
-        dst = self.rec.work / f"project-{variant}"
+        dst = self.rec.work / (name or f"project-{variant}")
         shutil.copytree(src, dst)
         dj = dst / ".devcontainer" / "devcontainer.json"
         text = dj.read_text().replace("ghcr.io/projectious-work/aibox-features", self.registry)
-        dj.write_text(text)
+        dj.write_text(adapt_definition(text, drop_features))
         (dst / ".devcontainer" / "compose.local.yaml").unlink(missing_ok=True)
         subprocess.run(["git", "init", "-q", str(dst)], env=self.rec.env(), check=True, timeout=60)
         return dst
 
     def up(self, project: Path, rebuild=False):
         labels = [f"aibox.verify.run={self.rec.run_id}", f"aibox.verify.project={project.name}"]
-        a = ["up", "--workspace-folder", str(project), "--image-name", f"aibox-verify/{self.rec.run_id}-{project.name}:latest"]
+        a = ["up", "--workspace-folder", str(project)]  # H-3: `up` has no --image-name; the image is tracked by its ID
         for l in labels:
             a += ["--id-label", l]
         if rebuild:
@@ -302,8 +407,12 @@ class Host:
         except (ValueError, IndexError):
             return False
         self.cid = doc.get("containerId")
+        self.wd = doc.get("remoteWorkspaceFolder") or self.wd  # H-4
         if self.cid and self.cid not in self.rec.containers:
             self.rec.containers.append(self.cid)
+        if self.container_uid is None:  # HN-4: measured, not assumed
+            v = self.out_of("id -u")
+            self.container_uid = int(v) if v.isdigit() else 0
         info = json.loads(self.docker("inspect", self.cid, check=True).stdout)[0]
         self.image = info["Image"]
         if self.image not in self.rec.images:
@@ -316,20 +425,31 @@ class Host:
         return True
 
     # -- surrogates
-    def write_surrogates(self):
+    def write_surrogates(self) -> bool:
+        """W-1: the canary is passed on stdin (not on argv, HN-13); each write must succeed and yield a digest."""
+        ok = True
         for h, rel in {"claude": ".claude/surrogate-login", "opencode": ".local/share/opencode/surrogate-login",
                        "codex": ".codex/surrogate-login", "pi": ".pi/surrogate-login"}.items():
             cn = new_canary()
             self.canaries.append(cn)
-            self.exec(f'mkdir -p "$(dirname "$HOME/{rel}")" && printf %s {cn} > "$HOME/{rel}" && chmod 600 "$HOME/{rel}"')
-            self.surrogates[h] = (rel, self.surrogate_state(rel))
+            cp = self.rec.run(["docker", "exec", "-i", *(["-w", self.wd] if self.wd else []), self.cid, "sh", "-c",
+                               f'mkdir -p "$(dirname "$HOME/{rel}")" && cat > "$HOME/{rel}" && chmod 600 "$HOME/{rel}"'],
+                              stdin=cn.encode(), timeout=60)
+            state = self.surrogate_state(rel)
+            ok &= cp.returncode == 0 and state is not None
+            self.surrogates[h] = (rel, state)
+        return ok
 
     def surrogate_state(self, rel: str):
+        """(sha256, owner, mode, mtime) of a surrogate, or None when the file is missing or unreadable."""
         out = self.out_of(f'sha256sum "$HOME/{rel}" | cut -d" " -f1; stat -c "%u:%g %a %Y" "$HOME/{rel}"')
-        return tuple(out.split("\n"))
+        lines = out.split("\n")
+        if len(lines) != 2 or not re.fullmatch("[0-9a-f]{64}", lines[0]):
+            return None
+        return tuple(lines)
 
     def surrogates_equal(self) -> bool:
-        return all(self.surrogate_state(rel) == st for rel, st in self.surrogates.values())
+        return bool(self.surrogates) and all(st is not None and self.surrogate_state(rel) == st for rel, st in self.surrogates.values())
 
     def home_listing(self) -> tuple[list[str], int]:
         names = self.out_of("ls -A $HOME").split()
@@ -341,7 +461,6 @@ class Host:
         p = self.project = self.prepare_project()
         cfg = self.dc("read-configuration", "--workspace-folder", str(p))
         self.ev.check(J, "read_configuration", cfg.returncode == 0)
-        before = self.docker("run", "--rm", "--entrypoint", "sh", "node:20-slim", "-c", "true")  # warm engine; result unused
         built = self.dc("build", "--workspace-folder", str(p), "--image-name", f"aibox-verify/{self.rec.run_id}-build:latest")
         self.ev.check(J, "devcontainer_build", built.returncode == 0)
         if not self.up(p):
@@ -353,7 +472,7 @@ class Host:
             v = self.out_of(f"/usr/local/bin/{h} --version")
             ok &= re.search(rf"(^|[^0-9.]){re.escape(pin)}([^0-9]|$)", v) is not None
         self.ev.check(J, "pinned_version_ok", ok)
-        self.ev.check(J, "binary_in_usr_local_bin", all(self.out_of(f'stat -c "%F %a" /usr/local/bin/{h}').startswith("regular file") for h in list(HARNESSES) + ["aibox-harness"])
+        self.ev.check(J, "binary_in_usr_local_bin", all(self.out_of(f'stat -L -c "%F %a" /usr/local/bin/{h}').startswith("regular file") for h in list(HARNESSES) + ["aibox-harness"])
                       and self.out_of("command -v aibox-harness") == "/usr/local/bin/aibox-harness")
         names, other = self.home_listing()
         self.ev.check(J, "binary_not_in_home", not any(self.out_of(f'ls "$HOME/.local/bin/{h}" 2>/dev/null') for h in HARNESSES), names=names, otherCount=other)
@@ -375,36 +494,31 @@ class Host:
         built_sha = self.build_runtime_digest()
         got = self.out_of("sha256sum /usr/local/bin/aibox-harness | cut -d' ' -f1")
         self.ev.check(J, "runtime_digest_matches_build", built_sha is not None and got == built_sha, sha256=got if re.fullmatch("[0-9a-f]{64}", got) else None)
-        glob_before = self.out_of("ls -A /usr/local/lib/node_modules; find /usr/local/lib/node_modules -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum")
-        tree = self.out_of("cd /usr/local/lib/aibox-pi && npm ls --all --json")
-        lock = (REPO / "features/src/ai/pi/package-lock.json")
-        match = False
-        try:
-            locked = {k.split("node_modules/")[-1]: v["version"] for k, v in json.loads(lock.read_text())["packages"].items() if k}
-            def walk(n, acc):
-                for k, v in (n.get("dependencies") or {}).items():
-                    acc[k] = v.get("version")
-                    walk(v, acc)
-                return acc
-            installed = walk(json.loads(tree), {})
-            match = all(locked.get(k) == v for k, v in installed.items()) and bool(installed)
+        lock = REPO / "features/src/ai/pi/package-lock.json"
+        try:  # H-6: compare by install path, the installed tree against the lockfile
+            installed = json.loads(self.out_of("cat /usr/local/lib/aibox-pi/node_modules/.package-lock.json"))["packages"]
+            problems = lock_tree_problems(installed, json.loads(lock.read_text())["packages"])
         except (OSError, ValueError, KeyError):
-            pass
+            problems = ["unreadable"]
         link = self.out_of("readlink -f /usr/local/bin/pi")
-        self.ev.check(J, "pi_tree_matches_lockfile", match and link.startswith("/usr/local/lib/aibox-pi/") and self.global_modules_unchanged(glob_before))
+        # H-5: the global node_modules of a build without ai/pi against the final image
+        unchanged = self.global_modules_unchanged()
+        self.ev.check(J, "pi_tree_matches_lockfile", not problems and link.startswith("/usr/local/lib/aibox-pi/") and unchanged, count=len(problems))
         audit = self.rec.run(["sh", "-c", f'cd "{self.rec.work}" && mkdir -p audit && cp "{lock}" audit/package-lock.json && cd audit && printf "{{}}" > package.json && npm audit signatures'], timeout=300)
         self.ev.check(J, "pi_provenance_recorded", True, count=int(audit.returncode == 0))
 
-    def global_modules_unchanged(self, after: str) -> bool:
-        """The listing and hash of the global node_modules before the ai/pi install is the one of the base image."""
-        base = self.docker("run", "--rm", "--entrypoint", "sh", self.base_image(), "-c",
-                           "ls -A /usr/local/lib/node_modules; find /usr/local/lib/node_modules -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum").stdout.decode().strip()
-        return bool(base) and base == after
+    GLOBALS = "ls -A /usr/local/lib/node_modules; find /usr/local/lib/node_modules -type f -print0 | sort -z | xargs -0 -r sha256sum | sha256sum"
 
-    def base_image(self) -> str:
-        t = (self.project / ".devcontainer" / "Dockerfile").read_text()
-        m = re.search(r"^FROM\s+(\S+)", t, re.M)
-        return m.group(1) if m else ""
+    def global_modules_unchanged(self) -> bool:
+        """H-5: build the example without ai/pi, then compare the listing and hash of /usr/local/lib/node_modules."""
+        nopi = self.prepare_project("harnesses", drop_features=("ai/pi",), name="project-nopi")
+        tag = f"aibox-verify/{self.rec.run_id}-nopi:latest"
+        if self.dc("build", "--workspace-folder", str(nopi), "--image-name", tag).returncode != 0:
+            return False
+        self.rec.images.append(tag)
+        base = self.docker("run", "--rm", "--entrypoint", "sh", tag, "-c", self.GLOBALS).stdout.decode().strip()
+        final = self.out_of(self.GLOBALS)
+        return bool(base) and base == final
 
     def build_runtime_digest(self) -> str | None:
         from hs10.build import build, MissingInput  # reproducible go build of the commit under test
@@ -419,9 +533,9 @@ class Host:
 
     def j11(self):
         J = "J-HS-11"
-        self.write_surrogates()
+        written = self.write_surrogates()
         vol = self.home_volume
-        self.ev.check(J, "surrogates_written", len(self.surrogates) == 4)
+        self.ev.check(J, "surrogates_written", written and len(self.surrogates) == 4)
         self.docker("stop", self.cid)
         self.docker("start", self.cid)
         self.ev.check(J, "state_survives_stop", self.surrogates_equal())
@@ -437,14 +551,18 @@ class Host:
         self.ev.check(J, "state_survives_rebuild", ok and self.image != old_image and self.surrogates_equal() and pin_ok and self.home_volume == vol)
         dj = self.project / ".devcontainer" / "devcontainer.json"
         orig = dj.read_text()
-        dj.write_text(orig.replace('"enabled": false', '"enabled": true') if False else re.sub(r'"order"\s*:\s*\[[^\]]*\]', '"order": ["opencode"]', orig))
+        d = json.loads(orig)  # HN-1: launch.codex.enabled false and claude out of order, by JSON key
+        h = d.setdefault("customizations", {}).setdefault("aibox", {}).setdefault("harnesses", {})
+        h["order"] = ["opencode"]
+        h.setdefault("launch", {}).setdefault("codex", {})["enabled"] = False
+        dj.write_text(json.dumps(d, indent=2) + "\n")
         self.remove_container()
         ok = self.up(self.project)
         self.ev.check(J, "state_survives_disable", ok and self.surrogates_equal())
         dj.write_text(orig)
         # remove the opencode Feature, build, up, compare, add it back
         oc = self.surrogates["opencode"]
-        dj.write_text("\n".join(l for l in orig.splitlines() if "ai/opencode" not in l))
+        dj.write_text(adapt_definition(orig, ("ai/opencode",)))  # HN-2: remove the Feature by key
         self.remove_container()
         ok = self.dc("build", "--workspace-folder", str(self.project)).returncode == 0 and self.up(self.project)
         gone = ok and self.exec("test -x /usr/local/bin/opencode").returncode != 0
@@ -454,8 +572,8 @@ class Host:
         ok2 = self.dc("build", "--workspace-folder", str(self.project)).returncode == 0 and self.up(self.project)
         self.ev.check(J, "owner_mode_preserved", gone and kept and ok2 and self.surrogates_equal())
         # scan: each canary in the home volume only
-        total_outside = self.scan_outside_home()
-        self.ev.check(J, "no_canary_outside_home", total_outside == 0)
+        total_outside = self.scan_clean()
+        self.ev.check(J, "no_canary_outside_home", total_outside)
         # recorded top-level names created by real harnesses on --version (closed list)
         names, other = self.home_listing()
         self.ev.check(J, "home_names_recorded", True, names=names, otherCount=other)
@@ -470,12 +588,15 @@ class Host:
         hits = 0
         img = self.image
         tar = self.rec.work / "image.tar"
-        self.docker("save", "-o", str(tar), img, timeout=900)
-        if tar.exists():
-            for chunk_hits in [scan_bytes(tar.read_bytes(), self.canaries)] if tar.stat().st_size < (1 << 30) else [[]]:
-                hits += len(chunk_hits)
+        self.scan_complete = True
+        cp = self.docker("save", "-o", str(tar), img, timeout=1800)
+        if cp.returncode != 0 or not tar.exists():
+            self.scan_complete = False
+        else:
+            hits, complete = scan_tar(tar, self.canaries)  # W-2: streamed, whatever the size; an unreadable part fails the scan
+            self.scan_complete &= complete
             tar.unlink()
-        self.ev.scan_result("image_layers", hits)
+        self.ev.scan[("image_layers")] = {"location": "image_layers", "scanned": self.scan_complete, "matches": hits}
         for loc, argv in (("image_history", ["history", "--no-trunc", img]), ("container_inspect", ["inspect", self.cid, img]),
                           ("logs", ["logs", self.cid])):
             cp = self.docker(*argv)
@@ -492,20 +613,24 @@ class Host:
         self.ev.scan_result("project_files", n1)
         self.ev.scan_result("git", n2)
         vol = self.exec("cat $HOME/.claude/surrogate-login $HOME/.codex/surrogate-login $HOME/.pi/surrogate-login $HOME/.local/share/opencode/surrogate-login").stdout
-        self.ev.scan_result("home_volume", len(scan_bytes(vol, self.canaries)))
+        found = scan_bytes(vol, self.canaries)
+        self.ev.scan_result("home_volume", len(found))
+        # W-1: each surrogate canary must be found in the home volume, or the scan proves nothing
+        self.home_canaries_found = all(any(f.startswith(cn[-6:] + ":") for f in found) for cn in self.canaries[:4]) if len(self.canaries) >= 4 and self.surrogates else False
         return hits + n1 + n2
+
+    def scan_clean(self) -> bool:
+        return self.scan_outside_home() == 0 and self.scan_complete and self.home_canaries_found
 
     def j12(self):
         J = "J-HS-12"
         for variant, user, home, kind in (("bind-home", "aibox", "/home/aibox", "bind"), ("custom-user", "dev", "/home/dev", "named_volume")):
             p = self.prepare_project(variant)
             dj = p / ".devcontainer" / "devcontainer.json"
-            text = dj.read_text()
-            feats = json.loads(re.sub(r"^\s*//.*$", "", (self.project / ".devcontainer/devcontainer.json").read_text(), flags=re.M))["features"]
-            ins = ",\n".join(f'    "{k}": {json.dumps(v)}' for k, v in feats.items())
-            if '"features"' not in re.sub(r"^\s*//.*$", "", text, flags=re.M):
-                text = re.sub(r'\{\s*', '{\n  "features": {\n' + ins + '\n  },\n', text, count=1)
-            dj.write_text(text)
+            doc = json.loads(dj.read_text())
+            doc["features"] = json.loads(strip_comments((self.project / ".devcontainer/devcontainer.json").read_text()))["features"]
+            doc.setdefault("customizations", {}).setdefault("aibox", {})["harnesses"] = {"order": ["claude", "opencode"], "launch": {"codex": {"enabled": False}}}
+            dj.write_text(json.dumps(doc, indent=2) + "\n")
             r = self.rec.run([self.aibox, "inspect", "--context", "local", "--project", str(p), "--format", "json"], timeout=120)
             try:
                 st = json.loads(r.stdout)["data"]["harnessState"]
@@ -520,8 +645,12 @@ class Host:
             rel = f".claude/surrogate-{variant}"
             cn = new_canary()
             self.canaries.append(cn)
-            self.exec(f'mkdir -p "$HOME/.claude" && printf %s {cn} > "$HOME/{rel}" && chmod 600 "$HOME/{rel}"')
+            w = self.rec.run(["docker", "exec", "-i", self.cid, "sh", "-c", f'mkdir -p "$HOME/.claude" && cat > "$HOME/{rel}" && chmod 600 "$HOME/{rel}"'], stdin=cn.encode(), timeout=60)
             state = self.surrogate_state(rel)
+            if w.returncode != 0 or state is None:  # W-1: a failed write must not pass vacuously
+                self.ev.check(J, f"{variant}_state_survives", False)
+                self.remove_container()
+                continue
             self.docker("stop", self.cid)
             self.docker("start", self.cid)
             a = self.surrogate_state(rel) == state
@@ -529,7 +658,7 @@ class Host:
             self.up(p)
             b = self.surrogate_state(rel) == state
             hostfile = p / ".aibox-home" / rel
-            host_ok = True if variant != "bind-home" else hostfile.exists() and hostfile.stat().st_uid == os.getuid() or hostfile.exists()
+            host_ok = True if variant != "bind-home" else hostfile.exists()
             self.ev.check(J, f"{variant}_state_survives", a and b and host_ok, count=int(a) + int(b))
             self.remove_container()
 
@@ -567,21 +696,33 @@ class Host:
         self.ev.check(J, "merge_home_untouched", left in ("0", ""), count=int(left or 0) if left.isdigit() else 0)
 
     def workspace_dir(self) -> str:
-        return self.out_of("ls -d /workspaces/* | head -1")
+        return self.wd or self.out_of("ls -d /workspaces/* | head -1")
 
     def j14(self):
         J = "J-HS-14"
         self.up(self.project)
         d = self.out_of("aibox-harness launch claude --dry-run --format json")
         ok = '"exec"' in d and "/usr/local/bin/claude" in d
-        real = self.exec("script -qc 'timeout 20 aibox-harness launch opencode' /dev/null </dev/null || true")
-        self.ev.check(J, "launch_runs_usr_local_bin", ok and real.returncode in (0, 124))
-        self.exec("rm /usr/local/bin/codex", "root")
+        # W-4: a real launch under a pseudo-terminal; the process that runs must be /usr/local/bin/opencode (no `|| true`)
+        self.docker("exec", "-d", *(["-w", self.wd] if self.wd else []), self.cid, "sh", "-c", "script -qec 'aibox-harness launch opencode' /dev/null </dev/null")
+        seen = False
+        for _ in range(15):
+            procs = self.out_of("for p in /proc/[0-9]*; do tr '\\0' '\\n' < $p/cmdline 2>/dev/null | head -2; echo '#'; done")
+            seen = launch_process_seen(procs, "/usr/local/bin/opencode")
+            if seen:
+                break
+            time.sleep(1)
+        self.exec("pkill -f /usr/local/bin/opencode; pkill -f 'aibox-harness launch'; true")
+        self.ev.check(J, "launch_runs_usr_local_bin", ok and seen)
+        # H-8: opencode is in `order`: a missing binary gives binary_missing (codex is not requested, so not_requested)
+        self.exec("rm /usr/local/bin/opencode", "root")
         self.exec("chmod -x /usr/local/bin/claude", "root")
-        a = self.out_of("aibox-harness launch codex --dry-run --format json")
+        a = self.out_of("aibox-harness launch opencode --dry-run --format json")
         b = self.out_of("aibox-harness launch claude --dry-run --format json")
         self.ev.check(J, "fallback_shell_reached", "binary_missing" in a and "binary_not_executable" in b and self.docker("inspect", "-f", "{{.State.Running}}", self.cid).stdout.strip() == b"true")
         self.exec("chmod +x /usr/local/bin/claude", "root")
+        self.remove_container()
+        self.up(self.project)  # the image holds the pinned opencode again
         stub = "/tmp/stubbin"
         self.exec(f"mkdir -p {stub} && printf '#!/bin/sh\\ncat /proc/self/mountinfo | wc -l\\nls /proc/self/fd | wc -l\\nexit 0\\n' > {stub}/claude && chmod +x {stub}/claude")
         run = self.out_of(f"AIBOX_HARNESS_BIN_DIR={stub} AIBOX_HARNESS_HOME=/tmp aibox-harness launch claude --dry-run --format json")
@@ -598,12 +739,22 @@ class Host:
         envs = self.out_of("cat /proc/1/environ | tr '\\0' '\\n'; env") + self.out_of("env", "root")
         self.ev.check(J, "no_runtime_env", not re.search(r"^(DOCKER_HOST|CONTAINER_HOST|DOCKER_CONFIG)=", envs, re.M) and self.exec("test -e $HOME/.docker/config.json").returncode != 0)
         gw = self.docker("inspect", "-f", "{{.NetworkSettings.Gateway}}", self.cid).stdout.decode().strip()
-        conn = [self.exec(f"timeout 3 sh -c 'echo > /dev/tcp/{gw}/{p}' 2>&1", None).returncode != 0 for p in (2375, 2376)] if gw else [True, True]
+        conn = [False, False]
+        control = False
+        if gw:  # W-3: bash, and a positive control against a listener on the host that must succeed
+            import socket
+            ls = socket.socket()
+            ls.bind(("0.0.0.0", 0))
+            ls.listen(4)
+            control = self.exec(tcp_probe_cmd(gw, ls.getsockname()[1])).returncode == 0
+            ls.close()
+            conn = [self.exec(tcp_probe_cmd(gw, p)).returncode != 0 for p in (2375, 2376)]
+        conn = [c and control for c in conn]
         info = json.loads(self.docker("inspect", self.cid).stdout)[0]["HostConfig"]
         clean = not info.get("Privileged") and not info.get("CapAdd") and info.get("PidMode") in ("", None) and all(conn)
         only = self.out_of("find / -xdev -name 'aibox*' -type f -perm -u+x 2>/dev/null | sort").split()
         self.ev.check(J, "no_aibox_lifecycle", clean and only == ["/usr/local/bin/aibox-harness"])
-        self.ev.check(J, "no_canary_outside_home_j15", self.scan_outside_home() == 0)
+        self.ev.check(J, "no_canary_outside_home_j15", self.scan_clean())
 
     def j16(self):
         J = "J-HS-16"
@@ -751,10 +902,11 @@ def main(argv=None) -> int:
             except Exception as exc:  # noqa: BLE001
                 print(f"cleanup: {exc}", file=sys.stderr)
         try:
+            container_uid = host.container_uid if host else 0
             run_info = {"commit": host.commit if host else "0" * 40, "target": "linux/amd64+docker", "engineKind": "docker",
                         "engineVersion": re.sub(r"[^0-9A-Za-z.+-]", "", str(info.get("ServerVersion", "0")))[:31] if rec and "info" in dir() else "0",
                         "rootless": bool(rec and "info" in dir() and "rootless" in ",".join(info.get("SecurityOptions") or [])),
-                        "devcontainerCliVersion": CLI_VERSION, "hostUid": os.getuid(), "containerUid": 1000}
+                        "devcontainerCliVersion": CLI_VERSION, "hostUid": os.getuid(), "containerUid": container_uid or 0}
             schema = json.loads((SPEC / "schemas/host-evidence.schema.json").read_text())
             data = finalize_evidence(build_document(ev, run_info, selected), schema, host.canaries if host else [])
             out.mkdir(parents=True, mode=0o700)
