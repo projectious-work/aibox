@@ -215,8 +215,8 @@ def j28(ctx: Ctx):
     outs = run_steps(ctx, sb, sid)
     st = outs[0].data
     ro = (outs[2].env or {}).get("data", {}).get("retainedData", [])
-    ctx.check("network:lcproj_default" in ro and any(x.startswith("volume:") for x in ro) and ro == sorted(set(ro)),
-              "step 4: retainedData lists the Compose network and the volumes, sorted (LC-344)", ro)
+    ctx.eq(ro, ["image:" + C.IMAGE_ID, "network:lcproj_default", "volume:lcproj_aibox-home-lc", "volume:lcproj_dbdata"],
+           "step 4: retainedData is exactly the union of the removed members' image, network and volumes (LC-344, D13)")
     comp = st.get("compose", {})
     ctx.check(comp.get("project") == "lcproj" and (comp.get("primaryService") == "app" or comp.get("service") == "app"), "step 1: data.compose holds project lcproj and service app", comp)
     ctx.check(st.get("declared", {}).get("composeBased") is True, "step 1: composeBased true")

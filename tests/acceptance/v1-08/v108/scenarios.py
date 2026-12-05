@@ -61,7 +61,7 @@ def apply_lc141(want: dict) -> dict:
     """LC-141: stop, remove and rebuild list the image of every removed container; the goldens predate that.
     retainedData is then compared exactly (T-B1); only the image: entries are added to the golden."""
     d = want.get("data")
-    if isinstance(d, dict) and want.get("outcome") == "succeeded" and \
+    if isinstance(d, dict) and want.get("outcome") in ("succeeded", "no_change") and \
             want.get("operation") in ("stop_environment", "remove_environment", "rebuild_environment") and "retainedData" in d:
         imgs = {f"image:{r['imageId']}" for r in d.get("resources", []) if isinstance(r, dict) and r.get("imageId")}
         d["retainedData"] = sorted(set(d["retainedData"]) | imgs)
