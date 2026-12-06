@@ -42,11 +42,33 @@
 //! A hook group or event left empty *by this removal* is removed too; any
 //! other entry, key or formatting choice is left as found.
 //!
+//! ## Generated processkit files
+//!
+//! Whole files aibox generated from processkit content are moved out too,
+//! but only when aibox can prove it wrote them and the user has not changed
+//! them since:
+//!
+//! - command adapters (`.claude/skills/<name>/SKILL.md`,
+//!   `.agents/skills/<name>/SKILL.md`, `.aibox-home/.codex/prompts/<name>.md`,
+//!   `.cursor/commands/<name>.md`, `.gemini/commands/<name>.toml`,
+//!   `.opencode/commands/<name>.md`, legacy `.claude/commands/<name>.md`):
+//!   byte-identical to aibox's rendering of a processkit command source that
+//!   is still in the project (see
+//!   [`crate::harness_commands::remove_processkit_adapters`]);
+//! - `.cursor/rules/processkit-compliance.md`: byte-identical to the
+//!   processkit compliance contract it is copied from (live or in a
+//!   `context/templates/processkit/<version>/` mirror).
+//!
+//! An edited file is kept and named in a warning; so is a `pk-*` adapter
+//! whose processkit source is gone, since nothing proves its origin.
+//!
 //! ## Backups
 //!
-//! Before the first change to a file, its current content is copied to
-//! `<file>.bak` (or `<file>.bak.N` when a backup already exists, so an older
-//! backup is never overwritten).
+//! Before the first change to a JSON or TOML file, its current content is
+//! copied to `<file>.bak` (or `<file>.bak.N` when a backup already exists, so
+//! an older backup is never overwritten). Whole files are not deleted: they
+//! move, with their project-relative path, into one directory per run,
+//! `.aibox/backup/<UTC timestamp>/`.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -59,6 +81,7 @@ use crate::config::AiboxConfig;
 use crate::processkit_vocab::{
     PROCESSKIT_HOOK_MANAGED_MARKER, PROCESSKIT_LIVE_SKILLS_PREFIX,
     PROCESSKIT_MCP_PERMISSION_PREFIX, PROCESSKIT_MCP_SERVER_PREFIX, PROCESSKIT_SIDECAR_KEY_PREFIX,
+    TEMPLATES_PROCESSKIT_DIR,
 };
 
 /// Sidecar written by `preauth.rs` into `.claude/settings.json`.
@@ -77,11 +100,70 @@ pub struct DeregistrationReport {
     pub changed: Vec<PathBuf>,
     /// Backups written before the first change to each file.
     pub backups: Vec<PathBuf>,
+    /// Generated processkit files moved into [`Self::backup_dir`].
+    pub moved: Vec<PathBuf>,
+    /// The `.aibox/backup/<UTC>/` directory of this run, when files moved.
+    pub backup_dir: Option<PathBuf>,
+    /// Processkit-generated files kept because the user changed them.
+    pub kept_modified: Vec<PathBuf>,
+    /// `pk-*` adapters kept because no processkit source proves their origin.
+    pub kept_unverifiable: Vec<PathBuf>,
 }
 
 impl DeregistrationReport {
+    /// Nothing was changed or moved.
     pub fn is_empty(&self) -> bool {
-        self.changed.is_empty()
+        self.changed.is_empty() && self.moved.is_empty()
+    }
+}
+
+/// One `.aibox/backup/<UTC timestamp>/` directory per run, created on the
+/// first move. Moved files keep their project-relative path below it.
+pub struct BackupDir {
+    dir: PathBuf,
+    used: bool,
+}
+
+impl BackupDir {
+    pub fn new(project_root: &Path) -> Self {
+        let stamp = chrono::Utc::now().format("%Y%m%dT%H%M%SZ").to_string();
+        let base = project_root.join(".aibox").join("backup");
+        let mut dir = base.join(&stamp);
+        let mut n = 1;
+        while dir.exists() {
+            dir = base.join(format!("{stamp}-{n}"));
+            n += 1;
+        }
+        Self { dir, used: false }
+    }
+
+    /// Move `path` (inside `project_root`) into the backup directory.
+    pub fn move_in(&mut self, project_root: &Path, path: &Path) -> Result<PathBuf> {
+        let rel = path.strip_prefix(project_root).with_context(|| {
+            format!(
+                "{} is outside the project {}",
+                path.display(),
+                project_root.display()
+            )
+        })?;
+        let dest = self.dir.join(rel);
+        if let Some(parent) = dest.parent() {
+            fs::create_dir_all(parent)
+                .with_context(|| format!("failed to create {}", parent.display()))?;
+        }
+        if fs::rename(path, &dest).is_err() {
+            fs::copy(path, &dest).with_context(|| {
+                format!("failed to back up {} to {}", path.display(), dest.display())
+            })?;
+            fs::remove_file(path)
+                .with_context(|| format!("failed to remove {}", path.display()))?;
+        }
+        self.used = true;
+        Ok(dest)
+    }
+
+    fn used_dir(&self) -> Option<PathBuf> {
+        self.used.then(|| self.dir.clone())
     }
 }
 
@@ -139,7 +221,57 @@ pub fn deregister_processkit(
         &mut report,
     )?;
 
+    let mut backup = BackupDir::new(project_root);
+    let adapters = crate::harness_commands::remove_processkit_adapters(project_root, &mut backup)?;
+    report.moved.extend(adapters.moved);
+    report.kept_modified.extend(adapters.modified);
+    report.kept_unverifiable.extend(adapters.unverifiable);
+    move_cursor_compliance_rule(project_root, &mut backup, &mut report)?;
+    report.backup_dir = backup.used_dir();
+
     Ok(report)
+}
+
+/// `.cursor/rules/processkit-compliance.md` is a verbatim copy of the
+/// processkit compliance contract. Move it when it still equals the live
+/// contract or one from a template mirror; keep it (and report it) when it
+/// was edited or no contract is left to compare with.
+fn move_cursor_compliance_rule(
+    project_root: &Path,
+    backup: &mut BackupDir,
+    report: &mut DeregistrationReport,
+) -> Result<()> {
+    let rule = project_root
+        .join(".cursor")
+        .join("rules")
+        .join("processkit-compliance.md");
+    if !rule.is_file() {
+        return Ok(());
+    }
+    let contract_rel = crate::compliance::COMPLIANCE_CONTRACT_REL;
+    let mut candidates = vec![project_root.join(contract_rel)];
+    if let Ok(versions) = fs::read_dir(project_root.join(TEMPLATES_PROCESSKIT_DIR)) {
+        candidates.extend(
+            versions
+                .flatten()
+                .map(|version| version.path().join(contract_rel)),
+        );
+    }
+    let deployed = fs::read(&rule).with_context(|| format!("failed to read {}", rule.display()))?;
+    let sources: Vec<Vec<u8>> = candidates
+        .iter()
+        .filter_map(|path| fs::read(path).ok())
+        .collect();
+    if sources.contains(&deployed) {
+        backup.move_in(project_root, &rule)?;
+        let _ = fs::remove_dir(rule.parent().unwrap_or(project_root)); // only when empty
+        report.moved.push(rule);
+    } else if sources.is_empty() {
+        report.kept_unverifiable.push(rule);
+    } else {
+        report.kept_modified.push(rule);
+    }
+    Ok(())
 }
 
 // ---------------------------------------------------------------------------
@@ -986,5 +1118,158 @@ _processkit_managed_allowed_tools = ["mcp__processkit-gateway__*"]
             body
         );
         assert!(!root.join(".claude/settings.json.bak").exists());
+    }
+
+    // -- Generated processkit files (command adapters, Cursor rule) --------
+
+    const PK_COMMAND_SOURCE: &str =
+        "context/skills/processkit/status-briefing/commands/pk-resume.md";
+
+    /// Install a processkit command source and the compliance contract, then
+    /// let aibox generate the adapters and the Cursor rule exactly as a
+    /// processkit-mode apply does.
+    fn generate_processkit_files(root: &Path) {
+        write(
+            root,
+            PK_COMMAND_SOURCE,
+            "---\ndescription: Resume the session\nargument-hint: \"\"\n---\n\nRun the resume workflow.\n",
+        );
+        write(
+            root,
+            crate::compliance::COMPLIANCE_CONTRACT_REL,
+            "# Compliance contract\n",
+        );
+        let pk = AiboxConfig::from_str(
+            r#"
+[aibox]
+version = "0.35.5"
+
+[container]
+name = "test"
+
+[ai]
+harnesses = ["claude", "codex", "cursor", "gemini", "opencode"]
+
+[processkit]
+version = "v0.28.8"
+"#,
+        )
+        .unwrap();
+        crate::harness_commands::sync_harness_commands(root, &pk).unwrap();
+        crate::compliance::write_cursor_compliance_rules(&pk, root).unwrap();
+    }
+
+    const ADAPTERS: &[&str] = &[
+        ".claude/skills/pk-resume/SKILL.md",
+        ".agents/skills/pk-resume/SKILL.md",
+        ".aibox-home/.codex/prompts/pk-resume.md",
+        ".cursor/commands/pk-resume.md",
+        ".gemini/commands/pk-resume.toml",
+        ".opencode/commands/pk-resume.md",
+        ".cursor/rules/processkit-compliance.md",
+    ];
+
+    #[test]
+    fn generated_adapters_and_cursor_rule_move_to_backup_dir() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        generate_processkit_files(root);
+        for rel in ADAPTERS {
+            assert!(root.join(rel).is_file(), "fixture generated {rel}");
+        }
+        write(root, ".claude/skills/my-skill/SKILL.md", "user skill\n");
+        write(root, ".cursor/commands/mine.md", "user command\n");
+
+        let report = deregister_processkit(&harness_only(), root).unwrap();
+        let backup = report.backup_dir.clone().expect("files moved");
+        assert!(backup.starts_with(root.join(".aibox/backup")));
+        assert_eq!(report.moved.len(), ADAPTERS.len(), "{report:?}");
+        for rel in ADAPTERS {
+            assert!(!root.join(rel).exists(), "{rel} moved out");
+            assert!(
+                backup.join(rel).is_file(),
+                "{rel} kept in {}",
+                backup.display()
+            );
+        }
+        // Emptied per-command directories go; user files and dirs stay.
+        assert!(!root.join(".claude/skills/pk-resume").exists());
+        assert!(root.join(".claude/skills/my-skill/SKILL.md").is_file());
+        assert!(root.join(".cursor/commands/mine.md").is_file());
+        assert!(report.kept_modified.is_empty() && report.kept_unverifiable.is_empty());
+
+        // Idempotent: nothing left to move, no new backup directory.
+        let again = deregister_processkit(&harness_only(), root).unwrap();
+        assert!(again.is_empty() && again.backup_dir.is_none(), "{again:?}");
+        assert_eq!(fs::read_dir(root.join(".aibox/backup")).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn edited_adapters_and_rule_are_kept_and_reported() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        generate_processkit_files(root);
+        let edited = [
+            ".claude/skills/pk-resume/SKILL.md",
+            ".cursor/rules/processkit-compliance.md",
+        ];
+        for rel in edited {
+            let mut body = fs::read_to_string(root.join(rel)).unwrap();
+            body.push_str("\nmy local change\n");
+            fs::write(root.join(rel), body).unwrap();
+        }
+
+        let report = deregister_processkit(&harness_only(), root).unwrap();
+        for rel in edited {
+            assert!(root.join(rel).is_file(), "{rel} kept");
+            assert!(report.kept_modified.contains(&root.join(rel)), "{report:?}");
+        }
+        assert_eq!(report.moved.len(), ADAPTERS.len() - edited.len());
+    }
+
+    #[test]
+    fn adapters_without_a_processkit_source_are_not_removed() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        generate_processkit_files(root);
+        // No processkit source left to prove ownership.
+        fs::remove_file(root.join(PK_COMMAND_SOURCE)).unwrap();
+        fs::remove_file(root.join(crate::compliance::COMPLIANCE_CONTRACT_REL)).unwrap();
+
+        let report = deregister_processkit(&harness_only(), root).unwrap();
+        assert!(
+            report.moved.is_empty() && report.backup_dir.is_none(),
+            "{report:?}"
+        );
+        for rel in ADAPTERS {
+            assert!(root.join(rel).is_file(), "{rel} kept");
+            assert!(
+                report.kept_unverifiable.contains(&root.join(rel)),
+                "{rel}: {report:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn adapter_proven_by_template_mirror_source_is_moved() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        generate_processkit_files(root);
+        // Live content gone, but the immutable mirror still holds the source.
+        let mirror = format!("{TEMPLATES_PROCESSKIT_DIR}/v0.28.8/{PK_COMMAND_SOURCE}");
+        write(
+            root,
+            &mirror,
+            &fs::read_to_string(root.join(PK_COMMAND_SOURCE)).unwrap(),
+        );
+        fs::remove_file(root.join(PK_COMMAND_SOURCE)).unwrap();
+
+        let report = deregister_processkit(&harness_only(), root).unwrap();
+        assert!(!root.join(".claude/skills/pk-resume/SKILL.md").exists());
+        assert!(
+            report
+                .moved
+                .contains(&root.join(".claude/skills/pk-resume/SKILL.md"))
+        );
     }
 }

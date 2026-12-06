@@ -18,13 +18,16 @@ MCP server, `mcp__processkit-*` permissions and `_processkit*` sidecar keys.
 The scripts are not installed in such a project, so Claude Code reported an
 unknown hook and refused to run prompts.
 
-This happened in two ways:
+This happened in three ways:
 
 - Interactive `aibox init` offered no context-mode choice. Every new project
   started in processkit mode and registered processkit hooks and MCP servers.
   A user who then set `mode = "harness-only"` kept all of them.
 - In harness-only mode, `aibox apply` stopped writing processkit entries but
   never removed the existing ones.
+- In processkit mode, `aibox apply` registered the processkit hooks even when
+  no processkit content was installed: `[processkit].version = "unset"`, or an
+  install that failed.
 
 **Fixed**
 
@@ -37,9 +40,22 @@ This happened in two ways:
   permissions are kept. Before it changes a file for the first time, aibox
   writes a backup to `<file>.bak`. If that name is taken, it uses
   `<file>.bak.N`. A second apply changes nothing.
-- Hook registration now checks the context mode. Harness-only projects get
-  the aibox attention hooks (`aibox-agent-signal`) and no processkit hook.
-  Projects in processkit mode are registered as before.
+- In harness-only mode, `aibox apply` also moves the command adapters and
+  the Cursor rule that aibox generated from processkit into
+  `.aibox/backup/<UTC timestamp>/`. That covers `.claude/skills/pk-*`,
+  `.agents/skills/`, `.aibox-home/.codex/prompts/`, `.cursor/commands/`,
+  `.gemini/commands/`, `.opencode/commands/`, legacy `.claude/commands/` and
+  `.cursor/rules/processkit-compliance.md`. aibox moves a file only when its
+  content still matches what aibox generates from a processkit source in the
+  project. aibox keeps a file you changed, or one whose processkit source is
+  gone, and names it in a warning.
+- Hook registration now checks the context mode and the installed content.
+  A processkit hook is registered only in processkit mode, and only when its
+  script is installed. Otherwise `aibox apply` registers no processkit hook
+  and prints one warning that names the missing content and explains how to
+  install processkit or switch to harness-only. Harness-only projects get the
+  aibox attention hooks (`aibox-agent-signal`). Projects with installed
+  processkit content are registered as before.
 - Interactive `aibox init` asks for the project context: processkit (the
   default) or harness-only.
 

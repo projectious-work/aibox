@@ -1118,6 +1118,24 @@ fn harness_only_apply_repairs_processkit_registrations_and_keeps_user_entries() 
     );
     fs::write(&codex_config, codex_body).unwrap();
 
+    // Generated processkit files: Cursor commands and the Cursor rule are
+    // verbatim copies of their processkit sources. One adapter was edited.
+    let write_file = |rel: &str, body: &str| {
+        let path = dir.join(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, body).unwrap();
+    };
+    let source = "context/skills/processkit/status-briefing/commands/";
+    write_file(&format!("{source}pk-resume.md"), "Resume the session.\n");
+    write_file(&format!("{source}pk-status.md"), "Show status.\n");
+    write_file(".cursor/commands/pk-resume.md", "Resume the session.\n");
+    write_file(".cursor/commands/pk-status.md", "Show status, my way.\n");
+    write_file(
+        "context/skills/processkit/skill-gate/assets/compliance-contract.md",
+        "# Contract\n",
+    );
+    write_file(".cursor/rules/processkit-compliance.md", "# Contract\n");
+
     replace_toml_text(dir, "[context]\n", "[context]\nmode = \"harness-only\"\n");
     let body = fs::read_to_string(dir.join("aibox.toml")).unwrap();
     if body.contains("mode = \"processkit\"\n") {
@@ -1140,6 +1158,28 @@ fn harness_only_apply_repairs_processkit_registrations_and_keeps_user_entries() 
         fmt_output("apply", &repair_out)
     );
     assert_harness_files_have_no_processkit_registrations(dir);
+
+    // Proven aibox-generated files moved to one timestamped backup dir;
+    // the edited adapter is kept and named.
+    let repair_text = combined_output(&repair_out);
+    assert!(
+        repair_text.contains("Kept .cursor/commands/pk-status.md"),
+        "{repair_text}"
+    );
+    assert!(dir.join(".cursor/commands/pk-status.md").is_file());
+    let backups: Vec<_> = fs::read_dir(dir.join(".aibox/backup"))
+        .expect("backup dir")
+        .flatten()
+        .map(|e| e.path())
+        .collect();
+    assert_eq!(backups.len(), 1, "{backups:?}");
+    for rel in [
+        ".cursor/commands/pk-resume.md",
+        ".cursor/rules/processkit-compliance.md",
+    ] {
+        assert!(!dir.join(rel).exists(), "{rel} moved out");
+        assert!(backups[0].join(rel).is_file(), "{rel} in backup");
+    }
 
     let claude_after: Value =
         serde_json::from_str(&fs::read_to_string(dir.join(".claude/settings.json")).unwrap())
@@ -1179,6 +1219,8 @@ fn harness_only_apply_repairs_processkit_registrations_and_keeps_user_entries() 
     let again = run_in(dir, &["apply"]);
     assert!(again.status.success(), "{}", fmt_output("apply", &again));
     assert!(!combined_output(&again).contains("Removed processkit registrations"));
+    assert!(!combined_output(&again).contains("Moved "));
+    assert_eq!(fs::read_dir(dir.join(".aibox/backup")).unwrap().count(), 1);
     let after: Vec<String> = HARNESS_REGISTRATION_FILES
         .iter()
         .map(|rel| fs::read_to_string(dir.join(rel)).unwrap_or_default())

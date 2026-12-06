@@ -492,6 +492,130 @@ fn collect_command_source_paths(skills_dir: &Path, out: &mut HashMap<String, Vec
     }
 }
 
+/// Outcome of [`remove_processkit_adapters`].
+#[derive(Debug, Default)]
+pub struct AdapterRemoval {
+    /// Adapter files aibox proved it generated and moved to the backup dir.
+    pub moved: Vec<PathBuf>,
+    /// Processkit adapter files kept because their content differs from
+    /// every aibox rendering of the processkit source (edited by the user).
+    pub modified: Vec<PathBuf>,
+    /// `pk-*` adapter files kept because no processkit source is left in
+    /// the project to prove aibox generated them.
+    pub unverifiable: Vec<PathBuf>,
+}
+
+/// Harness-only cleanup: move every processkit command adapter that aibox
+/// can prove it generated out of the harness command directories, into
+/// `backup` (`.aibox/backup/<UTC>/…`).
+///
+/// aibox records no hash for adapter files, but they are deterministic
+/// renderings of processkit `commands/*.md` sources. A deployed file is
+/// proven aibox-generated when it is byte-identical to the rendering of a
+/// processkit source still present in the project — the live
+/// `context/skills/` tree or any `context/templates/processkit/<version>/`
+/// mirror. This is the same evidence sync already uses to retire stale
+/// adapters. A file with a processkit source but different content was
+/// edited and is kept; a `pk-*` file with no source left cannot be proven
+/// and is kept. Every harness profile is scanned, enabled or not.
+pub fn remove_processkit_adapters(
+    project_root: &Path,
+    backup: &mut crate::processkit_deregistration::BackupDir,
+) -> Result<AdapterRemoval> {
+    let mut sources = collect_historical_command_sources(project_root);
+    let mut live = HashMap::new();
+    collect_command_source_paths(&project_root.join("context").join("skills"), &mut live);
+    for (name, paths) in live {
+        sources.entry(name).or_default().extend(paths);
+    }
+
+    let mut report = AdapterRemoval::default();
+    let mut profiles: Vec<HarnessCommandProfile> = SCAFFOLDABLE_HARNESSES
+        .iter()
+        .filter_map(|h| profile_for(h.clone(), project_root))
+        .collect();
+    profiles.push(codex_prompt_profile(project_root));
+    let mut seen_dirs = HashSet::new();
+
+    for profile in &profiles {
+        // Codex and Tau share `.agents/skills/` with the same format.
+        if !seen_dirs.insert(profile.target_dir.clone()) {
+            continue;
+        }
+        let mut moved_any = false;
+        for (source_md_name, path) in deployed_command_files(profile)? {
+            match sources.get(&source_md_name) {
+                Some(candidates) => {
+                    let deployed = fs::read(&path)
+                        .with_context(|| format!("failed to read {}", path.display()))?;
+                    let generated = candidates.iter().any(|source| {
+                        fs::read(source)
+                            .ok()
+                            .and_then(|bytes| profile.render(&source_md_name, &bytes).ok())
+                            .is_some_and(|rendered| rendered == deployed)
+                    });
+                    if generated {
+                        backup.move_in(project_root, &path)?;
+                        remove_dir_if_emptied(profile, &path);
+                        report.moved.push(path);
+                        moved_any = true;
+                    } else {
+                        report.modified.push(path);
+                    }
+                }
+                None if source_md_name.starts_with("pk-") => report.unverifiable.push(path),
+                None => {}
+            }
+        }
+        if moved_any {
+            let _ = fs::remove_dir(&profile.target_dir); // only succeeds when empty
+        }
+    }
+
+    // Legacy `.claude/commands/` adapters (aibox <= v0.23.15).
+    let legacy = HarnessCommandProfile {
+        harness: AiHarness::Claude,
+        target_dir: project_root.join(".claude").join("commands"),
+        file_extension: "md",
+        format: CommandFormat::MarkdownVerbatim,
+        subdir_per_command: false,
+    };
+    let mut moved_legacy = false;
+    for (source_md_name, path) in deployed_command_files(&legacy)? {
+        let Some(candidates) = sources.get(&source_md_name) else {
+            continue;
+        };
+        let deployed = fs::read_to_string(&path).unwrap_or_default();
+        let generated = candidates.iter().any(|source| {
+            fs::read(source)
+                .ok()
+                .and_then(|bytes| render_legacy_claude_command(&source_md_name, &bytes).ok())
+                .is_some_and(|rendered| rendered == deployed)
+        });
+        if generated {
+            backup.move_in(project_root, &path)?;
+            report.moved.push(path);
+            moved_legacy = true;
+        } else {
+            report.modified.push(path);
+        }
+    }
+    if moved_legacy {
+        let _ = fs::remove_dir(&legacy.target_dir);
+    }
+
+    Ok(report)
+}
+
+fn remove_dir_if_emptied(profile: &HarnessCommandProfile, moved_file: &Path) {
+    if profile.subdir_per_command
+        && let Some(parent) = moved_file.parent()
+        && parent != profile.target_dir.as_path()
+    {
+        let _ = fs::remove_dir(parent); // only succeeds when empty
+    }
+}
+
 /// Remove every aibox-managed command file from every scaffolded harness
 /// target directory. User-authored files are preserved. Empty target
 /// directories are removed afterwards.

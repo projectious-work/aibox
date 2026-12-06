@@ -84,7 +84,23 @@ files: hook entries marked `_processkit_managed` or running a script under
 permissions, and `_processkit*` sidecar keys. User-authored entries, and MCP
 servers declared in `[mcp.servers]`, are kept. Before the first change to a
 file, aibox copies it to `<file>.bak` (or `<file>.bak.N` when a backup
-already exists). The processkit content under `context/` is left in place.
+already exists).
+
+aibox also moves the files it generated from processkit into one
+directory per run, `.aibox/backup/<UTC timestamp>/`. These are the command
+adapters (`.claude/skills/pk-*`, `.agents/skills/`,
+`.aibox-home/.codex/prompts/`, `.cursor/commands/`, `.gemini/commands/`,
+`.opencode/commands/`) and `.cursor/rules/processkit-compliance.md`. A file
+moves only when its content still equals what aibox generates from a
+processkit source that is still in the project, in `context/skills/` or a
+`context/templates/processkit/<version>/` mirror. A file you edited, or one
+whose processkit source is gone, stays in place and is named in a warning.
+The processkit content under `context/` is left in place.
+
+In processkit mode, aibox registers a processkit hook only when its script is
+installed. If `[processkit].version` is `"unset"` or the install failed,
+`aibox apply` registers no processkit hook and warns how to install
+processkit or switch to harness-only.
 
 ### AGENTS.md, CLAUDE.md, and provider files
 

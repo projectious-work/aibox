@@ -30,7 +30,7 @@ use crate::output;
 // ---------------------------------------------------------------------------
 
 /// Project-root-relative path to the canonical compliance contract.
-const COMPLIANCE_CONTRACT_REL: &str =
+pub(crate) const COMPLIANCE_CONTRACT_REL: &str =
     "context/skills/processkit/skill-gate/assets/compliance-contract.md";
 
 /// BEGIN/END markers for the embedded block in AGENTS.md.

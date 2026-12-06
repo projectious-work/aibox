@@ -3574,23 +3574,62 @@ fn ensure_seccomp_consent(config: &mut AiboxConfig, config_path: &Option<String>
 /// and sidecar keys an earlier processkit-mode run registered in harness
 /// files. Warn-and-continue, like the registration steps it precedes.
 fn deregister_processkit_from_harnesses(config: &AiboxConfig, project_root: &Path) {
-    match crate::processkit_deregistration::deregister_processkit(config, project_root) {
-        Ok(report) if report.is_empty() => {}
-        Ok(report) => {
-            output::ok(&format!(
-                "Removed processkit registrations from {} harness file(s) (context mode is harness-only)",
-                report.changed.len()
+    let report = match crate::processkit_deregistration::deregister_processkit(config, project_root)
+    {
+        Ok(report) => report,
+        Err(e) => {
+            output::warn(&format!(
+                "Could not remove processkit registrations from harness files: {e}"
             ));
-            for path in &report.changed {
-                output::info(&format!("  cleaned {}", path.display()));
-            }
-            for path in &report.backups {
-                output::info(&format!("  backup  {}", path.display()));
-            }
+            return;
         }
-        Err(e) => output::warn(&format!(
-            "Could not remove processkit registrations from harness files: {e}"
-        )),
+    };
+    if report.is_empty() && report.kept_modified.is_empty() && report.kept_unverifiable.is_empty() {
+        return;
+    }
+    let rel = |path: &Path| {
+        path.strip_prefix(project_root)
+            .unwrap_or(path)
+            .display()
+            .to_string()
+    };
+    if !report.changed.is_empty() {
+        output::ok(&format!(
+            "Removed processkit registrations from {} harness file(s) (context mode is harness-only)",
+            report.changed.len()
+        ));
+        for path in &report.changed {
+            output::info(&format!("  cleaned {}", rel(path)));
+        }
+        for path in &report.backups {
+            output::info(&format!("  backup  {}", rel(path)));
+        }
+    }
+    if let Some(dir) = &report.backup_dir {
+        output::ok(&format!(
+            "Moved {} aibox-generated processkit file(s) to {}",
+            report.moved.len(),
+            rel(dir)
+        ));
+        const LISTED: usize = 10;
+        for path in report.moved.iter().take(LISTED) {
+            output::info(&format!("  moved   {}", rel(path)));
+        }
+        if report.moved.len() > LISTED {
+            output::info(&format!("  … and {} more", report.moved.len() - LISTED));
+        }
+    }
+    for path in &report.kept_modified {
+        output::warn(&format!(
+            "Kept {}: processkit file changed since aibox generated it; delete it if it is no longer needed",
+            rel(path)
+        ));
+    }
+    for path in &report.kept_unverifiable {
+        output::warn(&format!(
+            "Kept {}: looks like a processkit file, but no processkit source is left to prove aibox generated it; delete it if it is no longer needed",
+            rel(path)
+        ));
     }
 }
 
