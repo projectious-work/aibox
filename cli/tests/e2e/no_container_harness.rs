@@ -828,6 +828,123 @@ fn harness_only_no_container_init_then_apply_has_no_processkit_surface() {
     );
 }
 
+const SKILL_GATE_SCRIPTS: &[&str] = &[
+    "context/skills/processkit/skill-gate/scripts/emit_compliance_contract.py",
+    "context/skills/processkit/skill-gate/scripts/check_route_task_called.py",
+];
+
+fn install_skill_gate_scripts(dir: &Path) {
+    for rel in SKILL_GATE_SCRIPTS {
+        let path = dir.join(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, "# skill-gate script\n").unwrap();
+    }
+}
+
+fn assert_hook_files_reference_no_processkit_script(dir: &Path) {
+    for rel in [
+        ".claude/settings.json",
+        ".codex/hooks.json",
+        ".cursor/hooks.json",
+    ] {
+        let body = fs::read_to_string(dir.join(rel)).unwrap_or_default();
+        assert!(
+            !body.contains("context/skills/processkit/") && !body.contains("_processkit_managed"),
+            "{rel} must not register a processkit hook without installed content:\n{body}"
+        );
+    }
+}
+
+/// processkit mode with `[processkit].version = "unset"`: nothing is
+/// installed, so no hook may point at a skill-gate script, and apply says
+/// how to install processkit or switch to harness-only.
+#[test]
+fn processkit_mode_with_unset_version_registers_no_processkit_hooks() {
+    let tmp = tempfile::TempDir::new().expect("create tempdir");
+    let dir = tmp.path();
+    let init_out = run_in(
+        dir,
+        &[
+            "init",
+            "fixture",
+            "--processkit-version",
+            "unset",
+            "--harness",
+            "claude",
+            "--harness",
+            "codex",
+            "--harness",
+            "cursor",
+        ],
+    );
+    assert!(
+        init_out.status.success(),
+        "{}",
+        fmt_output("init", &init_out)
+    );
+    let apply_out = run_in(dir, &["apply"]);
+    assert!(
+        apply_out.status.success(),
+        "{}",
+        fmt_output("apply", &apply_out)
+    );
+    assert_hook_files_reference_no_processkit_script(dir);
+    let out = combined_output(&apply_out);
+    assert!(
+        out.contains("processkit hooks not registered") && out.contains("harness-only"),
+        "{}",
+        fmt_output("apply", &apply_out)
+    );
+}
+
+/// processkit mode whose install fails (unreachable source): the same
+/// guarantee as an unset version.
+#[test]
+fn processkit_mode_after_failed_install_registers_no_processkit_hooks() {
+    let tmp = tempfile::TempDir::new().expect("create tempdir");
+    let dir = tmp.path();
+    let source = format!("file://{}/no-such-processkit", dir.display());
+    let init_out = run_in(
+        dir,
+        &[
+            "init",
+            "fixture",
+            "--processkit-source",
+            &source,
+            "--processkit-version",
+            "v9.9.9",
+            "--harness",
+            "claude",
+            "--harness",
+            "codex",
+            "--harness",
+            "cursor",
+        ],
+    );
+    assert!(
+        init_out.status.success(),
+        "{}",
+        fmt_output("init", &init_out)
+    );
+    assert!(
+        combined_output(&init_out).contains("Processkit install failed"),
+        "{}",
+        fmt_output("init", &init_out)
+    );
+    let apply_out = run_in(dir, &["apply"]);
+    assert!(
+        apply_out.status.success(),
+        "{}",
+        fmt_output("apply", &apply_out)
+    );
+    assert_hook_files_reference_no_processkit_script(dir);
+    assert!(
+        combined_output(&apply_out).contains("processkit hooks not registered"),
+        "{}",
+        fmt_output("apply", &apply_out)
+    );
+}
+
 /// Harness files aibox registers hooks, MCP servers or permissions in.
 const HARNESS_REGISTRATION_FILES: &[&str] = &[
     ".claude/settings.json",
@@ -948,6 +1065,9 @@ fn harness_only_apply_repairs_processkit_registrations_and_keeps_user_entries() 
         "init failed.\n{}",
         fmt_output("init", &init_out)
     );
+    // Stand in for installed processkit content: processkit mode registers
+    // hooks only for skill-gate scripts that exist.
+    install_skill_gate_scripts(dir);
     let apply_out = run_in(dir, &["apply"]);
     assert!(
         apply_out.status.success(),
