@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -123,6 +125,12 @@ func TestEndOfInputCancelsCallsInFlightAndWaitsForThem(t *testing.T) {
 }
 
 func TestCancelNotificationIsReportedForACallInFlight(t *testing.T) {
+	for _, id := range []string{"2", "1234567", `"abc"`} {
+		t.Run(id, func(t *testing.T) { cancelReported(t, id) })
+	}
+}
+
+func cancelReported(t *testing.T, id string) {
 	started := make(chan struct{}, 1)
 	s, events, in, out := blockingServer(t, started)
 	go func() { _, _ = io.Copy(io.Discard, out) }()
@@ -131,9 +139,9 @@ func TestCancelNotificationIsReportedForACallInFlight(t *testing.T) {
 	send := func(line string) { _, _ = io.WriteString(in, line+"\n") }
 	send(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}`)
 	send(`{"jsonrpc":"2.0","method":"notifications/initialized"}`)
-	send(`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_guide","arguments":{"topic":"start"}}}`)
+	send(`{"jsonrpc":"2.0","id":` + id + `,"method":"tools/call","params":{"name":"get_guide","arguments":{"topic":"start"}}}`)
 	<-started
-	send(`{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":2}}`)
+	send(`{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":` + id + `}}`)
 	send(`{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":99}}`) // unknown: ignored
 	deadline := time.Now().Add(5 * time.Second)
 	for {
@@ -194,4 +202,85 @@ func TestReadAdmissionQueuesThenRefusesAsBusy(t *testing.T) {
 	}
 	full()
 	full2()
+}
+
+// TestCancelReceivedReachesTheLogFile runs the event through a real logger with
+// a file sink, for a numeric request ID of 1234567.
+func TestCancelReceivedReachesTheLogFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "aibox.log")
+	sink, failure := logging.OpenFileSink(logging.FileSinkConfig{Path: path, RotationMiB: 10, RetentionFiles: 3, RetentionDays: 7, LockWait: time.Second})
+	if failure != "" {
+		t.Fatal(failure)
+	}
+	logger := logging.Start(logging.Config{Level: "info", Format: logging.JSONL, Stderr: io.Discard, File: sink, Limits: logging.DefaultLimits})
+	process := logger.Scope("process-test")
+	started := make(chan struct{}, 1)
+	s, _, in, out := blockingServer(t, started)
+	s.deps.Process = process
+	go func() { _, _ = io.Copy(io.Discard, out) }()
+	done := make(chan error, 1)
+	go func() { done <- s.serve(context.Background()) }()
+	send := func(line string) { _, _ = io.WriteString(in, line+"\n") }
+	send(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}`)
+	send(`{"jsonrpc":"2.0","method":"notifications/initialized"}`)
+	send(`{"jsonrpc":"2.0","id":1234567,"method":"tools/call","params":{"name":"get_guide","arguments":{"topic":"start"}}}`)
+	<-started
+	send(`{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":1234567}}`)
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		if data, _ := os.ReadFile(path); strings.Contains(string(data), `"request.cancel_received"`) {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	_ = in.Close()
+	<-done
+	logger.Close(process)
+	data, _ := os.ReadFile(path)
+	if !strings.Contains(string(data), `"event":"request.cancel_received"`) || !strings.Contains(string(data), `"tool":"get_guide"`) {
+		t.Fatalf("the log file lacks the event:\n%s", data)
+	}
+}
+
+func TestAdmissionTimeoutCarriesTargetAndDigest(t *testing.T) {
+	args := json.RawMessage(`{"requestId":"r1","projectRoot":"/ROOT","source":"runtime","tailLines":5,"runtimeContext":"fake","resourceId":"c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"}`)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Nanosecond)
+	defer cancel()
+	<-ctx.Done()
+	res := timedOrCancelled(&toolDef{name: "read_logs"}, "r1", args, ContextOperator, ctx).value.(contract.Result)
+	if res.Outcome != contract.TimedOut || res.Target == nil || res.Target.Scope != "operator" || res.Target.WorkspaceRoot != "/ROOT" ||
+		res.Target.RuntimeContext != "fake" || res.Target.ResourceID == "" || !strings.HasPrefix(res.InputDigest, "sha256:") || len(res.InputDigest) != 71 {
+		t.Fatalf("%+v", res)
+	}
+	if err := res.ValidateEnvelope(); err != nil {
+		t.Fatal(err)
+	}
+	cctx, stop := context.WithCancel(context.Background())
+	stop()
+	got := timedOrCancelled(&toolDef{name: "read_logs"}, "r1", args, ContextOperator, cctx).value.(contract.Result)
+	if got.Outcome != contract.Cancelled || got.Target == nil || got.InputDigest == "" || got.ValidateEnvelope() != nil {
+		t.Fatalf("%+v", got)
+	}
+}
+
+// TestCancelOfAStringIDDoesNotCancelTheNumericCall: "2" and 2 are different
+// JSON-RPC request IDs.
+func TestCancelOfAStringIDDoesNotCancelTheNumericCall(t *testing.T) {
+	started := make(chan struct{}, 1)
+	s, events, in, out := blockingServer(t, started)
+	go func() { _, _ = io.Copy(io.Discard, out) }()
+	done := make(chan error, 1)
+	go func() { done <- s.serve(context.Background()) }()
+	send := func(line string) { _, _ = io.WriteString(in, line+"\n") }
+	send(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}`)
+	send(`{"jsonrpc":"2.0","method":"notifications/initialized"}`)
+	send(`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_guide","arguments":{"topic":"start"}}}`)
+	<-started
+	send(`{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":"2"}}`)
+	time.Sleep(200 * time.Millisecond)
+	if n := strings.Count(strings.Join(events.names(), ","), "request.cancel_received"); n != 0 {
+		t.Fatalf("a cancel of \"2\" was matched to call 2 (%d events)", n)
+	}
+	_ = in.Close()
+	<-done
 }
