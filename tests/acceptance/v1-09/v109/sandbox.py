@@ -137,6 +137,16 @@ class Sandbox109(V8.Sandbox):
         self.log_flags = ["--log-file", name, "--log-level", "off"]
         return os.path.join(self.log_dir, name)
 
+    def write_aibox_log(self, lines: list[str], *, name: str = LOG_FILE_NAME) -> str:
+        """A log file of the given JSON lines as `logging.file` (relative, logging off), like install_aibox_log."""
+        os.makedirs(self.log_dir, mode=0o700, exist_ok=True)
+        dst = os.path.join(self.log_dir, name)
+        with open(dst, "w", encoding="utf-8") as fh:
+            fh.write("".join(l if l.endswith("\n") else l + "\n" for l in lines))
+        os.chmod(dst, 0o600)
+        self.log_flags = ["--log-file", name, "--log-level", "off"]
+        return dst
+
     # -- policy ------------------------------------------------------------------
     def policy_doc(self, **over) -> dict:
         if self.policy_kind == "logs":

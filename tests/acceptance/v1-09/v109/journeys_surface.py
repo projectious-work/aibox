@@ -11,7 +11,8 @@ import shutil
 from . import contract as C
 from . import schema as SCH
 from . import surface_lib as L
-from .framework import Blocked, Ctx, journey
+from . import regress
+from .framework import Blocked, Ctx, journey, section
 from .rpc import RPCError, Session, error_code, error_data_code, result_of, tool_envelope
 from .sandbox import Sandbox109
 from . import seams
@@ -188,6 +189,8 @@ def j08(ctx: Ctx):
     # `--` ends options: the next argument is an operand (g22 covers operation status); and a flag after it is not parsed
     r = cli(sb, ["operation", "status", "--format", "json", "--project", sb.root, "--", "--format"])
     ctx.check(r.exit == 2 and L.parse_envelope(r.out) is not None, "`--` ends options: `--format` after it is an operand, not a flag", (r.exit, r.out[:120]))
+    with section(ctx, "cli limits and ESC characters (verification F9, F10, F25)"):
+        regress.cli_limits(ctx, sb)
 
 
 # -- J-OI-14 -----------------------------------------------------------------
@@ -515,6 +518,10 @@ def j23(ctx: Ctx):
         ctx.check(False, "level off: the session works", str(exc))
     s.close(15)
     ctx.check(not s.events(), "level off: the server writes no event", s.events()[:2])
+    with section(ctx, "the canary as method, tool name and URI (verification F3)"):
+        regress.canary_as_names(ctx)
+    with section(ctx, "a secret-shaped knowledge id (verification F4)"):
+        regress.secret_knowledge_ids(ctx)
 
 
 # -- J-OI-26 -----------------------------------------------------------------
