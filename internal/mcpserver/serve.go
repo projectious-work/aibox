@@ -128,6 +128,17 @@ func (s *Server) observe(msg jsonrpc.Message) {
 		}
 		s.mu.Lock()
 		tool, found := s.inflight[key]
+		if !found {
+			// A client may spell the ID of a call as a number in one message and
+			// as a string in the other; the value is what identifies the call.
+			bare := key[2:]
+			for other, name := range s.inflight {
+				if other[2:] == bare {
+					key, tool, found = other, name, true
+					break
+				}
+			}
+		}
 		// A cancelled call may never be answered: it stops counting as in flight.
 		delete(s.inflight, key)
 		s.mu.Unlock()
