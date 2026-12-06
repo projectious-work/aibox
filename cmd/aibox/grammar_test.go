@@ -88,3 +88,24 @@ func TestCLIGrammarGoldens(t *testing.T) {
 		})
 	}
 }
+
+func TestContextMustBelongToTheCommand(t *testing.T) {
+	for _, argv := range [][]string{
+		{"status", "--context", "local"}, {"build", "--context", "local"}, {"operation", "status", "op-1", "--context", "local"},
+		{"inspect", "--context", "operator"}, {"logs", "--source", "aibox", "--context", "knowledge"},
+	} {
+		h := newHarness(t)
+		if code := h.run(argv...); code != 2 || !strings.Contains(h.stderr.String(), "usage_error") {
+			t.Errorf("%v: exit %d stderr %q", argv, code, h.stderr.String())
+		}
+	}
+}
+
+func TestSecretShapedRequestIDIsNeverEchoed(t *testing.T) {
+	secret := "ghp_abcdefghijklmnopqrstuvwxyz0123456789"
+	h := newHarness(t)
+	code := h.run("inspect", "--context", "local", "--project", h.project, "--format", "json", "--request-id", secret)
+	if code != 2 || strings.Contains(h.stdout.String()+h.stderr.String(), secret) {
+		t.Fatalf("exit %d\n%s\n%s", code, h.stdout.String(), h.stderr.String())
+	}
+}

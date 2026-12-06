@@ -40,7 +40,7 @@ Usage: aibox inspect [--context local] [--project PATH] [--effective-config]
        aibox logs    --source aibox|runtime [--context local|operator] [--tail N] [--since RFC3339]
                      [--resource-id ID] [--expected-input-digest DIGEST] [SELECTORS]
        aibox mcp serve [--context knowledge|local] [--log-level LEVEL] [--log-format jsonl]
-                     [--log-file PATH] [--settings-file PATH] [--env-file PATH]...
+                     [--timeout SECONDS] [--log-file PATH] [--settings-file PATH] [--env-file PATH]...
        aibox mcp serve --context operator --policy ABSOLUTE_PATH [--requester ID]
                      [--log-level LEVEL] [--log-file PATH] [--settings-file PATH] [--env-file PATH]...
        aibox build   [--expected-input-digest DIGEST] [--no-frozen-lockfile] [--no-cache] [--yes] [SELECTORS]
@@ -128,7 +128,14 @@ func run(h host) int {
 		return 5
 	}
 	if line.life.requestID != "" {
-		requestID = line.life.requestID
+		if redactor.Secrets(line.life.requestID) != line.life.requestID {
+			// A secret-shaped ID is never echoed: the request gets a generated ID.
+			if line.usage == nil {
+				line.usage = settings.Usage("--request-id has the shape of a secret and is not accepted")
+			}
+		} else {
+			requestID = line.life.requestID
+		}
 	}
 	if line.usage != nil {
 		return h.reject(line, requestID, line.usage, redactor)
@@ -276,8 +283,12 @@ func (h host) serve(line commandLine, requestID string, loaded *settings.Loaded,
 	}
 	deps.Logs = usecase.Logs{Health: logger, Redactor: redactor, Paths: loaded.Paths()}
 	deps.Process = process
+	deps.ReadLimit = time.Duration(resolved.TimeLimitSeconds(settings.ReadClassLimitSeconds)) * time.Second
 	if line.operator.context == "operator" {
 		deps.Operator = h.operatorDependencies(line, resolved, logger)
+		if reason := deps.Operator.Config.PolicyReason; reason != "" {
+			process.Emit(logging.Event{Severity: logging.Error, Name: "policy.rejected", Component: "mcp", Fields: map[string]string{"reason": reason}})
+		}
 		defer closeStore(deps.Operator.Config)
 	}
 	if err := applySeams(h.environ, &deps); err != nil {

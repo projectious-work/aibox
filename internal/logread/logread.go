@@ -233,7 +233,7 @@ func ReadAibox(r *redact.Redactor, file string, w Window, now time.Time) (Data, 
 	var total int64
 	for _, name := range members {
 		info, err := os.Lstat(name)
-		if err != nil {
+		if err != nil || !info.Mode().IsRegular() { // a link or a special file is never read
 			continue
 		}
 		if total+info.Size() > ScanBytes {
@@ -242,6 +242,9 @@ func ReadAibox(r *redact.Redactor, file string, w Window, now time.Time) (Data, 
 		}
 		total += info.Size()
 		scanned = append(scanned, name)
+	}
+	if len(scanned) == 0 && len(warnings) == 0 {
+		return Data{}, nil, ErrNoSource
 	}
 	skipped := 0
 	ring := make([]kept, 0, w.Tail)

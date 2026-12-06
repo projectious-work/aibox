@@ -49,7 +49,7 @@ var flagTable = []flagSpec{
 	{name: "--log-level", takesValue: true, setting: true, commands: both},
 	{name: "--log-format", takesValue: true, setting: true, commands: both},
 	{name: "--log-file", takesValue: true, setting: true, commands: both},
-	{name: "--timeout", takesValue: true, setting: true, commands: inspectOnly},
+	{name: "--timeout", takesValue: true, setting: true, commands: both},
 	{name: "--effective-config", commands: inspectOnly},
 	{name: "--context", takesValue: true, commands: both},
 	{name: "--settings-file", takesValue: true, commands: both},
@@ -219,13 +219,12 @@ func (line *commandLine) apply(spec flagSpec, value string) *settings.Rejection 
 		line.effectiveConfig = true
 	case spec.name == "--context":
 		switch {
-		case line.command == commandOperationStatus:
-			return settings.Usage("--context is not a flag of operation status")
 		case line.command == commandMCPServe && (value == "knowledge" || value == "local" || value == "operator"):
 			line.operator.context = value
 		case line.command == commandLogs && (value == "local" || value == "operator"):
 			line.logs.context = value
-		case value == "local" && line.command != commandMCPServe && line.command != commandLogs:
+		case value == "local" && line.command == commandInspect:
+		case value == "operator" && isLifecycle(line.command):
 		default:
 			return settings.Usage("--context " + value + " is not available for " + line.command)
 		}

@@ -107,6 +107,9 @@ func (l Logs) read(ctx context.Context, resolved *settings.Resolved, request Rea
 	if err != nil || confined != file {
 		return fail(contract.CodeSourceUnavailable, contract.Failed, "The log file is outside the permitted log directory, so the aibox log has no source; set logging.file in the settings and try again.")
 	}
+	if resolved.Get(settings.LoggingFile).Link {
+		return fail(contract.CodeSourceUnavailable, contract.Failed, "The log file is a symbolic link, which is never followed, so the aibox log has no source; set logging.file to a regular file and try again.")
+	}
 	if request.ExpectedInputDigest != "" && request.ExpectedInputDigest != result.InputDigest {
 		return fail(contract.CodeInputChanged, contract.Refused, "The declared input set changed since the digest of the request; nothing was read.")
 	}

@@ -89,9 +89,11 @@ func (s *Server) observe(msg jsonrpc.Message) {
 		key := fmt.Sprint(p.RequestID)
 		s.mu.Lock()
 		tool, found := s.inflight[key]
+		// A cancelled call may never be answered: it stops counting as in flight.
+		delete(s.inflight, key)
 		s.mu.Unlock()
 		if found && s.deps.Process != nil {
-			s.deps.Process.Emit(logging.Event{Severity: logging.Info, Name: "request.cancel_received", Component: "mcp",
+			s.deps.Process.Emit(logging.Event{Severity: logging.Warn, Name: "request.cancel_received", Component: "mcp",
 				Fields: map[string]string{"tool": tool}})
 		}
 	}
@@ -114,7 +116,21 @@ func (s *Server) shutdown(trigger string) {
 		}
 		s.stop()
 		done := make(chan struct{})
-		go func() { s.wg.Wait(); close(done) }()
+		go func() {
+			s.wg.Wait()
+			// The handlers have returned; their results are written by the
+			// transport a moment later (Responded drops the entry).
+			for {
+				s.mu.Lock()
+				pending := len(s.inflight)
+				s.mu.Unlock()
+				if pending == 0 {
+					break
+				}
+				time.Sleep(2 * time.Millisecond)
+			}
+			close(done)
+		}()
 		select {
 		case <-done:
 		case <-time.After(shutdownWait):
@@ -146,19 +162,23 @@ func (s *Server) serve(ctx context.Context) error {
 	defer signal.Stop(signals)
 	runCtx, cancelRun := context.WithCancel(ctx)
 	defer cancelRun()
-	transport := &Transport{In: in, Out: out, Observe: s.observe, Responded: s.responded, OnEOF: func() { s.shutdown("eof") }}
+	transport := &Transport{In: in, Out: out, Observe: s.observe, Responded: s.responded, OnEOF: func() { s.shutdown("stdin_closed") }}
 	done := make(chan error, 1)
 	go func() { done <- s.sdk.Run(runCtx, transport) }()
 	select {
 	case err := <-done:
 		return runResult(err)
-	case <-signals:
-		s.shutdown("signal")
+	case sig := <-signals:
+		name := "SIGTERM"
+		if sig == syscall.SIGINT {
+			name = "SIGINT"
+		}
+		s.shutdown(name)
 		cancelRun()
 		<-done
 		return ErrSignal
 	case <-ctx.Done():
-		s.shutdown("context")
+		s.shutdown("stdin_closed")
 		cancelRun()
 		<-done
 		return nil

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"strings"
 	"sync"
 
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
@@ -121,6 +122,11 @@ func (c *conn) dispatch(line []byte) {
 		c.reply(codeInvalidRequest, "invalid request")
 		return
 	}
+	// The SDK refuses a known method without params as -32600 before the
+	// middleware runs; the unsupported methods are -32601 whatever they carry.
+	if req, ok := msg.(*jsonrpc.Request); ok && req.IsCall() && len(req.Params) == 0 && unsupportedMethod(req.Method) {
+		req.Params = json.RawMessage("{}")
+	}
 	if c.t.Observe != nil {
 		c.t.Observe(msg)
 	}
@@ -193,3 +199,10 @@ func (c *conn) Close() error {
 }
 
 func (c *conn) SessionID() string { return "" }
+
+// unsupportedMethod is protocol.methods.unsupported.
+func unsupportedMethod(method string) bool {
+	return strings.HasPrefix(method, "prompts/") || strings.HasPrefix(method, "tasks/") ||
+		method == "logging/setLevel" || method == "completion/complete" ||
+		method == "resources/subscribe" || method == "resources/unsubscribe"
+}

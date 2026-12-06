@@ -24,7 +24,7 @@ aibox mcp serve --context operator --policy /etc/aibox/operator-policy.json
 
 ## protocol-versions
 
-aibox claims the protocol versions 2025-06-18 and 2025-11-25. An initialize for any other version, including 2026-07-28, 2025-03-26 and 2024-11-05, is answered with 2025-11-25. A request that carries the stateless `_meta` of 2026-07-28 or later is refused with -32022 and the list of supported versions. A message line over 1 MiB is answered with -32600 and an id of null, and the session continues.
+aibox claims the protocol versions 2025-06-18 and 2025-11-25. An initialize for any other version, including 2026-07-28, 2025-03-26 and 2024-11-05, is answered with 2025-11-25. The version 2026-07-28 is not supported. A request that carries the stateless `_meta` of 2026-07-28 or later is refused with -32022 and the list of supported versions. A message line over 1 MiB is answered with -32600 and an id of null, and the session continues.
 
 ## tested-clients
 

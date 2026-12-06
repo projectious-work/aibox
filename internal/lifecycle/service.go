@@ -46,6 +46,9 @@ type Config struct {
 	// Progress, where set, is called with validated, authorized, executing or
 	// inspected for each record save that progress.mapping names.
 	Progress func(message string)
+	// PolicyReason is the LC-080 reason of a policy that could not be loaded;
+	// empty where it loaded.
+	PolicyReason string
 	// Redactor redacts the entries of read_logs; nil redacts shapes only.
 	Redactor *redact.Redactor
 	// Environ and Home feed ChildEnvironment (environment.child).

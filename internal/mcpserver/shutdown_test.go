@@ -116,7 +116,7 @@ func TestEndOfInputCancelsCallsInFlightAndWaitsForThem(t *testing.T) {
 		t.Fatalf("events %s", names)
 	}
 	for _, ev := range events.events {
-		if ev.Name == "process.shutdown" && (ev.Fields["trigger"] != "eof" || ev.Fields["inFlight"] != "1") {
+		if ev.Name == "process.shutdown" && (ev.Fields["trigger"] != "stdin_closed" || ev.Fields["inFlight"] != "1") {
 			t.Fatalf("%+v", ev.Fields)
 		}
 	}
