@@ -1,0 +1,179 @@
+// Package architecture checks rules A1 to A5 of operator-interface@v1
+// (interfaces.json architecture) over the import graph and the sources.
+package architecture
+
+import (
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+const module = "github.com/projectious-work/aibox"
+const sdk = "github.com/modelcontextprotocol/go-sdk"
+
+func deps(t *testing.T, pkg string) []string {
+	t.Helper()
+	out, err := exec.Command("go", "list", "-deps", pkg).Output()
+	if err != nil {
+		t.Fatalf("go list -deps %s: %v", pkg, err)
+	}
+	return strings.Fields(string(out))
+}
+
+func packages(t *testing.T) []string {
+	t.Helper()
+	out, err := exec.Command("go", "list", module+"/...").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.Fields(string(out))
+}
+
+func hasPrefix(list []string, prefix string) bool {
+	for _, d := range list {
+		if d == prefix || strings.HasPrefix(d, prefix+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+// A1: only the MCP adapter (and the tests of the module) import the SDK.
+func TestA1OnlyTheMCPAdapterImportsTheSDK(t *testing.T) {
+	for _, pkg := range packages(t) {
+		if pkg == module+"/internal/mcpserver" || pkg == module+"/internal/architecture" {
+			continue
+		}
+		out, err := exec.Command("go", "list", "-f", `{{join .Imports "\n"}}`, pkg).Output()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if hasPrefix(strings.Fields(string(out)), sdk) {
+			t.Errorf("%s imports the MCP SDK", pkg)
+		}
+	}
+}
+
+// A2: the two adapters do not import each other, nor the rendering of the other.
+func TestA2AdaptersAreIndependent(t *testing.T) {
+	mcp := deps(t, module+"/internal/mcpserver")
+	for _, forbidden := range []string{module + "/cmd/aibox", module + "/internal/output"} {
+		if hasPrefix(mcp, forbidden) {
+			t.Errorf("the MCP adapter depends on %s", forbidden)
+		}
+	}
+	cli := deps(t, module+"/cmd/aibox")
+	if !hasPrefix(cli, module+"/internal/mcpserver") {
+		return
+	}
+	// cmd/aibox starts the server (mcp serve) and nothing else of it: it may
+	// import the package, but the package must not import cmd/aibox (above).
+	out, err := exec.Command("go", "list", "-f", `{{join .Imports "\n"}}`, module+"/cmd/aibox").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, imp := range strings.Fields(string(out)) {
+		if strings.HasPrefix(imp, sdk) {
+			t.Errorf("the CLI adapter imports the SDK: %s", imp)
+		}
+	}
+}
+
+// A3: the use-case packages import neither adapter nor the SDK.
+func TestA3UseCasesImportNoAdapter(t *testing.T) {
+	for _, pkg := range []string{"usecase", "lifecycle", "knowledge", "logread", "operation", "settings"} {
+		d := deps(t, module+"/internal/"+pkg)
+		for _, forbidden := range []string{module + "/cmd/aibox", module + "/internal/mcpserver", module + "/internal/output", sdk} {
+			if hasPrefix(d, forbidden) {
+				t.Errorf("%s depends on %s", pkg, forbidden)
+			}
+		}
+	}
+}
+
+// A4: each operation of interfaces.json has one use-case entry point that both
+// adapters call.
+func TestA4OperationsHaveOneEntryPoint(t *testing.T) {
+	raw, err := os.ReadFile("../../spec/operator-interface/v1/interfaces.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var spec struct {
+		Operations []struct {
+			Operation string `json:"operation"`
+			Name      string `json:"name"`
+			UseCase   string `json:"useCase"`
+		} `json:"operations"`
+		Knowledge []struct {
+			Resource string `json:"resource"`
+			UseCase  string `json:"useCase"`
+		} `json:"knowledgeSurface"`
+	}
+	if err := json.Unmarshal(raw, &spec); err != nil {
+		t.Fatal(err)
+	}
+	source := func(dir string) string {
+		var all strings.Builder
+		files, _ := filepath.Glob(filepath.Join("../..", dir, "*.go"))
+		for _, f := range files {
+			if strings.HasSuffix(f, "_test.go") {
+				continue
+			}
+			b, _ := os.ReadFile(f)
+			all.Write(b)
+		}
+		return all.String()
+	}
+	cli, mcp := source("cmd/aibox"), source("internal/mcpserver")
+	core := source("internal/usecase") + source("internal/lifecycle") + source("internal/knowledge")
+	if len(spec.Operations) != 9 || len(spec.Knowledge) != 6 {
+		t.Fatalf("the contract lists %d operations and %d resources", len(spec.Operations), len(spec.Knowledge))
+	}
+	for _, op := range spec.Operations {
+		pattern := regexp.MustCompile(`func \([^)]*\) ` + op.UseCase + `\(`)
+		lifecycleOp := strings.HasSuffix(op.UseCase, "Environment") && op.UseCase != "InspectEnvironment" || op.UseCase == "InspectOperation" || op.UseCase == "InspectEnvironment" || op.UseCase == "ReadLogs"
+		if lifecycleOp {
+			// The lifecycle operations share lifecycle.Service.Execute, which
+			// dispatches on the operation; each has one case there.
+			if !strings.Contains(core, "func (s *Service) Execute(") {
+				t.Errorf("%s: lifecycle Execute is missing", op.UseCase)
+			}
+			if !strings.Contains(cli, ").Execute(") || !strings.Contains(mcp, ").Execute(") {
+				t.Errorf("%s: an adapter does not call the shared Execute", op.UseCase)
+			}
+			continue
+		}
+		if !pattern.MatchString(core) {
+			t.Errorf("%s: no use-case entry point", op.UseCase)
+		}
+		if !strings.Contains(cli, op.UseCase+"(") || !strings.Contains(mcp, op.UseCase+"(") {
+			t.Errorf("%s: not called by both adapters", op.UseCase)
+		}
+	}
+	for _, res := range spec.Knowledge {
+		if !regexp.MustCompile(`func \(s \*Store\) ` + res.UseCase + `\(`).MatchString(core) {
+			t.Errorf("%s: no use-case entry point", res.UseCase)
+		}
+	}
+}
+
+// A5: no adapter runs another aibox binary.
+func TestA5NoAdapterRunsAibox(t *testing.T) {
+	for _, dir := range []string{"cmd/aibox", "internal/mcpserver"} {
+		files, _ := filepath.Glob(filepath.Join("../..", dir, "*.go"))
+		for _, f := range files {
+			if strings.HasSuffix(f, "_test.go") {
+				continue
+			}
+			b, _ := os.ReadFile(f)
+			text := string(b)
+			if strings.Contains(text, "os.Executable") && strings.Contains(text, "exec.Command") {
+				t.Errorf("%s may run another aibox binary", f)
+			}
+		}
+	}
+}

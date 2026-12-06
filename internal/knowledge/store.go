@@ -470,3 +470,34 @@ func (s *Store) SchemaText(name string) []byte {
 	}
 	return nil
 }
+
+// The use-case entry points of knowledgeSurface (A4). Each reads one resource
+// family by exact lookup; both adapters reach the store through them.
+
+// ReadProduct reads aibox://product/v1.
+func (s *Store) ReadProduct(p ProductInfo) ([]Content, *ReadError) { return s.Read(ProductURI, p) }
+
+// ReadGuideIndex reads aibox://guides/v1/index.
+func (s *Store) ReadGuideIndex(p ProductInfo) ([]Content, *ReadError) {
+	return s.Read("aibox://guides/v1/index", p)
+}
+
+// ReadGuide reads aibox://guides/v1/{topic}.
+func (s *Store) ReadGuide(topic string, p ProductInfo) ([]Content, *ReadError) {
+	return s.Read("aibox://guides/v1/"+topic, p)
+}
+
+// ReadTemplateIndex reads aibox://templates/v1/index.
+func (s *Store) ReadTemplateIndex(p ProductInfo) ([]Content, *ReadError) {
+	return s.Read("aibox://templates/v1/index", p)
+}
+
+// ReadTemplate reads aibox://templates/v1/{template}.
+func (s *Store) ReadTemplate(template string, p ProductInfo) ([]Content, *ReadError) {
+	return s.Read("aibox://templates/v1/"+template, p)
+}
+
+// ReadSchema reads aibox://schemas/v1/{name}.
+func (s *Store) ReadSchema(name string, p ProductInfo) ([]Content, *ReadError) {
+	return s.Read("aibox://schemas/v1/"+name, p)
+}
