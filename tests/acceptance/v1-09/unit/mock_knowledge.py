@@ -173,7 +173,7 @@ def storegen(argv):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["mcp"]:
         serve()
-    elif sys.argv[1:3] == ["run", "./internal/knowledge/cmd/storegen"]:
-        sys.exit(storegen(sys.argv[3:]))
+    elif sys.argv[1:5] == ["run", "-tags", "aibox_testseams", "./internal/knowledge/cmd/storegen"]:
+        sys.exit(storegen(sys.argv[5:]))
     else:
         sys.exit(2)

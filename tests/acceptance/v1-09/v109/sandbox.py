@@ -11,7 +11,8 @@ import stat
 from pathlib import Path
 
 from . import contract as C
-from .rpc import Session
+from .rpc import Session, SeamUnavailable
+from . import seams
 
 import v108.sandbox as V8
 from v108 import contract as C8
@@ -33,6 +34,48 @@ class Sandbox109(V8.Sandbox):
 
     policy_kind = "valid"
     log_flags: list[str] = []
+    shipped_probe = False
+
+    def __init__(self, *a, aibox_seams: str | None = None, usage: dict | None = None, **kw):
+        self.aibox_seams = aibox_seams
+        self.usage = usage if usage is not None else {}
+        super().__init__(*a, **kw)
+
+    def binary_for(self, env: dict | None) -> str:
+        """`--aibox` for every step, `--aibox-seams` for exactly the steps that set an AIBOX_TEST_* name.
+        Records which binary ran the step; a seam step without the option fails with the seam's name."""
+        names = seams.needs_seam_binary(env)
+        if names and self.shipped_probe:
+            # the shipped-binary non-effect check (J-OI-23): the seam names are given to --aibox ON PURPOSE
+            self.usage.setdefault("aibox-shipped-seam-probe", {})
+            for n in names:
+                self.usage["aibox-shipped-seam-probe"][n] = self.usage["aibox-shipped-seam-probe"].get(n, 0) + 1
+            return self.aibox
+        if not names:
+            self.usage["aibox"] = self.usage.get("aibox", 0) + 1
+            return self.aibox
+        if not self.aibox_seams:
+            raise SeamUnavailable(f"seam {', '.join(names)} needs --aibox-seams (a binary built with -tags {seams.BUILD_TAG})")
+        seen = self.usage.setdefault("aibox-seams", {})
+        for n in names:
+            seen[n] = seen.get(n, 0) + 1
+        return self.aibox_seams
+
+    def run(self, argv, *, env=None, cwd=None, **kw):
+        e = env if env is not None else self.env()
+        saved, self.aibox = self.aibox, self.binary_for(e)
+        try:
+            return super().run(argv, env=e, cwd=cwd, **kw)
+        finally:
+            self.aibox = saved
+
+    def spawn(self, argv, *, env=None, cwd=None):
+        e = env if env is not None else self.env()
+        saved, self.aibox = self.aibox, self.binary_for(e)
+        try:
+            return super().spawn(argv, env=e, cwd=cwd)
+        finally:
+            self.aibox = saved
 
     # -- fakes -----------------------------------------------------------------
     def _launchers(self) -> None:
@@ -139,8 +182,9 @@ class Sandbox109(V8.Sandbox):
         """Start `aibox mcp serve` (stdin and stdout are the protocol); not initialized."""
         if requester is None and context == "operator":
             requester = "agent-1"
-        argv = [self.aibox] + self.serve_argv(context, policy=policy, requester=requester, extra=extra)
-        return Session(argv, env if env is not None else self.env(), cwd or self.root)
+        e = env if env is not None else self.env()
+        argv = [self.binary_for(e)] + self.serve_argv(context, policy=policy, requester=requester, extra=extra)
+        return Session(argv, e, cwd or self.root)
 
     def reset_state(self) -> None:
         """Back to the start state of the scenario: fake engine state and logs, the operation-record and

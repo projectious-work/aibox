@@ -54,6 +54,10 @@ go mod verify
 
 # -trimpath, no VCS stamp: the binary digest does not depend on the checkout path.
 CGO_ENABLED=0 go build -trimpath -o "$evidence_dir/aibox" ./cmd/aibox
+# The test seams exist only under the build tag aibox_testseams: the acceptance suite gets that binary as
+# --aibox-seams for exactly the steps that need a seam, and the shipped binary above as --aibox for all others.
+CGO_ENABLED=0 go build -trimpath -tags aibox_testseams -o "$evidence_dir/aibox-testseams" ./cmd/aibox
+printf 'acceptance: tests/acceptance/v1-09/run.sh --aibox %s --aibox-seams %s --evidence <dir>\n' "$evidence_dir/aibox" "$evidence_dir/aibox-testseams"
 GOOS=darwin GOARCH=arm64 go build -trimpath -o "$evidence_dir/aibox-darwin-arm64" ./cmd/aibox
 
 # Black-box smoke without an engine and without a project (OI-002, OI-050, OI-170, OI-172, OI-212):
@@ -144,6 +148,8 @@ function acceptance() {
   const run = JSON.parse(raw);
   const binary = digest('aibox').replace(/^sha256:/, '');
   if (run.aiboxSha256 !== binary) throw new Error(`acceptance run used aibox ${run.aiboxSha256}, the gate built ${binary}`);
+  const seamsBinary = digest('aibox-testseams').replace(/^sha256:/, '');
+  if (run.aiboxSeamsSha256 !== seamsBinary) throw new Error(`acceptance run used aibox-seams ${run.aiboxSeamsSha256}, the gate built ${seamsBinary}`);
   if (run.commit !== sourceCommit) throw new Error(`acceptance run is of commit ${run.commit}, the gate of ${sourceCommit}`);
   if (run.spec !== 'operator-interface@v1') throw new Error(`acceptance run is of ${run.spec}`);
   const counts = run.counts || {};
@@ -151,13 +157,14 @@ function acceptance() {
     throw new Error('acceptance run did not pass: ' + JSON.stringify({counts, infrastructureError: run.infrastructureError}));
   }
   return {...base, status: 'passed', recorded: true, spec: run.spec, startedAt: run.started, finishedAt: run.finished,
-    counts, summaryDigest: 'sha256:' + createHash('sha256').update(raw).digest('hex')};
+    aiboxSha256: run.aiboxSha256, aiboxSeamsSha256: run.aiboxSeamsSha256, counts, summaryDigest: 'sha256:' + createHash('sha256').update(raw).digest('hex')};
 }
 const evidence = {
   phase: 'V1-09', verification: 'offline', spec: 'operator-interface@v1', contractCommit, sourceCommit, startedAt, finishedAt,
   actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   go: {nativeTarget: `${process.platform}/${process.arch}`, binary: 'aibox', static: true, binaryDigest: digest('aibox'),
+    testSeamsBinary: 'aibox-testseams', testSeamsBuildTag: 'aibox_testseams', testSeamsBinaryDigest: digest('aibox-testseams'),
     darwinArm64Binary: 'aibox-darwin-arm64', darwinArm64Digest: digest('aibox-darwin-arm64')},
   smoke: {command: 'aibox mcp serve (no --context): initialize 2025-11-25, resources/read aibox://product/v1', exit: smoke.exit,
     result: 'smoke-mcp-knowledge.json', resultDigest: digest('smoke-mcp-knowledge.json'),

@@ -19,7 +19,7 @@ SUITE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SUITE))
 
 import v109  # noqa: E402,F401
-from v109 import contract as C, knowledge_ref as K, journeys_knowledge as J  # noqa: E402
+from v109 import contract as C, knowledge_ref as K, journeys_knowledge as J, seams  # noqa: E402
 from v109.framework import REGISTRY, run_journey  # noqa: E402
 
 MOCK = str(Path(__file__).resolve().parent / "mock_knowledge.py")
@@ -89,7 +89,7 @@ class Journeys(unittest.TestCase):
         try:
             work = tmp / "w"
             work.mkdir()
-            return run_journey(REGISTRY[jid], aibox, str(work), False, {})
+            return run_journey(REGISTRY[jid], aibox, str(work), False, {"aiboxSeams": aibox})
         finally:
             for k, v in old.items():
                 if v is None:
@@ -135,9 +135,72 @@ class Journeys(unittest.TestCase):
         p = tmp / "aibox"
         p.write_text("#!/bin/sh\necho 'aibox: invalid_input: usage_error: x' >&2\nexit 2\n")
         p.chmod(0o755)
-        rec = run_journey(REGISTRY["J-OI-05"], str(p), str(tmp), False, {})
+        rec = run_journey(REGISTRY["J-OI-05"], str(p), str(tmp), False, {"aiboxSeams": str(p)})
         self.assertEqual(rec["outcome"], "failed")
         self.assertIn("blocked", rec["reason"])
+
+
+class SeamBinary(unittest.TestCase):
+    """--aibox-seams: a seam step uses that binary only; without the option it fails with the seam's name."""
+
+    def run_j(self, jid, seams_path):
+        tmp = Path(tempfile.mkdtemp(prefix="v109-sb-"))
+        aibox, bindir = make_bin(tmp, "")
+        old = os.environ["PATH"]
+        os.environ["PATH"] = bindir + ":" + old
+        try:
+            (tmp / "w").mkdir()
+            return run_journey(REGISTRY[jid], aibox, str(tmp / "w"), False, {"aiboxSeams": seams_path(aibox)})
+        finally:
+            os.environ["PATH"] = old
+
+    def test_missing_option_fails_with_the_seam_name(self):
+        rec = self.run_j("J-OI-05", lambda a: None)
+        self.assertEqual(rec["outcome"], "failed")
+        text = json.dumps(rec["failures"])
+        self.assertIn("AIBOX_TEST_KNOWLEDGE_STORE", text)
+        self.assertIn("--aibox-seams", text)
+
+    def test_evidence_records_the_binary_of_each_step(self):
+        rec = self.run_j("J-OI-05", lambda a: a)
+        use = rec["notes"]["binaryUse"]
+        self.assertIn("AIBOX_TEST_KNOWLEDGE_STORE", use["aibox-seams"])
+        self.assertTrue(all(isinstance(v, int) for v in use["aibox-seams"].values()))
+
+    def test_seams_binary_is_not_used_for_a_step_without_a_seam(self):
+        rec = self.run_j("J-OI-05", lambda a: "/nonexistent/aibox-seams")
+        use = rec["notes"]["binaryUse"]
+        self.assertNotIn("aibox", use.get("aibox-seams", {}))      # only AIBOX_TEST_* names are keys there
+        self.assertTrue(set(use.get("aibox-seams", {})) <= set(seams.ALL_ENV_NAMES))
+
+    def test_shipped_binary_probe_bites_when_a_seam_has_an_effect(self):
+        """The mock honours AIBOX_TEST_KNOWLEDGE_STORE like a seam binary would: J-OI-23's probe must fail for it."""
+        from v109 import journeys_surface as S
+        from v109.framework import Ctx
+        tmp = Path(tempfile.mkdtemp(prefix="v109-probe-"))
+        aibox, bindir = make_bin(tmp, "")
+        old = os.environ["PATH"]
+        os.environ["PATH"] = bindir + ":" + old
+        try:
+            (tmp / "w").mkdir()
+            ctx = Ctx("J-OI-23", aibox, str(tmp / "w"), False, {})
+            try:
+                S.shipped_binary_ignores_seams(ctx)
+            finally:
+                ctx.cleanup()
+        finally:
+            os.environ["PATH"] = old
+        failed = [c["label"] for c in ctx.checks if not c["ok"]]
+        self.assertTrue(any("AIBOX_TEST_KNOWLEDGE_STORE" in l for l in failed), (failed, [c for c in ctx.checks if not c["ok"]]))
+        self.assertIn("shippedSeamProbe", ctx.notes)
+        self.assertEqual(sorted(ctx.notes["shippedSeamProbe"]["names"]), sorted(seams.ALL_ENV_NAMES))
+
+    def test_needs_seam_binary_names_only_seam_variables(self):
+        self.assertEqual(seams.needs_seam_binary({"AIBOX_TEST_SOCKET_LOG": "x", "AIBOX_HOME": "y", "PATH": "z"}), ["AIBOX_TEST_SOCKET_LOG"])
+        self.assertEqual(seams.needs_seam_binary(None), [])
+
+    def test_generator_runs_with_the_build_tag(self):
+        self.assertIn("aibox_testseams", seams.GENERATOR_ARGV)
 
 
 class NoVacuousChecks(unittest.TestCase):

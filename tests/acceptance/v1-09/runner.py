@@ -9,7 +9,7 @@ scripts/verify-v1-09-host.py (tests/acceptance/v1-09/run-host.sh).
 
 Usage:
   tests/acceptance/v1-09/run.sh --aibox PATH --evidence DIR [--journey ID ...]
-                                [--work-dir DIR] [--keep] [--list]
+                                [--aibox-seams PATH] [--work-dir DIR] [--keep] [--list]
 
 Exit status: 0 every offline journey passed and none was left out; 1 a journey failed or was
 not run (filtered out with --journey, or inputs missing: the journey fails with the reason);
@@ -56,6 +56,8 @@ def parse_args(argv):
     ap = argparse.ArgumentParser(prog="run.sh", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--aibox")
+    ap.add_argument("--aibox-seams", dest="aibox_seams",
+                    help="the binary built with -tags aibox_testseams; used for exactly the steps that need a test seam")
     ap.add_argument("--evidence")
     ap.add_argument("--journey", action="append", default=[])
     ap.add_argument("--work-dir")
@@ -98,6 +100,7 @@ def preflight(aibox: str) -> None:
 def write_summary(ev: Path, summary: dict) -> None:
     dump(ev / "summary.json", summary)
     lines = [f"V1-09 offline acceptance ({SPEC_ID})", f"aibox: {summary.get('aibox')} sha256 {summary.get('aiboxSha256')}",
+             f"aibox-seams: {summary.get('aiboxSeams')} sha256 {summary.get('aiboxSeamsSha256')}",
              f"commit: {summary.get('commit')}", f"started {summary.get('started')}, finished {summary.get('finished')}", ""]
     if summary.get("infrastructureError"):
         lines += [f"INFRASTRUCTURE ERROR: {summary['infrastructureError']}", ""]
@@ -132,13 +135,18 @@ def main(argv) -> int:
     try:
         preflight(a.aibox)
         summary["aiboxSha256"] = sha256(a.aibox)
+        if a.aibox_seams:
+            if not os.path.isfile(a.aibox_seams) or not os.access(a.aibox_seams, os.X_OK):
+                raise InfrastructureError(f"--aibox-seams {a.aibox_seams} is not an executable file")
+            summary["aiboxSeams"] = a.aibox_seams
+            summary["aiboxSeamsSha256"] = sha256(a.aibox_seams)
         selected = a.journey or OFFLINE
         unknown = [j for j in selected if j not in OFFLINE]
         if unknown:
             raise InfrastructureError(f"not an offline journey: {unknown}")
         work = a.work_dir or tempfile.mkdtemp(prefix="aibox-v109-")
         os.makedirs(work, mode=0o700, exist_ok=True)
-        shared: dict = {}
+        shared: dict = {"aiboxSeams": a.aibox_seams}
         for jid in OFFLINE:
             if jid not in selected:
                 summary["journeys"].append({"journey": jid, "outcome": "not run", "covers": [], "reason": "filtered out"})

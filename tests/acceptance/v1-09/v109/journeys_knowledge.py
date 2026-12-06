@@ -76,11 +76,13 @@ def need_go(ctx: Ctx) -> None:
         ctx.blocked("the generator runs through `go run` (seams.GENERATOR_ARGV) and `go` is not on PATH: run in the gate image")
 
 
-def run_generator(mode: str, source: Path, root: Path, out: Path, version: str = seams.FIXTURE_PRODUCT_VERSION):
+def run_generator(mode: str, source: Path, root: Path, out: Path, version: str = seams.FIXTURE_PRODUCT_VERSION, ctx=None):
     argv = seams.generator_command(mode, str(source), str(root), str(out))
     argv = [a if a != seams.FIXTURE_PRODUCT_VERSION else version for a in argv]
     env = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "GOCACHE", "GOMODCACHE", "GOFLAGS", "GOTOOLCHAIN")}
     env["LANG"] = "C.UTF-8"
+    if ctx is not None:
+        ctx.notes.setdefault("binaryUse", {}).setdefault("storegen", {"command": " ".join(seams.GENERATOR_ARGV), "runs": 0})["runs"] += 1
     cp = subprocess.run(argv, cwd=C.REPO, env=env, capture_output=True, text=True, timeout=600)
     reasons = [l[len(seams.GENERATOR_FAILURE_PREFIX):].strip() for l in (cp.stdout + cp.stderr).splitlines()
                if l.startswith(seams.GENERATOR_FAILURE_PREFIX)]
@@ -112,7 +114,7 @@ def j04(ctx: Ctx):
     outs = []
     for n in (1, 2):
         out = tmp / f"out{n}"
-        cp, reasons = run_generator("generate", base / "source.json", base, out)
+        cp, reasons = run_generator("generate", base / "source.json", base, out, ctx=ctx)
         ctx.check(cp.returncode == 0 and not reasons, f"generator run {n} succeeds", (cp.returncode, cp.stderr[-300:]))
         outs.append(tree(out))
     ctx.check(bool(outs[0]) and outs[0] == outs[1], "two runs on one input are byte-identical (OI-056)",
@@ -141,16 +143,16 @@ def j04(ctx: Ctx):
         ctx.eq(ref_reason, want, f"{case}: the mutation causes the reason {want} (suite self-check)")
         out = tmp / (case + "-out")
         if m["mode"] == "verify":
-            cp, reasons = run_generator("verify", d / "source.json", d, d / "committed", m["version"])
+            cp, reasons = run_generator("verify", d / "source.json", d, d / "committed", m["version"], ctx=ctx)
         else:
-            cp, reasons = run_generator("generate", d / "source.json", d, out, m["version"])
+            cp, reasons = run_generator("generate", d / "source.json", d, out, m["version"], ctx=ctx)
         ctx.check(cp.returncode != 0, f"{case}: the generation or verification fails", cp.returncode)
         ctx.eq(reasons, [want], f"{case}: exactly the reason {want} is reported (OI-055, store.driftOrder)")
         if m["mode"] == "generate":
             ctx.eq(sorted(tree(out)), [], f"{case}: no output is written (a guide, template or index that breaks a rule is never embedded)")
     # a source set that is sound leaves every digest equal to its recomputation by the stated rule
     d = K.copy_store(tmp / "sound", with_committed=True)
-    cp, reasons = run_generator("verify", d / "source.json", d, d / "committed")
+    cp, reasons = run_generator("verify", d / "source.json", d, d / "committed", ctx=ctx)
     ctx.check(cp.returncode == 0 and not reasons, "verification of the committed golden set passes", (cp.returncode, reasons))
 
 
@@ -435,7 +437,7 @@ def j07(ctx: Ctx):
     # verification that the committed generated files are current (the generator runs in the gate image)
     if src.is_file() and committed.is_dir():
         need_go(ctx)
-        cp, reasons = run_generator("verify", src, C.REPO, committed, version=gdoc.get("product", {}).get("version", seams.FIXTURE_PRODUCT_VERSION))
+        cp, reasons = run_generator("verify", src, C.REPO, committed, version=gdoc.get("product", {}).get("version", seams.FIXTURE_PRODUCT_VERSION), ctx=ctx)
         ctx.check(cp.returncode == 0 and not reasons, "the committed generated files are current (verification passes)", (cp.returncode, reasons, cp.stderr[-300:]))
     # the generated tables of resources.md equal the indexes (OI-302)
     page = C.REPO / "docs-site/content/docs/interfaces/resources.md"
@@ -521,6 +523,6 @@ def j27(ctx: Ctx):
         mutate(d / "schemas" / "sample.json")
         ref = K.first_reason(d, json.loads((d / "source.json").read_text()), seams.FIXTURE_PRODUCT_VERSION)
         ctx.eq(ref, want, f"{case}: the mutation causes {want} (suite self-check)")
-        cp, reasons = run_generator("generate", d / "source.json", d, tmp / (case + "-out"))
+        cp, reasons = run_generator("generate", d / "source.json", d, tmp / (case + "-out"), ctx=ctx)
         ctx.check(cp.returncode != 0 and reasons == [want], f"{case}: the generator fails with exactly {want} (OI-068)", (cp.returncode, reasons))
         ctx.eq(sorted(tree(tmp / (case + "-out"))), [], f"{case}: no output is written")

@@ -378,6 +378,22 @@ class RunnerTests(unittest.TestCase):
             self.assertIn("infrastructureError", s)
             self.assertTrue((Path(d) / "summary.txt").read_text().startswith("V1-09 offline acceptance"))
 
+    def test_seams_binary_is_checked_and_recorded(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_runner("--aibox", sys.executable, "--aibox-seams", "/nonexistent/seams", "--evidence", d, "--journey", "J-OI-26")
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            s = json.loads((Path(d) / "summary.json").read_text())
+            self.assertIn("--aibox-seams", s["infrastructureError"])
+        with tempfile.TemporaryDirectory() as d:
+            stub = Path(d) / "aibox"
+            stub.write_text(f"#!{sys.executable} -I\nimport sys\nsys.exit(2)\n")
+            stub.chmod(0o755)
+            r = self.run_runner("--aibox", str(stub), "--aibox-seams", str(stub), "--evidence", str(Path(d) / "ev"), "--journey", "J-OI-26")
+            s = json.loads((Path(d) / "ev" / "summary.json").read_text())
+            self.assertEqual(s["aiboxSeams"], str(stub))
+            self.assertEqual(s["aiboxSeamsSha256"], s["aiboxSha256"])
+            self.assertIn("aibox-seams:", (Path(d) / "ev" / "summary.txt").read_text())
+
     def test_a_host_journey_is_not_an_offline_selection(self):
         with tempfile.TemporaryDirectory() as d:
             r = self.run_runner("--aibox", sys.executable, "--evidence", d, "--journey", "J-OI-30")

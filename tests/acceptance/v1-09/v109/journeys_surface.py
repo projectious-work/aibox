@@ -352,13 +352,68 @@ def state_blobs(sb: Sandbox109) -> dict:
     return blobs
 
 
+def _norm_err(line: str | None, name: str) -> str | None:
+    return None if line is None else (line.replace(name, "<NAME>") if name else line)[:200]
+
+
+def _probe_outcome(ctx: Ctx, sb: Sandbox109, env: dict, name: str) -> dict:
+    """What the shipped binary does with one environment: serve answers per context and the empty-stdin exit."""
+    out: dict = {}
+    for context in ("knowledge", "local"):
+        got: dict = {}
+        try:
+            s = ctx.track(sb.session(context, env=env))
+            s.initialize()
+            for key, call in (("tools", s.list_tools), ("resources", s.list_resources)):
+                try:
+                    r = call()
+                    items = r if isinstance(r, list) else r.get(key, [])
+                    got[key] = sorted(i.get("name", i.get("uri", "")) for i in items)
+                except RPCError as exc:
+                    got[key] = {"error": _norm_err(str(exc), name)}
+            got["exit"] = s.close(15)
+        except RPCError as exc:
+            got["error"] = _norm_err(str(exc), name)
+        out[context] = got
+    r = sb.run(sb.serve_argv("knowledge"), env=env, stdin=b"", timeout=20)
+    out["empty-stdin"] = {"exit": r.exit, "stdout": r.out[:200], "stderr": _norm_err((L.stderr_lines(r.err) or [None])[-1], name)}
+    return out
+
+
+def shipped_binary_ignores_seams(ctx: Ctx) -> None:
+    """The shipped --aibox binary has no test seam: each AIBOX_TEST_* name is ignored or refused like any unknown
+    setting, and none changes its behaviour (R-SEAM). Compared with a run without the name and a run with an unknown
+    AIBOX_* control name; no recorder writes its log."""
+    sb = sandbox(ctx, "shipped-seams", scenario="oi:logs-runtime", policy="logs")
+    sb.shipped_probe = True
+    work = os.path.join(sb.base, "seam-probe")
+    os.makedirs(work, exist_ok=True)
+    values = {"AIBOX_TEST_KNOWLEDGE_STORE": seams.FIXTURE_STORE_DIR, "AIBOX_TEST_PRODUCT_VERSION": "9.9.9-seam",
+              "AIBOX_TEST_REGISTRY_COLLISION": "tool", "AIBOX_TEST_FILE_ACCESS_LOG": os.path.join(work, "access.log"),
+              "AIBOX_TEST_SOCKET_LOG": os.path.join(work, "socket.log")}
+    ctx.check(sorted(values) == sorted(seams.ALL_ENV_NAMES), "the probe covers every AIBOX_TEST_* seam name of seams.py")
+    base = _probe_outcome(ctx, sb, sb.env(), "")
+    control_name = "AIBOX_V109_UNKNOWN_CONTROL"
+    control = _probe_outcome(ctx, sb, sb.env(**{control_name: "x"}), control_name)
+    control = json.loads(json.dumps(control).replace(control_name, "<NAME>"))
+    ctx.check("error" not in json.dumps(base["knowledge"]), "baseline: the shipped binary serves the knowledge context normally", base)
+    ctx.notes["shippedSeamProbe"] = {"names": sorted(values), "baseline": base, "control": control, "results": {}}
+    for name, value in values.items():
+        got = _probe_outcome(ctx, sb, sb.env(**{name: value}), name)
+        same = "baseline" if got == base else "unknown-setting control" if got == control else None
+        ctx.notes["shippedSeamProbe"]["results"][name] = {"matches": same, "outcome": got}
+        ctx.check(same is not None, f"{name} on the shipped binary is ignored or refused like an unknown setting and changes nothing", got)
+    for log in ("access.log", "socket.log"):
+        ctx.check(not os.path.exists(os.path.join(work, log)), f"the shipped binary wrote no {log} (no recorder)")
+
+
 @journey("J-OI-23")
 def j23(ctx: Ctx):
     canary = C.CANARY
     sb = sandbox(ctx, "red", scenario="oi:logs-runtime", policy="logs")
     open(os.path.join(sb.root, "NOTES.md"), "w").write(f"token {canary}\n")
     sb.log_flags = ["--log-file", "server.log", "--log-level", "debug"]        # the server's own log: it must hold no canary
-    env = sb.env(AIBOX_TEST_TOKEN=canary)
+    env = sb.env(OI_V109_TEST_TOKEN=canary)
     blobs: dict = {}
     info = {"name": canary + "x" * 200, "version": canary + "9" * 100}
     d = None
@@ -409,7 +464,7 @@ def j23(ctx: Ctx):
     # a read_logs window returns the canary of the fixture log (a log line) redacted; the pristine fixture files are inputs, not outputs
     sbf = sandbox(ctx, "redlog")
     sbf.install_aibox_log()
-    s = start(ctx, sbf, "local", env=sbf.env(AIBOX_TEST_TOKEN=canary))
+    s = start(ctx, sbf, "local", env=sbf.env(OI_V109_TEST_TOKEN=canary))
     if s:
         e = tool_envelope(s.call_tool("read_logs", {"requestId": "w1", "projectRoot": sbf.root, "source": "aibox", "tailLines": 100}))[0]
         ctx.check(e and "[redacted]" in json.dumps(e) and canary not in json.dumps(e), "read_logs returns the fixture canary as [redacted]", (e or {}).get("outcome"))
@@ -540,3 +595,4 @@ def j26(ctx: Ctx):
     ctx.check(not sb.mutating(), "MCP: no mutating child call")
     # no background job survives
     ctx.check(not stray_processes(sb.base), "no process of the runs survives (no background job, OI-149)", stray_processes(sb.base))
+    shipped_binary_ignores_seams(ctx)

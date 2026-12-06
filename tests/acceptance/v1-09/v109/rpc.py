@@ -25,6 +25,10 @@ class RPCError(Exception):
     pass
 
 
+class SeamUnavailable(RPCError):
+    """A step needs a test seam and no --aibox-seams binary was given."""
+
+
 def is_reply(m) -> bool:
     return isinstance(m, dict) and "id" in m and "method" not in m and ("result" in m or "error" in m)
 

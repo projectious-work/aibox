@@ -4,7 +4,7 @@ The frozen specification names several seams without defining them ("the fixture
 "an environment that makes two names collide (test seam)", "a file-access recorder", "a socket recorder",
 "the generator"). A black-box suite cannot invent the product's side of them, so the suite PROPOSES the
 contract below. The implementation track either provides exactly this or changes this file (and
-READINGS.md, R-SEAM) in the same commit. A journey that needs a seam the binary does not provide fails
+READINGS.md, R-SEAM) in the same commit. The product provides them only under the Go build tag `aibox_testseams`. A journey that needs a seam the binary does not provide fails
 with the seam's name; it is never skipped and never weakened.
 
 Environment variables are passed only to the process under test, never to a CLI call of another journey.
@@ -63,7 +63,7 @@ def env_of(*seams: Seam) -> dict:
 
 # The generator and its verification run through `go run` so that the gate image needs no extra binary.
 # {SOURCE} is a store source file, {OUT} an output directory, {ROOT} the directory the source paths are relative to.
-GENERATOR_ARGV = ["go", "run", "./internal/knowledge/cmd/storegen"]
+GENERATOR_ARGV = ["go", "run", "-tags", "aibox_testseams", "./internal/knowledge/cmd/storegen"]
 GENERATOR_FLAGS = {"generate": ["--source", "{SOURCE}", "--root", "{ROOT}", "--out", "{OUT}", "--product-version", FIXTURE_PRODUCT_VERSION],
                    "verify": ["--source", "{SOURCE}", "--root", "{ROOT}", "--check", "{OUT}", "--product-version", FIXTURE_PRODUCT_VERSION]}
 GENERATOR_FAILURE_PREFIX = "storegen: failed: "     # followed by the drift reason, e.g. `storegen: failed: sourceDigest`
@@ -83,3 +83,14 @@ def generator_command(mode: str, source: str, root: str, out: str) -> list[str]:
 REAL_SOURCE = "internal/knowledge/store.source.json"
 REAL_COMMITTED = "internal/knowledge/generated"
 # File-access recorder format: one line per open, `<flags>\t<absolute path>`.
+
+
+# The seams exist only in a binary built with `-tags aibox_testseams` (--aibox-seams). The shipped binary (--aibox) has none.
+BUILD_TAG = "aibox_testseams"
+ALL_ENV_NAMES = ["AIBOX_TEST_KNOWLEDGE_STORE", "AIBOX_TEST_PRODUCT_VERSION", "AIBOX_TEST_REGISTRY_COLLISION",
+                 "AIBOX_TEST_FILE_ACCESS_LOG", "AIBOX_TEST_SOCKET_LOG"]
+
+
+def needs_seam_binary(env: dict | None) -> list[str]:
+    """The AIBOX_TEST_* names in an environment: a step that sets one runs on the seam binary."""
+    return sorted(k for k in (env or {}) if k in ALL_ENV_NAMES)

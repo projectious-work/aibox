@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import contract as C
 from .proc import InfrastructureError
+from .rpc import SeamUnavailable
 
 REGISTRY: dict[str, "JourneyDef"] = {}
 MAX_DETAIL = 700
@@ -64,7 +65,8 @@ class Ctx:
     # -- resources -----------------------------------------------------------
     def sandbox(self, name: str = "j", **kw):
         from .sandbox import Sandbox109
-        sb = Sandbox109(self.aibox, self.work, f"{self.jid.lower()}-{name}", keep=self.keep, **kw)
+        sb = Sandbox109(self.aibox, self.work, f"{self.jid.lower()}-{name}", keep=self.keep,
+                        aibox_seams=self.shared.get("aiboxSeams"), usage=self.notes.setdefault("binaryUse", {}), **kw)
         self.sandboxes.append(sb)
         return sb
 
@@ -118,6 +120,9 @@ def run_journey(jd: JourneyDef, aibox: str, work: str, keep: bool, shared: dict)
         reason = f"blocked: {cut(str(exc), 300)}"
     except InfrastructureError:
         raise
+    except SeamUnavailable as exc:
+        ctx.check(False, "the test seam this journey needs is available (--aibox-seams)", str(exc))
+        reason = "seam binary missing"
     except Exception:  # noqa: BLE001 - a crash of the journey is a failure of it, with the trace
         ctx.check(False, "the journey ran to its end", traceback.format_exc()[-1500:])
         reason = "journey code raised"
