@@ -828,6 +828,245 @@ fn harness_only_no_container_init_then_apply_has_no_processkit_surface() {
     );
 }
 
+/// Harness files aibox registers hooks, MCP servers or permissions in.
+const HARNESS_REGISTRATION_FILES: &[&str] = &[
+    ".claude/settings.json",
+    ".claude/settings.local.json",
+    ".codex/hooks.json",
+    ".codex/config.toml",
+    ".cursor/hooks.json",
+    ".cursor/mcp.json",
+    ".cursor/settings.json",
+    ".gemini/settings.json",
+    ".mcp.json",
+];
+
+fn assert_harness_files_have_no_processkit_registrations(dir: &Path) {
+    for rel in HARNESS_REGISTRATION_FILES {
+        let Ok(body) = fs::read_to_string(dir.join(rel)) else {
+            continue;
+        };
+        for needle in [
+            "context/skills/processkit/",
+            "_processkit",
+            "processkit-",
+            "mcp__processkit",
+        ] {
+            assert!(
+                !body.contains(needle),
+                "{rel} must not contain {needle:?} in harness-only mode:\n{body}"
+            );
+        }
+    }
+}
+
+/// Primary regression for the harness-only processkit leak: a project
+/// started from scratch without processkit, for every harness v0 registers
+/// hooks for, goes through init and apply without any processkit hook, MCP
+/// server, permission or managed key in its harness files.
+#[test]
+fn harness_only_fresh_project_registers_no_processkit_in_any_hook_harness() {
+    let tmp = tempfile::TempDir::new().expect("create tempdir");
+    let dir = tmp.path();
+
+    let init_out = run_in(
+        dir,
+        &[
+            "init",
+            "fixture",
+            "--context-mode",
+            "harness-only",
+            "--harness",
+            "claude",
+            "--harness",
+            "codex",
+            "--harness",
+            "cursor",
+            "--harness",
+            "gemini",
+        ],
+    );
+    assert!(
+        init_out.status.success(),
+        "init failed.\n{}",
+        fmt_output("init", &init_out)
+    );
+    assert_harness_files_have_no_processkit_registrations(dir);
+
+    let apply_out = run_in(dir, &["apply"]);
+    assert!(
+        apply_out.status.success(),
+        "apply failed.\n{}",
+        fmt_output("apply", &apply_out)
+    );
+    assert_harness_files_have_no_processkit_registrations(dir);
+    assert_tree_has_no_processkit_refs(dir, dir);
+
+    // Attention hooks are not processkit material and stay registered.
+    for rel in [
+        ".claude/settings.json",
+        ".codex/hooks.json",
+        ".cursor/hooks.json",
+        ".gemini/settings.json",
+    ] {
+        let body = fs::read_to_string(dir.join(rel)).expect("hook file written");
+        assert!(body.contains("aibox-agent-signal"), "{rel}:\n{body}");
+    }
+    assert!(
+        !combined_output(&apply_out).contains("Removed processkit registrations"),
+        "a fresh harness-only project has nothing to repair"
+    );
+}
+
+/// Migration: a project whose harness files carry processkit registrations
+/// from processkit mode is repaired by `aibox apply` once it is
+/// harness-only. User entries survive, a backup precedes the first change,
+/// and a second apply changes nothing.
+#[test]
+fn harness_only_apply_repairs_processkit_registrations_and_keeps_user_entries() {
+    let tmp = tempfile::TempDir::new().expect("create tempdir");
+    let dir = tmp.path();
+
+    // processkit mode (the init default) without fetching content.
+    let init_out = run_in(
+        dir,
+        &[
+            "init",
+            "fixture",
+            "--processkit-version",
+            "unset",
+            "--harness",
+            "claude",
+            "--harness",
+            "codex",
+            "--harness",
+            "cursor",
+        ],
+    );
+    assert!(
+        init_out.status.success(),
+        "init failed.\n{}",
+        fmt_output("init", &init_out)
+    );
+    let apply_out = run_in(dir, &["apply"]);
+    assert!(
+        apply_out.status.success(),
+        "processkit-mode apply failed.\n{}",
+        fmt_output("apply", &apply_out)
+    );
+    let claude_before = fs::read_to_string(dir.join(".claude/settings.json")).unwrap();
+    assert!(
+        claude_before.contains("context/skills/processkit/"),
+        "processkit mode registers processkit hooks:\n{claude_before}"
+    );
+
+    // MCP and preauth entries as a processkit install leaves them, plus
+    // user-authored entries that must survive.
+    let gateway = serde_json::json!({
+        "command": "uv",
+        "args": ["run", "--script", "context/skills/processkit/processkit-gateway/mcp/server.py"]
+    });
+    let mut claude: Value = serde_json::from_str(&claude_before).unwrap();
+    claude["_processkit_managed_keys"] = serde_json::json!({
+        "allow": ["mcp__processkit-gateway__*"],
+        "enabled_servers": ["processkit-gateway"]
+    });
+    claude["enabledMcpjsonServers"] = serde_json::json!(["processkit-gateway"]);
+    claude["permissions"] =
+        serde_json::json!({"allow": ["mcp__processkit-gateway__*", "Bash(cargo test:*)"]});
+    claude["hooks"]["PostToolUse"] = serde_json::json!([
+        {"matcher": "Bash", "hooks": [{"type": "command", "command": "./user-hook.sh"}]}
+    ]);
+    fs::write(
+        dir.join(".claude/settings.json"),
+        serde_json::to_string_pretty(&claude).unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        dir.join(".mcp.json"),
+        serde_json::to_string_pretty(&serde_json::json!({"mcpServers": {
+            "processkit-gateway": gateway,
+            "user-server": {"command": "user-mcp"}
+        }}))
+        .unwrap(),
+    )
+    .unwrap();
+    let codex_config = dir.join(".codex/config.toml");
+    let mut codex_body = fs::read_to_string(&codex_config).unwrap_or_default();
+    codex_body.push_str(
+        "\n[mcp_servers.processkit-gateway]\ncommand = \"uv\"\n\n[mcp]\nallowed_tools = [\"mcp__processkit-gateway__*\", \"user-tool\"]\n_processkit_managed_allowed_tools = [\"mcp__processkit-gateway__*\"]\n",
+    );
+    fs::write(&codex_config, codex_body).unwrap();
+
+    replace_toml_text(dir, "[context]\n", "[context]\nmode = \"harness-only\"\n");
+    let body = fs::read_to_string(dir.join("aibox.toml")).unwrap();
+    if body.contains("mode = \"processkit\"\n") {
+        fs::write(
+            dir.join("aibox.toml"),
+            body.replace("mode = \"processkit\"\n", ""),
+        )
+        .unwrap();
+    }
+
+    let repair_out = run_in(dir, &["apply"]);
+    assert!(
+        repair_out.status.success(),
+        "harness-only apply failed.\n{}",
+        fmt_output("apply", &repair_out)
+    );
+    assert!(
+        combined_output(&repair_out).contains("Removed processkit registrations"),
+        "{}",
+        fmt_output("apply", &repair_out)
+    );
+    assert_harness_files_have_no_processkit_registrations(dir);
+
+    let claude_after: Value =
+        serde_json::from_str(&fs::read_to_string(dir.join(".claude/settings.json")).unwrap())
+            .unwrap();
+    assert_eq!(
+        claude_after["hooks"]["PostToolUse"][0]["hooks"][0]["command"],
+        "./user-hook.sh"
+    );
+    assert_eq!(
+        claude_after["permissions"]["allow"],
+        serde_json::json!(["Bash(cargo test:*)"])
+    );
+    let mcp_after = fs::read_to_string(dir.join(".mcp.json")).unwrap();
+    assert!(mcp_after.contains("user-server"), "{mcp_after}");
+    let codex_after = fs::read_to_string(&codex_config).unwrap();
+    assert!(codex_after.contains("user-tool"), "{codex_after}");
+
+    for rel in [
+        ".claude/settings.json",
+        ".codex/hooks.json",
+        ".cursor/hooks.json",
+        ".mcp.json",
+        ".codex/config.toml",
+    ] {
+        let backup = dir.join(format!("{rel}.bak"));
+        assert!(backup.is_file(), "expected backup {}", backup.display());
+        assert!(
+            fs::read_to_string(&backup).unwrap().contains("processkit"),
+            "{rel}.bak holds the pre-repair content"
+        );
+    }
+
+    let snapshot: Vec<String> = HARNESS_REGISTRATION_FILES
+        .iter()
+        .map(|rel| fs::read_to_string(dir.join(rel)).unwrap_or_default())
+        .collect();
+    let again = run_in(dir, &["apply"]);
+    assert!(again.status.success(), "{}", fmt_output("apply", &again));
+    assert!(!combined_output(&again).contains("Removed processkit registrations"));
+    let after: Vec<String> = HARNESS_REGISTRATION_FILES
+        .iter()
+        .map(|rel| fs::read_to_string(dir.join(rel)).unwrap_or_default())
+        .collect();
+    assert_eq!(snapshot, after, "second harness-only apply is a no-op");
+    assert!(!dir.join(".claude/settings.json.bak.1").exists());
+}
+
 fn assert_tree_has_no_processkit_refs(root: &Path, dir: &Path) {
     for entry in std::fs::read_dir(dir).expect("read generated dir") {
         let entry = entry.expect("read generated entry");

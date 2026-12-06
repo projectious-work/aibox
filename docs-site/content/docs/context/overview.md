@@ -74,7 +74,17 @@ my-project/
 Harness-only mode intentionally omits processkit content, processkit MCP
 gateway config, processkit hooks/preauth, processkit command adapters, and
 processkit Migration entities. Generated text surfaces contain no processkit
-references.
+references. The aibox attention hooks (`aibox-agent-signal`) are still
+registered for enabled harnesses.
+
+When a project switches from processkit to harness-only, `aibox apply`
+removes the processkit registrations aibox wrote earlier from the harness
+files: hook entries marked `_processkit_managed` or running a script under
+`context/skills/processkit/`, `processkit-*` MCP servers, `mcp__processkit*`
+permissions, and `_processkit*` sidecar keys. User-authored entries, and MCP
+servers declared in `[mcp.servers]`, are kept. Before the first change to a
+file, aibox copies it to `<file>.bak` (or `<file>.bak.N` when a backup
+already exists). The processkit content under `context/` is left in place.
 
 ### AGENTS.md, CLAUDE.md, and provider files
 

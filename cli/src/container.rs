@@ -3004,7 +3004,26 @@ pub fn cmd_init(config_path: &Option<String>, params: InitParams) -> Result<()> 
         params.addons,
         interactive,
     )?;
-    let context_mode = params.context_mode.unwrap_or_default();
+    // Interactive init offers the context mode; without this prompt a new
+    // project could only skip processkit through `--context-mode`, and
+    // processkit content, hooks and MCP servers were installed regardless.
+    let context_mode = match params.context_mode {
+        Some(mode) => mode,
+        None if interactive => {
+            let labels = [
+                "processkit — install processkit skills, MCP servers and hooks (default)",
+                "harness-only — AI harnesses without processkit content",
+            ];
+            let modes = [ContextMode::Processkit, ContextMode::HarnessOnly];
+            let idx = dialoguer::Select::new()
+                .with_prompt("Project context")
+                .items(labels)
+                .default(0)
+                .interact()?;
+            modes[idx]
+        }
+        None => ContextMode::default(),
+    };
 
     let container_user = params.user.unwrap_or_else(|| "aibox".to_string());
     let tmux_status_mode = match params.tmux_status {
@@ -3347,8 +3366,14 @@ pub fn cmd_init(config_path: &Option<String>, params: InitParams) -> Result<()> 
                 ));
             }
         }
-    } else if let Err(e) = crate::mcp_registration::regenerate_mcp_configs(&config, &project_root) {
-        output::warn(&format!("MCP registration failed: {}", e));
+    } else {
+        deregister_processkit_from_harnesses(&config, &project_root);
+        if let Err(e) = crate::mcp_registration::regenerate_mcp_configs(&config, &project_root) {
+            output::warn(&format!("MCP registration failed: {}", e));
+        }
+        if let Err(e) = crate::hook_registration::regenerate_hook_configs(&config, &project_root) {
+            output::warn(&format!("Hook registration failed: {}", e));
+        }
     }
 
     crate::latex::sync_agent_guidance(&config, &project_root)?;
@@ -3542,6 +3567,30 @@ fn ensure_seccomp_consent(config: &mut AiboxConfig, config_path: &Option<String>
             ));
             Ok(())
         }
+    }
+}
+
+/// Harness-only mode: remove the processkit hooks, MCP servers, permissions
+/// and sidecar keys an earlier processkit-mode run registered in harness
+/// files. Warn-and-continue, like the registration steps it precedes.
+fn deregister_processkit_from_harnesses(config: &AiboxConfig, project_root: &Path) {
+    match crate::processkit_deregistration::deregister_processkit(config, project_root) {
+        Ok(report) if report.is_empty() => {}
+        Ok(report) => {
+            output::ok(&format!(
+                "Removed processkit registrations from {} harness file(s) (context mode is harness-only)",
+                report.changed.len()
+            ));
+            for path in &report.changed {
+                output::info(&format!("  cleaned {}", path.display()));
+            }
+            for path in &report.backups {
+                output::info(&format!("  backup  {}", path.display()));
+            }
+        }
+        Err(e) => output::warn(&format!(
+            "Could not remove processkit registrations from harness files: {e}"
+        )),
     }
 }
 
@@ -3932,6 +3981,12 @@ pub fn cmd_sync(
             None
         };
 
+        // ── Harness-only: remove processkit registrations left by an
+        //    earlier processkit-mode run, before regenerating. ────────────
+        if !config.processkit_enabled() {
+            deregister_processkit_from_harnesses(&config, &cwd);
+        }
+
         // ── Regenerate (already unconditional) ───────────────────────────
         if let Err(e) = crate::mcp_registration::regenerate_mcp_configs(&config, &cwd) {
             output::warn(&format!("MCP registration failed: {}", e));
@@ -3963,10 +4018,12 @@ pub fn cmd_sync(
             }
         }
 
+        // Hook registration is mode-aware: attention hooks always,
+        // processkit hooks only when processkit is selected.
+        if let Err(e) = crate::hook_registration::regenerate_hook_configs(&config, &cwd) {
+            output::warn(&format!("Hook registration failed: {}", e));
+        }
         if config.processkit_enabled() {
-            if let Err(e) = crate::hook_registration::regenerate_hook_configs(&config, &cwd) {
-                output::warn(&format!("Hook registration failed: {}", e));
-            }
             if let Err(e) = crate::preauth::merge_processkit_preauth_for_config(&cwd, &config) {
                 output::warn(&format!("Preauth merge failed: {}", e));
             }

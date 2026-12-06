@@ -58,6 +58,8 @@ When `[context].mode = "harness-only"`, aibox skips processkit entirely. It
 still writes the container, runtime home, harness config, and minimal
 `AGENTS.md`, but it does not install processkit skills, templates, hooks,
 command adapters, Migration entities, or processkit MCP gateway config.
+`aibox apply` also removes processkit hooks, MCP servers and permissions that
+an earlier processkit-mode run registered in the harness files.
 
 ## Why This Split Matters
 
