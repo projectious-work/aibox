@@ -168,10 +168,32 @@ class Verdicts(unittest.TestCase):
         bad = failing(R.verdict_effects(c, s, "cli"))
         self.assertTrue(any("unexpected.log" in x for x in bad))
         self.assertTrue(any("no effect" in x for x in bad))
-        self.assertTrue(any("no child call" in x for x in bad))
         self.assertTrue(any("no operation record" in x for x in bad))
         ok = R.Side("a")
         self.assertEqual(failing(R.verdict_effects(c, ok, "cli")), [])
+
+    def test_d7_lifecycle_refusal_may_follow_a_read_only_probe(self):
+        c = R.case("p19")
+        self.assertEqual(failing(R.verdict_effects(c, R.Side("a", calls=[call()]), "cli")), [])
+        self.assertTrue(failing(R.verdict_effects(c, R.Side("a", calls=[call(mut=True)]), "cli")))
+        r = R.case("p07")           # a read refused by policy still makes no child call at all
+        self.assertTrue(any("no child call" in x for x in failing(R.verdict_effects(r, R.Side("a", calls=[call()]), "cli"))))
+
+    def test_d4_absent_iserror_is_false(self):
+        from v109.rpc import tool_envelope
+        self.assertIs(tool_envelope({"result": {"structuredContent": {}}})[2], False)
+        self.assertIs(tool_envelope({"result": {"structuredContent": {}, "isError": True}})[2], True)
+
+    def test_d3_reset_state_keeps_the_policy(self):
+        import tempfile
+        from v109.sandbox import Sandbox109
+        d = tempfile.mkdtemp()
+        sb = Sandbox109("/bin/true", d, "x")
+        sb.load_scenario("lc:s03-up-create")
+        sb.use_policy("valid")
+        sb.write_policy(sb.grants_doc({"id": "g", "operation": "start_environment", "inputDigest": "sha256:" + "0" * 64}))
+        sb.reset_state()
+        self.assertEqual(len(json.load(open(sb.policy_path))["grants"]), 1)
 
     def test_probe_refusals_may_have_calls_but_no_mutation(self):
         c = R.case("p21")

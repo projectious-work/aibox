@@ -8,6 +8,7 @@ import re
 from . import contract as C
 from . import parity as P
 from . import parity_run as R
+from .surface_lib import PLAIN_EVENT_RE
 from .framework import Ctx, journey
 from .rpc import tool_envelope, result_of
 from .transcript import Replay
@@ -58,7 +59,8 @@ def grammar(ctx: Ctx, sb, gid: str):
                 if isinstance(d, dict) and "event" in d:
                     ev.append(d)
             except ValueError:
-                pass
+                if PLAIN_EVENT_RE.match(line):          # D9: a case that passes no --log-format may get plain event lines (reading S4)
+                    ev.append({"event": "plain", "line": line})
         ctx.check(bool(ev), f"{gid}: standard error holds log events", err_lines[:2])
     return res
 

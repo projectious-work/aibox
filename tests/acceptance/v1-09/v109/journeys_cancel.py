@@ -132,10 +132,13 @@ def j16(ctx: Ctx):
         cases = [("p22", "lc:s11-cancel-during-up", "SIGINT", "partial", "operation_cancelled"),
                  ("p23", "lc:s13-cancel-before-effect", "SIGTERM", "cancelled", "operation_cancelled")]
         for cid, scenario, sig, outcome, code in cases:
-            cli_sb, d = grants_sandbox(ctx, cid + "c", scenario)
-            o, _dt = cli_cancel_run(ctx, cli_sb, up_argv(cli_sb, cid + "-cli", d), sig, up_called, f"{cid} cli")
-            cli_rec = final_record(cli_sb, cid + "-cli")
-            sb, d = grants_sandbox(ctx, cid + "m", scenario)
+            # one sandbox for both sides (same root, config, policy and digest), state reset between them (D15)
+            sb, d = grants_sandbox(ctx, cid, scenario)
+            o, _dt = cli_cancel_run(ctx, sb, up_argv(sb, cid + "-cli", d), sig, up_called, f"{cid} cli")
+            cli_rec = final_record(sb, cid + "-cli")
+            cli_calls = sb.norm_calls()
+            sb.reset_calls()
+            sb.reset_state()
             a = start_args(sb, cid + "-mcp", d)
             s, rid, reply = mcp_cancel_run(ctx, sb, "start_environment", a, up_called, f"{cid} mcp")
             if reply is not None:
@@ -145,7 +148,7 @@ def j16(ctx: Ctx):
             rec = final_record(sb, cid + "-mcp")
             ctx.eq((rec or {}).get("state"), outcome, f"{cid} mcp: the record is {outcome}")
             ctx.eq(P.record_errors(cli_rec, rec, cid + "-cli", cid + "-mcp"), [], f"{cid}: the MCP record equals the CLI record in every member that parity.record does not name")
-            ctx.eq(sb.norm_calls(), cli_sb.norm_calls(), f"{cid}: the child argument vectors equal those of the CLI run")
+            ctx.eq(sb.norm_calls(), cli_calls, f"{cid}: the child argument vectors equal those of the CLI run")
             ctx.check(any(x["sig"] == "SIGTERM" for x in sb.signals()), f"{cid} mcp: the child received SIGTERM", sb.signals())
             # inspect_operation over MCP and over the CLI
             resp, ienv, _e = mcp_call(s, "inspect_operation", {"requestId": cid + "-i1", "projectRoot": sb.root, "operationId": cid + "-mcp"})
@@ -162,9 +165,10 @@ def j16(ctx: Ctx):
 
     def _s1():
         # --- p25: a hanging read through MCP
-        cli_sb = logs_sandbox(ctx, "p25c")
-        o, _dt = cli_cancel_run(ctx, cli_sb, logs_argv(cli_sb, "p25-cli"), "SIGINT", lambda x: logs_called(x) >= 1, "p25 cli")
-        sb = logs_sandbox(ctx, "p25m")
+        sb = logs_sandbox(ctx, "p25")
+        o, _dt = cli_cancel_run(ctx, sb, logs_argv(sb, "p25-cli"), "SIGINT", lambda x: logs_called(x) >= 1, "p25 cli")
+        sb.reset_calls()
+        sb.reset_state()          # one sandbox for both sides (D15)
         s, rid, reply = mcp_cancel_run(ctx, sb, "read_logs", runtime_args(sb, "p25-mcp"), lambda x: logs_called(x) >= 1, "p25 mcp")
         if reply is not None:
             menv = (reply.get("result") or {}).get("structuredContent")
@@ -190,7 +194,10 @@ def j16(ctx: Ctx):
         s = ctx.track(sb.session("operator"))
         for ok, label, detail in Replay(s, doc, {"$HANGING_READ_LOGS": lambda: runtime_args(sb, "t28-read", 5)}).run():
             ctx.check(ok, label, detail)
-        ctx.check(wait_for(lambda: any(x["sig"] == "SIGTERM" for x in sb.signals()), 10), "t28: the hanging child was terminated", sb.signals())
+        # D16: a cancellation that arrives before the child starts is allowed (OI-111): then no child started and none remains
+        t_cancel = time.monotonic()
+        ctx.check(wait_for(lambda: any(x["sig"] == "SIGTERM" for x in sb.signals()) or (time.monotonic() - t_cancel >= 3 and logs_called(sb) == 0), 15),
+                  "t28: the hanging child was terminated, or none was started before the cancellation", sb.signals())
         ctx.check(not sb.records(), "t28: no record for a cancelled read")
         s.close()
         ctx.check("request.cancel_received" in [e.get("event") for e in s.events()], "t28: request.cancel_received is emitted")
@@ -467,9 +474,9 @@ def j24(ctx: Ctx):
         s = init_session(ctx, sb, "operator")
         ids = [s.start_request("tools/call", {"name": "read_logs", "arguments": runtime_args(sb, f"cc-{i}")}) for i in range(40)]
         ctx.check(wait_for(lambda: logs_called(sb) >= 4, 30), "four reads reach the runtime", logs_called(sb))
-        ctx.check(wait_for(lambda: sum(1 for m in list(s.messages) if is_reply(m)) >= 4, 15), "the reads beyond 4 + 32 are answered at once", sum(1 for m in s.messages if is_reply(m)))
+        ctx.check(wait_for(lambda: sum(1 for m in list(s.messages) if is_reply(m) and m.get("id") in ids) >= 4, 15), "the reads beyond 4 + 32 are answered at once", sum(1 for m in s.messages if is_reply(m) and m.get("id") in ids))
         s.settle(1500)
-        replies = [m for m in list(s.messages) if is_reply(m)]
+        replies = [m for m in list(s.messages) if is_reply(m) and m.get("id") in ids]
         ctx.eq(logs_called(sb), 4, "at most 4 reads run at once (four logs calls, the others wait)")
         ctx.eq(len(replies), 4, "40 - 4 running - 32 waiting = 4 busy replies while the rest wait")
         busy_ok = True
@@ -478,7 +485,7 @@ def j24(ctx: Ctx):
             want = fixture_norm("r11")
             got = {k: v for k, v in env.items() if k not in ("requestId", "actors")}
             want = {k: v for k, v in want.items() if k not in ("requestId", "actors")}
-            if got != want or (m.get("result") or {}).get("isError") is not True:
+            if got != want or (m.get("result") or {}).get("isError", False) is not True:
                 busy_ok = False
                 ctx.check(False, "a busy reply equals r11 with isError true", m)
                 break

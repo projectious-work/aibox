@@ -201,6 +201,32 @@ class Architecture(unittest.TestCase):
         self.assertTrue(L.architecture_problems(only_main, self.M))
 
 
+class IntegrationRun1(unittest.TestCase):
+    def test_d5_the_help_title_names_no_command(self):
+        self.assertEqual([x for x in L.help_problems("aibox v1\n\naibox status --help\n") if "unknown command" in x], [])
+        self.assertTrue([x for x in L.help_problems("aibox frobnicate now\n") if "unknown command" in x])
+
+    def test_d24_table_ids_read_a_uri_column(self):
+        t = "| URI | Title |\n|---|---|\n| `aibox://guides/v1/start` | Start |\n| aibox://guides/v1/ops | Ops |\n"
+        self.assertEqual(L.table_ids(t), ["start", "ops"])
+        self.assertEqual(L.table_ids("| topic |\n|---|\n| start |\n"), ["start"])
+
+    def test_d29_the_main_package_is_the_composition_root(self):
+        m = "github.com/projectious-work/aibox"
+        pk = {f"{m}/cmd/aibox": {"imports": [f"{m}/internal/mcpserver"], "deps": [f"{m}/internal/mcpserver", L.SDK + "/mcp"]},
+              f"{m}/internal/mcpserver": {"imports": [L.SDK + "/mcp"], "deps": [L.SDK + "/mcp"]},
+              f"{m}/internal/usecase": {"imports": [], "deps": []}}
+        self.assertEqual([p for p in L.architecture_problems(pk, m) if p.startswith("A2")], [])
+        pk[f"{m}/cmd/aibox"]["imports"].append(L.SDK + "/mcp")
+        self.assertTrue([p for p in L.architecture_problems(pk, m) if p.startswith("A2")])
+
+    def test_d31_knowledge_surface_has_no_cli_half(self):
+        import inspect
+        from v109 import journeys_contract as K
+        src = inspect.getsource(K.j03)
+        self.assertIn("cli_reads", src)
+
+
 class Journeys(unittest.TestCase):
     def test_registered(self):
         from v109 import journeys_surface, journeys_contract  # noqa: F401

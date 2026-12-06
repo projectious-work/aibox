@@ -475,7 +475,7 @@ def j13(ctx: Ctx):
     def _s7():
         # --- child tail of 256 KiB, 1000 entries, the 262144-byte envelope
         sb = rt_sandbox(ctx, "big")
-        n_lines = 200
+        n_lines = 215
         big = "".join(line(ts_n(i % 3000), f"{i:04d} " + "b" * 2990) for i in range(n_lines))     # about 600 KiB
         ctx.check(len(big) > 590 * 1024, "setup: the child writes about 600 KiB", len(big))
         sb.logs_call(1000, stdout=big)

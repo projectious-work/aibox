@@ -167,6 +167,7 @@ def storegen(argv):
     if mode == "generate":
         for n, d in K.generate(root, src, pv).items():
             p = Path(a["--out"]) / n; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(d)
+        (Path(a["--out"]) / "schema-list.json").write_bytes(b"[]\n")      # the ninth file of the product's output (D28)
     return 0
 
 

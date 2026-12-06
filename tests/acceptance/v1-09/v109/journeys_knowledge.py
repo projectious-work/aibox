@@ -151,9 +151,17 @@ def j04(ctx: Ctx):
         if m["mode"] == "generate":
             ctx.eq(sorted(tree(out)), [], f"{case}: no output is written (a guide, template or index that breaks a rule is never embedded)")
     # a source set that is sound leaves every digest equal to its recomputation by the stated rule
-    d = K.copy_store(tmp / "sound", with_committed=True)
+    # D28: fixtures/store/golden holds 4 of the generated files; "exactly the files of golden" is read as: each golden file is
+    # byte-equal (checked above) AND the complete output list is the layout the spec states (the reference, 8 files). The
+    # committed set that verification is run on is therefore the generator's complete output, not the 4 golden files.
+    ctx.eq(sorted(set(outs[0]) - {"schema-list.json"}), sorted(ref), "the generator output holds exactly the files of the stated layout (D28)")
+    ctx.eq(len(outs[0]), 9, "the generator output is 9 files: the reference's 8 and the schema list (D28; the list's content is not specified)")
+    d = K.copy_store(tmp / "sound")
+    for name, data in outs[0].items():
+        (d / "committed" / name).parent.mkdir(parents=True, exist_ok=True)
+        (d / "committed" / name).write_bytes(data)
     cp, reasons = run_generator("verify", d / "source.json", d, d / "committed", ctx=ctx)
-    ctx.check(cp.returncode == 0 and not reasons, "verification of the committed golden set passes", (cp.returncode, reasons))
+    ctx.check(cp.returncode == 0 and not reasons, "verification of the complete committed set passes", (cp.returncode, reasons))
 
 
 # -- J-OI-05 ------------------------------------------------------------------------------

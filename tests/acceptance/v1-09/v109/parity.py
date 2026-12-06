@@ -34,7 +34,15 @@ def normalize_pair(env: dict | None, request_id: str) -> dict:
         d["data"].pop("observedAt", None)
     if isinstance(d.get("evidence"), list):
         d["evidence"] = [e.replace(request_id, "<ID>") if isinstance(e, str) else e for e in d["evidence"]]
+    _own_id_in_message(d.get("error"), request_id)
     return d
+
+
+def _own_id_in_message(err, request_id: str) -> None:
+    """operationId equals requestId (LC-106), so a message that names the operation record names the side's own ID;
+    that difference is by construction (reading R-OPID)."""
+    if isinstance(err, dict) and isinstance(err.get("message"), str):
+        err["message"] = err["message"].replace(request_id, "<ID>")
 
 
 def compare_envelopes(cli_env: dict | None, mcp_env: dict | None, cli_id: str, mcp_id: str,
@@ -116,6 +124,7 @@ def normalize_record(rec: dict, request_id: str) -> dict:
             res["data"].pop("observedAt", None)
         if isinstance(res.get("evidence"), list):
             res["evidence"] = [e for e in res["evidence"] if not (isinstance(e, str) and e.startswith("operation-record:"))]
+        _own_id_in_message(res.get("error"), request_id)
     return d
 
 

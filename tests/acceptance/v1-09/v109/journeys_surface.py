@@ -47,10 +47,15 @@ def tool_args(sb: Sandbox109, tool: dict) -> dict:
     req = (tool.get("inputSchema") or {}).get("required", [])
     values = {"requestId": rid(sb, "t"), "projectRoot": sb.root, "runtimeContext": "fake", "expectedInputDigest": C.ZERO_DIGEST,
               "resourceId": C.C1, "operationId": "nope-1", "source": "aibox", "tailLines": 5, "topic": "start",
-              "template": "minimal"}
+              "template": "minimal", "acknowledgeDisruption": True}
     if tool["name"] == "read_logs" and "runtimeContext" in props:
         values["source"] = "runtime"
-    return {k: values[k] for k in req if k in values}
+    out = {k: values[k] for k in req if k in values}
+    for k in req:               # a required member the table does not know: a value of the declared type (D13 follow-up)
+        if k not in out:
+            t = (props.get(k) or {}).get("type")
+            out[k] = {"boolean": True, "integer": 1, "number": 1, "array": [], "object": {}}.get(t, "x")
+    return out
 
 
 def sandbox(ctx: Ctx, name: str = "j", scenario: str | None = None, policy: str = "logs", **kw) -> Sandbox109:
@@ -255,7 +260,7 @@ def j14(ctx: Ctx):
         resp, env = call_once(ctx, sb, op, op_args(sb, op, d, rid(sb)))
         ctx.check(env and env.get("outcome") == "refused" and env["error"]["code"] == "not_authorized" and not sb.mutating(),
                   f"{op}: a policy that lacks the operation is refused not_authorized with no mutating child call", env)
-        ctx.check(resp and resp["result"].get("isError") is True, f"{op}: the refusal is isError true")
+        ctx.check(resp and resp["result"].get("isError", False) is True, f"{op}: the refusal is isError true")
         sb.write_policy(sb.policy_doc())
         sb.reset_calls()
         resp, env = call_once(ctx, sb, op, op_args(sb, op, d, rid(sb)))
@@ -299,6 +304,7 @@ def j14(ctx: Ctx):
             ctx.check(e and (e.get("error") or {}).get("code") != "not_authorized", f"{tool}: listed in the policy, it needs no grant", e)
         s.close(15)
     sb.write_policy(sb.policy_doc(operations=["build_environment"]))
+    sb.reset_calls()          # the earlier session's legitimate logs call is not the refused one (D14)
     s = start(ctx, sb, "operator")
     if s:
         for tool, args in (("inspect_environment", {"requestId": rid(sb), "projectRoot": sb.root, "runtimeContext": "fake"}),
@@ -310,15 +316,16 @@ def j14(ctx: Ctx):
         s.close(15)
     # an invalid policy: the server starts, policy.rejected once, every operator tool call not_authorized
     sb = sandbox(ctx, "bad", scenario="s04-up-running-no-change", policy="valid")
-    os.chmod(sb.policy_path, 0o644)          # a policy readable by others is invalid (LC-080)
+    os.chmod(sb.policy_path, 0o664)          # LC-080 forbids a policy writable by group or others; 0644 is valid (D13)
     s = start(ctx, sb, "operator")
     if s:
         tools = s.list_tools()
         for t in tools:
             if t["name"] in ("get_guide", "get_template"):
                 continue
-            e = tool_envelope(s.call_tool(t["name"], tool_args(sb, t), timeout=60))[0]
-            ctx.check(e and (e.get("error") or {}).get("code") == "not_authorized", f"invalid policy: {t['name']} is not_authorized", e)
+            resp = s.call_tool(t["name"], tool_args(sb, t), timeout=60)
+            e = tool_envelope(resp)[0]
+            ctx.check(bool(e) and (e.get("error") or {}).get("code") == "not_authorized", f"invalid policy: {t['name']} is not_authorized", e or resp)
         ctx.check("result" in s.read_resource("aibox://product/v1"), "invalid policy: the knowledge resources still read")
         s.close(15)
         ev = [e for e in s.events() if e.get("event") == "policy.rejected"]
@@ -361,8 +368,8 @@ def _probe_outcome(ctx: Ctx, sb: Sandbox109, env: dict, name: str) -> dict:
     out: dict = {}
     for context in ("knowledge", "local"):
         got: dict = {}
+        s = ctx.track(sb.session(context, env=env))
         try:
-            s = ctx.track(sb.session(context, env=env))
             s.initialize()
             for key, call in (("tools", s.list_tools), ("resources", s.list_resources)):
                 try:
@@ -372,8 +379,14 @@ def _probe_outcome(ctx: Ctx, sb: Sandbox109, env: dict, name: str) -> dict:
                 except RPCError as exc:
                     got[key] = {"error": _norm_err(str(exc), name)}
             got["exit"] = s.close(15)
-        except RPCError as exc:
-            got["error"] = _norm_err(str(exc), name)
+        except (RPCError, OSError):
+            # D27: a refusing server ends at once; the client's exception text depends on timing (broken pipe, no reply, exit)
+            # and is not compared. What is compared: that no session came up, the exit code and the diagnostic.
+            try:
+                code = s.close(15)
+            except (RPCError, OSError):
+                code = None
+            got = {"session": False, "exit": code, "diagnostic": _norm_err((L.stderr_lines(s.stderr.decode("utf-8", "replace")) or [None])[-1], name)}
         out[context] = got
     r = sb.run(sb.serve_argv("knowledge"), env=env, stdin=b"", timeout=20)
     out["empty-stdin"] = {"exit": r.exit, "stdout": r.out[:200], "stderr": _norm_err((L.stderr_lines(r.err) or [None])[-1], name)}

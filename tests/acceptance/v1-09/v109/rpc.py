@@ -339,4 +339,4 @@ def tool_envelope(resp: dict | None):
             txt = json.loads(c[0].get("text", ""))
         except ValueError:
             txt = None
-    return sc, txt, r.get("isError")
+    return sc, txt, r.get("isError", False)
