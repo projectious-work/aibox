@@ -1,6 +1,6 @@
 {
   "catalogVersion": "operator-interface@v1",
-  "status": "draft",
+  "status": "frozen",
   "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and the fixtures; overview.md is not normative; the chapters of the v1 product description are provenance. A difference is a specification defect fixed in operator-interface@v2.",
   "baseline": {
     "frozen": [

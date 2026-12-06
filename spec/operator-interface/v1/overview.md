@@ -1,6 +1,6 @@
-# Operator interface: overview (version 1, draft)
+# Operator interface: overview (version 1)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-09, "Expand guarded MCP and thin CLI". Every owner decision (questions Q1 to Q14, table below) is written into the contract as answered; Q1 is corrected to (D) by integration-owner decision B1 (option (A) is infeasible with the pinned SDK) and Q14 moves the local `inspect_operation` to V1-11. This is round 2, after the sage review of round 1.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is **frozen** (2026-12-06) for roadmap phase V1-09, "Expand guarded MCP and thin CLI", after two independent review rounds (sage) and the integration owner's check of the round-2 fixes. Every owner decision (questions Q1 to Q14, table below) is written into the contract as answered; Q1 is corrected to (D) by integration-owner decision B1 (option (A) is infeasible with the pinned SDK) and Q14 moves the local `inspect_operation` to V1-11.
 
 ## Goal
 
@@ -56,7 +56,7 @@ Finish the pairing of the Go CLI and the MCP server: one catalog of operations, 
 | D13 | Resources and the compatibility tools are registered in every context (Q12 (A)). | The same how-to is next to the tools it explains. |
 | D14 | Schema resources `aibox://schemas/v1/{name}` for six schemas, read by name; no index, no search, no `llms.txt` (Q10 (B)). | The accessibility standard expects configuration schemas as resources; the policy schema is the configuration schema that an operator needs. |
 | D15 | `inspect_operation` stays an operator-context tool; the local variant and its record store move to V1-11 (Q14). | No local operation saves a record before V1-11, and the operator store is the same directory as a host-local store, so a local reader would bypass LC-088 on a host. |
-| D16 | The 1 MiB bound is a bound on the JSON-RPC message on the wire, in both directions, enforced by a bounded frame reader in front of the SDK; the `read_logs` envelope is bounded at 262144 bytes so that its message (which carries the envelope twice) stays below it. | The SDK ends the session on an oversize frame and the draft measured nothing outbound; chapter 18's bound is on application input and result, a different thing. |
+| D16 | The 1 MiB bound is a bound on the JSON-RPC message on the wire, in both directions, enforced by aibox's own stdio transport (`protocol.messageLimit.transport`); the `read_logs` envelope is bounded at 262144 bytes so that its message (which carries the envelope twice) stays below it. | The SDK ends the session on an oversize frame and nothing measured the outbound message; chapter 18's bound is on application input and result, a different thing. |
 | D17 | Parity compares raw values; only the initiator, the request ID and `data.observedAt` are ignored. | Digests, roots and identifiers are the values most likely to diverge between adapters. |
 
 ## Scope
