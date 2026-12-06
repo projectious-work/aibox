@@ -153,13 +153,15 @@ def j03(ctx: Ctx):
             ctx.check(not mine, f"{rule} holds", mine[:5])
     mcp, cli = adapter_sources()
     tests = "\n".join(go_sources("internal", True).values()) + "\n".join(go_sources("cmd", True).values())
-    cases = [(o["operation"], o["useCase"]) for o in C.INTERFACES["operations"]] + [(k["resource"], k["useCase"]) for k in C.INTERFACES["knowledgeSurface"]]
+    cases = [(o["operation"], o["useCase"], True) for o in C.INTERFACES["operations"]] + \
+            [(k["resource"], k["useCase"], False) for k in C.INTERFACES["knowledgeSurface"]]
     uc_src = "\n".join(v for k, v in go_sources("internal", False).items() if "/mcpserver" not in k and not re.search(r"internal/(cli|cmd)", k))
-    for what, uc in cases:
+    for what, uc, cli_reads in cases:
         defined = re.search(rf"\b{re.escape(uc)}\b", uc_src) is not None
         ctx.check(defined, f"A4: {what}: the use case {uc} exists outside the adapters")
         ctx.check(any(re.search(rf"\b{uc}\b", v) for v in mcp.values()), f"A4: {what}: the MCP adapter calls {uc}")
-        ctx.check(any(re.search(rf"\b{uc}\b", v) for v in cli.values()), f"A4: {what}: the CLI calls {uc}")
+        if cli_reads:      # D31: no CLI command reads a guide, template, schema or the product resource in V1-09, so the CLI half of A4 holds for `operations` only
+            ctx.check(any(re.search(rf"\b{uc}\b", v) for v in cli.values()), f"A4: {what}: the CLI calls {uc}")
         ctx.check(re.search(rf"\b{uc}\b", tests) is not None, f"A4: {what}: a Go test (the table test) names {uc}")
     ctx.check(bool(mcp) and bool(cli), "the adapters are found in the sources", (sorted(mcp), sorted(cli)[:3]))
     bad = exec_of_self({**mcp, **cli})

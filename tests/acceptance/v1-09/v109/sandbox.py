@@ -190,7 +190,16 @@ class Sandbox109(V8.Sandbox):
         """Back to the start state of the scenario: fake engine state and logs, the operation-record and
         lock directories (the root path stays the same)."""
         if self.sc:
+            # write_state() rewrites the default policy document; the case's own policy (its grants, its mode) stays (D3)
+            kept = None
+            if os.path.exists(self.policy_path):
+                with open(self.policy_path, "rb") as fh:
+                    kept = (fh.read(), os.stat(self.policy_path).st_mode & 0o777)
             self.write_state()
+            if kept is not None:
+                with open(self.policy_path, "wb") as fh:
+                    fh.write(kept[0])
+                os.chmod(self.policy_path, kept[1])
         else:
             for f in os.listdir(self.sdir):
                 os.unlink(os.path.join(self.sdir, f))

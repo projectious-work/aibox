@@ -121,7 +121,7 @@ def help_problems(text: str) -> list[str]:
     if not any(re.search(r"example", l, re.I) or re.match(r"\s*(\$ )?aibox ", l) for l in first):
         p.append("help does not open with examples")
     known = help_command_names()
-    for m in re.finditer(r"^\s*(?:\$ )?aibox ([a-z][a-z-]*)(?: (serve|status))?", text, re.M):
+    for m in re.finditer(r"^\s*(?:\$ )?aibox ([a-z][a-z-]*)(?=\s|$)(?: (serve|status))?", text, re.M):
         name = m.group(1)
         two = f"{name} {m.group(2)}" if m.group(2) else None
         if name not in known and two not in known:
@@ -316,8 +316,8 @@ def table_ids(section: str) -> list[str]:
     for l in section.splitlines():
         if l.startswith("|") and not re.match(r"^\|[\s:-]+\|", l):
             c = l.strip("|").split("|")[0].strip().strip("`")
-            if c and c.lower() not in ("topic", "id", "template", "guide", "name"):
-                ids.append(c)
+            if c and c.lower() not in ("topic", "id", "template", "guide", "name", "uri", "resource"):
+                ids.append(c.rsplit("/", 1)[-1] if c.startswith("aibox://") else c)      # D24: a URI cell names the id after its last `/`
     return ids
 
 
@@ -355,8 +355,12 @@ def architecture_problems(pkgs: dict, module: str) -> list[str]:
     The MCP adapter is internal/mcpserver*; the CLI adapter is any internal/cli* or internal/cmd* package
     (cmd/aibox, the main package, is the composition root); use-case packages are internal/usecase,
     internal/lifecycle, internal/knowledge* and internal/inspection."""
+    pkgs = {p: v for p, v in pkgs.items() if not p.startswith(f"{module}/tests/")}      # the suite's own Go programs (sdkclient) are not product
     mcp = [p for p in pkgs if p.startswith(f"{module}/internal/mcpserver")]
+    main_pkg = f"{module}/cmd/aibox"
     cli = [p for p in pkgs if re.match(rf"{re.escape(module)}/internal/(cli|cmd)", p)]
+    if not cli and main_pkg in pkgs:
+        cli = [main_pkg]      # D29: cmd/aibox is the CLI adapter and the composition root (architecture.note names it as a package path)
     use = [p for p in pkgs if re.match(rf"{re.escape(module)}/internal/(usecase|lifecycle|knowledge|inspection)", p)]
     out = []
     for p, v in pkgs.items():
@@ -365,12 +369,16 @@ def architecture_problems(pkgs: dict, module: str) -> list[str]:
     if not mcp:
         out.append("A1: no MCP adapter package internal/mcpserver exists")
     if not cli:
-        out.append("A2: no CLI adapter package (internal/cli*) exists: the CLI is not separate from the main package")
+        out.append("A2: no CLI adapter package (internal/cli* or cmd/aibox) exists")
     for a in mcp:
         for d in pkgs[a]["deps"]:
             if d in cli or d == f"{module}/internal/output":
                 out.append(f"A2: MCP adapter {a} depends on {d}")
     for a in cli:
+        if any(i.startswith(SDK) for i in pkgs[a]["imports"]):
+            out.append(f"A2: CLI adapter {a} imports the MCP SDK")
+        if a == main_pkg:
+            continue          # the composition root wires mcpserver.Serve; its transitive dependencies are the adapter's own (D29)
         for d in pkgs[a]["deps"]:
             if d in mcp or d.startswith(SDK):
                 out.append(f"A2: CLI adapter {a} depends on {d}")

@@ -8,7 +8,8 @@ import re
 
 from . import contract as C
 from .framework import Ctx, journey, section
-from .rpc import Session, error_code, error_data_code, result_of
+from . import sdk
+from .rpc import Session, error_code, error_data_code, result_of, tool_envelope
 from .transcript import Replay
 
 CLAIMED = C.CLAIMED
@@ -134,6 +135,12 @@ def _j20_part0(ctx: Ctx, sb):
         ctx.check(not elsewhere, f"initialize({asked}): clientInfo appears in no other event (OI-252)", elsewhere)
 
 
+def meta(v: str) -> dict:
+    """The stateless `_meta` of a request that names protocol version v (parts 2 and 3; D20: it was local to part 2)."""
+    return {"io.modelcontextprotocol/protocolVersion": v, "io.modelcontextprotocol/clientInfo": {"name": "x", "version": "0"},
+            "io.modelcontextprotocol/clientCapabilities": {}}
+
+
 def _j20_part1(ctx: Ctx, sb):
     # clientInfo absent: no clientName
     s = start_session(ctx, sb, "knowledge")
@@ -146,8 +153,6 @@ def _j20_part1(ctx: Ctx, sb):
 
 def _j20_part2(ctx: Ctx, sb):
     # stateless refusal: any method, 2026-07-28 or later, -32022 with exactly {supported, requested} (OI-180)
-    meta = lambda v: {"io.modelcontextprotocol/protocolVersion": v, "io.modelcontextprotocol/clientInfo": {"name": "x", "version": "0"},
-                      "io.modelcontextprotocol/clientCapabilities": {}}
     s = start_session(ctx, sb, "knowledge")
     for method, v in [("ping", "2026-07-28"), ("server/discover", "2027-01-01"), ("tools/list", "2026-07-28"), ("resources/list", "2030-01-01")]:
         r = s.request(method, {"_meta": meta(v)}, 15)
@@ -209,7 +214,8 @@ def _j20_part5(ctx: Ctx, sb):
         doc = None
     if ctx.check(isinstance(doc, dict), "the product resource is readable JSON", pr):
         ctx.eq(doc.get("protocolVersions"), CLAIMED, "the product resource names exactly the claimed protocol versions (OI-063)")
-        ctx.eq(doc.get("productVersion"), ((result_of(init) or {}).get("serverInfo") or {}).get("version"), "the product version equals serverInfo.version")
+        ctx.eq(str(doc.get("productVersion")).lstrip("v"), str(((result_of(init) or {}).get("serverInfo") or {}).get("version")).lstrip("v"),
+               "the product version equals serverInfo.version (a leading v is not a difference, reading R-P7)")
         ctx.eq(doc.get("context"), "knowledge", "the product resource names the context")
 
 
@@ -243,6 +249,44 @@ def _j20_part7(ctx: Ctx, sb):
         ctx.check(r.exit == 2 and r.out == "", f"mcp serve {' '.join(flag)} is refused with exit 2 and an empty stdout (OI-170)", (r.exit, r.out[:80], r.err[:160]))
 
 
+def _j20_part8(ctx: Ctx, sb):
+    """OI-177: the Go SDK client of the pinned module (go-sdk v1.8.0) connects to each context, lists tools and
+    resources, calls a tool and reads a resource; what it sees equals what the raw client sees."""
+    try:
+        client = sdk.build(ctx.work)
+    except sdk.SdkUnavailable as exc:
+        ctx.check(False, "the Go SDK client of the pinned module can be built (OI-177)", str(exc))
+        return
+    calls = {"knowledge": ("get_guide", {"topic": "start"}, "aibox://product/v1"),
+             "local": ("get_guide", {"topic": "start"}, "aibox://product/v1"),
+             "operator": ("get_guide", {"topic": "start"}, "aibox://product/v1")}
+    for context, (tool, args, uri) in calls.items():
+        env = sb.env()
+        aibox = sb.binary_for(env)
+        rep = sdk.run(client, aibox, sb.serve_argv(context)[2:], env, sb.root, call=tool, args=args, read=uri)
+        tag = f"[{context}] SDK client"
+        ctx.eq(rep.get("errors"), [], f"{tag}: no error at connect, list, call, read or close")
+        ctx.check(rep.get("connected") is True and rep.get("closed") is True, f"{tag}: connects and closes", rep)
+        ctx.eq(rep.get("protocolVersion"), "2025-11-25", f"{tag}: negotiates 2025-11-25")
+        ctx.eq(rep.get("serverName"), "aibox", f"{tag}: serverInfo.name")
+        want = C.registry_golden(context)
+        ctx.eq(rep.get("tools"), sorted(t["name"] for t in want["tools"]), f"{tag}: tools/list equals the golden registry")
+        ctx.check(set(r["uri"] for r in want["resources"]) <= set(rep.get("resources") or []), f"{tag}: resources/list holds the golden resources")
+        call = rep.get("call") or {}
+        ctx.check(call.get("isError") is False and (call.get("structuredContent") or {}).get("outcome") == "succeeded", f"{tag}: {tool} succeeds", call)
+        rd = rep.get("read") or {}
+        ctx.eq(rd.get("uri"), uri, f"{tag}: the resource read names its URI")
+        # the raw client sees the same
+        s = start_session(ctx, sb, context)
+        s.initialize("2025-11-25")
+        raw = s.read_resource(uri)
+        raw_call = tool_envelope(s.call_tool(tool, args))[0]
+        s.close(10)
+        raw_text = ((result_of(raw) or {}).get("contents") or [{}])[0].get("text")
+        ctx.eq(rd.get("text"), raw_text, f"{tag}: the resource text equals the raw client's")
+        ctx.eq((call.get("structuredContent") or {}).get("data"), (raw_call or {}).get("data"), f"{tag}: the tool result data equals the raw client's")
+
+
 @journey("J-OI-20")
 def j20(ctx: Ctx):
     sb = operator_sandbox(ctx)
@@ -262,6 +306,8 @@ def j20(ctx: Ctx):
         _j20_part6(ctx, sb)
     with section(ctx, "_j20_part7"):
         _j20_part7(ctx, sb)
+    with section(ctx, "_j20_part8"):
+        _j20_part8(ctx, sb)
 
 
 # -- J-OI-21 -------------------------------------------------------------------

@@ -151,7 +151,7 @@ def verdict_mcp(c: dict, s: Side) -> list[tuple[bool, str, object]]:
         return out
     env = s.env
     out.append((env is not None, "MCP structuredContent is an envelope", None))
-    out.append((r.get("isError") is ex["isError"], "MCP isError", {"actual": r.get("isError"), "expected": ex["isError"]}))
+    out.append((r.get("isError", False) is ex["isError"], "MCP isError", {"actual": r.get("isError", False), "expected": ex["isError"]}))
     out.append((not P.is_error_errors(r, ex["exit"]), "isError equals (CLI exit code != 0) (OI-015)", P.is_error_errors(r, ex["exit"])))
     out.append((not P.content_block_errors(r), "structuredContent equals the JSON text of content[0] (OI-015)", P.content_block_errors(r)))
     if env is not None:
@@ -182,7 +182,9 @@ def verdict_effects(c: dict, side: Side, who: str, runtime_ok: bool = True) -> l
     mutating_calls = [x for x in side.calls if x.get("mut")]
     if ex["effects"] == "none":
         out.append((not mutating_calls, f"{who}: no effect (no mutating child call)", mutating_calls[:3]))
-        if no_call_expected(c):
+        # D7: a lifecycle operation follows environment-lifecycle@v2 authorization.order, where the read-only probes
+        # (version, inspect, info) run before the authorization refusal; only a mutating call and a record are forbidden.
+        if no_call_expected(c) and c["operation"] not in MUTATING:
             out.append((not side.calls, f"{who}: no child call at all before the probe (OI-042)", [x["argv"] for x in side.calls][:3]))
     if ex.get("errorCode") == "not_authorized" or ex.get("errorCode") == "approval_expired":
         out.append((not side.records, f"{who}: no operation record for a refusal by authorization", list(side.records)[:3]))
@@ -305,7 +307,8 @@ def run_pair(ctx, c: dict, label: str, prior_builder=None) -> tuple[Side | None,
         m = mapping(sb, c, rid, digest, prior)
         prepare(sb, c, digest)
         sides[who] = run_cli(sb, c, m, rid) if who == "cli" else run_mcp(ctx, sb, c, m, rid)
-        if who == "cli" and "mcp" in c and c["operation"] in MUTATING:
+        swaps = bool(((getattr(sb, "sc", None) or {}).get("docker") or {}).get("swaps"))
+        if who == "cli" and "mcp" in c and (c["operation"] in MUTATING or swaps):     # D8: a swap fires once, per side
             sb.reset_calls()
             sb.reset_state()      # fake state, record and lock directories back to the scenario start (parity.equalRaw)
     return sides.get("cli"), sides.get("mcp"), sb
