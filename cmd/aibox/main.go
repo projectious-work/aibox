@@ -7,6 +7,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -96,7 +97,7 @@ func main() {
 		args: os.Args[1:], environ: os.Environ(), workDir: workDir,
 		stdout: os.Stdout, stderr: os.Stderr, stdoutTerminal: output.IsTerminal(os.Stdout.Fd()),
 		stdin: os.Stdin, stdinTerminal: output.IsTerminal(os.Stdin.Fd()), stderrTerminal: output.IsTerminal(os.Stderr.Fd()),
-		files: settings.OSFileSystem{}, now: time.Now, goos: runtime.GOOS, serveMCP: mcpserver.Serve,
+		files: recordFiles(settings.OSFileSystem{}, os.Environ()), now: time.Now, goos: runtime.GOOS, serveMCP: mcpserver.Serve,
 	}))
 }
 
@@ -268,10 +269,22 @@ func (h host) serve(line commandLine, requestID string, loaded *settings.Loaded,
 		deps.Operator = h.operatorDependencies(line, resolved, logger)
 		defer closeStore(deps.Operator.Config)
 	}
+	if err := applySeams(h.environ, &deps); err != nil {
+		fmt.Fprintln(h.stderr, "aibox: MCP server failed: "+redactor.All(err.Error()))
+		logger.Close(process)
+		return 5
+	}
 	err := h.serveMCP(context.Background(), deps)
 	process.Emit(logging.Event{Severity: logging.Info, Name: "process.finished", Component: "mcp"})
 	logger.Close(process)
-	if err != nil {
+	var registry *mcpserver.RegistryError
+	switch {
+	case errors.As(err, &registry):
+		_, _ = io.WriteString(h.stderr, output.BootstrapDiagnostic("registry_collision", registry.Message, redactor))
+		return 5
+	case errors.Is(err, mcpserver.ErrSignal):
+		return 130
+	case err != nil:
 		fmt.Fprintln(h.stderr, "aibox: MCP server failed: "+redactor.All(err.Error()))
 		return 5
 	}

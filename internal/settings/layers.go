@@ -287,6 +287,11 @@ func loadInvocation(check valueChecker, flags []Flag) layerResult {
 
 // registered reports whether name is a registered runtime identifier.
 func registered(name string) bool {
+	for _, entry := range seamEnvironment {
+		if name == entry {
+			return true
+		}
+	}
 	for _, entry := range registeredEnvironment {
 		if name == entry || strings.HasSuffix(entry, "_") && strings.HasPrefix(name, entry) {
 			return true

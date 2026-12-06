@@ -130,7 +130,11 @@ func Serve(ctx context.Context, deps Dependencies) error {
 	if err != nil {
 		return err
 	}
-	in, out := deps.In, deps.Out
+	return s.serve(ctx)
+}
+
+func (s *Server) serve(ctx context.Context) error {
+	in, out := s.deps.In, s.deps.Out
 	if in == nil {
 		in = os.Stdin
 	}

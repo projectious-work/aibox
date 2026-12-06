@@ -155,16 +155,18 @@ func build(deps Dependencies) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
+	defs = seamTools(defs)
 	s.tools = map[string]*toolDef{}
 	for _, d := range defs {
-		s.tools[d.name] = d
-		tool := &mcp.Tool{Name: d.name, Description: s.description(d.name, s.ctxName), InputSchema: d.schema, Annotations: d.ann}
-		if len(d.output) > 0 {
-			tool.OutputSchema = json.RawMessage(d.output)
+		if _, dup := s.tools[d.name]; dup {
+			return nil, &RegistryError{Message: "two tools of the registry have the name " + d.name}
 		}
-		s.sdk.AddTool(tool, s.handler(d))
+		s.tools[d.name] = d
+		s.sdk.AddTool(toolFor(d, s), s.handler(d))
 	}
-	s.registerResources()
+	if err := s.registerResources(); err != nil {
+		return nil, err
+	}
 	s.sdk.AddReceivingMiddleware(s.middleware)
 	return s, nil
 }
@@ -177,6 +179,14 @@ func New(deps Dependencies) *mcp.Server {
 		panic(err)
 	}
 	return s.sdk
+}
+
+func toolFor(d *toolDef, s *Server) *mcp.Tool {
+	tool := &mcp.Tool{Name: d.name, Description: s.description(d.name, s.ctxName), InputSchema: d.schema, Annotations: d.ann}
+	if len(d.output) > 0 {
+		tool.OutputSchema = json.RawMessage(d.output)
+	}
+	return tool
 }
 
 // handler wraps a tool: validation, admission, shutdown context, serialization.
@@ -226,16 +236,28 @@ func timedOrCancelled(d *toolDef, requestID string, ctx context.Context) callRes
 
 // ---- resources
 
-func (s *Server) registerResources() {
+// RegistryError is a start failure of OI-005: two tools or two resources of one
+// registry have the same name or URI.
+type RegistryError struct{ Message string }
+
+func (e *RegistryError) Error() string { return e.Message }
+
+func (s *Server) registerResources() error {
 	notRead := func(context.Context, *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
 		return nil, errors.New("resources are served by the middleware")
 	}
-	for _, r := range s.store.Resources() {
+	seen := map[string]bool{}
+	for _, r := range seamResources(s.store.Resources()) {
+		if seen[r.URI] {
+			return &RegistryError{Message: "two resources of the registry have the URI " + r.URI}
+		}
+		seen[r.URI] = true
 		s.sdk.AddResource(&mcp.Resource{URI: r.URI, Name: r.Name, Title: r.Title, Description: r.Description, MIMEType: r.MIMEType, Size: r.Size}, notRead)
 	}
 	for _, t := range knowledge.ResourceTemplates() {
 		s.sdk.AddResourceTemplate(&mcp.ResourceTemplate{URITemplate: t.URITemplate, Name: t.Name, Title: t.Title, Description: t.Description, MIMEType: t.MIMEType}, notRead)
 	}
+	return nil
 }
 
 func (s *Server) productInfo() knowledge.ProductInfo {

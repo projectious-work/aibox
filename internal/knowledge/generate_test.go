@@ -41,10 +41,10 @@ func TestFixtureStoreEqualsGoldens(t *testing.T) {
 		}
 	}
 	golden := map[string]string{
-		FileGuideIndex:             "golden/guide-index.json",
-		FileTemplateIndex:          "golden/template-index.json",
-		"guides/alpha.md":          "golden/guide-alpha.md",
-		"schemas/sample.meta.json": "golden/schema-sample.meta.json",
+		FileGuideIndex:            "golden/guide-index.json",
+		FileTemplateIndex:         "golden/template-index.json",
+		"guide-alpha.md":          "golden/guide-alpha.md",
+		"schema-sample.meta.json": "golden/schema-sample.meta.json",
 	}
 	for generated, g := range golden {
 		want, err := os.ReadFile(filepath.Join(fixtureStore, g))
@@ -56,7 +56,7 @@ func TestFixtureStoreEqualsGoldens(t *testing.T) {
 		}
 	}
 	sample, _ := os.ReadFile(filepath.Join(fixtureStore, "schemas/sample.json"))
-	if !bytes.Equal(first["schemas/sample.json"], sample) {
+	if !bytes.Equal(first["schema-sample.json"], sample) {
 		t.Error("the schema copy is not verbatim")
 	}
 }

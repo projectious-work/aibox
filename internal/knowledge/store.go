@@ -88,7 +88,7 @@ func Load(fsys fs.FS, version string) (*Store, error) {
 		if ok, err := AppliesTo(t.AppliesTo, version); err == nil && !ok {
 			return nil, fmt.Errorf("knowledge store: guide %s does not apply to version %s", t.ID, version)
 		}
-		body, err := readFile(path.Join(DirGuides, t.ID+".md"))
+		body, err := readFile("guide-" + t.ID + ".md")
 		if err != nil {
 			return nil, fmt.Errorf("knowledge store: %w", err)
 		}
@@ -114,7 +114,7 @@ func Load(fsys fs.FS, version string) (*Store, error) {
 		}
 		lt := &loadedTemplate{entry: t, files: map[string]string{}}
 		for _, f := range t.Files {
-			data, err := readFile(path.Join(DirTemplates, t.ID, f.Path))
+			data, err := readFile(path.Join("template-"+t.ID, f.Path))
 			if err != nil {
 				return nil, fmt.Errorf("knowledge store: %w", err)
 			}
@@ -127,7 +127,7 @@ func Load(fsys fs.FS, version string) (*Store, error) {
 		return nil, err
 	}
 
-	raw, err = readFile(path.Join(DirSchemas, "list.json"))
+	raw, err = readFile(FileSchemaList)
 	if err != nil {
 		return nil, fmt.Errorf("knowledge store: %w", err)
 	}
@@ -136,11 +136,11 @@ func Load(fsys fs.FS, version string) (*Store, error) {
 		return nil, fmt.Errorf("knowledge store: schema list: %w", err)
 	}
 	for _, e := range list {
-		text, err := readFile(path.Join(DirSchemas, e.ID+".json"))
+		text, err := readFile("schema-" + e.ID + ".json")
 		if err != nil {
 			return nil, fmt.Errorf("knowledge store: %w", err)
 		}
-		metaRaw, err := readFile(path.Join(DirSchemas, e.ID+".meta.json"))
+		metaRaw, err := readFile("schema-" + e.ID + ".meta.json")
 		if err != nil {
 			return nil, fmt.Errorf("knowledge store: %w", err)
 		}

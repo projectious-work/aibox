@@ -29,7 +29,7 @@ func fixtureStoreInMemory(t *testing.T) *Store {
 }
 
 func TestEmbeddedStoreIsCurrent(t *testing.T) {
-	raw, err := os.ReadFile("source.json")
+	raw, err := os.ReadFile("store.source.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -37,8 +37,8 @@ func TestEmbeddedStoreIsCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := Verify(Options{Root: "../..", Manifest: m, Version: SourceVersion}, "embedded"); err != nil {
-		t.Fatalf("the embedded store is stale; run go run ./tools/genstore: %v", err)
+	if err := Verify(Options{Root: "../..", Manifest: m, Version: SourceVersion}, "generated"); err != nil {
+		t.Fatalf("the embedded store is stale; run go run ./internal/knowledge/cmd/storegen: %v", err)
 	}
 }
 

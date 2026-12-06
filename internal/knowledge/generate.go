@@ -60,9 +60,7 @@ func fail(reason, item, format string, args ...any) *Failure {
 const (
 	FileGuideIndex    = "guide-index.json"
 	FileTemplateIndex = "template-index.json"
-	DirGuides         = "guides"
-	DirTemplates      = "templates"
-	DirSchemas        = "schemas"
+	FileSchemaList    = "schema-list.json"
 )
 
 var (
@@ -584,7 +582,7 @@ func render(opts Options, guides []guideData, templates []templateData, schemas 
 			AppliesTo: g.src.AppliesTo, SourcePath: g.src.Source, SourceDigest: digestOf(g.source), Bytes: len(g.body),
 			PublicPath: g.src.PublicPath, Related: related,
 		})
-		files[DirGuides+"/"+g.src.ID+".md"] = g.body
+		files["guide-"+g.src.ID+".md"] = g.body
 	}
 	index, err := Serialize(gi)
 	if err != nil {
@@ -603,7 +601,7 @@ func render(opts Options, guides []guideData, templates []templateData, schemas 
 			AppliesTo: t.src.AppliesTo, SourcePath: t.src.Source, SourceDigest: t.digest, Bytes: t.bytes, Files: t.files, RelatedGuide: t.src.RelatedGuide,
 		})
 		for rel, raw := range t.texts {
-			files[DirTemplates+"/"+t.src.ID+"/"+rel] = raw
+			files["template-"+t.src.ID+"/"+rel] = raw
 		}
 	}
 	tindex, err := Serialize(ti)
@@ -620,8 +618,8 @@ func render(opts Options, guides []guideData, templates []templateData, schemas 
 		if err != nil {
 			return nil, err
 		}
-		files[DirSchemas+"/"+s.src.ID+".json"] = s.raw
-		files[DirSchemas+"/"+s.src.ID+".meta.json"] = meta
+		files["schema-"+s.src.ID+".json"] = s.raw
+		files["schema-"+s.src.ID+".meta.json"] = meta
 	}
 	// The titles and summaries of schemas are listed in the resource list; keep
 	// them in the generated store so that the binary needs no source file.
@@ -629,7 +627,7 @@ func render(opts Options, guides []guideData, templates []templateData, schemas 
 	if err != nil {
 		return nil, err
 	}
-	files[DirSchemas+"/list.json"] = listing
+	files[FileSchemaList] = listing
 	return files, nil
 }
 
@@ -662,7 +660,8 @@ func Write(dir string, files Files) error {
 		}
 	}
 	for rel := range existing {
-		if _, ok := files[rel]; !ok {
+		generated := rel == FileGuideIndex || rel == FileTemplateIndex || strings.HasPrefix(rel, "guide-") || strings.HasPrefix(rel, "schema-") || strings.HasPrefix(rel, "template-")
+		if _, ok := files[rel]; !ok && generated {
 			_ = os.Remove(filepath.Join(dir, filepath.FromSlash(rel)))
 		}
 	}
@@ -740,12 +739,12 @@ func compareDigests(fresh, committed Files) error {
 			out["template:"+t.ID] = t.SourceDigest
 		}
 		for rel, raw := range files {
-			if strings.HasPrefix(rel, DirSchemas+"/") && strings.HasSuffix(rel, ".meta.json") {
+			if strings.HasPrefix(rel, "schema-") && strings.HasSuffix(rel, ".meta.json") {
 				var m SchemaMeta
 				if json.Unmarshal(raw, &m) != nil {
 					return nil, false
 				}
-				out["schema:"+strings.TrimSuffix(strings.TrimPrefix(rel, DirSchemas+"/"), ".meta.json")] = m.SourceDigest
+				out["schema:"+strings.TrimSuffix(strings.TrimPrefix(rel, "schema-"), ".meta.json")] = m.SourceDigest
 			}
 		}
 		return out, true

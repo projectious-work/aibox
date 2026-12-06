@@ -91,4 +91,4 @@ var reservedGuides = map[string]bool{
 
 var reservedTemplates = map[string]bool{"index": true, "feature": true}
 
-var reservedSchemas = map[string]bool{"index": true}
+var reservedSchemas = map[string]bool{"index": true, "list": true}
