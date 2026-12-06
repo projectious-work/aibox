@@ -1,14 +1,10 @@
 ---
-title: "v0.35.6 (unreleased) — Harness-only projects stay free of processkit hooks"
+title: "v0.35.6 — Harness-only projects stay free of processkit hooks"
 description: "Projects without processkit no longer keep processkit hooks, MCP servers or permissions in their harness files; aibox apply removes those that earlier versions left behind."
 date: 2026-12-06
 author: "projectious.work"
 tags: [release]
-draft: true
 ---
-
-<!-- Unreleased: the v0.35.6 release commit sets the date, removes
-`draft: true` and drops "(unreleased)" from the title. -->
 
 v0.35.6 fixes projects with `[context] mode = "harness-only"`, which use AI
 harnesses without processkit. Their harness files could still hold
