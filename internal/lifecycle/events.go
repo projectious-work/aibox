@@ -99,9 +99,23 @@ func (f *flow) observer() *MutationObserver {
 		},
 		Saved: func(state, step string) {
 			f.event("record.saved", logging.Debug, "lifecycle", map[string]string{"state": state, "step": step})
+			// progress.mapping: the saves of validated, authorized and inspected
+			if state == step && (step == StepValidated || step == StepAuthorized || step == StepInspected) {
+				f.progress(step)
+			}
 		},
 		Effect: func(resource, action, status string) {
 			f.event("effect.recorded", logging.Info, "lifecycle", map[string]string{"resource": resource, "action": action, "status": status})
+			if status == "unknown" { // the write-ahead save of one native effect or child
+				f.progress("executing")
+			}
 		},
+	}
+}
+
+// progress tells the adapter of a record step that progress.mapping names.
+func (f *flow) progress(message string) {
+	if f.s.cfg.Progress != nil {
+		f.s.cfg.Progress(message)
 	}
 }

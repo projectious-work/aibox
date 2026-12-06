@@ -46,7 +46,7 @@ func Fit(result contract.Result) contract.Result {
 
 // Compact is the single compact, non-HTML-escaping serialization of an
 // envelope (protocol.messageLimit.outbound).
-func Compact(result contract.Result) []byte {
+func Compact(result any) []byte {
 	var buf []byte
 	w := &byteWriter{buf: &buf}
 	enc := json.NewEncoder(w)

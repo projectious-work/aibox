@@ -154,21 +154,6 @@ func (t operatorTool) tool() *mcp.Tool {
 	}
 }
 
-// addOperatorTools registers the seven operator tools. isError is true
-// unless the outcome is succeeded or no_change (mcp.isErrorUnless).
-func (deps Dependencies) addOperatorTools(server *mcp.Server) {
-	for _, definition := range operatorTools {
-		mcp.AddTool(server, definition.tool(), func(ctx context.Context, _ *mcp.CallToolRequest, input OperatorInput) (*mcp.CallToolResult, contract.Result, error) {
-			result := deps.call(ctx, definition, input)
-			if err := result.ValidateEnvelope(); err != nil {
-				return nil, contract.Result{}, fmt.Errorf("invalid %s result: %w", definition.name, err)
-			}
-			failed := result.Outcome != contract.Succeeded && result.Outcome != contract.NoChange
-			return &mcp.CallToolResult{IsError: failed}, result, nil
-		})
-	}
-}
-
 // request maps the input of a tool to the one request of the use cases. It
 // sets the initiator and the requester and never a confirmation (LC-085).
 func (op *Operator) request(t operatorTool, in OperatorInput) lifecycle.Request {

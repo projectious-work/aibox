@@ -32,6 +32,8 @@ type Transport struct {
 	Out io.Writer
 	// Observe sees every message that was decoded, before the server does.
 	Observe func(jsonrpc.Message)
+	// Responded sees the ID of every response that was written.
+	Responded func(id jsonrpc.ID)
 	// OnEOF runs when the input ends, before the end is reported to the
 	// server, so that calls in flight can finish on the open connection.
 	OnEOF func()
@@ -179,6 +181,9 @@ func (c *conn) write(msg jsonrpc.Message) error {
 	c.writeMu.Lock()
 	defer c.writeMu.Unlock()
 	_, err = c.t.Out.Write(append(encoded, '\n'))
+	if resp, ok := msg.(*jsonrpc.Response); ok && err == nil && c.t.Responded != nil && resp.ID.IsValid() {
+		c.t.Responded(resp.ID)
+	}
 	return err
 }
 

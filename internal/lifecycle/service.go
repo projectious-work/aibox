@@ -43,6 +43,9 @@ type Config struct {
 	Sink            FileSink
 	// Events receives the log events; nil drops them.
 	Events Emitter
+	// Progress, where set, is called with validated, authorized, executing or
+	// inspected for each record save that progress.mapping names.
+	Progress func(message string)
 	// Redactor redacts the entries of read_logs; nil redacts shapes only.
 	Redactor *redact.Redactor
 	// Environ and Home feed ChildEnvironment (environment.child).

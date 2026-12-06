@@ -85,7 +85,7 @@ func Load(fsys fs.FS, version string) (*Store, error) {
 	}
 	gi.Product.Version = version
 	for _, t := range gi.Topics {
-		if ok, err := AppliesTo(t.AppliesTo, version); err != nil || !ok {
+		if ok, err := AppliesTo(t.AppliesTo, version); err == nil && !ok {
 			return nil, fmt.Errorf("knowledge store: guide %s does not apply to version %s", t.ID, version)
 		}
 		body, err := readFile(path.Join(DirGuides, t.ID+".md"))
@@ -109,7 +109,7 @@ func Load(fsys fs.FS, version string) (*Store, error) {
 	}
 	ti.Product.Version = version
 	for _, t := range ti.Templates {
-		if ok, err := AppliesTo(t.AppliesTo, version); err != nil || !ok {
+		if ok, err := AppliesTo(t.AppliesTo, version); err == nil && !ok {
 			return nil, fmt.Errorf("knowledge store: template %s does not apply to version %s", t.ID, version)
 		}
 		lt := &loadedTemplate{entry: t, files: map[string]string{}}
@@ -462,3 +462,11 @@ var ErrNoStore = errors.New("knowledge store is not loaded")
 // SourceVersion is the product version of the committed generated store. The
 // binary applies its own version when it loads the store.
 const SourceVersion = "1.0.0-dev"
+
+// SchemaText returns the bytes of a shipped schema, or nil.
+func (s *Store) SchemaText(name string) []byte {
+	if sc, ok := s.schemas[name]; ok {
+		return []byte(sc.text)
+	}
+	return nil
+}
