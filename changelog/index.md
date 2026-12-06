@@ -10,6 +10,7 @@ Release highlights for the current aibox lines. See the
 complete changelog and upgrade notes.
 
 
+- [v0.35.6 — Harness-only projects stay free of processkit hooks](https://projectious-work.github.io/aibox/changelog/release-v0-35-6/index.md) — Projects without processkit no longer keep processkit hooks, MCP servers or permissions in their harness files; aibox apply removes those that earlier versions left behind.
 - [v0.35.5 — Mermaid images build again](https://projectious-work.github.io/aibox/changelog/release-v0-35-5/index.md) — Fixes image builds with the Mermaid add-on: the headless browser install now fetches the apt package lists before installing its system libraries.
 - [v0.35.4 — current Claude Code on every apply](https://projectious-work.github.io/aibox/changelog/release-v0-35-4/index.md) — Resolves Claude Code latest to a concrete version so apply rebuilds with the newest CLI, refreshes curated tool pins, and patches Rust TLS dependencies.
 - [v0.35.3 — restore the stable release chain](https://projectious-work.github.io/aibox/changelog/release-v0-35-3/index.md) — Promotes the current v0 code through its development line to main and keeps host validation mandatory.
