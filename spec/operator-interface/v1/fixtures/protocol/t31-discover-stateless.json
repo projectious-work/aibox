@@ -1,0 +1,63 @@
+{
+  "id": "t31-discover-stateless",
+  "journeys": [
+    "J-OI-20"
+  ],
+  "description": "server/discover with the stateless _meta of 2026-07-28 is refused with -32022 and the list of supported versions; no initialize happened.",
+  "context": "knowledge",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "server/discover",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "transcript",
+              "version": "0"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1,
+        "errorCode": -32022,
+        "errorData": {
+          "supported": [
+            "2025-11-25",
+            "2025-06-18"
+          ],
+          "requested": "2026-07-28"
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 2,
+        "result": {
+          "protocolVersion": "2025-11-25"
+        }
+      }
+    }
+  ]
+}
