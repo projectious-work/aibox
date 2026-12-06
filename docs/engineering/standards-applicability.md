@@ -63,7 +63,7 @@ logs on stderr with file sinks). aibox records no further deviation.
 | GitHub Flow branch model | Adopted. The former version-line branches are deleted only after the owner confirms. The v0 release tooling on `lts/v0` still assumes the former branch names. | #501 |
 | Specification layout `spec/<slug>/vN/` | Adopted for every contract; `spec/v1/` no longer exists. `settings-and-logging@v1`, `credential-transfer@v1`, `tool-catalog@v1`, `workspace-customization@v1` and `native-starters@v1` are frozen in the new layout; `operation-core@v1` is a draft until its freeze. The numbered v1 chapters are product documentation in `docs/product/v1/`; ledger, evidence, scripts and examples are outside `spec/` ([path map](spec-layout-migration.md)). With `--base`, `check-specs` reports each file moved out of `spec/v1/` as a deleted specification file, because it compares without rename detection. `spec/v1/` was never a versioned feature specification, so these moves delete no frozen version. | #504 |
 | Roadmap `specs` field, root `roadmap.yaml` | `roadmap.yaml` is at the repository root. The `specs` field is adopted (roadmap schema and `roadmap.yaml`). The status `released` is adopted. | #504 |
-| CLI command style recorded in an ADR | Not yet recorded. | #510 |
+| CLI command style recorded in an ADR | Recorded: style A, Unix utility with Git-style subcommands, in [ADR 0005](../adr/0005-cli-command-grammar.md). | #510 |
 | Conformance of the v1 code and documents with each selected profile | Not yet audited against v2.3.0. | #511 |
 | ADR location | `docs/adr/`. Decisions before 2026-11-11 are `DEC-*` records under `archive/processkit/decisions/`. | — |
 
