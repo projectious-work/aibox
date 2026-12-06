@@ -90,6 +90,24 @@ class Ctx:
             sb.cleanup()
 
 
+class section:
+    """`with section(ctx, "label"):` records a failed check instead of aborting the journey when the
+    protocol exchange inside fails (a dead server, a missing reply, a broken pipe)."""
+
+    def __init__(self, ctx: "Ctx", label: str):
+        self.ctx, self.label = ctx, label
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, et, ev, tb):
+        from .rpc import RPCError
+        if et is not None and issubclass(et, (RPCError, BrokenPipeError, ConnectionError, TimeoutError)):
+            self.ctx.check(False, f"{self.label}: the exchange completed", str(ev))
+            return True
+        return False
+
+
 def run_journey(jd: JourneyDef, aibox: str, work: str, keep: bool, shared: dict) -> dict:
     ctx = Ctx(jd.jid, aibox, work, keep, shared)
     t0 = time.time()

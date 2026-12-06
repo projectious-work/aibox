@@ -73,3 +73,13 @@ def generator_command(mode: str, source: str, root: str, out: str) -> list[str]:
     flags = [f.replace("{SOURCE}", source).replace("{ROOT}", root).replace("{OUT}", out) for f in GENERATOR_FLAGS[mode]]
     return GENERATOR_ARGV + flags
 
+
+
+# --- knowledge store generator: layout of the output directory (proposed with the seam above) -------------
+# guide-index.json, template-index.json, guide-<id>.md (the body), schema-<id>.json (the verbatim copy),
+# schema-<id>.meta.json, template-<id>/<path> (each template file). The names of the first three groups equal
+# fixtures/store/golden. The real store: a source file at REAL_SOURCE (paths relative to the repository root)
+# and the committed generated files in REAL_COMMITTED, verified by the `verify` mode.
+REAL_SOURCE = "internal/knowledge/store.source.json"
+REAL_COMMITTED = "internal/knowledge/generated"
+# File-access recorder format: one line per open, `<flags>\t<absolute path>`.

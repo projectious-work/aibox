@@ -115,7 +115,7 @@ def list_journeys() -> None:
     load_journeys()
     for j, t in C.journeys():
         kind = "offline" if j in OFFLINE else "host"
-        impl = "implemented" if (j in REGISTRY or kind == "host") else "-"
+        impl = "implemented" if (j in REGISTRY or (kind == "host" and (C.REPO / "scripts" / "verify-v1-09-host.py").exists())) else "-"
         where = "" if kind == "offline" else " (scripts/verify-v1-09-host.py)"
         print(f"{j}  {kind:7} {impl:11} {t}{where}")
 

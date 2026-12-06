@@ -51,7 +51,7 @@ class Session:
         self.stderr_chunks: list[bytes] = []
         self._cv = threading.Condition()
         self._send_lock = threading.Lock()
-        self._next_id = 1
+        self._next_id = 1000                      # transcripts own the small ids
         self.cursor = 0                           # transcript semantics: first message not yet consumed
         self.exit: int | None = None
         self.stdout_closed = False
