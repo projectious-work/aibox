@@ -199,6 +199,9 @@ func (line *commandLine) parseFlags(rest []string) *settings.Rejection {
 	if line.command == commandMCPServe {
 		return line.operator.check()
 	}
+	if line.command == commandInspect && line.life.requestID != "" && !idPattern.MatchString(line.life.requestID) {
+		return settings.Usage("--request-id does not match the request ID pattern")
+	}
 	if line.command == commandLogs {
 		return line.checkLogs()
 	}
