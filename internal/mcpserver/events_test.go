@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/projectious-work/aibox/internal/logging"
 )
 
 // exchange runs a server over pipes and returns the reply of each request line.
@@ -141,4 +143,23 @@ func TestSecretShapedRequestIDIsNotEchoed(t *testing.T) {
 
 func toolRequest(name string, args json.RawMessage) *mcp.CallToolRequest {
 	return &mcp.CallToolRequest{Params: &mcp.CallToolParamsRaw{Name: name, Arguments: args}}
+}
+
+func TestRequiredButClosedSinkWarnsOnKnowledgeResults(t *testing.T) {
+	logger := logging.Start(logging.Config{Level: "off", Format: logging.JSONL, Stderr: io.Discard})
+	defer logger.Close(logger.Scope("t"))
+	s, err := build(Dependencies{Version: "v1.0.0-dev", Context: ContextKnowledge, Logger: logger, LoggingRequired: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	res := s.withSinkWarning(s.getGuide(context.Background(), &call{args: json.RawMessage(`{"topic":"start"}`)}))
+	out, _ := json.Marshal(res.value)
+	if !strings.Contains(string(out), `"warnings":["log_sink_degraded"]`) {
+		t.Fatalf("%s", out)
+	}
+	s.deps.LoggingRequired = false
+	res = s.withSinkWarning(s.getGuide(context.Background(), &call{args: json.RawMessage(`{"topic":"start"}`)}))
+	if out, _ = json.Marshal(res.value); strings.Contains(string(out), "log_sink_degraded") {
+		t.Fatalf("%s", out)
+	}
 }

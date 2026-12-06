@@ -45,7 +45,7 @@ func (f *flow) authorize() *contract.Result {
 		return f.authorizeGrant()
 	}
 	if !f.needsConfirmation() {
-		f.approval = pathInvocation
+		f.approval, f.grantID = pathInvocation, "cli-"+f.req.RequestID
 		f.announceAuthorized()
 		return nil
 	}

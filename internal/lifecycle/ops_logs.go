@@ -68,6 +68,16 @@ func (f *flow) readLogs() *contract.Result {
 	if primary.ID != f.req.ResourceID {
 		return f.fail(CodeIdentityChanged, contract.Refused, msgLogsIdentity)
 	}
+	// The identity is read again just before the one child, so that a swap
+	// between the discovery and the call cannot send the call to another
+	// container (OI-106).
+	if again, err := f.rt.Discover(f.ctx, f.envSpec); err != nil {
+		if f.ctx.Err() == nil {
+			return f.fromError(err)
+		}
+	} else if p2 := again.Primary(); p2 == nil || p2.ID != f.req.ResourceID {
+		return f.fail(CodeIdentityChanged, contract.Refused, msgLogsIdentity)
+	}
 	f.targetID = primary.ID
 	observed := f.now()
 	out, err := f.rt.Logs(f.ctx, primary.ID, f.req.LogTail+1, f.req.LogSince)

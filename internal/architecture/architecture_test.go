@@ -190,3 +190,71 @@ func TestA5NoAdapterRunsAibox(t *testing.T) {
 		}
 	}
 }
+
+// useCaseTable names every useCase of interfaces.json (OI-009, A4): the
+// operations and the knowledgeSurface, each with the package that holds its
+// entry point and the identifier that the adapters call.
+var useCaseTable = []struct{ useCase, dir, symbol string }{
+	{"InspectWorkspace", "internal/usecase", "func (w Workspace) InspectWorkspace("},
+	{"ReadLogs", "internal/lifecycle", "func (f *flow) readLogs("},
+	{"InspectOperation", "internal/lifecycle", "InspectOperation"},
+	{"InspectEnvironment", "internal/lifecycle", "InspectEnvironment"},
+	{"BuildEnvironment", "internal/lifecycle", "BuildEnvironment"},
+	{"StartEnvironment", "internal/lifecycle", "StartEnvironment"},
+	{"StopEnvironment", "internal/lifecycle", "StopEnvironment"},
+	{"RemoveEnvironment", "internal/lifecycle", "RemoveEnvironment"},
+	{"RebuildEnvironment", "internal/lifecycle", "RebuildEnvironment"},
+	{"ReadProduct", "internal/knowledge", "func (s *Store) ReadProduct("},
+	{"ReadGuideIndex", "internal/knowledge", "func (s *Store) ReadGuideIndex("},
+	{"ReadGuide", "internal/knowledge", "func (s *Store) ReadGuide("},
+	{"ReadTemplateIndex", "internal/knowledge", "func (s *Store) ReadTemplateIndex("},
+	{"ReadTemplate", "internal/knowledge", "func (s *Store) ReadTemplate("},
+	{"ReadSchema", "internal/knowledge", "func (s *Store) ReadSchema("},
+}
+
+func TestUseCaseTableCoversTheContract(t *testing.T) {
+	raw, err := os.ReadFile("../../spec/operator-interface/v1/interfaces.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var spec struct {
+		Operations []struct {
+			UseCase string `json:"useCase"`
+		} `json:"operations"`
+		Knowledge []struct {
+			UseCase string `json:"useCase"`
+		} `json:"knowledgeSurface"`
+	}
+	if err := json.Unmarshal(raw, &spec); err != nil {
+		t.Fatal(err)
+	}
+	var contract []string
+	for _, o := range spec.Operations {
+		contract = append(contract, o.UseCase)
+	}
+	for _, k := range spec.Knowledge {
+		contract = append(contract, k.UseCase)
+	}
+	if len(contract) != len(useCaseTable) {
+		t.Fatalf("the contract names %d use cases, the table %d", len(contract), len(useCaseTable))
+	}
+	for i, name := range contract {
+		if useCaseTable[i].useCase != name {
+			t.Errorf("row %d: the contract names %s, the table %s", i, name, useCaseTable[i].useCase)
+		}
+	}
+	for _, row := range useCaseTable {
+		files, _ := filepath.Glob(filepath.Join("../..", row.dir, "*.go"))
+		found := false
+		for _, f := range files {
+			if strings.HasSuffix(f, "_test.go") {
+				continue
+			}
+			b, _ := os.ReadFile(f)
+			found = found || strings.Contains(string(b), row.symbol)
+		}
+		if !found {
+			t.Errorf("%s: %q is not in %s", row.useCase, row.symbol, row.dir)
+		}
+	}
+}

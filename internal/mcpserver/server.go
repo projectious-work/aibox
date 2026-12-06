@@ -67,6 +67,9 @@ type Dependencies struct {
 	Store *knowledge.Store
 	// Operator is set for the operator context.
 	Operator *Operator
+	// LoggingRequired is logging.required: with it, a sink that is not open is
+	// as degraded as one that failed.
+	LoggingRequired bool
 	// ReadLimit is the time limit of a read call, queue time included
 	// (execution.timeoutSeconds); zero is the 30 second default.
 	ReadLimit time.Duration
@@ -245,7 +248,7 @@ func (s *Server) handler(d *toolDef) mcp.ToolHandler {
 // withSinkWarning adds log_sink_degraded to a result whose file sink failed
 // (OI-253): every result with a warnings member, reads and knowledge included.
 func (s *Server) withSinkWarning(res callResult) callResult {
-	if s.deps.Logger == nil || !s.deps.Logger.FileSinkFailed() {
+	if s.deps.Logger == nil || !(s.deps.Logger.FileSinkFailed() || s.deps.LoggingRequired && !s.deps.Logger.FileSinkOpen()) {
 		return res
 	}
 	switch v := res.value.(type) {

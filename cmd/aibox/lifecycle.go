@@ -172,7 +172,7 @@ func (h host) runLifecycle(line commandLine, requestID string, loaded *settings.
 	cancel()
 	stop()
 	logger.Close(scope)
-	if logger.FileSinkFailed() {
+	if logger.FileSinkFailed() || resolved.Flag(settings.LoggingRequired) && !logger.FileSinkOpen() {
 		result.AddWarning(contract.WarningLogSinkDegraded)
 	}
 	if err := result.ValidateEnvelope(); err != nil {
@@ -278,7 +278,7 @@ func (h host) runLogsLocal(line commandLine, requestID string, loaded *settings.
 		ExpectedInputDigest: line.life.digest}, scope)
 	stop()
 	logger.Close(scope)
-	if logger.FileSinkFailed() {
+	if logger.FileSinkFailed() || resolved.Flag(settings.LoggingRequired) && !logger.FileSinkOpen() {
 		result.AddWarning(contract.WarningLogSinkDegraded)
 	}
 	if err := result.ValidateEnvelope(); err != nil {

@@ -246,7 +246,7 @@ func (h host) inspectWorkspace(line commandLine, requestID string, loaded *setti
 	}, scope)
 	stop()
 	logger.Close(scope)
-	if logger.FileSinkFailed() {
+	if logger.FileSinkFailed() || resolved.Flag(settings.LoggingRequired) && !logger.FileSinkOpen() {
 		result.AddWarning(contract.WarningLogSinkDegraded)
 	}
 	if err := result.ValidateEnvelope(); err != nil {
@@ -283,6 +283,7 @@ func (h host) serve(line commandLine, requestID string, loaded *settings.Loaded,
 	}
 	deps.Logs = usecase.Logs{Health: logger, Redactor: redactor, Paths: loaded.Paths()}
 	deps.Process = process
+	deps.LoggingRequired = resolved.Flag(settings.LoggingRequired)
 	deps.ReadLimit = time.Duration(resolved.TimeLimitSeconds(settings.ReadClassLimitSeconds)) * time.Second
 	if line.operator.context == "operator" {
 		deps.Operator = h.operatorDependencies(line, resolved, logger)
