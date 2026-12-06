@@ -199,3 +199,35 @@ func TestRuntimeLogOrderAndTruncation(t *testing.T) {
 		t.Fatalf("%+v", data)
 	}
 }
+
+// TestRuntimeLogsRefuseAContainerSwappedAfterDiscovery: the container that
+// replaces the primary after its inspect is not the resourceId (OI-106), and
+// no logs call is made.
+func TestRuntimeLogsRefuseAContainerSwappedAfterDiscovery(t *testing.T) {
+	f, digest := logsFixture(t, "oi-logs-runtime.json")
+	inspected, swapped := false, false
+	base := f.box.hook
+	f.box.hook = func(a []string) (string, string, int, bool) {
+		if inspected && !swapped {
+			swapped = true
+			old := f.box.containers[cid("c1")]
+			delete(f.box.containers, cid("c1"))
+			replacement := *old
+			replacement.ID = cid("c2")
+			f.box.containers[replacement.ID] = &replacement
+		}
+		if len(a) > 3 && a[1] == "inspect" && strings.HasSuffix(a[len(a)-1], cid("c1")) {
+			inspected = true
+		}
+		return base(a)
+	}
+	res := f.logs(func(r *Request) { r.ExpectedInputDigest = digest })
+	if res.Error == nil || res.Error.Code != CodeIdentityChanged {
+		t.Fatalf("%s", mustJSON(res))
+	}
+	for _, line := range f.box.callLines() {
+		if strings.Contains(line, " logs ") || strings.HasPrefix(line, "docker logs") {
+			t.Fatalf("a logs call was made: %s", line)
+		}
+	}
+}
