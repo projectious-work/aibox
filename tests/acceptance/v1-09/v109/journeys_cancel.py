@@ -361,10 +361,23 @@ def j18(ctx: Ctx):
         s = init_session(ctx, sb, "operator", extra=["--timeout", "1"])
         ids = [s.start_request("tools/call", {"name": "read_logs", "arguments": runtime_args(sb, f"qt-{i}")}) for i in range(6)]
         replies = [s.wait_reply(i, 45) for i in ids]
+        # G1: a read whose child was started (the fake call log shows it) had finished discovery and is r09 in full; a read that
+        # timed out while waiting in the queue had established neither target nor inputDigest and is r09 without them.
+        started = logs_called(sb)
+        r09 = fixture_norm("r09")
+        r09_waiting = {k: v for k, v in r09.items() if k not in ("target", "inputDigest")}
+        ctx.eq(started, 4, "queue: four reads started a child (the limiter admits 4)")
+        envs = [(((resp or {}).get("result") or {}).get("structuredContent") or {}) for resp in replies]
+        running = [e for e in envs if "target" in e]
+        waiting = [e for e in envs if "target" not in e]
+        ctx.eq((len(running), len(waiting)), (started, len(replies) - started), "queue: exactly the reads whose child started carry a target")
         for n, resp in enumerate(replies):
-            env = ((resp or {}).get("result") or {}).get("structuredContent")
-            ctx.check(resp is not None and (resp.get("result") or {}).get("isError") is True and (env or {}).get("outcome") == "timed_out", f"queue read {n}: timed_out with isError true", resp)
-            ctx.eq(norm_for_fixture(env or {}, sb.root), fixture_norm("r09"), f"queue read {n} (running or waiting): the result equals r09, message included")
+            ctx.check(resp is not None and (resp.get("result") or {}).get("isError") is True and envs[n].get("outcome") == "timed_out", f"queue read {n}: timed_out with isError true", resp)
+        for n, e in enumerate(running):
+            ctx.eq(norm_for_fixture(e, sb.root), r09, f"queue running read {n}: the result equals r09 in full")
+        for n, e in enumerate(waiting):
+            ctx.check("inputDigest" not in e, f"queue waiting read {n}: no inputDigest (not established, targetAndDigest)", e.get("inputDigest"))
+            ctx.eq(norm_for_fixture(e, sb.root), r09_waiting, f"queue waiting read {n}: the result equals r09 without target and inputDigest, message included")
         s.close()
         check_no_survivors(ctx, sb, "queue timeout")
         ctx.notes["untested"] = ctx.notes.get("untested", "") + " The r08/r09 messages on the aibox-source timeout and cancel paths: no fake can delay or block a log file scan, so only the runtime and queue paths are exercised (R-RG3)."
