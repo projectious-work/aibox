@@ -188,12 +188,22 @@ def j12(ctx: Ctx):
         with open(C.FIX / "logs" / "aibox.log") as fh, open(ofile, "w") as out:
             out.write(fh.read())
         sb5.log_flags = ["--log-file", ofile, "--log-level", "off"]
+        before = {n: open(os.path.join(outside, n), "rb").read() for n in os.listdir(outside)}
         o = cli_logs(sb5, source="aibox", tail=5, rid="esc-1")
-        ctx.check(o.exit == 4 and o.code == "source_unavailable" and not (o.data or {}).get("entries"), "a logging.file outside the permitted root is source_unavailable, exit 4", o.brief())
-        s5 = init_session(ctx, sb5, "local")
-        resp, menv, is_err = mcp_call(s5, "read_logs", logs_args(sb5, "esc-2", "aibox", 5))
-        ctx.check(((menv or {}).get("error") or {}).get("code") == "source_unavailable" and is_err is True, "mcp: the same", menv)
-        s5.close()
+        # E5: refused at settings resolution (settings-and-logging LOG-014, J-LOG-06): path_escape, exit 2; nothing is read
+        ctx.check(o.exit == 2 and o.code == "invalid_input" and "logging.file" in o.res.out and not (o.data or {}).get("entries"),
+                  "a logging.file outside the permitted root is refused path_escape, exit 2 (E5)", (o.brief(), o.res.out[:300], o.res.err[-300:]))
+        s5 = ctx.track(sb5.session("local"))
+        try:
+            s5.initialize()
+            started = True
+        except Exception:  # noqa: BLE001 - a refused start shows as a failed exchange
+            started = False
+        code = s5.close(15)
+        ctx.check(not started and code == 2 and "path_escape" in s5.stderr.decode("utf-8", "replace"),
+                  "mcp serve does not start with a logging.file outside the root: exit 2, path_escape (E5)", (started, code, s5.stderr[-200:]))
+        ctx.check({n: open(os.path.join(outside, n), "rb").read() for n in os.listdir(outside)} == before,
+                  "nothing outside the root was read-modified or created (E5)")
         sb6 = ctx.sandbox("sym", scenario="oi:logs-fixture")
         real = os.path.join(sb6.log_dir, "real.log")
         os.replace(os.path.join(sb6.log_dir, "aibox.log"), real)
@@ -205,7 +215,9 @@ def j12(ctx: Ctx):
         os.unlink(link_out)
         os.symlink(ofile, link_out)
         o = cli_logs(sb6, source="aibox", tail=5, rid="sym-2")
-        ctx.check(o.exit == 4 and o.code == "source_unavailable", "a symbolic link to a file outside the root is not read", o.brief())
+        ctx.check(o.exit == 2 and o.code == "invalid_input" and "logging.file" in o.res.out,
+                  "a logging.file that is a symbolic link to a file outside the root is refused path_escape, exit 2 (E5)", (o.brief(), o.res.out[:300], o.res.err[-300:]))
+        ctx.check(sorted(os.listdir(outside)) == ["aibox.log"], "nothing was created outside the root (E5)", os.listdir(outside))
 
     def _s5():
         # --- rejected combinations (OI-103): CLI invalid_request exit 2, MCP -32602 invalid_input
