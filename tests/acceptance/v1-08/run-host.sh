@@ -75,6 +75,15 @@ compose="$tools/docker-compose"
 cv=$("$compose" version --short); cv=${cv#v}
 [ "$cv" = "$compose_version" ] || { echo "the Compose binary is $cv, not $compose_version" >&2; exit 2; }
 
+# Docker buildx: the pinned plugin (Compose 5 builds through buildx; the distribution's 0.13.1 predates it). The harness installs
+# it as a CLI plugin in the run's own HOME, ahead of the system plugins; nothing outside the output directory changes.
+buildx_version=$(lock_field docker-buildx 1)
+f=$(fetch_pinned docker-buildx)
+install -m 0755 "$f" "$tools/docker-buildx"
+buildx="$tools/docker-buildx"
+bv=$("$buildx" version | awk '{print $2}'); bv=${bv#v}
+[ "$bv" = "$buildx_version" ] || { echo "the buildx binary is $bv, not $buildx_version" >&2; exit 2; }
+
 # the vendored Dev Container CLI, verified against the pinned archive digest
 pin=49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b
 tgz="$repo/tools/vendor/devcontainer-cli-0.89.0.tgz"
@@ -115,7 +124,8 @@ chmod 0755 "$tools/aibox"
   echo "docker: $(timeout 30 docker --version)"
   echo "docker server: $(timeout 30 docker version --format '{{.Server.Version}}' 2>&1)"
   echo "compose (pinned, $compose_version): $cv"
-  echo "buildx: $(timeout 30 docker buildx version 2>&1 | head -1)"
+  echo "buildx (pinned, $buildx_version): $bv"
+  echo "buildx (system, not used by the run): $(timeout 30 docker buildx version 2>&1 | head -1)"
   echo "node (pinned): $("$node" --version)"
   echo "devcontainer: $(timeout 60 "$launcher" --version 2>&1)"
   echo "devcontainer archive sha256: $pin"
@@ -129,7 +139,7 @@ chmod 0755 "$tools/aibox"
 extra=()
 [ "$(id -u)" = 0 ] && extra+=(--allow-root)
 # run Python in the background and forward INT and TERM, so that its cleanup and evidence run
-python3 -I "$repo/scripts/verify-v1-08-host.py" --devcontainer "$launcher" --aibox "$tools/aibox" --compose "$compose" \
+python3 -I "$repo/scripts/verify-v1-08-host.py" --devcontainer "$launcher" --aibox "$tools/aibox" --compose "$compose" --buildx "$buildx" \
   --cli-archive "$tgz" --evidence "$output" --work-dir "${TMPDIR:-/tmp}" "${extra[@]}" "${args[@]}" &
 child=$!
 trap 'kill -TERM "$child" 2>/dev/null || true' INT TERM
