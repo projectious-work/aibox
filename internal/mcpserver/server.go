@@ -209,7 +209,7 @@ func (s *Server) handler(d *toolDef) mcp.ToolHandler {
 		}
 		if json.Unmarshal(req.Params.Arguments, &named) == nil && named.RequestID != "" && s.bound(named.RequestID, 1<<20) != named.RequestID {
 			id, _ := usecase.NewRequestID()
-			return serialize(wrapOperation(contract.InvalidRequestResult(id, "mcp", "The requestId has the shape of a secret and is not accepted; send another ID."))), nil
+			return serialize(s.withSinkWarning(wrapOperation(contract.InvalidRequestResult(id, "mcp", "The requestId has the shape of a secret and is not accepted; send another ID.")))), nil
 		}
 		s.wg.Add(1)
 		s.active.Add(1)
@@ -243,12 +243,12 @@ func (s *Server) handler(d *toolDef) mcp.ToolHandler {
 			_ = json.Unmarshal(req.Params.Arguments, &id)
 			release, admitted, err := s.reads.acquire(ctx)
 			if err != nil {
-				return serialize(timedOrCancelled(d, id.RequestID, ctx)), nil
+				return serialize(s.withSinkWarning(timedOrCancelled(d, id.RequestID, ctx))), nil
 			}
 			if !admitted {
 				r := contract.NewResult(readOperation(d.name), id.RequestID, "mcp")
 				r.Outcome, r.Error = contract.Refused, contract.ReadError(contract.CodeBusy, "The server has too many reads in progress; try again later.")
-				return serialize(wrapOperation(r)), nil
+				return serialize(s.withSinkWarning(wrapOperation(r))), nil
 			}
 			defer release()
 		}
@@ -259,6 +259,48 @@ func (s *Server) handler(d *toolDef) mcp.ToolHandler {
 // withSinkWarning adds log_sink_degraded to a result whose file sink failed
 // (OI-253): every result with a warnings member, reads and knowledge included.
 func (s *Server) withSinkWarning(res callResult) callResult {
+	return checkEnvelope(s.addSinkWarning(res))
+}
+
+// checkEnvelope validates an operation result as the CLI does (OI-176); a
+// result that is not valid is replaced by a fixed internal_error that keeps
+// the outcome of a mutation.
+func checkEnvelope(res callResult) callResult {
+	if v, ok := res.value.(contract.Result); ok {
+		if err := v.ValidateEnvelope(); err != nil {
+			v.Data, v.Warnings = nil, []string{}
+			if !mutatingOperation(v.Operation) {
+				v.Outcome, v.Error = contract.Failed, contract.ReadError(contract.CodeInternalError, "The result of the operation was not valid and was dropped.")
+				v.Target, v.InputDigest = nil, ""
+				res.isError = true
+			}
+			if v.ValidateEnvelope() == nil {
+				res.value = v
+			} else {
+				res.value = fixedInternalError(v)
+			}
+		}
+	}
+	if v, ok := res.value.(knowledge.Result); ok && v.Outcome == "succeeded" && v.Data == nil {
+		res.value = failedKnowledge("The result of the call was not valid and was dropped.")
+		res.isError = true
+	}
+	return res
+}
+
+// fixedInternalError is the last resort for a result that cannot be made valid.
+func fixedInternalError(v contract.Result) contract.Result {
+	r := contract.NewResult(v.Operation, v.RequestID, "mcp")
+	r.Outcome, r.Error = contract.Failed, contract.ReadError(contract.CodeInternalError, "The result of the operation was not valid and was dropped.")
+	return r
+}
+
+func failedKnowledge(message string) knowledge.Result {
+	return knowledge.Result{SchemaVersion: "aibox.knowledge-result/v1", Kind: "guide", Outcome: "failed", Warnings: []string{},
+		Error: &knowledge.KnowledgeError{Code: knowledge.DataInvalidInput, Category: "invalid_input", Message: message, NextAction: "edit_configuration"}}
+}
+
+func (s *Server) addSinkWarning(res callResult) callResult {
 	if s.deps.Logger == nil || !(s.deps.Logger.FileSinkFailed() || s.deps.LoggingRequired && !s.deps.Logger.FileSinkOpen()) {
 		return res
 	}
@@ -279,10 +321,14 @@ func readOperation(tool string) contract.Operation { return contract.Operation(t
 
 func timedOrCancelled(d *toolDef, requestID string, ctx context.Context) callResult {
 	r := contract.NewResult(readOperation(d.name), requestID, "mcp")
+	timeout, cancelled := "The time limit ended while the read waited; it has no effect to inspect.", "The read was cancelled; it has no effect to inspect."
+	if d.name == "read_logs" {
+		timeout, cancelled = contract.ReadLogsTimeoutMessage, contract.ReadLogsCancelledMessage
+	}
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-		r.Outcome, r.Error = contract.TimedOut, contract.ReadError(contract.CodeOperationTimeout, "The time limit ended while the read waited; it has no effect to inspect.")
+		r.Outcome, r.Error = contract.TimedOut, contract.ReadError(contract.CodeOperationTimeout, timeout)
 	} else {
-		r.Outcome, r.Error = contract.Cancelled, contract.ReadError(contract.CodeOperationCancel, "The read was cancelled; it has no effect to inspect.")
+		r.Outcome, r.Error = contract.Cancelled, contract.ReadError(contract.CodeOperationCancel, cancelled)
 	}
 	return wrapOperation(r)
 }
@@ -383,7 +429,7 @@ func (s *Server) resourceError(uri string, e *knowledge.ReadError) error {
 		shown = string(runes[:256])
 	}
 	data, _ := json.Marshal(map[string]string{"code": e.DataCode, "uri": shown})
-	return &jsonrpc.Error{Code: int64(e.Code), Message: e.Message, Data: data}
+	return &jsonrpc.Error{Code: int64(e.Code), Message: s.bound(e.Message, 1024), Data: data}
 }
 
 // inspect resolves the project layer of the call's project on top of the

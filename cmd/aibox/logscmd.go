@@ -1,13 +1,15 @@
 package main
 
 import (
+	"regexp"
 	"slices"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/projectious-work/aibox/internal/settings"
 )
+
+var logsDigest = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
 
 // logsArgs are the options of aibox logs (cli.commands logs).
 type logsArgs struct {
@@ -59,7 +61,7 @@ func (line *commandLine) checkLogs() *settings.Rejection {
 	if l.context == "" {
 		l.context = "local"
 	}
-	invalid := func(msg string) *settings.Rejection { return settings.Usage(msg) }
+	invalid := func(msg string) *settings.Rejection { line.valueError = true; return settings.Usage(msg) }
 	if l.tailGiven && (l.tail < 1 || l.tail > 1000) {
 		return invalid("The tail must be a number from 1 to 1000.")
 	}
@@ -72,10 +74,17 @@ func (line *commandLine) checkLogs() *settings.Rejection {
 		}
 	}
 	switch {
+	case len([]rune(line.project)) > 4096 || len([]rune(line.life.config)) > 4096 || len([]rune(line.life.policy)) > 4096:
+		return invalid("A path is longer than 4096 characters.")
+	case line.life.resourceID != "" && !idPattern.MatchString(line.life.resourceID),
+		line.life.runtimeContext != "" && !idPattern.MatchString(line.life.runtimeContext):
+		return invalid("The resource ID and the runtime context must match the ID pattern.")
+	case line.life.digest != "" && !logsDigest.MatchString(line.life.digest):
+		return invalid("The expected input digest must be sha256: and 64 hexadecimal digits.")
 	case l.source == "":
 		return invalid("The source is required: aibox or runtime.")
 	case l.source != "aibox" && l.source != "runtime":
-		return invalid("The source " + strings.ToValidUTF8(l.source, "?") + " is not available; use aibox or runtime.")
+		return invalid("The source is not available; use aibox or runtime.")
 	case l.source == "runtime" && l.context == "local":
 		return invalid("The source runtime is not available in the local context; use the operator context or the source aibox.")
 	case l.source == "aibox" && l.context == "operator":

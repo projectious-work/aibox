@@ -74,6 +74,9 @@ type commandLine struct {
 	life     lifeArgs
 	operator operatorArgs
 	logs     logsArgs
+	// valueError marks a well-formed command line whose value the operation
+	// refuses: it is an invalid_request result in every format (OI-103).
+	valueError bool
 	// helpTopic is the command that help is asked for; empty for the overview.
 	helpTopic string
 
@@ -128,7 +131,7 @@ func parseCommandLine(args []string) commandLine {
 		rest = args[2:]
 	default:
 		line.command = ""
-		line.usage = settings.Usage(fmt.Sprintf("%q is not available in this preview", args[0]))
+		line.usage = settings.Usage("this command is not available in aibox v1")
 		line.collectHints(args[1:])
 		return line
 	}

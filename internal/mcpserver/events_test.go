@@ -204,3 +204,35 @@ func TestTailLinesOneDotZeroIsRefusedBeforeAnyUseCase(t *testing.T) {
 		}
 	}
 }
+
+func TestCancelKeyMatchesLargeNumericIDs(t *testing.T) {
+	id, _ := jsonrpc.MakeID(float64(1234567))
+	if key, ok := cancelKey(json.RawMessage(`1234567`)); !ok || key != idKey(id) {
+		t.Fatalf("%q %q", key, idKey(id))
+	}
+	str, _ := jsonrpc.MakeID("2")
+	num, _ := jsonrpc.MakeID(float64(2))
+	if idKey(str) == idKey(num) {
+		t.Fatal("a string ID and a number ID share a key")
+	}
+	if key, _ := cancelKey(json.RawMessage(`"2"`)); key != idKey(str) {
+		t.Fatalf("%q", key)
+	}
+}
+
+func TestProtocolErrorsAndKnowledgeIDsAreRedacted(t *testing.T) {
+	canary := "ghp_" + strings.Repeat("A", 36)
+	events := &eventList{}
+	replies := exchange(t, events, initLine,
+		`{"jsonrpc":"2.0","method":"notifications/initialized"}`,
+		`{"jsonrpc":"2.0","id":2,"method":"foo/`+canary+`"}`,
+		`{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"`+canary+`","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"get_guide","arguments":{"topic":"sk-aaaaaaaaaaaaaaaaaaaaaaaa"}}}`,
+		`{"jsonrpc":"2.0","id":5,"method":"resources/read","params":{"uri":"aibox://guides/v1/sk-aaaaaaaaaaaaaaaaaaaaaaaa"}}`)
+	for _, r := range replies[1:] {
+		b, _ := json.Marshal(r)
+		if strings.Contains(string(b), canary) || strings.Contains(string(b), "sk-aaaaaaaaaaaaaaaaaaaaaaaa") {
+			t.Fatalf("a secret is echoed: %s", b)
+		}
+	}
+}

@@ -574,6 +574,12 @@ func (f *flow) fail(code string, outcome contract.Outcome, message string, evide
 	res.Outcome = outcome
 	res.Error = newError(code, outcome, message)
 	if f.req.Operation == contract.ReadLogs {
+		switch outcome {
+		case contract.TimedOut:
+			message = contract.ReadLogsTimeoutMessage
+		case contract.Cancelled:
+			message = contract.ReadLogsCancelledMessage
+		}
 		res.Error = contract.ReadError(code, message)
 	}
 	if len(evidence) > 0 {

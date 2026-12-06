@@ -63,3 +63,44 @@ func TestInterfacePagesFollowTheContract(t *testing.T) {
 		}
 	}
 }
+
+// TestResourceTablesAreTheGeneratedIndexes fails when a row of the guide or
+// template table of resources.md differs from the committed index (OI-302).
+func TestResourceTablesAreTheGeneratedIndexes(t *testing.T) {
+	page, err := os.ReadFile("../../docs-site/content/docs/interfaces/resources.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	type item struct{ URI, Title, Summary string }
+	var guides struct {
+		Topics []item `json:"topics"`
+	}
+	var templates struct {
+		Templates []item `json:"templates"`
+	}
+	for file, into := range map[string]any{"guide-index.json": &guides, "template-index.json": &templates} {
+		raw, err := os.ReadFile(filepath.Join("generated", file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(raw, into); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var want []string
+	for _, i := range guides.Topics {
+		want = append(want, "| `"+i.URI+"` | "+i.Title+" | "+i.Summary+" |")
+	}
+	for _, i := range templates.Templates {
+		want = append(want, "| `"+i.URI+"` | "+i.Title+" | "+i.Summary+" |")
+	}
+	var got []string
+	for _, line := range strings.Split(string(page), "\n") {
+		if strings.HasPrefix(line, "| `aibox://") {
+			got = append(got, line)
+		}
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("resources.md rows differ from the indexes:\n got %q\nwant %q", got, want)
+	}
+}

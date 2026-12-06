@@ -38,6 +38,8 @@ type Transport struct {
 	// OnEOF runs when the input ends, before the end is reported to the
 	// server, so that calls in flight can finish on the open connection.
 	OnEOF func()
+	// Redact is applied to the message of every error response (OI-250).
+	Redact func(string) string
 }
 
 var _ mcp.Transport = (*Transport)(nil)
@@ -173,6 +175,14 @@ func (c *conn) write(msg jsonrpc.Message) error {
 			msg = resp
 		}
 	}
+	if resp, ok := msg.(*jsonrpc.Response); ok && resp.Error != nil {
+		var we *jsonrpc.Error
+		if errors.As(resp.Error, &we) {
+			clean := *we
+			clean.Message = c.t.sanitize(we.Message)
+			msg = &jsonrpc.Response{ID: resp.ID, Error: &clean}
+		}
+	}
 	encoded, err := jsonrpc.EncodeMessage(msg)
 	if err != nil {
 		return err
@@ -253,4 +263,23 @@ func unescapeHTML(in []byte) []byte {
 		i++
 	}
 	return out
+}
+
+// sanitize redacts an error message, drops control characters and cuts it to
+// 512 characters, so that an echoed client value is neither secret nor large
+// (OI-250, OI-255).
+func (t *Transport) sanitize(message string) string {
+	if t.Redact != nil {
+		message = t.Redact(message)
+	}
+	message = strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f {
+			return ' '
+		}
+		return r
+	}, message)
+	if runes := []rune(message); len(runes) > 512 {
+		message = string(runes[:512])
+	}
+	return message
 }

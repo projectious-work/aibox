@@ -271,7 +271,7 @@ type knowledgeInput struct {
 func (s *Server) getGuide(_ context.Context, c *call) callResult {
 	var in knowledgeInput
 	_ = json.Unmarshal(c.args, &in)
-	r := s.store.GetGuide(in.Topic, in.Version)
+	r := s.cleanKnowledge(s.store.GetGuide(in.Topic, in.Version))
 	s.toolEvent("get_guide", in.Topic, r)
 	return callResult{value: r, isError: r.Failed()}
 }
@@ -279,7 +279,7 @@ func (s *Server) getGuide(_ context.Context, c *call) callResult {
 func (s *Server) getTemplate(_ context.Context, c *call) callResult {
 	var in knowledgeInput
 	_ = json.Unmarshal(c.args, &in)
-	r := s.store.GetTemplate(in.Template, in.Version)
+	r := s.cleanKnowledge(s.store.GetTemplate(in.Template, in.Version))
 	s.toolEvent("get_template", in.Template, r)
 	return callResult{value: r, isError: r.Failed()}
 }
@@ -374,4 +374,15 @@ func (s *Server) toolEvent(tool, id string, r knowledge.Result) {
 		outcome = "failed"
 	}
 	s.event(logging.Debug, "tool.knowledge", "knowledge", map[string]string{"tool": tool, "id": s.bound(id, 128), "outcome": outcome})
+}
+
+// cleanKnowledge redacts and bounds the message of a failed knowledge result,
+// which echoes the ID that the client sent (OI-250, OI-255).
+func (s *Server) cleanKnowledge(r knowledge.Result) knowledge.Result {
+	if r.Error != nil {
+		e := *r.Error
+		e.Message = s.bound(e.Message, 1024)
+		r.Error = &e
+	}
+	return r
 }

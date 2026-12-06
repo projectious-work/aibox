@@ -282,7 +282,7 @@ func ReadAibox(r *redact.Redactor, file string, w Window, now time.Time) (Data, 
 	for _, k := range ring {
 		text, cut := Process(r, k.line)
 		lineCut = lineCut || cut
-		data.Entries = append(data.Entries, Entry{Text: text, Timestamp: k.ev.Timestamp, Event: k.ev.Name})
+		data.Entries = append(data.Entries, Entry{Text: text, Timestamp: k.ev.Timestamp, Event: validEvent(k.ev.Name)})
 	}
 	if lineCut {
 		data.Truncated = true
@@ -341,4 +341,15 @@ func scanFile(name string, whole func(line string, ev event)) (skipped int, err 
 			return skipped, nil
 		}
 	}
+}
+
+var eventPattern = regexp.MustCompile(`^[a-z][a-z0-9_.]*$`)
+
+// validEvent is the event member of an entry: only a name of the schema's
+// shape is copied from the file; anything else is left out (OI-108, OI-250).
+func validEvent(name string) string {
+	if len(name) > 128 || !eventPattern.MatchString(name) {
+		return ""
+	}
+	return name
 }

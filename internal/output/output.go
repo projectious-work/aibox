@@ -63,7 +63,16 @@ func ColorEnabled(format, color, noColor string, terminal bool) bool {
 // "aibox: invalid_input: <reason>: <text>", with the text redacted and the
 // home prefix written as ~ (OUT-007).
 func BootstrapDiagnostic(reason, message string, redactor *redact.Redactor) string {
-	message = strings.Join(strings.Fields(redactor.All(message)), " ")
+	message = strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f {
+			return ' '
+		}
+		return r
+	}, redactor.All(message))
+	message = strings.Join(strings.Fields(message), " ")
+	if runes := []rune(message); len(runes) > 4096 {
+		message = string(runes[:4096])
+	}
 	if message == "" {
 		message = "the request was rejected"
 	}

@@ -75,9 +75,15 @@ func interrupted(operation Operation, cause error) contract.Result {
 	if errors.Is(cause, context.DeadlineExceeded) {
 		result.Outcome = contract.TimedOut
 		result.Error = contract.OperationTimeout("the operation exceeded its time limit")
+		if operation.Name == contract.ReadLogs {
+			result.Error = contract.ReadError(contract.CodeOperationTimeout, contract.ReadLogsTimeoutMessage)
+		}
 		return result
 	}
 	result.Outcome = contract.Cancelled
 	result.Error = contract.OperationCancelled("the operation was interrupted")
+	if operation.Name == contract.ReadLogs {
+		result.Error = contract.ReadError(contract.CodeOperationCancel, contract.ReadLogsCancelledMessage)
+	}
 	return result
 }

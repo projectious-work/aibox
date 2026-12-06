@@ -109,3 +109,21 @@ func TestSecretShapedRequestIDIsNeverEchoed(t *testing.T) {
 		t.Fatalf("exit %d\n%s\n%s", code, h.stdout.String(), h.stderr.String())
 	}
 }
+
+func TestLogsInputsAreBoundedAndNotEchoed(t *testing.T) {
+	long := strings.Repeat("p", 5000)
+	cases := [][]string{
+		{"logs", "--source", "aibox", "--project", long, "--format", "json"},
+		{"logs", "--source", "aibox", "--expected-input-digest", "sha256:zz", "--format", "json"},
+		{"logs", "--source", "x\x1b[31m" + strings.Repeat("s", 9000), "--format", "json"},
+		{"logs", "--source", "x\x1b[31m", "--format", "human"},
+	}
+	for _, argv := range cases {
+		h := newHarness(t)
+		code := h.run(argv...)
+		out := h.stdout.String()
+		if code != 2 || strings.Contains(out, "\x1b") || strings.Contains(out, "sssss") || len(out) > 8000 || !strings.Contains(out, "invalid") {
+			t.Errorf("%.80v: exit %d, stdout %.300s", argv, code, out)
+		}
+	}
+}

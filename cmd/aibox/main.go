@@ -171,12 +171,18 @@ func (h host) reject(line commandLine, requestID string, rejection *settings.Rej
 	if !line.logLevelOff {
 		logging.WriteRejection(h.stderr, format, requestID, rejection.Fields(), redactor, h.now())
 	}
-	if (line.command == commandInspect || line.command == commandLogs || (isLifecycle(line.command) && line.command != commandAttach)) && line.envelopeFormat != "" {
-		result := contract.InvalidRequestResult(requestID, "cli", redactor.All(rejectionMessage(rejection)))
-		if err := output.Write(h.stdout, result, output.Options{Format: line.envelopeFormat, Redactor: redactor}); err != nil {
-			return 5
+	if (line.command == commandInspect || line.command == commandLogs || (isLifecycle(line.command) && line.command != commandAttach)) && (line.envelopeFormat != "" || line.valueError) {
+		format := line.envelopeFormat
+		if format == "" {
+			format = output.Human
 		}
-		return result.ExitCode()
+		result := contract.InvalidRequestResult(requestID, "cli", boundMessage(redactor.All(rejectionMessage(rejection))))
+		if result.ValidateEnvelope() == nil {
+			if err := output.Write(h.stdout, result, output.Options{Format: format, Redactor: redactor}); err != nil {
+				return 5
+			}
+			return result.ExitCode()
+		}
 	}
 	_, _ = io.WriteString(h.stderr, output.BootstrapDiagnostic(string(rejection.Reason), rejectionMessage(rejection), redactor))
 	return 2
@@ -321,4 +327,19 @@ func environValue(environ []string, name string) string {
 		}
 	}
 	return ""
+}
+
+// boundMessage drops control characters and cuts a message to 4096 characters
+// (OI-255).
+func boundMessage(message string) string {
+	message = strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f {
+			return ' '
+		}
+		return r
+	}, message)
+	if runes := []rune(message); len(runes) > 4096 {
+		message = string(runes[:4096])
+	}
+	return message
 }

@@ -1,11 +1,13 @@
 package mcpserver
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"os/signal"
 	"strconv"
@@ -58,7 +60,41 @@ var ErrSignal = errors.New("interrupted by a signal")
 // inspection and 2 s of log flush.
 const shutdownWait = 17 * time.Second
 
-func idKey(id jsonrpc.ID) string { return fmt.Sprint(id.Raw()) }
+// idKey keys a request ID by its JSON type and value, so that 1234567 matches
+// whatever the cancel notification decoded it to, and "2" differs from 2.
+func idKey(id jsonrpc.ID) string {
+	switch v := id.Raw().(type) {
+	case string:
+		return "s:" + v
+	case int64:
+		return "n:" + strconv.FormatInt(v, 10)
+	default:
+		return "n:" + fmt.Sprint(v)
+	}
+}
+
+// cancelKey is idKey for the requestId member of notifications/cancelled.
+func cancelKey(raw json.RawMessage) (string, bool) {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	var v any
+	if dec.Decode(&v) != nil {
+		return "", false
+	}
+	switch n := v.(type) {
+	case string:
+		return "s:" + n, true
+	case json.Number:
+		if i, err := n.Int64(); err == nil {
+			return "n:" + strconv.FormatInt(i, 10), true
+		}
+		if f, err := n.Float64(); err == nil && f == math.Trunc(f) && math.Abs(f) < 1<<62 {
+			return "n:" + strconv.FormatInt(int64(f), 10), true
+		}
+		return "n:" + n.String(), true
+	}
+	return "", false
+}
 
 // observe sees every inbound message: it records the tools/call that are in
 // flight and reports a cancellation of one as request.cancel_received.
@@ -81,12 +117,15 @@ func (s *Server) observe(msg jsonrpc.Message) {
 		s.mu.Unlock()
 	case "notifications/cancelled":
 		var p struct {
-			RequestID any `json:"requestId"`
+			RequestID json.RawMessage `json:"requestId"`
 		}
-		if json.Unmarshal(req.Params, &p) != nil || p.RequestID == nil {
+		if json.Unmarshal(req.Params, &p) != nil || len(p.RequestID) == 0 {
 			return
 		}
-		key := fmt.Sprint(p.RequestID)
+		key, ok := cancelKey(p.RequestID)
+		if !ok {
+			return
+		}
 		s.mu.Lock()
 		tool, found := s.inflight[key]
 		// A cancelled call may never be answered: it stops counting as in flight.
@@ -162,7 +201,7 @@ func (s *Server) serve(ctx context.Context) error {
 	defer signal.Stop(signals)
 	runCtx, cancelRun := context.WithCancel(ctx)
 	defer cancelRun()
-	transport := &Transport{In: in, Out: out, Observe: s.observe, Responded: s.responded, OnEOF: func() { s.shutdown("stdin_closed") }}
+	transport := &Transport{In: in, Out: out, Observe: s.observe, Responded: s.responded, Redact: func(text string) string { return s.bound(text, 1<<20) }, OnEOF: func() { s.shutdown("stdin_closed") }}
 	done := make(chan error, 1)
 	go func() { done <- s.sdk.Run(runCtx, transport) }()
 	select {
