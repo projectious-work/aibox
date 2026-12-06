@@ -1078,6 +1078,10 @@ def j30(j):
     cid = out.get("containerId") if HEX64.match(out.get("containerId") or "") else None
     r.track(cid)
     info = r.inspect("container", cid) if cid else None
+    if info and r.proves_mine(info):                    # P4 removes this container by hand: ledger its volumes first (home volume)
+        for m in info.get("Mounts", []):
+            if m.get("Type") == "volume":
+                r.ledger["volumes"].add(m["Name"])
     labels = ((info or {}).get("Config") or {}).get("Labels") or {}
     j.obs["P1"] = labels.get("devcontainer.local_folder") == str(w) and labels.get("devcontainer.config_file") == str(cfg)
     one_object = len(up.stdout.strip().splitlines()) == 1 and out.get("outcome") == "success" and cid is not None
