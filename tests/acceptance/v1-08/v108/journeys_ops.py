@@ -12,6 +12,15 @@ import threading
 import time
 
 from . import contract as C
+
+
+def oi_registry(context):
+    """Tool names of one MCP context as operator-interface@v1 freezes them (V1-09 adds knowledge and log tools to the
+    registries that environment-lifecycle@v2 named; that later contract governs the lists, see READINGS R-OI-REG)."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[4]
+    doc = json.loads((root / "spec/operator-interface/v1/fixtures/registry" / f"{context}.json").read_text())
+    return sorted(t["name"] for t in doc["tools"])
 from . import safety, schema
 from .framework import Ctx, journey
 from .mcp import MCPSession, is_rejected, structured
@@ -183,7 +192,8 @@ def j10(ctx: Ctx):
     tools = tool_names(s)
     s.close()
     by = {t["name"]: t for t in tools}
-    ctx.eq(sorted(by), sorted(C.INTERFACES["mcp"]["contexts"]["operator"]), "step 1: the seven operator tools")
+    ctx.eq(sorted(by), oi_registry("operator"), "step 1: the operator tools (environment-lifecycle@v2's seven plus operator-interface@v1's)")
+    ctx.check(set(C.INTERFACES["mcp"]["contexts"]["operator"]) <= set(by), "step 1: the seven environment-lifecycle@v2 operator tools are listed", sorted(by))
     ctx.check(not [n for n in by if any(w in n for w in ("approve", "grant", "exec", "shell", "prune", "policy"))], "step 1: no approval, grant, exec or prune tool")
     for t in C.INTERFACES["mcp"]["tools"]:
         a = (by.get(t["name"]) or {}).get("annotations", {})
@@ -192,7 +202,7 @@ def j10(ctx: Ctx):
                   f"step 1: annotations of {t['name']}", a)
         ctx.check(by.get(t["name"], {}).get("inputSchema", {}).get("additionalProperties") is False, f"step 1: {t['name']} input schema is closed")
     s = mcp_session(sb, context="local", policy=False, requester=None)
-    ctx.eq([t["name"] for t in tool_names(s)], ["inspect_workspace"], "step 1: --context local lists only inspect_workspace")
+    ctx.eq(sorted(t["name"] for t in tool_names(s)), oi_registry("local"), "step 1: --context local lists inspect_workspace and no lifecycle tool (operator-interface@v1 registry)")
     s.close()
     # step 2
     for label, extra in (("no --policy", ["--context", "operator"]), ("relative --policy", ["--context", "operator", "--policy", "relative/policy.json"])):
