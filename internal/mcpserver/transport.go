@@ -40,6 +40,10 @@ type Transport struct {
 	OnEOF func()
 	// Redact is applied to the message of every error response (OI-250).
 	Redact func(string) string
+	// Shrink rebuilds a tools/call result so that it fits into room bytes of
+	// message, which already count the JSON-RPC id (protocol.messageLimit).
+	// It reports false where it cannot.
+	Shrink func(result json.RawMessage, room int) (json.RawMessage, bool)
 }
 
 var _ mcp.Transport = (*Transport)(nil)
@@ -190,15 +194,17 @@ func (c *conn) write(msg jsonrpc.Message) error {
 	encoded = unescapeHTML(encoded)
 	if len(encoded) > MaxLineBytes {
 		// The hard outbound bound (protocol.messageLimit): nothing over 1 MiB
-		// is ever written; a response is replaced by an internal error.
+		// is ever written, and every replacement is measured again. The id and
+		// any other member echoed from the client count (R-OI-outbound-bound).
 		resp, ok := msg.(*jsonrpc.Response)
 		if !ok {
-			return errors.New("message too large")
+			// A notification or request that is too large (a progress
+			// notification with a huge progressToken) is dropped; it is not
+			// an error of the connection.
+			return nil
 		}
-		data, _ := json.Marshal(map[string]string{"code": "internal_error"})
-		replaced := &jsonrpc.Response{ID: resp.ID, Error: &jsonrpc.Error{Code: -32603, Message: "the result is too large for one message", Data: data}}
-		msg = replaced
-		if encoded, err = jsonrpc.EncodeMessage(replaced); err != nil {
+		msg, encoded, err = c.fit(resp, encoded)
+		if err != nil {
 			return err
 		}
 	}
@@ -216,6 +222,42 @@ func (c *conn) write(msg jsonrpc.Message) error {
 		c.t.Responded(resp.ID)
 	}
 	return err
+}
+
+// fit replaces an oversize response: first a tool result that is made smaller
+// with its id counted, then -32603 with the same id, and last -32600 with id
+// null, which carries no client member and always fits.
+func (c *conn) fit(resp *jsonrpc.Response, encoded []byte) (jsonrpc.Message, []byte, error) {
+	try := func(r *jsonrpc.Response) ([]byte, bool, error) {
+		b, err := jsonrpc.EncodeMessage(r)
+		if err != nil {
+			return nil, false, err
+		}
+		b = unescapeHTML(b)
+		return b, len(b) <= MaxLineBytes, nil
+	}
+	if resp.Error == nil && len(resp.Result) > 0 && c.t.Shrink != nil {
+		room := MaxLineBytes - (len(encoded) - len(resp.Result))
+		if shrunk, ok := c.t.Shrink(resp.Result, room); ok {
+			r := &jsonrpc.Response{ID: resp.ID, Result: shrunk}
+			if b, fits, err := try(r); err != nil {
+				return nil, nil, err
+			} else if fits {
+				return r, b, nil
+			}
+		}
+	}
+	data, _ := json.Marshal(map[string]string{"code": "internal_error"})
+	internal := &jsonrpc.Response{ID: resp.ID, Error: &jsonrpc.Error{Code: -32603, Message: "the result is too large for one message", Data: data}}
+	if b, fits, err := try(internal); err != nil {
+		return nil, nil, err
+	} else if fits {
+		return internal, b, nil
+	}
+	data, _ = json.Marshal(map[string]string{"code": "invalid_input"})
+	minimal := &jsonrpc.Response{Error: &jsonrpc.Error{Code: codeInvalidRequest, Message: "the request id is too large to be answered", Data: data}}
+	b, _, err := try(minimal)
+	return minimal, b, err
 }
 
 func (c *conn) Close() error {

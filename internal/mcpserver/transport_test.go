@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"github.com/projectious-work/aibox/internal/contract"
 	"io"
 	"strings"
 	"testing"
@@ -122,3 +123,56 @@ func TestOutboundMessagesStayUnderOneMiB(t *testing.T) {
 }
 
 func mustID(n int64) jsonrpc.ID { id, _ := jsonrpc.MakeID(float64(n)); return id }
+
+func u2028ID(t *testing.T, n int) jsonrpc.ID {
+	t.Helper()
+	id, err := jsonrpc.MakeID(strings.Repeat(" ", n))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+func writeOne(t *testing.T, msg jsonrpc.Message) string {
+	t.Helper()
+	var out bytes.Buffer
+	c, _ := (&Transport{In: strings.NewReader(""), Out: &out, Shrink: shrinkResult}).Connect(context.Background())
+	if err := c.Write(context.Background(), msg); err != nil {
+		t.Fatal(err)
+	}
+	if out.Len() > MaxLineBytes+1 {
+		t.Fatalf("%d bytes written", out.Len())
+	}
+	return out.String()
+}
+
+// N1: the id is part of the budget. A mutation keeps its outcome while its
+// data is dropped, with an id of U+2028 characters (six bytes each on the wire).
+func TestOutboundBudgetCountsTheID(t *testing.T) {
+	r := contract.NewResult(contract.BuildEnvironment, "r1", "mcp")
+	r.Outcome = contract.Succeeded
+	r.Data = map[string]string{"text": strings.Repeat("a", 400000)}
+	raw, _ := json.Marshal(serializeWithin(callResult{value: r}, MaxLineBytes-4096))
+	line := writeOne(t, &jsonrpc.Response{ID: u2028ID(t, 100000), Result: raw})
+	if !strings.Contains(line, `"outcome":"succeeded"`) || strings.Contains(line, "aaaa") || strings.Contains(line, `"error":{"code"`) {
+		t.Fatalf("outcome lost: %.300s", line)
+	}
+}
+
+func TestOversizeIDGetsANullIDInvalidRequest(t *testing.T) {
+	line := writeOne(t, &jsonrpc.Response{ID: u2028ID(t, 200000), Result: json.RawMessage(`{}`)})
+	if !strings.HasPrefix(line, `{"jsonrpc":"2.0","id":null,`) || !strings.Contains(line, `-32600`) {
+		t.Fatalf("%.200s", line)
+	}
+	line = writeOne(t, &jsonrpc.Response{ID: u2028ID(t, 200000), Error: &jsonrpc.Error{Code: -32601, Message: "no"}})
+	if !strings.Contains(line, `"id":null`) || !strings.Contains(line, `-32600`) {
+		t.Fatalf("%.200s", line)
+	}
+}
+
+func TestOversizeNotificationIsDroppedNotFailed(t *testing.T) {
+	params, _ := json.Marshal(map[string]any{"progressToken": strings.Repeat(" ", 200000), "progress": 1})
+	if line := writeOne(t, &jsonrpc.Request{Method: "notifications/progress", Params: params}); line != "" {
+		t.Fatalf("written: %.100s", line)
+	}
+}

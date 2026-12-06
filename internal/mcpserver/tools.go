@@ -210,8 +210,13 @@ func compact(v any) []byte { return logread.Compact(v) }
 // and content[0].text. Where the message would exceed 1 MiB, data and warnings
 // are removed (protocol.messageLimit.outbound).
 func serialize(res callResult) *mcp.CallToolResult {
+	return serializeWithin(res, MaxLineBytes-4096)
+}
+
+// serializeWithin is serialize with an explicit budget for the whole message.
+func serializeWithin(res callResult, budget int) *mcp.CallToolResult {
 	body := compact(res.value)
-	if wireBytes(body) > MaxLineBytes-4096 {
+	if wireBytes(body) > budget {
 		switch v := res.value.(type) {
 		case contract.Result:
 			v.Data, v.Warnings = nil, []string{}
@@ -225,8 +230,7 @@ func serialize(res callResult) *mcp.CallToolResult {
 		case knowledge.Result:
 			v.Data, v.Warnings = nil, []string{}
 			v.Outcome = "failed"
-			v.Error = &knowledge.KnowledgeError{Code: knowledge.DataInvalidInput, Category: "invalid_input",
-				Message: "The result was too large for one message and was dropped.", NextAction: "edit_configuration"}
+			v.Error = failedKnowledge(v.Kind, "The result was too large for one message and was dropped; this is a limit of the server, not an error of the request.").Error
 			res.isError = true
 			body = compact(v)
 		}
@@ -335,11 +339,6 @@ func (s *Server) readLogsOperator(ctx context.Context, c *call) callResult {
 	var in logsInput
 	_ = json.Unmarshal(c.args, &in)
 	op := s.deps.Operator
-	if op.Unavailable != nil && op.Config.Policy != nil { // without a valid policy the answer is not_authorized (OI-042)
-		r := contract.NewResult(contract.ReadLogs, in.RequestID, lifecycle.InitiatorMCP)
-		r.Outcome, r.Error = contract.Failed, op.Unavailable
-		return wrapOperation(r)
-	}
 	cfg := op.Config
 	cfg.Events = s.deps.Logger.Scope(in.RequestID)
 	if cfg.Redactor == nil {

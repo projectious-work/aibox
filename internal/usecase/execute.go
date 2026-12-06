@@ -59,7 +59,18 @@ func Execute(ctx context.Context, operation Operation, health SinkHealth, body f
 	limited, cancel := context.WithTimeout(ctx, operation.TimeLimit)
 	defer cancel()
 	done := make(chan contract.Result, 1)
-	go func() { done <- body(limited) }()
+	go func() {
+		// A panic of the body is an internal_error result, not the end of the process.
+		defer func() {
+			if r := recover(); r != nil {
+				result := contract.NewResult(operation.Name, operation.RequestID, operation.Initiator)
+				result.Outcome = contract.Failed
+				result.Error = contract.ReadError(contract.CodeInternalError, "The operation failed inside aibox and was stopped; it has no effect to inspect.")
+				done <- result
+			}
+		}()
+		done <- body(limited)
+	}()
 	select {
 	case result := <-done:
 		if limited.Err() == nil {

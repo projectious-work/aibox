@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"io"
 	"os"
@@ -292,6 +293,54 @@ func TestEscapedBackslashesSurviveTheTransport(t *testing.T) {
 		}
 		if err := json.Unmarshal(out.Bytes(), &msg); err != nil || msg.Result.Text != value {
 			t.Fatalf("%q round-tripped to %q (%v): %s", value, msg.Result.Text, err, out.String())
+		}
+	}
+}
+
+// N2: a cancel matches the way the SDK keys requests, MakeID of the decoded value.
+func TestCancelKeyFollowsTheSDKForFractionsAndHugeNumbers(t *testing.T) {
+	for _, text := range []string{`1.5`, `4611686018427387904`, `4611686018427387904.0`, `9007199254740993`, `1e3`, `-2.5`} {
+		var v any
+		_ = json.Unmarshal([]byte(text), &v)
+		id, err := jsonrpc.MakeID(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if key, ok := cancelKey(json.RawMessage(text)); !ok || key != idKey(id) {
+			t.Errorf("%s: %q, SDK %q", text, key, idKey(id))
+		}
+	}
+}
+
+// N3 and N5: a panic in a knowledge tool gives a valid failed knowledge result of
+// the right kind, with the log-sink warning.
+func TestPanicOfAKnowledgeToolGivesAKnowledgeFailure(t *testing.T) {
+	logger := logging.Start(logging.Config{Level: "off", Format: logging.JSONL, Stderr: io.Discard})
+	defer logger.Close(logger.Scope("t"))
+	s, err := build(Dependencies{Version: "v1.0.0-dev", Context: ContextKnowledge, Logger: logger, LoggingRequired: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for tool, kind := range map[string]string{"get_guide": "guide", "get_template": "template"} {
+		args := json.RawMessage(`{"topic":"start"}`)
+		if tool == "get_template" {
+			args = json.RawMessage(`{"template":"x"}`)
+		}
+		def := *s.tools[tool]
+		def.run = func(context.Context, *call) callResult { panic("boom") }
+		res, err := s.handler(&def)(context.Background(), toolRequest(tool, args))
+		if err != nil || res == nil || !res.IsError {
+			t.Fatalf("%s: %v %v", tool, res, err)
+		}
+		var got map[string]any
+		if json.Unmarshal([]byte(res.Content[0].(*mcp.TextContent).Text), &got) != nil {
+			t.Fatal("not JSON")
+		}
+		e, _ := got["error"].(map[string]any)
+		if got["schemaVersion"] != "aibox.knowledge-result/v1" || got["kind"] != kind || got["outcome"] != "failed" || e == nil ||
+			e["nextAction"] != "read_guide" || e["retryable"] != false || !strings.Contains(e["message"].(string), "not an error of the request") ||
+			fmt.Sprint(got["warnings"]) != "[log_sink_degraded]" {
+			t.Fatalf("%s: %v", tool, got)
 		}
 	}
 }

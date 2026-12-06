@@ -231,3 +231,16 @@ func TestRuntimeLogsRefuseAContainerSwappedAfterDiscovery(t *testing.T) {
 		}
 	}
 }
+
+// F18: a read keeps no record (readLogs.record is none), so a record store that is
+// unavailable does not refuse it.
+func TestReadLogsDoesNotNeedTheRecordStore(t *testing.T) {
+	f, _ := logsFixture(t, "oi-logs-runtime.json")
+	cfg := f.cfg
+	cfg.Store = nil
+	f.svc = New(cfg)
+	res := f.logs(nil)
+	if res.Outcome != contract.Succeeded {
+		t.Fatalf("%s %+v", res.Outcome, res.Error)
+	}
+}
