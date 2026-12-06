@@ -1,0 +1,7 @@
+# Draft for roadmap phase V1-09; not frozen. Owner questions: OWNER-QUESTIONS.md in the spec branch root.
+slug = "operator-interface"
+version = 1
+status = "draft"
+roadmap = ["V1-09"]
+issues = []
+decisions = []

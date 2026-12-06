@@ -1,0 +1,549 @@
+[
+  {
+    "id": "g01-version",
+    "journeys": [
+      "J-OI-08"
+    ],
+    "argv": [
+      "version"
+    ],
+    "expect": {
+      "exit": 0,
+      "stdout": "text",
+      "stderr": "empty"
+    }
+  },
+  {
+    "id": "g02-dash-dash-version",
+    "journeys": [
+      "J-OI-08"
+    ],
+    "argv": [
+      "--version"
+    ],
+    "expect": {
+      "exit": 0,
+      "stdout": "text",
+      "stderr": "empty"
+    }
+  },
+  {
+    "id": "g03-help",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-26"
+    ],
+    "argv": [
+      "help"
+    ],
+    "expect": {
+      "exit": 0,
+      "stdout": "text",
+      "stderr": "empty",
+      "stdoutContains": [
+        "aibox logs",
+        "aibox mcp serve",
+        "aibox operation status",
+        "aibox inspect"
+      ],
+      "stdoutAbsent": [
+        "doctor",
+        "refresh",
+        "migrate",
+        "completion",
+        "exec",
+        "config set"
+      ]
+    }
+  },
+  {
+    "id": "g04-help-command",
+    "journeys": [
+      "J-OI-08"
+    ],
+    "argv": [
+      "logs",
+      "--help"
+    ],
+    "expect": {
+      "exit": 0,
+      "stdout": "text",
+      "stderr": "empty",
+      "stdoutContains": [
+        "--source",
+        "--tail",
+        "--since",
+        "--context"
+      ]
+    }
+  },
+  {
+    "id": "g05-short-help",
+    "journeys": [
+      "J-OI-08"
+    ],
+    "argv": [
+      "up",
+      "-h",
+      "--no-such-flag"
+    ],
+    "expect": {
+      "exit": 0,
+      "stdout": "text",
+      "stderr": "empty"
+    }
+  },
+  {
+    "id": "g06-unknown-command",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-26"
+    ],
+    "argv": [
+      "doctor"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g07-unknown-flag",
+    "journeys": [
+      "J-OI-08"
+    ],
+    "argv": [
+      "logs",
+      "--nope"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g08-positional",
+    "journeys": [
+      "J-OI-08"
+    ],
+    "argv": [
+      "logs",
+      "extra"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g09-logs-no-source",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-12"
+    ],
+    "argv": [
+      "logs",
+      "--format",
+      "json"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "envelope",
+      "stderr": "events",
+      "operation": "invalid_request",
+      "errorCode": "invalid_input"
+    }
+  },
+  {
+    "id": "g10-logs-source-session",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-12"
+    ],
+    "argv": [
+      "logs",
+      "--source",
+      "session",
+      "--format",
+      "json"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "envelope",
+      "stderr": "events",
+      "operation": "invalid_request",
+      "errorCode": "invalid_input"
+    }
+  },
+  {
+    "id": "g11-logs-tail-zero",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-12"
+    ],
+    "argv": [
+      "logs",
+      "--source",
+      "aibox",
+      "--tail",
+      "0",
+      "--format",
+      "json"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "envelope",
+      "stderr": "events",
+      "operation": "invalid_request",
+      "errorCode": "invalid_input"
+    }
+  },
+  {
+    "id": "g12-logs-tail-1001",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-12"
+    ],
+    "argv": [
+      "logs",
+      "--source",
+      "aibox",
+      "--tail",
+      "1001",
+      "--format",
+      "json"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "envelope",
+      "stderr": "events",
+      "operation": "invalid_request",
+      "errorCode": "invalid_input"
+    }
+  },
+  {
+    "id": "g13-logs-since-bad",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-12"
+    ],
+    "argv": [
+      "logs",
+      "--source",
+      "aibox",
+      "--since",
+      "yesterday",
+      "--format",
+      "json"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "envelope",
+      "stderr": "events",
+      "operation": "invalid_request",
+      "errorCode": "invalid_input"
+    }
+  },
+  {
+    "id": "g14-logs-runtime-local",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-12",
+      "J-OI-13"
+    ],
+    "argv": [
+      "logs",
+      "--context",
+      "local",
+      "--source",
+      "runtime",
+      "--format",
+      "json"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "envelope",
+      "stderr": "events",
+      "operation": "invalid_request",
+      "errorCode": "invalid_input"
+    }
+  },
+  {
+    "id": "g15-logs-aibox-operator",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-12"
+    ],
+    "argv": [
+      "logs",
+      "--context",
+      "operator",
+      "--source",
+      "aibox",
+      "--format",
+      "json"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "envelope",
+      "stderr": "events",
+      "operation": "invalid_request",
+      "errorCode": "invalid_input"
+    }
+  },
+  {
+    "id": "g16-mcp-policy-with-local",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-14"
+    ],
+    "argv": [
+      "mcp",
+      "serve",
+      "--context",
+      "local",
+      "--policy",
+      "/abs/policy.json"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g17-mcp-operator-no-policy",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-14"
+    ],
+    "argv": [
+      "mcp",
+      "serve",
+      "--context",
+      "operator"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g18-mcp-format",
+    "journeys": [
+      "J-OI-08"
+    ],
+    "argv": [
+      "mcp",
+      "serve",
+      "--format",
+      "json"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g19-mcp-plain-log",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-23"
+    ],
+    "argv": [
+      "mcp",
+      "serve",
+      "--log-format",
+      "plain"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "invalid_value"
+    }
+  },
+  {
+    "id": "g20-mcp-bad-context",
+    "journeys": [
+      "J-OI-08"
+    ],
+    "argv": [
+      "mcp",
+      "serve",
+      "--context",
+      "admin"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g21-repeat-flag",
+    "journeys": [
+      "J-OI-08"
+    ],
+    "argv": [
+      "logs",
+      "--source",
+      "aibox",
+      "--source",
+      "aibox"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g22-end-of-options",
+    "journeys": [
+      "J-OI-08"
+    ],
+    "argv": [
+      "operation",
+      "status",
+      "--",
+      "-weird"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "envelope",
+      "stderr": "events",
+      "operation": "invalid_request",
+      "errorCode": "invalid_input"
+    }
+  },
+  {
+    "id": "g23-operation-status-no-id",
+    "journeys": [
+      "J-OI-08"
+    ],
+    "argv": [
+      "operation",
+      "status"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g24-attach-json",
+    "journeys": [
+      "J-OI-08"
+    ],
+    "argv": [
+      "attach",
+      "--format",
+      "json"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g25-yes-without-ids",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-11"
+    ],
+    "argv": [
+      "remove",
+      "--yes"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g26-exec-absent",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-26"
+    ],
+    "argv": [
+      "exec"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g27-refresh-absent",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-26"
+    ],
+    "argv": [
+      "refresh"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g28-migrate-absent",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-26"
+    ],
+    "argv": [
+      "migrate",
+      "preview"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g29-secret-flag",
+    "journeys": [
+      "J-OI-08"
+    ],
+    "argv": [
+      "logs",
+      "--token",
+      "x"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  }
+]

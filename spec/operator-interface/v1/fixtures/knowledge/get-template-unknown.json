@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.knowledge-result/v1",
+  "kind": "template",
+  "outcome": "failed",
+  "warnings": [],
+  "error": {
+    "code": "unknown_template",
+    "category": "invalid_input",
+    "message": "No template has the ID zeta in this release; read the template index for the declared templates.",
+    "retryable": false,
+    "nextAction": "read_guide"
+  }
+}

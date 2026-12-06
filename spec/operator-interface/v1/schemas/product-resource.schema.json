@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v1/schemas/product-resource.schema.json",
+  "title": "aibox product resource",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "product",
+    "productVersion",
+    "storeVersion",
+    "context",
+    "protocolVersions",
+    "tools",
+    "resources",
+    "site",
+    "repository"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.product/v1"
+    },
+    "product": {
+      "const": "aibox"
+    },
+    "productVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "storeVersion": {
+      "const": "v1"
+    },
+    "context": {
+      "enum": [
+        "knowledge",
+        "local",
+        "operator"
+      ]
+    },
+    "protocolVersions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "2025-06-18",
+          "2025-11-25",
+          "2026-07-28"
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "tools": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z_]*$"
+      }
+    },
+    "resources": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^aibox://"
+      }
+    },
+    "site": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^https://"
+    }
+  },
+  "description": "Body of aibox://product/v1: identity and the capability snapshot of the running server context. It holds no project, policy or environment value."
+}

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "aibox.registry-golden/v1",
+  "context": "knowledge",
+  "tools": [
+    {
+      "name": "get_guide",
+      "description": "Read one how-to guide of this aibox release by topic ID; returns the same text as the resource aibox://guides/v1/{topic}.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "input": {
+        "required": [
+          "topic"
+        ],
+        "optional": [
+          "version"
+        ]
+      }
+    },
+    {
+      "name": "get_template",
+      "description": "Read one file template of this aibox release by template ID; returns the same files as the resource aibox://templates/v1/{template}. It writes nothing.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "input": {
+        "required": [
+          "template"
+        ],
+        "optional": [
+          "version"
+        ]
+      }
+    }
+  ],
+  "resources": [
+    {
+      "uri": "aibox://guides/v1/authority",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uri": "aibox://guides/v1/index",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "aibox://guides/v1/lifecycle",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uri": "aibox://guides/v1/operations",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uri": "aibox://guides/v1/start",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uri": "aibox://product/v1",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "aibox://templates/v1/curated",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "aibox://templates/v1/index",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "aibox://templates/v1/minimal",
+      "mimeType": "application/json"
+    }
+  ],
+  "resourceTemplates": [
+    {
+      "uriTemplate": "aibox://guides/v1/{topic}",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uriTemplate": "aibox://templates/v1/{template}",
+      "mimeType": "application/json"
+    }
+  ],
+  "absent": [
+    "approve",
+    "check_environment",
+    "check_workspace",
+    "config_set",
+    "exec",
+    "grant",
+    "migrate_apply",
+    "migrate_preview",
+    "migrate_rollback",
+    "prune",
+    "refresh_workspace",
+    "search",
+    "shell"
+  ]
+}

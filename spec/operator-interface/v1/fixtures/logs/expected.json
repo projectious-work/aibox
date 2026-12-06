@@ -1,0 +1,43 @@
+{
+  "description": "Windows over the rotation set aibox.log (active, one partial last line, one invalid line) and aibox.log.1. The current request ID is CURRENT; the canary ghp_ followed by 36 A characters must appear in no result.",
+  "currentRequestId": "CURRENT",
+  "cases": [
+    {
+      "tailLines": 3,
+      "expectRequestIds": [
+        "req-9",
+        "req-10"
+      ],
+      "note": "CURRENT events are excluded; the three newest whole events other than CURRENT are req-8, req-9, req-10",
+      "expectLast": [
+        "req-8",
+        "req-9",
+        "req-10"
+      ],
+      "truncated": true,
+      "truncatedBy": [
+        "lines"
+      ],
+      "skippedLines": 2
+    },
+    {
+      "tailLines": 100,
+      "expectCount": 14,
+      "truncated": false,
+      "truncatedBy": [],
+      "skippedLines": 2,
+      "note": "4 events of the rotated file, 8 whole events of the active file other than CURRENT (req-5 to req-9 and logging.dropped is req-10 : 6), plus the invalid and the partial lines counted as skipped"
+    },
+    {
+      "tailLines": 2,
+      "since": "2026-01-01T00:00:09Z",
+      "expectLast": [
+        "req-9",
+        "req-10"
+      ],
+      "truncated": false,
+      "truncatedBy": [],
+      "skippedLines": 2
+    }
+  ]
+}

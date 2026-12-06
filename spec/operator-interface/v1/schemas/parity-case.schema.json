@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v1/schemas/parity-case.schema.json",
+  "title": "aibox CLI and MCP parity case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "journeys",
+    "operation",
+    "context",
+    "policy",
+    "cli",
+    "mcp",
+    "expect"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^p[0-9]{2}-[a-z0-9-]+$"
+    },
+    "journeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^J-OI-[0-9]{2}$"
+      }
+    },
+    "operation": {
+      "enum": [
+        "inspect_workspace",
+        "read_logs",
+        "inspect_operation",
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment",
+        "inspect_environment"
+      ]
+    },
+    "context": {
+      "enum": [
+        "local",
+        "operator"
+      ]
+    },
+    "policy": {
+      "enum": [
+        "none",
+        "valid",
+        "grants",
+        "logs"
+      ]
+    },
+    "scenario": {
+      "type": "string",
+      "pattern": "^(lc:s[0-9]{2}-[a-z0-9-]+|oi:[a-z0-9-]+|none)$"
+    },
+    "cli": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "argv"
+      ],
+      "properties": {
+        "argv": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "signal": {
+          "enum": [
+            "SIGINT",
+            "SIGTERM"
+          ]
+        }
+      }
+    },
+    "mcp": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "type": "string"
+        },
+        "arguments": {
+          "type": "object"
+        },
+        "cancel": {
+          "type": "boolean"
+        },
+        "protocolError": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "dataCode"
+          ],
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "dataCode": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "exit",
+        "isError",
+        "effects"
+      ],
+      "properties": {
+        "outcome": {
+          "enum": [
+            "succeeded",
+            "no_change",
+            "rebuild_required",
+            "failed",
+            "cancelled",
+            "partial",
+            "refused",
+            "timed_out",
+            "none"
+          ]
+        },
+        "errorCode": {
+          "type": "string"
+        },
+        "exit": {
+          "type": "integer",
+          "enum": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            124,
+            130
+          ]
+        },
+        "isError": {
+          "type": "boolean"
+        },
+        "result": {
+          "type": "string",
+          "pattern": "^fixtures/results/[A-Za-z0-9._-]+\\.json$"
+        },
+        "effects": {
+          "enum": [
+            "equal",
+            "none"
+          ]
+        },
+        "recordEqual": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "description": "One logical request driven through the built CLI and through an MCP stdio client against identical fakes and policy; the comparison rule is interfaces.json parity.compare."
+}

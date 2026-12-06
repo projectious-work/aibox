@@ -1,0 +1,77 @@
+[
+  {
+    "id": "d01-digest-mismatch",
+    "mutation": "a guide source changes after the index was generated",
+    "expectFailure": "sourceDigest"
+  },
+  {
+    "id": "d02-missing-source",
+    "mutation": "a manifest topic names a source file that does not exist",
+    "expectFailure": "missing_source"
+  },
+  {
+    "id": "d03-orphan-related",
+    "mutation": "a related topic is not in the manifest",
+    "expectFailure": "related_unknown"
+  },
+  {
+    "id": "d04-duplicate-id",
+    "mutation": "two topics share an id",
+    "expectFailure": "duplicate_id"
+  },
+  {
+    "id": "d05-reserved-id",
+    "mutation": "a topic has the id index",
+    "expectFailure": "reserved_id"
+  },
+  {
+    "id": "d06-oversize-topic",
+    "mutation": "a guide body exceeds 65536 bytes",
+    "expectFailure": "oversize"
+  },
+  {
+    "id": "d07-shortcode",
+    "mutation": "a guide holds a Hugo shortcode",
+    "expectFailure": "shortcode"
+  },
+  {
+    "id": "d08-secret-shape",
+    "mutation": "a guide holds a secret-shaped string",
+    "expectFailure": "secret_shape"
+  },
+  {
+    "id": "d09-missing-section",
+    "mutation": "a guide lacks a required level-2 section",
+    "expectFailure": "missing_section"
+  },
+  {
+    "id": "d10-bad-id",
+    "mutation": "a topic id has an uppercase letter",
+    "expectFailure": "invalid_id"
+  },
+  {
+    "id": "d11-template-oversize",
+    "mutation": "a template file exceeds 65536 bytes or the template 262144 bytes",
+    "expectFailure": "oversize"
+  },
+  {
+    "id": "d12-template-binary",
+    "mutation": "a template file holds a NUL byte",
+    "expectFailure": "not_text"
+  },
+  {
+    "id": "d13-template-path",
+    "mutation": "a template source holds a symbolic link or a path with ..",
+    "expectFailure": "unsafe_path"
+  },
+  {
+    "id": "d14-applies-to",
+    "mutation": "the running version is outside appliesTo",
+    "expectFailure": "not_applicable"
+  },
+  {
+    "id": "d15-stale-index",
+    "mutation": "the committed generated index differs from a regeneration",
+    "expectFailure": "generated_drift"
+  }
+]

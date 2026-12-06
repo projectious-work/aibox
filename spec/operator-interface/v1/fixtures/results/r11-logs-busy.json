@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "read_logs",
+  "requestId": "oi-r11",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "refused",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "busy",
+    "category": "internal",
+    "message": "The server has too many reads in progress; try again later.",
+    "retryable": true,
+    "nextAction": "retry_read"
+  }
+}

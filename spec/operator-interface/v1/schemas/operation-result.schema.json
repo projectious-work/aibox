@@ -1,0 +1,1158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v1/schemas/operation-result.schema.json",
+  "title": "aibox read_logs operation result (operator-interface@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.operation-result/v1"
+    },
+    "operation": {
+      "enum": [
+        "read_logs",
+        "invalid_request"
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "actors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "initiator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "executor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "initiator",
+        "executor"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "enum": [
+            "local",
+            "operator"
+          ]
+        },
+        "workspaceRoot": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 4096
+        },
+        "runtimeContext": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "resourceId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        }
+      },
+      "required": [
+        "scope",
+        "workspaceRoot"
+      ]
+    },
+    "inputDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "outcome": {
+      "enum": [
+        "succeeded",
+        "no_change",
+        "rebuild_required",
+        "failed",
+        "cancelled",
+        "partial",
+        "refused",
+        "timed_out"
+      ]
+    },
+    "changedResources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "maxItems": 1000
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "maxItems": 1000
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "maxItems": 1000
+    },
+    "data": {
+      "type": "object"
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "ambiguous_environment",
+            "busy",
+            "child_failed",
+            "dependency_incompatible",
+            "dependency_missing",
+            "identity_changed",
+            "input_changed",
+            "internal_error",
+            "invalid_input",
+            "not_authorized",
+            "operation_cancelled",
+            "operation_timeout",
+            "remote_runtime_unsupported",
+            "source_unavailable",
+            "unsupported_definition",
+            "unsupported_state"
+          ]
+        },
+        "category": {
+          "enum": [
+            "invalid_input",
+            "denied",
+            "missing_dependency",
+            "incompatible",
+            "timeout",
+            "interrupted",
+            "child_failure",
+            "partial_failure",
+            "internal"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "nextAction": {
+          "enum": [
+            "none",
+            "edit_configuration",
+            "inspect_environment",
+            "inspect_operation",
+            "request_authorization",
+            "install_dependency",
+            "retry_read",
+            "manual_recovery",
+            "rebuild_environment",
+            "restart_session",
+            "read_guide"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "category",
+        "message",
+        "retryable",
+        "nextAction"
+      ]
+    },
+    "completedEffects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "resource": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[0-9a-v]{52}$"
+          },
+          "action": {
+            "enum": [
+              "build",
+              "up",
+              "stop",
+              "remove",
+              "purge",
+              "inspect"
+            ]
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "resource",
+          "action",
+          "status"
+        ]
+      },
+      "maxItems": 1000
+    },
+    "unknownEffects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "resource": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^(container|image):([0-9a-f]{64}|sha256:[0-9a-f]{64}|unresolved)$|^volume:aibox-home-[0-9a-v]{52}$"
+          },
+          "action": {
+            "enum": [
+              "build",
+              "up",
+              "stop",
+              "remove",
+              "purge",
+              "inspect"
+            ]
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "resource",
+          "action",
+          "status"
+        ]
+      },
+      "maxItems": 1000
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "operation",
+    "requestId",
+    "actors",
+    "outcome",
+    "changedResources",
+    "warnings",
+    "evidence"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "succeeded",
+              "no_change",
+              "rebuild_required"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data",
+          "target",
+          "inputDigest"
+        ],
+        "not": {
+          "required": [
+            "error"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "failed",
+              "partial",
+              "refused",
+              "timed_out",
+              "cancelled"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "partial"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "completedEffects",
+          "unknownEffects"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "invalid_request"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "failed",
+              "refused"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "read_logs"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "succeeded",
+              "failed",
+              "refused",
+              "timed_out",
+              "cancelled"
+            ]
+          },
+          "data": {
+            "$ref": "#/$defs/read_logs"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "succeeded",
+              "failed",
+              "refused",
+              "timed_out",
+              "cancelled"
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "completedEffects"
+              ]
+            },
+            {
+              "required": [
+                "unknownEffects"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "invalid_input"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "failed"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "invalid_input"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "edit_configuration"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "input_changed"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "refused"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "invalid_input"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "inspect_environment"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "not_authorized"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "refused"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "denied"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "request_authorization"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "identity_changed"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "refused"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "denied"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "inspect_environment"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "ambiguous_environment"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "refused"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "invalid_input"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "inspect_environment"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "unsupported_state"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "refused"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "invalid_input"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "inspect_environment"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "dependency_missing"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "failed"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "missing_dependency"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "install_dependency"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "dependency_incompatible"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "failed"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "incompatible"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "install_dependency"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "remote_runtime_unsupported"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "refused"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "incompatible"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "read_guide"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "unsupported_definition"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "refused"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "incompatible"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "edit_configuration"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "source_unavailable"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "failed"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "incompatible"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "edit_configuration"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "busy"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "refused"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "internal"
+              },
+              "retryable": {
+                "const": true
+              },
+              "nextAction": {
+                "const": "retry_read"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "child_failed"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "failed"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "child_failure"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "inspect_environment"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "internal_error"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "failed"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "internal"
+              },
+              "retryable": {
+                "const": false
+              },
+              "nextAction": {
+                "const": "manual_recovery"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "operation_timeout"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "timed_out"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "timeout"
+              },
+              "retryable": {
+                "const": true
+              },
+              "nextAction": {
+                "const": "retry_read"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "const": "operation_cancelled"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "cancelled"
+            ]
+          },
+          "error": {
+            "properties": {
+              "category": {
+                "const": "interrupted"
+              },
+              "retryable": {
+                "const": true
+              },
+              "nextAction": {
+                "const": "retry_read"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "read_logs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "entries",
+        "returned",
+        "truncated",
+        "truncatedBy",
+        "skippedLines",
+        "untrusted",
+        "observedAt"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "aibox",
+            "runtime"
+          ]
+        },
+        "container": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "entries": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 4096,
+                "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "stream": {
+                "enum": [
+                  "stdout",
+                  "stderr"
+                ]
+              },
+              "event": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.]*$",
+                "maxLength": 128
+              }
+            }
+          }
+        },
+        "returned": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "truncatedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "lines",
+              "bytes",
+              "line_length"
+            ]
+          }
+        },
+        "skippedLines": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "untrusted": {
+          "const": true
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "description": "Closed result envelope of read_logs and of invalid_request for operator-interface@v1. Same envelope as operation-core@v1; operation is narrowed to read_logs and invalid_request, error.code to errors.codes of interfaces.json with the fixed category, retryable and nextAction of each code, and read_logs has a closed data payload. The results of the other operations keep the schemas in force of their own specifications."
+}

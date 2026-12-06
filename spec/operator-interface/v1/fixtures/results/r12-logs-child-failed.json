@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "read_logs",
+  "requestId": "oi-r12",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "failed",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "child_failed",
+    "category": "child_failure",
+    "message": "The runtime command that reads the log exited with a failure; inspect the environment.",
+    "retryable": false,
+    "nextAction": "inspect_environment"
+  }
+}

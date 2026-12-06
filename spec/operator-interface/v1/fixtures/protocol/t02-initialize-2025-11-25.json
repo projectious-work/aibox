@@ -1,0 +1,51 @@
+{
+  "id": "t02-initialize-2025-11-25",
+  "journeys": [
+    "J-OI-20"
+  ],
+  "description": "A client that asks for 2025-11-25 receives 2025-11-25.",
+  "context": "knowledge",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1,
+        "result": {
+          "protocolVersion": "2025-11-25",
+          "serverInfo": {
+            "name": "aibox"
+          },
+          "capabilities": {
+            "tools": {
+              "listChanged": false
+            },
+            "resources": {
+              "subscribe": false,
+              "listChanged": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    }
+  ]
+}

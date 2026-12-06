@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "aibox.product/v1",
+  "product": "aibox",
+  "productVersion": "1.0.0-fixture",
+  "storeVersion": "v1",
+  "context": "knowledge",
+  "protocolVersions": [
+    "2025-06-18",
+    "2025-11-25",
+    "2026-07-28"
+  ],
+  "tools": [
+    "get_guide",
+    "get_template"
+  ],
+  "resources": [
+    "aibox://guides/v1/index",
+    "aibox://product/v1",
+    "aibox://templates/v1/index"
+  ],
+  "site": "https://projectious-work.github.io/aibox/v1.x/",
+  "repository": "https://github.com/projectious-work/aibox"
+}

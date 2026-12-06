@@ -1,0 +1,1369 @@
+[
+  {
+    "id": "p01-inspect-workspace",
+    "journeys": [
+      "J-OI-09",
+      "J-OI-22",
+      "J-OI-31"
+    ],
+    "operation": "inspect_workspace",
+    "context": "local",
+    "policy": "none",
+    "scenario": "none",
+    "cli": {
+      "argv": [
+        "inspect",
+        "--context",
+        "local",
+        "--project",
+        "<ROOT>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "inspect_workspace",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>"
+      }
+    },
+    "expect": {
+      "outcome": "succeeded",
+      "exit": 0,
+      "isError": false,
+      "effects": "none"
+    }
+  },
+  {
+    "id": "p02-inspect-workspace-missing",
+    "journeys": [
+      "J-OI-09",
+      "J-OI-11"
+    ],
+    "operation": "inspect_workspace",
+    "context": "local",
+    "policy": "none",
+    "scenario": "none",
+    "cli": {
+      "argv": [
+        "inspect",
+        "--context",
+        "local",
+        "--project",
+        "<MISSING>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "inspect_workspace",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<MISSING>"
+      }
+    },
+    "expect": {
+      "outcome": "failed",
+      "exit": 2,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "invalid_input"
+    }
+  },
+  {
+    "id": "p03-logs-local",
+    "journeys": [
+      "J-OI-09",
+      "J-OI-12"
+    ],
+    "operation": "read_logs",
+    "context": "local",
+    "policy": "none",
+    "scenario": "oi:logs-fixture",
+    "cli": {
+      "argv": [
+        "logs",
+        "--context",
+        "local",
+        "--source",
+        "aibox",
+        "--tail",
+        "5",
+        "--project",
+        "<ROOT>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "read_logs",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "source": "aibox",
+        "tailLines": 5
+      }
+    },
+    "expect": {
+      "outcome": "succeeded",
+      "exit": 0,
+      "isError": false,
+      "effects": "none",
+      "result": "fixtures/results/r01-logs-local-succeeded.json"
+    }
+  },
+  {
+    "id": "p04-logs-local-no-sink",
+    "journeys": [
+      "J-OI-12",
+      "J-OI-09"
+    ],
+    "operation": "read_logs",
+    "context": "local",
+    "policy": "none",
+    "scenario": "none",
+    "cli": {
+      "argv": [
+        "logs",
+        "--context",
+        "local",
+        "--source",
+        "aibox",
+        "--tail",
+        "5",
+        "--project",
+        "<ROOT>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "read_logs",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "source": "aibox",
+        "tailLines": 5
+      }
+    },
+    "expect": {
+      "outcome": "failed",
+      "exit": 4,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "source_unavailable",
+      "result": "fixtures/results/r03-logs-local-source-unavailable.json"
+    }
+  },
+  {
+    "id": "p05-logs-local-wrong-source",
+    "journeys": [
+      "J-OI-12",
+      "J-OI-21",
+      "J-OI-11"
+    ],
+    "operation": "read_logs",
+    "context": "local",
+    "policy": "none",
+    "scenario": "none",
+    "cli": {
+      "argv": [
+        "logs",
+        "--context",
+        "local",
+        "--source",
+        "runtime",
+        "--tail",
+        "5",
+        "--project",
+        "<ROOT>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "protocolError": {
+        "code": -32602,
+        "dataCode": "invalid_input"
+      }
+    },
+    "expect": {
+      "outcome": "failed",
+      "exit": 2,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "invalid_input",
+      "result": "fixtures/results/r10-logs-invalid-input-wrong-context.json"
+    }
+  },
+  {
+    "id": "p06-logs-runtime",
+    "journeys": [
+      "J-OI-09",
+      "J-OI-13"
+    ],
+    "operation": "read_logs",
+    "context": "operator",
+    "policy": "logs",
+    "scenario": "oi:logs-runtime",
+    "cli": {
+      "argv": [
+        "logs",
+        "--context",
+        "operator",
+        "--source",
+        "runtime",
+        "--tail",
+        "5",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "read_logs",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "source": "runtime",
+        "tailLines": 5,
+        "runtimeContext": "fake"
+      }
+    },
+    "expect": {
+      "outcome": "succeeded",
+      "exit": 0,
+      "isError": false,
+      "effects": "equal",
+      "result": "fixtures/results/r04-logs-runtime-succeeded.json"
+    }
+  },
+  {
+    "id": "p07-logs-runtime-not-in-policy",
+    "journeys": [
+      "J-OI-11",
+      "J-OI-13",
+      "J-OI-14"
+    ],
+    "operation": "read_logs",
+    "context": "operator",
+    "policy": "valid",
+    "scenario": "oi:logs-runtime",
+    "cli": {
+      "argv": [
+        "logs",
+        "--context",
+        "operator",
+        "--source",
+        "runtime",
+        "--tail",
+        "5",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "read_logs",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "source": "runtime",
+        "tailLines": 5,
+        "runtimeContext": "fake"
+      }
+    },
+    "expect": {
+      "outcome": "refused",
+      "exit": 3,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "not_authorized",
+      "result": "fixtures/results/r05-logs-runtime-not-authorized.json"
+    }
+  },
+  {
+    "id": "p08-logs-runtime-stale-digest",
+    "journeys": [
+      "J-OI-13",
+      "J-OI-11"
+    ],
+    "operation": "read_logs",
+    "context": "operator",
+    "policy": "logs",
+    "scenario": "oi:logs-runtime",
+    "cli": {
+      "argv": [
+        "logs",
+        "--context",
+        "operator",
+        "--source",
+        "runtime",
+        "--tail",
+        "5",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--expected-input-digest",
+        "<STALE>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "read_logs",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "source": "runtime",
+        "tailLines": 5,
+        "runtimeContext": "fake",
+        "expectedInputDigest": "<STALE>"
+      }
+    },
+    "expect": {
+      "outcome": "refused",
+      "exit": 2,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "input_changed",
+      "result": "fixtures/results/r06-logs-runtime-input-changed.json"
+    }
+  },
+  {
+    "id": "p09-logs-runtime-identity-swap",
+    "journeys": [
+      "J-OI-13",
+      "J-OI-11"
+    ],
+    "operation": "read_logs",
+    "context": "operator",
+    "policy": "logs",
+    "scenario": "lc:s07-identity-swap",
+    "cli": {
+      "argv": [
+        "logs",
+        "--context",
+        "operator",
+        "--source",
+        "runtime",
+        "--tail",
+        "5",
+        "--resource-id",
+        "<SWAPPED>",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "read_logs",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "source": "runtime",
+        "tailLines": 5,
+        "runtimeContext": "fake",
+        "resourceId": "<SWAPPED>"
+      }
+    },
+    "expect": {
+      "outcome": "refused",
+      "exit": 3,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "identity_changed",
+      "result": "fixtures/results/r07-logs-runtime-identity-changed.json"
+    }
+  },
+  {
+    "id": "p10-operation-status-local-unknown",
+    "journeys": [
+      "J-OI-09"
+    ],
+    "operation": "inspect_operation",
+    "context": "local",
+    "policy": "none",
+    "scenario": "none",
+    "cli": {
+      "argv": [
+        "operation",
+        "status",
+        "nope-1",
+        "--context",
+        "local",
+        "--project",
+        "<ROOT>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "inspect_operation",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "operationId": "nope-1"
+      }
+    },
+    "expect": {
+      "outcome": "failed",
+      "exit": 2,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "unknown_operation"
+    }
+  },
+  {
+    "id": "p11-status",
+    "journeys": [
+      "J-OI-09"
+    ],
+    "operation": "inspect_environment",
+    "context": "operator",
+    "policy": "valid",
+    "scenario": "lc:s04-up-running-no-change",
+    "cli": {
+      "argv": [
+        "status",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "inspect_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake"
+      }
+    },
+    "expect": {
+      "outcome": "succeeded",
+      "exit": 0,
+      "isError": false,
+      "effects": "equal"
+    }
+  },
+  {
+    "id": "p12-operation-status-operator",
+    "journeys": [
+      "J-OI-09",
+      "J-OI-16"
+    ],
+    "operation": "inspect_operation",
+    "context": "operator",
+    "policy": "valid",
+    "scenario": "lc:s01-build-success",
+    "cli": {
+      "argv": [
+        "operation",
+        "status",
+        "<PRIOR_ID>",
+        "--project",
+        "<ROOT>",
+        "--policy",
+        "<POLICY>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "inspect_operation",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "operationId": "<PRIOR_ID>"
+      }
+    },
+    "expect": {
+      "outcome": "succeeded",
+      "exit": 0,
+      "isError": false,
+      "effects": "none"
+    }
+  },
+  {
+    "id": "p13-build",
+    "journeys": [
+      "J-OI-10"
+    ],
+    "operation": "build_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s01-build-success",
+    "cli": {
+      "argv": [
+        "build",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "build_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "expectedInputDigest": "<DIGEST>"
+      }
+    },
+    "expect": {
+      "outcome": "succeeded",
+      "exit": 0,
+      "isError": false,
+      "effects": "equal",
+      "recordEqual": true
+    }
+  },
+  {
+    "id": "p14-up-create",
+    "journeys": [
+      "J-OI-10"
+    ],
+    "operation": "start_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s03-up-create",
+    "cli": {
+      "argv": [
+        "up",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "start_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "expectedInputDigest": "<DIGEST>"
+      }
+    },
+    "expect": {
+      "outcome": "succeeded",
+      "exit": 0,
+      "isError": false,
+      "effects": "equal",
+      "recordEqual": true
+    }
+  },
+  {
+    "id": "p15-up-no-change",
+    "journeys": [
+      "J-OI-10"
+    ],
+    "operation": "start_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s04-up-running-no-change",
+    "cli": {
+      "argv": [
+        "up",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "start_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "expectedInputDigest": "<DIGEST>"
+      }
+    },
+    "expect": {
+      "outcome": "no_change",
+      "exit": 0,
+      "isError": false,
+      "effects": "equal",
+      "recordEqual": true
+    }
+  },
+  {
+    "id": "p16-stop",
+    "journeys": [
+      "J-OI-10"
+    ],
+    "operation": "stop_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s05-stop-running-and-again",
+    "cli": {
+      "argv": [
+        "stop",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--resource-id",
+        "<C1>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "stop_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "resourceId": "<C1>",
+        "expectedInputDigest": "<DIGEST>"
+      }
+    },
+    "expect": {
+      "outcome": "succeeded",
+      "exit": 0,
+      "isError": false,
+      "effects": "equal",
+      "recordEqual": true
+    }
+  },
+  {
+    "id": "p17-remove-yes-versus-grant",
+    "journeys": [
+      "J-OI-10"
+    ],
+    "operation": "remove_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s06-remove-running-and-again",
+    "cli": {
+      "argv": [
+        "remove",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--resource-id",
+        "<C1>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--yes",
+        "--no-input",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "remove_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "resourceId": "<C1>",
+        "expectedInputDigest": "<DIGEST>",
+        "acknowledgeDisruption": true
+      }
+    },
+    "expect": {
+      "outcome": "succeeded",
+      "exit": 0,
+      "isError": false,
+      "effects": "equal",
+      "recordEqual": true
+    }
+  },
+  {
+    "id": "p18-rebuild",
+    "journeys": [
+      "J-OI-10"
+    ],
+    "operation": "rebuild_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s10-rebuild-preflight-failure",
+    "cli": {
+      "argv": [
+        "rebuild",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--resource-id",
+        "<C1>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--yes",
+        "--no-input",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "rebuild_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "resourceId": "<C1>",
+        "expectedInputDigest": "<DIGEST>",
+        "acknowledgeDisruption": true
+      }
+    },
+    "expect": {
+      "outcome": "failed",
+      "exit": 5,
+      "isError": true,
+      "effects": "equal",
+      "errorCode": "child_failed",
+      "recordEqual": true
+    }
+  },
+  {
+    "id": "p19-remove-no-grant",
+    "journeys": [
+      "J-OI-11",
+      "J-OI-14"
+    ],
+    "operation": "remove_environment",
+    "context": "operator",
+    "policy": "valid",
+    "scenario": "lc:s06-remove-running-and-again",
+    "cli": {
+      "argv": [
+        "remove",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--resource-id",
+        "<C1>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--no-input",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "remove_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "resourceId": "<C1>",
+        "expectedInputDigest": "<DIGEST>",
+        "acknowledgeDisruption": true
+      }
+    },
+    "expect": {
+      "outcome": "refused",
+      "exit": 3,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "not_authorized"
+    }
+  },
+  {
+    "id": "p20-up-expired-grant",
+    "journeys": [
+      "J-OI-11"
+    ],
+    "operation": "start_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s03-up-create",
+    "cli": {
+      "argv": [
+        "up",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<EXPIRED_POLICY>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--no-input",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "start_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "expectedInputDigest": "<DIGEST>"
+      }
+    },
+    "expect": {
+      "outcome": "refused",
+      "exit": 3,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "approval_expired"
+    }
+  },
+  {
+    "id": "p21-up-stale-digest",
+    "journeys": [
+      "J-OI-11"
+    ],
+    "operation": "start_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s03-up-create",
+    "cli": {
+      "argv": [
+        "up",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--expected-input-digest",
+        "<STALE>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "start_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "expectedInputDigest": "<STALE>"
+      }
+    },
+    "expect": {
+      "outcome": "refused",
+      "exit": 2,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "input_changed"
+    }
+  },
+  {
+    "id": "p22-up-cancelled",
+    "journeys": [
+      "J-OI-15",
+      "J-OI-16"
+    ],
+    "operation": "start_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s11-cancel-during-up",
+    "cli": {
+      "argv": [
+        "up",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ],
+      "signal": "SIGINT"
+    },
+    "mcp": {
+      "tool": "start_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "expectedInputDigest": "<DIGEST>"
+      },
+      "cancel": true
+    },
+    "expect": {
+      "outcome": "partial",
+      "exit": 130,
+      "isError": true,
+      "effects": "equal",
+      "errorCode": "operation_cancelled",
+      "recordEqual": true
+    }
+  },
+  {
+    "id": "p23-up-cancelled-before-effect",
+    "journeys": [
+      "J-OI-15",
+      "J-OI-16"
+    ],
+    "operation": "start_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s13-cancel-before-effect",
+    "cli": {
+      "argv": [
+        "up",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ],
+      "signal": "SIGTERM"
+    },
+    "mcp": {
+      "tool": "start_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "expectedInputDigest": "<DIGEST>"
+      },
+      "cancel": true
+    },
+    "expect": {
+      "outcome": "cancelled",
+      "exit": 130,
+      "isError": true,
+      "effects": "equal",
+      "errorCode": "operation_cancelled",
+      "recordEqual": true
+    }
+  },
+  {
+    "id": "p24-up-timed-out",
+    "journeys": [
+      "J-OI-18"
+    ],
+    "operation": "start_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s14-timeout-before-effect",
+    "cli": {
+      "argv": [
+        "up",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--timeout",
+        "1",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "start_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "expectedInputDigest": "<DIGEST>"
+      }
+    },
+    "expect": {
+      "outcome": "timed_out",
+      "exit": 124,
+      "isError": true,
+      "effects": "equal",
+      "errorCode": "operation_timeout",
+      "recordEqual": true
+    }
+  },
+  {
+    "id": "p25-logs-cancelled",
+    "journeys": [
+      "J-OI-15",
+      "J-OI-16"
+    ],
+    "operation": "read_logs",
+    "context": "operator",
+    "policy": "logs",
+    "scenario": "oi:logs-runtime-hang",
+    "cli": {
+      "argv": [
+        "logs",
+        "--context",
+        "operator",
+        "--source",
+        "runtime",
+        "--tail",
+        "5",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ],
+      "signal": "SIGINT"
+    },
+    "mcp": {
+      "tool": "read_logs",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "source": "runtime",
+        "tailLines": 5,
+        "runtimeContext": "fake"
+      },
+      "cancel": true
+    },
+    "expect": {
+      "outcome": "cancelled",
+      "exit": 130,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "operation_cancelled",
+      "result": "fixtures/results/r08-logs-cancelled.json"
+    }
+  },
+  {
+    "id": "p26-logs-timed-out",
+    "journeys": [
+      "J-OI-18"
+    ],
+    "operation": "read_logs",
+    "context": "operator",
+    "policy": "logs",
+    "scenario": "oi:logs-runtime-hang",
+    "cli": {
+      "argv": [
+        "logs",
+        "--context",
+        "operator",
+        "--source",
+        "runtime",
+        "--tail",
+        "5",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--timeout",
+        "1",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "read_logs",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "source": "runtime",
+        "tailLines": 5,
+        "runtimeContext": "fake"
+      }
+    },
+    "expect": {
+      "outcome": "timed_out",
+      "exit": 124,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "operation_timeout",
+      "result": "fixtures/results/r09-logs-timed-out.json"
+    }
+  },
+  {
+    "id": "p27-status-no-policy",
+    "journeys": [
+      "J-OI-11",
+      "J-OI-14"
+    ],
+    "operation": "inspect_environment",
+    "context": "operator",
+    "policy": "none",
+    "scenario": "lc:s04-up-running-no-change",
+    "cli": {
+      "argv": [
+        "status",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<MISSING_POLICY>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "inspect_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake"
+      }
+    },
+    "expect": {
+      "outcome": "refused",
+      "exit": 3,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "not_authorized"
+    }
+  },
+  {
+    "id": "p28-build-child-failed",
+    "journeys": [
+      "J-OI-10"
+    ],
+    "operation": "build_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s02-build-child-failure",
+    "cli": {
+      "argv": [
+        "build",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "build_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "expectedInputDigest": "<DIGEST>"
+      }
+    },
+    "expect": {
+      "outcome": "failed",
+      "exit": 5,
+      "isError": true,
+      "effects": "equal",
+      "errorCode": "child_failed",
+      "recordEqual": true
+    }
+  },
+  {
+    "id": "p29-stop-identity-changed",
+    "journeys": [
+      "J-OI-10",
+      "J-OI-11"
+    ],
+    "operation": "stop_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s07-identity-swap",
+    "cli": {
+      "argv": [
+        "stop",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--resource-id",
+        "<SWAPPED>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "stop_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "resourceId": "<SWAPPED>",
+        "expectedInputDigest": "<DIGEST>"
+      }
+    },
+    "expect": {
+      "outcome": "refused",
+      "exit": 3,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "identity_changed"
+    }
+  },
+  {
+    "id": "p30-rebuild-succeeded",
+    "journeys": [
+      "J-OI-10"
+    ],
+    "operation": "rebuild_environment",
+    "context": "operator",
+    "policy": "grants",
+    "scenario": "lc:s10-rebuild-preflight-failure",
+    "cli": {
+      "argv": [
+        "rebuild",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--resource-id",
+        "<C1>",
+        "--expected-input-digest",
+        "<DIGEST>",
+        "--yes",
+        "--no-input",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "tool": "rebuild_environment",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<ROOT>",
+        "runtimeContext": "fake",
+        "resourceId": "<C1>",
+        "expectedInputDigest": "<DIGEST>",
+        "acknowledgeDisruption": true
+      }
+    },
+    "expect": {
+      "outcome": "succeeded",
+      "exit": 0,
+      "isError": false,
+      "effects": "equal",
+      "recordEqual": true
+    }
+  }
+]

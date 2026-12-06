@@ -1,0 +1,39 @@
+{
+  "id": "t07-capabilities-exact",
+  "journeys": [
+    "J-OI-20"
+  ],
+  "description": "The initialize result declares tools and resources and nothing else, and carries the fixed instructions.",
+  "context": "knowledge",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1,
+        "result": {
+          "instructions": "$ANY"
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v1/schemas/protocol-transcript.schema.json",
+  "title": "aibox raw protocol transcript",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "journeys",
+    "description",
+    "context",
+    "steps"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^t[0-9]{2}-[a-z0-9-]+$"
+    },
+    "journeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^J-OI-[0-9]{2}$"
+      }
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context": {
+      "enum": [
+        "knowledge",
+        "local",
+        "operator"
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "send"
+            ],
+            "properties": {
+              "send": {
+                "type": "object"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sendRaw"
+            ],
+            "properties": {
+              "sendRaw": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "expect"
+            ],
+            "properties": {
+              "expect": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {},
+                  "result": {
+                    "type": "object"
+                  },
+                  "errorCode": {
+                    "type": "integer"
+                  },
+                  "errorDataCode": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "expectNone"
+            ],
+            "properties": {
+              "expectNone": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "withinMillis"
+                ],
+                "properties": {
+                  "withinMillis": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "method": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "description": "Messages that a raw JSON-RPC stdio client sends to the built binary and the subset of each reply that must match. result and the other expect members are subset matches; $ANY matches any value."
+}
