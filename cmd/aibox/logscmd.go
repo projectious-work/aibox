@@ -1,0 +1,89 @@
+package main
+
+import (
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/projectious-work/aibox/internal/settings"
+)
+
+// logsArgs are the options of aibox logs (cli.commands logs).
+type logsArgs struct {
+	context, source, since string
+	tail                   int
+	tailGiven              bool
+}
+
+func init() {
+	// aibox logs shares the common flags and the selectors with the lifecycle
+	// commands; its own flags follow.
+	shared := []string{"--format", "--color", "--log-level", "--log-format", "--log-file", "--timeout", "--context", "--settings-file",
+		"--env-file", "--project", "--config", "--runtime-context", "--policy", "--request-id", "--resource-id", "--expected-input-digest"}
+	for i := range extraFlags {
+		if slices.Contains(shared, extraFlags[i].name) {
+			extraFlags[i].commands = append(slices.Clone(extraFlags[i].commands), commandLogs)
+		}
+	}
+	extraFlags = append(extraFlags,
+		flagSpec{name: "--source", takesValue: true, commands: []string{commandLogs}},
+		flagSpec{name: "--tail", takesValue: true, commands: []string{commandLogs}},
+		flagSpec{name: "--since", takesValue: true, commands: []string{commandLogs}})
+}
+
+// applyLogs records one of the flags of logs that applyExtra does not know.
+func (line *commandLine) applyLogs(name, value string) bool {
+	switch name {
+	case "--source":
+		line.logs.source = value
+	case "--tail":
+		n, err := strconv.Atoi(value)
+		if err != nil {
+			n = -1
+		}
+		line.logs.tail, line.logs.tailGiven = n, true
+	case "--since":
+		line.logs.since = value
+	default:
+		return false
+	}
+	return true
+}
+
+// checkLogs applies the rules of cli.commands logs. A violation is reported as
+// an invalid_request result (exit 2), not as a usage error, because the
+// command line itself is well formed.
+func (line *commandLine) checkLogs() *settings.Rejection {
+	l := &line.logs
+	if l.context == "" {
+		l.context = "local"
+	}
+	invalid := func(msg string) *settings.Rejection { return settings.Usage(msg) }
+	if l.tailGiven && (l.tail < 1 || l.tail > 1000) {
+		return invalid("The tail must be a number from 1 to 1000.")
+	}
+	if !l.tailGiven {
+		l.tail = 100
+	}
+	if l.since != "" {
+		if _, err := time.Parse(time.RFC3339Nano, l.since); err != nil {
+			return invalid("The since value must be an RFC 3339 timestamp.")
+		}
+	}
+	switch {
+	case l.source == "":
+		return invalid("The source is required: aibox or runtime.")
+	case l.source != "aibox" && l.source != "runtime":
+		return invalid("The source " + strings.ToValidUTF8(l.source, "?") + " is not available; use aibox or runtime.")
+	case l.source == "runtime" && l.context == "local":
+		return invalid("The source runtime is not available in the local context; use the operator context or the source aibox.")
+	case l.source == "aibox" && l.context == "operator":
+		return invalid("The source aibox is not available in the operator context; use the local context or the source runtime.")
+	case l.source == "runtime" && line.life.resourceID == "":
+		return invalid("The source runtime needs a resource ID; read the ID with the status command or inspect_environment.")
+	case l.source == "aibox" && (line.life.resourceID != "" || line.life.runtimeContext != "" || line.life.policy != ""):
+		return invalid("The source aibox takes no resource ID, runtime context or policy.")
+	}
+	return line.life.check(commandLogs)
+}

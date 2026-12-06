@@ -31,13 +31,15 @@ import (
 // version may be set at build time; the default identifies a development CLI.
 var version = "v1.0.0-dev"
 
-const usageText = `aibox v1 preview
+const usageText = `aibox v1
 Usage: aibox inspect [--context local] [--project PATH] [--effective-config]
                      [--format human|json|yaml] [--color auto|always|never]
                      [--log-level trace|debug|info|warn|error|off]
                      [--log-format plain|jsonl] [--log-file PATH] [--timeout SECONDS]
                      [--settings-file PATH] [--env-file PATH]...
-       aibox mcp serve [--context local] [--log-level LEVEL] [--log-format jsonl]
+       aibox logs    --source aibox|runtime [--context local|operator] [--tail N] [--since RFC3339]
+                     [--resource-id ID] [--expected-input-digest DIGEST] [SELECTORS]
+       aibox mcp serve [--context knowledge|local] [--log-level LEVEL] [--log-format jsonl]
                      [--log-file PATH] [--settings-file PATH] [--env-file PATH]...
        aibox mcp serve --context operator --policy ABSOLUTE_PATH [--requester ID]
                      [--log-level LEVEL] [--log-file PATH] [--settings-file PATH] [--env-file PATH]...
@@ -56,7 +58,7 @@ Usage: aibox inspect [--context local] [--project PATH] [--effective-config]
                     [--color C] [--log-level L] [--log-format F] [--log-file PATH]
                     [--settings-file PATH] [--env-file PATH]...
        aibox version
-       aibox help`
+       aibox help [COMMAND]`
 
 // host holds the process's adapters, so that run is testable without
 // touching the real process state.
@@ -107,7 +109,7 @@ func run(h host) int {
 	if line.usage == nil {
 		switch line.command {
 		case commandHelp:
-			fmt.Fprintln(h.stdout, usageText)
+			fmt.Fprint(h.stdout, helpText(line.helpTopic))
 			return 0
 		case commandVersion:
 			fmt.Fprintln(h.stdout, version)
@@ -142,7 +144,10 @@ func run(h host) int {
 	if line.command == commandMCPServe {
 		return h.serve(line, requestID, loaded, redactor)
 	}
-	if isLifecycle(line.command) {
+	if line.command == commandLogs && line.logs.context == "local" {
+		return h.runLogsLocal(line, requestID, loaded, redactor)
+	}
+	if isLifecycle(line.command) || line.command == commandLogs {
 		return h.runLifecycle(line, requestID, loaded, redactor)
 	}
 	return h.inspectWorkspace(line, requestID, loaded, redactor)
@@ -159,7 +164,7 @@ func (h host) reject(line commandLine, requestID string, rejection *settings.Rej
 	if !line.logLevelOff {
 		logging.WriteRejection(h.stderr, format, requestID, rejection.Fields(), redactor, h.now())
 	}
-	if (line.command == commandInspect || (isLifecycle(line.command) && line.command != commandAttach)) && line.envelopeFormat != "" {
+	if (line.command == commandInspect || line.command == commandLogs || (isLifecycle(line.command) && line.command != commandAttach)) && line.envelopeFormat != "" {
 		result := contract.InvalidRequestResult(requestID, "cli", redactor.All(rejectionMessage(rejection)))
 		if err := output.Write(h.stdout, result, output.Options{Format: line.envelopeFormat, Redactor: redactor}); err != nil {
 			return 5
@@ -265,6 +270,12 @@ func (h host) serve(line commandLine, requestID string, loaded *settings.Loaded,
 		Version: version, Settings: loaded, Logger: logger,
 		Workspace: usecase.Workspace{Inspect: h.inspect, Health: logger, Redactor: redactor},
 	}
+	deps.Context = line.operator.context
+	if deps.Context == "" {
+		deps.Context = mcpserver.ContextKnowledge
+	}
+	deps.Logs = usecase.Logs{Health: logger, Redactor: redactor, Paths: loaded.Paths()}
+	deps.Process = process
 	if line.operator.context == "operator" {
 		deps.Operator = h.operatorDependencies(line, resolved, logger)
 		defer closeStore(deps.Operator.Config)

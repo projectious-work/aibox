@@ -111,6 +111,8 @@ func (line *commandLine) applyExtra(name, value string) *settings.Rejection {
 		l.homeVolume = value
 	case "--harness":
 		l.harness = value
+	default:
+		line.applyLogs(name, value)
 	}
 	return nil
 }
