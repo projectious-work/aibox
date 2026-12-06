@@ -35,6 +35,44 @@ tools must return the same result for the same request.
 - The CLI and the MCP adapter call the same use case for each operation and do
   not import each other. An architecture test checks this.
 
+## Command table
+
+| Command | Operation | Class | Context (default) |
+|---|---|---|---|
+| `version`, `help` | none | none | none |
+| `inspect` | `inspect_workspace` | read | local |
+| `logs` | `read_logs` | read | local or operator (local) |
+| `build` | `build_environment` | mutating | operator |
+| `up` | `start_environment` | mutating | operator |
+| `stop` | `stop_environment` | mutating | operator |
+| `remove` | `remove_environment` | mutating | operator |
+| `rebuild` | `rebuild_environment` | mutating | operator |
+| `status` | `inspect_environment` | read | operator |
+| `operation status` | `inspect_operation` | read | operator |
+| `attach` | none (human only) | none | operator |
+| `mcp serve` | none | none | knowledge, local or operator (knowledge) |
+
+A `--context` value outside the command's contexts is a usage error.
+
+## Deviations from the company CLI standard
+
+- Destructive commands offer no `--dry-run`: `status` shows the exact target
+  and the input digest, and the confirmation shows the summary of the
+  environment-lifecycle approval.
+- No `--quiet` and no `--verbose`: `--log-level` is the one control.
+- No one-letter options except `-h`.
+- No shell completion.
+
+## Departure from the MCP recommendation (OI-014)
+
+Where the closed schema of a tool rejects a request, the MCP server answers
+with the protocol error -32602 and `error.data.code` `invalid_input`, and the
+CLI answers the same input with an `invalid_request` result and exit 2. The
+MCP 2025-11-25 recommendation is to report an input-validation error as a tool
+execution error, so that the model can correct itself. aibox departs from it
+knowingly: a request that fails its schema is not an operation, no use case
+runs, and one stable code identifies the error in both interfaces.
+
 ## Consequences
 
 The grammar is small and stable; a new command needs a new operation in the

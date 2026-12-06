@@ -243,6 +243,7 @@ func (s *Server) getGuide(_ context.Context, c *call) callResult {
 	var in knowledgeInput
 	_ = json.Unmarshal(c.args, &in)
 	r := s.store.GetGuide(in.Topic, in.Version)
+	s.toolEvent("get_guide", in.Topic, r)
 	return callResult{value: r, isError: r.Failed()}
 }
 
@@ -250,6 +251,7 @@ func (s *Server) getTemplate(_ context.Context, c *call) callResult {
 	var in knowledgeInput
 	_ = json.Unmarshal(c.args, &in)
 	r := s.store.GetTemplate(in.Template, in.Version)
+	s.toolEvent("get_template", in.Template, r)
 	return callResult{value: r, isError: r.Failed()}
 }
 
@@ -335,3 +337,12 @@ func (s *Server) operatorCall(ctx context.Context, c *call, t operatorTool) call
 }
 
 func isMutating(t operatorTool) bool { return !t.readOnly }
+
+// toolEvent is tool.knowledge: the tool, the topic or template it named, the outcome.
+func (s *Server) toolEvent(tool, id string, r knowledge.Result) {
+	outcome := "succeeded"
+	if r.Failed() {
+		outcome = "failed"
+	}
+	s.event(logging.Debug, "tool.knowledge", "knowledge", map[string]string{"tool": tool, "id": s.bound(id, 128), "outcome": outcome})
+}

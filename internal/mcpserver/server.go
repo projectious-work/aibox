@@ -8,9 +8,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"strings"
+	"slices"
+	"strconv"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -65,6 +67,9 @@ type Dependencies struct {
 	Store *knowledge.Store
 	// Operator is set for the operator context.
 	Operator *Operator
+	// ReadLimit is the time limit of a read call, queue time included
+	// (execution.timeoutSeconds); zero is the 30 second default.
+	ReadLimit time.Duration
 	// In and Out default to standard input and output.
 	In  io.Reader
 	Out io.Writer
@@ -195,6 +200,14 @@ func (s *Server) handler(d *toolDef) mcp.ToolHandler {
 		if err := d.validate(req.Params.Arguments); err != nil {
 			return nil, err
 		}
+		// A request ID with the shape of a secret is refused and never echoed.
+		var named struct {
+			RequestID string `json:"requestId"`
+		}
+		if json.Unmarshal(req.Params.Arguments, &named) == nil && named.RequestID != "" && s.bound(named.RequestID, 1<<20) != named.RequestID {
+			id, _ := usecase.NewRequestID()
+			return serialize(wrapOperation(contract.InvalidRequestResult(id, "mcp", "The requestId has the shape of a secret and is not accepted; send another ID."))), nil
+		}
 		s.wg.Add(1)
 		s.active.Add(1)
 		defer func() { s.active.Add(-1); s.wg.Done() }()
@@ -203,6 +216,13 @@ func (s *Server) handler(d *toolDef) mcp.ToolHandler {
 		defer context.AfterFunc(s.base, cancel)()
 		c := &call{srv: s, args: req.Params.Arguments, token: req.Params.GetProgressToken(), session: req.Session, tool: d.name}
 		if d.class == "read" {
+			limit := s.deps.ReadLimit
+			if limit <= 0 {
+				limit = 30 * time.Second
+			}
+			var cancelLimit context.CancelFunc
+			ctx, cancelLimit = context.WithTimeout(ctx, limit)
+			defer cancelLimit()
 			var id struct {
 				RequestID string `json:"requestId"`
 			}
@@ -218,8 +238,27 @@ func (s *Server) handler(d *toolDef) mcp.ToolHandler {
 			}
 			defer release()
 		}
-		return serialize(d.run(ctx, c)), nil
+		return serialize(s.withSinkWarning(d.run(ctx, c))), nil
 	}
+}
+
+// withSinkWarning adds log_sink_degraded to a result whose file sink failed
+// (OI-253): every result with a warnings member, reads and knowledge included.
+func (s *Server) withSinkWarning(res callResult) callResult {
+	if s.deps.Logger == nil || !s.deps.Logger.FileSinkFailed() {
+		return res
+	}
+	switch v := res.value.(type) {
+	case contract.Result:
+		v.AddWarning(contract.WarningLogSinkDegraded)
+		res.value = v
+	case knowledge.Result:
+		if !slices.Contains(v.Warnings, contract.WarningLogSinkDegraded) {
+			v.Warnings = append(slices.Clone(v.Warnings), contract.WarningLogSinkDegraded)
+		}
+		res.value = v
+	}
+	return res
 }
 
 func readOperation(tool string) contract.Operation { return contract.Operation(tool) }
@@ -273,8 +312,7 @@ func (s *Server) productInfo() knowledge.ProductInfo {
 func (s *Server) middleware(next mcp.MethodHandler) mcp.MethodHandler {
 	return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
 		switch {
-		case strings.HasPrefix(method, "prompts/"), method == "logging/setLevel", method == "completion/complete",
-			method == "resources/subscribe", method == "resources/unsubscribe", strings.HasPrefix(method, "tasks/"):
+		case unsupportedMethod(method):
 			return nil, &jsonrpc.Error{Code: -32601, Message: "method not found"}
 		case method == "resources/templates/list":
 			// fixed order: guides, templates, schemas (resources.list); the SDK sorts by URI
@@ -290,6 +328,9 @@ func (s *Server) middleware(next mcp.MethodHandler) mcp.MethodHandler {
 			return nil, protocolError(-32602, "resources/read needs a uri")
 		}
 		res, err := next(ctx, method, req)
+		if method == "initialize" && err == nil {
+			s.sessionInitialized(req, res)
+		}
 		var we *jsonrpc.Error
 		if errors.As(err, &we) && we.Code == -32602 && len(we.Data) == 0 {
 			err = protocolError(-32602, we.Message)
@@ -300,10 +341,16 @@ func (s *Server) middleware(next mcp.MethodHandler) mcp.MethodHandler {
 
 // readResource answers one read; the error of a failed read is the typed one.
 func (s *Server) readResource(uri string) (mcp.Result, error) {
-	contents, rerr := s.store.Read(uri, s.productInfo())
+	contents, rerr := s.dispatch(uri)
 	if rerr != nil {
+		s.event(logging.Warn, "resource.not_found", "knowledge", map[string]string{"uri": s.shorten(uri), "code": rerr.DataCode})
 		return nil, s.resourceError(uri, rerr)
 	}
+	total := 0
+	for _, c := range contents {
+		total += len(c.Text)
+	}
+	s.event(logging.Debug, "resource.read", "knowledge", map[string]string{"uri": s.shorten(uri), "bytes": strconv.Itoa(total)})
 	out := &mcp.ReadResourceResult{}
 	for _, c := range contents {
 		out.Contents = append(out.Contents, &mcp.ResourceContents{URI: c.URI, MIMEType: c.MIMEType, Text: c.Text, Meta: mcp.Meta(c.Meta)})
@@ -338,4 +385,69 @@ func (deps Dependencies) inspect(ctx context.Context, input InspectWorkspaceInpu
 	request := usecase.InspectRequest{RequestID: input.RequestID, Initiator: "mcp", ProjectRoot: input.ProjectRoot,
 		CanonicalOnly: true, EffectiveConfig: input.EffectiveConfig}
 	return deps.Workspace.InspectWorkspace(ctx, resolved, request, scope)
+}
+
+// dispatch sends a resource read to the named use case of its kind.
+func (s *Server) dispatch(uri string) ([]knowledge.Content, *knowledge.ReadError) {
+	ref, rerr := knowledge.ParseRef(uri)
+	if rerr != nil {
+		return nil, rerr
+	}
+	p := s.productInfo()
+	switch ref.Kind {
+	case knowledge.RefProduct:
+		return s.store.ReadProduct(ref.Line, p)
+	case knowledge.RefGuideIndex:
+		return s.store.ReadGuideIndex(ref.Line, p)
+	case knowledge.RefGuide:
+		return s.store.ReadGuide(ref.Line, ref.ID, p)
+	case knowledge.RefTemplateIndex:
+		return s.store.ReadTemplateIndex(ref.Line, p)
+	case knowledge.RefTemplate:
+		return s.store.ReadTemplate(ref.Line, ref.ID, ref.File, p)
+	default:
+		return s.store.ReadSchema(ref.Line, ref.ID, p)
+	}
+}
+
+// event emits an event of the process scope; it redacts like every event.
+func (s *Server) event(sev logging.Severity, name, component string, fields map[string]string) {
+	if s.deps.Process != nil {
+		s.deps.Process.Emit(logging.Event{Severity: sev, Name: name, Component: component, Fields: fields})
+	}
+}
+
+// shorten redacts a value that came from the client and cuts it to 256 characters.
+func (s *Server) shorten(text string) string { return s.bound(text, 256) }
+
+func (s *Server) bound(text string, limit int) string {
+	r := s.deps.Workspace.Redactor
+	if r == nil {
+		r = redact.New(nil, "")
+	}
+	text = r.Secrets(text)
+	if runes := []rune(text); len(runes) > limit {
+		text = string(runes[:limit])
+	}
+	return text
+}
+
+// sessionInitialized is session.initialized: the negotiated version, the
+// context, and the client's name and version where the initialize of a claimed
+// protocol version carried clientInfo (attribution only, bounded, redacted).
+func (s *Server) sessionInitialized(req mcp.Request, res mcp.Result) {
+	fields := map[string]string{"context": s.ctxName}
+	if result, ok := res.(*mcp.InitializeResult); ok {
+		fields["protocolVersion"] = result.ProtocolVersion
+	}
+	if params, ok := req.GetParams().(*mcp.InitializeParams); ok && params != nil && params.ClientInfo != nil &&
+		slices.Contains(knowledge.ProtocolVersions, params.ProtocolVersion) {
+		if name := params.ClientInfo.Name; name != "" {
+			fields["clientName"] = s.bound(name, 128)
+		}
+		if version := params.ClientInfo.Version; version != "" {
+			fields["clientVersion"] = s.bound(version, 64)
+		}
+	}
+	s.event(logging.Info, "session.initialized", "mcp", fields)
 }

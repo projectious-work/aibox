@@ -485,6 +485,12 @@ func TestFlagTableMatchesTheContract(t *testing.T) {
 			want = append(want, row{selector.Name, selector.Repeatable, false, strings.Join(selector.Commands, ",")})
 		}
 	}
+	// operator-interface@v1 adds --timeout to mcp serve (OI-144).
+	for i := range want {
+		if want[i].name == "--timeout" {
+			want[i].commands = "inspect,mcp serve"
+		}
+	}
 	var got []row
 	for _, spec := range flagTable {
 		got = append(got, row{spec.name, spec.repeatable, spec.setting, strings.Join(spec.commands, ",")})

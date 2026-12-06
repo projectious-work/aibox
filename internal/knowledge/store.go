@@ -472,32 +472,65 @@ func (s *Store) SchemaText(name string) []byte {
 }
 
 // The use-case entry points of knowledgeSurface (A4). Each reads one resource
-// family by exact lookup; both adapters reach the store through them.
+// family by exact lookup; the MCP adapter dispatches to them by Ref.Kind.
 
-// ReadProduct reads aibox://product/v1.
-func (s *Store) ReadProduct(p ProductInfo) ([]Content, *ReadError) { return s.Read(ProductURI, p) }
-
-// ReadGuideIndex reads aibox://guides/v1/index.
-func (s *Store) ReadGuideIndex(p ProductInfo) ([]Content, *ReadError) {
-	return s.Read("aibox://guides/v1/index", p)
+// ReadProduct reads aibox://product/<line>.
+func (s *Store) ReadProduct(line string, p ProductInfo) ([]Content, *ReadError) {
+	return s.Read("aibox://product/"+line, p)
 }
 
-// ReadGuide reads aibox://guides/v1/{topic}.
-func (s *Store) ReadGuide(topic string, p ProductInfo) ([]Content, *ReadError) {
-	return s.Read("aibox://guides/v1/"+topic, p)
+// ReadGuideIndex reads aibox://guides/<line>/index.
+func (s *Store) ReadGuideIndex(line string, p ProductInfo) ([]Content, *ReadError) {
+	return s.Read("aibox://guides/"+line+"/index", p)
 }
 
-// ReadTemplateIndex reads aibox://templates/v1/index.
-func (s *Store) ReadTemplateIndex(p ProductInfo) ([]Content, *ReadError) {
-	return s.Read("aibox://templates/v1/index", p)
+// ReadGuide reads aibox://guides/<line>/{topic}.
+func (s *Store) ReadGuide(line, topic string, p ProductInfo) ([]Content, *ReadError) {
+	return s.Read("aibox://guides/"+line+"/"+topic, p)
 }
 
-// ReadTemplate reads aibox://templates/v1/{template}.
-func (s *Store) ReadTemplate(template string, p ProductInfo) ([]Content, *ReadError) {
-	return s.Read("aibox://templates/v1/"+template, p)
+// ReadTemplateIndex reads aibox://templates/<line>/index.
+func (s *Store) ReadTemplateIndex(line string, p ProductInfo) ([]Content, *ReadError) {
+	return s.Read("aibox://templates/"+line+"/index", p)
 }
 
-// ReadSchema reads aibox://schemas/v1/{name}.
-func (s *Store) ReadSchema(name string, p ProductInfo) ([]Content, *ReadError) {
-	return s.Read("aibox://schemas/v1/"+name, p)
+// ReadTemplate reads aibox://templates/<line>/{template}[/{path}].
+func (s *Store) ReadTemplate(line, template, file string, p ProductInfo) ([]Content, *ReadError) {
+	uri := "aibox://templates/" + line + "/" + template
+	if file != "" {
+		uri += "/" + file
+	}
+	return s.Read(uri, p)
+}
+
+// ReadSchema reads aibox://schemas/<line>/{name}.
+func (s *Store) ReadSchema(line, name string, p ProductInfo) ([]Content, *ReadError) {
+	return s.Read("aibox://schemas/"+line+"/"+name, p)
+}
+
+// Kinds of a Ref.
+const (
+	RefProduct       = "product"
+	RefGuideIndex    = "guide-index"
+	RefGuide         = "guide"
+	RefTemplateIndex = "template-index"
+	RefTemplate      = "template"
+	RefSchema        = "schema"
+)
+
+// Ref is a classified resource URI.
+type Ref struct {
+	Kind, Line, ID, File string
+}
+
+// ParseRef classifies a resource URI without touching the store. A malformed
+// URI is -32602 invalid_input; a URI of no declared kind is not found.
+func ParseRef(uri string) (Ref, *ReadError) {
+	t, rerr := parseURI(uri)
+	if rerr != nil {
+		return Ref{}, rerr
+	}
+	names := map[kind]string{kindProduct: RefProduct, kindGuideIndex: RefGuideIndex, kindGuide: RefGuide,
+		kindTemplateIndex: RefTemplateIndex, kindTemplate: RefTemplate, kindSchema: RefSchema}
+	return Ref{Kind: names[t.kind], Line: t.line, ID: t.id, File: t.file}, nil
 }

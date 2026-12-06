@@ -34,7 +34,7 @@ func TestLifecycleCommandsAndFlagsParse(t *testing.T) {
 	digest := "sha256:" + strings.Repeat("a", 64)
 	line := mustParse(t, "remove", "--project", "/p", "--config", "c.json", "--runtime-context", "fake", "--policy", "/pol.json",
 		"--request-id", "req-1", "--no-input", "--resource-id", "abc", "--expected-input-digest", digest, "--yes",
-		"--purge-home", "--home-volume", "aibox-home-x", "--format=json", "--timeout", "9", "--context", "local")
+		"--purge-home", "--home-volume", "aibox-home-x", "--format=json", "--timeout", "9", "--context", "operator")
 	l := line.life
 	if line.command != commandRemove || line.project != "/p" || l.config != "c.json" || l.runtimeContext != "fake" || l.policy != "/pol.json" ||
 		l.requestID != "req-1" || !l.noInput || l.resourceID != "abc" || l.digest != digest || !l.yes || !l.purgeHome ||
@@ -84,7 +84,7 @@ func TestLifecycleUsageErrors(t *testing.T) {
 		"volume without purge":      {"remove", "--home-volume", "v"},
 		"bad request id":            {"status", "--request-id", "-bad"},
 		"relative policy":           {"status", "--policy", "pol.json"},
-		"context other":             {"status", "--context", "operator"},
+		"context other":             {"status", "--context", "local"},
 		"attach json":               {"attach", "--format", "json"},
 		"attach yaml":               {"attach", "--format=yaml"},
 		"attach timeout":            {"attach", "--timeout", "5"},

@@ -54,6 +54,8 @@ func (h host) lifecycleConfig(resolved *settings.Resolved, logger *logging.Logge
 	// not_authorized (LC-080).
 	if policy, err := lifecycle.LoadPolicy(policyPath, lifecycle.EffectiveUserName()); err == nil {
 		cfg.Policy = policy
+	} else {
+		cfg.PolicyReason = lifecycle.PolicyReason(err)
 	}
 	if h.seams != nil {
 		h.seams(&cfg)

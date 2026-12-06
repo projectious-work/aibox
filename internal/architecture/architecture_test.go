@@ -158,6 +158,11 @@ func TestA4OperationsHaveOneEntryPoint(t *testing.T) {
 		if !regexp.MustCompile(`func \(s \*Store\) ` + res.UseCase + `\(`).MatchString(core) {
 			t.Errorf("%s: no use-case entry point", res.UseCase)
 		}
+		// No CLI command reads a guide, a template, a schema or the product
+		// resource in V1-09; the MCP adapter must dispatch to the named entry point.
+		if !strings.Contains(mcp, "."+res.UseCase+"(") {
+			t.Errorf("%s: the MCP adapter does not call it", res.UseCase)
+		}
 	}
 }
 

@@ -140,54 +140,72 @@ func userNameFromPasswd(path string, uid int) string {
 	return ""
 }
 
+// PolicyError is a policy that LC-080 refuses; Reason is one of the closed set
+// path, unreadable, not_regular, changed, owner, writable, parent, too_large,
+// schema, principal, executable.
+type PolicyError struct{ Reason, Message string }
+
+func (e *PolicyError) Error() string { return e.Message }
+
+func policyError(reason, message string) error { return &PolicyError{Reason: reason, Message: message} }
+
+// PolicyReason names the LC-080 reason of an error of LoadPolicy.
+func PolicyReason(err error) string {
+	var pe *PolicyError
+	if errors.As(err, &pe) {
+		return pe.Reason
+	}
+	return "schema"
+}
+
 // LoadPolicy reads and checks a policy file (policy.checks). Every defect is
 // an error; the caller maps it to not_authorized (LC-080). The location of
 // the file relative to a project root is checked per request, by
 // CheckOutsideProject.
 func LoadPolicy(path, principal string) (*Policy, error) {
 	if !filepath.IsAbs(path) || filepath.Clean(path) != path {
-		return nil, errors.New("the policy path must be absolute and clean")
+		return nil, policyError("path", "the policy path must be absolute and clean")
 	}
 	info, err := os.Lstat(path)
 	if err != nil {
-		return nil, errors.New("the policy file cannot be read")
+		return nil, policyError("unreadable", "the policy file cannot be read")
 	}
 	if !info.Mode().IsRegular() {
-		return nil, errors.New("the policy is not a regular file")
+		return nil, policyError("not_regular", "the policy is not a regular file")
 	}
 	file, err := os.Open(path)
 	if err != nil {
-		return nil, errors.New("the policy file cannot be read")
+		return nil, policyError("unreadable", "the policy file cannot be read")
 	}
 	defer file.Close()
 	opened, err := file.Stat()
 	if err != nil || !os.SameFile(info, opened) {
-		return nil, errors.New("the policy file changed while it was opened")
+		return nil, policyError("changed", "the policy file changed while it was opened")
 	}
 	stat, ok := opened.Sys().(*syscall.Stat_t)
 	if !ok || stat.Uid != uint32(os.Geteuid()) {
-		return nil, errors.New("the policy file is not owned by the effective user")
+		return nil, policyError("owner", "the policy file is not owned by the effective user")
 	}
 	if opened.Mode().Perm()&0o022 != 0 {
-		return nil, errors.New("the policy file is writable by group or others")
+		return nil, policyError("writable", "the policy file is writable by group or others")
 	}
 	// The walk starts at the resolved directory, so a symbolic link in a parent
 	// cannot hide a writable real ancestor.
 	start, err := filepath.EvalSymlinks(filepath.Dir(path))
 	if err != nil {
-		return nil, errors.New("a parent directory of the policy cannot be read")
+		return nil, policyError("parent", "a parent directory of the policy cannot be read")
 	}
 	for directory := start; ; directory = filepath.Dir(directory) {
 		dirInfo, err := os.Stat(directory)
 		if err != nil {
-			return nil, errors.New("a parent directory of the policy cannot be read")
+			return nil, policyError("parent", "a parent directory of the policy cannot be read")
 		}
 		dirStat, ok := dirInfo.Sys().(*syscall.Stat_t)
 		if !ok {
-			return nil, errors.New("a parent directory of the policy cannot be read")
+			return nil, policyError("parent", "a parent directory of the policy cannot be read")
 		}
 		if dirInfo.Mode().Perm()&0o022 != 0 && !(dirInfo.Mode()&os.ModeSticky != 0 && dirStat.Uid == 0) {
-			return nil, errors.New("a parent directory of the policy is writable by group or others")
+			return nil, policyError("parent", "a parent directory of the policy is writable by group or others")
 		}
 		if directory == filepath.Dir(directory) {
 			break
@@ -195,7 +213,7 @@ func LoadPolicy(path, principal string) (*Policy, error) {
 	}
 	data, err := io.ReadAll(io.LimitReader(file, maxPolicyBytes+1))
 	if err != nil || len(data) > maxPolicyBytes {
-		return nil, errors.New("the policy file is too large")
+		return nil, policyError("too_large", "the policy file is too large")
 	}
 	policy := &Policy{Path: path}
 	parsed, err := parsePolicyValue(data)
@@ -203,7 +221,7 @@ func LoadPolicy(path, principal string) (*Policy, error) {
 		return nil, err
 	}
 	if !exactNames(parsed, reflect.TypeOf(PolicyDocument{})) {
-		return nil, errors.New("the policy does not match its schema")
+		return nil, policyError("schema", "the policy does not match its schema")
 	}
 	if object, ok := parsed.(map[string]any); ok {
 		delete(object, "grants")
@@ -215,17 +233,17 @@ func LoadPolicy(path, principal string) (*Policy, error) {
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&policy.PolicyDocument); err != nil {
-		return nil, errors.New("the policy does not match its schema")
+		return nil, policyError("schema", "the policy does not match its schema")
 	}
 	var extra any
 	if err := decoder.Decode(&extra); !errors.Is(err, io.EOF) {
-		return nil, errors.New("the policy does not match its schema")
+		return nil, policyError("schema", "the policy does not match its schema")
 	}
 	if err := policy.validate(); err != nil {
 		return nil, err
 	}
 	if principal == "" || policy.Principal != principal {
-		return nil, errors.New("the policy principal is not the effective user")
+		return nil, policyError("principal", "the policy principal is not the effective user")
 	}
 	sum := sha256.Sum256(data)
 	policy.Digest = "sha256:" + hex.EncodeToString(sum[:])
@@ -263,7 +281,7 @@ func (p *Policy) InputBinding() string {
 // validate checks operator-policy.schema.json (version 1 of this spec) by
 // hand: the file is small and closed, and the member rules are fixed.
 func (p *Policy) validate() error {
-	bad := errors.New("the policy does not match its schema")
+	bad := policyError("schema", "the policy does not match its schema")
 	if p.SchemaVersion != PolicySchemaVersion || !identifierPattern.MatchString(p.Principal) {
 		return bad
 	}

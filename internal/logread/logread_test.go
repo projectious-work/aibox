@@ -117,3 +117,19 @@ func TestMissingSourceAndSkippedUnterminated(t *testing.T) {
 		t.Fatalf("%+v %v", data, err)
 	}
 }
+
+func TestSymbolicLinkAsTheLogFileIsNotRead(t *testing.T) {
+	dir := t.TempDir()
+	line := `{"schemaVersion":"aibox.log-event/v1","timestamp":"2026-01-01T00:00:01Z","severity":"info","event":"a.b","component":"c","requestId":"r1","sequence":1}` + "\n"
+	real := filepath.Join(dir, "real.log")
+	if err := os.WriteFile(real, []byte(line), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "link.log")
+	if err := os.Symlink(real, link); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := ReadAibox(redact.New(nil, ""), link, Window{Tail: 5}, time.Now()); err != ErrNoSource {
+		t.Fatalf("a symbolic link was read: %v", err)
+	}
+}

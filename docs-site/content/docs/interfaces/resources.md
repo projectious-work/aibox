@@ -21,7 +21,7 @@ Every context serves the same resources, from the store that is embedded in the 
 
 ## template-index
 
-`aibox://templates/v1/index` lists the file templates; a template is read as a whole at its URI, or one file at `aibox://templates/v1/{template}/{path}`.
+`aibox://templates/v1/index` lists the file templates. The table is generated from the store. A template is read as a whole at its URI, or one file at `aibox://templates/v1/{template}/{path}`.
 
 | URI | Title | Summary |
 |---|---|---|
