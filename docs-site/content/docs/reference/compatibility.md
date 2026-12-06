@@ -12,6 +12,7 @@ below shows the minimum compatible processkit version for each aibox release.
 
 | aibox version | Min. processkit | Notes |
 |--------------|-----------------|-------|
+| 0.35.6 | v0.28.8 | harness-only projects keep no processkit hooks, MCP servers or permissions; `aibox apply` removes those left by earlier versions |
 | 0.35.5 | v0.28.8 | Mermaid images build again: the browser install fetches the apt package lists first |
 | 0.35.4 | v0.28.8 | updates Claude Code on `aibox apply` when tracking `latest`, recreates the container when local environment changes, refreshes curated tool pins, and patches Rust TLS dependencies |
 | 0.35.3 | v0.28.8 | restores exact v0 development-to-main release promotion and retains required host checks |

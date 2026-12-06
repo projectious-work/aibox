@@ -803,6 +803,11 @@ pub static COMPAT_TABLE: &[CompatEntry] = &[
         processkit_version: "v0.28.8",
         note: "Patch release: the Mermaid add-on fetches the apt package lists before Puppeteer installs the headless browser's system libraries, so images with Mermaid build again.",
     },
+    CompatEntry {
+        aibox_version: "0.35.6",
+        processkit_version: "v0.28.8",
+        note: "Patch release: harness-only projects no longer keep processkit hooks, MCP servers or permissions in their harness files, and `aibox apply` removes those that earlier versions left behind.",
+    },
 ];
 
 /// Find the minimum compatible processkit version for the given aibox version.
