@@ -13,6 +13,7 @@ from . import schema as OS
 from .framework import Ctx, journey
 from .oi_common import (sections, REF, LOG_EVENT, cli_logs, compact, env_of_reply, events_named, fixture_norm, init_session,
                         is_invalid_input_reply, log_event_errors, logs_args, mcp_call, norm_for_fixture, runtime_args)
+from . import regress
 from .rpc import error_code, error_data_code
 
 CANARY = C.CANARY
@@ -251,7 +252,15 @@ def j12(ctx: Ctx):
         ctx.check(not sbr.calls() and not sbr.records() and not sbr.lock_entries(), "the rejections made no child call, record or lock", sbr.calls()[:2])
 
 
-    sections(ctx, _s0, _s1, _s2, _s3, _s4, _s5)
+    def _s6():
+        # --- tailLines 1.0, 1e0, 0 and -1 (verification F2; OI-014, OI-101): refused or accepted, never a crash
+        regress.tail_lines_inputs(ctx)
+
+    def _s7():
+        # --- an `event` member of a log file that holds the canary and ESC (verification F5; OI-108, OI-250)
+        regress.event_member_canary(ctx)
+
+    sections(ctx, _s0, _s1, _s2, _s3, _s4, _s5, _s6, _s7)
 def json_rid(line: str) -> str:
     import json
     return json.loads(line)["requestId"]

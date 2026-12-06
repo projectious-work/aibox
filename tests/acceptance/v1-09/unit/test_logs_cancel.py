@@ -168,5 +168,51 @@ class Journeys(unittest.TestCase):
         self.assertTrue(ctx.checks and not ctx.checks[0]["ok"])
 
 
+class Regress(unittest.TestCase):
+    """The helpers of the verification round 1 regression cases (v109/regress.py)."""
+
+    def test_log_lines_are_valid_events(self):
+        from v109 import regress as RG
+        from v109.oi_common import log_event_errors
+        for i in (1, 7, 139):
+            self.assertEqual(log_event_errors(json.loads(RG.log_line(i, fields={"note": "<>&"}))), [])
+        self.assertEqual(json.loads(RG.log_line(2, event="Evil \x1b"))["event"], "Evil \x1b")
+
+    def test_raw_call_sends_the_literal_as_is(self):
+        from v109 import regress as RG
+
+        class S:
+            sent = b""
+
+            def send_raw(self, b):
+                self.sent = b
+        s = S()
+        RG.raw_call(s, 5, "read_logs", '{"tailLines":1.0}')
+        self.assertIn(b'"tailLines":1.0', s.sent)
+        self.assertEqual(json.loads(s.sent)["id"], 5)
+
+    def test_walk_strings_reaches_keys_and_values(self):
+        from v109 import regress as RG
+        self.assertEqual(sorted(RG.walk_strings({"a": ["b", {"c": "d"}], "e": 1})), ["a", "b", "c", "d", "e"])
+
+    def test_write_aibox_log_sets_the_log_flags(self):
+        from v109.sandbox import Sandbox109
+        sb = Sandbox109("/bin/true", tempfile.mkdtemp(), "x")
+        p = sb.write_aibox_log(['{"a":1}', '{"b":2}\n'])
+        self.assertEqual(open(p).read(), '{"a":1}\n{"b":2}\n')
+        self.assertEqual(sb.log_flags, ["--log-file", "aibox.log", "--log-level", "off"])
+        self.assertEqual(oct(os.stat(p).st_mode & 0o777), "0o600")
+
+    def test_the_regression_cases_are_wired_into_their_journeys(self):
+        import inspect
+        from v109 import journeys_cancel as JC, journeys_logs as JL, journeys_surface as JS
+        src = {"J-OI-24": inspect.getsource(JC.j24), "J-OI-12": inspect.getsource(JL.j12), "J-OI-16": inspect.getsource(JC.j16),
+               "J-OI-18": inspect.getsource(JC.j18), "J-OI-08": inspect.getsource(JS.j08), "J-OI-23": inspect.getsource(JS.j23)}
+        for jid, needle in (("J-OI-24", "html_heavy_read"), ("J-OI-12", "tail_lines_inputs"), ("J-OI-12", "event_member_canary"),
+                            ("J-OI-16", "1234567"), ("J-OI-18", "r09"), ("J-OI-08", "cli_limits"), ("J-OI-23", "canary_as_names"),
+                            ("J-OI-23", "secret_knowledge_ids")):
+            self.assertIn(needle, src[jid], jid)
+
+
 if __name__ == "__main__":
     unittest.main()

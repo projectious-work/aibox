@@ -15,6 +15,7 @@ from .oi_common import (sections, Outcome, cli_logs, compact, events_named, fake
                         grants_policy, init_session, is_invalid_input_reply, kill_survivors, log_event_errors, logs_argv,
                         logs_called, mcp_call, norm_for_fixture, runtime_args, spawn_and_signal, start_args,
                         surviving_children, up_argv, up_called, wait_for)
+from . import regress
 from .rpc import is_reply
 from .transcript import Replay, oversize_line
 
@@ -204,7 +205,24 @@ def j16(ctx: Ctx):
         check_no_survivors(ctx, sb, "t28")
 
 
-    sections(ctx, _s0, _s1, _s2)
+    def _s3():
+        # --- a numeric request ID of 1234567 is cancelled (verification F7; OI-141, OI-143)
+        sb = logs_sandbox(ctx, "num")
+        s = init_session(ctx, sb, "operator")
+        s.send({"jsonrpc": "2.0", "id": 1234567, "method": "tools/call", "params": {"name": "read_logs", "arguments": runtime_args(sb, "num-1")}})
+        ctx.check(wait_for(lambda: logs_called(sb) >= 1, 25), "numeric id: the child was started before the cancellation")
+        time.sleep(0.6)
+        s.notify("notifications/cancelled", {"requestId": 1234567, "reason": "test"})
+        ctx.check(wait_for(lambda: any(x["sig"] == "SIGTERM" for x in sb.signals()), 10), "numeric id: the call is cancelled (the child received SIGTERM)", sb.signals())
+        ctx.eq(s.request("ping", None, 20).get("result"), {}, "numeric id: the session continues")
+        ctx.check(wait_for(lambda: "request.cancel_received" in [e.get("event") for e in s.events()], 10), "numeric id: request.cancel_received is logged", [e.get("event") for e in s.events()])
+        t0 = time.monotonic()
+        code = s.close(30)
+        ctx.eq(code, 0, "numeric id: the server exits 0 at end of input")
+        ctx.check(time.monotonic() - t0 <= 10, "numeric id: shutdown does not wait for the cancelled call (no stale in-flight entry)", time.monotonic() - t0)
+        check_no_survivors(ctx, sb, "numeric id")
+
+    sections(ctx, _s0, _s1, _s2, _s3)
 # ============================================================================ J-OI-17
 @journey("J-OI-17")
 def j17(ctx: Ctx):
@@ -336,7 +354,21 @@ def j18(ctx: Ctx):
         check_no_survivors(ctx, sb, "default limit")
 
 
-    sections(ctx, _s1, _s2, _s3, _s4, _s5, _s6)
+    def _s7():
+        # --- a read that waits in the queue and ends at the limit: the same message as r09 (verification F6; OI-113)
+        sb = logs_sandbox(ctx, "qt")
+        s = init_session(ctx, sb, "operator", extra=["--timeout", "1"])
+        ids = [s.start_request("tools/call", {"name": "read_logs", "arguments": runtime_args(sb, f"qt-{i}")}) for i in range(6)]
+        replies = [s.wait_reply(i, 45) for i in ids]
+        for n, resp in enumerate(replies):
+            env = ((resp or {}).get("result") or {}).get("structuredContent")
+            ctx.check(resp is not None and (resp.get("result") or {}).get("isError") is True and (env or {}).get("outcome") == "timed_out", f"queue read {n}: timed_out with isError true", resp)
+            ctx.eq(norm_for_fixture(env or {}, sb.root), fixture_norm("r09"), f"queue read {n} (running or waiting): the result equals r09, message included")
+        s.close()
+        check_no_survivors(ctx, sb, "queue timeout")
+        ctx.notes["untested"] = ctx.notes.get("untested", "") + " The r08/r09 messages on the aibox-source timeout and cancel paths: no fake can delay or block a log file scan, so only the runtime and queue paths are exercised (R-RG3)."
+
+    sections(ctx, _s1, _s2, _s3, _s4, _s5, _s6, _s7)
 # ============================================================================ J-OI-19
 def progress_of(s, start: int = 0) -> list[dict]:
     return [m.get("params") or {} for m in s.notifications("notifications/progress", start)]
@@ -512,4 +544,8 @@ def j24(ctx: Ctx):
         ctx.check("succeeded" in outcomes and "failed" not in outcomes, "one call succeeded and the other did not fail", outcomes)
         s.close()
 
-    sections(ctx, _s0, _s1, _s2, _s3, _s4)
+    def _s5():
+        # --- a <>&-heavy log read near the result limit (verification F1; OI-015, OI-174, OI-280)
+        regress.html_heavy_read(ctx)
+
+    sections(ctx, _s0, _s1, _s2, _s3, _s4, _s5)
