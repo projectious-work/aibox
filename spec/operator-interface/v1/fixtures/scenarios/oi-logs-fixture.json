@@ -12,7 +12,8 @@
     "fixtures/logs/aibox.log.1"
   ],
   "settings": {
-    "logging.file": "<STATE>/aibox.log"
+    "logging.file": "<STATE>/aibox.log",
+    "logging.level": "off"
   },
   "windows": "fixtures/logs/expected.json"
 }

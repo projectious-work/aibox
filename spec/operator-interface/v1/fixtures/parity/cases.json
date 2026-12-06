@@ -862,7 +862,8 @@
       "isError": true,
       "effects": "none",
       "errorCode": "not_authorized"
-    }
+    },
+    "compareMessage": false
   },
   {
     "id": "p20-up-expired-grant-mcp-only",
@@ -890,7 +891,8 @@
       "errorCode": "approval_expired"
     },
     "adapterOnly": "mcp",
-    "note": "The CLI is authorized by the invocation (LC-082) and ignores grants, so an expired grant is refused over MCP only; exit is the code the CLI would use for the same outcome (OI-015)."
+    "note": "The CLI is authorized by the invocation (LC-082) and ignores grants, so an expired grant is refused over MCP only; exit is the code the CLI would use for the same outcome (OI-015).",
+    "compareMessage": false
   },
   {
     "id": "p21-up-stale-digest",

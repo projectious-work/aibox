@@ -88,8 +88,10 @@
     "fixtures/results/r12-logs-child-failed.json",
     "fixtures/results/r13-invalid-request.json",
     "fixtures/results/r14-logs-runtime-no-resource-id.json",
+    "fixtures/results/r15-logs-runtime-split-canary.json",
     "fixtures/scenarios/oi-logs-fixture.json",
     "fixtures/scenarios/oi-logs-runtime-hang.json",
+    "fixtures/scenarios/oi-logs-runtime-split.json",
     "fixtures/scenarios/oi-logs-runtime.json",
     "fixtures/store/docs-site/content/docs/alpha.md",
     "fixtures/store/docs-site/content/docs/beta.md",
@@ -118,7 +120,8 @@
       "fixtures/results/r11-logs-busy.json",
       "fixtures/results/r12-logs-child-failed.json",
       "fixtures/results/r13-invalid-request.json",
-      "fixtures/results/r14-logs-runtime-no-resource-id.json"
+      "fixtures/results/r14-logs-runtime-no-resource-id.json",
+      "fixtures/results/r15-logs-runtime-split-canary.json"
     ],
     "invalidResults": [
       "fixtures/results/invalid/i01-partial-read-logs.json",
@@ -222,6 +225,7 @@
     "scenarios": [
       "fixtures/scenarios/oi-logs-fixture.json",
       "fixtures/scenarios/oi-logs-runtime-hang.json",
+      "fixtures/scenarios/oi-logs-runtime-split.json",
       "fixtures/scenarios/oi-logs-runtime.json"
     ]
   },

@@ -500,7 +500,7 @@
         "condition": "any other URI that matches no registered resource or template (a host or kind that is not declared, for example aibox://other/v1/x)",
         "jsonrpc": -32002,
         "dataCode": "invalid_input",
-        "note": "the SDK answers -32002 with no data for such a URI; a receiving middleware adds error.data {code, uri} (OI-057)"
+        "note": "the SDK answers -32002 with data {\"uri\": <the full URI>}, unbounded and unredacted; the receiving middleware replaces data completely with {code, uri (at most 256 characters, redacted)} (OI-057)"
       }
     ],
     "errorData": "error.data is {\"code\": <dataCode>, \"uri\": <the requested URI, at most 256 characters, redacted>}",
@@ -613,7 +613,7 @@
     "secretShapes": "the secretShapes of settings-and-logging@v1 interfaces.json redaction",
     "shortcode": "the text {{< or {{%",
     "serialization": {
-      "json": "every generated JSON document (indexes, and the `text` of JSON resources) is UTF-8, 2-space indentation, LF, members in the order of the `properties` of its schema, array elements in the order that this specification states, no trailing spaces, and exactly one LF at the end",
+      "json": "every generated JSON document (the indexes, and the `text` of the JSON resources that aibox generates) is UTF-8, 2-space indentation, LF, members in the order of the `properties` of its schema, array elements in the order that this specification states, no trailing spaces, and exactly one LF at the end; the schema copies are exempt: they are served verbatim (`resources.read.schema`)",
       "sourceDigestGuide": "sha256 of the complete bytes of the source file, written `sha256:` followed by 64 lowercase hex digits",
       "sourceDigestTemplate": "sha256 of the UTF-8 bytes of the compact JSON (separators \",\" and \":\", no spaces, no final LF) of the array of the template files sorted by path in byte order, each element an object with the members `path`, `bytes`, `sha256` in this order, `sha256` keeping its `sha256:` prefix",
       "sourceDigestSchema": "sha256 of the complete bytes of the schema file, with the `sha256:` prefix",
@@ -666,7 +666,7 @@
         "identity": "the discovery and the identity rules of environment-lifecycle@v2 (LC-040 to LC-043) with the ID of the request, where given, equal to the discovered primary",
         "tailPlusOne": "aibox asks for tailLines + 1 lines so that it can tell whether more lines existed: where tailLines + 1 lines (or more) come back, it keeps the last tailLines and sets truncated and truncatedBy lines",
         "order": "entries are ordered by timestamp, ties with stream stdout before stderr, remaining ties by arrival order; a line without a leading RFC 3339 timestamp takes the timestamp of the previous line of its stream and, as the first line, the observation time of the call",
-        "childTail": "at most 262144 bytes of each of standard output and standard error are kept, from the end; the cut drops the first (partial) line of that stream and sets truncatedBy child_tail",
+        "childTail": "at most 262144 bytes of each of standard output and standard error are kept, from the end; `truncatedBy` `child_tail` is set exactly when the runner reports dropped bytes (OPC-072); the first line of that stream is dropped only when the kept bytes do not start right after an LF",
         "resourceId": "required (operation-core@v1 request branch); it must equal the discovered primary container or the call is refused identity_changed"
       }
     },
@@ -680,7 +680,7 @@
       "textMaxLength": 4096,
       "controlCharacters": "removed: ESC sequences (CSI and OSC) dropped, other C0 characters and DEL replaced by a space",
       "line": "one log line per entry",
-      "order": "for every line of both sources, in this order: (1) redact the whole line (settings-and-logging@v1 RED rules, including a secret that spans the boundary of the 262144-byte child tail), (2) remove escape sequences and control characters, (3) cut at 4096 characters, (4) apply the redaction a second time to the cut text so that a prefix left by the cut that still has a secret shape is also replaced; a canary that crosses the cut boundary is therefore absent",
+      "order": "for every line of both sources, in this order: (1) redact the raw line (settings-and-logging@v1 RED rules, including a secret that spans the boundary of the 262144-byte child tail), (2) remove escape sequences and control characters, (3) redact again (removal can join the two halves of a secret that an escape sequence split), (4) cut at 4096 characters, (5) redact the cut text so that a prefix left by the cut that still has a secret shape is replaced; no canary, split or crossing the cut, survives",
       "redactionMarker": "[redacted]"
     },
     "limits": {
@@ -691,7 +691,7 @@
       "tailDefaultCli": 100,
       "resultBytes": 262144,
       "childTailBytes": 262144,
-      "resultBytesMeasure": "the UTF-8 bytes of the compact JSON (separators \",\" and \":\") of the complete envelope, so that the JSON-RPC message that carries it twice stays under 1 MiB (limits.message)",
+      "resultBytesMeasure": "the UTF-8 bytes of the single compact, non-HTML-escaping serialization of the complete envelope (`protocol.messageLimit.outbound`), so that the JSON-RPC message that carries it twice stays under 1 MiB (limits.message)",
       "scanBytes": 67108864
     },
     "truncatedBy": {
@@ -900,7 +900,7 @@
       "-32002": "resource not found",
       "-32022": "a request that carries _meta io.modelcontextprotocol/protocolVersion >= 2026-07-28 (protocol.statelessRefusal)",
       "dataCode": "error.data.code of a -32600 (oversize), -32602 or -32002 error is the code of the application error that the CLI reports for the same input (invalid_input) or the knowledge code; -32022 carries the data {supported, requested} and no code",
-      "beforeInitialize": "a request other than initialize, ping and notifications before initialize is answered by the SDK with JSON-RPC code 0 and the message \"method ... is invalid during session initialization\" (go-sdk v1.8.0 mcp/server.go handle, testdata/conformance/server/lifecycle.txtar); a receiving middleware turns it into -32600 (OI-173)"
+      "beforeInitialize": "a request other than initialize, ping and notifications before initialize is answered by the SDK with JSON-RPC code 0 and the message \"method ... is invalid during session initialization\" (go-sdk v1.8.0 mcp/server.go handle, testdata/conformance/server/lifecycle.txtar); the transport of protocol.messageLimit.transport rewrites it to -32600 (OI-173)"
     },
     "differsFromLifecycle": {
       "busy": {
@@ -1053,7 +1053,7 @@
       "data.observedAt (a clock reading)"
     ],
     "effects": "the sequence of child argument vectors, working directories and environment variable names (calls.log of the fakes) is equal, and unexpected.log is empty",
-    "record": "The operation records of a mutating pair are compared member by member; the members that may differ, each justified, are exactly: `operationId` (equal to the requestId, LC-106, which differs by construction), `actors.initiator` (cli versus mcp), `approval.path` and `approval.grantId` (cli_confirmation or invocation versus policy_grant: the approval path is the thing that differs), and the timestamps `createdAt`, `updatedAt`, `startedAt`, `finishedAt` and the `observedAt` inside an embedded result (clock readings), which must be present, well formed and ordered (createdAt <= updatedAt) in both. Every other member is equal",
+    "record": "The operation records of a mutating pair are compared member by member; the members that may differ, each justified, are exactly: `operationId` (equal to the requestId, LC-106, which differs by construction), `grantId` (`cli-<requestId>` for the CLI invocation against the grant identifier of the policy), `createdAt` and `updatedAt` (clock readings, present, well formed and ordered in both), and inside the embedded `result`: `requestId`, `actors.initiator`, the `operation-record:` entry of `evidence`, and `data.observedAt` where present. Every other member is equal",
     "adapterOnly": [
       "--format human and yaml",
       "attach",
@@ -1072,7 +1072,7 @@
     "schema": "schemas/parity-case.schema.json",
     "cancellation": "for a cancelled case the CLI receives SIGINT or SIGTERM and the MCP client sends notifications/cancelled at the same step of the same scenario: the CLI envelope, the operation record and the effects are compared; the MCP reply, where one arrives, is compared too, and its absence is allowed",
     "coverage": "every operation of `operations` has at least one succeeded or no_change case and one failed, refused, cancelled or timed_out case, except rebuild_environment, for which environment-lifecycle@v2 has no scenario that ends succeeded and which is covered by its refused and failed cases until a later version adds one; start_environment and read_logs also have one cancelled and one timed_out case",
-    "equalRaw": "Between the two transports the values are compared raw, with no normalization: inputDigest, target.workspaceRoot, target.runtimeContext, target.resourceId, container IDs, paths and error.message must be byte-equal, because both transports run on the same temporary root with the same fakes. `results.normalization` of environment-lifecycle@v2 applies only where a result is compared with a fixture file",
+    "equalRaw": "Between the two transports the values are compared raw, with no normalization: inputDigest, target.workspaceRoot, target.runtimeContext, target.resourceId, container IDs, paths and error.message must be byte-equal, because both transports run on the same temporary root with the same fakes. `results.normalization` of environment-lifecycle@v2 applies only where a result is compared with a fixture file. Exception: `error.message` is not compared where the refusal is the approval step (the CLI by the confirmation rule of LC-082, MCP by the grant rule of LC-084: not_authorized of p19, and approval_expired); the code, category, retryable and nextAction are compared. The case says so with `compareMessage` false. For a mutating pair, the fake state, the operation-record directory and the lock directory are reset to the start state of the scenario between the CLI run and the MCP run; the root path stays the same",
     "scenarios": {
       "lc": "a scenario of environment-lifecycle@v2 fixtures/scenarios",
       "oi": "a scenario of fixtures/scenarios of this version, validated by schemas/oi-scenario.schema.json (the frozen fake-scenario schema is not extended)",
@@ -1081,7 +1081,7 @@
         "fixtures/scenarios/oi-logs-runtime.json",
         "fixtures/scenarios/oi-logs-runtime-hang.json"
       ],
-      "callRequestId": "for the scenario oi:logs-fixture the placeholder <ID> is CURRENT, the request ID whose events the aibox source excludes"
+      "callRequestId": "for the scenario oi:logs-fixture both calls of a pair use the request ID CURRENT (the one exception to a unique <ID>), the request ID whose events the aibox source excludes; the scenario sets logging.level off for the CLI and the MCP server so that neither process writes its own events into the file it reads (LOG-005; logging.file is still resolved)"
     }
   },
   "cancellation": {
@@ -1179,7 +1179,7 @@
     "count": "one notification per matching save, `progress` rising by 1 from 1; an operation with k executing saves sends 3 + k notifications (build, start, stop, remove without purge: k from 1; for a Compose environment k may be larger); a call refused before the step validated sends none; a refused call sends the notifications of the steps it saved (for example validated, authorized for a refusal under the lock)"
   },
   "protocol": {
-    "transport": "stdio: newline-delimited JSON-RPC 2.0, UTF-8, one message per line, on standard input and output; no other transport, listener or flag",
+    "transport": "stdio: newline-delimited JSON-RPC 2.0, UTF-8, one message per line, on standard input and output, through aibox's own mcp.Transport (`protocol.messageLimit.transport`); no other transport, listener or flag",
     "claimed": [
       "2025-06-18",
       "2025-11-25"
@@ -1245,13 +1245,14 @@
     "messageLimit": {
       "bytes": 1048576,
       "measure": "the bytes of one JSON-RPC message on the wire, without its terminating LF, in both directions",
-      "inbound": "a bounded frame reader sits between standard input and the SDK transport (chapter 10 forbids a hand-written JSON-RPC server, not a byte-bounded line reader): a line longer than the limit is discarded up to the next LF without buffering it, and answered with -32600, id null, message \"message too large\" and error.data {\"code\": \"invalid_input\"}; the session continues with the next line. The id of an oversize message cannot be known without reading it, so the reply has id null (JSON-RPC allows this); the SDK keeps its own MaxLineLength as a backstop",
-      "outbound": "aibox never writes a message over 1 MiB: the envelope of any tool result is bounded so that structuredContent plus the JSON text of content[0] fit (readLogs.limits.resultBytes 262144 for read_logs; the other results are bounded by their schemas), and a resources/read result over the limit is prevented by the generator (resources.limits.readResultBytes). Where a message would still exceed the limit, the call returns the failed result internal_error with no data",
-      "cli": "the CLI prints the same envelope; there is no separate CLI result limit"
+      "inbound": "the transport of `transport` bounds the line: a line longer than the limit is discarded up to the next LF without buffering it, and answered with -32600, id null, message \"message too large\" and error.data {\"code\": \"invalid_input\"}; the session continues with the next line. The id of an oversize message cannot be known without reading it, so the reply has id null (JSON-RPC allows this); the SDK keeps its own MaxLineLength as a backstop",
+      "outbound": "aibox serializes the envelope once, compact and without HTML escaping (no \\u003c for <, >, &), and uses those same bytes as `structuredContent` (a json.RawMessage through a raw Server.AddTool handler) and as `content[0].text`; `readLogs.limits.resultBytes` is measured on those bytes. The envelope of any tool result is bounded so that both fit (read_logs 262144; the other results by their schemas); a resources/read result over the limit is prevented by the generator (resources.limits.readResultBytes). Where the message would still exceed 1 MiB, aibox removes `data` and `warnings` and keeps `outcome`, `error`, `target`, `inputDigest`, `completedEffects` and `unknownEffects` (a mutating result with effects never becomes `failed`, LC-161); for a read with no effect the result is `failed` with `internal_error` and no data",
+      "cli": "the CLI prints the same envelope; there is no separate CLI result limit",
+      "transport": "aibox implements `mcp.Transport` for stdio itself, with `jsonrpc.DecodeMessage` and `jsonrpc.EncodeMessage` of the SDK. Its `Read` reads LF-terminated lines with a 1 MiB byte bound, discards an oversize line unbuffered and writes the -32600 reply with id null. Its `Write` serializes all output under one mutex and rewrites every error response with code 0 to -32600, keeping the message and adding `data: {\"code\":\"invalid_input\"}`. JSON-RPC parsing and dispatch stay in the SDK. A reader placed in front of the SDK transport, and a receiving middleware, cannot do this: the initialization gate and the -32022 check run in ServerSession.handle before handleReceive, which is the only place that calls a receiving middleware, and the SDK decoder has already buffered an oversize frame"
     },
     "transcripts": "fixtures/protocol/*.json (schemas/protocol-transcript.schema.json)",
     "statelessRefusal": {
-      "rule": "A request of any method that carries the member io.modelcontextprotocol/protocolVersion in its _meta with a value of 2026-07-28 or later (server/discover included) is answered, whether or not initialize happened, with the JSON-RPC error -32022 (CodeUnsupportedProtocolVersion), message \"unsupported protocol version\" and error.data {\"supported\": [\"2025-11-25\", \"2025-06-18\"], \"requested\": <the value>}. This is what the SDK does when its list excludes the version (mcp/server.go handle). `server/discover` without that _meta member is answered -32601 (mcp/server.go handle, methodDiscover)",
+      "rule": "A request of any method that carries the member io.modelcontextprotocol/protocolVersion in its _meta with a value of 2026-07-28 or later (server/discover included) is answered, whether or not initialize happened, with the JSON-RPC error -32022 (CodeUnsupportedProtocolVersion), message \"unsupported protocol version\" and error.data {\"supported\": [\"2025-11-25\", \"2025-06-18\"], \"requested\": <the value>}. This is what the SDK does when its list excludes the version (mcp/server.go handle). `server/discover` without that _meta member is answered -32601 (mcp/server.go handle, methodDiscover). Exception: a stateless request whose _meta lacks a valid io.modelcontextprotocol/clientCapabilities, or carries an invalid clientInfo, is answered -32602 by the SDK before the version check (validateRequestMeta); the transcripts send a valid _meta",
       "sdkClientFallback": "the Go SDK client of v1.8.0 sends server/discover first and, on a non-modern error or on -32022 without a usable overlap, falls back to initialize with 2025-11-25 (mcp/client.go Connect), which aibox answers with 2025-11-25",
       "notSupported": "multi-round-trip input requests (inputRequests) and per-request clientInfo are part of the stateless protocol and are not used"
     },
@@ -1264,7 +1265,8 @@
         "$START_ARGUMENTS": "the arguments object of a start_environment call for the transcript project, built by the runner with the policy, digest and fake runtime context of the common setup",
         "$HANGING_READ_LOGS": "the arguments of a read_logs call (operator context, source runtime, tailLines 5, resourceId of the primary container) against the scenario oi-logs-runtime-hang",
         "$OVERSIZE_REQUEST_WITH_ID_2": "one line of 1048577 bytes or more that is valid JSON-RPC with id 2 whose params hold padding after the id",
-        "$REMOVE_ARGUMENTS_WITHOUT_GRANT": "the arguments of a remove_environment call whose grant is absent from the policy"
+        "$REMOVE_ARGUMENTS_WITHOUT_GRANT": "the arguments of a remove_environment call whose grant is absent from the policy",
+        "$OVERSIZE_REQUEST_ID_LAST": "one line of 1048577 bytes or more that is valid JSON-RPC whose params hold the padding and whose id member (2) comes after it"
       }
     },
     "sdkBehaviours": [
@@ -1276,7 +1278,7 @@
       "ServerSession.Close waits for ongoing requests, end of input alone does not wait for handlers",
       "Capabilities default adds logging and listChanged true"
     ],
-    "middleware": "aibox adds a receiving middleware (and its own tool validation) for each behaviour of `sdkBehaviours`; the contract is the behaviour of this file, not the SDK default"
+    "middleware": "aibox adds a receiving middleware (and its own tool validation) for prompts/list, logging/setLevel, the data of an unmatched resources/read URI and the closed-schema violation of a tool; the pre-initialize code 0 and the oversize line are handled by the transport of `messageLimit.transport`, which no middleware can reach"
   },
   "compatibility": {
     "offline": [
@@ -1308,7 +1310,7 @@
   },
   "cli": {
     "style": "A, Unix utility, Git-style subcommands: aibox <command> [<subcommand>] [options]",
-    "adr": "docs/adr/0004-cli-command-grammar.md",
+    "adr": "docs/adr/0005-cli-command-grammar.md",
     "commonFlags": [
       {
         "flag": "--format",
@@ -1872,7 +1874,7 @@
     },
     "examples": [
       "aibox inspect --context local --project examples/minimal --format json",
-      "aibox logs --context local --source aibox --tail 20 --project examples/minimal --log-file /tmp/aibox-demo.log --format json",
+      "aibox logs --context local --source aibox --tail 20 --project examples/minimal --log-file demo.log --format json",
       "aibox status --project examples/minimal --format json",
       "aibox mcp serve --context knowledge",
       "aibox mcp serve --context local",
@@ -1932,9 +1934,9 @@
       ]
     },
     "build": "the v1 site builds with ./scripts/build-docs.sh and every local link resolves",
-    "adr": "docs/adr/0004-cli-command-grammar.md and the row of docs/engineering/standards-applicability.md recorded",
+    "adr": "docs/adr/0005-cli-command-grammar.md and the row of docs/engineering/standards-applicability.md recorded",
     "guideSources": "the four guide pages are the sources of the guides `start`, `operations`, `authority` and `lifecycle` (store.shipped.guides); they have exactly the sections of store.guideSections and link to the reference pages and to the V1-08 lifecycle page, which keep their own sections",
-    "logExample": "the example of the `aibox` source sets --log-file because logging.file defaults to null and the call then returns source_unavailable (exit 4); the page says so"
+    "logExample": "the example of the `aibox` source sets --log-file demo.log, which resolves against the state directory (LOG-013); logging.file defaults to null and the call then returns source_unavailable (exit 4), and a path outside logging.fileSink.permittedRoot fails with path_escape (LOG-014); the page says so"
   },
   "evidence": {
     "hostScript": "scripts/verify-v1-09-host.py (implementation, not part of this version)",

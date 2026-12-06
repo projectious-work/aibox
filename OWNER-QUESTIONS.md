@@ -44,7 +44,7 @@ Consequence: the accessibility standard expects schemas as resources; B is cheap
 
 **Q11. CLI style.**
 (A) Style A, flat Git-style verbs as shipped (recommended, applied). (B) Verb-resource (`aibox environment up`). (C) Object-action.
-Consequence: B or C rename every frozen lifecycle command and document, and need aliases for a release. Changes `cli.style`, ADR 0004.
+Consequence: B or C rename every frozen lifecycle command and document, and need aliases for a release. Changes `cli.style`, ADR 0005.
 
 **Q12. Resources in every context.**
 (A) Every context registers the same resources (recommended, applied). (B) Only `knowledge`.

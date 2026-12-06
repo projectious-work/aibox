@@ -15,7 +15,7 @@ Finish the pairing of the Go CLI and the MCP server: one catalog of operations, 
 | Resources | none | product, guide index and topics, template index and templates, schemas by name, and the compatibility tools `get_guide`, `get_template` |
 | Cancellation | CLI signals; MCP SDK context only | MCP `notifications/cancelled`, shutdown on end of input and on signals, progress notifications |
 | Protocol | SDK default | two claimed versions (2025-06-18, 2025-11-25), the stateless 2026-07-28 refused with -32022, tested offline with an SDK client and raw transcripts, and on a host with Codex and Claude |
-| CLI | commands grew per phase | one recorded style (ADR 0004), a grammar fixture, a thin-adapter rule checked by import graph |
+| CLI | commands grew per phase | one recorded style (ADR 0005), a grammar fixture, a thin-adapter rule checked by import graph |
 | Docs | lifecycle pages | six interface pages, four guide pages, generated resource indexes, response examples taken from fixtures |
 
 ## Decisions
@@ -73,6 +73,10 @@ Each behaviour below was read in the source of go-sdk v1.8.0 (the pinned module)
 - **Cancellation and shutdown.** `notifications/cancelled` cancels the handler context (`mcp/transport.go`); the reply of a cancelled request is dropped. End of input does not wait for the handlers: aibox waits for its own in-flight calls (OI-143). The inspection after a cancel runs on a detached context (OI-146).
 - **MCP 2025-11-25 recommends tool execution errors for input validation.** OI-014 departs from it knowingly (LC-243); the ADR records this.
 - **`read_logs` runtime command.** `logs` is not in the lifecycle gap proof; the scenarios of `fixtures/scenarios` add it to the fakes (not to the native effects of environment-lifecycle@v2), under a separate scenario schema.
+
+## Known upstream defects
+
+`python3 .standards/standards.py check-specs --base origin/main` reports 91 errors ("CHANGES.md does not list changed file") in `environment-lifecycle/v2` (88) and `harness-state/v2` (3): the frozen `CHANGES.md` files omit changed fixtures and schemas. They are not edited here (frozen); the owner decided (2026-12-06) that they are recorded now and fixed in the v3 of those specifications. J-OI-01 requires no error for a path under `spec/operator-interface/`.
 
 ## Sources
 

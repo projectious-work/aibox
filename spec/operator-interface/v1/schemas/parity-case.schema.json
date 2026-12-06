@@ -175,6 +175,9 @@
     "note": {
       "type": "string",
       "minLength": 1
+    },
+    "compareMessage": {
+      "type": "boolean"
     }
   },
   "description": "One logical request driven through the built CLI and through an MCP stdio client against identical fakes and policy; the comparison rule is interfaces.json parity.compare.",
