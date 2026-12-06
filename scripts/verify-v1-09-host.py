@@ -830,7 +830,7 @@ def main_run(a, human: Human | None = None) -> int:
     r = None
     try:
         H.check_refusals(a)
-        for flag in ("aibox", "compose", "cli_archive"):
+        for flag in ("aibox", "compose", "buildx", "cli_archive"):
             if not getattr(a, flag):
                 raise Refusal(f"--{flag.replace('_', '-')} is required for a run")
         r = H.Run(a)
@@ -989,6 +989,7 @@ def build_parser():
     p.add_argument("--devcontainer", help="path of the pinned Dev Container CLI launcher (it must exec an absolute Node path)")
     p.add_argument("--aibox", help="absolute path of the linux/amd64 aibox binary under test")
     p.add_argument("--compose", help="absolute path of the pinned docker-compose executable")
+    p.add_argument("--buildx", help="absolute path of the pinned docker-buildx binary; installed as a CLI plugin of the run's own HOME (V1-08 harness)")
     p.add_argument("--cli-archive", help="path of the vendored Dev Container CLI archive")
     p.add_argument("--docker", help="path of the docker executable")
     p.add_argument("--journey", action="append", choices=sorted(JOURNEYS))
