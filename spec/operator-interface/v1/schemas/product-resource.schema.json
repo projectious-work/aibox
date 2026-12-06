@@ -43,13 +43,12 @@
       "items": {
         "enum": [
           "2025-06-18",
-          "2025-11-25",
-          "2026-07-28"
+          "2025-11-25"
         ]
       },
       "uniqueItems": true,
-      "minItems": 3,
-      "maxItems": 3
+      "minItems": 2,
+      "maxItems": 2
     },
     "tools": {
       "type": "array",
@@ -65,7 +64,8 @@
       "items": {
         "type": "string",
         "pattern": "^aibox://"
-      }
+      },
+      "description": "The entry points: the product resource, the guide index and the template index. resources/list holds every topic, template and schema."
     },
     "site": {
       "type": "string",
@@ -76,5 +76,5 @@
       "pattern": "^https://"
     }
   },
-  "description": "Body of aibox://product/v1: identity and the capability snapshot of the running server context. It holds no project, policy or environment value."
+  "description": "Body of aibox://product/v1: identity and the capability snapshot of the running server context (product, versions, protocol versions, context, tool names, entry-point resources, site and repository). It holds no project, policy or environment value and no other member."
 }

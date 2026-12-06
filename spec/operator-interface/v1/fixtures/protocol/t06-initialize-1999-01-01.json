@@ -3,7 +3,7 @@
   "journeys": [
     "J-OI-20"
   ],
-  "description": "A client that asks for 1999-01-01 receives 2026-07-28.",
+  "description": "An initialize that asks for 1999-01-01 is answered with 2025-11-25, the newest claimed version.",
   "context": "knowledge",
   "steps": [
     {
@@ -25,18 +25,13 @@
       "expect": {
         "id": 1,
         "result": {
-          "protocolVersion": "2026-07-28",
+          "protocolVersion": "2025-11-25",
           "serverInfo": {
             "name": "aibox"
           },
           "capabilities": {
-            "tools": {
-              "listChanged": false
-            },
-            "resources": {
-              "subscribe": false,
-              "listChanged": false
-            }
+            "tools": {},
+            "resources": {}
           }
         }
       }

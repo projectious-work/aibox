@@ -93,7 +93,7 @@
         "--source",
         "aibox",
         "--tail",
-        "5",
+        "100",
         "--project",
         "<ROOT>",
         "--format",
@@ -108,7 +108,7 @@
         "requestId": "<ID>",
         "projectRoot": "<ROOT>",
         "source": "aibox",
-        "tailLines": 5
+        "tailLines": 100
       }
     },
     "expect": {
@@ -226,6 +226,8 @@
         "runtime",
         "--tail",
         "5",
+        "--resource-id",
+        "<C1>",
         "--project",
         "<ROOT>",
         "--runtime-context",
@@ -245,7 +247,8 @@
         "projectRoot": "<ROOT>",
         "source": "runtime",
         "tailLines": 5,
-        "runtimeContext": "fake"
+        "runtimeContext": "fake",
+        "resourceId": "<C1>"
       }
     },
     "expect": {
@@ -276,6 +279,8 @@
         "runtime",
         "--tail",
         "5",
+        "--resource-id",
+        "<C1>",
         "--project",
         "<ROOT>",
         "--runtime-context",
@@ -295,7 +300,8 @@
         "projectRoot": "<ROOT>",
         "source": "runtime",
         "tailLines": 5,
-        "runtimeContext": "fake"
+        "runtimeContext": "fake",
+        "resourceId": "<C1>"
       }
     },
     "expect": {
@@ -326,6 +332,8 @@
         "runtime",
         "--tail",
         "5",
+        "--resource-id",
+        "<C1>",
         "--project",
         "<ROOT>",
         "--runtime-context",
@@ -348,7 +356,8 @@
         "source": "runtime",
         "tailLines": 5,
         "runtimeContext": "fake",
-        "expectedInputDigest": "<STALE>"
+        "expectedInputDigest": "<STALE>",
+        "resourceId": "<C1>"
       }
     },
     "expect": {
@@ -414,23 +423,23 @@
     }
   },
   {
-    "id": "p10-operation-status-local-unknown",
+    "id": "p10-operation-status-unknown",
     "journeys": [
       "J-OI-09"
     ],
     "operation": "inspect_operation",
-    "context": "local",
-    "policy": "none",
+    "context": "operator",
+    "policy": "valid",
     "scenario": "none",
     "cli": {
       "argv": [
         "operation",
         "status",
         "nope-1",
-        "--context",
-        "local",
         "--project",
         "<ROOT>",
+        "--policy",
+        "<POLICY>",
         "--format",
         "json",
         "--request-id",
@@ -856,7 +865,7 @@
     }
   },
   {
-    "id": "p20-up-expired-grant",
+    "id": "p20-up-expired-grant-mcp-only",
     "journeys": [
       "J-OI-11"
     ],
@@ -864,24 +873,6 @@
     "context": "operator",
     "policy": "grants",
     "scenario": "lc:s03-up-create",
-    "cli": {
-      "argv": [
-        "up",
-        "--project",
-        "<ROOT>",
-        "--runtime-context",
-        "fake",
-        "--policy",
-        "<EXPIRED_POLICY>",
-        "--expected-input-digest",
-        "<DIGEST>",
-        "--no-input",
-        "--format",
-        "json",
-        "--request-id",
-        "<ID>"
-      ]
-    },
     "mcp": {
       "tool": "start_environment",
       "arguments": {
@@ -897,7 +888,9 @@
       "isError": true,
       "effects": "none",
       "errorCode": "approval_expired"
-    }
+    },
+    "adapterOnly": "mcp",
+    "note": "The CLI is authorized by the invocation (LC-082) and ignores grants, so an expired grant is refused over MCP only; exit is the code the CLI would use for the same outcome (OI-015)."
   },
   {
     "id": "p21-up-stale-digest",
@@ -1101,6 +1094,8 @@
         "runtime",
         "--tail",
         "5",
+        "--resource-id",
+        "<C1>",
         "--project",
         "<ROOT>",
         "--runtime-context",
@@ -1121,7 +1116,8 @@
         "projectRoot": "<ROOT>",
         "source": "runtime",
         "tailLines": 5,
-        "runtimeContext": "fake"
+        "runtimeContext": "fake",
+        "resourceId": "<C1>"
       },
       "cancel": true
     },
@@ -1152,6 +1148,8 @@
         "runtime",
         "--tail",
         "5",
+        "--resource-id",
+        "<C1>",
         "--project",
         "<ROOT>",
         "--runtime-context",
@@ -1173,7 +1171,8 @@
         "projectRoot": "<ROOT>",
         "source": "runtime",
         "tailLines": 5,
-        "runtimeContext": "fake"
+        "runtimeContext": "fake",
+        "resourceId": "<C1>"
       }
     },
     "expect": {
@@ -1318,29 +1317,26 @@
     }
   },
   {
-    "id": "p30-rebuild-succeeded",
+    "id": "p31-logs-local-truncated",
     "journeys": [
-      "J-OI-10"
+      "J-OI-09",
+      "J-OI-12"
     ],
-    "operation": "rebuild_environment",
-    "context": "operator",
-    "policy": "grants",
-    "scenario": "lc:s10-rebuild-preflight-failure",
+    "operation": "read_logs",
+    "context": "local",
+    "policy": "none",
+    "scenario": "oi:logs-fixture",
     "cli": {
       "argv": [
-        "rebuild",
+        "logs",
+        "--context",
+        "local",
+        "--source",
+        "aibox",
+        "--tail",
+        "5",
         "--project",
         "<ROOT>",
-        "--runtime-context",
-        "fake",
-        "--policy",
-        "<POLICY>",
-        "--resource-id",
-        "<C1>",
-        "--expected-input-digest",
-        "<DIGEST>",
-        "--yes",
-        "--no-input",
         "--format",
         "json",
         "--request-id",
@@ -1348,22 +1344,66 @@
       ]
     },
     "mcp": {
-      "tool": "rebuild_environment",
+      "tool": "read_logs",
       "arguments": {
         "requestId": "<ID>",
         "projectRoot": "<ROOT>",
-        "runtimeContext": "fake",
-        "resourceId": "<C1>",
-        "expectedInputDigest": "<DIGEST>",
-        "acknowledgeDisruption": true
+        "source": "aibox",
+        "tailLines": 5
       }
     },
     "expect": {
       "outcome": "succeeded",
       "exit": 0,
       "isError": false,
-      "effects": "equal",
-      "recordEqual": true
+      "effects": "none",
+      "result": "fixtures/results/r02-logs-local-truncated.json"
+    }
+  },
+  {
+    "id": "p32-logs-runtime-no-resource-id",
+    "journeys": [
+      "J-OI-11",
+      "J-OI-13"
+    ],
+    "operation": "read_logs",
+    "context": "operator",
+    "policy": "logs",
+    "scenario": "oi:logs-runtime",
+    "cli": {
+      "argv": [
+        "logs",
+        "--context",
+        "operator",
+        "--source",
+        "runtime",
+        "--tail",
+        "5",
+        "--project",
+        "<ROOT>",
+        "--runtime-context",
+        "fake",
+        "--policy",
+        "<POLICY>",
+        "--format",
+        "json",
+        "--request-id",
+        "<ID>"
+      ]
+    },
+    "mcp": {
+      "protocolError": {
+        "code": -32602,
+        "dataCode": "invalid_input"
+      }
+    },
+    "expect": {
+      "outcome": "failed",
+      "exit": 2,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "invalid_input",
+      "result": "fixtures/results/r14-logs-runtime-no-resource-id.json"
     }
   }
 ]

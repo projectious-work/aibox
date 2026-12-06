@@ -1,7 +1,7 @@
 [
   {
     "id": "d01-digest-mismatch",
-    "mutation": "a guide source changes after the index was generated",
+    "mutation": "a guide source changes after the index was generated (the digest in the committed index is stale; the committed bytes otherwise equal a regeneration of the old source)",
     "expectFailure": "sourceDigest"
   },
   {
@@ -51,7 +51,7 @@
   },
   {
     "id": "d11-template-oversize",
-    "mutation": "a template file exceeds 65536 bytes or the template 262144 bytes",
+    "mutation": "a template file exceeds 65536 bytes or the template 262144 bytes, or a resource read result would exceed 1 MiB after escaping",
     "expectFailure": "oversize"
   },
   {
@@ -71,7 +71,12 @@
   },
   {
     "id": "d15-stale-index",
-    "mutation": "the committed generated index differs from a regeneration",
+    "mutation": "every digest is current but a committed generated file differs from a regeneration (for example a hand edit of the index title)",
     "expectFailure": "generated_drift"
+  },
+  {
+    "id": "d16-invalid-schema",
+    "mutation": "a schema source is not a JSON document with a $schema member",
+    "expectFailure": "invalid_schema"
   }
 ]

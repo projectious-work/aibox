@@ -15,7 +15,6 @@
     "workspaceRoot": "/ROOT",
     "runtimeContext": "fake"
   },
-  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
   "error": {
     "code": "not_authorized",
     "category": "denied",

@@ -30,13 +30,8 @@
             "name": "aibox"
           },
           "capabilities": {
-            "tools": {
-              "listChanged": false
-            },
-            "resources": {
-              "subscribe": false,
-              "listChanged": false
-            }
+            "tools": {},
+            "resources": {}
           }
         }
       }

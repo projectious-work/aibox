@@ -39,24 +39,6 @@
       }
     },
     {
-      "name": "inspect_operation",
-      "description": "Read a durable operation record of the container-local store by its operation ID.",
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      },
-      "input": {
-        "required": [
-          "requestId",
-          "projectRoot",
-          "operationId"
-        ],
-        "optional": []
-      }
-    },
-    {
       "name": "inspect_workspace",
       "description": "Inspect a canonical local workspace without contacting a host runtime.",
       "annotations": {
@@ -125,6 +107,30 @@
       "mimeType": "application/json"
     },
     {
+      "uri": "aibox://schemas/v1/guide-index",
+      "mimeType": "application/schema+json"
+    },
+    {
+      "uri": "aibox://schemas/v1/knowledge-result",
+      "mimeType": "application/schema+json"
+    },
+    {
+      "uri": "aibox://schemas/v1/operator-policy",
+      "mimeType": "application/schema+json"
+    },
+    {
+      "uri": "aibox://schemas/v1/product-resource",
+      "mimeType": "application/schema+json"
+    },
+    {
+      "uri": "aibox://schemas/v1/read-logs-result",
+      "mimeType": "application/schema+json"
+    },
+    {
+      "uri": "aibox://schemas/v1/template-index",
+      "mimeType": "application/schema+json"
+    },
+    {
       "uri": "aibox://templates/v1/curated",
       "mimeType": "application/json"
     },
@@ -145,6 +151,10 @@
     {
       "uriTemplate": "aibox://templates/v1/{template}",
       "mimeType": "application/json"
+    },
+    {
+      "uriTemplate": "aibox://schemas/v1/{name}",
+      "mimeType": "application/schema+json"
     }
   ],
   "absent": [

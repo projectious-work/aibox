@@ -87,6 +87,9 @@
                   },
                   "method": {
                     "type": "string"
+                  },
+                  "errorData": {
+                    "type": "object"
                   }
                 }
               }
@@ -116,10 +119,56 @@
                 }
               }
             }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "expectAbsent"
+            ],
+            "properties": {
+              "expectAbsent": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "resultMembers"
+                ],
+                "properties": {
+                  "id": {},
+                  "resultMembers": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "expectNoReply"
+            ],
+            "properties": {
+              "expectNoReply": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {}
+                }
+              }
+            }
           }
         ]
       }
     }
   },
-  "description": "Messages that a raw JSON-RPC stdio client sends to the built binary and the subset of each reply that must match. result and the other expect members are subset matches; $ANY matches any value."
+  "description": "Messages that a raw JSON-RPC stdio client sends to the built binary and the subset of each reply that must match. `expect` with `id` matches the next reply with that id (notifications and replies to other ids that arrive before it are ignored); `expect` with `method` and no `id` matches the next notification of that method. Objects match as subsets; arrays match element by element and with equal length; scalars are equal; $ANY matches any value. `expectAbsent` requires that none of the dotted result members of the reply to `id` exists. `expectNoReply` requires that no reply to that id has arrived when the transcript ends. `expectNone` requires that no message (of the given method, if one is given) arrives within the time. `sendRaw` sends a line as is; the placeholders are defined in interfaces.json protocol.transcriptSemantics."
 }

@@ -1,0 +1,18 @@
+{
+  "id": "oi-logs-fixture",
+  "journeys": [
+    "J-OI-09",
+    "J-OI-12"
+  ],
+  "kind": "aibox-log",
+  "description": "The aibox source reads the rotation set of fixtures/logs; the call request ID is CURRENT.",
+  "callRequestId": "CURRENT",
+  "files": [
+    "fixtures/logs/aibox.log",
+    "fixtures/logs/aibox.log.1"
+  ],
+  "settings": {
+    "logging.file": "<STATE>/aibox.log"
+  },
+  "windows": "fixtures/logs/expected.json"
+}

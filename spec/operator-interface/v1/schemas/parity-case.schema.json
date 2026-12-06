@@ -10,8 +10,6 @@
     "operation",
     "context",
     "policy",
-    "cli",
-    "mcp",
     "expect"
   ],
   "properties": {
@@ -167,7 +165,47 @@
           "type": "boolean"
         }
       }
+    },
+    "adapterOnly": {
+      "enum": [
+        "mcp",
+        "cli"
+      ]
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
     }
   },
-  "description": "One logical request driven through the built CLI and through an MCP stdio client against identical fakes and policy; the comparison rule is interfaces.json parity.compare."
+  "description": "One logical request driven through the built CLI and through an MCP stdio client against identical fakes and policy; the comparison rule is interfaces.json parity.compare.",
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "adapterOnly"
+        ]
+      },
+      "then": {
+        "properties": {
+          "adapterOnly": {
+            "const": "mcp"
+          }
+        },
+        "required": [
+          "mcp"
+        ],
+        "not": {
+          "required": [
+            "cli"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "cli",
+          "mcp"
+        ]
+      }
+    }
+  ]
 }

@@ -10,12 +10,6 @@
   "changedResources": [],
   "warnings": [],
   "evidence": [],
-  "target": {
-    "scope": "operator",
-    "workspaceRoot": "/ROOT",
-    "runtimeContext": "fake"
-  },
-  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
   "error": {
     "code": "busy",
     "category": "internal",

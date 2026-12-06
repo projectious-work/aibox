@@ -33,5 +33,14 @@
       "source": "templates/src/gamma",
       "relatedGuide": "alpha"
     }
+  ],
+  "schemas": [
+    {
+      "id": "sample",
+      "title": "Sample schema",
+      "summary": "Fixture schema.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "schemas/sample.json"
+    }
   ]
 }

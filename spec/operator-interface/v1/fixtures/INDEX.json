@@ -9,7 +9,6 @@
     "fixtures/evidence/invalid/e04-protocol-version.json",
     "fixtures/evidence/invalid/e05-journey-id.json",
     "fixtures/evidence/invalid/e06-digest.json",
-    "fixtures/knowledge/get-guide-invalid-input.json",
     "fixtures/knowledge/get-guide-ok.json",
     "fixtures/knowledge/get-guide-unknown-topic.json",
     "fixtures/knowledge/get-guide-unknown-version.json",
@@ -21,6 +20,7 @@
     "fixtures/knowledge/product.knowledge.json",
     "fixtures/logs/aibox.log",
     "fixtures/logs/aibox.log.1",
+    "fixtures/logs/cut/aibox.log",
     "fixtures/logs/expected.json",
     "fixtures/parity/cases.json",
     "fixtures/policy/README.md",
@@ -55,6 +55,12 @@
     "fixtures/protocol/t28-cancel-in-flight-logs.json",
     "fixtures/protocol/t29-progress.json",
     "fixtures/protocol/t30-no-server-requests.json",
+    "fixtures/protocol/t31-discover-stateless.json",
+    "fixtures/protocol/t32-tools-list-stateless.json",
+    "fixtures/protocol/t33-discover-without-meta.json",
+    "fixtures/protocol/t34-schema-read.json",
+    "fixtures/protocol/t35-prompts-and-loglevel.json",
+    "fixtures/protocol/t36-oversize-late-id.json",
     "fixtures/registry/knowledge.json",
     "fixtures/registry/local.json",
     "fixtures/registry/operator.json",
@@ -81,12 +87,18 @@
     "fixtures/results/r11-logs-busy.json",
     "fixtures/results/r12-logs-child-failed.json",
     "fixtures/results/r13-invalid-request.json",
+    "fixtures/results/r14-logs-runtime-no-resource-id.json",
+    "fixtures/scenarios/oi-logs-fixture.json",
+    "fixtures/scenarios/oi-logs-runtime-hang.json",
+    "fixtures/scenarios/oi-logs-runtime.json",
     "fixtures/store/docs-site/content/docs/alpha.md",
     "fixtures/store/docs-site/content/docs/beta.md",
     "fixtures/store/drift.json",
     "fixtures/store/golden/guide-alpha.md",
     "fixtures/store/golden/guide-index.json",
+    "fixtures/store/golden/schema-sample.meta.json",
     "fixtures/store/golden/template-index.json",
+    "fixtures/store/schemas/sample.json",
     "fixtures/store/source.json",
     "fixtures/store/templates/src/gamma/.devcontainer/devcontainer.json",
     "fixtures/store/templates/src/gamma/README.md"
@@ -105,7 +117,8 @@
       "fixtures/results/r10-logs-invalid-input-wrong-context.json",
       "fixtures/results/r11-logs-busy.json",
       "fixtures/results/r12-logs-child-failed.json",
-      "fixtures/results/r13-invalid-request.json"
+      "fixtures/results/r13-invalid-request.json",
+      "fixtures/results/r14-logs-runtime-no-resource-id.json"
     ],
     "invalidResults": [
       "fixtures/results/invalid/i01-partial-read-logs.json",
@@ -125,7 +138,6 @@
       "fixtures/registry/operator.json"
     ],
     "knowledgeResults": [
-      "fixtures/knowledge/get-guide-invalid-input.json",
       "fixtures/knowledge/get-guide-ok.json",
       "fixtures/knowledge/get-guide-unknown-topic.json",
       "fixtures/knowledge/get-guide-unknown-version.json",
@@ -167,7 +179,13 @@
       "fixtures/protocol/t27-cancel-initialize.json",
       "fixtures/protocol/t28-cancel-in-flight-logs.json",
       "fixtures/protocol/t29-progress.json",
-      "fixtures/protocol/t30-no-server-requests.json"
+      "fixtures/protocol/t30-no-server-requests.json",
+      "fixtures/protocol/t31-discover-stateless.json",
+      "fixtures/protocol/t32-tools-list-stateless.json",
+      "fixtures/protocol/t33-discover-without-meta.json",
+      "fixtures/protocol/t34-schema-read.json",
+      "fixtures/protocol/t35-prompts-and-loglevel.json",
+      "fixtures/protocol/t36-oversize-late-id.json"
     ],
     "cliCases": [
       "fixtures/cli/grammar.json"
@@ -200,20 +218,30 @@
     ],
     "product": [
       "fixtures/knowledge/product.knowledge.json"
+    ],
+    "scenarios": [
+      "fixtures/scenarios/oi-logs-fixture.json",
+      "fixtures/scenarios/oi-logs-runtime-hang.json",
+      "fixtures/scenarios/oi-logs-runtime.json"
     ]
   },
   "store": {
     "drift": "fixtures/store/drift.json",
     "guides": "fixtures/store/docs-site/content/docs",
-    "templates": "fixtures/store/templates/src"
+    "templates": "fixtures/store/templates/src",
+    "schemas": "fixtures/store/schemas",
+    "golden": "fixtures/store/golden"
   },
   "logs": {
     "rotationSet": [
       "fixtures/logs/aibox.log",
       "fixtures/logs/aibox.log.1"
     ],
+    "cutBoundary": [
+      "fixtures/logs/cut/aibox.log"
+    ],
     "windows": "fixtures/logs/expected.json",
-    "canary": "ghp_ followed by 36 A characters (in a CURRENT event of aibox.log)"
+    "canary": "ghp_ followed by 36 A characters, in the event req-7 of aibox.log (a returned event; it must come back as [redacted]) and across the 4096-character cut in fixtures/logs/cut/aibox.log"
   },
   "normalization": "environment-lifecycle@v2 results.normalization applies to every result fixture"
 }

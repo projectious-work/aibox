@@ -1,6 +1,6 @@
 # Operator interface: overview (version 1, draft)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-09, "Expand guarded MCP and thin CLI". Every owner decision of `OWNER-QUESTIONS.md` is written into the contract with the recommended option applied and marked **(recommended, applied)** below.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-09, "Expand guarded MCP and thin CLI". Every owner decision of `OWNER-QUESTIONS.md` is written into the contract as answered; Q1 is corrected to (D) by integration-owner decision B1 (option (A) is infeasible with the pinned SDK) and Q14 moves the local `inspect_operation` to V1-11. This is round 2, after the sage review of round 1.
 
 ## Goal
 
@@ -11,53 +11,68 @@ Finish the pairing of the Go CLI and the MCP server: one catalog of operations, 
 | Area | Before V1-09 | This version |
 |---|---|---|
 | MCP contexts | `local` (one tool) and `operator` (seven tools) | `knowledge` (default), `local`, `operator`, each with a golden registry |
-| Operations | `inspect_workspace`, seven lifecycle operations | adds `read_logs` (CLI `logs`) and local `inspect_operation` |
-| Resources | none | product, guide index and topics, template index and templates, and the compatibility tools `get_guide`, `get_template` |
+| Operations | `inspect_workspace`, seven lifecycle operations | adds `read_logs` (CLI `logs`); `inspect_operation` stays operator-only |
+| Resources | none | product, guide index and topics, template index and templates, schemas by name, and the compatibility tools `get_guide`, `get_template` |
 | Cancellation | CLI signals; MCP SDK context only | MCP `notifications/cancelled`, shutdown on end of input and on signals, progress notifications |
-| Protocol | SDK default | three claimed versions, tested offline with an SDK client and raw transcripts, and on a host with Codex and Claude |
+| Protocol | SDK default | two claimed versions (2025-06-18, 2025-11-25), the stateless 2026-07-28 refused with -32022, tested offline with an SDK client and raw transcripts, and on a host with Codex and Claude |
 | CLI | commands grew per phase | one recorded style (ADR 0004), a grammar fixture, a thin-adapter rule checked by import graph |
-| Docs | lifecycle pages | six interface pages, generated resource indexes, response examples taken from fixtures |
+| Docs | lifecycle pages | six interface pages, four guide pages, generated resource indexes, response examples taken from fixtures |
 
 ## Decisions
 
 | # | Decision | Rationale |
 |---|---|---|
 | D1 | One approval model: the policy and grants of environment-lifecycle@v2; no new member, path or code for approval. | One validator, one threat model (the lifecycle baseline names this as V1-09's starting point). |
-| D2 | `mcp serve` defaults to `knowledge` **(recommended, applied)**. | Product chapter 18: default is the read-only knowledge mode. The explicit `--context local` of the V1-03 demo is unchanged. |
-| D3 | The registry is fixed at start and lists all tools of its context whatever the policy holds **(recommended, applied)**. | Stable capability snapshot; a typed refusal teaches the operator what is missing. |
-| D4 | `get_guide` and `get_template` are always registered **(recommended, applied)**. | Deterministic registry; resource support is not uniform across clients; no dependency on future host evidence. |
+| D2 | `mcp serve` defaults to `knowledge` (Q2 (A)). | Product chapter 18: default is the read-only knowledge mode. The explicit `--context local` of the V1-03 demo is unchanged. |
+| D3 | The registry is fixed at start and lists all tools of its context whatever the policy holds (Q4 (A)). | Stable capability snapshot; a typed refusal teaches the operator what is missing. |
+| D4 | `get_guide` and `get_template` are always registered (Q3 (A)). | Deterministic registry; resource support is not uniform across clients; no dependency on future host evidence. |
 | D5 | Guides and templates are resources of one embedded store, version line `v1` in the URI, product version in `_meta` and the index. | URIs stay stable across releases; a store layout change is `v2`. |
-| D6 | V1-09 ships the mechanism and the content that exists: guides `start`, `operations`, `authority`, `lifecycle` and templates `minimal`, `curated` **(recommended, applied)**. | The roadmap gives guidance generation, `feature` template and Adapt a Feature to V1-16. |
-| D7 | `read_logs` reads two sources: `aibox` (local) and `runtime` (operator). `session` waits for V1-11; `aibox` in the operator context is refused **(recommended, applied)**. | An operator-side aibox log mixes events of every project and client. |
+| D6 | V1-09 ships the mechanism and the content that exists: guides `start`, `operations`, `authority`, `lifecycle`, templates `minimal`, `curated` and six schemas (Q5 (A), Q10 (B)). Each guide has its own public how-to page under `docs-site/content/docs/guides/`; the interface reference pages and the V1-08 lifecycle page are not guide sources. | The roadmap gives task-sized guidance, the `feature` template and Adapt a Feature to V1-16; V1-09 delivers the generator and this content. |
+| D7 | `read_logs` reads two sources: `aibox` (local) and `runtime` (operator, `resourceId` required as in the frozen request). `session` waits for V1-11; `aibox` in the operator context is refused (Q8 (A)). The context `local` is not a security boundary until V1-21. | An operator-side aibox log mixes events of every project and client; a host that starts `local` reads the host log. |
 | D8 | Logs are data: `untrusted` is always true, text is redacted, stripped of control characters and bounded. | Prompt injection through logs. |
-| D9 | MCP protocol claims: 2025-06-18, 2025-11-25, 2026-07-28 **(recommended, applied)**. | Structured tool output exists from 2025-06-18; the two older versions of the pinned SDK are not claimed. |
+| D9 | MCP protocol claims: 2025-06-18 and 2025-11-25 only (Q1 (D), corrected from (A) by decision B1). Any other `initialize` is answered 2025-11-25; a request of the stateless 2026-07-28 protocol is refused with -32022. | In go-sdk v1.8.0 2026-07-28 is the stateless protocol (`server/discover`, per-request `_meta`, no `initialize`) and `initialize` never negotiates it; claiming it needs its own specification and host evidence, a later version. |
 | D10 | MCP cancellation cancels the use case; the reply is best effort; recovery is by `inspect_operation`. | A client that gives up cannot be relied on to read the reply; the record is the evidence. |
-| D11 | Host hooks stay refused; the read-only snapshot of host-executed code that environment-lifecycle@v2 assigned to V1-09 is not delivered **(recommended, applied)**. | A snapshot is a new host-code path and belongs with the trust-boundary phase; see below. |
-| D12 | CLI style A (Git-style subcommands) is recorded; `--dry-run`, completion and short options are recorded deviations **(recommended, applied)**. | The commands exist and follow chapter 10; renaming would break the frozen lifecycle documents. |
-| D13 | Resources and the compatibility tools are registered in every context. | The same how-to is next to the tools it explains. |
+| D11 | Host hooks stay refused; the read-only snapshot of host-executed code that environment-lifecycle@v2 assigned to V1-09 is not delivered, and its follow-up moves to V1-21 (Q9 (A)). | A snapshot is a new host-code path and belongs with the trust-boundary phase. The frozen LC text is not edited; `baseline.relation` records the move. |
+| D12 | CLI style A (Git-style subcommands) is recorded; `--dry-run`, completion and short options are recorded deviations (Q6, Q7, Q11 (A)). | The commands exist and follow chapter 10; renaming would break the frozen lifecycle documents. |
+| D13 | Resources and the compatibility tools are registered in every context (Q12 (A)). | The same how-to is next to the tools it explains. |
+| D14 | Schema resources `aibox://schemas/v1/{name}` for six schemas, read by name; no index, no search, no `llms.txt` (Q10 (B)). | The accessibility standard expects configuration schemas as resources; the policy schema is the configuration schema that an operator needs. |
+| D15 | `inspect_operation` stays an operator-context tool; the local variant and its record store move to V1-11 (Q14). | No local operation saves a record before V1-11, and the operator store is the same directory as a host-local store, so a local reader would bypass LC-088 on a host. |
+| D16 | The 1 MiB bound is a bound on the JSON-RPC message on the wire, in both directions, enforced by a bounded frame reader in front of the SDK; the `read_logs` envelope is bounded at 262144 bytes so that its message (which carries the envelope twice) stays below it. | The SDK ends the session on an oversize frame and the draft measured nothing outbound; chapter 18's bound is on application input and result, a different thing. |
+| D17 | Parity compares raw values; only the initiator, the request ID and `data.observedAt` are ignored. | Digests, roots and identifiers are the values most likely to diverge between adapters. |
 
 ## Scope
 
-In: the catalog and registries; parity rules and cases; the authorization matrix; the knowledge store and its generator; `read_logs`; cancellation, shutdown, time limits, progress; protocol claims and tests; the CLI grammar and ADR; redaction and events for the new surfaces; documentation.
+In: the catalog and registries; parity rules and cases; the authorization matrix; the knowledge store (guides, templates, schemas) and its generator; `read_logs`; cancellation, shutdown, time limits, progress; protocol claims and tests; the CLI grammar and ADR; redaction and events for the new surfaces; documentation.
 
-Out (with owner phase): `doctor` and `check_*`, guidance generated from public documentation, `feature` template and Adapt a Feature (V1-16); `refresh` (V1-11, V1-12, V1-13); `migrate` (V1-20); in-container denial (V1-21); platform and client matrix beyond the evidence (V1-22); schema resources, a search tool, shell completion, remote transport (not scheduled).
+Out (with owner phase): `doctor` and `check_*`, task-sized guidance and its synchronization with public documentation, the `feature` template and Adapt a Feature (V1-16); `refresh` and the local `inspect_operation` with its record store (V1-11, V1-12, V1-13); `migrate` (V1-20); the host-hook snapshot, in-container denial and the policy-expansion deferral (V1-21); the 2026-07-28 stateless protocol (a later version with host evidence); platform and client matrix beyond the evidence (V1-22); a schema index, a search tool, shell completion, remote transport (not scheduled).
 
 ## Places where the product description and the roadmap disagree
 
-- Chapter 10 lists as "initial" the guide topics `features`, `tools`, `themes` and others and the template `feature`; the roadmap gives the `features` guide, the Adapt a Feature recipe and the `feature` template to V1-16. This version follows the roadmap and keeps those ids reserved.
+- Chapter 10 lists as "initial" the guide topics `features`, `tools`, `themes` and others and the template `feature`; the roadmap gives the `features` guide, the Adapt a Feature recipe and the `feature` template to V1-16. This version follows the roadmap and keeps those ids reserved, each with the phase that owns its subject (`latex` V1-13, `processkit` V1-15, `migration` V1-20, the others V1-16).
 - Chapter 10 names `get_guide(topic, version)` without saying what `version` is; the URIs carry `v1`. This version defines `version` as the store line.
 - Chapters 3 and 10 list `doctor`, `check_*` and `refresh` among the operations; their phases are V1-16 and V1-11. They are absent here and named in `notIncluded`.
-- `environment-lifecycle@v2` gives the host-hook snapshot to V1-09; the roadmap text of V1-09 does not mention it.
+- `environment-lifecycle@v2` gives the host-hook snapshot to V1-09 (and defers the expansion of operator policy to it); the roadmap text of V1-09 mentions neither. The owner moved both to V1-21 (Q9 (A)).
 - The V1-09 docs deliverable says "complete CLI/MCP operations"; complete is read as complete for the operations that exist at V1-09.
 - Chapter 3 maps both `status` and `inspect` to `inspect_environment`; the shipped CLI uses `status` for it and `inspect` for `inspect_workspace`.
-- The ai-agent-accessibility standard expects the baseline resources to include configuration schemas, a changelog and licence; chapter 10 lists none of them. Not delivered (owner question Q10).
+- The ai-agent-accessibility standard expects the baseline resources to include configuration schemas, a changelog and licence; chapter 10 lists none of them. Configuration schemas are delivered as `aibox://schemas/v1/{name}` (Q10 (B)); a changelog and licence resource are not.
+- Chapter 18 limits the "application input and result" at 1 MiB, not the protocol message. This version bounds both: the message at 1 MiB on the wire and the `read_logs` envelope lower (D16).
+- Chapter 18 says that local operation record inspection cannot address the host store; the local record directory and the operator record directory are the same path (settings-and-logging `operationRecordDirectory`), so the sentence is only true if the local store is separate. The local `inspect_operation` is therefore not delivered here (D15).
+- Chapter 10 says not to implement JSON-RPC by hand; the bound on the message needs a byte-bounded line reader in front of the SDK transport. This is honoured: only a frame reader bounds the bytes, and the SDK does all parsing and dispatch.
 
 ## Risks for the implementation track
 
-- The SDK validates tool arguments itself: `error.data.code` of OI-014 and OI-057 needs a receiving middleware that adds it.
-- The SDK stdio transport may not bound message size: OI-174 may need a custom reader.
-- MCP `notifications/cancelled` may or may not produce a reply in the SDK; the specification does not depend on it.
-- `read_logs` uses a runtime command that the lifecycle gap proof does not list (`logs`); it is a read and is added to the fakes, not to the native effects of environment-lifecycle@v2.
+Each behaviour below was read in the source of go-sdk v1.8.0 (the pinned module); the contract is the behaviour of this version, not the SDK default, and each needs a receiving middleware or own code.
+
+- **Argument validation.** A typed `AddTool` reports a schema violation as an `isError` tool result (`mcp/server.go` `toolForErr`); OI-014 needs -32602 with `error.data.code`.
+- **Message size.** The SDK bounds an inbound frame (`StdioTransport.MaxLineLength`, default 16 MiB) and ends the session on overflow; OI-174 needs a bounded frame reader that discards the line and answers with id null. The outbound bound is a rule of aibox (D16).
+- **Before initialize.** A request before `initialize` gets JSON-RPC code 0; OI-173 needs -32600.
+- **Prompts and log level.** `prompts/list` answers an empty list and `logging/setLevel` succeeds; both must be -32601.
+- **Unmatched resource URI.** `resources/read` for a URI that matches no registered resource or template gets -32002 with no `data`; OI-057 needs `data.code`.
+- **Capabilities.** Without `ServerOptions.Capabilities` the SDK declares `logging` and `listChanged: true`; the server sets the capabilities explicitly (`tools` and `resources` as empty objects).
+- **Protocol versions.** `SupportedProtocolVersions` narrows the list; `initialize` never negotiates 2026-07-28; a stateless request at an excluded version gets -32022 from the SDK itself (`mcp/server.go` handle).
+- **Cancellation and shutdown.** `notifications/cancelled` cancels the handler context (`mcp/transport.go`); the reply of a cancelled request is dropped. End of input does not wait for the handlers: aibox waits for its own in-flight calls (OI-143). The inspection after a cancel runs on a detached context (OI-146).
+- **MCP 2025-11-25 recommends tool execution errors for input validation.** OI-014 departs from it knowingly (LC-243); the ADR records this.
+- **`read_logs` runtime command.** `logs` is not in the lifecycle gap proof; the scenarios of `fixtures/scenarios` add it to the fakes (not to the native effects of environment-lifecycle@v2), under a separate scenario schema.
 
 ## Sources
 

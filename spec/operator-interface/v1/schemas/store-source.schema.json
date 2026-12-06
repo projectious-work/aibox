@@ -7,7 +7,8 @@
   "required": [
     "schemaVersion",
     "guides",
-    "templates"
+    "templates",
+    "schemas"
   ],
   "properties": {
     "schemaVersion": {
@@ -53,7 +54,7 @@
           },
           "source": {
             "type": "string",
-            "pattern": "^docs-site/content/[A-Za-z0-9._/-]+\\.md$"
+            "pattern": "^docs-site/content/docs/[A-Za-z0-9._/-]+\\.md$"
           },
           "publicPath": {
             "type": "string",
@@ -126,7 +127,50 @@
           }
         }
       }
+    },
+    "schemas": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "appliesTo",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 64,
+            "not": {
+              "const": "index"
+            }
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "appliesTo": {
+            "type": "string",
+            "pattern": "^>=[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)? <[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._/-]+\\.json$"
+          }
+        }
+      }
     }
   },
-  "description": "Hand-maintained input of the generator of the guide and template stores. Digests, sizes and file lists are computed, never written here."
+  "description": "Hand-maintained input of the generator of the guide, template and schema stores. Digests, sizes and file lists are computed, never written here. Guide sources are public how-to pages under docs-site/content/docs; schema sources are JSON files that are served verbatim."
 }

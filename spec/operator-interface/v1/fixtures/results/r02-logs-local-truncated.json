@@ -19,17 +19,37 @@
     "source": "aibox",
     "entries": [
       {
-        "text": "{\"schemaVersion\":\"aibox.log-event/v1\",\"timestamp\":\"2026-01-01T00:00:01Z\",\"severity\":\"info\",\"event\":\"operation.started\",\"component\":\"usecase\",\"requestId\":\"seed-1\",\"sequence\":0}",
-        "timestamp": "2026-01-01T00:00:01Z",
+        "text": "{\"schemaVersion\":\"aibox.log-event/v1\",\"timestamp\":\"2026-01-01T00:00:06Z\",\"severity\":\"info\",\"event\":\"operation.started\",\"component\":\"usecase\",\"requestId\":\"req-6\",\"sequence\":6}",
+        "timestamp": "2026-01-01T00:00:06Z",
         "event": "operation.started"
+      },
+      {
+        "text": "{\"schemaVersion\":\"aibox.log-event/v1\",\"timestamp\":\"2026-01-01T00:00:07Z\",\"severity\":\"info\",\"event\":\"operation.started\",\"component\":\"usecase\",\"requestId\":\"req-7\",\"sequence\":7,\"fields\":{\"note\":\"[redacted]\"}}",
+        "timestamp": "2026-01-01T00:00:07Z",
+        "event": "operation.started"
+      },
+      {
+        "text": "{\"schemaVersion\":\"aibox.log-event/v1\",\"timestamp\":\"2026-01-01T00:00:08Z\",\"severity\":\"info\",\"event\":\"operation.started\",\"component\":\"usecase\",\"requestId\":\"req-8\",\"sequence\":8}",
+        "timestamp": "2026-01-01T00:00:08Z",
+        "event": "operation.started"
+      },
+      {
+        "text": "{\"schemaVersion\":\"aibox.log-event/v1\",\"timestamp\":\"2026-01-01T00:00:09Z\",\"severity\":\"info\",\"event\":\"operation.started\",\"component\":\"usecase\",\"requestId\":\"req-9\",\"sequence\":9}",
+        "timestamp": "2026-01-01T00:00:09Z",
+        "event": "operation.started"
+      },
+      {
+        "text": "{\"schemaVersion\":\"aibox.log-event/v1\",\"timestamp\":\"2026-01-01T00:00:10Z\",\"severity\":\"warn\",\"event\":\"logging.dropped\",\"component\":\"usecase\",\"requestId\":\"req-10\",\"sequence\":10,\"fields\":{\"count\":\"3\"}}",
+        "timestamp": "2026-01-01T00:00:10Z",
+        "event": "logging.dropped"
       }
     ],
-    "returned": 1,
+    "returned": 5,
     "truncated": true,
     "truncatedBy": [
       "lines"
     ],
-    "skippedLines": 0,
+    "skippedLines": 2,
     "untrusted": true,
     "observedAt": "2026-01-01T00:00:00Z"
   }

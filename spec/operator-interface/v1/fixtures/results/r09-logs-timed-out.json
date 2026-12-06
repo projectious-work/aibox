@@ -13,7 +13,8 @@
   "target": {
     "scope": "operator",
     "workspaceRoot": "/ROOT",
-    "runtimeContext": "fake"
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
   },
   "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
   "error": {

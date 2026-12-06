@@ -3,7 +3,7 @@
   "journeys": [
     "J-OI-21"
   ],
-  "description": "A request before initialize is refused and the session can still initialize.",
+  "description": "A request before initialize is answered -32600 (the SDK answers code 0; a middleware maps it) and the session can still initialize.",
   "context": "knowledge",
   "steps": [
     {

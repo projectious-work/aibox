@@ -419,6 +419,8 @@
     "argv": [
       "operation",
       "status",
+      "--format",
+      "json",
       "--",
       "-weird"
     ],
@@ -538,6 +540,51 @@
       "logs",
       "--token",
       "x"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
+  },
+  {
+    "id": "g30-logs-runtime-no-resource-id",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-13"
+    ],
+    "argv": [
+      "logs",
+      "--context",
+      "operator",
+      "--source",
+      "runtime",
+      "--runtime-context",
+      "fake",
+      "--format",
+      "json"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "envelope",
+      "stderr": "events",
+      "operation": "invalid_request",
+      "errorCode": "invalid_input"
+    }
+  },
+  {
+    "id": "g31-operation-status-local",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-26"
+    ],
+    "argv": [
+      "operation",
+      "status",
+      "op-1",
+      "--context",
+      "local"
     ],
     "expect": {
       "exit": 2,
