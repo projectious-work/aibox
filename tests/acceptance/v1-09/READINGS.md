@@ -188,3 +188,12 @@ after validation and the input digest but before discovery. By `targetAndDigest`
 `resourceId` and the inputDigest. J-OI-18 accepts, per read, the shape that matches how far it got: discovered (r09 in
 full; exactly the reads whose child started), admitted before discovery (r09 with a target without `resourceId`), or
 still waiting (r09 without target and inputDigest). Supersedes the two-shape split of R-RG3b.
+
+## R-HOST-CLIENT: helper for J-OI-32 and J-OI-33 (owner request 2026-12-06)
+The owner asked for scripts so that the real-client journeys need little manual work. `client-in-vm.sh` (Mac) runs
+`host-client.sh` inside the run's VM: it installs the current client with the run's pinned Node into the user's
+HOME, has the human complete the client login, registers exactly the two documented commands, puts the run's relay
+first on PATH for the client process only and sends the journey's four prompts, each prefixed with one sentence that
+asks the model to use only the aibox MCP servers (so that it does not answer from files). A human still starts the
+helper and answers the harness's questions; the relay still records only booleans, counts and the protocol version.
+`--interactive` starts the client for the human to type the prompts (the fallback when a client's flags change).
