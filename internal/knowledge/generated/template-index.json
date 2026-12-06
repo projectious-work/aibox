@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "aibox.template-index/v1",
+  "storeVersion": "v1",
+  "product": {
+    "name": "aibox",
+    "version": "1.0.0-dev"
+  },
+  "templates": [
+    {
+      "id": "curated",
+      "title": "Curated Dev Container template",
+      "summary": "A Dev Container template with the curated aibox tool set and a tmux configuration.",
+      "uri": "aibox://templates/v1/curated",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "sourcePath": "templates/src/curated",
+      "sourceDigest": "sha256:4b262a884adc4f566a31d23b1b91ce441ca96a3243363988aedca972d5d9402d",
+      "bytes": 4795,
+      "files": [
+        {
+          "path": ".devcontainer/.gitignore",
+          "bytes": 25,
+          "sha256": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563"
+        },
+        {
+          "path": ".devcontainer/Dockerfile",
+          "bytes": 1478,
+          "sha256": "sha256:5c0cb2201f2dc4f92464c30833c9232f058e399c9b77d4416ad85d0258e42451"
+        },
+        {
+          "path": ".devcontainer/devcontainer.json",
+          "bytes": 575,
+          "sha256": "sha256:49e6a7a8d9a32db62ea350c8c810180822f110e0765ec8e96d556bdbbc642423"
+        },
+        {
+          "path": ".devcontainer/install-tools.sh",
+          "bytes": 1788,
+          "sha256": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c"
+        },
+        {
+          "path": ".devcontainer/tmux.conf",
+          "bytes": 233,
+          "sha256": "sha256:c07956463af539bd9cf90819d716b26c3c7fbb01cdca5f1521ebdae41e5787f0"
+        },
+        {
+          "path": "devcontainer-template.json",
+          "bytes": 696,
+          "sha256": "sha256:23f7f540d0fbcca0853b092fd41a16ea100db3a3a41241d0aae62633941f0902"
+        }
+      ],
+      "relatedGuide": "start"
+    },
+    {
+      "id": "minimal",
+      "title": "Minimal Dev Container template",
+      "summary": "A minimal Dev Container template with a Dockerfile and an install script.",
+      "uri": "aibox://templates/v1/minimal",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "sourcePath": "templates/src/minimal",
+      "sourceDigest": "sha256:070d518cb96ec04420cd309f321817acd540d2e2e3d537c0ee5f68f5d14db1ef",
+      "bytes": 4429,
+      "files": [
+        {
+          "path": ".devcontainer/.gitignore",
+          "bytes": 25,
+          "sha256": "sha256:5b5fc6af46aa33f202482c61fb0046b563ce822924400c8f41702e64ef157563"
+        },
+        {
+          "path": ".devcontainer/Dockerfile",
+          "bytes": 1448,
+          "sha256": "sha256:9669613995a9143586a259ff92ed362e9ae669dc8ba035117137c387d7649fac"
+        },
+        {
+          "path": ".devcontainer/devcontainer.json",
+          "bytes": 472,
+          "sha256": "sha256:b9d5e06693f7c4291726854b3ecc05fac47a85f5e857c3ce31f8def96475eaff"
+        },
+        {
+          "path": ".devcontainer/install-tools.sh",
+          "bytes": 1788,
+          "sha256": "sha256:77f28b5e8f2c458d2854d4be42651ebe397e55a478eaedd9b38afb1aba7e302c"
+        },
+        {
+          "path": "devcontainer-template.json",
+          "bytes": 696,
+          "sha256": "sha256:c8060e028d1abdfa86bc969837843bb5a3a0e5659c642d5a125d241d99b81be5"
+        }
+      ],
+      "relatedGuide": "start"
+    }
+  ]
+}

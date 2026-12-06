@@ -19,10 +19,16 @@ import (
 
 func operatorSession(t *testing.T, operator *Operator) *mcp.ClientSession {
 	t.Helper()
+	return sessionFor(t, Dependencies{Version: "test", Operator: operator})
+}
+
+func sessionFor(t *testing.T, deps Dependencies) *mcp.ClientSession {
+	t.Helper()
 	environ := []string{"HOME=/h", "PATH=/usr/bin:/bin"}
 	logger := logging.Start(logging.Config{Level: "off", Format: logging.JSONL, Stderr: &discard{}, Redactor: redact.New(environ, "/h"),
 		Now: time.Now, Limits: logging.DefaultLimits})
-	server := New(Dependencies{Version: "test", Logger: logger, Operator: operator})
+	deps.Logger = logger
+	server := New(deps)
 	serverTransport, clientTransport := mcp.NewInMemoryTransports()
 	serverSession, err := server.Connect(t.Context(), serverTransport, nil)
 	if err != nil {
@@ -87,8 +93,12 @@ func TestOperatorToolListMatchesTheContract(t *testing.T) {
 		got = append(got, tool.Name)
 		byName[tool.Name] = tool
 	}
-	if !slices.Equal(got, names) && !sameSet(got, names) {
-		t.Fatalf("tools %v, contract %v", got, names)
+	// the lifecycle tools of environment-lifecycle@v2 are all there; the
+	// context adds get_guide, get_template and read_logs (registry golden)
+	for _, n := range names {
+		if !slices.Contains(got, n) {
+			t.Fatalf("tools %v lack %s", got, n)
+		}
 	}
 	for _, want := range tools {
 		tool := byName[want.Name]
@@ -136,11 +146,15 @@ func sameSet(a, b []string) bool {
 	return slices.Equal(a, b)
 }
 
-func TestLocalContextHasOnlyInspectWorkspace(t *testing.T) {
+func TestLocalContextTools(t *testing.T) {
 	session := operatorSession(t, nil)
 	listed, err := session.ListTools(t.Context(), nil)
-	if err != nil || len(listed.Tools) != 1 || listed.Tools[0].Name != "inspect_workspace" {
-		t.Fatalf("%v %+v", err, listed)
+	var got []string
+	for _, tool := range listed.Tools {
+		got = append(got, tool.Name)
+	}
+	if err != nil || !slices.Equal(got, []string{"get_guide", "get_template", "inspect_workspace", "read_logs"}) {
+		t.Fatalf("%v %v", err, got)
 	}
 }
 

@@ -14,6 +14,7 @@ const (
 	commandMCPServe = "mcp serve"
 	commandVersion  = "version"
 	commandHelp     = "help"
+	commandLogs     = "logs"
 )
 
 // The lifecycle commands of environment-lifecycle@v2 (cli.commands).
@@ -72,6 +73,9 @@ type commandLine struct {
 	// options of mcp serve --context operator.
 	life     lifeArgs
 	operator operatorArgs
+	logs     logsArgs
+	// helpTopic is the command that help is asked for; empty for the overview.
+	helpTopic string
 
 	// Hints for a rejected command line (logging.rejectionFormat, OUT-006).
 	logFormatJSONL bool
@@ -91,9 +95,15 @@ func parseCommandLine(args []string) commandLine {
 		return line
 	}
 	var rest []string
+	if topic, asked := helpRequest(args); asked {
+		line.command, line.helpTopic = commandHelp, topic
+		return line
+	}
 	switch args[0] {
 	case "help", "--help", "-h":
 		line.command, rest = commandHelp, args[1:]
+	case "logs":
+		line.command, rest = commandLogs, args[1:]
 	case "version", "--version":
 		line.command, rest = commandVersion, args[1:]
 	case "inspect":
@@ -137,7 +147,16 @@ func (line *commandLine) parseFlags(rest []string) *settings.Rejection {
 	seen := map[string]bool{}
 	for index := 0; index < len(rest); index++ {
 		token := rest[index]
-		if !strings.HasPrefix(token, "--") || token == "--" {
+		if token == "--" {
+			// end of options: the remaining arguments are positional
+			operands := rest[index+1:]
+			if line.command == commandOperationStatus && len(operands) == 1 && line.life.operationID == "" {
+				line.life.operationID = operands[0]
+				break
+			}
+			return settings.Usage("positional arguments after -- are not allowed here")
+		}
+		if !strings.HasPrefix(token, "--") {
 			if line.command == commandOperationStatus && token != "--" && !strings.HasPrefix(token, "-") && line.life.operationID == "" {
 				line.life.operationID = token
 				continue
@@ -180,6 +199,12 @@ func (line *commandLine) parseFlags(rest []string) *settings.Rejection {
 	if line.command == commandMCPServe {
 		return line.operator.check()
 	}
+	if line.command == commandInspect && line.life.requestID != "" && !idPattern.MatchString(line.life.requestID) {
+		return settings.Usage("--request-id does not match the request ID pattern")
+	}
+	if line.command == commandLogs {
+		return line.checkLogs()
+	}
 	if isLifecycle(line.command) {
 		return line.life.check(line.command)
 	}
@@ -193,11 +218,14 @@ func (line *commandLine) apply(spec flagSpec, value string) *settings.Rejection 
 	case spec.name == "--effective-config":
 		line.effectiveConfig = true
 	case spec.name == "--context":
-		// Optional, and local, except that mcp serve also has the operator context.
 		switch {
-		case value == "local":
-		case value == "operator" && line.command == commandMCPServe:
+		case line.command == commandOperationStatus:
+			return settings.Usage("--context is not a flag of operation status")
+		case line.command == commandMCPServe && (value == "knowledge" || value == "local" || value == "operator"):
 			line.operator.context = value
+		case line.command == commandLogs && (value == "local" || value == "operator"):
+			line.logs.context = value
+		case value == "local" && line.command != commandMCPServe && line.command != commandLogs:
 		default:
 			return settings.Usage("--context " + value + " is not available for " + line.command)
 		}

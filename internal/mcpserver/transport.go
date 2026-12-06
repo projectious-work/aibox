@@ -1,0 +1,195 @@
+package mcpserver
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"sync"
+
+	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+)
+
+// MaxLineBytes is the longest accepted inbound message line (protocol.maxMessageBytes).
+const MaxLineBytes = 1 << 20
+
+// JSON-RPC error codes the transport itself produces.
+const (
+	codeParseError     = -32700
+	codeInvalidRequest = -32600
+)
+
+// Transport is the stdio transport of aibox. It is built on the SDK's
+// jsonrpc.DecodeMessage and EncodeMessage and adds what the SDK transport does
+// not: lines bounded at MaxLineBytes without buffering the excess, an answer
+// with id null for every undecodable or oversize line, and one mutex for all
+// writes. The server never hand-writes any other JSON-RPC.
+type Transport struct {
+	In  io.Reader
+	Out io.Writer
+	// Observe sees every message that was decoded, before the server does.
+	Observe func(jsonrpc.Message)
+	// Responded sees the ID of every response that was written.
+	Responded func(id jsonrpc.ID)
+	// OnEOF runs when the input ends, before the end is reported to the
+	// server, so that calls in flight can finish on the open connection.
+	OnEOF func()
+}
+
+var _ mcp.Transport = (*Transport)(nil)
+
+// Connect implements mcp.Transport.
+func (t *Transport) Connect(context.Context) (mcp.Connection, error) {
+	c := &conn{t: t, in: bufio.NewReaderSize(t.In, 64*1024), lines: make(chan lineResult), done: make(chan struct{})}
+	go c.readLoop()
+	return c, nil
+}
+
+type lineResult struct {
+	msg jsonrpc.Message
+	err error
+}
+
+type conn struct {
+	t         *Transport
+	in        *bufio.Reader
+	lines     chan lineResult
+	done      chan struct{}
+	closeOnce sync.Once
+	writeMu   sync.Mutex
+}
+
+// readLoop reads LF-terminated lines. A line longer than MaxLineBytes is
+// discarded as it is read (nothing beyond the bound is kept) and answered
+// with -32600 and id null; the stream continues after the line.
+func (c *conn) readLoop() {
+	defer close(c.lines)
+	for {
+		line, oversize, err := c.readLine()
+		if len(line) > 0 || oversize {
+			switch {
+			case oversize:
+				c.reply(codeInvalidRequest, "message too large")
+			default:
+				c.dispatch(line)
+			}
+		}
+		if err != nil {
+			if c.t.OnEOF != nil {
+				c.t.OnEOF()
+			}
+			select {
+			case c.lines <- lineResult{err: io.EOF}:
+			case <-c.done:
+			}
+			return
+		}
+	}
+}
+
+// readLine returns the next non-empty line without its terminator. Where the
+// line exceeds the bound the rest is skipped without being kept.
+func (c *conn) readLine() (line []byte, oversize bool, err error) {
+	for {
+		chunk, isPrefix, rerr := c.in.ReadLine()
+		if rerr != nil {
+			return line, oversize, rerr
+		}
+		if !oversize {
+			if len(line)+len(chunk) > MaxLineBytes {
+				oversize, line = true, nil
+			} else {
+				line = append(line, chunk...)
+			}
+		}
+		if !isPrefix {
+			return line, oversize, nil
+		}
+	}
+}
+
+func (c *conn) dispatch(line []byte) {
+	if !json.Valid(line) {
+		c.reply(codeParseError, "parse error")
+		return
+	}
+	msg, err := jsonrpc.DecodeMessage(line)
+	if err != nil {
+		c.reply(codeInvalidRequest, "invalid request")
+		return
+	}
+	if c.t.Observe != nil {
+		c.t.Observe(msg)
+	}
+	select {
+	case c.lines <- lineResult{msg: msg}:
+	case <-c.done:
+	}
+}
+
+// reply answers a line that cannot be a request: the id is null.
+func (c *conn) reply(code int64, message string) {
+	data, _ := json.Marshal(map[string]string{"code": "invalid_input"})
+	_ = c.write(&jsonrpc.Response{Error: &jsonrpc.Error{Code: code, Message: message, Data: data}})
+}
+
+func (c *conn) Read(ctx context.Context) (jsonrpc.Message, error) {
+	select {
+	case r, ok := <-c.lines:
+		if !ok {
+			return nil, io.EOF
+		}
+		return r.msg, r.err
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case <-c.done:
+		return nil, io.EOF
+	}
+}
+
+func (c *conn) Write(_ context.Context, msg jsonrpc.Message) error { return c.write(msg) }
+
+// write serializes one message. An error response that has code 0 becomes
+// -32600 with data.code invalid_input (protocol.errors).
+func (c *conn) write(msg jsonrpc.Message) error {
+	if resp, ok := msg.(*jsonrpc.Response); ok && resp.Error != nil {
+		var we *jsonrpc.Error
+		if !errors.As(resp.Error, &we) || we.Code == 0 {
+			text := resp.Error.Error()
+			if we != nil {
+				text = we.Message
+			}
+			data, _ := json.Marshal(map[string]string{"code": "invalid_input"})
+			resp = &jsonrpc.Response{ID: resp.ID, Error: &jsonrpc.Error{Code: codeInvalidRequest, Message: text, Data: data}}
+			msg = resp
+		}
+	}
+	encoded, err := jsonrpc.EncodeMessage(msg)
+	if err != nil {
+		return err
+	}
+	if resp, ok := msg.(*jsonrpc.Response); ok && !resp.ID.IsValid() {
+		// The SDK omits an absent id; JSON-RPC requires id null here.
+		const head = `{"jsonrpc":"2.0",`
+		if bytes.HasPrefix(encoded, []byte(head)) {
+			encoded = append([]byte(head+`"id":null,`), encoded[len(head):]...)
+		}
+	}
+	c.writeMu.Lock()
+	defer c.writeMu.Unlock()
+	_, err = c.t.Out.Write(append(encoded, '\n'))
+	if resp, ok := msg.(*jsonrpc.Response); ok && err == nil && c.t.Responded != nil && resp.ID.IsValid() {
+		c.t.Responded(resp.ID)
+	}
+	return err
+}
+
+func (c *conn) Close() error {
+	c.closeOnce.Do(func() { close(c.done) })
+	return nil
+}
+
+func (c *conn) SessionID() string { return "" }

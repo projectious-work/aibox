@@ -1,0 +1,8 @@
+{
+  "uri": "aibox://schemas/v1/knowledge-result",
+  "mimeType": "application/schema+json",
+  "bytes": 7329,
+  "sourceDigest": "sha256:22241c69cd931e810dc196cc1e0dfcef16c7622ccc377e379b9f2ab78ad56962",
+  "productVersion": "1.0.0-dev",
+  "storeVersion": "v1"
+}
