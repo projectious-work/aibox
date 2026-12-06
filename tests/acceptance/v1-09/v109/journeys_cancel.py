@@ -215,9 +215,10 @@ def j16(ctx: Ctx):
         s.notify("notifications/cancelled", {"requestId": 1234567, "reason": "test"})
         ctx.check(wait_for(lambda: any(x["sig"] == "SIGTERM" for x in sb.signals()), 10), "numeric id: the call is cancelled (the child received SIGTERM)", sb.signals())
         ctx.eq(s.request("ping", None, 20).get("result"), {}, "numeric id: the session continues")
-        ctx.check(wait_for(lambda: "request.cancel_received" in [e.get("event") for e in s.events()], 10), "numeric id: request.cancel_received is logged", [e.get("event") for e in s.events()])
         t0 = time.monotonic()
         code = s.close(30)
+        # the client reads standard error only at close (rpc.Session.close), so the log is checked after it
+        ctx.check("request.cancel_received" in [e.get("event") for e in s.events()], "numeric id: request.cancel_received is logged", [e.get("event") for e in s.events()])
         ctx.eq(code, 0, "numeric id: the server exits 0 at end of input")
         ctx.check(time.monotonic() - t0 <= 10, "numeric id: shutdown does not wait for the cancelled call (no stale in-flight entry)", time.monotonic() - t0)
         check_no_survivors(ctx, sb, "numeric id")
