@@ -78,8 +78,70 @@ def killgroup(p):
         pass
 
 
+DIAG_TAIL = 8192
+REDACTED = "[canary redacted]"
+
+
+class Diag:
+    """host-diagnostics.jsonl: outside the closed evidence schema, written always (also when the evidence is refused or the run
+    aborts), one JSON object per line, flushed per record. Output tails pass the canary redaction first: a canary is replaced,
+    never written (the evidence is refused for a canary; the diagnostics file only redacts)."""
+
+    def __init__(self, path, canaries):
+        self.path, self.canaries, self.count = Path(path), list(canaries), 0
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.path.write_text("")
+        except OSError as e:
+            print(f"diagnostics: cannot create {self.path}: {e}", file=sys.stderr)
+
+    def redact(self, text) -> str:
+        text = text if isinstance(text, str) else str(text)
+        for c in self.canaries:
+            text = text.replace(c, REDACTED)
+        return text
+
+    def tail(self, text) -> dict:
+        text = self.redact(text or "")                      # scan the whole text, then keep its last 8 KiB
+        raw = text.encode("utf-8", "replace")
+        return {"text": raw[-DIAG_TAIL:].decode("utf-8", "replace"), "bytes": len(raw), "truncated": len(raw) > DIAG_TAIL}
+
+    def command(self, res, **extra) -> dict:
+        argv = [self.redact(str(x)) for x in (getattr(res, "args", None) or [])]
+        return {**extra, "argv": argv, "cwd": self.redact(str(getattr(res, "cwd", "") or "")), "exitCode": res.returncode,
+                "durationSeconds": round(getattr(res, "duration", 0.0), 3),
+                "stdout": self.tail(res.stdout), "stderr": self.tail(res.stderr)}
+
+    def write(self, rec: dict) -> None:
+        line = self.redact(json.dumps({"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **rec}, sort_keys=True, default=str))
+        try:
+            with open(self.path, "a") as fh:
+                fh.write(line + "\n")
+            self.count += 1
+        except OSError as e:
+            print(f"diagnostics: cannot write {self.path}: {e}", file=sys.stderr)
+
+
+DIAG: "Diag | None" = None
+RECENT: list = []                                           # the last commands run(), for the record of a failed check
+
+
+def diag_write(rec: dict) -> None:
+    if DIAG is not None:
+        DIAG.write(rec)
+
+
 def run(argv, *, env, timeout=TIMEOUT, cwd=None, stdin=None, check=False):
     """Every external command: allowlisted env, own process group, hard timeout, group killed on expiry."""
+    t0 = time.monotonic()
+    res = _run(argv, env=env, timeout=timeout, cwd=cwd, stdin=stdin, check=check)
+    res.duration, res.cwd = time.monotonic() - t0, cwd
+    RECENT.append(res)
+    del RECENT[:-8]
+    return res
+
+
+def _run(argv, *, env, timeout, cwd, stdin, check):
     p = subprocess.Popen([str(x) for x in argv], env=env, cwd=cwd, stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
     try:
@@ -294,6 +356,23 @@ def inventory_restored(before: dict, after: dict) -> bool:
     return all(set(before[k]) == set(after[k]) for k in ("containers", "volumes", "networks"))
 
 
+def inventory_diagnostics(r, before: dict, after: dict) -> dict:
+    """What `inventoryRestored` false means: every resource that exists now and did not before (or the reverse), with its type, full
+    ID and labels, and the cleanup steps that failed or refused. Labels are read now, from the engine."""
+    out = {"kind": "inventoryNotRestored", "added": [], "missing": [], "cleanupStepsFailed": list(r.cleanup_failures),
+           "cleanupRefusals": list(r.cleanup_refusals)}
+    for k, kind in (("containers", "container"), ("volumes", "volume"), ("networks", "network")):
+        for ident in sorted(set(after[k]) - set(before[k])):
+            info = r.inspect(kind, ident) or {}
+            labels = ((info.get("Config") or {}).get("Labels") if kind == "container" else info.get("Labels")) or {}
+            out["added"].append({"resourceType": kind, "id": ident, "labels": labels, "name": info.get("Name"),
+                                 "state": (info.get("State") or {}).get("Status") if kind == "container" else None,
+                                 "inLedger": ident in r.ledger[k] or info.get("Name") in r.ledger[k]})
+        for ident in sorted(set(before[k]) - set(after[k])):
+            out["missing"].append({"resourceType": kind, "id": ident})
+    return out
+
+
 def premises_from(results) -> list:
     """P1 to P7 from observations of J-LC-30 and J-LC-31 (P8 and P9 stay observations of J-LC-30)."""
     obs = {x["id"]: x.get("observations", {}) for x in results}
@@ -371,6 +450,8 @@ class Run:
         self.scan_matches = 0
         self.container_uid: int | None = None
         self.spawned: list = []
+        self.cleanup_failures: list[dict] = []     # steps of the cleanup that left their resource in place, with the command results
+        self.cleanup_refusals: list[dict] = []     # resources the proof refused to remove, with the reason
 
     # engine access by the harness itself (not through the shim)
     def denv(self):
@@ -443,6 +524,8 @@ class Run:
             "images the run built or pulled (Compose images, base images absent before the run) are counted and removed by ID; images present before the run are kept",
             "policy: principal the effective user; one context 'disposable'; operations all seven; no grants;",
             f"  executables.runtime is the recorder shim {self.dir}/bin/docker; executables.devcontainer {self.a.devcontainer}; executables.compose {self.a.compose or '(required for a run)'}",
+            f"  diagnostics: host-diagnostics.jsonl next to the evidence (failed checks, premise commands, cleanup failures; the last 8 KiB of output, canaries redacted)",
+            f"  pinned buildx {self.a.buildx or '(required for a run)'} and Compose are installed as CLI plugins of the run's own HOME (<home>/.docker/cli-plugins); no system file changes",
         ])
 
     # ---- decoys (created by the harness, tracked by run ID, removed by the harness at the end)
@@ -506,15 +589,30 @@ class Run:
                 ids.add(p[0])
         return {i for i in ids if i}
 
+    def step_failed(self, step, kind, ident, *results):
+        """The cleanup step `step` left the resource in place: keep what the commands said."""
+        rec = {"step": step, "resourceType": kind, "id": ident}
+        self.cleanup_failures.append(rec)
+        diag_write({"kind": "cleanupStepFailed", **rec, "commands": [DIAG.command(x) for x in results if x is not None] if DIAG else []})
+
+    def refuse(self, kind, ident, reason):
+        self.refused_by_proof += 1
+        self.cleanup_refusals.append({"resourceType": kind, "id": ident, "reason": reason})
+        diag_write({"kind": "cleanupRefused", "resourceType": kind, "id": ident, "reason": reason})
+
     def stop_and_remove(self, full) -> bool:
         """Re-inspect by full ID; a running container is stopped first (docker rm refuses it), then removed without -f."""
         info = self.inspect("container", full)
         if info is None:
             return True
+        stop = None
         if (info.get("State") or {}).get("Status") in ("running", "paused", "restarting"):
-            self.d("stop", "--time", "10", full, timeout=90)
-        self.d("rm", full)
-        return self.inspect("container", full) is None
+            stop = self.d("stop", "--time", "10", full, timeout=90)
+        rm = self.d("rm", full)
+        gone = self.inspect("container", full) is None
+        if not gone:
+            self.step_failed("stop and rm of a container", "container", full, stop, rm)
+        return gone
 
     def remove_workspace_containers(self, w):
         """The containers of one workspace that pass the proof (end of a journey that must leave nothing running)."""
@@ -529,6 +627,12 @@ class Run:
                     self.removed["containers"] += 1
 
     def gather_compose(self):
+        # a Compose project whose `up` failed before any container exists leaves its network (and volumes): find the projects
+        # of this run by label, because the run ID is part of the project name (the directory name)
+        for kind, fmt in (("network", "{{.Label \"com.docker.compose.project\"}}"), ("volume", "{{.Label \"com.docker.compose.project\"}}")):
+            for proj in self.d(kind, "ls", "--format", fmt).stdout.split():
+                if proj.startswith(self.prefix):
+                    self.compose_projects.add(proj)
         for proj in sorted(self.compose_projects):
             if not proj.startswith(self.prefix):
                 continue
@@ -557,55 +661,70 @@ class Run:
                 if self.stop_and_remove(full):
                     self.removed["containers"] += 1
             else:
-                self.refused_by_proof += 1
+                self.refuse("container", full, "present before the run" if full in before["containers"] else "fails the proof of ownership")
         for d in list(self.decoys):                           # decoys: tracked by this run, labelled with its ID and the decoy label
             info = self.inspect(d["kind"], d["id"])
             if info is None:
                 continue
             labels = ((info.get("Config") or {}).get("Labels") if d["kind"] == "container" else info.get("Labels")) or {}
             if labels.get("aibox-v108-run") != self.id or labels.get("aibox-v108-decoy") != "1":
-                self.refused_by_proof += 1
+                self.refuse(d["kind"], d["id"], "decoy without the run ID and decoy labels")
                 continue
             if d["kind"] == "container":
                 if self.stop_and_remove(info["Id"]):
                     self.removed["containers"] += 1
             else:
-                if not self.ids("--filter", f"volume={d['id']}"):
-                    self.d("volume", "rm", d["id"])
-                    self.removed["volumes"] += self.inspect("volume", d["id"]) is None
+                if self.ids("--filter", f"volume={d['id']}"):
+                    self.refuse("volume", d["id"], "a container still mounts it")
+                else:
+                    vr = self.d("volume", "rm", d["id"])
+                    if self.inspect("volume", d["id"]) is None:
+                        self.removed["volumes"] += 1
+                    else:
+                        self.step_failed("volume rm of a decoy volume", "volume", d["id"], vr)
         self.gather_compose()
         for name in sorted(self.ledger["volumes"]):
             info = self.inspect("volume", name)
             if info is None:
                 continue
             if name in before["volumes"] or self.ids("--filter", f"volume={name}") or (info.get("Labels") or {}).get("aibox-v108-decoy"):
-                self.refused_by_proof += 1
+                self.refuse("volume", name, "present before the run" if name in before["volumes"] else "a container mounts it or it is a decoy")
                 continue
-            self.d("volume", "rm", name)
-            self.removed["volumes"] += self.inspect("volume", name) is None
+            vr = self.d("volume", "rm", name)
+            if self.inspect("volume", name) is None:
+                self.removed["volumes"] += 1
+            else:
+                self.step_failed("volume rm", "volume", name, vr)
         for name in sorted(self.ledger["networks"]):
             info = self.inspect("network", name)
             if info is None:
                 continue
             if name in before["networks"] or info.get("Containers"):
-                self.refused_by_proof += 1
+                self.refuse("network", name, "present before the run" if name in before["networks"] else "a container is attached")
                 continue
-            self.d("network", "rm", name)
-            self.removed["networks"] += self.inspect("network", name) is None
+            nr = self.d("network", "rm", name)
+            if self.inspect("network", name) is None:
+                self.removed["networks"] += 1
+            else:
+                self.step_failed("network rm", "network", name, nr)
         for img in sorted(self.ledger["images"] | set(self.tagged_images())):
             info = self.inspect("image", img)
             if not info:
                 continue
             if info["Id"] in before["images"]:
-                self.refused_by_proof += 1                    # present before the run: never removed (H-N6)
+                self.refuse("image", info["Id"], "present before the run")      # never removed (H-N6)
                 continue
             tags = info.get("RepoTags") or []
+            irs = []
             for t in tags:
                 if t.split("/")[-1].startswith((self.image_prefix, self.prefix)):
-                    self.d("image", "rm", t)
+                    irs.append(self.d("image", "rm", t))
             if self.inspect("image", info["Id"]):
-                self.d("image", "rm", info["Id"])
-            self.removed["images"] += self.inspect("image", info["Id"]) is None
+                irs.append(self.d("image", "rm", info["Id"]))
+            if self.inspect("image", info["Id"]) is None:
+                self.removed["images"] += 1
+            else:
+                self.step_failed("image rm", "image", info["Id"], *irs)
         left = self.leftovers()
         self.log_snapshot = read_log(self.log) if self.log.exists() else []   # the recorder log goes with the run directory
         if not self.a.keep:
@@ -733,6 +852,14 @@ def build_evidence(r: Run, a, results, cleanup, log, commit, dirty, target) -> d
 
 
 # --------------------------------------------------------------------------- journeys (real engine)
+def devcontainer_argv(cli, args, docker_path, compose_path=None):
+    """The CLI's own options go right after the subcommand. `exec` parses with halt-at-non-option (CLI 0.89.0,
+    dist/spec-node/devContainersSpecCLI.js line 668): everything after the first non-option word, the command, belongs to the
+    command in the container, so an option appended at the end (as the first harness did) reached `bash` and P5 failed."""
+    opts = ["--docker-path", docker_path] + (["--docker-compose-path", compose_path] if compose_path else [])
+    return [cli, args[0], *opts, *args[1:]]
+
+
 class J:
     def __init__(self, run_, jid):
         self.r, self.id, self.checks, self.failures, self.obs = run_, jid, 0, 0, BoolObs()
@@ -740,12 +867,28 @@ class J:
         self.log0 = len(read_log(run_.log)) if run_.log.exists() else 0
         self.led0 = {k: set(v) for k, v in run_.ledger.items()}
 
-    def ok(self, cond, label=""):
+    def ok(self, cond, label="", *results):
         self.checks += 1
         if not cond:
             self.failures += 1
             print(f"  FAIL {self.id}: {label}", file=sys.stderr)
+            self.fail_record(label, results)
         return bool(cond)
+
+    def fail_record(self, label, results=()):
+        """One record per failed check: the commands given (those that fed it) or, without any, the last commands run."""
+        if DIAG is None:
+            return
+        given = [x for x in results if x is not None and hasattr(x, "returncode")]
+        cmds = given or list(RECENT)
+        diag_write({"kind": "checkFailed", "journey": self.id, "check": label, "commandsAreRecent": not given,
+                    "commands": [DIAG.command(c) for c in cmds]})
+
+    def cmd(self, res, feeds):
+        """Record a child command whose result feeds a premise or an observation (written whether it passed or not)."""
+        if DIAG is not None:
+            diag_write(DIAG.command(res, kind="command", journey=self.id, feeds=feeds))
+        return res
 
     def work(self, name, project="examples/minimal", parent=None):
         pdir = self.r.dir.parent / (f"aibox-v108-{self.r.id}-{parent}" if parent else "")
@@ -779,6 +922,7 @@ class J:
     def op(self, cmd, root, *extra, rid=None, env_extra=None, timeout=900):
         args, rid = self.argv(cmd, root, *extra, rid=rid)
         res = self.aibox(args, cwd=str(root), env_extra=env_extra, timeout=timeout)
+        self.cmd(res, f"aibox {cmd}")
         env = stdout_json(res)
         self.r.sweep(root, env)
         return env, res
@@ -790,11 +934,9 @@ class J:
     def devcontainer(self, args, w, *, compose=False, stdin=None, timeout=1800):
         """The pinned CLI called directly, with the environment aibox would give it and the recorder shim as --docker-path."""
         r = self.r
-        argv = [r.a.devcontainer, *args, "--docker-path", str(r.dir / "bin" / "docker")]
-        if compose:
-            argv += ["--docker-compose-path", str(r.a.compose)]
+        argv = devcontainer_argv(r.a.devcontainer, args, str(r.dir / "bin" / "docker"), str(r.a.compose) if compose else None)
         res = run(argv, env=r.cenv(), timeout=timeout, cwd=str(w), stdin=stdin)
-        return res
+        return self.cmd(res, f"devcontainer {args[0]}")
 
     def done(self):
         r = self.r
@@ -945,7 +1087,7 @@ def j30(j):
     j.obs["P5"] = ex.returncode == 0 and "p5-ok" in lines
     if j.obs["P5"] and lines and lines[-1].isdigit():
         r.container_uid = int(lines[-1])
-    ctx = r.d("context", "inspect")
+    ctx = j.cmd(r.d("context", "inspect"), "P6 context inspect")
     host = ""
     try:
         host = json.loads(ctx.stdout)[0]["Endpoints"]["docker"]["Host"]
@@ -953,13 +1095,13 @@ def j30(j):
         pass
     want = os.environ.get("DOCKER_HOST")
     j.obs["P6"] = ctx.returncode == 0 and host.startswith("unix://") and (not want or host == want)
-    rm_running = r.d("rm", cid or "x")                     # P4: docker rm refuses a running container
+    rm_running = j.cmd(r.d("rm", cid or "x"), "P4 rm of a running container")     # P4: docker rm refuses a running container
     still = r.state(cid) == "running"
-    st = r.d("stop", "--time", "10", cid or "x")
+    st = j.cmd(r.d("stop", "--time", "10", cid or "x"), "P4 stop")
     exited = r.state(cid) == "exited"
-    rm = r.d("rm", cid or "x")
+    rm = j.cmd(r.d("rm", cid or "x"), "P4 rm of the stopped container")
     gone = r.state(cid) is None
-    rm_again = r.d("rm", cid or "x")
+    rm_again = j.cmd(r.d("rm", cid or "x"), "P4 rm of a removed container")
     j.obs["P4"] = bool(cid) and rm_running.returncode != 0 and still and st.returncode == 0 and exited and rm.returncode == 0 and gone and rm_again.returncode != 0
     b = j.devcontainer(["build", *base], w)
     bo = stdout_json(b) or {}
@@ -970,23 +1112,26 @@ def j30(j):
         i = r.inspect("image", n)
         if i:
             r.ledger["images"].add(i["Id"])
+    feeds = {"P1": [up], "P2": [up], "P3": [b], "P4": [rm_running, st, rm, rm_again], "P5": [ex], "P6": [ctx]}
     for k in ("P1", "P2", "P3", "P4", "P5", "P6"):
-        j.ok(j.obs[k], k)
+        j.ok(j.obs[k], k, *feeds[k])
     # P9: ps --filter volume= lists a container that mounts a volume; volume rm of a referenced volume is refused
     vol = f"{r.prefix}probe-vol"
     r.d("volume", "create", "--label", r.label, vol)
     r.ledger["volumes"].add(vol)
-    held = r.d("run", "-d", "--label", r.label, "--label", "aibox-v108-decoy=1", "-v", f"{vol}:/v", PINNED_IMAGE, "sleep", "300", timeout=300).stdout.strip()
+    held_run = j.cmd(r.d("run", "-d", "--label", r.label, "--label", "aibox-v108-decoy=1", "-v", f"{vol}:/v", PINNED_IMAGE, "sleep", "300", timeout=300), "P9 run of the holder")
+    held = held_run.stdout.strip()
     held = held if HEX64.match(held) else None
     if held:
         r.add_decoy("container", held)
     listed = held in r.ids("--filter", f"volume={vol}") if held else False
-    refused = r.d("volume", "rm", vol).returncode != 0
+    vrm = j.cmd(r.d("volume", "rm", vol), "P9 volume rm of a referenced volume")
+    refused = vrm.returncode != 0
     if held:
         r.release_decoy(held)
     freed = vol not in r.d("ps", "-a", "--filter", f"volume={vol}", "--format", "{{.Names}}").stdout and not r.ids("--filter", f"volume={vol}")
     j.obs["P9"] = bool(held) and listed and refused and freed and r.d("volume", "rm", vol).returncode == 0
-    j.ok(j.obs["P9"], "P9 referenced volume refused, unreferenced removed, ps lists the holder")
+    j.ok(j.obs["P9"], "P9 referenced volume refused, unreferenced removed, ps lists the holder", held_run, vrm)
     # P8: a direct devcontainer up of the compose definition, labels of the primary and of every member
     wc = j.work("probe-compose", "fixtures/definitions/compose")
     pin_compose_fixture(wc)
@@ -1002,13 +1147,20 @@ def j30(j):
         and len(ml) >= 2 and all(all(l.get(k) for k in needed) for l in ml) and {l.get("com.docker.compose.service") for l in ml} >= {"app", "db"} \
         and len({l.get("com.docker.compose.project") for l in ml}) == 1
     j.r.sweep(wc)
-    j.ok(j.obs["P8"], "P8 compose labels of the primary and every member")
+    j.ok(j.obs["P8"], "P8 compose labels of the primary and every member", cu)
+    if not j.obs["P8"]:                                   # what Compose created, to tell a failed build from a failed label
+        diag_write({"kind": "p8State", "journey": j.id, "containerId": co.get("containerId"), "outcome": co.get("outcome"),
+                    "primaryLabels": {k: v for k, v in pl.items() if k.startswith(("devcontainer.", "com.docker.compose."))},
+                    "members": [{"id": (m or {}).get("Id"), "labels": {k: v for k, v in (((m or {}).get("Config") or {}).get("Labels") or {}).items()
+                                                                         if k.startswith("com.docker.compose.")}} for m in members],
+                    "dockerComposeVersion": j.cmd(run([str(r.dir / "bin" / "docker"), "compose", "version", "--short"], env=r.cenv(), timeout=60), "P8 compose plugin version").stdout.strip(),
+                    "dockerBuildxVersion": j.cmd(run([str(r.dir / "bin" / "docker"), "buildx", "version"], env=r.cenv(), timeout=60), "P8 buildx version").stdout.strip()})
     r.remove_workspace_containers(w)
     r.remove_workspace_containers(wc)
     j.ok(not r.candidates(w) and not r.ids("--filter", f"label=com.docker.compose.project.working_dir={wc}/.devcontainer"), "this journey's containers are cleaned up")
     ver = run([r.a.devcontainer, "--version"], env=r.cenv(), timeout=60)
     j.ok(ver.stdout.strip() == CLI_VERSION, "CLI version 0.89.0")
-    j.ok(r.container_uid is not None, "container UID observed")
+    j.ok(r.container_uid is not None, "container UID observed", ex)
 
 
 # ---- J-LC-31
@@ -1755,6 +1907,11 @@ def verify_tools(r: Run):
         raise Refusal(f"`{a.devcontainer} --version` on aibox's child environment answers {cv!r}, not {CLI_VERSION} (LC-012)")
     if not a.compose or not os.path.isabs(a.compose) or not os.access(a.compose, os.X_OK):
         raise Refusal("--compose must be the absolute path of the pinned docker-compose executable")
+    if a.buildx:
+        if not os.path.isabs(a.buildx) or not os.access(a.buildx, os.X_OK):
+            raise Refusal("--buildx must be the absolute path of the pinned docker-buildx executable")
+        if sha256_file(a.buildx) != lock["docker-buildx"]["sha256"]:
+            raise Refusal("--buildx is not the pinned docker-buildx binary (host-tools.lock)")
     kv = tool_version([a.compose, "version", "--short"], cenv)
     if kv != lock["docker-compose"]["version"]:
         raise Refusal(f"Docker Compose {kv} is not the pinned {lock['docker-compose']['version']} (host-tools.lock)")
@@ -1766,14 +1923,29 @@ def verify_tools(r: Run):
 
 
 def install_compose_plugin(r: Run):
-    """The pinned CLI first runs `<runtime> compose version --short`; give that probe the pinned Compose, not a system one."""
+    """The pinned CLI first runs `<runtime> compose version --short` and only falls back to `--docker-compose-path` when that fails
+    (CLI 0.89.0, dist/spec-node/devContainersSpecCLI.js line 467, function lg): the pinned Compose must be the `docker compose` plugin.
+    Docker searches the user's `cli-plugins` directory before the system ones; the run's HOME is its own, so no system file changes.
+    Compose 5 builds through buildx (bake is the default builder since Compose 2.37.0), so the pinned buildx goes into the same directory."""
     d = r.home / ".docker" / "cli-plugins"
     d.mkdir(parents=True, exist_ok=True, mode=0o700)
     shutil.copy2(r.a.compose, d / "docker-compose")
     os.chmod(d / "docker-compose", 0o755)
-    v = tool_version([str(r.dir / "bin" / "docker"), "compose", "version", "--short"], r.cenv())
+    shim = str(r.dir / "bin" / "docker")
+    v = tool_version([shim, "compose", "version", "--short"], r.cenv())
     if v != read_tools_lock()["docker-compose"]["version"]:
         raise Refusal(f"`docker compose version --short` through the shim answers {v!r}, not the pinned Compose")
+    if r.a.buildx:
+        want = read_tools_lock()["docker-buildx"]["version"]
+        shutil.copy2(r.a.buildx, d / "docker-buildx")
+        os.chmod(d / "docker-buildx", 0o755)
+        out = run([shim, "buildx", "version"], env=r.cenv(), timeout=60).stdout.strip()
+        if not re.search(rf"\bv?{re.escape(want)}\b", out):
+            raise Refusal(f"`docker buildx version` through the shim answers {out[:80]!r}, not the pinned buildx {want}")
+    plugins = run([shim, "version", "--format", "{{.Client.Version}}"], env=r.cenv(), timeout=60)
+    bx = run([shim, "buildx", "version"], env=r.cenv(), timeout=60)
+    diag_write({"kind": "toolFacts", "dockerClient": plugins.stdout.strip(), "composeVersion": v, "buildxVersion": bx.stdout.strip(),
+                "buildxPinned": bool(r.a.buildx), "cliPluginsDir": str(d)})
 
 
 def prepare(r: Run):
@@ -1822,10 +1994,25 @@ def git_commit():
 
 def main_run(a) -> int:
     check_refusals(a)
-    for flag in ("aibox", "compose", "cli_archive"):
+    for flag in ("aibox", "compose", "buildx", "cli_archive"):
         if not getattr(a, flag):
             raise Refusal(f"--{flag.replace('_', '-')} is required for a run")
     r = Run(a)
+    global DIAG
+    evidence_path = Path(a.evidence or Path.cwd() / "host-evidence" / r.id) / "host-evidence.json"
+    DIAG = Diag(evidence_path.parent / "host-diagnostics.jsonl", r.canaries)
+    DIAG.write({"kind": "start", "runId": r.id, "specId": SPEC_ID, "argv": sys.argv[1:], "journeys": a.journey or sorted(RUNNERS)})
+    try:
+        return _main_run(a, r, evidence_path)
+    except BaseException as e:                       # a refusal or a crash before or between journeys: the file says why
+        import traceback
+        DIAG.write({"kind": "abort", "error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()[-4000:]})
+        raise
+    finally:
+        print(f"diagnostics: {DIAG.path} ({DIAG.count} records)", flush=True)
+
+
+def _main_run(a, r, evidence_path) -> int:
     engine_answers(r)
     policy_sha, tools = prepare(r)
     r.before = r.inventory()
@@ -1847,6 +2034,8 @@ def main_run(a) -> int:
             except KeyboardInterrupt:
                 raise
             except Exception as e:  # a journey crash is a failure, not a harness stop
+                import traceback
+                diag_write({"kind": "journeyCrashed", "journey": jid, "error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()[-4000:]})
                 j.ok(False, f"journey crashed: {type(e).__name__}: {str(e)[:160]}")
             r.check_decoys()
             if any(c["forbidden"] for c in read_log(r.log) if c["aibox"]):
@@ -1866,6 +2055,10 @@ def main_run(a) -> int:
         cleanup = r.cleanup()
         after = r.inventory()
     cleanup["inventoryRestored"] = inventory_restored(r.before, after)
+    if not cleanup["inventoryRestored"]:
+        diag_write(inventory_diagnostics(r, r.before, after))
+    if any(cleanup["leftovers"].values()):
+        diag_write({"kind": "leftovers", "counts": cleanup["leftovers"], "cleanupStepsFailed": list(r.cleanup_failures)})
     log = r.log_snapshot
     commit, dirty = git_commit()
     if target is None:
@@ -1880,14 +2073,16 @@ def main_run(a) -> int:
         results[idx] = j40_obj.done()
     ev = evidence(results)
     ok = all(x["passed"] for x in results if x) and not stop and not any(cleanup["leftovers"].values()) and cleanup["inventoryRestored"]
-    wrote, errs = write_evidence(Path(a.evidence or Path.cwd() / "host-evidence" / r.id) / "host-evidence.json", ev, r.canaries)
+    wrote, errs = write_evidence(evidence_path, ev, r.canaries)
+    diag_write({"kind": "end", "ok": bool(ok and wrote), "evidenceWritten": wrote, "evidenceErrors": errs, "stop": stop,
+                "journeys": [{"id": x["id"], "passed": x["passed"], "checks": x["checks"], "failures": x["failures"]} for x in results if x]})
     print(json.dumps({"ok": ok and wrote, "runId": r.id, "evidenceWritten": wrote, "evidenceErrors": errs[:5], "stop": stop}))
     return 0 if ok and wrote else 1
 
 
 # --------------------------------------------------------------------------- selftest with a fake runtime
 FAKE_DOCKER = r'''#!{py} -I
-import json, os, sys, fcntl, time
+import json, os, re, sys, fcntl, time
 S = {state!r}
 a = sys.argv[1:]
 LOG = os.path.join(os.path.dirname(S), "fake-calls.log")
@@ -1921,8 +2116,14 @@ with open(S + ".lock", "w") as lk:
             out = "".join(c["id"] + "\n" for c in rows)
         if st.get("swap"):
             st["swap"]["armed"] = True
-    elif a[:2] == ["volume", "ls"]: out = "".join(n + "\n" for n in st["volumes"])
-    elif a[:2] == ["network", "ls"]: out = "".join(n + "\n" for n in st["networks"])
+    elif a[:2] in (["volume", "ls"], ["network", "ls"]):
+        objs = st["volumes" if a[0] == "volume" else "networks"]
+        want = [x.split("=", 1) for x in flt(a, "--filter") if x.startswith("label=")]
+        fmt = (flt(a, "--format") or [""])[0]
+        for n, o in objs.items():
+            if all(len(w) == 2 and o.get("labels", {{}}).get(w[0]) == w[1] for w in want):
+                m = re.search(r'Label "([^"]+)"', fmt)
+                out += (o.get("labels", {{}}).get(m.group(1), "") if m else n) + "\n"
     elif a[:2] == ["image", "ls"]: out = ""
     elif a[:2] == ["volume", "inspect"] or a[:2] == ["network", "inspect"] or a[:2] == ["image", "inspect"]:
         kind, ident = a[0], a[-1]
@@ -2094,6 +2295,7 @@ def build_parser():
     p.add_argument("--devcontainer", help="path of the pinned Dev Container CLI launcher (it must exec an absolute Node path)")
     p.add_argument("--aibox", help="absolute path of the linux/amd64 aibox binary under test")
     p.add_argument("--compose", help="absolute path of the pinned docker-compose executable (executables.compose of the policy)")
+    p.add_argument("--buildx", help="absolute path of the pinned docker-buildx binary; installed as a CLI plugin of the run's own HOME")
     p.add_argument("--cli-archive", help="path of the vendored Dev Container CLI archive (its SHA-256 is checked and recorded)")
     p.add_argument("--docker", help="path of the docker executable")
     p.add_argument("--journey", action="append", choices=sorted(JOURNEYS))
