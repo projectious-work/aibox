@@ -2,11 +2,13 @@ package mcpserver
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"io"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -233,6 +235,63 @@ func TestProtocolErrorsAndKnowledgeIDsAreRedacted(t *testing.T) {
 		b, _ := json.Marshal(r)
 		if strings.Contains(string(b), canary) || strings.Contains(string(b), "sk-aaaaaaaaaaaaaaaaaaaaaaaa") {
 			t.Fatalf("a secret is echoed: %s", b)
+		}
+	}
+}
+
+func TestOutputSchemasAreTheFrozenContractFiles(t *testing.T) {
+	frozen := map[string][]byte{}
+	for name, path := range map[string]string{
+		"workspace": "../../spec/credential-transfer/v2/schemas/operation-result.schema.json",
+		"lifecycle": "../../spec/environment-lifecycle/v2/schemas/operation-result.schema.json",
+		"logs":      "../../spec/operator-interface/v1/schemas/operation-result.schema.json",
+	} {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		frozen[name] = b
+	}
+	if !bytes.Equal(workspaceResultSchema, frozen["workspace"]) || !bytes.Equal(lifecycleResultSchema, frozen["lifecycle"]) {
+		t.Fatal("an embedded result schema differs from the frozen contract file")
+	}
+	want := map[string][]byte{"inspect_workspace": frozen["workspace"], "read_logs": frozen["logs"]}
+	for _, name := range []string{"build_environment", "start_environment", "stop_environment", "remove_environment", "rebuild_environment", "inspect_environment", "inspect_operation"} {
+		want[name] = frozen["lifecycle"]
+	}
+	for _, ctx := range []string{ContextLocal, ContextOperator} {
+		s, err := build(Dependencies{Version: "v1.0.0-dev", Context: ctx, Operator: &Operator{}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for name, def := range s.tools {
+			if name == "get_guide" || name == "get_template" {
+				continue
+			}
+			if !bytes.Equal(def.output, want[name]) {
+				t.Errorf("%s (%s): outputSchema differs from the frozen file", name, ctx)
+			}
+		}
+	}
+}
+
+func TestEscapedBackslashesSurviveTheTransport(t *testing.T) {
+	bs := "\\"
+	for _, value := range []string{bs + "u003c", "a" + bs + bs + "<b", "<" + bs + "u003c>&" + bs + bs + "u0026", bs + bs + "u003c"} {
+		var out bytes.Buffer
+		tr := &Transport{In: strings.NewReader(""), Out: &out}
+		c, _ := tr.Connect(context.Background())
+		raw, _ := json.Marshal(map[string]string{"text": value})
+		if err := c.Write(context.Background(), &jsonrpc.Response{ID: mustID(1), Result: raw}); err != nil {
+			t.Fatal(err)
+		}
+		var msg struct {
+			Result struct {
+				Text string `json:"text"`
+			} `json:"result"`
+		}
+		if err := json.Unmarshal(out.Bytes(), &msg); err != nil || msg.Result.Text != value {
+			t.Fatalf("%q round-tripped to %q (%v): %s", value, msg.Result.Text, err, out.String())
 		}
 	}
 }

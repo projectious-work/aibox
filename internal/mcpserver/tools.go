@@ -135,13 +135,13 @@ func (s *Server) toolsFor(contextName string) ([]*toolDef, error) {
 	case ContextLocal:
 		defs = append(defs,
 			&toolDef{name: "inspect_workspace", schema: inspectWorkspaceSchema, ann: &mcp.ToolAnnotations{ReadOnlyHint: true, DestructiveHint: boolPtr(false), OpenWorldHint: boolPtr(false)},
-				class: "read", run: s.inspectWorkspace, proto: func() any { return &InspectWorkspaceInput{} }},
+				output: workspaceResultSchema, class: "read", run: s.inspectWorkspace, proto: func() any { return &InspectWorkspaceInput{} }},
 			&toolDef{name: "read_logs", ann: ann(true, false, true), output: s.store.SchemaText("read-logs-result"), class: "read", run: s.readLogsLocal, proto: func() any { return &logsInput{} },
 				schema: closedSchema([]string{"requestId", "projectRoot", "source", "tailLines"}, []string{"configPath", "expectedInputDigest", "since"}, logProps("aibox", false), "")})
 	case ContextOperator:
 		for _, t := range operatorTools {
 			t := t
-			def := &toolDef{name: t.name, schema: t.inputSchema(), ann: t.tool().Annotations, class: "mutating", proto: func() any { return &OperatorInput{} },
+			def := &toolDef{name: t.name, schema: t.inputSchema(), ann: t.tool().Annotations, class: "mutating", output: lifecycleResultSchema, proto: func() any { return &OperatorInput{} },
 				run: func(ctx context.Context, c *call) callResult { return s.operatorCall(ctx, c, t) }}
 			if t.readOnly {
 				def.class = "read"
