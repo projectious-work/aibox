@@ -262,3 +262,25 @@ func TestAdmissionTimeoutCarriesTargetAndDigest(t *testing.T) {
 		t.Fatalf("%+v", got)
 	}
 }
+
+// TestCancelOfAStringIDDoesNotCancelTheNumericCall: "2" and 2 are different
+// JSON-RPC request IDs.
+func TestCancelOfAStringIDDoesNotCancelTheNumericCall(t *testing.T) {
+	started := make(chan struct{}, 1)
+	s, events, in, out := blockingServer(t, started)
+	go func() { _, _ = io.Copy(io.Discard, out) }()
+	done := make(chan error, 1)
+	go func() { done <- s.serve(context.Background()) }()
+	send := func(line string) { _, _ = io.WriteString(in, line+"\n") }
+	send(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}`)
+	send(`{"jsonrpc":"2.0","method":"notifications/initialized"}`)
+	send(`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_guide","arguments":{"topic":"start"}}}`)
+	<-started
+	send(`{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":"2"}}`)
+	time.Sleep(200 * time.Millisecond)
+	if n := strings.Count(strings.Join(events.names(), ","), "request.cancel_received"); n != 0 {
+		t.Fatalf("a cancel of \"2\" was matched to call 2 (%d events)", n)
+	}
+	_ = in.Close()
+	<-done
+}
