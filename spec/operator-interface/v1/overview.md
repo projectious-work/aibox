@@ -1,6 +1,6 @@
 # Operator interface: overview (version 1, draft)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-09, "Expand guarded MCP and thin CLI". Every owner decision of `OWNER-QUESTIONS.md` is written into the contract as answered; Q1 is corrected to (D) by integration-owner decision B1 (option (A) is infeasible with the pinned SDK) and Q14 moves the local `inspect_operation` to V1-11. This is round 2, after the sage review of round 1.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-09, "Expand guarded MCP and thin CLI". Every owner decision (questions Q1 to Q14, table below) is written into the contract as answered; Q1 is corrected to (D) by integration-owner decision B1 (option (A) is infeasible with the pinned SDK) and Q14 moves the local `inspect_operation` to V1-11. This is round 2, after the sage review of round 1.
 
 ## Goal
 
@@ -17,6 +17,25 @@ Finish the pairing of the Go CLI and the MCP server: one catalog of operations, 
 | Protocol | SDK default | two claimed versions (2025-06-18, 2025-11-25), the stateless 2026-07-28 refused with -32022, tested offline with an SDK client and raw transcripts, and on a host with Codex and Claude |
 | CLI | commands grew per phase | one recorded style (ADR 0005), a grammar fixture, a thin-adapter rule checked by import graph |
 | Docs | lifecycle pages | six interface pages, four guide pages, generated resource indexes, response examples taken from fixtures |
+
+## Owner decisions
+
+| Q | Question | Answer |
+|---|---|---|
+| Q1 | MCP protocol versions claimed | (D) 2025-06-18 and 2025-11-25 only (corrected from (A): infeasible with go-sdk v1.8.0) |
+| Q2 | Default context of `mcp serve` | (A) `knowledge` |
+| Q3 | `get_guide` and `get_template` | (A) always registered |
+| Q4 | Operator registry | (A) fixed, the policy refuses at call time |
+| Q5 | Shipped content | (A) guides `start`, `operations`, `authority`, `lifecycle`; templates `minimal`, `curated` |
+| Q6 | Shell completion | (A) not provided, a recorded deviation |
+| Q7 | `--dry-run` | (A) not offered, a recorded deviation |
+| Q8 | Source `aibox` in the operator context | (A) refused with `invalid_input` |
+| Q9 | Host-hook snapshot | (A) not delivered; moved to V1-21 |
+| Q10 | Schema resources, search, `llms.txt` | (B) schema resources `aibox://schemas/v1/{name}`; no search tool, no `llms.txt` |
+| Q11 | CLI style | (A) Git-style verbs as shipped |
+| Q12 | Resources in every context | (A) every context |
+| Q13 | Real clients on the host phase | (A) Codex and Claude, started by a human |
+| Q14 | Local `inspect_operation` | (A) moved to V1-11 with its own record store |
 
 ## Decisions
 

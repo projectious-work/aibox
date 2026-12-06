@@ -251,7 +251,7 @@
     {
       "operation": "shell completion",
       "owner": "not scheduled",
-      "note": "OWNER-QUESTIONS Q6"
+      "note": "owner question Q6"
     },
     {
       "operation": "local inspect_operation (a local record store)",

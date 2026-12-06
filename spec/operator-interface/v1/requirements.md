@@ -8,7 +8,7 @@ Normative. Requirements use *EARS* patterns. "aibox" means the v1 Go executable 
 - Chapters 3, 10, 16 and 18 of the v1 product description, the company standards and the frozen specifications are provenance. Column **Source** names what a requirement restates or tightens; it adds nothing.
 - Column **Verified by** names journeys of `journeys.md`. Every requirement is verified by at least one journey; offline journeys run in the gate image, host journeys on a disposable host.
 - **Frozen contracts built on, not contradicted:** `operation-core@v1`, `settings-and-logging@v1`, `environment-lifecycle@v2` (with `credential-transfer@v2` and `harness-state@v2` through it), `native-starters@v1`. `interfaces.json` `baseline.relation` says which statements of them this version supersedes.
-- The owner decisions of this version are in `OWNER-QUESTIONS.md` (outside this directory) and are applied here as answered (Q1 corrected to (D), Q10 (B), Q14); `overview.md` lists them and `SPEC.toml` records the decisions.
+- The owner decisions of this version are the owner questions Q1 to Q14 listed in `overview.md` and are applied here as answered (Q1 corrected to (D), Q10 (B), Q14); `overview.md` lists them and `SPEC.toml` records the decisions.
 - Owner-visible scope: `check_environment`, `check_workspace` (V1-16), `refresh_workspace` and the local `inspect_operation` (V1-11), `migrate_*` (V1-20), guide and template content beyond `store.shipped` (V1-16), the host-hook snapshot and in-container denial (V1-21) are not part of this version (OI-321).
 
 ## Scope, contexts and registry

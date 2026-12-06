@@ -1,4 +1,4 @@
-# Draft for roadmap phase V1-09; not frozen. Owner questions: OWNER-QUESTIONS.md in the spec branch root.
+# Draft for roadmap phase V1-09; not frozen. Owner questions Q1 to Q14: see overview.md.
 # Round 2 (after the sage review of round 1) applies the owner answers of 2026-12-06 and the integration-owner decisions B1 to B12.
 slug = "operator-interface"
 version = 1
@@ -6,10 +6,10 @@ status = "draft"
 roadmap = ["V1-09"]
 issues = []
 decisions = [
-  "OWNER-QUESTIONS Q1 (D): claim MCP 2025-06-18 and 2025-11-25 only (corrected from (A) by decision B1: infeasible with go-sdk v1.8.0)",
-  "OWNER-QUESTIONS Q2 (A): mcp serve defaults to the knowledge context",
-  "OWNER-QUESTIONS Q9 (A): the host-hook snapshot and the expansion of operator policy move from V1-09 to V1-21",
-  "OWNER-QUESTIONS Q10 (B): schema resources aibox://schemas/v1/{name}",
-  "OWNER-QUESTIONS Q14: the local inspect_operation and its own record store move from V1-09 to V1-11",
-  "OWNER-QUESTIONS Q3 to Q8, Q11 to Q13 (A): as recommended",
+  "owner question Q1 (D): claim MCP 2025-06-18 and 2025-11-25 only (corrected from (A) by decision B1: infeasible with go-sdk v1.8.0)",
+  "owner question Q2 (A): mcp serve defaults to the knowledge context",
+  "owner question Q9 (A): the host-hook snapshot and the expansion of operator policy move from V1-09 to V1-21",
+  "owner question Q10 (B): schema resources aibox://schemas/v1/{name}",
+  "owner question Q14: the local inspect_operation and its own record store move from V1-09 to V1-11",
+  "owner question Q3 to Q8, Q11 to Q13 (A): as recommended",
 ]
