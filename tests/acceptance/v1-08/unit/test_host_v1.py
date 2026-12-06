@@ -312,6 +312,198 @@ class ToolTests(HostCase):
             self.h.verify_tools(r)
 
 
+class DiagnosticsTests(HostCase):
+    """The first real-engine run recorded no stderr or exit code for a failed check. host-diagnostics.jsonl is outside the closed
+    evidence schema, is written always, and redacts canaries."""
+
+    def diag(self, canaries=("CANARY-aaaa",)):
+        d = self.h.Diag(self.tmp / "out" / "host-diagnostics.jsonl", list(canaries))
+        self.h.DIAG = d
+        self.addCleanup(setattr, self.h, "DIAG", None)
+        return d
+
+    def records(self, d):
+        return [json.loads(l) for l in d.path.read_text().splitlines()]
+
+    def test_command_record_has_argv_exit_duration_and_the_last_8_kib_of_each_stream(self):
+        d = self.diag()
+        res = self.h.run([sys.executable, "-c", "import sys; sys.stdout.write('A' * 20000 + 'END-OUT'); sys.stderr.write('B' * 9000 + 'END-ERR'); sys.exit(3)"],
+                         env={"PATH": "/usr/bin:/bin"}, timeout=30, cwd=str(self.tmp))
+        rec = d.command(res, kind="command", journey="J-LC-30", feeds="P5")
+        self.assertEqual(rec["exitCode"], 3)
+        self.assertGreater(rec["durationSeconds"], 0)
+        self.assertIn("-c", rec["argv"])
+        self.assertEqual(rec["cwd"], str(self.tmp))
+        for key, end in (("stdout", "END-OUT"), ("stderr", "END-ERR")):
+            self.assertEqual(len(rec[key]["text"].encode()), 8192)
+            self.assertTrue(rec[key]["text"].endswith(end))
+            self.assertTrue(rec[key]["truncated"])
+
+    def test_a_canary_is_replaced_never_written_even_across_the_tail_boundary(self):
+        d = self.diag()
+        out = "x" * 9000 + "CANARY-aaaa" + "tail"
+        res = subprocess.CompletedProcess(["tool", "CANARY-aaaa"], 1, out, "err CANARY-aaaa")
+        res.duration, res.cwd = 0.1, None
+        d.write(d.command(res, kind="command", journey="J-LC-30", feeds="x"))
+        text = d.path.read_text()
+        self.assertNotIn("CANARY-aaaa", text)
+        self.assertIn(self.h.REDACTED, text)
+
+    def test_a_failed_check_writes_the_commands_that_fed_it_or_the_recent_ones(self):
+        d = self.diag()
+        a = self.args()
+        r = self.h.Run(a)
+        j = self.h.J(r, "J-LC-30")
+        res = self.h.run([sys.executable, "-c", "import sys; sys.stderr.write('boom'); sys.exit(7)"], env={"PATH": "/usr/bin:/bin"}, timeout=30)
+        with contextlib.redirect_stderr(io.StringIO()):
+            j.ok(False, "P5", res)
+            j.ok(True, "fine")
+            j.ok(False, "no commands given")
+        recs = [x for x in self.records(d) if x["kind"] == "checkFailed"]
+        self.assertEqual([x["check"] for x in recs], ["P5", "no commands given"])
+        self.assertEqual(recs[0]["commands"][0]["exitCode"], 7)
+        self.assertEqual(recs[0]["commands"][0]["stderr"]["text"], "boom")
+        self.assertFalse(recs[0]["commandsAreRecent"])
+        self.assertTrue(recs[1]["commandsAreRecent"])
+        self.assertEqual(recs[1]["commands"][-1]["exitCode"], 7)
+
+    def test_without_a_diagnostics_file_a_failed_check_still_works(self):
+        self.h.DIAG = None
+        j = self.h.J(self.h.Run(self.args()), "J-LC-30")
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertFalse(j.ok(False, "x"))
+
+    def test_premise_commands_are_recorded_whether_they_pass_or_fail(self):
+        d = self.diag()
+        j = self.h.J(self.h.Run(self.args()), "J-LC-30")
+        res = self.h.run([sys.executable, "-c", "print('ok')"], env={"PATH": "/usr/bin:/bin"}, timeout=30)
+        self.assertIs(j.cmd(res, "P6 context inspect"), res)
+        rec = [x for x in self.records(d) if x["kind"] == "command"][0]
+        self.assertEqual((rec["journey"], rec["feeds"], rec["exitCode"]), ("J-LC-30", "P6 context inspect", 0))
+
+    def test_the_file_is_written_when_the_run_aborts_and_the_pointer_is_printed(self):
+        h = self.h
+        a = self.args("--aibox", "/bin/true", "--compose", "/bin/true", "--buildx", "/bin/true", "--cli-archive", "/dev/null", "--evidence", str(self.tmp / "ev"))
+        h.check_refusals = lambda a_: None
+        def refuse(r_):
+            raise h.Refusal("the engine ID is empty")
+        h.engine_answers = refuse
+        self.addCleanup(setattr, h, "DIAG", None)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), self.assertRaises(h.Refusal):
+            h.main_run(a)
+        path = self.tmp / "ev" / "host-diagnostics.jsonl"
+        kinds = [json.loads(l)["kind"] for l in path.read_text().splitlines()]
+        self.assertEqual(kinds, ["start", "abort"])
+        self.assertIn(f"diagnostics: {path}", buf.getvalue())
+
+    def test_inventory_not_restored_lists_type_id_labels_and_the_failed_step(self):
+        d = self.diag()
+        r = self.h.Run(self.args())
+        r.ledger["volumes"].add("leaky")
+        r.inspect = lambda kind, ident: {"volume": {"Name": ident, "Labels": {"com.docker.compose.project": "p"}},
+                                         "container": {"Id": ident, "Name": "/c", "Config": {"Labels": {"aibox-v108-run": r.id}}, "State": {"Status": "exited"}}}.get(kind, {})
+        res = subprocess.CompletedProcess(["docker", "volume", "rm", "leaky"], 1, "", "volume is in use")
+        res.duration, res.cwd = 0.2, None
+        r.step_failed("volume rm", "volume", "leaky", res)
+        before = {"containers": ["a" * 64], "volumes": [], "networks": [], "images": []}
+        after = {"containers": ["a" * 64, "b" * 64], "volumes": ["leaky"], "networks": [], "images": []}
+        rec = self.h.inventory_diagnostics(r, before, after)
+        self.assertEqual({(x["resourceType"], x["id"]) for x in rec["added"]}, {("container", "b" * 64), ("volume", "leaky")})
+        self.assertEqual([x for x in rec["added"] if x["id"] == "leaky"][0]["labels"], {"com.docker.compose.project": "p"})
+        self.assertEqual(rec["cleanupStepsFailed"], [{"step": "volume rm", "resourceType": "volume", "id": "leaky"}])
+        failed = [x for x in self.records(d) if x["kind"] == "cleanupStepFailed"][0]
+        self.assertEqual(failed["commands"][0]["stderr"]["text"], "volume is in use")
+
+    def test_a_cleanup_step_that_leaves_the_container_records_the_stop_and_rm_results(self):
+        d = self.diag()
+        docker = script(self.tmp / "docker", '''#!/bin/sh
+case "$1" in
+  inspect) echo '[{"Id":"cccc","State":{"Status":"running"},"Config":{"Labels":{}}}]';;
+  stop) exit 0;;
+  rm) echo "cannot remove: busy" >&2; exit 1;;
+esac
+''')
+        r = self.h.Run(self.args("--docker", docker))
+        self.assertFalse(r.stop_and_remove("cccc"))
+        rec = [x for x in self.records(d) if x["kind"] == "cleanupStepFailed"][0]
+        self.assertEqual((rec["resourceType"], rec["id"]), ("container", "cccc"))
+        self.assertEqual([c["argv"][1] for c in rec["commands"]], ["stop", "rm"])
+        self.assertIn("busy", rec["commands"][1]["stderr"]["text"])
+
+    def test_compose_networks_and_volumes_of_a_project_without_containers_are_found_by_label(self):
+        r = self.h.Run(self.args())
+        proj = f"{r.prefix}probe-compose_devcontainer"
+        def d(*args, **kw):
+            out = {("network", "ls"): f"{proj}\nforeign\n\n", ("volume", "ls"): f"{proj}\n"}.get(tuple(args[:2]), "")
+            if "--filter" in args:
+                out = {"network": f"{proj}_default\n", "volume": f"{proj}_data\n"}[args[0]]
+            return subprocess.CompletedProcess(args, 0, out, "")
+        r.d = d
+        r.gather_compose()
+        self.assertEqual(r.compose_projects, {proj})
+        self.assertEqual((r.ledger["networks"], r.ledger["volumes"]), ({f"{proj}_default"}, {f"{proj}_data"}))
+
+
+class P5P8Tests(HostCase):
+    """The causes found in the first real-engine run (P5, P8) and the pinned buildx."""
+
+    def test_p5_the_cli_options_come_before_the_command_of_exec(self):
+        argv = self.h.devcontainer_argv("/cli", ["exec", "--workspace-folder", "/w", "--config", "/c", "--container-id", "ID", "bash"], "/shim")
+        self.assertEqual(argv[:4], ["/cli", "exec", "--docker-path", "/shim"])
+        self.assertEqual(argv[-2:], ["ID", "bash"], "nothing follows the command, or the CLI hands it to bash")
+        up = self.h.devcontainer_argv("/cli", ["up", "--workspace-folder", "/w"], "/shim", "/compose")
+        self.assertEqual(up, ["/cli", "up", "--docker-path", "/shim", "--docker-compose-path", "/compose", "--workspace-folder", "/w"])
+
+    def test_p5_the_vendored_cli_stops_option_parsing_at_the_command_of_exec(self):
+        import tarfile
+        with tarfile.open(REPO / "tools/vendor/devcontainer-cli-0.89.0.tgz") as t:
+            js = t.extractfile("package/dist/spec-node/devContainersSpecCLI.js").read().decode()
+        self.assertIn('t[0]==="exec"&&t[1]!=="--help"', js)
+        self.assertIn('"halt-at-non-option":i', js)
+        self.assertIn('i?["exec","*"]:["exec <cmd> [args..]"]', js)
+
+    def test_p8_the_cli_prefers_the_docker_compose_plugin_over_docker_compose_path(self):
+        import tarfile
+        with tarfile.open(REPO / "tools/vendor/devcontainer-cli-0.89.0.tgz") as t:
+            js = t.extractfile("package/dist/spec-node/devContainersSpecCLI.js").read().decode()
+        self.assertIn('n=(await So({...e,cmd:A},"compose","version","--short")).stdout}catch{n=(await So({...e,cmd:t},"version","--short")).stdout', js)
+
+    def test_buildx_is_pinned_in_the_lock_and_passed_by_the_run_script(self):
+        lock = self.h.read_tools_lock()
+        self.assertEqual(lock["docker-buildx"]["version"], "0.39.1")
+        self.assertEqual(lock["docker-buildx"]["sha256"], "903090816da68f8bc1a2ff5346dd163a5adacfce4548d003c75df42cd47a9bf4")
+        self.assertIn("buildx-v0.39.1.linux-amd64", lock["docker-buildx"]["url"])
+        sh = (SUITE / "run-host.sh").read_text()
+        self.assertIn('--buildx "$buildx"', sh)
+        self.assertIn("fetch_pinned docker-buildx", sh)
+
+    def test_prepare_installs_the_pinned_buildx_as_a_plugin_of_the_run_home(self):
+        node = script(self.tmp / "node", "#!/bin/sh\necho v20.19.5\n")
+        launcher = script(self.tmp / "launcher", f'#!/bin/sh\n[ "$1" = --version ] && echo 0.89.0\nexec "{node}" "$@"\n')
+        compose = script(self.tmp / "docker-compose", "#!/bin/sh\necho v5.8.1\n")
+        buildx = script(self.tmp / "buildx", "#!/bin/sh\necho github.com/docker/buildx v0.39.1 abc\n")
+        docker = script(self.tmp / "docker", '#!/bin/sh\ncase "$1" in info) echo ENGINE-1;; compose) echo 5.8.1;; buildx) "$HOME/.docker/cli-plugins/docker-buildx";; esac\n')
+        aibox = self.tmp / "aibox"
+        aibox.write_bytes(b"\x7fELF\x02\x01\x01" + b"\0" * 9 + b"\x02\x00\x3e\x00" + b"\0" * 20)
+        aibox.chmod(0o755)
+        a = self.h.build_parser().parse_args(["--confirm-disposable", "--devcontainer", launcher, "--aibox", str(aibox), "--compose", compose, "--buildx", buildx,
+                                              "--cli-archive", str(REPO / "tools/vendor/devcontainer-cli-0.89.0.tgz"), "--docker", docker, "--work-dir", str(self.tmp / "w")])
+        r = self.h.Run(a)
+        real = self.h.sha256_file
+        self.h.sha256_file = lambda p: self.h.read_tools_lock()["docker-buildx"]["sha256"] if str(p) == buildx else real(p)
+        self.addCleanup(setattr, self.h, "sha256_file", real)
+        self.h.prepare(r)
+        self.assertTrue((r.home / ".docker" / "cli-plugins" / "docker-buildx").exists())
+        script(self.tmp / "buildx", "#!/bin/sh\necho github.com/docker/buildx v0.13.1 abc\n")
+        with self.assertRaises(self.h.Refusal):
+            self.h.install_compose_plugin(r)
+        a.buildx = str(self.tmp / "other")
+        (self.tmp / "other").write_text("x")
+        with self.assertRaises(self.h.Refusal):
+            self.h.verify_tools(r)
+
+
 class ComposeJourneyTests(HostCase):
     """HB2-1: the orphan decoy is released before the step-6 up; an ambiguous_environment there fails loudly."""
 
