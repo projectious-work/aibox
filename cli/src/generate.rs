@@ -873,12 +873,22 @@ mod tests {
         config
     }
 
+    /// Run `f` with the process working directory set to a fresh temp dir.
+    /// The original directory is restored even when `f` panics, so a failing
+    /// test cannot leave later tests writing into the wrong directory.
+    /// Callers must be `#[serial]`: the working directory is process-wide.
     fn in_temp_dir<F: FnOnce()>(f: F) {
+        struct RestoreCwd(std::path::PathBuf);
+        impl Drop for RestoreCwd {
+            fn drop(&mut self) {
+                let _ = std::env::set_current_dir(&self.0);
+            }
+        }
+
         let dir = tempfile::tempdir().unwrap();
-        let original = std::env::current_dir().unwrap();
+        let _restore = RestoreCwd(std::env::current_dir().unwrap());
         std::env::set_current_dir(dir.path()).unwrap();
         f();
-        std::env::set_current_dir(original).unwrap();
     }
 
     #[test]
@@ -1481,6 +1491,7 @@ mod tests {
     }
 
     #[test]
+    #[serial]
     fn compose_labels_container_with_local_env_hash_without_values() {
         in_temp_dir(|| {
             let devcontainer = std::path::Path::new(".devcontainer");

@@ -62,7 +62,8 @@ my-app/
 ```
 
 For projects that only want the generated devcontainer and AI harness setup,
-use harness-only mode:
+use harness-only mode. Interactive `aibox init` asks for the project context
+(processkit is the default); non-interactively, pass the flag:
 
 ```bash
 aibox init my-app --context-mode harness-only --harness claude

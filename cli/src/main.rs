@@ -39,6 +39,7 @@ mod migration;
 mod model_migration;
 mod output;
 mod preauth;
+mod processkit_deregistration;
 mod processkit_vocab;
 mod provider_backend;
 mod prune;

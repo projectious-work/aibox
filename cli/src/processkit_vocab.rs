@@ -329,6 +329,29 @@ pub const PROCESSKIT_MCP_MANIFEST: &str = "context/.processkit-mcp-manifest.json
 pub const PROCESSKIT_MCP_MANIFEST_BASENAME: &str = ".processkit-mcp-manifest.json";
 
 // ---------------------------------------------------------------------------
+// Harness registration ownership vocabulary
+// ---------------------------------------------------------------------------
+
+/// Live install prefix of processkit-category skills. Every hook command
+/// aibox registers for processkit runs a script below this prefix, so for
+/// harness formats without a per-entry marker (Codex, Cursor) a command
+/// containing it identifies an aibox-registered processkit hook.
+pub const PROCESSKIT_LIVE_SKILLS_PREFIX: &str = "context/skills/processkit/";
+
+/// Per-entry ownership marker on Claude hook entries registered for
+/// processkit.
+pub const PROCESSKIT_HOOK_MANAGED_MARKER: &str = "_processkit_managed";
+
+/// Prefix of the top-level sidecar keys aibox writes to track the
+/// processkit-managed values it merged into a harness file
+/// (`_processkit_managed_keys`, `_processkit_managed_allowed_tools`).
+pub const PROCESSKIT_SIDECAR_KEY_PREFIX: &str = "_processkit";
+
+/// Prefix of every harness permission that targets a processkit MCP server
+/// (`mcp__processkit-<server>__*`).
+pub const PROCESSKIT_MCP_PERMISSION_PREFIX: &str = "mcp__processkit";
+
+// ---------------------------------------------------------------------------
 // Templates mirror path helpers
 // ---------------------------------------------------------------------------
 

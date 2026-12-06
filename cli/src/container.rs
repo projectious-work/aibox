@@ -3004,7 +3004,22 @@ pub fn cmd_init(config_path: &Option<String>, params: InitParams) -> Result<()> 
         params.addons,
         interactive,
     )?;
-    let context_mode = params.context_mode.unwrap_or_default();
+    // Interactive init offers the context mode; without this prompt a new
+    // project could only skip processkit through `--context-mode`, and
+    // processkit content, hooks and MCP servers were installed regardless.
+    let context_mode = select_init_context_mode(params.context_mode, interactive, || {
+        let labels = [
+            "processkit — install processkit skills, MCP servers and hooks (default)",
+            "harness-only — AI harnesses without processkit content",
+        ];
+        let modes = [ContextMode::Processkit, ContextMode::HarnessOnly];
+        let idx = dialoguer::Select::new()
+            .with_prompt("Project context")
+            .items(labels)
+            .default(0)
+            .interact()?;
+        Ok(modes[idx])
+    })?;
 
     let container_user = params.user.unwrap_or_else(|| "aibox".to_string());
     let tmux_status_mode = match params.tmux_status {
@@ -3347,8 +3362,14 @@ pub fn cmd_init(config_path: &Option<String>, params: InitParams) -> Result<()> 
                 ));
             }
         }
-    } else if let Err(e) = crate::mcp_registration::regenerate_mcp_configs(&config, &project_root) {
-        output::warn(&format!("MCP registration failed: {}", e));
+    } else {
+        deregister_processkit_from_harnesses(&config, &project_root);
+        if let Err(e) = crate::mcp_registration::regenerate_mcp_configs(&config, &project_root) {
+            output::warn(&format!("MCP registration failed: {}", e));
+        }
+        if let Err(e) = crate::hook_registration::regenerate_hook_configs(&config, &project_root) {
+            output::warn(&format!("Hook registration failed: {}", e));
+        }
     }
 
     crate::latex::sync_agent_guidance(&config, &project_root)?;
@@ -3542,6 +3563,92 @@ fn ensure_seccomp_consent(config: &mut AiboxConfig, config_path: &Option<String>
             ));
             Ok(())
         }
+    }
+}
+
+/// Context mode for `aibox init`: `--context-mode` wins; otherwise an
+/// interactive init asks (`prompt`), and a non-interactive one takes the
+/// default (processkit).
+fn select_init_context_mode(
+    explicit: Option<ContextMode>,
+    interactive: bool,
+    prompt: impl FnOnce() -> Result<ContextMode>,
+) -> Result<ContextMode> {
+    match explicit {
+        Some(mode) => Ok(mode),
+        None if interactive => prompt(),
+        None => Ok(ContextMode::default()),
+    }
+}
+
+/// Harness-only mode: remove the processkit hooks, MCP servers, permissions
+/// and sidecar keys an earlier processkit-mode run registered in harness
+/// files. Warn-and-continue, like the registration steps it precedes.
+fn deregister_processkit_from_harnesses(config: &AiboxConfig, project_root: &Path) {
+    let report = crate::processkit_deregistration::deregister_processkit(config, project_root);
+    if report.is_empty()
+        && report.kept_modified.is_empty()
+        && report.kept_unverifiable.is_empty()
+        && report.skipped.is_empty()
+    {
+        return;
+    }
+    let rel = |path: &Path| {
+        path.strip_prefix(project_root)
+            .unwrap_or(path)
+            .display()
+            .to_string()
+    };
+    if !report.changed.is_empty() {
+        output::ok(&format!(
+            "Removed processkit registrations from {} harness file(s) (context mode is harness-only)",
+            report.changed.len()
+        ));
+        for path in &report.changed {
+            output::info(&format!("  cleaned {}", rel(path)));
+        }
+        for path in &report.backups {
+            output::info(&format!("  backup  {}", rel(path)));
+        }
+    }
+    if let Some(dir) = &report.backup_dir {
+        output::ok(&format!(
+            "Moved {} aibox-generated processkit file(s) to {}",
+            report.moved.len(),
+            rel(dir)
+        ));
+        const LISTED: usize = 10;
+        for path in report.moved.iter().take(LISTED) {
+            output::info(&format!("  moved   {}", rel(path)));
+        }
+        if report.moved.len() > LISTED {
+            output::info(&format!("  … and {} more", report.moved.len() - LISTED));
+        }
+    }
+    for path in &report.kept_modified {
+        output::warn(&format!(
+            "Kept {}: processkit file changed since aibox generated it; delete it if it is no longer needed",
+            rel(path)
+        ));
+    }
+    for path in &report.kept_unverifiable {
+        output::warn(&format!(
+            "Kept {}: looks like a processkit file, but no processkit source is left to prove aibox generated it; delete it if it is no longer needed",
+            rel(path)
+        ));
+    }
+    if !report.skipped.is_empty() {
+        let details = report
+            .skipped
+            .iter()
+            .map(|(path, reason)| format!("{} ({reason})", rel(path)))
+            .collect::<Vec<_>>()
+            .join("; ");
+        output::warn(&format!(
+            "processkit cleanup is incomplete for {} file(s), which were left unchanged: {details}. \
+             Fix or remove the processkit entries in them by hand, then run `aibox apply` again.",
+            report.skipped.len()
+        ));
     }
 }
 
@@ -3932,6 +4039,12 @@ pub fn cmd_sync(
             None
         };
 
+        // ── Harness-only: remove processkit registrations left by an
+        //    earlier processkit-mode run, before regenerating. ────────────
+        if !config.processkit_enabled() {
+            deregister_processkit_from_harnesses(&config, &cwd);
+        }
+
         // ── Regenerate (already unconditional) ───────────────────────────
         if let Err(e) = crate::mcp_registration::regenerate_mcp_configs(&config, &cwd) {
             output::warn(&format!("MCP registration failed: {}", e));
@@ -3963,10 +4076,12 @@ pub fn cmd_sync(
             }
         }
 
+        // Hook registration is mode-aware: attention hooks always,
+        // processkit hooks only when processkit is selected.
+        if let Err(e) = crate::hook_registration::regenerate_hook_configs(&config, &cwd) {
+            output::warn(&format!("Hook registration failed: {}", e));
+        }
         if config.processkit_enabled() {
-            if let Err(e) = crate::hook_registration::regenerate_hook_configs(&config, &cwd) {
-                output::warn(&format!("Hook registration failed: {}", e));
-            }
             if let Err(e) = crate::preauth::merge_processkit_preauth_for_config(&cwd, &config) {
                 output::warn(&format!("Preauth merge failed: {}", e));
             }
@@ -4496,6 +4611,30 @@ mod tests {
             ai < ai_mcp && ai_mcp < processkit,
             "[ai.mcp] should stay with the ai section"
         );
+    }
+
+    #[test]
+    fn init_context_mode_explicit_flag_wins_and_skips_prompt() {
+        let mode = select_init_context_mode(Some(ContextMode::HarnessOnly), true, || {
+            panic!("an explicit --context-mode must not prompt")
+        })
+        .unwrap();
+        assert_eq!(mode, ContextMode::HarnessOnly);
+    }
+
+    #[test]
+    fn init_context_mode_interactive_uses_the_prompt_answer() {
+        let mode = select_init_context_mode(None, true, || Ok(ContextMode::HarnessOnly)).unwrap();
+        assert_eq!(mode, ContextMode::HarnessOnly);
+    }
+
+    #[test]
+    fn init_context_mode_non_interactive_defaults_to_processkit() {
+        let mode = select_init_context_mode(None, false, || {
+            panic!("a non-interactive init must not prompt")
+        })
+        .unwrap();
+        assert_eq!(mode, ContextMode::Processkit);
     }
 
     #[test]

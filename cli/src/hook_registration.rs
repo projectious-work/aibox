@@ -82,7 +82,7 @@ fn gitroot_cmd(rel: &str) -> String {
 /// Marker key injected into each processkit-managed Claude hook entry so we
 /// can identify and replace/remove it on subsequent runs without touching
 /// user-added entries.
-const MANAGED_MARKER: &str = "_processkit_managed";
+const MANAGED_MARKER: &str = crate::processkit_vocab::PROCESSKIT_HOOK_MANAGED_MARKER;
 
 /// Substring present in any processkit-managed Cursor hook entry's `command`
 /// field. Cursor entries use a different merge strategy (command-path marker)
@@ -96,8 +96,75 @@ const AIBOX_SIGNAL_MANAGED_MARKER: &str = "aibox-agent-signal";
 // Public entry point
 // ---------------------------------------------------------------------------
 
-/// Regenerate every harness-specific hook config file from the processkit
-/// hook scripts for enabled AI harnesses.
+/// Which processkit hooks a writer registers. A processkit hook is only
+/// registered when processkit is selected **and** its script is installed
+/// in the project: a hook whose command points at a missing script makes
+/// the harness report an unknown hook and refuse to run prompts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct ProcesskitHooks {
+    /// `emit_compliance_contract.py` (session start, every prompt).
+    compliance: bool,
+    /// `check_route_task_called.py` (pre-tool gate).
+    route_guard: bool,
+}
+
+impl ProcesskitHooks {
+    const NONE: Self = Self {
+        compliance: false,
+        route_guard: false,
+    };
+    #[cfg(test)]
+    const ALL: Self = Self {
+        compliance: true,
+        route_guard: true,
+    };
+
+    fn for_project(config: &AiboxConfig, project_root: &Path) -> Self {
+        if !config.processkit_enabled() {
+            return Self::NONE;
+        }
+        Self {
+            compliance: project_root.join(COMPLIANCE_SCRIPT_REL).is_file(),
+            route_guard: project_root.join(ROUTE_GUARD_SCRIPT_REL).is_file(),
+        }
+    }
+
+    fn registers(self, script_rel: &str) -> bool {
+        match script_rel {
+            COMPLIANCE_SCRIPT_REL => self.compliance,
+            ROUTE_GUARD_SCRIPT_REL => self.route_guard,
+            _ => false,
+        }
+    }
+
+    fn any(self) -> bool {
+        self.compliance || self.route_guard
+    }
+
+    /// Scripts that processkit mode expects but the project lacks.
+    fn missing_scripts(self) -> Vec<&'static str> {
+        let mut missing = Vec::new();
+        if !self.compliance {
+            missing.push(COMPLIANCE_SCRIPT_REL);
+        }
+        if !self.route_guard {
+            missing.push(ROUTE_GUARD_SCRIPT_REL);
+        }
+        missing
+    }
+}
+
+/// Regenerate every harness-specific hook config file for enabled AI
+/// harnesses.
+///
+/// aibox attention hooks (`aibox-agent-signal`) are registered in every
+/// context mode. A processkit hook (a skill-gate script under
+/// `context/skills/processkit/`) is registered only when
+/// `[context].mode = "processkit"` and its script is installed. Otherwise
+/// the writers strip any processkit-managed entry an earlier run left behind
+/// and add none, so a harness never references a processkit script that is
+/// not installed — whether the project is harness-only, its
+/// `[processkit].version` is unset, or the processkit install failed.
 ///
 /// Called from `cmd_init` and `cmd_sync` right after
 /// [`crate::mcp_registration::regenerate_mcp_configs`]. Idempotent:
@@ -105,14 +172,37 @@ const AIBOX_SIGNAL_MANAGED_MARKER: &str = "aibox-agent-signal";
 pub fn regenerate_hook_configs(config: &AiboxConfig, project_root: &Path) -> Result<()> {
     use std::collections::HashSet;
     let harnesses: HashSet<&AiProvider> = config.ai.harnesses.iter().collect();
+    let pk = ProcesskitHooks::for_project(config, project_root);
+    let written = if pk.any() {
+        "processkit and attention"
+    } else {
+        "attention"
+    };
+
+    let has_processkit_hook_harness = [AiProvider::Claude, AiProvider::Codex, AiProvider::Cursor]
+        .iter()
+        .any(|h| harnesses.contains(h));
+    if config.processkit_enabled()
+        && has_processkit_hook_harness
+        && !pk.missing_scripts().is_empty()
+    {
+        output::warn(&format!(
+            "processkit hooks not registered: processkit content is not installed \
+             (missing {}). To install it, set [processkit].version in aibox.toml to a \
+             release (for example \"latest\"; \"unset\" installs nothing), check \
+             [processkit].source, and run `aibox apply`. To use the harnesses without \
+             processkit, set [context] mode = \"harness-only\".",
+            pk.missing_scripts().join(", ")
+        ));
+    }
 
     // 1. Claude Code → .claude/settings.json
     let writes_claude = harnesses.contains(&AiProvider::Claude);
     if writes_claude {
         let path = project_root.join(".claude/settings.json");
-        write_claude_settings_hooks(&path)?;
+        write_claude_settings_hooks(&path, pk)?;
         output::ok(&format!(
-            "Wrote processkit hook entries to {}",
+            "Wrote {written} hook entries to {}",
             path.display()
         ));
     }
@@ -120,11 +210,11 @@ pub fn regenerate_hook_configs(config: &AiboxConfig, project_root: &Path) -> Res
     // 2. Codex CLI → .codex/hooks.json
     if harnesses.contains(&AiProvider::Codex) {
         let path = project_root.join(".codex/hooks.json");
-        write_codex_hooks_json(&path)?;
+        write_codex_hooks_json(&path, pk)?;
         let config_path = project_root.join(".codex/config.toml");
         remove_managed_codex_notify_config(&config_path)?;
         output::ok(&format!(
-            "Wrote processkit hook entries to {}",
+            "Wrote {written} hook entries to {}",
             path.display()
         ));
     }
@@ -136,9 +226,9 @@ pub fn regenerate_hook_configs(config: &AiboxConfig, project_root: &Path) -> Res
     //    Cursor hook limitations.
     if harnesses.contains(&AiProvider::Cursor) {
         let path = project_root.join(".cursor/hooks.json");
-        write_cursor_hooks_json(&path)?;
+        write_cursor_hooks_json(&path, pk)?;
         output::ok(&format!(
-            "Wrote processkit hook entries to {}",
+            "Wrote {written} hook entries to {}",
             path.display()
         ));
     }
@@ -199,9 +289,12 @@ fn attention_hook_entry(matcher: &str, command: &str) -> serde_json::Value {
 ///    `PreToolUse`), retain array entries that do **not** have the
 ///    `_processkit_managed` marker — these are user-added and must be
 ///    preserved.
-/// 3. Append the current processkit-managed entries.
-/// 4. Write back with stable formatting.
-fn write_claude_settings_hooks(path: &Path) -> Result<()> {
+/// 3. Append the current aibox attention entries and, when
+///    the processkit-managed entries `pk` selects.
+/// 4. Drop managed event arrays left empty (harness-only mode has no
+///    processkit `PreToolUse` entry).
+/// 5. Write back with stable formatting.
+fn write_claude_settings_hooks(path: &Path, pk: ProcesskitHooks) -> Result<()> {
     // Load or create the top-level settings object.
     let mut top: serde_json::Map<String, serde_json::Value> = if path.is_file() {
         let body = fs::read_to_string(path)
@@ -262,7 +355,9 @@ fn write_claude_settings_hooks(path: &Path) -> Result<()> {
     // SessionStart — emit compliance contract on session start/resume.
     {
         let arr = hooks["SessionStart"].as_array_mut().unwrap();
-        arr.push(claude_hook_entry("", &compliance_cmd));
+        if pk.compliance {
+            arr.push(claude_hook_entry("", &compliance_cmd));
+        }
         arr.push(attention_hook_entry(
             "",
             "aibox-agent-signal idle --harness claude --hook-input",
@@ -272,7 +367,9 @@ fn write_claude_settings_hooks(path: &Path) -> Result<()> {
     // UserPromptSubmit — inject compliance contract into every turn.
     {
         let arr = hooks["UserPromptSubmit"].as_array_mut().unwrap();
-        arr.push(claude_hook_entry("", &compliance_cmd));
+        if pk.compliance {
+            arr.push(claude_hook_entry("", &compliance_cmd));
+        }
         arr.push(attention_hook_entry(
             "",
             "aibox-agent-signal working --harness claude --hook-input",
@@ -280,7 +377,7 @@ fn write_claude_settings_hooks(path: &Path) -> Result<()> {
     }
 
     // PreToolUse — gate writes under context/ until contract acknowledged.
-    {
+    if pk.route_guard {
         let arr = hooks["PreToolUse"].as_array_mut().unwrap();
         arr.push(claude_hook_entry(
             "Write|Edit|MultiEdit|create_workitem|transition_workitem|record_decision|\
@@ -325,6 +422,18 @@ fn write_claude_settings_hooks(path: &Path) -> Result<()> {
             "aibox-agent-signal error --harness claude --hook-input",
         ));
 
+    // An event left with no entries carries nothing; harness-only mode has no
+    // processkit PreToolUse gate, so do not leave an empty array behind.
+    for key in event_keys {
+        if hooks
+            .get(key)
+            .and_then(|value| value.as_array())
+            .is_some_and(|arr| arr.is_empty())
+        {
+            hooks.remove(key);
+        }
+    }
+
     // Ensure parent dir exists.
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)
@@ -352,7 +461,11 @@ fn write_claude_settings_hooks(path: &Path) -> Result<()> {
 /// `PreToolUse`, and lifecycle signals) are overwritten. `PostToolUse` is
 /// merged because users commonly attach their own post-tool handlers there;
 /// unknown sibling keys inside `hooks` are preserved.
-fn write_codex_hooks_json(path: &Path) -> Result<()> {
+///
+/// Without the matching processkit hook in `pk`, an exclusively managed
+/// event carries only the aibox attention signal, which replaces any processkit skill-gate
+/// command an earlier run wrote there.
+fn write_codex_hooks_json(path: &Path, pk: ProcesskitHooks) -> Result<()> {
     // Load or create the top-level object.
     let mut top: serde_json::Map<String, serde_json::Value> = if path.is_file() {
         let body = fs::read_to_string(path)
@@ -423,18 +536,25 @@ fn write_codex_hooks_json(path: &Path) -> Result<()> {
 
     // Overwrite the managed event keys. Codex has no documented project-root
     // env var, so we anchor to the git repo root at hook invocation time.
-    let compliance_cmd = gitroot_cmd(COMPLIANCE_SCRIPT_REL);
-    let route_guard_cmd = gitroot_cmd(ROUTE_GUARD_SCRIPT_REL);
+    let with_processkit = |signal: &str, script_rel: &str| {
+        if pk.registers(script_rel) {
+            format!("{signal}; {}", gitroot_cmd(script_rel))
+        } else {
+            signal.to_string()
+        }
+    };
     hooks.insert(
         "SessionStart".to_string(),
-        command_hook(format!(
-            "aibox-agent-signal idle --harness codex --hook-input >/dev/null 2>&1 || true; {compliance_cmd}"
+        command_hook(with_processkit(
+            "aibox-agent-signal idle --harness codex --hook-input >/dev/null 2>&1 || true",
+            COMPLIANCE_SCRIPT_REL,
         )),
     );
     hooks.insert(
         "UserPromptSubmit".to_string(),
-        command_hook(format!(
-            "aibox-agent-signal working --harness codex --hook-input >/dev/null 2>&1 || true; {compliance_cmd}"
+        command_hook(with_processkit(
+            "aibox-agent-signal working --harness codex --hook-input >/dev/null 2>&1 || true",
+            COMPLIANCE_SCRIPT_REL,
         )),
     );
     // A permission approval resumes the existing turn rather than submitting
@@ -445,8 +565,9 @@ fn write_codex_hooks_json(path: &Path) -> Result<()> {
     // PermissionRequest event is emitted after PreToolUse.
     hooks.insert(
         "PreToolUse".to_string(),
-        command_hook(format!(
-            "aibox-agent-signal working --harness codex --hook-input >/dev/null 2>&1 || true; {route_guard_cmd}"
+        command_hook(with_processkit(
+            "aibox-agent-signal working --harness codex --hook-input >/dev/null 2>&1 || true",
+            ROUTE_GUARD_SCRIPT_REL,
         )),
     );
     merge_attention_hook(
@@ -671,7 +792,9 @@ fn write_gemini_settings_hooks(path: &Path) -> Result<()> {
 /// - Entries whose `command` contains `processkit/skill-gate/scripts/` are
 ///   managed; they are removed and replaced on every sync.
 /// - All other entries (user-added) are preserved in their original positions.
-fn write_cursor_hooks_json(path: &Path) -> Result<()> {
+/// - Without `pk.route_guard` no processkit entry is added; an event that
+///   held only managed entries is removed rather than left empty.
+fn write_cursor_hooks_json(path: &Path, pk: ProcesskitHooks) -> Result<()> {
     // The managed entries to write. Cursor has no documented project-root
     // env var, so we anchor to the git repo root at hook invocation time.
     let route_guard_cmd = gitroot_cmd(ROUTE_GUARD_SCRIPT_REL);
@@ -712,13 +835,17 @@ fn write_cursor_hooks_json(path: &Path) -> Result<()> {
     // Merge one event's array: strip managed entries, append new managed entry.
     let merge = |hooks: &mut serde_json::Map<String, serde_json::Value>,
                  event: &str,
-                 entry: &serde_json::Value|
+                 entry: Option<&serde_json::Value>|
      -> Result<()> {
-        let existing: Vec<serde_json::Value> = hooks
-            .get(event)
-            .and_then(|v| v.as_array())
-            .cloned()
-            .unwrap_or_default();
+        let Some(existing) = hooks.get(event).and_then(|v| v.as_array()).cloned() else {
+            if let Some(entry) = entry {
+                hooks.insert(
+                    event.to_string(),
+                    serde_json::Value::Array(vec![entry.clone()]),
+                );
+            }
+            return Ok(());
+        };
         // Keep non-managed (user-added) entries.
         let mut kept: Vec<serde_json::Value> = existing
             .into_iter()
@@ -727,30 +854,44 @@ fn write_cursor_hooks_json(path: &Path) -> Result<()> {
                 !cmd.contains(CURSOR_MANAGED_MARKER) && !cmd.contains(AIBOX_SIGNAL_MANAGED_MARKER)
             })
             .collect();
-        kept.push(entry.clone());
-        hooks.insert(event.to_string(), serde_json::Value::Array(kept));
+        if let Some(entry) = entry {
+            kept.push(entry.clone());
+        }
+        if kept.is_empty() {
+            hooks.remove(event);
+        } else {
+            hooks.insert(event.to_string(), serde_json::Value::Array(kept));
+        }
         Ok(())
     };
 
-    merge(hooks, "preToolUse", &pre_tool_use_entry)?;
-    merge(hooks, "beforeMCPExecution", &before_mcp_entry)?;
+    merge(
+        hooks,
+        "preToolUse",
+        pk.route_guard.then_some(&pre_tool_use_entry),
+    )?;
+    merge(
+        hooks,
+        "beforeMCPExecution",
+        pk.route_guard.then_some(&before_mcp_entry),
+    )?;
     merge(
         hooks,
         "beforeSubmitPrompt",
-        &serde_json::json!({
+        Some(&serde_json::json!({
             "command": "aibox-agent-signal working --harness cursor --hook-input",
             "description": "aibox: mark Cursor agent working",
             "alwaysApprove": true
-        }),
+        })),
     )?;
     merge(
         hooks,
         "stop",
-        &serde_json::json!({
+        Some(&serde_json::json!({
             "command": "aibox-agent-signal done --harness cursor --hook-input",
             "description": "aibox: mark Cursor agent done",
             "alwaysApprove": true
-        }),
+        })),
     )?;
 
     // Ensure parent directory exists.
@@ -807,7 +948,7 @@ version = "unset"
         let dir = TempDir::new().unwrap();
         let path = dir.path().join(".claude/settings.json");
 
-        write_claude_settings_hooks(&path).expect("write should succeed");
+        write_claude_settings_hooks(&path, ProcesskitHooks::ALL).expect("write should succeed");
 
         assert!(path.is_file(), "settings.json should exist");
         let body = fs::read_to_string(&path).unwrap();
@@ -890,7 +1031,7 @@ version = "unset"
         fs::write(&path, serde_json::to_string_pretty(&initial).unwrap()).unwrap();
 
         // Run the hook writer.
-        write_claude_settings_hooks(&path).expect("write should succeed");
+        write_claude_settings_hooks(&path, ProcesskitHooks::ALL).expect("write should succeed");
 
         let body = fs::read_to_string(&path).unwrap();
         let parsed: serde_json::Value = serde_json::from_str(&body).unwrap();
@@ -932,7 +1073,7 @@ version = "unset"
         let dir = TempDir::new().unwrap();
         let path = dir.path().join(".codex/hooks.json");
 
-        write_codex_hooks_json(&path).expect("write should succeed");
+        write_codex_hooks_json(&path, ProcesskitHooks::ALL).expect("write should succeed");
 
         assert!(path.is_file());
         let body = fs::read_to_string(&path).unwrap();
@@ -991,9 +1132,9 @@ version = "unset"
         )
         .unwrap();
 
-        write_codex_hooks_json(&path).expect("first write should succeed");
+        write_codex_hooks_json(&path, ProcesskitHooks::ALL).expect("first write should succeed");
         let first = fs::read_to_string(&path).unwrap();
-        write_codex_hooks_json(&path).expect("second write should succeed");
+        write_codex_hooks_json(&path, ProcesskitHooks::ALL).expect("second write should succeed");
         let second = fs::read_to_string(&path).unwrap();
         assert_eq!(first, second, "write_codex_hooks_json must be idempotent");
 
@@ -1148,8 +1289,8 @@ version = "unset"
         let dir = TempDir::new().unwrap();
         let path = dir.path().join(".claude/settings.json");
 
-        write_claude_settings_hooks(&path).unwrap();
-        write_claude_settings_hooks(&path).unwrap();
+        write_claude_settings_hooks(&path, ProcesskitHooks::ALL).unwrap();
+        write_claude_settings_hooks(&path, ProcesskitHooks::ALL).unwrap();
 
         let body = fs::read_to_string(&path).unwrap();
         let parsed: serde_json::Value = serde_json::from_str(&body).unwrap();
@@ -1177,7 +1318,7 @@ version = "unset"
         let dir = TempDir::new().unwrap();
         let path = dir.path().join(".cursor/hooks.json");
 
-        write_cursor_hooks_json(&path).expect("write should succeed");
+        write_cursor_hooks_json(&path, ProcesskitHooks::ALL).expect("write should succeed");
 
         assert!(path.is_file(), ".cursor/hooks.json should exist");
         let body = fs::read_to_string(&path).unwrap();
@@ -1235,10 +1376,10 @@ version = "unset"
         let dir = TempDir::new().unwrap();
         let path = dir.path().join(".cursor/hooks.json");
 
-        write_cursor_hooks_json(&path).unwrap();
+        write_cursor_hooks_json(&path, ProcesskitHooks::ALL).unwrap();
         let first = fs::read_to_string(&path).unwrap();
 
-        write_cursor_hooks_json(&path).unwrap();
+        write_cursor_hooks_json(&path, ProcesskitHooks::ALL).unwrap();
         let second = fs::read_to_string(&path).unwrap();
 
         assert_eq!(first, second, "write_cursor_hooks_json must be idempotent");
@@ -1271,7 +1412,7 @@ version = "unset"
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(&path, serde_json::to_string_pretty(&existing).unwrap()).unwrap();
 
-        write_cursor_hooks_json(&path).unwrap();
+        write_cursor_hooks_json(&path, ProcesskitHooks::ALL).unwrap();
 
         let body = fs::read_to_string(&path).unwrap();
         let parsed: serde_json::Value = serde_json::from_str(&body).unwrap();
@@ -1324,7 +1465,7 @@ version = "unset"
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(&path, serde_json::to_string_pretty(&existing).unwrap()).unwrap();
 
-        write_cursor_hooks_json(&path).unwrap();
+        write_cursor_hooks_json(&path, ProcesskitHooks::ALL).unwrap();
 
         let body = fs::read_to_string(&path).unwrap();
         let parsed: serde_json::Value = serde_json::from_str(&body).unwrap();
@@ -1364,6 +1505,7 @@ version = "unset"
     #[test]
     fn test_cursor_written_when_in_harnesses() {
         let dir = TempDir::new().unwrap();
+        install_skill_gate_scripts(dir.path());
         let config = make_config(&["cursor"]);
         let path = dir.path().join(".cursor/hooks.json");
 
@@ -1385,10 +1527,292 @@ version = "unset"
         let path = dir.path().join(".cursor/hooks.json");
 
         assert!(!dir.path().join(".cursor").exists());
-        write_cursor_hooks_json(&path).unwrap();
+        write_cursor_hooks_json(&path, ProcesskitHooks::ALL).unwrap();
         assert!(
             path.exists(),
             ".cursor/hooks.json created even if .cursor/ was absent"
         );
+    }
+
+    // -----------------------------------------------------------------------
+    // Context mode: harness-only registers no processkit hook
+    // -----------------------------------------------------------------------
+
+    fn make_mode_config(mode: &str, harnesses: &[&str]) -> AiboxConfig {
+        let harness_list = harnesses
+            .iter()
+            .map(|s| format!(r#""{s}""#))
+            .collect::<Vec<_>>()
+            .join(", ");
+        AiboxConfig::from_str(&format!(
+            r#"
+[aibox]
+version = "0.35.5"
+
+[container]
+name = "test"
+
+[context]
+mode = "{mode}"
+
+[ai]
+harnesses = [{harness_list}]
+"#
+        ))
+        .expect("valid test config")
+    }
+
+    /// Install the processkit skill-gate scripts the hooks call, as a
+    /// successful processkit install does.
+    fn install_skill_gate_scripts(root: &Path) {
+        for rel in [COMPLIANCE_SCRIPT_REL, ROUTE_GUARD_SCRIPT_REL] {
+            let path = root.join(rel);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, "# skill-gate script\n").unwrap();
+        }
+    }
+
+    const ALL_HOOK_HARNESSES: &[&str] = &["claude", "codex", "cursor", "gemini"];
+    const HOOK_FILES: &[&str] = &[
+        ".claude/settings.json",
+        ".codex/hooks.json",
+        ".cursor/hooks.json",
+        ".gemini/settings.json",
+    ];
+
+    fn assert_no_processkit(body: &str, rel: &str) {
+        assert!(
+            !body.contains(crate::processkit_vocab::PROCESSKIT_LIVE_SKILLS_PREFIX)
+                && !body.contains(MANAGED_MARKER)
+                && !body.contains("processkit"),
+            "{rel} must carry no processkit entry in harness-only mode:\n{body}"
+        );
+    }
+
+    #[test]
+    fn harness_only_fresh_project_writes_only_attention_hooks() {
+        let dir = TempDir::new().unwrap();
+        let config = make_mode_config("harness-only", ALL_HOOK_HARNESSES);
+        regenerate_hook_configs(&config, dir.path()).unwrap();
+
+        for rel in HOOK_FILES {
+            let body = fs::read_to_string(dir.path().join(rel)).unwrap();
+            assert_no_processkit(&body, rel);
+            assert!(body.contains(AIBOX_SIGNAL_MANAGED_MARKER), "{rel}: {body}");
+        }
+        let claude: serde_json::Value = serde_json::from_str(
+            &fs::read_to_string(dir.path().join(".claude/settings.json")).unwrap(),
+        )
+        .unwrap();
+        assert!(
+            claude["hooks"].get("PreToolUse").is_none(),
+            "no empty processkit PreToolUse event"
+        );
+        let cursor: serde_json::Value = serde_json::from_str(
+            &fs::read_to_string(dir.path().join(".cursor/hooks.json")).unwrap(),
+        )
+        .unwrap();
+        assert!(cursor["hooks"].get("preToolUse").is_none());
+        assert!(cursor["hooks"].get("beforeMCPExecution").is_none());
+    }
+
+    #[test]
+    fn harness_only_replaces_processkit_hooks_from_processkit_mode_and_keeps_user_hooks() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+
+        // processkit mode first, as `aibox init` defaults to, plus user hooks.
+        install_skill_gate_scripts(root);
+        regenerate_hook_configs(&make_mode_config("processkit", ALL_HOOK_HARNESSES), root).unwrap();
+        let add_user = |rel: &str, event: &str, entry: serde_json::Value| {
+            let path = root.join(rel);
+            let mut v: serde_json::Value =
+                serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+            v["hooks"][event].as_array_mut().unwrap().push(entry);
+            fs::write(&path, serde_json::to_string_pretty(&v).unwrap()).unwrap();
+        };
+        add_user(
+            ".claude/settings.json",
+            "PreToolUse",
+            serde_json::json!({"matcher": "Bash", "hooks": [{"type": "command", "command": "./user-claude.sh"}]}),
+        );
+        add_user(
+            ".codex/hooks.json",
+            "PostToolUse",
+            serde_json::json!({"hooks": [{"type": "command", "command": "./user-codex.sh"}]}),
+        );
+        add_user(
+            ".cursor/hooks.json",
+            "preToolUse",
+            serde_json::json!({"command": "./user-cursor.sh"}),
+        );
+        for rel in &HOOK_FILES[..3] {
+            let body = fs::read_to_string(root.join(rel)).unwrap();
+            assert!(
+                body.contains(crate::processkit_vocab::PROCESSKIT_LIVE_SKILLS_PREFIX),
+                "processkit mode registers processkit hooks in {rel}"
+            );
+        }
+
+        let harness_only = make_mode_config("harness-only", ALL_HOOK_HARNESSES);
+        regenerate_hook_configs(&harness_only, root).unwrap();
+        let first: Vec<String> = HOOK_FILES
+            .iter()
+            .map(|rel| fs::read_to_string(root.join(rel)).unwrap())
+            .collect();
+        for (rel, body) in HOOK_FILES.iter().zip(&first) {
+            assert_no_processkit(body, rel);
+        }
+        assert!(first[0].contains("./user-claude.sh"));
+        assert!(first[1].contains("./user-codex.sh"));
+        assert!(first[2].contains("./user-cursor.sh"));
+
+        // Idempotent.
+        regenerate_hook_configs(&harness_only, root).unwrap();
+        let second: Vec<String> = HOOK_FILES
+            .iter()
+            .map(|rel| fs::read_to_string(root.join(rel)).unwrap())
+            .collect();
+        assert_eq!(first, second);
+    }
+
+    #[test]
+    fn processkit_mode_hook_registration_is_unchanged() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        install_skill_gate_scripts(root);
+        regenerate_hook_configs(&make_mode_config("processkit", ALL_HOOK_HARNESSES), root).unwrap();
+
+        let claude: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(root.join(".claude/settings.json")).unwrap())
+                .unwrap();
+        let managed = |event: &str| {
+            claude["hooks"][event]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|e| e[MANAGED_MARKER] == true)
+                .count()
+        };
+        assert_eq!(managed("SessionStart"), 1);
+        assert_eq!(managed("UserPromptSubmit"), 1);
+        assert_eq!(managed("PreToolUse"), 1);
+        assert_eq!(claude["hooks"]["SessionStart"].as_array().unwrap().len(), 2);
+
+        let codex: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(root.join(".codex/hooks.json")).unwrap())
+                .unwrap();
+        assert_eq!(
+            codex["hooks"]["SessionStart"][0]["hooks"][0]["command"],
+            format!(
+                "aibox-agent-signal idle --harness codex --hook-input >/dev/null 2>&1 || true; {}",
+                gitroot_cmd(COMPLIANCE_SCRIPT_REL)
+            )
+        );
+        assert_eq!(
+            codex["hooks"]["PreToolUse"][0]["hooks"][0]["command"],
+            format!(
+                "aibox-agent-signal working --harness codex --hook-input >/dev/null 2>&1 || true; {}",
+                gitroot_cmd(ROUTE_GUARD_SCRIPT_REL)
+            )
+        );
+
+        let cursor: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(root.join(".cursor/hooks.json")).unwrap())
+                .unwrap();
+        for event in ["preToolUse", "beforeMCPExecution"] {
+            assert_eq!(
+                cursor["hooks"][event][0]["command"],
+                gitroot_cmd(ROUTE_GUARD_SCRIPT_REL)
+            );
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // processkit mode without installed content registers no processkit hook
+    // -----------------------------------------------------------------------
+
+    fn assert_processkit_mode_without_scripts_registers_no_processkit_hooks(config: &AiboxConfig) {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        assert!(config.processkit_enabled());
+        regenerate_hook_configs(config, root).unwrap();
+        for rel in HOOK_FILES {
+            let body = fs::read_to_string(root.join(rel)).unwrap();
+            assert_no_processkit(&body, rel);
+            assert!(body.contains(AIBOX_SIGNAL_MANAGED_MARKER), "{rel}: {body}");
+        }
+    }
+
+    #[test]
+    fn processkit_mode_with_unset_version_registers_no_processkit_hooks() {
+        // `make_config` pins `[processkit] version = "unset"`: nothing is
+        // installed, so no hook may point at a skill-gate script.
+        let config = make_config(ALL_HOOK_HARNESSES);
+        assert_eq!(config.processkit.version, "unset");
+        assert_processkit_mode_without_scripts_registers_no_processkit_hooks(&config);
+    }
+
+    #[test]
+    fn processkit_mode_after_failed_install_registers_no_processkit_hooks() {
+        // A pinned version whose install failed leaves no context/ content.
+        let config = AiboxConfig::from_str(
+            r#"
+[aibox]
+version = "0.35.5"
+
+[container]
+name = "test"
+
+[ai]
+harnesses = ["claude", "codex", "cursor", "gemini"]
+
+[processkit]
+version = "v0.28.8"
+"#,
+        )
+        .unwrap();
+        assert_processkit_mode_without_scripts_registers_no_processkit_hooks(&config);
+    }
+
+    #[test]
+    fn processkit_mode_removes_stale_hooks_whose_scripts_are_gone() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        let config = make_mode_config("processkit", ALL_HOOK_HARNESSES);
+        install_skill_gate_scripts(root);
+        regenerate_hook_configs(&config, root).unwrap();
+        assert!(
+            fs::read_to_string(root.join(".claude/settings.json"))
+                .unwrap()
+                .contains(COMPLIANCE_SCRIPT_REL)
+        );
+
+        // The content goes away (context/ deleted, or a fresh clone without
+        // it): the next registration drops the dangling hooks.
+        for rel in [COMPLIANCE_SCRIPT_REL, ROUTE_GUARD_SCRIPT_REL] {
+            fs::remove_file(root.join(rel)).unwrap();
+        }
+        regenerate_hook_configs(&config, root).unwrap();
+        for rel in HOOK_FILES {
+            assert_no_processkit(&fs::read_to_string(root.join(rel)).unwrap(), rel);
+        }
+    }
+
+    #[test]
+    fn processkit_hook_registered_only_for_installed_script() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        let path = root.join(COMPLIANCE_SCRIPT_REL);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, "").unwrap();
+        regenerate_hook_configs(&make_mode_config("processkit", &["claude", "cursor"]), root)
+            .unwrap();
+
+        let claude = fs::read_to_string(root.join(".claude/settings.json")).unwrap();
+        assert!(claude.contains(COMPLIANCE_SCRIPT_REL));
+        assert!(!claude.contains(ROUTE_GUARD_SCRIPT_REL));
+        let cursor = fs::read_to_string(root.join(".cursor/hooks.json")).unwrap();
+        assert!(!cursor.contains(ROUTE_GUARD_SCRIPT_REL));
     }
 }

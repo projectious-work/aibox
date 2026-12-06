@@ -74,7 +74,53 @@ my-project/
 Harness-only mode intentionally omits processkit content, processkit MCP
 gateway config, processkit hooks/preauth, processkit command adapters, and
 processkit Migration entities. Generated text surfaces contain no processkit
-references.
+references. The aibox attention hooks (`aibox-agent-signal`) are still
+registered for enabled harnesses.
+
+When a project switches from processkit to harness-only, `aibox apply`
+removes the processkit registrations aibox wrote earlier from the harness
+files. It removes only entries it can prove it wrote:
+
+- hook entries marked `_processkit_managed`, or Codex and Cursor hook commands
+  that run a script under `context/skills/processkit/`;
+- MCP servers whose command or arguments run a script under
+  `context/skills/processkit/` (the processkit gateway included);
+- permissions and enabled-server entries that an aibox sidecar
+  (`_processkit_managed_keys`, `_processkit_managed_allowed_tools`) or permission
+  snapshot (`_aibox_managed_claude_permissions`, `_aibox_managed_allowed_tools`)
+  lists, and entries naming a server removed in the same run;
+- aibox's own `_processkit*` sidecar keys.
+
+A name alone is not proof, so a server you wrote yourself and named
+`processkit-mine` stays, together with its permissions. `permissions.deny`
+and `permissions.ask` entries stay unless an aibox snapshot lists them. MCP
+servers declared in `[mcp.servers]` are never removed.
+
+Before the first change to a file, aibox copies it to `<file>.bak` (or
+`<file>.bak.N` when a backup already exists). It then writes the new
+content to a temporary file and renames it over the original. JSON files
+come back with two-space indentation and keys in sorted order.
+`.codex/config.toml` keeps its formatting and comments. A comment directly
+above a removed table moves to the next table. If a file cannot be parsed
+(for example JSON with comments), aibox leaves it unchanged and still
+cleans the other files. It then prints a warning that names the file and
+says its cleanup is incomplete.
+
+aibox also moves the files it generated from processkit into one
+directory per run, `.aibox/backup/<UTC timestamp>/`. These are the command
+adapters (`.claude/skills/pk-*`, `.agents/skills/`,
+`.aibox-home/.codex/prompts/`, `.cursor/commands/`, `.gemini/commands/`,
+`.opencode/commands/`) and `.cursor/rules/processkit-compliance.md`. A file
+moves only when its content still equals what aibox generates from a
+processkit source that is still in the project, in `context/skills/` or a
+`context/templates/processkit/<version>/` mirror. A file you edited, or one
+whose processkit source is gone, stays in place and is named in a warning.
+The processkit content under `context/` is left in place.
+
+In processkit mode, aibox registers a processkit hook only when its script is
+installed. If `[processkit].version` is `"unset"` or the install failed,
+`aibox apply` registers no processkit hook and warns how to install
+processkit or switch to harness-only.
 
 ### AGENTS.md, CLAUDE.md, and provider files
 
