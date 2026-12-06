@@ -242,23 +242,18 @@ func TestCancelReceivedReachesTheLogFile(t *testing.T) {
 	}
 }
 
-func TestAdmissionTimeoutCarriesTargetAndDigest(t *testing.T) {
-	args := json.RawMessage(`{"requestId":"r1","projectRoot":"/ROOT","source":"runtime","tailLines":5,"runtimeContext":"fake","resourceId":"c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"}`)
+func TestAdmissionTimeoutCarriesNeitherTargetNorDigest(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Nanosecond)
 	defer cancel()
 	<-ctx.Done()
-	res := timedOrCancelled(&toolDef{name: "read_logs"}, "r1", args, ContextOperator, ctx).value.(contract.Result)
-	if res.Outcome != contract.TimedOut || res.Target == nil || res.Target.Scope != "operator" || res.Target.WorkspaceRoot != "/ROOT" ||
-		res.Target.RuntimeContext != "fake" || res.Target.ResourceID == "" || !strings.HasPrefix(res.InputDigest, "sha256:") || len(res.InputDigest) != 71 {
+	res := timedOrCancelled(&toolDef{name: "read_logs"}, "r1", ctx).value.(contract.Result)
+	if res.Outcome != contract.TimedOut || res.Target != nil || res.InputDigest != "" || res.Error.Message != contract.ReadLogsTimeoutMessage || res.ValidateEnvelope() != nil {
 		t.Fatalf("%+v", res)
-	}
-	if err := res.ValidateEnvelope(); err != nil {
-		t.Fatal(err)
 	}
 	cctx, stop := context.WithCancel(context.Background())
 	stop()
-	got := timedOrCancelled(&toolDef{name: "read_logs"}, "r1", args, ContextOperator, cctx).value.(contract.Result)
-	if got.Outcome != contract.Cancelled || got.Target == nil || got.InputDigest == "" || got.ValidateEnvelope() != nil {
+	got := timedOrCancelled(&toolDef{name: "read_logs"}, "r1", cctx).value.(contract.Result)
+	if got.Outcome != contract.Cancelled || got.Target != nil || got.InputDigest != "" || got.Error.Message != contract.ReadLogsCancelledMessage || got.ValidateEnvelope() != nil {
 		t.Fatalf("%+v", got)
 	}
 }

@@ -49,7 +49,6 @@ requests carry `Spec: operator-interface@v1` and never change `spec/`.
 | R-OI-oversize-tool-message | `protocol.messageLimit.outbound` | none | The generator bounds each guide and template; a get_template result whose escaped form still exceeds 1 MiB becomes a failed knowledge result at run time. |
 | R-OI-appliesto | OI-055 | none | An `appliesTo` that does not parse, or a product version it excludes, fails the load of a store item when the product version is a semantic version; a product version that is not semver (a test build) is not checked. Build metadata (`+meta`) is accepted. |
 
-| R-OI-admission-digest | OI-144, OI-145, r08, r09 | `r09` | A `read_logs` that ends in the read queue carries `target` and `inputDigest` from the validated request: the target from its members, the digest from `expectedInputDigest` where given, otherwise the SHA-256 of the compact JSON array `[projectRoot, configPath, source, runtimeContext, resourceId]`, because the input set is computed only after admission. |
 
 ## Not covered by the product tests
 
