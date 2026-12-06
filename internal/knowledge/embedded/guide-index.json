@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "aibox.guide-index/v1",
+  "storeVersion": "v1",
+  "product": {
+    "name": "aibox",
+    "version": "1.0.0-dev"
+  },
+  "topics": [
+    {
+      "id": "authority",
+      "title": "Grant operator authority",
+      "summary": "Write the operator policy file, start the operator context, and learn what is never an approval.",
+      "uri": "aibox://guides/v1/authority",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "sourcePath": "docs-site/content/docs/guides/authority.md",
+      "sourceDigest": "sha256:7ea5df04488dcba8dbda55de5d84038aff5fec5066086e14193c0f69557176a7",
+      "bytes": 2961,
+      "publicPath": "/docs/guides/authority/",
+      "related": [
+        "lifecycle",
+        "operations",
+        "start"
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "title": "Run the environment lifecycle",
+      "summary": "Build, start, stop and remove an environment through the guarded operator tools and recover after an interruption.",
+      "uri": "aibox://guides/v1/lifecycle",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "sourcePath": "docs-site/content/docs/guides/lifecycle.md",
+      "sourceDigest": "sha256:d6622f81b87eeeab226cd0189d878fa3aa4c9039eb0cf329b276bd4bf56ac457",
+      "bytes": 2896,
+      "publicPath": "/docs/guides/lifecycle/",
+      "related": [
+        "authority",
+        "operations"
+      ]
+    },
+    {
+      "id": "operations",
+      "title": "Choose an operation and read its result",
+      "summary": "Which operation each context offers, how CLI and MCP results agree, and how to read isError, exit codes and read_logs.",
+      "uri": "aibox://guides/v1/operations",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "sourcePath": "docs-site/content/docs/guides/operations.md",
+      "sourceDigest": "sha256:01506dbd6191b146890207aa5d98070130fef68c073f32e889780b5bf2b58102",
+      "bytes": 3318,
+      "publicPath": "/docs/guides/operations/",
+      "related": [
+        "authority",
+        "lifecycle",
+        "start"
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Start with the aibox MCP server",
+      "summary": "Start the read-only knowledge server, read a guide and a template, and move on to the local context.",
+      "uri": "aibox://guides/v1/start",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "sourcePath": "docs-site/content/docs/guides/start.md",
+      "sourceDigest": "sha256:2de4fd9c755c6e9df82a537bf59a1cb407b9e2a81eaa3c3034aaf61e3ceab7f3",
+      "bytes": 2908,
+      "publicPath": "/docs/guides/start/",
+      "related": [
+        "authority",
+        "lifecycle",
+        "operations"
+      ]
+    }
+  ]
+}

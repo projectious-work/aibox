@@ -1,0 +1,32 @@
+[
+  {
+    "id": "guide-index",
+    "title": "Guide index",
+    "summary": "Schema of aibox://guides/v1/index."
+  },
+  {
+    "id": "knowledge-result",
+    "title": "Knowledge result",
+    "summary": "Schema of the get_guide and get_template results."
+  },
+  {
+    "id": "operator-policy",
+    "title": "Operator policy",
+    "summary": "Schema of the operator policy file that grants operator authority."
+  },
+  {
+    "id": "product-resource",
+    "title": "Product resource",
+    "summary": "Schema of aibox://product/v1."
+  },
+  {
+    "id": "read-logs-result",
+    "title": "Result envelope of read_logs",
+    "summary": "Schema of the operation result of read_logs."
+  },
+  {
+    "id": "template-index",
+    "title": "Template index",
+    "summary": "Schema of aibox://templates/v1/index."
+  }
+]
