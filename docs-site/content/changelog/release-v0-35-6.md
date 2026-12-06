@@ -35,11 +35,18 @@ This happened in three ways:
   processkit entries that aibox registered from `.claude/settings.json`,
   `.claude/settings.local.json`, `.codex/hooks.json`, `.codex/config.toml`,
   `.cursor/hooks.json`, `.cursor/mcp.json`, `.cursor/settings.json`,
-  `.gemini/settings.json`, `.mcp.json` and `.continue/mcpServers/`. Only
-  entries that aibox owns are removed, and user-authored hooks, servers and
-  permissions are kept. Before it changes a file for the first time, aibox
-  writes a backup to `<file>.bak`. If that name is taken, it uses
-  `<file>.bak.N`. A second apply changes nothing.
+  `.gemini/settings.json`, `.mcp.json` and `.continue/mcpServers/`. It
+  removes only entries it can prove it wrote: hooks with aibox's processkit
+  marker or a `context/skills/processkit/` script; MCP servers that run such
+  a script; permissions listed in aibox's sidecars or snapshots. A name such
+  as `processkit-mine` is not proof, so hand-written servers stay, and so do
+  their permissions and any `permissions.deny` or `permissions.ask` entry
+  that aibox did not write. Before it changes a file for the first time,
+  aibox writes a backup to `<file>.bak` (or `<file>.bak.N` if that name is
+  taken), then replaces the file atomically. JSON files are rewritten with
+  two-space indentation and sorted keys. `.codex/config.toml` keeps its
+  comments. If a file cannot be parsed, aibox skips it, cleans the rest and
+  names the skipped file in a warning. A second apply changes nothing.
 - In harness-only mode, `aibox apply` also moves the command adapters and
   the Cursor rule that aibox generated from processkit into
   `.aibox/backup/<UTC timestamp>/`. That covers `.claude/skills/pk-*`,

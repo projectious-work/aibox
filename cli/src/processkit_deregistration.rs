@@ -1,6 +1,7 @@
 //! processkit deregistration — remove the processkit hooks, MCP servers,
 //! permissions and sidecar keys that aibox registered in harness
-//! configuration files, for projects in `[context] mode = "harness-only"`.
+//! configuration files, and move the files it generated from processkit,
+//! for projects in `[context] mode = "harness-only"`.
 //!
 //! ## Why this exists
 //!
@@ -19,28 +20,38 @@
 //!
 //! ## Ownership
 //!
-//! Only entries aibox owns are removed, identified the same way the
-//! registration writers identify them on their own refresh:
+//! An entry is removed only when aibox can prove it wrote it. Names alone
+//! are never proof: a user may call a server `processkit-mine`.
 //!
-//! | File | Removed |
-//! |------|---------|
-//! | `.claude/settings.json`, `.claude/settings.local.json` | hook entries marked `_processkit_managed: true`; values listed in the `_processkit_managed_keys` sidecar; top-level `_processkit*` sidecar keys; `mcp__processkit*` permissions and `processkit-*` entries of `enabledMcpjsonServers` |
-//! | `.codex/hooks.json` | hook handlers whose command runs a script under `context/skills/processkit/` |
-//! | `.cursor/hooks.json` | hook entries whose command runs a script under `context/skills/processkit/` |
-//! | `.mcp.json`, `.cursor/mcp.json`, `.gemini/settings.json` | `processkit-*` entries of `mcpServers` |
-//! | `.codex/config.toml` | `[mcp_servers.processkit-*]`; `_processkit_managed_allowed_tools` and the tools it lists; `mcp__processkit*` entries of `allowed_tools` and `_aibox_managed_allowed_tools` |
-//! | `.cursor/settings.json` | `processkit-*` entries of `allowedMcpServers` |
-//! | `.continue/mcpServers/` | `processkit-*.json` server files |
+//! | File | Removed | Proof |
+//! |------|---------|-------|
+//! | `.mcp.json`, `.cursor/mcp.json`, `.gemini/settings.json` | `mcpServers` entries | `command` or `args` run a script under `context/skills/processkit/` (every processkit server aibox registers, the gateway included) |
+//! | `.codex/config.toml` | `[mcp_servers.<name>]` tables | as above |
+//! | `.continue/mcpServers/<name>.json` | the file (moved to the backup dir) | as above |
+//! | `.codex/config.toml` `[mcp]` | `allowed_tools` entries | listed in `_processkit_managed_allowed_tools`, or listed in `_aibox_managed_allowed_tools` and targeting an `mcp__processkit*` server |
+//! | `.claude/settings.json` | `permissions.allow`, `enabledMcpjsonServers` entries | listed in the `_processkit_managed_keys` sidecar; servers also when removed from an MCP file in this run |
+//! | `.claude/settings.local.json` | `permissions.allow` / `permissions.deny` entries | listed in `_aibox_managed_claude_permissions` and targeting an `mcp__processkit*` server |
+//! | `.claude/settings.local.json` `enabledMcpjsonServers`, `.cursor/settings.json` `allowedMcpServers` | entries | the server was removed from an MCP file in this run |
+//! | `.claude/settings*.json` | hook entries | marked `_processkit_managed: true` |
+//! | `.codex/hooks.json`, `.cursor/hooks.json` | hook handlers | the command runs a script under `context/skills/processkit/` |
+//! | any of the above | top-level / `[mcp]` keys starting `_processkit` | aibox's own sidecar keys |
 //!
-//! MCP server names and permission strings carry no per-entry marker; the
-//! `processkit-` / `mcp__processkit` prefix is processkit's naming contract
-//! and the same rule the registration writers already use to retire stale
-//! granular processkit entries. A server the user declares in
-//! `aibox.toml` or `.aibox-local.toml` `[mcp.servers]` is never removed,
-//! whatever its name, and neither are its permissions.
+//! `permissions.deny` and `permissions.ask` entries are never touched unless
+//! aibox's snapshot lists them: removing a user's deny would loosen
+//! permissions. A server declared in `aibox.toml` or `.aibox-local.toml`
+//! `[mcp.servers]` is never removed, and neither are its permissions.
 //!
-//! A hook group or event left empty *by this removal* is removed too; any
-//! other entry, key or formatting choice is left as found.
+//! A hook group or event left empty *by this removal* is removed too.
+//!
+//! ## Formatting
+//!
+//! JSON files are rewritten with two-space indentation and keys in sorted
+//! order, the format every aibox JSON writer uses. (`serde_json`'s
+//! `preserve_order` would keep the user's key order, but it also changes
+//! the key order of every file aibox generates in processkit mode, so it is
+//! not enabled.) `.codex/config.toml` is edited in place with `toml_edit`:
+//! formatting and comments are kept, and a comment directly above a removed
+//! table moves to the next table (or the end of the file).
 //!
 //! ## Generated processkit files
 //!
@@ -62,15 +73,20 @@
 //! An edited file is kept and named in a warning; so is a `pk-*` adapter
 //! whose processkit source is gone, since nothing proves its origin.
 //!
-//! ## Backups
+//! ## Backups and failures
 //!
 //! Before the first change to a JSON or TOML file, its current content is
 //! copied to `<file>.bak` (or `<file>.bak.N` when a backup already exists, so
-//! an older backup is never overwritten). Whole files are not deleted: they
-//! move, with their project-relative path, into one directory per run,
-//! `.aibox/backup/<UTC timestamp>/`.
+//! an older backup is never overwritten); the new content is then written to
+//! a temporary file in the same directory and renamed over the original.
+//! Whole files are not deleted: they move, with their project-relative path,
+//! into one directory per run, `.aibox/backup/<UTC timestamp>/`.
+//!
+//! A file that cannot be read or parsed (for example JSON with comments) is
+//! skipped and reported in [`DeregistrationReport::skipped`]; the other
+//! files are still cleaned.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -80,8 +96,7 @@ use serde_json::{Map, Value};
 use crate::config::AiboxConfig;
 use crate::processkit_vocab::{
     PROCESSKIT_HOOK_MANAGED_MARKER, PROCESSKIT_LIVE_SKILLS_PREFIX,
-    PROCESSKIT_MCP_PERMISSION_PREFIX, PROCESSKIT_MCP_SERVER_PREFIX, PROCESSKIT_SIDECAR_KEY_PREFIX,
-    TEMPLATES_PROCESSKIT_DIR,
+    PROCESSKIT_MCP_PERMISSION_PREFIX, PROCESSKIT_SIDECAR_KEY_PREFIX, TEMPLATES_PROCESSKIT_DIR,
 };
 
 /// Sidecar written by `preauth.rs` into `.claude/settings.json`.
@@ -96,24 +111,34 @@ const CODEX_PERMISSIONS_SNAPSHOT: &str = "_aibox_managed_allowed_tools";
 /// What one deregistration pass changed.
 #[derive(Debug, Default)]
 pub struct DeregistrationReport {
-    /// Files rewritten or removed, in processing order.
+    /// Files rewritten, in processing order.
     pub changed: Vec<PathBuf>,
     /// Backups written before the first change to each file.
     pub backups: Vec<PathBuf>,
-    /// Generated processkit files moved into [`Self::backup_dir`].
+    /// Files moved into [`Self::backup_dir`].
     pub moved: Vec<PathBuf>,
     /// The `.aibox/backup/<UTC>/` directory of this run, when files moved.
     pub backup_dir: Option<PathBuf>,
     /// Processkit-generated files kept because the user changed them.
     pub kept_modified: Vec<PathBuf>,
-    /// `pk-*` adapters kept because no processkit source proves their origin.
+    /// Files kept because no processkit source proves their origin.
     pub kept_unverifiable: Vec<PathBuf>,
+    /// Files the cleanup could not process, with the reason. Their cleanup
+    /// is incomplete; every other file was still processed.
+    pub skipped: Vec<(PathBuf, String)>,
 }
 
 impl DeregistrationReport {
     /// Nothing was changed or moved.
     pub fn is_empty(&self) -> bool {
         self.changed.is_empty() && self.moved.is_empty()
+    }
+
+    /// Record a per-file failure and carry on with the next file.
+    fn record(&mut self, path: &Path, result: Result<()>) {
+        if let Err(e) = result {
+            self.skipped.push((path.to_path_buf(), format!("{e:#}")));
+        }
     }
 }
 
@@ -168,68 +193,89 @@ impl BackupDir {
 }
 
 /// Remove every processkit entry aibox registered in the project's harness
-/// files. Callers run this only when processkit is not selected
-/// (`!config.processkit_enabled()`).
+/// files and move the files it generated from processkit. Callers run this
+/// only when processkit is not selected (`!config.processkit_enabled()`).
 ///
 /// Files of harnesses that are not enabled are cleaned too: the harness
-/// still reads them if the user starts it.
-pub fn deregister_processkit(
-    config: &AiboxConfig,
-    project_root: &Path,
-) -> Result<DeregistrationReport> {
+/// still reads them if the user starts it. A file that fails is reported in
+/// [`DeregistrationReport::skipped`] and the remaining files are processed.
+pub fn deregister_processkit(config: &AiboxConfig, project_root: &Path) -> DeregistrationReport {
     let owned = Ownership::from_config(config);
     let mut report = DeregistrationReport::default();
-
-    edit_json(
-        &project_root.join(".claude/settings.json"),
-        &mut report,
-        |top| Ok(owned.clean_claude_settings(top, false)),
-    )?;
-    edit_json(
-        &project_root.join(".claude/settings.local.json"),
-        &mut report,
-        |top| Ok(owned.clean_claude_settings(top, true)),
-    )?;
-    edit_json(
-        &project_root.join(".codex/hooks.json"),
-        &mut report,
-        |top| Ok(clean_grouped_hooks(top)),
-    )?;
-    edit_json(
-        &project_root.join(".cursor/hooks.json"),
-        &mut report,
-        |top| Ok(clean_flat_hooks(top)),
-    )?;
-    for rel in [".mcp.json", ".cursor/mcp.json", ".gemini/settings.json"] {
-        edit_json(&project_root.join(rel), &mut report, |top| {
-            Ok(owned.clean_mcp_servers(top))
-        })?;
-    }
-    edit_json(
-        &project_root.join(".cursor/settings.json"),
-        &mut report,
-        |top| Ok(owned.clean_server_array(top, "allowedMcpServers")),
-    )?;
-    edit_codex_config(
-        &project_root.join(".codex/config.toml"),
-        &owned,
-        &mut report,
-    )?;
-    clean_continue_dir(
-        &project_root.join(".continue/mcpServers"),
-        &owned,
-        &mut report,
-    )?;
-
     let mut backup = BackupDir::new(project_root);
-    let adapters = crate::harness_commands::remove_processkit_adapters(project_root, &mut backup)?;
-    report.moved.extend(adapters.moved);
-    report.kept_modified.extend(adapters.modified);
-    report.kept_unverifiable.extend(adapters.unverifiable);
-    move_cursor_compliance_rule(project_root, &mut backup, &mut report)?;
+    // MCP servers removed in this run, by name; settings lists that name
+    // servers are cleaned only of these (or of sidecar-listed names).
+    let mut removed_servers = BTreeSet::new();
+
+    // 1. MCP server registrations.
+    for rel in [".mcp.json", ".cursor/mcp.json", ".gemini/settings.json"] {
+        let path = project_root.join(rel);
+        let result = edit_json(&path, &mut report, |top| {
+            Ok(owned.clean_mcp_servers(top, &mut removed_servers))
+        });
+        report.record(&path, result);
+    }
+    let path = project_root.join(".codex/config.toml");
+    let result = edit_codex_config(&path, &owned, &mut removed_servers, &mut report);
+    report.record(&path, result);
+    let path = project_root.join(".continue/mcpServers");
+    let result = move_continue_servers(
+        project_root,
+        &path,
+        &owned,
+        &mut removed_servers,
+        &mut backup,
+        &mut report,
+    );
+    report.record(&path, result);
+
+    // 2. Permissions, enabled-server lists and hooks.
+    for (rel, local) in [
+        (".claude/settings.json", false),
+        (".claude/settings.local.json", true),
+    ] {
+        let path = project_root.join(rel);
+        let result = edit_json(&path, &mut report, |top| {
+            Ok(owned.clean_claude_settings(top, local, &removed_servers))
+        });
+        report.record(&path, result);
+    }
+    let path = project_root.join(".cursor/settings.json");
+    let result = edit_json(&path, &mut report, |top| {
+        Ok(retain_strings(top, &["allowedMcpServers"], |name| {
+            !removed_servers.contains(name)
+        }))
+    });
+    report.record(&path, result);
+    let path = project_root.join(".codex/hooks.json");
+    let result = edit_json(&path, &mut report, |top| Ok(clean_grouped_hooks(top)));
+    report.record(&path, result);
+    let path = project_root.join(".cursor/hooks.json");
+    let result = edit_json(&path, &mut report, |top| Ok(clean_flat_hooks(top)));
+    report.record(&path, result);
+
+    // 3. Whole files generated from processkit content.
+    match crate::harness_commands::remove_processkit_adapters(project_root, &mut backup) {
+        Ok(adapters) => {
+            report.moved.extend(adapters.moved);
+            report.kept_modified.extend(adapters.modified);
+            report.kept_unverifiable.extend(adapters.unverifiable);
+            report.skipped.extend(adapters.skipped);
+        }
+        Err(e) => report.skipped.push((
+            project_root.to_path_buf(),
+            format!("command adapters: {e:#}"),
+        )),
+    }
+    let rule = project_root
+        .join(".cursor")
+        .join("rules")
+        .join("processkit-compliance.md");
+    let result = move_cursor_compliance_rule(project_root, &mut backup, &mut report);
+    report.record(&rule, result);
     report.backup_dir = backup.used_dir();
 
-    Ok(report)
+    report
 }
 
 /// `.cursor/rules/processkit-compliance.md` is a verbatim copy of the
@@ -297,13 +343,35 @@ impl Ownership {
         }
     }
 
-    fn is_processkit_server(&self, name: &str) -> bool {
-        name.starts_with(PROCESSKIT_MCP_SERVER_PREFIX) && !self.user_servers.contains(name)
+    /// An MCP server registration aibox wrote for processkit: its command
+    /// or an argument runs a script under `context/skills/processkit/`.
+    fn is_processkit_server<'a>(
+        &self,
+        name: &str,
+        command: Option<&'a str>,
+        args: impl IntoIterator<Item = &'a str>,
+    ) -> bool {
+        !self.user_servers.contains(name)
+            && command
+                .into_iter()
+                .chain(args)
+                .any(|part| part.contains(PROCESSKIT_LIVE_SKILLS_PREFIX))
+    }
+
+    fn is_processkit_server_json(&self, name: &str, entry: &Value) -> bool {
+        let args = entry
+            .get("args")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str);
+        self.is_processkit_server(name, entry.get("command").and_then(Value::as_str), args)
     }
 
     /// `mcp__processkit-<server>__<tool>` targets a processkit MCP server
-    /// unless `<server>` is one the user declares.
-    fn is_processkit_permission(&self, entry: &str) -> bool {
+    /// unless `<server>` is one the user declares. Only consulted for
+    /// entries an aibox snapshot lists.
+    fn targets_processkit_server(&self, entry: &str) -> bool {
         if !entry.starts_with(PROCESSKIT_MCP_PERMISSION_PREFIX) {
             return false;
         }
@@ -316,29 +384,41 @@ impl Ownership {
 
     /// Clean `.claude/settings.json` (`local = false`) or
     /// `.claude/settings.local.json` (`local = true`).
-    fn clean_claude_settings(&self, top: &mut Map<String, Value>, local: bool) -> bool {
+    fn clean_claude_settings(
+        &self,
+        top: &mut Map<String, Value>,
+        local: bool,
+        removed_servers: &BTreeSet<String>,
+    ) -> bool {
         let mut changed = clean_marked_claude_hooks(top);
 
         // preauth.rs sidecar: the values it lists were merged by aibox.
         let (sidecar_allow, sidecar_servers) = read_claude_preauth_sidecar(top);
         changed |= retain_strings(top, &["permissions", "allow"], |entry| {
-            !sidecar_allow.contains(entry) && !self.is_processkit_permission(entry)
+            !sidecar_allow.contains(entry)
         });
-        for list in ["deny", "ask"] {
-            changed |= retain_strings(top, &["permissions", list], |entry| {
-                !self.is_processkit_permission(entry)
-            });
-        }
         changed |= retain_strings(top, &["enabledMcpjsonServers"], |name| {
-            !sidecar_servers.contains(name) && !self.is_processkit_server(name)
+            !sidecar_servers.contains(name) && !(local && removed_servers.contains(name))
         });
 
         if local {
-            // mcp_registration.rs snapshot of the permissions it generated.
+            // mcp_registration.rs snapshot of the permissions it generated:
+            // drop the processkit ones from the snapshot and, only those, from
+            // the visible lists.
             for list in ["allow", "deny"] {
-                changed |= retain_strings(top, &[CLAUDE_LOCAL_PERMISSIONS_SNAPSHOT, list], |e| {
-                    !self.is_processkit_permission(e)
+                let listed: BTreeSet<String> =
+                    read_strings(top, &[CLAUDE_LOCAL_PERMISSIONS_SNAPSHOT, list])
+                        .into_iter()
+                        .filter(|entry| self.targets_processkit_server(entry))
+                        .collect();
+                if listed.is_empty() {
+                    continue;
+                }
+                retain_strings(top, &[CLAUDE_LOCAL_PERMISSIONS_SNAPSHOT, list], |entry| {
+                    !listed.contains(entry)
                 });
+                retain_strings(top, &["permissions", list], |entry| !listed.contains(entry));
+                changed = true;
             }
         }
 
@@ -354,17 +434,24 @@ impl Ownership {
         changed
     }
 
-    fn clean_mcp_servers(&self, top: &mut Map<String, Value>) -> bool {
+    fn clean_mcp_servers(
+        &self,
+        top: &mut Map<String, Value>,
+        removed_servers: &mut BTreeSet<String>,
+    ) -> bool {
         let Some(Value::Object(servers)) = top.get_mut("mcpServers") else {
             return false;
         };
-        let before = servers.len();
-        servers.retain(|name, _| !self.is_processkit_server(name));
-        servers.len() != before
-    }
-
-    fn clean_server_array(&self, top: &mut Map<String, Value>, key: &str) -> bool {
-        retain_strings(top, &[key], |name| !self.is_processkit_server(name))
+        let doomed: Vec<String> = servers
+            .iter()
+            .filter(|(name, entry)| self.is_processkit_server_json(name, entry))
+            .map(|(name, _)| name.clone())
+            .collect();
+        for name in &doomed {
+            servers.remove(name);
+        }
+        removed_servers.extend(doomed.iter().cloned());
+        !doomed.is_empty()
     }
 }
 
@@ -480,6 +567,7 @@ fn clean_flat_hooks(top: &mut Map<String, Value>) -> bool {
 fn edit_codex_config(
     path: &Path,
     owned: &Ownership,
+    removed_servers: &mut BTreeSet<String>,
     report: &mut DeregistrationReport,
 ) -> Result<()> {
     if !path.is_file() {
@@ -492,34 +580,61 @@ fn edit_codex_config(
         .with_context(|| format!("failed to parse existing TOML at {}", path.display()))?;
     let mut changed = false;
 
-    if let Some(servers) = doc.get_mut("mcp_servers").and_then(|i| i.as_table_mut()) {
-        let names: Vec<String> = servers.iter().map(|(k, _)| k.to_string()).collect();
-        for name in names {
-            if owned.is_processkit_server(&name) {
-                servers.remove(&name);
-                changed = true;
-            }
-        }
+    let doomed: Vec<String> = doc
+        .get("mcp_servers")
+        .and_then(|i| i.as_table_like())
+        .map(|servers| {
+            servers
+                .iter()
+                .filter(|(name, item)| {
+                    let command = item.get("command").and_then(|v| v.as_str());
+                    let args = item
+                        .get("args")
+                        .and_then(|v| v.as_array())
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|v| v.as_str());
+                    owned.is_processkit_server(name, command, args)
+                })
+                .map(|(name, _)| name.to_string())
+                .collect()
+        })
+        .unwrap_or_default();
+    if !doomed.is_empty() {
+        remove_tables_keeping_comments(
+            &mut doc,
+            &doomed
+                .iter()
+                .map(|name| vec!["mcp_servers".to_string(), name.clone()])
+                .collect::<Vec<_>>(),
+        );
+        removed_servers.extend(doomed);
+        changed = true;
     }
 
     if let Some(mcp) = doc.get_mut("mcp").and_then(|i| i.as_table_like_mut()) {
-        let sidecar: BTreeSet<String> = mcp
-            .get(CODEX_PREAUTH_SIDECAR)
-            .and_then(|i| i.as_array())
-            .map(|a| {
-                a.iter()
-                    .filter_map(|v| v.as_str().map(String::from))
-                    .collect()
-            })
-            .unwrap_or_default();
+        let strings = |key: &str| -> BTreeSet<String> {
+            mcp.get(key)
+                .and_then(|i| i.as_array())
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|v| v.as_str().map(String::from))
+                        .collect()
+                })
+                .unwrap_or_default()
+        };
+        // Written by preauth.rs: every listed tool is aibox's.
+        let mut aibox_tools = strings(CODEX_PREAUTH_SIDECAR);
+        // Written by mcp_registration.rs: listed processkit tools are aibox's.
+        aibox_tools.extend(
+            strings(CODEX_PERMISSIONS_SNAPSHOT)
+                .into_iter()
+                .filter(|tool| owned.targets_processkit_server(tool)),
+        );
         for key in ["allowed_tools", CODEX_PERMISSIONS_SNAPSHOT] {
             if let Some(array) = mcp.get_mut(key).and_then(|i| i.as_array_mut()) {
                 let before = array.len();
-                array.retain(|v| {
-                    v.as_str().is_none_or(|tool| {
-                        !sidecar.contains(tool) && !owned.is_processkit_permission(tool)
-                    })
-                });
+                array.retain(|v| v.as_str().is_none_or(|tool| !aibox_tools.contains(tool)));
                 changed |= array.len() != before;
             }
         }
@@ -536,38 +651,137 @@ fn edit_codex_config(
 
     if changed {
         backup_before_change(path, report)?;
-        fs::write(path, doc.to_string())
-            .with_context(|| format!("failed to write {}", path.display()))?;
+        write_atomic(path, doc.to_string().as_bytes())?;
         report.changed.push(path.to_path_buf());
     }
     Ok(())
 }
 
-fn clean_continue_dir(
+/// Remove the tables at `paths`. Comment lines in a removed table's header
+/// prefix (and its sub-tables' prefixes) are not aibox's, so they move to
+/// the next remaining table in document order, or to the end of the file.
+fn remove_tables_keeping_comments(doc: &mut toml_edit::DocumentMut, paths: &[Vec<String>]) {
+    fn collect(
+        table: &toml_edit::Table,
+        path: &mut Vec<String>,
+        out: &mut Vec<(isize, Vec<String>, String)>,
+    ) {
+        for (key, item) in table.iter() {
+            let Some(sub) = item.as_table() else { continue };
+            path.push(key.to_string());
+            if let Some(position) = sub.position()
+                && !sub.is_implicit()
+            {
+                let prefix = sub
+                    .decor()
+                    .prefix()
+                    .and_then(|raw| raw.as_str())
+                    .unwrap_or_default();
+                let comments = if prefix.contains('#') {
+                    prefix.to_string()
+                } else {
+                    String::new()
+                };
+                out.push((position, path.clone(), comments));
+            }
+            collect(sub, path, out);
+            path.pop();
+        }
+    }
+    let mut tables = Vec::new();
+    collect(doc.as_table(), &mut Vec::new(), &mut tables);
+    tables.sort_by_key(|(position, _, _)| *position);
+
+    let is_removed = |path: &[String]| paths.iter().any(|removed| path.starts_with(removed));
+    let mut carried = String::new();
+    let mut moved_to: BTreeMap<Vec<String>, String> = BTreeMap::new();
+    for (_, path, comments) in &tables {
+        if is_removed(path) {
+            carried.push_str(comments);
+        } else if !carried.is_empty() {
+            moved_to.insert(path.clone(), std::mem::take(&mut carried));
+        }
+    }
+
+    for removed in paths {
+        let (last, parents) = removed.split_last().expect("non-empty table path");
+        if let Some(table) = table_at_mut(doc.as_table_mut(), parents) {
+            table.remove(last);
+        }
+    }
+
+    for (path, comments) in moved_to {
+        if let Some(table) = table_at_mut(doc.as_table_mut(), &path) {
+            let existing = table
+                .decor()
+                .prefix()
+                .and_then(|raw| raw.as_str())
+                .unwrap_or_default()
+                .to_string();
+            table
+                .decor_mut()
+                .set_prefix(format!("{comments}{existing}"));
+        }
+    }
+    if !carried.is_empty() {
+        let trailing = doc.trailing().as_str().unwrap_or_default().to_string();
+        doc.set_trailing(format!("{trailing}{carried}"));
+    }
+}
+
+fn table_at_mut<'a>(
+    table: &'a mut toml_edit::Table,
+    path: &[String],
+) -> Option<&'a mut toml_edit::Table> {
+    match path.split_first() {
+        None => Some(table),
+        Some((key, rest)) => table_at_mut(table.get_mut(key)?.as_table_mut()?, rest),
+    }
+}
+
+/// Continue registers one server per file; aibox-registered processkit
+/// server files move to the backup directory.
+fn move_continue_servers(
+    project_root: &Path,
     dir: &Path,
     owned: &Ownership,
+    removed_servers: &mut BTreeSet<String>,
+    backup: &mut BackupDir,
     report: &mut DeregistrationReport,
 ) -> Result<()> {
     let Ok(entries) = fs::read_dir(dir) else {
         return Ok(());
     };
-    let mut targets: Vec<PathBuf> = entries
+    let mut files: Vec<PathBuf> = entries
         .flatten()
         .map(|entry| entry.path())
-        .filter(|path| {
-            path.is_file()
-                && path.extension().and_then(|e| e.to_str()) == Some("json")
-                && path
-                    .file_stem()
-                    .and_then(|s| s.to_str())
-                    .is_some_and(|stem| owned.is_processkit_server(stem))
-        })
+        .filter(|path| path.is_file() && path.extension().and_then(|e| e.to_str()) == Some("json"))
         .collect();
-    targets.sort();
-    for path in targets {
-        backup_before_change(&path, report)?;
-        fs::remove_file(&path).with_context(|| format!("failed to remove {}", path.display()))?;
-        report.changed.push(path);
+    files.sort();
+    for path in files {
+        let Some(stem) = path.file_stem().and_then(|s| s.to_str()).map(String::from) else {
+            continue;
+        };
+        let parsed = fs::read_to_string(&path)
+            .map_err(anyhow::Error::from)
+            .and_then(|body| serde_json::from_str::<Value>(&body).map_err(anyhow::Error::from));
+        let entry = match parsed {
+            Ok(entry) => entry,
+            Err(e) => {
+                report.skipped.push((path.clone(), format!("{e:#}")));
+                continue;
+            }
+        };
+        let name = entry
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or(&stem)
+            .to_string();
+        if owned.is_processkit_server_json(&name, &entry) {
+            backup.move_in(project_root, &path)?;
+            removed_servers.insert(name);
+            report.moved.push(path);
+        }
     }
     Ok(())
 }
@@ -597,14 +811,30 @@ fn edit_json(
     if !clean(&mut top)? {
         return Ok(());
     }
-    backup_before_change(path, report)?;
     let mut formatted = serde_json::to_string_pretty(&Value::Object(top))
         .with_context(|| format!("failed to serialize {}", path.display()))?;
     if body.ends_with('\n') {
         formatted.push('\n');
     }
-    fs::write(path, formatted).with_context(|| format!("failed to write {}", path.display()))?;
+    backup_before_change(path, report)?;
+    write_atomic(path, formatted.as_bytes())?;
     report.changed.push(path.to_path_buf());
+    Ok(())
+}
+
+/// Write `content` to a temporary file next to `path`, then rename it over
+/// `path`, so a crash never leaves a half-written harness file.
+fn write_atomic(path: &Path, content: &[u8]) -> Result<()> {
+    let file_name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let tmp = path.with_file_name(format!(".{file_name}.aibox-tmp"));
+    fs::write(&tmp, content).with_context(|| format!("failed to write {}", tmp.display()))?;
+    if let Err(e) = fs::rename(&tmp, path) {
+        let _ = fs::remove_file(&tmp);
+        return Err(e).with_context(|| format!("failed to replace {}", path.display()));
+    }
     Ok(())
 }
 
@@ -632,18 +862,32 @@ fn backup_before_change(path: &Path, report: &mut DeregistrationReport) -> Resul
 }
 
 fn read_claude_preauth_sidecar(top: &Map<String, Value>) -> (BTreeSet<String>, BTreeSet<String>) {
-    let list = |key: &str| -> BTreeSet<String> {
-        top.get(CLAUDE_PREAUTH_SIDECAR)
-            .and_then(|sidecar| sidecar.get(key))
-            .and_then(Value::as_array)
-            .map(|a| {
-                a.iter()
-                    .filter_map(|v| v.as_str().map(String::from))
-                    .collect()
-            })
-            .unwrap_or_default()
-    };
-    (list("allow"), list("enabled_servers"))
+    (
+        read_strings(top, &[CLAUDE_PREAUTH_SIDECAR, "allow"])
+            .into_iter()
+            .collect(),
+        read_strings(top, &[CLAUDE_PREAUTH_SIDECAR, "enabled_servers"])
+            .into_iter()
+            .collect(),
+    )
+}
+
+/// The string entries of the array at `path` (object keys from `top`).
+fn read_strings(top: &Map<String, Value>, path: &[&str]) -> Vec<String> {
+    let mut value = None;
+    let mut object = Some(top);
+    for key in path {
+        value = object.and_then(|o| o.get(*key));
+        object = value.and_then(Value::as_object);
+    }
+    value
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(|v| v.as_str().map(String::from))
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// Keep only the string entries of the array at `path` (object keys from
@@ -782,7 +1026,7 @@ harnesses = [{harness_list}]
             &serde_json::to_string_pretty(&leaked_claude_settings()).unwrap(),
         );
 
-        let report = deregister_processkit(&harness_only(), root).unwrap();
+        let report = deregister_processkit(&harness_only(), root);
         assert_eq!(report.changed, vec![root.join(".claude/settings.json")]);
 
         let v = read_json(root, ".claude/settings.json");
@@ -817,7 +1061,7 @@ harnesses = [{harness_list}]
             {"matcher": "", "hooks": [{"type": "command", "command": PK_CLAUDE_HOOK}]}
         ]}});
         write(root, ".claude/settings.json", &body.to_string());
-        let report = deregister_processkit(&harness_only(), root).unwrap();
+        let report = deregister_processkit(&harness_only(), root);
         assert!(report.is_empty());
         assert_eq!(read_json(root, ".claude/settings.json"), body);
     }
@@ -838,16 +1082,28 @@ harnesses = [{harness_list}]
             ]}
         });
         write(root, ".claude/settings.local.json", &body.to_string());
-        deregister_processkit(&harness_only(), root).unwrap();
+        // The gateway registration aibox wrote, removed in the same run.
+        write(
+            root,
+            ".mcp.json",
+            &json!({"mcpServers": {"processkit-gateway": gateway_server()}}).to_string(),
+        );
+        deregister_processkit(&harness_only(), root);
         let v = read_json(root, ".claude/settings.local.json");
         assert_eq!(
             v["_aibox_managed_claude_permissions"]["allow"],
             json!(["mcp__my-server__*"])
         );
         assert_eq!(v["enabledMcpjsonServers"], json!(["my-server"]));
+        // Only the snapshot-listed processkit permission goes; an unlisted
+        // one is not provably aibox's and stays.
         assert_eq!(
             v["permissions"]["allow"],
-            json!(["Bash(ls)", "mcp__my-server__*"])
+            json!([
+                "Bash(ls)",
+                "mcp__my-server__*",
+                "mcp__processkit-workitem-management__*"
+            ])
         );
     }
 
@@ -855,23 +1111,27 @@ harnesses = [{harness_list}]
     fn user_declared_processkit_named_server_is_kept() {
         let dir = TempDir::new().unwrap();
         let root = dir.path();
+        // Declared in [mcp.servers] even though it runs a processkit path.
         let cfg = config("harness-only", &["claude"], &["processkit-mine"]);
         write(
             root,
             ".mcp.json",
             &json!({"mcpServers": {
                 "processkit-gateway": gateway_server(),
-                "processkit-mine": {"command": "user-cmd"}
+                "processkit-mine": {"command": "python3", "args": ["context/skills/processkit/mine/server.py"]}
             }})
             .to_string(),
         );
         write(
             root,
             ".claude/settings.local.json",
-            &json!({"permissions": {"allow": ["mcp__processkit-mine__*", "mcp__processkit-gateway__*"]}})
-                .to_string(),
+            &json!({
+                "_aibox_managed_claude_permissions": {"allow": ["mcp__processkit-mine__*", "mcp__processkit-gateway__*"]},
+                "permissions": {"allow": ["mcp__processkit-mine__*", "mcp__processkit-gateway__*"]}
+            })
+            .to_string(),
         );
-        deregister_processkit(&cfg, root).unwrap();
+        deregister_processkit(&cfg, root);
         let mcp = read_json(root, ".mcp.json");
         assert!(mcp["mcpServers"].get("processkit-gateway").is_none());
         assert!(mcp["mcpServers"].get("processkit-mine").is_some());
@@ -903,7 +1163,7 @@ harnesses = [{harness_list}]
         let dir = TempDir::new().unwrap();
         let root = dir.path();
         write(root, ".codex/hooks.json", &leaked_codex_hooks().to_string());
-        deregister_processkit(&harness_only(), root).unwrap();
+        deregister_processkit(&harness_only(), root);
         let v = read_json(root, ".codex/hooks.json");
         assert!(v["hooks"].get("SessionStart").is_none(), "{v}");
         assert_eq!(
@@ -926,6 +1186,7 @@ harnesses = [{harness_list}]
             r#"sandbox_mode = "workspace-write" # user comment
 [mcp_servers.processkit-gateway]
 command = "uv"
+args = ["run", "--script", "/workspace/context/skills/processkit/processkit-gateway/mcp/server.py"]
 
 [mcp_servers.processkit-gateway.env]
 PROCESSKIT_MCP_MODE = "gateway"
@@ -939,7 +1200,7 @@ _aibox_managed_allowed_tools = ["mcp__my-server__*", "mcp__processkit-gateway__*
 _processkit_managed_allowed_tools = ["mcp__processkit-gateway__*"]
 "#,
         );
-        deregister_processkit(&harness_only(), root).unwrap();
+        deregister_processkit(&harness_only(), root);
         let body = fs::read_to_string(root.join(".codex/config.toml")).unwrap();
         assert!(!body.contains("processkit"), "{body}");
         assert!(body.contains("# user comment"));
@@ -986,7 +1247,7 @@ _processkit_managed_allowed_tools = ["mcp__processkit-gateway__*"]
             ".cursor/settings.json",
             &json!({"allowedMcpServers": ["processkit-gateway", "mine"], "other": 1}).to_string(),
         );
-        deregister_processkit(&harness_only(), root).unwrap();
+        deregister_processkit(&harness_only(), root);
 
         let hooks = read_json(root, ".cursor/hooks.json");
         assert_eq!(hooks["version"], 1);
@@ -1023,10 +1284,26 @@ _processkit_managed_allowed_tools = ["mcp__processkit-gateway__*"]
             &json!({"theme": "x", "mcpServers": {"processkit-gateway": gateway_server(), "mine": {"command": "y"}}})
                 .to_string(),
         );
-        write(root, ".continue/mcpServers/processkit-gateway.json", "{}");
-        write(root, ".continue/mcpServers/mine.json", "{}");
-        let report = deregister_processkit(&harness_only(), root).unwrap();
-        assert_eq!(report.changed.len(), 3);
+        let mut continue_entry = gateway_server();
+        continue_entry["name"] = json!("processkit-gateway");
+        write(
+            root,
+            ".continue/mcpServers/processkit-gateway.json",
+            &continue_entry.to_string(),
+        );
+        write(
+            root,
+            ".continue/mcpServers/mine.json",
+            r#"{"name": "mine", "command": "x"}"#,
+        );
+        // Named like processkit, but nothing aibox wrote: kept.
+        write(
+            root,
+            ".continue/mcpServers/processkit-notes.json",
+            r#"{"name": "processkit-notes", "command": "my-notes"}"#,
+        );
+        let report = deregister_processkit(&harness_only(), root);
+        assert_eq!(report.changed.len(), 2);
 
         assert_eq!(read_json(root, ".mcp.json"), json!({"mcpServers": {}}));
         assert_eq!(
@@ -1038,11 +1315,17 @@ _processkit_managed_allowed_tools = ["mcp__processkit-gateway__*"]
                 .join(".continue/mcpServers/processkit-gateway.json")
                 .exists()
         );
+        let backup = report.backup_dir.expect("continue file moved");
         assert!(
-            root.join(".continue/mcpServers/processkit-gateway.json.bak")
-                .exists()
+            backup
+                .join(".continue/mcpServers/processkit-gateway.json")
+                .is_file()
         );
         assert!(root.join(".continue/mcpServers/mine.json").exists());
+        assert!(
+            root.join(".continue/mcpServers/processkit-notes.json")
+                .exists()
+        );
     }
 
     // -- Backups and idempotency ---------------------------------------------
@@ -1055,7 +1338,7 @@ _processkit_managed_allowed_tools = ["mcp__processkit-gateway__*"]
         write(root, ".claude/settings.json", &original);
         write(root, ".claude/settings.json.bak", "older backup");
 
-        let report = deregister_processkit(&harness_only(), root).unwrap();
+        let report = deregister_processkit(&harness_only(), root);
         assert_eq!(
             report.backups,
             vec![root.join(".claude/settings.json.bak.1")]
@@ -1086,14 +1369,14 @@ _processkit_managed_allowed_tools = ["mcp__processkit-gateway__*"]
             &json!({"mcpServers": {"processkit-gateway": gateway_server()}}).to_string(),
         );
 
-        let first = deregister_processkit(&harness_only(), root).unwrap();
+        let first = deregister_processkit(&harness_only(), root);
         assert_eq!(first.changed.len(), 3);
         let snapshot: Vec<String> = [".claude/settings.json", ".codex/hooks.json", ".mcp.json"]
             .iter()
             .map(|rel| fs::read_to_string(root.join(rel)).unwrap())
             .collect();
 
-        let second = deregister_processkit(&harness_only(), root).unwrap();
+        let second = deregister_processkit(&harness_only(), root);
         assert!(second.is_empty(), "{second:?}");
         assert!(second.backups.is_empty());
         let after: Vec<String> = [".claude/settings.json", ".codex/hooks.json", ".mcp.json"]
@@ -1111,7 +1394,7 @@ _processkit_managed_allowed_tools = ["mcp__processkit-gateway__*"]
         let body =
             r#"{"hooks":{"Stop":[{"matcher":"","hooks":[{"type":"command","command":"x"}]}]}}"#;
         write(root, ".claude/settings.json", body);
-        let report = deregister_processkit(&harness_only(), root).unwrap();
+        let report = deregister_processkit(&harness_only(), root);
         assert!(report.is_empty());
         assert_eq!(
             fs::read_to_string(root.join(".claude/settings.json")).unwrap(),
@@ -1180,7 +1463,7 @@ version = "v0.28.8"
         write(root, ".claude/skills/my-skill/SKILL.md", "user skill\n");
         write(root, ".cursor/commands/mine.md", "user command\n");
 
-        let report = deregister_processkit(&harness_only(), root).unwrap();
+        let report = deregister_processkit(&harness_only(), root);
         let backup = report.backup_dir.clone().expect("files moved");
         assert!(backup.starts_with(root.join(".aibox/backup")));
         assert_eq!(report.moved.len(), ADAPTERS.len(), "{report:?}");
@@ -1199,7 +1482,7 @@ version = "v0.28.8"
         assert!(report.kept_modified.is_empty() && report.kept_unverifiable.is_empty());
 
         // Idempotent: nothing left to move, no new backup directory.
-        let again = deregister_processkit(&harness_only(), root).unwrap();
+        let again = deregister_processkit(&harness_only(), root);
         assert!(again.is_empty() && again.backup_dir.is_none(), "{again:?}");
         assert_eq!(fs::read_dir(root.join(".aibox/backup")).unwrap().count(), 1);
     }
@@ -1219,7 +1502,7 @@ version = "v0.28.8"
             fs::write(root.join(rel), body).unwrap();
         }
 
-        let report = deregister_processkit(&harness_only(), root).unwrap();
+        let report = deregister_processkit(&harness_only(), root);
         for rel in edited {
             assert!(root.join(rel).is_file(), "{rel} kept");
             assert!(report.kept_modified.contains(&root.join(rel)), "{report:?}");
@@ -1236,7 +1519,7 @@ version = "v0.28.8"
         fs::remove_file(root.join(PK_COMMAND_SOURCE)).unwrap();
         fs::remove_file(root.join(crate::compliance::COMPLIANCE_CONTRACT_REL)).unwrap();
 
-        let report = deregister_processkit(&harness_only(), root).unwrap();
+        let report = deregister_processkit(&harness_only(), root);
         assert!(
             report.moved.is_empty() && report.backup_dir.is_none(),
             "{report:?}"
@@ -1264,12 +1547,181 @@ version = "v0.28.8"
         );
         fs::remove_file(root.join(PK_COMMAND_SOURCE)).unwrap();
 
-        let report = deregister_processkit(&harness_only(), root).unwrap();
+        let report = deregister_processkit(&harness_only(), root);
         assert!(!root.join(".claude/skills/pk-resume/SKILL.md").exists());
         assert!(
             report
                 .moved
                 .contains(&root.join(".claude/skills/pk-resume/SKILL.md"))
         );
+    }
+
+    // -- Review findings: unmarked user content survives ---------------------
+
+    /// The reviewer's reproduction: a hand-written `processkit-mine` server
+    /// (with a TOML comment), a user `allow` for it and a user `deny` for a
+    /// gateway tool must all survive while aibox's gateway entries go.
+    #[test]
+    fn hand_written_processkit_named_entries_and_user_deny_survive() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        write(
+            root,
+            ".mcp.json",
+            &json!({"mcpServers": {
+                "processkit-gateway": gateway_server(),
+                "processkit-mine": {"command": "my-mcp", "args": ["--port", "9"]}
+            }})
+            .to_string(),
+        );
+        write(
+            root,
+            ".codex/config.toml",
+            r#"# top comment
+[mcp_servers.processkit-gateway]
+command = "uv"
+args = ["run", "--script", "/workspace/context/skills/processkit/processkit-gateway/mcp/server.py"]
+
+# my own processkit-flavoured server
+[mcp_servers.processkit-mine]
+command = "my-mcp" # inline note
+"#,
+        );
+        write(
+            root,
+            ".claude/settings.local.json",
+            &json!({
+                "_aibox_managed_claude_permissions": {
+                    "allow": ["mcp__processkit-gateway__*"],
+                    "deny": []
+                },
+                "permissions": {
+                    "allow": ["mcp__processkit-gateway__*", "mcp__processkit-mine__x"],
+                    "deny": ["mcp__processkit-gateway__danger"],
+                    "ask": ["mcp__processkit-gateway__ask"]
+                }
+            })
+            .to_string(),
+        );
+        let shared_body = json!({"permissions": {
+            "allow": ["mcp__processkit-mine__x"],
+            "deny": ["mcp__processkit-gateway__danger"]
+        }})
+        .to_string();
+        write(root, ".claude/settings.json", &shared_body);
+
+        deregister_processkit(&harness_only(), root);
+
+        let mcp = read_json(root, ".mcp.json");
+        assert!(mcp["mcpServers"].get("processkit-gateway").is_none());
+        assert_eq!(
+            mcp["mcpServers"]["processkit-mine"],
+            json!({"command": "my-mcp", "args": ["--port", "9"]})
+        );
+        let toml = fs::read_to_string(root.join(".codex/config.toml")).unwrap();
+        assert!(!toml.contains("processkit-gateway"), "{toml}");
+        assert!(toml.contains("# top comment"), "{toml}");
+        assert!(
+            toml.contains("# my own processkit-flavoured server\n[mcp_servers.processkit-mine]"),
+            "{toml}"
+        );
+        assert!(
+            toml.contains("command = \"my-mcp\" # inline note"),
+            "{toml}"
+        );
+        let local = read_json(root, ".claude/settings.local.json");
+        assert_eq!(
+            local["permissions"]["allow"],
+            json!(["mcp__processkit-mine__x"])
+        );
+        assert_eq!(
+            local["permissions"]["deny"],
+            json!(["mcp__processkit-gateway__danger"])
+        );
+        assert_eq!(
+            local["permissions"]["ask"],
+            json!(["mcp__processkit-gateway__ask"])
+        );
+        // Nothing provably aibox's in settings.json: left byte for byte.
+        assert_eq!(
+            fs::read_to_string(root.join(".claude/settings.json")).unwrap(),
+            shared_body
+        );
+        assert!(!root.join(".claude/settings.json.bak").exists());
+    }
+
+    #[test]
+    fn comment_above_removed_toml_table_moves_to_next_table() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        write(
+            root,
+            ".codex/config.toml",
+            r#"model = "x"
+
+# note about the next section
+[mcp_servers.processkit-gateway]
+command = "uv"
+args = ["/workspace/context/skills/processkit/processkit-gateway/mcp/server.py"]
+
+[mcp_servers.processkit-gateway.env]
+PROCESSKIT_MCP_MODE = "gateway"
+
+[project]
+trust_level = "trusted"
+"#,
+        );
+        deregister_processkit(&harness_only(), root);
+        let toml = fs::read_to_string(root.join(".codex/config.toml")).unwrap();
+        assert!(!toml.contains("processkit"), "{toml}");
+        assert!(
+            toml.contains("# note about the next section\n") && toml.contains("[project]"),
+            "{toml}"
+        );
+        let doc: toml_edit::DocumentMut = toml.parse().unwrap();
+        assert_eq!(doc["project"]["trust_level"].as_str(), Some("trusted"));
+    }
+
+    /// One unparseable file (JSON with comments) is skipped and reported;
+    /// the other files are still cleaned.
+    #[test]
+    fn unparseable_file_is_skipped_and_others_are_cleaned() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        let jsonc = "{\n  // my servers\n  \"mcpServers\": {}\n}\n";
+        write(root, ".mcp.json", jsonc);
+        write(
+            root,
+            ".gemini/settings.json",
+            &json!({"mcpServers": {"processkit-gateway": gateway_server()}}).to_string(),
+        );
+        let report = deregister_processkit(&harness_only(), root);
+        assert_eq!(report.skipped.len(), 1, "{report:?}");
+        assert_eq!(report.skipped[0].0, root.join(".mcp.json"));
+        assert_eq!(fs::read_to_string(root.join(".mcp.json")).unwrap(), jsonc);
+        assert_eq!(report.changed, vec![root.join(".gemini/settings.json")]);
+        assert_eq!(
+            read_json(root, ".gemini/settings.json"),
+            json!({"mcpServers": {}})
+        );
+    }
+
+    #[test]
+    fn rewrite_leaves_no_temp_file_behind() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        write(
+            root,
+            ".mcp.json",
+            &json!({"mcpServers": {"processkit-gateway": gateway_server()}}).to_string(),
+        );
+        deregister_processkit(&harness_only(), root);
+        let names: Vec<String> = fs::read_dir(root)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect();
+        assert!(names.iter().all(|n| !n.contains("aibox-tmp")), "{names:?}");
+        assert!(names.contains(&".mcp.json.bak".to_string()));
     }
 }

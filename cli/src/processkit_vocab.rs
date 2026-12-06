@@ -347,10 +347,6 @@ pub const PROCESSKIT_HOOK_MANAGED_MARKER: &str = "_processkit_managed";
 /// (`_processkit_managed_keys`, `_processkit_managed_allowed_tools`).
 pub const PROCESSKIT_SIDECAR_KEY_PREFIX: &str = "_processkit";
 
-/// Name prefix of every MCP server processkit ships (`processkit-<skill>`,
-/// `processkit-gateway`, `processkit-aggregate-mcp`).
-pub const PROCESSKIT_MCP_SERVER_PREFIX: &str = "processkit-";
-
 /// Prefix of every harness permission that targets a processkit MCP server
 /// (`mcp__processkit-<server>__*`).
 pub const PROCESSKIT_MCP_PERMISSION_PREFIX: &str = "mcp__processkit";

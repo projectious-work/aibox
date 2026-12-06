@@ -3007,23 +3007,19 @@ pub fn cmd_init(config_path: &Option<String>, params: InitParams) -> Result<()> 
     // Interactive init offers the context mode; without this prompt a new
     // project could only skip processkit through `--context-mode`, and
     // processkit content, hooks and MCP servers were installed regardless.
-    let context_mode = match params.context_mode {
-        Some(mode) => mode,
-        None if interactive => {
-            let labels = [
-                "processkit — install processkit skills, MCP servers and hooks (default)",
-                "harness-only — AI harnesses without processkit content",
-            ];
-            let modes = [ContextMode::Processkit, ContextMode::HarnessOnly];
-            let idx = dialoguer::Select::new()
-                .with_prompt("Project context")
-                .items(labels)
-                .default(0)
-                .interact()?;
-            modes[idx]
-        }
-        None => ContextMode::default(),
-    };
+    let context_mode = select_init_context_mode(params.context_mode, interactive, || {
+        let labels = [
+            "processkit — install processkit skills, MCP servers and hooks (default)",
+            "harness-only — AI harnesses without processkit content",
+        ];
+        let modes = [ContextMode::Processkit, ContextMode::HarnessOnly];
+        let idx = dialoguer::Select::new()
+            .with_prompt("Project context")
+            .items(labels)
+            .default(0)
+            .interact()?;
+        Ok(modes[idx])
+    })?;
 
     let container_user = params.user.unwrap_or_else(|| "aibox".to_string());
     let tmux_status_mode = match params.tmux_status {
@@ -3570,21 +3566,31 @@ fn ensure_seccomp_consent(config: &mut AiboxConfig, config_path: &Option<String>
     }
 }
 
+/// Context mode for `aibox init`: `--context-mode` wins; otherwise an
+/// interactive init asks (`prompt`), and a non-interactive one takes the
+/// default (processkit).
+fn select_init_context_mode(
+    explicit: Option<ContextMode>,
+    interactive: bool,
+    prompt: impl FnOnce() -> Result<ContextMode>,
+) -> Result<ContextMode> {
+    match explicit {
+        Some(mode) => Ok(mode),
+        None if interactive => prompt(),
+        None => Ok(ContextMode::default()),
+    }
+}
+
 /// Harness-only mode: remove the processkit hooks, MCP servers, permissions
 /// and sidecar keys an earlier processkit-mode run registered in harness
 /// files. Warn-and-continue, like the registration steps it precedes.
 fn deregister_processkit_from_harnesses(config: &AiboxConfig, project_root: &Path) {
-    let report = match crate::processkit_deregistration::deregister_processkit(config, project_root)
+    let report = crate::processkit_deregistration::deregister_processkit(config, project_root);
+    if report.is_empty()
+        && report.kept_modified.is_empty()
+        && report.kept_unverifiable.is_empty()
+        && report.skipped.is_empty()
     {
-        Ok(report) => report,
-        Err(e) => {
-            output::warn(&format!(
-                "Could not remove processkit registrations from harness files: {e}"
-            ));
-            return;
-        }
-    };
-    if report.is_empty() && report.kept_modified.is_empty() && report.kept_unverifiable.is_empty() {
         return;
     }
     let rel = |path: &Path| {
@@ -3629,6 +3635,19 @@ fn deregister_processkit_from_harnesses(config: &AiboxConfig, project_root: &Pat
         output::warn(&format!(
             "Kept {}: looks like a processkit file, but no processkit source is left to prove aibox generated it; delete it if it is no longer needed",
             rel(path)
+        ));
+    }
+    if !report.skipped.is_empty() {
+        let details = report
+            .skipped
+            .iter()
+            .map(|(path, reason)| format!("{} ({reason})", rel(path)))
+            .collect::<Vec<_>>()
+            .join("; ");
+        output::warn(&format!(
+            "processkit cleanup is incomplete for {} file(s), which were left unchanged: {details}. \
+             Fix or remove the processkit entries in them by hand, then run `aibox apply` again.",
+            report.skipped.len()
         ));
     }
 }
@@ -4592,6 +4611,30 @@ mod tests {
             ai < ai_mcp && ai_mcp < processkit,
             "[ai.mcp] should stay with the ai section"
         );
+    }
+
+    #[test]
+    fn init_context_mode_explicit_flag_wins_and_skips_prompt() {
+        let mode = select_init_context_mode(Some(ContextMode::HarnessOnly), true, || {
+            panic!("an explicit --context-mode must not prompt")
+        })
+        .unwrap();
+        assert_eq!(mode, ContextMode::HarnessOnly);
+    }
+
+    #[test]
+    fn init_context_mode_interactive_uses_the_prompt_answer() {
+        let mode = select_init_context_mode(None, true, || Ok(ContextMode::HarnessOnly)).unwrap();
+        assert_eq!(mode, ContextMode::HarnessOnly);
+    }
+
+    #[test]
+    fn init_context_mode_non_interactive_defaults_to_processkit() {
+        let mode = select_init_context_mode(None, false, || {
+            panic!("a non-interactive init must not prompt")
+        })
+        .unwrap();
+        assert_eq!(mode, ContextMode::Processkit);
     }
 
     #[test]

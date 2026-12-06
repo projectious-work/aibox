@@ -1114,7 +1114,7 @@ fn harness_only_apply_repairs_processkit_registrations_and_keeps_user_entries() 
     let codex_config = dir.join(".codex/config.toml");
     let mut codex_body = fs::read_to_string(&codex_config).unwrap_or_default();
     codex_body.push_str(
-        "\n[mcp_servers.processkit-gateway]\ncommand = \"uv\"\n\n[mcp]\nallowed_tools = [\"mcp__processkit-gateway__*\", \"user-tool\"]\n_processkit_managed_allowed_tools = [\"mcp__processkit-gateway__*\"]\n",
+        "\n[mcp_servers.processkit-gateway]\ncommand = \"uv\"\nargs = [\"/workspace/context/skills/processkit/processkit-gateway/mcp/server.py\"]\n\n[mcp]\nallowed_tools = [\"mcp__processkit-gateway__*\", \"user-tool\"]\n_processkit_managed_allowed_tools = [\"mcp__processkit-gateway__*\"]\n",
     );
     fs::write(&codex_config, codex_body).unwrap();
 

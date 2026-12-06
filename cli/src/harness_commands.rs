@@ -503,6 +503,8 @@ pub struct AdapterRemoval {
     /// `pk-*` adapter files kept because no processkit source is left in
     /// the project to prove aibox generated them.
     pub unverifiable: Vec<PathBuf>,
+    /// Files that could not be read or moved, with the reason.
+    pub skipped: Vec<(PathBuf, String)>,
 }
 
 /// Harness-only cleanup: move every processkit command adapter that aibox
@@ -546,8 +548,13 @@ pub fn remove_processkit_adapters(
         for (source_md_name, path) in deployed_command_files(profile)? {
             match sources.get(&source_md_name) {
                 Some(candidates) => {
-                    let deployed = fs::read(&path)
-                        .with_context(|| format!("failed to read {}", path.display()))?;
+                    let deployed = match fs::read(&path) {
+                        Ok(deployed) => deployed,
+                        Err(e) => {
+                            report.skipped.push((path, format!("failed to read: {e}")));
+                            continue;
+                        }
+                    };
                     let generated = candidates.iter().any(|source| {
                         fs::read(source)
                             .ok()
@@ -555,7 +562,10 @@ pub fn remove_processkit_adapters(
                             .is_some_and(|rendered| rendered == deployed)
                     });
                     if generated {
-                        backup.move_in(project_root, &path)?;
+                        if let Err(e) = backup.move_in(project_root, &path) {
+                            report.skipped.push((path, format!("{e:#}")));
+                            continue;
+                        }
                         remove_dir_if_emptied(profile, &path);
                         report.moved.push(path);
                         moved_any = true;
@@ -593,7 +603,10 @@ pub fn remove_processkit_adapters(
                 .is_some_and(|rendered| rendered == deployed)
         });
         if generated {
-            backup.move_in(project_root, &path)?;
+            if let Err(e) = backup.move_in(project_root, &path) {
+                report.skipped.push((path, format!("{e:#}")));
+                continue;
+            }
             report.moved.push(path);
             moved_legacy = true;
         } else {
