@@ -535,9 +535,14 @@ func (f *flow) computeDigest() *contract.Result {
 
 // discover lists the environment (LC-041) and fills the context of the flow.
 func (f *flow) discover() *contract.Result {
-	records, err := ListEnvironment(f.s.cfg.Store, f.root, f.config)
-	if err != nil {
-		return f.fail(CodeRecordUnavailable, contract.Failed, "The operation records cannot be read.")
+	// read_logs keeps no record and takes no lock (readLogs.record, readLogs.lock):
+	// where the record store is unavailable it discovers without records.
+	var records []operation.OperationRecord
+	if f.s.cfg.Store != nil || f.req.Operation != contract.ReadLogs {
+		var err error
+		if records, err = ListEnvironment(f.s.cfg.Store, f.root, f.config); err != nil {
+			return f.fail(CodeRecordUnavailable, contract.Failed, "The operation records cannot be read.")
+		}
 	}
 	f.records = records
 	f.envSpec = EnvSpec{Root: f.root, ConfigPath: f.config, Compose: f.def.Compose, RecordedIDs: RecordedContainerIDs(records),
@@ -553,6 +558,9 @@ func (f *flow) discover() *contract.Result {
 // recordedElsewhere is the input of LC-338: the container is listed by a
 // record of another environment.
 func (f *flow) recordedElsewhere(id string) bool {
+	if f.s.cfg.Store == nil {
+		return false
+	}
 	all, err := f.s.cfg.Store.List()
 	if err != nil {
 		return false

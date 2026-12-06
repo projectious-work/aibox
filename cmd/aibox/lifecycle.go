@@ -160,7 +160,7 @@ func (h host) runLifecycle(line commandLine, requestID string, loaded *settings.
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	ctx, cancel := context.WithTimeout(ctx, time.Duration(resolved.TimeLimitSeconds(limit))*time.Second)
 	var result contract.Result
-	if unavailable != nil {
+	if unavailable != nil && op != contract.ReadLogs {
 		result = unavailableResult(op, requestID, lifecycle.InitiatorCLI, unavailable)
 	} else {
 		var confirm lifecycle.Confirmer

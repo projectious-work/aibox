@@ -2,8 +2,10 @@ package usecase
 
 import (
 	"bytes"
+	"context"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/projectious-work/aibox/internal/contract"
 	"github.com/projectious-work/aibox/internal/logread"
@@ -29,5 +31,17 @@ func TestFitLogsDropsOldestEntriesAndReportsBytes(t *testing.T) {
 	}
 	if bytes.Contains(logread.Compact(fit), []byte("\\u003c")) {
 		t.Fatal("serialization escapes HTML")
+	}
+}
+
+type okHealth struct{}
+
+func (okHealth) FileSinkFailed() bool { return false }
+
+func TestExecuteRecoversAPanickingBody(t *testing.T) {
+	op := Operation{Name: contract.ReadLogs, Class: Read, RequestID: "r1", Initiator: "mcp", TimeLimit: time.Second}
+	res := Execute(context.Background(), op, okHealth{}, func(context.Context) contract.Result { panic("boom") })
+	if res.Outcome != contract.Failed || res.Error == nil || res.Error.Code != contract.CodeInternalError {
+		t.Fatalf("%+v", res)
 	}
 }

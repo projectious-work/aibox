@@ -1,21 +1,22 @@
 package mcpserver
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
-	"math"
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"sync/atomic"
 	"syscall"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
+	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/knowledge"
 	"github.com/projectious-work/aibox/internal/logging"
 )
 
@@ -73,25 +74,20 @@ func idKey(id jsonrpc.ID) string {
 	}
 }
 
-// cancelKey is idKey for the requestId member of notifications/cancelled.
+// cancelKey is idKey for the requestId member of notifications/cancelled. It
+// follows the SDK, which decodes the member into any and applies MakeID: a
+// number is a float64 truncated to int64, so 1.5 matches 1 and numbers beyond
+// 2^53 match as the SDK matches them (R-OI-cancel-keys).
 func cancelKey(raw json.RawMessage) (string, bool) {
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
 	var v any
-	if dec.Decode(&v) != nil {
+	if json.Unmarshal(raw, &v) != nil {
 		return "", false
 	}
 	switch n := v.(type) {
 	case string:
 		return "s:" + n, true
-	case json.Number:
-		if i, err := n.Int64(); err == nil {
-			return "n:" + strconv.FormatInt(i, 10), true
-		}
-		if f, err := n.Float64(); err == nil && f == math.Trunc(f) && math.Abs(f) < 1<<62 {
-			return "n:" + strconv.FormatInt(int64(f), 10), true
-		}
-		return "n:" + n.String(), true
+	case float64:
+		return "n:" + strconv.FormatInt(int64(n), 10), true
 	}
 	return "", false
 }
@@ -204,7 +200,7 @@ func (s *Server) serve(ctx context.Context) error {
 	defer signal.Stop(signals)
 	runCtx, cancelRun := context.WithCancel(ctx)
 	defer cancelRun()
-	transport := &Transport{In: in, Out: out, Observe: s.observe, Responded: s.responded, Redact: func(text string) string { return s.bound(text, 1<<20) }, OnEOF: func() { s.shutdown("stdin_closed") }}
+	transport := &Transport{In: in, Out: out, Observe: s.observe, Responded: s.responded, Redact: func(text string) string { return s.bound(text, 1<<20) }, OnEOF: func() { s.shutdown("stdin_closed") }, Shrink: shrinkResult}
 	done := make(chan error, 1)
 	go func() { done <- s.sdk.Run(runCtx, transport) }()
 	select {
@@ -232,4 +228,37 @@ func runResult(err error) error {
 		return nil
 	}
 	return err
+}
+
+// shrinkResult rebuilds a tools/call result to fit room bytes, the room left
+// after the id and the envelope of the message. The outcome of a mutation is
+// kept; data and warnings are dropped (protocol.messageLimit.outbound).
+func shrinkResult(result json.RawMessage, room int) (json.RawMessage, bool) {
+	var r struct {
+		StructuredContent json.RawMessage `json:"structuredContent"`
+		IsError           bool            `json:"isError"`
+	}
+	if json.Unmarshal(result, &r) != nil || len(r.StructuredContent) == 0 {
+		return nil, false
+	}
+	var head struct {
+		SchemaVersion string `json:"schemaVersion"`
+	}
+	_ = json.Unmarshal(r.StructuredContent, &head)
+	var value any
+	if strings.HasPrefix(head.SchemaVersion, "aibox.knowledge-result/") {
+		var k knowledge.Result
+		if json.Unmarshal(r.StructuredContent, &k) != nil {
+			return nil, false
+		}
+		value = k
+	} else {
+		var c contract.Result
+		if json.Unmarshal(r.StructuredContent, &c) != nil {
+			return nil, false
+		}
+		value = c
+	}
+	out, err := json.Marshal(serializeWithin(callResult{value: value, isError: r.IsError}, room))
+	return out, err == nil
 }

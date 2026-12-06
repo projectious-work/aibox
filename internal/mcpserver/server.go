@@ -229,7 +229,11 @@ func (s *Server) handler(d *toolDef) mcp.ToolHandler {
 					RequestID string `json:"requestId"`
 				}
 				_ = json.Unmarshal(req.Params.Arguments, &id)
-				out = serialize(wrapOperation(internalErrorResult(d.name, id.RequestID)))
+				if kind, ok := knowledgeKind(d.name); ok {
+					out = serialize(s.withSinkWarning(callResult{value: failedKnowledge(kind, "The server failed inside aibox and stopped the call; this is not an error of the request."), isError: true}))
+				} else {
+					out = serialize(s.withSinkWarning(wrapOperation(internalErrorResult(d.name, id.RequestID))))
+				}
 				err = nil
 			}
 		}()
@@ -290,7 +294,7 @@ func checkEnvelope(res callResult) callResult {
 		}
 	}
 	if v, ok := res.value.(knowledge.Result); ok && v.Outcome == "succeeded" && v.Data == nil {
-		res.value = failedKnowledge("The result of the call was not valid and was dropped.")
+		res.value = failedKnowledge(v.Kind, "The server could not produce a valid result and dropped it; this is not an error of the request.")
 		res.isError = true
 	}
 	return res
@@ -303,9 +307,23 @@ func fixedInternalError(v contract.Result) contract.Result {
 	return r
 }
 
-func failedKnowledge(message string) knowledge.Result {
-	return knowledge.Result{SchemaVersion: "aibox.knowledge-result/v1", Kind: "guide", Outcome: "failed", Warnings: []string{},
-		Error: &knowledge.KnowledgeError{Code: knowledge.DataInvalidInput, Category: "invalid_input", Message: message, NextAction: "edit_configuration"}}
+// failedKnowledge is a server-side failure of a knowledge tool. The frozen
+// knowledge-result schema has no internal code: code and category are the only
+// values it allows, next action is read_guide (not edit_configuration), and the
+// message says that the condition is on the server (R-OI-knowledge-fallback).
+func failedKnowledge(kind, message string) knowledge.Result {
+	return knowledge.Result{SchemaVersion: "aibox.knowledge-result/v1", Kind: kind, Outcome: "failed", Warnings: []string{},
+		Error: &knowledge.KnowledgeError{Code: knowledge.DataInvalidInput, Category: "invalid_input", Message: message, NextAction: "read_guide"}}
+}
+
+func knowledgeKind(tool string) (string, bool) {
+	switch tool {
+	case "get_guide":
+		return "guide", true
+	case "get_template":
+		return "template", true
+	}
+	return "", false
 }
 
 func (s *Server) addSinkWarning(res callResult) callResult {
