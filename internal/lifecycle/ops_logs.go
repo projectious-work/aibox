@@ -72,9 +72,13 @@ func (f *flow) readLogs() *contract.Result {
 	// between the discovery and the call cannot send the call to another
 	// container (OI-106).
 	if again, err := f.rt.Discover(f.ctx, f.envSpec); err != nil {
-		if f.ctx.Err() == nil {
-			return f.fromError(err)
+		switch {
+		case errors.Is(f.ctx.Err(), context.DeadlineExceeded):
+			return f.fail(CodeTimeout, contract.TimedOut, msgLogsTimeout)
+		case f.ctx.Err() != nil:
+			return f.fail(CodeCancelled, contract.Cancelled, msgLogsCancel)
 		}
+		return f.fromError(err)
 	} else if p2 := again.Primary(); p2 == nil || p2.ID != f.req.ResourceID {
 		return f.fail(CodeIdentityChanged, contract.Refused, msgLogsIdentity)
 	}

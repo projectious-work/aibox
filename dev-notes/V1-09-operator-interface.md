@@ -41,6 +41,14 @@ requests carry `Spec: operator-interface@v1` and never change `spec/`.
 | R-OI-logs-validation | cli.commands logs | `g09` to `g15`, `g30` | A bad value of `logs` (source, tail, since, context mismatch, missing resource ID) is an `invalid_request` result with exit 2; a malformed command line is a bootstrap usage error. |
 | R-OI-A4-knowledge | architecture A4 | none | `Store.ReadProduct`, `ReadGuideIndex`, `ReadGuide`, `ReadTemplateIndex`, `ReadTemplate` and `ReadSchema` exist as named entry points over `Read`; the MCP resource handler dispatches through `Read` with the URI. The lifecycle operations share `Service.Execute`. |
 | R-OI-parity-scope | parity cases | `fixtures/parity` | The product's own parity test runs the CLI side of the scenario-free local cases; the operator cases need the scenario fakes and are covered by the lifecycle goldens. |
+| R-OI-policy-reason | OI-032, `logging.events` policy.rejected | none | The spec says `reason` is a closed set of LC-080 reasons but defines no tokens. The product's set is `path`, `unreadable`, `not_regular`, `changed`, `owner`, `writable`, `parent`, `too_large`, `schema`, `principal` (documented in `interfaces/authorization.md`). Record for operator-interface@v2: specify the tokens. |
+| R-OI-output-schema-open | `tools.outputSchema` | none | The lifecycle tools and `inspect_workspace` still declare no `outputSchema`: their schemas of record live in frozen environment-lifecycle@v2 and credential-transfer@v2 and are not in the embedded store. Left for an owner decision; the results are validated before they are returned (`ValidateEnvelope`). |
+| R-OI-child-tail-open | OI-107 | none | The first line of a truncated child stream is always dropped; the runner does not report whether the byte before the tail was an LF. The reading is conservative for redaction. |
+| R-OI-schema-list | store.generator | `fixtures/store/golden` | `schema-list.json` is generated in addition to the stated layout; it lists the schemas of the store and is checked by `--check`. |
+| R-OI-inspect-request-id-v2 | OI-211, parity p01 | `p01` | `inspect` accepts `--request-id` because the parity argv uses it, although `cli.commands` lists no such flag for it. Record for v2. |
+| R-OI-jsonrpc-id-echo | OI-250 | none | A secret-shaped JSON-RPC `id` is echoed, as JSON-RPC requires; the canary rule covers the tool `requestId` only. Record for v2. |
+| R-OI-oversize-tool-message | `protocol.messageLimit.outbound` | none | The generator bounds each guide and template; a get_template result whose escaped form still exceeds 1 MiB becomes a failed knowledge result at run time. |
+| R-OI-appliesto | OI-055 | none | An `appliesTo` that does not parse, or a product version it excludes, fails the load of a store item when the product version is a semantic version; a product version that is not semver (a test build) is not checked. Build metadata (`+meta`) is accepted. |
 
 ## Not covered by the product tests
 

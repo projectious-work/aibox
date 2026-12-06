@@ -142,7 +142,8 @@ func userNameFromPasswd(path string, uid int) string {
 
 // PolicyError is a policy that LC-080 refuses; Reason is one of the closed set
 // path, unreadable, not_regular, changed, owner, writable, parent, too_large,
-// schema, principal, executable.
+// schema, principal. The set is the product's reading of LC-080, which names no
+// tokens (dev note R-OI-policy-reason).
 type PolicyError struct{ Reason, Message string }
 
 func (e *PolicyError) Error() string { return e.Message }

@@ -19,7 +19,10 @@ func Fit(result contract.Result) contract.Result {
 		r.Data = d
 		return len(Compact(r))
 	}
-	if size(data) <= ResultBytes {
+	// The budget keeps room for the warning that an adapter may still add
+	// (log_sink_degraded), so the final envelope is within ResultBytes.
+	const reserve = 32
+	if size(data) <= ResultBytes-reserve {
 		return result
 	}
 	all := data.Entries
@@ -29,7 +32,8 @@ func Fit(result contract.Result) contract.Result {
 		mid := (lo + hi) / 2
 		trial := data
 		trial.Entries, trial.Returned = all[mid:], len(all)-mid
-		if size(trial) <= ResultBytes {
+		trial.Truncated, trial.TruncatedBy = true, append(append([]string{}, data.TruncatedBy...), ByBytes)
+		if size(trial) <= ResultBytes-reserve {
 			hi = mid
 		} else {
 			lo = mid + 1

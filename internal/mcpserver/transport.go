@@ -212,7 +212,7 @@ func (c *conn) write(msg jsonrpc.Message) error {
 	c.writeMu.Lock()
 	defer c.writeMu.Unlock()
 	_, err = c.t.Out.Write(append(encoded, '\n'))
-	if resp, ok := msg.(*jsonrpc.Response); ok && err == nil && c.t.Responded != nil && resp.ID.IsValid() {
+	if resp, ok := msg.(*jsonrpc.Response); ok && c.t.Responded != nil && resp.ID.IsValid() {
 		c.t.Responded(resp.ID)
 	}
 	return err

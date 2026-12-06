@@ -13,8 +13,8 @@
       "uri": "aibox://guides/v1/authority",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "docs-site/content/docs/guides/authority.md",
-      "sourceDigest": "sha256:7ea5df04488dcba8dbda55de5d84038aff5fec5066086e14193c0f69557176a7",
-      "bytes": 2961,
+      "sourceDigest": "sha256:97c8cc09e9785dad8e40af7976bbdd503b75641ac0b9f65b44998cb676eb662f",
+      "bytes": 2998,
       "publicPath": "/docs/guides/authority/",
       "related": [
         "lifecycle",

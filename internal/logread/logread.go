@@ -7,6 +7,7 @@ package logread
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -200,6 +201,8 @@ type Window struct {
 	Tail    int
 	Since   string // RFC 3339, may be empty
 	Current string // request ID of the call; its events are excluded
+	// Context stops the scan where the call is cancelled or times out; nil never stops it.
+	Context context.Context
 }
 
 // ErrNoSource is returned where the rotation set has no readable member.
@@ -253,7 +256,7 @@ func ReadAibox(r *redact.Redactor, file string, w Window, now time.Time) (Data, 
 	ring := make([]kept, 0, w.Tail)
 	matching := 0
 	for i := len(scanned) - 1; i >= 0; i-- { // oldest file first
-		n, err := scanFile(scanned[i], func(line string, ev event) {
+		n, err := scanFile(w.Context, scanned[i], func(line string, ev event) {
 			if ev.RequestID == w.Current {
 				return
 			}
@@ -294,8 +297,8 @@ func ReadAibox(r *redact.Redactor, file string, w Window, now time.Time) (Data, 
 
 // scanFile classifies every line of a file; skipped counts the lines that are
 // not whole events (an empty line and an unterminated last line included).
-func scanFile(name string, whole func(line string, ev event)) (skipped int, err error) {
-	f, err := os.OpenFile(name, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+func scanFile(ctx context.Context, name string, whole func(line string, ev event)) (skipped int, err error) {
+	f, err := os.OpenFile(name, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return 0, err
 	}
@@ -307,6 +310,9 @@ func scanFile(name string, whole func(line string, ev event)) (skipped int, err 
 	var line []byte
 	oversize := false
 	for {
+		if ctx != nil && ctx.Err() != nil {
+			return skipped, ctx.Err()
+		}
 		chunk, rerr := rd.ReadSlice('\n')
 		if !oversize {
 			if len(line)+len(chunk) > maxLineScanned {

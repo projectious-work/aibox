@@ -4,6 +4,7 @@ package mcpserver
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -101,6 +102,7 @@ func (d Dependencies) withProgress(f func(string)) Dependencies {
 
 // Server is one mcp serve context.
 type Server struct {
+	closing bool // set under mu when shutdown starts; no call is admitted after
 	deps    Dependencies
 	ctxName string
 	store   *knowledge.Store
@@ -211,7 +213,13 @@ func (s *Server) handler(d *toolDef) mcp.ToolHandler {
 			id, _ := usecase.NewRequestID()
 			return serialize(s.withSinkWarning(wrapOperation(contract.InvalidRequestResult(id, "mcp", "The requestId has the shape of a secret and is not accepted; send another ID.")))), nil
 		}
+		s.mu.Lock()
+		if s.closing {
+			s.mu.Unlock()
+			return nil, &jsonrpc.Error{Code: -32603, Message: "the server is shutting down", Data: json.RawMessage(`{"code":"internal_error"}`)}
+		}
 		s.wg.Add(1)
+		s.mu.Unlock()
 		s.active.Add(1)
 		defer func() { s.active.Add(-1); s.wg.Done() }()
 		// A panic of a use case ends the call, not the session (OI-174).
@@ -403,14 +411,14 @@ func (s *Server) middleware(next mcp.MethodHandler) mcp.MethodHandler {
 func (s *Server) readResource(uri string) (mcp.Result, error) {
 	contents, rerr := s.dispatch(uri)
 	if rerr != nil {
-		s.event(logging.Warn, "resource.not_found", "knowledge", map[string]string{"uri": s.shorten(uri), "code": rerr.DataCode})
+		s.knowledgeEvent(logging.Warn, "resource.not_found", map[string]string{"uri": s.shorten(uri), "code": rerr.DataCode})
 		return nil, s.resourceError(uri, rerr)
 	}
 	total := 0
 	for _, c := range contents {
 		total += len(c.Text)
 	}
-	s.event(logging.Debug, "resource.read", "knowledge", map[string]string{"uri": s.shorten(uri), "bytes": strconv.Itoa(total)})
+	s.knowledgeEvent(logging.Debug, "resource.read", map[string]string{"uri": s.shorten(uri), "bytes": strconv.Itoa(total)})
 	out := &mcp.ReadResourceResult{}
 	for _, c := range contents {
 		out.Contents = append(out.Contents, &mcp.ResourceContents{URI: c.URI, MIMEType: c.MIMEType, Text: c.Text, Meta: mcp.Meta(c.Meta)})
@@ -517,4 +525,23 @@ func internalErrorResult(tool, requestID string) contract.Result {
 	r := contract.NewResult(readOperation(tool), requestID, "mcp")
 	r.Outcome, r.Error = contract.Failed, contract.ReadError(contract.CodeInternalError, "The call failed inside aibox and was stopped; no effect is known.")
 	return r
+}
+
+// knowledgeEvent emits an event of a knowledge call under its own correlation
+// ID knowledge-<UUID> (logging.requestIdOfKnowledge).
+func (s *Server) knowledgeEvent(sev logging.Severity, name string, fields map[string]string) {
+	var emitter Emitter = s.deps.Process
+	if s.deps.Logger != nil {
+		emitter = s.deps.Logger.Scope("knowledge-" + newUUID())
+	}
+	if emitter != nil {
+		emitter.Emit(logging.Event{Severity: sev, Name: name, Component: "knowledge", Fields: fields})
+	}
+}
+
+func newUUID() string {
+	var b [16]byte
+	_, _ = rand.Read(b[:])
+	b[6], b[8] = b[6]&0x0f|0x40, b[8]&0x3f|0x80
+	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:])
 }

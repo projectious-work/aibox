@@ -84,8 +84,10 @@ func Load(fsys fs.FS, version string) (*Store, error) {
 		return nil, fmt.Errorf("knowledge store: guide index: %w", err)
 	}
 	gi.Product.Version = version
+	_, perr := parseSemver(strings.TrimPrefix(version, "v"))
+	versionParses := perr == nil // a product version that is not semver (a test build) is not checked
 	for _, t := range gi.Topics {
-		if ok, err := AppliesTo(t.AppliesTo, version); err == nil && !ok {
+		if ok, err := AppliesTo(t.AppliesTo, version); !ok && err == nil || err != nil && versionParses {
 			return nil, fmt.Errorf("knowledge store: guide %s does not apply to version %s", t.ID, version)
 		}
 		body, err := readFile("guide-" + t.ID + ".md")
@@ -109,7 +111,7 @@ func Load(fsys fs.FS, version string) (*Store, error) {
 	}
 	ti.Product.Version = version
 	for _, t := range ti.Templates {
-		if ok, err := AppliesTo(t.AppliesTo, version); err == nil && !ok {
+		if ok, err := AppliesTo(t.AppliesTo, version); !ok && err == nil || err != nil && versionParses {
 			return nil, fmt.Errorf("knowledge store: template %s does not apply to version %s", t.ID, version)
 		}
 		lt := &loadedTemplate{entry: t, files: map[string]string{}}

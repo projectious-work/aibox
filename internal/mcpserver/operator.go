@@ -173,7 +173,7 @@ func (op *Operator) request(t operatorTool, in OperatorInput) lifecycle.Request 
 // call runs one tool call with the event scope and the time limit of its class.
 func (deps Dependencies) call(ctx context.Context, t operatorTool, in OperatorInput) contract.Result {
 	op := deps.Operator
-	if op.Unavailable != nil {
+	if op.Unavailable != nil && op.Config.Policy != nil { // without a valid policy the answer is not_authorized (OI-042)
 		result := contract.NewResult(t.operation, in.RequestID, lifecycle.InitiatorMCP)
 		result.Outcome, result.Error = contract.Failed, op.Unavailable
 		return result

@@ -335,7 +335,7 @@ func (s *Server) readLogsOperator(ctx context.Context, c *call) callResult {
 	var in logsInput
 	_ = json.Unmarshal(c.args, &in)
 	op := s.deps.Operator
-	if op.Unavailable != nil {
+	if op.Unavailable != nil && op.Config.Policy != nil { // without a valid policy the answer is not_authorized (OI-042)
 		r := contract.NewResult(contract.ReadLogs, in.RequestID, lifecycle.InitiatorMCP)
 		r.Outcome, r.Error = contract.Failed, op.Unavailable
 		return wrapOperation(r)
@@ -373,7 +373,7 @@ func (s *Server) toolEvent(tool, id string, r knowledge.Result) {
 	if r.Failed() {
 		outcome = "failed"
 	}
-	s.event(logging.Debug, "tool.knowledge", "knowledge", map[string]string{"tool": tool, "id": s.bound(id, 128), "outcome": outcome})
+	s.knowledgeEvent(logging.Debug, "tool.knowledge", map[string]string{"tool": tool, "id": s.bound(id, 128), "outcome": outcome})
 }
 
 // cleanKnowledge redacts and bounds the message of a failed knowledge result,

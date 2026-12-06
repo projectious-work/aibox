@@ -12,7 +12,7 @@ By default aibox acts on nothing. The knowledge context reads only the release. 
 
 ## cli-approval
 
-On the command line a destructive command needs `--yes` together with `--resource-id` and `--expected-input-digest`, or a typed confirmation at a terminal. `--yes` alone never approves anything.
+On the command line a destructive command needs `--yes` together with `--resource-id` and `--expected-input-digest`, or a typed confirmation at a terminal, which is the interactive form of the same CLI approval. `--yes` alone never approves anything. The only approval paths are the policy file, a grant in it, and this CLI approval.
 
 ## policy-and-grants
 
@@ -25,3 +25,7 @@ This is never approval: a tool annotation, a client's confirmation dialog, a pro
 ## read-only-reads
 
 The reads are authorized by their context. The local context is not a security boundary until V1-21: a host that starts it can read what the user that started it can read, including the aibox log of every project. The operator reads are bound by the policy file like every operator call.
+
+## policy-rejected
+
+Where the policy file is invalid, `mcp serve --context operator` still starts, emits one `policy.rejected` event and refuses every operator call with `not_authorized`. The event field `reason` is one of a closed set: `path` (not absolute and clean), `unreadable`, `not_regular`, `changed` (the file changed while it was opened), `owner` (not owned by the effective user), `writable` (writable by group or others), `parent` (a parent directory cannot be read or is writable by group or others), `too_large`, `schema` (not valid against the schema, or an unknown or duplicate member) and `principal` (not the effective user).

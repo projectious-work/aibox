@@ -8,7 +8,7 @@ weight: 10
 
 ## operation-set
 
-Each operation has one use case that the CLI and the MCP tool both call. Reads: `inspect_workspace`, `read_logs`, `inspect_environment`, `inspect_operation`, `get_guide`, `get_template` and the resources. Mutating: `build_environment`, `start_environment`, `stop_environment`, `remove_environment`, `rebuild_environment`. The commands `doctor`, `refresh`, `migrate`, shell completion, search and a general exec are not available in this version, and no tool for them exists.
+Each operation has one use case that the CLI and the MCP tool both call. Reads: `inspect_workspace`, `read_logs`, `inspect_environment`, `inspect_operation`, `get_guide`, `get_template` and the resources. Mutating: `build_environment`, `start_environment`, `stop_environment`, `remove_environment`, `rebuild_environment`. The commands `doctor`, `refresh`, `migrate`, shell completion, search and a general exec are not available in this version, and no tool for them exists. The guides and templates that later versions reserve (for example `tools`, `features`, `themes`, `doctor`, `latex` and `processkit`) are not available in this version: they are absent from the indexes, not empty.
 
 ## cli-grammar
 

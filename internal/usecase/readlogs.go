@@ -57,11 +57,14 @@ func (l Logs) ReadAibox(ctx context.Context, resolved *settings.Resolved, reques
 		TimeLimit:       time.Duration(resolved.TimeLimitSeconds(settings.ReadClassLimitSeconds)) * time.Second,
 		LoggingRequired: resolved.Flag(settings.LoggingRequired),
 	}
+	events.Emit(member("operation.validated", logging.Debug))
 	result := Execute(ctx, operation, l.Health, func(ctx context.Context) contract.Result {
 		return l.read(ctx, resolved, request)
 	})
-	if result.Outcome == contract.Succeeded {
-		events.Emit(member("operation.validated", logging.Debug))
+	if result.Outcome == contract.TimedOut {
+		timedOut := member("operation.timed_out", logging.Warn)
+		timedOut.Outcome, timedOut.ErrorCategory = string(result.Outcome), result.Error.Category
+		events.Emit(timedOut)
 	}
 	if result.Outcome == contract.Cancelled {
 		cancelled := member("operation.cancelled", logging.Warn)
@@ -113,7 +116,7 @@ func (l Logs) read(ctx context.Context, resolved *settings.Resolved, request Rea
 	if request.ExpectedInputDigest != "" && request.ExpectedInputDigest != result.InputDigest {
 		return fail(contract.CodeInputChanged, contract.Refused, "The declared input set changed since the digest of the request; nothing was read.")
 	}
-	data, warnings, err := logread.ReadAibox(l.Redactor, file, logread.Window{Tail: request.Tail, Since: request.Since, Current: request.RequestID}, now())
+	data, warnings, err := logread.ReadAibox(l.Redactor, file, logread.Window{Tail: request.Tail, Since: request.Since, Current: request.RequestID, Context: ctx}, now())
 	if err != nil {
 		if ctx.Err() != nil {
 			return result

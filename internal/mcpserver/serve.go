@@ -153,6 +153,9 @@ func (s *Server) shutdown(trigger string) {
 			s.deps.Process.Emit(logging.Event{Severity: logging.Info, Name: "process.shutdown", Component: "mcp",
 				Fields: map[string]string{"trigger": trigger, "inFlight": strconv.FormatInt(n, 10)}})
 		}
+		s.mu.Lock()
+		s.closing = true
+		s.mu.Unlock()
 		s.stop()
 		done := make(chan struct{})
 		go func() {

@@ -31,7 +31,7 @@ This guide applies to aibox 1.x. Operator authority is off by default. It is gra
    aibox status --project examples/minimal --format json
    ```
 
-4. To let a client change an environment, add a grant to the policy for one request: the requester, the project root, the configuration, the operation, the runtime context, the input digest, the container ID where the call has one, and an expiry. A grant authorizes exactly that request. On the command line, `--yes` together with the container ID and the input digest is the only other approval; a typed confirmation at a terminal is the third.
+4. To let a client change an environment, add a grant to the policy for one request: the requester, the project root, the configuration, the operation, the runtime context, the input digest, the container ID where the call has one, and an expiry. A grant authorizes exactly that request. On the command line, `--yes` together with the container ID and the input digest is the only other approval; a typed confirmation at a terminal is the interactive form of that same CLI approval.
 5. Restart the server after you edit the policy: it is loaded once at start.
 
 ## validation
