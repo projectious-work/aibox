@@ -30,7 +30,15 @@ func packages(t *testing.T) []string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return strings.Fields(string(out))
+	// Packages under tests/ are acceptance-test programs, not product code (for example the OI-177 SDK client);
+	// the rules A1..A5 constrain the product only.
+	var product []string
+	for _, p := range strings.Fields(string(out)) {
+		if !strings.HasPrefix(p, module+"/tests/") {
+			product = append(product, p)
+		}
+	}
+	return product
 }
 
 func hasPrefix(list []string, prefix string) bool {
