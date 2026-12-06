@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v1/schemas/registry.schema.json",
+  "title": "aibox registry golden",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "context",
+    "tools",
+    "resources",
+    "resourceTemplates",
+    "absent"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.registry-golden/v1"
+    },
+    "context": {
+      "enum": [
+        "knowledge",
+        "local",
+        "operator"
+      ]
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "description",
+          "annotations",
+          "input"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z_]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "annotations": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "readOnlyHint",
+              "destructiveHint",
+              "idempotentHint",
+              "openWorldHint"
+            ],
+            "properties": {
+              "readOnlyHint": {
+                "type": "boolean"
+              },
+              "destructiveHint": {
+                "type": "boolean"
+              },
+              "idempotentHint": {
+                "type": "boolean"
+              },
+              "openWorldHint": {
+                "type": "boolean"
+              }
+            }
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "required",
+              "optional"
+            ],
+            "properties": {
+              "required": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "optional": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "uri",
+          "mimeType"
+        ],
+        "properties": {
+          "uri": {
+            "type": "string",
+            "pattern": "^aibox://"
+          },
+          "mimeType": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "resourceTemplates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "uriTemplate",
+          "mimeType"
+        ],
+        "properties": {
+          "uriTemplate": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "absent": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "description": "Normalized snapshot of tools/list, resources/list and resources/templates/list of one context. The test normalizes the live lists into this shape before it compares."
+}

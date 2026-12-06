@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "invalid_request",
+  "requestId": "oi-r13",
+  "actors": {
+    "initiator": "mcp",
+    "executor": "aibox"
+  },
+  "outcome": "failed",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "error": {
+    "code": "invalid_input",
+    "category": "invalid_input",
+    "message": "The project root is not a canonical absolute path.",
+    "retryable": false,
+    "nextAction": "edit_configuration"
+  }
+}

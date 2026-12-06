@@ -1,0 +1,91 @@
+{
+  "description": "Windows over the rotation set aibox.log (active, one invalid line, one unterminated last line) and aibox.log.1, computed by the reference reader of the validator, never typed by hand. The call request ID is CURRENT; its events are excluded. The canary ghp_ followed by 36 A characters is in the event req-7, which a window returns, and must come back as [redacted].",
+  "rules": {
+    "skippedLines": "every line of the scanned files that is not one whole valid event (invalid JSON, an event that fails the log-event schema, an empty line, an unterminated last line), whatever since, the window and the exclusion say",
+    "excluded": "events of the call request ID are whole events: they are neither returned nor counted as skipped",
+    "order": "oldest first: aibox.log.1 before aibox.log, lines in file order"
+  },
+  "currentRequestId": "CURRENT",
+  "cases": [
+    {
+      "id": "w1-tail-3",
+      "tailLines": 3,
+      "expectRequestIds": [
+        "req-8",
+        "req-9",
+        "req-10"
+      ],
+      "truncated": true,
+      "truncatedBy": [
+        "lines"
+      ],
+      "skippedLines": 2
+    },
+    {
+      "id": "w2-all",
+      "tailLines": 100,
+      "expectRequestIds": [
+        "old-1",
+        "old-2",
+        "old-3",
+        "old-4",
+        "req-5",
+        "req-6",
+        "req-7",
+        "req-8",
+        "req-9",
+        "req-10"
+      ],
+      "truncated": false,
+      "truncatedBy": [],
+      "skippedLines": 2,
+      "expectCount": 10
+    },
+    {
+      "id": "w3-since-09Z",
+      "tailLines": 2,
+      "since": "2026-01-01T00:00:09Z",
+      "expectRequestIds": [
+        "req-9",
+        "req-10"
+      ],
+      "truncated": false,
+      "truncatedBy": [],
+      "skippedLines": 2
+    },
+    {
+      "id": "w4-tail-5",
+      "tailLines": 5,
+      "expectRequestIds": [
+        "req-6",
+        "req-7",
+        "req-8",
+        "req-9",
+        "req-10"
+      ],
+      "truncated": true,
+      "truncatedBy": [
+        "lines"
+      ],
+      "skippedLines": 2
+    }
+  ],
+  "canary": {
+    "requestId": "req-7",
+    "mustContain": "[redacted]",
+    "mustNotContain": "ghp_"
+  },
+  "cutBoundary": {
+    "files": [
+      "fixtures/logs/cut/aibox.log"
+    ],
+    "currentRequestId": "NONE",
+    "tailLines": 10,
+    "expectEntries": 1,
+    "expectTextLength": 4096,
+    "mustContain": "[redacted]",
+    "mustNotContain": "ghp_",
+    "skippedLines": 0,
+    "note": "the token starts at character 4086 of the original line; an implementation that cuts at 4096 characters before it redacts leaves ghp_ and six A characters, which no secret shape matches"
+  }
+}

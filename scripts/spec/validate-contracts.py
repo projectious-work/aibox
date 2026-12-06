@@ -639,5 +639,6 @@ def harness_state_checks():
     assert '"specs":["harness-state@v2"]' in ROADMAP.read_text()
     print(f"Harness-state@v2 contracts passed: {len(req_ids)} requirements, {len(jr_ids)} journeys, {len(cases)} plan goldens, {len(mcases)} merge cases, {n} schema checks.")
 harness_state_checks()
+import operator_interface_checks; operator_interface_checks.run()
 print(f"Draft 2020-12 validation passed: {len(schemas)} schemas, {count} contract fixtures.")
 print(f"Native starter contracts passed: {template_checks} Template metadata and rendered example fixtures.")
