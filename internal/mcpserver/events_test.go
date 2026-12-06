@@ -4,6 +4,8 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
+	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"io"
 	"strings"
 	"testing"
@@ -161,5 +163,44 @@ func TestRequiredButClosedSinkWarnsOnKnowledgeResults(t *testing.T) {
 	res = s.withSinkWarning(s.getGuide(context.Background(), &call{args: json.RawMessage(`{"topic":"start"}`)}))
 	if out, _ = json.Marshal(res.value); strings.Contains(string(out), "log_sink_degraded") {
 		t.Fatalf("%s", out)
+	}
+}
+
+func TestIntegralFloatTailIsAnInvalidInputProtocolError(t *testing.T) {
+	events := &eventList{}
+	replies := exchange(t, events, initLine,
+		`{"jsonrpc":"2.0","method":"notifications/initialized"}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_guide","arguments":{"topic":"start","version":1.0}}}`)
+	e, _ := replies[1]["error"].(map[string]any)
+	if e == nil || e["code"] != float64(-32602) {
+		t.Fatalf("%v", replies[1])
+	}
+}
+
+func TestPanicOfAUseCaseEndsOnlyTheCall(t *testing.T) {
+	s, err := build(Dependencies{Version: "v1.0.0-dev", Context: ContextKnowledge})
+	if err != nil {
+		t.Fatal(err)
+	}
+	def := &toolDef{name: "read_logs", schema: s.tools["get_guide"].schema, resolved: s.tools["get_guide"].resolved, class: "none",
+		run: func(context.Context, *call) callResult { panic("boom") }}
+	res, err := s.handler(def)(context.Background(), toolRequest("read_logs", json.RawMessage(`{"topic":"start"}`)))
+	if err != nil || res == nil || !res.IsError || !strings.Contains(res.Content[0].(*mcp.TextContent).Text, "internal_error") {
+		t.Fatalf("%v %v", res, err)
+	}
+}
+
+func TestTailLinesOneDotZeroIsRefusedBeforeAnyUseCase(t *testing.T) {
+	s, err := build(Dependencies{Version: "v1.0.0-dev", Context: ContextLocal})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tail := range []string{"1.0", "1e0"} {
+		args := json.RawMessage(`{"requestId":"r1","projectRoot":"/tmp","source":"aibox","tailLines":` + tail + `}`)
+		err := s.tools["read_logs"].validate(args)
+		var we *jsonrpc.Error
+		if !errors.As(err, &we) || we.Code != -32602 {
+			t.Fatalf("tailLines %s: %v", tail, err)
+		}
 	}
 }

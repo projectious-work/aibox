@@ -133,3 +133,15 @@ func TestSymbolicLinkAsTheLogFileIsNotRead(t *testing.T) {
 		t.Fatalf("a symbolic link was read: %v", err)
 	}
 }
+
+func TestZeroTailDoesNotPanic(t *testing.T) {
+	dir := t.TempDir()
+	line := `{"schemaVersion":"aibox.log-event/v1","timestamp":"2026-01-01T00:00:01Z","severity":"info","event":"a.b","component":"c","requestId":"r1","sequence":1}` + "\n"
+	file := filepath.Join(dir, "x.log")
+	if err := os.WriteFile(file, []byte(line+line), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := ReadAibox(redact.New(nil, ""), file, Window{Tail: 0}, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+}

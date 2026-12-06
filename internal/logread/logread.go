@@ -223,6 +223,9 @@ type kept struct {
 // window, oldest first (readLogs.sources.aibox). The caller has already
 // confined file to the permitted root.
 func ReadAibox(r *redact.Redactor, file string, w Window, now time.Time) (Data, []string, error) {
+	if w.Tail < 1 {
+		w.Tail = 1
+	}
 	members := SetMembers(file)
 	if len(members) == 0 {
 		return Data{}, nil, ErrNoSource

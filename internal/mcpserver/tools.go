@@ -1,6 +1,7 @@
 package mcpserver
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -28,10 +29,6 @@ const (
 	ContextOperator  = "operator"
 )
 
-// maxEnvelopeForMessage bounds the envelope that is carried twice in one
-// JSON-RPC message (structuredContent and content[0].text) under 1 MiB.
-const maxEnvelopeForMessage = (MaxLineBytes - 4096) / 2
-
 const (
 	invalidInput  = "invalid_input"
 	idPattern     = `^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$`
@@ -49,6 +46,9 @@ type toolDef struct {
 	output   json.RawMessage
 	// class is the time class: "read", "mutating" or "none".
 	class string
+	// proto returns the struct the arguments decode into; a decode error
+	// after schema validation (a number such as 1.0 for an integer) is -32602.
+	proto func() any
 	run   func(ctx context.Context, c *call) callResult
 }
 
@@ -128,27 +128,27 @@ func (s *Server) toolsFor(contextName string) ([]*toolDef, error) {
 	knowledgeSchema := s.store.SchemaText("knowledge-result")
 	defs = append(defs,
 		&toolDef{name: "get_guide", schema: closedSchema([]string{"topic"}, []string{"version"}, knowledgeProps, ""), ann: ann(true, false, true),
-			output: knowledgeSchema, class: "none", run: s.getGuide},
+			output: knowledgeSchema, class: "none", run: s.getGuide, proto: func() any { return &knowledgeInput{} }},
 		&toolDef{name: "get_template", schema: closedSchema([]string{"template"}, []string{"version"}, knowledgeProps, ""), ann: ann(true, false, true),
-			output: knowledgeSchema, class: "none", run: s.getTemplate})
+			output: knowledgeSchema, class: "none", run: s.getTemplate, proto: func() any { return &knowledgeInput{} }})
 	switch contextName {
 	case ContextLocal:
 		defs = append(defs,
 			&toolDef{name: "inspect_workspace", schema: inspectWorkspaceSchema, ann: &mcp.ToolAnnotations{ReadOnlyHint: true, DestructiveHint: boolPtr(false), OpenWorldHint: boolPtr(false)},
-				class: "read", run: s.inspectWorkspace},
-			&toolDef{name: "read_logs", ann: ann(true, false, true), output: s.store.SchemaText("read-logs-result"), class: "read", run: s.readLogsLocal,
+				class: "read", run: s.inspectWorkspace, proto: func() any { return &InspectWorkspaceInput{} }},
+			&toolDef{name: "read_logs", ann: ann(true, false, true), output: s.store.SchemaText("read-logs-result"), class: "read", run: s.readLogsLocal, proto: func() any { return &logsInput{} },
 				schema: closedSchema([]string{"requestId", "projectRoot", "source", "tailLines"}, []string{"configPath", "expectedInputDigest", "since"}, logProps("aibox", false), "")})
 	case ContextOperator:
 		for _, t := range operatorTools {
 			t := t
-			def := &toolDef{name: t.name, schema: t.inputSchema(), ann: t.tool().Annotations, class: "mutating",
+			def := &toolDef{name: t.name, schema: t.inputSchema(), ann: t.tool().Annotations, class: "mutating", proto: func() any { return &OperatorInput{} },
 				run: func(ctx context.Context, c *call) callResult { return s.operatorCall(ctx, c, t) }}
 			if t.readOnly {
 				def.class = "read"
 			}
 			defs = append(defs, def)
 		}
-		defs = append(defs, &toolDef{name: "read_logs", ann: ann(true, false, true), output: s.store.SchemaText("read-logs-result"), class: "read", run: s.readLogsOperator,
+		defs = append(defs, &toolDef{name: "read_logs", ann: ann(true, false, true), output: s.store.SchemaText("read-logs-result"), class: "read", run: s.readLogsOperator, proto: func() any { return &logsInput{} },
 			schema: closedSchema([]string{"requestId", "projectRoot", "source", "tailLines", "runtimeContext", "resourceId"}, []string{"configPath", "expectedInputDigest", "since"}, logProps("runtime", true), "")})
 	}
 	for _, d := range defs {
@@ -186,6 +186,11 @@ func (d *toolDef) validate(raw json.RawMessage) error {
 	if err := d.resolved.Validate(args); err != nil {
 		return protocolError(-32602, "the arguments do not match the input schema of "+d.name)
 	}
+	if d.proto != nil {
+		if err := json.Unmarshal(raw, d.proto()); err != nil {
+			return protocolError(-32602, "the arguments do not match the input schema of "+d.name)
+		}
+	}
 	if obj, ok := args.(map[string]any); ok {
 		if since, ok := obj["since"].(string); ok {
 			if _, err := time.Parse(time.RFC3339Nano, since); err != nil {
@@ -206,21 +211,45 @@ func compact(v any) []byte { return logread.Compact(v) }
 // are removed (protocol.messageLimit.outbound).
 func serialize(res callResult) *mcp.CallToolResult {
 	body := compact(res.value)
-	if len(body) > maxEnvelopeForMessage {
+	if wireBytes(body) > MaxLineBytes-4096 {
 		switch v := res.value.(type) {
 		case contract.Result:
 			v.Data, v.Warnings = nil, []string{}
-			if v.Outcome == contract.Succeeded || v.Outcome == contract.NoChange {
+			// A mutation with effects keeps its outcome (LC-161); a read with
+			// no effect becomes failed with internal_error.
+			if !mutatingOperation(v.Operation) && (v.Outcome == contract.Succeeded || v.Outcome == contract.NoChange) {
 				v.Outcome, v.Error = contract.Failed, contract.ReadError(contract.CodeInternalError, "The result was too large for one message and was dropped.")
 				res.isError = true
 			}
 			body = compact(v)
 		case knowledge.Result:
 			v.Data, v.Warnings = nil, []string{}
+			v.Outcome = "failed"
+			v.Error = &knowledge.KnowledgeError{Code: knowledge.DataInvalidInput, Category: "invalid_input",
+				Message: "The result was too large for one message and was dropped.", NextAction: "edit_configuration"}
+			res.isError = true
 			body = compact(v)
 		}
 	}
 	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(body)}}, StructuredContent: json.RawMessage(body), IsError: res.isError}
+}
+
+// wireBytes is the size of the tools/call response that carries the body twice:
+// as structuredContent and as the JSON string of content[0].text.
+func wireBytes(body []byte) int {
+	var text bytes.Buffer
+	enc := json.NewEncoder(&text)
+	enc.SetEscapeHTML(false)
+	_ = enc.Encode(string(body))
+	return len(body) + text.Len() + 256
+}
+
+func mutatingOperation(op contract.Operation) bool {
+	switch op {
+	case contract.BuildEnvironment, contract.StartEnvironment, contract.StopEnvironment, contract.RemoveEnvironment, contract.RebuildEnvironment:
+		return true
+	}
+	return false
 }
 
 func operationFailed(r contract.Result) bool {

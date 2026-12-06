@@ -199,7 +199,7 @@ func toolFor(d *toolDef, s *Server) *mcp.Tool {
 
 // handler wraps a tool: validation, admission, shutdown context, serialization.
 func (s *Server) handler(d *toolDef) mcp.ToolHandler {
-	return func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+	return func(ctx context.Context, req *mcp.CallToolRequest) (out *mcp.CallToolResult, err error) {
 		if err := d.validate(req.Params.Arguments); err != nil {
 			return nil, err
 		}
@@ -214,6 +214,17 @@ func (s *Server) handler(d *toolDef) mcp.ToolHandler {
 		s.wg.Add(1)
 		s.active.Add(1)
 		defer func() { s.active.Add(-1); s.wg.Done() }()
+		// A panic of a use case ends the call, not the session (OI-174).
+		defer func() {
+			if r := recover(); r != nil {
+				var id struct {
+					RequestID string `json:"requestId"`
+				}
+				_ = json.Unmarshal(req.Params.Arguments, &id)
+				out = serialize(wrapOperation(internalErrorResult(d.name, id.RequestID)))
+				err = nil
+			}
+		}()
 		ctx, cancel := context.WithCancel(ctx)
 		defer cancel()
 		defer context.AfterFunc(s.base, cancel)()
@@ -453,4 +464,11 @@ func (s *Server) sessionInitialized(req mcp.Request, res mcp.Result) {
 		}
 	}
 	s.event(logging.Info, "session.initialized", "mcp", fields)
+}
+
+// internalErrorResult is the result of a call whose use case panicked.
+func internalErrorResult(tool, requestID string) contract.Result {
+	r := contract.NewResult(readOperation(tool), requestID, "mcp")
+	r.Outcome, r.Error = contract.Failed, contract.ReadError(contract.CodeInternalError, "The call failed inside aibox and was stopped; no effect is known.")
+	return r
 }

@@ -177,6 +177,21 @@ func (c *conn) write(msg jsonrpc.Message) error {
 	if err != nil {
 		return err
 	}
+	encoded = unescapeHTML(encoded)
+	if len(encoded) > MaxLineBytes {
+		// The hard outbound bound (protocol.messageLimit): nothing over 1 MiB
+		// is ever written; a response is replaced by an internal error.
+		resp, ok := msg.(*jsonrpc.Response)
+		if !ok {
+			return errors.New("message too large")
+		}
+		data, _ := json.Marshal(map[string]string{"code": "internal_error"})
+		replaced := &jsonrpc.Response{ID: resp.ID, Error: &jsonrpc.Error{Code: -32603, Message: "the result is too large for one message", Data: data}}
+		msg = replaced
+		if encoded, err = jsonrpc.EncodeMessage(replaced); err != nil {
+			return err
+		}
+	}
 	if resp, ok := msg.(*jsonrpc.Response); ok && !resp.ID.IsValid() {
 		// The SDK omits an absent id; JSON-RPC requires id null here.
 		const head = `{"jsonrpc":"2.0",`
@@ -205,4 +220,37 @@ func unsupportedMethod(method string) bool {
 	return strings.HasPrefix(method, "prompts/") || strings.HasPrefix(method, "tasks/") ||
 		method == "logging/setLevel" || method == "completion/complete" ||
 		method == "resources/subscribe" || method == "resources/unsubscribe"
+}
+
+// unescapeHTML turns the \u003c, \u003e and \u0026 that the SDK encoder
+// writes back into <, > and &, so that the message carries the bytes of the
+// compact serialization (OI-015). It is the exact inverse: a backslash pair is
+// skipped as a unit, so an escaped backslash before u003c is left alone.
+func unescapeHTML(in []byte) []byte {
+	if !bytes.Contains(in, []byte(`\u00`)) {
+		return in
+	}
+	out := make([]byte, 0, len(in))
+	for i := 0; i < len(in); i++ {
+		if in[i] != '\\' || i+1 >= len(in) {
+			out = append(out, in[i])
+			continue
+		}
+		if in[i+1] == 'u' && i+5 < len(in) && in[i+2] == '0' && in[i+3] == '0' {
+			switch string(in[i+4 : i+6]) {
+			case "3c", "3C":
+				out, i = append(out, '<'), i+5
+				continue
+			case "3e", "3E":
+				out, i = append(out, '>'), i+5
+				continue
+			case "26":
+				out, i = append(out, '&'), i+5
+				continue
+			}
+		}
+		out = append(out, in[i], in[i+1])
+		i++
+	}
+	return out
 }

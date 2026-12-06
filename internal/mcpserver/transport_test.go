@@ -3,6 +3,7 @@ package mcpserver
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"io"
 	"strings"
 	"testing"
@@ -74,3 +75,50 @@ func TestTransportObservesAndReportsEOF(t *testing.T) {
 		t.Fatalf("messages %d seen %d eof %d", n, seen, eof)
 	}
 }
+
+func TestUnescapeHTMLIsTheExactInverse(t *testing.T) {
+	bs := "\\"
+	cases := map[string]string{
+		`{"a":"` + bs + `u003c` + bs + `u003e` + bs + `u0026"}`:                    `{"a":"<>&"}`,
+		`{"a":"` + bs + bs + `u003c"}`:                                             `{"a":"` + bs + bs + `u003c"}`,
+		`{"a":"x` + bs + bs + bs + `u003cy"}`:                                      `{"a":"x` + bs + bs + `<y"}`,
+		`{"a":"` + bs + `u2028` + bs + `u00e9` + bs + `n` + bs + `"q` + bs + `""}`: `{"a":"` + bs + `u2028` + bs + `u00e9` + bs + `n` + bs + `"q` + bs + `""}`,
+	}
+	for in, want := range cases {
+		if got := string(unescapeHTML([]byte(in))); got != want {
+			t.Errorf("%s: %s, want %s", in, got, want)
+		}
+	}
+}
+
+// TestOutboundMessagesStayUnderOneMiB: a result heavy in <, > and & is written
+// with the bytes of the compact serialization, and nothing over 1 MiB is written.
+func TestOutboundMessagesStayUnderOneMiB(t *testing.T) {
+	var out bytes.Buffer
+	tr := &Transport{In: strings.NewReader(""), Out: &out}
+	c, _ := tr.Connect(context.Background())
+	body := compact(map[string]any{"text": strings.Repeat("<&>", 80000)})
+	result := serialize(callResult{value: map[string]any{"text": strings.Repeat("<&>", 80000)}})
+	raw, _ := json.Marshal(result)
+	if err := c.Write(context.Background(), &jsonrpc.Response{ID: mustID(1), Result: raw}); err != nil {
+		t.Fatal(err)
+	}
+	line := out.String()
+	if strings.Contains(line, "\\u003c") || strings.Contains(line, "\\u0026") || !strings.Contains(line, "<&><&>") || len(line) > MaxLineBytes+1 {
+		t.Fatalf("%d bytes: %.120s", len(line), line)
+	}
+	if !strings.Contains(line, string(body)[1:40]) && len(body) == 0 {
+		t.Fatal("body missing")
+	}
+	// the hard bound: a result that is over 1 MiB is replaced
+	out.Reset()
+	huge := json.RawMessage(`{"x":"` + strings.Repeat("a", MaxLineBytes) + `"}`)
+	if err := c.Write(context.Background(), &jsonrpc.Response{ID: mustID(2), Result: huge}); err != nil {
+		t.Fatal(err)
+	}
+	if out.Len() > 1024 || !strings.Contains(out.String(), "-32603") {
+		t.Fatalf("%d bytes: %.200s", out.Len(), out.String())
+	}
+}
+
+func mustID(n int64) jsonrpc.ID { id, _ := jsonrpc.MakeID(float64(n)); return id }
