@@ -253,7 +253,7 @@ func (s *Server) handler(d *toolDef) mcp.ToolHandler {
 			_ = json.Unmarshal(req.Params.Arguments, &id)
 			release, admitted, err := s.reads.acquire(ctx)
 			if err != nil {
-				return serialize(s.withSinkWarning(timedOrCancelled(d, id.RequestID, req.Params.Arguments, s.ctxName, ctx))), nil
+				return serialize(s.withSinkWarning(timedOrCancelled(d, id.RequestID, ctx))), nil
 			}
 			if !admitted {
 				r := contract.NewResult(readOperation(d.name), id.RequestID, "mcp")
@@ -329,11 +329,8 @@ func (s *Server) addSinkWarning(res callResult) callResult {
 
 func readOperation(tool string) contract.Operation { return contract.Operation(tool) }
 
-func timedOrCancelled(d *toolDef, requestID string, args json.RawMessage, contextName string, ctx context.Context) callResult {
+func timedOrCancelled(d *toolDef, requestID string, ctx context.Context) callResult {
 	r := contract.NewResult(readOperation(d.name), requestID, "mcp")
-	if d.name == "read_logs" {
-		r.Target, r.InputDigest = admissionTarget(args, contextName)
-	}
 	timeout, cancelled := "The time limit ended while the read waited; it has no effect to inspect.", "The read was cancelled; it has no effect to inspect."
 	if d.name == "read_logs" {
 		timeout, cancelled = contract.ReadLogsTimeoutMessage, contract.ReadLogsCancelledMessage
@@ -549,28 +546,4 @@ func newUUID() string {
 	_, _ = rand.Read(b[:])
 	b[6], b[8] = b[6]&0x0f|0x40, b[8]&0x3f|0x80
 	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:])
-}
-
-// admissionTarget is the target and the input digest of a read_logs call that
-// ended before its use case ran (in the read queue). Both come from the
-// validated request: the target from its members; the digest is the declared
-// expectedInputDigest where the request has one, and otherwise the SHA-256 of
-// the compact JSON of the request members that name the input (the input set
-// itself is computed only after admission).
-func admissionTarget(args json.RawMessage, contextName string) (*contract.Target, string) {
-	var in logsInput
-	if json.Unmarshal(args, &in) != nil {
-		return nil, ""
-	}
-	scope := "local"
-	if contextName == ContextOperator {
-		scope = "operator"
-	}
-	target := &contract.Target{Scope: scope, WorkspaceRoot: in.ProjectRoot, RuntimeContext: in.RuntimeContext, ResourceID: in.ResourceID}
-	if in.ExpectedInputDigest != "" {
-		return target, in.ExpectedInputDigest
-	}
-	declared, _ := json.Marshal([]string{in.ProjectRoot, in.ConfigPath, in.Source, in.RuntimeContext, in.ResourceID})
-	sum := sha256.Sum256(declared)
-	return target, "sha256:" + hex.EncodeToString(sum[:])
 }
