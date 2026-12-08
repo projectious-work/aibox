@@ -203,6 +203,8 @@ Host run 2 (2026-12-08) showed that two terminals are easy to get out of step, s
 how the human starts the client; the helper writes the client version, so the human no longer types it. `manual` keeps
 the old way: the instructions are printed, and the human starts the client somewhere else. Two fixes come from the same run.
 First, the MCP server names are `aibox_knowledge` and `aibox_local`. Codex changes `-` to `_` when it routes a call and
-then misses a hyphenated server. Second, Claude Code runs with `ENABLE_TOOL_SEARCH=false`, with `ToolSearch` allowed.
-Otherwise Claude defers MCP tool schemas behind ToolSearch and never sees `inspect_workspace`. The command lines of
+then misses a hyphenated server. Second, Claude Code is allowed `ToolSearch` (and `inspect_workspace` by name). Claude defers MCP tool schemas behind
+ToolSearch, so without it Claude never sees `inspect_workspace`. Host run 3 showed that `ENABLE_TOOL_SEARCH=false` together
+with a plain `timeout` (which runs the client in a background process group) left Claude with no MCP server at all. The
+helper therefore uses `timeout --foreground` and keeps tool search on. The command lines of
 the servers are the documented ones, unchanged.

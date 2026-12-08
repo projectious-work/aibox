@@ -58,3 +58,31 @@ requests carry `Spec: operator-interface@v1` and never change `spec/`.
 
 - Operator transcripts t28 to t30 are not driven end to end; `shutdown_test.go`
   and the lifecycle goldens cover their behaviour.
+
+## Host evidence
+
+The host journeys J-OI-30 to J-OI-36 ran on debian-13-amd64 under OrbStack (translated amd64; Docker 26.1.5; pinned
+buildx 0.39.1, compose 5.8.1, devcontainer 0.89.0). The evidence is in
+[`evidence/v1/V1-09-046cbad8/`](../evidence/v1/V1-09-046cbad8/).
+
+| Journey | Run 2 (`f55a4f40`, 2026-12-08) | Run 3 (`046cbad8`, 2026-12-08) |
+|---|---|---|
+| J-OI-30 latency (p95 141.6 ms, then 128.7 ms) | passed | passed |
+| J-OI-31 demo on the host | passed | passed |
+| J-OI-32 Codex 0.174.0 | not started in this run | every relay fact passed; the human's answer was `no` to a question that still named "the two commands printed above", which the new in-terminal start no longer prints |
+| J-OI-33 Claude Code 2.1.197 | tools and resources listed, guide and template read; `inspect_workspace` not called (Claude defers MCP tools behind ToolSearch, which the helper did not allow) | no MCP server connected (the helper's `timeout` without `--foreground`) |
+| J-OI-34 guarded lifecycle | 25 of 26; W2's CLI build reused W1's image, so `changedResources` differed (a harness fault) | stopped by the operator during the journey |
+| J-OI-35 runtime logs | passed | not run |
+| J-OI-36 evidence hygiene | passed | not run |
+
+In both runs nothing was left behind, no decoy was touched, and aibox made no forbidden or prune call.
+
+**Owner decision, 2026-12-09:** "Let's call it final." Runs 2 and 3 together are the host evidence of V1-09. Three
+open items are accepted, and the next host run that exercises operator-interface reruns them:
+
+- **H1, J-OI-33:** a Claude Code call to `inspect_workspace` through the relay has not been shown on the host. Run 2
+  showed Claude listing the tools and reading the resources. Codex showed the same tool call succeeding (run 3).
+- **H2, J-OI-34 build parity:** the harness fault is fixed in `3a0f3229` (V1-08 J-LC-38: one image per workspace) and
+  in this branch. It has not run on a host since.
+- **H3, the helper:** the fixes after run 3 have not run on a host. They change the wording of the start question,
+  use `timeout --foreground`, keep tool search on and allow `ToolSearch`.

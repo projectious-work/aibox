@@ -401,7 +401,10 @@ def run_client_journey(j, name: str, human: Human, expected_clients: list):
     else:
         human.say(f"{name} version: {version}")
     j.ok(bool(VERSION_RE.match(version)), "the version has the shape of the evidence schema")
-    ok_started = human.confirm(f"Did you start {name} yourself, and did it use the two commands printed above?")
+    if answer == "":
+        ok_started = human.confirm(f"You pressed ENTER to start {name} and watched it work through the four prompts. Is that right?")
+    else:
+        ok_started = human.confirm(f"Did you start {name} yourself, and did it use the two commands printed above?")
     j.ok(ok_started, "a human started the client")
     entry = client_entry(name, version if VERSION_RE.match(version) else "0", facts, ok_started)
     for k in ("toolsListed", "toolCallSucceeded", "startedByDocumentedCommand", "modelReadTemplate"):

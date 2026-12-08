@@ -1,0 +1,133 @@
+{
+  "argv": [
+    "--devcontainer",
+    "<HOME>/evidence/debian-13-amd64-orbstack-20261208T222720Z-run1/tools/devcontainer-cli",
+    "--aibox",
+    "<HOME>/evidence/debian-13-amd64-orbstack-20261208T222720Z-run1/tools/aibox",
+    "--compose",
+    "<HOME>/evidence/debian-13-amd64-orbstack-20261208T222720Z-run1/tools/docker-compose",
+    "--buildx",
+    "<HOME>/evidence/debian-13-amd64-orbstack-20261208T222720Z-run1/tools/docker-buildx",
+    "--cli-archive",
+    "<HOME>/aibox/tools/vendor/devcontainer-cli-0.89.0.tgz",
+    "<HOME>/evidence/debian-13-amd64-orbstack-20261208T222720Z-run1",
+    "--work-dir",
+    "<WORK>",
+    "--confirm-disposable",
+    "--operator-is-human"
+  ],
+  "cleanup": {
+    "containersRemoved": 1,
+    "imagesRemoved": 3,
+    "inventoryRestored": false,
+    "leftovers": {
+      "containers": 0,
+      "images": 0,
+      "networks": 0,
+      "volumes": 0
+    },
+    "networksRemoved": 0,
+    "refusedByProof": 0,
+    "runDirectoryRemoved": true,
+    "volumesRemoved": 1
+  },
+  "evidenceErrors": [],
+  "evidenceWritten": true,
+  "inventoryAfter": {
+    "containers": 0,
+    "images": 1,
+    "networks": 3,
+    "volumes": 3
+  },
+  "inventoryBefore": {
+    "containers": 0,
+    "images": 0,
+    "networks": 3,
+    "volumes": 0
+  },
+  "journeys": [
+    {
+      "checks": 6,
+      "failed": [],
+      "failures": 0,
+      "id": "J-OI-30"
+    },
+    {
+      "checks": 13,
+      "failed": [],
+      "failures": 0,
+      "id": "J-OI-31"
+    },
+    {
+      "checks": 11,
+      "failed": [
+        "the relay recorded a session",
+        "codex: toolsListed",
+        "codex: toolCallSucceeded",
+        "codex: startedByDocumentedCommand",
+        "codex: modelReadTemplate",
+        "codex: the guide was read, by resource or by get_guide",
+        "a claimed protocol version was negotiated",
+        "codex: passed"
+      ],
+      "failures": 8,
+      "id": "J-OI-32"
+    },
+    {
+      "checks": 11,
+      "failed": [
+        "claude: toolCallSucceeded",
+        "claude: passed"
+      ],
+      "failures": 2,
+      "id": "J-OI-33"
+    },
+    {
+      "checks": 26,
+      "failed": [
+        "build_environment: the MCP result equals the CLI result on W2 after normalization, with the same engine effect"
+      ],
+      "failures": 1,
+      "id": "J-OI-34"
+    },
+    {
+      "checks": 8,
+      "failed": [],
+      "failures": 0,
+      "id": "J-OI-35"
+    },
+    {
+      "checks": 4,
+      "failed": [],
+      "failures": 0,
+      "id": "J-OI-36"
+    }
+  ],
+  "recorder": {
+    "aiboxForbiddenCalls": 0,
+    "composeCallsByAibox": 0,
+    "forceFlagsByAibox": 0,
+    "pruneCalls": 0,
+    "recorderCalls": {
+      "context inspect": 36,
+      "image inspect": 2,
+      "image ls": 2,
+      "info": 36,
+      "inspect": 36,
+      "logs": 2,
+      "ps": 53,
+      "rm": 4,
+      "stop": 4
+    },
+    "volumeRmCallsByAibox": 0
+  },
+  "runId": "c3cc3c53",
+  "spec": "operator-interface@v1",
+  "stage": "finished",
+  "stop": null,
+  "tools": {
+    "cli": "0.89.0",
+    "compose": "5.8.1",
+    "node": "20.19.5"
+  }
+}

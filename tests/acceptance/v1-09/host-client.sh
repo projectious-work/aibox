@@ -49,22 +49,23 @@ if [ "$name" = claude ]; then
   "aibox_knowledge": {"command": "aibox", "args": ["mcp", "serve", "--context", "knowledge"]},
   "aibox_local": {"command": "aibox", "args": ["mcp", "serve", "--context", "local"]}}}
 EOF
-  if ! timeout 120 claude -p "Reply with the single word ok." </dev/null >/dev/null 2>&1; then
+  if ! timeout --foreground 120 claude -p "Reply with the single word ok." </dev/null >/dev/null 2>&1; then
     echo
-    echo "== Claude is not logged in. Claude starts now. Type  /login  (with the slash), finish the login"
-    echo "   in your browser, then type  /exit  (with the slash)."
+    echo "== Claude starts now. If it asks you to log in, type  /login  (with the slash) and finish the login in"
+    echo "   your browser. Then type  /exit  (with the slash). If it is already logged in, just type  /exit ."
     claude || true
   fi
   run() {
-    PATH="$relay:$PATH" ENABLE_TOOL_SEARCH=false timeout 600 claude -p "$hint$1" --mcp-config "$cfg/mcp.json" --strict-mcp-config \
-      --allowedTools "mcp__aibox_knowledge" "mcp__aibox_local" "ListMcpResourcesTool" "ReadMcpResourceTool" "ToolSearch" </dev/null
+    PATH="$relay:$PATH" timeout --foreground 600 claude -p "$hint$1" --mcp-config "$cfg/mcp.json" --strict-mcp-config \
+      --allowedTools "mcp__aibox_knowledge" "mcp__aibox_local" "mcp__aibox_local__inspect_workspace" \
+      "ListMcpResourcesTool" "ReadMcpResourceTool" "ToolSearch" </dev/null
   }
-  interactive() { PATH="$relay:$PATH" ENABLE_TOOL_SEARCH=false claude --mcp-config "$cfg/mcp.json" --strict-mcp-config; }
+  interactive() { PATH="$relay:$PATH" claude --mcp-config "$cfg/mcp.json" --strict-mcp-config; }
 else
   codex login status >/dev/null 2>&1 || { echo "== Codex is not logged in: complete the device login below."; codex login --device-auth; }
   copts=(-c 'mcp_servers.aibox_knowledge.command="aibox"' -c 'mcp_servers.aibox_knowledge.args=["mcp","serve","--context","knowledge"]'
          -c 'mcp_servers.aibox_local.command="aibox"' -c 'mcp_servers.aibox_local.args=["mcp","serve","--context","local"]')
-  run() { PATH="$relay:$PATH" timeout 600 codex exec --skip-git-repo-check --sandbox read-only -c 'approval_policy="never"' "${copts[@]}" "$hint$1" </dev/null; }
+  run() { PATH="$relay:$PATH" timeout --foreground 600 codex exec --skip-git-repo-check --sandbox read-only -c 'approval_policy="never"' "${copts[@]}" "$hint$1" </dev/null; }
   interactive() { PATH="$relay:$PATH" codex "${copts[@]}"; }
 fi
 

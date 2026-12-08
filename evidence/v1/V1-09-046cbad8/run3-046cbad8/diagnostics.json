@@ -1,0 +1,113 @@
+{
+  "argv": [
+    "--devcontainer",
+    "<HOME>/evidence/debian-13-amd64-orbstack-20261208T230048Z-run1/tools/devcontainer-cli",
+    "--aibox",
+    "<HOME>/evidence/debian-13-amd64-orbstack-20261208T230048Z-run1/tools/aibox",
+    "--compose",
+    "<HOME>/evidence/debian-13-amd64-orbstack-20261208T230048Z-run1/tools/docker-compose",
+    "--buildx",
+    "<HOME>/evidence/debian-13-amd64-orbstack-20261208T230048Z-run1/tools/docker-buildx",
+    "--cli-archive",
+    "<HOME>/aibox/tools/vendor/devcontainer-cli-0.89.0.tgz",
+    "<HOME>/evidence/debian-13-amd64-orbstack-20261208T230048Z-run1",
+    "--work-dir",
+    "<WORK>",
+    "--confirm-disposable",
+    "--operator-is-human"
+  ],
+  "cleanup": {
+    "containersRemoved": 0,
+    "imagesRemoved": 0,
+    "inventoryRestored": true,
+    "leftovers": {
+      "containers": 0,
+      "images": 0,
+      "networks": 0,
+      "volumes": 0
+    },
+    "networksRemoved": 0,
+    "refusedByProof": 0,
+    "runDirectoryRemoved": true,
+    "volumesRemoved": 0
+  },
+  "evidenceErrors": [],
+  "evidenceWritten": true,
+  "inventoryAfter": {
+    "containers": 0,
+    "images": 1,
+    "networks": 3,
+    "volumes": 0
+  },
+  "inventoryBefore": {
+    "containers": 0,
+    "images": 0,
+    "networks": 3,
+    "volumes": 0
+  },
+  "journeys": [
+    {
+      "checks": 6,
+      "failed": [],
+      "failures": 0,
+      "id": "J-OI-30"
+    },
+    {
+      "checks": 13,
+      "failed": [],
+      "failures": 0,
+      "id": "J-OI-31"
+    },
+    {
+      "checks": 11,
+      "failed": [
+        "a human started the client",
+        "codex: passed"
+      ],
+      "failures": 2,
+      "id": "J-OI-32"
+    },
+    {
+      "checks": 11,
+      "failed": [
+        "a human started the client",
+        "claude: toolsListed",
+        "claude: toolCallSucceeded",
+        "claude: modelReadTemplate",
+        "claude: the guide was read, by resource or by get_guide",
+        "a claimed protocol version was negotiated",
+        "claude: passed"
+      ],
+      "failures": 7,
+      "id": "J-OI-33"
+    },
+    {
+      "checks": 1,
+      "failed": [],
+      "failures": 0,
+      "id": "J-OI-34"
+    }
+  ],
+  "recorder": {
+    "aiboxForbiddenCalls": 0,
+    "composeCallsByAibox": 0,
+    "forceFlagsByAibox": 0,
+    "pruneCalls": 0,
+    "recorderCalls": {
+      "context inspect": 7,
+      "image ls": 2,
+      "info": 7,
+      "ps": 6
+    },
+    "volumeRmCallsByAibox": 0
+  },
+  "runId": "9655c5bd",
+  "spec": "operator-interface@v1",
+  "stage": "finished",
+  "stop": "interrupted",
+  "tools": {
+    "cli": "0.89.0",
+    "compose": "5.8.1",
+    "node": "20.19.5"
+  }
+}
