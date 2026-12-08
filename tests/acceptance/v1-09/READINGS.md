@@ -197,3 +197,12 @@ first on PATH for the client process only and sends the journey's four prompts, 
 asks the model to use only the aibox MCP servers (so that it does not answer from files). A human still starts the
 helper and answers the harness's questions; the relay still records only booleans, counts and the protocol version.
 `--interactive` starts the client for the human to type the prompts (the fallback when a client's flags change).
+
+Host run 2 (2026-12-08) showed that two terminals are easy to get out of step, so the harness now starts
+`host-client.sh` itself, in the run's terminal, when the human presses ENTER at J-OI-32/J-OI-33. Pressing ENTER is
+how the human starts the client; the helper writes the client version, so the human no longer types it. `manual` keeps
+the old way: the instructions are printed, and the human starts the client somewhere else. Two fixes come from the same run.
+First, the MCP server names are `aibox_knowledge` and `aibox_local`. Codex changes `-` to `_` when it routes a call and
+then misses a hyphenated server. Second, Claude Code runs with `ENABLE_TOOL_SEARCH=false`, with `ToolSearch` allowed.
+Otherwise Claude defers MCP tool schemas behind ToolSearch and never sees `inspect_workspace`. The command lines of
+the servers are the documented ones, unchanged.

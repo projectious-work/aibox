@@ -1567,6 +1567,10 @@ def j38(j):
     r = j.r
     w1, w2, w3 = j.work("mcp1"), j.work("mcp2"), j.work("mcp3")
     names = [w1.name, w2.name]
+    for w in (w1, w2, w3):                          # one image per workspace: W2's build must not reuse W1's image
+        df = w / ".devcontainer" / "Dockerfile"
+        if df.exists():
+            df.write_text(df.read_text().rstrip("\n") + f"\nLABEL aibox.acceptance.workspace={w.name}\n")
     steps, diffs = 0, 0
 
     def compare(label, mcp_env, cli_env, same_effect):

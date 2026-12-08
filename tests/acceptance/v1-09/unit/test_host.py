@@ -206,12 +206,12 @@ class HumanWait(unittest.TestCase):
     def test_client_journey_waits_then_reads_the_relay(self):
         with tempfile.TemporaryDirectory() as d:
             r = SimpleNamespace(dir=Path(d), a=SimpleNamespace(aibox="/bin/true"))
-            out, answers, said = io.StringIO(), iter(["", "0.9.1", "yes"]), []
+            out, answers, said = io.StringIO(), iter(["manual", "", "0.9.1", "yes"]), []
 
             def ask(prompt):
                 said.append(prompt)
                 a = next(answers)
-                if len(said) == 1:      # the human works in the client; the relay writes its facts meanwhile
+                if len(said) == 2:      # the human works in the client; the relay writes its facts meanwhile
                     (Path(d) / "relay-facts" / "1.json").write_text(json.dumps({
                         "starts": 2, "documentedStarts": 2, "contexts": ["knowledge", "local"], "protocolVersion": "2025-11-25", "toolsListed": True,
                         "resourcesListed": True, "resourceTemplatesListed": True, "guideRead": True, "templateRead": True, "getGuideOk": False,
@@ -219,8 +219,9 @@ class HumanWait(unittest.TestCase):
                 return a
             j, clients = FakeJ(r), []
             V.run_client_journey(j, "claude", V.Human(ask=ask, tty=True, out=out), clients)
-            self.assertIn("Press ENTER", said[0])
-            self.assertEqual(len(said), 3)
+            self.assertIn("manual", said[0])
+            self.assertIn("Press ENTER", said[1])
+            self.assertEqual(len(said), 4)
             self.assertIn("aibox mcp serve --context local", out.getvalue())
             self.assertTrue(clients[0]["passed"], j.results)
             self.assertEqual((clients[0]["name"], clients[0]["version"]), ("claude", "0.9.1"))
@@ -232,11 +233,35 @@ class HumanWait(unittest.TestCase):
             r = SimpleNamespace(dir=Path(d), a=SimpleNamespace(aibox="/bin/true"))
             with self.assertRaises(V.NoHuman):
                 V.run_client_journey(FakeJ(r), "codex", V.Human(tty=False, out=io.StringIO()), [])
-            answers = iter(["", "not a version!", "yes"])
+            answers = iter(["skip", "not a version!", "yes"])
             j, clients = FakeJ(r), []
             V.run_client_journey(j, "codex", V.Human(ask=lambda p: next(answers), tty=True, out=io.StringIO()), clients)
             self.assertFalse(clients[0]["passed"])
             self.assertIn((False, "the version has the shape of the evidence schema"), j.results)
+
+
+    def test_enter_starts_the_helper_in_this_terminal_and_reads_its_version(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = SimpleNamespace(dir=Path(d), a=SimpleNamespace(aibox="/bin/true", devcontainer=str(Path(d) / "tools" / "devcontainer-cli")))
+            calls = []
+
+            def fake_run(argv, cwd=None, env=None):
+                calls.append((argv, env))
+                Path(env["AIBOX_V109_VERSION_FILE"]).write_text("2.1.197\n")
+                (Path(env["AIBOX_V109_RELAY"]).parent / "relay-facts" / "1.json").write_text(json.dumps({
+                    "starts": 2, "documentedStarts": 2, "contexts": ["knowledge", "local"], "protocolVersion": "2025-11-25", "toolsListed": True,
+                    "resourcesListed": True, "resourceTemplatesListed": True, "guideRead": True, "templateRead": True, "getGuideOk": False,
+                    "getTemplateOk": False, "inspectWorkspaceOk": True}))
+                return SimpleNamespace(returncode=0)
+            answers, said = iter(["", "yes"]), []
+            j, clients = FakeJ(r), []
+            with mock.patch.object(V.subprocess, "run", fake_run):
+                V.run_client_journey(j, "claude", V.Human(ask=lambda p: (said.append(p), next(answers))[1], tty=True, out=io.StringIO()), clients)
+            self.assertEqual(len(calls), 1)
+            self.assertTrue(calls[0][0][-2].endswith("host-client.sh") and calls[0][0][-1] == "claude")
+            self.assertEqual(len(said), 2)                 # ENTER, then the start confirmation: no version question
+            self.assertEqual(clients[0]["version"], "2.1.197")
+            self.assertTrue(clients[0]["passed"], j.results)
 
 
 class Refusals(unittest.TestCase):

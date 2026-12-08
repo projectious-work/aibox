@@ -19,9 +19,9 @@ name="${1:-}"; mode="${2:-auto}"
 case "$name" in codex|claude) ;; *) echo "usage: $0 codex|claude [--interactive]" >&2; exit 2 ;; esac
 die() { echo "host-client: $*" >&2; exit 1; }
 
-relay=$(ls -dt /tmp/aibox-v109-*/relay-bin 2>/dev/null | head -1 || true)
+relay="${AIBOX_V109_RELAY:-$(ls -dt /tmp/aibox-v109-*/relay-bin 2>/dev/null | head -1 || true)}"
 [ -n "$relay" ] && [ -x "$relay/aibox" ] || die "no relay found under /tmp/aibox-v109-*/relay-bin: wait until the run prints the J-OI-32/J-OI-33 instructions"
-nodebin=$(ls -dt "$HOME"/evidence/*/tools/node/bin 2>/dev/null | head -1 || true)
+nodebin="${AIBOX_V109_NODE_BIN:-$(ls -dt "$HOME"/evidence/*/tools/node/bin 2>/dev/null | head -1 || true)}"
 [ -n "$nodebin" ] && [ -x "$nodebin/node" ] || die "the run's pinned Node was not found under ~/evidence/*/tools/node/bin"
 
 prefix="$HOME/.aibox-v109-clients"
@@ -32,6 +32,7 @@ if ! command -v "$name" >/dev/null 2>&1; then
   npm install -g --prefix "$prefix" --no-fund --no-audit "$pkg" >/dev/null
 fi
 version=$("$name" --version 2>/dev/null | head -1 | grep -oE '[0-9]+\.[0-9]+[0-9A-Za-z.+-]*' | head -1 || true)
+[ -z "${AIBOX_V109_VERSION_FILE:-}" ] || printf '%s\n' "$version" >"$AIBOX_V109_VERSION_FILE"
 
 # The clients run from the repository clone, so that examples/minimal resolves.
 cd "$HOME/aibox"
@@ -45,23 +46,25 @@ hint="Use only the aibox MCP servers (their tools and resources) to answer; do n
 if [ "$name" = claude ]; then
   cat >"$cfg/mcp.json" <<'EOF'
 {"mcpServers": {
-  "aibox-knowledge": {"command": "aibox", "args": ["mcp", "serve", "--context", "knowledge"]},
-  "aibox-local": {"command": "aibox", "args": ["mcp", "serve", "--context", "local"]}}}
+  "aibox_knowledge": {"command": "aibox", "args": ["mcp", "serve", "--context", "knowledge"]},
+  "aibox_local": {"command": "aibox", "args": ["mcp", "serve", "--context", "local"]}}}
 EOF
-  if ! claude -p "Reply with the single word ok." >/dev/null 2>&1; then
-    echo "== Claude is not logged in. It starts now: type /login, finish the login, then /exit."
+  if ! timeout 120 claude -p "Reply with the single word ok." </dev/null >/dev/null 2>&1; then
+    echo
+    echo "== Claude is not logged in. Claude starts now. Type  /login  (with the slash), finish the login"
+    echo "   in your browser, then type  /exit  (with the slash)."
     claude || true
   fi
   run() {
-    PATH="$relay:$PATH" claude -p "$hint$1" --mcp-config "$cfg/mcp.json" --strict-mcp-config \
-      --allowedTools "mcp__aibox-knowledge" "mcp__aibox-local" "ListMcpResourcesTool" "ReadMcpResourceTool"
+    PATH="$relay:$PATH" ENABLE_TOOL_SEARCH=false timeout 600 claude -p "$hint$1" --mcp-config "$cfg/mcp.json" --strict-mcp-config \
+      --allowedTools "mcp__aibox_knowledge" "mcp__aibox_local" "ListMcpResourcesTool" "ReadMcpResourceTool" "ToolSearch" </dev/null
   }
-  interactive() { PATH="$relay:$PATH" claude --mcp-config "$cfg/mcp.json" --strict-mcp-config; }
+  interactive() { PATH="$relay:$PATH" ENABLE_TOOL_SEARCH=false claude --mcp-config "$cfg/mcp.json" --strict-mcp-config; }
 else
   codex login status >/dev/null 2>&1 || { echo "== Codex is not logged in: complete the device login below."; codex login --device-auth; }
-  copts=(-c 'mcp_servers.aibox-knowledge.command="aibox"' -c 'mcp_servers.aibox-knowledge.args=["mcp","serve","--context","knowledge"]'
-         -c 'mcp_servers.aibox-local.command="aibox"' -c 'mcp_servers.aibox-local.args=["mcp","serve","--context","local"]')
-  run() { PATH="$relay:$PATH" codex exec --skip-git-repo-check --sandbox read-only -c 'approval_policy="never"' "${copts[@]}" "$hint$1"; }
+  copts=(-c 'mcp_servers.aibox_knowledge.command="aibox"' -c 'mcp_servers.aibox_knowledge.args=["mcp","serve","--context","knowledge"]'
+         -c 'mcp_servers.aibox_local.command="aibox"' -c 'mcp_servers.aibox_local.args=["mcp","serve","--context","local"]')
+  run() { PATH="$relay:$PATH" timeout 600 codex exec --skip-git-repo-check --sandbox read-only -c 'approval_policy="never"' "${copts[@]}" "$hint$1" </dev/null; }
   interactive() { PATH="$relay:$PATH" codex "${copts[@]}"; }
 fi
 
@@ -76,6 +79,10 @@ else
   done
 fi
 echo
-echo "== Done. Go back to the run's terminal, press ENTER, and answer:"
-echo "   version: ${version:-<see '$name --version'>}"
-echo "   started by you with the two documented commands: yes"
+if [ -n "${AIBOX_V109_VERSION_FILE:-}" ]; then
+  echo "== $name finished (version ${version:-unknown}). The run continues."
+else
+  echo "== Done. Go back to the run's terminal, press ENTER, and answer:"
+  echo "   version: ${version:-<see '$name --version'>}"
+  echo "   started by you with the two documented commands: yes"
+fi

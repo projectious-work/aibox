@@ -372,13 +372,34 @@ def instructions(name: str, relay_dir: Path) -> str:
 def run_client_journey(j, name: str, human: Human, expected_clients: list):
     r = j.r
     relay_dir, facts_dir = install_relay(r)
-    human.say(instructions(name, relay_dir))
-    human.ask(f"Press ENTER when the {name} session is finished (or type `skip`).")
+    helper = REPO / "tests" / "acceptance" / "v1-09" / "host-client.sh"
+    version = ""
+    pretty = {"codex": "Codex", "claude": "Claude"}[name]
+    human.say(f"=== {SPEC_ID} {('J-OI-32' if name == 'codex' else 'J-OI-33')}: a real client, {pretty} ===")
+    answer = human.ask(f"Press ENTER to start {pretty} here now (you may have to log in once), "
+                       "or type `manual` to start it yourself in another terminal, or `skip`.").lower()
+    if answer == "" and helper.exists():
+        vfile = r.dir / f"{name}-version"
+        node_bin = Path(r.a.devcontainer).parent / "node" / "bin"
+        env = {**os.environ, "AIBOX_V109_RELAY": str(relay_dir), "AIBOX_V109_VERSION_FILE": str(vfile)}
+        if (node_bin / "node").exists():
+            env["AIBOX_V109_NODE_BIN"] = str(node_bin)
+        subprocess.run(["bash", str(helper), name], cwd=str(REPO), env=env)
+        try:
+            version = vfile.read_text().strip()
+        except OSError:
+            version = ""
+    elif answer == "manual":
+        human.say(instructions(name, relay_dir))
+        human.ask(f"Press ENTER when the {name} session is finished.")
     facts = merge_facts(sorted(facts_dir.glob("*.json")))
     for f in facts_dir.glob("*.json"):
         f.unlink()
     j.ok(bool(facts), "the relay recorded a session")
-    version = human.ask(f"Type the {name} version exactly as `{name} --version` prints it (digits and . + -):")
+    if not VERSION_RE.match(version):
+        version = human.ask(f"Type the {name} version exactly as `{name} --version` prints it (digits and . + -):")
+    else:
+        human.say(f"{name} version: {version}")
     j.ok(bool(VERSION_RE.match(version)), "the version has the shape of the evidence schema")
     ok_started = human.confirm(f"Did you start {name} yourself, and did it use the two commands printed above?")
     j.ok(ok_started, "a human started the client")
