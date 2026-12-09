@@ -1,0 +1,10 @@
+{"schemaVersion":"aibox.log-event/v1","timestamp":"2026-01-01T00:00:05Z","severity":"info","event":"operation.started","component":"usecase","requestId":"req-5","sequence":5}
+{"schemaVersion":"aibox.log-event/v1","timestamp":"2026-01-01T00:00:06Z","severity":"info","event":"operation.started","component":"usecase","requestId":"req-6","sequence":6}
+{"schemaVersion":"aibox.log-event/v1","timestamp":"2026-01-01T00:00:07Z","severity":"info","event":"operation.started","component":"usecase","requestId":"req-7","sequence":7,"fields":{"note":"ghp_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+{"schemaVersion":"aibox.log-event/v1","timestamp":"2026-01-01T00:00:08Z","severity":"info","event":"operation.started","component":"usecase","requestId":"req-8","sequence":8}
+{not json
+{"schemaVersion":"aibox.log-event/v1","timestamp":"2026-01-01T00:00:09Z","severity":"info","event":"operation.started","component":"usecase","requestId":"req-9","sequence":9}
+{"schemaVersion":"aibox.log-event/v1","timestamp":"2026-01-01T00:00:10Z","severity":"warn","event":"logging.dropped","component":"usecase","requestId":"req-10","sequence":10,"fields":{"count":"3"}}
+{"schemaVersion":"aibox.log-event/v1","timestamp":"2026-01-01T00:00:11Z","severity":"info","event":"operation.started","component":"usecase","requestId":"CURRENT","sequence":11}
+{"schemaVersion":"aibox.log-event/v1","timestamp":"2026-01-01T00:00:12Z","severity":"info","event":"operation.finished","component":"usecase","requestId":"CURRENT","sequence":12}
+{"schemaVersion":"aibox.log-event/v1","timest

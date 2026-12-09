@@ -1,0 +1,211 @@
+{
+  "id": "s21-compose-env-name",
+  "journeys": [
+    "J-LC-28"
+  ],
+  "description": "A committed .devcontainer/.env sets COMPOSE_PROJECT_NAME=sharedname; another checkout's containers carry that project.",
+  "engine": {
+    "id": "FAKE:ENGN:0001",
+    "endpoint": "unix:///var/run/docker.sock",
+    "kind": "docker",
+    "fingerprint": "sha256:b9330635f527b10610ae15fa472aa510fb47f552e9cf61ca27bb71d943013cee"
+  },
+  "containers": [
+    {
+      "id": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2",
+      "name": "/sharedname-app-1",
+      "status": "running",
+      "labels": {
+        "com.docker.compose.project": "sharedname",
+        "com.docker.compose.service": "app",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project.working_dir": "/OTHER/ROOT/.devcontainer",
+        "com.docker.compose.project.config_files": "/OTHER/ROOT/.devcontainer/compose.yaml,/var/tmp/devcontainercli/docker-compose.devcontainer.containerFeatures-1700000000000.yml",
+        "devcontainer.local_folder": "/OTHER/ROOT",
+        "devcontainer.config_file": "/OTHER/ROOT/.devcontainer/devcontainer.json"
+      },
+      "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "Source": "/var/lib/docker/volumes/aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr/_data",
+          "Destination": "/home/aibox"
+        }
+      ],
+      "networks": [
+        "bridge"
+      ],
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+      "name": "/sharedname-db-1",
+      "status": "running",
+      "labels": {
+        "com.docker.compose.project": "sharedname",
+        "com.docker.compose.service": "db",
+        "com.docker.compose.oneoff": "False",
+        "com.docker.compose.project.working_dir": "/OTHER/ROOT/.devcontainer",
+        "com.docker.compose.project.config_files": "/OTHER/ROOT/.devcontainer/compose.yaml,/var/tmp/devcontainercli/docker-compose.devcontainer.containerFeatures-1700000000000.yml",
+        "devcontainer.local_folder": "/OTHER/ROOT",
+        "devcontainer.config_file": "/OTHER/ROOT/.devcontainer/devcontainer.json"
+      },
+      "imageId": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr",
+          "Source": "/var/lib/docker/volumes/aibox-home-0gm6pq1tird67vtq57l6jfb34cov3106bjmsvfrjkm5m3os5j5vr/_data",
+          "Destination": "/home/aibox"
+        }
+      ],
+      "networks": [
+        "bridge"
+      ],
+      "createdAt": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "images": [
+    {
+      "id": "sha256:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1",
+      "names": [
+        "vsc-lc-app-0a1b2c:latest"
+      ],
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  ],
+  "devcontainer": {
+    "version": "0.89.0",
+    "build": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "effect": "none",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    },
+    "up": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "effect": "none",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    },
+    "exec": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "effect": "none",
+      "effectOrder": "before_exit",
+      "delayMillis": 0,
+      "hang": false,
+      "ignoreSigterm": false
+    }
+  },
+  "docker": {
+    "faults": [],
+    "swaps": []
+  },
+  "steps": [
+    {
+      "name": "up",
+      "invoke": {
+        "kind": "cli",
+        "argv": [
+          "up",
+          "--project",
+          "<ROOT>",
+          "--runtime-context",
+          "fake",
+          "--policy",
+          "<POLICY>",
+          "--format",
+          "json",
+          "--log-format",
+          "jsonl",
+          "--request-id",
+          "lc-s21-1"
+        ]
+      },
+      "policy": "operator-policy.valid",
+      "expectCalls": [
+        [
+          "<DEVCONTAINER>",
+          "--version"
+        ],
+        [
+          "<RUNTIME>",
+          "context",
+          "inspect",
+          "--format",
+          "{{.Endpoints.docker.Host}}"
+        ],
+        [
+          "<RUNTIME>",
+          "info",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=devcontainer.local_folder=<ROOT>",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "ps",
+          "-a",
+          "--no-trunc",
+          "--filter",
+          "label=com.docker.compose.project=sharedname",
+          "--format",
+          "{{.ID}}"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"
+        ],
+        [
+          "<RUNTIME>",
+          "inspect",
+          "--type",
+          "container",
+          "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1"
+        ]
+      ],
+      "expect": {
+        "outcome": "refused",
+        "errorCode": "ambiguous_environment",
+        "exit": 2,
+        "result": "results/r37-compose-env-name-refused.json",
+        "warnings": []
+      }
+    }
+  ],
+  "definition": "fixtures/definitions/compose-env-name"
+}

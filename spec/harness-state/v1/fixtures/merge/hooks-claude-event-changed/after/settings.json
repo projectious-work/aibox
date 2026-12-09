@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo mine"
+          }
+        ]
+      }
+    ],
+    "Stop": [],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo ready"
+          }
+        ],
+        "_aibox_managed": {
+          "owner": "aibox",
+          "name": "banner",
+          "sha256": "ad5327bebf17b8eda54a97d585e6c4fcc8457c70a05c0105887904aced1e7704"
+        }
+      }
+    ]
+  }
+}

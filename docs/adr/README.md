@@ -14,3 +14,4 @@ They stay valid and are cited by their ID.
 | [0001](0001-remove-processkit-from-the-development-setup.md) | Remove processkit from the development setup | Accepted |
 | [0002](0002-replace-the-standard-flag-parser.md) | Replace the standard flag parser | Accepted |
 | [0003](0003-hand-written-yaml-encoder.md) | Hand-written YAML encoder for results | Accepted |
+| [0004](0004-incomplete-changes-of-two-frozen-v2-specs.md) | Incomplete CHANGES.md of two frozen v2 specifications | Accepted |

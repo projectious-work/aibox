@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "aibox.operation-record/v1",
+  "operationId": "lc-s06-1",
+  "requestFingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "operation": "remove_environment",
+  "projectRoot": "/ROOT",
+  "configPath": "/ROOT/.devcontainer/devcontainer.json",
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "policyDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "grantId": "cli-lc-s06-1",
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z",
+  "executor": "aibox",
+  "state": "executing",
+  "lastConfirmedStep": "stop_confirmed",
+  "resources": [
+    {
+      "kind": "container",
+      "id": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "role": "primary",
+      "state": "stopped",
+      "owned": true
+    }
+  ],
+  "completedEffects": [
+    {
+      "resource": "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "action": "stop",
+      "status": "confirmed"
+    }
+  ],
+  "unknownEffects": [
+    {
+      "resource": "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+      "action": "remove",
+      "status": "unknown"
+    }
+  ]
+}

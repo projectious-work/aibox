@@ -1,0 +1,15 @@
+# Frozen 2026-12-06 after two independent review rounds (sage, rounds 1 and 2)
+# and the integration owner's check of the round-2 fixes.
+slug = "operator-interface"
+version = 1
+status = "frozen"
+roadmap = ["V1-09"]
+issues = []
+decisions = [
+  "owner question Q1 (D): claim MCP 2025-06-18 and 2025-11-25 only (corrected from (A) by decision B1: infeasible with go-sdk v1.8.0)",
+  "owner question Q2 (A): mcp serve defaults to the knowledge context",
+  "owner question Q9 (A): the host-hook snapshot and the expansion of operator policy move from V1-09 to V1-21",
+  "owner question Q10 (B): schema resources aibox://schemas/v1/{name}",
+  "owner question Q14: the local inspect_operation and its own record store move from V1-09 to V1-11",
+  "owner question Q3 to Q8, Q11 to Q13 (A): as recommended",
+]

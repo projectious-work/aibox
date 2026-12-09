@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.knowledge-result/v1",
+  "kind": "guide",
+  "outcome": "failed",
+  "warnings": [],
+  "error": {
+    "code": "unknown_topic",
+    "category": "invalid_input",
+    "message": "x",
+    "retryable": true,
+    "nextAction": "read_guide"
+  }
+}

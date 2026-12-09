@@ -1,0 +1,8 @@
+// Compose: an interpolated environment value (container_env sensitive, needs approval).
+// Synthetic fixture of environment-lifecycle@v1. Never open it with a container tool.
+{
+  "name": "lc-compose-env-default",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-env-default"
+}

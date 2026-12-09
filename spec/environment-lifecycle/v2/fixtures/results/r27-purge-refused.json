@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "remove_environment",
+  "requestId": "lc-s16-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "refused",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:lc-s16-1"
+  ],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "volume_not_proven",
+    "category": "denied",
+    "message": "The home volume is referenced by a container that this operation does not remove; nothing was removed.",
+    "retryable": false,
+    "nextAction": "inspect_environment"
+  }
+}

@@ -1,0 +1,8 @@
+// Compose: host pass-through of a variable and an env_file (needs confirmation).
+// Synthetic fixture of environment-lifecycle@v2. Never open it with a container tool.
+{
+  "name": "lc-compose-env-secret",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/compose-env-secret"
+}

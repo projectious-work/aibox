@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "aibox.managed-entries/v1",
+  "owner": "aibox",
+  "hooks": [
+    {
+      "name": "gate",
+      "event": "PreToolUse",
+      "matcher": "Write|Edit",
+      "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/gate.py",
+      "timeoutSeconds": 30
+    },
+    {
+      "name": "banner",
+      "event": "SessionStart",
+      "command": "echo ready"
+    },
+    {
+      "name": "bad",
+      "event": "NoSuchEvent",
+      "command": "true"
+    }
+  ]
+}

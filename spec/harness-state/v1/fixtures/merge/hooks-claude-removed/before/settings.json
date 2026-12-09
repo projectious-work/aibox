@@ -1,0 +1,51 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo mine"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/gate.py",
+            "timeout": 30
+          }
+        ],
+        "_aibox_managed": {
+          "owner": "aibox",
+          "name": "gate",
+          "sha256": "d041b8dedcb95aec790d8a95e00e0d6f3257a3dff583a4591e34ea69c5111965"
+        }
+      }
+    ],
+    "Stop": [],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo ready"
+          }
+        ],
+        "_aibox_managed": {
+          "owner": "aibox",
+          "name": "banner",
+          "sha256": "ad5327bebf17b8eda54a97d585e6c4fcc8457c70a05c0105887904aced1e7704"
+        }
+      }
+    ]
+  }
+}

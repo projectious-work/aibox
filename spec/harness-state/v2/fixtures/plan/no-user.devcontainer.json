@@ -1,0 +1,6 @@
+{
+  "image": "example",
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/ai/continue:1": {}
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "inspect_operation",
+  "requestId": "lc-s06-3",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "succeeded",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "data": {
+    "operationId": "lc-s06-1",
+    "originalOperation": "remove_environment",
+    "state": "executing",
+    "lastConfirmedStep": "stop_confirmed",
+    "completedEffects": [
+      {
+        "resource": "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+        "action": "stop",
+        "status": "confirmed"
+      }
+    ],
+    "unknownEffects": [
+      {
+        "resource": "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+        "action": "remove",
+        "status": "unknown"
+      }
+    ],
+    "nextAction": "inspect_operation",
+    "stale": true,
+    "observed": [
+      {
+        "resource": "container:c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+        "observed": "stopped"
+      }
+    ]
+  }
+}

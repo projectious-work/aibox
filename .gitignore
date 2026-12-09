@@ -19,6 +19,8 @@ tmp/
 # Generated MCP client configs — merge team (aibox.toml [mcp]) and personal
 # (.aibox-local.toml [mcp]) server definitions; must not be committed.
 .mcp.json
+# Spec fixtures are frozen content, never generated client configs.
+!/spec/**/.mcp.json
 .cursor/mcp.json
 .gemini/settings.json
 .codex/config.toml
