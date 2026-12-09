@@ -15,7 +15,7 @@ ANNOTATIONS = {"$schema", "$id", "title", "description", "$comment", "format", "
                "examples", "$defs"}
 ASSERTIONS = {"type", "properties", "additionalProperties", "required", "enum", "const",
               "pattern", "minLength", "maxLength", "items", "maxItems", "minItems",
-              "minimum", "maximum", "allOf", "if", "then", "else", "not", "$ref"}
+              "minimum", "maximum", "allOf", "if", "then", "else", "not", "$ref", "dependentRequired"}
 
 
 class UnsupportedKeyword(Exception):
@@ -111,6 +111,12 @@ class Validator:
             for name in schema.get("required", []):
                 if name not in inst:
                     out.append(f"{path}: missing required {name!r}")
+            # credential-transfer@v1 (D11) adds dependentRequired to the data member.
+            for name, needed in schema.get("dependentRequired", {}).items():
+                if name in inst:
+                    for other in needed:
+                        if other not in inst:
+                            out.append(f"{path}: {name!r} requires {other!r}")
             for name, value in inst.items():
                 if name in props:
                     self._validate(value, props[name], f"{path}.{name}", out)

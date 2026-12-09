@@ -58,6 +58,8 @@ def success_result(configuration: list, sources: list | None = None) -> dict:
             "observedAt": "2026-11-15T12:00:00Z"}
     if sources is not None:
         data["settingsSources"] = sources
+        # credential-transfer@v1 (D11): the view carries credentialDelivery with settingsSources.
+        data["credentialDelivery"] = []
     return {"schemaVersion": "aibox.operation-result/v1", "operation": "inspect_workspace",
             "requestId": RID, "actors": {"initiator": "cli", "executor": "aibox"},
             "target": {"scope": "local", "workspaceRoot": "/w/p"},

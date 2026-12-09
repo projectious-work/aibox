@@ -1,0 +1,23 @@
+// aibox v1 example: SOPS/age encrypted file (recipe: sops-age).
+// Disposable, opt-in credential-transfer example (credential-transfer@v2). It
+// holds no credential: the input below is a placeholder that the operator
+// supplies after reviewing the card of the recipe page. aibox neither reads
+// nor delivers it; the native tools do.
+// Only ciphertext lives in the project (example-credential.enc.yaml is a
+// placeholder). Decrypt manually to <PRIVATE_DIR>/example-credential, outside the
+// project, and set EXAMPLE_SOPS_OUTPUT to that path, as the recipe says.
+{
+  "name": "credential-sops-example",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "containerUser": "aibox",
+  "remoteUser": "aibox",
+// BEGIN recipe:sops-age
+  "mounts": [
+    "source=aibox-home-${devcontainerId},target=/home/aibox,type=volume",
+    "type=bind,source=${localEnv:EXAMPLE_SOPS_OUTPUT},target=/run/secrets/example-credential,readonly"
+  ]
+// END recipe:sops-age
+}

@@ -138,3 +138,19 @@ func TestWorkspaceRejectsMalformedDeclaration(t *testing.T) {
 		t.Fatal("accepted a malformed native declaration")
 	}
 }
+
+func TestSelectedFeatureRefsToleratesWrongTypes(t *testing.T) {
+	for _, declaration := range []string{`{"features":["x"]}`, `{"features":5}`, `[]`, `"x"`, `null`} {
+		root := t.TempDir()
+		if err := os.MkdirAll(filepath.Join(root, ".devcontainer"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, ".devcontainer/devcontainer.json"), []byte(declaration), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		refs, err := selectedFeatureRefs(root)
+		if err != nil || len(refs) != 0 {
+			t.Errorf("%s: %v %v", declaration, refs, err)
+		}
+	}
+}
