@@ -1,0 +1,53 @@
+{
+  "id": "t08-no-subscribe",
+  "journeys": [
+    "J-OI-20",
+    "J-OI-21"
+  ],
+  "description": "resources/subscribe is not a method of this server.",
+  "context": "knowledge",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "resources/subscribe",
+        "params": {
+          "uri": "aibox://product/v1"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 2,
+        "errorCode": -32601
+      }
+    }
+  ]
+}

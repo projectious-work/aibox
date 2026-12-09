@@ -110,7 +110,13 @@ say "Recording tool versions"
 {
   echo "snapshot=$SNAPSHOT"
   for t in docker python3 node devcontainer ssh ssh-keygen ssh-add ssh-agent sops age age-keygen zstd git; do
-    printf '%s=' "$t"; ( "$t" --version 2>&1 || "$t" version 2>&1 || "$t" -V 2>&1 ) | head -1
+    printf '%s=' "$t"
+    case "$t" in
+      ssh) ( ssh -V 2>&1 ) | head -1 ;;                       # prints to stderr; ssh has no --version
+      ssh-keygen|ssh-add|ssh-agent)                           # no version flag: same package as ssh
+        printf 'same package as ssh (openssh-client %s)\n' "$(dpkg-query -W -f='${Version}' openssh-client 2>/dev/null || echo unknown)" ;;
+      *) ( "$t" --version 2>&1 || "$t" version 2>&1 || "$t" -V 2>&1 ) | head -1 ;;
+    esac
   done
   docker buildx version 2>&1 | head -1
   for p in $PINNED; do printf 'pinned %s -> ' "$p"; dpkg-query -W -f='${Version}\n' "${p%%=*}" 2>/dev/null || echo missing; done

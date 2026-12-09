@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "read_logs",
+  "requestId": "oi-r03",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "failed",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "target": {
+    "scope": "local",
+    "workspaceRoot": "/ROOT"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "source_unavailable",
+    "category": "incompatible",
+    "message": "No file sink is configured, so the aibox log has no source; set logging.file in the settings and try again.",
+    "retryable": false,
+    "nextAction": "edit_configuration"
+  }
+}
