@@ -44,6 +44,19 @@ type Lock struct {
 // inputs after acquisition. A nonprivate store is refused rather than
 // silently weakened.
 func Acquire(ctx context.Context, store string, key LockKey) (*Lock, error) {
+	return acquire(ctx, store, key, false)
+}
+
+// ErrBusy reports that another holder has the lock (TryAcquire).
+var ErrBusy = errors.New("operation lock is held")
+
+// TryAcquire makes exactly one attempt and returns ErrBusy when the lock is
+// held (execution.lockWaitSeconds 0). The checks of Acquire apply.
+func TryAcquire(ctx context.Context, store string, key LockKey) (*Lock, error) {
+	return acquire(ctx, store, key, true)
+}
+
+func acquire(ctx context.Context, store string, key LockKey, once bool) (*Lock, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -89,6 +102,10 @@ func Acquire(ctx context.Context, store string, key LockKey) (*Lock, error) {
 		if !errors.Is(err, syscall.EWOULDBLOCK) && !errors.Is(err, syscall.EAGAIN) {
 			_ = file.Close()
 			return nil, fmt.Errorf("acquire operation lock: %w", err)
+		}
+		if once {
+			_ = file.Close()
+			return nil, ErrBusy
 		}
 		select {
 		case <-ctx.Done():

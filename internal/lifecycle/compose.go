@@ -1,0 +1,468 @@
+package lifecycle
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+
+	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/project"
+)
+
+// Entry is one element of data.declared.classification: a credential entry
+// with the Compose service that declares it (empty for devcontainer.json).
+type Entry struct {
+	Service string
+	contract.CredentialEntry
+}
+
+// String is the form <service>/<kind>:<class>, or <kind>:<class>.
+func (e Entry) String() string {
+	text := e.Kind + ":" + e.Class
+	if e.Service != "" {
+		return e.Service + "/" + text
+	}
+	return text
+}
+
+// inspectedServiceKeys, inspectedBuildKeys, topKeys and the ordinary lists are
+// interfaces.json compose.inspectedKeys, compose.ordinaryKeys and
+// compose.buildKeys.ordinary.
+var (
+	inspectedServiceKeys = set("volumes", "privileged", "cap_add", "security_opt", "devices", "network_mode", "pid", "ipc",
+		"uts", "userns_mode", "environment", "env_file", "secrets", "configs", "extends", "build", "profiles", "image",
+		"command", "entrypoint", "labels")
+	ordinaryServiceKeys = set("container_name", "depends_on", "expose", "ports", "healthcheck", "restart", "working_dir",
+		"user", "hostname", "domainname", "stop_grace_period", "stop_signal", "init", "tty", "stdin_open", "read_only",
+		"tmpfs", "shm_size", "ulimits", "sysctls", "dns", "dns_search", "extra_hosts", "platform", "pull_policy",
+		"deploy", "networks", "logging", "cpus", "mem_limit", "mem_reservation", "memswap_limit", "cpu_shares",
+		"oom_kill_disable", "pids_limit", "runtime", "scale", "annotations", "attach", "post_start", "pre_stop",
+		"develop", "group_add", "mac_address", "cap_drop", "links", "external_links")
+	inspectedBuildKeys = set("context", "dockerfile", "args", "secrets", "ssh", "additional_contexts", "network",
+		"privileged", "entitlements")
+	ordinaryBuildKeys = set("target", "cache_from", "shm_size", "labels", "platforms", "tags", "pull", "isolation",
+		"extra_hosts", "ulimits", "no_cache", "dockerfile_inline")
+	topKeys = set("services", "volumes", "networks", "secrets", "configs", "name")
+	// interpKeys are the service keys whose value must not hold ${ (LC-334).
+	interpKeys = set("volumes", "devices", "env_file", "network_mode", "pid", "ipc", "uts", "userns_mode", "cap_add",
+		"security_opt", "privileged", "extends")
+
+	extraConfigFile = regexp.MustCompile(`^docker-compose\.devcontainer\.(build|containerFeatures)-[0-9]+\.yml$`)
+	projectNameLine = regexp.MustCompile(`^COMPOSE_PROJECT_NAME=(.+)$`)
+	nameNormalizer  = regexp.MustCompile(`[^-_a-z0-9]`)
+)
+
+func set(names ...string) map[string]bool {
+	out := make(map[string]bool, len(names))
+	for _, name := range names {
+		out[name] = true
+	}
+	return out
+}
+
+// Compose is the analysis of a Compose-based definition (LC-330 to LC-357):
+// the primary service, the input files in digest order, the classification of
+// every service and the derived project name. It is built by loadCompose and
+// is a pure function of the files; it runs nothing.
+type Compose struct {
+	Root        string // canonical root
+	Service     string // primary service of devcontainer.json
+	RunServices []string
+	// Files are the dockerComposeFile entries, relative to the root, in order.
+	Files []string
+	// Services are the service names of the Files, sorted: the member names.
+	Services []string
+	// ProjectName is the project name of LC-336, normalized.
+	ProjectName string
+	// WorkingDir is the directory of the first Compose file (absolute).
+	WorkingDir string
+	// InputFiles are the Compose input files of LC-332 in digest order, relative to the root.
+	InputFiles []string
+	// Entries are the classification entries of every service.
+	Entries []Entry
+
+	absFiles []string
+}
+
+// composeDoc is one parsed Compose file.
+type composeDoc struct {
+	abs, rel, dir string
+	root          *cnode
+	services      map[string]*cnode
+	order         []string
+	volumes       *cnode
+	secrets       *cnode
+	configs       *cnode
+}
+
+type serviceFiles struct {
+	service string
+	files   []string
+}
+
+type composeLoader struct {
+	root      string
+	canonical string
+	// mainDocs are the Compose files of the definition in Compose's override
+	// order; their top-level volumes, secrets and configs are merged.
+	mainDocs   []*composeDoc
+	docs       map[string]*composeDoc
+	total      int64
+	allNames   map[string]bool
+	extends    []string
+	envFiles   []serviceFiles
+	buildFiles []serviceFiles
+	entries    []Entry
+	primary    string
+}
+
+func unsupported(file, service, key, reason string) *refusal {
+	where := safeName(file)
+	if service != "" {
+		where += " service " + safeName(service)
+	}
+	if key != "" {
+		where += " key " + safeName(key)
+	}
+	return refuse(CodeUnsupportedDefinition, "the Compose definition cannot be inspected: "+where+": "+reason)
+}
+
+func invalidFile(file, reason string) *refusal {
+	return refuse(CodeInvalidInput, "a Compose input file is refused: "+safeName(file)+": "+reason)
+}
+
+// insideRoot returns the path of abs relative to root and whether it lies in
+// or equals root.
+func insideRoot(root, abs string) (string, bool) {
+	rel, err := filepath.Rel(root, abs)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", false
+	}
+	return rel, true
+}
+
+func resolveAgainst(dir, path string) string {
+	if filepath.IsAbs(path) {
+		return filepath.Clean(path)
+	}
+	return filepath.Join(dir, path)
+}
+
+// readBounded reads a regular file inside the canonical root within the
+// per-file bound.
+func (l *composeLoader) readBounded(abs string) ([]byte, error) {
+	real, err := project.ConfinedRegularFile(l.canonical, abs)
+	if err != nil {
+		return nil, err
+	}
+	info, err := os.Stat(real)
+	if err != nil {
+		return nil, err
+	}
+	if info.Size() > composeFileBytes {
+		return nil, errors.New("file over bound")
+	}
+	l.total += info.Size()
+	if l.total > composeTotalBytes {
+		return nil, errors.New("total over bound")
+	}
+	return os.ReadFile(real)
+}
+
+// loadDoc reads and validates one Compose file. extendsFile selects the
+// refusal code of a file problem (LC-334 for extends, LC-332 for the list).
+func (l *composeLoader) loadDoc(abs string, extendsFile bool) (*composeDoc, *refusal) {
+	if doc, ok := l.docs[abs]; ok {
+		return doc, nil
+	}
+	rel, inside := insideRoot(l.root, abs)
+	if !inside || rel == "." {
+		if extendsFile {
+			return nil, unsupported(filepath.Base(abs), "", "extends", "the file is outside the project root")
+		}
+		return nil, invalidFile(filepath.Base(abs), "the file is outside the project root")
+	}
+	data, err := l.readBounded(abs)
+	if err != nil {
+		if extendsFile {
+			return nil, unsupported(rel, "", "extends", "the file is absent, not readable or beyond the bounds")
+		}
+		return nil, invalidFile(rel, "the file is absent, not readable, outside the root or beyond the bounds")
+	}
+	tree, reason := parseComposeYAML(data)
+	if reason != "" {
+		return nil, unsupported(rel, "", "", reason)
+	}
+	doc := &composeDoc{abs: abs, rel: filepath.ToSlash(rel), dir: filepath.Dir(abs), root: tree, services: map[string]*cnode{}}
+	for i, key := range tree.keys {
+		value := tree.vals[i]
+		switch {
+		case key == "include":
+			return nil, unsupported(doc.rel, "", "include", "the key is not supported")
+		case strings.HasPrefix(key, "x-"):
+		case !topKeys[key]:
+			return nil, unsupported(doc.rel, "", key, "the top-level key is not known")
+		case key == "services":
+			if value.kind != cMap {
+				return nil, unsupported(doc.rel, "", key, "the member is not a mapping")
+			}
+			for j, name := range value.keys {
+				if value.vals[j].kind != cMap {
+					return nil, unsupported(doc.rel, name, "", "the service is not a mapping")
+				}
+				doc.services[name] = value.vals[j]
+				doc.order = append(doc.order, name)
+			}
+		case key == "name":
+			if value.kind != cScalar || value.null {
+				return nil, unsupported(doc.rel, "", key, "the member is not a string")
+			}
+			if strings.Contains(value.text, "${") {
+				return nil, unsupported(doc.rel, "", "name", "the project name holds an interpolation")
+			}
+		default:
+			if value.kind != cMap && !value.null {
+				return nil, unsupported(doc.rel, "", key, "the member is not a mapping")
+			}
+			switch key {
+			case "volumes":
+				doc.volumes = value
+			case "secrets":
+				doc.secrets = value
+			case "configs":
+				doc.configs = value
+			}
+		}
+	}
+	l.docs[abs] = doc
+	return doc, nil
+}
+
+// loadCompose analyzes the Compose files named by dockerComposeFile (entries
+// relative to configDir, absolute accepted) for the primary service.
+func loadCompose(root, configDir string, files []string, service string, runServices []string) (*Compose, *refusal) {
+	canonical, err := project.CanonicalRoot(root)
+	if err != nil {
+		return nil, refuse(CodeInvalidInput, "the project root cannot be resolved")
+	}
+	if len(files) == 0 || len(files) > composeMaxFiles {
+		return nil, refuse(CodeUnsupportedDefinition, "dockerComposeFile names no file or too many files")
+	}
+	l := &composeLoader{root: root, canonical: canonical, docs: map[string]*composeDoc{}, allNames: map[string]bool{}, primary: service}
+	c := &Compose{Root: root, Service: service, RunServices: runServices}
+	var docs []*composeDoc
+	seen := map[string]bool{}
+	for _, file := range files {
+		abs := resolveAgainst(configDir, file)
+		if seen[abs] {
+			return nil, refuse(CodeUnsupportedDefinition, "dockerComposeFile names a file twice: "+safeName(file))
+		}
+		seen[abs] = true
+		doc, refusal := l.loadDoc(abs, false)
+		if refusal != nil {
+			return nil, refusal
+		}
+		docs = append(docs, doc)
+		c.Files = append(c.Files, doc.rel)
+		c.absFiles = append(c.absFiles, abs)
+		for _, name := range doc.order {
+			l.allNames[name] = true
+		}
+	}
+	l.mainDocs = docs
+	if len(l.allNames) > composeMaxServices {
+		return nil, refuse(CodeUnsupportedDefinition, "the Compose files define more than 64 services")
+	}
+	if !l.allNames[service] {
+		return nil, refuse(CodeUnsupportedDefinition, "the service of the definition is in no Compose file: "+safeName(service))
+	}
+	for name := range l.allNames {
+		c.Services = append(c.Services, name)
+	}
+	sort.Strings(c.Services)
+	for _, doc := range docs {
+		for _, name := range doc.order {
+			if refusal := l.analyze(doc, name, doc.services[name], name, nil); refusal != nil {
+				return nil, refusal
+			}
+		}
+	}
+	c.WorkingDir = docs[0].dir
+	name, refusal := deriveProjectName(root, docs)
+	if refusal != nil {
+		return nil, refusal
+	}
+	c.ProjectName = name
+	c.Entries = l.entries
+	input, refusal := l.inputFiles(c, docs)
+	if refusal != nil {
+		return nil, refusal
+	}
+	c.InputFiles = input
+	return c, nil
+}
+
+// inputFiles is compose.inputSet.order (LC-332), without duplicates.
+func (l *composeLoader) inputFiles(c *Compose, docs []*composeDoc) ([]string, *refusal) {
+	var out []string
+	seen := map[string]bool{}
+	add := func(rel string) {
+		rel = filepath.ToSlash(rel)
+		if !seen[rel] {
+			seen[rel] = true
+			out = append(out, rel)
+		}
+	}
+	for _, rel := range c.Files {
+		add(rel)
+	}
+	for _, rel := range l.extends {
+		add(rel)
+	}
+	// LC-332: the .env of the first file's directory, then that of the root.
+	for _, dir := range []string{docs[0].dir, l.root} {
+		env := filepath.Join(dir, ".env")
+		if info, err := os.Stat(env); err == nil && info.Mode().IsRegular() {
+			rel, inside := insideRoot(l.root, env)
+			if !inside {
+				return nil, invalidFile(".env", "the file is outside the project root")
+			}
+			add(rel)
+		}
+	}
+	sortByService := func(list []serviceFiles) {
+		sort.SliceStable(list, func(i, j int) bool { return list[i].service < list[j].service })
+	}
+	sortByService(l.envFiles)
+	for _, entry := range l.envFiles {
+		for _, rel := range entry.files {
+			add(rel)
+		}
+	}
+	sortByService(l.buildFiles)
+	for _, entry := range l.buildFiles {
+		for _, rel := range entry.files {
+			add(rel)
+		}
+	}
+	return out, nil
+}
+
+// normalizeProjectName is the normalization of LC-336.
+func normalizeProjectName(name string) string {
+	return nameNormalizer.ReplaceAllString(strings.ToLower(name), "")
+}
+
+// readProjectNameFromEnv reads the first COMPOSE_PROJECT_NAME line of an .env
+// file, if the file exists as a regular file.
+func readProjectNameFromEnv(root, path string) (string, bool, *refusal) {
+	info, err := os.Stat(path)
+	if err != nil || !info.Mode().IsRegular() {
+		return "", false, nil
+	}
+	if info.Size() > envFileBytesBound {
+		return "", false, invalidFile(".env", "the file is beyond the bounds")
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "", false, invalidFile(".env", "the file is not readable")
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		match := projectNameLine.FindStringSubmatch(strings.TrimSuffix(line, "\r"))
+		if match == nil {
+			continue
+		}
+		value := strings.TrimSpace(match[1])
+		if strings.Contains(value, "${") {
+			rel, _ := insideRoot(root, path)
+			return "", false, unsupported(filepath.ToSlash(rel), "", "COMPOSE_PROJECT_NAME", "the project name holds an interpolation")
+		}
+		return value, true, nil
+	}
+	return "", false, nil
+}
+
+// deriveProjectName is LC-336 (the pinned CLI 0.89.0: yp, Qg, cg). Step (1),
+// that the child environment has no COMPOSE_PROJECT_NAME, is a property of the
+// process runner, not of the files.
+func deriveProjectName(root string, docs []*composeDoc) (string, *refusal) {
+	first := docs[0]
+	if value, found, refusal := readProjectNameFromEnv(root, filepath.Join(root, ".env")); refusal != nil {
+		return "", refusal
+	} else if found {
+		if name := normalizeProjectName(value); name != "" {
+			return name, nil
+		}
+	}
+	if value, found, refusal := readProjectNameFromEnv(root, filepath.Join(first.dir, ".env")); refusal != nil {
+		return "", refusal
+	} else if found {
+		if name := normalizeProjectName(value); name != "" {
+			return name, nil
+		}
+	}
+	for i := len(docs) - 1; i >= 0; i-- {
+		if node := docs[i].root.get("name"); node != nil {
+			if name := normalizeProjectName(node.text); name != "" {
+				return name, nil
+			}
+		}
+	}
+	if name := normalizeProjectName(filepath.Base(first.dir)); name != "" && name != "devcontainer" {
+		return name, nil
+	}
+	if first.dir == filepath.Join(root, ".devcontainer") {
+		return normalizeProjectName(filepath.Base(root) + "_devcontainer"), nil
+	}
+	return normalizeProjectName(filepath.Base(first.dir)), nil
+}
+
+// MemberLabels reports whether the labels of a container are those of a
+// member of this Compose environment (interfaces.json compose.memberLabels,
+// LC-351): project, service of the input set, working directory, config files
+// that begin with the declared files and continue only with the CLI override
+// files outside the root, and no one-off flag.
+func (c *Compose) MemberLabels(labels map[string]string) bool {
+	if labels["com.docker.compose.project"] != c.ProjectName || labels["com.docker.compose.oneoff"] == "True" {
+		return false
+	}
+	service := labels["com.docker.compose.service"]
+	known := false
+	for _, name := range c.Services {
+		if name == service {
+			known = true
+		}
+	}
+	if !known || labels["com.docker.compose.project.working_dir"] != c.WorkingDir {
+		return false
+	}
+	return c.ConfigFilesLabelOK(labels["com.docker.compose.project.config_files"])
+}
+
+// ConfigFilesLabelOK is the config_files rule of LC-351.
+func (c *Compose) ConfigFilesLabelOK(label string) bool {
+	entries := strings.Split(label, ",")
+	if len(entries) < len(c.absFiles) {
+		return false
+	}
+	for i, abs := range c.absFiles {
+		if entries[i] != abs {
+			return false
+		}
+	}
+	for _, extra := range entries[len(c.absFiles):] {
+		if _, inside := insideRoot(c.Root, extra); inside || !filepath.IsAbs(extra) || !extraConfigFile.MatchString(filepath.Base(extra)) {
+			return false
+		}
+	}
+	return true
+}
+
+// ProjectLabelIsPrimary reports whether the labels name the derived project
+// and the primary service (LC-336, LC-349).
+func (c *Compose) ProjectLabelIsPrimary(labels map[string]string) bool {
+	return labels["com.docker.compose.project"] == c.ProjectName && labels["com.docker.compose.service"] == c.Service
+}

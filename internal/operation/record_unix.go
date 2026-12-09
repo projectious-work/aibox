@@ -12,6 +12,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"sort"
+	"strings"
 	"syscall"
 )
 
@@ -145,6 +147,40 @@ func (s *OperationRecordStore) Read(id string) (OperationRecord, error) {
 		return OperationRecord{}, errors.New("record ID does not match its filename")
 	}
 	return record, nil
+}
+
+// List returns every valid record of the store, ordered by creation time and
+// then operation ID. A file that is not a valid record is skipped: a damaged
+// record must not stop a later operation, and it is never trusted.
+func (s *OperationRecordStore) List() ([]OperationRecord, error) {
+	directory, err := s.root.Open(".")
+	if err != nil {
+		return nil, fmt.Errorf("open record store: %w", err)
+	}
+	defer directory.Close()
+	entries, err := directory.ReadDir(-1)
+	if err != nil {
+		return nil, fmt.Errorf("list record store: %w", err)
+	}
+	var records []OperationRecord
+	for _, entry := range entries {
+		name := entry.Name()
+		if entry.IsDir() || !strings.HasSuffix(name, ".json") {
+			continue
+		}
+		record, err := s.Read(strings.TrimSuffix(name, ".json"))
+		if err != nil {
+			continue
+		}
+		records = append(records, record)
+	}
+	sort.Slice(records, func(i, j int) bool {
+		if records[i].CreatedAt != records[j].CreatedAt {
+			return records[i].CreatedAt < records[j].CreatedAt
+		}
+		return records[i].OperationID < records[j].OperationID
+	})
+	return records, nil
 }
 
 func verifyPrivateOperationRecordFile(file *os.File, directory bool) error {

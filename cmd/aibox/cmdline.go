@@ -16,6 +16,18 @@ const (
 	commandHelp     = "help"
 )
 
+// The lifecycle commands of environment-lifecycle@v2 (cli.commands).
+const (
+	commandBuild           = "build"
+	commandUp              = "up"
+	commandStop            = "stop"
+	commandRemove          = "remove"
+	commandRebuild         = "rebuild"
+	commandStatus          = "status"
+	commandOperationStatus = "operation status"
+	commandAttach          = "attach"
+)
+
 // flagSpec is one row of cli.flags or settings.selectors.
 type flagSpec struct {
 	name       string
@@ -56,6 +68,11 @@ type commandLine struct {
 	effectiveConfig   bool
 	usage             *settings.Rejection
 
+	// life holds the arguments of a lifecycle command; operator holds the
+	// options of mcp serve --context operator.
+	life     lifeArgs
+	operator operatorArgs
+
 	// Hints for a rejected command line (logging.rejectionFormat, OUT-006).
 	logFormatJSONL bool
 	logLevelOff    bool
@@ -81,6 +98,16 @@ func parseCommandLine(args []string) commandLine {
 		line.command, rest = commandVersion, args[1:]
 	case "inspect":
 		line.command, rest = commandInspect, args[1:]
+	case commandBuild, commandUp, commandStop, commandRemove, commandRebuild, commandStatus, commandAttach:
+		line.command, rest = args[0], args[1:]
+	case "operation":
+		if len(args) < 2 || args[1] != "status" {
+			line.command = commandOperationStatus
+			line.usage = settings.Usage("the only operation command is operation status")
+			line.collectHints(args[1:])
+			return line
+		}
+		line.command, rest = commandOperationStatus, args[2:]
 	case "mcp":
 		line.command = commandMCPServe
 		if len(args) < 2 || args[1] != "serve" {
@@ -111,6 +138,10 @@ func (line *commandLine) parseFlags(rest []string) *settings.Rejection {
 	for index := 0; index < len(rest); index++ {
 		token := rest[index]
 		if !strings.HasPrefix(token, "--") || token == "--" {
+			if line.command == commandOperationStatus && token != "--" && !strings.HasPrefix(token, "-") && line.life.operationID == "" {
+				line.life.operationID = token
+				continue
+			}
 			return settings.Usage(fmt.Sprintf("positional argument %q is not allowed", token))
 		}
 		name, value, hasValue := strings.Cut(token, "=")
@@ -139,6 +170,19 @@ func (line *commandLine) parseFlags(rest []string) *settings.Rejection {
 	if len(line.envFiles) > settings.MaxEnvFiles {
 		return settings.Usage(fmt.Sprintf("at most %d environment files may be named", settings.MaxEnvFiles))
 	}
+	if line.command == commandAttach {
+		for _, flag := range line.flags {
+			if flag.Name == "--format" && (flag.Value == "json" || flag.Value == "yaml") {
+				return settings.Usage("attach is a terminal session and refuses --format " + flag.Value)
+			}
+		}
+	}
+	if line.command == commandMCPServe {
+		return line.operator.check()
+	}
+	if isLifecycle(line.command) {
+		return line.life.check(line.command)
+	}
 	return nil
 }
 
@@ -149,9 +193,13 @@ func (line *commandLine) apply(spec flagSpec, value string) *settings.Rejection 
 	case spec.name == "--effective-config":
 		line.effectiveConfig = true
 	case spec.name == "--context":
-		// Unchanged from the operation core: optional, and only local.
-		if value != "local" {
-			return settings.Usage("only --context local is available in this preview")
+		// Optional, and local, except that mcp serve also has the operator context.
+		switch {
+		case value == "local":
+		case value == "operator" && line.command == commandMCPServe:
+			line.operator.context = value
+		default:
+			return settings.Usage("--context " + value + " is not available for " + line.command)
 		}
 	case spec.name == "--settings-file":
 		line.settingsFile, line.settingsFileGiven = value, true
@@ -159,12 +207,14 @@ func (line *commandLine) apply(spec flagSpec, value string) *settings.Rejection 
 		line.envFiles = append(line.envFiles, value)
 	case spec.name == "--project":
 		line.project = value
+	default:
+		return line.applyExtra(spec.name, value)
 	}
 	return nil
 }
 
 func lookupFlag(name, command string) (flagSpec, bool) {
-	for _, spec := range flagTable {
+	for _, spec := range append(slices.Clone(flagTable), extraFlags...) {
 		if spec.name == name && slices.Contains(spec.commands, command) {
 			return spec, true
 		}

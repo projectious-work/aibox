@@ -1,0 +1,8 @@
+# Pinned host tools for tests/acceptance/v1-08/run-host.sh.
+# Columns: name version url sha256 (sha256 of the downloaded file).
+# run-host.sh refuses to install a tool whose sha256 is not 64 hexadecimal digits, so an unpinned
+# entry stops the run with the entry's name. The integration owner pins each entry once, on a host
+# with network access, from the publisher's checksum file, and commits the result.
+node 20.19.5 https://nodejs.org/dist/v20.19.5/node-v20.19.5-linux-x64.tar.xz 315046739a513a70e03a4a55a8afda8cf979f30852e576075c340084e3f8ac0f
+docker-compose 5.8.1 https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-x86_64 cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359
+docker-buildx 0.39.1 https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 903090816da68f8bc1a2ff5346dd163a5adacfce4548d003c75df42cd47a9bf4

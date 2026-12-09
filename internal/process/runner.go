@@ -54,6 +54,9 @@ type Output struct {
 	StderrTruncated bool
 	// ExitCode is the child's exit status when ProcessState is available.
 	ExitCode int
+	// StdoutBytes and StderrBytes are the total byte counts written by the
+	// child, whether or not they were retained.
+	StdoutBytes, StderrBytes uint64
 }
 
 // Run captures a bounded, redacted tail of each stream. A nonzero child exit
@@ -101,6 +104,7 @@ func Run(ctx context.Context, req Request) (Output, error) {
 		Stderr:          redactTail(stderr, req.Secrets, guard),
 		StdoutTruncated: stdout.total > DiagnosticLimit,
 		StderrTruncated: stderr.total > DiagnosticLimit,
+		StdoutBytes:     stdout.total, StderrBytes: stderr.total,
 	}
 	if cmd.ProcessState != nil {
 		out.ExitCode = cmd.ProcessState.ExitCode()

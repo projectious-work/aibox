@@ -107,6 +107,7 @@ func humanSummary(result contract.Result, encoded []byte, color bool) string {
 	if json.Unmarshal(encoded, &envelope) == nil && envelope.Data != nil {
 		writeWorkspace(&b, *envelope.Data)
 	}
+	writeLifecycle(&b, result, encoded)
 	if len(result.Warnings) > 0 {
 		b.WriteString("  warnings:\n")
 		for _, warning := range result.Warnings {
@@ -160,4 +161,68 @@ func humanValue(value any) string {
 	encoder.SetEscapeHTML(false)
 	_ = encoder.Encode(value)
 	return strings.TrimSuffix(b.String(), "\n")
+}
+
+// writeLifecycle adds what a person needs of an environment-lifecycle@v2
+// result: the resources with their IDs and states (the image ID of a build,
+// the container ID and state of the others), the retained data and the
+// operation ID of the record. Its wording is not a contract (D6).
+func writeLifecycle(b *strings.Builder, result contract.Result, encoded []byte) {
+	var envelope struct {
+		Data struct {
+			Resources []struct {
+				Kind    string `json:"kind"`
+				ID      string `json:"id"`
+				Role    string `json:"role"`
+				State   string `json:"state"`
+				ImageID string `json:"imageId"`
+			} `json:"resources"`
+			// Images is data.images of a build: the image ID and its names.
+			Images []struct {
+				ID    string   `json:"id"`
+				State string   `json:"state"`
+				Names []string `json:"names"`
+			} `json:"images"`
+			RetainedData  []string `json:"retainedData"`
+			PreviousState string   `json:"previousState"`
+		} `json:"data"`
+	}
+	if json.Unmarshal(encoded, &envelope) != nil {
+		return
+	}
+	data := envelope.Data
+	if data.PreviousState != "" {
+		fmt.Fprintf(b, "  previous state: %s\n", data.PreviousState)
+	}
+	for _, image := range data.Images {
+		fmt.Fprintf(b, "  image %s", image.ID)
+		if image.State != "" {
+			fmt.Fprintf(b, " (%s)", image.State)
+		}
+		if len(image.Names) > 0 {
+			fmt.Fprintf(b, " %s", strings.Join(image.Names, ", "))
+		}
+		b.WriteString("\n")
+	}
+	for _, resource := range data.Resources {
+		fmt.Fprintf(b, "  %s %s", resource.Kind, resource.ID)
+		if resource.State != "" {
+			fmt.Fprintf(b, " (%s)", resource.State)
+		}
+		if resource.ImageID != "" && resource.Kind != "image" {
+			fmt.Fprintf(b, " image %s", resource.ImageID)
+		}
+		b.WriteString("\n")
+	}
+	if len(data.RetainedData) > 0 {
+		b.WriteString("  retained data:\n")
+		for _, item := range data.RetainedData {
+			fmt.Fprintf(b, "    %s\n", item)
+		}
+	}
+	for _, reference := range result.Evidence {
+		if id, found := strings.CutPrefix(reference, "operation-record:"); found {
+			fmt.Fprintf(b, "  operation: %s\n", id)
+		}
+	}
 }

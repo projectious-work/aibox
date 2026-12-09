@@ -66,11 +66,15 @@ func TestPreviewBinaryInspection(t *testing.T) {
 	if result.Operation != contract.InspectWorkspace || result.Target.WorkspaceRoot != root || result.InputDigest == "" {
 		t.Fatalf("unexpected inspect result: %s", stdout.String())
 	}
-	for _, unavailable := range []string{"build", "up"} {
-		output, err := cleanCommand(t, binary, unavailable).CombinedOutput()
-		if err == nil || !strings.Contains(string(output), "not available") {
-			t.Fatalf("%s unexpectedly available: %v %s", unavailable, err, output)
-		}
+	// Commands outside the lifecycle and inspection set stay unavailable;
+	// the lifecycle commands are not (environment-lifecycle@v2).
+	output, err := cleanCommand(t, binary, "migrate").CombinedOutput()
+	if err == nil || !strings.Contains(string(output), "not available") {
+		t.Fatalf("migrate unexpectedly available: %v %s", err, output)
+	}
+	output, err = cleanCommand(t, binary, "build").CombinedOutput()
+	if exit, ok := err.(*exec.ExitError); !ok || exit.ExitCode() != 3 || !strings.Contains(string(output), "not_authorized") {
+		t.Fatalf("build without a policy: %v %s", err, output)
 	}
 }
 

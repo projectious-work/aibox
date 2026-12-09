@@ -1,0 +1,644 @@
+{
+  "aibox": "/home/aibox/worktrees/v108-int10-ev.04Iq/bin/aibox",
+  "aiboxSha256": "1cec476caf1b544d7ae0ebae3748c886932a25eeca242945a89ea0ebe1f452bc",
+  "commit": null,
+  "failed": 0,
+  "finished": "2026-12-06T00:00:39Z",
+  "journeys": [
+    {
+      "checks": 12,
+      "checksFailed": 0,
+      "covers": [
+        "LC-030",
+        "LC-033"
+      ],
+      "durationSeconds": 0.7,
+      "failures": [],
+      "journey": "J-LC-01",
+      "notes": {
+        "commands": 10,
+        "rejections": 7
+      },
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 12,
+      "checksFailed": 0,
+      "covers": [
+        "LC-302",
+        "LC-318"
+      ],
+      "durationSeconds": 0.2,
+      "failures": [],
+      "journey": "J-LC-02",
+      "notes": {
+        "invalidResults": 10,
+        "scenarios": 22,
+        "validResults": 38,
+        "validate-contracts": "skipped: jsonschema is not installed here; the gate image has it. The checks below repeat its fixture checks."
+      },
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 28,
+      "checksFailed": 0,
+      "covers": [
+        "LC-010",
+        "LC-011",
+        "LC-014",
+        "LC-015",
+        "LC-017",
+        "LC-018",
+        "LC-048",
+        "LC-130",
+        "LC-131",
+        "LC-269"
+      ],
+      "durationSeconds": 0.5,
+      "failures": [],
+      "journey": "J-LC-03",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 143,
+      "checksFailed": 0,
+      "covers": [
+        "LC-016",
+        "LC-070",
+        "LC-071",
+        "LC-072",
+        "LC-073",
+        "LC-074",
+        "LC-075",
+        "LC-076",
+        "LC-103"
+      ],
+      "durationSeconds": 2.1,
+      "failures": [],
+      "journey": "J-LC-04",
+      "notes": {
+        "definitions": 12,
+        "refusedBeforeChild": 11
+      },
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 46,
+      "checksFailed": 0,
+      "covers": [
+        "LC-010",
+        "LC-011",
+        "LC-014",
+        "LC-132",
+        "LC-133",
+        "LC-134",
+        "LC-135",
+        "LC-136"
+      ],
+      "durationSeconds": 1.0,
+      "failures": [],
+      "journey": "J-LC-05",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 32,
+      "checksFailed": 0,
+      "covers": [
+        "LC-031",
+        "LC-043",
+        "LC-049",
+        "LC-137",
+        "LC-140"
+      ],
+      "durationSeconds": 1.2,
+      "failures": [],
+      "journey": "J-LC-06",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 40,
+      "checksFailed": 0,
+      "covers": [
+        "LC-031",
+        "LC-138",
+        "LC-139",
+        "LC-141",
+        "LC-311"
+      ],
+      "durationSeconds": 1.2,
+      "failures": [],
+      "journey": "J-LC-07",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 28,
+      "checksFailed": 0,
+      "covers": [
+        "LC-006",
+        "LC-008",
+        "LC-040",
+        "LC-041",
+        "LC-042",
+        "LC-043",
+        "LC-044",
+        "LC-045",
+        "LC-046",
+        "LC-048",
+        "LC-103"
+      ],
+      "durationSeconds": 1.8,
+      "failures": [],
+      "journey": "J-LC-08",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 61,
+      "checksFailed": 0,
+      "covers": [
+        "LC-007",
+        "LC-008",
+        "LC-071",
+        "LC-073",
+        "LC-076",
+        "LC-080",
+        "LC-081",
+        "LC-082",
+        "LC-083",
+        "LC-086",
+        "LC-087",
+        "LC-357"
+      ],
+      "durationSeconds": 1.9,
+      "failures": [],
+      "journey": "J-LC-09",
+      "notes": {
+        "invalidPoliciesRefused": 19,
+        "owned-by-another-user": "not testable as an ordinary user: needs a file owned by another user"
+      },
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 46,
+      "checksFailed": 0,
+      "covers": [
+        "LC-003",
+        "LC-004",
+        "LC-074",
+        "LC-075",
+        "LC-080",
+        "LC-081",
+        "LC-084",
+        "LC-085",
+        "LC-086",
+        "LC-087",
+        "LC-240",
+        "LC-241",
+        "LC-242",
+        "LC-243",
+        "LC-245",
+        "LC-318"
+      ],
+      "durationSeconds": 0.8,
+      "failures": [],
+      "journey": "J-LC-10",
+      "notes": {
+        "refusalsWithZeroChildCalls": 8
+      },
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 10,
+      "checksFailed": 0,
+      "covers": [
+        "LC-100",
+        "LC-101",
+        "LC-102"
+      ],
+      "durationSeconds": 10.6,
+      "failures": [],
+      "journey": "J-LC-11",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 16,
+      "checksFailed": 0,
+      "covers": [
+        "LC-086",
+        "LC-103",
+        "LC-104",
+        "LC-105",
+        "LC-106",
+        "LC-107",
+        "LC-108",
+        "LC-136",
+        "LC-204"
+      ],
+      "durationSeconds": 0.2,
+      "failures": [],
+      "journey": "J-LC-12",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 85,
+      "checksFailed": 0,
+      "covers": [
+        "LC-045",
+        "LC-104",
+        "LC-109",
+        "LC-120",
+        "LC-121",
+        "LC-122",
+        "LC-146",
+        "LC-164",
+        "LC-165",
+        "LC-319",
+        "LC-348",
+        "LC-353",
+        "LC-354",
+        "LC-355"
+      ],
+      "durationSeconds": 7.5,
+      "failures": [],
+      "journey": "J-LC-13",
+      "notes": {
+        "callsNamingC2AsTarget": 0,
+        "reconciled": 10
+      },
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 29,
+      "checksFailed": 0,
+      "covers": [
+        "LC-161",
+        "LC-181",
+        "LC-182",
+        "LC-183"
+      ],
+      "durationSeconds": 13.3,
+      "failures": [],
+      "journey": "J-LC-14",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 14,
+      "checksFailed": 0,
+      "covers": [
+        "LC-161",
+        "LC-180",
+        "LC-181"
+      ],
+      "durationSeconds": 5.2,
+      "failures": [],
+      "journey": "J-LC-15",
+      "notes": {
+        "mutatingClassDefault": "component test TestMutatingClassDefault (3600 seconds); cannot wait that long"
+      },
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 65,
+      "checksFailed": 0,
+      "covers": [
+        "LC-014",
+        "LC-015",
+        "LC-130",
+        "LC-143",
+        "LC-160",
+        "LC-161",
+        "LC-162",
+        "LC-163",
+        "LC-164"
+      ],
+      "durationSeconds": 3.5,
+      "failures": [],
+      "journey": "J-LC-16",
+      "notes": {
+        "forbiddenCommands": 0,
+        "retries": 0,
+        "rows": 17
+      },
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 25,
+      "checksFailed": 0,
+      "covers": [
+        "LC-105",
+        "LC-200",
+        "LC-201",
+        "LC-202",
+        "LC-203",
+        "LC-204",
+        "LC-205",
+        "LC-206",
+        "LC-207",
+        "LC-208",
+        "LC-209"
+      ],
+      "durationSeconds": 1.1,
+      "failures": [],
+      "journey": "J-LC-17",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 8,
+      "checksFailed": 0,
+      "covers": [
+        "LC-011",
+        "LC-018",
+        "LC-203",
+        "LC-221",
+        "LC-280",
+        "LC-281"
+      ],
+      "durationSeconds": 1.2,
+      "failures": [],
+      "journey": "J-LC-18",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 107,
+      "checksFailed": 0,
+      "covers": [
+        "LC-001",
+        "LC-241",
+        "LC-243",
+        "LC-244"
+      ],
+      "durationSeconds": 11.6,
+      "failures": [],
+      "journey": "J-LC-19",
+      "notes": {
+        "differences": 0,
+        "pairs": 35
+      },
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 23,
+      "checksFailed": 0,
+      "covers": [
+        "LC-149",
+        "LC-220",
+        "LC-221",
+        "LC-222"
+      ],
+      "durationSeconds": 2.9,
+      "failures": [],
+      "journey": "J-LC-20",
+      "notes": {
+        "codesExercisedByOtherJourneys": [
+          "approval_expired",
+          "busy",
+          "dependency_missing",
+          "lockfile_missing",
+          "operation_cancelled",
+          "operation_record_unavailable",
+          "purge_not_supported",
+          "recovery_required",
+          "remote_runtime_unsupported",
+          "request_id_reused",
+          "sensitive_request_refused",
+          "unknown_operation",
+          "volume_not_proven"
+        ],
+        "codesExercisedHere": 10,
+        "internal_error": "component test TestInternalErrorMapping (no input causes it)"
+      },
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 19,
+      "checksFailed": 0,
+      "covers": [
+        "LC-017",
+        "LC-032",
+        "LC-142",
+        "LC-143",
+        "LC-144"
+      ],
+      "durationSeconds": 1.5,
+      "failures": [],
+      "journey": "J-LC-21",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 15,
+      "checksFailed": 0,
+      "covers": [
+        "LC-003",
+        "LC-007",
+        "LC-012",
+        "LC-013",
+        "LC-018",
+        "LC-046",
+        "LC-047",
+        "LC-352",
+        "LC-357"
+      ],
+      "durationSeconds": 1.1,
+      "failures": [],
+      "journey": "J-LC-22",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 19,
+      "checksFailed": 0,
+      "covers": [
+        "LC-002",
+        "LC-010",
+        "LC-147",
+        "LC-148",
+        "LC-184",
+        "LC-358"
+      ],
+      "durationSeconds": 1.4,
+      "failures": [],
+      "journey": "J-LC-23",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 51,
+      "checksFailed": 0,
+      "covers": [
+        "LC-088",
+        "LC-145",
+        "LC-146",
+        "LC-165",
+        "LC-339"
+      ],
+      "durationSeconds": 0.6,
+      "failures": [],
+      "journey": "J-LC-24",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 13,
+      "checksFailed": 0,
+      "covers": [
+        "LC-031",
+        "LC-044",
+        "LC-261",
+        "LC-262",
+        "LC-263",
+        "LC-264",
+        "LC-266",
+        "LC-331"
+      ],
+      "durationSeconds": 4.8,
+      "failures": [],
+      "journey": "J-LC-25",
+      "notes": {
+        "rootRefusal": "run as an ordinary user: the root refusal is a unit test of the harness"
+      },
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 79,
+      "checksFailed": 0,
+      "covers": [
+        "LC-282",
+        "LC-300",
+        "LC-301"
+      ],
+      "durationSeconds": 0.0,
+      "failures": [],
+      "journey": "J-LC-26",
+      "notes": {
+        "pages": 6,
+        "siteBuild": "step 4 (build the v1 site with the gate image) needs the gate image and is run by the host phase of the integration owner"
+      },
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 61,
+      "checksFailed": 0,
+      "covers": [
+        "LC-031",
+        "LC-044",
+        "LC-141",
+        "LC-310",
+        "LC-311",
+        "LC-312",
+        "LC-313",
+        "LC-314",
+        "LC-315",
+        "LC-316",
+        "LC-317",
+        "LC-318",
+        "LC-319",
+        "LC-345",
+        "LC-354",
+        "LC-356"
+      ],
+      "durationSeconds": 3.8,
+      "failures": [],
+      "journey": "J-LC-27",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 96,
+      "checksFailed": 0,
+      "covers": [
+        "LC-005",
+        "LC-006",
+        "LC-044",
+        "LC-330",
+        "LC-331",
+        "LC-332",
+        "LC-336",
+        "LC-337",
+        "LC-338",
+        "LC-339",
+        "LC-340",
+        "LC-341",
+        "LC-342",
+        "LC-343",
+        "LC-344",
+        "LC-345",
+        "LC-346",
+        "LC-347",
+        "LC-348",
+        "LC-349",
+        "LC-350",
+        "LC-351",
+        "LC-352",
+        "LC-355"
+      ],
+      "durationSeconds": 3.9,
+      "failures": [],
+      "journey": "J-LC-28",
+      "notes": {},
+      "outcome": "passed",
+      "reason": null
+    },
+    {
+      "checks": 179,
+      "checksFailed": 0,
+      "covers": [
+        "LC-005",
+        "LC-332",
+        "LC-333",
+        "LC-334",
+        "LC-335"
+      ],
+      "durationSeconds": 5.0,
+      "failures": [],
+      "journey": "J-LC-29",
+      "notes": {
+        "definitions": 29,
+        "digestsChanged": 5,
+        "refusedBeforeChild": 25
+      },
+      "outcome": "passed",
+      "reason": null
+    }
+  ],
+  "notRun": 0,
+  "passed": 29,
+  "started": "2026-12-05T23:59:08Z",
+  "suite": "environment-lifecycle@v2"
+}

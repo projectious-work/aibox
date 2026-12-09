@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/lifecycle"
 	"github.com/projectious-work/aibox/internal/logging"
 	"github.com/projectious-work/aibox/internal/mcpserver"
 	"github.com/projectious-work/aibox/internal/output"
@@ -37,6 +38,22 @@ Usage: aibox inspect [--context local] [--project PATH] [--effective-config]
                      [--settings-file PATH] [--env-file PATH]...
        aibox mcp serve [--context local] [--log-level LEVEL] [--log-format jsonl]
                      [--log-file PATH] [--settings-file PATH] [--env-file PATH]...
+       aibox mcp serve --context operator --policy ABSOLUTE_PATH [--requester ID]
+                     [--log-level LEVEL] [--log-file PATH] [--settings-file PATH] [--env-file PATH]...
+       aibox build   [--expected-input-digest DIGEST] [--no-frozen-lockfile] [--no-cache] [--yes] [SELECTORS]
+       aibox up      [--expected-input-digest DIGEST] [--no-frozen-lockfile] [--yes] [SELECTORS]
+       aibox stop    [--resource-id ID] [--expected-input-digest DIGEST] [SELECTORS]
+       aibox remove  [--resource-id ID] [--expected-input-digest DIGEST] [--yes]
+                     [--purge-home --home-volume NAME] [SELECTORS]
+       aibox rebuild [--resource-id ID] [--expected-input-digest DIGEST] [--no-frozen-lockfile]
+                     [--no-cache] [--yes] [SELECTORS]
+       aibox status  [--resource-id ID] [--expected-input-digest DIGEST] [SELECTORS]
+       aibox operation status OPERATION_ID [SELECTORS]
+       aibox attach  [--resource-id ID] [--harness NAME] [SELECTORS]
+         SELECTORS: [--project PATH] [--config PATH] [--runtime-context NAME] [--policy ABSOLUTE_PATH]
+                    [--request-id ID] [--no-input] [--format human|json|yaml] [--timeout SECONDS]
+                    [--color C] [--log-level L] [--log-format F] [--log-file PATH]
+                    [--settings-file PATH] [--env-file PATH]...
        aibox version
        aibox help`
 
@@ -57,6 +74,13 @@ type host struct {
 	goos           string
 	// serveMCP runs the MCP server; tests replace the stdio transport.
 	serveMCP func(context.Context, mcpserver.Dependencies) error
+	// stdin is the terminal input of attach and of the typed confirmation,
+	// which is offered only where stdin and stderr are both terminals (LC-082).
+	stdin                         io.Reader
+	stdinTerminal, stderrTerminal bool
+	// seams lets tests replace the runner, the executable resolution, the
+	// clock and the record store of the lifecycle configuration.
+	seams func(*lifecycle.Config)
 }
 
 func main() {
@@ -71,6 +95,7 @@ func main() {
 	os.Exit(run(host{
 		args: os.Args[1:], environ: os.Environ(), workDir: workDir,
 		stdout: os.Stdout, stderr: os.Stderr, stdoutTerminal: output.IsTerminal(os.Stdout.Fd()),
+		stdin: os.Stdin, stdinTerminal: output.IsTerminal(os.Stdin.Fd()), stderrTerminal: output.IsTerminal(os.Stderr.Fd()),
 		files: settings.OSFileSystem{}, now: time.Now, goos: runtime.GOOS, serveMCP: mcpserver.Serve,
 	}))
 }
@@ -99,6 +124,9 @@ func run(h host) int {
 		fmt.Fprintln(h.stderr, "aibox: cannot create a request ID")
 		return 5
 	}
+	if line.life.requestID != "" {
+		requestID = line.life.requestID
+	}
 	if line.usage != nil {
 		return h.reject(line, requestID, line.usage, redactor)
 	}
@@ -112,6 +140,9 @@ func run(h host) int {
 	})
 	if line.command == commandMCPServe {
 		return h.serve(line, requestID, loaded, redactor)
+	}
+	if isLifecycle(line.command) {
+		return h.runLifecycle(line, requestID, loaded, redactor)
 	}
 	return h.inspectWorkspace(line, requestID, loaded, redactor)
 }
@@ -127,7 +158,7 @@ func (h host) reject(line commandLine, requestID string, rejection *settings.Rej
 	if !line.logLevelOff {
 		logging.WriteRejection(h.stderr, format, requestID, rejection.Fields(), redactor, h.now())
 	}
-	if line.command == commandInspect && line.envelopeFormat != "" {
+	if (line.command == commandInspect || (isLifecycle(line.command) && line.command != commandAttach)) && line.envelopeFormat != "" {
 		result := contract.InvalidRequestResult(requestID, "cli", redactor.All(rejectionMessage(rejection)))
 		if err := output.Write(h.stdout, result, output.Options{Format: line.envelopeFormat, Redactor: redactor}); err != nil {
 			return 5
@@ -229,10 +260,15 @@ func (h host) serve(line commandLine, requestID string, loaded *settings.Loaded,
 	process.Emit(logging.Event{Severity: logging.Info, Name: "process.started", Component: "mcp"})
 	process.Emit(resolvedEvent(resolved))
 	logger.ReportOpenFailure(process)
-	err := h.serveMCP(context.Background(), mcpserver.Dependencies{
+	deps := mcpserver.Dependencies{
 		Version: version, Settings: loaded, Logger: logger,
 		Workspace: usecase.Workspace{Inspect: h.inspect, Health: logger, Redactor: redactor},
-	})
+	}
+	if line.operator.context == "operator" {
+		deps.Operator = h.operatorDependencies(line, resolved, logger)
+		defer closeStore(deps.Operator.Config)
+	}
+	err := h.serveMCP(context.Background(), deps)
 	process.Emit(logging.Event{Severity: logging.Info, Name: "process.finished", Component: "mcp"})
 	logger.Close(process)
 	if err != nil {

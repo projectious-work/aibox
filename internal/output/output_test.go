@@ -225,3 +225,35 @@ func TestHumanCredentialDeliveryHasNoControlSequences(t *testing.T) {
 		t.Fatalf("%q", text)
 	}
 }
+
+func TestHumanLifecycleSummary(t *testing.T) {
+	result := contract.NewResult(contract.RemoveEnvironment, "req-1", "cli")
+	result.Outcome = contract.Succeeded
+	result.Evidence = []string{"operation-record:req-1"}
+	result.Data = map[string]any{"previousState": "running", "retainedData": []string{"home volume aibox-home-x"},
+		"resources": []map[string]any{{"kind": "container", "id": "abc123", "state": "absent", "imageId": "sha256:img"}}}
+	var out bytes.Buffer
+	if err := Write(&out, result, Options{Format: Human}); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"remove_environment succeeded", "container abc123 (absent)", "home volume aibox-home-x", "operation: req-1"} {
+		if !strings.Contains(out.String(), want) {
+			t.Fatalf("%q lacks %q", out.String(), want)
+		}
+	}
+}
+
+func TestHumanBuildListsTheImageID(t *testing.T) { // P7, output.humanContains
+	result := contract.NewResult(contract.BuildEnvironment, "req-2", "cli")
+	result.Outcome = contract.Succeeded
+	result.Data = map[string]any{"images": []map[string]any{{"kind": "image", "id": "sha256:abc", "state": "built", "names": []string{"vsc-x:latest"}}}}
+	var out bytes.Buffer
+	if err := Write(&out, result, Options{Format: Human}); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"build_environment succeeded", "image sha256:abc (built) vsc-x:latest"} {
+		if !strings.Contains(out.String(), want) {
+			t.Fatalf("%q lacks %q", out.String(), want)
+		}
+	}
+}
