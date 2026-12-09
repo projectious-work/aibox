@@ -20,7 +20,7 @@ const foundation = new Set([
   'python/uv', 'python/python', 'node/node', 'go/go', 'rust/rustc', 'zig/zig', 'latex/core',
   'browser-testing/playwright',
 ]);
-const features = featureDirectories().filter((id) => !foundation.has(id) && byId.get(id).role !== 'bundle');
+const features = featureDirectories().filter((id) => !foundation.has(id) && byId.get(id).role !== 'bundle' && !byId.get(id).extension);
 
 // Producer architecture tokens for the catalog's {arch} placeholder.
 const releaseTokens = {
@@ -113,7 +113,7 @@ function run(id, container, options) {
 }
 
 it('wave 3 covers every aibox-owned tool and atomic Feature', () => {
-  const owned = catalog.features.filter((f) => f.owner === 'aibox' && f.role !== 'bundle').map((f) => f.id);
+  const owned = catalog.features.filter((f) => f.owner === 'aibox' && f.role !== 'bundle' && !f.extension).map((f) => f.id);
   const present = new Set(featureDirectories());
   assert.deepEqual(owned.filter((id) => !present.has(id)), []);
 });

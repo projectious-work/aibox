@@ -154,3 +154,40 @@ func TestSelectedFeatureRefsToleratesWrongTypes(t *testing.T) {
 		}
 	}
 }
+
+// SD-3, HS-097: inspect reads a definition of exactly 2 MiB and refuses one of 2 MiB + 1; the
+// harnessState projection of a probe-free inspect has no binary members for cursor.
+func TestWorkspaceDefinitionLimitIsTwoMiB(t *testing.T) {
+	const head = `{"remoteUser":"aibox"}`
+	root, config := fixture(t)
+	for size, wantErr := range map[int]bool{2 * 1024 * 1024: false, 2*1024*1024 + 1: true} {
+		if err := os.WriteFile(config, []byte(head+strings.Repeat(" ", size-len(head))), 0600); err != nil {
+			t.Fatal(err)
+		}
+		_, _, _, err := Workspace(t.Context(), root)
+		if (err != nil) != wantErr {
+			t.Fatalf("size %d: err=%v", size, err)
+		}
+	}
+}
+
+func TestWorkspaceHarnessStateOmitsBinaryMembersForCursor(t *testing.T) {
+	root, config := fixture(t)
+	if err := os.WriteFile(config, []byte(`{"customizations":{"aibox":{"harnesses":{"order":["cursor"]}}}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	_, _, data, err := Workspace(t.Context(), root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, row := range data.HarnessState.Harnesses {
+		if row.BinaryPresent != nil || row.BinaryVersionMatches != nil {
+			t.Errorf("%s has a binary member", row.ID)
+		}
+		found = found || row.ID == "cursor"
+	}
+	if !found {
+		t.Fatal("no cursor row")
+	}
+}

@@ -14,6 +14,7 @@ import (
 
 	"github.com/projectious-work/aibox/internal/contract"
 	"github.com/projectious-work/aibox/internal/credentialdelivery"
+	"github.com/projectious-work/aibox/internal/harnessstate"
 	"github.com/projectious-work/aibox/internal/project"
 	"github.com/tailscale/hujson"
 )
@@ -50,7 +51,17 @@ func Workspace(ctx context.Context, root string) (string, string, WorkspaceData,
 	if err := ctx.Err(); err != nil {
 		return "", "", WorkspaceData{}, err
 	}
-	features, err := selectedFeatureRefs(canonicalRoot)
+	contents, err := readDeclaration(canonicalRoot)
+	if err != nil {
+		return "", "", WorkspaceData{}, err
+	}
+	features, err := featureRefs(contents)
+	if err != nil {
+		return "", "", WorkspaceData{}, err
+	}
+	// harness-state@v2: the static projection is part of every result
+	// (HS-090, HS-093); it reads only the text of the definition.
+	harnessState, err := harnessstate.FromDeclaration(contents)
 	if err != nil {
 		return "", "", WorkspaceData{}, err
 	}
@@ -62,7 +73,8 @@ func Workspace(ctx context.Context, root string) (string, string, WorkspaceData,
 			Redacted: false, Layer: "project", Source: ".devcontainer/devcontainer.json",
 			Domain: "native", InvocationOnly: false,
 		}},
-		ObservedAt: time.Now().UTC().Format(time.RFC3339Nano),
+		ObservedAt:   time.Now().UTC().Format(time.RFC3339Nano),
+		HarnessState: harnessState,
 	}
 	if len(features) > 0 {
 		data.Configuration = append(data.Configuration, Configuration{
@@ -82,6 +94,10 @@ func selectedFeatureRefs(root string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	return featureRefs(contents)
+}
+
+func featureRefs(contents []byte) ([]string, error) {
 	standard, err := hujson.Standardize(contents)
 	if err != nil {
 		return nil, err

@@ -25,11 +25,12 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from spec_paths import CREDENTIAL_TRANSFER_V2 as CREDENTIAL_TRANSFER, EXAMPLES
+from spec_paths import CREDENTIAL_TRANSFER_V2 as CREDENTIAL_TRANSFER, EXAMPLES, HARNESS_STATE
 
 binary, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
-schema = json.loads((CREDENTIAL_TRANSFER / "schemas/operation-result.schema.json").read_text())
+# harness-state@v2 supersedes the result schema of credential-transfer@v2 for inspect (HS-091).
+schema = json.loads((HARNESS_STATE / "schemas/operation-result.schema.json").read_text())
 validator = Draft202012Validator(schema, format_checker=FormatChecker())
 fixtures = CREDENTIAL_TRANSFER / "fixtures"
 canary = "AIBOX-CANARY-" + secrets.token_hex(16)

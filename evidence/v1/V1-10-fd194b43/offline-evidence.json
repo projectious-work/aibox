@@ -1,0 +1,123 @@
+{
+  "phase": "V1-10",
+  "verification": "offline",
+  "spec": "harness-state@v1",
+  "contractCommit": "6d8e55130a3222c91c6cb40fbb24015550b1a114",
+  "sourceCommit": "fd194b43ee6e87834ab98800c82b8e09b24f7bd2",
+  "startedAt": "2026-12-05T21:03:35Z",
+  "finishedAt": "2026-12-05T21:03:59Z",
+  "actor": "claude-opus-5-5",
+  "host": {
+    "platform": "linux",
+    "arch": "arm64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068"
+  },
+  "go": {
+    "nativeTarget": "linux/arm64",
+    "binary": "aibox",
+    "static": true,
+    "binaryDigest": "sha256:7019e09f5bb788b2f3849a219c4432fe76d9c7f8518bda85803434bb81574d33",
+    "darwinArm64Binary": "aibox-darwin-arm64",
+    "darwinArm64Digest": "sha256:a54a0fd679c5f9da4082afd237fabda6e4d6ab95656e3044dd11fc60350d637d"
+  },
+  "runtime": {
+    "command": "CGO_ENABLED=0 GOOS=linux GOARCH=<arch> go build -trimpath -buildvcs=false -ldflags \"-s -w -buildid=\" ./cmd/aibox-harness",
+    "reproducible": true,
+    "builds": 2,
+    "amd64Digest": "sha256:8dbe7ef24082e13378106ac762c08f0b5645f37414398f7ede45dc6951e866a5",
+    "arm64Digest": "sha256:b24c721c04a41b04dde705b8b2a328b7bf072c202ed8c1bf46eacab6133ca9a5",
+    "testBinaryDigest": "sha256:1a2dbaa94f307cdf9cf22353b3625301d8c37fa40980031105ceee51071e0dad"
+  },
+  "demo": {
+    "command": "aibox inspect --context local --project examples/harnesses --format json",
+    "result": "inspect-harnesses.json",
+    "resultDigest": "sha256:52dc26e8de6cc0bae13499c5fedf75ecc9f84e2b57eb614b30d66804fd3665c2",
+    "outcome": "succeeded",
+    "panes": [
+      "claude",
+      "opencode"
+    ],
+    "statuses": {
+      "claude": "launchable",
+      "codex": "installed_not_launched",
+      "opencode": "launchable",
+      "pi": "installed_not_launched"
+    },
+    "sensitiveRequestCount": 0,
+    "planEqualsInspect": true
+  },
+  "harnessFixtures": {
+    "script": "scripts/spec/check-harness-fixtures.py",
+    "plan": 13,
+    "merge": 41,
+    "path": 10,
+    "launch": 6,
+    "failed": []
+  },
+  "network": {
+    "method": "unshare-rn"
+  },
+  "documentation": {
+    "command": "./scripts/build-docs.sh",
+    "pages": 89,
+    "result": "passed",
+    "check": "scripts/spec/check-harness-docs.py"
+  },
+  "v0": {
+    "current": true,
+    "check": "no change under cli/ or images/ since 63d5b90a468a7ab6bfe25f855ec6cc4653101d00"
+  },
+  "checks": [
+    "FREEZE.sha256 and no change to spec/harness-state/v1 since its tag",
+    "gofmt -l",
+    "go vet ./... and with the harnesstest tag",
+    "go test ./... and with the harnesstest tag",
+    "go test -race ./...",
+    "go mod verify",
+    "dependency families of aibox-harness",
+    "static Linux build and macOS arm64 cross build",
+    "reproducible aibox-harness builds for amd64 and arm64",
+    "no test seam in the shipped binary",
+    "roadmap demo on examples/harnesses",
+    "plan equals inspect",
+    "plan, merge, path and launch fixtures through the binaries",
+    "Feature sources, component tests and SHA256SUMS of workspace/runtime",
+    "specification and example checks",
+    "Draft 2020-12 fixtures",
+    "v1 Hugo build and harness documentation check",
+    "V1-06 gate",
+    "V1-07 gate",
+    "git diff --check",
+    "no v0 source change"
+  ],
+  "notRun": [
+    "host journeys J-HS-10 to J-HS-17 (linux/amd64 with Docker; scripts/verify-v1-10-host.py)"
+  ],
+  "containerAcceptance": {
+    "runner": "tests/acceptance/v1-10/run.sh",
+    "status": "separate",
+    "recorded": false
+  },
+  "artifacts": [
+    "aibox",
+    "aibox-darwin-arm64",
+    "aibox-harness",
+    "aibox-harness-linux-amd64",
+    "aibox-harness-linux-arm64",
+    "aibox-harness-test",
+    "feature-tests.txt",
+    "harness-deps.txt",
+    "harness-fixtures",
+    "hugo-build.txt",
+    "inspect-harnesses.json",
+    "inspect-harnesses.stderr",
+    "launch-claude.json",
+    "merge-harnesses.json",
+    "plan-harnesses.json",
+    "plan-probe-harnesses.json",
+    "verify-v1-06.txt",
+    "verify-v1-07.txt"
+  ],
+  "failed": [],
+  "skipped": []
+}

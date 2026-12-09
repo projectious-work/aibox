@@ -176,8 +176,8 @@ def inspect_round(t: T, sb: LocalSandbox, projects: dict, source_present: bool) 
                 data = pdoc.get("data") or {}
                 t.eq(sorted(k for k in data if k in ("credentialDelivery", "credentialDeliveryTruncated", "settingsSources")),
                      [], "without the flag the result has neither new member nor settingsSources (CT-093)")
-                t.eq(result_errors(pdoc, CONTRACT.sl_result_schema), [],
-                     "the result validates against the settings-and-logging@v1 schema (CT-093)")
+                t.eq(result_errors(pdoc, CONTRACT.result_schema), [],
+                     "the result validates against the in-force result schema of harness-state@v2 (CT-093, D17)")
                 again = sb.aibox_run(sb.inspect_args(project, *LOG_ARGS, effective=False), env, stubs=True)
                 log.unlink(missing_ok=True)
                 adoc = parse_json_doc(t, again, "second run without the flag")
@@ -193,7 +193,7 @@ def inspect_round(t: T, sb: LocalSandbox, projects: dict, source_present: bool) 
                     no_canary(t, f"the MCP log file {LOG_FILE}", log.read_bytes(), transcript)
                     log.unlink()
                 no_canary(t, f"the {label} transcript", transcript.stdout + b"\n" + transcript.stderr, transcript)
-                t.eq(result_errors(mdoc, CONTRACT.result_schema if effective else CONTRACT.sl_result_schema), [],
+                t.eq(result_errors(mdoc, CONTRACT.result_schema), [],
                      f"{label} result validates against its schema (CT-090, CT-093)")
                 if effective:
                     t.eq(delivery(mdoc), want, "MCP credentialDelivery equals the golden", result=transcript)

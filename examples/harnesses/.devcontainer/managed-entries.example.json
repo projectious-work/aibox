@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "aibox.managed-entries/v1",
+  "owner": "aibox",
+  "mcpServers": [
+    {
+      "name": "project-notes",
+      "command": "/usr/local/bin/notes-mcp",
+      "args": [
+        "--stdio"
+      ]
+    }
+  ],
+  "hooks": [
+    {
+      "name": "announce-session",
+      "event": "SessionStart",
+      "command": "/usr/local/bin/announce-session",
+      "timeoutSeconds": 10
+    }
+  ]
+}

@@ -243,7 +243,7 @@ func TestProtocolErrorsAndKnowledgeIDsAreRedacted(t *testing.T) {
 func TestOutputSchemasAreTheFrozenContractFiles(t *testing.T) {
 	frozen := map[string][]byte{}
 	for name, path := range map[string]string{
-		"workspace": "../../spec/credential-transfer/v2/schemas/operation-result.schema.json",
+		"workspace": "../../spec/harness-state/v2/schemas/operation-result.schema.json",
 		"lifecycle": "../../spec/environment-lifecycle/v2/schemas/operation-result.schema.json",
 		"logs":      "../../spec/operator-interface/v1/schemas/operation-result.schema.json",
 	} {

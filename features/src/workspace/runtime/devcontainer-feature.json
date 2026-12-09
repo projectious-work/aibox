@@ -1,0 +1,17 @@
+{
+  "id": "runtime",
+  "version": "1.0.0",
+  "name": "aibox-harness",
+  "description": "Installs aibox-harness (aibox catalog ID workspace/runtime).",
+  "documentationURL": "https://github.com/projectious-work/aibox/blob/main/docs-site/content/docs/harnesses/local-agent-limits.md",
+  "options": {
+    "version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ],
+      "default": "1.0.0",
+      "description": "Version of aibox-harness to install."
+    }
+  }
+}

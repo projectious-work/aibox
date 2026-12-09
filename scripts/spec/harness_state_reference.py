@@ -1,6 +1,6 @@
-"""Reference model for harness-state@v1 (non-normative).
+"""Reference model for harness-state@v2 (non-normative).
 
-It implements the rules of spec/harness-state/v1/interfaces.json (`selection`,
+It implements the rules of spec/harness-state/v2/interfaces.json (`selection`,
 `state`, `mcp`, `hooks`) so that the golden fixtures are derived, not
 hand-written. The Go implementation of V1-10 is checked against the same
 fixtures. The rules, not this file, are the contract.

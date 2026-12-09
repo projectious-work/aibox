@@ -52,7 +52,7 @@ function checkSchema(value, schema, at = '$', rootSchema = schema) {
 
 const customizationSchema = readJSON('customization.schema.json');
 const nativeFeatures = readJSON('fixtures/v1-05-native-features.json');
-const exampleNames = ['minimal', 'customized', 'custom-user', 'bind-home'];
+const exampleNames = ['minimal', 'customized', 'custom-user', 'bind-home', 'harnesses'];
 const examples = new Map();
 for (const name of exampleNames) {
   const relative = `examples/${name}/.devcontainer/devcontainer.json`;
@@ -99,6 +99,20 @@ for (const name of exampleNames) {
     assert(JSON.stringify(example.features) === JSON.stringify(nativeFeatures.selected),
       'customized: native Feature selection must match the reviewed fixture');
   }
+}
+
+{
+  // harness-state@v2 (HS-114): the harnesses example selects the five Features and the ordered panes.
+  const harnessExample = JSON.parse(readFileSync(path.join(at.harnessState, 'interfaces.json'), 'utf8')).example;
+  const harnesses = examples.get('harnesses');
+  // harness-state@v2 SD-6: example.features lists node/node (ai/codex and ai/pi require it) before ai/pi.
+  assert(JSON.stringify(Object.keys(harnesses.features)) === JSON.stringify(harnessExample.features),
+    'harnesses: Feature selection must match harness-state@v2');
+  checkSchema(harnesses.customizations?.aibox, customizationSchema, '$.customizations.aibox');
+  assert(JSON.stringify(harnesses.customizations.aibox.harnesses) === JSON.stringify(harnessExample.harnesses),
+    'harnesses: harness selection must match harness-state@v2');
+  assert(existsSync(path.join(at.examples, 'harnesses/.devcontainer/managed-entries.example.json')),
+    'harnesses: missing managed-entries.example.json');
 }
 
 const customUserDockerfile = readFileSync(path.join(at.examples, 'custom-user/.devcontainer/Dockerfile'), 'utf8');

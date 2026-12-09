@@ -23,6 +23,7 @@ class Contract:
         self.spec = repo / "spec" / "credential-transfer" / "v2"
         self.sl = repo / "spec" / "settings-and-logging" / "v1"
         self.ns = repo / "spec" / "native-starters" / "v1"
+        self.hs = repo / "spec" / "harness-state" / "v1"
 
     # --- files ------------------------------------------------------------
     @cached_property
@@ -42,7 +43,8 @@ class Contract:
 
     @cached_property
     def result_schema(self) -> dict:
-        return self.schema("operation-result.schema.json")
+        # D17 of harness-state@v2 (same supersession as D11): its result schema is in force for inspect.
+        return json.loads((self.hs / "schemas" / "operation-result.schema.json").read_text())
 
     @cached_property
     def delivery_schema(self) -> dict:

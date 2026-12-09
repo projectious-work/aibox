@@ -5,6 +5,9 @@ import path from 'node:path';
 import * as at from './paths.mjs';
 
 const schema = JSON.parse(readFileSync(path.join(at.workspaceCustomization, 'schemas', 'customization.schema.json'), 'utf8'));
+const harnessExample = JSON.parse(readFileSync(path.join(at.harnessState, 'interfaces.json'), 'utf8')).example;
+// harness-state@v2 SD-6: example.features already lists node/node (ai/codex and ai/pi require it).
+const harnessFeatures = harnessExample.features;
 const nativeFeatureFixture = JSON.parse(readFileSync(path.join(at.toolCatalog, 'fixtures/v1-05-native-features.json'), 'utf8'));
 const check = process.argv.includes('--check');
 
@@ -251,12 +254,13 @@ function emitFields(lines, fields, parent, indent, selected, activeValues) {
 }
 
 function render(flavor) {
-  const customized = flavor === 'customized';
+  const harnesses = flavor === 'harnesses';
+  const customized = flavor === 'customized' || harnesses;
   const customUser = flavor === 'custom-user';
   const bindHome = flavor === 'bind-home';
   const username = customUser ? 'dev' : 'aibox';
   const activeValues = {
-    'devcontainer.name': customized ? 'Native Dev Container with Optional aibox Preferences' : 'Native Dev Container',
+    'devcontainer.name': harnesses ? 'Native Dev Container with Agent Harnesses' : customized ? 'Native Dev Container with Optional aibox Preferences' : 'Native Dev Container',
     'devcontainer.build.dockerfile': 'Dockerfile',
     'devcontainer.build.context': '.',
     'devcontainer.containerUser': username,
@@ -264,7 +268,10 @@ function render(flavor) {
     'devcontainer.mounts': bindHome
       ? [{source: '${localWorkspaceFolder}/.aibox-home', target: '/home/aibox', type: 'bind'}]
       : [`source=aibox-home-\${devcontainerId},target=/home/${username},type=volume`],
-    'devcontainer.features': nativeFeatureFixture.selected,
+    'devcontainer.features': harnesses ? Object.fromEntries(harnessFeatures.map(ref => [ref, {}])) : nativeFeatureFixture.selected,
+    'aibox.harnesses': harnessExample.harnesses,
+    'aibox.harnesses.order': harnessExample.harnesses.order,
+    'aibox.harnesses.launch': harnessExample.harnesses.launch,
     'aibox.schemaVersion': '1',
     'aibox.workspace.theme': 'gruvbox',
     'aibox.workspace.mode': 'dark',
@@ -273,7 +280,8 @@ function render(flavor) {
   const selected = new Set(['devcontainer.name', 'devcontainer.build', 'devcontainer.build.dockerfile', 'devcontainer.build.context', 'devcontainer.containerUser', 'devcontainer.remoteUser', 'devcontainer.mounts']);
   if (customized) for (const pointer of ['devcontainer.features', 'devcontainer.customizations', 'devcontainer.customizations.aibox',
     'aibox.schemaVersion', 'aibox.workspace', 'aibox.workspace.theme', 'aibox.workspace.mode', 'aibox.workspace.layout'])
-    selected.add(pointer);
+    if (!harnesses || !pointer.startsWith('aibox.workspace')) selected.add(pointer);
+  if (harnesses) for (const pointer of ['aibox.harnesses', 'aibox.harnesses.order', 'aibox.harnesses.launch']) selected.add(pointer);
   const lines = [
     '// aibox v1 example: standard Dev Container JSON with Comments (JSONC).',
     '// Uncomment only settings needed by this project; add a comma before the next active key.',
@@ -283,6 +291,13 @@ function render(flavor) {
     '// Optional aibox keys come from spec/workspace-customization/v1/schemas/customization.schema.json, not a parallel build schema.',
     '// For unconstrained strings, comments state schema-valid types; check runtime support before activation.',
     '// Feature-specific options come from each selected Feature manifest, not this file.',
+    ...(harnesses ? [
+      '// Harnesses example (harness-state@v2): the Feature references below are not published yet; a host run publishes',
+      '// them to a test registry and replaces the registry prefix in a copy of this file.',
+      '// ai/codex and ai/pi require node/node, so the example selects it (see the V1-10 dev note, SD-6).',
+      '// Installing a harness does not launch it: the panes are claude and opencode; codex and pi are installed, not launched.',
+      '// .devcontainer/managed-entries.example.json is a sample for aibox-harness merge; no lifecycle step applies it.',
+    ] : []),
     '{',
   ];
   const activeNativeKeys = nativeGroups.flatMap(([, keys]) => keys)
@@ -311,7 +326,15 @@ function render(flavor) {
   return lines.join('\n');
 }
 
-for (const flavor of ['minimal', 'customized', 'custom-user', 'bind-home']) {
+// The managed-entries sample of the harnesses example (owner aibox, one local server, one hook).
+const managedEntriesSample = JSON.stringify({
+  schemaVersion: 'aibox.managed-entries/v1',
+  owner: 'aibox',
+  mcpServers: [{name: 'project-notes', command: '/usr/local/bin/notes-mcp', args: ['--stdio']}],
+  hooks: [{name: 'announce-session', event: 'SessionStart', command: '/usr/local/bin/announce-session', timeoutSeconds: 10}],
+}, null, 2) + '\n';
+
+for (const flavor of ['minimal', 'customized', 'custom-user', 'bind-home', 'harnesses']) {
   const file = path.join(at.examples, flavor, '.devcontainer', 'devcontainer.json');
   const expected = render(flavor);
   // Every emitted example is also strict JSON once its documentation comments
@@ -322,6 +345,13 @@ for (const flavor of ['minimal', 'customized', 'custom-user', 'bind-home']) {
     throw Error('The minimal example must remain native-only');
   if (flavor === 'customized' && active.customizations?.aibox?.schemaVersion !== '1')
     throw Error('The customized example must select the current aibox schema');
+  if (flavor === 'harnesses') {
+    if (active.features === undefined || Object.keys(active.features).join() !== harnessFeatures.join())
+      throw Error('The harnesses example must select the Features of harness-state@v2 plus node/node (SD-6)');
+    const sample = path.join(path.dirname(file), 'managed-entries.example.json');
+    if (check) { if (readFileSync(sample, 'utf8') !== managedEntriesSample) throw Error(`Example sample drift: ${sample}`); }
+    else { mkdirSync(path.dirname(sample), {recursive: true}); writeFileSync(sample, managedEntriesSample); }
+  }
   if (check) {
     if (readFileSync(file, 'utf8') !== expected) throw Error(`Example option catalog drift: ${file}`);
   } else { mkdirSync(path.dirname(file), {recursive: true}); writeFileSync(file, expected); }
@@ -330,6 +360,7 @@ for (const flavor of ['minimal', 'customized', 'custom-user', 'bind-home']) {
   for (const name of ['Dockerfile', 'install-tools.sh', '.gitignore', ...(template === 'curated' ? ['tmux.conf'] : [])]) {
     let content = readFileSync(path.join(sourceRoot, name), 'utf8');
     if (flavor === 'custom-user' && name === 'Dockerfile') content = content.replace('ARG USERNAME=aibox', 'ARG USERNAME=dev');
+    if (flavor === 'harnesses' && name === 'Dockerfile') content = content.replace('ARG HARNESS=codex', '# The ai/codex Feature installs codex; the starter must not install a second copy.\nARG HARNESS=none');
     const destination = path.join(path.dirname(file), name);
     if (check) {
       if (readFileSync(destination, 'utf8') !== content) throw Error(`Example native file drift: ${destination}`);
