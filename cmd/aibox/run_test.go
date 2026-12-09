@@ -191,7 +191,7 @@ func TestRejectionWithBootstrapDiagnostic(t *testing.T) {
 	if lines := strings.Split(strings.TrimSuffix(h.stderr.String(), "\n"), "\n"); len(lines) != 1 || bootstrapPattern.FindStringSubmatch(lines[0])[1] != "invalid_value" {
 		t.Fatalf("%q", h.stderr.String())
 	}
-	if code := h.run("build"); code != 2 || !strings.Contains(h.stderr.String(), "not available") {
+	if code := h.run("migrate"); code != 2 || !strings.Contains(h.stderr.String(), "not available") {
 		t.Fatalf("exit %d %q", code, h.stderr.String())
 	}
 }
@@ -483,6 +483,12 @@ func TestFlagTableMatchesTheContract(t *testing.T) {
 	for _, selector := range contract.Settings.Selectors {
 		if selector.Commands != nil {
 			want = append(want, row{selector.Name, selector.Repeatable, false, strings.Join(selector.Commands, ",")})
+		}
+	}
+	// operator-interface@v1 adds --timeout to mcp serve (OI-144).
+	for i := range want {
+		if want[i].name == "--timeout" {
+			want[i].commands = "inspect,mcp serve"
 		}
 	}
 	var got []row

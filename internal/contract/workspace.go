@@ -132,3 +132,10 @@ func (r *Result) AddWarning(warning string) {
 	}
 	r.Warnings = append(r.Warnings, warning)
 }
+
+// The normative messages of read_logs for a cancelled or timed out call
+// (readLogs.messages), on every path of the call.
+const (
+	ReadLogsCancelledMessage = "The read was cancelled; it has no effect to inspect."
+	ReadLogsTimeoutMessage   = "The time limit ended during the read; it has no effect to inspect."
+)

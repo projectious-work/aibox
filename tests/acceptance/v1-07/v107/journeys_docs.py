@@ -336,23 +336,36 @@ def states_pending(text: str) -> bool:
     return PENDING.search(text or "") is not None
 
 
-def candidate_evidence_dirs(repo: Path) -> list[Path]:
-    """evidence/v1/V1-07-<commit>/ directories that belong to the candidate commit (repo HEAD)."""
+def _git(repo: Path, *args: str):
     import subprocess
     try:
-        head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30).stdout.strip()
+        return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, timeout=30)
     except (OSError, subprocess.SubprocessError):
-        return []
-    out = []
-    for d in sorted((repo / "evidence" / "v1").glob("V1-07-*")):
+        return None
+
+
+def candidate_evidence_dirs(repo: Path) -> list[Path]:
+    """evidence/v1/V1-07-<sha>/ directories of the candidate, newest first: those whose commit is HEAD or an
+    ancestor of HEAD (host evidence is committed after the host run, so HEAD is usually later). A directory
+    whose commit is not an ancestor, or is unknown, is ignored."""
+    ranked: list[tuple[int, str, Path]] = []
+    for d in (repo / "evidence" / "v1").glob("V1-07-*"):
         sha = d.name[len("V1-07-"):]
-        if d.is_dir() and len(sha) >= 7 and head.startswith(sha):
-            out.append(d)
-    return out
+        if not d.is_dir() or len(sha) < 7:
+            continue
+        full = _git(repo, "rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}")
+        if full is None or full.returncode != 0:
+            continue
+        anc = _git(repo, "merge-base", "--is-ancestor", full.stdout.strip(), "HEAD")
+        if anc is None or anc.returncode != 0:
+            continue
+        dist = _git(repo, "rev-list", "--count", f"{full.stdout.strip()}..HEAD")
+        ranked.append((int(dist.stdout.strip() or 0) if dist and dist.returncode == 0 else 10**9, d.name, d))
+    return [d for _, _, d in sorted(ranked)]
 
 
 def probe_file(repo: Path) -> dict | None:
-    """The parsed buildkit-probe.json of the candidate, or None before the first host run."""
+    """The parsed buildkit-probe.json of the newest host run at or before HEAD, or None before the first host run."""
     for d in candidate_evidence_dirs(repo):
         f = d / "buildkit-probe.json"
         if f.is_file():
@@ -364,13 +377,16 @@ def probe_file(repo: Path) -> dict | None:
 
 
 def host_summary(repo: Path) -> dict:
+    """summary.json of the newest host run that recorded an envVarStatus."""
     for d in candidate_evidence_dirs(repo):
         f = d / "summary.json"
         if f.is_file():
             try:
-                return json.loads(f.read_text())
+                doc = json.loads(f.read_text())
             except ValueError:
-                return {}
+                continue
+            if isinstance(doc, dict) and doc.get("envVarStatus"):
+                return doc
     return {}
 
 
@@ -426,7 +442,11 @@ def claims_empty_store(s: str) -> bool:
     Code spans and mode names are ignored, and so are claims whose subject is the message or the recipe (they name no store)."""
     text = re.sub(r"`[^`]*`", " ", s)
     free = re.search(r"(?i)\b(?:secret|credential)[- ]free\s+" + STORE_NOUN + r"\b", text)
-    return bool((STORE_SUBJECT.search(text) or free) and not NEGATION.search(text))
+    for m in [*STORE_SUBJECT.finditer(text), *([free] if free else [])]:
+        clause = re.split(r"[;:.!?]", text[:m.end()])[-1]      # a negation in an earlier clause does not exempt it (T-N2)
+        if not NEGATION.search(clause):
+            return True
+    return False
 
 
 def check_claims(t: T, prose: str) -> None:

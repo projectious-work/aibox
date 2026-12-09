@@ -1,0 +1,39 @@
+{
+  "id": "t27-cancel-initialize",
+  "journeys": [
+    "J-OI-16"
+  ],
+  "description": "A cancellation of initialize is ignored and the initialize reply is still sent.",
+  "context": "knowledge",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled",
+        "params": {
+          "requestId": 1
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1
+      }
+    }
+  ]
+}

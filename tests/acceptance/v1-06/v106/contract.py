@@ -14,6 +14,7 @@ from pathlib import Path
 SUITE = Path(__file__).resolve().parent.parent
 REPO = SUITE.parent.parent.parent
 SPEC = REPO / "spec" / "settings-and-logging" / "v1"
+OI_SPEC = REPO / "spec" / "operator-interface" / "v1"
 # D11 of credential-transfer@v1, carried by credential-transfer@v2 and then by harness-state@v2 (D17): for
 # inspect and inspect_workspace the result schema of harness-state@v2 replaces that of settings-and-logging@v1.
 # Only the schema location changes; every V1-06 journey keeps its steps and expected values.
@@ -122,8 +123,24 @@ class Contract:
     def event_names(self) -> list[str]:
         return [e["event"] for e in self.interfaces["logging"]["events"]]
 
+    @cached_property
+    def operator_events(self) -> list[dict]:
+        """The events that operator-interface@v1 adds to `logging.events` (frozen spec file, read at run time).
+        Their fixed members are `severity` and `component`; their `fields` are checked by the V1-09 suite."""
+        doc = json.loads((OI_SPEC / "interfaces.json").read_text())
+        return [{"event": e["event"], "severity": e["severity"], "component": e["component"], "members": [], "fields": []}
+                for e in doc["logging"]["events"]]
+
+    @property
+    def union_event_names(self) -> list[str]:
+        return self.event_names + [e["event"] for e in self.operator_events]
+
     def event_spec(self, name: str) -> dict:
+        """An event of settings-and-logging@v1 `logging.events`, or of operator-interface@v1 (the union, V1-09)."""
         for e in self.interfaces["logging"]["events"]:
+            if e["event"] == name:
+                return e
+        for e in self.operator_events:
             if e["event"] == name:
                 return e
         raise KeyError(name)

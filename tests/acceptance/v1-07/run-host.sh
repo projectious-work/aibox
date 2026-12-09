@@ -39,7 +39,11 @@ CLI_SHA256=49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b
 CLI_ARCHIVE="$repo/tools/vendor/devcontainer-cli-$CLI_VERSION.tgz"
 SOPS_URL_DEFAULT=https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.linux.amd64
 SOPS_SHA256_DEFAULT=e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b
-PACKAGES="ca-certificates curl git python3 xz-utils zstd openssh-client age iptables docker.io docker-cli docker-buildx"
+# Exact versions verified in the snapshot (with the dependency that must match, libzstd1); installed with
+# --allow-downgrades because the OrbStack wrapper installed Docker, Git and Python from the live mirror first.
+PINNED="docker.io=26.1.5+dfsg1-9+deb13u1 docker-buildx=0.13.1+ds1-3 openssh-client=1:10.0p1-7+deb13u4 age=1.2.1-1+b5 zstd=1.5.7+dfsg-1 libzstd1=1.5.7+dfsg-1"
+# No version was verified for these: they stay as installed (from the live mirror) and are recorded as such.
+UNPINNED="ca-certificates curl git python3 xz-utils iptables docker-cli"
 
 say() { printf '\n==> %s\n' "$*"; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -69,7 +73,7 @@ if [ "$install" = 1 ]; then
   # shellcheck disable=SC2086
   sudo_ env DEBIAN_FRONTEND=noninteractive apt-get $apt_opts update
   # shellcheck disable=SC2086
-  sudo_ env DEBIAN_FRONTEND=noninteractive apt-get $apt_opts install -y --no-install-recommends $PACKAGES
+  sudo_ env DEBIAN_FRONTEND=noninteractive apt-get $apt_opts install -y --no-install-recommends --allow-downgrades $PINNED $UNPINNED
   # sops is not in the pinned Debian snapshot: the official release binary, checksum verified.
   # AIBOX_SOPS_URL and AIBOX_SOPS_SHA256 override both.
   SOPS_URL=${AIBOX_SOPS_URL:-$SOPS_URL_DEFAULT}
@@ -106,10 +110,17 @@ say "Recording tool versions"
 {
   echo "snapshot=$SNAPSHOT"
   for t in docker python3 node devcontainer ssh ssh-keygen ssh-add ssh-agent sops age age-keygen zstd git; do
-    printf '%s=' "$t"; ( "$t" --version 2>&1 || "$t" version 2>&1 || "$t" -V 2>&1 ) | head -1
+    printf '%s=' "$t"
+    case "$t" in
+      ssh) ( ssh -V 2>&1 ) | head -1 ;;                       # prints to stderr; ssh has no --version
+      ssh-keygen|ssh-add|ssh-agent)                           # no version flag: same package as ssh
+        printf 'same package as ssh (openssh-client %s)\n' "$(dpkg-query -W -f='${Version}' openssh-client 2>/dev/null || echo unknown)" ;;
+      *) ( "$t" --version 2>&1 || "$t" version 2>&1 || "$t" -V 2>&1 ) | head -1 ;;
+    esac
   done
   docker buildx version 2>&1 | head -1
-  dpkg-query -W -f='${Package}=${Version}\n' docker.io docker-cli docker-buildx openssh-client age zstd python3 2>/dev/null
+  for p in $PINNED; do printf 'pinned %s -> ' "$p"; dpkg-query -W -f='${Version}\n' "${p%%=*}" 2>/dev/null || echo missing; done
+  for p in $UNPINNED; do printf 'live-mirror (not pinned) %s=' "$p"; dpkg-query -W -f='${Version}\n' "$p" 2>/dev/null || echo missing; done
 } >> "$versions" || true
 [ "$("$tools/bin/devcontainer" --version)" = "$CLI_VERSION" ] || die "the Dev Container CLI is not $CLI_VERSION"
 docker info >/dev/null 2>&1 || die "docker does not answer for this user (log in again if the docker group was just added)"
@@ -120,5 +131,23 @@ say "Running the V1-07 host harness"
 [ -n "$reviewer" ] || reviewer=$(id -un)
 # shellcheck disable=SC2086
 eval "set -- $pass"
-exec python3 "$repo/scripts/verify-v1-07-host.py" --confirm-disposable --evidence "$output" \
-  --devcontainer "$tools/bin/devcontainer" --path-extra "$tools/bin" --reviewer "$reviewer" "$@"
+# The run's own log goes into the evidence directory (stdin stays the terminal for the J-CT-14 human step).
+fifo="$tools/run.fifo"; rm -f "$fifo"; mkfifo "$fifo"
+tee -a "$output/run-host.log" < "$fifo" &
+teepid=$!
+status=0
+set -- --confirm-disposable --evidence "$output" --devcontainer "$tools/bin/devcontainer" \
+  --path-extra "$tools/bin" --reviewer "$reviewer" "$@"
+if [ -t 0 ]; then
+  # Foreground: the terminal is the harness's stdin; Ctrl-C reaches the whole process group.
+  python3 "$repo/scripts/verify-v1-07-host.py" "$@" > "$fifo" 2>&1 || status=$?
+else
+  # No terminal: run in the background so that an INT sent to this script is passed on to the harness.
+  python3 "$repo/scripts/verify-v1-07-host.py" "$@" > "$fifo" 2>&1 &
+  pypid=$!
+  trap 'kill -INT "$pypid" 2>/dev/null || true' INT TERM
+  while kill -0 "$pypid" 2>/dev/null; do wait "$pypid" 2>/dev/null && status=0 || status=$?; done
+fi
+wait "$teepid" || true
+rm -f "$fifo"
+exit "$status"

@@ -554,7 +554,8 @@ def j_cfg_18(t: T) -> None:
 def j_cfg_19(t: T) -> None:
     sb = t.local()
     p = sb.project("P")
-    session = MCPSession([sb.aibox, "mcp", "serve", "--log-level", "warn"], sb.env(), sb.cwd)
+    # operator-interface@v1 makes `knowledge` the default context of `mcp serve`; inspect_workspace is a local tool (R-V109-1)
+    session = MCPSession([sb.aibox, "mcp", "serve", "--context", "local", "--log-level", "warn"], sb.env(), sb.cwd)
     try:
         session.initialize()
         for i, (member, value) in enumerate((("logLevel", "debug"),

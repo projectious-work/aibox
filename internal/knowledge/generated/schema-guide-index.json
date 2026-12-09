@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v1/schemas/guide-index.schema.json",
+  "title": "aibox guide index resource",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "storeVersion",
+    "product",
+    "topics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.guide-index/v1"
+    },
+    "storeVersion": {
+      "const": "v1"
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "aibox"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "topics": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "uri",
+          "appliesTo",
+          "sourcePath",
+          "sourceDigest",
+          "bytes",
+          "publicPath",
+          "related"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 64,
+            "not": {
+              "const": "index"
+            }
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "uri": {
+            "type": "string",
+            "pattern": "^aibox://guides/v1/[a-z][a-z0-9-]*$"
+          },
+          "appliesTo": {
+            "type": "string",
+            "pattern": "^>=[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)? <[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+          },
+          "sourcePath": {
+            "type": "string",
+            "pattern": "^docs-site/content/[A-Za-z0-9._/-]+\\.md$"
+          },
+          "sourceDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65536
+          },
+          "publicPath": {
+            "type": "string",
+            "pattern": "^/docs/[A-Za-z0-9._/-]*$"
+          },
+          "related": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 64,
+              "not": {
+                "const": "index"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "description": "Body of aibox://guides/v1/index (application/json, at most 16 KiB). Topics are sorted by id."
+}

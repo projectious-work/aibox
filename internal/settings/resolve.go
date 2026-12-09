@@ -118,6 +118,8 @@ type Setting struct {
 	Layer Layer
 	// Source is the unredacted winning source.
 	Source string
+	// Link is true where the winning logging.file is a symbolic link.
+	Link bool
 	// Value is the winning value; nil means unset.
 	Value any
 	// Overridden lists lower values, highest layer first, without built_in.
@@ -166,7 +168,7 @@ func combine(mode Mode, paths Paths, ordered []layerResult) *Resolved {
 		}
 		if count := len(values); count > 0 {
 			winner := values[count-1]
-			setting.Layer, setting.Source, setting.Value = winner.Layer, winner.Source, winner.Value
+			setting.Layer, setting.Source, setting.Value, setting.Link = winner.Layer, winner.Source, winner.Value, winner.Link
 			for index := count - 2; index >= 0; index-- {
 				setting.Overridden = append(setting.Overridden, values[index])
 			}

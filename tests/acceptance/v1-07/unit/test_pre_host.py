@@ -63,25 +63,65 @@ class BranchStateTests(unittest.TestCase):
         self.assertTrue(self.check("No branch is selected.", {"selectedBranch": "probe_invalid"})[1])
 
 
+def git(repo, *args):
+    env = {"PATH": "/usr/bin:/bin", "HOME": str(repo)}
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@e.invalid", *args], cwd=repo, env=env,
+                          check=True, capture_output=True, text=True).stdout.strip()
+
+
 class EvidenceDiscoveryTests(unittest.TestCase):
-    def test_files_of_the_candidate_commit_only(self):
+    def make(self, d):
+        repo = Path(d)
+        git(repo, "init", "-q")
+        git(repo, "commit", "-q", "--allow-empty", "-m", "c1")
+        return repo
+
+    def evidence(self, repo, sha, probe=None, summary=None):
+        d = repo / "evidence" / "v1" / f"V1-07-{sha[:12]}"
+        d.mkdir(parents=True, exist_ok=True)
+        if probe:
+            (d / "buildkit-probe.json").write_text(json.dumps(probe))
+        if summary:
+            (d / "summary.json").write_text(json.dumps(summary))
+
+    def test_evidence_of_an_ancestor_is_found_after_later_commits(self):
         with tempfile.TemporaryDirectory() as d:
-            repo = Path(d)
-            env = {"PATH": "/usr/bin:/bin", "HOME": d}
-            for argv in (["git", "init", "-q"], ["git", "-c", "user.name=t", "-c", "user.email=t@e.invalid", "commit", "-q", "--allow-empty", "-m", "x"]):
-                subprocess.run(argv, cwd=repo, env=env, check=True, capture_output=True)
-            head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, env=env, capture_output=True, text=True).stdout.strip()
+            repo = self.make(d)
+            c1 = git(repo, "rev-parse", "HEAD")
             self.assertIsNone(jd.probe_file(repo))
-            other = repo / "evidence" / "v1" / "V1-07-0123456789ab"
-            other.mkdir(parents=True)
-            (other / "buildkit-probe.json").write_text('{"selectedBranch": "B"}')
-            self.assertIsNone(jd.probe_file(repo))
-            mine = repo / "evidence" / "v1" / f"V1-07-{head[:12]}"
-            mine.mkdir()
-            (mine / "buildkit-probe.json").write_text('{"selectedBranch": "A"}')
-            (mine / "summary.json").write_text('{"envVarStatus": "manual"}')
+            git(repo, "commit", "-q", "--allow-empty", "-m", "evidence only")
+            self.evidence(repo, c1, {"selectedBranch": "A"}, {"envVarStatus": "manual"})
+            git(repo, "commit", "-q", "--allow-empty", "-m", "c3")
             self.assertEqual(jd.probe_file(repo), {"selectedBranch": "A"})
             self.assertEqual(jd.host_summary(repo)["envVarStatus"], "manual")
+
+    def test_a_commit_that_is_not_an_ancestor_is_ignored(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = self.make(d)
+            git(repo, "checkout", "-q", "-b", "side")
+            git(repo, "commit", "-q", "--allow-empty", "-m", "side")
+            side = git(repo, "rev-parse", "HEAD")
+            git(repo, "checkout", "-q", "-")
+            git(repo, "commit", "-q", "--allow-empty", "-m", "main2")
+            self.evidence(repo, side, {"selectedBranch": "B"})
+            self.evidence(repo, "0123456789abcdef", {"selectedBranch": "B"})       # unknown commit
+            self.assertIsNone(jd.probe_file(repo))
+
+    def test_the_newest_run_wins_and_a_dir_without_host_evidence_is_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = self.make(d)
+            c1 = git(repo, "rev-parse", "HEAD")
+            git(repo, "commit", "-q", "--allow-empty", "-m", "c2")
+            c2 = git(repo, "rev-parse", "HEAD")
+            git(repo, "commit", "-q", "--allow-empty", "-m", "c3")
+            self.evidence(repo, c1, {"selectedBranch": "A"}, {"envVarStatus": "qualified"})
+            self.evidence(repo, c2, {"selectedBranch": "B"}, {"envVarStatus": "manual"})
+            self.assertEqual(jd.probe_file(repo), {"selectedBranch": "B"})
+            self.assertEqual(jd.host_summary(repo)["envVarStatus"], "manual")
+            (repo / "evidence" / "v1" / f"V1-07-{c2[:12]}" / "buildkit-probe.json").unlink()
+            (repo / "evidence" / "v1" / f"V1-07-{c2[:12]}" / "summary.json").write_text("{}")
+            self.assertEqual(jd.probe_file(repo), {"selectedBranch": "A"})
+            self.assertEqual(jd.host_summary(repo)["envVarStatus"], "qualified")
 
 
 class EnvStatusStateTests(Base):

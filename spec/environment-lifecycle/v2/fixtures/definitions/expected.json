@@ -1,0 +1,942 @@
+[
+  {
+    "name": "minimal",
+    "source": "examples/minimal",
+    "status": {
+      "classification": [
+        "named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "runtime-socket",
+    "source": "fixtures/definitions/runtime-socket",
+    "status": {
+      "classification": [
+        "runtime_socket_mount:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "refused",
+      "code": "sensitive_request_refused",
+      "exit": 3,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "privileged",
+    "source": "fixtures/definitions/privileged",
+    "status": {
+      "classification": [
+        "privileged:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "refused",
+      "code": "sensitive_request_refused",
+      "exit": 3,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "host-namespace",
+    "source": "fixtures/definitions/host-namespace",
+    "status": {
+      "classification": [
+        "host_namespace:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "refused",
+      "code": "sensitive_request_refused",
+      "exit": 3,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "broad-bind",
+    "source": "fixtures/definitions/broad-bind",
+    "status": {
+      "classification": [
+        "broad_bind_mount:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "refused",
+      "code": "sensitive_request_refused",
+      "exit": 3,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "host-hook",
+    "source": "fixtures/definitions/host-hook",
+    "status": {
+      "classification": [
+        "host_hook:sensitive"
+      ],
+      "hostHooks": [
+        "initializeCommand"
+      ],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "features-nolock",
+    "source": "fixtures/definitions/features-nolock",
+    "status": {
+      "classification": [
+        "not_inspected:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "lockfile_missing",
+      "exit": 2,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--no-frozen-lockfile"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true,
+      "warnings": [
+        "features_not_inspected"
+      ]
+    }
+  },
+  {
+    "name": "credential-file-bind",
+    "source": "fixtures/definitions/credential-file-bind",
+    "status": {
+      "classification": [
+        "bind_mount:sensitive",
+        "named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose",
+    "source": "fixtures/definitions/compose",
+    "status": {
+      "classification": [
+        "app/named_volume_mount:ordinary",
+        "db/container_env:sensitive",
+        "db/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-sensitive",
+    "source": "fixtures/definitions/compose-sensitive",
+    "status": {
+      "classification": [
+        "app/named_volume_mount:ordinary",
+        "db/runtime_socket_mount:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "refused",
+      "code": "sensitive_request_refused",
+      "exit": 3,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-privileged",
+    "source": "fixtures/definitions/compose-privileged",
+    "status": {
+      "classification": [
+        "app/named_volume_mount:ordinary",
+        "app/privileged:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "refused",
+      "code": "sensitive_request_refused",
+      "exit": 3,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-host-network",
+    "source": "fixtures/definitions/compose-host-network",
+    "status": {
+      "classification": [
+        "app/host_namespace:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "refused",
+      "code": "sensitive_request_refused",
+      "exit": 3,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-devices",
+    "source": "fixtures/definitions/compose-devices",
+    "status": {
+      "classification": [
+        "app/named_volume_mount:ordinary",
+        "app/privileged:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "refused",
+      "code": "sensitive_request_refused",
+      "exit": 3,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-env-secret",
+    "source": "fixtures/definitions/compose-env-secret",
+    "status": {
+      "classification": [
+        "app/container_env:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-include",
+    "source": "fixtures/definitions/compose-include",
+    "status": {
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-extends-outside",
+    "source": "fixtures/definitions/compose-extends-outside",
+    "status": {
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-unknown-key",
+    "source": "fixtures/definitions/compose-unknown-key",
+    "status": {
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-interpolated-mount",
+    "source": "fixtures/definitions/compose-interpolated-mount",
+    "status": {
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-bad-yaml",
+    "source": "fixtures/definitions/compose-bad-yaml",
+    "status": {
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-workspace-bind",
+    "source": "fixtures/definitions/compose-workspace-bind",
+    "status": {
+      "classification": [
+        "app/bind_mount:ordinary",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-parent-bind",
+    "source": "fixtures/definitions/compose-parent-bind",
+    "status": {
+      "classification": [
+        "app/bind_mount:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-merge-key",
+    "source": "fixtures/definitions/compose-merge-key",
+    "status": {
+      "classification": [],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-build-keys",
+    "source": "fixtures/definitions/compose-build-keys",
+    "status": {
+      "classification": [
+        "app/build_arg:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-env-default",
+    "source": "fixtures/definitions/compose-env-default",
+    "status": {
+      "classification": [
+        "app/container_env:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-cache-to",
+    "source": "fixtures/definitions/compose-cache-to",
+    "status": {
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-host-hook",
+    "source": "fixtures/definitions/compose-host-hook",
+    "status": {
+      "classification": [
+        "host_hook:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [
+        "initializeCommand"
+      ],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-env-name",
+    "source": "fixtures/definitions/compose-env-name",
+    "status": {
+      "classification": [
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-name-interpolated",
+    "source": "fixtures/definitions/compose-name-interpolated",
+    "status": {
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-volume-merged",
+    "source": "fixtures/definitions/compose-volume-merged",
+    "status": {
+      "classification": [
+        "app/named_volume_mount:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-volume-stricter",
+    "source": "fixtures/definitions/compose-volume-stricter",
+    "status": {
+      "classification": [
+        "app/named_volume_mount:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-volume-external",
+    "source": "fixtures/definitions/compose-volume-external",
+    "status": {
+      "classification": [
+        "app/named_volume_mount:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-secret-merged",
+    "source": "fixtures/definitions/compose-secret-merged",
+    "status": {
+      "classification": [
+        "app/bind_mount:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-volume-unresolved",
+    "source": "fixtures/definitions/compose-volume-unresolved",
+    "status": {
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-secret-unresolved",
+    "source": "fixtures/definitions/compose-secret-unresolved",
+    "status": {
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "unsupported_definition",
+      "exit": 4,
+      "childCalls": false
+    }
+  },
+  {
+    "name": "compose-volume-name",
+    "source": "fixtures/definitions/compose-volume-name",
+    "status": {
+      "classification": [
+        "app/named_volume_mount:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-volume-foreign-home",
+    "source": "fixtures/definitions/compose-volume-foreign-home",
+    "status": {
+      "classification": [
+        "app/named_volume_mount:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "compose-secret-stricter",
+    "source": "fixtures/definitions/compose-secret-stricter",
+    "status": {
+      "classification": [
+        "app/bind_mount:sensitive",
+        "app/named_volume_mount:ordinary"
+      ],
+      "hostHooks": [],
+      "composeBased": true
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "foreign-home-volume",
+    "source": "fixtures/definitions/foreign-home-volume",
+    "status": {
+      "classification": [
+        "named_volume_mount:ordinary",
+        "named_volume_mount:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "foreign-home-runargs-volume",
+    "source": "fixtures/definitions/foreign-home-runargs-volume",
+    "status": {
+      "classification": [
+        "named_volume_mount:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "foreign-home-runargs-mount",
+    "source": "fixtures/definitions/foreign-home-runargs-mount",
+    "status": {
+      "classification": [
+        "named_volume_mount:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  },
+  {
+    "name": "foreign-home-workspace-mount",
+    "source": "fixtures/definitions/foreign-home-workspace-mount",
+    "status": {
+      "classification": [
+        "named_volume_mount:sensitive"
+      ],
+      "hostHooks": [],
+      "composeBased": false
+    },
+    "build": {
+      "flags": [],
+      "outcome": "refused",
+      "code": "not_authorized",
+      "exit": 3,
+      "childCalls": false
+    },
+    "buildApproved": {
+      "flags": [
+        "--yes",
+        "--expected-input-digest <D>"
+      ],
+      "outcome": "succeeded",
+      "code": null,
+      "exit": 0,
+      "childCalls": true
+    }
+  }
+]

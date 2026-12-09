@@ -1,0 +1,80 @@
+{
+  "phase": "V1-08",
+  "verification": "offline",
+  "spec": "environment-lifecycle@v1",
+  "contractCommit": "63d5b90a468a7ab6bfe25f855ec6cc4653101d00",
+  "sourceCommit": "c2a54acc752538b0cb376d133891ceb24ca770dc",
+  "startedAt": "2026-12-05T23:25:40Z",
+  "finishedAt": "2026-12-05T23:25:55Z",
+  "actor": "claude-opus-5-5",
+  "host": {
+    "platform": "linux",
+    "arch": "arm64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068"
+  },
+  "go": {
+    "nativeTarget": "linux/arm64",
+    "binary": "aibox",
+    "static": true,
+    "binaryDigest": "sha256:bae12f9810c91aa5142161bb3e4a3f13e6526e16c6c7c5fc58b0e4254a8790e7",
+    "darwinArm64Binary": "aibox-darwin-arm64",
+    "darwinArm64Digest": "sha256:2435ef5c6afceaa777e8db2c3f913c0526bba611ace61794ebd2eac6bb91b8e0"
+  },
+  "smoke": {
+    "command": "aibox build --project <empty directory> --format json (no operator policy)",
+    "exit": 3,
+    "result": "smoke-build-no-policy.json",
+    "resultDigest": "sha256:a0a4e7d15c00771714b77eb6c25e19f961b6e36f6a0724fe823e5ed01f5708d4",
+    "outcome": "refused",
+    "errorCode": "not_authorized"
+  },
+  "documentation": {
+    "command": "./scripts/build-docs.sh",
+    "pages": 91,
+    "result": "passed",
+    "check": "scripts/spec/check-lifecycle-docs.mjs"
+  },
+  "v0": {
+    "current": true,
+    "check": "no change under cli/ or images/ since 63d5b90a468a7ab6bfe25f855ec6cc4653101d00"
+  },
+  "checks": [
+    "FREEZE.sha256 and no change to spec/environment-lifecycle/v1 since its tag",
+    "gofmt -l",
+    "go vet ./...",
+    "go test ./...",
+    "go test -race ./...",
+    "go mod verify",
+    "static Linux build and macOS arm64 cross build",
+    "lifecycle commands registered and refusal without a policy through the binary",
+    "specification, schema and fixture checks",
+    "Draft 2020-12 fixtures",
+    "example checks",
+    "v1 Hugo build and lifecycle documentation check",
+    "V1-06 gate",
+    "V1-07 gate",
+    "git diff --check",
+    "no v0 source change"
+  ],
+  "notRun": [
+    "offline journeys with fake executables (tests/acceptance/v1-08, separate track)",
+    "host journeys (linux/amd64 with Docker; scripts/verify-v1-08-host.py)"
+  ],
+  "containerAcceptance": {
+    "runner": "tests/acceptance/v1-08/run.sh",
+    "status": "separate",
+    "recorded": false
+  },
+  "artifacts": [
+    "aibox",
+    "aibox-darwin-arm64",
+    "hugo-build.txt",
+    "lifecycle-docs.txt",
+    "smoke-build-no-policy.json",
+    "smoke-build-no-policy.stderr",
+    "verify-v1-06.txt",
+    "verify-v1-07.txt"
+  ],
+  "failed": [],
+  "skipped": []
+}

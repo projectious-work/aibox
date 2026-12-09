@@ -14,6 +14,19 @@ const (
 	commandMCPServe = "mcp serve"
 	commandVersion  = "version"
 	commandHelp     = "help"
+	commandLogs     = "logs"
+)
+
+// The lifecycle commands of environment-lifecycle@v2 (cli.commands).
+const (
+	commandBuild           = "build"
+	commandUp              = "up"
+	commandStop            = "stop"
+	commandRemove          = "remove"
+	commandRebuild         = "rebuild"
+	commandStatus          = "status"
+	commandOperationStatus = "operation status"
+	commandAttach          = "attach"
 )
 
 // flagSpec is one row of cli.flags or settings.selectors.
@@ -36,7 +49,7 @@ var flagTable = []flagSpec{
 	{name: "--log-level", takesValue: true, setting: true, commands: both},
 	{name: "--log-format", takesValue: true, setting: true, commands: both},
 	{name: "--log-file", takesValue: true, setting: true, commands: both},
-	{name: "--timeout", takesValue: true, setting: true, commands: inspectOnly},
+	{name: "--timeout", takesValue: true, setting: true, commands: both},
 	{name: "--effective-config", commands: inspectOnly},
 	{name: "--context", takesValue: true, commands: both},
 	{name: "--settings-file", takesValue: true, commands: both},
@@ -56,6 +69,17 @@ type commandLine struct {
 	effectiveConfig   bool
 	usage             *settings.Rejection
 
+	// life holds the arguments of a lifecycle command; operator holds the
+	// options of mcp serve --context operator.
+	life     lifeArgs
+	operator operatorArgs
+	logs     logsArgs
+	// valueError marks a well-formed command line whose value the operation
+	// refuses: it is an invalid_request result in every format (OI-103).
+	valueError bool
+	// helpTopic is the command that help is asked for; empty for the overview.
+	helpTopic string
+
 	// Hints for a rejected command line (logging.rejectionFormat, OUT-006).
 	logFormatJSONL bool
 	logLevelOff    bool
@@ -74,13 +98,29 @@ func parseCommandLine(args []string) commandLine {
 		return line
 	}
 	var rest []string
+	if topic, asked := helpRequest(args); asked {
+		line.command, line.helpTopic = commandHelp, topic
+		return line
+	}
 	switch args[0] {
 	case "help", "--help", "-h":
 		line.command, rest = commandHelp, args[1:]
+	case "logs":
+		line.command, rest = commandLogs, args[1:]
 	case "version", "--version":
 		line.command, rest = commandVersion, args[1:]
 	case "inspect":
 		line.command, rest = commandInspect, args[1:]
+	case commandBuild, commandUp, commandStop, commandRemove, commandRebuild, commandStatus, commandAttach:
+		line.command, rest = args[0], args[1:]
+	case "operation":
+		if len(args) < 2 || args[1] != "status" {
+			line.command = commandOperationStatus
+			line.usage = settings.Usage("the only operation command is operation status")
+			line.collectHints(args[1:])
+			return line
+		}
+		line.command, rest = commandOperationStatus, args[2:]
 	case "mcp":
 		line.command = commandMCPServe
 		if len(args) < 2 || args[1] != "serve" {
@@ -91,7 +131,7 @@ func parseCommandLine(args []string) commandLine {
 		rest = args[2:]
 	default:
 		line.command = ""
-		line.usage = settings.Usage(fmt.Sprintf("%q is not available in this preview", args[0]))
+		line.usage = settings.Usage("this command is not available in aibox v1")
 		line.collectHints(args[1:])
 		return line
 	}
@@ -110,7 +150,20 @@ func (line *commandLine) parseFlags(rest []string) *settings.Rejection {
 	seen := map[string]bool{}
 	for index := 0; index < len(rest); index++ {
 		token := rest[index]
-		if !strings.HasPrefix(token, "--") || token == "--" {
+		if token == "--" {
+			// end of options: the remaining arguments are positional
+			operands := rest[index+1:]
+			if line.command == commandOperationStatus && len(operands) == 1 && line.life.operationID == "" {
+				line.life.operationID = operands[0]
+				break
+			}
+			return settings.Usage("positional arguments after -- are not allowed here")
+		}
+		if !strings.HasPrefix(token, "--") {
+			if line.command == commandOperationStatus && token != "--" && !strings.HasPrefix(token, "-") && line.life.operationID == "" {
+				line.life.operationID = token
+				continue
+			}
 			return settings.Usage(fmt.Sprintf("positional argument %q is not allowed", token))
 		}
 		name, value, hasValue := strings.Cut(token, "=")
@@ -139,6 +192,25 @@ func (line *commandLine) parseFlags(rest []string) *settings.Rejection {
 	if len(line.envFiles) > settings.MaxEnvFiles {
 		return settings.Usage(fmt.Sprintf("at most %d environment files may be named", settings.MaxEnvFiles))
 	}
+	if line.command == commandAttach {
+		for _, flag := range line.flags {
+			if flag.Name == "--format" && (flag.Value == "json" || flag.Value == "yaml") {
+				return settings.Usage("attach is a terminal session and refuses --format " + flag.Value)
+			}
+		}
+	}
+	if line.command == commandMCPServe {
+		return line.operator.check()
+	}
+	if line.command == commandInspect && line.life.requestID != "" && !idPattern.MatchString(line.life.requestID) {
+		return settings.Usage("--request-id does not match the request ID pattern")
+	}
+	if line.command == commandLogs {
+		return line.checkLogs()
+	}
+	if isLifecycle(line.command) {
+		return line.life.check(line.command)
+	}
 	return nil
 }
 
@@ -149,9 +221,15 @@ func (line *commandLine) apply(spec flagSpec, value string) *settings.Rejection 
 	case spec.name == "--effective-config":
 		line.effectiveConfig = true
 	case spec.name == "--context":
-		// Unchanged from the operation core: optional, and only local.
-		if value != "local" {
-			return settings.Usage("only --context local is available in this preview")
+		switch {
+		case line.command == commandMCPServe && (value == "knowledge" || value == "local" || value == "operator"):
+			line.operator.context = value
+		case line.command == commandLogs && (value == "local" || value == "operator"):
+			line.logs.context = value
+		case value == "local" && line.command == commandInspect:
+		case value == "operator" && isLifecycle(line.command):
+		default:
+			return settings.Usage("--context " + value + " is not available for " + line.command)
 		}
 	case spec.name == "--settings-file":
 		line.settingsFile, line.settingsFileGiven = value, true
@@ -159,12 +237,14 @@ func (line *commandLine) apply(spec flagSpec, value string) *settings.Rejection 
 		line.envFiles = append(line.envFiles, value)
 	case spec.name == "--project":
 		line.project = value
+	default:
+		return line.applyExtra(spec.name, value)
 	}
 	return nil
 }
 
 func lookupFlag(name, command string) (flagSpec, bool) {
-	for _, spec := range flagTable {
+	for _, spec := range append(slices.Clone(flagTable), extraFlags...) {
 		if spec.name == name && slices.Contains(spec.commands, command) {
 			return spec, true
 		}

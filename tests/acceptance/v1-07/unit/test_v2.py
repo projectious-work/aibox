@@ -48,6 +48,35 @@ class WrongTypesJourney(Base):
         self.assertEqual(len(names), len(cases))
 
 
+class DerivedCases(unittest.TestCase):
+    def test_derived_cases_are_unrecognized_in_all_three_places(self):
+        from v107 import journeys_inspect as ji
+        cases = ji.derived_cases()
+        names = [c["name"] for c in cases]
+        self.assertEqual(len(names), len(set(names)))
+        for place in ("mounts", "workspaceMount", "runArgs-mount", "runArgs-mount-equals"):
+            self.assertTrue([n for n in names if n.startswith(f"derived-{place}-repeated")], place)
+        self.assertTrue([n for n in names if "object-readOnly-dollar-brace" in n])
+        self.assertTrue([n for n in names if "object-readOnly-comma" in n])
+        for c in cases:
+            self.assertEqual(len(c["expected"]), 1)
+            self.assertEqual((c["expected"][0]["kind"], c["expected"][0]["class"]), ("unrecognized", "sensitive"))
+        # a repeated volume-opt is the one allowed repeat, so it is not among the cases
+        self.assertFalse([c for c in cases if "volume-opt" in json.dumps(c["definition"])])
+
+
+
+class DerivedCasesJourney(Base):
+    def test_a_product_that_calls_a_repeat_ordinary_fails_j06(self):
+        bad = self.tmp / "ordinary-repeat"
+        bad.write_text(Path(self.fake).read_text().replace(
+            "def classify(doc):\n", 'def classify(doc):\n    if "consistency=a,consistency=b" in json.dumps(doc): return [], False\n', 1))
+        bad.chmod(0o755)
+        r = self.run_j("J-CT-06", binary=str(bad))
+        self.assertEqual(r["outcome"], "failed")
+        self.assertTrue(any("repeated-consistency" in f["case"] for f in r["failures"]))
+
+
 class ProbeTests(unittest.TestCase):
     def test_probe_projects_are_exactly_the_contract_list(self):
         labels = [l for l, _ in hj.probe_projects()]

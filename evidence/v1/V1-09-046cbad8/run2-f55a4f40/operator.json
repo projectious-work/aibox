@@ -1,0 +1,43 @@
+{
+  "phase": "V1-09",
+  "hostScript": "tests/acceptance/v1-09/run-host.sh",
+  "target": "debian-13-amd64",
+  "run": 1,
+  "runs": 1,
+  "exitStatus": 1,
+  "operator": {
+    "user": "bernhardgerlach",
+    "role": "human-authorized operator",
+    "authorizedAt": "2026-12-08T22:24:47Z"
+  },
+  "sourceCommit": "f55a4f40a59bb3b85f8cdcb44e159b286a8a86ae",
+  "runnerOptions": [
+    "--confirm-disposable",
+    "--operator-is-human"
+  ],
+  "mac": {
+    "model": "Mac14,15",
+    "chip": "Apple M2",
+    "macos": "27.2.1",
+    "memoryBytes": 17179869184,
+    "cpus": 8
+  },
+  "orbstack": {
+    "version": "Version: 2.2.5 (2020500)",
+    "machine": "aibox-v1-09-amd64-20261208t222444z",
+    "disposable": true,
+    "deletedAfterRun": true
+  },
+  "machine": {
+    "unameMachine": "x86_64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "cpus": 7,
+    "translation": "x86_64 on Apple silicon through OrbStack (Rosetta when enabled, else QEMU)"
+  },
+  "docker": {
+    "serverVersion": "26.1.5+dfsg1",
+    "serverArch": "amd64",
+    "buildx": "github.com/docker/buildx 0.13.1+ds1 0.13.1+ds1-3"
+  }
+}

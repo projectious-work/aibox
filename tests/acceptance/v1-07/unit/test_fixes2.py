@@ -21,6 +21,16 @@ class T6Claims(unittest.TestCase):
             self.assertTrue(jd.claims_empty_store(s), s)
 
 
+class TN2Clause(unittest.TestCase):
+    def test_a_negation_in_another_clause_does_not_exempt(self):
+        self.assertTrue(jd.claims_empty_store("We do not log secrets; the home volume holds no secrets."))
+        self.assertTrue(jd.claims_empty_store("Never share it. The image contains no credentials."))
+
+    def test_a_negation_in_the_claims_own_clause_exempts(self):
+        self.assertFalse(jd.claims_empty_store("Do not assume the home volume holds no secrets."))
+        self.assertFalse(jd.claims_empty_store("It is not true that the image contains no credentials."))
+
+
 class T7Compare(unittest.TestCase):
     def doc(self, fmt, lvl, file):
         cfg = [{"key": "output.format", "value": fmt}, {"key": "logging.level", "value": lvl},

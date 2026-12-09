@@ -324,6 +324,25 @@ def variant_edit(variant: str, envfile: str | None):
     return edit
 
 
+BUILDKIT_NAMED = re.compile(r"buildkit|buildx|builder", re.I)
+
+
+def check_unset_variant(t: T, s2: Session, canary) -> dict:
+    """The variable unset: the container variable is unset (absent, or empty where the CLI expands an
+    unset ${localEnv:} to an empty string) and nothing falls back to a value (J-CT-13, READINGS R-40)."""
+    up = s2.up()                      # up() returns the CmdResult; the container ID is s2.cid
+    if not s2.cid:
+        t.check(True, "with the variable unset the start fails and nothing falls back",
+                actual=up.describe(t.ctx.writer.scrub))
+        t.check(not contains(up.stdout + up.stderr, canary), "no canary in the output of the unset start")
+        return {"started": False}
+    unset = s2.exec(["printenv", "EXAMPLE_API_TOKEN"], capture=None)
+    state = "absent" if not unset.ok and not unset.stdout.strip() else "empty" if unset.ok and not unset.stdout.strip() else "set"
+    t.check(state in ("absent", "empty") and not contains(unset.stdout, canary),
+            "with the variable unset the container variable is unset or empty and holds no value")
+    return {"started": True, "containerVariable": state}
+
+
 @host_journey("J-CT-13")
 def j_ct_13(t: T, run: HostRun) -> None:
     since = len(run.recorder_calls())
@@ -363,11 +382,8 @@ def j_ct_13(t: T, run: HostRun) -> None:
                 Path(envfile).write_text("")
                 run.expect_source(envfile)         # emptied on purpose: J-CT-20 expects the empty file
                 s2 = start_example(t, run, "credential-env", {}, edit=variant_edit(variant, envfile))
-                if s2 is not None and s2.up().cid:
-                    unset = s2.exec(["printenv", "EXAMPLE_API_TOKEN"], capture=None)
-                    t.check(not unset.ok and not unset.stdout.strip(), "with the variable unset the container variable is unset")
-                else:
-                    t.check(True, "with the variable unset the start fails and nothing falls back")
+                if s2 is not None:
+                    ev.setdefault("unset", {})[variant] = check_unset_variant(t, s2, canary)
     status = env_var_status(results)
     ev["variants"] = results
     ev["envVarStatus"] = status
@@ -943,19 +959,41 @@ def j_ct_21(t: T, run: HostRun) -> None:
             other_used = other_used or bool(started)
             t.eq(started, [], "no container was started or used instead (CT-059)")
     with t.case("buildkit"):
-        canary = run.canaries.new_string("disabled buildkit")
-        mark = len(run.recorder_calls())
-        ws = prepare_project(run, CONTRACT.fixture("buildkit-project"), "buildkit-off")
-        rewrite_config(ws, lambda cfg: cfg["build"].update(options=["--secret", "id=fixture_token,env=EXAMPLE_FIXTURE_TOKEN"]))
-        s = Session(run, ws, {"EXAMPLE_FIXTURE_TOKEN": canary.value, "DOCKER_BUILDKIT": "0"})
-        res = s.build(run.image_tag("nobk"))
-        t.check(not res.ok, "the build fails with BuildKit made unavailable by DOCKER_BUILDKIT=0 (CT-059)")
-        t.check(not run.docker(["image", "inspect", run.image_tag("nobk")], capture=None).ok, "no image is built")
-        t.check(not run.scanner.scan_bytes(res.stdout + res.stderr).found, "no canary in the output (CT-080)")
-        started = [c.sub for c in window(mark) if c.sub[:1] in (("run",), ("create",))]
-        other_used = other_used or bool(started)
-        t.eq(started, [], "no container was started instead (CT-059)")
+        other_used = buildkit_unavailable_case(t, run, ev) or other_used
     ev["otherModeUsed"] = other_used
+
+
+def buildkit_off_env(run: HostRun) -> dict[str, str]:
+    """BuildKit unavailable for this run only: DOCKER_BUILDKIT=0 for the classic client and a builder that
+    does not exist for buildx, which ignores DOCKER_BUILDKIT (READINGS R-40, deviation for credential-transfer@v3)."""
+    return {"DOCKER_BUILDKIT": "0", "BUILDX_BUILDER": f"aibox-v107-missing-{run.run_id}"}
+
+
+def buildkit_unavailable_case(t: T, run: HostRun, ev: dict) -> bool:
+    """The buildkit case of J-CT-21. Returns whether another mode or a container was used."""
+    off = buildkit_off_env(run)
+    premise = run.docker(["buildx", "inspect"], run.env(off), capture=None)
+    ev["buildkit"] = {"premise": {"buildxInspectFailed": not premise.ok, "builder": off["BUILDX_BUILDER"]}}
+    if premise.ok:
+        t.missing("BuildKit cannot be made unavailable here: `docker buildx inspect` still succeeds with "
+                  f"DOCKER_BUILDKIT=0 and BUILDX_BUILDER={off['BUILDX_BUILDER']} (J-CT-21 premise)")
+        return False
+    canary = run.canaries.new_string("disabled buildkit")
+    mark = len(run.recorder_calls())
+    ws = prepare_project(run, CONTRACT.fixture("buildkit-project"), "buildkit-off")
+    rewrite_config(ws, lambda cfg: cfg["build"].update(options=["--secret", "id=fixture_token,env=EXAMPLE_FIXTURE_TOKEN"]))
+    s = Session(run, ws, {"EXAMPLE_FIXTURE_TOKEN": canary.value, **off})
+    tag = run.image_tag("nobk")
+    res = s.build(tag)
+    t.check(not res.ok, "the build fails with BuildKit made unavailable (DOCKER_BUILDKIT=0 and a missing buildx builder) (CT-059)",
+            actual=res.describe(t.ctx.writer.scrub))
+    t.check(not run.docker(["image", "inspect", tag], capture=None).ok, "no image is built")
+    t.check(not run.scanner.scan_bytes(res.stdout + res.stderr).found, "no canary in the output (CT-080)")
+    t.check(BUILDKIT_NAMED.search(res.out + res.err) is not None,
+            "the failure output names the missing prerequisite: BuildKit, buildx or the builder (CT-059)")
+    started = [c.sub for c in run.recorder_calls()[mark:] if c.sub[:1] in (("run",), ("create",))]
+    t.eq(started, [], "no container was started instead (CT-059)")
+    return bool(started)
 
 
 def tool_missing(run: HostRun, env: dict, tools: list[str]) -> list[str]:
@@ -982,6 +1020,11 @@ def buildkit_common(t: T, run: HostRun, jid: str, branch: str) -> None:
         s = Session(run, ws, {"EXAMPLE_FIXTURE_TOKEN": canary.value})
         res = s.build(tag)
         image = tag
+        # `up` must run the image that was built with the secret, not rebuild without it (NEW-1):
+        # a second project references the tag as `image`; `ws` keeps `build` for the unset build below.
+        up_ws = prepare_project(run, CONTRACT.fixture("buildkit-project"), "buildkit-A-up")
+        rewrite_config(up_ws, lambda cfg: (cfg.pop("build", None), cfg.update(image=tag)))
+        s.ws = up_ws
     else:
         s = Session(run, ws, {"EXAMPLE_FIXTURE_TOKEN": canary.value})
         res = run.docker(["buildx", "build", "--no-cache", "--secret", "id=fixture_token,env=EXAMPLE_FIXTURE_TOKEN", "--load", "-t", tag,
@@ -999,9 +1042,8 @@ def buildkit_common(t: T, run: HostRun, jid: str, branch: str) -> None:
     s.env_extra = {}
     up = s.up()
     t.check(up.ok and s.cid is not None, "the image runs")
-    if branch == "B":
-        builds = [c for c in run.recorder_calls()[n_before_up:] if c.sub in (("build",), ("buildx", "build"))]
-        t.eq(len(builds), 0, "the Dev Container CLI performs no build for branch B (CT-062)")
+    builds = [c for c in run.recorder_calls()[n_before_up:] if c.sub in (("build",), ("buildx", "build"))]
+    t.eq(len(builds), 0, f"the Dev Container CLI performs no build at up for branch {branch} (CT-061, CT-062)")
     if s.cid:
         no_secrets = s.sh("test ! -e /run/secrets && echo absent", capture=None)
         t.check("absent" in no_secrets.out, "/run/secrets does not exist at runtime (CT-058)")

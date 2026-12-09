@@ -77,6 +77,9 @@ type Event struct {
 	Executor      string
 	Outcome       string
 	ErrorCategory string
+	// ChildTool names the child executable class of a child event
+	// (devcontainer or the runtime's name); empty elsewhere.
+	ChildTool string
 	// Fields are string values (logging.fieldValues).
 	Fields map[string]string
 }
@@ -86,7 +89,7 @@ type member struct{ name, value string }
 
 func (e Event) members() []member {
 	return []member{{"operation", e.Operation}, {"initiator", e.Initiator}, {"executor", e.Executor},
-		{"outcome", e.Outcome}, {"errorCategory", e.ErrorCategory}}
+		{"outcome", e.Outcome}, {"errorCategory", e.ErrorCategory}, {"childTool", e.ChildTool}}
 }
 
 func timestamp(t time.Time) string {

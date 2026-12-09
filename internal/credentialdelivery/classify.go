@@ -109,11 +109,19 @@ func compileShapes() []*regexp.Regexp {
 // redact is applied to target and input before they are cut; nil means none.
 // An error means the declaration is not JSON with comments.
 func Classify(declaration []byte, redact func(string) string) ([]contract.CredentialEntry, bool, error) {
+	return ClassifyWithVolumes(declaration, redact, nil)
+}
+
+// ClassifyWithVolumes is Classify with one more rule: a named volume whose
+// source the foreign function accepts (the home volume of another
+// environment) is sensitive wherever the definition names it: mounts,
+// runArgs (-v, --volume, --mount) and workspaceMount. foreign may be nil.
+func ClassifyWithVolumes(declaration []byte, redact func(string) string, foreign func(source string) bool) ([]contract.CredentialEntry, bool, error) {
 	root, err := parse(declaration)
 	if err != nil {
 		return nil, false, err
 	}
-	c := &classifier{redact: redact, out: []contract.CredentialEntry{}}
+	c := &classifier{redact: redact, foreign: foreign, out: []contract.CredentialEntry{}}
 	// A document that is not an object gives no entry (wrongTypes.neverCrashes).
 	for _, top := range root.members {
 		c.member(top.key, top.value)
@@ -125,8 +133,9 @@ func Classify(declaration []byte, redact func(string) string) ([]contract.Creden
 }
 
 type classifier struct {
-	redact func(string) string
-	out    []contract.CredentialEntry
+	redact  func(string) string
+	foreign func(source string) bool
+	out     []contract.CredentialEntry
 }
 
 // add appends one entry. A target that would be empty cannot satisfy the
@@ -575,7 +584,7 @@ func (c *classifier) mountEntry(parsed *mount, pointer, member, override string)
 		if parsed.source != "" {
 			form = "volume_name"
 		}
-		if parsed.disguised {
+		if parsed.disguised || (c.foreign != nil && c.foreign(parsed.source)) {
 			class = sensitive
 		}
 		c.add("named_volume_mount", class, form, parsed.target, access, pointer, member)

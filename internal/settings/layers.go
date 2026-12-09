@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"os"
 	"regexp"
 	"sort"
 	"strings"
@@ -18,6 +19,9 @@ type Assignment struct {
 	Layer Layer
 	// Source is the unredacted source as effectiveConfig.source defines.
 	Source string
+	// Link is true for a logging.file whose final component is a symbolic
+	// link (the value is its resolved target); readers refuse to follow it.
+	Link bool
 	// Value is the converted value; a logging.file value is the confined,
 	// symlink-resolved absolute path.
 	Value any
@@ -57,14 +61,19 @@ func (c valueChecker) check(key Key, layer Layer, source string, value any, ok b
 	if !key.Allows(layer) {
 		return Assignment{}, reject(UnauthorizedSource, layer, source, key.Name, fmt.Sprintf("%s cannot be set by the %s layer", key.Name, layer))
 	}
+	link := false
 	if key.Name == LoggingFile {
+		original, _ := value.(string)
 		confined, err := c.paths.ConfineLogFile(c.paths.AnchorLogFile(value.(string)))
 		if err != nil {
 			return Assignment{}, reject(PathEscape, layer, source, key.Name, "logging.file is outside the log directory")
 		}
 		value = confined
+		if info, err := os.Lstat(c.paths.AnchorLogFile(original)); err == nil && info.Mode()&os.ModeSymlink != 0 {
+			link = true
+		}
 	}
-	return Assignment{Key: key.Name, Layer: layer, Source: source, Value: value}, nil
+	return Assignment{Key: key.Name, Layer: layer, Source: source, Value: value, Link: link}, nil
 }
 
 // loadSettingsFile reads a system or user settings file (CFG-010 to CFG-018).
@@ -287,6 +296,11 @@ func loadInvocation(check valueChecker, flags []Flag) layerResult {
 
 // registered reports whether name is a registered runtime identifier.
 func registered(name string) bool {
+	for _, entry := range seamEnvironment {
+		if name == entry {
+			return true
+		}
+	}
 	for _, entry := range registeredEnvironment {
 		if name == entry || strings.HasSuffix(entry, "_") && strings.HasPrefix(name, entry) {
 			return true

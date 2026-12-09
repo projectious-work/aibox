@@ -1,0 +1,15 @@
+date: 2026-12-08T23:01:56Z
+uname: Linux 7.2.12-orbstack-00394-gbecdd6130068 x86_64
+docker: Docker version 26.1.5+dfsg1, build a72d7cd
+docker server: 26.1.5+dfsg1
+compose (pinned, 5.8.1): 5.8.1
+buildx (pinned, 0.39.1): 0.39.1
+buildx (system, not used by the run): github.com/docker/buildx 0.13.1+ds1 0.13.1+ds1-3
+node (pinned): v20.19.5
+devcontainer: 0.89.0
+devcontainer archive sha256: 49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b
+go: 1.27.0 sha256 675c26c449cbb18fc24b74650de1eabbae6e16f64326fd85a283fb3b58280685
+aibox sha256: ed7395464cbff4570f7d151f074173c5cb55456b8dc0aaeb7c51d9f142fb0241
+aibox build flags: -trimpath -buildvcs=false -ldflags '-s -w -buildid=' CGO_ENABLED=0 (not the gate's flags: this digest is comparable to no gate digest)
+python: Python 3.13.5
+git commit: 046cbad808e392d3c016c9da18208e9d6b9094c5
