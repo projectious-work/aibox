@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "aibox.store-source/v1",
+  "guides": [
+    {
+      "id": "authority",
+      "title": "Grant operator authority",
+      "summary": "Write the operator policy file, start the operator context, and learn what is never an approval.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/authority.md",
+      "publicPath": "/docs/guides/authority/",
+      "related": [
+        "lifecycle",
+        "operations",
+        "start"
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "title": "Run the environment lifecycle",
+      "summary": "Build, start, stop and remove an environment through the guarded operator tools and recover after an interruption.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/lifecycle.md",
+      "publicPath": "/docs/guides/lifecycle/",
+      "related": [
+        "authority",
+        "operations"
+      ]
+    },
+    {
+      "id": "operations",
+      "title": "Choose an operation and read its result",
+      "summary": "Which operation each context offers, how CLI and MCP results agree, and how to read isError, exit codes and read_logs.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/operations.md",
+      "publicPath": "/docs/guides/operations/",
+      "related": [
+        "authority",
+        "lifecycle",
+        "start"
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Start with the aibox MCP server",
+      "summary": "Start the read-only knowledge server, read a guide and a template, and move on to the local context.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/start.md",
+      "publicPath": "/docs/guides/start/",
+      "related": [
+        "authority",
+        "lifecycle",
+        "operations"
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "curated",
+      "title": "Curated Dev Container template",
+      "summary": "A Dev Container template with the curated aibox tool set and a tmux configuration.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "templates/src/curated",
+      "relatedGuide": "start"
+    },
+    {
+      "id": "minimal",
+      "title": "Minimal Dev Container template",
+      "summary": "A minimal Dev Container template with a Dockerfile and an install script.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "templates/src/minimal",
+      "relatedGuide": "start"
+    }
+  ],
+  "schemas": [
+    {
+      "id": "guide-index",
+      "title": "Guide index",
+      "summary": "Schema of aibox://guides/v1/index.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "spec/operator-interface/v1/schemas/guide-index.schema.json"
+    },
+    {
+      "id": "knowledge-result",
+      "title": "Knowledge result",
+      "summary": "Schema of the get_guide and get_template results.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "spec/operator-interface/v1/schemas/knowledge-result.schema.json"
+    },
+    {
+      "id": "operator-policy",
+      "title": "Operator policy",
+      "summary": "Schema of the operator policy file that grants operator authority.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "spec/environment-lifecycle/v2/schemas/operator-policy.schema.json"
+    },
+    {
+      "id": "product-resource",
+      "title": "Product resource",
+      "summary": "Schema of aibox://product/v1.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "spec/operator-interface/v1/schemas/product-resource.schema.json"
+    },
+    {
+      "id": "read-logs-result",
+      "title": "Result envelope of read_logs",
+      "summary": "Schema of the operation result of read_logs.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "spec/operator-interface/v1/schemas/operation-result.schema.json"
+    },
+    {
+      "id": "template-index",
+      "title": "Template index",
+      "summary": "Schema of aibox://templates/v1/index.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "spec/operator-interface/v1/schemas/template-index.schema.json"
+    }
+  ]
+}

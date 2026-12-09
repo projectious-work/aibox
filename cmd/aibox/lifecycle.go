@@ -4,6 +4,8 @@ import (
 	"bufio"
 	"context"
 	"fmt"
+	projectpkg "github.com/projectious-work/aibox/internal/project"
+	"github.com/projectious-work/aibox/internal/usecase"
 	"io"
 	"os"
 	"os/signal"
@@ -52,6 +54,8 @@ func (h host) lifecycleConfig(resolved *settings.Resolved, logger *logging.Logge
 	// not_authorized (LC-080).
 	if policy, err := lifecycle.LoadPolicy(policyPath, lifecycle.EffectiveUserName()); err == nil {
 		cfg.Policy = policy
+	} else {
+		cfg.PolicyReason = lifecycle.PolicyReason(err)
 	}
 	if h.seams != nil {
 		h.seams(&cfg)
@@ -97,8 +101,13 @@ func unavailableResult(op contract.Operation, requestID, initiator string, failu
 // lifecycleRequest turns a parsed command line into the one request of the use cases.
 func (h host) lifecycleRequest(line commandLine, requestID, project string, confirm lifecycle.Confirmer) lifecycle.Request {
 	l := line.life
+	operation := lifecycleOperation[line.command]
+	if line.command == commandLogs {
+		operation = contract.ReadLogs
+	}
 	return lifecycle.Request{
-		Operation: lifecycleOperation[line.command], RequestID: requestID, Initiator: lifecycle.InitiatorCLI,
+		LogTail: line.logs.tail, LogSince: line.logs.since,
+		Operation: operation, RequestID: requestID, Initiator: lifecycle.InitiatorCLI,
 		ProjectRoot: project, SourceProject: line.project, SourceBase: h.workDir, ConfigPath: l.config, RuntimeContext: l.runtimeContext,
 		ExpectedInputDigest: l.digest, ResourceID: l.resourceID,
 		// The default is frozen (cli.flagRules.frozenLockfile).
@@ -128,6 +137,7 @@ func (h host) runLifecycle(line commandLine, requestID string, loaded *settings.
 	cfg, unavailable := h.lifecycleConfig(resolved, logger, line.life.policy)
 	defer closeStore(cfg)
 	cfg.Events = scope
+	cfg.Redactor = redactor
 	project := h.anchored(line.project)
 	if line.command == commandAttach {
 		code, diagnostic := h.attach(line, project, cfg)
@@ -140,14 +150,17 @@ func (h host) runLifecycle(line commandLine, requestID string, loaded *settings.
 		return code
 	}
 	op := lifecycleOperation[line.command]
+	if line.command == commandLogs {
+		op = contract.ReadLogs
+	}
 	limit := settings.MutatingLimitSeconds
-	if op == contract.InspectEnvironment || op == contract.InspectOperation {
+	if op == contract.InspectEnvironment || op == contract.InspectOperation || op == contract.ReadLogs {
 		limit = settings.ReadClassLimitSeconds
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	ctx, cancel := context.WithTimeout(ctx, time.Duration(resolved.TimeLimitSeconds(limit))*time.Second)
 	var result contract.Result
-	if unavailable != nil {
+	if unavailable != nil && op != contract.ReadLogs {
 		result = unavailableResult(op, requestID, lifecycle.InitiatorCLI, unavailable)
 	} else {
 		var confirm lifecycle.Confirmer
@@ -159,7 +172,7 @@ func (h host) runLifecycle(line commandLine, requestID string, loaded *settings.
 	cancel()
 	stop()
 	logger.Close(scope)
-	if logger.FileSinkFailed() {
+	if logger.FileSinkFailed() || resolved.Flag(settings.LoggingRequired) && !logger.FileSinkOpen() {
 		result.AddWarning(contract.WarningLogSinkDegraded)
 	}
 	if err := result.ValidateEnvelope(); err != nil {
@@ -240,4 +253,42 @@ func (h host) operatorDependencies(line commandLine, resolved *settings.Resolved
 		ReadLimit:     time.Duration(resolved.TimeLimitSeconds(settings.ReadClassLimitSeconds)) * time.Second,
 		MutatingLimit: time.Duration(resolved.TimeLimitSeconds(settings.MutatingLimitSeconds)) * time.Second,
 	}
+}
+
+// runLogsLocal runs aibox logs with the source aibox: the same use case as the
+// MCP tool read_logs of the local context.
+func (h host) runLogsLocal(line commandLine, requestID string, loaded *settings.Loaded, redactor *redact.Redactor) int {
+	project := h.anchored(line.project)
+	if root, err := projectpkg.CanonicalRoot(project); err == nil {
+		project = root
+	}
+	resolved, rejection := loaded.Resolve(settings.ReadProject(project))
+	if rejection != nil {
+		return h.reject(line, requestID, rejection, redactor)
+	}
+	logger, release := h.startLogger(resolved, redactor)
+	defer release()
+	scope := logger.Scope(requestID)
+	scope.Emit(resolvedEvent(resolved))
+	logger.ReportOpenFailure(scope)
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	logs := usecase.Logs{Health: logger, Redactor: redactor, Paths: loaded.Paths(), Now: h.now}
+	result := logs.ReadAibox(ctx, resolved, usecase.ReadLogsRequest{
+		RequestID: requestID, Initiator: "cli", ProjectRoot: project, Tail: line.logs.tail, Since: line.logs.since,
+		ExpectedInputDigest: line.life.digest}, scope)
+	stop()
+	logger.Close(scope)
+	if logger.FileSinkFailed() || resolved.Flag(settings.LoggingRequired) && !logger.FileSinkOpen() {
+		result.AddWarning(contract.WarningLogSinkDegraded)
+	}
+	if err := result.ValidateEnvelope(); err != nil {
+		fmt.Fprintf(h.stderr, "aibox: invalid operation result: %v\n", err)
+		return 5
+	}
+	format := resolved.Text(settings.OutputFormat)
+	color := output.ColorEnabled(format, resolved.Text(settings.OutputColor), environValue(h.environ, "NO_COLOR"), h.stdoutTerminal)
+	if err := output.Write(h.stdout, result, output.Options{Format: format, Color: color, Redactor: redactor}); err != nil {
+		return 5
+	}
+	return result.ExitCode()
 }

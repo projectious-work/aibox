@@ -151,14 +151,22 @@ def j_log_04(t: T) -> None:
     t.eq(ev[-1].get("event"), "process.finished", "process.finished last", result=res)
     pid = ev[0].get("requestId")
     process_events = [e for e in ev if e.get("requestId") == pid]
-    t.eq([(e.get("event"), e.get("sequence")) for e in process_events],
-         [("process.started", 0), ("settings.resolved", 1), ("process.finished", 2)],
-         "process ID events with sequence 0, 1, 2", result=res)
+    # R-V109-2: under `mcp serve` operator-interface@v1 adds session.initialized and process.shutdown to the process ID
+    names = [e.get("event") for e in process_events]
+    t.eq([e.get("sequence") for e in process_events], list(range(len(process_events))),
+         "process ID events carry consecutive sequence numbers from 0", result=res)
+    t.eq(names[:2] + names[-1:], ["process.started", "settings.resolved", "process.finished"],
+         "process ID events start with process.started and settings.resolved and end with process.finished", result=res)
+    t.check(set(names) <= set(CONTRACT.union_event_names),
+            "every process ID event is in the union of settings-and-logging@v1 and operator-interface@v1 logging.events",
+            result=res, actual=sorted(set(names) - set(CONTRACT.union_event_names)))
     calls: dict[str, list[dict]] = {}
     for e in ev:
         if e.get("requestId") != pid:
             calls.setdefault(e.get("requestId"), []).append(e)
     t.eq(len(calls), 2, "the two calls use two other request IDs", result=res)
+    t.check(pid not in calls and all(isinstance(r, str) and r != pid for r in calls),
+            "the process ID differs from every operation request ID (LOG-004)", result=res)
     for rid, events in calls.items():
         t.eq([e.get("sequence") for e in events], [0, 1, 2], f"request {rid}: sequence 0 to 2",
              result=res)

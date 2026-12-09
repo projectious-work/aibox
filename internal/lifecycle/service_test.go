@@ -287,7 +287,7 @@ func TestBuildSucceedsAndReports(t *testing.T) {
 		t.Fatalf("%s", mustJSON(res))
 	}
 	rec, err := f.store.Read(res.RequestID)
-	if err != nil || rec.State != "succeeded" || rec.GrantID != "" || len(rec.CompletedEffects) != 1 || rec.CompletedEffects[0].Resource != "image:"+imgNew {
+	if err != nil || rec.State != "succeeded" || rec.GrantID != "cli-"+res.RequestID || len(rec.CompletedEffects) != 1 || rec.CompletedEffects[0].Resource != "image:"+imgNew {
 		t.Fatalf("%v %+v", err, rec)
 	}
 	order := f.events.names()

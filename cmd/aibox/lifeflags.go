@@ -58,7 +58,7 @@ var extraFlags = []flagSpec{
 	{name: "--runtime-context", takesValue: true, commands: lifeAll},
 	{name: "--policy", takesValue: true, commands: append(slices.Clone(lifeAll), commandMCPServe)},
 	{name: "--requester", takesValue: true, commands: []string{commandMCPServe}},
-	{name: "--request-id", takesValue: true, commands: lifeRun},
+	{name: "--request-id", takesValue: true, commands: append(slices.Clone(lifeRun), commandInspect)},
 	{name: "--no-input", commands: lifeMut},
 	{name: "--resource-id", takesValue: true, commands: lifeRes},
 	{name: "--expected-input-digest", takesValue: true, commands: lifeCtl},
@@ -111,6 +111,8 @@ func (line *commandLine) applyExtra(name, value string) *settings.Rejection {
 		l.homeVolume = value
 	case "--harness":
 		l.harness = value
+	default:
+		line.applyLogs(name, value)
 	}
 	return nil
 }

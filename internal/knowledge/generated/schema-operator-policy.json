@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/environment-lifecycle/v2/schemas/operator-policy.schema.json",
+  "title": "aibox operator policy (environment-lifecycle@v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.operator-policy/v1"
+    },
+    "principal": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "allowedRoots": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^/",
+        "maxLength": 4096
+      },
+      "maxItems": 128
+    },
+    "executables": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "devcontainer": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 4096
+        },
+        "runtime": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 4096
+        },
+        "compose": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "devcontainer",
+        "runtime"
+      ]
+    },
+    "runtimeContexts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "kind": {
+            "enum": [
+              "docker",
+              "podman"
+            ]
+          },
+          "endpointFingerprint": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "endpointFingerprint"
+        ]
+      },
+      "maxItems": 32
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "build_environment",
+          "start_environment",
+          "stop_environment",
+          "remove_environment",
+          "rebuild_environment",
+          "inspect_environment",
+          "check_environment",
+          "read_logs",
+          "inspect_operation",
+          "migrate_preview",
+          "migrate_apply",
+          "migrate_rollback"
+        ]
+      },
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "grants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "requester": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "projectRoot": {
+            "type": "string",
+            "pattern": "^/",
+            "maxLength": 4096
+          },
+          "configPath": {
+            "type": "string",
+            "pattern": "^/",
+            "maxLength": 4096
+          },
+          "operation": {
+            "enum": [
+              "build_environment",
+              "start_environment",
+              "stop_environment",
+              "remove_environment",
+              "rebuild_environment",
+              "inspect_environment",
+              "check_environment",
+              "inspect_workspace",
+              "check_workspace",
+              "refresh_workspace",
+              "read_logs",
+              "inspect_operation",
+              "migrate_preview",
+              "migrate_apply",
+              "migrate_rollback"
+            ]
+          },
+          "inputDigest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "runtimeContext": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "resourceId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "allowHostHooks": {
+            "type": "boolean"
+          },
+          "allowPurgeHome": {
+            "type": "boolean"
+          },
+          "homeVolume": {
+            "type": "string",
+            "pattern": "^aibox-home-[0-9a-v]{52}$"
+          }
+        },
+        "required": [
+          "id",
+          "requester",
+          "projectRoot",
+          "configPath",
+          "operation",
+          "inputDigest",
+          "runtimeContext",
+          "expiresAt"
+        ],
+        "dependentRequired": {
+          "allowPurgeHome": [
+            "homeVolume"
+          ],
+          "homeVolume": [
+            "allowPurgeHome"
+          ]
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "allowPurgeHome": {
+                  "const": true
+                }
+              },
+              "required": [
+                "allowPurgeHome"
+              ]
+            },
+            "then": {
+              "required": [
+                "resourceId"
+              ],
+              "properties": {
+                "operation": {
+                  "const": "remove_environment"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "maxItems": 256
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "principal",
+    "allowedRoots",
+    "executables",
+    "runtimeContexts",
+    "operations",
+    "grants"
+  ],
+  "description": "Identical to operation-core@v1 schemas/operator-policy.schema.json except for this $id and the optional grant members allowPurgeHome and homeVolume (LC-317, LC-318). A grant with allowPurgeHome true names remove_environment, a resourceId and a homeVolume. The optional member executables.compose already exists in the frozen schema; LC-352 requires it for a Compose definition."
+}

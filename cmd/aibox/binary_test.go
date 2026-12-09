@@ -96,7 +96,7 @@ func TestMCPViewParityAndEvents(t *testing.T) {
 	}
 	processID := first["requestId"].(string)
 	if first["event"] != "process.started" || last["event"] != "process.finished" || last["requestId"] != processID ||
-		len(sequences) != 3 || jsonText(sequences[processID]) != "[0,1,2]" ||
+		len(sequences) != 3 || jsonText(sequences[processID]) != "[0,1,2,3,4]" ||
 		jsonText(sequences["call-1"]) != "[0,1,2]" || jsonText(sequences["call-2"]) != "[0,1,2]" {
 		t.Fatalf("%v\n%s", sequences, serverStderr.String())
 	}

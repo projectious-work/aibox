@@ -13,6 +13,7 @@ import (
 	"github.com/projectious-work/aibox/internal/operation"
 	"github.com/projectious-work/aibox/internal/process"
 	"github.com/projectious-work/aibox/internal/project"
+	"github.com/projectious-work/aibox/internal/redact"
 )
 
 // Initiators of a request (log member initiator, LC-202).
@@ -42,6 +43,14 @@ type Config struct {
 	Sink            FileSink
 	// Events receives the log events; nil drops them.
 	Events Emitter
+	// Progress, where set, is called with validated, authorized, executing or
+	// inspected for each record save that progress.mapping names.
+	Progress func(message string)
+	// PolicyReason is the LC-080 reason of a policy that could not be loaded;
+	// empty where it loaded.
+	PolicyReason string
+	// Redactor redacts the entries of read_logs; nil redacts shapes only.
+	Redactor *redact.Redactor
 	// Environ and Home feed ChildEnvironment (environment.child).
 	Environ []string
 	Home    string
@@ -125,6 +134,11 @@ type Request struct {
 	EffectiveConfig bool
 	// OperationID is the target of inspect_operation.
 	OperationID string
+
+	// LogTail and LogSince are the members of read_logs with the source
+	// runtime; ResourceID names the container.
+	LogTail  int
+	LogSince string
 
 	// Yes is the CLI --yes; NoInput is --no-input. Confirm is non-nil only
 	// where standard input and error are terminals (LC-082).
@@ -232,6 +246,8 @@ func (f *flow) run() *contract.Result {
 		return f.inspectOperation()
 	case contract.InspectEnvironment:
 		return f.inspectEnvironment()
+	case contract.ReadLogs:
+		return f.readLogs()
 	default:
 		return f.mutate()
 	}
@@ -253,6 +269,9 @@ func (f *flow) parse() *contract.Result {
 		f.op = contract.InvalidRequest
 		f.req.RequestID = "lc-invalid"
 		return f.fail(CodeInvalidInput, contract.Failed, "The request could not be parsed.")
+	}
+	if req.Operation == contract.ReadLogs {
+		return f.parseReadLogs()
 	}
 	if !isMutating(req.Operation) && req.Operation != contract.InspectEnvironment && req.Operation != contract.InspectOperation {
 		f.op = contract.InvalidRequest
@@ -329,10 +348,19 @@ func (f *flow) checkPolicy() *contract.Result {
 		}
 	}
 	f.sourceEvidence()
+	if f.op == contract.ReadLogs {
+		// the target of a refusal names the context where it can be selected
+		if rc, err := policy.SelectContext(f.req.RuntimeContext); err == nil {
+			f.rctx = rc
+		}
+	}
 	if err := policy.CheckOutsideProject(root); err != nil {
 		return deny("The operator policy is not usable for this project.")
 	}
 	if !policy.Allows(f.op) {
+		if f.op == contract.ReadLogs {
+			return deny("The operator policy does not allow read_logs for this request; nothing was read.")
+		}
 		return deny("The operator policy does not allow this operation.")
 	}
 	if !policy.RootAllowed(root) {
@@ -454,6 +482,9 @@ func (f *flow) prepare() *contract.Result {
 			}
 		}
 	} else if f.req.ExpectedInputDigest != "" && f.req.ExpectedInputDigest != f.digest {
+		if f.op == contract.ReadLogs {
+			return f.fail(CodeInputChanged, contract.Refused, "The declared input set changed since the digest of the request; nothing was read.")
+		}
 		return f.fail(CodeInputChanged, contract.Refused, "The declared input changed since the expected digest was computed.")
 	}
 	engine, err := f.rt.Probe(f.ctx, f.rctx)
@@ -504,9 +535,14 @@ func (f *flow) computeDigest() *contract.Result {
 
 // discover lists the environment (LC-041) and fills the context of the flow.
 func (f *flow) discover() *contract.Result {
-	records, err := ListEnvironment(f.s.cfg.Store, f.root, f.config)
-	if err != nil {
-		return f.fail(CodeRecordUnavailable, contract.Failed, "The operation records cannot be read.")
+	// read_logs keeps no record and takes no lock (readLogs.record, readLogs.lock):
+	// where the record store is unavailable it discovers without records.
+	var records []operation.OperationRecord
+	if f.s.cfg.Store != nil || f.req.Operation != contract.ReadLogs {
+		var err error
+		if records, err = ListEnvironment(f.s.cfg.Store, f.root, f.config); err != nil {
+			return f.fail(CodeRecordUnavailable, contract.Failed, "The operation records cannot be read.")
+		}
 	}
 	f.records = records
 	f.envSpec = EnvSpec{Root: f.root, ConfigPath: f.config, Compose: f.def.Compose, RecordedIDs: RecordedContainerIDs(records),
@@ -522,6 +558,9 @@ func (f *flow) discover() *contract.Result {
 // recordedElsewhere is the input of LC-338: the container is listed by a
 // record of another environment.
 func (f *flow) recordedElsewhere(id string) bool {
+	if f.s.cfg.Store == nil {
+		return false
+	}
 	all, err := f.s.cfg.Store.List()
 	if err != nil {
 		return false
@@ -542,6 +581,15 @@ func (f *flow) fail(code string, outcome contract.Outcome, message string, evide
 	res := f.base()
 	res.Outcome = outcome
 	res.Error = newError(code, outcome, message)
+	if f.req.Operation == contract.ReadLogs {
+		switch outcome {
+		case contract.TimedOut:
+			message = contract.ReadLogsTimeoutMessage
+		case contract.Cancelled:
+			message = contract.ReadLogsCancelledMessage
+		}
+		res.Error = contract.ReadError(code, message)
+	}
 	if len(evidence) > 0 {
 		res.Evidence = append(res.Evidence, evidence...)
 	}

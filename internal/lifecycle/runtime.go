@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/projectious-work/aibox/internal/process"
@@ -127,6 +128,8 @@ type CallResult struct {
 	Stdout    string
 	Stderr    string
 	Truncated bool
+	// StderrTruncated reports that standard error exceeded the retained tail.
+	StderrTruncated bool
 }
 
 func toolName(path string) string { return filepath.Base(path) }
@@ -155,7 +158,7 @@ func (rt *Runtime) call(ctx context.Context, executable string, args []string) (
 	out, err := rt.Runner.Run(ctx, process.Request{
 		Executable: executable, Arguments: args, Directory: rt.Tools.Root, Environment: rt.Tools.Env,
 	})
-	result := CallResult{Stdout: out.Stdout, Stderr: out.Stderr, Truncated: out.StdoutTruncated}
+	result := CallResult{Stdout: out.Stdout, Stderr: out.Stderr, Truncated: out.StdoutTruncated, StderrTruncated: out.StderrTruncated}
 	switch {
 	case err == nil:
 	case ctx.Err() != nil:
@@ -428,4 +431,15 @@ func decodeDevcontainer(stdout string) DevcontainerOutput {
 		}
 	}
 	return out
+}
+
+// Logs reads the log of one container: `<runtime> logs --tail <n> [--since S]
+// --timestamps <id>` (readLogs.sources.runtime.argv).
+func (rt *Runtime) Logs(ctx context.Context, id string, tail int, since string) (CallResult, error) {
+	args := []string{"logs", "--tail", strconv.Itoa(tail)}
+	if since != "" {
+		args = append(args, "--since", since)
+	}
+	args = append(args, "--timestamps", id)
+	return rt.runtime(ctx, args...)
 }
