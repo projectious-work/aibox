@@ -806,6 +806,154 @@
     }
   },
   {
+    "id": "unselected-harness-untouched",
+    "note": "the merge targets only the included harnesses: with claude and opencode included no .codex file is created or changed, and opencode (no native target) is reported unsupported",
+    "steps": [
+      {
+        "files": [
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "skipped",
+                "name": "pkfix-alpha",
+                "reason": "name_collision"
+              },
+              {
+                "action": "added",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "skipped",
+                "name": "pkfix-gamma",
+                "reason": "foreign_owner"
+              }
+            ],
+            "harness": "claude",
+            "kind": "mcp",
+            "path": ".mcp.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "claude",
+            "kind": "hooks",
+            "path": ".claude/settings.json",
+            "reason": null
+          },
+          {
+            "action": "unsupported",
+            "entries": [],
+            "harness": "opencode",
+            "kind": "mcp",
+            "path": "none",
+            "reason": "no_native_target"
+          },
+          {
+            "action": "unsupported",
+            "entries": [],
+            "harness": "opencode",
+            "kind": "hooks",
+            "path": "none",
+            "reason": "no_native_target"
+          }
+        ],
+        "harnesses": [
+          "claude",
+          "opencode"
+        ],
+        "op": "register",
+        "source": "managed-entries.json",
+        "treeAfter": {
+          ".claude/settings.json": "03d91d516376b8a01e1d709437706952ea8a0f379c24648cf710ca43c037718e",
+          ".codex/config.toml": "e0375b368404441a8d16134e58491ea5b5c60aff19daf5885135c7a0c94ad2be",
+          ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+          ".mcp.json": "90a73f733e49c6dd53afd77ad028a083292d6155b22ba10be88516faca59e3a8",
+          "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+          "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+        }
+      },
+      {
+        "files": [
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "removed",
+                "name": "pkfix-beta",
+                "reason": null
+              }
+            ],
+            "harness": "claude",
+            "kind": "mcp",
+            "path": ".mcp.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "removed",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "claude",
+            "kind": "hooks",
+            "path": ".claude/settings.json",
+            "reason": null
+          },
+          {
+            "action": "unsupported",
+            "entries": [],
+            "harness": "opencode",
+            "kind": "mcp",
+            "path": "none",
+            "reason": "no_native_target"
+          },
+          {
+            "action": "unsupported",
+            "entries": [],
+            "harness": "opencode",
+            "kind": "hooks",
+            "path": "none",
+            "reason": "no_native_target"
+          }
+        ],
+        "harnesses": [
+          "claude",
+          "opencode"
+        ],
+        "op": "detach",
+        "source": "empty-entries.json",
+        "treeAfter": {
+          ".claude/settings.json": "ad26d1ae212bd4097a21fe02ca6eb9f0dada519c0a1e270b58a87c51b78e89ca",
+          ".codex/config.toml": "e0375b368404441a8d16134e58491ea5b5c60aff19daf5885135c7a0c94ad2be",
+          ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+          ".mcp.json": "e17e8aa2e2293f1af069a42c6d1a7aaa115ec847bdd07291620e67c17d92f53c",
+          "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+          "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+        }
+      }
+    ],
+    "treeBefore": {
+      ".claude/settings.json": "ad26d1ae212bd4097a21fe02ca6eb9f0dada519c0a1e270b58a87c51b78e89ca",
+      ".codex/config.toml": "e0375b368404441a8d16134e58491ea5b5c60aff19daf5885135c7a0c94ad2be",
+      ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+      ".mcp.json": "e17e8aa2e2293f1af069a42c6d1a7aaa115ec847bdd07291620e67c17d92f53c",
+      "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+      "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+    }
+  },
+  {
     "id": "status-writes-nothing",
     "note": "a dry run reports what register would do and writes nothing",
     "steps": [

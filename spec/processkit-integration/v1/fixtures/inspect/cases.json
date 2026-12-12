@@ -9,9 +9,9 @@
       },
       "findings": [
         {
-          "code": "home_not_persistent",
-          "harness": null,
-          "severity": "warning"
+          "code": "installed_not_launched",
+          "harness": "codex",
+          "severity": "info"
         }
       ],
       "harnesses": [
@@ -44,29 +44,28 @@
           "id": "codex",
           "kind": "container",
           "launch": {
-            "enabled": null,
-            "ordered": true,
-            "position": 2,
-            "requested": true
+            "enabled": false,
+            "ordered": false,
+            "position": null,
+            "requested": false
           },
           "stateDirs": [
             ".codex"
           ],
-          "status": "launchable"
+          "status": "installed_not_launched"
         }
       ],
       "home": {
         "mount": {
-          "kind": "none",
+          "kind": "named_volume",
           "readOnly": false
         },
         "path": "/home/aibox",
-        "persistent": false,
+        "persistent": true,
         "user": "aibox"
       },
       "panes": [
-        "claude",
-        "codex"
+        "claude"
       ],
       "probed": false,
       "schemaVersion": "aibox.harness-state/v1"
@@ -83,9 +82,9 @@
       },
       "findings": [
         {
-          "code": "home_not_persistent",
-          "harness": null,
-          "severity": "warning"
+          "code": "installed_not_launched",
+          "harness": "codex",
+          "severity": "info"
         }
       ],
       "harnesses": [
@@ -118,29 +117,28 @@
           "id": "codex",
           "kind": "container",
           "launch": {
-            "enabled": null,
-            "ordered": true,
-            "position": 2,
-            "requested": true
+            "enabled": false,
+            "ordered": false,
+            "position": null,
+            "requested": false
           },
           "stateDirs": [
             ".codex"
           ],
-          "status": "launchable"
+          "status": "installed_not_launched"
         }
       ],
       "home": {
         "mount": {
-          "kind": "none",
+          "kind": "named_volume",
           "readOnly": false
         },
         "path": "/home/aibox",
-        "persistent": false,
+        "persistent": true,
         "user": "aibox"
       },
       "panes": [
-        "claude",
-        "codex"
+        "claude"
       ],
       "probed": false,
       "schemaVersion": "aibox.harness-state/v1"

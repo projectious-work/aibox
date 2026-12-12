@@ -79,7 +79,8 @@
                 "items": {
                   "enum": [
                     "claude",
-                    "codex"
+                    "codex",
+                    "opencode"
                   ]
                 }
               },
@@ -100,7 +101,8 @@
                     "harness": {
                       "enum": [
                         "claude",
-                        "codex"
+                        "codex",
+                        "opencode"
                       ]
                     },
                     "kind": {
@@ -117,7 +119,8 @@
                         "created",
                         "updated",
                         "unchanged",
-                        "refused"
+                        "refused",
+                        "unsupported"
                       ]
                     },
                     "reason": {
@@ -125,7 +128,8 @@
                         null,
                         "native_file_unparseable",
                         "native_shape_mismatch",
-                        "duplicate_marker"
+                        "duplicate_marker",
+                        "no_native_target"
                       ]
                     },
                     "entries": {

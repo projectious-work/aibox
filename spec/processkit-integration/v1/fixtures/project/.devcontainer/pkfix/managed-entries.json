@@ -7,6 +7,10 @@
       "command": "/usr/local/share/pkfix/bin/alpha",
       "args": [
         "--stdio"
+      ],
+      "harnesses": [
+        "claude",
+        "codex"
       ]
     },
     {
@@ -17,6 +21,10 @@
       ],
       "envPassthrough": [
         "PKFIX_TOKEN"
+      ],
+      "harnesses": [
+        "claude",
+        "codex"
       ]
     },
     {
@@ -24,6 +32,10 @@
       "command": "/usr/local/share/pkfix/bin/gamma",
       "args": [
         "--stdio"
+      ],
+      "harnesses": [
+        "claude",
+        "codex"
       ]
     }
   ],

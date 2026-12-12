@@ -2,16 +2,9 @@
   "id": "pkfix",
   "version": "1.0.0",
   "name": "pkfix (fixture content Feature)",
-  "description": "Test product used by the processkit-integration fixtures. Registers MCP entries and a hook under owner pkfix through aibox-harness merge.",
-  "options": {
-    "harnesses": {
-      "type": "string",
-      "default": "claude,codex",
-      "description": "Comma-separated container harness ids to register entries for; cursor is refused because it runs on the host."
-    }
-  },
+  "description": "Test product used by the fixtures of the content Feature specification. Registers MCP entries and a hook under owner pkfix through the aibox harness helper.",
   "installsAfter": [
     "ghcr.io/projectious-work/aibox-features/workspace/runtime"
   ],
-  "postCreateCommand": "/usr/local/share/pkfix/pkfix-merge.sh register"
+  "postCreateCommand": "/usr/local/share/pkfix/pkfix-merge.sh postcreate"
 }

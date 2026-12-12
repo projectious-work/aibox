@@ -118,7 +118,7 @@ there is no permissive opaque extension bag.
 | Theme family/mode/variant, prompt/layout, tmux/status/title UX | Versioned distribution defaults and optional `customizations.aibox.workspace`; no duplicate Feature preference options | Bounded local UX renderer; native-only operation also supported | Tool-native user files in persistent home |
 | Native tool advanced settings | Native tmux, PowerKit, Yazi, Vim, Starship, LazyGit and harness files | Owning tool | User-owned native file; never copied back into namespace |
 | Optional audio client | Audio Feature and approved native env/mount declarations | Package manager, runtime and client tools | Host audio service remains operator-owned |
-| Processkit source/version/packages | Versioned processkit Feature input/lock and supported processkit interface | processkit installer | Its own documented user config/context |
+| Processkit source/version/packages | The Feature reference in `devcontainer.json` (tag or digest) and the Dev Container lockfile `.devcontainer/devcontainer-lock.json` | Dev Container CLI; the publisher's Feature | Its own documented user config/context |
 | Host operation policy and credentials | Operator-local policy/secret store outside project root | Go policy adapter and native provider tool | Not repository-controlled |
 | User authentication/home/cache | Scoped persistent home or native provider store | Harness/provider | Not committed or embedded in image |
 

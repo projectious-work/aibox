@@ -83,7 +83,6 @@
                     "entries_marked_owner",
                     "personal_mcp_preserved",
                     "personal_hook_preserved",
-                    "aibox_owned_entry_preserved",
                     "second_run_unchanged",
                     "cursor_not_written",
                     "content_files_untouched",
@@ -92,7 +91,10 @@
                     "harness_only_has_no_content_parts",
                     "harness_only_harnesses_work",
                     "no_runtime_socket",
-                    "recorder_clean"
+                    "recorder_clean",
+                    "postcreate_project_is_workspace",
+                    "postcreate_exit_nonfatal",
+                    "project_builds"
                   ]
                 },
                 "passed": {

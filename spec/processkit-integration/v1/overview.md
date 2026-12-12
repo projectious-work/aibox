@@ -40,8 +40,8 @@ identifiers are listed in `requirements.md`.
 5. A small contract for a Feature: an owner name, one merge call from
    `postCreateCommand`, no writes to aibox-owned or personal entries (CF-1 to
    CF-10, PK-154 to PK-162).
-6. A fixture Feature, `pkfix`, that the offline journeys use without Docker, a
-   network or the Go binary (PK-170).
+6. A fixture Feature, `pkfix`, that the journeys use; the offline journeys need
+   no Docker and no network (PK-170).
 
 Not met in this version: `inspect` does not show the registered entries and
 their owner (gap G1 below).
@@ -52,14 +52,15 @@ their owner (gap G1 below).
 |---|---|
 | CF-1 owner | one owner name, `^[a-z][a-z0-9-]{0,31}$`; `aibox` and `migration` are reserved, `processkit` is for processkit |
 | CF-2 registration | `aibox-harness merge --source FILE ...` from `postCreateCommand`, never from `install.sh`; `installsAfter` `workspace/runtime` |
-| CF-3 document | valid against `managed-entries.schema.json`; environment variable names only; no permission member |
-| CF-4 absent helper | no-op, exit 0; a refused merge is passed on |
-| CF-5 harnesses | explicit container harness list; never `cursor` |
-| CF-6 no other writes | no native harness file except through the merge; no `aibox.lock`; no entry of another owner |
+| CF-3 document | valid against `managed-entries.schema.json`; environment variable names only; no permission member; every entry has `harnesses` |
+| CF-4 absent helper, refusal | no-op, exit 0; from `postCreateCommand` a refused merge is reported on stderr and exits 0, by hand the exit is passed on |
+| CF-5 harnesses | no `--harness`: the merge targets the included harnesses; every entry carries `harnesses` without `cursor` |
+| CF-6 no other writes | none of the files the merge owns except through the merge; no definition, `aibox.lock` or `devcontainer-lock.json`; no entry of another owner; other harness-directory files namespaced, never below `.cursor/` |
 | CF-7 idempotent | a second run changes nothing |
 | CF-8 detach | the same merge with an empty source of the owner |
 | CF-9 status | the same merge with `--dry-run` (interim for G1) |
-| CF-10 pin | version tag or digest in `devcontainer.json`; aibox does not resolve it |
+| CF-10 pin | version tag or digest in `devcontainer.json`, recorded in `devcontainer-lock.json`; a fork is another reference; aibox does not resolve it |
+| CF-11 authority | no `privileged`, `capAdd`, `securityOpt`, `init`, `entrypoint`, runtime-socket or host-path mount, secret in `containerEnv`; the Feature runs publisher code with the user's authority |
 
 ## Gaps
 
@@ -68,7 +69,7 @@ Where the frozen specifications lack a needed capability (`interfaces.json`
 
 | Gap | Capability | Exists? | Frozen change needed? | Resolution |
 |---|---|---|---|---|
-| G1 | `inspect` shows a Feature's registered entries and owner | No | Yes: `harness-state@v3` | `harness-state@v2` makes inspect static (it reads the definition only, never a project file). V3 would add a read-only `aibox-harness entries` command and an inspect projection. Interim: the Feature's status call (`merge --dry-run`). Owner question R2-1. |
+| G1 | `inspect` shows a Feature's registered entries and owner | No | Yes: `harness-state@v3` | `harness-state@v2` makes inspect static (it reads the definition only, never a project file). V3 would add a read-only `aibox-harness entries` command and an inspect projection. Interim: the Feature's status call (`merge --dry-run`). Owner decision D-OWN-3: not in V1-15. |
 | G2 | A Feature calls the merge from its lifecycle | Yes | No | The Dev Container specification allows `postCreateCommand` in a Feature; `tool-catalog@v1` TOOL-070 forbids lifecycle metadata for aibox-owned Features only. `install.sh` cannot call the merge: the project is not mounted at build time. |
 | G3 | A third-party owner name | Yes | No | The owner pattern of `harness-state@v2` is open; reserved names and uniqueness by convention (CF-1). A registry would need v3 and is not proposed. |
 | G4 | Removal when the user removes the Feature without detach | No | No | The Dev Container specification has no uninstall step; the entries stay valid and marked. The docs say: run detach first, or run the merge with an empty source later. |
@@ -94,6 +95,9 @@ reference or digest (`migrationHandoff`, PK-134).
 | D-PK-4 | Inspect cannot list entries without a new harness-state version. | G1; R2-1. |
 | D-PK-5 | The fixture product is `pkfix`; no example project is published. | PK-170; closes Q11 as moot. |
 | D-PK-6 | The processkit reference in the docs is a placeholder until its publisher releases a Feature. | PK-131; `unverifiedPremises`. |
+| D-PK-7 | Registration at container creation departs from the rationale of `harness-state@v2` D22 (the merge is explicit; no hidden writes into user-owned files). It is legitimate because adding the Feature is the user's act and the entries are marked; the docs say that they appear in `git status`. | CF-2, PK-176. |
+| D-PK-8 | The knowledge topic `processkit` reserved by `operator-interface@v1` becomes the guide of the recipe; `processkit_mcp_python_warn` stays as frozen. | PK-150, PK-131; D-OWN-4. |
+| D-PK-9 | A refused merge never fails the container creation. | CF-4, PK-174. |
 
 ## Owner decisions
 
@@ -119,17 +123,34 @@ round 1 and the redesign of 2026-12-12. They are recorded in `SPEC.toml`
 
 | # | Question | Options | Recommendation and why |
 |---|---|---|---|
-| R2-1 | Should `inspect` show a Feature's registered entries and owner, which needs `harness-state@v3`? | **A.** No: accept the interim (the Feature's status call) and plan v3 later. **B.** Yes: write `harness-state@v3` now (a read-only `aibox-harness entries` and an inspect projection). | **A**. Nothing else in V1-15 depends on it, a frozen specification stays untouched, and the interim already answers the user's question; B can follow with the first real content Feature. |
+| R2-1 | Decided A (2026-12-12, D-OWN-3). Question: should `inspect` show a Feature's registered entries and owner, which needs `harness-state@v3`? | **A.** No: accept the interim (the Feature's status call) and plan v3 later. **B.** Yes: write `harness-state@v3` now (a read-only `aibox-harness entries` and an inspect projection). | **A**. Nothing else in V1-15 depends on it, a frozen specification stays untouched, and the interim already answers the user's question; B can follow with the first real content Feature. |
 
-## Proposed roadmap wording
+## Roadmap wording
 
-`roadmap.yaml` is not edited by this specification. For V1-15 the proposal is:
+Applied to `roadmap.yaml` in this branch (D-OWN-5), so that the freeze pull request carries it. The V1-15 entry reads:
 
 - **title:** "Support third-party content Features"
 - **summary:** "Give any third-party content Feature, with processkit as the worked example, a small contract and guaranteed behaviour: it registers MCP entries and hooks through aibox-harness merge under its own owner, personal entries are never replaced or removed, aibox writes no content-product file, and a workspace without such a Feature stays a complete harness-only workspace."
 - **docs:** "Publish how to add processkit or another content product as a Dev Container Feature, the contract a Feature follows, and the v0 differences; build the v1 site."
 - **demo `run`:** `aibox inspect --context local --project spec/processkit-integration/v1/fixtures/project --format json`, with the expectation that its `data.harnessState` equals that of the harness-only project.
-- **dependencies:** V1-10 only (V1-05 is no longer needed because aibox publishes no processkit Feature).
+- **dependencies:** V1-10 only (V1-05 is no longer needed because aibox publishes no processkit Feature); **specs:** `processkit-integration@v1`; **demo `expect`:** a workspace with a third-party content Feature and a harness-only workspace give the same harness state and both remain runnable and independently documented.
+
+## Product-description deltas
+
+After D-OWN-1 some sentences of the product description and the ledger describe
+the old design. They are amended in this branch, minimally and factually, and go
+into the freeze pull request, which the owner approves (`interfaces.json`
+`productDeltas`; J-PK-05 checks them). `AC-PK` and `delegate-processkit` stay as
+identifiers.
+
+| File | Place | New reading |
+|---|---|---|
+| `docs/product/v1/05-acceptance.md` | AC-PK | processkit is a third-party Feature; the Dev Container CLI resolves the reference (tag or digest; a fork is another reference); aibox guarantees what passes through `aibox-harness merge`; migration and doctor workflows belong to the publisher; there is no blocking integration result. |
+| `docs/product/v1/11-workspace-experience.md` | paragraph "Processkit is optional" | a publisher's Feature referenced by tag or digest; aibox installs and verifies nothing; tests use a fixture content Feature and a no-Feature fixture. |
+| `docs/product/v1/08-native-artifacts.md` | row "Processkit source/version/packages" | the Feature reference in `devcontainer.json` and `.devcontainer/devcontainer-lock.json`, owned by the Dev Container CLI and the publisher's Feature. |
+| `docs/product/v1/19-configuration-realization.md` | rows `processkit.*`, `skills.*`, `agents.*` | not read by aibox v1; the conversion is a recommendation and installs nothing. |
+| `ledger/v0-parity/configuration.json`, `.md` (from `scripts/spec/inventory.mjs`) | target text of `delegate-processkit` | optional third-party processkit Feature, publisher-owned; no aibox code. |
+| `roadmap.yaml` | V1-15 | the wording above. |
 
 ## Boundaries with other phases
 
@@ -149,6 +170,6 @@ records it).
 ## Sources
 
 `docs/product/v1/01`, `08`, `11`, `12`, `13`, `19`, `05-acceptance.md`;
-`spec/harness-state/v2` (merge, owner, markers, inspection, cursorHostNote);
+`spec/harness-state/v2` (merge, owner, markers, inspection, cursorHostNote, D22); `spec/operator-interface/v1` (store.reserved);
 `spec/tool-catalog/v1` (TOOL-070); `ledger/v0-parity/configuration.json`; the
 owner's decision of 2026-12-12.

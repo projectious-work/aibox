@@ -67,6 +67,9 @@ def merge_run(files, source, harnesses, kind="all", dry_run=False):
         for k, table, fn in (("mcp", MCP_FILE, H.merge_mcp), ("hooks", HOOK_FILE, H.merge_hooks)):
             if kind not in ("all", k):
                 continue
+            if harness not in table:
+                rows.append({"harness": harness, "kind": k, "path": "none", "action": "unsupported", "reason": "no_native_target", "entries": []})
+                continue
             path = table[harness]
             before = files.get(path)
             try:
@@ -119,7 +122,7 @@ def merge_cases():
     full, empty = source_doc(), source_doc("empty-entries.json")
     out = []
 
-    def scenario(cid, note, steps):
+    def scenario(cid, note, steps, harnesses=HARNESSES):
         files = project_files()
         start = tree_digest(files)
         res_steps = []
@@ -127,9 +130,9 @@ def merge_cases():
             if st == "edit-beta":
                 files = edit_beta(files); res_steps.append({"op": "edit", "path": ".mcp.json", "note": "the user edits pkfix-beta"}); continue
             source = full if st in ("register", "register-again", "status") else empty
-            files, rows = merge_run(files, source, HARNESSES, "all", dry_run=(st == "status"))
+            files, rows = merge_run(files, source, harnesses, "all", dry_run=(st == "status"))
             res_steps.append({"op": st if st != "register-again" else "register", "source": "managed-entries.json" if source is full else "empty-entries.json",
-                              "harnesses": HARNESSES, "files": rows, "treeAfter": tree_digest(files)})
+                              "harnesses": harnesses, "files": rows, "treeAfter": tree_digest(files)})
         out.append({"id": cid, "note": note, "treeBefore": start, "steps": res_steps})
 
     scenario("register-and-rerun", "pkfix-beta and the hook are added; the personal pkfix-alpha (same name, no marker) is skipped name_collision; the aibox-owned pkfix-gamma is skipped foreign_owner; the second run changes nothing",
@@ -140,6 +143,8 @@ def merge_cases():
              ["register", "detach"])
     scenario("detach-keeps-edited", "detach keeps an edited entry (user_edited) and removes the others",
              ["register", "edit-beta", "detach"])
+    scenario("unselected-harness-untouched", "the merge targets only the included harnesses: with claude and opencode included no .codex file is created or changed, and opencode (no native target) is reported unsupported",
+             ["register", "detach"], ["claude", "opencode"])
     scenario("status-writes-nothing", "a dry run reports what register would do and writes nothing", ["status"])
     return out
 
@@ -148,7 +153,7 @@ def merge_cases():
 STUB = "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$STUB_OUT\"\nexit \"${STUB_EXIT:-0}\"\n"
 
 
-def run_script(mode, harnesses="claude,codex", helper=True, stub_exit=0):
+def run_script(mode, args=(), helper=True, stub_exit=0, runs=1):
     tmp = Path(tempfile.mkdtemp())
     try:
         home, proj, bindir = tmp / "home", tmp / "project", tmp / "bin"
@@ -156,33 +161,40 @@ def run_script(mode, harnesses="claude,codex", helper=True, stub_exit=0):
             d.mkdir()
         for n in ("managed-entries.json", "empty-entries.json", "pkfix-merge.sh"):
             shutil.copy(PK / n, home / n)
-        (home / "harnesses").write_text(harnesses + "\n")
         if helper:
             (bindir / "aibox-harness").write_text(STUB)
             (bindir / "aibox-harness").chmod(0o755)
         env = {"PATH": f"{bindir}:/usr/bin:/bin", "PKFIX_HOME": str(home), "STUB_OUT": str(tmp / "argv"), "STUB_EXIT": str(stub_exit)}
-        # the project path in argv is replaced by a token so that goldens do not hold a temporary path
-        p = subprocess.run(["/bin/sh", str(home / "pkfix-merge.sh"), mode], cwd=proj, env=env, capture_output=True, text=True, timeout=30)
-        argv = None
-        if (tmp / "argv").exists():
-            argv = [a.replace(str(proj), "<project>").replace(str(home), "<pkfix-home>") for a in (tmp / "argv").read_text().splitlines()]
-        return {"exit": p.returncode, "argv": argv, "stderr": p.stderr.replace(str(home), "<pkfix-home>").strip()}
+        results = []
+        for _ in range(runs):
+            if (tmp / "argv").exists():
+                (tmp / "argv").unlink()
+            p = subprocess.run(["/bin/sh", str(home / "pkfix-merge.sh"), mode, *args], cwd=proj, env=env, capture_output=True, text=True, timeout=30)
+            argv = None
+            if (tmp / "argv").exists():
+                argv = [a.replace(str(proj), "<project>").replace(str(home), "<pkfix-home>") for a in (tmp / "argv").read_text().splitlines()]
+            results.append({"exit": p.returncode, "argv": argv, "stderr": p.stderr.replace(str(home), "<pkfix-home>").strip()})
+        out = dict(results[0])
+        if runs > 1:
+            out["sameResultEveryRun"] = all(r == results[0] for r in results)
+        return out
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
 def call_cases():
-    rows = [("register", {}), ("status", {}), ("detach", {}),
-            ("register-three-harnesses", {"mode": "register", "harnesses": "claude,codex,gemini"}),
-            ("helper-absent", {"mode": "register", "helper": False}),
-            ("no-harness-selected", {"mode": "register", "harnesses": ""}),
-            ("cursor-refused", {"mode": "register", "harnesses": "claude,cursor"}),
-            ("merge-refused-exit-3", {"mode": "register", "stub_exit": 3}),
+    rows = [("register", {"mode": "register"}), ("postcreate", {"mode": "postcreate"}), ("status", {"mode": "status"}), ("detach", {"mode": "detach"}),
+            ("register-twice", {"mode": "register", "runs": 2}),
+            ("project-flag", {"mode": "register", "args": ["--project", "/work/space"]}),
+            ("helper-absent", {"mode": "postcreate", "helper": False}),
+            ("merge-refused-register", {"mode": "register", "stub_exit": 3}),
+            ("merge-refused-on-create", {"mode": "postcreate", "stub_exit": 3}),
+            ("merge-refused-detach", {"mode": "detach", "stub_exit": 3}),
             ("bad-mode", {"mode": "reset"})]
     out = []
     for cid, kw in rows:
         kw = dict(kw)
-        mode = kw.pop("mode", cid)
+        mode = kw.pop("mode")
         out.append({"id": cid, "mode": mode, **{k: v for k, v in kw.items()}, **run_script(mode, **kw)})
     return out
 
@@ -236,6 +248,8 @@ def check_goldens():
             for p in ("AGENTS.md", "context/NOTES.md", ".cursor/mcp.json"):
                 if st["treeAfter"][p] != c["treeBefore"][p]:
                     problems.append(f"merge/{c['id']}: {p} changed")
+            if "codex" not in st["harnesses"] and (".codex/hooks.json" in st["treeAfter"] or st["treeAfter"][".codex/config.toml"] != c["treeBefore"][".codex/config.toml"]):
+                problems.append(f"merge/{c['id']}: a codex file was written for an unselected harness")
             if any(r["path"].startswith(".cursor") for r in st["files"]):
                 problems.append(f"merge/{c['id']}: a cursor file was targeted")
     ins = {c["id"]: c for c in read("inspect/cases.json")}
@@ -259,60 +273,93 @@ def check_documents():
             problems.append(f"pkfix/{name}: owner is not pkfix")
 
 
+def contract_problems(doc):
+    """Contract rules CF-1 and CF-3 on a managed-entries document (beyond the frozen schema)."""
+    out = []
+    if doc.get("owner") in ("aibox", "migration", "processkit"):
+        out.append("owner is reserved")
+    for kind in ("mcpServers", "hooks"):
+        for e in doc.get(kind, []):
+            h = e.get("harnesses")
+            if not h:
+                out.append(f"{kind} {e.get('name')}: no harnesses member")
+            elif "cursor" in h:
+                out.append(f"{kind} {e.get('name')}: names cursor")
+    return out
+
+
 def check_feature():
     meta = json.loads((PK / "devcontainer-feature.json").read_text())
     if meta.get("id") != "pkfix" or not re.match(r"^[0-9]+\.[0-9]+\.[0-9]+$", meta.get("version", "")):
         problems.append("pkfix feature: id or version")
     if "ghcr.io/projectious-work/aibox-features/workspace/runtime" not in meta.get("installsAfter", []):
         problems.append("pkfix feature: installsAfter lacks workspace/runtime (CF-2)")
-    if meta.get("postCreateCommand") != "/usr/local/share/pkfix/pkfix-merge.sh register":
-        problems.append("pkfix feature: postCreateCommand is not the register call (CF-2)")
+    if meta.get("postCreateCommand") != "/usr/local/share/pkfix/pkfix-merge.sh postcreate":
+        problems.append("pkfix feature: postCreateCommand is not the postcreate call (CF-2)")
+    if "options" in meta:
+        problems.append("pkfix feature: declares options (the fixture has none)")
     for forbidden in ("mounts", "privileged", "capAdd", "securityOpt", "init", "entrypoint", "containerEnv", "onCreateCommand", "postStartCommand"):
         if forbidden in meta:
-            problems.append(f"pkfix feature: declares {forbidden}")
+            problems.append(f"pkfix feature: declares {forbidden} (CF-11)")
     install = (PK / "install.sh").read_text()
     if "aibox-harness" in install:
         problems.append("pkfix install.sh calls aibox-harness (CF-2: the project is not mounted at build time)")
     merge_sh = (PK / "pkfix-merge.sh").read_text()
-    if len(re.findall(r"exec aibox-harness ", merge_sh)) != 1 or "aibox-harness merge" in merge_sh.replace("set -- merge", ""):
-        problems.append("pkfix-merge.sh: must call aibox-harness once, through merge (CF-2)")
+    code = "\n".join(l for l in merge_sh.splitlines() if not l.strip().startswith("#"))
+    if len(re.findall(r"^\s*aibox-harness merge", code, re.M)) != 1:
+        problems.append("pkfix-merge.sh: must call aibox-harness merge exactly once (CF-2)")
+    if "--harness" in code:
+        problems.append("pkfix-merge.sh: passes --harness (CF-5: the merge targets the included harnesses)")
     for needle in ("--source", "--project", "--kind all", "command -v aibox-harness"):
-        if needle not in merge_sh:
+        if needle not in code:
             problems.append(f"pkfix-merge.sh: missing {needle}")
-    for p in (".mcp.json", ".claude", ".codex", ".gemini", "AGENTS.md", "context/", "aibox.lock", "devcontainer.json"):
-        if p in merge_sh or p in install:
-            problems.append(f"pkfix scripts name {p} (CF-6: no direct write to native or aibox-owned files)")
+    for p in (".mcp.json", ".claude/", ".codex/", ".gemini/", ".cursor/", ".continue/", ".pi/", "AGENTS.md", "context/", "aibox.lock", "devcontainer-lock.json", "devcontainer.json"):
+        if p in code or p in install:
+            problems.append(f"pkfix scripts name {p} (CF-6)")
     for n in ("install.sh", "pkfix-merge.sh"):
         if not os.access(PK / n, os.X_OK):
             problems.append(f"pkfix/{n}: not executable")
+    for name in ("managed-entries.json", "empty-entries.json"):
+        for pr in contract_problems(source_doc(name)):
+            problems.append(f"pkfix/{name}: {pr}")
+    samples = {"entry-without-harnesses": {"owner": "pkfix", "mcpServers": [{"name": "x", "command": "/bin/x"}]},
+               "hook-names-cursor": {"owner": "pkfix", "hooks": [{"name": "h", "event": "PreToolUse", "command": "/bin/h", "harnesses": ["claude", "cursor"]}]},
+               "reserved-owner": {"owner": "aibox", "mcpServers": [{"name": "x", "command": "/bin/x", "harnesses": ["claude"]}]}}
+    for k, doc in samples.items():
+        if not contract_problems(doc):
+            problems.append(f"contract sample {k} is accepted")
     for d in ("project", "project-harness-only"):
         text = (FIX / d / ".devcontainer/devcontainer.json").read_text()
         if re.search(r"processkit", text, re.I):
             problems.append(f"{d}: the definition names processkit; the fixtures use the test product pkfix")
+        for f in ("Dockerfile", "install-tools.sh"):
+            if (FIX / d / ".devcontainer" / f).read_bytes() != (REPO / "examples/harnesses/.devcontainer" / f).read_bytes():
+                problems.append(f"{d}/{f}: differs from examples/harnesses (R1: the shape of native-starters@v1)")
+        defn = load_jsonc(FIX / d / ".devcontainer/devcontainer.json")
+        if defn.get("build", {}).get("dockerfile") != "Dockerfile" or "image" in defn:
+            problems.append(f"{d}: must build the pinned Dockerfile")
     harness_only = load_jsonc(FIX / "project-harness-only/.devcontainer/devcontainer.json")
     if any(not k.startswith("ghcr.io/projectious-work/aibox-features/") for k in harness_only["features"]):
         problems.append("project-harness-only: holds a Feature that aibox does not own")
 
 
 def check_independence():
+    """PK-150: no processkit installation, configuration or integration code. Allowed occurrences: the knowledge topic
+    (internal/knowledge/), the frozen warning identifier processkit_mcp_python_warn."""
     pat = re.compile(r"processkit", re.I)
-    allowed = {"internal/knowledge/manifest.go"}
     for d in ("cmd", "internal", "features"):
         for p in sorted((REPO / d).rglob("*")):
             if not p.is_file() or p.suffix in (".png", ".tar", ".gz"):
                 continue
             rel = str(p.relative_to(REPO))
-            if rel in allowed:
+            if rel.startswith("internal/knowledge/"):
                 continue
-            try:
-                if pat.search(p.read_text(errors="ignore")) or pat.search(rel):
-                    problems.append(f"independence: {rel} names processkit (PK-150)")
-            except OSError:
-                pass
-    cat = (REPO / "spec/tool-catalog/v1/interfaces.json").read_text()
-    if pat.search(cat):
+            text = p.read_text(errors="ignore").replace("processkit_mcp_python_warn", "")
+            if pat.search(text) or pat.search(rel):
+                problems.append(f"independence: {rel} names processkit (PK-150)")
+    if pat.search((REPO / "spec/tool-catalog/v1/interfaces.json").read_text()):
         problems.append("independence: tool-catalog@v1 names processkit")
-    for d in (SPEC.parent.parent.parent / "examples").iterdir():
+    for d in (REPO / "examples").iterdir():
         for p in d.rglob("*"):
             if p.is_file() and pat.search(p.name):
                 problems.append(f"independence: example {p} names processkit")
@@ -393,6 +440,22 @@ def check_ledger():
         for j in t:
             if j not in jrows or jrows[j].group(2) != "Host":
                 problems.append(f"targets.hostRuns: {j} is not a host journey")
+    road = json.loads(__import__("re").sub(r"^#.*$", "", (REPO / "roadmap.yaml").read_text(), flags=re.M)) if False else None
+    rt = (REPO / "roadmap.yaml").read_text()
+    w = iface["roadmapWording"]
+    for key in ("title", "summary", "docs"):
+        if json.dumps(w[key])[1:-1] not in rt:
+            problems.append(f"roadmap.yaml: V1-15 {key} differs from roadmapWording (PK-169)")
+    if '"specs":["processkit-integration@v1"]' not in rt:
+        problems.append("roadmap.yaml: V1-15 does not name processkit-integration@v1 in specs (PK-169)")
+    for f in ("scripts/spec/spec_paths.py", "scripts/spec/paths.mjs"):
+        if "spec/processkit-integration/v1" not in (REPO / f).read_text():
+            problems.append(f"{f}: does not register the specification (PK-169)")
+    for d in iface["productDeltas"]["edits"][:5]:
+        f = d["file"].split(" ")[0]
+        txt = (REPO / f).read_text()
+        if d["was"][:40] in txt:
+            problems.append(f"productDeltas: {f} still holds the old text")
     if (SPEC / "SPEC.toml").read_text().find('status = "draft"') < 0:
         problems.append("SPEC.toml: not draft")
 

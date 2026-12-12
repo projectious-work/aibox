@@ -6,4 +6,6 @@ issues = []
 decisions = [
   "2026-12-12 owner: aibox has no processkit-specific code, helper, Feature, pin, lock or installer interface; processkit is a third-party Dev Container Feature built and released by its publisher; V1-15 specifies the generic guarantees and the small contract for any third-party content Feature, with processkit as the worked example (D-OWN-1).",
   "2026-12-12 owner: every remaining recommendation of the first-round owner questions is accepted; the questions about the installer, pin, lock, archive, forks, upgrades, conflicts, the helper and the example are closed as moot (D-OWN-2).",
+  "2026-12-12 owner (R2-1, option A): inspect does not list a Feature's registered entries in V1-15; the interim is the Feature's status call; harness-state@v3 is planned later (D-OWN-3).",
+  "2026-12-12 owner (delegated): the knowledge topic processkit is the guide of the recipe, the frozen warning processkit_mcp_python_warn stays, PK-150 is narrowed to code paths (D-OWN-4); the product docs are amended and roadmap.yaml carries the new V1-15 wording in this branch (D-OWN-5).",
 ]
