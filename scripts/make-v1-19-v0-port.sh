@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Regenerate dev-notes/V1-19-lts-v0-port.patch: the docs-matrix checker, manifest handling, deploy script, layouts,
+# release-menu.js and the v0 profile ported onto lts/v0 (DM-074). Nothing in lts/v0 changes; the integration owner applies
+# the patch on a branch of lts/v0:   git apply dev-notes/V1-19-lts-v0-port.patch
+#   scripts/make-v1-19-v0-port.sh [--check]      --check fails when the committed patch is stale
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BASE="${V0_BASE:-origin/lts/v0}"
+PATCH="${ROOT}/dev-notes/V1-19-lts-v0-port.patch"
+WORK="$(mktemp -d)"
+trap 'rm -rf "${WORK}"' EXIT
+base_commit="$(git -C "${ROOT}" rev-parse "${BASE}^{commit}")"
+git -C "${ROOT}" archive "${base_commit}" | tar -x -C "${WORK}"
+cd "${WORK}"
+git init -q && git add -A && git -c user.name=port -c user.email=port@localhost commit -qm base
+python3 - "${ROOT}" <<'PY'
+import re, shutil, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+def copy(rel, dest=None):
+    src, dst = root / rel, Path(dest or rel)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dst)
+shutil.copytree(root / "scripts/docs_matrix", "scripts/docs_matrix", ignore=shutil.ignore_patterns("__pycache__", "test_deploy.py", "*.pyc"))
+for rel in ("scripts/docs-matrix", "scripts/deploy-docs.sh", "docs-site/static/js/release-menu.js", "docs-site/layouts/sitemap.xml",
+            "docs-site/layouts/_default/rss.xml", "docs-site/content/search.md"):
+    copy(rel)
+for name in ("docs-matrix-meta", "announcement", "edit-link", "version-banner", "version-menu"):
+    copy(f"docs-site/layouts/partials/{name}.html")
+copy("spec/docs-matrix/v1/fixtures/profiles/aibox-v0.json", "docs-site/docs-matrix.json")
+
+p = Path("docs-site/layouts/partials/head.html"); s = p.read_text()
+p.write_text(s.replace('{{ partial "seo.html" . }}', '{{ partial "seo.html" . }}\n{{ partial "docs-matrix-meta.html" . }}', 1))
+Path("docs-site/layouts/partials/hooks/scripts-end.html").write_text(
+    '{{ if eq .Section "themes" }}{{ partial "script.html" (dict "src" "theme-chooser.js" "defer" true) }}{{ end }}\n'
+    '{{- /* The enhancement script of the Releases dropdown loads whenever the build has release data (DM-033). */ -}}\n'
+    '{{- if or hugo.Data.releases site.Params.versions -}}\n  <script src="{{ "js/release-menu.js" | relURL }}" defer></script>\n{{- end -}}\n')
+
+p = Path("docs-site/hugo.yaml"); s = p.read_text()
+s = s.replace("enableGitInfo: true", "# No alias redirect pages and no git dates: every page of a tree belongs to the documentation and the same tree builds to the same bytes (docs-matrix@v1).\ndisableAliases: true\nenableGitInfo: false")
+s = s.replace("section: [HTML, RSS, Print, Markdown]", "section: [HTML, RSS, Markdown]")
+s = s.replace("  Print:\n    mediaType: text/html\n    baseName: print\n    isHTML: true\n    notAlternative: true\n    permalinkable: true\n", "")
+s = s.replace("pagination:\n  pagerSize: 8", "pagination:\n  pagerSize: 8\n  disableAliases: true")
+s = s.replace("      target: assets/tabler-icons/outline", "      target: assets/tabler-icons/outline\n    - source: static\n      target: static")
+s = s.replace('  github: "https://github.com/projectious-work/aibox"', '  github: "https://github.com/projectious-work/aibox/"')
+p.write_text(s)
+
+b = (root / "scripts/build-docs.sh").read_text()
+b = b.replace('DOCS_BASE_URL="${DOCS_BASE_URL:-https://projectious-work.github.io/aibox/v1.x/}"', 'DOCS_BASE_URL="${DOCS_BASE_URL:-https://projectious-work.github.io/aibox/}"')
+b = b.replace(' || ! -f "${DOCS_ROOT}/node_modules/mermaid/dist/mermaid.min.js" ]]; then', ' ]]; then')
+b = b.replace("(default: the v1 preview root)", "(default: the v0 current root)")
+b = b.replace('\nHUGO_DATADIR="${DATA_DIR}" hugo', '\nnode "${PROJECT_ROOT}/scripts/generate-theme-catalog.mjs"\n# The generated theme catalog is authored Hugo data: keep it next to the manifest and profile of this build.\ncp -a "${DOCS_ROOT}/data/." "${DATA_DIR}/" 2>/dev/null || true\ncp -- "${PROFILE}" "${DATA_DIR}/docsmatrix.json"\n[[ -z "${DOCS_RELEASES_MANIFEST:-}" ]] || cp -- "${DOCS_RELEASES_MANIFEST}" "${DATA_DIR}/releases.json"\n\nHUGO_DATADIR="${DATA_DIR}" hugo')
+Path("scripts/build-docs.sh").write_text(b)
+
+cur = (root / "scripts/maintain.sh").read_text()
+fn = re.search(r"# docs-deploy publishes one documentation line.*?\n}\n", cur, re.S).group(0)
+p = Path("scripts/maintain.sh"); lines = p.read_text().split("\n")
+start = next(i for i, l in enumerate(lines) if l.startswith("# Retained temporarily"))
+end = next(i for i in range(start, len(lines)) if lines[i] == "}")
+del lines[start:end + 2 if lines[end + 1] == "" else end + 1]
+s = "\n".join(lines)
+s = s.replace('cmd_docs_deploy() {\n  "${PROJECT_ROOT}/scripts/deploy-docs.sh" "$@"\n}\n', fn)
+s = s.replace("  docs-deploy --line <v0.x|v1.x> [--version vX.Y.Z] [--dry-run]", "  docs-deploy --line LINE (--version V --candidate RECORD | --withdraw V | --unlist V | --candidate RECORD)\n                           [--yes] [--dry-run]; --version without --candidate exits 2")
+s = s.replace("#   docs-deploy       Build Hugo/projectious.work and push HTML to gh-pages", "#   docs-deploy       Publish a docs line to gh-pages from a candidate record (docs-matrix)")
+s = s.replace('    cmd_docs_deploy --line "${docs_line}" --version "v${version}"', '    local docs_candidate="${DOCS_CANDIDATE:-${DIST_DIR}/candidate-${tag}.json}"\n    [[ -f "${docs_candidate}" ]] || die "Missing candidate record ${docs_candidate}; set DOCS_CANDIDATE to the record of ${tag}."\n    cmd_docs_deploy --line "${docs_line}" --version "v${version}" --candidate "${docs_candidate}"')
+p.write_text(s)
+PY
+chmod +x scripts/docs-matrix scripts/deploy-docs.sh scripts/build-docs.sh
+git add -A
+git -c core.fileMode=true diff --cached --binary HEAD > "${WORK}.patch"
+if [[ "${1:-}" == "--check" ]]; then
+  cmp -s "${WORK}.patch" "${PATCH}" || { echo "dev-notes/V1-19-lts-v0-port.patch is stale: run scripts/make-v1-19-v0-port.sh" >&2; rm -f "${WORK}.patch"; exit 1; }
+  rm -f "${WORK}.patch"; echo "port patch is current (base ${base_commit})"
+else
+  mv "${WORK}.patch" "${PATCH}"; echo "wrote ${PATCH} (base ${base_commit})"
+fi

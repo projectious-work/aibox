@@ -1,6 +1,6 @@
 diff --git a/docs-site/content/search.md b/docs-site/content/search.md
 new file mode 100644
-index 000000000..5735dc1f0
+index 0000000..5735dc1
 --- /dev/null
 +++ b/docs-site/content/search.md
 @@ -0,0 +1,5 @@
@@ -11,7 +11,7 @@ index 000000000..5735dc1f0
 +---
 diff --git a/docs-site/docs-matrix.json b/docs-site/docs-matrix.json
 new file mode 100644
-index 000000000..473b12ae1
+index 0000000..473b12a
 --- /dev/null
 +++ b/docs-site/docs-matrix.json
 @@ -0,0 +1,25 @@
@@ -41,7 +41,7 @@ index 000000000..473b12ae1
 +  }
 +}
 diff --git a/docs-site/hugo.yaml b/docs-site/hugo.yaml
-index ba95885cb..aa7c245d3 100644
+index ba95885..aa7c245 100644
 --- a/docs-site/hugo.yaml
 +++ b/docs-site/hugo.yaml
 @@ -3,7 +3,9 @@ title: aibox
@@ -104,7 +104,7 @@ index ba95885cb..aa7c245d3 100644
    codeTheme: adaptive
 diff --git a/docs-site/layouts/_default/rss.xml b/docs-site/layouts/_default/rss.xml
 new file mode 100644
-index 000000000..1da501d4c
+index 0000000..1da501d
 --- /dev/null
 +++ b/docs-site/layouts/_default/rss.xml
 @@ -0,0 +1,22 @@
@@ -132,7 +132,7 @@ index 000000000..1da501d4c
 +</rss>
 diff --git a/docs-site/layouts/partials/announcement.html b/docs-site/layouts/partials/announcement.html
 new file mode 100644
-index 000000000..b9217e3af
+index 0000000..b9217e3
 --- /dev/null
 +++ b/docs-site/layouts/partials/announcement.html
 @@ -0,0 +1,15 @@
@@ -153,7 +153,7 @@ index 000000000..b9217e3af
 +{{ end }}
 diff --git a/docs-site/layouts/partials/docs-matrix-meta.html b/docs-site/layouts/partials/docs-matrix-meta.html
 new file mode 100644
-index 000000000..27c0ea5d2
+index 0000000..27c0ea5
 --- /dev/null
 +++ b/docs-site/layouts/partials/docs-matrix-meta.html
 @@ -0,0 +1,6 @@
@@ -165,7 +165,7 @@ index 000000000..27c0ea5d2
 +{{ end }}{{ end -}}
 diff --git a/docs-site/layouts/partials/edit-link.html b/docs-site/layouts/partials/edit-link.html
 new file mode 100644
-index 000000000..aab6f13d8
+index 0000000..aab6f13
 --- /dev/null
 +++ b/docs-site/layouts/partials/edit-link.html
 @@ -0,0 +1,17 @@
@@ -187,7 +187,7 @@ index 000000000..aab6f13d8
 +  <a class="edit-link" href="{{ printf "%s/%s" (strings.TrimSuffix "/" $base) (strings.TrimPrefix "/" $path) }}">{{ partial "icon.html" (dict "name" "pencil" "class" "ico--sm") }}{{ i18n "editThisPage" }}</a>
 +{{- end -}}
 diff --git a/docs-site/layouts/partials/head.html b/docs-site/layouts/partials/head.html
-index eb4a1f0be..93934a60a 100644
+index eb4a1f0..93934a6 100644
 --- a/docs-site/layouts/partials/head.html
 +++ b/docs-site/layouts/partials/head.html
 @@ -2,6 +2,7 @@
@@ -199,7 +199,7 @@ index eb4a1f0be..93934a60a 100644
  <link rel="icon" type="image/png" href="{{ "favicons/favicon-32x32.png?v=aibox-2" | relURL }}" sizes="32x32">
  <link rel="apple-touch-icon" href="{{ "favicons/apple-touch-icon-180x180.png?v=aibox-2" | relURL }}" sizes="180x180">
 diff --git a/docs-site/layouts/partials/hooks/scripts-end.html b/docs-site/layouts/partials/hooks/scripts-end.html
-index 11eb0a9b7..e4d50e2de 100644
+index 11eb0a9..e4d50e2 100644
 --- a/docs-site/layouts/partials/hooks/scripts-end.html
 +++ b/docs-site/layouts/partials/hooks/scripts-end.html
 @@ -1,4 +1,5 @@
@@ -211,14 +211,14 @@ index 11eb0a9b7..e4d50e2de 100644
  {{- end -}}
 diff --git a/docs-site/layouts/partials/version-banner.html b/docs-site/layouts/partials/version-banner.html
 new file mode 100644
-index 000000000..867df4782
+index 0000000..867df47
 --- /dev/null
 +++ b/docs-site/layouts/partials/version-banner.html
 @@ -0,0 +1,2 @@
 +{{- /* The theme's outdated-version banner reads the hand-written params.versions list. The Releases dropdown and the archive
 +       notice (announcement.html) replace it; a deployment build has no hand-written menu configuration (DM-010). */ -}}
 diff --git a/docs-site/layouts/partials/version-menu.html b/docs-site/layouts/partials/version-menu.html
-index 854519a8f..6931b4d0e 100644
+index 854519a..6931b4d 100644
 --- a/docs-site/layouts/partials/version-menu.html
 +++ b/docs-site/layouts/partials/version-menu.html
 @@ -1,30 +1,55 @@
@@ -300,7 +300,7 @@ index 854519a8f..6931b4d0e 100644
  </details>
 diff --git a/docs-site/layouts/sitemap.xml b/docs-site/layouts/sitemap.xml
 new file mode 100644
-index 000000000..ee19cb506
+index 0000000..ee19cb5
 --- /dev/null
 +++ b/docs-site/layouts/sitemap.xml
 @@ -0,0 +1,13 @@
@@ -318,10 +318,10 @@ index 000000000..ee19cb506
 +  {{- end }}
 +</urlset>
 diff --git a/docs-site/static/js/release-menu.js b/docs-site/static/js/release-menu.js
-index e709a3fde..58d2d2461 100644
+index e709a3f..8e92647 100644
 --- a/docs-site/static/js/release-menu.js
 +++ b/docs-site/static/js/release-menu.js
-@@ -1,58 +1,185 @@
+@@ -1,58 +1,184 @@
 +/*
 + * Enhancement of the Releases dropdown (docs-matrix@v1, interfaces.json menu.javascript).
 + *
@@ -479,12 +479,11 @@ index e709a3fde..58d2d2461 100644
 +    if (spec.latest) link.setAttribute("data-latest", "true");
 +    var isActive = active && pathOf(spec.href) === active.path && originOf(spec.href) === window.location.origin;
 +    if (isActive) link.setAttribute("aria-current", "page");
-+    link.textContent = spec.label;
++    link.textContent = spec.badge ? spec.label + " " : spec.label;
 +    if (spec.badge) {
 +      var badge = document.createElement("span");
 +      badge.className = "release-menu__badge";
 +      badge.textContent = spec.badge;
-+      link.appendChild(document.createTextNode(" "));
 +      link.appendChild(badge);
 +    }
      li.appendChild(link);
@@ -542,7 +541,7 @@ index e709a3fde..58d2d2461 100644
    }
  
    fetch(menu.dataset.releaseManifest, { credentials: "omit" })
-@@ -61,13 +188,10 @@
+@@ -61,13 +187,10 @@
        return response.json();
      })
      .then(function (manifest) {
@@ -560,10 +559,10 @@ index e709a3fde..58d2d2461 100644
      });
  })();
 diff --git a/scripts/build-docs.sh b/scripts/build-docs.sh
-index 6aa2fe2ef..45cfb633a 100755
+index 6aa2fe2..e0eaf24 100755
 --- a/scripts/build-docs.sh
 +++ b/scripts/build-docs.sh
-@@ -1,88 +1,108 @@
+@@ -1,88 +1,110 @@
  #!/usr/bin/env bash
 +# Build the documentation site with Hugo Extended, the pinned brand theme module and the locked Node assets.
 +#
@@ -617,8 +616,8 @@ index 6aa2fe2ef..45cfb633a 100755
  done
 +[[ "${BUILD_DIR}" == /* ]] || BUILD_DIR="${DOCS_ROOT}/${BUILD_DIR}"
 +
-+for tool in hugo go npm jq python3; do
-+  command -v "${tool}" >/dev/null 2>&1 || die "${tool} is required (Hugo Extended, Go for the pinned module, Node with npm for the theme assets, jq, python3)."
++for tool in hugo go npm; do
++  command -v "${tool}" >/dev/null 2>&1 || die "${tool} is required (Hugo Extended, Go for the pinned module, Node with npm for the theme assets)."
 +done
  
 +WORK_DIR="$(mktemp -d)"
@@ -655,6 +654,7 @@ index 6aa2fe2ef..45cfb633a 100755
 -  }
 -  RELEASES_DATA_DIR="$(mktemp -d)"
 -  trap '[[ -z "${RELEASES_DATA_DIR}" ]] || rm -rf -- "${RELEASES_DATA_DIR}"' EXIT
++  command -v python3 >/dev/null 2>&1 || die "python3 is required for the release manifest checker."
 +  [[ -f "${DOCS_RELEASES_MANIFEST}" && -r "${DOCS_RELEASES_MANIFEST}" ]] \
 +    || die "DOCS_RELEASES_MANIFEST must name a readable JSON file: ${DOCS_RELEASES_MANIFEST}"
 +  "${DOCS_MATRIX}" manifest check "${DOCS_RELEASES_MANIFEST}" >/dev/null \
@@ -675,6 +675,7 @@ index 6aa2fe2ef..45cfb633a 100755
 -if [[ "${BUILD_DIR}" != /* ]]; then
 -  BUILD_DIR="${DOCS_ROOT}/${BUILD_DIR}"
 +if [[ -n "${CANDIDATE}" ]]; then
++  command -v jq >/dev/null 2>&1 || die "jq is required to read the candidate record (rebuild the gate image: tools/docs-build/Containerfile)."
 +  # DM-005: the candidate is the source tree. The build never runs on a dirty worktree or on another tree.
 +  [[ -z "$(git -C "${PROJECT_ROOT}" status --porcelain --untracked-files=all)" ]] \
 +    || die "The source worktree is not clean; a candidate is built only from its committed tree."
@@ -740,7 +741,7 @@ index 6aa2fe2ef..45cfb633a 100755
 +  fi
 +fi
 diff --git a/scripts/deploy-docs.sh b/scripts/deploy-docs.sh
-index 48fd47ca4..5c2f4a629 100755
+index 48fd47c..5c2f4a6 100755
 --- a/scripts/deploy-docs.sh
 +++ b/scripts/deploy-docs.sh
 @@ -1,152 +1,17 @@
@@ -911,7 +912,7 @@ index 48fd47ca4..5c2f4a629 100755
 +exec python3 -B "${ROOT_DIR}/scripts/docs-matrix" deploy "$@"
 diff --git a/scripts/docs-matrix b/scripts/docs-matrix
 new file mode 100755
-index 000000000..d4e4055e5
+index 0000000..d4e4055
 --- /dev/null
 +++ b/scripts/docs-matrix
 @@ -0,0 +1,12 @@
@@ -929,14 +930,14 @@ index 000000000..d4e4055e5
 +    sys.exit(main())
 diff --git a/scripts/docs_matrix/__init__.py b/scripts/docs_matrix/__init__.py
 new file mode 100644
-index 000000000..40b7079f7
+index 0000000..40b7079
 --- /dev/null
 +++ b/scripts/docs_matrix/__init__.py
 @@ -0,0 +1 @@
 +"""docs-matrix: the checker, the guard and the deployment of the documentation matrix (docs-matrix@v1)."""
 diff --git a/scripts/docs_matrix/archive.py b/scripts/docs_matrix/archive.py
 new file mode 100644
-index 000000000..2a5b84ada
+index 0000000..2a5b84a
 --- /dev/null
 +++ b/scripts/docs_matrix/archive.py
 @@ -0,0 +1,203 @@
@@ -1145,7 +1146,7 @@ index 000000000..2a5b84ada
 +    return sorted(errs), unchecked
 diff --git a/scripts/docs_matrix/buildcfg.py b/scripts/docs_matrix/buildcfg.py
 new file mode 100644
-index 000000000..49973329e
+index 0000000..4997332
 --- /dev/null
 +++ b/scripts/docs_matrix/buildcfg.py
 @@ -0,0 +1,63 @@
@@ -1214,7 +1215,7 @@ index 000000000..49973329e
 +    return found
 diff --git a/scripts/docs_matrix/cli.py b/scripts/docs_matrix/cli.py
 new file mode 100644
-index 000000000..54fc8330a
+index 0000000..54fc833
 --- /dev/null
 +++ b/scripts/docs_matrix/cli.py
 @@ -0,0 +1,330 @@
@@ -1550,7 +1551,7 @@ index 000000000..54fc8330a
 +        return 2
 diff --git a/scripts/docs_matrix/conformance.py b/scripts/docs_matrix/conformance.py
 new file mode 100644
-index 000000000..b493f7bc2
+index 0000000..b493f7b
 --- /dev/null
 +++ b/scripts/docs_matrix/conformance.py
 @@ -0,0 +1,201 @@
@@ -1757,7 +1758,7 @@ index 000000000..b493f7bc2
 +    sys.exit(main())
 diff --git a/scripts/docs_matrix/core.py b/scripts/docs_matrix/core.py
 new file mode 100644
-index 000000000..678cd5cd9
+index 0000000..678cd5c
 --- /dev/null
 +++ b/scripts/docs_matrix/core.py
 @@ -0,0 +1,398 @@
@@ -2161,7 +2162,7 @@ index 000000000..678cd5cd9
 +            f"<main><h1>{e(profile['product'])} preview</h1><p>{EMPTY_SENTENCE}</p></main></body></html>\n")
 diff --git a/scripts/docs_matrix/deploy.py b/scripts/docs_matrix/deploy.py
 new file mode 100644
-index 000000000..0673efdf1
+index 0000000..0673efd
 --- /dev/null
 +++ b/scripts/docs_matrix/deploy.py
 @@ -0,0 +1,553 @@
@@ -2720,7 +2721,7 @@ index 000000000..0673efdf1
 +    return [] if got == want else [f"the dropdown of {index.parent.name or 'root'}/index.html is not the dropdown of the new manifest"]
 diff --git a/scripts/docs_matrix/gitio.py b/scripts/docs_matrix/gitio.py
 new file mode 100644
-index 000000000..0d95b93e4
+index 0000000..0d95b93
 --- /dev/null
 +++ b/scripts/docs_matrix/gitio.py
 @@ -0,0 +1,64 @@
@@ -2790,7 +2791,7 @@ index 000000000..0d95b93e4
 +    return out
 diff --git a/scripts/docs_matrix/guard.py b/scripts/docs_matrix/guard.py
 new file mode 100644
-index 000000000..6778b5db9
+index 0000000..6778b5d
 --- /dev/null
 +++ b/scripts/docs_matrix/guard.py
 @@ -0,0 +1,212 @@
@@ -3008,7 +3009,7 @@ index 000000000..6778b5db9
 +    return out
 diff --git a/scripts/docs_matrix/htmlpage.py b/scripts/docs_matrix/htmlpage.py
 new file mode 100644
-index 000000000..6db2acd15
+index 0000000..6db2acd
 --- /dev/null
 +++ b/scripts/docs_matrix/htmlpage.py
 @@ -0,0 +1,148 @@
@@ -3162,7 +3163,7 @@ index 000000000..6db2acd15
 +    return menu_of(parse_page(text))
 diff --git a/scripts/docs_matrix/jsonschema_lite.py b/scripts/docs_matrix/jsonschema_lite.py
 new file mode 100644
-index 000000000..a5bb16bc6
+index 0000000..a5bb16b
 --- /dev/null
 +++ b/scripts/docs_matrix/jsonschema_lite.py
 @@ -0,0 +1,149 @@
@@ -3317,7 +3318,7 @@ index 000000000..a5bb16bc6
 +        return Validator(json.load(fh))
 diff --git a/scripts/docs_matrix/matrix_check.py b/scripts/docs_matrix/matrix_check.py
 new file mode 100644
-index 000000000..38d62e6a7
+index 0000000..38d62e6
 --- /dev/null
 +++ b/scripts/docs_matrix/matrix_check.py
 @@ -0,0 +1,194 @@
@@ -3517,7 +3518,7 @@ index 000000000..38d62e6a7
 +    sys.exit(main())
 diff --git a/scripts/docs_matrix/schemas.py b/scripts/docs_matrix/schemas.py
 new file mode 100644
-index 000000000..cba2c0ff2
+index 0000000..cba2c0f
 --- /dev/null
 +++ b/scripts/docs_matrix/schemas.py
 @@ -0,0 +1,20 @@
@@ -3543,7 +3544,7 @@ index 000000000..cba2c0ff2
 +    return validator(name).errors(instance)
 diff --git a/scripts/docs_matrix/schemas/candidate-record.schema.json b/scripts/docs_matrix/schemas/candidate-record.schema.json
 new file mode 100644
-index 000000000..e9847f38d
+index 0000000..e9847f3
 --- /dev/null
 +++ b/scripts/docs_matrix/schemas/candidate-record.schema.json
 @@ -0,0 +1,135 @@
@@ -3684,7 +3685,7 @@ index 000000000..e9847f38d
 +}
 diff --git a/scripts/docs_matrix/schemas/candidate-stamp.schema.json b/scripts/docs_matrix/schemas/candidate-stamp.schema.json
 new file mode 100644
-index 000000000..f9ec15495
+index 0000000..f9ec154
 --- /dev/null
 +++ b/scripts/docs_matrix/schemas/candidate-stamp.schema.json
 @@ -0,0 +1,282 @@
@@ -3972,7 +3973,7 @@ index 000000000..f9ec15495
 +}
 diff --git a/scripts/docs_matrix/schemas/release-manifest.schema.json b/scripts/docs_matrix/schemas/release-manifest.schema.json
 new file mode 100644
-index 000000000..6143f2095
+index 0000000..6143f20
 --- /dev/null
 +++ b/scripts/docs_matrix/schemas/release-manifest.schema.json
 @@ -0,0 +1,314 @@
@@ -4292,7 +4293,7 @@ index 000000000..6143f2095
 +}
 diff --git a/scripts/docs_matrix/schemas/site-listing.schema.json b/scripts/docs_matrix/schemas/site-listing.schema.json
 new file mode 100644
-index 000000000..9fe1c27ce
+index 0000000..9fe1c27
 --- /dev/null
 +++ b/scripts/docs_matrix/schemas/site-listing.schema.json
 @@ -0,0 +1,48 @@
@@ -4346,7 +4347,7 @@ index 000000000..9fe1c27ce
 +}
 diff --git a/scripts/docs_matrix/schemas/site-profile.schema.json b/scripts/docs_matrix/schemas/site-profile.schema.json
 new file mode 100644
-index 000000000..911670af4
+index 0000000..911670a
 --- /dev/null
 +++ b/scripts/docs_matrix/schemas/site-profile.schema.json
 @@ -0,0 +1,105 @@
@@ -4457,7 +4458,7 @@ index 000000000..911670af4
 +}
 diff --git a/scripts/docs_matrix/stamping.py b/scripts/docs_matrix/stamping.py
 new file mode 100644
-index 000000000..a934ac160
+index 0000000..a934ac1
 --- /dev/null
 +++ b/scripts/docs_matrix/stamping.py
 @@ -0,0 +1,94 @@
@@ -4557,7 +4558,7 @@ index 000000000..a934ac160
 +    _write_stamp_file(out, archive.build_stamp(out, None, "preview-root", line, base_url, bw))
 diff --git a/scripts/docs_matrix/testkit.py b/scripts/docs_matrix/testkit.py
 new file mode 100644
-index 000000000..65bbefe8b
+index 0000000..65bbefe
 --- /dev/null
 +++ b/scripts/docs_matrix/testkit.py
 @@ -0,0 +1,157 @@
@@ -4720,10 +4721,69 @@ index 000000000..65bbefe8b
 +    return out
 diff --git a/scripts/docs_matrix/tests/__init__.py b/scripts/docs_matrix/tests/__init__.py
 new file mode 100644
-index 000000000..e69de29bb
+index 0000000..e69de29
+diff --git a/scripts/docs_matrix/tests/release-menu.test.mjs b/scripts/docs_matrix/tests/release-menu.test.mjs
+new file mode 100644
+index 0000000..dc22925
+--- /dev/null
++++ b/scripts/docs_matrix/tests/release-menu.test.mjs
+@@ -0,0 +1,53 @@
++// The checkout's release-menu.js (docs-site/static/js/release-menu.js) in the minimal DOM of the legacy-client harness:
++// it must do nothing for an unknown schemaVersion, an invalid manifest or a failing fetch (J-DM-14 b), and render only
++// releases[] entries of a schema version 2 manifest. usage: node release-menu.test.mjs [REPO_ROOT]
++import fs from "node:fs";
++import vm from "node:vm";
++import path from "node:path";
++import assert from "node:assert/strict";
++
++const root = path.resolve(process.argv[2] || ".");
++const script = fs.readFileSync(path.join(root, "docs-site/static/js/release-menu.js"), "utf8");
++const manifest = JSON.parse(fs.readFileSync(path.join(root, "spec/docs-matrix/v1/fixtures/manifests/m03-matrix.json"), "utf8"));
++
++const el = (tag) => { const o = { tag, children: [], attrs: {}, dataset: {}, href: "", className: "", _t: "", appendChild(c) { this.children.push(c); return c; },
++  setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, addEventListener() {},
++  set textContent(v) { this._t = v; }, get textContent() { return this._t; } };
++  o.classList = { add(c) { o.className += " " + c; }, remove() {}, contains() { return false; } }; return o; };
++
++async function run(fetchImpl, pageUrl = "https://example.invalid/aibox/v1.x/") {
++  const menu = { dataset: { releaseManifest: "https://example.invalid/aibox/releases.json", currentBase: pageUrl }, result: null, replaceChildren(f) { this.result = f; },
++    querySelectorAll: () => [], querySelector: () => null, addEventListener() {} };
++  const errors = [];
++  const ctx = { URL, console: { error: (...a) => errors.push(a), warn: (...a) => errors.push(a), log() {} }, window: { location: new URL(pageUrl), addEventListener() {} },
++    fetch: fetchImpl, document: { querySelector: () => menu, querySelectorAll: () => [menu], createElement: el, createDocumentFragment: () => el("fragment"),
++      addEventListener() {}, readyState: "complete" } };
++  vm.runInNewContext(script, ctx);
++  await new Promise((r) => setTimeout(r, 150));
++  return { menu, errors };
++}
++const ok = (m) => async () => ({ ok: true, status: 200, json: async () => m, text: async () => JSON.stringify(m) });
++
++for (const [name, doc] of [["unknown schemaVersion", { ...manifest, schemaVersion: 3 }], ["schemaVersion 1", { ...manifest, schemaVersion: 1 }],
++  ["invalid manifest", { schemaVersion: 2 }], ["not an object", [1, 2]], ["null", null]]) {
++  const { menu, errors } = await run(ok(doc));
++  assert.equal(menu.result, null, `${name}: the Hugo-rendered list must stay untouched`);
++  assert.equal(errors.length, 0, `${name}: nothing visible is raised`);
++}
++for (const [name, f] of [["failing fetch", async () => { throw new Error("offline"); }], ["HTTP 500", async () => ({ ok: false, status: 500, json: async () => ({}) })],
++  ["bad JSON", async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError("x"); } })]]) {
++  const { menu, errors } = await run(f);
++  assert.equal(menu.result, null, `${name}: untouched`);
++  assert.equal(errors.length, 0, `${name}: nothing raised`);
++}
++// a valid schema version 2 manifest: only releases[] entries, never a hidden one
++const { menu } = await run(ok(manifest));
++const hidden = new Set(manifest.lines.flatMap((l) => (l.hidden || []).map((h) => h.version)));
++const shown = new Set(manifest.lines.flatMap((l) => l.releases.map((r) => r.version)));
++assert.ok(menu.result, "a valid manifest renders");
++if (menu.result) {
++  const text = menu.result.children.map((li) => JSON.stringify(li)).join("");
++  for (const v of hidden) assert.ok(!text.includes(`"${v}"`) && !text.includes(`_t":"${v}`), `hidden ${v} must not be rendered`);
++  assert.ok([...shown].some((v) => text.includes(v)), "shown entries are rendered");
++}
++console.log("release-menu.js: ok");
 diff --git a/scripts/docs_matrix/tests/test_checker.py b/scripts/docs_matrix/tests/test_checker.py
 new file mode 100644
-index 000000000..902732cdf
+index 0000000..902732c
 --- /dev/null
 +++ b/scripts/docs_matrix/tests/test_checker.py
 @@ -0,0 +1,214 @@
@@ -4942,7 +5002,7 @@ index 000000000..902732cdf
 +if __name__ == "__main__":
 +    unittest.main()
 diff --git a/scripts/maintain.sh b/scripts/maintain.sh
-index 5653ff2f0..eb87fe642 100755
+index 5653ff2..eb87fe6 100755
 --- a/scripts/maintain.sh
 +++ b/scripts/maintain.sh
 @@ -15,7 +15,7 @@
