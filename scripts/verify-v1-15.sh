@@ -42,6 +42,7 @@ go test ./...
 go test -race ./...
 go mod verify
 CGO_ENABLED=0 go build -trimpath -o "$evidence_dir/aibox" ./cmd/aibox
+CGO_ENABLED=0 go build -trimpath -o "$evidence_dir/aibox-harness" ./cmd/aibox-harness
 CGO_ENABLED=0 go build -trimpath -o "$evidence_dir/storegen" ./internal/knowledge/cmd/storegen
 
 # The committed knowledge store is current, and it holds the topic processkit (PK-131).
@@ -77,7 +78,7 @@ git diff --check
 
 # The V1-15 acceptance suite, when present (written by the tests track).
 if [[ -f tests/acceptance/v1-15/run.sh ]]; then
-  sh tests/acceptance/v1-15/run.sh --aibox "$evidence_dir/aibox" --evidence "$evidence_dir/acceptance" \
+  sh tests/acceptance/v1-15/run.sh --aibox "$evidence_dir/aibox" --aibox-harness "$evidence_dir/aibox-harness" --evidence "$evidence_dir/acceptance" \
     > "$evidence_dir/acceptance.txt"
 fi
 
