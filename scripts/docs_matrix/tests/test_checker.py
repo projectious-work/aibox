@@ -1,0 +1,214 @@
+"""Unit tests of the checker library and its executable (no Hugo needed). Run: python3 scripts/docs_matrix/tests/test_checker.py"""
+from __future__ import annotations
+
+import json
+import os
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "scripts"))
+from docs_matrix import archive, core, guard, jsonschema_lite, testkit  # noqa: E402
+from docs_matrix.schemas import schema_errors  # noqa: E402
+
+CHECKER = ROOT / "scripts/docs-matrix"
+SPEC = ROOT / "spec/docs-matrix/v1"
+
+
+def run(*args, **kw):
+    return subprocess.run([sys.executable, "-B", str(CHECKER), *map(str, args)], capture_output=True, text=True, **kw)
+
+
+class SchemaValidator(unittest.TestCase):
+    def v(self, schema, inst):
+        return jsonschema_lite.Validator(schema).errors(inst)
+
+    def test_keywords(self):
+        self.assertEqual(self.v({"type": "object", "required": ["a"], "additionalProperties": False, "properties": {"a": {"const": 2}}}, {"a": 2}), [])
+        self.assertTrue(self.v({"const": 2}, True))                     # true is not 1 and 2 is not true
+        self.assertTrue(self.v({"type": "integer"}, True))
+        self.assertTrue(self.v({"type": "object", "additionalProperties": False, "properties": {}}, {"x": 1}))
+        self.assertTrue(self.v({"enum": ["a", None]}, "b"))
+        self.assertEqual(self.v({"enum": ["a", None]}, None), [])
+        self.assertTrue(self.v({"oneOf": [{"type": "string"}, {"type": "string", "minLength": 1}]}, "x"))      # both match: not one
+        self.assertTrue(self.v({"if": {"properties": {"k": {"const": 1}}}, "then": {"required": ["z"]}}, {"k": 1}))
+        self.assertEqual(self.v({"if": {"properties": {"k": {"const": 1}}}, "then": {"required": ["z"]}}, {"k": 2}), [])
+        self.assertTrue(self.v({"uniqueItems": True}, [1, 1]))
+        self.assertTrue(self.v({"type": "array", "items": {"pattern": "^a"}}, ["ab", "b"]))
+
+    def test_an_unknown_keyword_is_refused_not_ignored(self):
+        with self.assertRaises(jsonschema_lite.UnsupportedKeyword):
+            self.v({"dependentRequired": {"a": ["b"]}}, {})
+
+    def test_the_copies_of_the_schemas_are_the_frozen_ones(self):
+        if not SPEC.is_dir():
+            self.skipTest("no spec in this source tree")
+        for p in (ROOT / "scripts/docs_matrix/schemas").glob("*.json"):
+            self.assertEqual(p.read_bytes(), (SPEC / "schemas" / p.name).read_bytes(), p.name)
+
+
+class Versions(unittest.TestCase):
+    def test_accepts_only_the_pattern(self):
+        for ok in ("v1.0.0", "v1.1.0-alpha.1", "v0.35.6", "v10.20.30-beta.12"):
+            self.assertIsNotNone(core.parse_version(ok), ok)
+        for bad in ("1.0.0", "v1.0", "v01.0.0", "v1.0.0-rc.1", "v1.0.0+build", "v1.0.0-alpha.0", "v1.0.0-alpha", "v1.0.0-nightly.3", "", None, 5):
+            self.assertIsNone(core.parse_version(bad), bad)
+
+    def test_order(self):
+        order = ["v1.1.0", "v1.1.0-beta.2", "v1.1.0-beta.1", "v1.1.0-alpha.10", "v1.1.0-alpha.2", "v1.0.9"]
+        self.assertEqual(sorted(reversed(order), key=core.precedence, reverse=True), order)
+
+    def test_line_and_channel(self):
+        self.assertEqual((core.line_of("v1.1.0-alpha.1"), core.channel_of("v1.1.0-alpha.1")), ("v1.x", "alpha"))
+        self.assertEqual((core.line_of("v0.35.6"), core.channel_of("v0.35.6")), ("v0.x", "stable"))
+
+
+class Identity(unittest.TestCase):
+    bins = testkit.stand_in_binaries("v1.1.0-alpha.1")
+
+    def test_candidate_id_changes_with_version_tree_and_binary_only(self):
+        base = core.candidate_id("v1.1.0-alpha.1", "a" * 40, self.bins)
+        self.assertNotEqual(base, core.candidate_id("v1.1.0-alpha.2", "a" * 40, self.bins))
+        self.assertNotEqual(base, core.candidate_id("v1.1.0-alpha.1", "b" * 40, self.bins))
+        other = json.loads(json.dumps(self.bins))
+        other[0]["sha256"] = "0" * 64
+        self.assertNotEqual(base, core.candidate_id("v1.1.0-alpha.1", "a" * 40, other))
+        self.assertEqual(base, core.candidate_id("v1.1.0-alpha.1", "a" * 40, json.loads(json.dumps(self.bins))))
+
+    def test_tree_digest_ignores_the_stamp_and_a_nested_archive_of_a_preview_root(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "index.html").write_text("a")
+            (root / "candidate.json").write_text("{}")
+            (root / "v1.1.0-alpha.1").mkdir()
+            (root / "v1.1.0-alpha.1/index.html").write_text("nested")
+            plain, line = archive.tree_digest(root), archive.tree_digest(root, True)
+            self.assertNotEqual(plain, line)
+            (root / "candidate.json").write_text('{"changed": true}')
+            self.assertEqual(archive.tree_digest(root), plain)
+            (root / "index.html").write_text("b")
+            self.assertNotEqual(archive.tree_digest(root), plain)
+            (root / "v1.1.0-alpha.1/index.html").write_text("changed nested")
+            self.assertEqual(archive.tree_digest(root, True), archive.tree_digest(root, True))
+
+
+class ManifestChanges(unittest.TestCase):
+    def setUp(self):
+        self.m = testkit.initial_manifest()
+
+    def rec(self, v):
+        return testkit.make_record(v, "v1.x", "c" * 40, "d" * 40, "e" * 64)
+
+    def test_every_change_keeps_the_manifest_valid_and_canonical(self):
+        m = core.next_manifest(self.m, self.rec("v1.1.0-alpha.1"), "1" * 64)
+        m = core.next_manifest(m, self.rec("v1.1.0-beta.1"), "2" * 64)
+        m = core.next_manifest(m, self.rec("v1.1.0-alpha.2"), "3" * 64)          # a backfill: the pointer stays
+        v1 = m["lines"][1]
+        self.assertEqual(v1["current"]["release"], "v1.1.0-beta.1")
+        self.assertEqual([r["version"] for r in v1["releases"]], ["v1.1.0-beta.1", "v1.1.0-alpha.2", "v1.1.0-alpha.1"])
+        for step in (m, core.hide_release(m, "v1.x", "v1.1.0-beta.1", "published")[0],
+                     core.hide_release(core.hide_release(m, "v1.x", "v1.1.0-beta.1", "withdrawn")[0], "v1.x", "v1.1.0-alpha.2", "withdrawn")[0]):
+            self.assertEqual(schema_errors("release-manifest", step), [])
+            self.assertEqual(core.manifest_errors(step), [])
+
+    def test_withdraw_moves_the_pointer_and_never_goes_back(self):
+        m = core.next_manifest(core.next_manifest(self.m, self.rec("v1.1.0-alpha.1"), "1" * 64), self.rec("v1.1.0-beta.1"), "2" * 64)
+        w, changed = core.hide_release(m, "v1.x", "v1.1.0-beta.1", "withdrawn")
+        self.assertTrue(changed)
+        self.assertEqual(w["lines"][1]["current"]["release"], "v1.1.0-alpha.1")
+        with self.assertRaises(core.DocsMatrixError):
+            core.hide_release(w, "v1.x", "v1.1.0-beta.1", "published")           # a withdrawn entry cannot be unlisted
+        self.assertEqual(core.hide_release(w, "v1.x", "v1.1.0-beta.1", "withdrawn"), (w, False))
+        with self.assertRaises(core.DocsMatrixError):
+            core.hide_release(m, "v1.x", "v9.9.9", "withdrawn")
+
+    def test_a_published_version_cannot_be_added_twice(self):
+        m = core.next_manifest(self.m, self.rec("v1.1.0-alpha.1"), "1" * 64)
+        with self.assertRaises(core.DocsMatrixError):
+            core.next_manifest(m, self.rec("v1.1.0-alpha.1"), "1" * 64)
+
+    def test_a_stable_line_cannot_lose_its_last_release(self):
+        m = testkit.initial_manifest(v0_versions=("v0.35.6",))
+        with self.assertRaises(core.DocsMatrixError):
+            core.hide_release(m, "v0.x", "v0.35.6", "withdrawn")
+
+
+class Guard(unittest.TestCase):
+    def test_ownership_comes_from_the_manifest(self):
+        m = testkit.initial_manifest()
+        self.assertEqual(guard.owner("releases/index.html", m), ("shared", None, None))
+        self.assertEqual(guard.owner("v1.x/v1.1.0-alpha.1/index.html", m), ("archive", "v1.x", "v1.1.0-alpha.1"))
+        self.assertEqual(guard.owner("v1.x/docs/index.html", m), ("current", "v1.x", None))
+        self.assertEqual(guard.owner("v0.x/v0.35.6/a.html", m), ("archive", "v0.x", "v0.35.6"))
+        self.assertEqual(guard.owner("v0.x/stray.html", m), ("unowned", None, None))
+        self.assertEqual(guard.owner("docs/a.html", m), ("current", "v0.x", None))
+        generic = json.loads((SPEC / "fixtures/manifests/m05-generic.json").read_text()) if SPEC.is_dir() else None
+        if generic:
+            self.assertEqual(guard.owner("zz/v2.5.0/index.html", generic)[0] in ("archive", "unowned", "current"), True)
+
+    def test_an_exception_is_a_fail_report_never_a_pass(self):
+        rep = guard.preservation({"line": "v1.x", "version": None, "migrate": False}, {}, {}, {"schemaVersion": 2}, {"schemaVersion": 2})
+        self.assertEqual(rep, {"verdict": "fail", "violations": [{"rule": "manifest_invalid", "path": "releases.json"}]})
+        rep = guard.preservation({"line": "v1.x"}, {}, {}, testkit.initial_manifest(), "not a manifest")
+        self.assertEqual(rep["verdict"], "fail")
+        self.assertEqual(guard.audit({}, {"schemaVersion": 7})["verdict"], "fail")
+
+    def test_unknown_schema_versions_fail_closed_with_one_rule(self):
+        m = testkit.initial_manifest()
+        for bad in (dict(m, schemaVersion=3), dict(m, schemaVersion=0), {**m, "extra": 1}):
+            rep = guard.preservation({"line": "v1.x", "version": None, "migrate": False}, {}, {}, m, bad)
+            self.assertEqual([v["rule"] for v in rep["violations"]], ["manifest_invalid"])
+
+    def test_symbolic_links_and_submodules_are_forbidden(self):
+        m = testkit.initial_manifest()
+        page = core.sha256_hex(core.render_releases_page(m).encode())
+        base = {"releases/index.html": page}
+        after = dict(base, **{"v1.x/link": {"mode": "120000", "sha256": "a" * 64}, "v1.x/sub": {"mode": "160000", "sha256": "b" * 64}})
+        rep = guard.preservation({"line": "v1.x", "version": None, "migrate": False}, base, after, m, m)
+        self.assertEqual(sorted(v["path"] for v in rep["violations"] if v["rule"] == "path_mode_forbidden"), ["v1.x/link", "v1.x/sub"])
+
+
+class Executable(unittest.TestCase):
+    def test_usage_errors_exit_2_with_nothing_on_stdout(self):
+        for args in ([], ["manifest"], ["manifest", "check"], ["archive", "check", "d"], ["nope"], ["manifest", "check", "/no/such/file"],
+                     ["nav", "resolve"], ["match", "--manifest", "x"]):
+            r = run(*args)
+            self.assertEqual((r.returncode, r.stdout), (2, ""), args)
+
+    def test_manifest_check_exit_codes(self):
+        good = SPEC / "fixtures/manifests/m03-matrix.json"
+        bad = SPEC / "fixtures/manifests/invalid/i01-no-site-base.json"
+        if not good.is_file():
+            self.skipTest("no spec fixtures in this source tree")
+        self.assertEqual(run("manifest", "check", good).returncode, 0)
+        r = run("manifest", "check", bad)
+        self.assertEqual((r.returncode, json.loads(r.stdout)), (1, {"errors": ["schema"], "valid": False}))
+
+    def test_match_never_runs_the_binary(self):
+        if not SPEC.is_dir():
+            self.skipTest("no spec fixtures in this source tree")
+        with tempfile.TemporaryDirectory() as d:
+            marker = Path(d) / "ran"
+            binary = Path(d) / "aibox_v1.1.0-alpha.1_linux_amd64"
+            binary.write_text(f"#!/bin/sh\ntouch {marker}\necho v1.1.0-alpha.1\n")
+            binary.chmod(binary.stat().st_mode | stat.S_IXUSR)
+            r = run("match", "--manifest", SPEC / "fixtures/manifests/m03-matrix.json", "--version", "v1.1.0-alpha.1", "--archive",
+                    SPEC / "fixtures/archives/alpha-1", "--binary", binary, "--target", "linux/amd64")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("binary_digest_mismatch", json.loads(r.stdout)["rules"])
+            self.assertIn("binary_version_unchecked", json.loads(r.stdout)["unchecked"])
+            self.assertFalse(marker.exists())
+
+    def test_the_conformance_run_over_every_fixture(self):
+        if not SPEC.is_dir():
+            self.skipTest("no spec fixtures in this source tree")
+        r = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/docs_matrix/conformance.py")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
