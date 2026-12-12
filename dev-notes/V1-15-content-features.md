@@ -60,16 +60,30 @@ behaviour (`check-processkit-fixtures.py`).
 - The cell of the v0 table whose key holds a pipe (`[context].mode = processkit | harness-only`) is written with the escaped pipe `\|`; the check escapes the same way.
 - The operator-interface registry goldens list the four shipped guides. The registry test now adds the topics of the embedded guide index that the golden lacks (one: `processkit`) and keeps every other comparison exact.
 - PK-150 forbids the word in any file name or content below `cmd`, `internal` and `features` except `internal/knowledge/`; Go tests outside that directory therefore derive the new guide from the embedded index instead of naming it.
-- The gate calls `tests/acceptance/v1-15/run.sh --aibox PATH --evidence DIR` when the file exists, after the convention of V1-10. The spec does not fix the options; the tests track decides, and this call is to be adjusted to it.
+- The gate builds `aibox` and `aibox-harness` and calls `tests/acceptance/v1-15/run.sh --aibox PATH --aibox-harness PATH --evidence DIR`, the options of the suite (runner.py).
 - The gate runs `check-processkit-fixtures.py check` and not `goldens`: regeneration would rewrite frozen files of `spec/`.
 
 ## Spec defects found
 
-1. `operator-interface@v1` and `@v2` `store.guideSections` and the generator it specifies demand six sections for a guide, while `processkit-integration@v1` `docs.pages` fixes eight other sections for the guide `processkit` (J-PK-05). The specs do not say how a guide declares its own sections. Resolved by the optional `sections` member above; a later `operator-interface` version should state it.
-2. The operator-interface registry goldens (`fixtures/registry/*.json`, OI-001 to OI-004) and OI-062 ("the store shall hold no reserved topic") do not allow the guide `processkit`, which `store.reserved` hands to V1-15. The goldens were not edited; the test adds the new topic.
-3. `migrationHandoff.rule` refers to the "snippet of docs add-processkit.md"; the recipe is `guides/processkit.md` (`docs.guideTopic`). Read as the recipe.
-4. `docs.pages` gives the sections of the guide with underscores (`owner_and_merge`) while the anchors use hyphens and the rule for the shipped guides makes the heading text the anchor; the spec does not say that the heading text of the guide is then the hyphen form.
-5. `journeys.md` J-PK-05 checks "the knowledge topic `processkit` is served from `docs-site/content/docs/guides/processkit.md`" but states no check that the generated store file equals it; the gate adds one (`storegen --check`, docs check).
+Reconciled across the implementation track (impl) and the tests track (tests). The spec is frozen and was not edited; each entry gives the reading both tracks follow.
+
+| ID | Where | Defect | Reading taken |
+|---|---|---|---|
+| SD-1 | operator-interface `store.guideSections` / generator vs processkit-integration `docs.pages` (impl SD-1, tests SD-4) | Six sections are demanded for every guide; the guide `processkit` has eight others (J-PK-05). Nothing says how a guide declares its own. | `guideSectionNote` binds only the shipped guides. A manifest guide may carry an optional `sections` member that replaces the six; the four shipped guides omit it. The headings of the guide are the section ids with hyphens. J-PK-05 accepts this (the guide has the eight anchors, `storegen --check` passes). |
+| SD-2 | operator-interface registry goldens, OI-001 to OI-004, OI-062, `store.shipped`/`store.reserved` (impl SD-2) | The goldens and the V1-09 suite list four guides and hand `processkit` to V1-15 only as reserved. | The V1-09 suite (`tests/acceptance/v1-09`, R-V115-1) and the Go registry test add the guide `processkit` to the expected index, table and registry resources; the frozen goldens are read unchanged. V1-09 passes 27 of 27 offline journeys. |
+| SD-3 | `migrationHandoff.rule` (impl SD-3) | Refers to "docs add-processkit.md". | Read as the recipe `guides/processkit.md` (`docs.guideTopic`). |
+| SD-4 | `docs.pages` section names (impl SD-4) | Sections use underscores, anchors use hyphens; the heading text is not stated. | The guide headings are the hyphen form; the other pages use readable headings with explicit `{#anchor}` ids. The suite takes the heading slug as the anchor when no explicit id is present. |
+| SD-5 | J-PK-05 (impl SD-5) | No check that the generated store file equals the page. | The gate adds `storegen --check` and the docs check. |
+| SD-6 | J-PK-02 (c) (new) | Says to call `inspect_workspace` over `aibox mcp serve`, but a bare `mcp serve` is the read-only knowledge context without that tool; it needs `--context local`. | Both CLI and MCP runs use `--context local`; the equality of `data` ignores the per-call `observedAt` timestamp. |
+| SD-7 | overview.md (tests SD-1) | Non-normative text cites retired PK-065 and PK-134. | Not a failure; J-PK-01 notes it. |
+| SD-8 | J-PK-02 (b) (tests SD-2) | Forbids "processkit" in `examples/`, yet a schema-derived comment names ProcessKit before `processkit_mcp_python_warn`. | Reading R-PK-3 of the suite. |
+| SD-9 | roadmap `roadmapWording.demoRun` (tests SD-3) | A parenthetical gloss is not part of the command. | The command before the parenthetical is compared. |
+
+## For v2
+
+- `operator-interface`: state that a guide may declare its own `sections`, and move `processkit` from `store.reserved` to `store.shipped` with its registry golden.
+- `processkit-integration`: name the transport option (`--context local`) in J-PK-02 (c); state the heading rule of the guide; fix the stale PK ids and the `examples/` comment rule.
+- `harness-state@v3` (gap G1): a `status` for entries so that CF-9 no longer needs `--dry-run`.
 
 ## Logbook
 
@@ -77,3 +91,4 @@ behaviour (`check-processkit-fixtures.py`).
 |---|---|
 | 2026-12-12 | Read spec, harness-state@v2 docs, the knowledge generator. Reserved id and section rule changed; recipe and pages written; store regenerated (`storegen`), tests updated. |
 | 2026-12-12 | Gate scripts written. `verify-v1-15.sh` passed (exit 0) on `0784c8f3` in the gate image, including the chained V1-10, V1-07 and V1-06 gates; `phase-gate.sh v115-impl 10` passed on the same commit. The acceptance suite of the tests track was not present and did not run. |
+| 2026-12-12 | Integration (v115-phase): merged impl and tests tracks. Gate failures: J-PK-02 and J-PK-05. I: the gate did not pass `--aibox-harness` (fixed, also builds it). T: `mcp serve` needs `--context local`; MCP/CLI data compared with `observedAt`; Hugo writes unquoted `id=`, anchors taken from heading slugs. P (docs): CF-1..CF-11 named, `exit 0` and `@sha256:` wording, guide snippet a complete JSON object (store regenerated). V1-09 suite failed J-OI-02, 07, 25 on the fifth guide: T/S (SD-2), suite adapted (R-V115-1). Final: V1-15 gate green, 5 of 5 journeys; V1-10 and V1-09 gates green; V1-09 suite 27 of 27; V1-15 unit tests 64 OK; host selftest OK. |
