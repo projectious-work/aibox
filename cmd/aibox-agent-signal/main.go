@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/projectious-work/aibox/internal/terminal/attention"
+	"github.com/projectious-work/aibox/internal/terminal/featureversion"
 	"github.com/projectious-work/aibox/internal/terminal/seam"
 	"github.com/projectious-work/aibox/internal/terminal/session"
 	"github.com/projectious-work/aibox/internal/terminal/sessionlog"
@@ -162,6 +163,10 @@ func (l *lazyLog) Emit(name string, f map[string]string) {
 }
 
 func run(p process) int {
+	if len(p.args) == 1 && p.args[0] == "--version" {
+		fmt.Fprintln(p.stdout, featureversion.Version)
+		return 0
+	}
 	cmd, ok := parse(p.args)
 	if !ok {
 		return usageError(p)

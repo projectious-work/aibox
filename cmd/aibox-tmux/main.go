@@ -15,6 +15,7 @@ import (
 	"syscall"
 
 	"github.com/projectious-work/aibox/internal/harnessstate"
+	"github.com/projectious-work/aibox/internal/terminal/featureversion"
 	"github.com/projectious-work/aibox/internal/terminal/plan"
 	"github.com/projectious-work/aibox/internal/terminal/render"
 	"github.com/projectious-work/aibox/internal/terminal/seam"
@@ -100,6 +101,10 @@ func (p process) sessionEnv() session.Env {
 }
 
 func run(p process) int {
+	if len(p.args) == 1 && p.args[0] == "--version" {
+		fmt.Fprintln(p.stdout, featureversion.Version)
+		return 0
+	}
 	if len(p.args) == 0 {
 		return usageError(p, "")
 	}

@@ -44,3 +44,9 @@ func TestPluginJSONShape(t *testing.T) {
 		t.Error("degraded must be boolean")
 	}
 }
+
+func TestVersionIsTheFeatureVersion(t *testing.T) {
+	if code, out, _ := call("--version"); code != 0 || out != "1.0.0\n" {
+		t.Fatal(code, out)
+	}
+}

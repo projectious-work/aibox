@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/projectious-work/aibox/internal/terminal/featureversion"
 	"github.com/projectious-work/aibox/internal/terminal/seam"
 	"github.com/projectious-work/aibox/internal/terminal/session"
 	"github.com/projectious-work/aibox/internal/terminal/status"
@@ -105,6 +106,10 @@ func run(p process) int {
 		store = tmuxStore{tm: p.tmux}
 	}
 	l.Poller = status.Poller{Store: store, Now: seam.Now, Client: p.client}
+	if len(p.args) == 1 && p.args[0] == "--version" {
+		fmt.Fprintln(p.stdout, featureversion.Version)
+		return 0
+	}
 	args := p.args
 	switch {
 	case len(args) == 1 && args[0] == "--once":
