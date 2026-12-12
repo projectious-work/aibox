@@ -1,6 +1,6 @@
 # Audio bridge: overview (version 1)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-14, "Restore optional audio". It applies the owner's answers to every owner question (Q1 to Q19, below; all accepted as recommended) and is not frozen.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-14, "Restore optional audio". It applies the owner's answers to every owner question (Q1 to Q19, below; all accepted as recommended) and is **frozen** (2026-12-12) after two independent review rounds (sage) and the integration owner's check of the round-2 fixes.
 
 ## Goal
 
@@ -94,6 +94,10 @@ The owner answered every question and accepted the recommendation of each (Q12 a
 
 ## Remaining open points
 
-- The roadmap `V1-14` demo `run` still names `examples/customized`; implementing Q7 (A) and Q19 (A) edits `roadmap.yaml`, which is the owner's file.
+- The roadmap `V1-14` demo `run` names `examples/audio` (Q7 A, Q19 A), changed with the freeze.
 - `aibox-audio` build, signing and release-asset naming follow the release engineering of V1-23; this version fixes only what the contract needs (a digest per asset).
 - `docs-site` page files and `examples/audio` are implementation deliverables checked by J-AU-13, J-AU-03 and J-AU-04; none exists in this draft.
+
+## Approval
+
+- Owner answers 2026-12-12 (all questions accepted as recommended; the cross-phase rule that each phase ships its own opt-in Feature). Freeze under the owner's delegated approval of 2026-12-04, after sage review rounds 1 and 2 (`reviews/v114-spec-r1.md`, `v114-spec-r2.md`) and the integration owner's check of R1–R5 at `caf6d686`.
