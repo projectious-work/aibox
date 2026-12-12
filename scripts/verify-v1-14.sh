@@ -225,11 +225,12 @@ function acceptance() {
   const raw = readFileSync(acceptancePath);
   const run = JSON.parse(raw);
   const binary = digest('aibox').replace(/^sha256:/, '');
-  if (run.aiboxSha256 !== binary) throw new Error(`acceptance run used aibox ${run.aiboxSha256}, the gate built ${binary}`);
+  const used = (run.inputs || {}).aibox;
+  if (used !== binary) throw new Error(`acceptance run used aibox ${used}, the gate built ${binary}`);
   if (run.commit !== sourceCommit) throw new Error(`acceptance run is of commit ${run.commit}, the gate of ${sourceCommit}`);
   const counts = run.counts || {};
-  if (run.infrastructureError || counts.failed !== 0 || counts.not_run !== 0 || !(counts.passed > 0)) {
-    throw new Error('acceptance run did not pass: ' + JSON.stringify({counts, infrastructureError: run.infrastructureError}));
+  if (run.partial || (run.frozenInputs && (run.frozenInputs.changed.length || run.frozenInputs.missing.length)) || counts.failed !== 0 || counts.passed !== counts.total || counts.passed !== 15) {
+    throw new Error('acceptance run did not pass: ' + JSON.stringify({counts, partial: run.partial, frozenInputs: run.frozenInputs}));
   }
   return {...base, status: 'passed', recorded: true, spec: run.spec, startedAt: run.started, finishedAt: run.finished,
     counts, summaryDigest: 'sha256:' + createHash('sha256').update(raw).digest('hex')};
