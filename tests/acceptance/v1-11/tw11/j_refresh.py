@@ -228,7 +228,8 @@ def j16(t: T) -> None:
                 "a private validation server is used")
     with t.case("output channel"):
         h = standard_home(t)
-        r, rid = h.refresh("--format", "human")
+        # R-HUMAN (READINGS.md): the helper adds --format json itself, and a second --format is a usage error (TW-273).
+        r = h.aibox(["refresh", "--project", str(h.project), "--format", "human", "--request-id", "human-1"])
         t.check(r.exit == 0 and r.out.strip() != "", "human output on standard output, exit 0", reqs="TW-273", result=r)
         r = h.aibox(["refresh", "--project", str(h.project), "--format", "json", "--no-such-flag"])
         t.eq(r.exit, 2, "an unknown flag is a usage error, exit 2", reqs="TW-273", result=r)

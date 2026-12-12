@@ -136,6 +136,13 @@ def vars_of(pane):
     return ctx
 def expand_fmt(fmt, pane):
     return tmuxfmt_expand(fmt, vars_of(pane))
+if sock and "/aibox-validate-" in sock:
+    # The private validation server of TW-195 is another server: it neither starts nor stops the one of the session.
+    if cmd == "source-file":
+        flags, rest = parse(args, "t")
+        if S.get("reject_source") and rest and S["reject_source"] in open(rest[0]).read():
+            die("%s:1: unknown command: bogus" % rest[0])
+    sys.exit(0)
 if cmd in ("start-server", "kill-server") :
     S["server"] = cmd == "start-server"; save(); sys.exit(0)
 if cmd == "has-session":

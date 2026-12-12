@@ -68,8 +68,11 @@ def compare_result(t: T, doc: dict | None, name: str, h: Home, rid: str, *, rest
     want_files = (want.get("data") or {}).pop("changedFiles", None)
     got_files = (got.get("data") or {}).pop("changedFiles", None)
     want.pop("schemaVersion", None)
+    # R-SORT (READINGS.md): the order is that of the real paths; after normalization '<GEN>' replaces the generation ID and
+    # the order of the placeholders is not the order of the paths.
+    raw_files = (doc.get("data") or {}).get("changedFiles") or []
     if want_files is not None:
-        t.check(isinstance(got_files, list) and got_files == sorted(got_files) and all(f in got_files for f in want_files),
+        t.check(isinstance(got_files, list) and raw_files == sorted(raw_files) and all(f in got_files for f in want_files),
                 f"{name}: changedFiles is sorted and holds the paths of the fixture", reqs=list(reqs), expected=want_files, actual=got_files)
         if got_files:
             t.check(all(not f.startswith("/") for f in got_files), f"{name}: changedFiles are relative to $XDG_CONFIG_HOME", reqs=list(reqs), actual=got_files)
