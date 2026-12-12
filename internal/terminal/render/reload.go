@@ -6,6 +6,7 @@ import (
 	"errors"
 	"regexp"
 	"sort"
+	"strings"
 )
 
 //go:embed data/tmux-default-bindings.json
@@ -64,4 +65,20 @@ func reloadSteps(prevKeymap, prevConf []byte, newConf string) ([]string, error) 
 		}
 	}
 	return ResetCommands(prev, optionNames(prevConf), newConf), nil
+}
+
+// reloadStepTolerates reports whether the failure of a reset step is no error:
+// `unbind-key -a -T aibox_layouts` fails with "table aibox_layouts doesn't
+// exist" where the previous generation had no layout table, and an unbound key
+// or an unset option that the running server never had is already reset.
+// Every other failure of a step is a failed reload (TW-196). See the reading
+// R-reset-tolerance in the dev note.
+func reloadStepTolerates(step, stderr string) bool {
+	switch {
+	case strings.HasPrefix(step, "unbind-key"):
+		return strings.Contains(stderr, "doesn't exist") || strings.Contains(stderr, "unknown key")
+	case strings.HasPrefix(step, "set-option -gu"), strings.HasPrefix(step, "set-hook -gu"):
+		return strings.Contains(stderr, "unknown option") || strings.Contains(stderr, "invalid option")
+	}
+	return false
 }

@@ -228,3 +228,7 @@ func (c Config) StatusMode() string { return c.c.str("extended", "status", "mode
 
 // LayoutSwitchEnabled is workspace.tmux.layout_switch.enabled.
 func (c Config) LayoutSwitchEnabled() bool { return c.c.boolean(true, "layout_switch", "enabled") }
+
+// ReloadStepTolerates reports whether the failure of a reset step of
+// ReloadSteps (the tmux stderr text) is no error; see reload.go.
+func ReloadStepTolerates(step, stderr string) bool { return reloadStepTolerates(step, stderr) }
