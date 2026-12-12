@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/docs-matrix/v1/schemas/preservation-case.schema.json",
+  "title": "aibox cross-line preservation cases",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "base",
+    "cases",
+    "generic"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aibox.docs-preservation-cases/v1"
+    },
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "listing",
+        "manifest"
+      ],
+      "properties": {
+        "listing": {
+          "type": "string"
+        },
+        "manifest": {
+          "type": "string"
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    },
+    "generic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "listing",
+        "manifest",
+        "cases"
+      ],
+      "properties": {
+        "listing": {
+          "type": "string"
+        },
+        "manifest": {
+          "type": "string"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/case"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "deploy",
+        "ops",
+        "manifestAfter",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "deploy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "line",
+            "version"
+          ],
+          "properties": {
+            "line": {
+              "type": "string",
+              "pattern": "^v(0|[1-9][0-9]*)\\.x$"
+            },
+            "version": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(alpha|beta)\\.[1-9][0-9]*)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "ops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "path"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "add",
+                  "modify",
+                  "delete"
+                ]
+              },
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "manifestAfter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "verdict",
+            "violations"
+          ],
+          "properties": {
+            "verdict": {
+              "enum": [
+                "pass",
+                "fail"
+              ]
+            },
+            "violations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "rule",
+                  "path"
+                ],
+                "properties": {
+                  "rule": {
+                    "enum": [
+                      "archive_modified",
+                      "archive_not_in_manifest",
+                      "archive_removed",
+                      "foreign_current_changed",
+                      "manifest_downgrade",
+                      "manifest_entry_removed",
+                      "manifest_entry_without_archive",
+                      "manifest_foreign_changed",
+                      "manifest_identity_changed",
+                      "manifest_unexpected_entry",
+                      "path_outside_area"
+                    ]
+                  },
+                  "path": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+# Draft for roadmap phase V1-19. Not frozen: the owner decisions Q1 to Q10 of
+# overview.md are open and every requirement marked (Qn) is written on the
+# recommended answer.
+slug = "docs-matrix"
+version = 1
+status = "draft"
+roadmap = ["V1-19"]
+issues = []
+decisions = [
+  "Q1 (recommended A): channels alpha, beta and stable; no rc",
+  "Q2 (recommended A): archive trees are immutable byte for byte; the preview root is not",
+  "Q3 (recommended A): the preview root shows the newest published prerelease, never unreleased main",
+  "Q4 (recommended A): old prereleases stay published and listed",
+  "Q5 (recommended A): every published v0 archive stays listed",
+  "Q6 (recommended A): keep the URL scheme as deployed",
+  "Q7 (recommended A): the old v1.0.0-alpha.1 archive is withdrawn, not deleted",
+  "Q8 (recommended A): the lts/v0 line adopts the same checker and manifest",
+  "Q9 (recommended A): binary and documentation are bound by digest, not by a commit printed by aibox version",
+  "Q10 (recommended A): each deployment carries the manifest forward, never rebuilds it from a directory scan",
+]

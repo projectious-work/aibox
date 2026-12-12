@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/docs-matrix/v1/schemas/candidate-stamp.schema.json",
+  "title": "aibox documentation candidate stamp (candidate.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "role",
+    "line",
+    "version",
+    "channel",
+    "candidateId",
+    "commit",
+    "binaries",
+    "baseURL",
+    "builtWith",
+    "journeys",
+    "releaseNotes",
+    "treeSha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aibox.docs-candidate/v1"
+    },
+    "role": {
+      "enum": [
+        "archive",
+        "preview-root"
+      ]
+    },
+    "line": {
+      "type": "string",
+      "pattern": "^v(0|[1-9][0-9]*)\\.x$"
+    },
+    "version": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(alpha|beta)\\.[1-9][0-9]*)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "channel": {
+      "enum": [
+        "alpha",
+        "beta",
+        "stable",
+        null
+      ]
+    },
+    "candidateId": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "commit": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "binaries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/binary"
+      }
+    },
+    "baseURL": {
+      "type": "string",
+      "pattern": "^https?://[^/\\s]+(/[^\\s]*)?/$"
+    },
+    "builtWith": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hugo",
+        "theme"
+      ],
+      "properties": {
+        "hugo": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "theme": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "module",
+            "version"
+          ],
+          "properties": {
+            "module": {
+              "type": "string",
+              "pattern": "^[a-z0-9.-]+(/[A-Za-z0-9._-]+)+$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+            }
+          }
+        }
+      }
+    },
+    "journeys": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/journey"
+      }
+    },
+    "releaseNotes": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/notes"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "treeSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "candidateId": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "version": {
+            "type": "null"
+          },
+          "channel": {
+            "type": "null"
+          },
+          "commit": {
+            "type": "null"
+          },
+          "binaries": {
+            "maxItems": 0
+          },
+          "journeys": {
+            "maxItems": 0
+          },
+          "releaseNotes": {
+            "type": "null"
+          },
+          "role": {
+            "const": "preview-root"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "channel": {
+            "enum": [
+              "alpha",
+              "beta",
+              "stable"
+            ]
+          },
+          "commit": {
+            "type": "string"
+          },
+          "binaries": {
+            "minItems": 1
+          },
+          "journeys": {
+            "minItems": 1
+          },
+          "releaseNotes": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "binary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "file",
+        "sha256"
+      ],
+      "properties": {
+        "target": {
+          "type": "string",
+          "pattern": "^(linux|darwin|windows)/(amd64|arm64)$"
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "journey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "command",
+        "page",
+        "project"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "command": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "page": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*/?$"
+        },
+        "project": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*/?$"
+        }
+      }
+    },
+    "notes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "sha256",
+        "page"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*/?$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "page": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*/?$"
+        }
+      }
+    }
+  }
+}
