@@ -215,7 +215,7 @@ def j_pk_02(t: T) -> None:
             if t.check(isinstance(mdoc, dict) and isinstance(mdoc.get("data"), dict), "inspect_workspace over mcp serve returns an operation result", reqs="PK-168", result=mres):
                 t.eq(mdoc["data"].get("harnessState"), state[label], "MCP data.harnessState equals the CLI data.harnessState", reqs="PK-168")
                 t.eq(member_set(mdoc), data_members[label], "MCP and CLI results have the same member set of data", reqs="PK-168")
-                t.eq(mdoc["data"], doc["data"], "MCP and CLI data are equivalent", reqs="PK-168")
+                t.eq({k: v for k, v in mdoc["data"].items() if k != "observedAt"}, {k: v for k, v in doc["data"].items() if k != "observedAt"}, "MCP and CLI data are equivalent (observedAt is the per-call timestamp)", reqs="PK-168")
     if len(state) == 2:
         t.eq(state["with-content-feature"], state["harness-only"], "the two data.harnessState are equal to each other", reqs=["PK-168", "PK-002"])
         t.eq(data_members["with-content-feature"], data_members["harness-only"], "the member sets of data are equal", reqs=["PK-168", "PK-152"])

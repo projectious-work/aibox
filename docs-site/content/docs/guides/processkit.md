@@ -23,7 +23,7 @@ Read the options and the first-run notes of the publisher before you build. Rebu
 
 ## pin
 
-Pin the Feature by version tag or, better, by digest; the Dev Container CLI records it in .devcontainer/devcontainer-lock.json; aibox does not resolve it. aibox does not fetch, verify or install the Feature beyond what the Dev Container CLI does for every Feature. Commit the lockfile with the definition, and review a change of the reference like any other change of a dependency.
+Pin the Feature by version tag or, better, by digest (`@sha256:<digest>`); the Dev Container CLI records it in .devcontainer/devcontainer-lock.json; aibox does not resolve it. aibox does not fetch, verify or install the Feature beyond what the Dev Container CLI does for every Feature. Commit the lockfile with the definition, and review a change of the reference like any other change of a dependency.
 
 ## forks
 
