@@ -218,3 +218,17 @@ func Terminal(state string) bool {
 	}
 	return false
 }
+
+// Settle drops the unknown effects of a resource that a restore undid.
+func (j *Journal) Settle(resource string) {
+	kept := j.rec.UnknownEffects[:0:0]
+	for _, effect := range j.rec.UnknownEffects {
+		if effect.Resource != resource {
+			kept = append(kept, effect)
+		}
+	}
+	j.rec.UnknownEffects = kept
+}
+
+// SettleAll drops every unknown effect (the restore undid all of them).
+func (j *Journal) SettleAll() { j.rec.UnknownEffects = []contract.Effect{} }
