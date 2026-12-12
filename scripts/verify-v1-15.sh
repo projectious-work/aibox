@@ -3,9 +3,9 @@
 # tests, the knowledge store of the topic processkit, the real inspect of the two fixture projects, the pkfix
 # fixtures and scripts of the contract (goldens of the merge reference model, the Feature, the calls with a
 # stub helper, independence from processkit), the documentation recipe and its required statements, the v1
-# Hugo build, then the chained V1-10 gate (which chains V1-06 and V1-07). It runs in
+# Hugo build, then the chained V1-10 gate (which chains V1-06 and V1-07) and the V1-09 gate (which chains V1-08). It runs in
 # localhost/aibox-docs-build:go1.27.0 as the gate user.
-# The V1-15 acceptance suite (tests/acceptance/v1-15/run.sh) runs here when it is present; the host journeys
+# The V1-15 acceptance suite (tests/acceptance/v1-15/run.sh) runs here and is mandatory; the host journeys
 # J-PK-06 and J-PK-07 (linux/amd64 with Docker, scripts/verify-v1-15-host.py) run separately.
 set -euo pipefail
 
@@ -76,14 +76,19 @@ uv run --script scripts/spec/validate-contracts.py
 python3 scripts/spec/check-content-feature-docs.py "$evidence_dir/hugo"
 git diff --check
 
-# The V1-15 acceptance suite, when present (written by the tests track).
-if [[ -f tests/acceptance/v1-15/run.sh ]]; then
-  sh tests/acceptance/v1-15/run.sh --aibox "$evidence_dir/aibox" --aibox-harness "$evidence_dir/aibox-harness" --evidence "$evidence_dir/acceptance" \
-    > "$evidence_dir/acceptance.txt"
+# The V1-15 acceptance suite is part of the phase and mandatory: a missing suite fails the gate.
+if [[ ! -f tests/acceptance/v1-15/run.sh ]]; then
+  printf 'tests/acceptance/v1-15/run.sh is missing.\n' >&2
+  exit 1
 fi
+sh tests/acceptance/v1-15/run.sh --aibox "$evidence_dir/aibox" --aibox-harness "$evidence_dir/aibox-harness" --evidence "$evidence_dir/acceptance" \
+  > "$evidence_dir/acceptance.txt"
 
 # The earlier phases still pass: V1-10 runs its own gate on this tree (and that gate runs V1-06 and V1-07).
 ./scripts/verify-v1-10.sh > "$evidence_dir/verify-v1-10.txt"
+# This phase changes the knowledge store, the registry test and the V1-09 suite, so the V1-09 gate runs too.
+# Its acceptance suite needs a private uid and runs separately (see the dev note).
+./scripts/verify-v1-09.sh > "$evidence_dir/verify-v1-09.txt"
 
 # v0 stays the current line: this branch changes no v0 source.
 v1_base="$(git merge-base HEAD origin/main)"

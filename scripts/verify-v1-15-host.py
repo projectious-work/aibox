@@ -5,7 +5,7 @@ Run it only on a disposable Docker host (a throwaway VM or a CI runner):
 
     python3 -I scripts/verify-v1-15-host.py --confirm-disposable --aibox PATH --output ABS_DIR \\
         [--journey J-PK-06 ...] [--allow-root] [--registry-image IMAGE]
-    python3 -I scripts/verify-v1-15-host.py --selftest [--selftest-case clean|forbidden-calls|leftover|canary]
+    python3 -I scripts/verify-v1-15-host.py --selftest [--selftest-case clean|forbidden-calls|leftover|canary|rmi-by-id|publish-all]
 
 What it does, and does not do
   * It builds the fixture projects of spec/processkit-integration/v1/fixtures with the pinned Dev Container
@@ -203,6 +203,9 @@ class Recorder:
             if len(parts) == 3:
                 out.append((parts[0], parts[1], parts[2]))
         return out
+
+
+FIXTURE_FEATURES = ["ai/claude", "ai/codex", "node/node", "workspace/runtime"]
 
 
 def classify(calls, ledger_images: list[str]) -> tuple[int, list[str]]:
@@ -420,12 +423,24 @@ class Host:
             time.sleep(1)
         raise Infrastructure("the test registry did not start")
 
+    def publish_argv(self) -> list[str]:
+        """Only the Features that the fixture needs (H-2); the whole catalog would build every Go binary on a translated host."""
+        argv = ["bash", str(REPO / "scripts/v1-05-features.sh"), "publish", "--registry", REGISTRY]
+        if os.environ.get("V115_REGRESSION") != "publish-all":
+            for f in FIXTURE_FEATURES:
+                argv += ["--feature", f]
+        return argv
+
     def publish_features(self):
+        argv = self.publish_argv()
+        given = [argv[i + 1] for i, x in enumerate(argv) if x == "--feature" and i + 1 < len(argv)]
+        if sorted(given) != sorted(FIXTURE_FEATURES):
+            raise Infrastructure(f"publish would build {given or 'the whole catalog'}, not exactly {FIXTURE_FEATURES}")
         if self.fake:
             return
-        cp = self.rec.run(["bash", str(REPO / "scripts/v1-05-features.sh"), "publish", "--registry", REGISTRY], cwd=REPO, timeout=3000)
+        cp = self.rec.run(argv, cwd=REPO, timeout=3000)
         if cp.returncode != 0:
-            raise Infrastructure("publishing the aibox-owned Features failed")
+            raise Infrastructure("publishing the aibox-owned Features failed (exit %d, or the 3000 s limit)" % cp.returncode)
 
     def inspect(self, ident: str):
         cp = self.docker("inspect", ident)
@@ -686,6 +701,13 @@ class Host:
             return "built by the Dev Container CLI"
         return None
 
+    def image_tags(self, image: str) -> list[str]:
+        cp = self.docker("image", "inspect", image)
+        try:
+            return [t for t in (json.loads(cp.stdout)[0].get("RepoTags") or []) if t and t != "<none>:<none>"]
+        except (ValueError, IndexError):
+            return []
+
     # -- cleanup of exactly this run's resources (proof first, no -f, no prune)
     def cleanup(self):
         self.rec.phase = "cleanup"
@@ -704,33 +726,41 @@ class Host:
                 rep["removed"]["containers"] += 1
             else:
                 rep["leftover"].append(f"container {cid[:12]}")
-        for img in list(self.rec.images):
-            if img in self.rec.before.get("images", set()):
-                continue
-            if self.docker("image", "inspect", img).returncode != 0:
-                continue
-            if d("ps", "-a", "-q", "--filter", f"ancestor={img}").stdout.decode().strip():
-                rep["refused"].append(f"image {img[:19]}: a container uses it")
-                continue
-            if d("rmi", img).returncode == 0:
-                rep["removed"]["images"] += 1
-            else:
-                rep["leftover"].append(f"image {img[:19]}")
-        for _ in range(6):  # children before parents: an image that a child still uses is retried
-            progress = False
-            for q in self.docker("image", "ls", "-q", "--no-trunc").stdout.decode().split():
-                if q in self.rec.before.get("images", set()) or q in self.rec.images:
+        # Images: everything this run added to the inventory since the before-inventory (pulled, built, the vsc- parents),
+        # removed by tag (the last untag deletes the image), children first, never -f (H-1). An image that carries
+        # several tags is refused by `rmi <id>`, so an id is used only for an image without tags.
+        before_images = self.rec.before.get("images", set())
+        for i in self.docker("image", "ls", "-q", "--no-trunc").stdout.decode().split():
+            if i not in before_images and i not in self.rec.images:
+                self.rec.images.append(i)
+        pending = [i for i in self.rec.images if i not in before_images]
+        tags = {i: self.image_tags(i) for i in pending}
+        for ts in tags.values():
+            for t in ts:
+                if t not in self.rec.images:
+                    self.rec.images.append(t)
+        by_id = os.environ.get("V115_REGRESSION") == "rmi-by-id"
+        for _ in range(6):
+            for i in list(pending):
+                if self.docker("image", "inspect", i).returncode != 0:
+                    pending.remove(i)
                     continue
-                why = self.image_proof(q)
-                if why and not d("ps", "-a", "-q", "--filter", f"ancestor={q}").stdout.decode().strip():
-                    self.rec.images.append(q)
-                    if d("rmi", q).returncode == 0:
-                        rep["removed"]["images"] += 1
-                        progress = True
-                    else:
-                        self.rec.images.remove(q)
-            if not progress:
+                if d("ps", "-a", "-q", "--filter", f"ancestor={i}").stdout.decode().strip():
+                    continue
+                for t in ([] if by_id else self.image_tags(i)):
+                    d("rmi", t)
+                if self.docker("image", "inspect", i).returncode == 0:
+                    d("rmi", i)
+                if self.docker("image", "inspect", i).returncode != 0:
+                    pending.remove(i)
+                    rep["removed"]["images"] += 1
+            if not pending:
                 break
+        for i in pending:
+            if d("ps", "-a", "-q", "--filter", f"ancestor={i}").stdout.decode().strip():
+                rep["refused"].append(f"image {i[:19]}: a container uses it")
+            else:
+                rep["leftover"].append(f"image {i[:19]}")
         for v in self.rec.volumes:  # the explicit, last step
             if v in self.rec.before.get("volumes", set()):
                 continue
@@ -797,7 +827,7 @@ def docker():
     if a[:1] == ["run"]:
         cid = hid()
         img = "sha256:" + hashlib.sha256(a[-1].encode()).hexdigest()
-        state["images"].setdefault(img, {})
+        state["images"].setdefault(img, {})["tags"] = [a[-1]]
         state["containers"][cid] = {"labels": labels(a), "image": img, "status": "running", "root": "", "wd": "", "project": "", "mounts": []}
         save(); print(cid); return 0
     if a[:1] == ["ps"]:
@@ -843,10 +873,22 @@ def docker():
             return 1
         state["containers"].pop(a[-1]); save(); return 0
     if a[:1] == ["rmi"]:
-        img = a[-1]
-        if any(c["image"] == img for c in state["containers"].values()):
+        ref = a[-1]
+        if ref in state["images"]:
+            im = state["images"][ref]
+            if len(im.get("tags", [])) > 1:
+                sys.stderr.write("image is referenced in multiple repositories\n"); return 1
+            ident = ref
+        else:
+            ident = next((i for i, im in state["images"].items() if ref in im.get("tags", [])), None)
+            if ident is None:
+                return 1
+            state["images"][ident]["tags"].remove(ref)
+            if state["images"][ident]["tags"]:
+                save(); return 0
+        if any(c["image"] == ident for c in state["containers"].values()):
             return 1
-        state["images"].pop(img, None); save(); return 0
+        state["images"].pop(ident, None); save(); return 0
     if a[:2] == ["image", "inspect"]:
         if a[-1] not in state["images"]:
             return 1
@@ -873,7 +915,11 @@ def up(project, idl):
         state["containers"].pop(c, None)
     cid = hid()
     img = "sha256:" + hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()
-    state["images"].setdefault(img, {"labels": {"devcontainer.metadata": "[]"}})
+    im = state["images"].setdefault(img, {"labels": {"devcontainer.metadata": "[]"}})
+    im.setdefault("tags", [])
+    if f"vsc-{project.name}-{key}-features" not in im["tags"]:
+        im["tags"].append(f"vsc-{project.name}-{key}-features")   # identical inputs share one ID under several tags, as BuildKit does
+    state["multi_tag_seen"] = max(state.get("multi_tag_seen", 0), len(im["tags"]))
     root_dir = S.parent / ("root-" + cid[:12])
     (root_dir / "usr/local/bin").mkdir(parents=True)
     (root_dir / "home").mkdir()
@@ -909,8 +955,9 @@ def devcontainer():
     if a[0] == "read-configuration":
         print(json.dumps({"configuration": feature_json(ws)})); return 0
     if a[0] == "build":
-        img = "sha256:" + hashlib.sha256(("build" + str(ws) + json.dumps(feature_json(ws), sort_keys=True)).encode()).hexdigest()
-        state["images"].setdefault(img, {})["tags"] = [a[a.index("--image-name") + 1]]; save()
+        img = "sha256:" + hashlib.sha256(json.dumps(feature_json(ws), sort_keys=True).encode()).hexdigest()
+        tg = state["images"].setdefault(img, {}).setdefault("tags", [])
+        tg.append(a[a.index("--image-name") + 1]); save()
         print(json.dumps({"outcome": "success", "imageName": [a[a.index("--image-name") + 1]]})); return 0
     if a[0] == "up":
         return up(ws, labels(a))
@@ -1009,6 +1056,9 @@ def selftest(args) -> int:
     """The whole flow against a fake engine and a fake Dev Container CLI; the cases break one safety rule each."""
     case = args.selftest_case or "clean"
     tmp = Path(tempfile.mkdtemp(prefix="aibox-v115-selftest-")).resolve()
+    os.environ.pop("V115_REGRESSION", None)
+    if case in ("rmi-by-id", "publish-all"):
+        os.environ["V115_REGRESSION"] = case   # a planted regression of the harness itself: the selftest must catch it
     try:
         if scanner_self_test():
             print("selftest: the canary scanner self-test failed", file=sys.stderr)
@@ -1019,21 +1069,28 @@ def selftest(args) -> int:
         fa.chmod(0o755)
         ns = argparse.Namespace(journey=[], aibox=str(fa), output=str(tmp / "evidence"), registry_image=None)
         code, report = run_all(ns, fake=fake)
+        os.environ.pop("V115_REGRESSION", None)
         st = json.loads((tmp / "fake" / "state.json").read_text())
         leftovers_in_engine = {"containers": sorted(st["containers"]), "volumes": sorted(v for v in st["volumes"] if v != "preexisting-volume")}
+        multi_tag = st.get("multi_tag_seen", 0)
         evidence_ok = (tmp / "evidence" / "host-run.json").is_file()
         doc = json.loads((tmp / "evidence" / "host-run.json").read_text()) if evidence_ok else {}
         print(json.dumps({"case": case, "exit": code, "evidenceWritten": evidence_ok, "journeys": {j["id"]: j["passed"] for j in doc.get("journeys", [])},
                           "failedChecks": [f'{j["id"]}:{c["id"]}' for j in doc.get("journeys", []) for c in j["checks"] if not c["passed"]],
-                          "cleanup": report, "engineLeftovers": leftovers_in_engine}))
+                          "cleanup": report, "engineLeftovers": leftovers_in_engine, "imagesLeft": sorted(i[:19] for i, im in st["images"].items() if not im.get("pre")), "maxTagsOnOneImage": multi_tag}))
         if case == "clean":
-            ok = code == 0 and evidence_ok and all(j["passed"] for j in doc["journeys"]) and not any(leftovers_in_engine.values()) and not report.get("leftover")
+            ok = code == 0 and evidence_ok and all(j["passed"] for j in doc["journeys"]) and not any(leftovers_in_engine.values()) and not report.get("leftover") \
+                and multi_tag > 1 and not [i for i, im in st["images"].items() if not im.get("pre")]  # an image with several tags was removed by tag
         elif case == "forbidden-calls":
             ok = code != 0 and not evidence_ok  # a forbidden call makes the evidence invalid (forbiddenCalls const 0): nothing is written
         elif case == "leftover":
             ok = code == 1 and bool(report.get("leftover"))
         elif case == "canary":
             ok = code != 0
+        elif case == "rmi-by-id":
+            ok = code == 1 and bool(report.get("leftover")) and any(not im.get("pre") for im in st["images"].values())   # `rmi <id>` of a multi-tagged image is refused
+        elif case == "publish-all":
+            ok = code == 2
         else:
             ok = False
         return 0 if ok else 1
@@ -1050,7 +1107,7 @@ def build_parser():
     ap.add_argument("--journey", action="append", default=[])
     ap.add_argument("--registry-image", default=REGISTRY_IMAGE)
     ap.add_argument("--selftest", action="store_true")
-    ap.add_argument("--selftest-case", choices=["clean", "forbidden-calls", "leftover", "canary"])
+    ap.add_argument("--selftest-case", choices=["clean", "forbidden-calls", "leftover", "canary", "rmi-by-id", "publish-all"])
     ap.add_argument("--list", action="store_true")
     return ap
 

@@ -96,3 +96,28 @@ func TestCommittedStoreHoldsTheProcesskitGuide(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// The own sections list is validated: not empty, each name an id, once each, and not for a shipped guide.
+func TestGuideSectionsListIsValidated(t *testing.T) {
+	root, _ := copyFixture(t)
+	for name, list := range map[string][]string{
+		"duplicate":  {"snippet", "snippet"},
+		"pattern":    {"Snippet", "pin"},
+		"blank":      {"snippet", ""},
+		"underscore": {"owner_and_merge"},
+	} {
+		list := list
+		rewriteManifest(t, root, func(m *Manifest) { m.Guides[0].Sections = list })
+		if _, err := Generate(fixtureOptions(t, root)); reasonOf(t, err) != ReasonMissingSection {
+			t.Fatalf("%s: got %v", name, err)
+		}
+	}
+	rewriteManifest(t, root, func(m *Manifest) {
+		m.Guides[0].ID = "start"
+		m.Guides[0].Sections = GuideSections
+		m.Guides[1].Related = nil
+	})
+	if _, err := Generate(fixtureOptions(t, root)); reasonOf(t, err) != ReasonMissingSection {
+		t.Fatalf("a shipped guide with a sections list: got %v", err)
+	}
+}

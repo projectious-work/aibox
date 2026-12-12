@@ -422,7 +422,10 @@ func checkGuide(opts Options, g GuideSource, guideIDs map[string]bool) (guideDat
 		heads = append(heads, m[1])
 	}
 	want := GuideSections
-	if len(g.Sections) > 0 {
+	if g.Sections != nil {
+		if err := checkSections(g); err != nil {
+			return guideData{}, err
+		}
 		want = g.Sections
 	}
 	if strings.Join(heads, "\n") != strings.Join(want, "\n") {
@@ -437,6 +440,27 @@ func checkGuide(opts Options, g GuideSource, guideIDs map[string]bool) (guideDat
 		return guideData{}, err
 	}
 	return guideData{src: g, source: source, body: body}, nil
+}
+
+// checkSections validates the own section list of a guide: not for a shipped guide, not empty, each name an id, once each.
+func checkSections(g GuideSource) error {
+	if shippedGuides[g.ID] {
+		return fail(ReasonMissingSection, g.ID, "a shipped guide has exactly the six sections and no sections list")
+	}
+	if len(g.Sections) == 0 {
+		return fail(ReasonMissingSection, g.ID, "the sections list is empty")
+	}
+	seen := map[string]bool{}
+	for _, s := range g.Sections {
+		if len(s) > maxIDLength || !idPattern.MatchString(s) {
+			return fail(ReasonMissingSection, g.ID, "the section name %q is not a valid id", s)
+		}
+		if seen[s] {
+			return fail(ReasonMissingSection, g.ID, "the section name %q is listed twice", s)
+		}
+		seen[s] = true
+	}
+	return nil
 }
 
 func checkApplies(item, rng, version string) error {

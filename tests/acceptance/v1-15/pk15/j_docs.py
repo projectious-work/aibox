@@ -99,6 +99,11 @@ def fenced_blocks(md: str) -> list[tuple[str, str]]:
     return out
 
 
+def html_has_anchor(html: str | None, anchor: str) -> bool:
+    """An <h2> of the built page with this id, quoted or not (minified Hugo output writes `<h2 id=snippet>`)."""
+    return html is not None and re.search(rf'<h2\b[^>]*\bid=["\']?{re.escape(anchor)}["\']?[\s>]', html) is not None
+
+
 def table_rows(md: str) -> list[str]:
     return [ln for ln in md.splitlines() if ln.lstrip().startswith("|") and not re.match(r"^\s*\|[\s:|-]+\|\s*$", ln)]
 
@@ -188,8 +193,9 @@ def j_pk_05(t: T) -> None:
             have = {m.group(1) if m else re.sub(r"[^a-z0-9]+", "-", h[3:].lower()).strip("-") for h in sections(md) for m in [re.search(r"\{#([A-Za-z0-9_-]+)\}\s*$", h)]}
             for sec in spec["sections"]:
                 anchor = sec.replace("_", "-")
-                in_html = html is not None and re.search(rf'<h2[^>]*\bid="{re.escape(anchor)}"', html) is not None
-                t.check(anchor in have or in_html, f"level-2 section {sec} with the anchor {anchor}", reqs="PK-131", actual=heads)
+                in_html = html_has_anchor(html, anchor)
+                # the source has the anchor; with a built site the built page must have it too (Hugo minifies `id=x` unquoted)
+                t.check(anchor in have and (html is None or in_html), f"level-2 section {sec} with the anchor {anchor}", reqs="PK-131", actual=heads)
             key_words = SECTION_WORDS
             for sec in spec["sections"]:
                 words = key_words.get(f"guide:{sec}" if key.startswith("guide:") else f"{key}:{sec}")

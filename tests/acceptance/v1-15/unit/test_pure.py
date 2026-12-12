@@ -10,7 +10,7 @@ sys.path.insert(0, str(SUITE))
 
 from pk15 import canary, schema  # noqa: E402
 from pk15.core import norm, strip_jsonc  # noqa: E402
-from pk15.j_docs import row_matches  # noqa: E402
+from pk15.j_docs import html_has_anchor, row_matches  # noqa: E402
 from pk15.j_fixtures import retired_ids  # noqa: E402
 
 
@@ -44,6 +44,13 @@ class Text(unittest.TestCase):
 
     def test_no_retired(self):
         self.assertEqual(retired_ids("nothing"), set())
+
+    def test_anchor_in_built_html(self):
+        self.assertTrue(html_has_anchor("<h2 id=snippet>snippet</h2>", "snippet"))      # minified Hugo output, unquoted
+        self.assertTrue(html_has_anchor('<h2 class="x" id="pin">pin</h2>', "pin"))
+        self.assertFalse(html_has_anchor("<h2 id=snippet-two>x</h2><h3 id=pin>x</h3>", "snippet"))  # another id, another level
+        self.assertFalse(html_has_anchor("<h2 id=snippet>x</h2>", "pin"))                 # a planted missing anchor
+        self.assertFalse(html_has_anchor(None, "pin"))
 
     def test_row_matches_text(self):
         self.assertTrue(row_matches("| `[a.b]` | uses \\| pipe |", "uses | pipe"))

@@ -93,6 +93,10 @@ var reservedGuides = map[string]bool{
 	"latex": true, "migration": true,
 }
 
+// shippedGuides are the four guides of store.shipped.guides; they keep the six sections of GuideSections and may not
+// declare a list of their own.
+var shippedGuides = map[string]bool{"start": true, "operations": true, "authority": true, "lifecycle": true}
+
 var reservedTemplates = map[string]bool{"index": true, "feature": true}
 
 var reservedSchemas = map[string]bool{"index": true, "list": true}

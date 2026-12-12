@@ -107,19 +107,29 @@ def grammar_cases() -> list[dict]:
     return load(FIX / "cli" / "grammar.json")
 
 
-# V1-15 delta (R-V115-1): the frozen v1 interfaces.json lists four shipped guides; V1-15 (PK-131) adds the guide `processkit`,
-# which operator-interface@v2 reserves for V1-15. The suite expects the four plus this one.
-V115_GUIDES = {"processkit": "docs-site/content/docs/guides/processkit.md"}
-ALL_GUIDES = {**INTERFACES["store"]["shipped"]["guides"], **V115_GUIDES}
+# R-V115-1: the frozen interfaces list the guides of store.shipped and hand later topics out as store.reserved. A
+# phase that ships one of them (V1-15: processkit; later V1-13 latex, V1-16) registers it in
+# internal/knowledge/store.source.json. The suite expects the shipped guides plus exactly the guides of the source
+# manifest whose id is reserved (any phase); a topic that is neither shipped nor reserved still fails.
+def _extra_guides() -> dict:
+    shipped = INTERFACES["store"]["shipped"]["guides"]
+    reserved = {t for v in INTERFACES["store"]["reserved"].values() for t in v}
+    src = load(REPO / "internal" / "knowledge" / "store.source.json")
+    return {g["id"]: g["source"] for g in src.get("guides", []) if g["id"] in reserved and g["id"] not in shipped}
+
+
+EXTRA_GUIDES = _extra_guides()
+ALL_GUIDES = {**INTERFACES["store"]["shipped"]["guides"], **EXTRA_GUIDES}
 
 
 def registry_golden(context: str) -> dict:
     g = load(FIX / "registry" / f"{context}.json")
-    res = [r for r in g.get("resources", [])]
-    for topic in V115_GUIDES:
-        uri = f"aibox://guides/v1/{topic}"
-        if not any(r["uri"] == uri for r in res) and any(r["uri"].startswith("aibox://guides/v1/") for r in res):
-            res.append({"uri": uri, "mimeType": "text/markdown"})
+    res = list(g.get("resources", []))
+    if any(r["uri"].startswith("aibox://guides/v1/") for r in res):
+        for topic in EXTRA_GUIDES:
+            uri = f"aibox://guides/v1/{topic}"
+            if not any(r["uri"] == uri for r in res):
+                res.append({"uri": uri, "mimeType": "text/markdown"})
     g["resources"] = sorted(res, key=lambda r: r["uri"].encode())
     return g
 

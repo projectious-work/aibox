@@ -91,6 +91,9 @@ class OverlayMutations(unittest.TestCase):
     def test_processkit_source_file(self):
         self.fails("J-PK-02", self.mutated(None, add=("internal/foo/processkit.go", "package foo\n")))
 
+    def test_guide_anchor_missing(self):
+        self.fails("J-PK-05", self.mutated("docs-site/content/docs/guides/processkit.md", lambda t: t.replace("## pin\n", "## pins\n", 1)))
+
     def test_roadmap_changed(self):
         self.fails("J-PK-05", self.mutated("roadmap.yaml", lambda t: t.replace("Support third-party content Features", "Support content Features", 1)))
 

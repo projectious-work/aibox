@@ -11,10 +11,11 @@ processkit is a third-party Dev Container Feature that registers through
 work is therefore small: the contract assigns to aibox only the documentation
 recipe and its knowledge topic, the independence guarantees and the gate.
 
-Status: implementation track delivered on `feat/v1-15-impl`. The acceptance
-tests (`tests/acceptance/v1-15`), the host journeys J-PK-06 and J-PK-07
-(`scripts/verify-v1-15-host.py`) and the verification are separate tracks. The
-roadmap status of V1-15 is not changed by this note.
+Status: the implementation track (`feat/v1-15-impl`) and the tests track
+(`test/v1-15-content-features`) are integrated on `feat/v1-15-content-features`.
+The offline gate and the acceptance suite (J-PK-01..05) pass; the host journeys J-PK-06 and J-PK-07
+(`scripts/verify-v1-15-host.py`) run separately on a linux/amd64 Docker host. The verification round 1
+findings are fixed (see the Logbook). The roadmap status of V1-15 is not changed by this note.
 
 ## Plan
 
@@ -73,17 +74,22 @@ Reconciled across the implementation track (impl) and the tests track (tests). T
 | SD-2 | operator-interface registry goldens, OI-001 to OI-004, OI-062, `store.shipped`/`store.reserved` (impl SD-2) | The goldens and the V1-09 suite list four guides and hand `processkit` to V1-15 only as reserved. | The V1-09 suite (`tests/acceptance/v1-09`, R-V115-1) and the Go registry test add the guide `processkit` to the expected index, table and registry resources; the frozen goldens are read unchanged. V1-09 passes 27 of 27 offline journeys. |
 | SD-3 | `migrationHandoff.rule` (impl SD-3) | Refers to "docs add-processkit.md". | Read as the recipe `guides/processkit.md` (`docs.guideTopic`). |
 | SD-4 | `docs.pages` section names (impl SD-4) | Sections use underscores, anchors use hyphens; the heading text is not stated. | The guide headings are the hyphen form; the other pages use readable headings with explicit `{#anchor}` ids. The suite takes the heading slug as the anchor when no explicit id is present. |
-| SD-5 | J-PK-05 (impl SD-5) | No check that the generated store file equals the page. | The gate adds `storegen --check` and the docs check. |
-| SD-6 | J-PK-02 (c) (new) | Says to call `inspect_workspace` over `aibox mcp serve`, but a bare `mcp serve` is the read-only knowledge context without that tool; it needs `--context local`. | Both CLI and MCP runs use `--context local`; the equality of `data` ignores the per-call `observedAt` timestamp. |
+| SD-6 | J-PK-02 (c) (integration) | Says to call `inspect_workspace` over `aibox mcp serve`, but a bare `mcp serve` is the read-only knowledge context without that tool; it needs `--context local`. | Both CLI and MCP runs use `--context local`; the equality of `data` ignores the per-call `observedAt` timestamp. |
 | SD-7 | overview.md (tests SD-1) | Non-normative text cites retired PK-065 and PK-134. | Not a failure; J-PK-01 notes it. |
 | SD-8 | J-PK-02 (b) (tests SD-2) | Forbids "processkit" in `examples/`, yet a schema-derived comment names ProcessKit before `processkit_mcp_python_warn`. | Reading R-PK-3 of the suite. |
 | SD-9 | roadmap `roadmapWording.demoRun` (tests SD-3) | A parenthetical gloss is not part of the command. | The command before the parenthetical is compared. |
+| SD-10 | terminal-workspace@v1 TW-110, TW-115, `interfaces.json` `aibox_mcp` and `aibox_mig`, the reference model `scripts/spec/terminal_workspace_reference.py` (verification round 1) | The status segments are shown "processkit only", where the definition selects processkit. That needs product code in `internal/` that names and detects processkit, which PK-150 and D-OWN-1 forbid. | Decision of the integration owner under the owner's delegated approval of 2026-12-12: the owner's later decoupling decision prevails over the earlier terminal-workspace@v1 text. V1-11 ships no processkit-specific segment. A generic content-Feature segment is a candidate for terminal-workspace@v2. It does not block V1-15. |
+| SD-11 | `hostIsolation` (verification round 1) | Says that the recorder log shows no `volume rm`, yet the cleanup removes the run's own volume. | The harness exempts the cleanup phase and proves the volume from its ledger (R-PK-H3). |
+| SD-12 | journeys.md J-PK-06 vs `host-evidence.schema.json` (verification round 1) | J-PK-06 records unverified premise U1, but the evidence schema has no member for it. | Not recorded as a field; for v2. |
+
+SD-5 of the implementation track (no check that the store equals the page) is withdrawn: it is not a defect, and `storegen --check` is the gate's way to show it. The numbering of the tests track maps as SD-1 to SD-7, SD-2 to SD-8, SD-3 to SD-9 and SD-4 to SD-1.
 
 ## For v2
 
-- `operator-interface`: state that a guide may declare its own `sections`, and move `processkit` from `store.reserved` to `store.shipped` with its registry golden.
-- `processkit-integration`: name the transport option (`--context local`) in J-PK-02 (c); state the heading rule of the guide; fix the stale PK ids and the `examples/` comment rule.
-- `harness-state@v3` (gap G1): a `status` for entries so that CF-9 no longer needs `--dry-run`.
+- operator-interface@v3 (v2 is frozen and repeats the gap): state that a guide may declare its own `sections` (SD-1); move `processkit` from `store.reserved` to `store.shipped` with its section list and regenerate the registry goldens (SD-2).
+- processkit-integration@v2: name `--context local` in J-PK-02 (c) (SD-6); state the heading text of the guide and the file name of the recipe (SD-3, SD-4); fix the stale PK ids (SD-7); exempt the line that documents the identifier in `examples/` (SD-8); drop the demo gloss (SD-9); give U1 a field in the host evidence (SD-12) and say that the cleanup removes the run's volume (SD-11).
+- terminal-workspace@v2: replace the processkit-only segments by a generic content-Feature segment (SD-10).
+- harness-state@v3 (gap G1): a `status` for entries so that CF-9 no longer needs `--dry-run`.
 
 ## Logbook
 
@@ -92,3 +98,4 @@ Reconciled across the implementation track (impl) and the tests track (tests). T
 | 2026-12-12 | Read spec, harness-state@v2 docs, the knowledge generator. Reserved id and section rule changed; recipe and pages written; store regenerated (`storegen`), tests updated. |
 | 2026-12-12 | Gate scripts written. `verify-v1-15.sh` passed (exit 0) on `0784c8f3` in the gate image, including the chained V1-10, V1-07 and V1-06 gates; `phase-gate.sh v115-impl 10` passed on the same commit. The acceptance suite of the tests track was not present and did not run. |
 | 2026-12-12 | Integration (v115-phase): merged impl and tests tracks. Gate failures: J-PK-02 and J-PK-05. I: the gate did not pass `--aibox-harness` (fixed, also builds it). T: `mcp serve` needs `--context local`; MCP/CLI data compared with `observedAt`; Hugo writes unquoted `id=`, anchors taken from heading slugs. P (docs): CF-1..CF-11 named, `exit 0` and `@sha256:` wording, guide snippet a complete JSON object (store regenerated). V1-09 suite failed J-OI-02, 07, 25 on the fifth guide: T/S (SD-2), suite adapted (R-V115-1). Final: V1-15 gate green, 5 of 5 journeys; V1-10 and V1-09 gates green; V1-09 suite 27 of 27; V1-15 unit tests 64 OK; host selftest OK. |
+| 2026-12-12 | Verification round 1 fixes. Host harness: images are removed by each tag, children first, never with `-f`; `classify` accepts tags; every image added since the before-inventory is recorded; the fake engine refuses `rmi <id>` of an image with several tags; only the four Features of the fixture are published; the selftest has the planted regressions `rmi-by-id` and `publish-all` (H-1, H-2). J-PK-05: the built anchor matches `id=snippet` and is required together with the source anchor (W-1). `sections` is validated (non-empty, ids, unique, not for a shipped guide) (W-2). The gate fails without the suite and chains the V1-09 gate; the V1-09 suite (uid 65534) runs separately (W-3). R-V115-1 is one overlay derived from `store.reserved` and `store.source.json`. SD-1, SD-2 moved to operator-interface@v3, SD-5 withdrawn, SD-10 to SD-12 added. Not done in this round: W-4 to W-8 of the host harness. |

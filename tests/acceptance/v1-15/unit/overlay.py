@@ -37,7 +37,7 @@ for md in (root / "docs-site/content/docs").rglob("*.md"):
     for ln in md.read_text().splitlines():
         m = re.match(r"^## (.*?)(?: \{#([A-Za-z0-9_-]+)\})?\s*$", ln)
         if m:
-            html.append('<h2 id="%s">%s</h2>' % (m.group(2) or re.sub(r"[^a-z0-9]+", "-", m.group(1).lower()), m.group(1)))
+            html.append('<h2 id=%s>%s</h2>' % (m.group(2) or re.sub(r"[^a-z0-9]+", "-", m.group(1).lower()), m.group(1)))
     out.write_text("\n".join(html))
 '''
 
