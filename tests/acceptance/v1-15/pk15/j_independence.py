@@ -198,7 +198,7 @@ def j_pk_02(t: T) -> None:
             t.eq(res.err.strip().lower().count("processkit"), 0, "stderr names no processkit", reqs="PK-150")
             # MCP
             mhome = t.tmp("mhome")
-            session = MCPSession([t.tools.aibox, "mcp", "serve"], t.env(mhome), str(proj))
+            session = MCPSession([t.tools.aibox, "mcp", "serve", "--context", "local"], t.env(mhome), str(proj))
             try:
                 session.initialize()
                 tools = session.request("tools/list", {})

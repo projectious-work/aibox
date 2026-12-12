@@ -66,7 +66,8 @@ def sections(md: str) -> dict[str, str]:
 def section_by_anchor(md: str, anchor: str) -> str | None:
     for h, body in sections(md).items():
         m = re.search(r"\{#([A-Za-z0-9_-]+)\}\s*$", h)
-        if m and m.group(1) == anchor:
+        slug = re.sub(r"[^a-z0-9]+", "-", h[3:].lower()).strip("-")
+        if (m and m.group(1) == anchor) or (not m and slug == anchor):
             return h + "\n" + body
     return None
 
@@ -184,7 +185,7 @@ def j_pk_05(t: T) -> None:
                 html = cand.read_text() if cand.is_file() else None
                 t.check(html is not None, "the built site has the page", reqs="PK-131", actual=str(cand.relative_to(site)))
             heads = [re.sub(r"\s*\{#[^}]*\}\s*$", "", h[3:]).strip() for h in sections(md)]
-            have = {m.group(1) for h in sections(md) for m in [re.search(r"\{#([A-Za-z0-9_-]+)\}\s*$", h)] if m}
+            have = {m.group(1) if m else re.sub(r"[^a-z0-9]+", "-", h[3:].lower()).strip("-") for h in sections(md) for m in [re.search(r"\{#([A-Za-z0-9_-]+)\}\s*$", h)]}
             for sec in spec["sections"]:
                 anchor = sec.replace("_", "-")
                 in_html = html is not None and re.search(rf'<h2[^>]*\bid="{re.escape(anchor)}"', html) is not None

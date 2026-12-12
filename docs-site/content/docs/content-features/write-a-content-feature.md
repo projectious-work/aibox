@@ -8,7 +8,7 @@ weight: 20
 
 ## The contract {#contract}
 
-A content Feature is a Dev Container Feature that installs a content product. To cooperate with aibox it follows eleven rules: it chooses one owner name; it registers MCP servers and hooks only through `aibox-harness merge` from `postCreateCommand`; its source document names environment variables only and gives every entry a `harnesses` list without `cursor`; it prints one line and exits 0 when the helper is absent; it passes no `--harness`; it writes no file that the merge owns and no entry that it does not own; its registration is idempotent; it ships a detach call and a status call; it is referenced by tag or digest; and it asks for no extra authority. The sections below give each rule. A Feature that follows them gets the guarantees of [Your entries stay yours](personal-entries.md).
+A content Feature is a Dev Container Feature that installs a content product. To cooperate with aibox it follows eleven rules, CF-1 to CF-11 in the specification: it chooses one owner name; it registers MCP servers and hooks only through `aibox-harness merge` from `postCreateCommand`; its source document names environment variables only and gives every entry a `harnesses` list without `cursor`; it prints one line and exits 0 when the helper is absent; it passes no `--harness`; it writes no file that the merge owns and no entry that it does not own; its registration is idempotent; it ships a detach call and a status call; it is referenced by tag or digest; and it asks for no extra authority. The sections below give each rule. A Feature that follows them gets the guarantees of [Your entries stay yours](personal-entries.md).
 
 ## Owner name {#owner-name}
 
@@ -34,11 +34,11 @@ No permission, allow-list or approval setting is written. The source document ho
 
 ## Absent helper {#absent-helper}
 
-When `aibox-harness` is not on `PATH`, the registration call prints one line on stderr and exits 0, so that a workspace without the runtime Feature still starts.
+When `aibox-harness` is not on `PATH`, the registration call prints one line on stderr and the call is a no-op with exit 0, so that a workspace without the runtime Feature still starts.
 
 ## Refused merge {#refused-merge}
 
-A merge that exits non-zero, for example because a harness file of the user is not strict JSON, is reported in one line on stderr. From `postCreateCommand` the call then exits 0, so that a refused file never fails the container creation. A manual register, status or detach passes the exit code on unchanged.
+A merge that exits non-zero, for example because a harness file of the user is not strict JSON, is reported in one line on stderr. From `postCreateCommand` the call then ends with exit 0, so that a refused file never fails the container creation. A manual register, status or detach passes the exit code on unchanged.
 
 ## Authority {#authority}
 
