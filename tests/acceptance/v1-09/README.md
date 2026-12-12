@@ -1,13 +1,14 @@
-# V1-09 acceptance suite (operator-interface@v1)
+# V1-09 acceptance suite (operator-interface@v2)
 
-Black-box acceptance tests written from the frozen contract `spec/operator-interface/v1`
-(tag `spec/operator-interface/v1`: 113 requirements, 34 journeys). No product code of V1-09 is
+Black-box acceptance tests written from the frozen contract `spec/operator-interface/v2`
+(tag `spec/operator-interface/v2`: 129 requirements, 35 journeys; the suite was written against v1 and moved to v2 by the V1-11 tests
+track as `spec/operator-interface/v2/CHANGES.md` "Test impact" says; every change is a row of `READINGS.md` section V2). No product code of V1-09 is
 read or used. The suite follows the V1-08 suite (`tests/acceptance/v1-08`) and reuses its sandbox,
 fake `devcontainer`/runtime and schema validator through `import v108`.
 
 | What | Where |
 |---|---|
-| Offline journeys J-OI-01..J-OI-27 | `run.sh --aibox PATH --evidence DIR [--journey ID ...] [--list]` |
+| Offline journeys J-OI-01..J-OI-27 and J-OI-37 | `run.sh --aibox PATH --evidence DIR [--journey ID ...] [--list]` |
 | Host journeys J-OI-30..J-OI-36 | `run-host.sh debian-13-amd64 --confirm-disposable` and `scripts/verify-v1-09-host.py` |
 | The offline gate | `scripts/verify-v1-09.sh [--acceptance-summary summary.json]` (gate image) |
 | Unit tests of the suite | `python3 -I -m unittest discover -s tests/acceptance/v1-09/unit -t tests/acceptance/v1-09` |
@@ -22,6 +23,7 @@ fake `devcontainer`/runtime and schema validator through `import v108`.
 - `v109/parity.py`: the parity rule (`compare`, `ignored`, `equalRaw`, `record`, `isError`, content blocks, coverage).
 - `v109/sandbox.py`, `v109/fake_runtime.py`: the V1-08 sandbox and fakes plus the `oi:*` scenarios (`logs` command).
 - `v109/seams.py`: the test seams the binary must provide (see READINGS.md R-SEAM).
+- `v109/journeys_tw.py`: J-OI-37, the local additions of V1-11 (p33 to p38, g33, g34, the `tw:` scenarios of terminal-workspace@v1). It needs `--aibox-seams`, a binary built with `-tags aibox_testseams,twtest` (marker-root seam `AIBOX_TEST_TW_MARKER_ROOT`, READINGS R-V2-TW1).
 - `v109/journeys_*.py`: the journeys, one registry (`framework.REGISTRY`) checked against `journeys.md`.
 - `unit/`: unit tests of the machinery, with stubs that prove each failure path is detected.
 

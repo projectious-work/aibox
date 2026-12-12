@@ -22,6 +22,8 @@ from v108.sandbox import Outcome
 from v108.scenarios import project_for, seed_start_record
 
 STALE = "sha256:" + "f" * 64
+TW_PROJECT = "examples/customized"
+TW_MUTATING = {"refresh_workspace"}      # a local operation that writes (J-OI-37); the records are the local store's
 MUTATING = {"build_environment", "start_environment", "stop_environment", "remove_environment", "rebuild_environment"}
 # refusals decided before any probe: no child call at all (OI-042, OI-013)
 NO_CALL_CODES = {"not_authorized", "invalid_input", "approval_expired", "unknown_operation", "source_unavailable"}
@@ -46,6 +48,8 @@ def project_of(c: dict) -> str:
     if sid == "none" or sid.startswith("oi:logs-fixture"):
         return "examples/minimal"
     kind, _, name = sid.partition(":")
+    if kind == "tw":
+        return TW_PROJECT          # the common setup of terminal-workspace@v1: a copy of examples/customized
     if kind == "oi":
         base = C.oi_scenario("oi-" + name)["base"].partition(":")[2]
         return project_for(base)
@@ -81,6 +85,8 @@ def schema_errors(env: dict | None) -> list[str]:
     try:
         if op in ("read_logs", "invalid_request"):
             return OS.errors("operation-result", env)
+        if op == "refresh_workspace" or (op == "inspect_operation" and (env.get("target") or {}).get("scope") == "local"):
+            return OS.tw_errors("local-operation-result", env)      # TW: local-operation-result.schema.json (J-OI-37)
         if op == "inspect_workspace":
             return OS.errors_against(C.load(CT_SCHEMA), env)
         return LS.validate("operation-result", env)
@@ -200,6 +206,9 @@ def build_sandbox(ctx, c: dict, pid: str):
     pol = c["policy"]
     digest = None
     sb.use_policy("logs" if pol == "logs" else "valid")
+    if sid.startswith("tw:"):
+        sb.reset_calls()
+        return sb, tw_digest(sb) if "<DIGEST>" in json.dumps(c) else None
     needs_digest = c["context"] == "operator" and sid != "none" and not sid.startswith("oi:logs-fixture") and \
         (pol == "grants" or "<DIGEST>" in json.dumps(c) or "<STALE>" in json.dumps(c) or c["operation"] in MUTATING)
     if needs_digest:
@@ -213,6 +222,12 @@ def build_sandbox(ctx, c: dict, pid: str):
             g["expiresAt"] = "2020-01-01T00:00:00Z"
         sb.write_policy(sb.grants_doc(g))
     return sb, digest
+
+
+def tw_digest(sb) -> str:
+    """The inputDigest that inspect_workspace returns for the definition (TW-191): read through the CLI, which changes nothing."""
+    o = Outcome(sb, sb.run(["inspect", "--context", "local", "--project", sb.root, "--format", "json", "--request-id", sb.rid("dg")]))
+    return (o.env or {}).get("inputDigest") or C.ZERO_DIGEST
 
 
 def prepare(sb, c: dict, digest: str | None) -> None:
@@ -253,6 +268,7 @@ def mcp_context(c: dict) -> str:
 # The two cases whose MCP side is a protocol error carry no tool or arguments in the fixture (READINGS P-1): the
 # MCP input is the CLI input of the case written as the tool's arguments.
 PROTOCOL_ERROR_CALLS = {
+    "p38": ("read_logs", {"requestId": "<ID>", "projectRoot": "<ROOT>", "source": "session", "tailLines": 5}),
     "p05": ("read_logs", {"requestId": "<ID>", "projectRoot": "<ROOT>", "source": "runtime", "tailLines": 5}),
     "p32": ("read_logs", {"requestId": "<ID>", "projectRoot": "<ROOT>", "source": "runtime", "tailLines": 5,
                           "runtimeContext": "fake"}),
@@ -296,7 +312,14 @@ def run_pair(ctx, c: dict, label: str, prior_builder=None) -> tuple[Side | None,
     pid = c["id"].split("-")[0]
     sb, digest = build_sandbox(ctx, c, pid)
     prior = None
-    if c["operation"] == "inspect_operation" and "<PRIOR_ID>" in json.dumps(c):
+    if c["operation"] == "inspect_operation" and "<PRIOR_ID>" in json.dumps(c) and c["scenario"].startswith("tw:"):
+        # tw:refresh-workspace: the step `first` saves the record that <PRIOR_ID> names (scenario `records`)
+        prior = f"{pid}-prior"
+        d0 = tw_digest(sb)
+        o = Outcome(sb, sb.run(["refresh", "--scope", "tmux", "--project", sb.root, "--format", "json", "--request-id", prior,
+                                "--expected-input-digest", d0]))
+        ctx.check(o.outcome == "succeeded", f"{pid}: the prior refresh {prior} is recorded in the local store", o.brief())
+    elif c["operation"] == "inspect_operation" and "<PRIOR_ID>" in json.dumps(c):
         prior = f"{pid}-prior"
         o = sb.op("build", "--expected-input-digest", digest or sb.digest(), rid=prior)
         ctx.check(o.outcome == "succeeded", f"{pid}: the prior operation {prior} is recorded by the CLI", o.brief())
@@ -309,7 +332,7 @@ def run_pair(ctx, c: dict, label: str, prior_builder=None) -> tuple[Side | None,
         prepare(sb, c, digest)
         sides[who] = run_cli(sb, c, m, rid) if who == "cli" else run_mcp(ctx, sb, c, m, rid)
         swaps = bool(((getattr(sb, "sc", None) or {}).get("docker") or {}).get("swaps"))
-        if who == "cli" and "mcp" in c and (c["operation"] in MUTATING or swaps):     # D8: a swap fires once, per side
+        if who == "cli" and "mcp" in c and (c["operation"] in MUTATING or c["operation"] in TW_MUTATING or swaps):     # D8: a swap fires once, per side
             sb.reset_calls()
             sb.reset_state()      # fake state, record and lock directories back to the scenario start (parity.equalRaw)
     return sides.get("cli"), sides.get("mcp"), sb

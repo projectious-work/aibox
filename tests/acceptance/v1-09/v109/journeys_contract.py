@@ -1,4 +1,4 @@
-"""Offline journeys J-OI-01, 03, 25 of operator-interface@v1: contract coherence, one core with two adapters,
+"""Offline journeys J-OI-01, 03, 25 of operator-interface@v2: contract coherence, one core with two adapters,
 documentation."""
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def j01(ctx: Ctx):
     idx = C.INDEX["valid"]
     for p in sorted(C.SCHEMAS.glob("*.schema.json")):
         d = C.load(p)
-        ctx.eq(d.get("$id"), f"https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v1/schemas/{p.name}", f"{p.name}: $id")
+        ctx.eq(d.get("$id"), f"https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v2/schemas/{p.name}", f"{p.name}: $id")
         ctx.eq(d.get("$schema"), "https://json-schema.org/draft/2020-12/schema", f"{p.name}: Draft 2020-12")
     groups = [("operation-result", "results", True), ("operation-result", "invalidResults", False), ("registry", "registry", True),
               ("knowledge-result", "knowledgeResults", True), ("knowledge-result", "invalidKnowledgeResults", False),
@@ -88,12 +88,12 @@ def j01(ctx: Ctx):
         verified |= js
     ctx.eq(sorted(verified), sorted(j for j, _ in C.journeys()), "every journey is cited by a requirement")
     # tracked files equal files on disk, nothing ignored
-    code, tracked = sh(["git", "ls-files", "spec/operator-interface/v1"])
+    code, tracked = sh(["git", "ls-files", "spec/operator-interface/v2"])
     on_disk = sorted(os.path.relpath(os.path.join(dp, f), REPO) for dp, _d, fn in os.walk(C.SPEC) for f in fn)
     ctx.eq(sorted(tracked.split()), on_disk, "tracked files equal the files on disk")
     code, ign = sh(["git", "check-ignore", *on_disk[:200]])
     ctx.check(code == 1, "no file of the specification is ignored", ign[:200])
-    listed = sorted("spec/operator-interface/v1/" + f for f in C.INDEX["files"])
+    listed = sorted("spec/operator-interface/v2/" + f for f in C.INDEX["files"])
     ctx.check(set(listed) <= set(on_disk), "every file of fixtures/INDEX.json exists", sorted(set(listed) - set(on_disk))[:5])
     code, out = sh(["sha256sum", "--quiet", "-c", "FREEZE.sha256"], cwd=C.SPEC)
     ctx.check(code == 0, "the freeze checksums hold", tail(out))
@@ -214,7 +214,8 @@ def j25(ctx: Ctx):
         for tab in ("guide-index", "template-index"):
             ctx.check("generated" in (L.section_text(res, tab) or "").lower(), f"resources.md {tab}: marked as generated")
     ops = texts.get("docs-site/content/docs/interfaces/operations.md", "")
-    for term in ("doctor", "refresh", "migrate", "completion", "search"):
+    # v2 (C-1, OI-345, J-OI-26): refresh is registered in the local context and is no longer an absent command
+    for term in ("doctor", "migrate", "completion", "search"):
         ctx.check(re.search(rf"{term}[^\n]*(not available|unavailable)|(not available|unavailable)[^\n]*{term}", ops, re.I) is not None,
                   f"operations.md: says that {term} is not available")
     ctx.check("logging.file" in ops, "operations.md: says that logging.file must be set for the aibox log source")

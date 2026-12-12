@@ -35,6 +35,7 @@ class Sandbox109(V8.Sandbox):
     policy_kind = "valid"
     log_flags: list[str] = []
     shipped_probe = False
+    tw: dict | None = None          # the `tw:` scenario of terminal-workspace@v1 that is loaded (J-OI-37)
 
     def __init__(self, *a, aibox_seams: str | None = None, usage: dict | None = None, **kw):
         self.aibox_seams = aibox_seams
@@ -101,6 +102,8 @@ class Sandbox109(V8.Sandbox):
         if sid in (None, "none"):
             return {}
         kind, name = self.split_scenario(sid)
+        if kind == "tw":
+            return self.load_tw_scenario(name)
         if kind == "lc":
             return super().load_scenario(name, mutate=mutate, extra=extra)
         oi = C.oi_scenario("oi-" + name if not name.startswith("oi-") else name)
@@ -114,6 +117,85 @@ class Sandbox109(V8.Sandbox):
         call["argv"] = [self.runtime if a == "<RUNTIME>" else (C.C1 if a == "<C1>" else a) for a in call["argv"]]
         self.set_logs_call(call)
         return sc
+
+    # -- terminal-workspace@v1 scenarios (`tw:`), J-OI-37 ---------------------------------------------------
+    @property
+    def tw_marker_root(self) -> str:
+        return os.path.join(self.base, "tw-marker-root")
+
+    @property
+    def local_ops(self) -> str:
+        return os.path.join(self.state_home, "aibox", "local-operations")
+
+    @property
+    def tmux_log(self) -> str:
+        return os.path.join(self.base, "tmux-calls.log")
+
+    def tw_binary_version(self) -> str:
+        """The version of the running executable: the marker must name it (TW-019)."""
+        import re
+        import subprocess
+        exe = self.aibox_seams or self.aibox
+        out = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=30, env=self.env()).stdout
+        m = re.search(r"\d+\.\d+\.\d+[0-9A-Za-z.+-]*", out)
+        return m.group(0) if m else out.strip()
+
+    def load_tw_scenario(self, name: str) -> dict:
+        """`tw:refresh-workspace` and `tw:session-log`: a temporary home, a fake tmux with no server on the path, the
+        marker-root seam holding a feature.json at the running version, and, for the log, session.log (state directory)."""
+        if not self.aibox_seams:
+            raise SeamUnavailable(f"scenario tw:{name} needs the marker-root seam: --aibox-seams (a binary built with -tags aibox_testseams,{seams.TW_BUILD_TAG})")
+        self.tw = C.tw_scenario(name)
+        p = os.path.join(self.fakes, "tmux")
+        Path(p).write_text(f'#!{V8.PY} -I\nimport sys\nopen("{self.tmux_log}", "a").write(" ".join(sys.argv[1:]) + "\\n")\n'
+                           'if sys.argv[1:] == ["-V"]:\n    print("tmux 3.5a"); sys.exit(0)\n'
+                           'sys.stderr.write("no server running on /tmp/aibox.sock\\n"); sys.exit(1)\n')
+        os.chmod(p, 0o755)
+        self.write_tw_marker()
+        if name == "session-log":
+            os.makedirs(os.path.join(self.state_home, "aibox", "logs"), mode=0o700, exist_ok=True)
+            lp = os.path.join(self.state_home, "aibox", "logs", "session.log")
+            Path(lp).write_text("".join(l + "\n" for l in self.tw["lines"]))
+            os.chmod(lp, 0o600)
+            self.log_flags = ["--log-level", "off"]
+        return {}
+
+    def write_tw_marker(self) -> None:
+        v = self.tw_binary_version()
+        d = os.path.join(self.tw_marker_root, "terminal")
+        os.makedirs(d, mode=0o755, exist_ok=True)
+        # interfaces.json delivery.feature.marker.members; `items` is empty in the gate (the observed values are checked in J-TW-25 only)
+        Path(os.path.join(d, "feature.json")).write_text(json.dumps(
+            {"featureVersion": v, "configPath": "", "assetRoot": os.path.join(self.tw_marker_root, v, "terminal") + "/", "items": []}))
+
+    def env(self, **extra) -> dict:
+        e = super().env(**extra)
+        if self.tw is not None:
+            e["PATH"] = f"{self.fakes}:{e['PATH']}"
+            e.update(seams.tw_marker_root(self.tw_marker_root).env)
+        return e
+
+    def records(self) -> dict:
+        if self.tw is None:
+            return super().records()
+        out = {}
+        if os.path.isdir(self.local_ops):
+            for f in sorted(os.listdir(self.local_ops)):
+                fp = os.path.join(self.local_ops, f)
+                if f.endswith(".json") and os.path.isfile(fp):
+                    try:
+                        out[f[:-5]] = C.load(fp)
+                    except ValueError:
+                        out[f[:-5]] = {"_unparsable": True}
+        return out
+
+    def reset_tw(self) -> None:
+        """Back to the start of a refresh scenario: no generation, no starter, no local record, no tmux call recorded."""
+        for d in (os.path.join(self.config_home, "aibox"), os.path.join(self.config_home, "tmux"), self.local_ops,
+                  os.path.join(self.home, ".tmux")):
+            shutil.rmtree(d, ignore_errors=True)
+        if os.path.exists(self.tmux_log):
+            os.unlink(self.tmux_log)
 
     def set_logs_call(self, call: dict) -> None:
         self.sc.setdefault("extra", {})["logsCall"] = call
@@ -213,6 +295,8 @@ class Sandbox109(V8.Sandbox):
         else:
             for f in os.listdir(self.sdir):
                 os.unlink(os.path.join(self.sdir, f))
+        if self.tw is not None:
+            self.reset_tw()
         self._unexpected_seen = list(getattr(self, "_unexpected_seen", []))
         for d in (self.ops, self.locks):
             if os.path.isdir(d):

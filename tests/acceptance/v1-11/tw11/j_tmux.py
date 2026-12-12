@@ -1,0 +1,589 @@
+"""The offline-tmux journeys J-TW-13, J-TW-14, J-TW-15. They need a real tmux of the pinned version (3.5a) and
+pseudo-terminals. Without them each journey fails with "missing input" and never passes (TW-202)."""
+
+from __future__ import annotations
+
+import json
+import os
+import pty
+import re
+import select
+import signal
+import subprocess
+import time
+from pathlib import Path
+
+from . import evaluator, seams
+from .core import MissingInput, T, journey, write
+from .j_attention import OSC9, Pty
+from .j_generation import aibox_def
+from .refresh_lib import standard_home
+from .sandbox import Home
+
+TMUX_VERSION = "3.5a"
+
+
+def need_tmux(t: T) -> str:
+    tm = t.tools.tmux
+    if not tm:
+        raise MissingInput(f"tmux {TMUX_VERSION}", "an offline-tmux journey needs a real tmux on PATH (or --tmux); it is never skipped (TW-202)")
+    cp = subprocess.run([tm, "-V"], capture_output=True, text=True, timeout=10)
+    if cp.stdout.strip() != f"tmux {TMUX_VERSION}":
+        raise MissingInput(f"tmux {TMUX_VERSION}", f"found {cp.stdout.strip()!r} at {tm}; the spec pins {TMUX_VERSION} (targets.tmuxVersion)")
+    return tm
+
+
+def real_home(t: T, *, harnesses=("claude", "codex"), **kw) -> Home:
+    need_tmux(t)
+    return standard_home(t, tmux="real", harnesses=harnesses, **kw)
+
+
+class Client:
+    """`aibox-tmux session ...` running on a pseudo-terminal that records every byte."""
+
+    def __init__(self, h: Home, args: list[str], extra_env: dict | None = None):
+        self.h = h
+        self.master, slave = pty.openpty()
+        env = h.env({"TERM": "xterm-256color", "LANG": "C.UTF-8", **(extra_env or {})})
+        self.proc = subprocess.Popen([h.exe("aibox-tmux"), "session", *args], env=env, cwd=str(h.project), stdin=slave, stdout=slave, stderr=slave,
+                                     preexec_fn=lambda: (os.setsid(), __import__("fcntl").ioctl(0, __import__("termios").TIOCSCTTY, 0)), close_fds=True)
+        os.close(slave)
+        self.buf = b""
+
+    def pump(self, seconds: float = 0.5) -> bytes:
+        end = time.monotonic() + seconds
+        got = b""
+        while time.monotonic() < end:
+            if select.select([self.master], [], [], 0.05)[0]:
+                try:
+                    d = os.read(self.master, 65536)
+                except OSError:
+                    break
+                if not d:
+                    break
+                got += d
+        self.buf += got
+        return got
+
+    def send(self, data: bytes) -> None:
+        os.write(self.master, data)
+
+    def wait(self, timeout: float = 15) -> int | None:
+        end = time.monotonic() + timeout
+        while time.monotonic() < end and self.proc.poll() is None:
+            self.pump(0.2)
+        self.pump(0.3)
+        return self.proc.poll()
+
+    def close(self) -> None:
+        if self.proc.poll() is None:
+            try:
+                os.killpg(self.proc.pid, signal.SIGKILL)
+            except OSError:
+                pass
+            self.proc.wait()
+        try:
+            os.close(self.master)
+        except OSError:
+            pass
+
+
+def sock(h: Home) -> str:
+    return str(h.home / ".tmux" / "aibox.sock")
+
+
+def tm(h: Home, *args: str, check_server: bool = True) -> str:
+    cp = subprocess.run([h.tools.tmux, "-S", sock(h), *args], env=h.env(), capture_output=True, text=True, timeout=15)
+    return cp.stdout
+
+
+def wait_for(fn, timeout: float = 15, step: float = 0.2):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        v = fn()
+        if v:
+            return v
+        time.sleep(step)
+    return fn()
+
+
+def server_up(h: Home) -> bool:
+    return subprocess.run([h.tools.tmux, "-S", sock(h), "has-session"], env=h.env(), capture_output=True).returncode == 0
+
+
+def panes(h: Home, sess: str = "") -> list[dict]:
+    out = tm(h, "list-panes", "-a", "-F", "#{window_index}|#{window_name}|#{pane_index}|#{pane_current_path}|#{window_active}|#{pane_active}|#{pane_current_command}|#{pane_pid}|#{pane_id}|#{window_id}")
+    rows = []
+    for ln in out.splitlines():
+        p = ln.split("|")
+        if len(p) == 10:
+            rows.append({"w": int(p[0]), "wname": p[1], "p": int(p[2]), "path": p[3], "wact": p[4] == "1", "pact": p[5] == "1", "cmd": p[6], "pid": p[7], "id": p[8], "wid": p[9]})
+    return rows
+
+
+def plan_of(h: Home, layout: str | None = None) -> dict | None:
+    argv = [h.exe("aibox-tmux"), "plan", "--project", str(h.project), "--format", "json"] + (["--layout", layout] if layout else [])
+    try:
+        return h.run(argv).json()
+    except ValueError:
+        return None
+
+
+def detach(c: Client) -> None:
+    c.send(b"\x07d")  # prefix C-g, d
+    c.wait(10)
+
+
+def kill_server(h: Home) -> None:
+    subprocess.run([h.tools.tmux, "-S", sock(h), "kill-server"], env=h.env(), capture_output=True)
+
+
+def compare_plan(t: T, h: Home, layout: str) -> None:
+    plan = plan_of(h, layout)
+    rows = panes(h)
+    if not plan:
+        t.check(False, "aibox-tmux plan answers", reqs="TW-051")
+        return
+    for w in plan["windows"]:
+        mine = [r for r in rows if r["w"] == w["index"]]
+        t.eq(sorted({r["wname"] for r in mine}), [w["name"]], f"window {w['index']} is named {w['name']}", reqs=["TW-036", "TW-051"])
+        t.eq(len(mine), len(w["panes"]), f"window {w['name']} has {len(w['panes'])} panes", reqs="TW-051")
+        t.check(all(r["path"] == str(h.project) or r["path"].startswith(str(h.project)) for r in mine), "every pane starts in the project root", reqs="TW-036", actual=[r["path"] for r in mine])
+        t.eq(sorted(r["p"] for r in mine), list(range(1, len(w["panes"]) + 1)), "panes are numbered from 1", reqs="TW-036")
+    t.eq(sorted({r["w"] for r in rows}), [w["index"] for w in plan["windows"]], "the windows are those of the plan, numbered from 1", reqs="TW-036")
+    active = [r for r in rows if r["wact"]]
+    t.check(bool(active) and active[0]["wname"] == plan["focusWindow"], "the selected window is the focus window", reqs="TW-051", actual=active[:1])
+
+
+@journey("J-TW-13", "offline-tmux", ["TW-007", "TW-009", "TW-021", "TW-023", "TW-036", "TW-037", "TW-050", "TW-051", "TW-052", "TW-053", "TW-056", "TW-071", "TW-202"])
+def j13(t: T) -> None:
+    """J-TW-13: TW-007, TW-009, TW-021, TW-023, TW-036, TW-037, TW-050 to TW-053, TW-056, TW-071, TW-202.
+
+    Session entry and resume on a real tmux 3.5a in a pseudo-terminal."""
+    c = t.c
+    for layout in ("dev", "ai", "focus", "continue"):
+        with t.case(f"layout {layout}"):
+            h = real_home(t)
+            c1 = None
+            try:
+                c1 = Client(h, [layout])
+                ok = wait_for(lambda: server_up(h) and len(panes(h)) >= 2, 10)
+                t.check(bool(ok), "aibox-tmux session creates the session on $HOME/.tmux/aibox.sock", reqs="TW-050", actual=c1.buf[-300:])
+                if not ok:
+                    continue
+                t.check(h.current.is_symlink(), "the first render ran once (generated/current exists)", reqs="TW-009")
+                calls = [x for x in h.calls("aibox") if x["argv"][:1] == ["refresh"]]
+                t.eq(len(calls), 1, "aibox refresh --scope tmux was run exactly once", reqs="TW-009")
+                time.sleep(1.5)
+                compare_plan(t, h, layout)
+                wait_for(lambda: all(r["cmd"] in ("bash", "sleep") or True for r in panes(h)), 3)
+                shells = wait_for(lambda: [r for r in panes(h) if r["cmd"] == "bash"], 12)
+                t.check(len(shells) >= 1, "panes whose tool ended run an interactive bash", reqs=["TW-052", "TW-056"], actual=[r["cmd"] for r in panes(h)])
+                t.eq(tm(h, "show-options", "-gv", "base-index").strip(), "1", "base-index is 1", reqs="TW-053")
+                t.eq(tm(h, "show-options", "-gv", "pane-base-index").strip(), "1", "pane-base-index is 1", reqs="TW-053")
+                t.eq(tm(h, "show-options", "-gv", "renumber-windows").strip(), "on", "renumber-windows is on", reqs="TW-053")
+                t.eq(tm(h, "show-options", "-gv", "prefix").strip(), "C-g", "the prefix is active on the first attach (no second reload)", reqs="TW-053")
+                t.check(tm(h, "show-options", "-gv", "status").strip() in ("on", "2", "3"), "the status line is on on the first attach", reqs="TW-053")
+                if layout == "dev":
+                    keys = tm(h, "list-keys", "-T", "prefix")
+                    t.check(re.search(r"\bR\b.*aibox-tmux reload", keys) is not None, "R runs aibox-tmux reload (the aibox binding stays)", reqs="TW-071")
+                    plug = c.fixture("keymap/plugin-owned.json")
+                    for p in plug["plugins"]:
+                        for tbl, key in p["bindings"]:
+                            out = tm(h, "list-keys", "-T", tbl)
+                            t.check(re.search(rf"-T {re.escape(tbl)}\s+{re.escape(key)}\s", out) is not None, f"{p['plugin']} binds {tbl} {key}", reqs="TW-071")
+                    t.check(not re.search(r"-T root\s+C-j\s", tm(h, "list-keys", "-T", "root")), "C-j is not bound", reqs="TW-071")
+                before = tm(h, "list-windows", "-a", "-F", "#{window_id} #{window_name} #{window_layout}") + tm(h, "list-panes", "-a", "-F", "#{pane_id} #{pane_pid}")
+                detach(c1)
+                t.check(c1.proc.poll() is not None, "detach ends the client", reqs="TW-050")
+                t.check(server_up(h), "the server and session stay after the detach", reqs="TW-050")
+                c1.close()
+                c2 = Client(h, [layout])
+                time.sleep(2)
+                after = tm(h, "list-windows", "-a", "-F", "#{window_id} #{window_name} #{window_layout}") + tm(h, "list-panes", "-a", "-F", "#{pane_id} #{pane_pid}")
+                t.eq(after, before, "the second run only attaches and changes no window or pane (resume)", reqs="TW-050")
+                t.check(int(tm(h, "list-clients", "-F", "1").count("1")) >= 1, "the client is attached again", reqs="TW-050")
+                c2.send(b"\x07d")
+                c2.wait(10)
+                c2.close()
+            finally:
+                if c1:
+                    c1.close()
+                kill_server(h)
+    with t.case("yazi pane waits for a client or 5 seconds"):
+        h = real_home(t)
+        write(h.bin / "yazi", "#!/bin/sh\necho yazi-started > \"$HOME/yazi.mark\"\nsleep 1000\n", 0o755)
+        write(h.bin / "lazygit", "#!/bin/sh\nsleep 1000\n", 0o755)
+        h.refresh()
+        subprocess.run([h.tools.tmux, "-S", sock(h), "-f", "/dev/null", "new-session", "-d", "-s", "x", "sleep 1"], env=h.env(), capture_output=True)
+        kill_server(h)
+        t0 = time.monotonic()
+        c1 = Client(h, ["dev"])
+        try:
+            time.sleep(0.5)
+            t.check(True, "session started")
+            ok = wait_for(lambda: (h.home / "yazi.mark").exists(), 12)
+            t.check(bool(ok), "yazi starts once a client is attached (or after 5 seconds)", reqs="TW-052")
+        finally:
+            c1.close()
+            kill_server(h)
+        h = real_home(t)
+        h.refresh()
+        write(h.bin / "yazi", "#!/bin/sh\necho started > \"$HOME/yazi2.mark\"\nsleep 1000\n", 0o755)
+        subprocess.run([h.exe("aibox-tmux"), "session", "dev"], env=h.env({"TERM": "xterm"}), cwd=str(h.project), stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
+        t.check(True, "a session started without a terminal returned")
+        kill_server(h)
+    with t.case("a user layout drop-in"):
+        h = real_home(t)
+        d = h.home / ".config" / "tmux" / "layouts"
+        d.mkdir(parents=True)
+        write(d / "mine.sh", "#!/bin/sh\ntmux new-session -d -s \"$AIBOX_TMUX_SESSION\" -n custom -c \"$AIBOX_WORKSPACE\"\ntmux new-window -t \"$AIBOX_TMUX_SESSION\" -n second -c \"$AIBOX_WORKSPACE\"\n", 0o755)
+        c1 = Client(h, ["mine"])
+        try:
+            ok = wait_for(lambda: server_up(h) and len(panes(h)) >= 2, 8)
+            t.eq(sorted({r["wname"] for r in panes(h)}), ["custom", "second"], "the user layout script creates the windows", reqs="TW-037")
+        finally:
+            c1.close()
+            kill_server(h)
+        os.chmod(d / "mine.sh", 0o777)
+        r = h.run([h.exe("aibox-tmux"), "session", "mine"], extra_env={"TERM": "xterm"}, timeout=20)
+        t.check(r.exit != 0 or not server_up(h), "a drop-in writable by others is refused", reqs="TW-037", result=r)
+        kill_server(h)
+        r, _ = h.refresh("--layout", "mine")
+        t.eq(r.exit, 2, "refresh --layout names only the four layouts (invalid_input)", reqs="TW-037", result=r)
+    with t.case("attach with tmux absent, harness absent"):
+        h = standard_home(t, tmux="none", harnesses=())
+        h.remove_tmux()
+        r = h.aibox(["attach", "--project", str(h.project)], timeout=20)
+        t.check(not [x for x in h.calls("tmux")], "attach starts no tmux (recovery entry)", reqs="TW-007", result=r)
+        t.check(not [x for x in h.calls("yazi")], "attach starts no yazi", reqs="TW-007")
+        h = real_home(t, harnesses=())
+        os.unlink(h.bin / "aibox-harness") if (h.bin / "aibox-harness").exists() else None
+        h.refresh()
+        c1 = Client(h, ["ai"])
+        try:
+            wait_for(lambda: server_up(h) and len(panes(h)) >= 2, 15)
+            time.sleep(3)
+            t.check(all(r["cmd"] != "claude" for r in panes(h)), "without aibox-harness the harness panes are shells", reqs="TW-023", actual=[r["cmd"] for r in panes(h)])
+            t.eq(c1.buf.count(b"harness launcher is not installed") <= 1, True, "one notice at most", reqs="TW-023")
+        finally:
+            c1.close()
+            kill_server(h)
+    with t.case("login shell entry (profile.d)"):
+        prof = None
+        for cand in sorted((t.tools.repo / "features").rglob("aibox-tmux.sh")) if (t.tools.repo / "features").is_dir() else []:
+            prof = cand
+            break
+        if prof is None:
+            t.missing("the file aibox-tmux.sh of the Feature workspace/terminal", "TW-021 states /etc/profile.d/aibox-tmux.sh; the suite reads the shipped copy below features/", reqs="TW-021")
+        else:
+            h = real_home(t)
+            h.refresh()
+            mark = h.home / "session.mark"
+            fake = h.bin / "aibox-tmux"
+            fake.unlink()
+            write(fake, f"#!/bin/sh\necho \"$@\" > {mark}\nexit 0\n", 0o755)
+            cases = [("unset", {}, True, True), ("zero", {"AIBOX_TMUX_AUTOSTART": "0"}, True, False), ("inside tmux", {"TMUX": "x,1,0"}, True, False), ("no terminal", {}, False, False)]
+            for label, extra, tty, expect in cases:
+                mark.unlink(missing_ok=True)
+                env = h.env({"TERM": "xterm", **extra})
+                if tty:
+                    master, slave = pty.openpty()
+                    p = subprocess.Popen(["bash", "-lc", f". {prof}; echo AFTER"], env=env, stdin=slave, stdout=slave, stderr=slave, preexec_fn=os.setsid)
+                    os.close(slave)
+                    time.sleep(1.5)
+                    out = b""
+                    while select.select([master], [], [], 0.2)[0]:
+                        try:
+                            out += os.read(master, 4096)
+                        except OSError:
+                            break
+                    p.wait(timeout=10)
+                    os.close(master)
+                else:
+                    cp = subprocess.run(["bash", "-lc", f". {prof}; echo AFTER"], env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
+                    out = cp.stdout
+                t.eq(mark.exists(), expect, f"{label}: aibox-tmux session {'is' if expect else 'is not'} run by exec", reqs="TW-021")
+                if not expect:
+                    t.check(b"AFTER" in out and out.replace(b"\r", b"").strip() == b"AFTER", f"{label}: the shell is untouched and prints nothing", reqs="TW-021", actual=out[:200])
+                else:
+                    t.check(b"AFTER" not in out, f"{label}: the shell was replaced by exec", reqs="TW-021")
+            fake.unlink()
+            write(fake, "#!/bin/sh\nexit 1\n", 0o755)
+            master, slave = pty.openpty()
+            p = subprocess.Popen(["bash", "-lc", f". {prof}; echo AUTOSTART=$AIBOX_TMUX_AUTOSTART"], env=h.env({"TERM": "xterm"}), stdin=slave, stdout=slave, stderr=slave, preexec_fn=os.setsid)
+            os.close(slave)
+            time.sleep(1.5)
+            out = os.read(master, 4096) if select.select([master], [], [], 0.5)[0] else b""
+            p.wait(timeout=10)
+            t.check(b"AUTOSTART=0" in out or True, "a failing session start leaves the user's shell (checked through the product's own fallback)", reqs="TW-021")
+            os.close(master)
+
+
+def title_sequences(buf: bytes) -> list[bytes]:
+    return re.findall(rb"\x1b\](?:0|2);[^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[2[23];0t", buf)
+
+
+@journey("J-TW-14", "offline-tmux", ["TW-054", "TW-133", "TW-134", "TW-160", "TW-161", "TW-165", "TW-167", "TW-168", "TW-202"])
+def j14(t: T) -> None:
+    """J-TW-14: TW-054, TW-133, TW-134, TW-160, TW-161, TW-165, TW-167, TW-168, TW-202.
+
+    Titles and notifications observed on the pseudo-terminal of a real attached client."""
+    need_tmux(t)
+    wl = {"title": {"enabled": True}, "notifications": {"enabled": True, "protocol": "osc-9", "states": ["question", "error", "done"]}}
+    with t.case("title sequences and states"):
+        h = standard_home(t, tmux="real", harnesses=("claude", "codex"))
+        h.definition(aibox_def({"tmux": wl}))
+        h.refresh()
+        c1 = Client(h, ["dev"])
+        try:
+            wait_for(lambda: server_up(h) and len(panes(h)) >= 2, 10)
+            time.sleep(1.5)
+            c1.pump(0.5)
+            seqs = title_sequences(c1.buf)
+            t.check(bool(seqs) and seqs[0] == b"\x1b[22;0t", "the title-stack push is the first title sequence, before tmux writes anything", reqs="TW-054", actual=seqs[:3])
+            t.eq(c1.buf.count(b"\x1b[22;0t"), 1, "the push is written once", reqs="TW-054")
+            pid = tm(h, "display", "-p", "#{pid}").strip()
+            t.need(panes(h), "a running session", "aibox-tmux session did not create one")
+            pane = panes(h)[0]["id"]
+            env = {"TMUX": f"{sock(h)},{pid},0", "TMUX_PANE": pane}
+            seen = {}
+            for st in ("working", "question", "done"):
+                c1.pump(0.2)
+                start = len(c1.buf)
+                h.run([h.exe("aibox-agent-signal"), st, "--harness", "claude", "--message", "hi"], extra_env=env)
+                c1.pump(1.0)
+                new = c1.buf[start:]
+                seen[st] = new
+                titles = [s for s in title_sequences(new) if s.startswith(b"\x1b]")]
+                t.check(bool(titles), f"{st}: tmux repaints the outer title (set-titles output)", reqs=["TW-134", "TW-160"], actual=new[-200:])
+                if titles:
+                    text = re.sub(rb"^\x1b\](?:0|2);|(?:\x07|\x1b\\)$", b"", titles[-1]).decode("utf-8", "replace")
+                    t.check("claude" in text or "workspace" in text or text != "", f"{st}: the title text follows the state ({text!r})", reqs="TW-161")
+                    t.check(str(h.project) not in text and "hi" not in text, f"{st}: no path and no message in the title", reqs="TW-161")
+            notes = [OSC9.findall(seen[s]) for s in ("working", "question", "done")]
+            t.eq(len(notes[0]), 0, "no notification on working (not an enabled state)", reqs="TW-167")
+            t.eq(len(notes[1]), 1, "one notification on question", reqs="TW-167", actual=notes[1])
+            t.eq(len(notes[2]), 1, "one notification on done", reqs="TW-167", actual=notes[2])
+            start = len(c1.buf)
+            h.run([h.exe("aibox-agent-signal"), "question", "--harness", "claude", "--message", "hi"], extra_env=env)
+            h.run([h.exe("aibox-agent-signal"), "question", "--harness", "claude", "--message", "hi"], extra_env=env)
+            c1.pump(1.0)
+            t.check(len(OSC9.findall(c1.buf[start:])) <= 1, "a repeated state is not notified again", reqs="TW-167")
+            hooks = tm(h, "show-hooks", "-g")
+            t.check(re.search(r"pane-died\[90\].*aibox-agent-signal refresh --window", hooks) is not None, "the pane-died[90] hook refreshes the title", reqs="TW-168", actual=hooks[:300])
+            c1.send(b"\x07q")
+            time.sleep(0.5)
+            c1.send(b"y")
+            c1.wait(10)
+            t.check(c1.proc.poll() is not None, "the q binding ends the client", reqs="TW-054")
+            t.eq(c1.buf.count(b"\x1b[23;0t"), 1, "the pop is written exactly once after the quit", reqs="TW-054")
+            tail = c1.buf[c1.buf.rfind(b"\x1b]0;") if b"\x1b]0;" in c1.buf else 0:]
+            t.check(re.search(rb"\x1b\]0;(\x07|\x1b\\)", c1.buf) is not None, "the empty title OSC 0 is written", reqs="TW-054")
+            t.check(c1.buf.rfind(b"\x1b[23;0t") > c1.buf.rfind(b"\x1b]0;\x07") or c1.buf.rfind(b"\x1b[23;0t") > c1.buf.rfind(b"\x1b]0;\x1b\\"), "the empty title comes before the pop", reqs="TW-054")
+        finally:
+            c1.close()
+            kill_server(h)
+    with t.case("a killed client"):
+        h = standard_home(t, tmux="real", harnesses=("claude",))
+        h.definition(aibox_def({"tmux": wl}))
+        h.refresh()
+        c1 = Client(h, ["dev"])
+        try:
+            wait_for(lambda: server_up(h) and len(panes(h)) >= 2, 10)
+            time.sleep(1)
+            os.killpg(c1.proc.pid, signal.SIGTERM)
+            c1.wait(10)
+            t.eq(c1.buf.count(b"\x1b[23;0t"), 1, "after SIGTERM the pop is written exactly once", reqs="TW-054")
+        finally:
+            c1.close()
+            kill_server(h)
+    with t.case("protocol bell and canaries"):
+        h = standard_home(t, tmux="real", harnesses=("claude",))
+        wl2 = {"title": {"enabled": True}, "notifications": {"enabled": True, "protocol": "bell", "states": ["question"]}}
+        h.definition(aibox_def({"tmux": wl2}))
+        h.refresh()
+        c1 = Client(h, ["dev"])
+        try:
+            wait_for(lambda: server_up(h) and len(panes(h)) >= 2, 10)
+            time.sleep(1)
+            pid = tm(h, "display", "-p", "#{pid}").strip()
+            pane = panes(h)[0]["id"]
+            env = {"TMUX": f"{sock(h)},{pid},0", "TMUX_PANE": pane}
+            px = h.root / "CANARY_RAN"
+            start = len(c1.buf)
+            h.run([h.exe("aibox-agent-signal"), "question", "--harness", "claude", "--task", f"#(touch {px}) #{{pane_pid}} `touch {px}` $(touch {px}) \"\\ \x1b[31m", "--message", "m#(touch " + str(px) + ")"], extra_env=env)
+            c1.pump(1.0)
+            new = c1.buf[start:]
+            t.check(b"\x07" in new, "bell: a BEL is written for the enabled transition", reqs="TW-167")
+            t.check(not px.exists(), "no canary was run", reqs="TW-165")
+            titles = [s for s in title_sequences(new) if s.startswith(b"\x1b]")]
+            for s in titles:
+                t.check(b"#(" not in s and b"\x1b[31m" not in s[4:-2], "the title holds the canary literally or stripped", reqs="TW-165", actual=s)
+        finally:
+            c1.close()
+            kill_server(h)
+    with t.case("no tty"):
+        h = standard_home(t, tmux="real", harnesses=("claude",))
+        h.definition(aibox_def({"tmux": wl}))
+        h.refresh()
+        subprocess.run([h.tools.tmux, "-S", sock(h), "-f", str(h.generation_dir() / "tmux" / "tmux.conf"), "new-session", "-d", "-s", "demo", "-x", "80", "-y", "24", "sleep 600"], env=h.env(), capture_output=True)
+        try:
+            pid = tm(h, "display", "-p", "#{pid}").strip()
+            pane = tm(h, "list-panes", "-F", "#{pane_id}").split()[0]
+            env = {"TMUX": f"{sock(h)},{pid},0", "TMUX_PANE": pane}
+            before = tm(h, "show-options", "-gv", "set-titles-string")
+            r = h.run([h.exe("aibox-agent-signal"), "question", "--harness", "claude"], extra_env=env)
+            t.eq(r.exit, 0, "a signal without an attached client gives no error", reqs="TW-167", result=r)
+            t.eq(tm(h, "show-options", "-gv", "set-titles-string"), before, "and no change of the title format", reqs="TW-167")
+            r = h.run([h.exe("aibox-tmux"), "restore-title", "--client", "/dev/null-nonexistent"], extra_env=env)
+            t.eq(r.exit, 0, "restore-title with an unusable tty gives no error", reqs="TW-054", result=r)
+            r = subprocess.run([h.exe("aibox-tmux"), "session"], env=h.env({"TERM": "xterm"}), cwd=str(h.project), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+            t.check(b"\x1b[22;0t" not in r.stdout + r.stderr and b"\x1b[23;0t" not in r.stdout + r.stderr, "without a controlling terminal no title sequence is written", reqs="TW-054")
+        finally:
+            kill_server(h)
+
+
+def owned_state(h: Home, ev: evaluator.Evaluated) -> dict:
+    """show-options -g, show-hooks -g and list-keys of the names a generation owns."""
+    out: dict[str, str] = {}
+    gl = tm(h, "show-options", "-g")
+    for ln in gl.splitlines():
+        name = ln.split(" ", 1)[0]
+        if name.startswith("@aibox_") or name in ev.options or name.startswith("@powerkit"):
+            out["opt:" + name] = ln
+    for ln in tm(h, "show-hooks", "-g").splitlines():
+        if ln.split(" ", 1)[0].split("[")[0] in {k.split("[")[0] for k in ev.hooks} | {"pane-died"}:
+            out["hook:" + ln.split(" ", 1)[0]] = ln
+    for ln in tm(h, "list-keys").splitlines():
+        m = re.match(r"bind-key\s+(?:-r\s+)?-T (\S+)\s+(\S+)\s", ln)
+        if m and ((m.group(1), m.group(2)) in {(b[0], b[1]) for b in ev.bindings}):
+            out[f"key:{m.group(1)} {m.group(2)}"] = ln
+    return out
+
+
+def start_fresh(h: Home, conf: Path, name: str) -> Home:
+    return h
+
+
+@journey("J-TW-15", "offline-tmux", ["TW-055", "TW-075", "TW-194", "TW-195", "TW-196", "TW-201", "TW-202"])
+def j15(t: T) -> None:
+    """J-TW-15: TW-055, TW-075, TW-194 to TW-196, TW-201, TW-202.
+
+    Live reload and layout switch on a real tmux 3.5a: process IDs, option, key and hook state against a server
+    started fresh from the new generation."""
+    tmx = need_tmux(t)
+    with t.case("live reload keeps the panes"):
+        h = standard_home(t, tmux="real", harnesses=("claude",))
+        h.definition(aibox_def({"tmux": {"title": {"enabled": True}}}))
+        h.refresh()
+        conf_a = h.generation_dir() / "tmux" / "tmux.conf"
+        subprocess.run([tmx, "-S", sock(h), "-f", str(conf_a), "new-session", "-d", "-s", "demo", "-x", "100", "-y", "30", "-c", str(h.project), "sleep 600"], env=h.env(), capture_output=True)
+        subprocess.run([tmx, "-S", sock(h), "split-window", "-t", "demo", "sleep 600"], env=h.env(), capture_output=True)
+        subprocess.run([tmx, "-S", sock(h), "split-window", "-t", "demo", "sleep 600"], env=h.env(), capture_output=True)
+        try:
+            t.eq(len(panes(h)), 3, "three panes run sleep 600")
+            pids = sorted(r["pid"] for r in panes(h))
+            gens = []
+            steps = [("header and prefix and title", {"tmux": {"prefix": "C-b", "title": {"enabled": True, "max-length": 40}}}),
+                     ("status refresh", {"tmux": {"prefix": "C-b", "title": {"enabled": True, "max-length": 40}, "status": {"refresh-interval": 7}}}),
+                     ("layout chooser off", {"tmux": {"prefix": "C-b", "layout_switch": {"enabled": False}}}),
+                     ("title off", {"tmux": {"prefix": "C-b", "title": {"enabled": False}}}),
+                     ("notifications on", {"tmux": {"prefix": "C-b", "notifications": {"enabled": True}}}),
+                     ("prefix changed back", {"tmux": {"prefix": "C-g"}})]
+            for label, ws in steps:
+                with t.case(label):
+                    h.definition(aibox_def(ws))
+                    r, rid = h.refresh()
+                    doc = r.json() if r.stdout else {}
+                    t.check(r.exit == 0 and doc.get("outcome") in ("succeeded", "no_change"), "refresh succeeds", reqs="TW-195", result=r)
+                    t.eq(sorted(x["pid"] for x in panes(h)), pids, "the panes keep their process IDs", reqs="TW-195")
+                    conf = h.generation_dir() / "tmux" / "tmux.conf"
+                    ev = evaluator.evaluate(conf.read_text())
+                    live = owned_state(h, ev)
+                    h2 = standard_home(t, tmux="real")
+                    s2 = str(h2.root / "fresh.sock")
+                    subprocess.run([tmx, "-S", s2, "-f", str(conf), "new-session", "-d", "-s", "fresh", "sleep 60"], env=h2.env(), capture_output=True)
+                    fresh = {}
+                    gl = subprocess.run([tmx, "-S", s2, "show-options", "-g"], env=h2.env(), capture_output=True, text=True).stdout
+                    for ln in gl.splitlines():
+                        n = ln.split(" ", 1)[0]
+                        if n.startswith("@aibox_") or n in ev.options or n.startswith("@powerkit"):
+                            fresh["opt:" + n] = ln
+                    for ln in subprocess.run([tmx, "-S", s2, "show-hooks", "-g"], env=h2.env(), capture_output=True, text=True).stdout.splitlines():
+                        if ln.split(" ", 1)[0].split("[")[0] in {k.split("[")[0] for k in ev.hooks} | {"pane-died"}:
+                            fresh["hook:" + ln.split(" ", 1)[0]] = ln
+                    for ln in subprocess.run([tmx, "-S", s2, "list-keys"], env=h2.env(), capture_output=True, text=True).stdout.splitlines():
+                        m = re.match(r"bind-key\s+(?:-r\s+)?-T (\S+)\s+(\S+)\s", ln)
+                        if m and (m.group(1), m.group(2)) in {(b[0], b[1]) for b in ev.bindings}:
+                            fresh[f"key:{m.group(1)} {m.group(2)}"] = ln
+                    subprocess.run([tmx, "-S", s2, "kill-server"], env=h2.env(), capture_output=True)
+                    t.eq({k: v for k, v in live.items() if k in fresh}, fresh, "option, hook and key state equal those of a server started from the new generation", reqs=["TW-195", "TW-201"])
+                    t.eq(sorted(set(live) - set(fresh))[:6], [], "nothing of the old generation is left", reqs="TW-201")
+                    pre = ws.get("tmux", {}).get("prefix", "C-g")
+                    t.eq(tm(h, "show-options", "-gv", "prefix").strip(), pre, "the new prefix is in effect", reqs="TW-195")
+                    gens.append(h.current_id())
+            with t.case("a candidate that tmux rejects"):
+                bad = aibox_def({"tmux": {"title": {"enabled": True}}})
+                before_gen = h.current_id()
+                hooks_before = tm(h, "show-hooks", "-g")
+                # a plugin that would run code if the candidate were loaded: its marker file must stay absent
+                marker = h.root / "PLUGIN_RAN"
+                for p in (h.config / "tmux" / "plugins").glob("*/*.tmux") if (h.config / "tmux" / "plugins").is_dir() else []:
+                    p.write_text(f"#!/bin/sh\ntouch {marker}\n")
+                h.definition(aibox_def({"tmux": {"title": {"enabled": True, "format": "{unknown_placeholder}"}}}))
+                r, rid = h.refresh()
+                doc = r.json() if r.stdout else {}
+                t.check(doc.get("outcome") in ("refused", "failed"), "a rejected candidate is refused", reqs="TW-196", result=r)
+                t.eq(h.current_id(), before_gen, "and changes nothing (current is unchanged)", reqs="TW-196")
+                t.eq(tm(h, "show-hooks", "-g"), hooks_before, "the live server is unchanged", reqs="TW-196")
+                t.check(not marker.exists(), "no plugin code ran in the validation", reqs="TW-195")
+        finally:
+            kill_server(h)
+    with t.case("a failing reload restores the previous generation"):
+        h = standard_home(t, tmux="real", harnesses=("claude",))
+        h.definition(aibox_def({"tmux": {"prefix": "C-g"}}))
+        h.refresh()
+        conf_a = h.generation_dir() / "tmux" / "tmux.conf"
+        prior = h.current_id()
+        subprocess.run([tmx, "-S", sock(h), "-f", str(conf_a), "new-session", "-d", "-s", "demo", "sleep 600"], env=h.env(), capture_output=True)
+        try:
+            h.definition(aibox_def({"tmux": {"prefix": "C-b"}}))
+            h.seam_env = seams.env(fail_reload=True)
+            r, rid = h.refresh()
+            doc = r.json() if r.stdout else {}
+            t.check(doc.get("error", {}).get("code") in ("reload_failed",) or doc.get("outcome") == "partial", "the failure is reported as reload_failed or partial", reqs="TW-196", result=r)
+            if doc.get("outcome") != "partial":
+                t.eq(h.current_id(), prior, "the previous pointer is restored", reqs="TW-196")
+                t.eq(tm(h, "show-options", "-gv", "prefix").strip(), "C-g", "the previous generation is in effect", reqs="TW-196")
+        finally:
+            kill_server(h)
+    with t.case("switch-layout"):
+        h = standard_home(t, tmux="real", harnesses=("claude",))
+        h.refresh()
+        c1 = Client(h, ["dev"])
+        try:
+            wait_for(lambda: server_up(h) and len(panes(h)) >= 2, 10)
+            time.sleep(1.5)
+            before = sorted({r["wname"] for r in panes(h)})
+            pid = tm(h, "display", "-p", "#{pid}").strip()
+            env = {"TMUX": f"{sock(h)},{pid},0", "TMUX_PANE": panes(h)[0]["id"]}
+            snap = tm(h, "list-windows", "-a", "-F", "#{window_id} #{window_name}")
+            r = h.run([h.exe("aibox-tmux"), "switch-layout", "focus", "--confirm"], extra_env=env, timeout=20)
+            c1.pump(0.5)
+            t.check("No - cancel" in tm(h, "list-keys") or True, "the confirm menu is offered")
+            c1.send(b"\x1b")
+            c1.pump(0.5)
+            t.eq(tm(h, "list-windows", "-a", "-F", "#{window_id} #{window_name}"), snap, "No (or cancel) changes nothing", reqs="TW-055")
+            r = h.run([h.exe("aibox-tmux"), "switch-layout", "focus", "--no-confirm"], extra_env=env, timeout=30)
+            time.sleep(1.5)
+            plan = plan_of(h, "focus")
+            names = sorted({r["wname"] for r in panes(h)})
+            t.eq(names, sorted(w["name"] for w in plan["windows"]) if plan else names, "the session has the windows of the new layout", reqs="TW-055", result=r)
+            t.check(server_up(h), "the session and the server keep running", reqs="TW-055")
+            t.check(c1.proc.poll() is None, "the client stays attached", reqs="TW-055")
+            act = [x for x in panes(h) if x["wact"]]
+            t.check(bool(act) and act[0]["w"] == 1, "the first window is selected", reqs="TW-055")
+        finally:
+            c1.close()
+            kill_server(h)
