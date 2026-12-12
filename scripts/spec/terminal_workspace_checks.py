@@ -1,0 +1,103 @@
+"""Contract checks of terminal-workspace@v1 (V1-11): schemas, fixtures, goldens against the reference model, traceability, draft state."""
+import json, re, tempfile
+from pathlib import Path
+from jsonschema import Draft202012Validator, FormatChecker
+from referencing import Registry, Resource
+from spec_paths import REPO, OPERATION_CORE, OPERATOR_INTERFACE, HARNESS_STATE
+
+root = REPO / "spec/terminal-workspace/v1"
+BASE = "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v1/schemas/"
+
+
+def run():
+    load = lambda p: json.loads((p if isinstance(p, Path) else root / p).read_text())
+    iface = load("interfaces.json"); idx = load("fixtures/INDEX.json")
+    sch = {p.name: load(p) for p in (root / "schemas").glob("*.schema.json")}
+    expected = {"session-plan", "keymap", "generation-manifest", "local-operation-record", "local-operation-result", "title-case", "attention-case", "host-evidence"}
+    assert set(sch) == {n + ".schema.json" for n in expected}, sorted(sch)
+    resources = []
+    for d in (OPERATION_CORE / "schemas", OPERATOR_INTERFACE / "schemas", HARNESS_STATE / "schemas", root / "schemas"):
+        for p in d.glob("*.schema.json"):
+            s = json.loads(p.read_text()); resources.append((s["$id"], Resource.from_contents(s)))
+    reg = Registry().with_resources(resources)
+    val = {}
+    for n, s in sch.items():
+        Draft202012Validator.check_schema(s)
+        assert s["$id"] == BASE + n, n
+        val[n] = Draft202012Validator(s, format_checker=FormatChecker(), registry=reg)
+    cnt = 0
+
+    def ok(validator, doc, valid, what):
+        nonlocal cnt
+        errs = [e.message for e in validator.iter_errors(doc)]
+        assert bool(errs) != valid, (what, valid, errs[:2])
+        cnt += 1
+    V = idx["valid"]
+    assert set(idx["files"]) == {str(p.relative_to(root)) for p in (root / "fixtures").rglob("*") if p.is_file() and p.name != "INDEX.json"}
+    for rel in V["results"]: ok(val["local-operation-result.schema.json"], load(rel), True, rel)
+    for rel in V["invalidResults"]: ok(val["local-operation-result.schema.json"], load(rel), False, rel)
+    for rel in V["records"]: ok(val["local-operation-record.schema.json"], load(rel), True, rel)
+    for rel in V["invalidRecords"]: ok(val["local-operation-record.schema.json"], load(rel), False, rel)
+    for rel in V["manifests"]: ok(val["generation-manifest.schema.json"], load(rel), True, rel)
+    for rel in V["invalidManifests"]: ok(val["generation-manifest.schema.json"], load(rel), False, rel)
+    for rel in V["planCases"]:
+        for c in load(rel): ok(val["session-plan.schema.json"], c["expected"], True, c["id"])
+    for rel in V["keymaps"]: ok(val["keymap.schema.json"], load(rel), True, rel)
+    for c in load("fixtures/keymap/variants.json"): ok(val["keymap.schema.json"], c["bindings"], True, c["id"])
+    for rel in V["evidence"]: ok(val["host-evidence.schema.json"], load(rel), True, rel)
+    for rel in V["invalidEvidence"]: ok(val["host-evidence.schema.json"], load(rel), False, rel)
+    for c in load("fixtures/title/cases.json"): ok(val["title-case.schema.json"], c, True, c["id"])
+    for c in load("fixtures/attention/cases.json"): ok(val["attention-case.schema.json"], c, True, c["id"])
+    oireg = Draft202012Validator(load(OPERATOR_INTERFACE / "schemas/registry.schema.json"), format_checker=FormatChecker())
+    for rel in V["registry"]: ok(oireg, load(rel), True, rel)
+    reg_local = load("fixtures/registry/local.json")
+    assert [t["name"] for t in reg_local["tools"]] == sorted(iface["registry"]["tools"])
+    assert not {"refresh_workspace"} & set(reg_local["absent"])
+    hsme = Draft202012Validator(load(HARNESS_STATE / "schemas/managed-entries.schema.json"), format_checker=FormatChecker())
+    for rel in V["managedEntries"]:
+        doc = load(rel); ok(hsme, doc, True, rel)
+        events = {(h["harnesses"][0], h["event"]) for h in doc["hooks"]}
+        wired = {(h, e) for h, v in iface["attention"]["integrations"].items() if "events" in v for e in v["events"]}
+        assert events == wired, events ^ wired
+    # error codes of the interface equal the rules of the result schema
+    rules = {}
+    for r in sch["local-operation-result.schema.json"]["allOf"]:
+        pass
+    for r in sch["local-operation-result.schema.json"]["allOf"][3:] if False else sch["local-operation-result.schema.json"]["allOf"]:
+        c = r.get("if", {}).get("properties", {}).get("error", {}).get("properties", {}).get("code", {}).get("const")
+        if c:
+            e = r["then"]["properties"]["error"]["properties"]
+            rules[c] = {"category": e["category"]["const"], "retryable": e["retryable"]["const"], "nextAction": e["nextAction"]["const"]}
+    for c, d in iface["errors"]["codes"].items():
+        assert rules[c] == d, c
+    # local-store separation and draft state
+    spec = (root / "SPEC.toml").read_text()
+    assert 'status = "draft"' in spec and 'slug = "terminal-workspace"' in spec
+    assert not (root / "FREEZE.sha256").exists()
+    # goldens equal the reference model
+    import terminal_workspace_reference as R, terminal_workspace_cases as C
+    with tempfile.TemporaryDirectory() as t:
+        old = R.ROOT; R.ROOT = Path(t)
+        try: C.write_all(R)
+        finally: R.ROOT = old
+        for p in Path(t).rglob("*"):
+            if p.is_file():
+                rel = p.relative_to(t)
+                assert (root / rel).read_text() == p.read_text(), ("golden differs from the reference model", str(rel))
+                cnt += 1
+    inv = iface["v0Mapping"]["inventory"]
+    assert inv and all(i["disposition"] in {"preserved", "changed", "dropped"} and i["reason"] for i in inv)
+    # traceability
+    reqs = (root / "requirements.md").read_text(); jr = (root / "journeys.md").read_text()
+    ids = re.findall(r"^\| (TW-\d{3}) \|", reqs, re.M); assert len(ids) == len(set(ids))
+    jids = set(re.findall(r"^### (J-TW-\d{2}):", jr, re.M)); cov = {j: set() for j in jids}
+    for m in re.finditer(r"^\| (TW-\d{3}) \|.*\| ([^|]*) \|$", reqs, re.M):
+        js = re.findall(r"J-TW-\d\d", m.group(2)); assert js, m.group(1)
+        for j in js:
+            assert j in jids, (m.group(1), j); cov[j].add(m.group(1))
+    for m in re.finditer(r"^### (J-TW-\d{2}):.*?^- \*\*Covers:\*\* (.*?)\.$", jr, re.M | re.S):
+        assert set(re.findall(r"TW-\d{3}", m.group(2))) == cov[m.group(1)], m.group(1)
+    assert all(cov.values()), [j for j, v in cov.items() if not v]
+    assert set(re.findall(r"TW-\d{3}", jr)) <= set(ids)
+    kinds = re.findall(r"^- \*\*Kind:\*\* (\S+)\.$", jr, re.M)
+    print(f"Terminal-workspace@v1 contracts passed: {len(ids)} requirements, {len(jids)} journeys ({kinds.count('offline')} offline, {kinds.count('offline-tmux')} offline-tmux, {kinds.count('host')} host), {len(sch)} schemas, {cnt} fixture checks.")
