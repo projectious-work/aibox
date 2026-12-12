@@ -1,0 +1,115 @@
+{
+  "commit": "2bbb6423c9ca17aa39c28cce8afe3a6743422733",
+  "counts": {
+    "failed": 0,
+    "passed": 5,
+    "total": 5
+  },
+  "finished": "2026-12-12T15:11:47Z",
+  "frozenInputs": {
+    "changed": [],
+    "missing": []
+  },
+  "inputs": {
+    "aibox": "2f2de631a221409d03c153f5e9c4dbe05510a8ae5d3f895b148d0aeacc8ac8c5",
+    "aiboxHarness": "2b69acd55730489a39d60c7dbdfa0e6fdb7eebbe01eca9cb120c9880d85ed4ef"
+  },
+  "journeys": [
+    {
+      "checks": 131,
+      "checksFailed": 0,
+      "covers": [
+        "PK-132",
+        "PK-133",
+        "PK-140",
+        "PK-167",
+        "PK-170",
+        "PK-173"
+      ],
+      "failures": [],
+      "journey": "J-PK-01",
+      "outcome": "passed"
+    },
+    {
+      "checks": 38,
+      "checksFailed": 0,
+      "covers": [
+        "PK-002",
+        "PK-150",
+        "PK-151",
+        "PK-152",
+        "PK-168"
+      ],
+      "failures": [],
+      "journey": "J-PK-02",
+      "outcome": "passed"
+    },
+    {
+      "checks": 115,
+      "checksFailed": 0,
+      "covers": [
+        "PK-154",
+        "PK-155",
+        "PK-156",
+        "PK-157",
+        "PK-158",
+        "PK-159",
+        "PK-160",
+        "PK-162",
+        "PK-170",
+        "PK-171",
+        "PK-172",
+        "PK-174",
+        "PK-175"
+      ],
+      "failures": [],
+      "journey": "J-PK-03",
+      "outcome": "passed"
+    },
+    {
+      "checks": 1001,
+      "checksFailed": 0,
+      "covers": [
+        "PK-153",
+        "PK-156",
+        "PK-158",
+        "PK-159",
+        "PK-160",
+        "PK-162",
+        "PK-163",
+        "PK-164",
+        "PK-165",
+        "PK-166",
+        "PK-172"
+      ],
+      "failures": [],
+      "journey": "J-PK-04",
+      "outcome": "passed"
+    },
+    {
+      "checks": 146,
+      "checksFailed": 0,
+      "covers": [
+        "PK-114",
+        "PK-131",
+        "PK-132",
+        "PK-151",
+        "PK-160",
+        "PK-161",
+        "PK-162",
+        "PK-166",
+        "PK-167",
+        "PK-169",
+        "PK-171",
+        "PK-173",
+        "PK-176"
+      ],
+      "failures": [],
+      "journey": "J-PK-05",
+      "outcome": "passed"
+    }
+  ],
+  "partial": false,
+  "spec": "processkit-integration@v1",
+  "started": "2026-12-12T15:11:43Z"
+}

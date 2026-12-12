@@ -52,7 +52,7 @@ func TestEmbeddedStoreServesTheShippedSet(t *testing.T) {
 		uris = append(uris, r.URI)
 	}
 	want := []string{
-		"aibox://guides/v1/authority", "aibox://guides/v1/index", "aibox://guides/v1/lifecycle", "aibox://guides/v1/operations", "aibox://guides/v1/start",
+		"aibox://guides/v1/authority", "aibox://guides/v1/index", "aibox://guides/v1/lifecycle", "aibox://guides/v1/operations", "aibox://guides/v1/processkit", "aibox://guides/v1/start",
 		"aibox://product/v1",
 		"aibox://schemas/v1/guide-index", "aibox://schemas/v1/knowledge-result", "aibox://schemas/v1/operator-policy", "aibox://schemas/v1/product-resource",
 		"aibox://schemas/v1/read-logs-result", "aibox://schemas/v1/template-index",
