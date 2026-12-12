@@ -204,7 +204,9 @@ def j16(t: T) -> None:
         r, rid = h.refresh()
         doc = only_one_json(t, r, "live")
         t.eq((doc or {}).get("data", {}).get("sessionRestartRequired"), False, "a live setting does not set sessionRestartRequired", reqs="TW-194", result=r)
-        calls = [" ".join(c["argv"]) for c in h.calls("tmux")]
+        # R-VALIDATION-SERVER: the private validation server of TW-195 is started and killed by the refresh itself; only the
+        # commands for the running server count for "no pane, window or process is killed".
+        calls = [" ".join(c["argv"]) for c in h.calls("tmux") if "/aibox-validate-" not in " ".join(c["argv"])]
         t.check(any("source-file" in a for a in calls), "the new generation is loaded into the running server (source-file)", reqs="TW-195")
         t.check(not any(w in a for a in calls for w in ("kill-pane", "kill-window", "respawn-pane", "kill-session", "kill-server")), "no pane, window or process is killed by the reload", reqs="TW-195")
         h.definition(aibox_def({"tmux": {"layout": "ai"}}))
