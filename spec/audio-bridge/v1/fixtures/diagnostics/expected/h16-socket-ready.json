@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "aibox.audio-diagnostics/v1",
+  "scope": "host",
+  "route": "socket",
+  "verdict": "ready",
+  "diagnosis": {
+    "class": "none",
+    "cause": null
+  },
+  "checks": [
+    {
+      "id": "pactl-present",
+      "status": "pass",
+      "required": true
+    },
+    {
+      "id": "server-running",
+      "status": "pass",
+      "required": true,
+      "detail": {
+        "flavor": "pulseaudio"
+      }
+    },
+    {
+      "id": "unix-socket",
+      "status": "pass",
+      "required": true
+    },
+    {
+      "id": "tcp-exposure",
+      "status": "skipped",
+      "required": false,
+      "reason": "not_applicable"
+    },
+    {
+      "id": "tcp-listening",
+      "status": "skipped",
+      "required": false,
+      "reason": "not_applicable"
+    },
+    {
+      "id": "persistence",
+      "status": "skipped",
+      "required": false,
+      "reason": "not_applicable"
+    },
+    {
+      "id": "autostart",
+      "status": "skipped",
+      "required": false,
+      "reason": "not_applicable"
+    },
+    {
+      "id": "loopback-connect",
+      "status": "skipped",
+      "required": false,
+      "reason": "not_applicable"
+    }
+  ],
+  "summary": {
+    "pass": 3,
+    "warn": 0,
+    "fail": 0,
+    "skipped": 5
+  },
+  "optionalTests": {
+    "play": false,
+    "inputTest": false
+  }
+}

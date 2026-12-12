@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "aibox.audio-recipe/v1",
+  "id": "tcp-podman",
+  "route": "tcp",
+  "cells": [
+    "T06"
+  ],
+  "devcontainer": {
+    "containerEnv": {
+      "PULSE_SERVER": "tcp:host.containers.internal:4714",
+      "AUDIODRIVER": "pulseaudio"
+    },
+    "runArgs": [],
+    "mounts": [
+      "source=${localWorkspaceFolder}/.devcontainer/audio/asound.conf,target=/etc/asound.conf,type=bind,readonly"
+    ],
+    "portsAttributes": {
+      "4714": {
+        "onAutoForward": "ignore"
+      }
+    }
+  },
+  "files": [
+    {
+      "path": ".devcontainer/audio/asound.conf",
+      "fixture": "recipes/asound.conf"
+    }
+  ]
+}
