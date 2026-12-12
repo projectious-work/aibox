@@ -3,7 +3,6 @@ package refresh
 import (
 	"context"
 	"os"
-	"os/user"
 	"path/filepath"
 	"time"
 
@@ -63,9 +62,7 @@ func (noHealth) FileSinkFailed() bool { return false }
 // NewService fills every unset dependency with its production value.
 func NewService(d Deps) *Service {
 	if d.Home == "" {
-		if u, err := user.Current(); err == nil && u.HomeDir != "" {
-			d.Home = u.HomeDir
-		} else if home, err := os.UserHomeDir(); err == nil {
+		if home, err := os.UserHomeDir(); err == nil {
 			d.Home = home
 		}
 	}

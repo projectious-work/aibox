@@ -148,6 +148,8 @@ func (e Env) Start(layout, sessionArg string) error {
 			_, _ = e.Tmux.Run("select-window", "-t", focus)
 		}
 	}
+	// F2 reads the layout of the running plan from this session option (TW-194).
+	_, _ = e.Tmux.Run("set-option", "-t", name, "@aibox_session_layout", layout)
 	e.log("session.created", map[string]string{"session": name, "layout": layout})
 	return e.attach(name)
 }

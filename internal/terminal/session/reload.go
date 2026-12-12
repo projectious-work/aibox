@@ -97,11 +97,11 @@ func ReloadCurrent(tm Runner, g Generation) error {
 	return nil
 }
 
-// FirstRender runs `aibox refresh --scope tmux --config-path <path>` (TW-009).
+// FirstRender runs `aibox refresh --scope tmux --config <path>` (TW-009).
 func FirstRender(aibox, project, configPath string, stderr *os.File) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, aibox, "refresh", "--scope", "tmux", "--config-path", configPath, "--project", project)
+	cmd := exec.CommandContext(ctx, aibox, "refresh", "--scope", "tmux", "--config", configPath, "--project", project)
 	cmd.Dir = project
 	cmd.Stdout, cmd.Stderr = stderr, stderr
 	return cmd.Run()
