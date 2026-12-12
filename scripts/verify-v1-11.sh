@@ -168,8 +168,8 @@ with open(path) as handle:
     document = json.load(handle)
 assert document["operation"] == "refresh_workspace" and document["outcome"] == "refused", document
 assert document["error"]["code"] == "unsupported_definition", document
-target = document["target"]
-if target["workspaceRoot"].startswith(root + "/"):
+target = document.get("target")
+if target and target["workspaceRoot"].startswith(root + "/"):
     target["workspaceRoot"] = target["workspaceRoot"][len(root) + 1:]
 with open(path, "w") as handle:
     json.dump(document, handle, separators=(",", ":"))
