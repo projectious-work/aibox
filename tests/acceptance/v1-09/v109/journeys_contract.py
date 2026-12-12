@@ -208,7 +208,7 @@ def j25(ctx: Ctx):
     res = texts.get("docs-site/content/docs/interfaces/resources.md")
     if res is not None:
         shipped = C.INTERFACES["store"]["shipped"]
-        for anchor, ids in (("guide-index", sorted(shipped["guides"])), ("template-index", sorted(shipped["templates"]))):
+        for anchor, ids in (("guide-index", sorted(C.ALL_GUIDES)), ("template-index", sorted(shipped["templates"]))):
             tab = L.table_ids(L.section_text(res, anchor) or "")
             ctx.eq(sorted(tab), ids, f"resources.md {anchor}: the generated table lists exactly the shipped ids")
         for tab in ("guide-index", "template-index"):

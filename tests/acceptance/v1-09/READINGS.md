@@ -208,3 +208,7 @@ ToolSearch, so without it Claude never sees `inspect_workspace`. Host run 3 show
 with a plain `timeout` (which runs the client in a background process group) left Claude with no MCP server at all. The
 helper therefore uses `timeout --foreground` and keeps tool search on. The command lines of
 the servers are the documented ones, unchanged.
+
+## V1-15 delta
+
+- R-V115-1 (OI-051, OI-054, OI-061, store.shipped): the frozen operator-interface@v1 `interfaces.json` and registry goldens list four shipped guides. V1-15 (PK-131) ships a fifth guide, `processkit`, which operator-interface@v2 reserves for V1-15 and which is the one guide with eight sections (a guide source member `sections`, see dev-notes/V1-15-content-features.md SD-1). The suite adds that guide to the expected guide index, the sourcePath table, the docs table and the registry goldens (the golden is read from the frozen file and the `aibox://guides/v1/processkit` resource is added in URI order); the body and section checks stay on the four guides of store.shipped.

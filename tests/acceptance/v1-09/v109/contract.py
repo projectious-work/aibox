@@ -107,8 +107,21 @@ def grammar_cases() -> list[dict]:
     return load(FIX / "cli" / "grammar.json")
 
 
+# V1-15 delta (R-V115-1): the frozen v1 interfaces.json lists four shipped guides; V1-15 (PK-131) adds the guide `processkit`,
+# which operator-interface@v2 reserves for V1-15. The suite expects the four plus this one.
+V115_GUIDES = {"processkit": "docs-site/content/docs/guides/processkit.md"}
+ALL_GUIDES = {**INTERFACES["store"]["shipped"]["guides"], **V115_GUIDES}
+
+
 def registry_golden(context: str) -> dict:
-    return load(FIX / "registry" / f"{context}.json")
+    g = load(FIX / "registry" / f"{context}.json")
+    res = [r for r in g.get("resources", [])]
+    for topic in V115_GUIDES:
+        uri = f"aibox://guides/v1/{topic}"
+        if not any(r["uri"] == uri for r in res) and any(r["uri"].startswith("aibox://guides/v1/") for r in res):
+            res.append({"uri": uri, "mimeType": "text/markdown"})
+    g["resources"] = sorted(res, key=lambda r: r["uri"].encode())
+    return g
 
 
 def result_fixture(name: str) -> dict:
