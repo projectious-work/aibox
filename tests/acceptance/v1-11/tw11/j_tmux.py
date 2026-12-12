@@ -164,7 +164,7 @@ def j13(t: T) -> None:
 
     Session entry and resume on a real tmux 3.5a in a pseudo-terminal."""
     c = t.c
-    for layout in ("dev", "ai", "focus", "continue"):
+    for layout in ("dev", "ai", "focus", "cowork"):  # R-LAYOUT4: the four layouts of TW-030
         with t.case(f"layout {layout}"):
             h = real_home(t)
             c1 = None
@@ -247,7 +247,7 @@ def j13(t: T) -> None:
         h = real_home(t)
         d = h.home / ".config" / "tmux" / "layouts"
         d.mkdir(parents=True)
-        write(d / "mine.sh", "#!/bin/sh\ntmux new-session -d -s \"$AIBOX_TMUX_SESSION\" -n custom -c \"$AIBOX_WORKSPACE\"\ntmux new-window -t \"$AIBOX_TMUX_SESSION\" -n second -c \"$AIBOX_WORKSPACE\"\n", 0o755)
+        write(d / "mine.sh", "#!/bin/sh\ntmux -S \"$AIBOX_TMUX_SOCKET\" new-session -d -s \"$AIBOX_TMUX_SESSION\" -n custom -c \"$AIBOX_WORKSPACE\"\ntmux -S \"$AIBOX_TMUX_SOCKET\" new-window -t \"$AIBOX_TMUX_SESSION\" -n second -c \"$AIBOX_WORKSPACE\"\n", 0o755)
         c1 = Client(h, ["mine"])
         try:
             ok = wait_for(lambda: server_up(h) and len(panes(h)) >= 2, 8)
@@ -299,7 +299,7 @@ def j13(t: T) -> None:
                 env = h.env({"TERM": "xterm", **extra})
                 if tty:
                     master, slave = pty.openpty()
-                    p = subprocess.Popen(["bash", "-lc", f". {prof}; echo AFTER"], env=env, stdin=slave, stdout=slave, stderr=slave, preexec_fn=os.setsid)
+                    p = subprocess.Popen(["bash", "-lic", f". {prof}; echo AFTER"], env=env, stdin=slave, stdout=slave, stderr=slave, preexec_fn=os.setsid)
                     os.close(slave)
                     time.sleep(1.5)
                     out = b""
@@ -311,7 +311,7 @@ def j13(t: T) -> None:
                     p.wait(timeout=10)
                     os.close(master)
                 else:
-                    cp = subprocess.run(["bash", "-lc", f". {prof}; echo AFTER"], env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
+                    cp = subprocess.run(["bash", "-lic", f". {prof}; echo AFTER"], env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
                     out = cp.stdout
                 t.eq(mark.exists(), expect, f"{label}: aibox-tmux session {'is' if expect else 'is not'} run by exec", reqs="TW-021")
                 if not expect:
@@ -321,7 +321,7 @@ def j13(t: T) -> None:
             fake.unlink()
             write(fake, "#!/bin/sh\nexit 1\n", 0o755)
             master, slave = pty.openpty()
-            p = subprocess.Popen(["bash", "-lc", f". {prof}; echo AUTOSTART=$AIBOX_TMUX_AUTOSTART"], env=h.env({"TERM": "xterm"}), stdin=slave, stdout=slave, stderr=slave, preexec_fn=os.setsid)
+            p = subprocess.Popen(["bash", "-lic", f". {prof}; echo AUTOSTART=$AIBOX_TMUX_AUTOSTART"], env=h.env({"TERM": "xterm"}), stdin=slave, stdout=slave, stderr=slave, preexec_fn=os.setsid)
             os.close(slave)
             time.sleep(1.5)
             out = os.read(master, 4096) if select.select([master], [], [], 0.5)[0] else b""

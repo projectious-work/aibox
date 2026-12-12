@@ -26,9 +26,13 @@ func ValidWindow(s string) bool { return windowIDPattern.MatchString(s) }
 // AttentionBackend implements attention.Backend on a tmux server.
 type AttentionBackend struct{ Tmux Tmux }
 
-var paneFields = []string{"pane_id", "window_id", "pane_current_path", "@aibox_attention_state", "@aibox_attention_harness",
-	"@aibox_attention_agent_model", "@aibox_attention_agent_effort", "@aibox_attention_agent", "@aibox_attention_task",
-	"@aibox_attention_message", "@aibox_attention_updated"}
+// paneOptionNames are the pane options of TW-134. A pane inherits a window option of the same name in
+// tmux, and the window options of TW-134 carry the window state, so a format `#{@aibox_attention_state}`
+// would hand a pane that was never signalled the state of its window; the pane's own values are read with
+// show-options -p, which does not inherit.
+var paneOptionNames = []string{"state", "harness", "agent_model", "agent_effort", "agent", "task", "message", "updated"}
+
+var paneFields = []string{"pane_id", "window_id", "pane_current_path"}
 
 func paneFormat() string {
 	parts := make([]string, len(paneFields))
@@ -43,13 +47,39 @@ func parsePane(line string) (attention.PaneState, bool) {
 	if len(f) != len(paneFields) {
 		return attention.PaneState{}, false
 	}
-	p := attention.PaneState{WindowID: f[1], Path: f[2]}
-	p.ID, p.State, p.Harness = f[0], f[3], f[4]
-	p.AgentModel, p.AgentEffort, p.Agent, p.Task, p.Message = f[5], f[6], f[7], f[8], f[9]
-	if n, err := strconv.ParseInt(f[10], 10, 64); err == nil {
+	return attention.PaneState{ID: f[0], WindowID: f[1], Path: f[2]}, true
+}
+
+// readPaneOptions fills the pane options of p with one tmux call.
+func (b AttentionBackend) readPaneOptions(p *attention.PaneState) {
+	var args []string
+	for i, name := range paneOptionNames {
+		if i > 0 {
+			args = append(args, ";")
+		}
+		args = append(args, "show-options", "-p", "-q", "-v", "-t", p.ID, "@aibox_attention_"+name, ";", "display-message", "-p", sep)
+	}
+	out, err := b.Tmux.Run(args...)
+	if err != nil {
+		return
+	}
+	values := make([]string, 0, len(paneOptionNames))
+	cur := ""
+	for _, line := range strings.Split(out, "\n") {
+		if line == sep {
+			values = append(values, cur)
+			cur = ""
+			continue
+		}
+		cur += line
+	}
+	if len(values) != len(paneOptionNames) {
+		return
+	}
+	p.State, p.Harness, p.AgentModel, p.AgentEffort, p.Agent, p.Task, p.Message = values[0], values[1], values[2], values[3], values[4], values[5], values[6]
+	if n, err := strconv.ParseInt(values[7], 10, 64); err == nil {
 		p.Updated, p.HasUpdated = n, true
 	}
-	return p, true
 }
 
 // Config reads the options that the generated tmux.conf sets.
@@ -114,6 +144,7 @@ func (b AttentionBackend) Pane(id string) (attention.PaneState, bool, error) {
 	if !ok || p.ID != id {
 		return attention.PaneState{}, false, nil
 	}
+	b.readPaneOptions(&p)
 	return p, true, nil
 }
 
@@ -129,6 +160,7 @@ func (b AttentionBackend) WindowPanes(window string) ([]attention.PaneState, err
 	var panes []attention.PaneState
 	for _, line := range strings.Split(strings.TrimRight(out, "\n"), "\n") {
 		if p, ok := parsePane(line); ok {
+			b.readPaneOptions(&p)
 			panes = append(panes, p)
 		}
 	}

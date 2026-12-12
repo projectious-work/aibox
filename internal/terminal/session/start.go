@@ -181,11 +181,15 @@ func (e Env) defaults(sessionArg string) error {
 // runDropIn runs a user layout script with the outputs of TW-004; the session
 // has one shell window that the script may use or replace.
 func (e Env) runDropIn(path, name, dir, mode string, conf []string) error {
+	// R-DROPIN (dev note): the script creates the session on AIBOX_TMUX_SOCKET itself (TW-037 runs it with the outputs of
+	// TW-004 and names no pre-created window); the server is started first with the generation, kept alive while the
+	// script has made no session, and set back to exit-empty on afterwards.
 	if mode == "session" {
-		args := append(append([]string{}, conf...), "new-session", "-d", "-s", name, "-c", dir)
+		args := append(append([]string{}, conf...), "start-server", ";", "set-option", "-g", "exit-empty", "off")
 		if _, err := e.Tmux.Run(args...); err != nil {
 			return err
 		}
+		defer func() { _, _ = e.Tmux.Run("set-option", "-g", "exit-empty", "on") }()
 	}
 	seam.Trace("exec", path)
 	cmd := exec.Command(path)
