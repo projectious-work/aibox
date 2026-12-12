@@ -1,0 +1,553 @@
+[
+  {
+    "id": "prefix-c-a",
+    "workspace": {
+      "tmux": {
+        "prefix": "C-a"
+      }
+    },
+    "bindings": [
+      {
+        "table": "prefix",
+        "key": "C-a",
+        "command": "send-prefix",
+        "note": "Send the prefix key to the pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "?",
+        "command": "display-popup -w 110 -h 90% -E \"aibox-tmux keys --format text | less -R\"",
+        "note": "Show aibox/tmux key bindings",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "h",
+        "command": "select-pane -L",
+        "note": "Select pane left",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "j",
+        "command": "select-pane -D",
+        "note": "Select pane down / next harness pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "k",
+        "command": "select-pane -U",
+        "note": "Select pane up / prev harness pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "l",
+        "command": "select-pane -R",
+        "note": "Select pane right",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "r",
+        "command": "split-window -h -c \"#{pane_current_path}\"",
+        "note": "Split pane right",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "d",
+        "command": "split-window -v -c \"#{pane_current_path}\"",
+        "note": "Split pane down",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "x",
+        "command": "kill-pane",
+        "note": "Kill pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "f",
+        "command": "resize-pane -Z",
+        "note": "Toggle pane zoom",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "z",
+        "command": "resize-pane -Z",
+        "note": "Toggle pane zoom (alias)",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "q",
+        "command": "confirm-before -p \"kill tmux session aibox? (y/n)\" \"run-shell 'aibox-tmux restore-title --client #{client_tty}' ; kill-session\"",
+        "note": "Kill tmux session",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "R",
+        "command": "run-shell \"aibox-tmux reload\"",
+        "note": "Reload tmux config",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "o",
+        "command": "display-popup -E -w 90% -h 80% \"aibox-tmux logs\"",
+        "note": "Open log pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "g",
+        "command": "find-window -Z 'lazygit'",
+        "note": "Switch to lazygit window",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "s",
+        "command": "find-window -Z 'shell'",
+        "note": "Switch to shell window",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "L",
+        "command": "display-menu -T \"#[align=centre]Layout\" -x C -y C \"Dev (work=files|harness)\" d \"run-shell 'aibox-tmux switch-layout dev --confirm'\" \"AI (work=files|harness; ai windows)\" a \"run-shell 'aibox-tmux switch-layout ai --confirm'\" \"Focus (one window per harness)\" f \"run-shell 'aibox-tmux switch-layout focus --confirm'\" \"Cowork (files|shell + ai windows)\" w \"run-shell 'aibox-tmux switch-layout cowork --confirm'\" \"\" \"Cancel\" q \"\"",
+        "note": "Choose layout",
+        "source": "aibox"
+      }
+    ]
+  },
+  {
+    "id": "layout-table-key-m",
+    "workspace": {
+      "tmux": {
+        "layout_switch": {
+          "style": "table",
+          "prefix-key": "M"
+        }
+      }
+    },
+    "bindings": [
+      {
+        "table": "prefix",
+        "key": "C-g",
+        "command": "send-prefix",
+        "note": "Send the prefix key to the pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "?",
+        "command": "display-popup -w 110 -h 90% -E \"aibox-tmux keys --format text | less -R\"",
+        "note": "Show aibox/tmux key bindings",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "h",
+        "command": "select-pane -L",
+        "note": "Select pane left",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "j",
+        "command": "select-pane -D",
+        "note": "Select pane down / next harness pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "k",
+        "command": "select-pane -U",
+        "note": "Select pane up / prev harness pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "l",
+        "command": "select-pane -R",
+        "note": "Select pane right",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "r",
+        "command": "split-window -h -c \"#{pane_current_path}\"",
+        "note": "Split pane right",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "d",
+        "command": "split-window -v -c \"#{pane_current_path}\"",
+        "note": "Split pane down",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "x",
+        "command": "kill-pane",
+        "note": "Kill pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "f",
+        "command": "resize-pane -Z",
+        "note": "Toggle pane zoom",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "z",
+        "command": "resize-pane -Z",
+        "note": "Toggle pane zoom (alias)",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "q",
+        "command": "confirm-before -p \"kill tmux session aibox? (y/n)\" \"run-shell 'aibox-tmux restore-title --client #{client_tty}' ; kill-session\"",
+        "note": "Kill tmux session",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "R",
+        "command": "run-shell \"aibox-tmux reload\"",
+        "note": "Reload tmux config",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "o",
+        "command": "display-popup -E -w 90% -h 80% \"aibox-tmux logs\"",
+        "note": "Open log pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "g",
+        "command": "find-window -Z 'lazygit'",
+        "note": "Switch to lazygit window",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "s",
+        "command": "find-window -Z 'shell'",
+        "note": "Switch to shell window",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "M",
+        "command": "switch-client -T aibox_layouts",
+        "note": "Choose layout",
+        "source": "aibox"
+      },
+      {
+        "table": "aibox_layouts",
+        "key": "d",
+        "command": "run-shell 'aibox-tmux switch-layout dev --confirm'",
+        "note": "Switch to the dev layout",
+        "source": "aibox"
+      },
+      {
+        "table": "aibox_layouts",
+        "key": "a",
+        "command": "run-shell 'aibox-tmux switch-layout ai --confirm'",
+        "note": "Switch to the ai layout",
+        "source": "aibox"
+      },
+      {
+        "table": "aibox_layouts",
+        "key": "f",
+        "command": "run-shell 'aibox-tmux switch-layout focus --confirm'",
+        "note": "Switch to the focus layout",
+        "source": "aibox"
+      },
+      {
+        "table": "aibox_layouts",
+        "key": "w",
+        "command": "run-shell 'aibox-tmux switch-layout cowork --confirm'",
+        "note": "Switch to the cowork layout",
+        "source": "aibox"
+      },
+      {
+        "table": "aibox_layouts",
+        "key": "Escape",
+        "command": "display-message \"layout switch cancelled\"",
+        "note": "Cancel layout switch",
+        "source": "aibox"
+      }
+    ]
+  },
+  {
+    "id": "layout-switch-disabled",
+    "workspace": {
+      "tmux": {
+        "layout_switch": {
+          "enabled": false
+        }
+      }
+    },
+    "bindings": [
+      {
+        "table": "prefix",
+        "key": "C-g",
+        "command": "send-prefix",
+        "note": "Send the prefix key to the pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "?",
+        "command": "display-popup -w 110 -h 90% -E \"aibox-tmux keys --format text | less -R\"",
+        "note": "Show aibox/tmux key bindings",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "h",
+        "command": "select-pane -L",
+        "note": "Select pane left",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "j",
+        "command": "select-pane -D",
+        "note": "Select pane down / next harness pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "k",
+        "command": "select-pane -U",
+        "note": "Select pane up / prev harness pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "l",
+        "command": "select-pane -R",
+        "note": "Select pane right",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "r",
+        "command": "split-window -h -c \"#{pane_current_path}\"",
+        "note": "Split pane right",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "d",
+        "command": "split-window -v -c \"#{pane_current_path}\"",
+        "note": "Split pane down",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "x",
+        "command": "kill-pane",
+        "note": "Kill pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "f",
+        "command": "resize-pane -Z",
+        "note": "Toggle pane zoom",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "z",
+        "command": "resize-pane -Z",
+        "note": "Toggle pane zoom (alias)",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "q",
+        "command": "confirm-before -p \"kill tmux session aibox? (y/n)\" \"run-shell 'aibox-tmux restore-title --client #{client_tty}' ; kill-session\"",
+        "note": "Kill tmux session",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "R",
+        "command": "run-shell \"aibox-tmux reload\"",
+        "note": "Reload tmux config",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "o",
+        "command": "display-popup -E -w 90% -h 80% \"aibox-tmux logs\"",
+        "note": "Open log pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "g",
+        "command": "find-window -Z 'lazygit'",
+        "note": "Switch to lazygit window",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "s",
+        "command": "find-window -Z 'shell'",
+        "note": "Switch to shell window",
+        "source": "aibox"
+      }
+    ]
+  },
+  {
+    "id": "layout-confirm-off",
+    "workspace": {
+      "tmux": {
+        "layout_switch": {
+          "confirm": false
+        }
+      }
+    },
+    "bindings": [
+      {
+        "table": "prefix",
+        "key": "C-g",
+        "command": "send-prefix",
+        "note": "Send the prefix key to the pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "?",
+        "command": "display-popup -w 110 -h 90% -E \"aibox-tmux keys --format text | less -R\"",
+        "note": "Show aibox/tmux key bindings",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "h",
+        "command": "select-pane -L",
+        "note": "Select pane left",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "j",
+        "command": "select-pane -D",
+        "note": "Select pane down / next harness pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "k",
+        "command": "select-pane -U",
+        "note": "Select pane up / prev harness pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "l",
+        "command": "select-pane -R",
+        "note": "Select pane right",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "r",
+        "command": "split-window -h -c \"#{pane_current_path}\"",
+        "note": "Split pane right",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "d",
+        "command": "split-window -v -c \"#{pane_current_path}\"",
+        "note": "Split pane down",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "x",
+        "command": "kill-pane",
+        "note": "Kill pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "f",
+        "command": "resize-pane -Z",
+        "note": "Toggle pane zoom",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "z",
+        "command": "resize-pane -Z",
+        "note": "Toggle pane zoom (alias)",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "q",
+        "command": "confirm-before -p \"kill tmux session aibox? (y/n)\" \"run-shell 'aibox-tmux restore-title --client #{client_tty}' ; kill-session\"",
+        "note": "Kill tmux session",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "R",
+        "command": "run-shell \"aibox-tmux reload\"",
+        "note": "Reload tmux config",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "o",
+        "command": "display-popup -E -w 90% -h 80% \"aibox-tmux logs\"",
+        "note": "Open log pane",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "g",
+        "command": "find-window -Z 'lazygit'",
+        "note": "Switch to lazygit window",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "s",
+        "command": "find-window -Z 'shell'",
+        "note": "Switch to shell window",
+        "source": "aibox"
+      },
+      {
+        "table": "prefix",
+        "key": "L",
+        "command": "display-menu -T \"#[align=centre]Layout\" -x C -y C \"Dev (work=files|harness)\" d \"run-shell 'aibox-tmux switch-layout dev --no-confirm'\" \"AI (work=files|harness; ai windows)\" a \"run-shell 'aibox-tmux switch-layout ai --no-confirm'\" \"Focus (one window per harness)\" f \"run-shell 'aibox-tmux switch-layout focus --no-confirm'\" \"Cowork (files|shell + ai windows)\" w \"run-shell 'aibox-tmux switch-layout cowork --no-confirm'\" \"\" \"Cancel\" q \"\"",
+        "note": "Choose layout",
+        "source": "aibox"
+      }
+    ]
+  }
+]

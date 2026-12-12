@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "aibox.local-tombstone/v1",
+  "operationId": "refresh-old",
+  "requestFingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deletedAt": "2026-01-31T00:00:00Z",
+  "originalUpdatedAt": "2026-01-01T00:00:00Z"
+}

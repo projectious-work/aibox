@@ -1,0 +1,43 @@
+{
+  "description": "Collision refusals of the chooser key (TW-282)",
+  "cases": [
+    {
+      "id": "free-key",
+      "themeSwitch": {
+        "enabled": true,
+        "prefix-key": "T"
+      },
+      "layoutSwitchPrefixKey": "L",
+      "result": "bound"
+    },
+    {
+      "id": "key-of-keymap",
+      "themeSwitch": {
+        "enabled": true,
+        "prefix-key": "R"
+      },
+      "layoutSwitchPrefixKey": "L",
+      "result": "invalid_input",
+      "collidesWith": "prefix R (Reload tmux config)"
+    },
+    {
+      "id": "key-of-layout-chooser",
+      "themeSwitch": {
+        "enabled": true,
+        "prefix-key": "L"
+      },
+      "layoutSwitchPrefixKey": "L",
+      "result": "invalid_input",
+      "collidesWith": "workspace.tmux.layout_switch.prefix-key"
+    },
+    {
+      "id": "disabled",
+      "themeSwitch": {
+        "enabled": false,
+        "prefix-key": "R"
+      },
+      "layoutSwitchPrefixKey": "L",
+      "result": "not_bound"
+    }
+  ]
+}

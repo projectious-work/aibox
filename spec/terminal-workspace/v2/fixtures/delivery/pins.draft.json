@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "aibox.terminal-pins/v1",
+  "items": [
+    {
+      "name": "tmux",
+      "kind": "debian-package",
+      "source": "package tmux of the base snapshot (tool-catalog TOOL-024)",
+      "version": "3.5a-3",
+      "status": "unverified",
+      "check": "apt-cache policy tmux in the image built from the starter snapshot; record the candidate version (3.5a-3 was seen in Debian 13.7); set status verified"
+    },
+    {
+      "name": "yazi",
+      "kind": "release-archive",
+      "source": "producer release archive, linux amd64 and arm64: confirm the repository and the asset name",
+      "version": null,
+      "status": "unverified",
+      "check": "at the Feature build: download the release archive for amd64 and arm64, compare each SHA-256 with the checksum the producer publishes, record both; set status verified",
+      "sha256": {
+        "amd64": null,
+        "arm64": null
+      }
+    },
+    {
+      "name": "lnav",
+      "kind": "release-archive",
+      "source": "producer release archive, linux amd64 and arm64: confirm the repository and the asset name",
+      "version": null,
+      "status": "unverified",
+      "check": "at the Feature build: download the release archive for amd64 and arm64, compare each SHA-256 with the checksum the producer publishes, record both; set status verified",
+      "sha256": {
+        "amd64": null,
+        "arm64": null
+      }
+    },
+    {
+      "name": "powerkit",
+      "kind": "git-archive",
+      "source": "archive of a pinned commit of the producer repository: confirm the repository",
+      "version": null,
+      "status": "unverified",
+      "check": "at the Feature build: git ls-remote the repository, choose the tag, record its 40-character commit, fetch the archive of that commit twice, compare the SHA-256 values and record them; set status verified",
+      "commit": null,
+      "sha256": {
+        "any": null
+      }
+    },
+    {
+      "name": "vim-tmux-navigator",
+      "kind": "git-archive",
+      "source": "archive of a pinned commit of the producer repository: confirm the repository",
+      "version": null,
+      "status": "unverified",
+      "check": "at the Feature build: git ls-remote the repository, choose the tag, record its 40-character commit, fetch the archive of that commit twice, compare the SHA-256 values and record them; set status verified",
+      "commit": null,
+      "sha256": {
+        "any": null
+      }
+    },
+    {
+      "name": "tmux-sensible",
+      "kind": "git-archive",
+      "source": "archive of a pinned commit of the producer repository: confirm the repository",
+      "version": null,
+      "status": "unverified",
+      "check": "at the Feature build: git ls-remote the repository, choose the tag, record its 40-character commit, fetch the archive of that commit twice, compare the SHA-256 values and record them; set status verified",
+      "commit": null,
+      "sha256": {
+        "any": null
+      }
+    },
+    {
+      "name": "tmux-yank",
+      "kind": "git-archive",
+      "source": "archive of a pinned commit of the producer repository: confirm the repository",
+      "version": null,
+      "status": "unverified",
+      "check": "at the Feature build: git ls-remote the repository, choose the tag, record its 40-character commit, fetch the archive of that commit twice, compare the SHA-256 values and record them; set status verified",
+      "commit": null,
+      "sha256": {
+        "any": null
+      }
+    }
+  ]
+}

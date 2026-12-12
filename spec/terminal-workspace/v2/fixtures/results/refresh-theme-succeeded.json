@@ -20,6 +20,7 @@
   "data": {
     "changedFiles": [
       "aibox/generated/3f9a1c7e5b20/manifest.json",
+      "aibox/generated/3f9a1c7e5b20/theme/chooser.tmux",
       "aibox/generated/3f9a1c7e5b20/theme/env.sh",
       "aibox/generated/3f9a1c7e5b20/theme/lnav/configs/aibox/theme.json",
       "aibox/generated/3f9a1c7e5b20/theme/selection.json",

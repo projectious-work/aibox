@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v2/schemas/local-tombstone.schema.json",
+  "title": "aibox local operation tombstone (terminal-workspace@v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "operationId",
+    "requestFingerprint",
+    "deletedAt",
+    "originalUpdatedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.local-tombstone/v1"
+    },
+    "operationId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "requestFingerprint": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "deletedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "originalUpdatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

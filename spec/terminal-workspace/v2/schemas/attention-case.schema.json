@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v2/schemas/attention-case.schema.json",
+  "title": "aibox attention lifecycle replay case (terminal-workspace@v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "integration",
+    "config",
+    "panes",
+    "steps",
+    "expected"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "integration": {
+      "enum": [
+        "native",
+        "partial",
+        "manual"
+      ]
+    },
+    "config": {
+      "type": "object"
+    },
+    "panes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^%[0-9]+$"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at"
+        ],
+        "properties": {
+          "at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pane": {
+            "type": "string"
+          },
+          "tick": {
+            "const": true
+          },
+          "signal": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "working",
+                  "question",
+                  "done",
+                  "error",
+                  "idle",
+                  "unknown",
+                  "clear"
+                ]
+              },
+              "harness": {
+                "type": "string"
+              },
+              "agent": {
+                "type": "string"
+              },
+              "effort": {
+                "type": "string"
+              },
+              "task": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "expected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "window",
+          "notification"
+        ],
+        "properties": {
+          "at": {
+            "type": "integer"
+          },
+          "window": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "state",
+              "symbol",
+              "harness",
+              "agent",
+              "task",
+              "message"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "working",
+                  "question",
+                  "done",
+                  "error",
+                  "idle",
+                  "unknown"
+                ]
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "harness": {
+                "type": "string"
+              },
+              "agent": {
+                "type": "string"
+              },
+              "task": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          },
+          "notification": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "protocol": {
+                "enum": [
+                  "osc-9",
+                  "bell"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 200
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

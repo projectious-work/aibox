@@ -1,0 +1,1358 @@
+[
+  {
+    "id": "claude-turn",
+    "integration": "native",
+    "config": {
+      "done-ttl-seconds": 10,
+      "message-max-length": 32,
+      "agent-style": "basename",
+      "states": {
+        "working": "● ",
+        "question": "❓ ",
+        "done": "✓ ",
+        "error": "! ",
+        "idle": ""
+      },
+      "notifications": {
+        "enabled": true,
+        "protocol": "osc-9",
+        "states": [
+          "question",
+          "error"
+        ],
+        "include-message": true
+      }
+    },
+    "panes": [
+      "%1"
+    ],
+    "steps": [
+      {
+        "at": 0,
+        "pane": "%1",
+        "signal": {
+          "state": "unknown",
+          "harness": "claude"
+        }
+      },
+      {
+        "at": 1,
+        "pane": "%1",
+        "signal": {
+          "state": "idle",
+          "harness": "claude",
+          "agent": "opus-4"
+        }
+      },
+      {
+        "at": 5,
+        "pane": "%1",
+        "signal": {
+          "state": "working",
+          "harness": "claude",
+          "agent": "opus-4"
+        }
+      },
+      {
+        "at": 20,
+        "pane": "%1",
+        "signal": {
+          "state": "question",
+          "harness": "claude",
+          "agent": "opus-4",
+          "message": "Allow Bash?"
+        }
+      },
+      {
+        "at": 30,
+        "pane": "%1",
+        "signal": {
+          "state": "working",
+          "harness": "claude",
+          "agent": "opus-4"
+        }
+      },
+      {
+        "at": 60,
+        "pane": "%1",
+        "signal": {
+          "state": "done",
+          "harness": "claude",
+          "agent": "opus-4"
+        }
+      },
+      {
+        "at": 69,
+        "tick": true
+      },
+      {
+        "at": 70,
+        "tick": true
+      }
+    ],
+    "expected": [
+      {
+        "at": 0,
+        "window": {
+          "state": "unknown",
+          "symbol": "? ",
+          "harness": "claude",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 1,
+        "window": {
+          "state": "idle",
+          "symbol": "",
+          "harness": "claude",
+          "agent": "opus-4",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 5,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "claude",
+          "agent": "opus-4",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 20,
+        "window": {
+          "state": "question",
+          "symbol": "❓ ",
+          "harness": "claude",
+          "agent": "opus-4",
+          "task": "",
+          "message": "Allow Bash?"
+        },
+        "notification": {
+          "protocol": "osc-9",
+          "text": "question: Allow Bash?"
+        }
+      },
+      {
+        "at": 30,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "claude",
+          "agent": "opus-4",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 60,
+        "window": {
+          "state": "done",
+          "symbol": "✓ ",
+          "harness": "claude",
+          "agent": "opus-4",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 69,
+        "window": {
+          "state": "done",
+          "symbol": "✓ ",
+          "harness": "claude",
+          "agent": "opus-4",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 70,
+        "window": {
+          "state": "idle",
+          "symbol": "",
+          "harness": "claude",
+          "agent": "opus-4",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      }
+    ]
+  },
+  {
+    "id": "codex-question-cleared-by-reply",
+    "integration": "native",
+    "config": {
+      "done-ttl-seconds": 10,
+      "message-max-length": 32,
+      "agent-style": "basename",
+      "states": {
+        "working": "● ",
+        "question": "❓ ",
+        "done": "✓ ",
+        "error": "! ",
+        "idle": ""
+      },
+      "notifications": {
+        "enabled": true,
+        "protocol": "osc-9",
+        "states": [
+          "question",
+          "error"
+        ],
+        "include-message": true
+      }
+    },
+    "panes": [
+      "%1"
+    ],
+    "steps": [
+      {
+        "at": 0,
+        "pane": "%1",
+        "signal": {
+          "state": "idle",
+          "harness": "codex"
+        }
+      },
+      {
+        "at": 2,
+        "pane": "%1",
+        "signal": {
+          "state": "working",
+          "harness": "codex"
+        }
+      },
+      {
+        "at": 9,
+        "pane": "%1",
+        "signal": {
+          "state": "question",
+          "harness": "codex",
+          "message": "Pick one"
+        }
+      },
+      {
+        "at": 15,
+        "pane": "%1",
+        "signal": {
+          "state": "working",
+          "harness": "codex"
+        }
+      },
+      {
+        "at": 40,
+        "pane": "%1",
+        "signal": {
+          "state": "done",
+          "harness": "codex"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "at": 0,
+        "window": {
+          "state": "idle",
+          "symbol": "",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 2,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 9,
+        "window": {
+          "state": "question",
+          "symbol": "❓ ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": "Pick one"
+        },
+        "notification": {
+          "protocol": "osc-9",
+          "text": "question: Pick one"
+        }
+      },
+      {
+        "at": 15,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 40,
+        "window": {
+          "state": "done",
+          "symbol": "✓ ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      }
+    ]
+  },
+  {
+    "id": "gemini-after-agent-question-mark",
+    "integration": "native",
+    "config": {
+      "done-ttl-seconds": 10,
+      "message-max-length": 32,
+      "agent-style": "basename",
+      "states": {
+        "working": "● ",
+        "question": "❓ ",
+        "done": "✓ ",
+        "error": "! ",
+        "idle": ""
+      },
+      "notifications": {
+        "enabled": true,
+        "protocol": "osc-9",
+        "states": [
+          "question",
+          "error"
+        ],
+        "include-message": true
+      }
+    },
+    "panes": [
+      "%1"
+    ],
+    "steps": [
+      {
+        "at": 0,
+        "pane": "%1",
+        "signal": {
+          "state": "working",
+          "harness": "gemini"
+        }
+      },
+      {
+        "at": 8,
+        "pane": "%1",
+        "signal": {
+          "state": "question",
+          "harness": "gemini",
+          "message": "Proceed?"
+        }
+      },
+      {
+        "at": 12,
+        "pane": "%1",
+        "signal": {
+          "state": "working",
+          "harness": "gemini"
+        }
+      },
+      {
+        "at": 20,
+        "pane": "%1",
+        "signal": {
+          "state": "done",
+          "harness": "gemini"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "at": 0,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "gemini",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 8,
+        "window": {
+          "state": "question",
+          "symbol": "❓ ",
+          "harness": "gemini",
+          "agent": "",
+          "task": "",
+          "message": "Proceed?"
+        },
+        "notification": {
+          "protocol": "osc-9",
+          "text": "question: Proceed?"
+        }
+      },
+      {
+        "at": 12,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "gemini",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 20,
+        "window": {
+          "state": "done",
+          "symbol": "✓ ",
+          "harness": "gemini",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      }
+    ]
+  },
+  {
+    "id": "priority-across-panes",
+    "integration": "native",
+    "config": {
+      "done-ttl-seconds": 10,
+      "message-max-length": 32,
+      "agent-style": "basename",
+      "states": {
+        "working": "● ",
+        "question": "❓ ",
+        "done": "✓ ",
+        "error": "! ",
+        "idle": ""
+      },
+      "notifications": {
+        "enabled": true,
+        "protocol": "osc-9",
+        "states": [
+          "question",
+          "error"
+        ],
+        "include-message": true
+      }
+    },
+    "panes": [
+      "%1",
+      "%2",
+      "%3"
+    ],
+    "steps": [
+      {
+        "at": 0,
+        "pane": "%1",
+        "signal": {
+          "state": "working",
+          "harness": "claude"
+        }
+      },
+      {
+        "at": 1,
+        "pane": "%2",
+        "signal": {
+          "state": "question",
+          "harness": "codex",
+          "message": "Allow?"
+        }
+      },
+      {
+        "at": 2,
+        "pane": "%3",
+        "signal": {
+          "state": "error",
+          "harness": "gemini"
+        }
+      },
+      {
+        "at": 3,
+        "pane": "%3",
+        "signal": {
+          "state": "idle",
+          "harness": "gemini"
+        }
+      },
+      {
+        "at": 4,
+        "pane": "%2",
+        "signal": {
+          "state": "working",
+          "harness": "codex"
+        }
+      },
+      {
+        "at": 5,
+        "pane": "%1",
+        "signal": {
+          "state": "done",
+          "harness": "claude"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "at": 0,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "claude",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 1,
+        "window": {
+          "state": "question",
+          "symbol": "❓ ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": "Allow?"
+        },
+        "notification": {
+          "protocol": "osc-9",
+          "text": "question: Allow?"
+        }
+      },
+      {
+        "at": 2,
+        "window": {
+          "state": "error",
+          "symbol": "! ",
+          "harness": "gemini",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": {
+          "protocol": "osc-9",
+          "text": "error"
+        }
+      },
+      {
+        "at": 3,
+        "window": {
+          "state": "question",
+          "symbol": "❓ ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": "Allow?"
+        },
+        "notification": {
+          "protocol": "osc-9",
+          "text": "question: Allow?"
+        }
+      },
+      {
+        "at": 4,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "claude",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 5,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      }
+    ]
+  },
+  {
+    "id": "codex-partial-no-stop",
+    "integration": "partial",
+    "config": {
+      "done-ttl-seconds": 10,
+      "message-max-length": 32,
+      "agent-style": "basename",
+      "states": {
+        "working": "● ",
+        "question": "❓ ",
+        "done": "✓ ",
+        "error": "! ",
+        "idle": ""
+      },
+      "notifications": {
+        "enabled": true,
+        "protocol": "osc-9",
+        "states": [
+          "question",
+          "error"
+        ],
+        "include-message": true
+      }
+    },
+    "panes": [
+      "%1"
+    ],
+    "steps": [
+      {
+        "at": 0,
+        "pane": "%1",
+        "signal": {
+          "state": "unknown",
+          "harness": "codex"
+        }
+      },
+      {
+        "at": 1,
+        "pane": "%1",
+        "signal": {
+          "state": "idle",
+          "harness": "codex"
+        }
+      },
+      {
+        "at": 2,
+        "pane": "%1",
+        "signal": {
+          "state": "working",
+          "harness": "codex"
+        }
+      },
+      {
+        "at": 30,
+        "pane": "%1",
+        "signal": {
+          "state": "working",
+          "harness": "codex"
+        }
+      },
+      {
+        "at": 600,
+        "tick": true
+      }
+    ],
+    "expected": [
+      {
+        "at": 0,
+        "window": {
+          "state": "unknown",
+          "symbol": "? ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 1,
+        "window": {
+          "state": "idle",
+          "symbol": "",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 2,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 30,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 600,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      }
+    ]
+  },
+  {
+    "id": "manual-no-fake-idle",
+    "integration": "manual",
+    "config": {
+      "done-ttl-seconds": 10,
+      "message-max-length": 32,
+      "agent-style": "basename",
+      "states": {
+        "working": "● ",
+        "question": "❓ ",
+        "done": "✓ ",
+        "error": "! ",
+        "idle": ""
+      },
+      "notifications": {
+        "enabled": true,
+        "protocol": "osc-9",
+        "states": [
+          "question",
+          "error"
+        ],
+        "include-message": true
+      }
+    },
+    "panes": [
+      "%1"
+    ],
+    "steps": [
+      {
+        "at": 0,
+        "pane": "%1",
+        "signal": {
+          "state": "unknown",
+          "harness": "aider"
+        }
+      },
+      {
+        "at": 30,
+        "pane": "%1",
+        "signal": {
+          "state": "error",
+          "harness": "aider"
+        }
+      },
+      {
+        "at": 31,
+        "pane": "%1",
+        "signal": {
+          "state": "idle",
+          "harness": "aider"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "at": 0,
+        "window": {
+          "state": "unknown",
+          "symbol": "? ",
+          "harness": "aider",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 30,
+        "window": {
+          "state": "error",
+          "symbol": "! ",
+          "harness": "aider",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": {
+          "protocol": "osc-9",
+          "text": "error"
+        }
+      },
+      {
+        "at": 31,
+        "window": {
+          "state": "idle",
+          "symbol": "",
+          "harness": "aider",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      }
+    ]
+  },
+  {
+    "id": "unknown-outranks-idle",
+    "integration": "manual",
+    "config": {
+      "done-ttl-seconds": 10,
+      "message-max-length": 32,
+      "agent-style": "basename",
+      "states": {
+        "working": "● ",
+        "question": "❓ ",
+        "done": "✓ ",
+        "error": "! ",
+        "idle": ""
+      },
+      "notifications": {
+        "enabled": true,
+        "protocol": "osc-9",
+        "states": [
+          "question",
+          "error"
+        ],
+        "include-message": true
+      }
+    },
+    "panes": [
+      "%1",
+      "%2"
+    ],
+    "steps": [
+      {
+        "at": 0,
+        "pane": "%1",
+        "signal": {
+          "state": "idle",
+          "harness": "claude"
+        }
+      },
+      {
+        "at": 1,
+        "pane": "%2",
+        "signal": {
+          "state": "unknown",
+          "harness": "aider"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "at": 0,
+        "window": {
+          "state": "idle",
+          "symbol": "",
+          "harness": "claude",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 1,
+        "window": {
+          "state": "unknown",
+          "symbol": "? ",
+          "harness": "aider",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      }
+    ]
+  },
+  {
+    "id": "done-ttl-zero-never-expires",
+    "integration": "native",
+    "config": {
+      "done-ttl-seconds": 0,
+      "message-max-length": 32,
+      "agent-style": "basename",
+      "states": {
+        "working": "● ",
+        "question": "❓ ",
+        "done": "✓ ",
+        "error": "! ",
+        "idle": ""
+      },
+      "notifications": {
+        "enabled": true,
+        "protocol": "osc-9",
+        "states": [
+          "question",
+          "error"
+        ],
+        "include-message": true
+      }
+    },
+    "panes": [
+      "%1"
+    ],
+    "steps": [
+      {
+        "at": 0,
+        "pane": "%1",
+        "signal": {
+          "state": "done",
+          "harness": "claude"
+        }
+      },
+      {
+        "at": 100000,
+        "tick": true
+      }
+    ],
+    "expected": [
+      {
+        "at": 0,
+        "window": {
+          "state": "done",
+          "symbol": "✓ ",
+          "harness": "claude",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 100000,
+        "window": {
+          "state": "done",
+          "symbol": "✓ ",
+          "harness": "claude",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      }
+    ]
+  },
+  {
+    "id": "bounds-and-sanitizing",
+    "integration": "native",
+    "config": {
+      "done-ttl-seconds": 10,
+      "message-max-length": 32,
+      "agent-style": "full",
+      "states": {
+        "working": "● ",
+        "question": "❓ ",
+        "done": "✓ ",
+        "error": "! ",
+        "idle": ""
+      },
+      "notifications": {
+        "enabled": true,
+        "protocol": "osc-9",
+        "states": [
+          "question",
+          "error"
+        ],
+        "include-message": true
+      }
+    },
+    "panes": [
+      "%1"
+    ],
+    "steps": [
+      {
+        "at": 0,
+        "pane": "%1",
+        "signal": {
+          "state": "question",
+          "harness": "cl\u001b]0;x\u0007aude",
+          "agent": "opuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+          "effort": "high\u0000",
+          "task": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+          "message": "m\u001b[31mxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "at": 0,
+        "window": {
+          "state": "question",
+          "symbol": "❓ ",
+          "harness": "cl]0;xaude",
+          "agent": "opuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu high",
+          "task": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+          "message": "m[31mxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        "notification": {
+          "protocol": "osc-9",
+          "text": "question: m[31mxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      }
+    ]
+  },
+  {
+    "id": "notifications-transition-only",
+    "integration": "native",
+    "config": {
+      "done-ttl-seconds": 10,
+      "message-max-length": 32,
+      "agent-style": "basename",
+      "states": {
+        "working": "● ",
+        "question": "❓ ",
+        "done": "✓ ",
+        "error": "! ",
+        "idle": ""
+      },
+      "notifications": {
+        "enabled": true,
+        "protocol": "osc-9",
+        "states": [
+          "question",
+          "error"
+        ],
+        "include-message": true
+      }
+    },
+    "panes": [
+      "%1"
+    ],
+    "steps": [
+      {
+        "at": 0,
+        "pane": "%1",
+        "signal": {
+          "state": "working",
+          "harness": "claude"
+        }
+      },
+      {
+        "at": 1,
+        "pane": "%1",
+        "signal": {
+          "state": "question",
+          "harness": "claude",
+          "message": "Allow?"
+        }
+      },
+      {
+        "at": 2,
+        "pane": "%1",
+        "signal": {
+          "state": "question",
+          "harness": "claude",
+          "message": "Allow again?"
+        }
+      },
+      {
+        "at": 3,
+        "pane": "%1",
+        "signal": {
+          "state": "working",
+          "harness": "claude"
+        }
+      },
+      {
+        "at": 4,
+        "pane": "%1",
+        "signal": {
+          "state": "error",
+          "harness": "claude",
+          "message": "boom"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "at": 0,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "claude",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 1,
+        "window": {
+          "state": "question",
+          "symbol": "❓ ",
+          "harness": "claude",
+          "agent": "",
+          "task": "",
+          "message": "Allow?"
+        },
+        "notification": {
+          "protocol": "osc-9",
+          "text": "question: Allow?"
+        }
+      },
+      {
+        "at": 2,
+        "window": {
+          "state": "question",
+          "symbol": "❓ ",
+          "harness": "claude",
+          "agent": "",
+          "task": "",
+          "message": "Allow again?"
+        },
+        "notification": null
+      },
+      {
+        "at": 3,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "claude",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 4,
+        "window": {
+          "state": "error",
+          "symbol": "! ",
+          "harness": "claude",
+          "agent": "",
+          "task": "",
+          "message": "boom"
+        },
+        "notification": {
+          "protocol": "osc-9",
+          "text": "error: boom"
+        }
+      }
+    ]
+  },
+  {
+    "id": "notifications-bell-no-message",
+    "integration": "native",
+    "config": {
+      "done-ttl-seconds": 10,
+      "message-max-length": 32,
+      "agent-style": "basename",
+      "states": {
+        "working": "● ",
+        "question": "❓ ",
+        "done": "✓ ",
+        "error": "! ",
+        "idle": ""
+      },
+      "notifications": {
+        "enabled": true,
+        "protocol": "bell",
+        "states": [
+          "question"
+        ],
+        "include-message": false
+      }
+    },
+    "panes": [
+      "%1"
+    ],
+    "steps": [
+      {
+        "at": 0,
+        "pane": "%1",
+        "signal": {
+          "state": "question",
+          "harness": "claude",
+          "message": "secret?"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "at": 0,
+        "window": {
+          "state": "question",
+          "symbol": "❓ ",
+          "harness": "claude",
+          "agent": "",
+          "task": "",
+          "message": "secret?"
+        },
+        "notification": {
+          "protocol": "bell",
+          "text": ""
+        }
+      }
+    ]
+  },
+  {
+    "id": "notifications-disabled",
+    "integration": "native",
+    "config": {
+      "done-ttl-seconds": 10,
+      "message-max-length": 32,
+      "agent-style": "basename",
+      "states": {
+        "working": "● ",
+        "question": "❓ ",
+        "done": "✓ ",
+        "error": "! ",
+        "idle": ""
+      },
+      "notifications": {
+        "enabled": false,
+        "protocol": "osc-9",
+        "states": [
+          "error"
+        ],
+        "include-message": true
+      }
+    },
+    "panes": [
+      "%1"
+    ],
+    "steps": [
+      {
+        "at": 0,
+        "pane": "%1",
+        "signal": {
+          "state": "error",
+          "harness": "claude"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "at": 0,
+        "window": {
+          "state": "error",
+          "symbol": "! ",
+          "harness": "claude",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      }
+    ]
+  },
+  {
+    "id": "clear-resets-to-idle",
+    "integration": "native",
+    "config": {
+      "done-ttl-seconds": 10,
+      "message-max-length": 32,
+      "agent-style": "basename",
+      "states": {
+        "working": "● ",
+        "question": "❓ ",
+        "done": "✓ ",
+        "error": "! ",
+        "idle": ""
+      },
+      "notifications": {
+        "enabled": true,
+        "protocol": "osc-9",
+        "states": [
+          "question",
+          "error"
+        ],
+        "include-message": true
+      }
+    },
+    "panes": [
+      "%1"
+    ],
+    "steps": [
+      {
+        "at": 0,
+        "pane": "%1",
+        "signal": {
+          "state": "question",
+          "harness": "claude",
+          "message": "Allow?",
+          "task": "t"
+        }
+      },
+      {
+        "at": 1,
+        "pane": "%1",
+        "signal": {
+          "state": "clear",
+          "harness": "claude"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "at": 0,
+        "window": {
+          "state": "question",
+          "symbol": "❓ ",
+          "harness": "claude",
+          "agent": "",
+          "task": "t",
+          "message": "Allow?"
+        },
+        "notification": {
+          "protocol": "osc-9",
+          "text": "question: Allow?"
+        }
+      },
+      {
+        "at": 1,
+        "window": {
+          "state": "idle",
+          "symbol": "",
+          "harness": "claude",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      }
+    ]
+  }
+]

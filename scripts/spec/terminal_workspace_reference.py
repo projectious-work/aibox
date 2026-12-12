@@ -502,7 +502,7 @@ def retention(files, cap=100):
 
 
 # ---------------------------------------------------------------- reload reset (TW-201)
-def reload_commands(prev_bindings, prev_option_names, default_lines, candidate="<candidate>/tmux.conf"):
+def reload_commands(prev_bindings, prev_option_names, default_lines, candidate="<candidate>/tmux.conf", prev_environment=()):
     """The commands sent to the running server before `source-file` of the new generation, from the previous generation."""
     import re as _re
     defaults = {}
@@ -520,6 +520,8 @@ def reload_commands(prev_bindings, prev_option_names, default_lines, candidate="
     cmds.append("unbind-key -a -T aibox_layouts")
     for n in sorted(prev_option_names):
         cmds.append("set-option -gu %s" % n)
+    for n in sorted(prev_environment):
+        cmds.append("set-environment -gu %s" % n)
     cmds.append("set-hook -gu pane-died[90]")
     cmds.append("source-file " + candidate)
     return cmds

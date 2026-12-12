@@ -1,0 +1,13 @@
+# Draft. Not frozen: no FREEZE.sha256, no tag. Co-frozen with workspace-theme@v1 (roadmap V1-12), as operator-interface@v2 was with terminal-workspace@v1.
+slug = "terminal-workspace"
+version = 2
+status = "draft"
+supersedes = "terminal-workspace@v1"
+roadmap = ["V1-12"]
+issues = []
+decisions = [
+  "version 2 carries the V1-12 changes of terminal-workspace@v1 (CHANGES.md): the theme part of the generation, the palette include before the plugins, the chooser row of the keymap, the reset of palette state, the rebuildRequired and theme_deferred rules, the recorded terminal signals and featureVersion 1.1.0 of workspace/terminal; it is a complete copy, not a delta; requirement and journey IDs are stable",
+  "owner question Q1 of the V1-12 batch (open): terminal-workspace@v2 is co-frozen with workspace-theme@v1; no operator-interface or operation-core version is needed because the scope theme stays refused",
+  "the decisions of terminal-workspace@v1 (owner questions Q1 to Q23 of V1-11) still govern; this version changes none of them",
+  "freeze order: terminal-workspace@v2 and workspace-theme@v1 freeze in one squash commit with two tags (spec/terminal-workspace/v2 and spec/workspace-theme/v1); the freeze commit adds specs [terminal-workspace@v2, workspace-theme@v1] to V1-12 in roadmap.yaml",
+]

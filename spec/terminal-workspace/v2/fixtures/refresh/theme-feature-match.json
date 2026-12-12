@@ -1,0 +1,89 @@
+{
+  "description": "How a key of the features object of the definition is matched to the Feature workspace/theme (TW-281); tagMajor is the numeric major of the tag, null where there is none, latest or a digest",
+  "rows": [
+    {
+      "reference": "ghcr.io/projectious-work/aibox/workspace/theme:1",
+      "selects": true,
+      "tagMajor": 1,
+      "compatibleWithMajor1": true
+    },
+    {
+      "reference": "ghcr.io/projectious-work/aibox/workspace/theme:1.0.0",
+      "selects": true,
+      "tagMajor": 1,
+      "compatibleWithMajor1": true
+    },
+    {
+      "reference": "ghcr.io/projectious-work/aibox/workspace/theme:2",
+      "selects": true,
+      "tagMajor": 2,
+      "compatibleWithMajor1": false
+    },
+    {
+      "reference": "ghcr.io/projectious-work/aibox/workspace/theme",
+      "selects": true,
+      "tagMajor": null,
+      "compatibleWithMajor1": true
+    },
+    {
+      "reference": "ghcr.io/projectious-work/aibox/workspace/theme:latest",
+      "selects": true,
+      "tagMajor": null,
+      "compatibleWithMajor1": true
+    },
+    {
+      "reference": "ghcr.io/projectious-work/aibox/workspace/theme@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "selects": true,
+      "tagMajor": null,
+      "compatibleWithMajor1": true
+    },
+    {
+      "reference": "./features/src/workspace/theme",
+      "selects": true,
+      "tagMajor": null,
+      "compatibleWithMajor1": true
+    },
+    {
+      "reference": "../../features/src/workspace/theme/",
+      "selects": true,
+      "tagMajor": null,
+      "compatibleWithMajor1": true
+    },
+    {
+      "reference": "/opt/f/workspace/theme",
+      "selects": true,
+      "tagMajor": null,
+      "compatibleWithMajor1": true
+    },
+    {
+      "reference": "https://example.invalid/f/workspace/theme.tgz",
+      "selects": true,
+      "tagMajor": null,
+      "compatibleWithMajor1": true
+    },
+    {
+      "reference": "ghcr.io/projectious-work/aibox/workspace/terminal:1",
+      "selects": false,
+      "tagMajor": null,
+      "compatibleWithMajor1": null
+    },
+    {
+      "reference": "ghcr.io/x/my-workspace/theme:1",
+      "selects": false,
+      "tagMajor": null,
+      "compatibleWithMajor1": null
+    },
+    {
+      "reference": "ghcr.io/x/workspace/theme-extra:1",
+      "selects": false,
+      "tagMajor": null,
+      "compatibleWithMajor1": null
+    },
+    {
+      "reference": "./features/src/theme",
+      "selects": false,
+      "tagMajor": null,
+      "compatibleWithMajor1": null
+    }
+  ]
+}

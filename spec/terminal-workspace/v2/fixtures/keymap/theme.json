@@ -1,0 +1,9 @@
+[
+  {
+    "table": "prefix",
+    "key": "T",
+    "command": "run-shell -b \"aibox-theme menu\"",
+    "note": "Choose theme",
+    "source": "theme"
+  }
+]
