@@ -48,7 +48,7 @@ def invariants(plan: dict, name: str, port: int) -> list[str]:
     if "auth-anonymous" in alltext or "0.0.0.0/0" in alltext:
         bad.append("auth-anonymous or 0.0.0.0/0 appears")
     non_undo = [s for s in steps if s["kind"] != "undo"]
-    acl = [m for s in non_undo for ln in strings(s) for m in re.findall(r"auth-ip-acl=(\S+)", ln)]
+    acl = [m for s in non_undo for ln in strings(s) for m in re.findall(r"auth-ip-acl=([^\s\"';]+)", ln)]
     if plan["route"] == "tcp":
         if len(acl) != 1 or acl[0] not in ("127.0.0.1", "<ENGINE_SUBNET>"):
             bad.append(f"the ACL lines are {acl}")
@@ -113,6 +113,7 @@ def j10(ctx: Ctx):
         rig = make_rig(ctx, scen, label=f.stem, commands=R.FAKE_NAMES + ["systemctl", "brew", "docker", "sh"], recorder=True)
         before = rig.digests()
         # the recorder dir is the whole PATH; a read-only home
+        mode = os.stat(rig.caller_home).st_mode & 0o7777
         os.chmod(rig.caller_home, 0o555)
         env = {"PATH": str(rig.fakebin), "HOME": str(rig.caller_home), "LC_ALL": "C", "TMPDIR": str(rig.tmp), "AIBOX_V114_DECOY": ctx.tools.decoy}
         argv = [exe] + plan_args(want) + (["--port", str(port)] if port != 4714 else []) + ["--format", "json"]
@@ -130,7 +131,7 @@ def j10(ctx: Ctx):
             argv = [strace, "-f", "-qq", "-e", "trace=connect,execve,openat", "-o", str(trace), "--"] + argv
             net = "strace"
         res = run(argv, env=env, cwd=rig.cwd, timeout=60)
-        os.chmod(rig.caller_home, 0o755)
+        os.chmod(rig.caller_home, mode)
         doc = parse_doc(res)
         L = f.stem
         ctx.check(res.exit == 0 and doc is not None and "\x1b" not in res.out, f"{L}: exit 0 and one JSON document", res.describe())
