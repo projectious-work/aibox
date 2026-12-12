@@ -12,10 +12,12 @@ processkit, and any other content product that brings skills, context files or M
 
 Add the runtime Feature of aibox, which delivers `aibox-harness`, and the reference of the content Feature to `features` in `.devcontainer/devcontainer.json`. The reference of the processkit Feature is whatever its publisher releases; it is shown here as a placeholder, because no release is verified yet.
 
-```jsonc
-"features": {
-  "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
-  "<processkit-feature-reference>@sha256:<digest>": {}
+```json
+{
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+    "<processkit-feature-reference>@sha256:<digest>": {}
+  }
 }
 ```
 

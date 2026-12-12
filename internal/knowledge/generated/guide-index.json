@@ -60,8 +60,8 @@
       "uri": "aibox://guides/v1/processkit",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "docs-site/content/docs/guides/processkit.md",
-      "sourceDigest": "sha256:d6041f71402025df236e7d0d77cefc29ef3074d44f45b6c2a779caa06e959509",
-      "bytes": 5045,
+      "sourceDigest": "sha256:5bd031368bf2352d96d2765c5e0d0a4ae74c483386f0d30aecf71ee324fe055b",
+      "bytes": 5056,
       "publicPath": "/docs/guides/processkit/",
       "related": [
         "authority",
