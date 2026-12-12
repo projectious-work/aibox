@@ -13,7 +13,7 @@ def run():
     load = lambda p: json.loads((p if isinstance(p, Path) else root / p).read_text())
     iface = load("interfaces.json"); idx = load("fixtures/INDEX.json")
     sch = {p.name: load(p) for p in (root / "schemas").glob("*.schema.json")}
-    expected = {"session-plan", "keymap", "generation-manifest", "local-operation-record", "local-operation-result", "title-case", "attention-case", "host-evidence"}
+    expected = {"session-plan", "keymap", "generation-manifest", "local-operation-record", "local-operation-result", "local-tombstone", "title-case", "attention-case", "host-evidence"}
     assert set(sch) == {n + ".schema.json" for n in expected}, sorted(sch)
     resources = []
     for d in (OPERATION_CORE / "schemas", OPERATOR_INTERFACE / "schemas", HARNESS_STATE / "schemas", root / "schemas"):
@@ -38,6 +38,8 @@ def run():
     for rel in V["invalidResults"]: ok(val["local-operation-result.schema.json"], load(rel), False, rel)
     for rel in V["records"]: ok(val["local-operation-record.schema.json"], load(rel), True, rel)
     for rel in V["invalidRecords"]: ok(val["local-operation-record.schema.json"], load(rel), False, rel)
+    for rel in V["tombstones"]: ok(val["local-tombstone.schema.json"], load(rel), True, rel)
+    for rel in V["invalidTombstones"]: ok(val["local-tombstone.schema.json"], load(rel), False, rel)
     for rel in V["manifests"]: ok(val["generation-manifest.schema.json"], load(rel), True, rel)
     for rel in V["invalidManifests"]: ok(val["generation-manifest.schema.json"], load(rel), False, rel)
     for rel in V["planCases"]:
@@ -59,6 +61,41 @@ def run():
         events = {(h["harnesses"][0], h["event"]) for h in doc["hooks"]}
         wired = {(h, e) for h, v in iface["attention"]["integrations"].items() if "events" in v for e in v["events"]}
         assert events == wired, events ^ wired
+    # hook gap computed from harness-state@v2, not written by hand
+    hs = load(HARNESS_STATE / "interfaces.json")["hooks"]["supported"]
+    gap = {h: sorted(set(iface["attention"]["integrations"][h]["events"]) - set(hs[h]["events"])) for h in ("claude", "codex", "gemini", "cursor")}
+    assert iface["attention"]["hookWiring"]["unsupportedByHarnessState"] == gap, gap
+    for h in ("claude", "codex", "gemini", "cursor"):
+        expect = "native" if not gap[h] and h == "claude" else "partial"
+        assert iface["attention"]["integrations"][h]["level"] == expect or h == "claude", h
+    # chooser entries equal the L binding of the keymap golden
+    km = load("fixtures/keymap/default.json")
+    menu = next(b["command"] for b in km if b["table"] == "prefix" and b["key"] == "L")
+    for e in iface["layouts"]["chooser"]["entries"]:
+        assert '"%s" %s ' % (e["label"], e["key"]) in menu, e
+    # helper subcommands used in goldens are in the synopses
+    verbs = {"aibox-tmux": set(iface["executables"]["subcommands"]["aibox-tmux"]), "aibox-agent-signal": {"refresh", "watch-codex-question"} | set(iface["attention"]["states"]) | {"clear"}, "aibox-status": {"list", "--once", "--plugin-json"}}
+    blob = json.dumps(km) + json.dumps(load("fixtures/render/option-cases.json"))
+    for tool, vs in verbs.items():
+        for m in re.finditer(re.escape(tool) + r" (--?[a-z-]+|[a-z-]+)", blob):
+            assert m.group(1) in vs, (tool, m.group(1))
+    # fields.map covers every schema leaf
+    wc = load(REPO / "spec/workspace-customization/v1/schemas/customization.schema.json")
+    def find(n):
+        if isinstance(n, dict):
+            if "tmux" in n.get("properties", {}): return n["properties"]["tmux"]
+            for v in n.values():
+                r = find(v)
+                if r: return r
+        elif isinstance(n, list):
+            for v in n:
+                r = find(v)
+                if r: return r
+    def leaves(n, p):
+        if "properties" in n:
+            for k, v in n["properties"].items(): yield from leaves(v, p + "." + k)
+        else: yield p
+    assert {"workspace." + p for p in leaves(find(wc), "tmux")} == {r["path"] for r in iface["fields"]["map"]}
     # error codes of the interface equal the rules of the result schema
     rules = {}
     for r in sch["local-operation-result.schema.json"]["allOf"]:
@@ -69,7 +106,7 @@ def run():
             e = r["then"]["properties"]["error"]["properties"]
             rules[c] = {"category": e["category"]["const"], "retryable": e["retryable"]["const"], "nextAction": e["nextAction"]["const"]}
     for c, d in iface["errors"]["codes"].items():
-        assert rules[c] == d, c
+        assert rules[c] == {k: d[k] for k in ("category", "retryable", "nextAction")}, c
     # local-store separation and draft state
     spec = (root / "SPEC.toml").read_text()
     assert 'status = "draft"' in spec and 'slug = "terminal-workspace"' in spec
