@@ -6,17 +6,7 @@ status = "draft"
 roadmap = ["V1-11"]
 issues = []
 decisions = [
-  "owner question Q1 (A, recommended): refresh scopes tmux and all only; theme is V1-12",
-  "owner question Q2 (A): retention of local records is applied by the next refresh, bounded",
-  "owner question Q3 (A): only refresh_workspace writes local records",
-  "owner question Q4 (A): attention hooks are a managed-entries source merged only explicitly",
-  "owner question Q5 (A): unsupported hook events are reported as skipped; gap closed in harness-state@v3",
-  "owner question Q6 (A): default prefix C-g",
-  "owner question Q7 (A): the effective keymap of an applied v0 project is the contract",
-  "owner question Q8 (A): no colour literal before palette.conf of V1-12",
-  "owner question Q9 (A): no theme chooser binding in this version",
-  "owner question Q10 (A): fixed narrow-terminal thresholds",
-  "owner question Q11 (A): fixed unknown symbol",
-  "owner question Q12 (A): v0 default title, paths and content only by explicit format",
-  "owner question Q13 (A): tmux added to the gate image; offline-tmux journeys skipped until then",
+  "open: owner questions Q1 to Q23 (see the review file v111-owner-questions.md); the contract assumes the recommended answer (A) of each and marks the requirements with (Qn)",
+  "open (blocking): Q14 operator-interface@v2 as a small change carrying the supersession list of interfaces.json baseline.relation",
+  "open (blocking): Q20 delivery of tmux, Yazi, lnav, PowerKit and the plugins, their pins, and the first render",
 ]

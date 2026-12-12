@@ -8,6 +8,7 @@
     "fixtures/evidence/invalid/not-disposable.json",
     "fixtures/evidence/invalid/terminal-id.json",
     "fixtures/keymap/default.json",
+    "fixtures/keymap/plugin-owned.json",
     "fixtures/keymap/variants.json",
     "fixtures/managed/aibox-attention.entries.json",
     "fixtures/plan/cases.json",
@@ -27,6 +28,7 @@
     "fixtures/results/invalid/inspect-operator-scope.json",
     "fixtures/results/invalid/inspect-original-lifecycle.json",
     "fixtures/results/invalid/read-logs-session-control-char.json",
+    "fixtures/results/invalid/read-logs-session-executor.json",
     "fixtures/results/invalid/read-logs-session-trusted.json",
     "fixtures/results/invalid/refresh-data-extra-member.json",
     "fixtures/results/invalid/refresh-data-type.json",
@@ -41,7 +43,9 @@
     "fixtures/results/refresh-input-changed.json",
     "fixtures/results/refresh-managed-integration-inactive.json",
     "fixtures/results/refresh-no-change.json",
+    "fixtures/results/refresh-outside-container.json",
     "fixtures/results/refresh-partial.json",
+    "fixtures/results/refresh-plugin-pin-conflict.json",
     "fixtures/results/refresh-reload-failed.json",
     "fixtures/results/refresh-replayed.json",
     "fixtures/results/refresh-request-id-reused.json",
@@ -56,19 +60,21 @@
     "fixtures/store/invalid/record-unknown-step.json",
     "fixtures/store/invalid/record-with-grant.json",
     "fixtures/store/invalid/record-with-policy-digest.json",
+    "fixtures/store/invalid/tombstone-with-result.json",
     "fixtures/store/record-refresh-executing.json",
     "fixtures/store/record-refresh-no-change.json",
     "fixtures/store/record-refresh-partial.json",
     "fixtures/store/record-refresh-succeeded.json",
     "fixtures/store/retention-case.json",
+    "fixtures/store/tombstone.example.json",
     "fixtures/title/cases.json",
     "fixtures/title/invalid-formats.json",
     "fixtures/title/invalid-values.json"
   ],
   "valid": {
     "results": [
-      "fixtures/results/inspect-operation-partial.json",
       "fixtures/results/inspect-operation-left-behind.json",
+      "fixtures/results/inspect-operation-partial.json",
       "fixtures/results/inspect-operation-succeeded.json",
       "fixtures/results/inspect-operation-unknown.json",
       "fixtures/results/read-logs-session.json",
@@ -77,7 +83,9 @@
       "fixtures/results/refresh-input-changed.json",
       "fixtures/results/refresh-managed-integration-inactive.json",
       "fixtures/results/refresh-no-change.json",
+      "fixtures/results/refresh-outside-container.json",
       "fixtures/results/refresh-partial.json",
+      "fixtures/results/refresh-plugin-pin-conflict.json",
       "fixtures/results/refresh-reload-failed.json",
       "fixtures/results/refresh-replayed.json",
       "fixtures/results/refresh-request-id-reused.json",
@@ -92,6 +100,7 @@
       "fixtures/results/invalid/inspect-operator-scope.json",
       "fixtures/results/invalid/inspect-original-lifecycle.json",
       "fixtures/results/invalid/read-logs-session-control-char.json",
+      "fixtures/results/invalid/read-logs-session-executor.json",
       "fixtures/results/invalid/read-logs-session-trusted.json",
       "fixtures/results/invalid/refresh-data-extra-member.json",
       "fixtures/results/invalid/refresh-data-type.json",
@@ -143,6 +152,12 @@
     ],
     "registry": [
       "fixtures/registry/local.json"
+    ],
+    "tombstones": [
+      "fixtures/store/tombstone.example.json"
+    ],
+    "invalidTombstones": [
+      "fixtures/store/invalid/tombstone-with-result.json"
     ]
   }
 }

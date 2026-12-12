@@ -3,7 +3,7 @@
 Normative. `interfaces.json` prevails over this file. Journeys come in three kinds:
 
 - **offline** journeys run in the gate image (`localhost/aibox-docs-build:go1.27.0`) from a clean checkout with the built `aibox` executable and helpers, the Go SDK client of the pinned module, fake `tmux`, `devcontainer` and harness executables, and the reference model `scripts/spec/terminal_workspace_reference.py`. They need no container engine and no network.
-- **offline-tmux** journeys additionally need a real `tmux` of the version `targets.tmuxVersion` and a pseudo-terminal; they are offline in every other respect (owner question Q13: tmux must be added to the gate image; until then they run on a developer host and the gate lists them as skipped, never as passed).
+- **offline-tmux** journeys additionally need a real `tmux` of the version `targets.tmuxVersion` and a pseudo-terminal; they are offline in every other respect (Q13: tmux 3.5a must be added to the gate image; until then they run on a developer host and the gate lists them as skipped, and TW-202 says that a skipped journey does not accept the phase).
 - **host** journeys run on a disposable `linux/amd64` Docker host with a real Ghostty and a real harness that a human starts, and write evidence that holds only booleans, counts, versions and fixed identifiers (`schemas/host-evidence.schema.json`). A human confirms that the host is disposable.
 
 Test-only seams (a fake `/proc` root, an injected clock, a failing reload, a kill point) exist only in binaries built with the tag `twtest`; the release binary has none (harness-state@v2 D23).
@@ -40,14 +40,14 @@ Test-only seams (a fake `/proc` root, an injected clock, a failing reload, a kil
 ### J-TW-04: Generation, ownership and determinism
 
 - **Kind:** offline.
-- **Covers:** TW-010, TW-011, TW-012, TW-013, TW-015, TW-016, TW-017.
-- **Steps:** Run `aibox refresh` three times in a temporary home with a fake tmux (no server): empty home, repeated, and after a change of `workspace.tmux.title.max-length`; compare file trees with checksums; pre-create `~/.config/tmux/tmux.conf` and `user.conf` in a second home; kill the process after staging in a third.
-- **Expected:** One generation directory per distinct intent with the files of `files.generation` and a manifest valid against `schemas/generation-manifest.schema.json`; the second run changes nothing; the same input in two homes gives the same `generationId` and bytes; `current` is the only symbolic link; user files and every file outside `files.writes` are byte-equal; the starter is created only when absent and the include line is reported otherwise; the previous generation survives one change and older ones are removed; a stale staging directory is removed and never selected.
+- **Covers:** TW-008, TW-009, TW-010, TW-011, TW-012, TW-013, TW-015, TW-016, TW-017.
+- **Steps:** Run `aibox refresh` three times in a temporary home with a fake tmux (no server), plus the sequence A, B, A of intents, the starter creation with a crash after the temporary write, and the first-render steps of the Feature as a script: empty home, repeated, and after a change of `workspace.tmux.title.max-length`; compare file trees with checksums; pre-create `~/.config/tmux/tmux.conf` and `user.conf` in a second home; kill the process after staging in a third.
+- **Expected:** One generation directory per distinct intent with the files of `files.generation` and a manifest valid against `schemas/generation-manifest.schema.json`; the second run changes nothing; the same input in two homes gives the same `generationId` and bytes; `current` is the only symbolic link; user files and every file outside `files.writes` are byte-equal; the starter is created only when absent and the include line is reported otherwise; the previous generation survives one change and older ones are removed; a stale staging directory and `.current-*` link are removed and never selected; a return to an earlier intent (A, B, A) selects the existing verified generation; a foreign directory, a symlinked generation and a directory whose name is not twelve hex digits are never deleted; a symlinked `~/.config/tmux` owned by the user is accepted and a symlinked `generated` is refused; the Feature's post-start step and the session entry's fallback each run one refresh, a failing first refresh leaves the recovery entry and a tmux-defaults session; every item of `delivery.items` is present at its pin and checksum with no network access.
 
 ### J-TW-05: Effective options and status modes
 
 - **Kind:** offline.
-- **Covers:** TW-002, TW-018, TW-090, TW-091, TW-092, TW-093, TW-094, TW-166, TW-168.
+- **Covers:** TW-002, TW-018, TW-090, TW-091, TW-092, TW-093, TW-094, TW-095, TW-096, TW-166, TW-168.
 - **Steps:** For each case of `fixtures/render/option-cases.json` render the generation and evaluate its tmux.conf with the option evaluator (a recorded `tmux -f` run in offline-tmux where tmux exists, the evaluator of the reference otherwise).
 - **Expected:** The effective options equal `expected` for the modes extended, plain and disabled, every title, notification, separator, refresh, label and element case; disabled title and header leave `set-titles off` and an empty title string; the append hook `pane-died[90]` is present only where title or notifications are enabled; no colour literal exists without `palette.conf`; the width thresholds are present.
 
@@ -55,7 +55,7 @@ Test-only seams (a fake `/proc` root, an injected clock, a failing reload, a kil
 
 - **Kind:** offline.
 - **Covers:** TW-002, TW-111, TW-162.
-- **Steps:** Run `aibox refresh` and `aibox inspect` on each value of `fixtures/title/invalid-formats.json` and `invalid-values.json` and on a `layout` list with an unknown segment, a duplicate segment, an empty label and an interval of 0 and 3601.
+- **Steps:** Run `aibox refresh` on each value of `fixtures/title/invalid-formats.json` and `invalid-values.json` and on a `layout` list with an unknown segment, a duplicate segment, an empty label and an interval of 0 and 3601.
 - **Expected:** Each is refused with `invalid_input`, the offending path and the valid names where a list applies, before any change: no generation, no record, no file differs.
 
 ### J-TW-07: Keymap
@@ -68,30 +68,30 @@ Test-only seams (a fake `/proc` root, an injected clock, a failing reload, a kil
 ### J-TW-08: Status layout
 
 - **Kind:** offline.
-- **Covers:** TW-094, TW-110, TW-115.
+- **Covers:** TW-094, TW-095, TW-096, TW-110, TW-115, TW-119.
 - **Steps:** Resolve every case of `fixtures/status/layout-cases.json` and read the `@powerkit_plugins` lines for each line of the rendered configuration.
 - **Expected:** The four segment lists equal `expected`; processkit gating, toggles, provider segments and explicit lists behave as the cases; an unknown or duplicate name is refused (J-TW-06).
 
 ### J-TW-09: Collectors, plugin JSON and providers
 
 - **Kind:** offline.
-- **Covers:** TW-112, TW-113, TW-114, TW-116, TW-117, TW-118.
+- **Covers:** TW-112, TW-113, TW-114, TW-116, TW-117, TW-118, TW-119.
 - **Steps:** Run `aibox-status --plugin-json` for each collector against a fake `/proc` and cgroup tree (a directory given by the test seam of the build tag `twtest`, absent from release binaries) with normal, missing, huge and hostile files (control characters, `#(`, 100 KiB lines, 5000 processes); start a local HTTP fake for provider status and the quota variable.
-- **Expected:** Each output is one JSON object with `pluginJson` members; unreadable inputs give `unavailable`, never `0`; limits of TW-114 and TW-118 hold; with providers off no connection is opened (the fake sees none); on, one poll per TTL and `unknown` for a failed poll; the credential value never appears in any output, file or log.
+- **Expected:** Each output is one JSON object with `pluginJson` members; unreadable inputs give `unavailable`, never `0`; limits of TW-114 and TW-118 hold; with every segment of `status.networkSegments` off (the default) no connection is opened (the fake sees none) and with each switched on exactly its documented connection is opened; on, one poll per TTL and `unknown` for a failed poll; the credential value never appears in any output, file or log.
 
 ### J-TW-10: Attention lifecycle
 
 - **Kind:** offline.
-- **Covers:** TW-130, TW-131, TW-132, TW-133, TW-134, TW-135, TW-136, TW-140, TW-163, TW-167.
+- **Covers:** TW-130, TW-131, TW-132, TW-133, TW-134, TW-135, TW-136, TW-140, TW-141, TW-163, TW-167.
 - **Steps:** Replay each case of `fixtures/attention/cases.json` through `aibox-agent-signal` against a fake tmux that records options (`fixtures/attention/` steps), with an injected clock; then replay the cases for clear, done-TTL, watch-codex-question and a malformed state.
-- **Expected:** Window and pane options and notifications equal `expected` after each step: ranks, `unknown` rather than `idle`, done TTL, transition-only notification, bounds and control-character stripping, repository and branch derivation; an unknown state exits 2 and an unset `TMUX` exits 0 with no change.
+- **Expected:** Window and pane options and notifications equal `expected` after each step: ranks, `unknown` rather than `idle`, done TTL, transition-only notification, bounds and control-character stripping, repository and branch derivation; the case `codex-partial-no-stop` leaves the window `working` after a prompt with no `Stop`; an unknown state exits 2 and an unset `TMUX` exits 0 with no change.
 
 ### J-TW-11: Hook wiring and integration levels
 
 - **Kind:** offline.
-- **Covers:** TW-056, TW-132, TW-137, TW-138, TW-139.
+- **Covers:** TW-056, TW-132, TW-137, TW-138, TW-139, TW-141.
 - **Steps:** Validate `fixtures/managed/aibox-attention.entries.json` against the harness-state@v2 managed-entries schema; run `aibox-harness merge --source` for the supported events in a fake home; run a pane lifecycle (a fake harness that exits 0, 1 and is missing).
-- **Expected:** The document validates and has one command per listed event; the merge applies the supported events and reports the unsupported ones as skipped; `refresh` never merges; a pane signals `unknown` first and `done` or `error` at its end.
+- **Expected:** The document validates and has one command per listed event; the merge of the installed document applies the supported events per harness and reports the unsupported ones (the map of `attention.hookWiring`, equal to the computed difference from harness-state@v2) as skipped, and each written command runs harmlessly where `aibox-agent-signal` is absent; `refresh` never merges; a pane signals `unknown` first and `done` or `error` at its end.
 
 ### J-TW-12: Title rendering
 
@@ -103,44 +103,44 @@ Test-only seams (a fake `/proc` root, an injected clock, a failing reload, a kil
 ### J-TW-13: Session entry and resume
 
 - **Kind:** offline-tmux.
-- **Covers:** TW-007, TW-036, TW-037, TW-050, TW-051, TW-052, TW-053, TW-056.
+- **Covers:** TW-007, TW-009, TW-036, TW-037, TW-050, TW-051, TW-052, TW-053, TW-056, TW-202.
 - **Steps:** With a real tmux server on a private socket in a pseudo-terminal, run `aibox-tmux session` for each layout in a temporary home with fake harness binaries and with and without lazygit; detach and run it again; run it with a user drop-in; run `aibox attach` (fake) with tmux absent.
 - **Expected:** Windows, panes, names, directories and focus equal the plan; the second run attaches without changing anything; panes end in `bash`; the Yazi pane waits for a client; the prefix and status are active on first attach; the recovery entry works without tmux or a generation.
 
 ### J-TW-14: Live title and notification
 
 - **Kind:** offline-tmux.
-- **Covers:** TW-054, TW-133, TW-134, TW-160, TW-161, TW-165, TW-167, TW-168.
+- **Covers:** TW-054, TW-133, TW-134, TW-160, TW-161, TW-165, TW-167, TW-168, TW-202.
 - **Steps:** In a pseudo-terminal that records the bytes written to it, run a session and signal each state from a pane; quit with the `q` binding and with a killed client; set the notification protocols; add canary values with `#(`, `#{`, back tick, escape and line break; with no tty.
 - **Expected:** The recorded title sequences are `set-titles` output only plus the push at start and the empty title and pop at end; titles follow the state with the stable prefix; notifications occur once per enabled transition; canaries are literal or stripped and nothing runs; a missing tty gives no error and no change of the title.
 
 ### J-TW-15: Live reload and layout switch
 
 - **Kind:** offline-tmux.
-- **Covers:** TW-055, TW-075, TW-194, TW-195, TW-196.
-- **Steps:** In a running session with three panes executing `sleep 600`, run `aibox refresh` with a changed header mode, prefix, title and status refresh; with a changed layout; with a candidate configuration that tmux rejects; with a reload that fails after the switch (a test seam of the build tag `twtest`); run `aibox-tmux switch-layout` with confirm and No, and Yes.
-- **Expected:** The panes keep their process IDs on a live reload; the new options are in effect; a rejected candidate fails with `invalid_input` and changes nothing; a failed reload restores the previous generation and reports `reload_failed` or `partial` truthfully; `sessionRestartRequired` is true exactly for the items of TW-194; switch-layout with No changes nothing and with Yes yields the new windows with the session and server running.
+- **Covers:** TW-055, TW-075, TW-194, TW-195, TW-196, TW-201, TW-202.
+- **Steps:** In a running session with three panes executing `sleep 600`, run `aibox refresh` with a changed header mode, prefix, title and status refresh; with a changed layout; with a candidate configuration that tmux rejects; with a reload that fails after the switch (a test seam of the build tag `twtest`); turn off, one at a time, the layout chooser, the title, the notifications and the extended mode, change the prefix, and turn each back on; run `aibox-tmux switch-layout` with confirm and No, and Yes.
+- **Expected:** The panes keep their process IDs on a live reload; after every step `show-options -g`, `list-keys` and `show-hooks -g` of the aibox-owned state equal those of a server started from the new generation (the fresh-render golden), with nothing of the old generation left; a candidate that tmux rejects in the private validation server runs no plugin code; the new options are in effect; a rejected candidate fails with `invalid_input` and changes nothing; a failed reload restores the previous generation and reports `reload_failed` or `partial` truthfully; `sessionRestartRequired` is true exactly for the items of TW-194; switch-layout with No changes nothing and with Yes yields the new windows with the session and server running.
 
 ### J-TW-16: Refresh operation
 
 - **Kind:** offline.
-- **Covers:** TW-006, TW-014, TW-015, TW-016, TW-032, TW-190, TW-191, TW-192, TW-193, TW-194, TW-195, TW-198, TW-199, TW-200, TW-222, TW-229, TW-271, TW-273.
-- **Steps:** Run `refresh` through the CLI and the MCP tool (the SDK client) for the cases of `fixtures/results/refresh-*.json`: succeeded, no change, replay, inactive integration, scope all, input changed, not-owned symbolic link, busy (a held lock), request ID reused, tmux absent, `--layout`.
-- **Expected:** Each result equals the fixture after normalization and validates against `schemas/local-operation-result.schema.json`; a refusal leaves every file unchanged and no record; CLI and MCP results and records are equal as TW-200 states; exit codes are those of operation-core; the result is the only standard output.
+- **Covers:** TW-006, TW-014, TW-015, TW-016, TW-019, TW-020, TW-032, TW-190, TW-191, TW-192, TW-193, TW-194, TW-195, TW-198, TW-199, TW-200, TW-222, TW-229, TW-271, TW-273.
+- **Steps:** Run `refresh` through the CLI and the MCP tool (the SDK client) for the cases of `fixtures/results/refresh-*.json`: succeeded, no change, replay, inactive integration, scope all, input changed, not-owned symbolic link, busy (a held lock), request ID reused, tmux absent, `--layout`, outside a container (marker absent) and a plugin at another version than its pin.
+- **Expected:** Each result equals the fixture after normalization and validates against `schemas/local-operation-result.schema.json`; a refusal leaves every file unchanged and no record; CLI and MCP results and records are equal as TW-200 states; the refusals outside a container and at a pin conflict change nothing; exit codes are those of operation-core; the result is the only standard output.
 
 ### J-TW-17: Crash recovery and rollback
 
 - **Kind:** offline.
-- **Covers:** TW-013, TW-017, TW-192, TW-196, TW-197, TW-198, TW-226.
+- **Covers:** TW-013, TW-017, TW-192, TW-196, TW-197, TW-198, TW-226, TW-232.
 - **Steps:** Terminate `refresh` (SIGKILL) after each step of `record.sequence` through the build-tag seam, then run `refresh` again and `operation status`; repeat with a tmux that fails reload and with a restore that fails.
 - **Expected:** After each kill the record is in the last confirmed state; the next refresh reconciles first and records it, never resumes blindly; a failed reload restores the pointer; a failed restore is `partial` with effect lists; no generation is half-selected.
 
 ### J-TW-18: Local record store
 
 - **Kind:** offline.
-- **Covers:** TW-220, TW-221, TW-222, TW-228, TW-229, TW-230.
+- **Covers:** TW-220, TW-221, TW-222, TW-228, TW-229, TW-230, TW-232, TW-233.
 - **Steps:** Run `refresh` and the read operations; read `${XDG_STATE_HOME}/aibox/local-operations`; run the retention case `fixtures/store/retention-case.json` with an injected clock; make the directory unwritable, a symbolic link, and a file 2 MiB; present request ID reuse.
-- **Expected:** Only `refresh` writes records, in a 0700 directory with 0600 files, valid against `schemas/local-operation-record.schema.json`; `fixtures/store/invalid/` are rejected; retention keeps non-terminal and partial records, drops terminal ones at 30 days and tombstones at 180 days exactly as the case states, only at the start of a refresh, at most 100 files; an unusable store refuses before any change.
+- **Expected:** Only `refresh` writes records, in a 0700 directory with 0600 files, valid against `schemas/local-operation-record.schema.json`; `fixtures/store/invalid/` are rejected; each outcome produces the states and steps of `record.outcomes`; retention keeps non-terminal and partial records, replaces terminal ones at 30 days (by `updatedAt`) with a tombstone valid against `schemas/local-tombstone.schema.json` and drops tombstones at 180 days (by `deletedAt`) exactly as the case states, oldest first, only at the start of a refresh under the store lock, at most 100 deletions, never a stray file; an unusable store refuses before any change.
 
 ### J-TW-19: Local inspect_operation
 
@@ -173,7 +173,7 @@ Test-only seams (a fake `/proc` root, an injected clock, a failing reload, a kil
 ### J-TW-23: Documentation
 
 - **Kind:** offline.
-- **Covers:** TW-137, TW-164, TW-274.
+- **Covers:** TW-008, TW-020, TW-137, TW-164, TW-274.
 - **Steps:** Build the documentation with Hugo in the gate image; check the pages and sections of `docs.pages`, run each `docs.examples` command, and compare each `docs.responseExamples` block with its fixture.
 - **Expected:** Pages and sections exist; each example runs as written; each response block equals its fixture; the pages state live, new-session and rebuild effects per setting, the integration level of each harness, what the optional placeholders show, and the terminals that disable title changes; no uniform coverage claim.
 
@@ -188,8 +188,8 @@ Test-only seams (a fake `/proc` root, an injected clock, a failing reload, a kil
 
 - **Kind:** host.
 - **Covers:** TW-018, TW-057, TW-093, TW-275, TW-277.
-- **Steps:** On a disposable linux/amd64 Docker host, start `examples/customized` in each of the four layouts; open a narrow terminal and a `TERM=xterm` terminal; run `refresh` with a changed layout, header mode and title; write evidence.
-- **Expected:** Every layout, the keymap and each header mode work; the narrow and low-colour terminals stay legible; the refresh changes the header and title without killing a pane and reports `sessionRestartRequired` truthfully; the evidence validates.
+- **Steps:** On a disposable linux/amd64 Docker host, start `examples/customized` in each of the four layouts; open a narrow terminal and a `TERM=xterm` terminal; run `refresh` with a changed header mode, title and prefix, and with a changed layout; write evidence.
+- **Expected:** Every layout, the keymap and each header mode work; the narrow and low-colour terminals stay legible; the refresh changes the header, title and prefix without killing a pane, a layout change gives `sessionRestartRequired` true and kills no pane, and `aibox-tmux switch-layout` with consent switches the layout; the evidence validates.
 
 ### J-TW-26: Native harness attention (host)
 

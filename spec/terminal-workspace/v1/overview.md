@@ -24,15 +24,25 @@ The authoritative list is `interfaces.json` `v0Mapping`. In short:
 
 ## Owner questions
 
-The contract is written for the recommended answer of each question. The full text with options is in `v111-owner-questions.md` of the review directory.
+The contract is written for the recommended answer of each question; nothing is answered yet. The full text with options is in `v111-owner-questions.md` of the review directory. Q14 and Q20 block freezing.
 
 | Question | Topic | Recommended | Requirements |
 |---|---|---|---|
+| Q14 | conflict with operator-interface@v1 | freeze operator-interface@v2 with this version | TW-231, TW-251 |
+| Q20 | delivery of tools and plugins, first render | Feature `workspace/runtime` grows, vendored pins, post-start refresh | TW-008, TW-009, TW-020 |
+| Q15 | `refresh` on a host | refuse outside the container | TW-019 |
+| Q16 | layout precedence | settings layers, project `tmux.layout` first | TW-032 |
+| Q17 | network segments by default | off | TW-119 |
+| Q18 | codex attention under harness-state@v2 | `partial` until harness-state@v3 | TW-137, TW-139 |
+| Q19 | dropped v0 behaviours | drop agent-model inference, resurrect, continuum, extra layouts; lnav first | TW-008, TW-075, TW-141 |
+| Q21 | layout change through refresh | `sessionRestartRequired` only | TW-194, TW-277 |
+| Q22 | where attention hooks live | guarded commands | TW-138 |
+| Q23 | header content of chapter 11 | `git` on, attention symbol in the window list | TW-096 |
 | Q1 | refresh scope `theme` | `tmux` and `all` only | TW-190, TW-199 |
 | Q2 | retention of local records | next refresh, bounded | TW-228 |
 | Q3 | which local operations record | only `refresh_workspace` | TW-222 |
 | Q4 | how attention hooks are merged | explicit merge only | TW-138 |
-| Q5 | hook events the merge does not support | report, close in harness-state@v3 | TW-138, TW-139 |
+| Q5 | hook events the merge does not support | per harness map, close in harness-state@v3 | TW-139 |
 | Q6 | default prefix | `C-g` | TW-070 |
 | Q7 | which v0 keymap | effective applied keymap | TW-071 |
 | Q8 | colours before themes | none | TW-018 |
@@ -40,11 +50,16 @@ The contract is written for the recommended answer of each question. The full te
 | Q10 | narrow thresholds | fixed 100 and 60 | TW-093 |
 | Q11 | `unknown` symbol | fixed `? ` | TW-163 |
 | Q12 | default title content | v0 default, explicit opt-in for paths | TW-136, TW-164 |
-| Q13 | tmux in the gate image | add tmux 3.5a | journeys J-TW-13 to J-TW-15 |
+| Q13 | tmux in the gate image | add tmux 3.5a; the phase is not accepted while skipped | TW-202 |
+
+## Review log
+
+Round 1 (independent review, findings S1 to S31) was applied in the commits after the first draft; the findings that depend on an owner answer are the questions above. Round 2 is pending.
 
 ## Known gaps and unverified premises
 
-- harness-state@v2 does not support all hook events that the attention wiring needs (`attention.hookWiring.unsupportedByHarnessState`); the gap is recorded, not fixed.
+- harness-state@v2 does not support all hook events that the attention wiring needs (`attention.hookWiring.unsupportedByHarnessState`, per harness and computed by the checks); Claude and Gemini remain usable, Codex and Cursor are `partial`; the gap is recorded, not fixed.
+- The pins of the tools and plugins in `interfaces.json` `delivery` are not set (Q20).
 - The v0 keymap and title behaviour were read from `origin/lts/v0` sources, not run.
 - The upstream `check-specs` errors of environment-lifecycle@v2 and harness-state@v2 (91) are not under this directory.
 - The `roadmap.yaml` `specs` entry for this phase is added when the version is frozen.

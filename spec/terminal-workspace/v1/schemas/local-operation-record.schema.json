@@ -28,8 +28,7 @@
             "staged",
             "selected",
             "reloaded",
-            "restored",
-            "inspected"
+            "restored"
           ]
         },
         "completedEffects": {

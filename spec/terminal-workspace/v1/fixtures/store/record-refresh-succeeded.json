@@ -10,7 +10,7 @@
   "updatedAt": "2026-01-01T00:00:02Z",
   "executor": "aibox",
   "state": "succeeded",
-  "lastConfirmedStep": "inspected",
+  "lastConfirmedStep": "reloaded",
   "resources": [],
   "completedEffects": [
     {

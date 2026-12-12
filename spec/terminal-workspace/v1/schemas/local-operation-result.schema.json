@@ -4,6 +4,18 @@
   "title": "aibox local operation result (terminal-workspace@v1): refresh_workspace, local inspect_operation, read_logs source session",
   "description": "For refresh_workspace and inspect_operation the envelope and payload of operation-core@v1 operation-result.schema.json apply with the local constraints below. A successful read_logs with source session is defined here in full, because operator-interface@v1 closes the source enum of its read_logs payload to aibox and runtime; failures of read_logs are those of operator-interface@v1.",
   "type": "object",
+  "required": [
+    "operation"
+  ],
+  "properties": {
+    "operation": {
+      "enum": [
+        "refresh_workspace",
+        "inspect_operation",
+        "read_logs"
+      ]
+    }
+  },
   "allOf": [
     {
       "if": {
@@ -251,7 +263,23 @@
             "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
           },
           "actors": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "initiator",
+              "executor"
+            ],
+            "properties": {
+              "initiator": {
+                "enum": [
+                  "cli",
+                  "mcp"
+                ]
+              },
+              "executor": {
+                "const": "aibox"
+              }
+            }
           },
           "target": {
             "type": "object",
@@ -275,7 +303,12 @@
             "maxItems": 0
           },
           "warnings": {
-            "type": "array"
+            "type": "array",
+            "items": {
+              "enum": [
+                "log_sink_degraded"
+              ]
+            }
           },
           "evidence": {
             "maxItems": 0
