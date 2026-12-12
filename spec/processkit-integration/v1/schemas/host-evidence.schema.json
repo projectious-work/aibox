@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/processkit-integration/v1/schemas/host-evidence.schema.json",
+  "title": "processkit-integration host run evidence (host-run.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "run",
+    "journeys"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.processkit-host-evidence/v1"
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commit",
+        "target",
+        "engineKind",
+        "devcontainerCliVersion",
+        "engineVersion"
+      ],
+      "properties": {
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "target": {
+          "const": "linux/amd64+docker"
+        },
+        "engineKind": {
+          "const": "docker"
+        },
+        "devcontainerCliVersion": {
+          "const": "0.89.0"
+        },
+        "engineVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"
+        }
+      }
+    },
+    "journeys": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "passed",
+          "checks"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "J-PK-06",
+              "J-PK-07"
+            ]
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "checks": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "passed"
+              ],
+              "properties": {
+                "id": {
+                  "enum": [
+                    "feature_installed",
+                    "postcreate_ran_merge",
+                    "entries_marked_owner",
+                    "personal_mcp_preserved",
+                    "personal_hook_preserved",
+                    "second_run_unchanged",
+                    "cursor_not_written",
+                    "content_files_untouched",
+                    "detach_removes_owned_only",
+                    "detach_keeps_personal",
+                    "harness_only_has_no_content_parts",
+                    "harness_only_harnesses_work",
+                    "no_runtime_socket",
+                    "recorder_clean",
+                    "postcreate_project_is_workspace",
+                    "postcreate_exit_nonfatal",
+                    "project_builds"
+                  ]
+                },
+                "passed": {
+                  "type": "boolean"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "recordOnly": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "recorder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "calls",
+        "forbiddenCalls"
+      ],
+      "properties": {
+        "calls": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "forbiddenCalls": {
+          "const": 0
+        }
+      }
+    }
+  }
+}

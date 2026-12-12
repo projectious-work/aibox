@@ -24,4 +24,5 @@ export const environmentLifecycle = path.join(repo, 'spec/environment-lifecycle/
 export const harnessStateV1 = path.join(repo, 'spec/harness-state/v1');
 export const harnessState = path.join(repo, 'spec/harness-state/v2');
 export const operatorInterface = path.join(repo, 'spec/operator-interface/v1');
+export const processkitIntegration = path.join(repo, 'spec/processkit-integration/v1');
 export const templates = path.join(repo, 'templates/src');

@@ -42,7 +42,7 @@ function mapping(p) {
   if (/permissions|execution|security\.|allow_public/.test(p)) return ['authority-request','Native harness/operator policy; project value is a request, never a grant','AC-SEC'];
   if (/^(local\.)/.test(p)) return ['private-native','Gitignored native environment/mount/harness configuration; never copy secrets to shared JSON','AC-MIG'];
   if (/^(customization|appearance)\./.test(p)) return ['aibox-ux',`customizations.aibox.workspace.${p.replace(/^(customization|appearance)\./,'')} (managed native output; user-local native override is separately owned)`,'AC-UX'];
-  if (/^(context|processkit|skills|process)\.|\.agents\.|^agents\./.test(p)) return ['delegate-processkit','Optional processkit Feature/integration and processkit-owned configuration; no entity engine','AC-PK'];
+  if (/^(context|processkit|skills|process)\.|\.agents\.|^agents\./.test(p)) return ['delegate-processkit','Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine','AC-PK'];
   if (/addons\./.test(p)) return ['feature-options','features.<selected-feature> options; explicit disabled means absent; no new resolver','AC-TOOLS'];
   if (/mcp\./.test(p)) return ['native-integration','Native harness MCP configuration / optional processkit integration; scope shared vs private','AC-HARNESS'];
   if (/audio\./.test(p)) return ['audio','Audio Feature + environment/mounts; host preparation separately authorized','AC-AUDIO'];

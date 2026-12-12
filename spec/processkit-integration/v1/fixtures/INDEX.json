@@ -1,0 +1,16 @@
+{
+  "valid": [
+    "valid/managed-entries-pkfix.json",
+    "valid/managed-entries-empty.json"
+  ],
+  "invalid": [
+    "invalid/owner-uppercase.json",
+    "invalid/owner-too-long.json",
+    "invalid/env-value.json",
+    "invalid/permissions-member.json",
+    "invalid/header-member.json",
+    "invalid/harness-not-in-schema.json",
+    "invalid/no-owner.json"
+  ],
+  "schema": "spec/harness-state/v2/schemas/managed-entries.schema.json"
+}

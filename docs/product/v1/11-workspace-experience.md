@@ -96,13 +96,15 @@ but cannot create host services or alter host audio policy. With audio off,
 no bridge mount or audio packages are present. A missing host bridge degrades
 the workspace rather than failing unrelated tools.
 
-Processkit is optional. Integrate through its supported installer/config
-interfaces, pinned source and package tier; never copy its entity engine,
-write its `context/` directly or regenerate a user's AGENTS instructions
-unasked. Preserve source forks, package selection, user skills and personal
-MCP entries during refresh and migration. A workspace without processkit
-retains its harness and terminal functions. Compatibility tests use a real
-pinned processkit fixture and a no-processkit fixture.
+Processkit is optional and is a third-party Dev Container Feature of its
+publisher, referenced in `devcontainer.json` by version tag or digest. aibox
+installs, configures and verifies nothing of it; it never copies its entity
+engine, writes its `context/` or regenerates a user's AGENTS instructions. The
+Feature registers MCP entries and hooks through `aibox-harness merge` under its
+own owner name; personal MCP entries are preserved during registration and
+removal. A workspace without processkit retains its harness and terminal
+functions. Compatibility tests use a fixture content Feature and a no-Feature
+fixture.
 
 ## N01: observational harness sidebar (V1-17)
 

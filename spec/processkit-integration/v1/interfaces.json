@@ -1,0 +1,483 @@
+{
+  "catalogVersion": "processkit-integration@v1",
+  "revision": "Reworked on the owner decision of the integration owner: aibox has no processkit-specific code. This version specifies the generic guarantees that aibox gives to any third-party content Feature, with processkit as the worked example.",
+  "dependsOn": {
+    "harness-state@v2": "aibox-harness merge and its managed-entries and merge-result schemas, the ownership markers (M5, M6, M7), harness selection, the no-permission rule (HS-057), the pattern of the owner name; none of them is changed",
+    "tool-catalog@v1": "the aibox-owned Feature workspace/runtime that delivers aibox-harness; TOOL-070 (no lifecycle metadata) binds aibox-owned Features only and not a third-party Feature",
+    "workspace-customization@v1": "customizations.aibox is unchanged; no member is added; the warning diagnostics.processkit_mcp_python_warn stays as frozen",
+    "operator-interface@v1": "inspect_workspace and its schema in force are unchanged; store.reserved reserves the knowledge guide topic `processkit` for V1-15, which this version fills with the recipe (docs.guideTopic)",
+    "native-starters@v1": "the Dev Container CLI 0.89.0, the user aibox, the home mount, the examples shape",
+    "credential-transfer@v2": "host isolation, canary and scan vocabulary used by the host journeys"
+  },
+  "scope": {
+    "specifies": [
+      "the guarantees of aibox to any third-party content Feature (guarantees)",
+      "the small contract that such a Feature follows to cooperate (contract)",
+      "the capabilities that do not exist in the frozen specifications (gaps)",
+      "the documentation recipe, the v0 handoff to V1-20 and the proposed roadmap wording"
+    ],
+    "doesNotSpecify": [
+      "any processkit installer, archive format, manifest, pin, lock, helper or Feature of aibox",
+      "what processkit installs, where it keeps content or how it is configured: that belongs to its publisher",
+      "the publication of the processkit Feature (its own repository)"
+    ],
+    "removedByRedesign": [
+      "executable aibox-processkit and every command of it",
+      "Feature process/processkit and its options",
+      "integration.json and the installer protocol processkit.installer/v1 (plan, apply, request, plan files, the contract check A8, the installer sandbox)",
+      "pin.json and processkit.lock.json and their schemas",
+      "staging, archive safety and verification of archives",
+      "data.processkit in inspect and the schema supersession it needed",
+      "examples/processkit as a product example"
+    ]
+  },
+  "guarantees": {
+    "a": "A Feature registers MCP servers and hooks through `aibox-harness merge` under an owner name of its own. A personal or unmarked entry of the same name is never replaced (name_collision); an entry of another owner is never replaced (foreign_owner); an entry that the user edited is never replaced (user_edited); removing the Feature's entries (a merge with an empty source of that owner) touches no personal entry, no other owner's entry and no edited entry. This is the existing behaviour of harness-state@v2 M5, M6 and M7; this version requires its fixtures to show it with a third-party owner (PK-163 to PK-166, J-PK-04).",
+    "b": "NOT MET without a new harness-state version for the registered entries: see gaps G1 (owner decision D-OWN-3: accept the interim, plan v3 later). Interim, within the frozen specifications: the Feature ships a read-only status call, `aibox-harness merge --dry-run --source <its own document>`, which lists each of its entries with the action and reason (PK-162).",
+    "c": "A harness-only workspace with no content Feature works unchanged: no processkit file, executable, process or option, and data.harnessState and every other inspect member are the same with or without a third-party content Feature in the definition (PK-002, PK-168).",
+    "d": "aibox never writes AGENTS.md, context/ or any other file of a content product. aibox-harness merge writes only the native harness files of harness-state@v2 and, per M7, preserves everything else byte for byte; the fixtures compare the tree (PK-153).",
+    "e": "The documentation recipe `Add processkit (or another content product) as a Dev Container Feature` (docs).",
+    "f": "The contract of a third-party Feature (contract), kept to an owner name, one merge call and no writes to aibox-owned or personal entries.",
+    "g": "The fixture Feature pkfix (fixtures.feature) used by every offline journey, without Docker or the Go binary."
+  },
+  "contract": {
+    "title": "What a third-party content Feature does to cooperate with aibox",
+    "rules": [
+      {
+        "id": "CF-1",
+        "rule": "Owner. The Feature chooses one owner name that matches ^[a-z][a-z0-9-]{0,31}$ and is its publisher's own. The names aibox and migration are reserved by harness-state@v2; processkit is reserved for the processkit Feature. The name is the namespace of every entry the Feature registers. Uniqueness among publishers is by convention: two Features that use one owner name would treat each other's entries as their own (gap G3)."
+      },
+      {
+        "id": "CF-2",
+        "rule": "Registration. The Feature registers its MCP servers and hooks only by running `aibox-harness merge --source FILE --project DIR --kind all --format json` where FILE is a managed-entries document of its own owner. It runs the call from its postCreateCommand (declared in its devcontainer-feature.json), never from install.sh: the project is not mounted while the image builds. DIR is the working directory of the lifecycle command (the workspace folder, unverified premise U2), or a --project argument of a manual run. The Feature declares installsAfter for workspace/runtime, which delivers aibox-harness. Registration at container creation is an act of the user who added the Feature; it differs from the explicit merge of harness-state@v2 D22 only in who starts it (D-PK-7)."
+      },
+      {
+        "id": "CF-3",
+        "rule": "Source document. FILE validates against harness-state@v2 schemas/managed-entries.schema.json, has the owner of CF-1, names environment variables only (never a value, a token or a header) and holds no permission, allow, deny, approval, sandbox, trust or network member (the schema has none; HS-057). Every mcpServers and hooks entry carries `harnesses`, a non-empty list of harnesses that the Feature supports, without `cursor`."
+      },
+      {
+        "id": "CF-4",
+        "rule": "Refusal and absent helper. When aibox-harness is not on PATH the call is a no-op: it prints one line on stderr and exits 0, so a workspace without the aibox runtime Feature still starts. A merge that exits non-zero (for example HS-043: the user's own harness file is not strict JSON) is reported in one line on stderr; from postCreateCommand the call then exits 0, so that a refused file never fails the container creation, and a manual register, status or detach passes the exit code on unchanged."
+      },
+      {
+        "id": "CF-5",
+        "rule": "Harness selection. The call passes no --harness: the merge then targets the harnesses that the project definition includes (harness-state@v2 M1, HS-052) and reports the others unsupported with exit 0. A named harness would be written even when the project did not select it, and a harness without a target would make the merge exit 2. The `harnesses` member of CF-3 keeps Cursor out: Cursor files are read by the host editor and carry host authority (harness-state@v2 cursorHostNote)."
+      },
+      {
+        "id": "CF-6",
+        "rule": "No other writes to aibox or personal state. The Feature never writes the files that aibox-harness merge owns (harness-state@v2 mcp.supported and hooks.supported): .mcp.json, .claude/settings.json, .cursor/mcp.json, .cursor/hooks.json, .gemini/settings.json, .codex/config.toml, .codex/hooks.json, .continue/mcpServers/*.json and .pi/mcp.json, other than through the merge; never writes the project definition, customizations.aibox, aibox.lock or the Dev Container lockfile .devcontainer/devcontainer-lock.json; and never edits an entry that it does not own. It should put any other file in a harness directory (skills, commands) under a path namespaced by its owner name, and never writes below .cursor/ (host authority). The content that the product installs in the project (its AGENTS.md, context/ and so on) is the publisher's business; aibox neither writes nor checks it."
+      },
+      {
+        "id": "CF-7",
+        "rule": "Idempotence. Running the registration again changes nothing when nothing changed (merge M8)."
+      },
+      {
+        "id": "CF-8",
+        "rule": "Removal. The Feature ships a detach call: the same merge with an empty source of its owner (a document of that owner with `mcpServers: []` and `hooks: []`; the frozen schema requires at least one of the two members). It removes the unedited entries of the owner and nothing else. The user runs it before removing the Feature from the definition; the documentation says so."
+      },
+      {
+        "id": "CF-9",
+        "rule": "Status. The Feature ships a read-only status call: the same merge with --dry-run and its own source (the interim for guarantee b)."
+      },
+      {
+        "id": "CF-10",
+        "rule": "Pin. The user references the Feature in devcontainer.json by a version tag or, better, by digest (`@sha256:...`) as the Dev Container specification allows; the Dev Container CLI records it in .devcontainer/devcontainer-lock.json (chapter 8). A fork is another reference. The publisher documents the reference. aibox does not resolve, fetch, verify or install the Feature beyond what the Dev Container CLI does for every Feature."
+      },
+      {
+        "id": "CF-11",
+        "rule": "Authority. The Feature declares none of privileged, capAdd, securityOpt, init, entrypoint, a mounts entry of a runtime socket or a host path, and puts no secret value in containerEnv. It runs its publisher's code in the container with the user's authority; aibox's guarantees cover only the entries registered through the merge, and inspect cannot see what a Feature's metadata requests."
+      }
+    ]
+  },
+  "gaps": [
+    {
+      "id": "G1",
+      "capability": "inspect and inspect_workspace show the entries that a Feature registered and their owner",
+      "exists": false,
+      "why": "harness-state@v2 inspection.static: inspect reads only the project definition and never a project file; the owner and the entries are in the native harness files. Reading them would change a frozen rule.",
+      "needsFrozenChange": true,
+      "resolution": "harness-state@v3: a read-only aibox-harness `entries` command that lists, per file, the entries with owner, name and state (unedited, edited, foreign), and an inspect projection of it. Not done in V1-15 (owner decision D-OWN-3, option A). Interim: CF-9."
+    },
+    {
+      "id": "G2",
+      "capability": "A third-party Feature runs aibox-harness merge from its lifecycle",
+      "exists": true,
+      "why": "The Dev Container specification lets a Feature declare postCreateCommand; tool-catalog@v1 TOOL-070 forbids lifecycle metadata only for aibox-owned Features. install.sh cannot call the merge usefully because the project is not mounted at build time.",
+      "needsFrozenChange": false,
+      "resolution": "CF-2. No change."
+    },
+    {
+      "id": "G3",
+      "capability": "A third-party owner name",
+      "exists": true,
+      "why": "harness-state@v2 owner.pattern is open (^[a-z][a-z0-9-]{0,31}$); owner.known is informational. Nothing enforces uniqueness between publishers.",
+      "needsFrozenChange": false,
+      "resolution": "CF-1 (convention and reserved names). A registry of owners would need harness-state@v3 and is not needed."
+    },
+    {
+      "id": "G4",
+      "capability": "Removal when the user removes the Feature without running detach",
+      "exists": false,
+      "why": "The Dev Container specification has no uninstall step. The entries stay, marked with the owner, and stay valid.",
+      "needsFrozenChange": false,
+      "resolution": "CF-8 and the docs: run detach first, or later run the merge with an empty source of the owner by hand."
+    },
+    {
+      "id": "G5",
+      "capability": "Hooks for harnesses without a hook target",
+      "exists": true,
+      "why": "harness-state@v2 reports unsupported rows and unsupported_event; nothing is written.",
+      "needsFrozenChange": false,
+      "resolution": "none"
+    }
+  ],
+  "fixtures": {
+    "feature": {
+      "dir": "fixtures/project/.devcontainer/pkfix",
+      "files": [
+        "devcontainer-feature.json",
+        "install.sh",
+        "pkfix-merge.sh",
+        "managed-entries.json",
+        "empty-entries.json"
+      ],
+      "note": "pkfix is a test product, not processkit. It registers three MCP servers and one hook under owner pkfix. pkfix-merge.sh has the modes postcreate, register, status and detach, an optional --project DIR, and takes its home from PKFIX_HOME (default /usr/local/share/pkfix). The Feature has no options."
+    },
+    "projects": {
+      "fixtures/project": "the native-starters@v1 examples shape (the Dockerfile and install-tools.sh of examples/harnesses, the user aibox, the home volume) with the runtime Feature, the claude, codex and node Features and ./pkfix; user files AGENTS.md and context/NOTES.md",
+      "fixtures/project-harness-only": "the same definition without ./pkfix"
+    },
+    "goldens": {
+      "merge/cases.json": "6 scenarios of the harness-state@v2 reference model with owner pkfix (schemas/merge-case.schema.json), one with claude and opencode included",
+      "calls/cases.json": "11 runs of pkfix-merge.sh with a stub aibox-harness that records its arguments",
+      "inspect/cases.json": "data.harnessState of the two projects, equal"
+    },
+    "documents": {
+      "INDEX.json": "2 valid and 7 invalid managed-entries documents checked against the frozen schema"
+    },
+    "generator": "scripts/spec/check-processkit-fixtures.py goldens (reference model: scripts/spec/harness_state_reference.py, frozen by harness-state@v2)",
+    "engineFree": "No offline journey needs Docker or a network. J-PK-01, J-PK-03 and J-PK-04 need only Python and the shell; J-PK-02 and J-PK-05 build the aibox binary and the site in the gate image."
+  },
+  "docs": {
+    "dir": "docs-site/content/docs/content-features",
+    "pages": {
+      "_index.md": {
+        "title": "Content products as Dev Container Features",
+        "sections": [
+          "what_it_is",
+          "aibox_does_not_install",
+          "harness_only"
+        ]
+      },
+      "guide: processkit.md": {
+        "title": "Add processkit (or another content product) as a Dev Container Feature",
+        "path": "docs-site/content/docs/guides/processkit.md",
+        "sections": [
+          "snippet",
+          "pin",
+          "forks",
+          "owner_and_merge",
+          "first_run",
+          "detach_first",
+          "status",
+          "trust"
+        ]
+      },
+      "write-a-content-feature.md": {
+        "title": "Write a content Feature that cooperates with aibox",
+        "sections": [
+          "contract",
+          "owner_name",
+          "postcreate_merge",
+          "harness_member",
+          "cursor_is_host",
+          "no_permissions",
+          "absent_helper",
+          "refused_merge",
+          "authority"
+        ]
+      },
+      "personal-entries.md": {
+        "title": "Your entries stay yours",
+        "sections": [
+          "collisions",
+          "edited_entries",
+          "removal",
+          "status_gap"
+        ]
+      },
+      "v0-differences.md": {
+        "title": "From aibox v0",
+        "sections": [
+          "mapping_table",
+          "dropped",
+          "migration_is_v1_20"
+        ]
+      }
+    },
+    "guideTopic": "The knowledge topic `processkit` that operator-interface@v1 store.reserved holds for V1-15 is the guide whose source is docs-site/content/docs/guides/processkit.md (the recipe), registered like the shipped guides of that specification.",
+    "snippet": {
+      "file": "docs-site/content/docs/guides/processkit.md#snippet",
+      "json": {
+        "features": {
+          "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+          "<processkit-feature-reference>@sha256:<digest>": {}
+        }
+      },
+      "note": "The reference of the processkit Feature is whatever its publisher releases; it is shown with a placeholder because no release exists yet (unverifiedPremises)."
+    },
+    "requiredStatements": [
+      "aibox does not install, fetch, verify or configure processkit; the Dev Container CLI installs the Feature like any other.",
+      "Pin the Feature by version tag or, better, by digest; the Dev Container CLI records it in .devcontainer/devcontainer-lock.json; aibox does not resolve it.",
+      "A fork of processkit is another Feature reference; pin it the same way.",
+      "The Feature registers its MCP servers and hooks by calling aibox-harness merge from postCreateCommand under its own owner name.",
+      "A personal entry with the same name is never replaced; removing the Feature's entries never touches personal entries.",
+      "Run the Feature's detach call before you remove the Feature from devcontainer.json.",
+      "aibox never writes AGENTS.md, context/ or other files of a content product.",
+      "inspect does not list the entries of a Feature yet; use the Feature's status call.",
+      "A content Feature runs its publisher's code in the container with your user's authority. aibox's guarantees cover only the entries it registers through aibox-harness merge, and inspect cannot see what a Feature's metadata requests.",
+      "Adding a content Feature lets it add marked entries to your project's harness files when the container is created; they appear in git status.",
+      "Registered entries are never written to Cursor files because Cursor runs on the host.",
+      "No permission, allow-list or approval setting is written.",
+      "A workspace without a content Feature is a complete harness-only workspace.",
+      "The v0 keys of [processkit] are not read by aibox v1; the table lists each with its replacement."
+    ],
+    "markup": "as harness-state@v2 docs.markup: level-2 headings with the anchors of `sections`; the site builds with the pinned Hugo of the gate image"
+  },
+  "v0Mapping": [
+    {
+      "v0": "[context].mode = processkit | harness-only",
+      "disposition": "dropped",
+      "v1": "none: harness-only is the only aibox state; processkit is present when its Feature is in the definition",
+      "why": "aibox has no processkit mode",
+      "cfg": [
+        "CFG:context.mode"
+      ]
+    },
+    {
+      "v0": "[processkit].source, version, branch, src_path, release_asset_url_template",
+      "disposition": "moved",
+      "v1": "the reference of the processkit Feature in devcontainer.json, pinned by tag or digest",
+      "why": "the publisher of the Feature owns what it installs and from where; the Dev Container CLI owns the pin",
+      "cfg": [
+        "CFG:processkit.source",
+        "CFG:processkit.version",
+        "CFG:processkit.branch",
+        "CFG:processkit.src_path",
+        "CFG:processkit.release_asset_url_template"
+      ]
+    },
+    {
+      "v0": "[context].schema_version, [context].packages, [process].packages, [skills].include/exclude, [agents].canonical/provider_mode",
+      "disposition": "moved",
+      "v1": "options of the processkit Feature, defined by its publisher",
+      "why": "selection and rendering are processkit knowledge (chapter 11)",
+      "cfg": [
+        "CFG:context.schema_version",
+        "CFG:context.packages",
+        "CFG:skills.include",
+        "CFG:skills.exclude",
+        "CFG:agents.canonical",
+        "CFG:agents.provider_mode"
+      ]
+    },
+    {
+      "v0": "aibox.lock [processkit] release_asset_sha256, installed_at, processkit_install_hash, cli_version",
+      "disposition": "dropped",
+      "v1": "the digest of the Feature reference",
+      "why": "aibox keeps no processkit lock",
+      "cfg": []
+    },
+    {
+      "v0": "context/, AGENTS.md, context/templates/processkit/ mirror, .processkit-* files",
+      "disposition": "kept",
+      "v1": "untouched project files",
+      "why": "aibox v1 never writes them (PK-153)",
+      "cfg": []
+    },
+    {
+      "v0": "content install mapping, legacy layout, rendering with 11 variables, three-way diff, Migration documents, never-overwrite rule, compliance check, command adapters",
+      "disposition": "dropped",
+      "v1": "the processkit Feature and processkit's own tools",
+      "why": "aibox writes no content product file",
+      "cfg": []
+    },
+    {
+      "v0": "per-skill MCP merge into harness files, hooks, deregistration in harness-only mode, hard failure on a missing script",
+      "disposition": "moved",
+      "v1": "the Feature calls aibox-harness merge under its owner; detach is the same call with an empty source",
+      "why": "harness-state@v2 owner markers replace proof-based removal",
+      "cfg": []
+    },
+    {
+      "v0": "[mcp].servers (team) and .aibox-local.toml [mcp].servers (personal)",
+      "disposition": "kept",
+      "v1": "entries in the native harness files, preserved by the merge",
+      "why": "harness-state@v2",
+      "cfg": [
+        "CFG:mcp.servers[].name",
+        "CFG:mcp.servers[].command"
+      ]
+    },
+    {
+      "v0": "mcp gateway mode, host, port, path, lazy_catalog",
+      "disposition": "moved",
+      "v1": "launch arguments of the entries that the Feature registers",
+      "why": "aibox starts nothing and holds no gateway; the publisher chooses the arguments",
+      "cfg": [
+        "CFG:mcp.gateway.mode",
+        "CFG:mcp.gateway.host",
+        "CFG:mcp.gateway.lazy_catalog",
+        "CFG:mcp.gateway.path",
+        "CFG:mcp.gateway.port"
+      ]
+    },
+    {
+      "v0": "mcp permissions allow/deny/ask generation",
+      "disposition": "dropped",
+      "v1": "none; the user sets permissions in the harness",
+      "why": "HS-057",
+      "cfg": [
+        "CFG:mcp.permissions.allow_patterns"
+      ]
+    },
+    {
+      "v0": "aibox apply self-heal, Reinstall, aibox reset",
+      "disposition": "dropped",
+      "v1": "none",
+      "why": "aibox does not manage content products",
+      "cfg": []
+    },
+    {
+      "v0": "container.resource_thresholds.processkit_mcp_python_warn",
+      "disposition": "kept",
+      "v1": "customizations.aibox.diagnostics.processkit_mcp_python_warn (workspace-customization@v1, V1-16 diagnostic)",
+      "why": "a threshold, not an integration",
+      "cfg": [
+        "CFG:container.resource_thresholds.processkit_mcp_python_warn"
+      ]
+    },
+    {
+      "v0": "fetch by cache, git clone, auto-tarball, credential helper",
+      "disposition": "dropped",
+      "v1": "the Dev Container CLI fetch of the Feature",
+      "why": "aibox fetches nothing",
+      "cfg": []
+    }
+  ],
+  "v0MappingCoverage": {
+    "rule": "Every row of ledger/v0-parity/configuration.json whose id starts with CFG:processkit., CFG:context., CFG:process., CFG:skills., CFG:agents., CFG:ai.agents., CFG:mcp.gateway., CFG:ai.mcp.gateway., CFG:local.mcp.gateway. or CFG:container.resource_thresholds.processkit is, after replacing a prefix of covered_by_prefix by its value, equal to an entry of the `cfg` list of a v0Mapping row.",
+    "covered_by_prefix": {
+      "CFG:processkit.context.": "CFG:context.",
+      "CFG:ai.agents.": "CFG:agents.",
+      "CFG:ai.mcp.gateway.": "CFG:mcp.gateway.",
+      "CFG:local.mcp.gateway.": "CFG:mcp.gateway.",
+      "CFG:process.packages": "CFG:context.packages"
+    }
+  },
+  "migrationHandoff": {
+    "owner": "V1-20",
+    "rule": "A v0 [processkit] configuration converts to a recommendation, not to an installation: the report states that processkit is now a Dev Container Feature of its publisher, names the v0 source and version, and shows the devcontainer.json snippet of docs add-processkit.md with a placeholder for the reference. The converter does not invent the reference or a digest and writes no Feature key unless the owner supplies it. A v0 context/, AGENTS.md and mirror stay untouched. Personal MCP entries stay as user entries.",
+    "unspecifiedHere": "conversion of named environments and v0 snapshots"
+  },
+  "roadmapWording": {
+    "title": "Support third-party content Features",
+    "summary": "Give any third-party content Feature, with processkit as the worked example, a small contract and guaranteed behaviour: it registers MCP entries and hooks through aibox-harness merge under its own owner, personal entries are never replaced or removed, aibox writes no content-product file, and a workspace without such a Feature stays a complete harness-only workspace.",
+    "docs": "Publish how to add processkit or another content product as a Dev Container Feature, the contract a Feature follows, and the v0 differences; build the v1 site.",
+    "demoRun": "aibox inspect --context local --project spec/processkit-integration/v1/fixtures/project --format json (same harnessState as the harness-only project)",
+    "status": "applied to roadmap.yaml in this branch (title, summary, docs, dependencies V1-10, specs processkit-integration@v1, demo run and expect)"
+  },
+  "targets": {
+    "offline": [
+      "gate image localhost/aibox-docs-build:go1.27.0 (linux)"
+    ],
+    "qualified": [
+      "linux/amd64+docker"
+    ],
+    "hostRuns": {
+      "linux/amd64+docker": [
+        "J-PK-06",
+        "J-PK-07"
+      ]
+    },
+    "untestedUntilV1-22": [
+      "darwin/arm64+docker-desktop",
+      "linux/arm64",
+      "podman",
+      "remote-daemon"
+    ]
+  },
+  "hostRun": {
+    "cli": "the pinned Dev Container CLI 0.89.0 (read-configuration, build, up, exec) with native docker for stop and removal by exact container ID; no aibox lifecycle command (V1-08 is not available)",
+    "script": "scripts/verify-v1-15-host.py (implementation, not part of this version)",
+    "features": "the project follows the native-starters@v1 examples shape; as in the host journeys of harness-state@v2 the aibox-owned Features of fixtures/project are published to the test registry with scripts/v1-05-features.sh publish and the registry prefix of the project copy is replaced; ./pkfix is used as the project-local Feature as it is",
+    "network": "none beyond the local test registry"
+  },
+  "hostIsolation": {
+    "reuse": "credential-transfer@v2 hostIsolation and canary apply unchanged (env -i with an allowlist, fresh HOME, per-run files, the docker recorder on PATH, scanner self-test first); the recorder log shows none of: volume rm, volume prune, system prune, container prune, image prune, rm -v, rmi of an image other than the run image"
+  },
+  "evidence": {
+    "dir": "evidence/v1/V1-15-<commit>/",
+    "file": "host-run.json",
+    "schema": "schemas/host-evidence.schema.json",
+    "recordedValues": "booleans, counts, SHA-256 digests, journey and check ids from the closed lists of the schema; never a host path, user name, environment value or file content"
+  },
+  "unverifiedPremises": [
+    "U0: that the publisher of processkit releases a Dev Container Feature that follows the contract; until it does, the docs show a placeholder reference",
+    "U1: that Dev Container CLI 0.89.0 runs a Feature postCreateCommand declared in devcontainer-feature.json before the user's own lifecycle commands, and what it does when that command fails (J-PK-06 records both; CF-4 makes the postcreate mode exit 0 so that the answer does not matter for a refused merge)",
+    "U2: that the working directory of a Feature postCreateCommand is the workspace folder (J-PK-06 check postcreate_project_is_workspace)",
+    "that the harness files of the supported harnesses tolerate the markers of harness-state@v2 (that specification's own premise)"
+  ],
+  "ownerDecisions": {
+    "D-OWN-1": "2026-12-12: aibox has no processkit-specific code, helper, Feature, pin, lock or installer interface; processkit is a third-party Dev Container Feature of its publisher.",
+    "D-OWN-3": "2026-12-12 owner: R2-1 option A. inspect does not list a Feature's registered entries in V1-15; the interim is the Feature's status call; harness-state@v3 is planned later (gap G1).",
+    "D-OWN-4": "2026-12-12 owner (delegated): the knowledge topic processkit becomes the guide of the recipe; the frozen warning processkit_mcp_python_warn stays; PK-150 is narrowed to code paths.",
+    "D-OWN-5": "2026-12-12 owner (delegated): the product docs are amended to the new design in this branch and the roadmap entry V1-15 carries the new wording.",
+    "D-OWN-2": "All remaining recommendations of the owner questions were accepted; the questions about the installer, the pin, the lock, the archive, forks, upgrades, conflicts and the example are closed as moot."
+  },
+  "retired": {
+    "rule": "Identifiers are never reused. The identifiers of the first draft that no longer exist are listed in requirements.md `Retired identifiers`."
+  },
+  "productDeltas": {
+    "owner": "the integration owner; the edits are made in this branch, are minimal and factual, and go into the freeze pull request, approved by the owner",
+    "edits": [
+      {
+        "file": "docs/product/v1/05-acceptance.md",
+        "where": "AC-PK",
+        "was": "Enabled integration verifies pinned source/version/hash, compatible fork/source ... processkit-owned migration/doctor workflows. Missing supported API is a blocking integration result.",
+        "now": "processkit is a third-party Dev Container Feature; the Dev Container CLI resolves the reference (tag or digest; a fork is another reference); aibox guarantees only what passes through aibox-harness merge; migration and doctor workflows belong to the publisher; there is no blocking integration result."
+      },
+      {
+        "file": "docs/product/v1/11-workspace-experience.md",
+        "where": "the paragraph beginning `Processkit is optional`",
+        "was": "Integrate through its supported installer/config interfaces, pinned source and package tier ... real pinned processkit fixture",
+        "now": "a publisher's Feature, referenced by tag or digest; aibox installs and verifies nothing; the Feature registers entries through the merge; compatibility tests use a fixture content Feature and a no-Feature fixture."
+      },
+      {
+        "file": "docs/product/v1/08-native-artifacts.md",
+        "where": "row `Processkit source/version/packages`",
+        "was": "Versioned processkit Feature input/lock and supported processkit interface | processkit installer",
+        "now": "the Feature reference in devcontainer.json and .devcontainer/devcontainer-lock.json | Dev Container CLI; the publisher's Feature"
+      },
+      {
+        "file": "docs/product/v1/19-configuration-realization.md",
+        "where": "rows processkit.*, context.*, process.packages; skills.include/exclude; agents.*",
+        "was": "Processkit Feature options/source lock plus its native configuration and supported installer interface",
+        "now": "not read by aibox v1; the publisher's Feature options replace them; the conversion is a recommendation and installs nothing"
+      },
+      {
+        "file": "ledger/v0-parity/configuration.json and configuration.md (generated by scripts/spec/inventory.mjs)",
+        "where": "target text of the delegate-processkit rows",
+        "was": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+        "now": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine"
+      },
+      {
+        "file": "roadmap.yaml",
+        "where": "V1-15 entry",
+        "was": "Restore optional processkit integration",
+        "now": "the wording of roadmapWording"
+      }
+    ],
+    "note": "The disposition id delegate-processkit and the acceptance group id AC-PK are kept as identifiers."
+  }
+}
