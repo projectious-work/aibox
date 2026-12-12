@@ -1,0 +1,106 @@
+{
+  "lines": [
+    {
+      "archivePath": "v2.x/",
+      "channels": [
+        "stable"
+      ],
+      "current": {
+        "label": "Current: v2.x",
+        "url": "https://docs.example.org/tool/",
+        "version": "v2.4.0"
+      },
+      "currentPath": "",
+      "hidden": [
+        {
+          "channel": "stable",
+          "docsTreeSha256": "f9049d1855fbfdf5f97a3618709149308444d525b8fb24e9a88591c24c33d593",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://docs.example.org/tool/v2.x/v2.3.9/",
+          "version": "v2.3.9"
+        }
+      ],
+      "line": "v2.x",
+      "releases": [
+        {
+          "channel": "stable",
+          "docsTreeSha256": "16070464443e3d32936c37044f625d72c839c514e2bb44a37108b22f68996790",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://docs.example.org/tool/v2.x/v2.4.0/",
+          "version": "v2.4.0"
+        }
+      ],
+      "role": "stable"
+    },
+    {
+      "archivePath": "next/",
+      "channels": [
+        "alpha",
+        "beta"
+      ],
+      "current": {
+        "label": "v3.x preview",
+        "url": "https://docs.example.org/tool/next/",
+        "version": "v3.0.0-alpha.2"
+      },
+      "currentPath": "next/",
+      "hidden": [],
+      "line": "v3.x",
+      "releases": [
+        {
+          "candidate": {
+            "binaries": [
+              {
+                "file": "aibox_v1.1.0-alpha.1_linux_amd64",
+                "sha256": "088868fdee2a1ae48825b2367ceefa6b9e5bb10705736fc0505deaec4fa14305",
+                "target": "linux/amd64"
+              },
+              {
+                "file": "aibox_v1.1.0-alpha.1_linux_arm64",
+                "sha256": "93609430e9ebe057283d43df1b1de989eb717def0c8594b456f4ce19972a13e2",
+                "target": "linux/arm64"
+              }
+            ],
+            "candidateId": "sha256:0079cc76b4dd9c53f7bcb0b1aad18eaa77ada186b53625017f5943a3954d14dc",
+            "sourceTree": "34107fe3b817c69e047911d0e359ec273b889ff3"
+          },
+          "channel": "alpha",
+          "docsTreeSha256": "afae4de23dd8c5055d7aff285b87256f833a0260775a60ab5971bd4faf894f7a",
+          "identity": "candidate",
+          "status": "published",
+          "url": "https://docs.example.org/tool/next/v3.0.0-alpha.2/",
+          "version": "v3.0.0-alpha.2"
+        },
+        {
+          "candidate": {
+            "binaries": [
+              {
+                "file": "aibox_v3.0.0-alpha.1_linux_amd64",
+                "sha256": "7f1c943868be305facdb0630dc788d44af5abd3c52429494b0806a6dfc8a5ed7",
+                "target": "linux/amd64"
+              },
+              {
+                "file": "aibox_v3.0.0-alpha.1_linux_arm64",
+                "sha256": "93e09708333e49e954b7474a9c91c703da709d7f2f4bce37b6e0ea69bcb70292",
+                "target": "linux/arm64"
+              }
+            ],
+            "candidateId": "sha256:a210031b897b354cb6f3a201b66d91aec93afca049e6d110ecbb43b3865a668f",
+            "sourceTree": "dddddddd44444444444444444444444444444444"
+          },
+          "channel": "alpha",
+          "docsTreeSha256": "3899ed94ff52e640f2ac6047b3d68e7cbd8633faef2bedce452f21552cec7f55",
+          "identity": "candidate",
+          "status": "published",
+          "url": "https://docs.example.org/tool/next/v3.0.0-alpha.1/",
+          "version": "v3.0.0-alpha.1"
+        }
+      ],
+      "role": "preview"
+    }
+  ],
+  "schemaVersion": 2,
+  "siteBase": "https://docs.example.org/tool/"
+}

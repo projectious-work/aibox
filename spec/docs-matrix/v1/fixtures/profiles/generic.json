@@ -1,0 +1,22 @@
+{
+  "menu": {
+    "summaryClass": "btn"
+  },
+  "metaPrefix": "acme-docs",
+  "notices": {
+    "alpha": "{product} {version} is an alpha build and is not the supported release.",
+    "archived": "{product} {version} is an archived release.",
+    "beta": "{product} {version} is a beta build and is not the supported release."
+  },
+  "product": "Acme Tool",
+  "repositoryURL": "https://git.example.org/acme/tool",
+  "schema": "aibox.docs-site-profile/v1",
+  "stale": {
+    "assetPattern": "jquery",
+    "exemptAttribute": "data-history",
+    "exemptPagePrefixes": [
+      "history/"
+    ],
+    "textPattern": "legacy-widget"
+  }
+}

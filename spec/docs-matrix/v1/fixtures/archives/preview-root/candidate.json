@@ -19,9 +19,8 @@
       "version": "v0.3.4"
     }
   },
-  "candidateId": "sha256:c812242d3610ae71f3e8e8442ced13a72cbd30b283117b79cfc09a8aef353c39",
+  "candidateId": "sha256:7acad50a3a64dfc5f091d6e0c381dce55c4318e0b9ea2ebdf4aec132174b0434",
   "channel": "beta",
-  "commit": "bbbbbbbb22222222222222222222222222222222",
   "journeys": [
     {
       "command": [
@@ -43,10 +42,11 @@
   "releaseNotes": {
     "file": "release-notes/v1.1.0-beta.1.md",
     "page": "changelog/release-v1-1-0-beta-1/index.html",
-    "sha256": "a0106c99dd49c766ad41efd86ce7b2374614f207cfe74c70b8d1e844d61d0dcd"
+    "sha256": "3c69d534bd2601b76032303df9a367562d90490ad7e21bb80e12b26a71d94aae"
   },
   "role": "preview-root",
   "schema": "aibox.docs-candidate/v1",
-  "treeSha256": "ab11d138c19875f05bccfc1bc1d4ef28451274a1e9d9043ff2349829ab0ce726",
+  "sourceTree": "bbbbbbbb22222222222222222222222222222222",
+  "treeSha256": "5001e13ac3c58c0ff16fbe4f9b583a922de93d7b4daf6916f0a384b860d867c2",
   "version": "v1.1.0-beta.1"
 }

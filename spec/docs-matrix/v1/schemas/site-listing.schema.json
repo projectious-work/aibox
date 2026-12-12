@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/projectious-work/aibox/blob/main/spec/docs-matrix/v1/schemas/site-listing.schema.json",
-  "title": "aibox published-site listing (path to SHA-256)",
+  "title": "Published-site listing: every entry of the tree of one commit of the publication branch",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -18,8 +18,30 @@
         "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
       },
       "additionalProperties": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{64}$"
+        "oneOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode",
+              "sha256"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "pattern": "^[0-7]{6}$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        ]
       }
     }
   }

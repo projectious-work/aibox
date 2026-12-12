@@ -1,37 +1,1043 @@
 {
+  "audit": {
+    "cases": [
+      {
+        "expected": {
+          "verdict": "pass",
+          "violations": []
+        },
+        "id": "au01-clean",
+        "note": "the base site audits clean",
+        "ops": []
+      },
+      {
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "v0.x/v0.35.5/",
+              "rule": "archive_digest_mismatch"
+            }
+          ]
+        },
+        "id": "au02-tampered-archive",
+        "note": "a byte of a legacy archive changed",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "v0.x/v0.35.5/index.html",
+            "sha256": "6dd6ccb69e2000caff77b4682d33d2b7fda057256a522d72e5b94a70e5d2b41b"
+          }
+        ]
+      },
+      {
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "v1.x/v1.1.0-beta.1/",
+              "rule": "archive_digest_mismatch"
+            }
+          ]
+        },
+        "id": "au03-tampered-candidate-archive",
+        "note": "a page of a candidate archive changed",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "v1.x/v1.1.0-beta.1/docs/getting-started/index.html",
+            "sha256": "45ead2f748bc4e5b266e23ef333760a46c20360acf945d4fa48fa3fac4285577"
+          }
+        ]
+      },
+      {
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "releases.json#v0.x/v0.35.4",
+              "rule": "manifest_entry_without_archive"
+            }
+          ]
+        },
+        "id": "au04-missing-archive",
+        "note": "an archive directory vanished",
+        "ops": [
+          {
+            "op": "delete",
+            "path": "v0.x/v0.35.4/index.html"
+          },
+          {
+            "op": "delete",
+            "path": "v0.x/v0.35.4/docs/index.html"
+          }
+        ]
+      },
+      {
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "v0.x/v0.40.0/",
+              "rule": "archive_not_in_manifest"
+            }
+          ]
+        },
+        "id": "au05-extra-archive",
+        "note": "an archive directory without entry",
+        "ops": [
+          {
+            "op": "add",
+            "path": "v0.x/v0.40.0/index.html",
+            "sha256": "6d3fe4acb5e6d5b9d4df9bacbf8ca1c98c55fd9d02c73e7e11617a477f74ef16"
+          }
+        ]
+      },
+      {
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "index.html",
+              "rule": "path_mode_forbidden"
+            }
+          ]
+        },
+        "id": "au06-symlink",
+        "note": "a symbolic link",
+        "ops": [
+          {
+            "op": "add",
+            "path": "index.html",
+            "value": {
+              "mode": "120000",
+              "sha256": "e3b98a4da31a127d4bde6e43033f66ba274cab0eb7eb1c70ec41402bf6273dd8"
+            }
+          }
+        ]
+      }
+    ],
+    "listing": "preservation/base.listing.json",
+    "manifest": "manifests/m03-matrix.json"
+  },
   "base": {
+    "lineConfig": "manifests/legacy-line-config.json",
     "listing": "preservation/base.listing.json",
     "manifest": "manifests/m03-matrix.json"
   },
   "cases": [
     {
       "deploy": {
-        "line": "v1.x",
-        "version": "v1.1.0-alpha.2"
+        "line": "v0.x",
+        "migrate": false,
+        "version": "v0.35.8"
       },
       "expected": {
         "verdict": "pass",
         "violations": []
       },
-      "id": "p01-v1-adds-alpha",
-      "manifestAfter": "manifests/m06-after-v1-alpha2.json",
-      "note": "v1 deployment of a new alpha: passes",
+      "id": "p-v0.x-add-release",
+      "manifestAfter": "manifests/after/p-v0.x-add-release.json",
+      "note": "a deployment adds its own new archive: passes",
       "ops": [
         {
-          "op": "modify",
-          "path": "v1.x/index.html",
-          "sha256": "f67efef756581651e640381ca89a50d3b1a1bcd8a379019a6cd3723467a01f46"
+          "op": "add",
+          "path": "v0.x/v0.35.8/index.html",
+          "sha256": "59f9d803d2865b760fb08c8c851100daef591fc3f9e10f7da86cb7b34697245b"
+        },
+        {
+          "op": "add",
+          "path": "v0.x/v0.35.8/docs/index.html",
+          "sha256": "0c6b11fd2eed3e6e13385406b9e5eba52e979b9de4a2dacf2a890344c6926aa0"
         },
         {
           "op": "modify",
-          "path": "v1.x/docs/index.html",
-          "sha256": "e48554d46b6b566b0abdd1a23387c5a99fcfa963154055035ee48e25433b9dde"
+          "path": "index.html",
+          "sha256": "40d903539a019b247cfe9ceda172ca1808b56d3be100f73d96c96d5926439b95"
         },
         {
           "op": "modify",
           "path": "releases.json",
           "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
         },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "p-v0.x-withdraw",
+      "manifestAfter": "manifests/after/p-v0.x-withdraw.json",
+      "note": "withdrawing an entry changes the manifest only: passes",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "p-v0.x-unlist",
+      "manifestAfter": "manifests/after/p-v0.x-unlist.json",
+      "note": "unlisting an entry of the deployed line: passes",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v1.x/index.html",
+            "rule": "foreign_current_changed"
+          }
+        ]
+      },
+      "id": "p-v0.x-other-current",
+      "manifestAfter": null,
+      "note": "the other line's current area is edited",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "v1.x/index.html",
+          "sha256": "f67efef756581651e640381ca89a50d3b1a1bcd8a379019a6cd3723467a01f46"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v0.x/v0.35.4/docs/index.html",
+            "rule": "archive_modified"
+          }
+        ]
+      },
+      "id": "p-v0.x-own-archive-edit",
+      "manifestAfter": null,
+      "note": "an archive of the deployed line is edited",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "v0.x/v0.35.4/docs/index.html",
+          "sha256": "5facc795f6abb7fb7a67d7a3d0ab92af88c63d9e7113f770ca80256f542af07d"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v1.x/v1.0.0-alpha.1/docs/index.html",
+            "rule": "archive_modified"
+          }
+        ]
+      },
+      "id": "p-v0.x-foreign-archive-edit",
+      "manifestAfter": null,
+      "note": "an archive of the other line is edited",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "v1.x/v1.0.0-alpha.1/docs/index.html",
+          "sha256": "51fa255782a7a7d34a807688ab3d7d1da6e8f51a682f7a1965be42343b2c42b8"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v1.x/v1.1.0-beta.1/sitemap.xml",
+            "rule": "archive_removed"
+          }
+        ]
+      },
+      "id": "p-v0.x-foreign-archive-removed",
+      "manifestAfter": null,
+      "note": "a file of an archive of the other line is removed",
+      "ops": [
+        {
+          "op": "delete",
+          "path": "v1.x/v1.1.0-beta.1/sitemap.xml"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v1.x/v1.1.0-alpha.1/",
+            "rule": "archive_not_in_manifest"
+          },
+          {
+            "path": "releases.json#v1.x/v1.1.0-alpha.1",
+            "rule": "manifest_entry_removed"
+          }
+        ]
+      },
+      "id": "p-v0.x-other-entries-dropped",
+      "manifestAfter": "manifests/after/p-v0.x-other-entries-dropped.json",
+      "note": "the other line's entries are dropped from the manifest",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json",
+            "rule": "manifest_invalid"
+          }
+        ]
+      },
+      "id": "p-v0.x-other-label",
+      "manifestAfter": "manifests/after/p-v0.x-other-label.json",
+      "note": "the other line's label is edited",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json",
+            "rule": "manifest_invalid"
+          }
+        ]
+      },
+      "id": "p-v0.x-other-hidden-to-shown",
+      "manifestAfter": "manifests/after/p-v0.x-other-hidden-to-shown.json",
+      "note": "the other line's list of shown entries changes",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json",
+            "rule": "manifest_downgrade"
+          }
+        ]
+      },
+      "id": "p-v0.x-downgrade",
+      "manifestAfter": "manifests/after/p-v0.x-downgrade.json",
+      "note": "the manifest is written in the old shape and loses identities",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v0.x/v0.35.8/",
+            "rule": "archive_not_in_manifest"
+          },
+          {
+            "path": "v0.x/v0.35.8/docs/index.html",
+            "rule": "path_outside_area"
+          },
+          {
+            "path": "v0.x/v0.35.8/index.html",
+            "rule": "path_outside_area"
+          }
+        ]
+      },
+      "id": "p-v0.x-archive-without-entry",
+      "manifestAfter": null,
+      "note": "an archive directory is added but not listed",
+      "ops": [
+        {
+          "op": "add",
+          "path": "v0.x/v0.35.8/index.html",
+          "sha256": "59f9d803d2865b760fb08c8c851100daef591fc3f9e10f7da86cb7b34697245b"
+        },
+        {
+          "op": "add",
+          "path": "v0.x/v0.35.8/docs/index.html",
+          "sha256": "0c6b11fd2eed3e6e13385406b9e5eba52e979b9de4a2dacf2a890344c6926aa0"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": "v0.35.8"
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v0.x/v0.35.8",
+            "rule": "manifest_entry_without_archive"
+          }
+        ]
+      },
+      "id": "p-v0.x-entry-without-archive",
+      "manifestAfter": "manifests/after/p-v0.x-entry-without-archive.json",
+      "note": "the manifest lists a version whose archive is missing",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v1.x/stray.html",
+            "rule": "foreign_current_changed"
+          }
+        ]
+      },
+      "id": "p-v0.x-stray",
+      "manifestAfter": null,
+      "note": "a file below an archive container that is not an archive",
+      "ops": [
+        {
+          "op": "add",
+          "path": "v1.x/stray.html",
+          "sha256": "47823bbc6cb16870d45619444e6f632c881cffe4901aa4ba257471842b201677"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v0.x/v0.35.6",
+            "rule": "manifest_identity_changed"
+          }
+        ]
+      },
+      "id": "p-v0.x-identity-changed",
+      "manifestAfter": "manifests/after/p-v0.x-identity-changed.json",
+      "note": "a published entry gets another tree digest",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json",
+            "rule": "manifest_invalid"
+          }
+        ]
+      },
+      "id": "p-v0.x-channel-edited",
+      "manifestAfter": "manifests/after/p-v0.x-channel-edited.json",
+      "note": "an entry's channel is edited",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v0.x",
+            "rule": "manifest_settings_changed"
+          }
+        ]
+      },
+      "id": "p-v0.x-settings-channels",
+      "manifestAfter": "manifests/after/p-v0.x-settings-channels.json",
+      "note": "the deployed line widens its allowed channels",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json",
+            "rule": "manifest_invalid"
+          }
+        ]
+      },
+      "id": "p-v0.x-settings-label",
+      "manifestAfter": "manifests/after/p-v0.x-settings-label.json",
+      "note": "the deployed line labels itself Current",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json",
+            "rule": "manifest_invalid"
+          }
+        ]
+      },
+      "id": "p-v0.x-settings-role",
+      "manifestAfter": "manifests/after/p-v0.x-settings-role.json",
+      "note": "the deployed line promotes itself to stable",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v1.x",
+            "rule": "manifest_foreign_changed"
+          },
+          {
+            "path": "releases.json#v1.x/v1.0.0-alpha.1",
+            "rule": "manifest_foreign_changed"
+          },
+          {
+            "path": "releases.json#v1.x/v1.1.0-alpha.1",
+            "rule": "manifest_foreign_changed"
+          },
+          {
+            "path": "releases.json#v1.x/v1.1.0-beta.1",
+            "rule": "manifest_foreign_changed"
+          },
+          {
+            "path": "releases.json#v0.x/v0.35.4",
+            "rule": "manifest_identity_changed"
+          },
+          {
+            "path": "releases.json#v0.x/v0.35.5",
+            "rule": "manifest_identity_changed"
+          },
+          {
+            "path": "releases.json#v0.x/v0.35.6",
+            "rule": "manifest_identity_changed"
+          },
+          {
+            "path": "releases.json#settings",
+            "rule": "manifest_settings_changed"
+          },
+          {
+            "path": "releases.json#v0.x",
+            "rule": "manifest_settings_changed"
+          }
+        ]
+      },
+      "id": "p-v0.x-site-base",
+      "manifestAfter": "manifests/after/p-v0.x-site-base.json",
+      "note": "the site base is changed",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#settings",
+            "rule": "manifest_settings_changed"
+          }
+        ]
+      },
+      "id": "p-v0.x-line-added",
+      "manifestAfter": "manifests/after/p-v0.x-line-added.json",
+      "note": "a line is added",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v1.x/v1.0.0-alpha.1",
+            "rule": "manifest_entry_removed"
+          },
+          {
+            "path": "releases.json#v1.x/v1.1.0-alpha.1",
+            "rule": "manifest_entry_removed"
+          },
+          {
+            "path": "releases.json#v1.x/v1.1.0-beta.1",
+            "rule": "manifest_entry_removed"
+          },
+          {
+            "path": "releases.json#settings",
+            "rule": "manifest_settings_changed"
+          }
+        ]
+      },
+      "id": "p-v0.x-line-removed",
+      "manifestAfter": "manifests/after/p-v0.x-line-removed.json",
+      "note": "the other line is removed from the manifest",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "link",
+            "rule": "path_mode_forbidden"
+          }
+        ]
+      },
+      "id": "p-v0.x-symlink",
+      "manifestAfter": null,
+      "note": "a symbolic link is added",
+      "ops": [
+        {
+          "op": "add",
+          "path": "link",
+          "value": {
+            "mode": "120000",
+            "sha256": "34a04005bcaf206eec990bd9637d9fdb6725e0a0c0d4aebf003f17f4c956eb5c"
+          }
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v0.x/v0.35.8",
+            "rule": "manifest_unexpected_entry"
+          },
+          {
+            "path": "v0.x/v0.35.8/docs/index.html",
+            "rule": "path_outside_area"
+          },
+          {
+            "path": "v0.x/v0.35.8/index.html",
+            "rule": "path_outside_area"
+          }
+        ]
+      },
+      "id": "p-v0.x-unexpected-entry",
+      "manifestAfter": "manifests/after/p-v0.x-unexpected-entry.json",
+      "note": "an entry is added by a deployment that names no version",
+      "ops": [
+        {
+          "op": "add",
+          "path": "v0.x/v0.35.8/index.html",
+          "sha256": "59f9d803d2865b760fb08c8c851100daef591fc3f9e10f7da86cb7b34697245b"
+        },
+        {
+          "op": "add",
+          "path": "v0.x/v0.35.8/docs/index.html",
+          "sha256": "0c6b11fd2eed3e6e13385406b9e5eba52e979b9de4a2dacf2a890344c6926aa0"
+        },
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": "v0.35.8"
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v0.x/v0.35.8",
+            "rule": "manifest_unexpected_entry"
+          }
+        ]
+      },
+      "id": "p-v0.x-legacy-new-entry",
+      "manifestAfter": "manifests/after/p-v0.x-legacy-new-entry.json",
+      "note": "a new entry without candidate identity",
+      "ops": [
+        {
+          "op": "add",
+          "path": "v0.x/v0.35.8/index.html",
+          "sha256": "59f9d803d2865b760fb08c8c851100daef591fc3f9e10f7da86cb7b34697245b"
+        },
+        {
+          "op": "add",
+          "path": "v0.x/v0.35.8/docs/index.html",
+          "sha256": "0c6b11fd2eed3e6e13385406b9e5eba52e979b9de4a2dacf2a890344c6926aa0"
+        },
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": "v0.35.8"
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v0.x/v0.35.8/",
+            "rule": "archive_digest_mismatch"
+          }
+        ]
+      },
+      "id": "p-v0.x-digest-mismatch",
+      "manifestAfter": "manifests/after/p-v0.x-digest-mismatch.json",
+      "note": "the new entry's tree digest differs from its files",
+      "ops": [
+        {
+          "op": "add",
+          "path": "v0.x/v0.35.8/index.html",
+          "sha256": "59f9d803d2865b760fb08c8c851100daef591fc3f9e10f7da86cb7b34697245b"
+        },
+        {
+          "op": "add",
+          "path": "v0.x/v0.35.8/docs/index.html",
+          "sha256": "0c6b11fd2eed3e6e13385406b9e5eba52e979b9de4a2dacf2a890344c6926aa0"
+        },
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json",
+            "rule": "manifest_invalid"
+          }
+        ]
+      },
+      "id": "p-v0.x-invalid-manifest",
+      "manifestAfter": "manifests/after/p-v0.x-invalid-manifest.json",
+      "note": "the new manifest lacks a required member",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
+        "version": "v1.1.0-alpha.2"
+      },
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "p-v1.x-add-release",
+      "manifestAfter": "manifests/after/p-v1.x-add-release.json",
+      "note": "a deployment adds its own new archive: passes",
+      "ops": [
         {
           "op": "add",
           "path": "v1.x/v1.1.0-alpha.2/index.html",
@@ -43,43 +1049,9 @@
           "sha256": "19307661451882072c6ec596749a59db4654459880278d4927eb73db1e700097"
         },
         {
-          "op": "add",
-          "path": "v1.x/v1.1.0-alpha.2/candidate.json",
-          "sha256": "66312cfbe6639406b9c6db5897b70304bb5f263f6c8cef2bf0581ca31f9e0ded"
-        }
-      ]
-    },
-    {
-      "deploy": {
-        "line": "v0.x",
-        "version": "v0.35.7"
-      },
-      "expected": {
-        "verdict": "pass",
-        "violations": []
-      },
-      "id": "p02-v0-adds-release",
-      "manifestAfter": "manifests/m07-after-v0-35-7.json",
-      "note": "v0 deployment of a new release: passes and keeps every v1 file and entry",
-      "ops": [
-        {
           "op": "modify",
-          "path": "index.html",
-          "sha256": "40d903539a019b247cfe9ceda172ca1808b56d3be100f73d96c96d5926439b95"
-        },
-        {
-          "op": "modify",
-          "path": "docs/index.html",
-          "sha256": "d146aac94253e1097f3d004329192f0ef0fee967c83fcc7067ab249d73ac41d3"
-        },
-        {
-          "op": "delete",
-          "path": "css/site.css"
-        },
-        {
-          "op": "add",
-          "path": "css/site2.css",
-          "sha256": "29de685eb64db292ed60deccb52efdcad921d3ce455e03363225fe75f9779f74"
+          "path": "v1.x/index.html",
+          "sha256": "f67efef756581651e640381ca89a50d3b1a1bcd8a379019a6cd3723467a01f46"
         },
         {
           "op": "modify",
@@ -87,20 +1059,68 @@
           "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
         },
         {
-          "op": "add",
-          "path": "v0.x/v0.35.7/index.html",
-          "sha256": "64715964b83f61eab07880f08a25634ad8887bf369a19b8b76591f9064aaa13e"
-        },
-        {
-          "op": "add",
-          "path": "v0.x/v0.35.7/docs/index.html",
-          "sha256": "30e91bba4e79101cc1a13e424b5e2493bacbe0c7ac1f0f9c849607cda5cf9f15"
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
         }
       ]
     },
     {
       "deploy": {
         "line": "v1.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "p-v1.x-withdraw",
+      "manifestAfter": "manifests/after/p-v1.x-withdraw.json",
+      "note": "withdrawing an entry changes the manifest only: passes",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "p-v1.x-unlist",
+      "manifestAfter": "manifests/after/p-v1.x-unlist.json",
+      "note": "unlisting an entry of the deployed line: passes",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
         "version": null
       },
       "expected": {
@@ -112,9 +1132,9 @@
           }
         ]
       },
-      "id": "p03-v1-touches-v0-root",
+      "id": "p-v1.x-other-current",
       "manifestAfter": null,
-      "note": "a v1 deployment alters a v0 page",
+      "note": "the other line's current area is edited",
       "ops": [
         {
           "op": "modify",
@@ -125,118 +1145,85 @@
     },
     {
       "deploy": {
-        "line": "v0.x",
+        "line": "v1.x",
+        "migrate": false,
         "version": null
       },
       "expected": {
         "verdict": "fail",
         "violations": [
           {
-            "path": "v1.x/docs/index.html",
-            "rule": "foreign_current_changed"
-          },
-          {
-            "path": "v1.x/index.html",
-            "rule": "foreign_current_changed"
+            "path": "v1.x/v1.0.0-alpha.1/docs/index.html",
+            "rule": "archive_modified"
           }
         ]
       },
-      "id": "p04-v0-deletes-v1-preview",
+      "id": "p-v1.x-own-archive-edit",
       "manifestAfter": null,
-      "note": "a v0 deployment removes v1 preview pages",
+      "note": "an archive of the deployed line is edited",
       "ops": [
         {
-          "op": "delete",
-          "path": "v1.x/index.html"
-        },
-        {
-          "op": "delete",
-          "path": "v1.x/docs/index.html"
+          "op": "modify",
+          "path": "v1.x/v1.0.0-alpha.1/docs/index.html",
+          "sha256": "51fa255782a7a7d34a807688ab3d7d1da6e8f51a682f7a1965be42343b2c42b8"
         }
       ]
     },
     {
       "deploy": {
         "line": "v1.x",
-        "version": "v1.1.0-alpha.1"
-      },
-      "expected": {
-        "verdict": "fail",
-        "violations": [
-          {
-            "path": "v1.x/v1.1.0-alpha.1/index.html",
-            "rule": "archive_modified"
-          }
-        ]
-      },
-      "id": "p05-v1-edits-own-archive",
-      "manifestAfter": null,
-      "note": "rebuilding a published archive",
-      "ops": [
-        {
-          "op": "modify",
-          "path": "v1.x/v1.1.0-alpha.1/index.html",
-          "sha256": "0513daf094a5a7f19c1f4f3cfb3007632ae707fd06b7fc219e59c9bd1867162f"
-        }
-      ]
-    },
-    {
-      "deploy": {
-        "line": "v0.x",
+        "migrate": false,
         "version": null
       },
       "expected": {
         "verdict": "fail",
         "violations": [
           {
-            "path": "v0.x/v0.35.5/docs/index.html",
+            "path": "v0.x/v0.35.4/docs/index.html",
+            "rule": "archive_modified"
+          }
+        ]
+      },
+      "id": "p-v1.x-foreign-archive-edit",
+      "manifestAfter": null,
+      "note": "an archive of the other line is edited",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "v0.x/v0.35.4/docs/index.html",
+          "sha256": "5facc795f6abb7fb7a67d7a3d0ab92af88c63d9e7113f770ca80256f542af07d"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v0.x/v0.35.6/sitemap.xml",
             "rule": "archive_removed"
           }
         ]
       },
-      "id": "p06-v0-removes-archive-file",
+      "id": "p-v1.x-foreign-archive-removed",
       "manifestAfter": null,
-      "note": "an archive loses a page",
+      "note": "a file of an archive of the other line is removed",
       "ops": [
         {
           "op": "delete",
-          "path": "v0.x/v0.35.5/docs/index.html"
-        }
-      ]
-    },
-    {
-      "deploy": {
-        "line": "v0.x",
-        "version": "v0.35.6"
-      },
-      "expected": {
-        "verdict": "fail",
-        "violations": [
-          {
-            "path": "v0.x/v0.35.6/index.html",
-            "rule": "archive_modified"
-          }
-        ]
-      },
-      "id": "p07-v0-rebuilds-current-archive",
-      "manifestAfter": null,
-      "note": "re-deploying an existing version with different pages",
-      "ops": [
-        {
-          "op": "modify",
-          "path": "v0.x/v0.35.6/index.html",
-          "sha256": "607fe7cc12bf0403c884ca6cc7a72783a9411ee45d0518905bc53025a84679df"
-        },
-        {
-          "op": "modify",
-          "path": "index.html",
-          "sha256": "40d903539a019b247cfe9ceda172ca1808b56d3be100f73d96c96d5926439b95"
+          "path": "v0.x/v0.35.6/sitemap.xml"
         }
       ]
     },
     {
       "deploy": {
         "line": "v1.x",
+        "migrate": false,
         "version": null
       },
       "expected": {
@@ -260,21 +1247,89 @@
           }
         ]
       },
-      "id": "p08-v1-drops-v0-entries",
-      "manifestAfter": "manifests/after/p08-drops-v0-entries.json",
-      "note": "a v1 deployment writes a manifest without two v0 entries",
+      "id": "p-v1.x-other-entries-dropped",
+      "manifestAfter": "manifests/after/p-v1.x-other-entries-dropped.json",
+      "note": "the other line's entries are dropped from the manifest",
       "ops": [
         {
           "op": "modify",
           "path": "releases.json",
           "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
         }
       ]
     },
     {
       "deploy": {
-        "line": "v0.x",
-        "version": "v0.35.7"
+        "line": "v1.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json",
+            "rule": "manifest_invalid"
+          }
+        ]
+      },
+      "id": "p-v1.x-other-label",
+      "manifestAfter": "manifests/after/p-v1.x-other-label.json",
+      "note": "the other line's label is edited",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v0.x/v0.35.4",
+            "rule": "manifest_foreign_changed"
+          }
+        ]
+      },
+      "id": "p-v1.x-other-hidden-to-shown",
+      "manifestAfter": "manifests/after/p-v1.x-other-hidden-to-shown.json",
+      "note": "the other line's list of shown entries changes",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
+        "version": null
       },
       "expected": {
         "verdict": "fail",
@@ -285,31 +1340,22 @@
           }
         ]
       },
-      "id": "p09-v0-writes-old-manifest",
-      "manifestAfter": "manifests/after/p09-v1-shape.json",
-      "note": "a v0 deployment with old tooling writes the schemaVersion 1 shape and loses v1 identities",
+      "id": "p-v1.x-downgrade",
+      "manifestAfter": "manifests/after/p-v1.x-downgrade.json",
+      "note": "the manifest is written in the old shape and loses identities",
       "ops": [
         {
           "op": "modify",
           "path": "releases.json",
           "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
-        },
-        {
-          "op": "add",
-          "path": "v0.x/v0.35.7/index.html",
-          "sha256": "64715964b83f61eab07880f08a25634ad8887bf369a19b8b76591f9064aaa13e"
-        },
-        {
-          "op": "add",
-          "path": "v0.x/v0.35.7/docs/index.html",
-          "sha256": "30e91bba4e79101cc1a13e424b5e2493bacbe0c7ac1f0f9c849607cda5cf9f15"
         }
       ]
     },
     {
       "deploy": {
         "line": "v1.x",
-        "version": "v1.1.0-alpha.2"
+        "migrate": false,
+        "version": null
       },
       "expected": {
         "verdict": "fail",
@@ -317,10 +1363,18 @@
           {
             "path": "v1.x/v1.1.0-alpha.2/",
             "rule": "archive_not_in_manifest"
+          },
+          {
+            "path": "v1.x/v1.1.0-alpha.2/docs/index.html",
+            "rule": "path_outside_area"
+          },
+          {
+            "path": "v1.x/v1.1.0-alpha.2/index.html",
+            "rule": "path_outside_area"
           }
         ]
       },
-      "id": "p10-archive-without-entry",
+      "id": "p-v1.x-archive-without-entry",
       "manifestAfter": null,
       "note": "an archive directory is added but not listed",
       "ops": [
@@ -339,31 +1393,38 @@
     {
       "deploy": {
         "line": "v1.x",
-        "version": "v1.1.0-alpha.3"
+        "migrate": false,
+        "version": "v1.1.0-alpha.2"
       },
       "expected": {
         "verdict": "fail",
         "violations": [
           {
-            "path": "releases.json#v1.x/v1.1.0-alpha.3",
+            "path": "releases.json#v1.x/v1.1.0-alpha.2",
             "rule": "manifest_entry_without_archive"
           }
         ]
       },
-      "id": "p11-entry-without-archive",
-      "manifestAfter": "manifests/after/p11-entry-without-archive.json",
+      "id": "p-v1.x-entry-without-archive",
+      "manifestAfter": "manifests/after/p-v1.x-entry-without-archive.json",
       "note": "the manifest lists a version whose archive is missing",
       "ops": [
         {
           "op": "modify",
           "path": "releases.json",
           "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
         }
       ]
     },
     {
       "deploy": {
         "line": "v1.x",
+        "migrate": false,
         "version": null
       },
       "expected": {
@@ -375,7 +1436,7 @@
           }
         ]
       },
-      "id": "p12-stray-path",
+      "id": "p-v1.x-stray",
       "manifestAfter": null,
       "note": "a file below an archive container that is not an archive",
       "ops": [
@@ -389,6 +1450,7 @@
     {
       "deploy": {
         "line": "v1.x",
+        "migrate": false,
         "version": null
       },
       "expected": {
@@ -400,40 +1462,57 @@
           }
         ]
       },
-      "id": "p13-identity-changed",
-      "manifestAfter": "manifests/after/p13-identity-changed.json",
-      "note": "a published entry gets another candidate identity",
+      "id": "p-v1.x-identity-changed",
+      "manifestAfter": "manifests/after/p-v1.x-identity-changed.json",
+      "note": "a published entry gets another tree digest",
       "ops": [
         {
           "op": "modify",
           "path": "releases.json",
           "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
         }
       ]
     },
     {
       "deploy": {
         "line": "v1.x",
+        "migrate": false,
         "version": null
       },
       "expected": {
-        "verdict": "pass",
-        "violations": []
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json",
+            "rule": "manifest_invalid"
+          }
+        ]
       },
-      "id": "p14-withdraw",
-      "manifestAfter": "manifests/after/p14-withdraw.json",
-      "note": "withdrawing a prerelease changes the manifest only: passes",
+      "id": "p-v1.x-channel-edited",
+      "manifestAfter": "manifests/after/p-v1.x-channel-edited.json",
+      "note": "an entry's channel is edited",
       "ops": [
         {
           "op": "modify",
           "path": "releases.json",
           "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
         }
       ]
     },
     {
       "deploy": {
-        "line": "v0.x",
+        "line": "v1.x",
+        "migrate": false,
         "version": null
       },
       "expected": {
@@ -441,24 +1520,258 @@
         "violations": [
           {
             "path": "releases.json#v1.x",
-            "rule": "manifest_foreign_changed"
+            "rule": "manifest_settings_changed"
           }
         ]
       },
-      "id": "p15-v0-changes-v1-label",
-      "manifestAfter": "manifests/after/p15-v1-label.json",
-      "note": "a v0 deployment edits the v1 line's label",
+      "id": "p-v1.x-settings-channels",
+      "manifestAfter": "manifests/after/p-v1.x-settings-channels.json",
+      "note": "the deployed line widens its allowed channels",
       "ops": [
         {
           "op": "modify",
           "path": "releases.json",
           "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
         }
       ]
     },
     {
       "deploy": {
         "line": "v1.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json",
+            "rule": "manifest_invalid"
+          }
+        ]
+      },
+      "id": "p-v1.x-settings-label",
+      "manifestAfter": "manifests/after/p-v1.x-settings-label.json",
+      "note": "the deployed line labels itself Current",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v1.x",
+            "rule": "manifest_settings_changed"
+          }
+        ]
+      },
+      "id": "p-v1.x-settings-role",
+      "manifestAfter": "manifests/after/p-v1.x-settings-role.json",
+      "note": "the deployed line promotes itself to stable",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v0.x",
+            "rule": "manifest_foreign_changed"
+          },
+          {
+            "path": "releases.json#v0.x/v0.35.4",
+            "rule": "manifest_foreign_changed"
+          },
+          {
+            "path": "releases.json#v0.x/v0.35.5",
+            "rule": "manifest_foreign_changed"
+          },
+          {
+            "path": "releases.json#v0.x/v0.35.6",
+            "rule": "manifest_foreign_changed"
+          },
+          {
+            "path": "releases.json#v1.x/v1.0.0-alpha.1",
+            "rule": "manifest_identity_changed"
+          },
+          {
+            "path": "releases.json#v1.x/v1.1.0-alpha.1",
+            "rule": "manifest_identity_changed"
+          },
+          {
+            "path": "releases.json#v1.x/v1.1.0-beta.1",
+            "rule": "manifest_identity_changed"
+          },
+          {
+            "path": "releases.json#settings",
+            "rule": "manifest_settings_changed"
+          },
+          {
+            "path": "releases.json#v1.x",
+            "rule": "manifest_settings_changed"
+          }
+        ]
+      },
+      "id": "p-v1.x-site-base",
+      "manifestAfter": "manifests/after/p-v1.x-site-base.json",
+      "note": "the site base is changed",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#settings",
+            "rule": "manifest_settings_changed"
+          }
+        ]
+      },
+      "id": "p-v1.x-line-added",
+      "manifestAfter": "manifests/after/p-v1.x-line-added.json",
+      "note": "a line is added",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v0.x/v0.35.4",
+            "rule": "manifest_entry_removed"
+          },
+          {
+            "path": "releases.json#v0.x/v0.35.5",
+            "rule": "manifest_entry_removed"
+          },
+          {
+            "path": "releases.json#v0.x/v0.35.6",
+            "rule": "manifest_entry_removed"
+          },
+          {
+            "path": "releases.json#settings",
+            "rule": "manifest_settings_changed"
+          }
+        ]
+      },
+      "id": "p-v1.x-line-removed",
+      "manifestAfter": "manifests/after/p-v1.x-line-removed.json",
+      "note": "the other line is removed from the manifest",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v1.x/link",
+            "rule": "path_mode_forbidden"
+          }
+        ]
+      },
+      "id": "p-v1.x-symlink",
+      "manifestAfter": null,
+      "note": "a symbolic link is added",
+      "ops": [
+        {
+          "op": "add",
+          "path": "v1.x/link",
+          "value": {
+            "mode": "120000",
+            "sha256": "34a04005bcaf206eec990bd9637d9fdb6725e0a0c0d4aebf003f17f4c956eb5c"
+          }
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
         "version": null
       },
       "expected": {
@@ -467,10 +1780,6 @@
           {
             "path": "releases.json#v1.x/v1.1.0-alpha.2",
             "rule": "manifest_unexpected_entry"
-          },
-          {
-            "path": "v1.x/v1.1.0-alpha.2/candidate.json",
-            "rule": "path_outside_area"
           },
           {
             "path": "v1.x/v1.1.0-alpha.2/docs/index.html",
@@ -482,15 +1791,10 @@
           }
         ]
       },
-      "id": "p16-unexpected-entry",
-      "manifestAfter": "manifests/m06-after-v1-alpha2.json",
-      "note": "a deployment without --version adds an entry",
+      "id": "p-v1.x-unexpected-entry",
+      "manifestAfter": "manifests/after/p-v1.x-unexpected-entry.json",
+      "note": "an entry is added by a deployment that names no version",
       "ops": [
-        {
-          "op": "modify",
-          "path": "releases.json",
-          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
-        },
         {
           "op": "add",
           "path": "v1.x/v1.1.0-alpha.2/index.html",
@@ -502,9 +1806,127 @@
           "sha256": "19307661451882072c6ec596749a59db4654459880278d4927eb73db1e700097"
         },
         {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
+        "version": "v1.1.0-alpha.2"
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json",
+            "rule": "manifest_invalid"
+          }
+        ]
+      },
+      "id": "p-v1.x-legacy-new-entry",
+      "manifestAfter": "manifests/after/p-v1.x-legacy-new-entry.json",
+      "note": "a new entry without candidate identity",
+      "ops": [
+        {
           "op": "add",
-          "path": "v1.x/v1.1.0-alpha.2/candidate.json",
-          "sha256": "66312cfbe6639406b9c6db5897b70304bb5f263f6c8cef2bf0581ca31f9e0ded"
+          "path": "v1.x/v1.1.0-alpha.2/index.html",
+          "sha256": "8113499aa5f6fb916ac83497980252e2d0810f3240c7086148b13fef43e63c72"
+        },
+        {
+          "op": "add",
+          "path": "v1.x/v1.1.0-alpha.2/docs/index.html",
+          "sha256": "19307661451882072c6ec596749a59db4654459880278d4927eb73db1e700097"
+        },
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
+        "version": "v1.1.0-alpha.2"
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v1.x/v1.1.0-alpha.2/",
+            "rule": "archive_digest_mismatch"
+          }
+        ]
+      },
+      "id": "p-v1.x-digest-mismatch",
+      "manifestAfter": "manifests/after/p-v1.x-digest-mismatch.json",
+      "note": "the new entry's tree digest differs from its files",
+      "ops": [
+        {
+          "op": "add",
+          "path": "v1.x/v1.1.0-alpha.2/index.html",
+          "sha256": "8113499aa5f6fb916ac83497980252e2d0810f3240c7086148b13fef43e63c72"
+        },
+        {
+          "op": "add",
+          "path": "v1.x/v1.1.0-alpha.2/docs/index.html",
+          "sha256": "19307661451882072c6ec596749a59db4654459880278d4927eb73db1e700097"
+        },
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "migrate": false,
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json",
+            "rule": "manifest_invalid"
+          }
+        ]
+      },
+      "id": "p-v1.x-invalid-manifest",
+      "manifestAfter": "manifests/after/p-v1.x-invalid-manifest.json",
+      "note": "the new manifest lacks a required member",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "modify",
+          "path": "releases/index.html",
+          "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
         }
       ]
     }
@@ -513,7 +1935,329 @@
     "cases": [
       {
         "deploy": {
+          "line": "v2.x",
+          "migrate": false,
+          "version": "v2.5.0"
+        },
+        "expected": {
+          "verdict": "pass",
+          "violations": []
+        },
+        "id": "g-v2.x-add-release",
+        "manifestAfter": "manifests/after/g-v2.x-add-release.json",
+        "note": "a deployment adds its own new archive: passes",
+        "ops": [
+          {
+            "op": "add",
+            "path": "v2.x/v2.5.0/index.html",
+            "sha256": "4d6a377a85e54e531ad433daaa30ff91a5ad074208550debfa43806eb59bd911"
+          },
+          {
+            "op": "add",
+            "path": "v2.x/v2.5.0/docs/index.html",
+            "sha256": "44268736668fc8750d75d6757391319ea3a6933ba1b412560b28adbbf5d027f6"
+          },
+          {
+            "op": "modify",
+            "path": "index.html",
+            "sha256": "40d903539a019b247cfe9ceda172ca1808b56d3be100f73d96c96d5926439b95"
+          },
+          {
+            "op": "modify",
+            "path": "releases.json",
+            "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+          },
+          {
+            "op": "modify",
+            "path": "releases/index.html",
+            "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v2.x",
+          "migrate": false,
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "releases.json#v2.x/v2.3.9",
+              "rule": "manifest_entry_changed"
+            }
+          ]
+        },
+        "id": "g-v2.x-hidden-status-changed",
+        "manifestAfter": "manifests/after/g-v2.x-hidden-status-changed.json",
+        "note": "a hidden entry changes its status (a withdrawal is not undone)",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "releases.json",
+            "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+          },
+          {
+            "op": "modify",
+            "path": "releases/index.html",
+            "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v2.x",
+          "migrate": false,
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "next/index.html",
+              "rule": "foreign_current_changed"
+            }
+          ]
+        },
+        "id": "g-v2.x-other-current",
+        "manifestAfter": null,
+        "note": "the other line's current area is edited",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "next/index.html",
+            "sha256": "ec69de1cf156972d75734549640bb009f1700fc5a4552207ba2c059c297e4330"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v2.x",
+          "migrate": false,
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "next/v3.0.0-alpha.1/candidate.json",
+              "rule": "archive_modified"
+            }
+          ]
+        },
+        "id": "g-v2.x-foreign-archive-edit",
+        "manifestAfter": null,
+        "note": "an archive of the other line is edited",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "next/v3.0.0-alpha.1/candidate.json",
+            "sha256": "b46700771355c3e3b991530c3763d457481a3e012ed36f911ead82fe5f07fb84"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v2.x",
+          "migrate": false,
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "next/v3.0.0-alpha.1/",
+              "rule": "archive_not_in_manifest"
+            },
+            {
+              "path": "releases.json#v3.x/v3.0.0-alpha.1",
+              "rule": "manifest_entry_removed"
+            },
+            {
+              "path": "releases.json#v3.x",
+              "rule": "manifest_foreign_changed"
+            }
+          ]
+        },
+        "id": "g-v2.x-other-entries-dropped",
+        "manifestAfter": "manifests/after/g-v2.x-other-entries-dropped.json",
+        "note": "the other line's entries are dropped from the manifest",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "releases.json",
+            "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+          },
+          {
+            "op": "modify",
+            "path": "releases/index.html",
+            "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v2.x",
+          "migrate": false,
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "releases.json",
+              "rule": "manifest_invalid"
+            }
+          ]
+        },
+        "id": "g-v2.x-settings-role",
+        "manifestAfter": "manifests/after/g-v2.x-settings-role.json",
+        "note": "the deployed line promotes itself to stable",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "releases.json",
+            "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+          },
+          {
+            "op": "modify",
+            "path": "releases/index.html",
+            "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v2.x",
+          "migrate": false,
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "releases.json#settings",
+              "rule": "manifest_settings_changed"
+            }
+          ]
+        },
+        "id": "g-v2.x-line-added",
+        "manifestAfter": "manifests/after/g-v2.x-line-added.json",
+        "note": "a line is added",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "releases.json",
+            "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+          },
+          {
+            "op": "modify",
+            "path": "releases/index.html",
+            "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v2.x",
+          "migrate": false,
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "link",
+              "rule": "path_mode_forbidden"
+            }
+          ]
+        },
+        "id": "g-v2.x-symlink",
+        "manifestAfter": null,
+        "note": "a symbolic link is added",
+        "ops": [
+          {
+            "op": "add",
+            "path": "link",
+            "value": {
+              "mode": "120000",
+              "sha256": "34a04005bcaf206eec990bd9637d9fdb6725e0a0c0d4aebf003f17f4c956eb5c"
+            }
+          }
+        ]
+      },
+      {
+        "deploy": {
           "line": "v3.x",
+          "migrate": false,
+          "version": "v3.0.0-alpha.2"
+        },
+        "expected": {
+          "verdict": "pass",
+          "violations": []
+        },
+        "id": "g-v3.x-add-release",
+        "manifestAfter": "manifests/after/g-v3.x-add-release.json",
+        "note": "a deployment adds its own new archive: passes",
+        "ops": [
+          {
+            "op": "add",
+            "path": "next/v3.0.0-alpha.2/index.html",
+            "sha256": "8c2b75c9bbaf264e9c516dca0c03aa379f7eabe5c7b944cbc0dd0b85e13f5053"
+          },
+          {
+            "op": "add",
+            "path": "next/v3.0.0-alpha.2/docs/index.html",
+            "sha256": "007e24967a7a0263b9ca73f005384b1f4ba4ecc2f42293fe0d35a46131c68671"
+          },
+          {
+            "op": "modify",
+            "path": "next/index.html",
+            "sha256": "ec69de1cf156972d75734549640bb009f1700fc5a4552207ba2c059c297e4330"
+          },
+          {
+            "op": "modify",
+            "path": "releases.json",
+            "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+          },
+          {
+            "op": "modify",
+            "path": "releases/index.html",
+            "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v3.x",
+          "migrate": false,
+          "version": null
+        },
+        "expected": {
+          "verdict": "pass",
+          "violations": []
+        },
+        "id": "g-v3.x-withdraw",
+        "manifestAfter": "manifests/after/g-v3.x-withdraw.json",
+        "note": "withdrawing an entry changes the manifest only: passes",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "releases.json",
+            "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+          },
+          {
+            "op": "modify",
+            "path": "releases/index.html",
+            "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v3.x",
+          "migrate": false,
           "version": null
         },
         "expected": {
@@ -525,8 +2269,9 @@
             }
           ]
         },
-        "id": "g01-other-line-edit",
+        "id": "g-v3.x-other-current",
         "manifestAfter": null,
+        "note": "the other line's current area is edited",
         "ops": [
           {
             "op": "modify",
@@ -538,25 +2283,319 @@
       {
         "deploy": {
           "line": "v3.x",
+          "migrate": false,
           "version": null
         },
         "expected": {
-          "verdict": "pass",
-          "violations": []
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "v2.x/v2.3.9/docs/index.html",
+              "rule": "archive_modified"
+            }
+          ]
         },
-        "id": "g02-own-current",
+        "id": "g-v3.x-foreign-archive-edit",
         "manifestAfter": null,
+        "note": "an archive of the other line is edited",
         "ops": [
           {
             "op": "modify",
-            "path": "next/index.html",
-            "sha256": "ec69de1cf156972d75734549640bb009f1700fc5a4552207ba2c059c297e4330"
+            "path": "v2.x/v2.3.9/docs/index.html",
+            "sha256": "4c395b83f17c7f320088b1a44495927b1af9755902fddc765fd642608e21caac"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v3.x",
+          "migrate": false,
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "releases.json",
+              "rule": "manifest_invalid"
+            }
+          ]
+        },
+        "id": "g-v3.x-other-entries-dropped",
+        "manifestAfter": "manifests/after/g-v3.x-other-entries-dropped.json",
+        "note": "the other line's entries are dropped from the manifest",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "releases.json",
+            "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+          },
+          {
+            "op": "modify",
+            "path": "releases/index.html",
+            "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v3.x",
+          "migrate": false,
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "releases.json#v3.x",
+              "rule": "manifest_settings_changed"
+            }
+          ]
+        },
+        "id": "g-v3.x-settings-role",
+        "manifestAfter": "manifests/after/g-v3.x-settings-role.json",
+        "note": "the deployed line promotes itself to stable",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "releases.json",
+            "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+          },
+          {
+            "op": "modify",
+            "path": "releases/index.html",
+            "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v3.x",
+          "migrate": false,
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "releases.json#settings",
+              "rule": "manifest_settings_changed"
+            }
+          ]
+        },
+        "id": "g-v3.x-line-added",
+        "manifestAfter": "manifests/after/g-v3.x-line-added.json",
+        "note": "a line is added",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "releases.json",
+            "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+          },
+          {
+            "op": "modify",
+            "path": "releases/index.html",
+            "sha256": "db33c76b7a8cde4e48aad9fd80700928ccb215d25d6a01d2940cccd35adc0b38"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v3.x",
+          "migrate": false,
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "next/link",
+              "rule": "path_mode_forbidden"
+            }
+          ]
+        },
+        "id": "g-v3.x-symlink",
+        "manifestAfter": null,
+        "note": "a symbolic link is added",
+        "ops": [
+          {
+            "op": "add",
+            "path": "next/link",
+            "value": {
+              "mode": "120000",
+              "sha256": "34a04005bcaf206eec990bd9637d9fdb6725e0a0c0d4aebf003f17f4c956eb5c"
+            }
           }
         ]
       }
     ],
     "listing": "preservation/generic.listing.json",
     "manifest": "manifests/m05-generic.json"
+  },
+  "migration": {
+    "cases": [
+      {
+        "deploy": {
+          "line": "v1.x",
+          "migrate": true,
+          "version": null
+        },
+        "expected": {
+          "verdict": "pass",
+          "violations": []
+        },
+        "id": "m01-migrate",
+        "manifestAfter": "manifests/after/migration.json",
+        "note": "the migration replaces the preview root, writes shared files and the migrated manifest: passes",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "v1.x/index.html",
+            "sha256": "f67efef756581651e640381ca89a50d3b1a1bcd8a379019a6cd3723467a01f46"
+          },
+          {
+            "op": "delete",
+            "path": "v1.x/docs/index.html"
+          },
+          {
+            "op": "delete",
+            "path": "v1.x/css/site.css"
+          },
+          {
+            "op": "add",
+            "path": "releases/index.html",
+            "sha256": "28732f66b41dbec396fa23ff444ce1afad660069881bd5e00111abd6cd3c5525"
+          },
+          {
+            "op": "modify",
+            "path": "releases.json",
+            "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v1.x",
+          "migrate": true,
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "releases.json",
+              "rule": "migration_mismatch"
+            }
+          ]
+        },
+        "id": "m02-migrate-lossy",
+        "manifestAfter": "manifests/after/migration-lossy.json",
+        "note": "the migrated manifest lost an entry",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "v1.x/index.html",
+            "sha256": "f67efef756581651e640381ca89a50d3b1a1bcd8a379019a6cd3723467a01f46"
+          },
+          {
+            "op": "delete",
+            "path": "v1.x/docs/index.html"
+          },
+          {
+            "op": "delete",
+            "path": "v1.x/css/site.css"
+          },
+          {
+            "op": "add",
+            "path": "releases/index.html",
+            "sha256": "28732f66b41dbec396fa23ff444ce1afad660069881bd5e00111abd6cd3c5525"
+          },
+          {
+            "op": "modify",
+            "path": "releases.json",
+            "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v1.x",
+          "migrate": true,
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "index.html",
+              "rule": "foreign_current_changed"
+            }
+          ]
+        },
+        "id": "m03-migrate-touches-v0-root",
+        "manifestAfter": "manifests/after/migration.json",
+        "note": "the migration touches the v0 root",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "v1.x/index.html",
+            "sha256": "f67efef756581651e640381ca89a50d3b1a1bcd8a379019a6cd3723467a01f46"
+          },
+          {
+            "op": "delete",
+            "path": "v1.x/docs/index.html"
+          },
+          {
+            "op": "delete",
+            "path": "v1.x/css/site.css"
+          },
+          {
+            "op": "add",
+            "path": "releases/index.html",
+            "sha256": "28732f66b41dbec396fa23ff444ce1afad660069881bd5e00111abd6cd3c5525"
+          },
+          {
+            "op": "modify",
+            "path": "releases.json",
+            "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+          },
+          {
+            "op": "modify",
+            "path": "index.html",
+            "sha256": "40d903539a019b247cfe9ceda172ca1808b56d3be100f73d96c96d5926439b95"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v1.x",
+          "migrate": false,
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "releases.json",
+              "rule": "migration_required"
+            }
+          ]
+        },
+        "id": "m04-publish-without-migrate",
+        "manifestAfter": "manifests/after/migration.json",
+        "note": "a normal deployment on top of a schema version 1 manifest",
+        "ops": [
+          {
+            "op": "modify",
+            "path": "releases.json",
+            "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+          }
+        ]
+      }
+    ],
+    "lineConfig": "manifests/legacy-line-config.json",
+    "listing": "preservation/legacy.listing.json",
+    "manifest": "manifests/legacy-v1-shape.json"
   },
   "schema": "aibox.docs-preservation-cases/v1"
 }

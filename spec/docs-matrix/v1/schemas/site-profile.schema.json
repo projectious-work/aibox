@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/docs-matrix/v1/schemas/site-profile.schema.json",
+  "title": "Site profile: every product-specific string the documentation tool needs",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "product",
+    "metaPrefix",
+    "repositoryURL",
+    "menu",
+    "notices",
+    "stale"
+  ],
+  "properties": {
+    "schema": {
+      "const": "aibox.docs-site-profile/v1"
+    },
+    "product": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metaPrefix": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "repositoryURL": {
+      "type": "string",
+      "pattern": "^https://[^/\\s]+(/[^/\\s]+)+$"
+    },
+    "menu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summaryClass"
+      ],
+      "properties": {
+        "summaryClass": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "notices": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alpha",
+        "beta",
+        "archived"
+      ],
+      "properties": {
+        "alpha": {
+          "type": "string",
+          "pattern": "\\{product\\}.*\\{version\\}|\\{version\\}.*\\{product\\}"
+        },
+        "beta": {
+          "type": "string",
+          "pattern": "\\{product\\}.*\\{version\\}|\\{version\\}.*\\{product\\}"
+        },
+        "archived": {
+          "type": "string",
+          "pattern": "\\{product\\}.*\\{version\\}|\\{version\\}.*\\{product\\}"
+        }
+      }
+    },
+    "stale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assetPattern",
+        "textPattern",
+        "exemptPagePrefixes",
+        "exemptAttribute"
+      ],
+      "properties": {
+        "assetPattern": {
+          "type": "string",
+          "minLength": 1
+        },
+        "textPattern": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exemptPagePrefixes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*/?$"
+          }
+        },
+        "exemptAttribute": {
+          "type": "string",
+          "pattern": "^data-[a-z-]+$"
+        }
+      }
+    }
+  }
+}

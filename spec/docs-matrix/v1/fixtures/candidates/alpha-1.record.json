@@ -11,7 +11,6 @@
       "target": "linux/arm64"
     }
   ],
-  "commit": "aaaaaaaa11111111111111111111111111111111",
   "journeys": [
     {
       "command": [
@@ -25,16 +24,18 @@
         "json"
       ],
       "id": "inspect-minimal",
-      "page": "docs/getting-started/",
+      "page": "docs/getting-started/index.html",
       "project": "examples/minimal"
     }
   ],
   "line": "v1.x",
   "releaseNotes": {
     "file": "release-notes/v1.1.0-alpha.1.md",
-    "page": "changelog/release-v1-1-0-alpha-1/",
-    "sha256": "d146f6f5a0359ba301499c8390d9e79c9a261361898a0df4b7f7947130247f3d"
+    "page": "changelog/release-v1-1-0-alpha-1/index.html",
+    "sha256": "f86425d1aeb5c312e0e4d93adc8303ddfe158120c26040080c774fa016e2751b"
   },
   "schema": "aibox.docs-candidate-record/v1",
+  "sourceCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "sourceTree": "aaaaaaaa11111111111111111111111111111111",
   "version": "v1.1.0-alpha.1"
 }

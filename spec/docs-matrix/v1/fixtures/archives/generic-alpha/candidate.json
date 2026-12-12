@@ -1,0 +1,52 @@
+{
+  "baseURL": "https://docs.example.org/tool/next/v3.0.0-alpha.1/",
+  "binaries": [
+    {
+      "file": "aibox_v3.0.0-alpha.1_linux_amd64",
+      "sha256": "7f1c943868be305facdb0630dc788d44af5abd3c52429494b0806a6dfc8a5ed7",
+      "target": "linux/amd64"
+    },
+    {
+      "file": "aibox_v3.0.0-alpha.1_linux_arm64",
+      "sha256": "93e09708333e49e954b7474a9c91c703da709d7f2f4bce37b6e0ea69bcb70292",
+      "target": "linux/arm64"
+    }
+  ],
+  "builtWith": {
+    "hugo": "0.165.0",
+    "theme": {
+      "module": "github.com/projectious-work/brand-theme-hugo-vanilla",
+      "version": "v0.3.4"
+    }
+  },
+  "candidateId": "sha256:a210031b897b354cb6f3a201b66d91aec93afca049e6d110ecbb43b3865a668f",
+  "channel": "alpha",
+  "journeys": [
+    {
+      "command": [
+        "aibox",
+        "inspect",
+        "--context",
+        "local",
+        "--project",
+        "examples/minimal",
+        "--format",
+        "json"
+      ],
+      "id": "inspect-minimal",
+      "page": "docs/getting-started/index.html",
+      "project": "examples/minimal"
+    }
+  ],
+  "line": "v3.x",
+  "releaseNotes": {
+    "file": "release-notes/v3.0.0-alpha.1.md",
+    "page": "changelog/release-v3-0-0-alpha-1/index.html",
+    "sha256": "4542f25b958b70d0a6cc2c080a183bf59220bf87c6be5086b07b6340311a6b3a"
+  },
+  "role": "archive",
+  "schema": "aibox.docs-candidate/v1",
+  "sourceTree": "dddddddd44444444444444444444444444444444",
+  "treeSha256": "3899ed94ff52e640f2ac6047b3d68e7cbd8633faef2bedce452f21552cec7f55",
+  "version": "v3.0.0-alpha.1"
+}

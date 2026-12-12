@@ -1,4 +1,8 @@
 {
+  "allReleases": {
+    "href": "https://projectious-work.github.io/aibox/releases/",
+    "label": "All releases"
+  },
   "groups": [
     {
       "heading": "v0.x",
@@ -61,6 +65,5 @@
       ]
     }
   ],
-  "note": "Each link opens that release line's documentation home; the same page opens there where it exists.",
-  "staleNotice": null
+  "note": "Each link opens that release line's documentation home. This list was complete when this page was built; All releases is always current."
 }

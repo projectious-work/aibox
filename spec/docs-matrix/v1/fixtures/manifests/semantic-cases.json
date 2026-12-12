@@ -52,7 +52,8 @@
     },
     {
       "errors": [
-        "legacy_not_allowed"
+        "legacy_not_allowed",
+        "shown_not_published"
       ],
       "file": "manifests/semantic/s08-published-legacy-on-preview.json",
       "id": "s08-published-legacy-on-preview"
@@ -66,10 +67,10 @@
     },
     {
       "errors": [
-        "withdrawn_listed"
+        "shown_not_published"
       ],
-      "file": "manifests/semantic/s10-withdrawn-listed.json",
-      "id": "s10-withdrawn-listed"
+      "file": "manifests/semantic/s10-shown-not-published.json",
+      "id": "s10-shown-not-published"
     },
     {
       "errors": [
@@ -107,6 +108,13 @@
       ],
       "file": "manifests/semantic/s16-line-order.json",
       "id": "s16-line-order"
+    },
+    {
+      "errors": [
+        "release_order"
+      ],
+      "file": "manifests/semantic/s17-hidden-order.json",
+      "id": "s17-hidden-order"
     },
     {
       "errors": [

@@ -1,4 +1,8 @@
 {
+  "allReleases": {
+    "href": "https://docs.example.org/tool/releases/",
+    "label": "All releases"
+  },
   "groups": [
     {
       "heading": "v2.x",
@@ -22,16 +26,6 @@
           "kind": "release",
           "label": "v2.4.0",
           "latest": false
-        },
-        {
-          "accessibleName": "Archived release v2.3.9",
-          "badge": null,
-          "candidateId": null,
-          "current": false,
-          "href": "https://docs.example.org/tool/v2.x/v2.3.9/",
-          "kind": "release",
-          "label": "v2.3.9",
-          "latest": false
         }
       ]
     },
@@ -39,7 +33,7 @@
       "heading": "v3.x",
       "items": [
         {
-          "accessibleName": "Preview line v3.x, no prerelease published",
+          "accessibleName": "Preview line v3.x, latest prerelease v3.0.0-alpha.1",
           "badge": null,
           "candidateId": null,
           "current": true,
@@ -47,10 +41,19 @@
           "kind": "current",
           "label": "v3.x preview",
           "latest": false
+        },
+        {
+          "accessibleName": "Alpha prerelease v3.0.0-alpha.1, latest prerelease",
+          "badge": "alpha",
+          "candidateId": "sha256:a210031b897b354cb6f3a201b66d91aec93afca049e6d110ecbb43b3865a668f",
+          "current": false,
+          "href": "https://docs.example.org/tool/next/v3.0.0-alpha.1/",
+          "kind": "release",
+          "label": "v3.0.0-alpha.1",
+          "latest": true
         }
       ]
     }
   ],
-  "note": "Each link opens that release line's documentation home; the same page opens there where it exists.",
-  "staleNotice": null
+  "note": "Each link opens that release line's documentation home. This list was complete when this page was built; All releases is always current."
 }

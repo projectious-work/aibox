@@ -10,6 +10,8 @@
       "id": "a01-alpha",
       "line": "v1.x",
       "manifest": "manifests/m03-matrix.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -23,6 +25,8 @@
       "id": "a02-beta",
       "line": "v1.x",
       "manifest": "manifests/m03-matrix.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-beta.1"
     },
@@ -36,6 +40,8 @@
       "id": "a03-preview-root",
       "line": "v1.x",
       "manifest": "manifests/m03-matrix.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "preview-root",
       "version": null
     },
@@ -49,8 +55,55 @@
       "id": "a04-v0-legacy",
       "line": "v0.x",
       "manifest": "manifests/m03-matrix.json",
+      "profile": "profiles/aibox.json",
+      "repo": null,
       "role": "archive",
       "version": "v0.35.6"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/",
+      "dir": "archives/preview-empty",
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "a05-preview-empty",
+      "line": "v1.x",
+      "manifest": "manifests/m01-initial.json",
+      "profile": "profiles/aibox.json",
+      "repo": null,
+      "role": "preview-root",
+      "version": null
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v0.x/v0.35.7/",
+      "dir": "archives/v0-new",
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "a06-v0-new-stable-archive",
+      "line": "v0.x",
+      "manifest": "manifests/m07-after-v0-35-7.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
+      "role": "archive",
+      "version": "v0.35.7"
+    },
+    {
+      "baseURL": "https://docs.example.org/tool/next/v3.0.0-alpha.1/",
+      "dir": "archives/generic-alpha",
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "a07-generic-alpha",
+      "line": "v3.x",
+      "manifest": "manifests/m05-generic.json",
+      "profile": "profiles/generic.json",
+      "repo": "archives/repo",
+      "role": "archive",
+      "version": "v3.0.0-alpha.1"
     },
     {
       "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
@@ -67,6 +120,8 @@
       "id": "b-tampered",
       "line": "v1.x",
       "manifest": "manifests/m03-matrix.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -85,6 +140,8 @@
       "id": "b-canonical",
       "line": "v1.x",
       "manifest": "archives/manifests/bad-canonical.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -103,6 +160,8 @@
       "id": "b-no-stamp",
       "line": "v1.x",
       "manifest": "manifests/m03-matrix.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -115,16 +174,14 @@
           {
             "path": "index.html",
             "rule": "candidate_meta_mismatch"
-          },
-          {
-            "path": "index.html",
-            "rule": "menu_active_mismatch"
           }
         ]
       },
       "id": "b-candidate-meta",
       "line": "v1.x",
       "manifest": "archives/manifests/bad-candidate-meta.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -143,12 +200,14 @@
       "id": "b-no-notice",
       "line": "v1.x",
       "manifest": "archives/manifests/bad-no-notice.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
     {
       "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
-      "dir": "archives/bad-containment",
+      "dir": "archives/bad-containment-llms",
       "expected": {
         "verdict": "fail",
         "violations": [
@@ -158,9 +217,51 @@
           }
         ]
       },
-      "id": "b-containment",
+      "id": "b-containment-llms",
       "line": "v1.x",
-      "manifest": "archives/manifests/bad-containment.manifest.json",
+      "manifest": "archives/manifests/bad-containment-llms.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-containment-markdown",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "index.md",
+            "rule": "url_containment"
+          }
+        ]
+      },
+      "id": "b-containment-markdown",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-containment-markdown.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-containment-rss",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "index.xml",
+            "rule": "url_containment"
+          }
+        ]
+      },
+      "id": "b-containment-rss",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-containment-rss.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -179,12 +280,14 @@
       "id": "b-asset",
       "line": "v1.x",
       "manifest": "archives/manifests/bad-asset.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
     {
       "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
-      "dir": "archives/bad-escape",
+      "dir": "archives/bad-escape-root-relative",
       "expected": {
         "verdict": "fail",
         "violations": [
@@ -194,9 +297,31 @@
           }
         ]
       },
-      "id": "b-escape",
+      "id": "b-escape-root-relative",
       "line": "v1.x",
-      "manifest": "archives/manifests/bad-escape.manifest.json",
+      "manifest": "archives/manifests/bad-escape-root-relative.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-escape-dotdot",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "docs/getting-started/index.html",
+            "rule": "reference_escapes_archive"
+          }
+        ]
+      },
+      "id": "b-escape-dotdot",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-escape-dotdot.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -215,6 +340,8 @@
       "id": "b-docsy",
       "line": "v1.x",
       "manifest": "archives/manifests/bad-docsy.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -233,6 +360,8 @@
       "id": "b-stale-claim",
       "line": "v1.x",
       "manifest": "archives/manifests/bad-stale-claim.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -251,6 +380,8 @@
       "id": "b-journey",
       "line": "v1.x",
       "manifest": "archives/manifests/bad-journey.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -269,6 +400,8 @@
       "id": "b-menu-active",
       "line": "v1.x",
       "manifest": "archives/manifests/bad-menu-active.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -287,6 +420,8 @@
       "id": "b-edit-link",
       "line": "v1.x",
       "manifest": "archives/manifests/bad-edit-link.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -305,12 +440,14 @@
       "id": "b-no-llms",
       "line": "v1.x",
       "manifest": "archives/manifests/bad-no-llms.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
     {
       "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
-      "dir": "archives/bad-stamp-commit",
+      "dir": "archives/bad-stamp-tree",
       "expected": {
         "verdict": "fail",
         "violations": [
@@ -324,9 +461,11 @@
           }
         ]
       },
-      "id": "b-stamp-commit",
+      "id": "b-stamp-tree",
       "line": "v1.x",
       "manifest": "manifests/m03-matrix.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -345,6 +484,28 @@
       "id": "b-no-menu",
       "line": "v1.x",
       "manifest": "archives/manifests/bad-no-menu.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-no-all-releases",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "index.html",
+            "rule": "menu_all_releases_missing"
+          }
+        ]
+      },
+      "id": "b-no-all-releases",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-no-all-releases.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -363,6 +524,28 @@
       "id": "b-no-notes",
       "line": "v1.x",
       "manifest": "archives/manifests/bad-no-notes.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-notes-digest",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "release-notes/v1.1.0-alpha.1.md",
+            "rule": "release_notes_digest_mismatch"
+          }
+        ]
+      },
+      "id": "b-notes-digest",
+      "line": "v1.x",
+      "manifest": "manifests/m03-matrix.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo-bad",
       "role": "archive",
       "version": "v1.1.0-alpha.1"
     },
@@ -381,8 +564,66 @@
       "id": "b-preview-stale",
       "line": "v1.x",
       "manifest": "manifests/m03-matrix.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
       "role": "preview-root",
       "version": null
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/",
+      "dir": "archives/preview-empty",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "index.html",
+            "rule": "candidate_meta_mismatch"
+          },
+          {
+            "path": "index.json",
+            "rule": "required_file_missing"
+          },
+          {
+            "path": "llms.txt",
+            "rule": "required_file_missing"
+          },
+          {
+            "path": "sitemap.xml",
+            "rule": "required_file_missing"
+          },
+          {
+            "path": "candidate.json",
+            "rule": "stamp_manifest_mismatch"
+          }
+        ]
+      },
+      "id": "b-preview-empty-but-published",
+      "line": "v1.x",
+      "manifest": "manifests/m03-matrix.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
+      "role": "preview-root",
+      "version": null
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v0.x/v0.35.7/",
+      "dir": "archives/bad-v0-new-no-notice",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "index.html",
+            "rule": "archive_notice_missing"
+          }
+        ]
+      },
+      "id": "b-v0-new-no-archive-notice",
+      "line": "v0.x",
+      "manifest": "archives/manifests/bad-v0-new-no-notice.manifest.json",
+      "profile": "profiles/aibox.json",
+      "repo": "archives/repo",
+      "role": "archive",
+      "version": "v0.35.7"
     }
   ],
   "schema": "aibox.docs-archive-cases/v1"

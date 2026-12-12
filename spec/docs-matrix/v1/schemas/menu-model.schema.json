@@ -1,29 +1,18 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/projectious-work/aibox/blob/main/spec/docs-matrix/v1/schemas/menu-model.schema.json",
-  "title": "aibox Releases dropdown model",
+  "title": "Releases dropdown model",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "note",
-    "staleNotice",
-    "groups"
+    "groups",
+    "allReleases"
   ],
   "properties": {
     "note": {
       "type": "string",
       "minLength": 1
-    },
-    "staleNotice": {
-      "oneOf": [
-        {
-          "type": "string",
-          "minLength": 1
-        },
-        {
-          "type": "null"
-        }
-      ]
     },
     "groups": {
       "type": "array",
@@ -47,6 +36,23 @@
               "$ref": "#/$defs/item"
             }
           }
+        }
+      }
+    },
+    "allReleases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "href"
+      ],
+      "properties": {
+        "label": {
+          "const": "All releases"
+        },
+        "href": {
+          "type": "string",
+          "pattern": "^https?://[^/\\s]+(/[^\\s]*)?/$"
         }
       }
     }

@@ -1,14 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/projectious-work/aibox/blob/main/spec/docs-matrix/v1/schemas/candidate-record.schema.json",
-  "title": "aibox documentation candidate record (input of a docs build)",
+  "title": "Documentation candidate record (input of a documentation build)",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema",
     "version",
     "line",
-    "commit",
+    "sourceTree",
+    "sourceCommit",
     "binaries",
     "journeys",
     "releaseNotes"
@@ -25,7 +26,11 @@
       "type": "string",
       "pattern": "^v(0|[1-9][0-9]*)\\.x$"
     },
-    "commit": {
+    "sourceTree": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sourceCommit": {
       "type": "string",
       "pattern": "^[0-9a-f]{40}$"
     },
@@ -59,7 +64,7 @@
       "properties": {
         "target": {
           "type": "string",
-          "pattern": "^(linux|darwin|windows)/(amd64|arm64)$"
+          "pattern": "^(linux|darwin)/(amd64|arm64)$"
         },
         "file": {
           "type": "string",

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/projectious-work/aibox/blob/main/spec/docs-matrix/v1/schemas/host-evidence.schema.json",
-  "title": "aibox docs-matrix host evidence",
+  "title": "Documentation matrix host evidence",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -24,7 +24,9 @@
         "hugo",
         "browser",
         "siteKind",
-        "operatorConfirmedDisposable"
+        "operatorConfirmedDisposable",
+        "gateImageDigest",
+        "lts0Commit"
       ],
       "properties": {
         "target": {
@@ -69,6 +71,14 @@
         },
         "operatorConfirmedDisposable": {
           "const": true
+        },
+        "gateImageDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "lts0Commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
         }
       }
     },
@@ -119,7 +129,9 @@
         "noJavascriptMenuComplete",
         "keyboardOperable",
         "missingPageFallsBack",
-        "searchWorks"
+        "searchWorks",
+        "legacyScriptListUnchanged",
+        "allReleasesPageCurrent"
       ],
       "properties": {
         "archiveTreeSha256Matches": {
@@ -144,6 +156,12 @@
           "type": "boolean"
         },
         "searchWorks": {
+          "type": "boolean"
+        },
+        "legacyScriptListUnchanged": {
+          "type": "boolean"
+        },
+        "allReleasesPageCurrent": {
           "type": "boolean"
         }
       }

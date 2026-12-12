@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "html": "releases/m03.releases.html",
+      "id": "r01-matrix",
+      "manifest": "manifests/m03-matrix.json",
+      "profile": "profiles/aibox.json"
+    },
+    {
+      "html": "releases/m04.releases.html",
+      "id": "r02-hidden",
+      "manifest": "manifests/m04-withdrawn-unlisted.json",
+      "profile": "profiles/aibox.json"
+    }
+  ],
+  "schema": "aibox.docs-releases-page-cases/v1"
+}

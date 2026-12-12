@@ -1,9 +1,10 @@
-"""Reference model of docs-matrix@v1 (issue V1-19).
+"""Reference model of docs-matrix@v1 (V1-19).
 
-A small, dependency-free model of the rules of spec/docs-matrix/v1/interfaces.json.
-It computes the goldens of the fixtures and is what scripts/spec/check-docs-matrix-fixtures.py
-compares them with. An implementation under test must agree with it on every fixture.
-Nothing in this file names a product: lines, paths, base URL and channels come from the manifest.
+A small, dependency-free model of the rules of spec/docs-matrix/v1/interfaces.json. It computes the
+goldens of the fixtures and is what scripts/spec/check-docs-matrix-fixtures.py compares them with.
+Nothing in this file names a product, a site or a theme: lines, paths, base URL and channels come from
+the manifest, and every product-specific string (meta names, notices, stale patterns, repository URL)
+comes from a site profile that is passed in (schemas/site-profile.schema.json).
 """
 from __future__ import annotations
 
@@ -13,18 +14,20 @@ import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urljoin, urlsplit
 
 VERSION_RE = re.compile(r"^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-(alpha|beta)\.([1-9][0-9]*))?$")
 STAMP = "candidate.json"
-SHARED_FILES = ("releases.json", ".nojekyll")
+SHARED_FILES = ("releases.json", ".nojekyll", "releases/index.html")
+ALLOWED_MODES = ("100644", "100755")
 REQUIRED_ARCHIVE_FILES = ("index.html", "index.json", "llms.txt", "sitemap.xml", STAMP)
+REQUIRED_EMPTY_FILES = ("index.html", STAMP)
 MENU_LABEL = "Releases"
 NAV_LABEL = "Documentation releases"
-MENU_NOTE = "Each link opens that release line's documentation home; the same page opens there where it exists."
-STALE_NOTICE = "This list was complete when this page was built. Open the preview home for the current list."
-STALE_ASSET_RE = re.compile(r"docsy|bootstrap|fontawesome|font-awesome", re.I)
-STALE_TEXT_RE = re.compile(r"aibox\.toml|\baibox (?:sync|init|apply)\b")
-STALE_EXEMPT_PREFIX = "docs/migration/"
+MENU_NOTE = ("Each link opens that release line's documentation home. This list was complete when this page was "
+             "built; All releases is always current.")
+ALL_LABEL = "All releases"
+CONTAINED_SUFFIXES = (".xml", ".md", ".txt", ".json")
 
 
 def sha256_hex(data: bytes) -> str:
@@ -48,44 +51,74 @@ def parse_version(v: str):
 
 def channel_of(v: str):
     p = parse_version(v)
-    if p is None:
-        return None
-    return p[3] or "stable"
+    return None if p is None else (p[3] or "stable")
 
 
 def precedence(v: str):
     p = parse_version(v)
-    rank = {"alpha": 0, "beta": 1, None: 2}[p[3]]
-    return (p[0], p[1], p[2], rank, p[4])
+    return (p[0], p[1], p[2], {"alpha": 0, "beta": 1, None: 2}[p[3]], p[4])
 
 
-def candidate_id(version, commit, binaries) -> str:
-    return "sha256:" + sha256_hex(canonical({"binaries": binaries, "commit": commit, "version": version}).encode())
+def line_number(line: str) -> int:
+    return int(re.match(r"^v(\d+)", line)[1])
 
 
-def tree_lines(root: Path, exclude_dirs_re=None):
-    out = []
-    for p in sorted(root.rglob("*"), key=lambda q: q.relative_to(root).as_posix().encode()):
-        if not p.is_file():
-            continue
-        rel = p.relative_to(root).as_posix()
-        if rel == STAMP:
-            continue
-        if exclude_dirs_re and exclude_dirs_re.match(rel.split("/")[0]) and "/" in rel:
-            continue
-        out.append(f"{sha256_hex(p.read_bytes())}  {rel}\n")
-    return out
-
-
-def tree_digest(root: Path, exclude_dirs_re=None) -> str:
-    return sha256_hex("".join(tree_lines(root, exclude_dirs_re)).encode())
+def candidate_id(version, source_tree, binaries) -> str:
+    return "sha256:" + sha256_hex(canonical({"binaries": binaries, "sourceTree": source_tree, "version": version}).encode())
 
 
 def norm_url(u: str) -> str:
     return u if u.endswith("/") else u + "/"
 
 
-# ---------------------------------------------------------------- manifest semantics
+# ---------------------------------------------------------------- digests
+def digest_of(v):
+    return v if isinstance(v, str) else v["sha256"]
+
+
+def mode_of(v):
+    return "100644" if isinstance(v, str) else v["mode"]
+
+
+def digest_lines(items):
+    """items: iterable of (relative path, sha256); the text hashed by treeSha256."""
+    return "".join(f"{d}  {p}\n" for p, d in sorted(items, key=lambda t: t[0].encode()))
+
+
+def tree_digest(root: Path, exclude_archives=False) -> str:
+    items = []
+    for p in root.rglob("*"):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(root).as_posix()
+        if rel == STAMP or (exclude_archives and "/" in rel and VERSION_RE.match(rel.split("/")[0])):
+            continue
+        items.append((rel, sha256_hex(p.read_bytes())))
+    return sha256_hex(digest_lines(items).encode())
+
+
+def listing_tree_digest(listing, prefix: str, exclude_archives=False) -> str:
+    items = []
+    for path, v in listing.items():
+        if not path.startswith(prefix):
+            continue
+        rel = path[len(prefix):]
+        if rel == STAMP or (exclude_archives and "/" in rel and VERSION_RE.match(rel.split("/")[0])):
+            continue
+        items.append((rel, digest_of(v)))
+    return sha256_hex(digest_lines(items).encode())
+
+
+# ---------------------------------------------------------------- manifest helpers
+def entries(line):
+    """(entry, shown) for every entry of a line: releases[] are shown, hidden[] are not."""
+    return [(r, True) for r in line["releases"]] + [(r, False) for r in line.get("hidden", [])]
+
+
+def release_map(m):
+    return {(ln["line"], r["version"]): (r, shown) for ln in m["lines"] for r, shown in entries(ln)}
+
+
 def manifest_errors(m) -> list[str]:
     """Codes of the semantic rules the schema cannot express; sorted, unique."""
     errs = set()
@@ -96,15 +129,14 @@ def manifest_errors(m) -> list[str]:
             errs.add("duplicate_line")
         seen_lines.add(ln["line"])
         cur = ln["current"]
-        want_url = base + ln["currentPath"]
-        if cur["url"] != want_url:
+        if cur["url"] != base + ln["currentPath"]:
             errs.add("url_mismatch")
         want_label = f"Current: {ln['line']}" if ln["role"] == "stable" else f"{ln['line']} preview"
         if cur["label"] != want_label:
             errs.add("label_mismatch")
         seen_urls.add(cur["url"])
         versions = set()
-        for r in ln["releases"]:
+        for r, shown in entries(ln):
             v = r["version"]
             p = parse_version(v)
             if v in versions:
@@ -112,7 +144,7 @@ def manifest_errors(m) -> list[str]:
             versions.add(v)
             if r["channel"] != channel_of(v):
                 errs.add("channel_mismatch")
-            if p[0] != int(re.match(r"^v(\d+)", ln["line"])[1]):
+            if p[0] != line_number(ln["line"]):
                 errs.add("version_not_in_line")
             if channel_of(v) not in ln["channels"]:
                 errs.add("channel_not_allowed_on_line")
@@ -121,31 +153,30 @@ def manifest_errors(m) -> list[str]:
             if r["url"] in seen_urls:
                 errs.add("duplicate_url")
             seen_urls.add(r["url"])
-            if r["status"] == "withdrawn" and r["listed"]:
-                errs.add("withdrawn_listed")
-            if r["identity"] == "legacy" and not (ln["role"] == "stable" or r["status"] == "withdrawn"):
+            if shown and r["status"] != "published":
+                errs.add("shown_not_published")
+            if r["identity"] == "legacy" and not (ln["role"] == "stable" or (not shown and r["status"] == "withdrawn")):
                 errs.add("legacy_not_allowed")
             if r["identity"] == "candidate":
                 c = r["candidate"]
-                if c["candidateId"] != candidate_id(v, c["commit"], c["binaries"]):
+                if c["candidateId"] != candidate_id(v, c["sourceTree"], c["binaries"]):
                     errs.add("candidate_id_mismatch")
                 if [b["target"] for b in c["binaries"]] != sorted({b["target"] for b in c["binaries"]}):
                     errs.add("binaries_unsorted")
-        order = [r["version"] for r in ln["releases"] if parse_version(r["version"])]
-        if order != sorted(order, key=precedence, reverse=True):
-            errs.add("release_order")
-        if cur["version"] is not None:
-            tgt = [r for r in ln["releases"] if r["version"] == cur["version"]]
-            if not tgt or tgt[0]["status"] != "published":
-                errs.add("current_unknown_release")
+        for lst in (ln["releases"], ln.get("hidden", [])):
+            order = [r["version"] for r in lst]
+            if order != sorted(order, key=precedence, reverse=True):
+                errs.add("release_order")
+        shown_v = [r["version"] for r in ln["releases"]]
+        if cur["version"] is not None and cur["version"] not in shown_v:
+            errs.add("current_unknown_release")
         if ln["role"] == "stable" and cur["version"] is None:
             errs.add("current_unknown_release")
         if ln["role"] == "preview":
-            pub = [r["version"] for r in ln["releases"] if r["status"] == "published" and parse_version(r["version"])]
-            want = max(pub, key=precedence) if pub else None
+            want = max(shown_v, key=precedence) if shown_v else None
             if cur["version"] != want:
                 errs.add("preview_current_not_latest")
-    if [l["line"] for l in m["lines"]] != sorted((l["line"] for l in m["lines"]), key=lambda s: int(re.match(r"^v(\d+)", s)[1])):
+    if [l["line"] for l in m["lines"]] != sorted((l["line"] for l in m["lines"]), key=line_number):
         errs.add("line_order")
     return sorted(errs)
 
@@ -154,76 +185,66 @@ def manifest_text_errors(text: str) -> list[str]:
     return [] if text == canonical_manifest_text(json.loads(text)) else ["not_canonical"]
 
 
-def migrate_legacy(old, line_config):
-    """schemaVersion 1 manifest -> schemaVersion 2. line_config maps a line id to
-    {role, currentPath, archivePath, channels}; every old release becomes a legacy entry."""
+def migrate_legacy(old, line_config, listing):
+    """schemaVersion 1 manifest -> schemaVersion 2. Every old release becomes a legacy entry with the
+    docsTreeSha256 of its directory in listing; on a preview line it is hidden and withdrawn."""
     lines = []
     for ol in old["lines"]:
         cfg = line_config[ol["line"]]
-        rels = []
+        shown, hidden = [], []
         for r in ol["releases"]:
-            wd = cfg["role"] == "preview"
-            rels.append({"version": r["version"], "channel": channel_of(r["version"]), "url": r["url"],
-                         "status": "withdrawn" if wd else "published", "listed": not wd, "identity": "legacy"})
-        rels.sort(key=lambda r: precedence(r["version"]), reverse=True)
-        pub = [r["version"] for r in rels if r["status"] == "published"]
-        if cfg["role"] == "stable":
-            cur_v = ol["current"]["version"]
-        else:
-            cur_v = max(pub, key=precedence) if pub else None
+            e = {"version": r["version"], "channel": channel_of(r["version"]), "url": r["url"], "status": "published",
+                 "identity": "legacy", "docsTreeSha256": listing_tree_digest(listing, r["url"][len(old["siteBase"]):])}
+            if cfg["role"] == "preview":
+                e["status"] = "withdrawn"
+                hidden.append(e)
+            else:
+                shown.append(e)
+        shown.sort(key=lambda r: precedence(r["version"]), reverse=True)
+        hidden.sort(key=lambda r: precedence(r["version"]), reverse=True)
+        cur_v = ol["current"]["version"] if cfg["role"] == "stable" else (max((r["version"] for r in shown), key=precedence) if shown else None)
         label = f"Current: {ol['line']}" if cfg["role"] == "stable" else f"{ol['line']} preview"
         lines.append({"line": ol["line"], "role": cfg["role"], "currentPath": cfg["currentPath"], "archivePath": cfg["archivePath"],
-                      "channels": cfg["channels"], "current": {"label": label, "url": ol["current"]["url"], "version": cur_v}, "releases": rels})
-    lines.sort(key=lambda l: int(re.match(r"^v(\d+)", l["line"])[1]))
+                      "channels": cfg["channels"], "current": {"label": label, "url": ol["current"]["url"], "version": cur_v},
+                      "releases": shown, "hidden": hidden})
+    lines.sort(key=lambda l: line_number(l["line"]))
     return {"schemaVersion": 2, "siteBase": old["siteBase"], "lines": lines}
 
 
 # ---------------------------------------------------------------- menu
 def menu_model(m, active_base: str | None):
     active = norm_url(active_base) if active_base else None
-    groups, stale = [], None
+    groups = []
     for ln in m["lines"]:
         cur = ln["current"]
-        pub = [r for r in ln["releases"] if r["status"] == "published"]
-        latest = max((r["version"] for r in pub), key=precedence) if (ln["role"] == "preview" and pub) else None
+        shown = ln["releases"]
+        latest = max((r["version"] for r in shown), key=precedence) if (ln["role"] == "preview" and shown) else None
         if ln["role"] == "stable":
             name = f"Current stable release {ln['line']}, version {cur['version']}"
         elif latest:
             name = f"Preview line {ln['line']}, latest prerelease {latest}"
         else:
             name = f"Preview line {ln['line']}, no prerelease published"
-        items = [{
-            "kind": "current", "label": cur["label"], "href": cur["url"], "accessibleName": name,
-            "current": norm_url(cur["url"]) == active, "badge": None, "latest": False,
-            "candidateId": None,
-        }]
-        for r in ln["releases"]:
-            if r["status"] != "published" or not r["listed"]:
-                continue
+        items = [{"kind": "current", "label": cur["label"], "href": cur["url"], "accessibleName": name,
+                  "current": norm_url(cur["url"]) == active, "badge": None, "latest": False, "candidateId": None}]
+        for r in shown:
             ch = r["channel"]
             nm = f"{ch.capitalize()} prerelease {r['version']}" if ch != "stable" else f"Archived release {r['version']}"
             is_latest = r["version"] == latest
             if is_latest:
                 nm += ", latest prerelease"
-            is_active = norm_url(r["url"]) == active
-            if is_active:
-                stale = STALE_NOTICE
-            items.append({
-                "kind": "release", "label": r["version"], "href": r["url"], "accessibleName": nm,
-                "current": is_active, "badge": ch if ch != "stable" else None, "latest": is_latest,
-                "candidateId": r["candidate"]["candidateId"] if r["identity"] == "candidate" else None,
-            })
+            items.append({"kind": "release", "label": r["version"], "href": r["url"], "accessibleName": nm,
+                          "current": norm_url(r["url"]) == active, "badge": ch if ch != "stable" else None, "latest": is_latest,
+                          "candidateId": r["candidate"]["candidateId"] if r["identity"] == "candidate" else None})
         groups.append({"heading": ln["line"], "items": items})
-    return {"note": MENU_NOTE, "staleNotice": stale, "groups": groups}
+    return {"note": MENU_NOTE, "groups": groups, "allReleases": {"label": ALL_LABEL, "href": m["siteBase"] + "releases/"}}
 
 
-def render_menu_html(model, manifest_url: str) -> str:
+def render_menu_html(model, manifest_url: str, prof) -> str:
     e = html.escape
-    out = ['<details class="release-menu">', f'<summary class="chipbtn target">{MENU_LABEL}</summary>',
-           f'<nav aria-label="{NAV_LABEL}">', f'<p class="release-menu__note">{e(model["note"])}</p>']
-    if model["staleNotice"]:
-        out.append(f'<p class="release-menu__stale">{e(model["staleNotice"])}</p>')
-    out.append(f'<ul class="release-menu__list" data-release-manifest="{e(manifest_url)}">')
+    out = ['<details class="release-menu">', f'<summary class="{prof["menu"]["summaryClass"]}">{MENU_LABEL}</summary>',
+           f'<nav aria-label="{NAV_LABEL}">', f'<p class="release-menu__note">{e(model["note"])}</p>',
+           f'<ul class="release-menu__list" data-release-manifest="{e(manifest_url)}">']
     for g in model["groups"]:
         out.append(f'<li class="release-menu__heading"><h2>{e(g["heading"])}</h2></li>')
         for it in g["items"]:
@@ -236,62 +257,93 @@ def render_menu_html(model, manifest_url: str) -> str:
                 a.append('aria-current="page"')
             badge = f' <span class="release-menu__badge">{it["badge"]}</span>' if it["badge"] else ""
             out.append(f'<li><a {" ".join(a)}>{e(it["label"])}{badge}</a></li>')
+    al = model["allReleases"]
+    out.append(f'<li class="release-menu__all"><a href="{e(al["href"])}" data-kind="all">{e(al["label"])}</a></li>')
     out += ["</ul>", "</nav>", "</details>"]
     return "\n".join(out) + "\n"
 
 
+def render_releases_page(m, prof) -> str:
+    """The shared All releases page: self-contained, no theme, the complete current manifest."""
+    e = html.escape
+    p = prof["product"]
+    out = ['<!doctype html>', '<html lang="en"><head><meta charset="utf-8">', f"<title>{e(p)} releases</title>",
+           f'<link rel="canonical" href="{e(m["siteBase"])}releases/"></head><body><main>', f"<h1>{e(p)} releases</h1>"]
+    for ln in m["lines"]:
+        out.append(f'<section data-line="{ln["line"]}"><h2>{ln["line"]}</h2>')
+        out.append(f'<p><a href="{e(ln["current"]["url"])}" data-kind="current">{e(ln["current"]["label"])}</a></p><ul>')
+        for r, shown in sorted(entries(ln), key=lambda t: precedence(t[0]["version"]), reverse=True):
+            if r["status"] != "published":
+                continue
+            out.append(f'<li><a href="{e(r["url"])}" data-kind="release">{r["version"]}</a> {r["channel"]}</li>')
+        out.append("</ul></section>")
+    out.append("</main></body></html>")
+    return "\n".join(out) + "\n"
+
+
+# ---------------------------------------------------------------- page parsing
 class _Page(HTMLParser):
-    def __init__(self):
+    def __init__(self, exempt_attr):
         super().__init__(convert_charrefs=True)
+        self.exempt_attr = exempt_attr
         self.canonical = None
         self.meta = {}
-        self.refs = []          # (attr value, in_menu)
-        self.text = []
+        self.refs = []
+        self.text = []        # all visible text
+        self.code_text = []   # text inside pre/code outside exempt elements
         self.notice = None
-        self.menu = None        # extracted model
+        self.menu = None
         self.edit = []
         self._nav = False
-        self._summary = False
         self._group = None
         self._item = None
         self._h2 = False
-        self._cls = None
         self._note = False
-        self._stale = False
         self._notice = False
         self._badge = False
         self._skip = 0
+        self._code = 0
+        self._stack = []
+        self._exempt = 0
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        void = tag in ("meta", "link", "img", "br", "hr", "input")
+        if not void:
+            ex = self.exempt_attr in a if self.exempt_attr else False
+            self._stack.append((tag, ex))
+            if ex:
+                self._exempt += 1
         if tag in ("script", "style"):
             self._skip += 1
+        if tag in ("pre", "code"):
+            self._code += 1
         if tag == "link" and a.get("rel") == "canonical":
             self.canonical = a.get("href")
         if tag == "meta" and a.get("name"):
             self.meta[a["name"]] = a.get("content")
-        if tag == "aside" and "prerelease-notice" in (a.get("class") or ""):
+        if tag == "aside" and "prerelease-notice" in (a.get("class") or "") or tag == "aside" and "archive-notice" in (a.get("class") or ""):
             self._notice = True
-            self.notice = {"channel": a.get("data-channel"), "text": "", "links": []}
+            self.notice = {"kind": (a.get("class") or ""), "channel": a.get("data-channel"), "text": "", "links": []}
         if tag == "nav" and a.get("aria-label") == NAV_LABEL:
             self._nav = True
-            self.menu = {"note": None, "staleNotice": None, "groups": []}
+            self.menu = {"note": None, "groups": [], "allReleases": None}
         if self._nav:
             c = a.get("class") or ""
             if tag == "p" and "release-menu__note" in c:
                 self._note = True
-            if tag == "p" and "release-menu__stale" in c:
-                self._stale = True
             if tag == "h2":
                 self._h2 = True
                 self._group = {"heading": "", "items": []}
                 self.menu["groups"].append(self._group)
             if tag == "span" and "release-menu__badge" in c:
                 self._badge = True
-            if tag == "a":
-                self._item = {"kind": a.get("data-kind"), "label": "", "href": a.get("href"),
-                              "accessibleName": a.get("aria-label"), "current": a.get("aria-current") == "page",
-                              "badge": None, "latest": a.get("data-latest") == "true",
+            if tag == "a" and a.get("data-kind") == "all":
+                self.menu["allReleases"] = {"label": "", "href": a.get("href")}
+                self._item = self.menu["allReleases"]
+            elif tag == "a":
+                self._item = {"kind": a.get("data-kind"), "label": "", "href": a.get("href"), "accessibleName": a.get("aria-label"),
+                              "current": a.get("aria-current") == "page", "badge": None, "latest": a.get("data-latest") == "true",
                               "candidateId": a.get("data-candidate-id")}
                 self._group["items"].append(self._item)
         if tag in ("a", "link", "img", "script"):
@@ -307,12 +359,20 @@ class _Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag in ("script", "style"):
             self._skip -= 1
+        if tag in ("pre", "code"):
+            self._code -= 1
+        while self._stack:
+            t, ex = self._stack.pop()
+            if ex:
+                self._exempt -= 1
+            if t == tag:
+                break
         if tag == "nav":
             self._nav = False
-        if tag in ("h2",):
+        if tag == "h2":
             self._h2 = False
         if tag == "p":
-            self._note = self._stale = False
+            self._note = False
         if tag == "span":
             self._badge = False
         if tag == "a":
@@ -323,14 +383,15 @@ class _Page(HTMLParser):
     def handle_data(self, d):
         if self._skip:
             return
-        self.text.append(d)
+        if not self._exempt:
+            self.text.append(d)
+            if self._code:
+                self.code_text.append(d)
         if self._notice:
             self.notice["text"] += d
         if self._note:
             self.menu["note"] = (self.menu["note"] or "") + d
-        elif self._stale:
-            self.menu["staleNotice"] = (self.menu["staleNotice"] or "") + d
-        elif self._h2:
+        elif self._h2 and self._nav:
             self._group["heading"] += d
         elif self._badge and self._item is not None:
             self._item["badge"] = d
@@ -338,8 +399,8 @@ class _Page(HTMLParser):
             self._item["label"] += d
 
 
-def parse_page(text: str) -> _Page:
-    p = _Page()
+def parse_page(text: str, exempt_attr=None) -> _Page:
+    p = _Page(exempt_attr)
     p.feed(text)
     return p
 
@@ -348,42 +409,43 @@ def extract_menu(text: str):
     mn = parse_page(text).menu
     if mn is not None:
         mn["note"] = (mn["note"] or "").strip()
-        mn["staleNotice"] = mn["staleNotice"].strip() if mn["staleNotice"] else None
         for g in mn["groups"]:
             g["heading"] = g["heading"].strip()
             for i in g["items"]:
                 i["label"] = i["label"].strip()
+        if mn["allReleases"]:
+            mn["allReleases"]["label"] = mn["allReleases"]["label"].strip()
     return mn
 
 
 # ---------------------------------------------------------------- navigation
 def resolve_nav(entry_url, current_base, page_path, existing, js):
-    """href and explanation for one menu entry seen from page_path of the site rooted at current_base."""
     if js and page_path and page_path in existing:
         return {"href": norm_url(entry_url) + page_path, "equivalent": True, "explanation": None}
-    expl = None
-    if js and page_path:
-        expl = "No equivalent page exists there; opening its home page."
+    expl = "No equivalent page exists there; opening its home page." if (js and page_path) else None
     return {"href": entry_url, "equivalent": False, "explanation": expl}
 
 
-# ---------------------------------------------------------------- notice
-def notice_text(version, channel):
-    return f"This is the documentation of aibox {version}, an {channel} prerelease. It is not the current product release." \
-        if channel == "alpha" else \
-        f"This is the documentation of aibox {version}, a {channel} prerelease. It is not the current product release."
+# ---------------------------------------------------------------- notices
+def notice_text(prof, version, channel):
+    if channel in ("alpha", "beta"):
+        t = prof["notices"][channel]
+    else:
+        t = prof["notices"]["archived"]
+    return t.format(product=prof["product"], version=version)
 
 
-# ---------------------------------------------------------------- preservation
+# ---------------------------------------------------------------- areas and guard
 def owner(path: str, m):
     """('shared'|'archive'|'current'|'unowned', line, version)."""
     if path in SHARED_FILES:
         return ("shared", None, None)
     for ln in m["lines"]:
         ap = ln["archivePath"]
-        if ap and path.startswith(ap):
-            seg = path[len(ap):].split("/")[0]
-            if VERSION_RE.match(seg) and "/" in path[len(ap):]:
+        if path.startswith(ap):
+            rest = path[len(ap):]
+            seg = rest.split("/")[0]
+            if VERSION_RE.match(seg) and "/" in rest:
                 return ("archive", ln["line"], seg)
     best = None
     for ln in m["lines"]:
@@ -392,30 +454,55 @@ def owner(path: str, m):
             best = ln
     if best:
         return ("current", best["line"], None)
-    if any(ln["archivePath"] and path.startswith(ln["archivePath"]) for ln in m["lines"]):
+    if any(path.startswith(ln["archivePath"]) for ln in m["lines"]):
         return ("unowned", None, None)
     root = [ln for ln in m["lines"] if ln["currentPath"] == ""]
     return ("current", root[0]["line"], None) if root else ("unowned", None, None)
 
 
-def release_map(m):
-    return {(ln["line"], r["version"]): r for ln in m["lines"] for r in ln["releases"]}
+IDENTITY_KEYS = ("identity", "candidate", "docsTreeSha256", "url")
+LINE_SETTINGS = ("role", "currentPath", "archivePath", "channels")
 
 
-def preservation(deploy, before_listing, after_listing, before_m, after_m):
-    """Report {verdict, violations[{rule,path}]} for a deploy of deploy['line'] (optionally deploy['version'])."""
+def preservation(deploy, before_l, after_l, before_m, after_m, line_config=None):
+    """Report {verdict, violations[{rule,path}]} for a deployment of deploy['line'].
+
+    deploy: {line, version|None, migrate: bool}. before_l/after_l: listings (path -> sha256 or {sha256, mode}).
+    Any internal error is a violation manifest_invalid: the guard fails closed."""
+    try:
+        v = _preservation(deploy, before_l, after_l, before_m, after_m, line_config)
+    except (KeyError, TypeError, IndexError, ValueError, AttributeError):
+        v = {("manifest_invalid", "releases.json")}
+    viol = [{"rule": r, "path": p} for r, p in sorted(v)]
+    return {"verdict": "fail" if viol else "pass", "violations": viol}
+
+
+def _preservation(deploy, b, a, before_m, after_m, line_config):
     v = set()
-    line, ver = deploy["line"], deploy.get("version")
-    b, a = before_listing, after_listing
-    if after_m["schemaVersion"] < before_m["schemaVersion"]:
+    line, ver, migrate = deploy["line"], deploy.get("version"), deploy.get("migrate", False)
+    before_eff = before_m
+    if before_m["schemaVersion"] == 1:
+        before_eff = migrate_legacy(before_m, line_config, b)
+        if not migrate:
+            v.add(("migration_required", "releases.json"))
+        elif canonical_manifest_text(after_m) != canonical_manifest_text(before_eff):
+            v.add(("migration_mismatch", "releases.json"))
+    elif migrate:
+        v.add(("migration_required", "releases.json"))
+    errs = manifest_errors(after_m) if after_m["schemaVersion"] == 2 else []
+    if after_m["schemaVersion"] < before_eff["schemaVersion"]:
         v.add(("manifest_downgrade", "releases.json"))
-    existing_archives = {(o[1], o[2]) for p in b for o in [owner(p, before_m)] if o[0] == "archive"}
+    elif errs:
+        v.add(("manifest_invalid", "releases.json"))
+    for p, val in a.items():
+        if mode_of(val) not in ALLOWED_MODES:
+            v.add(("path_mode_forbidden", p))
+    existing_archives = {(o[1], o[2]) for p in b for o in [owner(p, before_eff)] if o[0] == "archive"}
     for p in sorted(set(b) | set(a)):
-        o = owner(p, before_m)
         bd, ad = b.get(p), a.get(p)
         if bd == ad:
             continue
-        kind, oline, over = o
+        kind, oline, over = owner(p, before_eff)
         if kind == "shared":
             continue
         if kind == "archive":
@@ -423,43 +510,89 @@ def preservation(deploy, before_listing, after_listing, before_m, after_m):
                 v.add(("archive_removed" if ad is None else "archive_modified", p))
             elif not (oline == line and over == ver):
                 v.add(("path_outside_area", p))
-            continue
-        if kind == "current":
+        elif kind == "current":
             if oline != line:
                 v.add(("foreign_current_changed", p))
+        else:
+            v.add(("path_outside_area", p))
+    if any(r == "manifest_downgrade" for r, _ in v) or errs or after_m["schemaVersion"] != 2:
+        return v
+    if migrate:
+        return v
+    # settings
+    if after_m["siteBase"] != before_eff["siteBase"] or [l["line"] for l in after_m["lines"]] != [l["line"] for l in before_eff["lines"]]:
+        v.add(("manifest_settings_changed", "releases.json#settings"))
+    al = {l["line"]: l for l in after_m["lines"]}
+    for bl in before_eff["lines"]:
+        if bl["line"] not in al:
             continue
-        v.add(("path_outside_area", p))
-    if not any(r == "manifest_downgrade" for r, _ in v):
-        bm, am = release_map(before_m), release_map(after_m)
-        for key, r in bm.items():
-            if key not in am:
-                v.add(("manifest_entry_removed", f"releases.json#{key[0]}/{key[1]}"))
-                continue
-            n = am[key]
-            if key[0] != line:
-                if n != r:
-                    v.add(("manifest_foreign_changed", f"releases.json#{key[0]}/{key[1]}"))
-            else:
-                if n.get("identity") != r.get("identity") or n.get("candidate") != r.get("candidate") or n["url"] != r["url"]:
-                    v.add(("manifest_identity_changed", f"releases.json#{key[0]}/{key[1]}"))
-                elif r["status"] == "withdrawn" and n["status"] != "withdrawn":
-                    v.add(("manifest_identity_changed", f"releases.json#{key[0]}/{key[1]}"))
-        for key in am:
-            if key not in bm and key != (line, ver):
-                v.add(("manifest_foreign_changed" if key[0] != line else "manifest_unexpected_entry", f"releases.json#{key[0]}/{key[1]}"))
-        bl = {l["line"]: l for l in before_m["lines"]}
-        for l in after_m["lines"]:
-            if l["line"] != line and (l["current"] != bl[l["line"]]["current"] or {k: l[k] for k in l if k not in ("current", "releases")} != {k: bl[l["line"]][k] for k in bl[l["line"]] if k not in ("current", "releases")}):
-                v.add(("manifest_foreign_changed", f"releases.json#{l['line']}"))
-        # every published entry has its archive, every archive dir has a published or withdrawn entry
-        dirs = {(o[1], o[2]) for p in a for o in [owner(p, after_m)] if o[0] == "archive"}
-        for key, r in am.items():
-            if key not in dirs:
-                v.add(("manifest_entry_without_archive", f"releases.json#{key[0]}/{key[1]}"))
-        listed = set(am)
-        for d in dirs:
-            if d not in listed:
-                v.add(("archive_not_in_manifest", f"{[l for l in after_m['lines'] if l['line'] == d[0]][0]['archivePath']}{d[1]}/"))
+        nl = al[bl["line"]]
+        same = all(nl[k] == bl[k] for k in LINE_SETTINGS) and nl["current"]["label"] == bl["current"]["label"] and nl["current"]["url"] == bl["current"]["url"]
+        if bl["line"] == line:
+            if not same:
+                v.add(("manifest_settings_changed", f"releases.json#{bl['line']}"))
+        elif not same or nl["current"] != bl["current"]:
+            v.add(("manifest_foreign_changed", f"releases.json#{bl['line']}"))
+    bm, am = release_map(before_eff), release_map(after_m)
+    for key, (r, shown) in bm.items():
+        path = f"releases.json#{key[0]}/{key[1]}"
+        if key not in am:
+            v.add(("manifest_entry_removed", path))
+            continue
+        n, nshown = am[key]
+        if key[0] != line:
+            if n != r or nshown != shown:
+                v.add(("manifest_foreign_changed", path))
+        elif any(n.get(k) != r.get(k) for k in IDENTITY_KEYS):
+            v.add(("manifest_identity_changed", path))
+        elif (n["channel"], n["version"]) != (r["channel"], r["version"]):
+            v.add(("manifest_entry_changed", path))
+        elif (n["status"], nshown) != (r["status"], shown):
+            allowed = shown and not nshown          # leaving the shown list, as published or withdrawn
+            if not allowed:
+                v.add(("manifest_entry_changed", path))
+    for key, (n, nshown) in am.items():
+        if key in bm:
+            continue
+        path = f"releases.json#{key[0]}/{key[1]}"
+        if key[0] != line:
+            v.add(("manifest_foreign_changed", path))
+        elif key[1] != ver or n["identity"] != "candidate" or not nshown or n["status"] != "published":
+            v.add(("manifest_unexpected_entry", path))
+    dirs = {(o[1], o[2]) for p in a for o in [owner(p, after_m)] if o[0] == "archive"}
+    for key in am:
+        if key not in dirs:
+            v.add(("manifest_entry_without_archive", f"releases.json#{key[0]}/{key[1]}"))
+    for d in dirs:
+        if d not in am:
+            ap = [l for l in after_m["lines"] if l["line"] == d[0]][0]["archivePath"]
+            v.add(("archive_not_in_manifest", f"{ap}{d[1]}/"))
+    if ver is not None and (line, ver) in am and (line, ver) not in bm:
+        n = am[(line, ver)][0]
+        ap = [l for l in after_m["lines"] if l["line"] == line][0]["archivePath"]
+        if any(p.startswith(f"{ap}{ver}/") for p in a) and n["docsTreeSha256"] != listing_tree_digest(a, f"{ap}{ver}/"):
+            v.add(("archive_digest_mismatch", f"{ap}{ver}/"))
+    return v
+
+
+def audit(listing, m):
+    """Re-verify every archive of a published site: digests, entries and directories, modes."""
+    v = set()
+    for p, val in listing.items():
+        if mode_of(val) not in ALLOWED_MODES:
+            v.add(("path_mode_forbidden", p))
+    dirs = {(o[1], o[2]) for p in listing for o in [owner(p, m)] if o[0] == "archive"}
+    am = release_map(m)
+    for (ln, ver), (r, shown) in am.items():
+        ap = [l for l in m["lines"] if l["line"] == ln][0]["archivePath"]
+        if (ln, ver) not in dirs:
+            v.add(("manifest_entry_without_archive", f"releases.json#{ln}/{ver}"))
+        elif r["docsTreeSha256"] != listing_tree_digest(listing, f"{ap}{ver}/"):
+            v.add(("archive_digest_mismatch", f"{ap}{ver}/"))
+    for d in dirs:
+        if d not in am:
+            ap = [l for l in m["lines"] if l["line"] == d[0]][0]["archivePath"]
+            v.add(("archive_not_in_manifest", f"{ap}{d[1]}/"))
     viol = [{"rule": r, "path": p} for r, p in sorted(v)]
     return {"verdict": "fail" if viol else "pass", "violations": viol}
 
@@ -470,52 +603,51 @@ def apply_ops(listing, ops):
         if o["op"] == "delete":
             out.pop(o["path"], None)
         else:
-            out[o["path"]] = o["sha256"]
+            out[o["path"]] = o["value"] if "value" in o else o["sha256"]
     return out
 
 
 # ---------------------------------------------------------------- archive check
-def check_archive(root: Path, m, base_url: str, role: str, line: str, version: str | None, docs_prefix_of_base: str):
-    """Violations {rule,path} of one archive or preview-root tree against manifest m.
-
-    role: 'archive' or 'preview-root'. base_url is the URL the tree is served at.
-    """
+def check_archive(root: Path, m, base_url: str, role: str, line: str, version: str | None, prof, repo: Path | None = None):
+    """Violations {rule,path} of one archive or preview-root tree against manifest m."""
     v = set()
     base = norm_url(base_url)
+    bpath = urlsplit(base).path
     ln = [l for l in m["lines"] if l["line"] == line][0]
-    entry = None
+    stable = [l for l in m["lines"] if l["role"] == "stable"]
     if role == "archive":
-        entry = [r for r in ln["releases"] if r["version"] == version][0]
+        entry = [r for r, _ in entries(ln) if r["version"] == version][0]
     else:
-        pub = [r for r in ln["releases"] if r["status"] == "published"]
-        entry = max(pub, key=lambda r: precedence(r["version"])) if pub else None
+        entry = max(ln["releases"], key=lambda r: precedence(r["version"])) if ln["releases"] else None
     legacy = entry is not None and entry["identity"] == "legacy"
-    excl = VERSION_RE if role == "preview-root" else None
-    for f in REQUIRED_ARCHIVE_FILES:
+    empty = entry is None
+    req = REQUIRED_EMPTY_FILES if empty else REQUIRED_ARCHIVE_FILES
+    for f in req:
         if f == STAMP and legacy:
             continue
         if not (root / f).is_file():
             v.add(("stamp_missing" if f == STAMP else "required_file_missing", f))
-    stamp = None
-    if (root / STAMP).is_file():
-        stamp = json.loads((root / STAMP).read_text())
-    if stamp is not None and entry is not None and not legacy:
-        c = entry["candidate"]
-        if (stamp["baseURL"] != base or stamp["role"] != role or stamp["version"] != entry["version"]
-                or stamp["channel"] != entry["channel"] or stamp["commit"] != c["commit"]
-                or stamp["binaries"] != c["binaries"] or stamp["candidateId"] != c["candidateId"]):
+    stamp = json.loads((root / STAMP).read_text()) if (root / STAMP).is_file() else None
+    cand = entry["candidate"] if entry and not legacy else None
+    if stamp is not None and cand:
+        if (stamp["baseURL"] != base or stamp["role"] != role or stamp["version"] != entry["version"] or stamp["channel"] != entry["channel"]
+                or stamp["sourceTree"] != cand["sourceTree"] or stamp["binaries"] != cand["binaries"] or stamp["candidateId"] != cand["candidateId"]):
             v.add(("stamp_manifest_mismatch", STAMP))
-        if stamp["candidateId"] != candidate_id(stamp["version"], stamp["commit"], stamp["binaries"]):
+        if stamp["candidateId"] is not None and stamp["candidateId"] != candidate_id(stamp["version"], stamp["sourceTree"], stamp["binaries"]):
             v.add(("candidate_id_mismatch", STAMP))
-        dig = tree_digest(root, excl)
-        if stamp["treeSha256"] != dig or (role == "archive" and c["docsTreeSha256"] != dig):
+        dig = tree_digest(root, role == "preview-root")
+        if stamp["treeSha256"] != dig or (role == "archive" and entry["docsTreeSha256"] != dig):
             v.add(("tree_digest_mismatch", ""))
-    if stamp is not None and entry is None and stamp["candidateId"] is not None:
+    if stamp is not None and cand is None and not legacy and stamp["candidateId"] is not None:
         v.add(("stamp_manifest_mismatch", STAMP))
-    # the manifest entry is the authority for what the pages must say
-    cid = entry["candidate"]["candidateId"] if entry and not legacy else None
-    commit = entry["candidate"]["commit"] if entry and not legacy else None
-    channel = stamp["channel"] if stamp else (entry["channel"] if entry else None)
+    if stamp is not None and empty and stamp["treeSha256"] != tree_digest(root, True):
+        v.add(("tree_digest_mismatch", ""))
+    cid = cand["candidateId"] if cand else None
+    version_v = entry["version"] if entry else None
+    channel = entry["channel"] if entry else None
+    mp = prof["metaPrefix"]
+    st = prof["stale"]
+    stale_on = ln["role"] == "preview"
     for p in sorted(root.rglob("*")):
         if not p.is_file():
             continue
@@ -524,65 +656,75 @@ def check_archive(root: Path, m, base_url: str, role: str, line: str, version: s
             continue
         data = p.read_text(errors="replace")
         if rel.endswith(".html"):
-            pg = parse_page(data)
-            want = base + (rel[:-len("index.html")] if rel.endswith("index.html") else rel)
-            if pg.canonical != want:
+            pg = parse_page(data, st["exemptAttribute"])
+            dirrel = rel[:-len("index.html")] if rel.endswith("index.html") else rel
+            page_url = base + dirrel
+            if pg.canonical != page_url:
                 v.add(("canonical_mismatch", rel))
-            if cid and pg.meta.get("aibox-docs-candidate") != cid:
+            if cid and (pg.meta.get(f"{mp}-candidate") != cid or pg.meta.get(f"{mp}-version") != version_v):
                 v.add(("candidate_meta_mismatch", rel))
-            if pg.menu is not None:
-                pg.menu = extract_menu(data)
-            if pg.menu is None:
+            menu = extract_menu(data) if pg.menu is not None else None
+            if menu is None:
                 v.add(("menu_missing", rel))
             else:
-                act = [i for g in pg.menu["groups"] for i in g["items"] if i["current"]]
-                ok = len(act) == 1 and norm_url(act[0]["href"]) == base and act[0]["candidateId"] == cid
-                if role == "preview-root" and len(act) == 1 and act[0]["kind"] == "current":
-                    ok = norm_url(act[0]["href"]) == base
+                act = [i for g in menu["groups"] for i in g["items"] if i["current"]]
+                ok = len(act) == 1 and norm_url(act[0]["href"]) == base
+                if role == "archive" and cid:
+                    ok = ok and act[0]["candidateId"] == cid
                 if not ok:
                     v.add(("menu_active_mismatch", rel))
-            if channel in ("alpha", "beta") and role == "archive":
+                if menu["allReleases"] is None or menu["allReleases"]["href"] != m["siteBase"] + "releases/":
+                    v.add(("menu_all_releases_missing", rel))
+            if cand and role == "archive":
                 n = pg.notice
-                want_link = [l for l in m["lines"] if l["role"] == "stable"]
-                if (not n or n["channel"] != channel or not n["text"].strip().startswith(notice_text(version or stamp["version"], channel))
-                        or not (want_link and want_link[0]["current"]["url"] in n["links"])):
-                    v.add(("prerelease_notice_missing", rel))
+                want = notice_text(prof, version_v, channel)
+                cur = stable[0]["current"]["url"] if stable else None
+                if (not n or not n["text"].strip().startswith(want)
+                        or (channel in ("alpha", "beta") and n["channel"] != channel) or not (cur and cur in n["links"])):
+                    v.add(("prerelease_notice_missing" if channel in ("alpha", "beta") else "archive_notice_missing", rel))
             for ref, in_menu, tag, cls in pg.refs:
-                if in_menu or "current-docs-link" in cls:
+                if in_menu or "current-docs-link" in cls or ref.startswith("#") or ref.startswith("mailto:"):
                     continue
-                if ref.startswith(base):
-                    tail = ref[len(base):].split("#")[0].split("?")[0]
-                    t = root / (tail or "index.html")
-                    if tail.endswith("/") or tail == "":
-                        t = root / tail / "index.html"
-                    if not t.exists():
-                        v.add(("asset_unresolved", rel))
-                elif ref.startswith("#") or ref.startswith("mailto:"):
-                    pass
-                elif ref.startswith("https://github.com/"):
+                if stale_on and re.search(st["assetPattern"], ref, re.I):
+                    v.add(("stale_asset", rel))
+                full = urlsplit(urljoin(page_url, ref))
+                b = urlsplit(base)
+                if full.netloc == b.netloc and full.scheme == b.scheme:
+                    if full.path.startswith(bpath):
+                        tail = full.path[len(bpath):]
+                        t = root / tail
+                        ok = (t.is_file() if tail and not tail.endswith("/") else (root / tail / "index.html").is_file())
+                        if not ok and tail and not tail.endswith("/"):
+                            ok = (root / tail / "index.html").is_file()
+                        if not ok:
+                            v.add(("asset_unresolved", rel))
+                    else:
+                        v.add(("reference_escapes_archive", rel))
+                elif ref.startswith(prof["repositoryURL"] + "/"):
                     pass
                 else:
                     v.add(("reference_escapes_archive", rel))
-                if ln["role"] == "preview" and STALE_ASSET_RE.search(ref):
-                    v.add(("stale_asset", rel))
             for e in pg.edit:
-                if not (commit and f"/blob/{commit}/" in e):
+                if cand and not e.startswith(f"{prof['repositoryURL']}/blob/{version_v}/"):
                     v.add(("edit_link_mismatch", rel))
-            if ln["role"] == "preview" and not rel.startswith(STALE_EXEMPT_PREFIX):
-                body = "".join(pg.text)
-                if STALE_TEXT_RE.search(body):
-                    v.add(("stale_claim", rel))
-        elif rel in ("sitemap.xml", "llms.txt", "index.json"):
-            urls = re.findall(r"https?://[^\s<>\"']+", data)
-            for u in urls:
-                if not u.startswith(base) and not u.startswith("https://github.com/") and not u.startswith("http://www.sitemaps.org/"):
+            exempt = any(rel.startswith(x) for x in st["exemptPagePrefixes"])
+            if stale_on and not exempt and re.search(st["textPattern"], "\n".join(pg.code_text)):
+                v.add(("stale_claim", rel))
+        if rel.endswith(CONTAINED_SUFFIXES) or rel == "robots.txt":
+            for u in re.findall(r"https?://[^\s<>\"')\]]+", data):
+                if not (u.startswith(base) or u.startswith(prof["repositoryURL"] + "/") or u.startswith("http://www.sitemaps.org/")):
                     v.add(("url_containment", rel))
-        if ln["role"] == "preview" and STALE_ASSET_RE.search(rel):
+        if stale_on and re.search(st["assetPattern"], rel, re.I):
             v.add(("stale_asset", rel))
-    if stamp is not None:
+    if stamp is not None and cand:
         rn = stamp.get("releaseNotes")
-        if rn and not ((root / rn["page"]).is_file() and stamp["version"] in (root / rn["page"]).read_text()):
-            v.add(("release_notes_page_missing", rn["page"]))
+        if rn:
+            if not ((root / rn["page"]).is_file() and stamp["version"] in (root / rn["page"]).read_text()):
+                v.add(("release_notes_page_missing", rn["page"]))
+            if repo is not None:
+                f = repo / rn["file"]
+                if not f.is_file() or sha256_hex(f.read_bytes()) != rn["sha256"]:
+                    v.add(("release_notes_digest_mismatch", rn["file"]))
         for j in stamp["journeys"]:
             pg = root / j["page"]
             if not (pg.is_file() and " ".join(j["command"]) in html.unescape(pg.read_text())):
@@ -590,15 +732,18 @@ def check_archive(root: Path, m, base_url: str, role: str, line: str, version: s
     return [{"rule": r, "path": p} for r, p in sorted(v)]
 
 
-def match_candidate(entry, stamp, binary_sha256: str, target: str, version_output: str):
-    """Rules broken when a downloaded binary does not belong to the archive of entry."""
-    errs = set()
+def match_candidate(entry, stamp, binary_sha256: str, target: str, version_output: str | None):
+    """Rules broken (and checks left unchecked) when a downloaded binary is offered for the archive of entry.
+    Never executes the binary: the caller supplies its version output, or None."""
+    errs, unchecked = set(), []
     c = entry["candidate"]
     bn = [b for b in c["binaries"] if b["target"] == target]
     if not bn or bn[0]["sha256"] != binary_sha256:
         errs.add("binary_digest_mismatch")
-    if version_output.strip().lstrip("v") != entry["version"].lstrip("v"):
+    if version_output is None:
+        unchecked.append("binary_version_unchecked")
+    elif version_output.strip().lstrip("v") != entry["version"].lstrip("v"):
         errs.add("binary_version_mismatch")
-    if stamp["candidateId"] != c["candidateId"] or stamp["binaries"] != c["binaries"] or stamp["commit"] != c["commit"]:
+    if stamp["candidateId"] != c["candidateId"] or stamp["binaries"] != c["binaries"] or stamp["sourceTree"] != c["sourceTree"]:
         errs.add("stamp_manifest_mismatch")
-    return sorted(errs)
+    return sorted(errs), unchecked

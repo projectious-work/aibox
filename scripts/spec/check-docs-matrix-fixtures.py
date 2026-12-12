@@ -16,6 +16,7 @@ Exits non-zero on any difference.
 """
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -82,6 +83,16 @@ for c in vc["cases"]:
     if bool(re.fullmatch(iface["versions"]["pattern"], c["version"])) != c["valid"]:
         fail(f"versions.pattern disagrees on {c['version']}")
 
+# ---- profiles
+profiles = {}
+
+
+def profile(p):
+    if p not in profiles:
+        profiles[p] = load("fixtures/" + p)
+    return profiles[p]
+
+
 # ---- manifests
 valid_manifests = [f for g in index["validate"] if g["schema"] == "release-manifest" for f in g["valid"] if "/semantic/" not in f]
 for f in valid_manifests:
@@ -95,24 +106,51 @@ for c in load("fixtures/manifests/semantic-cases.json")["cases"]:
     if got != c["errors"]:
         fail(f"semantic case {c['id']}: {got} != {c['errors']}")
     seen["manifest"].update(c["errors"])
-mig = R.migrate_legacy(load("fixtures/manifests/legacy-v1-shape.json"), load("fixtures/manifests/legacy-line-config.json"))
+mig = R.migrate_legacy(load("fixtures/manifests/legacy-v1-shape.json"), load("fixtures/manifests/legacy-line-config.json"),
+                       load("fixtures/preservation/legacy.listing.json")["files"])
 if R.canonical_manifest_text(mig) != text("fixtures/manifests/legacy-v1-shape.migrated.json"):
     fail("legacy migration golden differs")
 
 # ---- menus
 for c in load("fixtures/menus/cases.json")["cases"]:
     m = load("fixtures/" + c["manifest"])
+    prof = profile(c["profile"])
     model = R.menu_model(m, c["activeBaseURL"])
     if model != load("fixtures/" + c["model"]):
         fail(f"menu {c['id']}: model differs")
-    html = R.render_menu_html(model, m["siteBase"] + "releases.json")
+    html = R.render_menu_html(model, m["siteBase"] + "releases.json", prof)
     if html != text("fixtures/" + c["html"]):
         fail(f"menu {c['id']}: html differs")
     if R.extract_menu(html) != model:
         fail(f"menu {c['id']}: html does not round-trip")
-    act = [i for g in model["groups"] for i in g["items"] if i["current"]]
-    if len(act) > 1:
+    if len([i for g in model["groups"] for i in g["items"] if i["current"]]) > 1:
         fail(f"menu {c['id']}: more than one active item")
+    hidden = {r["url"] for ln in m["lines"] for r in ln["hidden"]}
+    if hidden & {i["href"] for g in model["groups"] for i in g["items"]}:
+        fail(f"menu {c['id']}: a hidden entry is in the menu")
+
+# ---- All releases page
+for c in load("fixtures/releases/cases.json")["cases"]:
+    if R.render_releases_page(load("fixtures/" + c["manifest"]), profile(c["profile"])) != text("fixtures/" + c["html"]):
+        fail(f"releases page {c['id']} differs")
+
+# ---- published scripts run by node against the manifests
+lc = load("fixtures/legacy-client/cases.json")
+node = shutil.which("node")
+if not node:
+    fail("node not found (needed for legacy-client)")
+else:
+    for sc in lc["scripts"]:
+        for c in lc["cases"]:
+            r = subprocess.run([node, str(ROOT / "fixtures/legacy-client/harness.mjs"), str(ROOT / "fixtures" / sc),
+                                str(ROOT / "fixtures" / c["manifest"]), c["pageUrl"]], capture_output=True, text=True)
+            try:
+                got = json.loads(r.stdout)
+            except ValueError:
+                got = r.stderr[:200]
+            want = [{k: v for k, v in e.items()} for e in c["expectedList"]]
+            if [{k: e[k] for k in e if k != "current"} for e in got] != [{k: e[k] for k in e if k != "current"} for e in want] if isinstance(got, list) else True:
+                fail(f"legacy-client {c['id']} with {sc}: {got}")
 
 # ---- navigation
 for c in load("fixtures/navigation/cases.json")["cases"]:
@@ -120,54 +158,67 @@ for c in load("fixtures/navigation/cases.json")["cases"]:
     if got != c["expected"]:
         fail(f"navigation {c['id']}: {got}")
 
-# ---- preservation
+# ---- preservation, migration, audit
 pc = load("fixtures/preservation/cases.json")
 
 
-def run_cases(listing_path, manifest_path, cases):
+def run_cases(listing_path, manifest_path, cases, line_config=None):
     base = load("fixtures/" + listing_path)["files"]
     bm = load("fixtures/" + manifest_path)
     for c in cases:
         after = R.apply_ops(base, c["ops"])
         am = load("fixtures/" + c["manifestAfter"]) if c["manifestAfter"] else bm
-        got = R.preservation(c["deploy"], base, after, bm, am)
+        got = R.preservation(c["deploy"], base, after, bm, am, line_config)
         if got != c["expected"]:
             fail(f"preservation {c['id']}: {got}")
         seen["preservation"].update(v["rule"] for v in c["expected"]["violations"])
 
 
-run_cases(pc["base"]["listing"], pc["base"]["manifest"], pc["cases"])
+lcfg = load("fixtures/" + pc["base"]["lineConfig"])
+run_cases(pc["base"]["listing"], pc["base"]["manifest"], pc["cases"], lcfg)
 run_cases(pc["generic"]["listing"], pc["generic"]["manifest"], pc["generic"]["cases"])
-if {c["deploy"]["line"] for c in pc["cases"] if c["expected"]["verdict"] == "pass"} != {"v0.x", "v1.x"}:
+run_cases(pc["migration"]["listing"], pc["migration"]["manifest"], pc["migration"]["cases"], load("fixtures/" + pc["migration"]["lineConfig"]))
+abase = load("fixtures/" + pc["audit"]["listing"])["files"]
+am_ = load("fixtures/" + pc["audit"]["manifest"])
+for c in pc["audit"]["cases"]:
+    got = R.audit(R.apply_ops(abase, c["ops"]), am_)
+    if got != c["expected"]:
+        fail(f"audit {c['id']}: {got}")
+    seen["preservation"].update(v["rule"] for v in c["expected"]["violations"])
+passing = {c["deploy"]["line"] for c in pc["cases"] if c["expected"]["verdict"] == "pass"}
+if passing != {"v0.x", "v1.x"}:
     fail("preservation: both directions need a passing case")
+kinds = {}
+for c in pc["cases"]:
+    kinds.setdefault(c["id"].split("-", 2)[2], set()).add(c["deploy"]["line"])
+if any(len(v) != 2 for v in kinds.values()):
+    fail(f"preservation: a kind is not run in both directions: {[k for k, v in kinds.items() if len(v) != 2]}")
+if {c["deploy"]["line"] for c in pc["generic"]["cases"]} != {"v2.x", "v3.x"}:
+    fail("generic preservation must run for both lines")
 
 # ---- archives
 for c in load("fixtures/archives/cases.json")["cases"]:
     m = load("fixtures/" + c["manifest"])
-    got = R.check_archive(ROOT / "fixtures" / c["dir"].removeprefix("fixtures/"), m, c["baseURL"], c["role"], c["line"], c["version"], "")
-    if {"verdict": "fail" if got else "pass", "violations": got} != c["expected"]:
+    repo = ROOT / "fixtures" / c["repo"] if c.get("repo") else None
+    got = R.check_archive(ROOT / "fixtures" / c["dir"], m, c["baseURL"], c["role"], c["line"], c["version"], profile(c["profile"]), repo)
+    rep = {"verdict": "fail" if got else "pass", "violations": got}
+    if rep != c["expected"]:
         fail(f"archive {c['id']}: {got}")
     seen["archive"].update(v["rule"] for v in c["expected"]["violations"])
-    st = ROOT / "fixtures" / c["dir"].removeprefix("fixtures/") / "candidate.json"
-    if st.is_file() and c["expected"]["verdict"] == "pass" and c["role"] != "archive" and False:
-        pass
 
-# ---- candidates (stand-in binaries answer on a shell; run them)
+# ---- candidates (stand-in binaries answer on a shell; the checker itself never runs a binary)
 cc = load("fixtures/candidates/cases.json")
 for c in cc["cases"]:
     m = load("fixtures/" + c["manifest"])
-    entry = [r for ln in m["lines"] for r in ln["releases"] if r["version"] == c["version"]][0]
-    stamp = load("fixtures/" + c["archive"].removeprefix("fixtures/") + "/candidate.json")
+    entry = [r for ln in m["lines"] for r, _ in R.entries(ln) if r["version"] == c["version"]][0]
+    stamp = load("fixtures/" + c["archive"] + "/candidate.json")
     binp = ROOT / "fixtures" / c["binary"]
-    out = subprocess.run(["sh", str(binp), "version"], capture_output=True, text=True, check=True).stdout.strip()
-    # the expected version output of the case is what the binary of the case prints, except where the case states another
-    got = R.match_candidate(entry, stamp, R.sha256_hex(binp.read_bytes()), c["target"], c["expectedVersionOutput"])
-    if {"verdict": "fail" if got else "pass", "rules": got} != c["expected"]:
-        fail(f"candidate {c['id']}: {got}")
+    got, unchecked = R.match_candidate(entry, stamp, R.sha256_hex(binp.read_bytes()), c["target"], c["versionOutput"])
+    rep = {"verdict": "fail" if got else "pass", "rules": got, "unchecked": unchecked}
+    if rep != c["expected"]:
+        fail(f"candidate {c['id']}: {rep}")
     seen["match"].update(c["expected"]["rules"])
     if c["expected"]["verdict"] == "pass":
-        if out != c["expectedVersionOutput"]:
-            fail(f"candidate {c['id']}: stand-in prints {out}")
         r = subprocess.run(["sh", str(binp)] + cc["journey"]["command"][1:], capture_output=True, text=True)
         try:
             ok = r.returncode == 0 and isinstance(json.loads(r.stdout), dict)
@@ -175,6 +226,18 @@ for c in cc["cases"]:
             ok = False
         if not ok:
             fail(f"candidate {c['id']}: journey command failed")
+
+# ---- identity of the stamped candidates
+for rec in ("alpha-1", "beta-1"):
+    r = load(f"fixtures/candidates/{rec}.record.json")
+    cid = R.candidate_id(r["version"], r["sourceTree"], r["binaries"])
+    m = load("fixtures/manifests/m03-matrix.json")
+    ent = [e for ln in m["lines"] for e, _ in R.entries(ln) if e["version"] == r["version"]][0]
+    if ent["candidate"]["candidateId"] != cid:
+        fail(f"record {rec}: candidateId differs from the manifest")
+    if R.candidate_id(r["version"], r["sourceTree"], r["binaries"]) != R.candidate_id(r["version"], r["sourceTree"], r["binaries"]) or \
+       R.candidate_id(r["version"], "0" * 40, r["binaries"]) == cid:
+        fail(f"record {rec}: identity not sensitive to the source tree")
 
 # ---- code coverage
 listed = {"manifest": set(iface["manifest"]["semanticErrors"]), "archive": set(iface["archive"]["violationRules"]),
