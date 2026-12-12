@@ -1,6 +1,6 @@
 # Audio bridge: overview (version 1)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-14, "Restore optional audio". It applies the recommended option of every owner question (Q1 to Q19, below) and is not frozen.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-14, "Restore optional audio". It applies the owner's answers to every owner question (Q1 to Q19, below; all accepted as recommended) and is not frozen.
 
 ## Goal
 
@@ -68,9 +68,9 @@ A PulseAudio server over TCP lets any permitted client both play and record. Dec
 
 ## Owner questions
 
-Every decision that belongs to the owner is a question; the contract is written on the recommendation of each, and a requirement marked *(Qn)* changes if the owner decides otherwise. Q1 to Q12 were put with the first draft; Q13 to Q19 and the changes to Q4, Q9 and Q12 follow review round 1.
+The owner answered every question and accepted the recommendation of each (Q12 as option D, Q13 as option A). A requirement marked *(Qn)* records that answer. The owner also fixed the cross-phase rule behind Q13: each phase ships its own opt-in Feature and the frozen harness-state@v2 stays untouched. Q13 to Q19 and the changes to Q4, Q9 and Q12 came from review round 1.
 
-| # | Question | Options | Recommendation and why | Changes per other option | Affected |
+| # | Question | Options | Answer (accepted as recommended) and why | Changes per other option | Affected |
 |---|---|---|---|---|---|
 | Q1 | Which routes can audio take from the container to the host? | **A** TCP on every supported target, plus the socket route on Linux.; **B** TCP only (what v0 did).; **C** Socket wherever possible, TCP only where a VM makes it unavoidable. | **A**: the socket route needs no listener, which AC-AUDIO prefers; TCP is the only route on macOS and keeps v0 parity. The socket route mounts the directory, so a server restart does not break it, but it needs `XDG_RUNTIME_DIR` set and the container user id to equal the host user id (docs say so). | B drops the socket recipe, J-AU-34 and the `unix-socket` check; C makes the socket recipe the default on Linux. | AU-010, AU-014, AU-123 |
 | Q2 | Who sets up the host's sound server? | **A** The operator does it, following a plan that aibox prints but never runs, plus documentation.; **B** A helper command that performs the plan after an explicit confirmation (v0 behaviour, narrowed).; **C** Documentation only, no plan output. | **A**: a printed plan keeps v0's usability (exact commands, undo steps) without giving aibox host write authority; a helper can follow later as a separately authorized tool once an authorization model exists. | B adds a host-writing command, a confirmation model and host-writing tests; C removes the plan output (AU-080 to AU-083, J-AU-10). | AU-080 to AU-084, AU-090 |
