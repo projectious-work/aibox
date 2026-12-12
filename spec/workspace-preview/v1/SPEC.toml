@@ -1,0 +1,21 @@
+# Draft for roadmap phase V1-13. Not frozen: owner questions Q1 to Q12 in
+# /home/aibox/worktrees/reviews/v113-owner-questions.md are open; the contract is written on the recommendations.
+slug = "workspace-preview"
+version = 1
+status = "draft"
+roadmap = ["V1-13"]
+issues = []
+decisions = [
+  "Q1 (recommended): LaTeX tasks ship in the one Feature workspace/preview, no separate tex/latex Feature",
+  "Q2 (recommended): the browser preview is published on host loopback only by default; any other publication is operator-reviewed and reported",
+  "Q3 (recommended): no authentication; loopback, Host allowlist, read-only cache mount",
+  "Q4 (recommended): the viewer page frames the browser's own PDF viewer; nothing is fetched at run time",
+  "Q5 (recommended): the sidecar image is built and published by the release (V1-23); recipes pin its digest",
+  "Q6 (recommended): shell escape is refused unless the project lists it in options, and is then reported",
+  "Q7 (recommended): host journeys run on a disposable linux/amd64 Docker host only",
+  "Q8 (recommended): scope of TeX Live packages stays as tool-catalog@v1 delivers them",
+  "Q9 (recommended): clipboard through the tmux buffer then OSC 52; no desktop clipboard program",
+  "Q10 (recommended): new example examples/preview; the roadmap demo path changes to it",
+  "Q11 (recommended): refresh_workspace stays unchanged; preview files are written by aibox-preview sync",
+  "Q12 (recommended): examples/preview is the first Compose example",
+]

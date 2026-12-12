@@ -1,0 +1,3979 @@
+{
+  "catalogVersion": "workspace-preview@v1",
+  "status": "draft",
+  "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and the fixtures; overview.md is not normative; the chapters of the v1 product description and the v0 sources are provenance. A difference is a specification defect fixed in workspace-preview@v2.",
+  "baseline": {
+    "frozen": [
+      "operation-core@v1",
+      "settings-and-logging@v1",
+      "tool-catalog@v1",
+      "native-starters@v1",
+      "workspace-customization@v1",
+      "environment-lifecycle@v2",
+      "harness-state@v2",
+      "operator-interface@v2",
+      "terminal-workspace@v1",
+      "audio-bridge@v1",
+      "processkit-integration@v1"
+    ],
+    "relation": {
+      "terminal-workspace@v1": "Used unchanged. Yazi and lnav are delivered by `workspace/terminal` (TW-008) and the marker records the Yazi pin; this version adds Yazi's configuration and plugins through `workspace/preview`, never through `refresh_workspace` (closed scopes tmux and all, TW-199; `files.writes` TW-015). set-clipboard external, allow-passthrough on and the tmux-yank plugin are the tmux side of the clipboard path. See gaps G1 and G2.",
+      "operator-interface@v2": "Used unchanged: no tool, resource, operation, command or help line is added. The local registry stays equal to its fixture; `refresh_workspace` is the demo twin and is not extended (PV-221).",
+      "tool-catalog@v1": "Used unchanged. The Features of the groups latex, data-preview, preview-archive and preview-enhanced supply every tool; this version only names them in chains and remediation. `workspace/preview` is a new aibox-owned Feature specified here (`feature`), as audio-bridge@v1 did for `audio/diagnostics`; the next catalog version takes the row over.",
+      "workspace-customization@v1": "Used unchanged: `customizations.aibox.latex` (engine, cache_dir, documents, options, preview.document) is the only configuration of this phase; the stricter run-time rules of `latex.validation` never loosen the frozen schema (gap G3).",
+      "audio-bridge@v1": "Pattern only: a helper executable with a check command, recipes as native declarations and a Feature per phase.",
+      "processkit-integration@v1": "Pattern only: nothing here depends on or names a content product (PV-225).",
+      "operation-core@v1": "Used unchanged: no result of this phase is an operation-core result; helper results have their own schemas.",
+      "settings-and-logging@v1": "Used unchanged: helpers write diagnostics to standard error only and have no log source in `read_logs` (gap G9).",
+      "environment-lifecycle@v2": "Used unchanged: no lifecycle command starts, waits for or checks a preview or a build; the sidecar is started by the Dev Container tooling through `runServices`.",
+      "native-starters@v1": "Used unchanged: no starter or template selects this Feature (PV-223).",
+      "harness-state@v2": "Not touched."
+    }
+  },
+  "scope": {
+    "delivered": [
+      "Feature workspace/preview with the executables aibox-preview, aibox-tex, aibox-copy and aibox-pdf-server",
+      "the format matrix and the sandboxed helper renderer behind the Yazi plugin aibox-preview",
+      "Yazi settings, previewer rows, keymap and plugins, written by sync without overwriting user files",
+      "the Vim defaults and the clipboard workflow (aibox-copy, OSC 52 through tmux)",
+      "the standalone viewers (view, watch, tree, edit) and their v0 aliases",
+      "multi-document LaTeX build, watch, clean, check, list and logs",
+      "the read-only browser preview: server, manifest, Compose recipes, exposure analysis",
+      "the documentation pages and the v0 mapping"
+    ],
+    "deferred": {
+      "refresh scope for previews and Yazi or Vim files": "a later version of terminal-workspace and operator-interface (owner question Q11)",
+      "theme and colour for Yazi, Vim and previews": "V1-12",
+      "doctor findings and guide topics for previews and LaTeX": "V1-16",
+      "migration of [latex] and preview files of v0 projects": "V1-20",
+      "host and runtime qualification beyond linux/amd64 with Docker": "V1-22",
+      "release asset and signing of the sidecar image": "V1-23",
+      "authentication of the browser preview": "not delivered (owner question Q3)"
+    }
+  },
+  "feature": {
+    "id": "workspace/preview",
+    "ref": "ghcr.io/projectious-work/aibox-features/workspace/preview",
+    "refPattern": "^ghcr\\.io/projectious-work/aibox-features/workspace/preview(?:[:@].+)?$",
+    "group": "workspace-preview",
+    "role": "tool",
+    "owner": "aibox",
+    "featureVersion": "1.0.0",
+    "targets": [
+      "debian-13-amd64",
+      "debian-13-arm64"
+    ],
+    "source": "features/src/workspace/preview/ (devcontainer-feature.json, install.sh, pins.json, lib/)",
+    "optIn": "selected in the definition like any other Feature; one Feature for the phase (owner preference), Q1 asks whether the LaTeX tasks become their own Feature",
+    "options": {
+      "version": {
+        "type": "string",
+        "enum": [
+          "1.0.0"
+        ],
+        "default": "1.0.0"
+      }
+    },
+    "dependsOn": [],
+    "requires": [],
+    "installsAfter": [
+      "workspace/terminal"
+    ],
+    "doesNotInstall": "none of the tools of the groups latex, data-preview, preview-archive and preview-enhanced of tool-catalog@v1; they stay independent opt-in Features and a missing one is a fallback, never an error",
+    "build": {
+      "aibox": "CGO_ENABLED=0 GOOS=linux GOARCH=<amd64|arm64> go build -trimpath -buildvcs=false -ldflags \"-s -w -buildid=\" -o <name> ./cmd/<name> for aibox-preview, aibox-tex, aibox-copy and aibox-pdf-server, with the toolchain of go.mod in the gate image localhost/aibox-docs-build:go1.27.0",
+      "reproducible": "two builds of one commit give one SHA-256 per executable and architecture",
+      "thirdParty": "none is fetched by this Feature except the Debian package vim (debian-package method, TOOL-024); the viewer page and its script are embedded in aibox-pdf-server"
+    },
+    "pins": {
+      "file": "features/src/workspace/preview/pins.json",
+      "schema": "schemas/pins.schema.json",
+      "draft": "fixtures/delivery/pins.draft.json",
+      "rule": "read by install.sh at build time; an entry with status unverified, a null value or checksum, or whose artifact differs, makes the build fail with AIBOX_FEATURE_VERIFICATION_FAILED before any change; the acceptance gate refuses a file with an unverified entry"
+    },
+    "shipping": "The Feature package holds bin/<name>-linux-<arch> for the four executables, the data files below share/, pins.json and SHA256SUMS over all of them; install.sh selects by dpkg --print-architecture, verifies each SHA-256 against SHA256SUMS and fails with AIBOX_FEATURE_VERIFICATION_FAILED on a mismatch",
+    "installs": [
+      "/usr/local/bin/aibox-preview",
+      "/usr/local/bin/aibox-tex",
+      "/usr/local/bin/aibox-copy",
+      "/usr/local/bin/aibox-pdf-server",
+      "/usr/local/bin/pdf-watch",
+      "/usr/local/bin/open-in-editor",
+      "/usr/local/bin/aibox-size-tree",
+      "/usr/local/bin/aibox-latex-build",
+      "/usr/local/bin/aibox-latex-watch",
+      "/usr/bin/vim (apt)",
+      "/etc/vim/vimrc.local (managed block)",
+      "/etc/profile.d/aibox-preview.sh",
+      "/usr/local/share/aibox/preview/feature.json",
+      "/usr/local/share/aibox/<featureVersion>/preview/**"
+    ],
+    "assets": {
+      "root": "/usr/local/share/aibox/<featureVersion>/preview/",
+      "files": [
+        "yazi/yazi.toml",
+        "yazi/keymap.toml",
+        "yazi/init.lua",
+        "yazi/plugins/aibox-preview.yazi/main.lua",
+        "yazi/plugins/preview-options.yazi/main.lua",
+        "yazi/plugins/toggle-pane.yazi/main.lua",
+        "yazi/plugins/dir-preview.yazi/main.lua",
+        "yazi/plugins/git.yazi/main.lua",
+        "yazi/plugins/git.yazi/types.lua",
+        "yazi/plugins/status-git.yazi/main.lua",
+        "vim/aibox.vim",
+        "compose/latex-preview.compose.json",
+        "compose/latex-preview-forward.compose.json",
+        "SHA256SUMS"
+      ]
+    },
+    "marker": {
+      "path": "/usr/local/share/aibox/preview/feature.json",
+      "members": {
+        "featureVersion": "string",
+        "assetRoot": "/usr/local/share/aibox/<featureVersion>/preview/",
+        "items": "[{name, kind, value, sha256}] copied from pins.json",
+        "yaziPin": "the version of the item yazi of the marker of workspace/terminal at install time, or null where that Feature is absent"
+      }
+    },
+    "installer": "install.sh, as root: reads /etc/os-release and dpkg --print-architecture first (TOOL-040), installs with mode 0755 (executables) or 0644 (data), owner root; installs vim with apt-get install --no-install-recommends; adds the managed block to /etc/vim/vimrc.local; writes /etc/profile.d/aibox-preview.sh and the marker; runs no command at container start",
+    "forbiddenMetadata": "none of tool-catalog@v1 forbiddenMetadata: no mounts, no privileged, no capAdd, no securityOpt, no init, no entrypoint, no lifecycle hook, no containerEnv, no ports",
+    "disable": "Not selecting the Feature leaves none of these files, no vim configuration and no profile hook; workspace/terminal, harness-state and the tool Features are unaffected",
+    "networkAtRuntime": false,
+    "networkAtBuild": "apt (vim) only",
+    "pinnedItems": [
+      {
+        "name": "aibox-preview",
+        "kind": "built"
+      },
+      {
+        "name": "aibox-tex",
+        "kind": "built"
+      },
+      {
+        "name": "aibox-copy",
+        "kind": "built"
+      },
+      {
+        "name": "aibox-pdf-server",
+        "kind": "built"
+      },
+      {
+        "name": "yazi-assets",
+        "kind": "data"
+      },
+      {
+        "name": "vim",
+        "kind": "debian-package"
+      },
+      {
+        "name": "preview-sidecar-image",
+        "kind": "container-image"
+      }
+    ]
+  },
+  "executables": {
+    "feature": "workspace/preview",
+    "user": "container user",
+    "files": {
+      "aibox-preview": "/usr/local/bin/aibox-preview",
+      "aibox-tex": "/usr/local/bin/aibox-tex",
+      "aibox-copy": "/usr/local/bin/aibox-copy",
+      "aibox-pdf-server": "/usr/local/bin/aibox-pdf-server"
+    },
+    "aliases": {
+      "pdf-watch": "aibox-preview watch",
+      "open-in-editor": "aibox-preview edit",
+      "aibox-size-tree": "aibox-preview tree",
+      "aibox-latex-build": "aibox-tex build",
+      "aibox-latex-watch": "aibox-tex watch"
+    },
+    "aliasKind": "symbolic links in /usr/local/bin to the executable; the executable dispatches on the base name of argv[0]",
+    "synopsis": {
+      "aibox-preview": {
+        "render": "render FILE [--width N] [--height N] [--page N] [--mode auto|image|text] [--format text|json]",
+        "formats": "formats [--format text|json]",
+        "check": "check [--format text|json]",
+        "sync": "sync [--check] [--quiet] [--format text|json]",
+        "view": "view [MODE] FILE",
+        "watch": "watch FILE [--page N] [--once]",
+        "edit": "edit FILE",
+        "tree": "tree PATH...",
+        "cache": "cache status|prune|clear [--format text|json]",
+        "version": "--version"
+      },
+      "aibox-tex": {
+        "list": "list [--project DIR] [--format text|json]",
+        "build": "build [NAME...] [--project DIR] [--timeout SECONDS] [--format text|json]",
+        "watch": "watch [NAME] [--project DIR] [--timeout SECONDS] [--format text|json]",
+        "clean": "clean [NAME...|--all] [--deep] [--project DIR] [--format text|json]",
+        "check": "check [--project DIR] [--format text|json]",
+        "logs": "logs NAME [--tail N] [--project DIR]",
+        "version": "--version",
+        "preview": "preview [--port N] [--project DIR]"
+      },
+      "aibox-copy": "aibox-copy [--max-bytes N]   (reads standard input)",
+      "aibox-pdf-server": {
+        "serve": "serve --root DIR [--bind ADDR] [--port N] [--allowed-host HOST]...",
+        "healthcheck": "healthcheck [--port N]",
+        "version": "--version"
+      }
+    },
+    "exit": {
+      "aibox-preview": {
+        "0": "success, including every fallback and card",
+        "1": "internal failure",
+        "2": "usage error",
+        "3": "a tool that view or watch requires is missing",
+        "4": "refused (not found or not a regular file)"
+      },
+      "aibox-tex": {
+        "0": "success (or watch stopped by a signal)",
+        "1": "at least one document failed to build, timed out or could not be published",
+        "2": "usage error",
+        "3": "toolchain missing (bounded fallback, nothing attempted)",
+        "4": "configuration invalid, no documents, unknown document or missing source"
+      },
+      "aibox-copy": {
+        "0": "copied",
+        "2": "usage error",
+        "3": "payload larger than the limit; nothing sent",
+        "4": "no destination available (no terminal and no tmux)"
+      },
+      "aibox-pdf-server": {
+        "0": "stopped by a signal or healthy",
+        "1": "unhealthy or failed",
+        "2": "usage error"
+      }
+    },
+    "inputsFromEnvironment": {
+      "aibox-preview": [
+        "HOME",
+        "XDG_CACHE_HOME",
+        "XDG_CONFIG_HOME",
+        "XDG_STATE_HOME",
+        "TMUX",
+        "TERM",
+        "EDITOR",
+        "PAGER",
+        "COLUMNS",
+        "LINES",
+        "PATH"
+      ],
+      "aibox-tex": [
+        "HOME",
+        "PATH",
+        "AIBOX_WORKSPACE"
+      ],
+      "aibox-copy": [
+        "TMUX",
+        "TMPDIR"
+      ],
+      "aibox-pdf-server": []
+    },
+    "testBuildTag": "pvtest: honoured only by test builds of the executables; it adds the seams of `testSeams` (a fake PATH root, the clock, the terminal device, the cache root, the network namespace probe); the release binary has none of them and reads only the inputs above",
+    "testSeams": [
+      "PV_TEST_PATH",
+      "PV_TEST_CLOCK",
+      "PV_TEST_TTY",
+      "PV_TEST_CACHE_ROOT",
+      "PV_TEST_NETNS"
+    ],
+    "noNetwork": "aibox-preview, aibox-tex and aibox-copy open no network connection of any kind; aibox-pdf-server only accepts connections on its listening address and opens none"
+  },
+  "toolFeatures": {
+    "glow": "preview/enhanced/glow",
+    "bat": "preview/enhanced/bat",
+    "ffmpeg": "preview/enhanced/ffmpeg",
+    "ffprobe": "preview/enhanced/ffmpeg",
+    "gs": "preview/enhanced/ghostscript",
+    "chafa": "preview/archive/chafa",
+    "rsvg-convert": "preview/archive/librsvg",
+    "pdftoppm": "preview/archive/poppler",
+    "pdftotext": "preview/archive/poppler",
+    "mutool": "preview/archive/mupdf",
+    "timg": "preview/archive/timg",
+    "entr": "preview/archive/entr",
+    "7z": "preview/archive/p7zip",
+    "resvg": "preview/archive/resvg",
+    "sqlite3": "data/preview/sqlite3",
+    "csvlook": "data/preview/csvkit",
+    "in2csv": "data/preview/csvkit",
+    "latexmk": "latex/recommended",
+    "pdflatex": "latex/core",
+    "lualatex": "latex/fonts",
+    "xelatex": "latex/recommended",
+    "biber": "latex/biber",
+    "tectonic": null
+  },
+  "limits": {
+    "maxPixels": 100000000,
+    "maxPage": 100000
+  },
+  "classification": {
+    "order": "directory; compound extension; last extension (case-insensitive); magic; unsupported extension; unsupported signature; text probe",
+    "textProbeBytes": 8192,
+    "unsupportedExtensions": [
+      "rar",
+      "docx",
+      "doc",
+      "pptx",
+      "ppt",
+      "odt",
+      "ods",
+      "exe",
+      "dll",
+      "iso",
+      "dmg",
+      "jar",
+      "so"
+    ],
+    "unsupportedSignatures": [
+      {
+        "id": "rar",
+        "hex": "526172211a07"
+      },
+      {
+        "id": "elf",
+        "hex": "7f454c46"
+      },
+      {
+        "id": "pe",
+        "hex": "4d5a"
+      }
+    ]
+  },
+  "sqliteSchemaQuery": "SELECT 'SQLite database: ' || sqlite_version() AS summary; SELECT ''; SELECT type, name, tbl_name AS owner FROM sqlite_schema WHERE type IN ('table', 'view', 'index', 'trigger') ORDER BY type, name LIMIT 120; SELECT ''; SELECT m.name AS table_name, p.cid, p.name AS column_name, p.type, p.pk FROM sqlite_schema AS m JOIN pragma_table_info(m.name) AS p WHERE m.type IN ('table', 'view') ORDER BY m.name, p.cid LIMIT 240;",
+  "formatMatrixVersion": "1",
+  "formats": [
+    {
+      "id": "text",
+      "label": "Text and code",
+      "extensions": [],
+      "magic": [],
+      "previewer": "yazi-code",
+      "bounds": {
+        "maxInputBytes": 4194304,
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 262144,
+        "maxLines": 2000
+      },
+      "textLike": true,
+      "chain": [
+        {
+          "tool": "bat",
+          "feature": "preview/enhanced/bat",
+          "argv": [
+            "bat",
+            "--color=always",
+            "--style=plain",
+            "--paging=never",
+            "--wrap=never",
+            "{file}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "sgr"
+        },
+        {
+          "builtin": "text-head"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "note": "Yazi's built-in code previewer (with the preview-options plugin for numbers and wrapping); no helper process, no external tool.",
+      "v0": "yazi.toml prepend_previewers mime text/* -> preview-options"
+    },
+    {
+      "id": "excalidraw",
+      "label": "Excalidraw",
+      "extensions": [
+        "excalidraw"
+      ],
+      "magic": [],
+      "previewer": "yazi-code",
+      "bounds": {
+        "maxInputBytes": 4194304,
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 262144,
+        "maxLines": 2000
+      },
+      "textLike": true,
+      "chain": [
+        {
+          "tool": "bat",
+          "feature": "preview/enhanced/bat",
+          "argv": [
+            "bat",
+            "--color=always",
+            "--style=plain",
+            "--paging=never",
+            "--wrap=never",
+            "--language=json",
+            "{file}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "sgr"
+        },
+        {
+          "builtin": "text-head"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "note": "Native JSON shown as text; a graphical preview needs a browser (v0 documented limitation, preserved).",
+      "v0": "file-preview.md .excalidraw files"
+    },
+    {
+      "id": "directory",
+      "label": "Directory",
+      "extensions": [],
+      "magic": [],
+      "previewer": "yazi-dir",
+      "bounds": {
+        "maxInputBytes": 0,
+        "timeoutSeconds": 0,
+        "maxOutputBytes": 262144,
+        "maxLines": 2000
+      },
+      "textLike": false,
+      "chain": [
+        {
+          "builtin": "yazi-dir"
+        }
+      ],
+      "note": "Columnar listing with git status, size, date, owner and permissions (dir-preview plugin); lists names only."
+    },
+    {
+      "id": "markdown",
+      "label": "Markdown",
+      "extensions": [
+        "md",
+        "markdown",
+        "mdown",
+        "mkd"
+      ],
+      "magic": [],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 2097152,
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 262144,
+        "maxLines": 2000
+      },
+      "textLike": true,
+      "chain": [
+        {
+          "tool": "glow",
+          "feature": "preview/enhanced/glow",
+          "argv": [
+            "glow",
+            "-s",
+            "dark",
+            "-w",
+            "{cols}",
+            "{file}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "sgr"
+        },
+        {
+          "tool": "bat",
+          "feature": "preview/enhanced/bat",
+          "argv": [
+            "bat",
+            "--color=always",
+            "--style=plain",
+            "--paging=never",
+            "--wrap=never",
+            "--language=md",
+            "{file}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "sgr"
+        },
+        {
+          "builtin": "text-head"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "v0": "rich-preview.yazi (python3-rich) / aibox-preview glow, bat"
+    },
+    {
+      "id": "rst",
+      "label": "reStructuredText",
+      "extensions": [
+        "rst"
+      ],
+      "magic": [],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 4194304,
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 262144,
+        "maxLines": 2000
+      },
+      "textLike": true,
+      "chain": [
+        {
+          "tool": "bat",
+          "feature": "preview/enhanced/bat",
+          "argv": [
+            "bat",
+            "--color=always",
+            "--style=plain",
+            "--paging=never",
+            "--wrap=never",
+            "--language=rst",
+            "{file}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "sgr"
+        },
+        {
+          "builtin": "text-head"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "v0": "rich-preview.yazi"
+    },
+    {
+      "id": "json",
+      "label": "JSON",
+      "extensions": [
+        "json"
+      ],
+      "magic": [],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 4194304,
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 262144,
+        "maxLines": 2000
+      },
+      "textLike": true,
+      "chain": [
+        {
+          "tool": "bat",
+          "feature": "preview/enhanced/bat",
+          "argv": [
+            "bat",
+            "--color=always",
+            "--style=plain",
+            "--paging=never",
+            "--wrap=never",
+            "--language=json",
+            "{file}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "sgr"
+        },
+        {
+          "builtin": "text-head"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "v0": "rich-preview.yazi"
+    },
+    {
+      "id": "ipynb",
+      "label": "Jupyter notebook",
+      "extensions": [
+        "ipynb"
+      ],
+      "magic": [],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 8388608,
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 262144,
+        "maxLines": 2000
+      },
+      "textLike": true,
+      "chain": [
+        {
+          "tool": "bat",
+          "feature": "preview/enhanced/bat",
+          "argv": [
+            "bat",
+            "--color=always",
+            "--style=plain",
+            "--paging=never",
+            "--wrap=never",
+            "--language=json",
+            "{file}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "sgr"
+        },
+        {
+          "builtin": "text-head"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "note": "Shown as JSON source; cells are never executed.",
+      "v0": "rich-preview.yazi"
+    },
+    {
+      "id": "image",
+      "label": "Raster image",
+      "extensions": [
+        "jpg",
+        "jpeg",
+        "png",
+        "gif",
+        "webp",
+        "bmp",
+        "tiff",
+        "tif"
+      ],
+      "magic": [
+        {
+          "ext": [
+            "jpg",
+            "jpeg"
+          ],
+          "hex": "ffd8ff",
+          "offset": 0
+        },
+        {
+          "ext": [
+            "png"
+          ],
+          "hex": "89504e470d0a1a0a",
+          "offset": 0
+        },
+        {
+          "ext": [
+            "gif"
+          ],
+          "hex": "47494638",
+          "offset": 0,
+          "note": "GIF87a or GIF89a"
+        },
+        {
+          "ext": [
+            "webp"
+          ],
+          "hex": "52494646",
+          "offset": 0,
+          "also": {
+            "offset": 8,
+            "hex": "57454250"
+          }
+        },
+        {
+          "ext": [
+            "bmp"
+          ],
+          "hex": "424d",
+          "offset": 0
+        },
+        {
+          "ext": [
+            "tiff",
+            "tif"
+          ],
+          "hex": [
+            "49492a00",
+            "4d4d002a"
+          ],
+          "offset": 0
+        }
+      ],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 67108864,
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 262144,
+        "maxLines": 2000
+      },
+      "textLike": false,
+      "chain": [
+        {
+          "builtin": "image-native"
+        },
+        {
+          "tool": "chafa",
+          "feature": "preview/archive/chafa",
+          "argv": [
+            "chafa",
+            "--format=symbols",
+            "--animate=off",
+            "--colors=full",
+            "--size={cols}x{rows}",
+            "{file}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "sgr",
+          "modes": [
+            "text"
+          ]
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "note": "Displayed by Yazi's native image previewer after the helper's prechecks (size, 100000000 pixels, magic); mode text renders ANSI symbols with chafa (terminal-safe inside tmux).",
+      "v0": "yazi image previewer, chafa"
+    },
+    {
+      "id": "svg",
+      "label": "SVG",
+      "extensions": [
+        "svg"
+      ],
+      "magic": [],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 16777216,
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 262144,
+        "maxLines": 2000
+      },
+      "textLike": true,
+      "chain": [
+        {
+          "tool": "resvg",
+          "feature": "preview/archive/resvg",
+          "argv": [
+            "resvg",
+            "--width",
+            "{pxWidth}",
+            "--height",
+            "{pxHeight}",
+            "--resources-dir",
+            "{emptyDir}",
+            "{file}",
+            "{out}"
+          ],
+          "output": "png-file",
+          "sanitize": "none"
+        },
+        {
+          "tool": "rsvg-convert",
+          "feature": "preview/archive/librsvg",
+          "argv": [
+            "rsvg-convert",
+            "--width",
+            "{pxWidth}",
+            "--height",
+            "{pxHeight}",
+            "--keep-aspect-ratio",
+            "--output",
+            "{out}",
+            "{file}"
+          ],
+          "output": "png-file",
+          "sanitize": "none"
+        },
+        {
+          "builtin": "text-head"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "v0": "svg.yazi (resvg, rsvg-convert)"
+    },
+    {
+      "id": "eps",
+      "label": "EPS",
+      "extensions": [
+        "eps"
+      ],
+      "magic": [
+        {
+          "ext": [
+            "eps"
+          ],
+          "hex": [
+            "25215053",
+            "c5d0d3c6"
+          ],
+          "offset": 0
+        }
+      ],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 33554432,
+        "timeoutSeconds": 15,
+        "maxOutputBytes": 262144,
+        "maxLines": 2000
+      },
+      "textLike": false,
+      "chain": [
+        {
+          "tool": "gs",
+          "feature": "preview/enhanced/ghostscript",
+          "argv": [
+            "gs",
+            "-q",
+            "-dSAFER",
+            "-dNOPAUSE",
+            "-dBATCH",
+            "-dEPSCrop",
+            "-sDEVICE=png16m",
+            "-r150",
+            "-sOutputFile={out}",
+            "{file}"
+          ],
+          "output": "png-file",
+          "sanitize": "none"
+        },
+        {
+          "builtin": "text-head"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "v0": "eps.yazi (gs)"
+    },
+    {
+      "id": "pdf",
+      "label": "PDF",
+      "extensions": [
+        "pdf"
+      ],
+      "magic": [
+        {
+          "ext": [
+            "pdf"
+          ],
+          "hex": "255044462d",
+          "offset": 0,
+          "window": 1024
+        }
+      ],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 268435456,
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 262144,
+        "maxLines": 2000
+      },
+      "textLike": false,
+      "chain": [
+        {
+          "tool": "pdftoppm",
+          "feature": "preview/archive/poppler",
+          "argv": [
+            "pdftoppm",
+            "-png",
+            "-singlefile",
+            "-f",
+            "{page}",
+            "-l",
+            "{page}",
+            "-r",
+            "144",
+            "{file}",
+            "{outBase}"
+          ],
+          "output": "png-file",
+          "sanitize": "none"
+        },
+        {
+          "tool": "mutool",
+          "feature": "preview/archive/mupdf",
+          "argv": [
+            "mutool",
+            "draw",
+            "-q",
+            "-r",
+            "144",
+            "-o",
+            "{out}",
+            "{file}",
+            "{page}"
+          ],
+          "output": "png-file",
+          "sanitize": "none"
+        },
+        {
+          "tool": "pdftotext",
+          "feature": "preview/archive/poppler",
+          "argv": [
+            "pdftotext",
+            "-f",
+            "{page}",
+            "-l",
+            "{page}",
+            "-layout",
+            "{file}",
+            "-"
+          ],
+          "output": "stdout-text",
+          "sanitize": "data"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "v0": "Yazi pdf previewer (pdftoppm), pdf-watch (mutool)"
+    },
+    {
+      "id": "video",
+      "label": "Video",
+      "extensions": [
+        "mp4",
+        "mkv",
+        "webm",
+        "avi"
+      ],
+      "magic": [],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 4294967296,
+        "timeoutSeconds": 20,
+        "maxOutputBytes": 262144,
+        "maxLines": 2000
+      },
+      "textLike": false,
+      "chain": [
+        {
+          "tool": "ffmpeg",
+          "feature": "preview/enhanced/ffmpeg",
+          "argv": [
+            "ffmpeg",
+            "-nostdin",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-protocol_whitelist",
+            "file",
+            "-ss",
+            "1",
+            "-i",
+            "{file}",
+            "-frames:v",
+            "1",
+            "-vf",
+            "scale={pxWidth}:-2",
+            "-y",
+            "{out}"
+          ],
+          "output": "png-file",
+          "sanitize": "none"
+        },
+        {
+          "tool": "ffprobe",
+          "feature": "preview/enhanced/ffmpeg",
+          "argv": [
+            "ffprobe",
+            "-v",
+            "error",
+            "-protocol_whitelist",
+            "file",
+            "-show_format",
+            "-show_streams",
+            "-of",
+            "default=noprint_wrappers=1",
+            "{file}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "data"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "v0": "Yazi video previewer (ffmpeg)"
+    },
+    {
+      "id": "audio",
+      "label": "Audio",
+      "extensions": [
+        "mp3",
+        "flac",
+        "ogg",
+        "opus",
+        "wav",
+        "m4a"
+      ],
+      "magic": [],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 1073741824,
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 262144,
+        "maxLines": 2000
+      },
+      "textLike": false,
+      "chain": [
+        {
+          "tool": "ffprobe",
+          "feature": "preview/enhanced/ffmpeg",
+          "argv": [
+            "ffprobe",
+            "-v",
+            "error",
+            "-protocol_whitelist",
+            "file",
+            "-show_format",
+            "-show_streams",
+            "-of",
+            "default=noprint_wrappers=1",
+            "{file}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "data"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "v0": "none (v1 chapter 11 names audio)"
+    },
+    {
+      "id": "archive",
+      "label": "Archive",
+      "extensions": [
+        "zip",
+        "tar",
+        "tgz",
+        "tar.gz",
+        "tar.bz2",
+        "tar.xz",
+        "gz",
+        "bz2",
+        "xz",
+        "7z"
+      ],
+      "magic": [],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 2147483648,
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 262144,
+        "maxLines": 500
+      },
+      "textLike": false,
+      "chain": [
+        {
+          "tool": "7z",
+          "feature": "preview/archive/p7zip",
+          "argv": [
+            "7z",
+            "l",
+            "-ba",
+            "{file}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "data"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "v0": "Yazi archive previewer (7z), preview-archive addon p7zip"
+    },
+    {
+      "id": "csv",
+      "label": "CSV",
+      "extensions": [
+        "csv"
+      ],
+      "magic": [],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 16777216,
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 262144,
+        "maxLines": 250
+      },
+      "textLike": true,
+      "chain": [
+        {
+          "tool": "csvlook",
+          "feature": "data/preview/csvkit",
+          "argv": [
+            "csvlook",
+            "--max-rows",
+            "200",
+            "--max-columns",
+            "40",
+            "{file}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "data"
+        },
+        {
+          "builtin": "text-head"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "v0": "tabular-preview.yazi (csvlook)"
+    },
+    {
+      "id": "tsv",
+      "label": "TSV",
+      "extensions": [
+        "tsv"
+      ],
+      "magic": [],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 16777216,
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 262144,
+        "maxLines": 250
+      },
+      "textLike": true,
+      "chain": [
+        {
+          "tool": "csvlook",
+          "feature": "data/preview/csvkit",
+          "argv": [
+            "csvlook",
+            "--tabs",
+            "--max-rows",
+            "200",
+            "--max-columns",
+            "40",
+            "{file}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "data"
+        },
+        {
+          "builtin": "text-head"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "v0": "tabular-preview.yazi (csvlook --tabs)"
+    },
+    {
+      "id": "spreadsheet",
+      "label": "Excel",
+      "extensions": [
+        "xls",
+        "xlsx"
+      ],
+      "magic": [
+        {
+          "ext": [
+            "xlsx"
+          ],
+          "hex": "504b0304",
+          "offset": 0
+        },
+        {
+          "ext": [
+            "xls"
+          ],
+          "hex": "d0cf11e0a1b11ae1",
+          "offset": 0
+        }
+      ],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 16777216,
+        "timeoutSeconds": 20,
+        "maxOutputBytes": 262144,
+        "maxLines": 250
+      },
+      "textLike": false,
+      "chain": [
+        {
+          "tool": "in2csv",
+          "feature": "data/preview/csvkit",
+          "argv": [
+            "in2csv",
+            "{file}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "data",
+          "pipe": {
+            "tool": "csvlook",
+            "feature": "data/preview/csvkit",
+            "argv": [
+              "csvlook",
+              "--max-rows",
+              "200",
+              "--max-columns",
+              "40"
+            ],
+            "output": "stdout-text",
+            "sanitize": "data"
+          }
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "v0": "tabular-preview.yazi (in2csv | csvlook)"
+    },
+    {
+      "id": "sqlite",
+      "label": "SQLite database",
+      "extensions": [
+        "sqlite",
+        "sqlite3",
+        "db"
+      ],
+      "magic": [
+        {
+          "ext": [
+            "sqlite",
+            "sqlite3",
+            "db"
+          ],
+          "hex": "53514c69746520666f726d6174203300",
+          "offset": 0
+        }
+      ],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 8589934592,
+        "timeoutSeconds": 10,
+        "maxOutputBytes": 262144,
+        "maxLines": 400
+      },
+      "textLike": false,
+      "chain": [
+        {
+          "tool": "sqlite3",
+          "feature": "data/preview/sqlite3",
+          "argv": [
+            "sqlite3",
+            "-readonly",
+            "-safe",
+            "-init",
+            "/dev/null",
+            "-cmd",
+            ".mode box",
+            "-cmd",
+            ".headers on",
+            "{file}",
+            "{sql}"
+          ],
+          "output": "stdout-text",
+          "sanitize": "data"
+        },
+        {
+          "builtin": "card"
+        }
+      ],
+      "v0": "sqlite-preview.yazi (sqlite3 -readonly)"
+    },
+    {
+      "id": "binary",
+      "label": "Other or unsupported",
+      "extensions": [],
+      "magic": [],
+      "previewer": "aibox-preview",
+      "bounds": {
+        "maxInputBytes": 0,
+        "timeoutSeconds": 0,
+        "maxOutputBytes": 262144,
+        "maxLines": 2000
+      },
+      "textLike": false,
+      "chain": [
+        {
+          "builtin": "card"
+        }
+      ],
+      "note": "Anything not classified above, including known but unsupported types (for example rar, docx, exe): a metadata card, never a parse."
+    }
+  ],
+  "findings": {
+    "tool_missing": [
+      "warning",
+      "an optional renderer of the chain is not installed; the detail names the tool and the catalog Feature that provides it"
+    ],
+    "tool_failed": [
+      "warning",
+      "a renderer exited non-zero or produced no usable output"
+    ],
+    "timeout": [
+      "warning",
+      "a renderer exceeded the timeout of its format and its process group was killed"
+    ],
+    "input_too_large": [
+      "notice",
+      "the file is larger than the bound of its format; no renderer ran"
+    ],
+    "output_truncated": [
+      "notice",
+      "the output was cut at the byte or line cap"
+    ],
+    "magic_mismatch": [
+      "notice",
+      "the content does not match the signature that the extension promises; the file is treated as binary"
+    ],
+    "unsupported_format": [
+      "notice",
+      "the content is of a known type that is not in the matrix"
+    ],
+    "not_regular_file": [
+      "error",
+      "the path is a FIFO, socket, device or directory where a file was required"
+    ],
+    "cache_unavailable": [
+      "warning",
+      "the cache root is missing, not owned by the user or a symbolic link; image output is unavailable"
+    ],
+    "sandbox_network_isolation_unavailable": [
+      "notice",
+      "the kernel refused an unprivileged network namespace; renderers run with the environment and argument restrictions only"
+    ],
+    "pixel_limit": [
+      "notice",
+      "the image has more pixels than the bound"
+    ],
+    "user_file_kept": [
+      "notice",
+      "sync left a user-owned or modified file untouched"
+    ],
+    "yazi_absent": [
+      "notice",
+      "Yazi is not installed; no Yazi file was written"
+    ],
+    "yazi_version_unsupported": [
+      "warning",
+      "the installed Yazi differs from the verified pin; no plugin file was written"
+    ],
+    "vim_absent": [
+      "warning",
+      "vim is not installed"
+    ],
+    "toolchain_missing": [
+      "error",
+      "a command required by the configured TeX engine is not installed"
+    ],
+    "optional_tool_missing": [
+      "notice",
+      "an optional LaTeX tool (biber) is not installed"
+    ],
+    "shell_escape_enabled": [
+      "warning",
+      "the project options enable TeX shell escape"
+    ],
+    "latex_config_invalid": [
+      "error",
+      "customizations.aibox.latex violates the rules of latex.validation"
+    ],
+    "preview_service_absent": [
+      "notice",
+      "no Compose service latex-preview is defined"
+    ],
+    "preview_public_bind": [
+      "error",
+      "the preview port is published on a non-loopback host address"
+    ],
+    "preview_writable_mount": [
+      "error",
+      "the preview service has a writable bind mount"
+    ],
+    "preview_mounts_workspace": [
+      "error",
+      "the preview service mounts more than the cache directory"
+    ],
+    "preview_privileged": [
+      "error",
+      "the preview service is privileged, adds capabilities or devices, shares a host namespace or mounts the container socket"
+    ],
+    "preview_image_unpinned": [
+      "warning",
+      "the preview image is not referenced by digest"
+    ],
+    "preview_environment_set": [
+      "warning",
+      "the preview service has environment, env_file or secrets"
+    ],
+    "preview_rootfs_writable": [
+      "warning",
+      "the preview service root file system is writable"
+    ],
+    "preview_user_root": [
+      "warning",
+      "the preview service runs as root"
+    ],
+    "preview_publishes_extra_port": [
+      "warning",
+      "the preview service publishes a port other than its target"
+    ],
+    "preview_cache_dir_missing": [
+      "notice",
+      "the cache directory does not exist yet; nothing to preview"
+    ]
+  },
+  "sandbox": {
+    "argv": "Every renderer is started by execve with an argument vector; no shell, no `sh -c`, no string composition. The placeholder {file} is always an absolute path that starts with `/`, so it can never be read as an option.",
+    "environment": {
+      "set": {
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "HOME": "<cacheRoot>/home",
+        "TMPDIR": "<cacheRoot>/tmp/<renderId>",
+        "XDG_CACHE_HOME": "<cacheRoot>/home/.cache",
+        "XDG_CONFIG_HOME": "<cacheRoot>/home/.config",
+        "GIT_OPTIONAL_LOCKS": "0"
+      },
+      "unsetAll": "every other variable of the parent, in particular http_proxy, https_proxy, all_proxy, no_proxy (any case), DISPLAY, WAYLAND_DISPLAY, SSH_AUTH_SOCK, XDG_RUNTIME_DIR and every variable that starts with AIBOX_, GH_, GITHUB_, ANTHROPIC_, OPENAI_ or AWS_"
+    },
+    "stdin": "/dev/null",
+    "cwd": "<cacheRoot>/tmp/<renderId>",
+    "processGroup": "own session and process group",
+    "rlimits": {
+      "RLIMIT_AS": 2147483648,
+      "RLIMIT_CPU": "timeoutSeconds of the format",
+      "RLIMIT_FSIZE": 67108864,
+      "RLIMIT_NOFILE": 256,
+      "RLIMIT_CORE": 0
+    },
+    "timeout": {
+      "signal": "SIGTERM",
+      "killAfterSeconds": 1,
+      "kill": "SIGKILL of the whole process group",
+      "finding": "timeout"
+    },
+    "outputCaps": {
+      "stdoutBytes": 262144,
+      "lines": "format bound maxLines",
+      "imageBytes": 20971520,
+      "columns": 1000
+    },
+    "network": {
+      "rule": "A renderer shall not be able to open a network connection.",
+      "layers": [
+        "scrubbed environment (no proxy variables)",
+        "protocol restriction in the argument vector where the tool has network protocols (ffmpeg and ffprobe: -protocol_whitelist file)",
+        "an unprivileged network namespace (unshare --net --user --map-root-user, or equivalent syscalls) around each renderer where the kernel allows it"
+      ],
+      "unavailable": "where the namespace cannot be created the render still runs with the first two layers, `aibox-preview check` reports sandbox_network_isolation_unavailable, and the result carries the same finding"
+    },
+    "cache": {
+      "root": "${XDG_CACHE_HOME:-$HOME/.cache}/aibox/preview",
+      "layout": {
+        "entries": "<root>/e/<key>.<ext>",
+        "home": "<root>/home",
+        "tmp": "<root>/tmp/<renderId>",
+        "lock": "<root>/.lock"
+      },
+      "keyFormula": "first 32 hexadecimal characters of the SHA-256 of the canonical JSON (sorted keys) of {path: absolute path, size, mtimeNs, format, mode, page, cols, rows, matrix: formatMatrixVersion}",
+      "formatMatrixVersion": "1",
+      "modes": {
+        "directory": "0700",
+        "file": "0600"
+      },
+      "ownership": "the root and its parents below the home must be owned by the user and not be symbolic links; otherwise finding cache_unavailable and no cache write",
+      "bounds": {
+        "maxBytes": 268435456,
+        "maxEntries": 2000,
+        "prune": "at the start of every render: delete least recently modified entries first until both bounds hold; delete tmp/<renderId> directories at the end of every render and any older than one hour at the start"
+      },
+      "atomic": "an entry is written to a temporary name in <root>/e and renamed",
+      "writeScope": "aibox-preview render writes only below the cache root, plus standard output; the option flags of the Yazi plugin are the only other file (yaziOptionFlags)"
+    },
+    "sanitizer": {
+      "classes": {
+        "data": "text derived from file content (csvlook, sqlite3, 7z, ffprobe, pdftotext, text-head, card): every byte below 0x20 except LF and TAB, 0x7f, and every code point 0x80 to 0x9f (C1) is replaced by U+FFFD; CR is dropped; invalid UTF-8 is replaced by U+FFFD",
+        "sgr": "text from a styling tool (glow, bat, chafa): the only escape sequences kept are SGR sequences ESC [ <digits and semicolons and colons> m; ESC followed by anything else, every other CSI, OSC, DCS, APC, PM, SOS and every C1 control is dropped; remaining controls as in data",
+        "none": "image output is not text and is not sanitized"
+      },
+      "applies": "to every byte that reaches standard output of a text render and every text member of a result",
+      "linesAndColumns": "after sanitizing, at most maxLines lines of at most 1000 columns (counted in code points); longer lines are cut and the finding output_truncated is set"
+    }
+  },
+  "yazi": {
+    "configFiles": {
+      "yazi.toml": "~/.config/yazi/yazi.toml",
+      "keymap.toml": "~/.config/yazi/keymap.toml",
+      "init.lua": "~/.config/yazi/init.lua",
+      "plugins": "~/.config/yazi/plugins/<name>.yazi/main.lua"
+    },
+    "managedMarker": "first line of every written file: `-- aibox-managed: preview <featureVersion> sha256=<hex of the body below the marker>` (`# aibox-managed: ...` in TOML files)",
+    "sync": {
+      "trigger": "aibox-preview sync, run by /etc/profile.d/aibox-preview.sh for an interactive shell on a terminal, once per shell, with --quiet",
+      "rules": [
+        "writes a file only if it is absent, or has a marker whose recorded hash equals the hash of its current body (pristine) and whose version differs from the installed one",
+        "keeps every other existing file (no marker, edited body) and reports user_file_kept",
+        "never deletes a file",
+        "writes nothing unless the installed yazi equals the pin recorded in the marker (yazi_version_unsupported otherwise)",
+        "writes nothing if yazi is absent (yazi_absent)",
+        "second run changes nothing",
+        "creates directories with mode 0755 and files with mode 0644 owned by the user"
+      ],
+      "timeBound": "2 seconds"
+    },
+    "settings": {
+      "mgr": {
+        "ratio": [
+          3,
+          5,
+          18
+        ],
+        "sort_by": "natural",
+        "sort_sensitive": false,
+        "sort_dir_first": true,
+        "show_hidden": true,
+        "show_symlink": true
+      },
+      "preview": {
+        "max_width": 600,
+        "max_height": 900,
+        "image_delay": 30,
+        "image_filter": "nearest"
+      },
+      "opener": {
+        "edit": [
+          {
+            "run": "${EDITOR:-vim} \"$@\"",
+            "desc": "Edit in-place",
+            "block": true
+          }
+        ],
+        "edit-pane": [
+          {
+            "run": "open-in-editor \"$1\"",
+            "desc": "Open in vim popup",
+            "block": false
+          }
+        ]
+      },
+      "open": {
+        "rules": [
+          {
+            "mime": "text/*",
+            "use": "edit"
+          },
+          {
+            "url": "*",
+            "use": "edit"
+          }
+        ]
+      },
+      "sectionName": "mgr (Yazi 25 and later; the old name manager is ignored by Yazi)"
+    },
+    "fetchers": [
+      {
+        "id": "git",
+        "url": "*",
+        "run": "git",
+        "group": "git"
+      },
+      {
+        "id": "git",
+        "url": "*/",
+        "run": "git",
+        "group": "git"
+      },
+      {
+        "id": "status-git",
+        "url": "*",
+        "run": "status-git",
+        "group": "status-git"
+      }
+    ],
+    "previewerRows": {
+      "first": {
+        "url": "*/",
+        "run": "dir-preview"
+      },
+      "helper": "one row { url = <case-insensitive glob>, run = \"aibox-preview\" } for every distinct last extension of the formats whose previewer is aibox-preview, in the order of `formats`, with each letter of the extension written as a two-letter class (for example *.[pP][dD][fF])",
+      "last": {
+        "mime": "text/*",
+        "run": "preview-options"
+      }
+    },
+    "keymap": [
+      {
+        "on": [
+          "<Enter>"
+        ],
+        "run": "open",
+        "desc": "Edit in-place"
+      },
+      {
+        "on": [
+          "e"
+        ],
+        "run": "shell 'open-in-editor %h'",
+        "desc": "Open in vim popup"
+      },
+      {
+        "on": [
+          "O"
+        ],
+        "run": "open --interactive",
+        "desc": "Open interactively"
+      },
+      {
+        "on": [
+          "p"
+        ],
+        "run": "shell 'aibox-preview view %h' --block",
+        "desc": "Full-pane preview"
+      },
+      {
+        "on": [
+          "z",
+          "h"
+        ],
+        "run": "plugin toggle-pane min-parent",
+        "desc": "Toggle parent pane"
+      },
+      {
+        "on": [
+          "z",
+          "l"
+        ],
+        "run": "plugin toggle-pane min-preview",
+        "desc": "Toggle preview pane"
+      },
+      {
+        "on": [
+          "z",
+          "m"
+        ],
+        "run": "plugin toggle-pane max-preview",
+        "desc": "Maximize preview pane"
+      },
+      {
+        "on": [
+          "z",
+          "c"
+        ],
+        "run": "plugin toggle-pane max-current",
+        "desc": "Maximize current pane"
+      },
+      {
+        "on": [
+          "z",
+          "0"
+        ],
+        "run": "plugin toggle-pane",
+        "desc": "Reset pane layout"
+      },
+      {
+        "on": [
+          "w",
+          "s"
+        ],
+        "run": "shell 'aibox-size-tree %s | ${PAGER:-less} -R -S' --block",
+        "desc": "Tree size details"
+      },
+      {
+        "on": [
+          "w",
+          "h"
+        ],
+        "run": "shell 'aibox-preview render --mode text %h | less -R -S' --block",
+        "desc": "Preview with horizontal scroll"
+      },
+      {
+        "on": [
+          "w",
+          "v"
+        ],
+        "run": "shell 'vim -R %h' --block",
+        "desc": "Select preview text in read-only Vim"
+      },
+      {
+        "on": [
+          "w",
+          "p"
+        ],
+        "run": "shell 'pdf-watch %h' --block",
+        "desc": "Watch PDF preview"
+      },
+      {
+        "on": [
+          "w",
+          "n"
+        ],
+        "run": "plugin preview-options toggle-numbers",
+        "desc": "Toggle preview line numbers"
+      },
+      {
+        "on": [
+          "w",
+          "l"
+        ],
+        "run": "plugin preview-options toggle-wrap",
+        "desc": "Toggle preview line wrapping"
+      },
+      {
+        "on": [
+          "J"
+        ],
+        "run": "seek 5",
+        "desc": "Scroll preview down"
+      },
+      {
+        "on": [
+          "K"
+        ],
+        "run": "seek -5",
+        "desc": "Scroll preview up"
+      },
+      {
+        "on": [
+          "c",
+          "p"
+        ],
+        "run": "shell 'printf \"%s\\n\" %s | aibox-copy'",
+        "desc": "Copy selected paths"
+      },
+      {
+        "on": [
+          "c",
+          "d"
+        ],
+        "run": "shell 'for path in %s; do dirname \"$path\"; done | aibox-copy'",
+        "desc": "Copy selected directories"
+      },
+      {
+        "on": [
+          "c",
+          "f"
+        ],
+        "run": "shell 'for path in %s; do basename \"$path\"; done | aibox-copy'",
+        "desc": "Copy selected filenames"
+      },
+      {
+        "on": [
+          "c",
+          "n"
+        ],
+        "run": "shell 'for path in %s; do name=${path##*/}; printf \"%s\\n\" \"${name%.*}\"; done | aibox-copy'",
+        "desc": "Copy names without extension"
+      },
+      {
+        "on": [
+          "c",
+          "c"
+        ],
+        "run": "shell 'aibox-copy < %h'",
+        "desc": "Copy file contents to host clipboard"
+      },
+      {
+        "on": [
+          "g",
+          "s"
+        ],
+        "run": "shell 'git -c color.status=always status --short --branch --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block",
+        "desc": "Git summary"
+      },
+      {
+        "on": [
+          "g",
+          "c"
+        ],
+        "run": "shell 'git -c color.status=always status --short --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block",
+        "desc": "Show git changes"
+      },
+      {
+        "on": [
+          "g",
+          "r"
+        ],
+        "run": "cd .",
+        "desc": "Refresh directory"
+      }
+    ],
+    "optionFlags": {
+      "directory": "${XDG_CACHE_HOME:-$HOME/.cache}/aibox-yazi-preview-options",
+      "files": {
+        "numbers": "line-numbers",
+        "wrap": "line-wrap"
+      },
+      "semantics": "a flag is on when its file exists; both are off by default; toggling creates or removes the empty file and shows a notice; unchanged from v0"
+    },
+    "plugins": {
+      "aibox-preview": "peek calls `aibox-preview render FILE --width <cols> --height <rows> --page <skip+1 for pdf> --format json` as an argument vector (no shell, no string composition), then shows the text with ui.Text.parse or the image with Image; a non-zero exit, unparseable output or a crash of the helper shows a one-line card `preview failed` and never an error in the Yazi UI",
+      "preview-options": "text previews through bat with --style=numbers or plain and --wrap=never (wrapping applied by Yazi when the wrap flag is on), falling back to Yazi's code previewer",
+      "toggle-pane": "min-<pane> and max-<pane> toggles that preserve the base ratio of settings.mgr.ratio",
+      "dir-preview": "directory listing rows: git status sign, icon, name, size or child count, mtime, owner, permissions; read-only",
+      "git": "git status signs in the file list; runs `git status` read-only with GIT_OPTIONAL_LOCKS=0",
+      "status-git": "branch and summary on the left of the status bar and free disk space on the right"
+    },
+    "removedPlugins": [
+      "svg.yazi",
+      "eps.yazi",
+      "rich-preview.yazi",
+      "sqlite-preview.yazi",
+      "tabular-preview.yazi"
+    ],
+    "scrolling": "J and K seek the preview by 5 lines; lowercase j and k keep moving the selection",
+    "pagerFlags": "less -R -S: -R keeps SGR colour, -S disables wrapping so long lines scroll horizontally",
+    "editorPopup": "open-in-editor FILE (alias of aibox-preview edit): resolves FILE to its real path, then inside tmux (TMUX set and tmux installed) runs `tmux display-popup -E -w 100% -h 100% -d <directory of FILE> \"${EDITOR:-vim} <FILE quoted>\"`, otherwise executes ${EDITOR:-vim} FILE; there is no persistent editor pane",
+    "treeFormat": "aibox-preview tree PATH...: for each PATH a table with the header `TREE  MODE  LINKS  OWNER  GROUP  MODIFIED  SIZE`, one row per entry (directories first, then names case-folded, branch glyphs ├── └── │), SIZE as disk usage in K/M/G with directory totals including children; symbolic links are not followed; at most 20000 rows, then a final line `... truncated`; unreadable entries print `aibox-preview: PATH: ERROR` on standard error and are skipped"
+  },
+  "vim": {
+    "package": "vim (Debian package, debian-package method, TOOL-024)",
+    "managedBlock": {
+      "file": "/etc/vim/vimrc.local",
+      "begin": "\" aibox-managed:preview BEGIN",
+      "end": "\" aibox-managed:preview END",
+      "body": "source /usr/local/share/aibox/<featureVersion>/preview/vim/aibox.vim",
+      "rules": "the block is added if absent and replaced in place if present; nothing else in the file is read, changed or removed; a user ~/.vimrc is read after the system file and wins"
+    },
+    "file": "/usr/local/share/aibox/<featureVersion>/preview/vim/aibox.vim",
+    "settings": [
+      [
+        "nocompatible",
+        true
+      ],
+      [
+        "number",
+        true
+      ],
+      [
+        "relativenumber",
+        true
+      ],
+      [
+        "tabstop",
+        4
+      ],
+      [
+        "shiftwidth",
+        4
+      ],
+      [
+        "expandtab",
+        true
+      ],
+      [
+        "smartindent",
+        true
+      ],
+      [
+        "undofile",
+        true
+      ],
+      [
+        "undodir",
+        "~/.vim/undo"
+      ],
+      [
+        "swapfile",
+        false
+      ],
+      [
+        "colorcolumn",
+        "88"
+      ],
+      [
+        "scrolloff",
+        8
+      ],
+      [
+        "signcolumn",
+        "yes"
+      ],
+      [
+        "cursorline",
+        true
+      ],
+      [
+        "wildmenu",
+        true
+      ],
+      [
+        "wildmode",
+        "longest:full,full"
+      ],
+      [
+        "incsearch",
+        true
+      ],
+      [
+        "hlsearch",
+        true
+      ],
+      [
+        "ignorecase",
+        true
+      ],
+      [
+        "smartcase",
+        true
+      ],
+      [
+        "backspace",
+        "indent,eol,start"
+      ],
+      [
+        "wrap",
+        false
+      ],
+      [
+        "linebreak",
+        false
+      ],
+      [
+        "sidescroll",
+        1
+      ],
+      [
+        "sidescrolloff",
+        4
+      ],
+      [
+        "mouse",
+        "a"
+      ],
+      [
+        "ttymouse",
+        "sgr"
+      ],
+      [
+        "laststatus",
+        2
+      ],
+      [
+        "ruler",
+        true
+      ],
+      [
+        "showcmd",
+        true
+      ],
+      [
+        "ttimeout",
+        true
+      ],
+      [
+        "ttimeoutlen",
+        100
+      ],
+      [
+        "t_u7",
+        ""
+      ],
+      [
+        "t_RV",
+        ""
+      ],
+      [
+        "termguicolors",
+        true
+      ]
+    ],
+    "mapleader": " ",
+    "autocommands": [
+      "FileType yaml,json,kdl,html,css,javascript: tabstop=2 shiftwidth=2",
+      "FileType markdown: nowrap nolinebreak",
+      "VimEnter: redraw!"
+    ],
+    "grepprg": "rg --vimgrep --smart-case when rg is executable",
+    "netrw": {
+      "g:netrw_liststyle": 3,
+      "g:netrw_banner": 0,
+      "g:netrw_winsize": 25
+    },
+    "mappings": {
+      "altWord": "A-Left, A-Right, M-b, M-f in insert, normal, visual, operator-pending and command-line modes (word back, word end; the insert-mode forms stay in insert mode); per-letter M-<letter> key codes for a to z and A to Z (not punctuation)",
+      "shiftAltSelect": "S-A-Left, S-A-Right, M-B, M-F start or extend a word selection",
+      "smartHomeEnd": "insert-mode Home goes to the first non-blank, then column 0; normal and visual Home is ^ and End is $",
+      "yankToHostClipboard": "visual y, normal yy and Y copy the unnamed or given register with aibox-copy after the yank; <leader>y and <leader>Y do the same; paste uses the terminal's paste"
+    },
+    "excluded": {
+      "background": "the vim background and colorscheme lines of v0 (AIBOX_VIM_BG, AIBOX_VIM_COLORSCHEME) belong to the theme work of V1-12",
+      "root undodir": "the v0 path /root/.vim/undo of the repository home file is not used"
+    },
+    "inputrc": "the v0 readline bindings (images/base-debian/config/inputrc, seeded .inputrc) are shell input, not preview or editor behaviour, and are outside this phase"
+  },
+  "clipboard": {
+    "tool": "aibox-copy",
+    "purpose": "copy standard input to the clipboard of the machine that holds the terminal, without any desktop clipboard program",
+    "maxBytes": 75000,
+    "maxBytesNote": "75000 bytes of payload are 100000 base64 characters, the default selection limit of xterm and a size that tmux and Ghostty accept",
+    "destinations": [
+      {
+        "id": "tmux-buffer",
+        "when": "TMUX is set and `tmux` is executable",
+        "action": "tmux load-buffer -w - with the payload on standard input; failure is ignored",
+        "note": "-w asks tmux to pass the buffer to the clipboard of the attached terminals according to set-clipboard (terminal-workspace@v1 renders external)"
+      },
+      {
+        "id": "tty-osc52",
+        "when": "the controlling terminal /dev/tty can be opened for writing",
+        "action": "write the sequence below to /dev/tty, never to standard output or standard error"
+      }
+    ],
+    "sequence": {
+      "direct": "ESC ] 52 ; c ; <base64 of the payload, standard alphabet with padding, no line breaks> BEL",
+      "tmux": "ESC P tmux ; <the direct sequence with every ESC byte doubled> ESC \\ (DCS passthrough; terminal-workspace@v1 sets allow-passthrough on)"
+    },
+    "rules": [
+      "the query form of OSC 52 (payload `?`) is never sent: the clipboard is write-only",
+      "an empty payload sends nothing and exits 0, because an empty OSC 52 clears the clipboard in some terminals",
+      "a payload longer than maxBytes sends nothing to any destination and exits 3 with `payload_too_large` on standard error",
+      "exit 0 if at least one destination accepted the payload, exit 4 with `no_destination` if none exists",
+      "the payload is never written to standard output, standard error, a file or a log, and no network connection is opened",
+      "no X11, Wayland, pbcopy, xclip, xsel or wl-copy program is ever started and no display variable is read; a headless target is not an error and receives no desktop clipboard",
+      "the program reads only the inputs of executables.inputsFromEnvironment"
+    ],
+    "terminalPrerequisite": "the terminal must accept OSC 52 writes (for example Ghostty, WezTerm, kitty, iTerm2 with the setting enabled, Windows Terminal); aibox does not change the terminal's settings and the documentation says so",
+    "vimIntegration": "vim.mappings.yankToHostClipboard calls `aibox-copy` through system() with the register text on standard input; the yank itself always happens first; exit 3 shows a one-line warning, any other failure is silent",
+    "pasteDirection": "paste from the host uses the terminal's paste shortcut (bracketed paste); aibox does not read the host clipboard"
+  },
+  "viewers": {
+    "view": {
+      "modes": {
+        "auto": "by extension as the format matrix classifies it",
+        "markdown": "also md, rst, rich",
+        "json": "also ipynb",
+        "code": "also text, txt",
+        "pdf": "",
+        "image": "also img"
+      },
+      "pager": "${PAGER:-less}; when it is less, with -R and, if `less --help` lists --mouse, with --mouse --wheel-lines=3",
+      "markdown": "glow -s dark -w <COLUMNS or 100> FILE, then bat --paging=never --style=full --color=always --language=md, then the plain file",
+      "code": "bat --paging=never --style=full --color=always FILE, then the plain file",
+      "image": "chafa --animate=off --colors=truecolor --size=<COLUMNS or 100>x<LINES or 30> FILE, then a two-line metadata text",
+      "pdf": "the watch of this table",
+      "errors": "no file argument: exit 2; file absent or not regular: exit 4",
+      "sanitize": "all text passes the sanitizer classes of sandbox.sanitizer before it reaches the pager"
+    },
+    "watch": {
+      "formats": {
+        "pdf": [
+          "mutool draw -q -r 144 -o <out> FILE <page>",
+          "timg --clear <out>"
+        ],
+        "svg": [
+          "resvg FILE <out>",
+          "timg --clear <out>"
+        ],
+        "eps": [
+          "gs -q -dSAFER -dNOPAUSE -dBATCH -dEPSCrop -sDEVICE=png16m -r150 -sOutputFile=<out> FILE",
+          "timg --clear <out>"
+        ]
+      },
+      "poll": {
+        "intervalMilliseconds": 250,
+        "stablePolls": 2,
+        "signature": "(mtime_ns, size)"
+      },
+      "unreadable": "a failed render prints `waiting for a readable file...` on standard error and retries at the next change",
+      "required": "the render tool and timg must be installed, otherwise exit 3 with the catalog Feature ids, before any output",
+      "once": "--once renders once and exits 0 (a seam for tests and for scripts)",
+      "cleanup": "the temporary directory under the cache root is removed on exit and on SIGINT or SIGTERM",
+      "entr": "entr is not required: the poll above replaces the entr pipeline of v0; the Feature preview/archive/entr stays available to users"
+    },
+    "direct": [
+      "chafa",
+      "timg",
+      "glow",
+      "bat",
+      "mutool",
+      "pdftoppm",
+      "resvg",
+      "gs"
+    ]
+  },
+  "latex": {
+    "configPath": "customizations.aibox.latex of the project definition (.devcontainer/devcontainer.json or .devcontainer.json, JSON with comments), frozen schema workspace-customization@v1; found from --project DIR or by walking up from the current directory (at most 8 levels) to a directory that holds the definition",
+    "defaults": {
+      "engine": "lualatex",
+      "cache_dir": ".latex-cache",
+      "options": [],
+      "documents": [],
+      "document.output_dir": "<cache_dir>/<name>"
+    },
+    "engines": {
+      "lualatex": {
+        "flag": "-lualatex",
+        "requires": [
+          "latexmk",
+          "lualatex"
+        ],
+        "watch": true
+      },
+      "pdflatex": {
+        "flag": "-pdf",
+        "requires": [
+          "latexmk",
+          "pdflatex"
+        ],
+        "watch": true
+      },
+      "xelatex": {
+        "flag": "-xelatex",
+        "requires": [
+          "latexmk",
+          "xelatex"
+        ],
+        "watch": true
+      },
+      "tectonic": {
+        "flag": null,
+        "requires": [
+          "tectonic"
+        ],
+        "watch": false,
+        "note": "one-shot builds only; user-supplied, because no Feature of tool-catalog@v1 installs tectonic (v0 did not either)"
+      }
+    },
+    "validation": {
+      "nameRegex": "^[A-Za-z0-9_-]{1,64}$",
+      "pathRule": "a project-relative path: non-empty, at most 256 characters, no NUL, no backslash, not absolute, not starting with ~, no component equal to .. ; normalized by dropping `.` components, repeated slashes and a trailing slash",
+      "limits": {
+        "documents": 32,
+        "options": 32,
+        "optionLength": 256
+      },
+      "rules": [
+        {
+          "id": "unknown_member",
+          "when": "a member other than engine, cache_dir, options, documents or preview, or in a document other than name, source, output_dir, or in preview other than document"
+        },
+        {
+          "id": "engine_unsupported",
+          "when": "engine is not one of the keys of engines"
+        },
+        {
+          "id": "cache_dir_unsafe",
+          "when": "cache_dir violates the path rule or normalizes to `.` (the workspace root itself)"
+        },
+        {
+          "id": "documents_too_many",
+          "when": "more documents than limits.documents"
+        },
+        {
+          "id": "document_name_invalid",
+          "when": "a name does not match nameRegex"
+        },
+        {
+          "id": "document_name_duplicate",
+          "when": "two documents have the same name"
+        },
+        {
+          "id": "document_source_unsafe",
+          "when": "source violates the path rule"
+        },
+        {
+          "id": "document_source_not_tex",
+          "when": "source does not end in .tex (case-sensitive)"
+        },
+        {
+          "id": "document_output_dir_unsafe",
+          "when": "output_dir violates the path rule"
+        },
+        {
+          "id": "document_output_dir_outside_cache",
+          "when": "the normalized output_dir is not a strict descendant of the normalized cache_dir (so the preview mount can be the cache directory alone)"
+        },
+        {
+          "id": "document_output_dir_duplicate",
+          "when": "two documents have equal output_dir, or one output_dir is inside another (v0 defaulted every document to one shared directory)"
+        },
+        {
+          "id": "options_too_many",
+          "when": "more options than limits.options"
+        },
+        {
+          "id": "option_invalid",
+          "when": "an option is empty, longer than limits.optionLength, or contains NUL, CR or LF"
+        },
+        {
+          "id": "option_forbidden",
+          "when": "an option equals or starts with one of forbiddenOptions"
+        },
+        {
+          "id": "preview_document_unknown",
+          "when": "preview.document names no document"
+        }
+      ],
+      "forbiddenOptions": [
+        "-outdir",
+        "-output-directory",
+        "-auxdir",
+        "-aux-directory",
+        "-jobname",
+        "-pvc",
+        "-pvctimeout",
+        "-pv",
+        "-view",
+        "-cd",
+        "-lualatex",
+        "-xelatex",
+        "-pdf",
+        "-pdflatex",
+        "--outdir",
+        "--outfmt"
+      ],
+      "schemaRelation": "workspace-customization@v1 requires none of name, source or output_dir and gives no default; these rules are checked at run time by aibox-tex and are stricter, never looser, than the frozen schema",
+      "order": "the findings of one validation are the sorted distinct rule ids; configuration_invalid is the single error of the result"
+    },
+    "commandLine": {
+      "latexmk": [
+        "latexmk",
+        "<engine flag>",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-file-line-error",
+        "-recorder",
+        "-outdir=<stage>",
+        "<options...>",
+        "<source>"
+      ],
+      "tectonic": [
+        "tectonic",
+        "--outdir",
+        "<stage>",
+        "<options...>",
+        "<source>"
+      ],
+      "shellEscape": "the argument -shell-escape or -shell-restricted is never added by aibox; where it appears in options, the finding shell_escape_enabled is reported by build, watch and check; TeX Live's default restricted mode applies otherwise",
+      "stage": "<output_dir>/.stage",
+      "cwd": "the workspace root (the directory that holds the definition's workspace folder), so that \\input paths are relative to it as in v0",
+      "environment": {
+        "set": {
+          "PATH": "inherited",
+          "HOME": "inherited",
+          "LANG": "C.UTF-8",
+          "TERM": "dumb",
+          "TEXMFVAR": "<workspace>/<cache_dir>/texmf-var",
+          "TEXMFCONFIG": "<workspace>/<cache_dir>/texmf-config",
+          "openout_any": "p"
+        },
+        "unsetAll": "every other variable, in particular all proxy variables and every AIBOX_, GH_, GITHUB_, ANTHROPIC_, OPENAI_ and AWS_ variable"
+      },
+      "networkAndPrivilege": "aibox-tex opens no network connection and starts no process other than the engine commands, latexmk's children and kill; it does not use sudo",
+      "projectCode": "a build runs project-controlled code by design (latexmkrc, shell escape if enabled, macros that call \\directlua); the boundary is the workspace container, not aibox-tex; documentation says so (PV-129)"
+    },
+    "publish": {
+      "success": "the engine exited 0, <stage>/<stem>.pdf exists, begins with `%PDF-` and contains `%%EOF` in its last 1024 bytes",
+      "action": "copy to <output_dir>/.<name>.pdf.tmp, then rename to <output_dir>/<name>.pdf (atomic); then rewrite the manifest",
+      "retention": "a failed, timed-out or interrupted build never changes <output_dir>/<name>.pdf, the manifest or the state's lastGood; the previous PDF stays byte-identical"
+    },
+    "files": {
+      "stage": "<output_dir>/.stage/",
+      "pdf": "<output_dir>/<name>.pdf",
+      "buildLog": "<cache_dir>/logs/<name>.build.log",
+      "texLog": "<cache_dir>/logs/<name>.tex.log",
+      "state": "<cache_dir>/state/<name>.json",
+      "manifest": "<cache_dir>/preview/documents.json",
+      "texmf": [
+        "<cache_dir>/texmf-var",
+        "<cache_dir>/texmf-config"
+      ],
+      "logs": {
+        "content": "the combined standard output and standard error of the build command, in order; the TeX log of the last run copied from the stage",
+        "capBytes": 4194304,
+        "overflow": "the first 1048576 bytes, then the line `[... truncated ...]`, then the last 3145728 bytes",
+        "retention": "one build log and one tex log per document, overwritten by every attempt",
+        "secrets": "nothing but the engine's own output is logged; no environment, no path outside the workspace is added by aibox-tex"
+      },
+      "mode": {
+        "published": "<cache_dir>, <cache_dir>/preview and every <output_dir> are created with mode 0755, the published PDF and the manifest with mode 0644, so that the preview container's user 65532 can read them",
+        "private": "<output_dir>/.stage, <cache_dir>/logs, <cache_dir>/state, <cache_dir>/texmf-var and texmf-config with mode 0700 and their files 0600"
+      },
+      "writeScope": "aibox-tex writes only below <cache_dir> (the staging, published PDF and logs live there because output_dir is inside it); it never writes a source file or another path of the workspace"
+    },
+    "build": {
+      "timeoutSeconds": {
+        "default": 600,
+        "min": 10,
+        "max": 3600,
+        "signal": "SIGTERM then SIGKILL of the process group after 5 seconds"
+      },
+      "order": "named documents in the order given, or all documents in definition order; sequential; a failure does not stop the others",
+      "toolchainCheck": "once before the first document: every command of engines.<engine>.requires must be found on PATH; if one is missing nothing starts (no process, no stage), every selected document gets status not_attempted, exit 3",
+      "documentStatus": [
+        "built",
+        "failed",
+        "timeout",
+        "missing_source",
+        "not_attempted"
+      ],
+      "exit": "priority 4, 3, 1, 0: 4 if the configuration is invalid, there are no documents, a name is unknown or the project is not found; else 3 if the toolchain check failed; else 1 if any selected document is failed, timeout or missing_source; else 0",
+      "missingSource": "a document whose source file does not exist gets status missing_source and no build; it counts as a failure (exit 1) but does not stop the others"
+    },
+    "watch": {
+      "rule": "one foreground process per document; without NAME it is allowed only if exactly one document is configured (otherwise exit 2); tectonic is refused with exit 2 and the message `watch requires a latexmk engine`",
+      "loop": {
+        "initialBuild": "immediately",
+        "pollMilliseconds": 500,
+        "debounceMilliseconds": 750,
+        "rule": "a build starts when at least debounceMilliseconds have passed since the last observed change and no build is running; changes during a build cause exactly one further build after it; at most one build runs at a time"
+      },
+      "watchSet": "the source file plus every regular file listed as INPUT in <stage>/<stem>.fls of the previous run that lies inside the workspace and outside <cache_dir>; the source file alone before the first run; a change is a different (mtime_ns, size) or a deletion",
+      "perBuild": "the same build, publish and retention rules as the build command, with the timeout per build",
+      "stop": "SIGINT or SIGTERM: kill the running build's process group, leave every published file unchanged, exit 0; the watcher also ends when its parent session ends (SIGHUP)",
+      "output": "text: one line per build `<name>: built|failed|timeout (<ms> ms)`; json: one tex-result object per line (NDJSON)"
+    },
+    "clean": {
+      "default": "remove <output_dir>/.stage of the selected documents (intermediate and auxiliary files); keep the published PDF, logs and state",
+      "deep": "also remove the published PDF, the document's logs and state, and <cache_dir>/texmf-var and texmf-config; then rewrite the manifest",
+      "selection": "NAME... or --all; neither is a usage error (exit 2)",
+      "safety": "every path is resolved first and must stay below <cache_dir> without crossing a symbolic link; otherwise nothing is deleted, error clean_outside_cache, exit 4"
+    },
+    "check": {
+      "read_only": "writes nothing, starts no engine, opens no network connection",
+      "reports": [
+        "configuration findings",
+        "per engine command: present or missing with the catalog Feature id",
+        "optional tools: biber",
+        "documents whose source is missing",
+        "the preview exposure analysis of previewSite.exposure for the Compose files named by dockerComposeFile (static, from the files)",
+        "shell_escape_enabled"
+      ],
+      "exit": "0 even with findings, except 4 for an invalid configuration"
+    },
+    "list": "documents in definition order with name, source, outputDir, pdf path, state (never_built, built, failed, timeout, toolchain_missing) and lastGood presence, so that people and agents get the same deterministic list that v0 wrote into AGENTS.md",
+    "logsCommand": "logs NAME [--tail N]: prints the last N lines (default 200, 1 to 5000) of the build log, sanitized by class data; exit 4 if the document is unknown, 0 with an empty output if there is no log yet",
+    "stateSchema": "schemas/tex-state.schema.json",
+    "fallbackMatrix": [
+      {
+        "condition": "engine command or latexmk missing",
+        "result": "exit 3, status toolchain_missing, missingTools with Feature ids, previous PDFs untouched, preview keeps serving them"
+      },
+      {
+        "condition": "TeX error in a document",
+        "result": "status failed, exit 1, log kept, previous PDF retained"
+      },
+      {
+        "condition": "build exceeds the timeout",
+        "result": "status timeout, process group killed, exit 1, previous PDF retained"
+      },
+      {
+        "condition": "source missing",
+        "result": "status missing_source, exit 1"
+      },
+      {
+        "condition": "biber missing",
+        "result": "the build proceeds; check reports optional_tool_missing; a bibliography error is an ordinary build failure"
+      },
+      {
+        "condition": "cache directory not writable",
+        "result": "exit 1, status failed for every document, finding cache_unavailable; no file elsewhere"
+      }
+    ],
+    "preview": "preview [--port N] [--project DIR]: runs `aibox-pdf-server serve --root <workspace>/<cache_dir> --bind 127.0.0.1 --port N` in the foreground (the variant in-container); it is the only command of aibox-tex that starts a listener, and it ends on SIGINT or SIGTERM"
+  },
+  "previewSite": {
+    "serviceName": "latex-preview",
+    "component": "aibox-pdf-server",
+    "purpose": "read-only browser preview of completed PDFs; it cannot compile, never reads a source file, and has no route that starts a build",
+    "image": {
+      "reference": "ghcr.io/projectious-work/aibox-preview@sha256:<digest>",
+      "contents": "FROM scratch with the single static executable /usr/local/bin/aibox-pdf-server as entrypoint; no shell, no package manager, no TeX, no certificate bundle; user 65532:65532",
+      "publication": "built and published by the V1-23 release for linux/amd64 and linux/arm64 with provenance (owner question Q5); until then the test run builds localhost/aibox-preview:test from the same Containerfile of the Feature source",
+      "digestPlaceholder": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "port": {
+      "target": 8765,
+      "default": "8765",
+      "range": [
+        1024,
+        65535
+      ],
+      "owner": "native Compose (ports long syntax); aibox-tex never edits a Compose file"
+    },
+    "variants": {
+      "compose-loopback": {
+        "default": true,
+        "when": "the definition uses dockerComposeFile",
+        "exposure": "published by the container engine on 127.0.0.1 of the engine host only; reachable from that host's browser, from no other machine; on a remote engine host the operator forwards the port (SSH tunnel)",
+        "devcontainer": {
+          "dockerComposeFile": "[\"docker-compose.yml\"]",
+          "service": "workspace",
+          "runServices": [
+            "workspace",
+            "latex-preview"
+          ],
+          "portsAttributes": {
+            "8765": {
+              "label": "LaTeX preview",
+              "onAutoForward": "ignore"
+            }
+          }
+        }
+      },
+      "forward-port": {
+        "default": false,
+        "when": "the definition uses dockerComposeFile and the engine host is remote (SSH, Codespaces, Dev Container CLI over a tunnel)",
+        "exposure": "no host publish; the Dev Container tooling forwards latex-preview:8765 to the client's loopback",
+        "devcontainer": {
+          "dockerComposeFile": "[\"docker-compose.yml\"]",
+          "service": "workspace",
+          "runServices": [
+            "workspace",
+            "latex-preview"
+          ],
+          "forwardPorts": [
+            "latex-preview:8765"
+          ],
+          "portsAttributes": {
+            "latex-preview:8765": {
+              "label": "LaTeX preview",
+              "onAutoForward": "notify"
+            }
+          }
+        }
+      },
+      "in-container": {
+        "default": false,
+        "when": "the definition has no Compose file (image or build)",
+        "exposure": "`aibox-tex preview` runs aibox-pdf-server in the workspace container on 127.0.0.1:8765 and the definition has forwardPorts [8765]; weaker isolation (it shares the container with the compiler, but is read-only and PDF-only); documented as the fallback",
+        "devcontainer": {
+          "forwardPorts": [
+            8765
+          ],
+          "portsAttributes": {
+            "8765": {
+              "label": "LaTeX preview",
+              "onAutoForward": "notify"
+            }
+          }
+        }
+      }
+    },
+    "serviceRecipes": {
+      "compose-loopback": "fixtures/recipes/compose-loopback.json",
+      "forward-port": "fixtures/recipes/compose-forward-port.json"
+    },
+    "requiredServiceMembers": {
+      "read_only": true,
+      "user": "65532:65532",
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "mem_limit": "128m",
+      "pids_limit": 64,
+      "volumes": "exactly one: a bind of the cache directory, read_only true, target /preview",
+      "command": [
+        "serve",
+        "--root",
+        "/preview",
+        "--bind",
+        "0.0.0.0",
+        "--port",
+        "8765"
+      ],
+      "ports": "compose-loopback: exactly one long-syntax entry with host_ip 127.0.0.1 (or ::1), target equal to the --port of the command; forward-port: none (expose only)",
+      "forbidden": [
+        "privileged",
+        "cap_add",
+        "devices",
+        "network_mode",
+        "pid",
+        "ipc",
+        "volumes_from",
+        "env_file",
+        "environment",
+        "secrets",
+        "extra_hosts",
+        "dns"
+      ]
+    },
+    "exposure": {
+      "analysis": "aibox-tex check reads the Compose files that dockerComposeFile names (YAML, `extends` and `include` not followed), takes the service latex-preview and reports the findings of `rules`; it never starts anything",
+      "rules": [
+        {
+          "id": "preview_service_absent",
+          "when": "no service named latex-preview"
+        },
+        {
+          "id": "preview_public_bind",
+          "when": "a ports entry has no host_ip, or a host_ip that is not 127.0.0.1, ::1 or localhost, or is written in the short string form without a loopback address (the engine then publishes on all interfaces)"
+        },
+        {
+          "id": "preview_writable_mount",
+          "when": "a volume or bind mount without read_only true (long syntax) or without the :ro suffix (short syntax), or a tmpfs or named volume that is not read_only"
+        },
+        {
+          "id": "preview_mounts_workspace",
+          "when": "a bind whose source is not the cache directory (source resolved against the Compose file's directory and compared with the normalized workspace cache_dir), including the workspace root, its parents and any path that contains it"
+        },
+        {
+          "id": "preview_privileged",
+          "when": "privileged true, cap_add, devices, network_mode, pid or ipc set, volumes_from, or a mount of /var/run/docker.sock or /run/docker.sock"
+        },
+        {
+          "id": "preview_image_unpinned",
+          "when": "image has no @sha256: digest"
+        },
+        {
+          "id": "preview_environment_set",
+          "when": "environment, env_file or secrets present"
+        },
+        {
+          "id": "preview_rootfs_writable",
+          "when": "read_only is not true"
+        },
+        {
+          "id": "preview_user_root",
+          "when": "user is absent, 0 or root"
+        },
+        {
+          "id": "preview_publishes_extra_port",
+          "when": "more than one ports entry, or a target different from the --port of command"
+        }
+      ],
+      "classes": "findings of class error make `check` print the line `preview exposure: not read-only loopback`; with none of them the line is `preview exposure: loopback, read-only`",
+      "publicBind": "a non-loopback host address is an operator-reviewed request (document 19); aibox documents it, never generates it, and always reports it as preview_public_bind"
+    },
+    "server": {
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "routes": [
+        {
+          "path": "/health",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "status": 200,
+          "type": "application/json",
+          "body": "{\"status\":\"ok\"}"
+        },
+        {
+          "path": "/",
+          "status": 200,
+          "type": "text/html; charset=utf-8",
+          "body": "the viewer page of the only document when exactly one is listed; the index page of names otherwise; the index page with an empty list when none is"
+        },
+        {
+          "path": "/documents/<name>/",
+          "status": 200,
+          "type": "text/html; charset=utf-8",
+          "body": "the viewer page of the document"
+        },
+        {
+          "path": "/documents/<name>/document.pdf",
+          "status": "200 | 206 | 404 not_built | 404 not_a_pdf | 404 too_large",
+          "type": "application/pdf",
+          "range": "a single `bytes=a-b` range is honoured with 206; anything else is ignored"
+        },
+        {
+          "path": "/documents/<name>/events",
+          "methods": [
+            "GET"
+          ],
+          "status": 200,
+          "type": "text/event-stream",
+          "body": "`event: revision` with data the decimal revision when it changes, a comment line `: keepalive` every 15 seconds, and no other event"
+        },
+        {
+          "path": "/document.pdf",
+          "alias": "the document of manifest.preferred"
+        },
+        {
+          "path": "/events",
+          "alias": "the events of manifest.preferred"
+        },
+        {
+          "path": "/assets/viewer.js",
+          "status": 200,
+          "type": "text/javascript; charset=utf-8",
+          "body": "embedded, at most 4096 bytes"
+        },
+        {
+          "path": "/assets/viewer.css",
+          "status": 200,
+          "type": "text/css; charset=utf-8",
+          "body": "embedded, at most 4096 bytes"
+        }
+      ],
+      "otherPath": "404 not_found",
+      "otherMethod": "405 method_not_allowed with `Allow: GET, HEAD` (OPTIONS and TRACE included)",
+      "badRequest": "400 bad_request for a request target that is not origin-form, contains a NUL, a backslash, `..`, `//`, a percent-encoded `/`, `\\`, NUL or `.` sequence after one decoding, a name that does not match the name regex, a request body (Content-Length above 0 or a Transfer-Encoding header), or more than one Host header",
+      "hostCheck": {
+        "rule": "the Host header must be present and its host part (without port) must be localhost, 127.0.0.1, [::1] or one of the values of --allowed-host; otherwise 403 host_not_allowed; the port is not compared because the published port may differ from the container port",
+        "purpose": "DNS rebinding"
+      },
+      "errorBody": "{\"error\":\"<id>\"} as application/json, with the same security headers; ids: not_found, not_built, not_a_pdf, too_large, bad_request, method_not_allowed, host_not_allowed, too_many_streams",
+      "headers": {
+        "all": {
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "no-referrer",
+          "Cross-Origin-Resource-Policy": "same-origin",
+          "Cross-Origin-Opener-Policy": "same-origin",
+          "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+        },
+        "html": {
+          "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        },
+        "pdf": {
+          "Content-Disposition": "inline; filename=\"<name>.pdf\"",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Content-Security-Policy": "frame-ancestors 'self'"
+        },
+        "never": [
+          "Access-Control-Allow-Origin",
+          "Access-Control-Allow-Credentials",
+          "Set-Cookie",
+          "Server",
+          "Strict-Transport-Security"
+        ]
+      },
+      "limits": {
+        "readHeaderTimeoutSeconds": 10,
+        "idleTimeoutSeconds": 60,
+        "maxHeaderBytes": 8192,
+        "maxConnections": 128,
+        "maxEventStreams": 32,
+        "maxPdfBytes": 268435456,
+        "writeTimeoutSecondsPdf": 120
+      },
+      "revision": {
+        "formula": "(mtime_ns XOR (size << 17)) AND (2^53 - 1) of the manifest-listed PDF; 0 when it does not exist",
+        "poll": {
+          "intervalMilliseconds": 250,
+          "stablePolls": 2
+        },
+        "rule": "an event is sent only after the revision stayed equal for stablePolls consecutive polls, so a PDF that is being written is never announced"
+      },
+      "filesystem": {
+        "root": "--root DIR (the read-only mount)",
+        "reads": "only <root>/preview/documents.json and the PDF paths that it lists; each path must be relative, free of `..`, and resolve (symbolic links followed) to a regular file inside the root, otherwise the document is served as not_built",
+        "writes": "none: the server opens no file for writing and creates no file, directory or socket other than its listening socket",
+        "manifestPoll": "re-read every 2 seconds, size at most 65536 bytes"
+      },
+      "manifest": {
+        "path": "<root>/preview/documents.json",
+        "schema": "schemas/preview-site.schema.json",
+        "writer": "aibox-tex, atomically, after every publish and clean and by `aibox-tex list`"
+      },
+      "logging": "one line per request on standard error: `<method> <path up to 200 characters, control bytes shown as ?> <status> <bytes>`; no query string, no header, no client address, no content",
+      "stop": {
+        "signals": [
+          "SIGTERM",
+          "SIGINT"
+        ],
+        "behaviour": "stop accepting at once, send `event: stopping` and close every event stream, finish in-flight responses for at most 5 seconds, exit 0",
+        "paths": [
+          "docker compose stop or down",
+          "Dev Container shutdown (shutdownAction stopCompose)",
+          "closing the foreground aibox-tex preview"
+        ],
+        "noHostProcess": "no process runs on the host and none outlives its container; v0's legacy host process clean-up is dropped"
+      },
+      "authentication": "none (Q3): there is no login, token or cookie. The protections are the loopback publication, the Host check, the read-only PDF-only surface and the absence of any state-changing route. A non-loopback publication exposes the PDFs to that network and is reported by aibox-tex check as an error.",
+      "network": "the server makes no outbound connection and loads no external resource: the viewer page and script are embedded; the browser fetches nothing from another origin (CSP connect-src, frame-src and script-src are 'self')"
+    }
+  },
+  "docs": {
+    "pages": [
+      {
+        "path": "docs-site/content/docs/workspace/preview.md",
+        "title": "File previews",
+        "sections": [
+          "Formats and previewers",
+          "Format limits",
+          "Fallbacks and missing tools",
+          "Safety of untrusted files",
+          "Cache"
+        ]
+      },
+      {
+        "path": "docs-site/content/docs/workspace/yazi.md",
+        "title": "Yazi preview controls",
+        "sections": [
+          "Keys",
+          "Preview controls",
+          "Opening files",
+          "Configuration files and upgrades"
+        ]
+      },
+      {
+        "path": "docs-site/content/docs/workspace/vim-clipboard.md",
+        "title": "Vim and the clipboard",
+        "sections": [
+          "Vim defaults",
+          "Copying to the host clipboard",
+          "Terminal requirements",
+          "Headless targets"
+        ]
+      },
+      {
+        "path": "docs-site/content/docs/workspace/viewers.md",
+        "title": "Standalone viewers",
+        "sections": [
+          "Full-pane view",
+          "Watch preview",
+          "chafa and timg"
+        ]
+      },
+      {
+        "path": "docs-site/content/docs/workspace/latex.md",
+        "title": "LaTeX build and watch",
+        "sections": [
+          "Configure documents",
+          "Build",
+          "Watch",
+          "Clean",
+          "Logs and state",
+          "When TeX is missing",
+          "Security of builds"
+        ]
+      },
+      {
+        "path": "docs-site/content/docs/workspace/latex-preview.md",
+        "title": "LaTeX browser preview",
+        "sections": [
+          "Enable the preview",
+          "Exposure and access",
+          "Remote hosts",
+          "What the preview serves",
+          "Stopping",
+          "Check"
+        ]
+      }
+    ],
+    "tables": {
+      "preview.md#formats-and-previewers": "one row per format of interfaces.json formats: format, extensions, previewer, tools with Feature ids, fallback",
+      "preview.md#format-limits": "one row per format: maximum input, timeout, maximum output",
+      "yazi.md#keys": "one row per binding of yazi.keymap"
+    },
+    "snippets": {
+      "latex-preview.md#enable-the-preview": [
+        "the service of fixtures/recipes/compose-loopback.json rendered as YAML",
+        "the devcontainer members of the compose-loopback variant"
+      ],
+      "latex-preview.md#remote-hosts": [
+        "the service and members of the forward-port variant",
+        "the in-container variant"
+      ],
+      "latex.md#configure-documents": [
+        "fixtures/latex/valid/two-documents.json as customizations.aibox.latex"
+      ]
+    },
+    "statements": {
+      "preview.md": [
+        "states that previews parse untrusted files, name the bounds, the no-network rule and the cache location",
+        "names the Feature of every optional tool",
+        "states that rar and office documents are cards"
+      ],
+      "vim-clipboard.md": [
+        "states that clipboard writes use OSC 52 and need terminal support, that nothing reads the clipboard, and that headless targets get no desktop clipboard"
+      ],
+      "latex.md": [
+        "states that builds run project code inside the container and that shell escape is the project's choice",
+        "documents exit codes 0 to 4"
+      ],
+      "latex-preview.md": [
+        "states that there is no authentication, that the default is loopback only, that a public bind is an operator decision, and how the preview stops"
+      ]
+    },
+    "build": "hugo build of the v1 site with the pinned module, no warning for the six pages (scripts/spec/check-preview-docs.py is part of the implementation track)",
+    "pageChecker": "scripts/spec/check-preview-docs.py (implementation track; not part of this specification)"
+  },
+  "demo": {
+    "cli": "aibox refresh --project examples/preview --format json",
+    "mcp": {
+      "tool": "refresh_workspace",
+      "equivalence": "terminal-workspace@v1 TW-200"
+    },
+    "roadmapBefore": "aibox refresh --project examples/customized --format json",
+    "roadmapEdit": "the run path of V1-13 changes to examples/preview and `specs` gains workspace-preview@v1 (owner question Q10); no other roadmap field changes",
+    "refreshUnchanged": "V1-13 adds no scope, member, warning or error to refresh_workspace (frozen by terminal-workspace@v1 and operator-interface@v2): the result of the demo command has the shape of fixtures/results/refresh-succeeded.json of terminal-workspace@v1",
+    "workspaceSteps": [
+      "aibox-preview render docs/diagram.svg --format json",
+      "aibox-tex build --format json",
+      "aibox-tex check --format json"
+    ],
+    "example": {
+      "path": "examples/preview",
+      "selects": [
+        "workspace/runtime",
+        "workspace/terminal",
+        "workspace/preview",
+        "preview/archive/resvg",
+        "preview/archive/poppler",
+        "latex/recommended"
+      ],
+      "files": [
+        ".devcontainer/devcontainer.json",
+        ".devcontainer/docker-compose.yml",
+        "docs/diagram.svg",
+        "docs/overview.tex",
+        "docs/appendix.tex"
+      ],
+      "customization": "two documents (overview, appendix), engine pdflatex",
+      "note": "the example is implementation work; the specification fixes its observable properties in PV-223"
+    },
+    "boundedFallbackStatement": "with latex/recommended absent the same `aibox-tex build` exits 3 with status toolchain_missing and the workspace keeps running"
+  },
+  "errors": {
+    "aibox-tex": [
+      "latex_config_invalid",
+      "toolchain_missing",
+      "unknown_document",
+      "no_documents",
+      "source_missing",
+      "clean_outside_cache",
+      "cache_unavailable",
+      "project_not_found",
+      "unsupported_watch_engine"
+    ],
+    "aibox-preview": [
+      "file_not_found",
+      "not_regular_file",
+      "cache_unavailable",
+      "unknown_format",
+      "usage"
+    ],
+    "aibox-copy": [
+      "payload_too_large",
+      "no_destination"
+    ],
+    "aibox-pdf-server": [
+      "bad_request",
+      "host_not_allowed",
+      "method_not_allowed",
+      "not_found",
+      "not_built",
+      "not_a_pdf",
+      "too_large",
+      "too_many_streams"
+    ],
+    "installer": [
+      "AIBOX_FEATURE_VERIFICATION_FAILED",
+      "AIBOX_FEATURE_UNSUPPORTED_TARGET"
+    ]
+  },
+  "unverifiedPremises": [
+    {
+      "id": "U1",
+      "premise": "The Debian ffmpeg package installs ffprobe (the catalog check of preview/enhanced/ffmpeg lists only the command ffmpeg).",
+      "check": "J-PV-31 on the built image; if false, ffprobe becomes its own step or the metadata fallback is removed."
+    },
+    {
+      "id": "U2",
+      "premise": "sqlite3 3.46 of Debian trixie accepts -safe and -init /dev/null with the dot commands .mode and .headers.",
+      "check": "J-PV-31."
+    },
+    {
+      "id": "U3",
+      "premise": "The Yazi at the pin accepts case-class globs in url previewers, exposes the plugin API used by the plugins (Command, ya.preview_widget, Image) and lets the plugin learn whether an image adapter is active.",
+      "check": "J-PV-31; the pin of terminal-workspace@v1 is unverified (gap G2)."
+    },
+    {
+      "id": "U4",
+      "premise": "An unprivileged network namespace is often not creatable inside a Docker container under the default seccomp profile; layer 3 of sandbox.network is then unavailable and the environment and protocol restrictions plus the tools' own behaviour are the controls.",
+      "check": "J-PV-33 on a default Docker host and on a host that allows user namespaces; the result is reported, not assumed."
+    },
+    {
+      "id": "U5",
+      "premise": "tmux load-buffer -w needs tmux 3.2 or later (the pin of terminal-workspace is 3.5a).",
+      "check": "J-PV-34."
+    },
+    {
+      "id": "U6",
+      "premise": "Current Chromium, Firefox and Safari show a same-origin PDF in an iframe under the CSP of previewSite.server.headers.html and the frame headers of .pdf, and reload it on a revision event.",
+      "check": "J-PV-36 with a headless browser chosen by the human who runs the host journey."
+    },
+    {
+      "id": "U7",
+      "premise": "The latex/* Features provide xelatex (the catalog lists no xetex package); v0 did not install it explicitly either.",
+      "check": "J-PV-35; if false the remediation of xelatex names the Feature that does."
+    },
+    {
+      "id": "U8",
+      "premise": "7z l shows the inner archive of a .tar.gz, not its files (as in v0).",
+      "check": "J-PV-31; documented limitation of the format table."
+    },
+    {
+      "id": "U9",
+      "premise": "pdftoppm -singlefile with -f and -l renders exactly the requested page to <outBase>.png.",
+      "check": "J-PV-31."
+    },
+    {
+      "id": "U10",
+      "premise": "glow prints styled output for a file argument when standard output is not a terminal if -s dark is given.",
+      "check": "J-PV-31."
+    },
+    {
+      "id": "U11",
+      "premise": "User 65532 of the sidecar can traverse the bind-mounted cache directory and read the published PDF and manifest (modes 0755 and 0644) on the supported engines, including engines with user-namespace remapping.",
+      "check": "J-PV-36."
+    },
+    {
+      "id": "U12",
+      "premise": "Docker Compose accepts the recipe members read_only, user, cap_drop, security_opt, mem_limit, pids_limit, long-syntax ports and a health check that runs the image's own executable.",
+      "check": "J-PV-36 with the pinned engine."
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G1",
+      "spec": "terminal-workspace@v1 and operator-interface@v2",
+      "gap": "refresh_workspace has the closed scopes tmux and all and writes only the tmux generation (TW-015, TW-199); the roadmap demo is a refresh. A preview or Yazi scope cannot be added without a new version of both specifications.",
+      "handling": "Yazi and Vim files are written by `aibox-preview sync` (PV-073, PV-074); the demo's refresh result is unchanged (PV-221); owner question Q11."
+    },
+    {
+      "id": "G2",
+      "spec": "terminal-workspace@v1",
+      "gap": "The Yazi version in pins.json is unverified (null) and the contract names no Yazi API level; plugin code depends on it.",
+      "handling": "The plugins are written only when the installed Yazi equals the pin that the terminal marker records (PV-073); premise U3."
+    },
+    {
+      "id": "G3",
+      "spec": "workspace-customization@v1",
+      "gap": "The latex schema requires no name or source, gives no default output_dir, has no name pattern and no preview or bounds keys outside preview.document.",
+      "handling": "aibox-tex validates at run time with stricter rules (PV-120); preview and sandbox bounds are constants of this contract."
+    },
+    {
+      "id": "G4",
+      "spec": "tool-catalog@v1",
+      "gap": "No Feature installs tectonic; the commands of latex/recommended and latex/fonts are not listed, ffprobe is not listed for ffmpeg, no Feature provides vim, and xelatex availability is not stated.",
+      "handling": "tectonic is user-supplied; the Feature installs vim itself; premises U1 and U7; the mapping of engine commands to Features is in `toolFeatures`."
+    },
+    {
+      "id": "G5",
+      "spec": "operator-interface@v2 and operation-core@v1",
+      "gap": "No doctor or inspect entry reports preview or LaTeX readiness (audio-bridge@v1 added devcontainer.audio through the open configuration array).",
+      "handling": "aibox-preview check and aibox-tex check serve as the read-only findings; a devcontainer.preview inspection entry and doctor checks are V1-16 or a later version."
+    },
+    {
+      "id": "G6",
+      "spec": "native-starters@v1",
+      "gap": "No starter or example uses Docker Compose, which the preview sidecar needs for its default variant.",
+      "handling": "examples/preview is the first Compose example (PV-223); the in-container variant covers definitions without Compose."
+    },
+    {
+      "id": "G7",
+      "spec": "settings-and-logging@v1 and terminal-workspace@v1",
+      "gap": "read_logs has the sources aibox and session; builds and previews have no source.",
+      "handling": "aibox-tex logs and the files of latex.files; no change to read_logs."
+    },
+    {
+      "id": "G8",
+      "spec": "environment-lifecycle@v2",
+      "gap": "No requirement states that `up` starts every service named in runServices of a Compose-based definition.",
+      "handling": "Premise U12 and J-PV-36 check it on the host; no lifecycle code is added here."
+    }
+  ],
+  "ownerQuestions": "/home/aibox/worktrees/reviews/v113-owner-questions.md (Q1 to Q12)",
+  "v0Inventory": {
+    "ref": "origin/lts/v0",
+    "sources": [
+      "addons/languages/latex.yaml",
+      "addons/tools/data-preview.yaml",
+      "addons/tools/preview-archive.yaml",
+      "addons/tools/preview-enhanced.yaml",
+      "cli/src/config.rs",
+      "cli/src/latex.rs",
+      "cli/src/runtime_sync.rs",
+      "cli/src/seed.rs",
+      "cli/tests/e2e/preview.rs",
+      "docs-site/content/docs/addons/latex-workflow.md",
+      "docs-site/content/docs/container/file-preview.md",
+      "images/base-debian/config/bin/aibox-latex-preview.py",
+      "images/base-debian/config/bin/aibox-preview.sh",
+      "images/base-debian/config/bin/aibox-size-tree.py",
+      "images/base-debian/config/bin/open-in-editor.sh",
+      "images/base-debian/config/bin/pdf-watch.sh",
+      "images/base-debian/config/bin/xdg-open.sh",
+      "images/base-debian/config/inputrc",
+      "images/base-debian/config/tmux/tmux.conf",
+      "images/base-debian/config/vimrc",
+      "images/base-debian/config/yazi/init.lua",
+      "images/base-debian/config/yazi/plugins/git.yazi/main.lua",
+      "images/base-debian/config/yazi/plugins/preview-options.yazi/main.lua",
+      "images/base-debian/config/yazi/plugins/rich-preview.yazi/main.lua",
+      "images/base-debian/config/yazi/plugins/sqlite-preview.yazi/main.lua",
+      "images/base-debian/config/yazi/plugins/tabular-preview.yazi/main.lua",
+      "images/base-debian/config/yazi/plugins/toggle-pane.yazi/main.lua",
+      "images/base-debian/config/yazi/theme.toml"
+    ]
+  },
+  "v0Disposition": [
+    {
+      "id": "V0-PV-01",
+      "v0": "preview-archive addon tool chafa (terminal image renderer)",
+      "source": "addons/tools/preview-archive.yaml",
+      "disposition": "preserved",
+      "reason": "Feature preview/archive/chafa of tool-catalog@v1; first step of the image text mode.",
+      "requirements": [
+        "PV-006",
+        "PV-041"
+      ]
+    },
+    {
+      "id": "V0-PV-02",
+      "v0": "preview-archive addon tool librsvg (rsvg-convert, SVG fallback)",
+      "source": "addons/tools/preview-archive.yaml",
+      "disposition": "preserved",
+      "reason": "Feature preview/archive/librsvg; second SVG step.",
+      "requirements": [
+        "PV-042"
+      ]
+    },
+    {
+      "id": "V0-PV-03",
+      "v0": "preview-archive addon tool poppler (pdftoppm, pdftotext)",
+      "source": "addons/tools/preview-archive.yaml",
+      "disposition": "preserved",
+      "reason": "Feature preview/archive/poppler; first PDF step and text fallback.",
+      "requirements": [
+        "PV-048"
+      ]
+    },
+    {
+      "id": "V0-PV-04",
+      "v0": "preview-archive addon tool timg (terminal image and PDF viewer)",
+      "source": "addons/tools/preview-archive.yaml",
+      "disposition": "preserved",
+      "reason": "Feature preview/archive/timg; display step of the watch viewers.",
+      "requirements": [
+        "PV-111"
+      ]
+    },
+    {
+      "id": "V0-PV-05",
+      "v0": "preview-archive addon tool mupdf (mutool draw)",
+      "source": "addons/tools/preview-archive.yaml",
+      "disposition": "preserved",
+      "reason": "Feature preview/archive/mupdf; PDF watch renderer and second PDF step.",
+      "requirements": [
+        "PV-048",
+        "PV-111"
+      ]
+    },
+    {
+      "id": "V0-PV-06",
+      "v0": "preview-archive addon tool entr (inotify file watcher) used by pdf-watch",
+      "source": "addons/tools/preview-archive.yaml",
+      "disposition": "changed",
+      "reason": "The watch loop polls (stat, 250 ms, two stable polls) instead of entr, so a missing entr never breaks a viewer; the Feature stays available.",
+      "requirements": [
+        "PV-111"
+      ]
+    },
+    {
+      "id": "V0-PV-07",
+      "v0": "preview-archive addon tool p7zip (7z for archive listing)",
+      "source": "addons/tools/preview-archive.yaml",
+      "disposition": "preserved",
+      "reason": "Feature preview/archive/p7zip (Debian 7zip); the only archive lister, listing only.",
+      "requirements": [
+        "PV-044"
+      ]
+    },
+    {
+      "id": "V0-PV-08",
+      "v0": "preview-archive addon tool resvg 0.47.0 or 0.48.1, static binary with amd64 checksums, a failing stub on other architectures",
+      "source": "addons/tools/preview-archive.yaml",
+      "disposition": "changed",
+      "reason": "Feature preview/archive/resvg pins 0.49.0 for both architectures with checksums (tool-catalog@v1); the SVG chain falls back to rsvg-convert where it is absent.",
+      "requirements": [
+        "PV-006",
+        "PV-042"
+      ]
+    },
+    {
+      "id": "V0-PV-09",
+      "v0": "preview-enhanced addon tool ffmpeg (video thumbnails and metadata)",
+      "source": "addons/tools/preview-enhanced.yaml",
+      "disposition": "preserved",
+      "reason": "Feature preview/enhanced/ffmpeg; first video step, with protocols restricted to file.",
+      "requirements": [
+        "PV-047"
+      ]
+    },
+    {
+      "id": "V0-PV-10",
+      "v0": "preview-enhanced addon tool ghostscript (EPS)",
+      "source": "addons/tools/preview-enhanced.yaml",
+      "disposition": "preserved",
+      "reason": "Feature preview/enhanced/ghostscript; EPS step with -dSAFER.",
+      "requirements": [
+        "PV-048"
+      ]
+    },
+    {
+      "id": "V0-PV-11",
+      "v0": "preview-enhanced addon tool rich (python3-rich)",
+      "source": "addons/tools/preview-enhanced.yaml",
+      "disposition": "dropped",
+      "reason": "Not in tool-catalog@v1 (DEC-20261029_2107-QuietSeal): previews render with glow and bat.",
+      "requirements": [
+        "PV-046"
+      ]
+    },
+    {
+      "id": "V0-PV-12",
+      "v0": "preview-enhanced requires preview-archive",
+      "source": "addons/tools/preview-enhanced.yaml",
+      "disposition": "dropped",
+      "reason": "No dependsOn between Features; every chain degrades by itself.",
+      "requirements": [
+        "PV-006"
+      ]
+    },
+    {
+      "id": "V0-PV-13",
+      "v0": "data-preview addon tools sqlite3 and csvkit (csvlook, in2csv)",
+      "source": "addons/tools/data-preview.yaml",
+      "disposition": "preserved",
+      "reason": "Features data/preview/sqlite3 and data/preview/csvkit; chains of the sqlite, csv, tsv and spreadsheet formats.",
+      "requirements": [
+        "PV-043",
+        "PV-045"
+      ]
+    },
+    {
+      "id": "V0-PV-14",
+      "v0": "Variant-1 disable-then-purge guards that remove a disabled tool from the image",
+      "source": "addons/tools/preview-archive.yaml",
+      "disposition": "dropped",
+      "reason": "A Feature that is not selected is never installed (tool-catalog@v1); there is nothing to purge.",
+      "requirements": [
+        "PV-004",
+        "PV-006"
+      ]
+    },
+    {
+      "id": "V0-PV-15",
+      "v0": "latex addon: eleven tools (texlive-core, recommended, fonts, biber, code, diagrams, math, music, chemistry, linguistics, svg-inkscape), TeX Live 2025 scheme-basic plus tlmgr packages, builder weight heavy",
+      "source": "addons/languages/latex.yaml",
+      "disposition": "preserved",
+      "reason": "Delivered by the Features latex/* of tool-catalog@v1; this phase installs no TeX and only maps engine commands to those Features (Q1 asks whether the LaTeX tasks become their own Feature).",
+      "requirements": [
+        "PV-006",
+        "PV-130"
+      ]
+    },
+    {
+      "id": "V0-PV-20",
+      "v0": "Yazi previewer for JPEG, PNG, GIF, WebP, BMP, TIFF (built-in image previewer, chafa requirement)",
+      "source": "docs-site/content/docs/container/file-preview.md",
+      "disposition": "changed",
+      "reason": "Same formats; routed through the plugin for size, magic and pixel prechecks, native image output and an ANSI text mode for tmux.",
+      "requirements": [
+        "PV-030",
+        "PV-041"
+      ]
+    },
+    {
+      "id": "V0-PV-21",
+      "v0": "svg.yazi: resvg, else rsvg-convert, cached PNG, width and height four times the preview area",
+      "source": "cli/src/seed.rs",
+      "disposition": "changed",
+      "reason": "Same tools and order; resvg gets an empty resources directory; chain ends in the text head and a card; replaced by the helper.",
+      "requirements": [
+        "PV-042"
+      ]
+    },
+    {
+      "id": "V0-PV-22",
+      "v0": "eps.yazi: gs -dSAFER -r150 -dEPSCrop to cached PNG",
+      "source": "cli/src/seed.rs",
+      "disposition": "changed",
+      "reason": "Same flags; magic check and bounds added; replaced by the helper.",
+      "requirements": [
+        "PV-048"
+      ]
+    },
+    {
+      "id": "V0-PV-23",
+      "v0": "Yazi built-in pdf previewer (pdftoppm page 1, page navigation)",
+      "source": "docs-site/content/docs/container/file-preview.md",
+      "disposition": "changed",
+      "reason": "pdftoppm first, then mutool, pdftotext and a card; page selection preserved.",
+      "requirements": [
+        "PV-040",
+        "PV-048"
+      ]
+    },
+    {
+      "id": "V0-PV-24",
+      "v0": "rich-preview.yazi: Markdown, rst, JSON, ipynb through Python rich, with a cache and a position indicator",
+      "source": "images/base-debian/config/yazi/plugins/rich-preview.yazi/main.lua",
+      "disposition": "changed",
+      "reason": "glow and bat replace rich; the render cache of the helper replaces the plugin's own; the position indicator is Yazi's own scroll display.",
+      "requirements": [
+        "PV-046"
+      ]
+    },
+    {
+      "id": "V0-PV-25",
+      "v0": "sqlite-preview.yazi: sqlite3 -readonly, schema objects (LIMIT 120) and columns (LIMIT 240), command built with sh -lc",
+      "source": "images/base-debian/config/yazi/plugins/sqlite-preview.yazi/main.lua",
+      "disposition": "changed",
+      "reason": "Same query and limits; argument vector instead of a shell string; -safe -init /dev/null added; SQLite signature required.",
+      "requirements": [
+        "PV-043",
+        "PV-050"
+      ]
+    },
+    {
+      "id": "V0-PV-26",
+      "v0": "tabular-preview.yazi: csvlook (200 rows, 40 columns), --tabs for TSV, in2csv for xls and xlsx",
+      "source": "images/base-debian/config/yazi/plugins/tabular-preview.yazi/main.lua",
+      "disposition": "changed",
+      "reason": "Same commands and limits; argument vectors; 16 MiB input bound; no shell.",
+      "requirements": [
+        "PV-045",
+        "PV-050"
+      ]
+    },
+    {
+      "id": "V0-PV-27",
+      "v0": "Yazi built-in video previewer (mp4, mkv, webm, avi) with ffmpeg",
+      "source": "docs-site/content/docs/container/file-preview.md",
+      "disposition": "preserved",
+      "reason": "Same four extensions; ffprobe metadata fallback and a protocol whitelist added.",
+      "requirements": [
+        "PV-047"
+      ]
+    },
+    {
+      "id": "V0-PV-28",
+      "v0": "Archive preview by Yazi's built-in 7z listing",
+      "source": "addons/tools/preview-archive.yaml",
+      "disposition": "changed",
+      "reason": "Listing through the helper with a cap of 500 lines and a card fallback; formats zip, tar, tgz, gz, bz2, xz, 7z; never extracted.",
+      "requirements": [
+        "PV-044"
+      ]
+    },
+    {
+      "id": "V0-PV-29",
+      "v0": "Text and code preview with bat, line numbers and wrapping toggles (preview-options.yazi)",
+      "source": "images/base-debian/config/yazi/plugins/preview-options.yazi/main.lua",
+      "disposition": "preserved",
+      "reason": "Unchanged behaviour and flag files; falls back to Yazi's code previewer.",
+      "requirements": [
+        "PV-032",
+        "PV-075"
+      ]
+    },
+    {
+      "id": "V0-PV-30",
+      "v0": "Excalidraw files shown as raw JSON (documented limitation)",
+      "source": "docs-site/content/docs/container/file-preview.md",
+      "disposition": "preserved",
+      "reason": "Same: format excalidraw is text.",
+      "requirements": [
+        "PV-032"
+      ]
+    },
+    {
+      "id": "V0-PV-31",
+      "v0": "dir-preview: columnar directory listing with git status, size, date, owner, permissions",
+      "source": "cli/src/seed.rs",
+      "disposition": "preserved",
+      "reason": "Plugin dir-preview, read-only.",
+      "requirements": [
+        "PV-032",
+        "PV-072"
+      ]
+    },
+    {
+      "id": "V0-PV-32",
+      "v0": "No audio previews",
+      "source": "docs-site/content/docs/container/file-preview.md",
+      "disposition": "added",
+      "reason": "Chapter 11 names audio previews: ffprobe metadata text for mp3, flac, ogg, opus, wav, m4a.",
+      "requirements": [
+        "PV-047"
+      ]
+    },
+    {
+      "id": "V0-PV-33",
+      "v0": "Unknown and binary files fall to Yazi's text previewer",
+      "source": "docs-site/content/docs/container/file-preview.md",
+      "disposition": "changed",
+      "reason": "Binary content is a metadata card, never a text dump; known unsupported types are named in a finding.",
+      "requirements": [
+        "PV-031",
+        "PV-039"
+      ]
+    },
+    {
+      "id": "V0-PV-40",
+      "v0": "yazi.toml [mgr] ratio 3,5,18, natural sort, directories first, hidden and symlinks shown; [preview] sizes and image delay and filter",
+      "source": "cli/src/seed.rs",
+      "disposition": "preserved",
+      "reason": "Same values in settings.mgr and settings.preview.",
+      "requirements": [
+        "PV-070"
+      ]
+    },
+    {
+      "id": "V0-PV-41",
+      "v0": "Section rename [manager] to [mgr] and the migrate_yazi_section rewrite",
+      "source": "cli/src/seed.rs",
+      "disposition": "changed",
+      "reason": "Only [mgr] is written; existing user files are never rewritten (sync keeps them).",
+      "requirements": [
+        "PV-070",
+        "PV-073"
+      ]
+    },
+    {
+      "id": "V0-PV-42",
+      "v0": "opener edit (vim, blocking), edit-pane (open-in-editor), open rules text/* and * to edit",
+      "source": "cli/src/seed.rs",
+      "disposition": "changed",
+      "reason": "The editor is ${EDITOR:-vim}; the popup helper is open-in-editor; the v0 --cmd terminal-code workarounds live in the vim file.",
+      "requirements": [
+        "PV-070",
+        "PV-076"
+      ]
+    },
+    {
+      "id": "V0-PV-43",
+      "v0": "git.yazi and status-git.yazi plugins and fetchers",
+      "source": "images/base-debian/config/yazi/plugins/git.yazi/main.lua",
+      "disposition": "preserved",
+      "reason": "Same plugins; GIT_OPTIONAL_LOCKS=0 and read-only commands required.",
+      "requirements": [
+        "PV-072",
+        "PV-079"
+      ]
+    },
+    {
+      "id": "V0-PV-44",
+      "v0": "toggle-pane.yazi plugin (hide or maximize panes, keep the base ratio)",
+      "source": "images/base-debian/config/yazi/plugins/toggle-pane.yazi/main.lua",
+      "disposition": "preserved",
+      "reason": "Same plugin and z keys.",
+      "requirements": [
+        "PV-072",
+        "PV-078"
+      ]
+    },
+    {
+      "id": "V0-PV-45",
+      "v0": "Files seeded into .aibox-home on aibox init and refreshed by runtime sync (executable helpers handled specially)",
+      "source": "cli/src/runtime_sync.rs",
+      "disposition": "changed",
+      "reason": "sync writes only absent or pristine managed files with markers and never overwrites a user's edit; helpers are Feature-installed executables.",
+      "requirements": [
+        "PV-073",
+        "PV-003"
+      ]
+    },
+    {
+      "id": "V0-PV-46",
+      "v0": "Yazi theme.toml and theme-driven colours",
+      "source": "images/base-debian/config/yazi/theme.toml",
+      "disposition": "dropped",
+      "reason": "Theme work belongs to V1-12; this phase writes no theme file.",
+      "requirements": [
+        "PV-001"
+      ]
+    },
+    {
+      "id": "V0-PV-47",
+      "v0": "yazi init.lua registering git and status-git setups and extra setups hook",
+      "source": "images/base-debian/config/yazi/init.lua",
+      "disposition": "changed",
+      "reason": "init.lua registers git and status-git only; the extra-setup placeholder of v0 is not needed.",
+      "requirements": [
+        "PV-072"
+      ]
+    },
+    {
+      "id": "V0-PV-50",
+      "v0": "Keys Enter (open), e (vim popup), O (open interactively)",
+      "source": "cli/src/seed.rs",
+      "disposition": "preserved",
+      "reason": "Same bindings.",
+      "requirements": [
+        "PV-071",
+        "PV-076"
+      ]
+    },
+    {
+      "id": "V0-PV-51",
+      "v0": "Key p: full-pane preview with aibox-preview",
+      "source": "cli/src/seed.rs",
+      "disposition": "changed",
+      "reason": "Same key; calls aibox-preview view.",
+      "requirements": [
+        "PV-071",
+        "PV-078"
+      ]
+    },
+    {
+      "id": "V0-PV-52",
+      "v0": "Keys z h, z l, z m, z c, z 0 (pane toggles)",
+      "source": "cli/src/seed.rs",
+      "disposition": "preserved",
+      "reason": "Same bindings.",
+      "requirements": [
+        "PV-071",
+        "PV-078"
+      ]
+    },
+    {
+      "id": "V0-PV-53",
+      "v0": "Keys w s (tree size details), w v (read-only vim), w p (watch PDF), w n and w l (line numbers and wrapping)",
+      "source": "cli/src/seed.rs",
+      "disposition": "preserved",
+      "reason": "Same bindings; w p calls pdf-watch.",
+      "requirements": [
+        "PV-071",
+        "PV-075",
+        "PV-076",
+        "PV-077"
+      ]
+    },
+    {
+      "id": "V0-PV-54",
+      "v0": "Key w h: bat to less -R -S for horizontal scrolling",
+      "source": "cli/src/seed.rs",
+      "disposition": "changed",
+      "reason": "Calls aibox-preview render --mode text, which uses bat, then less -R -S.",
+      "requirements": [
+        "PV-071",
+        "PV-076"
+      ]
+    },
+    {
+      "id": "V0-PV-55",
+      "v0": "Keys J and K seek the preview by 5 lines",
+      "source": "cli/src/seed.rs",
+      "disposition": "preserved",
+      "reason": "Same.",
+      "requirements": [
+        "PV-071",
+        "PV-075"
+      ]
+    },
+    {
+      "id": "V0-PV-56",
+      "v0": "Keys c p, c d, c f, c n, c c copy through aibox-copy",
+      "source": "cli/src/seed.rs",
+      "disposition": "preserved",
+      "reason": "Same bindings and helper name.",
+      "requirements": [
+        "PV-071",
+        "PV-078",
+        "PV-092"
+      ]
+    },
+    {
+      "id": "V0-PV-57",
+      "v0": "Keys g s, g c, g r (git summary, changes, refresh)",
+      "source": "cli/src/seed.rs",
+      "disposition": "preserved",
+      "reason": "Same bindings.",
+      "requirements": [
+        "PV-071",
+        "PV-078"
+      ]
+    },
+    {
+      "id": "V0-PV-60",
+      "v0": "aibox-preview.sh full-pane viewer: modes auto, markdown, md, rst, rich, json, ipynb, code, text, txt, pdf, image, img; rich then glow, bat, plain",
+      "source": "images/base-debian/config/bin/aibox-preview.sh",
+      "disposition": "changed",
+      "reason": "aibox-preview view with the same modes as aliases; glow, bat, plain (no rich); sanitized output; AIBOX_PREVIEW_MODE and AIBOX_PREVIEW_PYTHON environment inputs dropped.",
+      "requirements": [
+        "PV-110"
+      ]
+    },
+    {
+      "id": "V0-PV-61",
+      "v0": "pdf-watch.sh: mutool draw -r 144 and timg --clear behind entr, page argument, missing-command errors",
+      "source": "images/base-debian/config/bin/pdf-watch.sh",
+      "disposition": "changed",
+      "reason": "aibox-preview watch (alias pdf-watch), extended to SVG and EPS, poll instead of entr, exit 3 with Feature ids.",
+      "requirements": [
+        "PV-111",
+        "PV-112"
+      ]
+    },
+    {
+      "id": "V0-PV-62",
+      "v0": "open-in-editor.sh: full-screen tmux popup in the file's directory, direct exec outside tmux",
+      "source": "images/base-debian/config/bin/open-in-editor.sh",
+      "disposition": "preserved",
+      "reason": "Alias of aibox-preview edit with the same behaviour.",
+      "requirements": [
+        "PV-076"
+      ]
+    },
+    {
+      "id": "V0-PV-63",
+      "v0": "aibox-size-tree.py: ls-like table with tree and directory disk-usage totals",
+      "source": "images/base-debian/config/bin/aibox-size-tree.py",
+      "disposition": "changed",
+      "reason": "Go port with the same columns; row cap of 20000; no symbolic link followed.",
+      "requirements": [
+        "PV-077"
+      ]
+    },
+    {
+      "id": "V0-PV-64",
+      "v0": "aibox-copy: tmux load-buffer -w, then OSC 52 to /dev/tty (DCS passthrough in tmux), AIBOX_COPY_STDOUT test switch, no size limit",
+      "source": "cli/src/seed.rs",
+      "disposition": "changed",
+      "reason": "Same order and sequences; empty payload and a 75000-byte limit added; the stdout switch is replaced by the pvtest build tag.",
+      "requirements": [
+        "PV-092",
+        "PV-093",
+        "PV-094"
+      ]
+    },
+    {
+      "id": "V0-PV-65",
+      "v0": "xdg-open shim that prints the URL for headless containers",
+      "source": "images/base-debian/config/bin/xdg-open.sh",
+      "disposition": "dropped",
+      "reason": "Not a preview, editor or LaTeX behaviour; it belongs to the credential and harness work (V1-08, V1-10); recorded as not part of this phase.",
+      "requirements": [
+        "PV-001"
+      ]
+    },
+    {
+      "id": "V0-PV-66",
+      "v0": "Helper installation into the image and the aibox home bin directory",
+      "source": "cli/src/runtime_sync.rs",
+      "disposition": "changed",
+      "reason": "Feature workspace/preview installs the executables and aliases in /usr/local/bin.",
+      "requirements": [
+        "PV-003",
+        "PV-135"
+      ]
+    },
+    {
+      "id": "V0-PV-70",
+      "v0": "tmux set-clipboard external, allow-passthrough on, terminal-features clipboard",
+      "source": "images/base-debian/config/tmux/tmux.conf",
+      "disposition": "preserved",
+      "reason": "Rendered by terminal-workspace@v1 (option-cases); aibox-copy relies on them.",
+      "requirements": [
+        "PV-092"
+      ]
+    },
+    {
+      "id": "V0-PV-71",
+      "v0": "tmux copy-mode-vi y piped to xclip -selection clipboard",
+      "source": "images/base-debian/config/tmux/tmux.conf",
+      "disposition": "dropped",
+      "reason": "A desktop clipboard program is never forced on headless targets (chapter 11); tmux-yank and OSC 52 carry copy-mode yanks (terminal-workspace TW-071).",
+      "requirements": [
+        "PV-094"
+      ]
+    },
+    {
+      "id": "V0-PV-80",
+      "v0": "Default vimrc options: numbers, tabs and indent, undofile, noswapfile, colorcolumn, scrolloff, signcolumn, cursorline, wildmenu, search, backspace, nowrap, sidescroll, mouse, laststatus, ruler",
+      "source": "cli/src/seed.rs",
+      "disposition": "preserved",
+      "reason": "Same values in vim.settings.",
+      "requirements": [
+        "PV-091"
+      ]
+    },
+    {
+      "id": "V0-PV-81",
+      "v0": "Filetype indentation, markdown nowrap, VimEnter redraw, ripgrep grepprg, netrw settings",
+      "source": "cli/src/seed.rs",
+      "disposition": "preserved",
+      "reason": "Same autocommands, grepprg and netrw variables.",
+      "requirements": [
+        "PV-091"
+      ]
+    },
+    {
+      "id": "V0-PV-82",
+      "v0": "VSCode-like word movement with Alt-arrows and Meta letters, Shift-Alt selection, smart Home and End",
+      "source": "cli/src/seed.rs",
+      "disposition": "preserved",
+      "reason": "Same mappings.",
+      "requirements": [
+        "PV-091"
+      ]
+    },
+    {
+      "id": "V0-PV-83",
+      "v0": "Yank mappings that copy the register through aibox-copy",
+      "source": "cli/src/seed.rs",
+      "disposition": "preserved",
+      "reason": "Same mappings; failure keeps the yank and exit 3 warns.",
+      "requirements": [
+        "PV-095"
+      ]
+    },
+    {
+      "id": "V0-PV-84",
+      "v0": "set background and colorscheme from the theme placeholders",
+      "source": "cli/src/seed.rs",
+      "disposition": "dropped",
+      "reason": "Theme work belongs to V1-12.",
+      "requirements": [
+        "PV-091"
+      ]
+    },
+    {
+      "id": "V0-PV-85",
+      "v0": "vimrc seeded into the home volume and an older image vimrc with a /root undodir and gruvbox",
+      "source": "images/base-debian/config/vimrc",
+      "disposition": "changed",
+      "reason": "Delivered as /etc/vim/vimrc.local block that sources a managed file; a user's ~/.vimrc wins; no /root path; no colorscheme.",
+      "requirements": [
+        "PV-090",
+        "PV-091"
+      ]
+    },
+    {
+      "id": "V0-PV-86",
+      "v0": "inputrc readline bindings seeded with the vimrc",
+      "source": "images/base-debian/config/inputrc",
+      "disposition": "dropped",
+      "reason": "Shell input behaviour, not preview or editor behaviour; outside this phase.",
+      "requirements": [
+        "PV-001"
+      ]
+    },
+    {
+      "id": "V0-PV-90",
+      "v0": "Standalone chafa usage (formats, half-block inside tmux, size)",
+      "source": "docs-site/content/docs/container/file-preview.md",
+      "disposition": "preserved",
+      "reason": "Documented on the viewers page.",
+      "requirements": [
+        "PV-113"
+      ]
+    },
+    {
+      "id": "V0-PV-91",
+      "v0": "Standalone timg usage (images, PDF pages, size, --clear)",
+      "source": "docs-site/content/docs/container/file-preview.md",
+      "disposition": "preserved",
+      "reason": "Documented on the viewers page.",
+      "requirements": [
+        "PV-113"
+      ]
+    },
+    {
+      "id": "V0-PV-92",
+      "v0": "Watch-mode pipeline entr, rasteriser and timg for PDF and SVG; general pattern table with EPS",
+      "source": "docs-site/content/docs/container/file-preview.md",
+      "disposition": "changed",
+      "reason": "aibox-preview watch implements PDF, SVG and EPS; the general entr pattern is documented as an alternative.",
+      "requirements": [
+        "PV-111",
+        "PV-113"
+      ]
+    },
+    {
+      "id": "V0-PV-93",
+      "v0": "Format coverage summary table",
+      "source": "docs-site/content/docs/container/file-preview.md",
+      "disposition": "changed",
+      "reason": "Regenerated from the format matrix.",
+      "requirements": [
+        "PV-030",
+        "PV-210"
+      ]
+    },
+    {
+      "id": "V0-PV-94",
+      "v0": "aibox set addon ... --apply instructions in previews",
+      "source": "docs-site/content/docs/container/file-preview.md",
+      "disposition": "dropped",
+      "reason": "The v0 command is not in v1; messages name the Feature to select.",
+      "requirements": [
+        "PV-036",
+        "PV-210"
+      ]
+    },
+    {
+      "id": "V0-PV-100",
+      "v0": "[latex] engine (lualatex default, pdflatex, xelatex, tectonic), cache_dir .latex-cache, options",
+      "source": "cli/src/config.rs",
+      "disposition": "preserved",
+      "reason": "customizations.aibox.latex with the same names and defaults.",
+      "requirements": [
+        "PV-120"
+      ]
+    },
+    {
+      "id": "V0-PV-101",
+      "v0": "[[latex.documents]] name, source, output_dir (default .latex-cache/output, shared by all documents)",
+      "source": "cli/src/config.rs",
+      "disposition": "changed",
+      "reason": "Default output_dir is <cache_dir>/<name> and every document has its own directory inside cache_dir.",
+      "requirements": [
+        "PV-120",
+        "PV-122"
+      ]
+    },
+    {
+      "id": "V0-PV-102",
+      "v0": "latex.preview.document (preferred document for compatibility routes)",
+      "source": "cli/src/config.rs",
+      "disposition": "preserved",
+      "reason": "customizations.aibox.latex.preview.document, written to the manifest as preferred.",
+      "requirements": [
+        "PV-120",
+        "PV-180"
+      ]
+    },
+    {
+      "id": "V0-PV-103",
+      "v0": "latex.preview.enabled, engine embedpdf, bind, port, allow_public",
+      "source": "cli/src/config.rs",
+      "disposition": "changed",
+      "reason": "Service presence, image, bind and port are native Compose input (19, WC-014); allow_public is an operator-reviewed non-loopback publication that aibox only reports.",
+      "requirements": [
+        "PV-121",
+        "PV-173"
+      ]
+    },
+    {
+      "id": "V0-PV-104",
+      "v0": "validate_latex: safe relative paths, name regex, duplicate names, option line rules, preview document known, bind loopback unless allow_public",
+      "source": "cli/src/config.rs",
+      "disposition": "changed",
+      "reason": "Same checks plus .tex source, cache containment, nested output directories, forbidden options and limits, as stable rule identifiers.",
+      "requirements": [
+        "PV-120",
+        "PV-122"
+      ]
+    },
+    {
+      "id": "V0-PV-105",
+      "v0": "Generated shell scripts aibox-latex-build and aibox-latex-watch under .aibox-home/.local/bin, rewritten by aibox apply",
+      "source": "cli/src/latex.rs",
+      "disposition": "changed",
+      "reason": "Executable aibox-tex installed by the Feature; the v0 names are aliases.",
+      "requirements": [
+        "PV-123",
+        "PV-135"
+      ]
+    },
+    {
+      "id": "V0-PV-106",
+      "v0": "Build flags latexmk -lualatex|-pdf|-xelatex, -interaction=nonstopmode, -halt-on-error, -file-line-error, -outdir=<output_dir>; tectonic --outdir",
+      "source": "cli/src/latex.rs",
+      "disposition": "changed",
+      "reason": "Same flags; -recorder added and the outdir is a staging directory so a failed build keeps the last good PDF.",
+      "requirements": [
+        "PV-123",
+        "PV-124"
+      ]
+    },
+    {
+      "id": "V0-PV-107",
+      "v0": "TEXMFVAR and TEXMFCONFIG below cache_dir; workspace as working directory",
+      "source": "cli/src/latex.rs",
+      "disposition": "preserved",
+      "reason": "Same variables and working directory.",
+      "requirements": [
+        "PV-123"
+      ]
+    },
+    {
+      "id": "V0-PV-108",
+      "v0": "Watch with latexmk -pvc -view=none in the foreground, one watcher per document, tectonic unsupported",
+      "source": "cli/src/latex.rs",
+      "disposition": "changed",
+      "reason": "aibox-tex runs its own debounced loop around one-shot latexmk runs; same one-watcher-per-document rule and tectonic refusal.",
+      "requirements": [
+        "PV-128"
+      ]
+    },
+    {
+      "id": "V0-PV-109",
+      "v0": "Unknown document message listing configured documents; default document only when one is configured",
+      "source": "cli/src/latex.rs",
+      "disposition": "changed",
+      "reason": "unknown_document error (exit 4) with the names in the result; watch without a name only for one document.",
+      "requirements": [
+        "PV-126",
+        "PV-128"
+      ]
+    },
+    {
+      "id": "V0-PV-110",
+      "v0": "Conditional LaTeX block written into AGENTS.md and removal of AIBOX-LATEX.md",
+      "source": "cli/src/latex.rs",
+      "disposition": "dropped",
+      "reason": "aibox writes no project-root file (terminal-workspace TW-015); aibox-tex list --format json is the deterministic replacement and guide topics are V1-16.",
+      "requirements": [
+        "PV-133"
+      ]
+    },
+    {
+      "id": "V0-PV-111",
+      "v0": "No timeout and no log files for builds",
+      "source": "cli/src/latex.rs",
+      "disposition": "added",
+      "reason": "Per-build timeout, bounded logs and a state file per document.",
+      "requirements": [
+        "PV-125",
+        "PV-127"
+      ]
+    },
+    {
+      "id": "V0-PV-112",
+      "v0": "No bounded fallback when TeX is absent (the shell script fails with command not found)",
+      "source": "docs-site/content/docs/addons/latex-workflow.md",
+      "disposition": "added",
+      "reason": "Exit 3 with toolchain_missing, Feature ids and nothing touched.",
+      "requirements": [
+        "PV-130"
+      ]
+    },
+    {
+      "id": "V0-PV-113",
+      "v0": "No clean command",
+      "source": "docs-site/content/docs/addons/latex-workflow.md",
+      "disposition": "added",
+      "reason": "aibox-tex clean with a deletion scope inside cache_dir.",
+      "requirements": [
+        "PV-131"
+      ]
+    },
+    {
+      "id": "V0-PV-114",
+      "v0": "Compose sidecar generated by aibox apply, started by aibox up with a wait for the container, stopped by aibox down",
+      "source": "cli/src/latex.rs",
+      "disposition": "changed",
+      "reason": "Native Compose recipe selected by the user (runServices); the Dev Container tooling starts and stops it.",
+      "requirements": [
+        "PV-170",
+        "PV-186"
+      ]
+    },
+    {
+      "id": "V0-PV-115",
+      "v0": "Sidecar mounts the whole project workspace read-only",
+      "source": "docs-site/content/docs/addons/latex-workflow.md",
+      "disposition": "changed",
+      "reason": "Only the cache directory, read-only (19: read-only completed-PDF mounts).",
+      "requirements": [
+        "PV-172",
+        "PV-179"
+      ]
+    },
+    {
+      "id": "V0-PV-116",
+      "v0": "Preview server in Python on 0.0.0.0:8765 inside the sidecar, published on the configured host address",
+      "source": "images/base-debian/config/bin/aibox-latex-preview.py",
+      "disposition": "changed",
+      "reason": "Static Go executable aibox-pdf-server in a scratch image; same default port and loopback publication.",
+      "requirements": [
+        "PV-170",
+        "PV-173"
+      ]
+    },
+    {
+      "id": "V0-PV-117",
+      "v0": "Routes /, /health, /documents/<name>/, document.pdf, events, compatibility /document.pdf and /events",
+      "source": "images/base-debian/config/bin/aibox-latex-preview.py",
+      "disposition": "preserved",
+      "reason": "Same routes (plus embedded assets); strict methods, path rules and headers.",
+      "requirements": [
+        "PV-175",
+        "PV-177"
+      ]
+    },
+    {
+      "id": "V0-PV-118",
+      "v0": "Index page lists name and source path of each document",
+      "source": "images/base-debian/config/bin/aibox-latex-preview.py",
+      "disposition": "changed",
+      "reason": "The index shows names only; the manifest holds no source path.",
+      "requirements": [
+        "PV-180"
+      ]
+    },
+    {
+      "id": "V0-PV-119",
+      "v0": "Stable-poll PDF watcher and SSE revision events with keepalive",
+      "source": "images/base-debian/config/bin/aibox-latex-preview.py",
+      "disposition": "preserved",
+      "reason": "Same 250 ms poll, two stable polls and 15 s keepalive; event cap added.",
+      "requirements": [
+        "PV-181"
+      ]
+    },
+    {
+      "id": "V0-PV-120",
+      "v0": "EmbedPDF 2.14.3 module loaded from cdn.jsdelivr.net, page and zoom kept per document",
+      "source": "images/base-debian/config/bin/aibox-latex-preview.py",
+      "disposition": "changed",
+      "reason": "No run-time fetch: an embedded page frames the browser's own PDF viewer (Q4); page and zoom retention is not kept.",
+      "requirements": [
+        "PV-183"
+      ]
+    },
+    {
+      "id": "V0-PV-121",
+      "v0": "No Host check, no security headers, no method limit, no limits",
+      "source": "images/base-debian/config/bin/aibox-latex-preview.py",
+      "disposition": "added",
+      "reason": "Host allowlist, headers, GET and HEAD only, limits.",
+      "requirements": [
+        "PV-176",
+        "PV-177",
+        "PV-178"
+      ]
+    },
+    {
+      "id": "V0-PV-122",
+      "v0": "Unauthenticated endpoint; public bind with allow_public; SSH forwarding advice",
+      "source": "docs-site/content/docs/addons/latex-workflow.md",
+      "disposition": "preserved",
+      "reason": "Still unauthenticated (Q3), loopback by default, reported when public; SSH or Dev Container forwarding documented.",
+      "requirements": [
+        "PV-173",
+        "PV-174",
+        "PV-184"
+      ]
+    },
+    {
+      "id": "V0-PV-123",
+      "v0": "Legacy host preview processes killed by pid files under .aibox/latex",
+      "source": "cli/src/latex.rs",
+      "disposition": "dropped",
+      "reason": "No host process exists in v1.",
+      "requirements": [
+        "PV-186"
+      ]
+    },
+    {
+      "id": "V0-PV-124",
+      "v0": "Health check from the development container with curl on the sidecar service name",
+      "source": "cli/src/latex.rs",
+      "disposition": "preserved",
+      "reason": "GET /health is kept; aibox-pdf-server healthcheck serves the Compose health check.",
+      "requirements": [
+        "PV-175",
+        "PV-188"
+      ]
+    },
+    {
+      "id": "V0-PV-125",
+      "v0": "Tests of the seeded files (cli/tests/e2e/preview.rs)",
+      "source": "cli/tests/e2e/preview.rs",
+      "disposition": "changed",
+      "reason": "Replaced by the offline and host journeys of this contract.",
+      "requirements": [
+        "PV-226"
+      ]
+    }
+  ]
+}
