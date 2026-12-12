@@ -39,3 +39,5 @@ The [credentials](credentials/_index.md) section explains how to give a
 workspace a credential with the native tools, one reviewed recipe per mode, and
 how `aibox inspect --effective-config` lists the credential-bearing requests of
 a project before you approve anything.
+
+The [terminal workspace](workspace/_index.md) section explains the opt-in Feature `workspace/terminal`: the tmux layouts and keymap, the header and status segments, attention signals from harnesses, terminal titles and `aibox refresh`.
