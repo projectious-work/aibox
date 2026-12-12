@@ -1,0 +1,17 @@
+{{- /* The theme's edit link (brand-theme-hugo-vanilla v0.3.4) with the class docs-matrix checks: in an archive or preview
+       root the link points to the tag of the version, never to a branch or a commit (DM-025). */ -}}
+{{- $base := "" -}}
+{{- with site.Params.editURL -}}
+  {{- if reflect.IsMap . -}}
+    {{- $base = or (index . $.Page.Language.Lang) (index . "default") -}}
+  {{- else -}}
+    {{- $base = printf "%s/" (strings.TrimSuffix "/" .) -}}
+    {{- if ne $.Page.Language.Lang site.Home.Language.Lang -}}
+      {{- $base = printf "%s%s/" $base $.Page.Language.Lang -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if and $base .File -}}
+  {{- $path := replace .File.Path "\\" "/" -}}
+  <a class="edit-link" href="{{ printf "%s/%s" (strings.TrimSuffix "/" $base) (strings.TrimPrefix "/" $path) }}">{{ partial "icon.html" (dict "name" "pencil" "class" "ico--sm") }}{{ i18n "editThisPage" }}</a>
+{{- end -}}

@@ -1,0 +1,15 @@
+{{- /* The prerelease or archive notice of an archive (DM-024), then the theme's own dismissible announcement.
+       params.docsmatrix is written by `scripts/docs-matrix build config`; its text comes from the site profile. */ -}}
+{{- with site.Params.docsmatrix }}{{ if and (eq .role "archive") .noticeclass -}}
+<aside class="{{ .noticeclass }}"{{ if eq .noticeclass "prerelease-notice" }} data-channel="{{ .channel }}"{{ end }}>
+  <p>{{ .noticetext }} <a class="current-docs-link" href="{{ .currentdocsurl }}">Open the current documentation</a></p>
+</aside>
+{{ end }}{{ end -}}
+{{ with site.Params.announcement }}
+<div class="announce" data-announcement="{{ .id | default "1" }}">
+  <span>{{ .text }}{{ with .href }} <a href="{{ partial "url.html" . }}">{{ $.Site.Params.announcement.label | default "Read more" }}</a>{{ end }}</span>
+  <button class="announce__close" type="button" data-announcement-close aria-label="{{ i18n "dismiss" }}">
+    {{ partial "icon.html" (dict "name" "x" "class" "ico--sm") }}
+  </button>
+</div>
+{{ end }}
