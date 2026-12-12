@@ -15,10 +15,10 @@
     ],
     "relation": {
       "operation-core@v1": "Used unchanged. The entry `devcontainer.audio` is one more element of `data.configuration`, which the closed result schema leaves open (OPC-112 pattern); no operation, error code, member or schema of the result changes.",
-      "tool-catalog@v1": "Used unchanged: the Feature `audio/voice` (group `audio-voice`, atomic) is exactly the catalog entry. This version adds no option and no member to it.",
+      "tool-catalog@v1": "Used unchanged: the Feature `audio/voice` (group `audio-voice`, atomic) is exactly the catalog entry. `audio/diagnostics` is not in tool-catalog@v1; this version specifies it (`ownedFeature`) as harness-state@v2 did for `ai/pi`, and the next tool-catalog version takes the row over; until then this block governs.",
       "workspace-customization@v1": "Used unchanged: `customizations.aibox` gets no audio member (owner question Q5).",
-      "operator-interface@v1": "Used unchanged: no tool, resource, operation, command or help line is added (AU-084).",
-      "harness-state@v2": "Its owner decision OQ-6 (Feature `workspace/runtime`, shared V1-11 to V1-14) is reused as the delivery route of the container copy of `aibox-audio`. The catalog addition of `workspace/runtime` belongs to that version and to the next tool-catalog version; this version adds only the file `/usr/local/bin/aibox-audio` to what it installs.",
+      "operator-interface@v1": "Used unchanged: no tool, resource, operation, command or help line is added (AU-084). The guide topic `audio` and the `doctor` check for audio bridge readiness stay reserved for V1-16; see `forwardRelation`.",
+      "harness-state@v2": "Pattern only: its owner decision OQ-6 (an aibox-owned Feature delivers a container-local helper, which the catalog takes over in its next version) is followed for `aibox-audio`. The Feature `workspace/runtime` and `aibox-harness` are not touched by this version (owner question Q13).",
       "environment-lifecycle@v2": "Used unchanged. No lifecycle command starts, waits for or checks the audio bridge (AU-094)."
     }
   },
@@ -71,7 +71,7 @@
     "signals": [
       "a Feature reference matching feature.refPattern",
       "containerEnv.PULSE_SERVER",
-      "a mount whose target ends in /pulse/native",
+      "a mount whose target ends in /pulse or /pulse/native",
       "a mount whose target is /etc/asound.conf"
     ],
     "environment": [
@@ -98,7 +98,8 @@
     "podmanServer": "tcp:host.containers.internal:4714",
     "socketServer": "unix:/run/user/1000/pulse/native",
     "asoundConf": "fixtures/recipes/asound.conf",
-    "asoundMountTarget": "/etc/asound.conf"
+    "asoundMountTarget": "/etc/asound.conf",
+    "socketMount": "the directory ${localEnv:XDG_RUNTIME_DIR}/pulse is mounted at /run/user/1000/pulse (not the socket file, so that a server restart that recreates the socket stays reachable)"
   },
   "recipes": {
     "tcp-host-docker": {
@@ -215,6 +216,7 @@
         "plan": "fixtures/host-plan/T04-pulseaudio-tcp.json",
         "plans": [
           "fixtures/host-plan/T04-pulseaudio-tcp.json",
+          "fixtures/host-plan/T04-pulseaudio-tcp-4800.json",
           "fixtures/host-plan/T04-pipewire-tcp.json",
           "fixtures/host-plan/T04-pulseaudio-socket.json"
         ],
@@ -243,6 +245,10 @@
           "host-acl-scoped",
           "engine-reaches-host",
           "host-audio-permission"
+        ],
+        "plans": [
+          "fixtures/host-plan/T05-pulseaudio-tcp.json",
+          "fixtures/host-plan/T05-pulseaudio-socket.json"
         ]
       },
       "T06": {
@@ -262,10 +268,15 @@
           "host-acl-scoped",
           "engine-reaches-host",
           "host-audio-permission"
+        ],
+        "plans": [
+          "fixtures/host-plan/T06-pulseaudio-tcp.json",
+          "fixtures/host-plan/T06-pulseaudio-socket.json"
         ]
       }
     },
-    "notAudioTargets": "T07 (the Debian container with local helpers) runs the container checks only; T08 (SSH to a prepared machine) and T09 (Kubernetes, Windows native, Alpine) make no audio claim."
+    "notAudioTargets": "T07 (the Debian container with local helpers) runs the container checks only; T08 (SSH to a prepared machine) and T09 (Kubernetes, Windows native, Alpine) make no audio claim.",
+    "verifiedDefinition": "a plan or recipe is verified when its cell is in qualifiedCells and its (server, route) pair is exercised by a host journey: T04 with pulseaudio over tcp and over socket; T04 with pipewire is not exercised"
   },
   "inspection": {
     "entry": {
@@ -276,7 +287,9 @@
       "redacted": false,
       "invocationOnly": false,
       "schema": "schemas/audio-inspection.schema.json",
-      "when": "the definition selects audio/voice or sets a member of bridge.signals; otherwise the entry is absent"
+      "when": "the definition selects audio/voice or sets a member of bridge.signals; otherwise the entry is absent",
+      "order": "appended to data.configuration after devcontainer.features where present, else after devcontainer.config",
+      "value": "client.feature and client.helperFeature are the declared references (or null); bridge as in schemas/audio-inspection.schema.json"
     },
     "reads": "only .devcontainer/devcontainer.json (OPC-110); members features, containerEnv, runArgs, mounts, portsAttributes",
     "route": {
@@ -286,14 +299,15 @@
       "unrecognized": "PULSE_SERVER is set but has neither form"
     },
     "server": {
-      "tcp": "tcp:HOST[:PORT]; HOST is 1 to 253 characters of [A-Za-z0-9.-]; PORT 1 to 65535, default 4713",
-      "unix": "unix:/ABSOLUTE/PATH without whitespace or comma"
+      "tcp": "tcp:HOST[:PORT], tcp4: and tcp6: likewise; HOST is 1 to 253 characters of [A-Za-z0-9.-] or a bracketed IPv6 address [h:h::h]; PORT 1 to 65535, default 4713",
+      "unix": "unix:/ABSOLUTE/PATH without whitespace or comma; other PulseAudio forms ({machine-id} prefixes, server lists) are unrecognized"
     },
     "localHosts": [
       "host.docker.internal",
       "host.containers.internal",
       "localhost",
-      "127.0.0.1"
+      "127.0.0.1",
+      "[::1]"
     ],
     "findings": {
       "client_without_bridge": {
@@ -326,7 +340,7 @@
       },
       "socket_path_mismatch": {
         "severity": "warning",
-        "when": "route is socket and no socket mount exists or the unix path differs from the mount target"
+        "when": "route is socket and no socket mount exists, or the unix path equals neither the mount target nor the mount target followed by /native"
       },
       "alsa_config_missing": {
         "severity": "notice",
@@ -335,6 +349,14 @@
       "audio_driver_unset": {
         "severity": "notice",
         "when": "route is tcp, socket or unrecognized and AUDIODRIVER is not pulseaudio"
+      },
+      "diagnostics_helper_absent": {
+        "severity": "notice",
+        "when": "the Feature audio/voice is selected and no Feature reference matches ownedFeature.refPattern"
+      },
+      "bridge_exposes_input": {
+        "severity": "notice",
+        "when": "route is tcp or socket: the declared bridge gives container processes both playback and recording access to the host server (owner question Q18)"
       }
     },
     "prerequisites": {
@@ -365,7 +387,7 @@
     "name": "aibox-audio",
     "containerPath": "/usr/local/bin/aibox-audio",
     "hostDelivery": "release asset with a published sha256 digest, per host binary target",
-    "containerDelivery": "the aibox-owned Feature workspace/runtime only (harness-state@v2 OQ-6)",
+    "containerDelivery": "the aibox-owned Feature audio/diagnostics (ownedFeature, owner question Q13), which a project must select to get the container diagnostics; the example selects it and inspection reports `diagnostics_helper_absent` otherwise",
     "runsAs": "the invoking user; never needs or requests privilege",
     "commands": {
       "version": "aibox-audio --version: one line, aibox-audio <version>; exit 0",
@@ -380,37 +402,64 @@
       "3": "incomplete"
     },
     "channels": "stdout carries only the document or the human report; stderr carries diagnostics of aibox-audio itself; no ANSI sequence with --format json",
-    "environment": [
-      "PATH",
-      "HOME",
-      "LANG",
-      "PULSE_SERVER",
-      "PULSE_RUNTIME_PATH",
-      "XDG_RUNTIME_DIR",
-      "AUDIODRIVER"
-    ],
+    "environment": {
+      "passed": [
+        "PATH",
+        "XDG_RUNTIME_DIR",
+        "AUDIODRIVER",
+        "PULSE_SERVER (container checks only)"
+      ],
+      "fixed": {
+        "LC_ALL": "C"
+      },
+      "private": "HOME and XDG_CONFIG_HOME of every child are a private temporary directory (mode 0700) that aibox-audio creates and removes, so that libpulse writes no cookie or configuration into the user's home",
+      "dropped": "LANG and every other variable",
+      "host server": "host probes set PULSE_SERVER explicitly (hostServer), which prevents libpulse from starting a server"
+    },
     "children": {
-      "container": {
-        "pactl": {
-          "args": [
-            "info"
-          ],
-          "limitSeconds": 5
-        },
-        "pactl list short sinks": {
-          "limitSeconds": 5
-        },
-        "pactl list short sources": {
-          "limitSeconds": 5
-        },
-        "play -q -n synth 0.5 sine 440": {
-          "limitSeconds": 10,
-          "only": "--play"
-        },
-        "parec (peak of N seconds, 16000 Hz, s16le, mono, to a pipe)": {
-          "limitSeconds": 7,
-          "only": "--input-test with consent"
-        }
+      "container": [
+        [
+          "pactl",
+          "info"
+        ],
+        [
+          "pactl",
+          "list",
+          "short",
+          "sinks"
+        ],
+        [
+          "pactl",
+          "list",
+          "short",
+          "sources"
+        ],
+        [
+          "pactl",
+          "get-default-source"
+        ],
+        [
+          "play",
+          "-q",
+          "-n",
+          "synth",
+          "0.5",
+          "sine",
+          "440"
+        ],
+        [
+          "parec",
+          "--raw",
+          "--format=s16le",
+          "--rate=16000",
+          "--channels=1",
+          "--device=@DEFAULT_SOURCE@"
+        ]
+      ],
+      "limitsSeconds": {
+        "pactl": 5,
+        "play": 10,
+        "parec": "N plus 5"
       },
       "host": "hostProbes"
     },
@@ -424,7 +473,16 @@
       "silent": "peak sample magnitude <= 3 of 32767",
       "signal": "peak sample magnitude > 3"
     },
-    "consent": "--input-test requires the flag and a confirmation read from the controlling terminal; without a controlling terminal the test is not_authorized. This is a courtesy, not a security boundary (docs.privacyFacts)."
+    "consent": "--input-test is the explicit authorization (owner question Q12). Before recording, aibox-audio prints to standard error the line `aibox-audio: reading the microphone for N seconds; no audio is kept.`; the document records optionalTests.inputTest true. There is no terminal prompt: a local agent may run the test, never silently (AC-AUDIO, chapter 11). The flag is not a security boundary (docs.privacyFacts).",
+    "parec": "started only for --input-test after server-reachable, source-present and the default-source test passed; stopped after N seconds with SIGTERM, then SIGKILL after 2 more seconds; the raw s16le stream is reduced to the peak magnitude in memory",
+    "defaultSourceRule": "`pactl get-default-source` output ending in .monitor means the default source is a playback monitor, not a microphone: the test is skipped with prerequisite_failed",
+    "seams": {
+      "binary": "aibox-audio-test only (build tag audiotest, never packaged)",
+      "flags": [
+        "--test-root DIR (the root of every file read and of container detection)"
+      ],
+      "release": "the shipped aibox-audio rejects every --test-* flag with exit 2 and ignores every AIBOX_AUDIO_* variable"
+    }
   },
   "diagnostics": {
     "document": "schemas/audio-diagnostics.schema.json",
@@ -432,63 +490,59 @@
       "checks": {
         "client-binaries": {
           "required": true,
-          "rule": "pactl, parec, sox, play are on PATH and the ALSA pulse plugin exists; else fail with detail.missing (names of pactl, parec, sox, play, alsa-plugin) and class client_missing"
+          "rule": "pactl, parec, sox and play are on PATH (a lookup, no run) and the ALSA pulse plugin exists as a file matching /usr/lib/*/alsa-lib/libasound_module_pcm_pulse.so (Debian multiarch directories); else fail with detail.missing (names of pactl, parec, sox, play, alsa-plugin) and class client_missing"
         },
         "bridge-env": {
           "required": true,
-          "rule": "PULSE_SERVER has a recognized form (inspection.server) else fail, class client_misconfigured; AUDIODRIVER not pulseaudio: warn; detail.server on pass or warn"
+          "rule": "PULSE_SERVER absent: fail, class client_misconfigured; present with a form outside inspection.server: warn (the later checks tell the truth); present and recognized: pass, or warn when AUDIODRIVER is not pulseaudio; detail.server only for a recognized form"
         },
         "server-reachable": {
           "required": true,
-          "rule": "skipped prerequisite_failed when a previous required check failed; else pactl info (5 s): pass with detail.flavor; fail with detail.cause, class host_service_unreachable"
+          "rule": "skipped prerequisite_failed when client-binaries or bridge-env failed; else pactl info (5 s): exit 0 pass with detail.flavor, which is pipewire when the output contains `on PipeWire` (case-insensitive) and pulseaudio otherwise; non-zero or timeout: fail with detail.cause, class host_service_unreachable"
         },
         "sink-present": {
           "required": true,
-          "rule": "skipped prerequisite_failed unless server-reachable passed; no sink: fail, class host_service_no_device; detail.count"
+          "rule": "skipped prerequisite_failed unless server-reachable passed; pactl list short sinks exits non-zero or times out: fail with detail.cause, class host_service_unreachable; no sink: fail, class host_service_no_device; detail.count"
         },
         "source-present": {
           "required": false,
-          "rule": "skipped prerequisite_failed unless server-reachable passed; no source other than names ending .monitor: warn; detail.count"
+          "rule": "skipped prerequisite_failed unless server-reachable passed; the list probe exits non-zero or times out: fail with detail.cause, class host_service_unreachable; no source whose name (second tab-separated column) does not end in .monitor: warn; detail.count"
         },
         "alsa-route": {
           "required": false,
-          "rule": "/etc/asound.conf has an uncommented pcm.!default line naming pulse: pass; else warn"
+          "rule": "the file /etc/asound.conf has an uncommented line pcm.!default whose block (opened by { and closed by the matching }) contains `type pulse`, or the single line pcm.!default pulse: pass; else warn (a type pulse in ctl.!default does not count)"
         },
         "output-play": {
           "required": false,
-          "rule": "not requested: skipped not_requested; prerequisites failed: skipped prerequisite_failed; exit 0 pass; else fail, class output_failed"
+          "rule": "not requested: skipped not_requested; server-reachable or sink-present not passed: skipped prerequisite_failed; exit 0 within 10 s: pass; non-zero or timeout: fail, class output_failed"
         },
         "input-level": {
           "required": false,
-          "rule": "not requested: skipped not_requested; no tty: skipped not_authorized; server or source missing: skipped prerequisite_failed; peak class signal: pass; silent: warn (detail.peak)"
+          "rule": "not requested: skipped not_requested; server-reachable not passed, source-present not passed or count 0, or the default source ends in .monitor: skipped prerequisite_failed; parec non-zero or timeout: fail with detail.cause, class input_failed; peak class signal: pass; silent: warn (detail.peak)"
         }
       }
     },
     "host": {
       "checks": {
-        "server-installed": {
-          "required": true,
-          "rule": "pactl exists: pass; else fail, class server_missing"
-        },
         "server-running": {
           "required": true,
-          "rule": "pactl info: pass with detail.flavor; else fail, class server_not_running"
+          "rule": "skipped prerequisite_failed when pactl-present failed. The server address is explicit so that libpulse never starts a server: on Linux unix:${XDG_RUNTIME_DIR}/pulse/native, on macOS tcp:127.0.0.1:<port>, or the value of --server. Route tcp on Linux with that socket absent: fail server_not_running without connecting. Otherwise pactl info (5 s) exit 0: pass with detail.flavor (pipewire when the output contains `on PipeWire`, else pulseaudio); else fail, class server_not_running. Where the socket exists but no server runs, systemd socket activation may start one; that is a host configuration effect, named in the documentation and outside AU-079"
         },
         "tcp-module": {
           "required": "route tcp",
-          "rule": "module-native-protocol-tcp listed: pass, warn when its port differs from the requested port (detail.port); not listed: fail, class tcp_module_missing. For route socket the check id is unix-socket: the socket exists: pass; else fail, class socket_missing"
+          "rule": "module-native-protocol-tcp lines of pactl list short modules, arguments from the third tab-separated column. None: fail, class tcp_module_missing. Else the line whose port (default 4713) equals the requested port, or the first line: pass, or warn when its port differs (detail.port). For route socket the check id is unix-socket: the socket exists: pass; else fail, class socket_missing"
         },
         "tcp-exposure": {
           "required": "route tcp",
-          "rule": "diagnostics.host.exposure; open fails with class exposure_open"
+          "rule": "classify every module line by diagnostics.host.exposure and report the worst class (open > broad > cookie_only > scoped) in detail.acl; open fails with class exposure_open"
         },
         "tcp-listening": {
           "required": "route tcp",
-          "rule": "listener found: pass (detail.bind any or specific) or warn (loopback); none: fail, class port_not_listening; neither ss nor lsof: skipped command_absent"
+          "rule": "listener of the requested port from ss -ltnH (fourth whitespace column ending in :<port>), else from lsof -nP -iTCP:<port> -sTCP:LISTEN (the NAME column, before `(LISTEN)`); none: fail, class port_not_listening; bind class of the first listener (detail.bind); loopback warns on Linux and passes on macOS (the runtime reaches the host through the loopback address there); neither tool: skipped command_absent"
         },
         "persistence": {
           "required": false,
-          "rule": "route tcp and pulseaudio flavor only: an uncommented module line with the requested port in the user file (else the system file): pass; else warn; pipewire or route socket: skipped not_applicable"
+          "rule": "route tcp and flavor pulseaudio only: an uncommented module-native-protocol-tcp line with port=<port> in ~/.config/pulse/default.pa (else /etc/pulse/default.pa, else the Homebrew file): pass; else warn; flavor pipewire or route socket: skipped not_applicable; server-running not passed: skipped prerequisite_failed"
         },
         "autostart": {
           "required": false,
@@ -497,13 +551,17 @@
         "loopback-connect": {
           "required": false,
           "rule": "route tcp and bind not specific: pactl info against tcp:127.0.0.1:<port>: pass; else warn; bind specific: skipped not_applicable; route socket: skipped not_applicable"
+        },
+        "pactl-present": {
+          "required": true,
+          "rule": "pactl is on PATH (a lookup, no run): pass; else fail, class host_tools_missing. The check reports the client tool, not the server: a server without pactl is invisible to it"
         }
       },
       "exposure": {
-        "open": "auth-anonymous=1 or an ACL entry 0.0.0.0/0: fail",
-        "broad": "an ACL entry with a prefix shorter than /16: warn",
+        "open": "auth-anonymous with any true value of the PulseAudio boolean parser (1, true, yes, on, case-insensitive), or an ACL entry 0.0.0.0/0 or ::/0: fail",
+        "broad": "an ACL entry with an IPv4 prefix shorter than /16 or an IPv6 prefix shorter than /64: warn",
         "cookie_only": "no ACL and no anonymous access: warn (a container without the cookie is refused; aibox delivers no cookie)",
-        "scoped": "every ACL entry is /16 or narrower: pass"
+        "scoped": "every ACL entry is /16 (IPv4) or /64 (IPv6) or narrower: pass"
       },
       "bindClasses": {
         "any": "*, 0.0.0.0, ::",
@@ -552,7 +610,7 @@
       "output_failed",
       "input_failed",
       "host_scope_refused",
-      "server_missing",
+      "host_tools_missing",
       "server_not_running",
       "tcp_module_missing",
       "exposure_open",
@@ -584,17 +642,14 @@
       "schema": "schemas/diagnostics-scenario.schema.json",
       "dir": "fixtures/diagnostics/scenarios",
       "expected": "fixtures/diagnostics/expected",
-      "probeKey": "the argument vector joined by single spaces; a probe with an overriding PULSE_SERVER is written <argv>@<server>; the peak probe is parec-peak and returns peak=N",
+      "probeKey": "the argument vector joined by single spaces; a probe with an overriding PULSE_SERVER is written <argv>@<server>; the parec probe key is parec and its entry carries samplePeak (the fake writes N seconds of raw s16le samples at that peak, followed by the audio canary bytes, to standard output)",
       "fakes": "journeys put fake pactl, parec, sox, play, ss, lsof and launchctl on PATH that answer from the scenario and log every argument vector; an argument vector outside the scenario fails the journey",
-      "seams": "AIBOX_AUDIO_TEST_ROOT redirects the file reads of hostProbes.files and the container detection to a temporary tree; AIBOX_AUDIO_TEST_TTY=1 stands for a controlling terminal that answers yes. Both are honoured only by the test build of aibox-audio (aibox-audio-test), never by the release executable."
+      "seams": "aibox-audio-test (flags of executable.seams) reads files under --test-root; fakes sit on PATH. The shipped aibox-audio has no seam.",
+      "expectedCalls": "each scenario lists, in order, the argument vectors that must run (expectedCalls); the fakes fail the journey on a missing, extra or reordered call"
     }
   },
   "hostProbes": {
     "argv": [
-      [
-        "pactl",
-        "--version"
-      ],
       [
         "pactl",
         "info"
@@ -656,11 +711,13 @@
       "kickstart",
       "brew",
       "systemctl",
-      "sudo"
+      "sudo",
+      "autospawn"
     ],
     "limitSeconds": 5,
     "shell": "never",
-    "writes": "none"
+    "writes": "none",
+    "server": "every pactl probe sets PULSE_SERVER explicitly (hostServer in server-running) and runs with the child environment of executable.environment"
   },
   "hostPlan": {
     "schema": "schemas/host-plan.schema.json",
@@ -671,7 +728,7 @@
       "<ENGINE_SUBNET>",
       "<ENGINE_GATEWAY>"
     ],
-    "placeholderRule": "left as literal text; the operator substitutes them after the read-only discover step; aibox-audio reads no host state to fill them",
+    "placeholderRule": "left as literal text; a discover step prints the value (for <ENGINE_SUBNET> and <ENGINE_GATEWAY> one line `SUBNET GATEWAY`); every placeholder used by a configure step is produced by a discover step; aibox-audio reads no host state to fill them",
     "plans": {
       "T01": "T01-pulseaudio-tcp",
       "T02": "T02-pulseaudio-tcp",
@@ -681,8 +738,14 @@
         "T04-pipewire-tcp",
         "T04-pulseaudio-socket"
       ],
-      "T05": "T05-pulseaudio-tcp",
-      "T06": "T06-pulseaudio-tcp"
+      "T05": [
+        "T05-pulseaudio-tcp",
+        "T05-pulseaudio-socket"
+      ],
+      "T06": [
+        "T06-pulseaudio-tcp",
+        "T06-pulseaudio-socket"
+      ]
     },
     "neverDoes": [
       "runs a child",
@@ -692,7 +755,8 @@
       "prompts for a password",
       "elevates privilege"
     ],
-    "narrowing": "v0 `apply audio` used the ACL 127.0.0.1;172.16.0.0/12;10.0.0.0/8;192.168.0.0/16 (a union of broad private ranges) on all interfaces; v1 plans use the loopback address and the engine subnet only, and on Linux bind the listener to the engine gateway address (owner question Q9)"
+    "narrowing": "v0 `apply audio` used the ACL 127.0.0.1;172.16.0.0/12;10.0.0.0/8;192.168.0.0/16 (a union of broad private ranges) on all interfaces. v1 plans: on Linux the listener is bound to the engine gateway address with an ACL of the engine subnet, and the line sits between .nofail and .fail so that an absent engine network cannot stop the sound server; on macOS the listener and the ACL are the loopback address, because the runtime forwards container traffic to the host's loopback address (unverified until V1-22). Owner question Q9.",
+    "portRule": "--port N (1024 to 65535) replaces the decimal 4714 by N in every field of the selected plan (port, argument vectors, file lines); no other field changes. fixtures/host-plan/T04-pulseaudio-tcp-4800.json is the golden for N = 4800; a socket plan has no port and --port with --route socket is a usage error"
   },
   "authority": {
     "neverDoes": [
@@ -728,8 +792,10 @@
         "title": "Enable audio",
         "sections": [
           "select_the_feature",
+          "select_the_helper",
           "declare_the_bridge",
           "pick_the_recipe",
+          "run_diagnostics",
           "disable_audio",
           "inspect"
         ]
@@ -764,7 +830,9 @@
           "host_service_problems",
           "exposure_findings",
           "no_sound",
-          "choppy_sound"
+          "choppy_sound",
+          "xdg_runtime_dir_unset",
+          "server_restart"
         ]
       },
       "diagnostics.md": {
@@ -783,10 +851,11 @@
       "every process in the container, including an AI agent, can play and record through the bridge",
       "the declaration of a bridge is not a security boundary",
       "the host operator controls the server, its ACL and the operating system's microphone permission",
-      "aibox-audio records only with --input-test and a confirmation, keeps nothing and reports a class",
+      "aibox-audio records only with --input-test, tells you when it does, keeps nothing and reports a class; an agent may run the test, never silently, and the flag is not a security boundary",
       "aibox delivers no cookie and no credential",
       "audio is off unless the Feature and the bridge are declared",
-      "the listener is restricted by address ACL; auth-anonymous and 0.0.0.0/0 are findings, not options"
+      "the listener is restricted by address ACL; auth-anonymous and 0.0.0.0/0 are findings, not options",
+      "the diagnostics helper comes from the Feature audio/diagnostics"
     ],
     "snippets": "each recipe appears in the target pages inside a fenced block preceded by the comment <!-- recipe: ID -->",
     "build": "the v1 Hugo site builds in the gate image with no broken internal link (roadmap V1-14 docs)"
@@ -798,13 +867,16 @@
       ".devcontainer/audio/asound.conf"
     ],
     "recipe": "tcp-host-docker",
-    "feature": "ghcr.io/projectious-work/aibox-features/audio/voice:1",
     "lifecycleCommands": "none",
     "demo": {
       "run": "aibox inspect --context local --project examples/audio --format json",
-      "expect": "data.configuration holds devcontainer.audio with route tcp, no finding of severity warning, and the prerequisites of the route; no audio is required elsewhere"
+      "expect": "data.configuration holds devcontainer.audio with route tcp, both Features reported, the single finding bridge_exposes_input and no finding of severity warning, and the prerequisites of the route; no audio is required elsewhere"
     },
-    "note": "owner question Q7: the roadmap run path changes from examples/customized to examples/audio when this version is implemented"
+    "note": "owner question Q7: the roadmap run path changes from examples/customized to examples/audio when this version is implemented",
+    "features": [
+      "ghcr.io/projectious-work/aibox-features/audio/voice:1",
+      "ghcr.io/projectious-work/aibox-features/audio/diagnostics:1"
+    ]
   },
   "v0Inventory": {
     "sources": [
@@ -925,7 +997,7 @@
     {
       "item": "doctor audio: PulseAudio installed (pulseaudio or pipewire+pactl)",
       "disposition": "preserved",
-      "v1": "host check server-installed, server-running",
+      "v1": "host check pactl-present, server-running",
       "reason": "host readiness belongs outside the container",
       "reqs": [
         "AU-073"
@@ -1089,12 +1161,22 @@
     }
   ],
   "converter": {
-    "audio.enabled=false": "no audio member and no Feature",
-    "audio.enabled=true, audio.install=true": "Feature audio/voice plus the recipe of the target; containerEnv.PULSE_SERVER from audio.pulse_server",
-    "audio.enabled=true, audio.install=false": "recipe members without the Feature (finding bridge_without_client is expected and recorded)",
-    "audio.pulse_server": "containerEnv.PULSE_SERVER verbatim when it has a recognized form; otherwise carried and reported as unconvertible (server_unrecognized)",
-    "audio.backend": "dropped; recorded as information loss",
-    "container.audio.*": "alias of audio.*; audio.* wins where both are set, as v0 did",
+    "recipe": "tcp-host-docker (the recipe of the v0 default server tcp:host.docker.internal:4714); the migration may choose another recipe only where the user names the target",
+    "precedence": "as v0 (config.rs audio_section_is_explicit): where the top-level [audio] differs from its defaults it replaces the whole [container.audio] table, otherwise [container.audio] is promoted; there is no member-wise merge",
+    "rules": {
+      "enabled=false": "no audio member and no Feature",
+      "enabled=true, install=true": "Features audio/voice and audio/diagnostics plus the recipe; containerEnv.PULSE_SERVER from pulse_server",
+      "enabled=true, install=false": "recipe members without audio/voice (finding bridge_without_client expected and recorded)",
+      "pulse_server": "containerEnv.PULSE_SERVER verbatim when it has a recognized form; otherwise carried and reported (server_unrecognized)",
+      "backend": "dropped"
+    },
+    "informationLoss": [
+      "backend is dropped",
+      "enabled=false with install=true: v0 still installed the packages; v1 installs none",
+      "install=false with enabled=true: v1 reports bridge_without_client",
+      "pulse_server of an unrecognized form is carried but reported",
+      "the port attribute and asound.conf mount are added by the recipe, which v0 added differently"
+    ],
     "note": "the migration of V1-20 owns execution; this block is its input"
   },
   "evidence": {
@@ -1103,26 +1185,107 @@
     "path": "evidence/v1/V1-14-<commit>/host-run.json",
     "facts": [
       "packagesPresentWithFeature",
+      "helperPresentWithRuntimeFeature",
       "packagesAbsentWithoutFeature",
       "audioEnvAbsentWithoutBridge",
       "outputPeakObserved",
       "inputClassSignal",
+      "socketRouteVerified",
       "causesClassified",
       "hostStateUnchanged",
+      "journeyChangedModuleBetweenRuns",
       "audioBytesStored",
       "canaryFound",
+      "noServerStartedByProbes",
       "containerStartedWithServerDown",
       "disabledLeavesNoTrace"
-    ]
+    ],
+    "journeys": [
+      "J-AU-30",
+      "J-AU-31",
+      "J-AU-32",
+      "J-AU-33",
+      "J-AU-34",
+      "J-AU-35",
+      "J-AU-37"
+    ],
+    "retention": "evidence is kept in the repository under evidence/v1/V1-14-<commit>/ with the release evidence of V1; it holds no personal data and is deleted with that evidence"
   },
   "hostRun": {
     "cli": "the pinned Dev Container CLI of native-starters@v1 (read-configuration, build, up, exec) with native docker for stop and removal by exact container ID; no aibox lifecycle command is needed (V1-08 is available but not required)",
     "server": "a private PulseAudio instance started by the journey under a temporary directory (HOME, XDG_RUNTIME_DIR and its own configuration), with module-null-sink, a virtual source fed by module-sine-source or a pipe source, and module-native-protocol-tcp listening on the engine gateway address with an address ACL for the engine subnet; the journey measures the sink monitor and records a tone it generated itself",
     "isolation": "env -i with an allowlist, fresh HOME, per-run identifiers; the journey fails when it detects a host audio server of the user that it did not start (it never touches it)",
-    "note": "this is test setup on a disposable host that a human confirmed; it is not aibox changing a host service. Real devices are not used."
+    "note": "this is test setup on a disposable host that a human confirmed; it is not aibox changing a host service. Real devices are not used; real-device cells are V1-22 work (owner question Q15).",
+    "hostBinary": "the host copy of aibox-audio is built from the commit under test with ownedFeature.build for linux/amd64; the release asset does not exist before V1-23",
+    "sync": "journeys that measure the sink monitor start the capture before the tone and record for 2 seconds"
   },
   "canary": {
     "audioCanary": "a 1 kHz tone of fixed amplitude generated by the journey, plus a 32-byte random marker written into a file only the journey reads; neither may appear in any output of aibox-audio, the evidence, logs or the image layers"
   },
-  "owner": "owner questions (v114-owner-questions.md, Q1 to Q12), applied as recommended"
+  "owner": "owner questions (v114-owner-questions.md, Q1 to Q19), applied as recommended",
+  "forwardRelation": {
+    "v1-16": "V1-16 owns the guide topic `audio` and the `doctor` / `check_environment` check that chapter 10 lists as audio bridge readiness; it takes over `aibox-audio host check` as an operator-scope check (owner question Q4). The check ids, classes, causes and reasons of `diagnostics` are the stable codes it is expected to reuse. This version ships no guide topic and registers nothing in `aibox`.",
+    "v1-20": "The migration reads `converter`.",
+    "v1-22": "Qualifies the cells of `targets.untestedUntilV1-22` and any real-device journey; this version has none (owner question Q15).",
+    "v1-23": "Builds, signs and publishes the host copy of aibox-audio as a release asset (owner question Q14)."
+  },
+  "roadmapNotes": {
+    "dependencies": "no new dependency: audio/diagnostics is independent of harness-state@v2; the demo path of V1-14 changes to examples/audio (owner question Q19)"
+  },
+  "ownedFeature": {
+    "id": "audio/diagnostics",
+    "ref": "ghcr.io/projectious-work/aibox-features/audio/diagnostics",
+    "refPattern": "^ghcr\\.io/projectious-work/aibox-features/audio/diagnostics(?:[:@].+)?$",
+    "owner": "aibox",
+    "group": "audio-voice",
+    "role": "atomic",
+    "featureVersion": "1.0.0",
+    "targets": [
+      "debian-13-amd64",
+      "debian-13-arm64"
+    ],
+    "options": {
+      "version": {
+        "type": "string",
+        "enum": [
+          "1.0.0"
+        ],
+        "default": "1.0.0"
+      }
+    },
+    "dependsOn": [],
+    "requires": [],
+    "note": "Owner question Q13. A separate Feature, so that audio off installs nothing and V1-11 to V1-13 and harness-state@v2 are not touched. It installs one tool and does not depend on audio/voice; it may be selected without it (the checks then report client_missing).",
+    "files": {
+      "bin/aibox-audio-linux-amd64": "new",
+      "bin/aibox-audio-linux-arm64": "new",
+      "SHA256SUMS": "lists the two binaries"
+    },
+    "build": "CGO_ENABLED=0 GOOS=linux GOARCH=<arch> go build -trimpath -buildvcs=false -ldflags \"-s -w -buildid=\" -o bin/aibox-audio-linux-<arch> ./cmd/aibox-audio, with the version as a source constant; two builds from one commit give one SHA-256 per architecture",
+    "install": {
+      "path": "/usr/local/bin/aibox-audio",
+      "mode": "0755",
+      "owner": "root:root",
+      "verify": "the installer checks the binary of the container's architecture against SHA256SUMS before copying and fails the build on a difference; it installs that one file only",
+      "versionCheck": "aibox-audio --version prints `aibox-audio <version>` equal to the version option"
+    },
+    "mustNotDeclare": [
+      "containerEnv",
+      "remoteEnv",
+      "mounts",
+      "ports",
+      "privileged",
+      "capAdd",
+      "securityOpt",
+      "init",
+      "entrypoint",
+      "onCreateCommand",
+      "postCreateCommand",
+      "postStartCommand",
+      "postAttachCommand",
+      "updateContentCommand",
+      "initializeCommand"
+    ],
+    "testBuild": "`aibox-audio-test` (build tag audiotest) is built by tests only and is never packaged"
+  }
 }
