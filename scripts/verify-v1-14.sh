@@ -118,7 +118,7 @@ PY
 network_method=none
 if unshare -rn true 2>/dev/null; then
   network_method=unshare-rn
-  net_run() { env -i HOME="$demo_home" PATH="" unshare -rn "$@"; }
+  net_run() { unshare -rn env -i HOME="$demo_home" PATH="" "$@"; }
 else
   net_run() { env -i HOME="$demo_home" PATH="" "$@"; }
 fi
