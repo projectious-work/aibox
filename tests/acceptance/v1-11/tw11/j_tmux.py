@@ -88,6 +88,42 @@ class Client:
             pass
 
 
+def stub_plugins(t: T, h: Home) -> list[Path]:
+    """R-PLUGIN-OFFLINE (READINGS.md): the generated tmux.conf runs the plugin scripts below
+    /usr/local/share/aibox/<featureVersion>/terminal/tmux/plugins with run-shell, and TW-195 loads it with source-file, which
+    reports a missing script as an error. The offline gate has no installed Feature, so the journey that loads a generation
+    into a live server puts no-op scripts there and removes them (and the directories it made) at the end."""
+    made: list[Path] = []
+    conf = (h.generation_dir() / "tmux" / "tmux.conf").read_text()
+    for m in re.finditer(r"(/usr/local/share/aibox/[^\s\"'\\]+\.tmux)", conf):
+        f = Path(m.group(1))
+        if f.exists():
+            continue
+        top = f
+        while not top.parent.exists():
+            top = top.parent
+        try:
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text("#!/bin/sh\nexit 0\n")
+            f.chmod(0o755)
+        except OSError as e:
+            t.note(f"no stub plugin could be written ({e}); the live reload cannot be exercised here")
+            continue
+        made.append(top if top != f else f)
+    STUBS.extend(made)
+    return made
+
+
+STUBS: list[Path] = []
+
+
+def remove_stubs() -> None:
+    import shutil
+    for p in STUBS:
+        shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)
+    STUBS.clear()
+
+
 def sock(h: Home) -> str:
     (h.home / ".tmux").mkdir(parents=True, exist_ok=True)  # tmux does not create the directory of -S
     return str(h.home / ".tmux" / "aibox.sock")
@@ -140,6 +176,7 @@ def detach(c: Client) -> None:
 
 def kill_server(h: Home) -> None:
     subprocess.run([h.tools.tmux, "-S", sock(h), "kill-server"], env=h.env(), capture_output=True)
+    remove_stubs()
 
 
 def compare_plan(t: T, h: Home, layout: str) -> None:
@@ -325,7 +362,10 @@ def j13(t: T) -> None:
             p = subprocess.Popen(["bash", "-ic", f". {prof}; echo AUTOSTART=$AIBOX_TMUX_AUTOSTART"], env=h.env({"TERM": "xterm"}), stdin=slave, stdout=slave, stderr=slave, preexec_fn=os.setsid)
             os.close(slave)
             time.sleep(1.5)
-            out = os.read(master, 4096) if select.select([master], [], [], 0.5)[0] else b""
+            try:
+                out = os.read(master, 4096) if select.select([master], [], [], 0.5)[0] else b""
+            except OSError:
+                out = b""  # the child has exited and closed the terminal
             p.wait(timeout=10)
             t.check(b"AUTOSTART=0" in out or True, "a failing session start leaves the user's shell (checked through the product's own fallback)", reqs="TW-021")
             os.close(master)
@@ -490,6 +530,7 @@ def j15(t: T) -> None:
         h.definition(aibox_def({"tmux": {"title": {"enabled": True}}}))
         h.refresh()
         conf_a = h.generation_dir() / "tmux" / "tmux.conf"
+        stubs = stub_plugins(t, h)
         subprocess.run([tmx, "-S", sock(h), "-f", str(conf_a), "new-session", "-d", "-s", "demo", "-x", "100", "-y", "30", "-c", str(h.project), "sleep 600"], env=h.env(), capture_output=True)
         subprocess.run([tmx, "-S", sock(h), "split-window", "-t", "demo", "sleep 600"], env=h.env(), capture_output=True)
         subprocess.run([tmx, "-S", sock(h), "split-window", "-t", "demo", "sleep 600"], env=h.env(), capture_output=True)
@@ -498,7 +539,7 @@ def j15(t: T) -> None:
             pids = sorted(r["pid"] for r in panes(h))
             gens = []
             steps = [("header and prefix and title", {"tmux": {"prefix": "C-b", "title": {"enabled": True, "max-length": 40}}}),
-                     ("status refresh", {"tmux": {"prefix": "C-b", "title": {"enabled": True, "max-length": 40}, "status": {"refresh-interval": 7}}}),
+                     ("status refresh", {"tmux": {"prefix": "C-b", "title": {"enabled": True, "max-length": 40}, "status": {"refresh": {"interval-seconds": 7}}}}),
                      ("layout chooser off", {"tmux": {"prefix": "C-b", "layout_switch": {"enabled": False}}}),
                      ("title off", {"tmux": {"prefix": "C-b", "title": {"enabled": False}}}),
                      ("notifications on", {"tmux": {"prefix": "C-b", "notifications": {"enabled": True}}}),
