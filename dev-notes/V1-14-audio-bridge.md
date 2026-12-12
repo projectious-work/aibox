@@ -151,3 +151,8 @@ read by the implementation track and need no behaviour from the suite beyond the
   and docs anchors with `{#id}` and the qualified column and the target-row match (J-AU-12, 13). Entries R-I1 to R-I7 in READINGS.md.
 - Integration, run 2: suite alone with the fixes: 15 of 15 journeys pass. `python3 -m unittest` on `tests/acceptance/v1-14/unit`:
   24 tests OK. `verify-v1-14-host.py --selftest`: ok.
+- Integration, run 3: I the gate read `summary.json` by keys the suite does not write (`aiboxSha256`, `not_run`); it now reads
+  `inputs.aibox`, `partial`, `frozenInputs` and `counts` (all 15 passed). Gate V1-14 green with the acceptance suite recorded
+  (15 of 15) and the chained V1-10 gate (V1-06, V1-07). Gate V1-10 green. Gate V1-09 green with its suite as uid 65534
+  (27 of 27); one earlier full run showed J-OI-20 `t32-tools-list-stateless` "no reply with id 1" once, and J-OI-20 passed alone
+  and in the next full run (a timing flake of the MCP stdio rig, not touched by V1-14; J-AU-11 showed the same once in run 1).
