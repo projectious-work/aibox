@@ -106,6 +106,7 @@ func main() {
 		stdout: os.Stdout, stderr: os.Stderr, stdoutTerminal: output.IsTerminal(os.Stdout.Fd()),
 		stdin: os.Stdin, stdinTerminal: output.IsTerminal(os.Stdin.Fd()), stderrTerminal: output.IsTerminal(os.Stderr.Fd()),
 		files: recordFiles(settings.OSFileSystem{}, os.Environ()), now: time.Now, goos: runtime.GOOS, serveMCP: mcpserver.Serve,
+		refresh: refresh.NewService(refresh.Deps{}),
 	}))
 }
 

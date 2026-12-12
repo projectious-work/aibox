@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -165,5 +167,55 @@ func TestRefreshWorkspaceIsRegisteredInTheLocalContextOnly(t *testing.T) {
 				t.Errorf("refresh_workspace is registered in the context %s", name)
 			}
 		}
+	}
+}
+
+// TestReadLogsSessionMatchesR17 is the MCP side of the parity case p37.
+func TestReadLogsSessionMatchesR17(t *testing.T) {
+	home := t.TempDir()
+	raw, err := os.ReadFile("../../spec/terminal-workspace/v1/fixtures/scenarios/session-log.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var scenario struct {
+		Lines []string `json:"lines"`
+	}
+	_ = json.Unmarshal(raw, &scenario)
+	logDir := filepath.Join(home, ".local", "state", "aibox", "logs")
+	if err := os.MkdirAll(logDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(logDir, "session.log"), []byte(strings.Join(scenario.Lines, "\n")+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	loaded := settings.Load(settings.OSFileSystem{}, settings.Request{Mode: settings.ModeMCP, GOOS: "linux", Environ: []string{"HOME=" + home}, WorkDir: home})
+	paths, err := settings.NewPaths(map[string]string{"HOME": home})
+	if err != nil {
+		t.Fatal(err)
+	}
+	deps := Dependencies{Version: "v1.0.0-dev", Context: ContextLocal, Settings: loaded, Logs: usecase.Logs{Paths: paths}}
+	session := sessionFor(t, deps)
+	root := t.TempDir()
+	res, err := callTool(t, session, "read_logs", map[string]any{"requestId": "logs-1", "projectRoot": root, "source": "session", "tailLines": 5})
+	if err != nil || res.IsError {
+		t.Fatalf("%v %+v", err, res)
+	}
+	var got map[string]any
+	_ = json.Unmarshal([]byte(res.Content[0].(*mcp.TextContent).Text), &got)
+	rawWant, _ := os.ReadFile(filepath.Join(oiFixtures, "results", "r17-logs-session-succeeded.json"))
+	var want map[string]any
+	_ = json.Unmarshal(rawWant, &want)
+	normalize := func(m map[string]any) {
+		m["inputDigest"] = ""
+		m["target"].(map[string]any)["workspaceRoot"] = ""
+		m["data"].(map[string]any)["observedAt"] = ""
+		m["actors"].(map[string]any)["initiator"] = ""
+	}
+	normalize(got)
+	normalize(want)
+	if !reflect.DeepEqual(got, want) {
+		g, _ := json.MarshalIndent(got, "", " ")
+		w, _ := json.MarshalIndent(want, "", " ")
+		t.Fatalf("got %s\nwant %s", g, w)
 	}
 }

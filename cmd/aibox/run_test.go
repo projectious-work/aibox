@@ -65,6 +65,12 @@ func (h *harness) userSettings(contents string) {
 func (h *harness) run(args ...string) int {
 	h.stdout.Reset()
 	h.stderr.Reset()
+	if h.refresh == nil {
+		// The real service on the test home; no marker exists there, so a
+		// refresh is refused as outside a container (TW-019).
+		h.refresh = refresh.NewService(refresh.Deps{Home: h.home, ConfigHome: filepath.Join(h.home, ".config"), StateHome: filepath.Join(h.home, ".local", "state"),
+			Marker: filepath.Join(h.home, "no-marker", "feature.json")})
+	}
 	return run(host{args: args, environ: h.environ, workDir: h.work, stdout: &h.stdout, stderr: &h.stderr,
 		stdoutTerminal: h.stdoutTerminal, files: settings.OSFileSystem{}, inspect: h.inspect, now: time.Now,
 		goos: "linux", serveMCP: mcpserver.Serve, refresh: h.refresh})
