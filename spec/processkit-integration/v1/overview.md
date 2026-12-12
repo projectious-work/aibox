@@ -2,7 +2,7 @@
 
 Non-normative. The requirements, `interfaces.json`, the schemas and the
 journeys are the contract; this file gives context, the owner decisions and the
-proposed roadmap wording. Status: **draft**; this version is not frozen.
+proposed roadmap wording. Status: **frozen** (2026-12-12).
 
 ## Goal
 
@@ -173,3 +173,7 @@ records it).
 `spec/harness-state/v2` (merge, owner, markers, inspection, cursorHostNote, D22); `spec/operator-interface/v1` (store.reserved);
 `spec/tool-catalog/v1` (TOOL-070); `ledger/v0-parity/configuration.json`; the
 owner's decision of 2026-12-12.
+
+## Approval
+
+- Frozen 2026-12-12 for V1-15 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `95e42778`. Owner answers of 2026-12-12 are recorded in SPEC.toml `decisions`. The owner's redesign of 2026-12-12 (aibox holds no processkit code) replaces the round-1 design.

@@ -1,6 +1,8 @@
+# Frozen 2026-12-12 after two independent review rounds (sage, rounds 1 and 2)
+# and the integration owner's check of the round-2 fixes (95e42778).
 slug = "processkit-integration"
 version = 1
-status = "draft"
+status = "frozen"
 roadmap = ["V1-15"]
 issues = []
 decisions = [

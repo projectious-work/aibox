@@ -456,8 +456,8 @@ def check_ledger():
         txt = (REPO / f).read_text()
         if d["was"][:40] in txt:
             problems.append(f"productDeltas: {f} still holds the old text")
-    if (SPEC / "SPEC.toml").read_text().find('status = "draft"') < 0:
-        problems.append("SPEC.toml: not draft")
+    if not any(f'status = "{st}"' in (SPEC / "SPEC.toml").read_text() for st in ("draft", "frozen")):
+        problems.append("SPEC.toml: status is neither draft nor frozen")
 
 
 def main():
