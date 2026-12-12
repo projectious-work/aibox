@@ -458,7 +458,13 @@ func mounts(doc map[string]any) []mountSpec {
 // resolves outside the project, a directory or a file over MaxDefinitionBytes
 // is an error.
 func ReadDefinition(project string) (data []byte, exists bool, err error) {
-	root, err := filepath.EvalSymlinks(project)
+	// The default project is "." (aibox-harness merge in the docs runs without --project); the containment check below
+	// compares absolute paths, so the root is made absolute before the links are resolved.
+	abs, err := filepath.Abs(project)
+	if err != nil {
+		return nil, false, err
+	}
+	root, err := filepath.EvalSymlinks(abs)
 	if err != nil {
 		return nil, false, err
 	}

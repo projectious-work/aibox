@@ -162,8 +162,14 @@ def j23(t: T) -> None:
         t.missing("hugo", "the documentation is built with Hugo in the gate image", reqs="TW-274")
     else:
         out = t.tmp("hugo")
-        r = run([hugo, "--source", str(repo / DOC_ROOT), "--destination", str(out / "public"), "--quiet"],
-                env=CLEAN_ENV | {"HOME": str(out)}, cwd=repo, timeout=600)
+        # R-DOCS-BUILD (READINGS.md): the site needs Go (Hugo modules) and the Tailwind CLI of docs-site/node_modules, which
+        # the project's own scripts/build-docs.sh provides; that script is the documented build, so it is run when present.
+        builder = repo / "scripts" / "build-docs.sh"
+        if builder.is_file():
+            r = run(["bash", str(builder), "--destination", str(out / "public")], env=dict(os.environ), cwd=repo, timeout=900)
+        else:
+            r = run([hugo, "--source", str(repo / DOC_ROOT), "--destination", str(out / "public"), "--quiet"],
+                    env=CLEAN_ENV | {"HOME": str(out)}, cwd=repo, timeout=600)
         t.check(r.exit == 0, "the documentation builds with Hugo", reqs="TW-274", result=r)
     blob = "\n".join(texts.values()).lower()
     for word, why in (("live", "live effect"), ("new session", "new-session effect"), ("rebuild", "rebuild effect")):

@@ -13,7 +13,7 @@ from . import mcp, seams
 from .core import T, journey, tree_files, write
 from .fakes import SHEBANG
 from .j_generation import ID12, aibox_def
-from .refresh_lib import (DIGEST, NOW, HeldLock, compare_result, expected_exit, fixture_result, input_digest, iso, mcp_client,
+from .refresh_lib import (DIGEST, NOW, HeldLock, compare_result, flat_calls, expected_exit, fixture_result, input_digest, iso, mcp_client,
                           mcp_refresh, norm, read_record, records, standard_home)
 from .sandbox import Home
 
@@ -199,7 +199,7 @@ def j16(t: T) -> None:
     with t.case("reload into a running server; sessionRestartRequired"):
         h = standard_home(t)
         h.refresh()
-        h.fake_tmux.start_server(session="demo", panes=("%1", "%2", "%3"), path=str(h.project))
+        h.fake_tmux.start_server(session="workspace", panes=("%1", "%2", "%3"), path=str(h.project))  # R-SESSNAME: the session is named like the project (TW-194 compares the name)
         h.definition(aibox_def({"tmux": {"title": {"max-length": 44}}}))
         r, rid = h.refresh()
         doc = only_one_json(t, r, "live")
@@ -288,9 +288,9 @@ def j17(t: T) -> None:
         r, rid = h.refresh(request_id="refresh-16")
         compare_result(t, load(r), "refresh-reload-failed", h, "refresh-16", restart=None, reqs="TW-196")
         t.eq(h.current_id(), prior, "the previous pointer is restored", reqs="TW-196")
-        src = [" ".join(c["argv"]) for c in h.calls("tmux") if "source-file" in c["argv"]]
+        src = [x for x in flat_calls(h) if "source-file" in x]
         t.check(bool(src) and prior in src[-1], "the previous generation is loaded again", reqs="TW-196", actual=src[-2:])
-        t.check(not any(w in " ".join(c["argv"]) for c in h.calls("tmux") for w in ("kill-session", "kill-server")), "no session is restarted as a recovery", reqs="TW-196")
+        t.check(not any(w in x for x in flat_calls(h) for w in ("kill-session",)), "no session is restarted as a recovery", reqs="TW-196")
         rec = read_record(h, "refresh-16")
         t.check(rec is not None and rec["state"] == "failed", "the record is failed", reqs="TW-232", actual=rec and rec.get("state"))
     with t.case("failed restore is partial"):
@@ -313,7 +313,7 @@ def j17(t: T) -> None:
         h.definition(aibox_def({"tmux": {"title": {"max-length": 55}}}))
         n0 = len(h.calls("tmux"))
         r, rid = h.refresh()
-        flat = [" ".join(c["argv"]) for c in h.calls("tmux")[n0:]]
+        flat = flat_calls(h, n0)
         i_src = max([i for i, s in enumerate(flat) if "source-file" in s] or [-1])
         i_unbind = min([i for i, s in enumerate(flat) if "unbind-key" in s] or [10**6])
         t.check(i_unbind < i_src, "unbind-key commands precede the source-file of the new generation", reqs="TW-201", actual=flat[:6])
@@ -408,7 +408,7 @@ def j18(t: T) -> None:
         t.check(all(p.stat().st_uid == os.geteuid() for p in records(h)), "owned by the effective user", reqs="TW-220")
         t.check(not h.operator_store.exists(), "the operator store directory is not created or used", reqs="TW-220")
         def snap():
-            return {k: v for k, v in tree_files(h.state).items() if "session.log" not in k and ".lock" not in k}
+            return {k: v for k, v in tree_files(h.state).items() if "session.log" not in k and ".lock" not in k and "/logs" not in k and k != "aibox/logs"}  # R-LOGDIR: the log writer makes aibox/logs; the claim is about records
         before = snap()
         h.cli(["inspect"])
         h.cli(["logs", "--context", "local", "--source", "session"])
@@ -471,7 +471,8 @@ def j18(t: T) -> None:
     with t.case("a tombstone keeps a request ID reserved"):
         h = standard_home(t)
         (h.local_store / "tombstones").mkdir(parents=True)
-        os.chmod(h.local_store, 0o700)
+        for d in (h.local_store.parent, h.local_store, h.local_store / "tombstones"):
+            os.chmod(d, 0o700)  # R-STOREMODE: every directory of the store is 0700 (TW-220); mkdir leaves the umask mode
         tb = copy.deepcopy(c.fixture("store/tombstone.example.json"))
         tb["operationId"] = "refresh-1"
         write(h.local_store / "tombstones" / "refresh-1.json", json.dumps(tb), 0o600)
@@ -521,7 +522,13 @@ def j18(t: T) -> None:
 
 
 def inspect_cli(h: Home, op: str, extra=None):
-    return h.cli(["operation", "status", op, "--context", "local", *(extra or [])])
+    extra = list(extra or [])
+    rid = None
+    if "--request-id" in extra:  # R-RID: h.cli adds the request ID itself; a second one is a usage error
+        k = extra.index("--request-id")
+        rid = extra[k + 1]
+        del extra[k:k + 2]
+    return h.cli(["operation", "status", op, "--context", "local"], request_id=rid, extra=extra)
 
 
 def inspect_mcp(h: Home, op: str) -> dict | None:

@@ -57,7 +57,10 @@ def j20(t: T) -> None:
             t.eq([x["name"] for x in got], [x["name"] for x in want], "the tool names equal the registry golden", reqs="TW-231")
             for g, w in zip(got, want):
                 if g["name"] == w["name"]:
-                    t.eq(g, {k: w[k] for k in ("name", "description", "annotations", "input")}, f"{w['name']}: description, annotations and input equal the golden", reqs="TW-231")
+                    # R-SETORDER (READINGS.md): the members `required` and `optional` of a tool input are sets; their order is
+                    # that of the schema serialization, not of the contract.
+                    norm_in = lambda x: {**x, "input": {k: sorted(v) for k, v in x["input"].items()}}
+                    t.eq(norm_in(g), norm_in({k: w[k] for k in ("name", "description", "annotations", "input")}), f"{w['name']}: description, annotations and input equal the golden", reqs="TW-231")
             t.eq(sorted(r["uri"] for r in res), sorted(r["uri"] for r in gold[ctx].get("resources", [])), "the resources equal the golden", reqs="TW-231")
             if ctx != "local":
                 t.check("refresh_workspace" not in [x["name"] for x in tools], "refresh_workspace is in no other context", reqs="TW-231")
@@ -81,6 +84,7 @@ def j20(t: T) -> None:
                 for d in (x, y):
                     d.get("actors", {}).pop("initiator", None)
                     d.pop("requestId", None)
+                    d.get("data", {}).pop("observedAt", None)  # R-OBSERVED: the observation time differs between two calls
                     d["evidence"] = []
                 t.eq(y, x, f"{label}: CLI and MCP results are equal except actors.initiator and requestId", reqs=["TW-200", "TW-224"])
             else:
@@ -110,7 +114,14 @@ def j20(t: T) -> None:
             hr = standard_home(t)
             hr.seam_env = seams.env(now=1, kill_after="validated", fail_reload=True)
             r = hr.run([rel, "refresh", "--project", str(hr.project), "--format", "json", "--request-id", "rel-1"])
-            t.check(r.exit == 0, "the release binary ignores every test seam (TW-004)", reqs="TW-004", result=r)
+            # R-SEAM-REJECT (READINGS.md): the settings layer of the release binary (operator-interface, shipped) refuses an
+            # AIBOX_TEST_ name that it does not know with unknown_environment_name; that is a stronger form of "honours
+            # no override", so the check is: the seam has no effect, either because the run succeeds or because it is
+            # refused for that name, and nothing is rendered.
+            refused = r.exit == 2 and b"unknown_environment_name" in r.stderr and b"AIBOX_TEST_TW_" in r.stderr
+            t.check(r.exit == 0 or refused, "the release binary ignores every test seam (TW-004)", reqs="TW-004", result=r)
+            if refused:
+                t.check(not (hr.config / "aibox" / "generated").exists(), "a refused run renders nothing", reqs="TW-004")
         else:
             t.note("--aibox-release not given: the release binary check is skipped")
 
@@ -181,7 +192,7 @@ def j21(t: T) -> None:
         from . import mcp as m
         cl = mcp_client(h)
         try:
-            via = m.structured(cl.call("read_logs", {"requestId": "logs-m", "projectRoot": str(h.project), "source": "session"}))
+            via = m.structured(cl.call("read_logs", {"requestId": "logs-m", "projectRoot": str(h.project), "source": "session", "tailLines": 50}))
         finally:
             cl.close()
         t.check(via is not None and (via.get("data") or {}).get("returned") == 1, "the MCP read_logs returns the same entry", reqs="TW-251", actual=via)
@@ -273,7 +284,10 @@ def j22(t: T) -> None:
         h.definition(aibox_def({"tmux": {"status": {"show-quota": True, "quota-api-url": f"https://user:{canary}@127.0.0.1:9/q", "quota-api-key-env": "OI_V111_QUOTA_KEY"}}}))
         h.extra_env["OI_V111_QUOTA_KEY"] = "KeyCANARY-77"
         r, rid = h.refresh()
-        blob = "".join(p.read_text(errors="replace") for p in h.root.rglob("*") if p.is_file() and p.stat().st_size < 2_000_000 and "bin" not in p.parts[-2:-1])
+        # R-DEFINITION-INPUT: the definition file is the input of the journey and holds the URL; the claim is about what
+        # aibox writes, so that file is left out of the search.
+        defn = h.project / ".devcontainer" / "devcontainer.json"
+        blob = "".join(p.read_text(errors="replace") for p in h.root.rglob("*") if p.is_file() and p != defn and p.stat().st_size < 2_000_000 and "bin" not in p.parts[-2:-1])
         t.check(r.exit != 0 or canary not in blob, "a URL with credentials is refused or never written", reqs="TW-117", result=r)
         t.check(canary not in blob and "KeyCANARY-77" not in blob, "no credential is in a generation, a log, a record or a result", reqs="TW-117")
     with t.case("a 5 MiB hook payload and a slow child"):

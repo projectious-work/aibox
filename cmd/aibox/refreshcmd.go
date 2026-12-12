@@ -23,6 +23,7 @@ var layoutPattern = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
 // refreshArgs are the options of aibox refresh (cli.commands refresh).
 type refreshArgs struct {
 	scope, layout string
+	layoutGiven   bool // --layout was present, so an empty value is not the same as no flag
 }
 
 func init() {
@@ -46,7 +47,7 @@ func (line *commandLine) applyRefresh(name, value string) bool {
 	case "--scope":
 		line.refresh.scope = value
 	case "--layout":
-		line.refresh.layout = value
+		line.refresh.layout, line.refresh.layoutGiven = value, true
 	default:
 		return false
 	}
@@ -63,7 +64,7 @@ func (line *commandLine) checkRefresh() *settings.Rejection {
 	switch {
 	case r.scope != "tmux" && r.scope != "all":
 		return settings.Usage("--scope offers tmux and all; the scope theme is not available")
-	case r.layout != "" && !layoutPattern.MatchString(r.layout):
+	case r.layoutGiven && !layoutPattern.MatchString(r.layout):
 		return settings.Usage("--layout does not match the layout name pattern")
 	case line.life.digest != "" && !logsDigest.MatchString(line.life.digest):
 		return settings.Usage("--expected-input-digest must be sha256: and 64 hexadecimal digits")

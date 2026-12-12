@@ -40,6 +40,7 @@ The level of a harness is what the pinned `aibox-harness merge` can wire for it.
 | `vibe` | manual | pane lifecycle only | none |
 | `pi` | manual | pane lifecycle only | none |
 
+- **native** means that every event of the harness is wired by the pinned `aibox-harness merge`. With the pinned harness-state contract no harness reaches this level, so the table lists none.
 - **partial** means the hook events above that are not skipped set the state, and the pane lifecycle supplies the rest: a pane reaches `error` when its harness exits with a failure and `done` when it exits with status 0. A Claude pane reaches `question` through `Notification` only and reaches `error` only through the pane exit. A Codex pane stays `working` until its pane ends or a later signal arrives, because its `Stop` event is not wired. A later version of the harness-state contract closes these gaps.
 - **manual** means the pane lifecycle of `aibox-tmux pane` only, plus any hook or script of your own that calls `aibox-agent-signal`.
 

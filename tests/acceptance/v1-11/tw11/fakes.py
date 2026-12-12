@@ -35,7 +35,15 @@ SP = os.path.join(here, "tmux-state.json")
 argv = sys.argv[1:]
 if not os.environ.get("FAKE_TMUX_SEGMENT"):
     with open(os.path.join(here, "calls.jsonl"), "a") as fh:
-        fh.write(json.dumps({"name": "tmux", "argv": argv, "cwd": os.getcwd(), "t": time.time()}) + "\n")
+        rec = {"name": "tmux", "argv": argv, "cwd": os.getcwd(), "t": time.time()}
+        # R-FAKE-SCRIPT: aibox sends the reset and load steps as one `source-file <temp file>`; the file is removed after
+        # the call, so the fake keeps its lines for the journeys that check the order of the steps (TW-196, TW-201).
+        if "source-file" in argv and argv.index("source-file") + 1 < len(argv):
+            try:
+                rec["script"] = open(argv[argv.index("source-file") + 1]).read().splitlines()
+            except OSError:
+                pass
+        fh.write(json.dumps(rec) + "\n")
     # R-FAKE-SEMICOLON: a real tmux client runs `cmd ; cmd` (arguments that are a lone ";") as a sequence of commands.
     if ";" in argv:
         k = 0
