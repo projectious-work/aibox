@@ -168,7 +168,24 @@ in_root sh -euxc '
   for attempt in 1 2 3 4 5 6 7 8 9 10; do docker info >/dev/null 2>&1 && exit 0; sleep 3; done
   docker info
 ' </dev/null
+if [ "$phase" = V1-14 ]; then
+  say "Installing the private PulseAudio server and tools for V1-14"
+  # The journeys start their own PulseAudio instance with virtual devices (never the user's), and need ss and ps.
+  in_root sh -euxc '
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils iproute2 procps
+    # Debian ships pulseaudio.socket and pulseaudio.service as user units: mask them for every user, so that a
+    # client that reaches for the default server cannot start the user'"'"'s socket-activated server mid-run.
+    systemctl --global mask pulseaudio.socket pulseaudio.service
+  ' </dev/null
+fi
 linux_user=$(in_user id -un)
+# The machine holds no audio server except the one a journey starts: refuse when the user's socket exists
+# (a server already running or socket-activated in this session; log out and in again after the mask).
+if in_user sh -c 'test -e "/run/user/$(id -u)/pulse/native"' </dev/null; then
+  echo "run-orbstack-amd64: /run/user/<uid>/pulse/native exists: a PulseAudio server of this user is armed or running; stop the user session units (systemctl --user stop pulseaudio.socket pulseaudio.service) or use a fresh machine" >&2
+  exit 2
+fi
 in_root usermod -aG docker "$linux_user"
 say "Checking Docker in the machine"
 in_user docker version

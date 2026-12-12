@@ -1,0 +1,136 @@
+{
+  "phase": "V1-14",
+  "verification": "offline",
+  "spec": "audio-bridge@v1",
+  "contractCommit": "e8b7762a52e247b74730c58202c019cd19ca3739",
+  "sourceCommit": "9cac3c3692a0bd6f4d0283a4ae10107d7caa9809",
+  "startedAt": "2026-12-12T14:54:45Z",
+  "finishedAt": "2026-12-12T14:56:45Z",
+  "actor": "claude-opus-5-5",
+  "host": {
+    "platform": "linux",
+    "arch": "arm64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068"
+  },
+  "go": {
+    "nativeTarget": "linux/arm64",
+    "binary": "aibox",
+    "static": true,
+    "binaryDigest": "sha256:9d9e424950296b3d6fdd5b453c62cc5efbdccae6f9b5a73441a48169692cfd21",
+    "darwinArm64Binary": "aibox-darwin-arm64",
+    "darwinArm64Digest": "sha256:77bcdaabc81f59513afcd2d3085d34a2ffc7a4082b27f053345e23f15075652d"
+  },
+  "helper": {
+    "command": "CGO_ENABLED=0 GOOS=linux GOARCH=<arch> go build -trimpath -buildvcs=false -ldflags \"-s -w -buildid=\" ./cmd/aibox-audio",
+    "reproducible": true,
+    "builds": 2,
+    "amd64Digest": "sha256:07ff281eed05e716db59a0c77ec909d332973f9455203dfd730f2d7abd7bd178",
+    "arm64Digest": "sha256:f7f17af00a69263477edbbe54810bdd14e600d6196df7164625f1ca80b176187",
+    "darwinArm64Digest": "sha256:9c5478ed5cdbec955b04f1ad33ba20414111b7e2278a2f6882b301d95068c19d",
+    "testBinaryDigest": "sha256:973919b665b37c3595fe947197810ed0c2e8560c72b28917c798cdce41b80219"
+  },
+  "demo": {
+    "command": "aibox inspect --context local --project examples/audio --format json",
+    "result": "inspect-audio.json",
+    "resultDigest": "sha256:edb9d4a7c7576ed8cfc82692e5f59e235d5dbf8f8c6f99e09c8f7422b23fa201",
+    "outcome": "succeeded",
+    "route": "tcp",
+    "findings": [
+      "bridge_exposes_input",
+      "host_alias_needs_add_host"
+    ],
+    "prerequisites": [
+      "host-pulse-server",
+      "host-tcp-listener",
+      "host-acl-scoped",
+      "engine-reaches-host",
+      "host-audio-permission"
+    ]
+  },
+  "hostPlans": {
+    "through": "aibox-audio host plan",
+    "fixtures": 11
+  },
+  "network": {
+    "method": "unshare-rn"
+  },
+  "documentation": {
+    "command": "./scripts/build-docs.sh",
+    "pages": 139,
+    "result": "passed",
+    "check": "scripts/spec/check-audio-docs.py"
+  },
+  "v0": {
+    "current": true,
+    "check": "no change under cli/ or images/ since 9cac3c3692a0bd6f4d0283a4ae10107d7caa9809"
+  },
+  "checks": [
+    "FREEZE.sha256 and no change to spec/audio-bridge/v1 since its tag",
+    "gofmt -l",
+    "go vet ./... and with the audiotest tag",
+    "go test ./... and with the audiotest tag",
+    "go test -race ./...",
+    "go mod verify",
+    "dependency families of aibox-audio",
+    "static Linux build and macOS arm64 cross builds",
+    "reproducible aibox-audio builds for amd64 and arm64",
+    "no test seam in the shipped binary",
+    "roadmap demo on examples/audio",
+    "host plan fixtures through the binary",
+    "host check refusal in a container",
+    "Draft 2020-12 fixtures and goldens against the reference model",
+    "recipes, example and opt-in rules",
+    "Feature sources, component tests and SHA256SUMS of audio/diagnostics",
+    "specification and example checks",
+    "v1 Hugo build and audio documentation check",
+    "V1-10 gate (with V1-06 and V1-07)",
+    "git diff --check",
+    "no v0 source change"
+  ],
+  "notRun": [
+    "host journeys J-AU-30 to J-AU-35 and J-AU-37 (linux/amd64 with Docker; scripts/verify-v1-14-host.py)"
+  ],
+  "containerAcceptance": {
+    "runner": "tests/acceptance/v1-14/run.sh",
+    "status": "passed",
+    "recorded": true,
+    "spec": "audio-bridge@v1",
+    "startedAt": "2026-12-12T14:55:03Z",
+    "finishedAt": "2026-12-12T14:56:24Z",
+    "counts": {
+      "failed": 0,
+      "passed": 15,
+      "total": 15
+    },
+    "summaryDigest": "sha256:1031eaa735bfd38cfd496ada49e4d510465738ccb153ded3ef437548d86ed88e"
+  },
+  "artifacts": [
+    "aibox",
+    "aibox-audio",
+    "aibox-audio-darwin-arm64",
+    "aibox-audio-linux-amd64",
+    "aibox-audio-linux-arm64",
+    "aibox-audio-test",
+    "aibox-darwin-arm64",
+    "audio-deps.txt",
+    "feature-tests.txt",
+    "host-check-container.json",
+    "hugo-build.txt",
+    "inspect-audio.json",
+    "inspect-audio.stderr",
+    "plan-T01-pulseaudio-tcp.json",
+    "plan-T02-pulseaudio-tcp.json",
+    "plan-T03-pulseaudio-tcp.json",
+    "plan-T04-pipewire-tcp.json",
+    "plan-T04-pulseaudio-socket.json",
+    "plan-T04-pulseaudio-tcp-4800.json",
+    "plan-T04-pulseaudio-tcp.json",
+    "plan-T05-pulseaudio-socket.json",
+    "plan-T05-pulseaudio-tcp.json",
+    "plan-T06-pulseaudio-socket.json",
+    "plan-T06-pulseaudio-tcp.json",
+    "verify-v1-10.txt"
+  ],
+  "failed": [],
+  "skipped": []
+}
