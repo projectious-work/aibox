@@ -33,8 +33,9 @@ type Config struct {
 	// Raw is the validated section as given (the "tmux" member of
 	// customizations.aibox.workspace), carried for the intent digest.
 	Raw map[string]any
-	// the typed members are unexported; read them through the methods below.
-	c config
+	// the typed members are read through the methods below.
+	c             config
+	layoutDefault string
 }
 
 // ParseConfig validates the workspace member of the definition
@@ -196,10 +197,34 @@ func ReloadSteps(prevKeymapJSON, prevConf []byte, newConf string) ([]string, err
 // is listed).
 func OptionNames(conf []byte) []string { return optionNames(conf) }
 
-// ConfigFields exposes the typed values that other packages need.
-func (c Config) Prefix() string      { return c.c.prefix }
-func (c Config) Layout() string      { return c.c.layout }
-func (c Config) SessionName() string { return c.c.sessionName }
-func (c Config) TitleEnabled() bool  { return c.c.title.enabled }
-func (c Config) TitleFormat() string { return c.c.title.format }
-func (c Config) StatusMode() string  { return c.c.statusMode }
+// Prefix is workspace.tmux.prefix (default C-g, Q6).
+func (c Config) Prefix() string { return c.c.str("C-g", "prefix") }
+
+// Layout is workspace.tmux.layout, else workspace.layout, else dev (Q16, the
+// project layer only; the settings layers are resolved by the caller).
+func (c Config) Layout() string {
+	if l := c.c.str("", "layout"); l != "" {
+		return l
+	}
+	if c.layoutDefault != "" {
+		return c.layoutDefault
+	}
+	return "dev"
+}
+
+// SessionName is workspace.tmux.session_name ("" when absent).
+func (c Config) SessionName() string { return c.c.str("", "session_name") }
+
+// TitleEnabled is workspace.tmux.title.enabled.
+func (c Config) TitleEnabled() bool { return c.c.boolean(true, "title", "enabled") }
+
+// TitleFormat is workspace.tmux.title.format.
+func (c Config) TitleFormat() string {
+	return c.c.str("{state_symbol}{repository}{agent_suffix}", "title", "format")
+}
+
+// StatusMode is workspace.tmux.status.mode.
+func (c Config) StatusMode() string { return c.c.str("extended", "status", "mode") }
+
+// LayoutSwitchEnabled is workspace.tmux.layout_switch.enabled.
+func (c Config) LayoutSwitchEnabled() bool { return c.c.boolean(true, "layout_switch", "enabled") }
