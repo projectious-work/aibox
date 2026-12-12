@@ -77,10 +77,7 @@ func (s *Service) validateCandidate(ctx context.Context, candidate string) error
 		return err
 	}
 	if out.ExitCode != 0 || strings.TrimSpace(out.Stderr) != "" {
-		detail := firstLine(out.Stderr)
-		if detail == "" {
-			detail = firstLine(out.Stdout)
-		}
+		detail := firstLine(out.Stderr + "\n" + out.Stdout)
 		return fmt.Errorf("tmux rejected the candidate configuration: %s", detail)
 	}
 	return nil
@@ -88,7 +85,7 @@ func (s *Service) validateCandidate(ctx context.Context, candidate string) error
 
 // sourceSteps sends commands to the running server as one sourced file in a
 // private directory; any error output is a failure.
-func (s *Service) sourceSteps(ctx context.Context, steps []string) error {
+func (s *Service) sourceSteps(ctx context.Context, steps []string, reset bool) error {
 	if len(steps) == 0 {
 		return nil
 	}
@@ -111,9 +108,30 @@ func (s *Service) sourceSteps(ctx context.Context, steps []string) error {
 		return err
 	}
 	if out.ExitCode != 0 || strings.TrimSpace(out.Stderr) != "" {
-		return fmt.Errorf("tmux rejected the reload: %s", firstLine(out.Stderr))
+		text := out.Stderr + "\n" + out.Stdout
+		if reset && onlyAbsentTable(text) {
+			return nil
+		}
+		return fmt.Errorf("tmux rejected the reload: %s", firstLine(text))
 	}
 	return nil
+}
+
+// onlyAbsentTable reports whether every error line of a reset says that the
+// key table aibox_layouts does not exist (a previous generation without the
+// layout chooser): there is nothing to unbind (TW-201).
+func onlyAbsentTable(stderr string) bool {
+	seen := false
+	for _, line := range strings.Split(strings.TrimSpace(stderr), "\n") {
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+		seen = true
+		if !strings.HasSuffix(strings.TrimSpace(line), "table aibox_layouts doesn't exist") {
+			return false
+		}
+	}
+	return seen
 }
 
 // newSessionOptions are the terminal options of refresh.newSessionItems.
@@ -145,6 +163,9 @@ func optionValues(conf []byte, wanted ...string) map[string]string {
 			continue
 		}
 		value := strings.Join(fields[i+1:], " ")
+		if n := len(value); n >= 2 && (value[0] == '\'' || value[0] == '"') && value[n-1] == value[0] {
+			value = value[1 : n-1]
+		}
 		if appendMode {
 			values[name] += value
 		} else {

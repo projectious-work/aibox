@@ -199,7 +199,7 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 		if err := u.j.Expect(resReset, "reset"); err != nil {
 			return u.saveFailed()
 		}
-		if err := s.sourceSteps(ctx, reset); err != nil {
+		if err := s.sourceSteps(ctx, reset, true); err != nil {
 			return u.rollback(prevID, gen, srv, err.Error())
 		}
 		if err := u.j.Confirm(resReset, "reset", localstore.StepReset); err != nil {
@@ -209,7 +209,7 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 		if err := u.j.Expect(resReload, "reload"); err != nil {
 			return u.saveFailed()
 		}
-		if err := s.sourceSteps(ctx, load); err != nil {
+		if err := s.sourceSteps(ctx, load, false); err != nil {
 			return u.rollback(prevID, gen, srv, err.Error())
 		}
 		if err := u.j.Confirm(resReload, "reload", localstore.StepReloaded); err != nil {
@@ -285,7 +285,7 @@ func (u *run) rollback(prevID string, gen render.Generation, srv server, detail 
 		steps, err := render.ReloadSteps(newKeymap, newConf, target)
 		if err == nil {
 			_ = u.j.Expect(resReload, "restore")
-			if err = s.sourceSteps(u.ctx, steps); err == nil {
+			if err = s.sourceSteps(u.ctx, steps, true); err == nil {
 				_ = u.j.Confirm(resReload, "restore", localstore.StepRestored)
 			}
 		}
