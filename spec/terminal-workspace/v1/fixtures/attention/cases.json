@@ -609,6 +609,134 @@
     ]
   },
   {
+    "id": "codex-partial-no-stop",
+    "integration": "partial",
+    "config": {
+      "done-ttl-seconds": 10,
+      "message-max-length": 32,
+      "agent-style": "basename",
+      "states": {
+        "working": "● ",
+        "question": "❓ ",
+        "done": "✓ ",
+        "error": "! ",
+        "idle": ""
+      },
+      "notifications": {
+        "enabled": true,
+        "protocol": "osc-9",
+        "states": [
+          "question",
+          "error"
+        ],
+        "include-message": true
+      }
+    },
+    "panes": [
+      "%1"
+    ],
+    "steps": [
+      {
+        "at": 0,
+        "pane": "%1",
+        "signal": {
+          "state": "unknown",
+          "harness": "codex"
+        }
+      },
+      {
+        "at": 1,
+        "pane": "%1",
+        "signal": {
+          "state": "idle",
+          "harness": "codex"
+        }
+      },
+      {
+        "at": 2,
+        "pane": "%1",
+        "signal": {
+          "state": "working",
+          "harness": "codex"
+        }
+      },
+      {
+        "at": 30,
+        "pane": "%1",
+        "signal": {
+          "state": "working",
+          "harness": "codex"
+        }
+      },
+      {
+        "at": 600,
+        "tick": true
+      }
+    ],
+    "expected": [
+      {
+        "at": 0,
+        "window": {
+          "state": "unknown",
+          "symbol": "? ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 1,
+        "window": {
+          "state": "idle",
+          "symbol": "",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 2,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 30,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      },
+      {
+        "at": 600,
+        "window": {
+          "state": "working",
+          "symbol": "● ",
+          "harness": "codex",
+          "agent": "",
+          "task": "",
+          "message": ""
+        },
+        "notification": null
+      }
+    ]
+  },
+  {
     "id": "manual-no-fake-idle",
     "integration": "manual",
     "config": {

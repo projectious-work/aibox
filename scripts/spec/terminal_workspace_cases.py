@@ -61,8 +61,6 @@ def keymap(prefix="C-g", style="menu", enabled=True, confirm=True, key="L", sess
             cmd += ' "" "Cancel" q ""'
             rows.append(("prefix", key, cmd, "Choose layout"))
     out = [{"table": t, "key": k, "command": c, "note": n, "source": "aibox"} for t, k, c, n in rows]
-    for k, c in (("C-h", "select-pane -L"), ("C-Down", "select-pane -D"), ("C-k", "select-pane -U"), ("C-l", "select-pane -R"), ("C-\\", "select-pane -l")):
-        out.append({"table": "root", "key": k, "command": "if-shell is_vim \"send-keys %s\" \"%s\"" % (k, c), "note": "Smart pane switching (vim-tmux-navigator)", "source": "plugin:vim-tmux-navigator"})
     return out
 
 
@@ -101,7 +99,8 @@ def write_all(R):
     sadd("defaults-processkit", {}, True)
     sadd("aibox-off", {"tmux": {"status": {"elements": {"aibox": False}}}})
     sadd("one-metric-off", {"tmux": {"status": {"elements": {"aibox-metrics": {"proc": False, "ai": False}}}}}, True)
-    sadd("system-off-git-on", {"tmux": {"status": {"elements": {"cpu": False, "gpu": False, "forge": False, "git": True, "github": True}}}})
+    sadd("system-off-git-off", {"tmux": {"status": {"elements": {"cpu": False, "gpu": False, "forge": False, "git": False, "github": True}}}})
+    sadd("network-segments-opt-in", {"tmux": {"status": {"elements": {"weather": True, "external-ip": True, "ping": True}}}})
     sadd("providers-enabled", {"tmux": {"status": {"model_providers": {"enabled": True, "providers": [{"provider": "zai"}, {"provider": "anthropic"}, {"provider": "openai"}]}}}})
     sadd("providers-disabled-explicit-line", {"tmux": {"status": {"model_providers": {"enabled": False, "providers": [{"provider": "openai"}]}, "layout": {"line1-right": ["modelstatus_openai", "datetime"]}}}})
     sadd("explicit-lines", {"tmux": {"status": {"layout": {"line1-left": ["windows", "session"], "line1-right": ["datetime"], "line2-left": [], "line2-right": ["cpu", "memory"]}}}})
@@ -122,6 +121,11 @@ def write_all(R):
     oadd("title-off", {"tmux": {"title": {"enabled": False}}})
     oadd("notifications-on", {"tmux": {"title": {"enabled": False}, "notifications": {"enabled": True, "protocol": "bell", "states": ["question", "done"], "include-message": False}}})
     oadd("forge-hosts", {"tmux": {"status": {"forge": {"github-hosts": ["github.com", "ghe.example.org"]}, "refresh": {"github-cache-ttl-seconds": 60}}}})
+    oadd("labels", {"tmux": {"status": {"labels": {"aibox-log": "L", "kubernetes": "K8S", "cloud-aws": "AWS", "netspeed-download": "DN", "netspeed-upload": "UP", "uptime": "UP"}}}})
+    oadd("providers", {"tmux": {"status": {"model_providers": {"enabled": True, "cache-ttl-seconds": 120, "timeout-seconds": 5, "show-glyph-when-ok": True,
+         "providers": [{"provider": "openai", "overall-components": ["API"], "agent-binaries": ["codex"], "show-agent-count": True}, {"provider": "xai"}]}}}})
+    oadd("refresh-ttls", {"tmux": {"status": {"refresh": {"kubernetes-cache-ttl-seconds": 7, "cloud-cache-ttl-seconds": 8}, "elements": {"git": True, "github": True}}}})
+    oadd("network-segments-opt-in", {"tmux": {"status": {"elements": {"weather": True, "external-ip": True, "ping": True}}}})
     R.write("fixtures/render/option-cases.json", ocases)
 
     # ---- title
@@ -196,6 +200,9 @@ def write_all(R):
         sig(0, "%1", "working", harness="claude"), sig(1, "%2", "question", harness="codex", message="Allow?"),
         sig(2, "%3", "error", harness="gemini"), sig(3, "%3", "idle", harness="gemini"),
         sig(4, "%2", "working", harness="codex"), sig(5, "%1", "done", harness="claude")])
+    aadd("codex-partial-no-stop", "partial", ["%1"], [
+        sig(0, "%1", "unknown", harness="codex"), sig(1, "%1", "idle", harness="codex"),
+        sig(2, "%1", "working", harness="codex"), sig(30, "%1", "working", harness="codex"), {"at": 600, "tick": True}])
     aadd("manual-no-fake-idle", "manual", ["%1"], [
         sig(0, "%1", "unknown", harness="aider"), sig(30, "%1", "error", harness="aider"), sig(31, "%1", "idle", harness="aider")])
     aadd("unknown-outranks-idle", "manual", ["%1", "%2"], [
@@ -221,6 +228,12 @@ def write_all(R):
 
     # ---- keymap goldens
     R.write("fixtures/keymap/default.json", keymap())
+    R.write("fixtures/keymap/plugin-owned.json", {
+        "note": "Bindings created by the vendored plugins when the managed tmux.conf runs them; aibox writes none of them. Compared in J-TW-13 by list-keys, never by text. C-j is deliberately not bound; the down key is C-Down through the plugin option.",
+        "plugins": [
+            {"plugin": "vim-tmux-navigator", "bindings": [["root", "C-h"], ["root", "C-Down"], ["root", "C-k"], ["root", "C-l"], ["root", "C-\\"]]},
+            {"plugin": "tmux-yank", "bindings": [["copy-mode-vi", "y"], ["copy-mode-vi", "Y"], ["prefix", "y"], ["prefix", "Y"]]},
+            {"plugin": "tmux-sensible", "bindings": [["prefix", "C-p"], ["prefix", "C-n"]]}]})
     R.write("fixtures/keymap/variants.json", [
         {"id": "prefix-c-a", "workspace": {"tmux": {"prefix": "C-a"}}, "bindings": keymap(prefix="C-a")},
         {"id": "layout-table-key-m", "workspace": {"tmux": {"layout_switch": {"style": "table", "prefix-key": "M"}}}, "bindings": keymap(style="table", key="M")},

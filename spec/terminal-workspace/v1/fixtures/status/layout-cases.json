@@ -13,22 +13,20 @@
         "aibox_oom",
         "aibox_proc",
         "aibox_ai",
-        "weather",
         "uptime",
         "datetime"
       ],
       "line2-left": [
         "forge",
+        "git",
         "kubernetes",
         "terraform",
         "cloud"
       ],
       "line2-right": [
         "hostname",
-        "externalip",
         "ssh",
         "netspeed",
-        "ping",
         "cpu",
         "loadavg",
         "memory",
@@ -54,22 +52,20 @@
         "aibox_ai",
         "aibox_mcp",
         "aibox_mig",
-        "weather",
         "uptime",
         "datetime"
       ],
       "line2-left": [
         "forge",
+        "git",
         "kubernetes",
         "terraform",
         "cloud"
       ],
       "line2-right": [
         "hostname",
-        "externalip",
         "ssh",
         "netspeed",
-        "ping",
         "cpu",
         "loadavg",
         "memory",
@@ -97,22 +93,20 @@
         "windows"
       ],
       "line1-right": [
-        "weather",
         "uptime",
         "datetime"
       ],
       "line2-left": [
         "forge",
+        "git",
         "kubernetes",
         "terraform",
         "cloud"
       ],
       "line2-right": [
         "hostname",
-        "externalip",
         "ssh",
         "netspeed",
-        "ping",
         "cpu",
         "loadavg",
         "memory",
@@ -147,22 +141,20 @@
         "aibox_oom",
         "aibox_mcp",
         "aibox_mig",
-        "weather",
         "uptime",
         "datetime"
       ],
       "line2-left": [
         "forge",
+        "git",
         "kubernetes",
         "terraform",
         "cloud"
       ],
       "line2-right": [
         "hostname",
-        "externalip",
         "ssh",
         "netspeed",
-        "ping",
         "cpu",
         "loadavg",
         "memory",
@@ -173,7 +165,7 @@
     }
   },
   {
-    "id": "system-off-git-on",
+    "id": "system-off-git-off",
     "workspace": {
       "tmux": {
         "status": {
@@ -181,8 +173,52 @@
             "cpu": false,
             "gpu": false,
             "forge": false,
-            "git": true,
+            "git": false,
             "github": true
+          }
+        }
+      }
+    },
+    "processkit": false,
+    "expected": {
+      "line1-left": [
+        "session",
+        "windows"
+      ],
+      "line1-right": [
+        "aibox_log",
+        "aibox_oom",
+        "aibox_proc",
+        "aibox_ai",
+        "uptime",
+        "datetime"
+      ],
+      "line2-left": [
+        "github",
+        "kubernetes",
+        "terraform",
+        "cloud"
+      ],
+      "line2-right": [
+        "hostname",
+        "ssh",
+        "netspeed",
+        "loadavg",
+        "memory",
+        "swap",
+        "disk"
+      ]
+    }
+  },
+  {
+    "id": "network-segments-opt-in",
+    "workspace": {
+      "tmux": {
+        "status": {
+          "elements": {
+            "weather": true,
+            "external-ip": true,
+            "ping": true
           }
         }
       }
@@ -203,8 +239,8 @@
         "datetime"
       ],
       "line2-left": [
+        "forge",
         "git",
-        "github",
         "kubernetes",
         "terraform",
         "cloud"
@@ -215,10 +251,12 @@
         "ssh",
         "netspeed",
         "ping",
+        "cpu",
         "loadavg",
         "memory",
         "swap",
-        "disk"
+        "disk",
+        "gpu"
       ]
     }
   },
@@ -258,22 +296,20 @@
         "modelstatus_openai",
         "modelstatus_anthropic",
         "modelstatus_zai",
-        "weather",
         "uptime",
         "datetime"
       ],
       "line2-left": [
         "forge",
+        "git",
         "kubernetes",
         "terraform",
         "cloud"
       ],
       "line2-right": [
         "hostname",
-        "externalip",
         "ssh",
         "netspeed",
-        "ping",
         "cpu",
         "loadavg",
         "memory",
@@ -317,16 +353,15 @@
       ],
       "line2-left": [
         "forge",
+        "git",
         "kubernetes",
         "terraform",
         "cloud"
       ],
       "line2-right": [
         "hostname",
-        "externalip",
         "ssh",
         "netspeed",
-        "ping",
         "cpu",
         "loadavg",
         "memory",

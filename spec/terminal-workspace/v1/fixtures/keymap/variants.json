@@ -125,41 +125,6 @@
         "command": "display-menu -T \"#[align=centre]Layout\" -x C -y C \"Dev (work=files|harness)\" d \"run-shell 'aibox-tmux switch-layout dev --confirm'\" \"AI (work=files|harness; ai windows)\" a \"run-shell 'aibox-tmux switch-layout ai --confirm'\" \"Focus (one window per harness)\" f \"run-shell 'aibox-tmux switch-layout focus --confirm'\" \"Cowork (files|shell + ai windows)\" w \"run-shell 'aibox-tmux switch-layout cowork --confirm'\" \"\" \"Cancel\" q \"\"",
         "note": "Choose layout",
         "source": "aibox"
-      },
-      {
-        "table": "root",
-        "key": "C-h",
-        "command": "if-shell is_vim \"send-keys C-h\" \"select-pane -L\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-Down",
-        "command": "if-shell is_vim \"send-keys C-Down\" \"select-pane -D\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-k",
-        "command": "if-shell is_vim \"send-keys C-k\" \"select-pane -U\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-l",
-        "command": "if-shell is_vim \"send-keys C-l\" \"select-pane -R\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-\\",
-        "command": "if-shell is_vim \"send-keys C-\\\" \"select-pane -l\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
       }
     ]
   },
@@ -327,41 +292,6 @@
         "command": "display-message \"layout switch cancelled\"",
         "note": "Cancel layout switch",
         "source": "aibox"
-      },
-      {
-        "table": "root",
-        "key": "C-h",
-        "command": "if-shell is_vim \"send-keys C-h\" \"select-pane -L\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-Down",
-        "command": "if-shell is_vim \"send-keys C-Down\" \"select-pane -D\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-k",
-        "command": "if-shell is_vim \"send-keys C-k\" \"select-pane -U\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-l",
-        "command": "if-shell is_vim \"send-keys C-l\" \"select-pane -R\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-\\",
-        "command": "if-shell is_vim \"send-keys C-\\\" \"select-pane -l\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
       }
     ]
   },
@@ -486,41 +416,6 @@
         "command": "find-window -Z 'shell'",
         "note": "Switch to shell window",
         "source": "aibox"
-      },
-      {
-        "table": "root",
-        "key": "C-h",
-        "command": "if-shell is_vim \"send-keys C-h\" \"select-pane -L\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-Down",
-        "command": "if-shell is_vim \"send-keys C-Down\" \"select-pane -D\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-k",
-        "command": "if-shell is_vim \"send-keys C-k\" \"select-pane -U\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-l",
-        "command": "if-shell is_vim \"send-keys C-l\" \"select-pane -R\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-\\",
-        "command": "if-shell is_vim \"send-keys C-\\\" \"select-pane -l\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
       }
     ]
   },
@@ -652,41 +547,6 @@
         "command": "display-menu -T \"#[align=centre]Layout\" -x C -y C \"Dev (work=files|harness)\" d \"run-shell 'aibox-tmux switch-layout dev --no-confirm'\" \"AI (work=files|harness; ai windows)\" a \"run-shell 'aibox-tmux switch-layout ai --no-confirm'\" \"Focus (one window per harness)\" f \"run-shell 'aibox-tmux switch-layout focus --no-confirm'\" \"Cowork (files|shell + ai windows)\" w \"run-shell 'aibox-tmux switch-layout cowork --no-confirm'\" \"\" \"Cancel\" q \"\"",
         "note": "Choose layout",
         "source": "aibox"
-      },
-      {
-        "table": "root",
-        "key": "C-h",
-        "command": "if-shell is_vim \"send-keys C-h\" \"select-pane -L\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-Down",
-        "command": "if-shell is_vim \"send-keys C-Down\" \"select-pane -D\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-k",
-        "command": "if-shell is_vim \"send-keys C-k\" \"select-pane -U\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-l",
-        "command": "if-shell is_vim \"send-keys C-l\" \"select-pane -R\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
-      },
-      {
-        "table": "root",
-        "key": "C-\\",
-        "command": "if-shell is_vim \"send-keys C-\\\" \"select-pane -l\"",
-        "note": "Smart pane switching (vim-tmux-navigator)",
-        "source": "plugin:vim-tmux-navigator"
       }
     ]
   }

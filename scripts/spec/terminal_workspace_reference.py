@@ -160,10 +160,10 @@ def plan_for(defn, project_root, layout_override=None):
 
 
 # ---------------------------------------------------------------- status layout
-STATUS_DEFAULT_ELEMENTS = dict(hostname=True, **{"external-ip": True}, ssh=True, uptime=True, weather=True, datetime=True,
-                               forge=True, git=False, github=False, kubernetes=True, terraform=True, cloud=True,
+STATUS_DEFAULT_ELEMENTS = dict(hostname=True, **{"external-ip": False}, ssh=True, uptime=True, weather=False, datetime=True,
+                               forge=True, git=True, github=False, kubernetes=True, terraform=True, cloud=True,
                                cloudstatus=False, cpu=True, loadavg=True, mem=True, swap=True, disk=True, gpu=True,
-                               netspeed=True, ping=True, aibox=True)
+                               netspeed=True, ping=False, aibox=True)
 METRIC_ORDER = [("log", "aibox_log"), ("oom", "aibox_oom"), ("proc", "aibox_proc"), ("ai", "aibox_ai"),
                 ("mcp", "aibox_mcp"), ("mig", "aibox_mig")]
 LINE1_RIGHT_TAIL = [("weather", "weather"), ("uptime", "uptime"), ("datetime", "datetime")]
@@ -204,6 +204,11 @@ def status_layout(ws, processkit=False):
         l1r += [p for k, p in LINE1_RIGHT_TAIL if el[k]]
     l1l = lay.get("line1-left") if "line1-left" in lay else ["session", "windows"]
     return {"line1-left": l1l, "line1-right": l1r, "line2-left": l2l, "line2-right": l2r}
+
+
+DEFAULT_STATUS_URL = {"openai": "https://status.openai.com/api/v2/summary.json", "anthropic": "https://status.claude.com/api/v2/summary.json",
+                      "google": "https://status.cloud.google.com/incidents.json", "mistral": "https://status.mistral.ai/api/v2/summary.json",
+                      "deepseek": "https://status.deepseek.com/api/v2/summary.json", "cohere": "https://status.cohere.com/api/v2/summary.json"}
 
 
 # ---------------------------------------------------------------- effective tmux options
@@ -275,7 +280,7 @@ def effective_options(ws, project, session, processkit=False):
     o["status-interval"] = str(60 if mode == "disabled" else interval)
     o["prefix"] = tmux.get("prefix", DEFAULTS["prefix"])
     o["status"] = {"extended": "2", "plain": "on", "disabled": "off"}[mode]
-    o["status-left"] = " #S #{W:#I:#W ,#[reverse]#I:#W#[noreverse] }"
+    o["status-left"] = " #S #{W:#I:#W#{@aibox_attention_symbol} ,#[reverse]#I:#W#{@aibox_attention_symbol}#[noreverse] }"
     o["status-left-length"] = "80"
     o["status-right"] = "#(aibox-status --once 2>/dev/null || true) %H:%M" if mode == "extended" else "%H:%M"
     o["set-titles"] = "on" if title["enabled"] else "off"
@@ -320,6 +325,41 @@ def effective_options(ws, project, session, processkit=False):
                                ("github", "github-cache-ttl-seconds", 120)):
             if plugin in plugins:
                 o["@powerkit_plugin_%s_cache_ttl" % plugin] = str(ref.get(key, d))
+        o["pane-border-indicators"] = "both"
+        o["status-format[0]"] = ("#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right %s)#[pop-default]#[norange default]"
+                                 % ",".join(lay["line1-right"]))
+        o["status-format[1]"] = "#[align=left]#(aibox-status list left %s)#[align=right]#(aibox-status list right %s)" % (",".join(lay["line2-left"]), ",".join(lay["line2-right"]))
+        labels = st.get("labels", {})
+        LABEL_OPT = {"aibox-log": ("aibox_log", "label"), "aibox-oom": ("aibox_oom", "label"), "aibox-proc": ("aibox_proc", "label"),
+                     "aibox-ai": ("aibox_ai", "label"), "aibox-mcp": ("aibox_mcp", "label"), "aibox-mig": ("aibox_mig", "label"),
+                     "kubernetes": ("kubernetes", "icon"), "cloud": ("cloud", "icon"), "cloud-aws": ("cloud", "icon_aws"),
+                     "cloud-gcp": ("cloud", "icon_gcp"), "cloud-azure": ("cloud", "icon_azure"), "cloud-multi": ("cloud", "icon_multi"),
+                     "uptime": ("uptime", "icon"), "netspeed": ("netspeed", "icon"), "netspeed-download": ("netspeed", "icon_download"),
+                     "netspeed-upload": ("netspeed", "icon_upload")}
+        for k, v in labels.items():
+            p, suffix = LABEL_OPT[k]
+            o["@powerkit_plugin_%s_%s" % (p, suffix)] = v
+        mp = st.get("model_providers", {})
+        if mp.get("enabled", False):
+            for pr in mp.get("providers", []):
+                pn = "modelstatus_" + pr["provider"]
+                pre = "@powerkit_plugin_%s_" % pn
+                o[pre + "cache_ttl"] = str(mp.get("cache-ttl-seconds", 300))
+                o[pre + "timeout"] = str(mp.get("timeout-seconds", 3))
+                glyph = "true" if (mp.get("show-glyph-when-ok") or mp.get("show-ok")) else "false"
+                o[pre + "show_ok"] = glyph
+                o[pre + "show_glyph_when_ok"] = glyph
+                o[pre + "force_render"] = "true"
+                if DEFAULT_STATUS_URL.get(pr["provider"]):
+                    o[pre + "status_url"] = DEFAULT_STATUS_URL[pr["provider"]]
+                for key, opt in (("overall-components", "overall_components"), ("model-components", "model_components"),
+                                 ("harness-components", "harness_components"), ("agent-binaries", "agent_binaries")):
+                    if pr.get(key):
+                        o[pre + opt] = ",".join(pr[key])
+                if "quota-window" in pr:
+                    o[pre + "quota_window"] = pr["quota-window"]
+                if "show-agent-count" in pr:
+                    o[pre + "show_agent_count"] = "true" if pr["show-agent-count"] else "false"
         if "forge" in plugins:
             o["@powerkit_plugin_forge_github_hosts"] = " ".join(st.get("forge", {}).get("github-hosts", ["github.com"]))
     return {k: v for k, v in o.items()}

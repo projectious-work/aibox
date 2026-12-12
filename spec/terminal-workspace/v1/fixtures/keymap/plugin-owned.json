@@ -1,0 +1,64 @@
+{
+  "note": "Bindings created by the vendored plugins when the managed tmux.conf runs them; aibox writes none of them. Compared in J-TW-13 by list-keys, never by text. C-j is deliberately not bound; the down key is C-Down through the plugin option.",
+  "plugins": [
+    {
+      "plugin": "vim-tmux-navigator",
+      "bindings": [
+        [
+          "root",
+          "C-h"
+        ],
+        [
+          "root",
+          "C-Down"
+        ],
+        [
+          "root",
+          "C-k"
+        ],
+        [
+          "root",
+          "C-l"
+        ],
+        [
+          "root",
+          "C-\\"
+        ]
+      ]
+    },
+    {
+      "plugin": "tmux-yank",
+      "bindings": [
+        [
+          "copy-mode-vi",
+          "y"
+        ],
+        [
+          "copy-mode-vi",
+          "Y"
+        ],
+        [
+          "prefix",
+          "y"
+        ],
+        [
+          "prefix",
+          "Y"
+        ]
+      ]
+    },
+    {
+      "plugin": "tmux-sensible",
+      "bindings": [
+        [
+          "prefix",
+          "C-p"
+        ],
+        [
+          "prefix",
+          "C-n"
+        ]
+      ]
+    }
+  ]
+}
