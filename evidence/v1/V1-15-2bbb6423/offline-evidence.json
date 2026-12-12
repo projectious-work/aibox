@@ -1,0 +1,85 @@
+{
+  "phase": "V1-15",
+  "verification": "offline",
+  "spec": "processkit-integration@v1",
+  "contractCommit": "490d99bd09c7435725ead5b4f2e0b3bd79ef3e76",
+  "sourceCommit": "2bbb6423c9ca17aa39c28cce8afe3a6743422733",
+  "finishedAt": "2026-12-12T15:12:25Z",
+  "actor": "claude-opus-5-5",
+  "host": {
+    "platform": "linux",
+    "arch": "arm64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068"
+  },
+  "go": {
+    "nativeTarget": "linux/arm64",
+    "binary": "aibox",
+    "static": true,
+    "binaryDigest": "sha256:2f2de631a221409d03c153f5e9c4dbe05510a8ae5d3f895b148d0aeacc8ac8c5",
+    "aiboxHarnessDigest": "sha256:2b69acd55730489a39d60c7dbdfa0e6fdb7eebbe01eca9cb120c9880d85ed4ef"
+  },
+  "inspect": {
+    "check": "scripts/spec/check-content-feature-inspect.py",
+    "result": "2 projects x CLI and MCP equal the golden",
+    "projects": [
+      "fixtures/project",
+      "fixtures/project-harness-only"
+    ]
+  },
+  "documentation": {
+    "command": "./scripts/build-docs.sh",
+    "result": "passed",
+    "check": "scripts/spec/check-content-feature-docs.py"
+  },
+  "v0": {
+    "current": true,
+    "check": "no change under cli/ or images/ since the v1 merge base"
+  },
+  "checks": [
+    "FREEZE.sha256 and no change to spec/processkit-integration/v1 since its tag",
+    "gofmt -l",
+    "go vet ./...",
+    "go test ./...",
+    "go test -race ./...",
+    "storegen --check of the knowledge store (guide processkit)",
+    "real inspect of the two fixture projects, CLI and MCP",
+    "check-processkit-fixtures.py check",
+    "pkfix shell checks",
+    "specification and example checks",
+    "v1 Hugo build and content Feature documentation check",
+    "acceptance suite J-PK-01 to J-PK-05",
+    "V1-10 gate (with V1-06 and V1-07)",
+    "V1-09 gate (with V1-08)",
+    "git diff --check",
+    "no v0 source change"
+  ],
+  "notRun": [
+    "host journeys J-PK-06 and J-PK-07 (linux/amd64 with Docker; scripts/verify-v1-15-host.py)"
+  ],
+  "containerAcceptance": {
+    "runner": "tests/acceptance/v1-15/run.sh",
+    "status": "passed",
+    "recorded": true,
+    "spec": "processkit-integration@v1",
+    "startedAt": "2026-12-12T15:11:43Z",
+    "finishedAt": "2026-12-12T15:11:47Z",
+    "counts": {
+      "failed": 0,
+      "passed": 5,
+      "total": 5
+    },
+    "summaryDigest": "sha256:aa302d95264d848aa106b5be168b15f77a8b633b80255920bb160ce3da314537"
+  },
+  "artifacts": [
+    "aibox",
+    "aibox-harness",
+    "acceptance/summary.json",
+    "hugo-build.txt",
+    "inspect-check.txt",
+    "fixtures-check.txt",
+    "verify-v1-09.txt",
+    "verify-v1-10.txt"
+  ],
+  "failed": [],
+  "skipped": []
+}
