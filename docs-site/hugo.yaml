@@ -61,6 +61,7 @@ outputFormats:
 
 pagination:
   pagerSize: 8
+  disableAliases: true
 
 params:
   version: "v1.x preview"
