@@ -143,7 +143,7 @@ for example_name in ("minimal", "customized"):
         features = example.get("features", {})
         assert all(features.get(key) == value for key, value in native_features["selected"].items()), "customized: native Feature selection drift"
         extra = set(features) - set(native_features["selected"])
-        assert all(k.endswith(("workspace/runtime", "workspace/terminal")) for k in extra), "customized: unexpected extra Feature"
+        assert all(("aibox-features/workspace/runtime:" in k or "aibox-features/workspace/terminal:" in k) for k in extra), "customized: unexpected extra Feature"
     assert "aibox" not in example, f"{example_name}: misplaced aibox configuration"
     extension = example.get("customizations", {}).get("aibox")
     if example_name == "minimal":
