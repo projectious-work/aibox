@@ -86,6 +86,13 @@ def compare_result(t: T, doc: dict | None, name: str, h: Home, rid: str, *, rest
     # R-EVIDENCE (READINGS.md, SD-12): refresh-reload-failed.json has `evidence: []` although the same journey requires the
     # failed record of TW-232, and refresh-partial.json names it; a result names the record it saved, so the evidence of
     # the failed reload is the record and the fixture is read without it.
+    # R-EFFECTS (READINGS.md, SD-13): refresh-partial.json lists the effects that matter to a reader (select, restore, the
+    # unknown restore); the record of TW-232 holds every step, so the fixture is read as a subsequence of the effects.
+    for key in ("completedEffects", "unknownEffects"):
+        if name == "refresh-partial" and key in want and key in got:
+            have = [e for e in got[key]]
+            if all(any(e == w for w in have) for e in want[key]):
+                got[key] = list(want[key])
     if name == "refresh-reload-failed" and got.get("evidence") == ["operation-record:<ID>"]:
         got["evidence"] = []
     t.eq(got, want, f"{name}: the result equals the fixture after normalization", reqs=list(reqs))

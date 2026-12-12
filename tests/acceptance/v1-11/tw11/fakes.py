@@ -159,6 +159,9 @@ if cmd == "has-session":
     sys.exit(0 if (flags.get("t") in S["sessions"] or (not S["sessions"] and S.get("session") == flags.get("t"))) else 1)
 if cmd in ("list-sessions", "ls"):
     if not S["server"]: noserver()
+    flags, rest = parse(args, "F")  # R-FAKE-LS: with -F tmux prints the format, not the default summary line
+    if flags.get("F"):
+        print(expand_fmt(flags["F"], None)); sys.exit(0)
     print(S.get("session", "aibox") + ": 1 windows"); sys.exit(0)
 if cmd in ("show-options", "show-option", "show", "show-window-options", "showw", "show-hooks"):
     if not S["server"]: noserver()

@@ -607,6 +607,7 @@ def j19(t: T) -> None:
                 d.get("data", {}).pop(k, None)
             d.pop("requestId", None)
             d.pop("schemaVersion", None)
+            d.get("actors", {}).pop("initiator", None)  # the fixture is the MCP answer, this call is the CLI (parity is checked in J-TW-20)
         t.eq(a, b, "the succeeded inspection equals inspect-operation-succeeded.json except the effects and the step (R-INSPECT, SD-5)", reqs="TW-224")
     rec = read_record(h, "ins-ok")
     if rec is None:
