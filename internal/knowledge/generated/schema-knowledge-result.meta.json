@@ -2,7 +2,7 @@
   "uri": "aibox://schemas/v1/knowledge-result",
   "mimeType": "application/schema+json",
   "bytes": 7329,
-  "sourceDigest": "sha256:22241c69cd931e810dc196cc1e0dfcef16c7622ccc377e379b9f2ab78ad56962",
+  "sourceDigest": "sha256:f4e6084789aed8410b77d0f63fb35fff4de6693dd5221846a3689601618fcd46",
   "productVersion": "1.0.0-dev",
   "storeVersion": "v1"
 }

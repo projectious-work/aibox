@@ -15,6 +15,8 @@ const (
 	commandVersion  = "version"
 	commandHelp     = "help"
 	commandLogs     = "logs"
+	// commandRefresh is refresh_workspace of terminal-workspace@v1 (OI-330).
+	commandRefresh = "refresh"
 )
 
 // The lifecycle commands of environment-lifecycle@v2 (cli.commands).
@@ -74,6 +76,9 @@ type commandLine struct {
 	life     lifeArgs
 	operator operatorArgs
 	logs     logsArgs
+	refresh  refreshArgs
+	// opContext is the --context of operation status: local or operator.
+	opContext string
 	// valueError marks a well-formed command line whose value the operation
 	// refuses: it is an invalid_request result in every format (OI-103).
 	valueError bool
@@ -107,6 +112,8 @@ func parseCommandLine(args []string) commandLine {
 		line.command, rest = commandHelp, args[1:]
 	case "logs":
 		line.command, rest = commandLogs, args[1:]
+	case "refresh":
+		line.command, rest = commandRefresh, args[1:]
 	case "version", "--version":
 		line.command, rest = commandVersion, args[1:]
 	case "inspect":
@@ -208,6 +215,12 @@ func (line *commandLine) parseFlags(rest []string) *settings.Rejection {
 	if line.command == commandLogs {
 		return line.checkLogs()
 	}
+	if line.command == commandRefresh {
+		return line.checkRefresh()
+	}
+	if line.command == commandOperationStatus && line.opContext == "local" {
+		return line.checkLocalOperationStatus()
+	}
 	if isLifecycle(line.command) {
 		return line.life.check(line.command)
 	}
@@ -228,6 +241,9 @@ func (line *commandLine) apply(spec flagSpec, value string) *settings.Rejection 
 			line.logs.context = value
 		case value == "local" && line.command == commandInspect:
 		case value == "operator" && isLifecycle(line.command):
+			line.opContext = value
+		case value == "local" && line.command == commandOperationStatus:
+			line.opContext = value
 		default:
 			return settings.Usage("--context " + value + " is not available for " + line.command)
 		}

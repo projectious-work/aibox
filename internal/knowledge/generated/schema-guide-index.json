@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v1/schemas/guide-index.schema.json",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v2/schemas/guide-index.schema.json",
   "title": "aibox guide index resource",
   "type": "object",
   "additionalProperties": false,
