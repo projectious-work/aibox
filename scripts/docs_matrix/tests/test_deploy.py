@@ -65,8 +65,7 @@ class DeployTest(unittest.TestCase):
             cmd += ["--version", version]
         if record is not False:
             cmd += ["--candidate", str(cls.info["recordFiles"][record or version])]
-        if not dry:
-            cmd.append("--yes")
+        cmd.append("--dry-run" if dry else "--yes")
         return subprocess.run(cmd, cwd=cls.src, env={**os.environ, "PAGES_REMOTE": str(remote), **(env or {})}, capture_output=True, text=True)
 
     def remote(self, template):
@@ -253,7 +252,7 @@ class DeployTest(unittest.TestCase):
         mover = self.tmp / "mover"
         subprocess.run(["git", "clone", "-q", str(r), str(mover)], check=True)
         git(mover, "-c", "user.name=m", "-c", "user.email=m@m", "commit", "-q", "--allow-empty", "-m", "another deployment")
-        race = f"git -C {mover} push -q origin HEAD:gh-pages"
+        race = f"$REAL -C {mover} push -q origin HEAD:gh-pages"
         shim = self.shim_dir("git", f'case " $* " in *" push "*) case " $* " in *--dry-run*) ;; *) {race} ;; esac ;; esac\nexec "$REAL" "$@"')
         done = self.deploy_to(r, ALPHA, env=self.path_with(shim))
         self.assertEqual(done.returncode, 1, done.stderr[-1500:])
@@ -324,7 +323,7 @@ class DeployTest(unittest.TestCase):
         v1 = [ln for ln in m["lines"] if ln["line"] == "v1.x"][0]
         self.assertEqual([(x["version"], x["status"]) for x in v1["hidden"]], [(ALPHA, "published")])
         changed = git(r, "diff", "--name-only", before, "gh-pages").splitlines()
-        self.assertEqual(sorted(changed), ["releases.json", "releases/index.html"])
+        self.assertEqual(sorted(changed), ["releases.json"])      # the All releases page lists published entries, unlisted ones too
 
     def test_the_preview_line_is_rebuilt_only_from_the_record_of_its_newest_release(self):
         r = self.remote("both.git")

@@ -118,6 +118,7 @@ def seed_remote(bare: Path, schema: int = 2, v0_versions=("v0.35.6", "v0.35.5"),
     git(work, "commit", "-q", "-m", "seed")
     subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
     git(work, "push", "-q", str(bare), f"HEAD:refs/heads/{branch}")
+    subprocess.run(["git", "-C", str(bare), "symbolic-ref", "HEAD", f"refs/heads/{branch}"], check=True)
     shutil.rmtree(work)
     return manifest
 
