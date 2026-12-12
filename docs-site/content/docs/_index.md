@@ -39,3 +39,8 @@ The [credentials](credentials/_index.md) section explains how to give a
 workspace a credential with the native tools, one reviewed recipe per mode, and
 how `aibox inspect --effective-config` lists the credential-bearing requests of
 a project before you approve anything.
+
+The [audio](audio/_index.md) section explains the optional audio bridge: the
+client and diagnostics Features, the recipe for each supported target, what the
+host operator must provide, and the privacy limits of giving a container access
+to the host's speakers and microphone.
