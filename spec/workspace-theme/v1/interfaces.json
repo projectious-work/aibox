@@ -1,0 +1,1352 @@
+{
+  "catalogVersion": "workspace-theme@v1",
+  "precedence": "The schemas prevail over this file; this file prevails over requirements.md, journeys.md and the fixtures; the catalog data under catalog/ is part of this file by reference (catalog.files); overview.md is not normative; the v0 sources and the product description are provenance only. A difference is a defect fixed in workspace-theme@v2.",
+  "baseline": {
+    "builtOn": [
+      "workspace-customization@v1",
+      "settings-and-logging@v1",
+      "operation-core@v1",
+      "terminal-workspace@v1",
+      "operator-interface@v2",
+      "tool-catalog@v1",
+      "native-starters@v1",
+      "harness-state@v2"
+    ],
+    "relation": "Adds a theme part to the managed generation of terminal-workspace@v1 and the opt-in Feature workspace/theme. Statements of the frozen versions that this version cannot satisfy together with its own are listed in `supersedes` and `gaps`; none of them is edited."
+  },
+  "scope": {
+    "delivered": [
+      "theme catalog (37 families, 82 variants)",
+      "family, mode and variant resolution",
+      "semantic roles and decoration levels",
+      "accessibility rules and the contrast audit",
+      "eight prompt presets (Starship)",
+      "consumers tmux/PowerKit, Yazi, lnav, shell environment and Starship",
+      "theme part of the refresh generation",
+      "live-versus-rebuild report (aibox-theme status and the two flags of the refresh result)",
+      "native overrides, the choice file and the theme chooser",
+      "the opt-in Feature workspace/theme and the helper aibox-theme",
+      "the documentation gallery"
+    ],
+    "deferred": {
+      "Vim colour scheme": "V1-13",
+      "bat and delta syntax themes": "V1-13 (bat previews) and V1-18 (delta)",
+      "LazyGit theme": "V1-18",
+      "harness-native themes (Claude Code, Gemini, OpenCode, Aider, Codex files)": "not delivered: aibox writes no harness file (owner Q4)",
+      "refresh scope theme and operation-core theme/mode invocation values": "a later version of terminal-workspace and operator-interface (gap G1)",
+      "doctor findings for fonts and overrides": "V1-16"
+    }
+  },
+  "sources": {
+    "v0Ref": "origin/lts/v0",
+    "v0Commit": "7d5b9310d4448785498742d53f30759afda61573",
+    "files": [
+      {
+        "path": "cli/assets/aibox-theme-corrections.toml",
+        "gitBlob": "79ec3525beb9768147c92cc32f0c624beee00bcc",
+        "sha256": "790f3833063332dc8d9bf161d2d41f67b44f97084fb964ed0d8af202ba2caf60"
+      },
+      {
+        "path": "cli/src/themes.rs",
+        "gitBlob": "c8f2933404dcb1cad3e912eeb46d2de896231c41",
+        "sha256": "e0914a4addd50600ef213f2b353ecaa7f7c0afdd1726896eed5009925f2ce9a0"
+      },
+      {
+        "path": "cli/src/config.rs",
+        "gitBlob": "f88d6a5197e0b7c08ada0182ab53d14356321210",
+        "sha256": "b24a2e08a08240b86d520169df37ef0e9b7d6cdf63a2cf16bbc404975877110b"
+      }
+    ],
+    "provenanceOnly": [
+      "docs/product/v1/11-workspace-experience.md",
+      "docs/product/v1/19-configuration-realization.md",
+      "docs/product/v1/feature-trace.md rows F26 to F29, F20",
+      "docs/product/v1/05-acceptance.md AC-UX rows F26 to F29",
+      "origin/lts/v0:docs-site/content/docs/customization/{themes,prompts,custom-themes,custom-prompts}.md",
+      "origin/lts/v0:cli/src/templates/aibox-tmux-refresh-theme.sh",
+      "origin/lts/v0:cli/src/tmux/status.rs theme_switch_binding"
+    ]
+  },
+  "catalog": {
+    "files": {
+      "themes": "catalog/themes.json",
+      "families": "catalog/families.json",
+      "prompts": "catalog/prompts.json",
+      "presets": "catalog/presets/<id>.toml.tmpl",
+      "consumers": [
+        "catalog/consumers/palette.conf.tmpl",
+        "catalog/consumers/powerkit-theme.sh.tmpl",
+        "catalog/consumers/yazi.theme.toml.tmpl",
+        "catalog/consumers/env.sh.tmpl"
+      ],
+      "lnav": "built by the reference model (scripts/spec/workspace_theme_reference.py lnav_json), serialized with sorted keys, indent 2 and a final newline"
+    },
+    "schemas": {
+      "themes": "schemas/theme-catalog.schema.json",
+      "families": "schemas/family-table.schema.json",
+      "prompts": "schemas/prompt-presets.schema.json"
+    },
+    "counts": {
+      "families": 37,
+      "variants": 82,
+      "darkVariants": 57,
+      "lightVariants": 25,
+      "promptPresets": 8,
+      "promptTemplatesDistinct": 7,
+      "decorationRoles": 35,
+      "paletteSlots": 10
+    },
+    "generator": {
+      "command": "python3 scripts/spec/build-theme-catalog.py",
+      "check": "python3 scripts/spec/build-theme-catalog.py --check",
+      "needs": "the git ref origin/lts/v0",
+      "goldens": "python3 scripts/spec/build-theme-goldens.py [--check]"
+    },
+    "roadmapFigure": {
+      "statement": "docs/product/v1 and roadmap.yaml say 76 variants",
+      "finding": "origin/lts/v0 data holds 82 concrete variants; 76 is the number of screenshots of the v0 gallery (docs-site/static/img/themes/variants); the six variants without a screenshot are borland, norton and phosphor, classic and optimized",
+      "decision": "owner Q2: all 82 are preserved"
+    },
+    "identifiers": "A variant id is the v0 concrete theme name in kebab case (Display of the v0 Theme enum), e.g. gruvbox-dark; family ids are those of the enumeration of workspace-customization@v1 (synthwave84 and vs-code, not the spellings synthwave-84 and vscode of the v0 documentation); a variant name is the value of `variant` and is null for the default of its mode",
+    "legacyVariant": {
+      "id": "projectious",
+      "family": "projectious",
+      "mode": "dark",
+      "variant": "legacy",
+      "reason": "v0 reached this palette only by its concrete name; a variant name keeps it selectable (owner Q2)"
+    },
+    "suspectPalettes": [
+      "aurora-x",
+      "dracula-soft",
+      "min-dark",
+      "min-light",
+      "red"
+    ],
+    "suspectDecision": "owner Q11: kept as in v0 and flagged in the gallery"
+  },
+  "families": {
+    "source": "catalog/families.json",
+    "rule": "modes lists the modes a family has; per mode `default` is the variant selected without `variant`, and `variants` maps each accepted variant name to a variant id; the default variant is also reachable by name where listed (contrast and contrast-mono `high`, borland, norton and phosphor `optimized`, slack light `ochin`)",
+    "singleModeFamilies": [
+      "andromeeda",
+      "aurora-x",
+      "borland",
+      "dracula",
+      "houston",
+      "laserwave",
+      "monokai",
+      "moonlight",
+      "nord",
+      "norton",
+      "phosphor",
+      "plastic",
+      "poimandres",
+      "red",
+      "snazzy",
+      "synthwave84",
+      "vesper"
+    ]
+  },
+  "resolution": {
+    "inputs": {
+      "theme": "workspace.theme from the settings layers (system, user, project, env_file, environment: settings-and-logging CFG-020, default null)",
+      "mode": "workspace.mode from the same layers, default auto",
+      "variant": "customizations.aibox.workspace.variant of the definition, default null",
+      "prompt": "customizations.aibox.workspace.prompt of the definition, default `default` (owner Q6)",
+      "emphasis": "customizations.aibox.workspace.emphasis, default auto",
+      "emphasisOverrides": "customizations.aibox.workspace.emphasis_overrides, default empty",
+      "themeSwitch": "customizations.aibox.workspace.tmux.theme_switch, defaults of `chooser.defaults`",
+      "choice": "the choice file of `choice`, absent by default"
+    },
+    "defaultFamily": {
+      "value": "gruvbox",
+      "when": "the Feature workspace/theme is installed and no layer sets workspace.theme and no valid choice file exists",
+      "decision": "owner Q5"
+    },
+    "order": [
+      "choice file (family, mode, variant) where present and valid",
+      "settings layers for theme and mode",
+      "definition for variant",
+      "defaults"
+    ],
+    "algorithm": [
+      "family must be a key of catalog/families.json, else invalid_input",
+      "mode other than auto must be a mode of the family, else invalid_input with the available modes",
+      "effective mode of auto: COLORFGBG, then the fallback dark (`auto`); a family without the effective mode keeps its only mode (modeSource family)",
+      "variant null selects `default` of the effective mode; a variant name of that mode selects its id; a variant name that exists only in the other mode and mode auto selects the default of the effective mode and records variantApplied false; any other name is invalid_input listing the available variants"
+    ],
+    "auto": {
+      "signal": "the environment variable COLORFGBG of the process that runs refresh: the last ';' separated field, an integer; 7 and 15 mean light, every other integer dark",
+      "fallback": "dark",
+      "neverRead": [
+        "host appearance (gsettings, defaults, registry)",
+        "AIBOX_HOST_THEME_MODE",
+        "an OSC 11 query of the terminal"
+      ],
+      "decision": "owner Q3",
+      "note": "COLORFGBG is the only input of the helpers that is read from the environment for this purpose; it is listed in executables.inputsFromEnvironment"
+    },
+    "golden": "fixtures/selection/resolution-table.json",
+    "reachable": "fixtures/selection/reachable.json",
+    "errors": {
+      "invalid_input": "the refusal code of every rejected theme input"
+    },
+    "legacyNames": "concrete v0 names such as ayu-dark or catppuccin-mocha are not accepted in a definition (WC-016); each catalog id maps to (family, mode, variant) for the converter of V1-20"
+  },
+  "roles": {
+    "paletteSlots": [
+      "bg",
+      "fg",
+      "accent",
+      "green",
+      "red",
+      "yellow",
+      "orange",
+      "cyan",
+      "muted",
+      "magenta"
+    ],
+    "chromeSlots": [
+      "accent_text",
+      "accent_fill",
+      "surface",
+      "selection_bg",
+      "selection_fg",
+      "cursor",
+      "cursor_text",
+      "status_active_ink",
+      "border_active",
+      "border_inactive",
+      "pane_inactive_bg",
+      "pane_inactive_fg",
+      "diff_add_bg",
+      "diff_del_bg",
+      "diff_change_bg"
+    ],
+    "effectiveAccent": "every text use of accent uses chrome.accent_text (equal to palette.accent unless the variant defines accent_text); every fill use uses chrome.accent_fill (palette.accent unless defined)",
+    "derived": {
+      "magenta": "chrome.magenta of the v0 data where palette has none (flag in `derived`)",
+      "border_active": "accent_fill",
+      "pane_inactive_bg": "mix(bg, muted, 78)",
+      "pane_inactive_fg": "mix(fg, muted, 62)",
+      "mix": "per channel (a*p + b*(100-p)) / 100 with integer division, hexadecimal uppercase; the catalog materializes every derived value and records the rule in `derived`"
+    },
+    "decorationRoles": [
+      "code_keyword",
+      "code_type",
+      "code_function",
+      "code_string",
+      "code_number",
+      "code_operator",
+      "code_comment",
+      "code_decorator",
+      "code_invalid",
+      "code_deprecated",
+      "diff_add",
+      "diff_delete",
+      "diff_change",
+      "diff_emphasis",
+      "diff_header",
+      "diff_hunk",
+      "status_error",
+      "status_warning",
+      "status_success",
+      "status_info",
+      "status_ok",
+      "status_disabled",
+      "active_foreground",
+      "pane_active_foreground",
+      "inactive_foreground",
+      "pane_inactive_foreground",
+      "border_active",
+      "border_inactive",
+      "search_match",
+      "search_current",
+      "git_modified",
+      "git_staged",
+      "git_untracked",
+      "git_ignored",
+      "git_conflicted"
+    ],
+    "authoredSlot": {
+      "code_function": "accent",
+      "code_string": "green",
+      "code_invalid": "red",
+      "code_type": "yellow",
+      "code_number": "orange",
+      "code_operator": "cyan",
+      "code_comment": "muted",
+      "code_keyword": "magenta"
+    },
+    "attributes": [
+      "bold",
+      "italic",
+      "dim",
+      "underline",
+      "strikethrough"
+    ]
+  },
+  "emphasis": {
+    "levels": [
+      "full",
+      "standard",
+      "minimal",
+      "none"
+    ],
+    "requested": [
+      "auto",
+      "full",
+      "standard",
+      "minimal",
+      "none"
+    ],
+    "order": [
+      "none",
+      "minimal",
+      "standard",
+      "full"
+    ],
+    "auto": {
+      "noColor": "NO_COLOR present in the environment of the process: none",
+      "terminfo": "`infocmp -1` of TERM: italic when it holds sitm= and ritm= gives standard, otherwise minimal; a failed probe or no TERM gives standard",
+      "then": "the level is raised to the emphasisMin of the variant (emphasisRaised true)"
+    },
+    "explicit": "an explicit level below the emphasisMin of the variant is invalid_input (owner Q7)",
+    "noneAllowedFalse": "a variant with noneAllowed false refuses `none` even without a minimum conflict; its emphasisMin is full",
+    "roleRule": [
+      "requested attributes: the override of the role, else the authored attribute of the variant for the roles of roles.authoredSlot, else the level fallback",
+      "the level fallback of a role is `fallbackTable` of fixtures/emphasis/cases.json `roleAttributes`",
+      "each attribute is clamped to the level: full keeps all; standard turns underline into bold and strikethrough into dim; minimal turns italic and strikethrough into dim and underline into bold; none removes all; duplicates are removed keeping order"
+    ],
+    "golden": "fixtures/emphasis/cases.json"
+  },
+  "accessibility": {
+    "metric": "WCAG 2.1 relative luminance and contrast ratio (L1+0.05)/(L2+0.05), sRGB channels c/255 linearized with the 0.03928 threshold; ratios are rounded to two decimals for the catalog and compared with a tolerance of 0.005",
+    "floors": {
+      "fg": 7,
+      "muted": 4.5,
+      "accent": 4.5,
+      "green": 4.5,
+      "red": 4.5,
+      "yellow": 4.5,
+      "orange": 4.5,
+      "cyan": 4.5,
+      "magenta": 4.5,
+      "surface": 1.2,
+      "pane_inactive_fg": 3,
+      "border": 3
+    },
+    "selectionFloor": {
+      "dark": 1.8,
+      "light": 1.4
+    },
+    "checks": [
+      "text.<slot> for fg, muted, accent (text colour), green, red, yellow, orange, cyan, magenta against bg",
+      "surface.step: surface against bg",
+      "border.active and border.inactive against bg",
+      "pane_inactive.text: pane_inactive_fg against pane_inactive_bg",
+      "selection.step: selection_bg against bg, floor selectionFloor of the mode"
+    ],
+    "variantFloors": "a variant with contrastFloor replaces the floor of every text slot; contrastFloors replaces the floor of single slots",
+    "exceptions": {
+      "golden": "fixtures/accessibility/contrast.json exceptions",
+      "count": 8,
+      "rule": "exactly the checks below their floor are exceptions; the audit lists no other; v0 reported four failing pairs with an audit that this version cannot reproduce, the pairs of this version are those of the golden"
+    },
+    "families": {
+      "mono": {
+        "textFloor": 4.5,
+        "emphasisMin": "standard"
+      },
+      "contrast": {
+        "high": {
+          "textFloor": 7,
+          "emphasisMin": "standard"
+        },
+        "max": {
+          "textFloor": 12,
+          "emphasisMin": "full",
+          "noneAllowed": false
+        }
+      },
+      "contrast-mono": {
+        "high": {
+          "textFloor": 7,
+          "emphasisMin": "standard"
+        },
+        "max": {
+          "textFloor": 12,
+          "emphasisMin": "full",
+          "noneAllowed": false
+        }
+      },
+      "borland, norton, phosphor": "optimized variants textFloor 4.5; classic variants keep their historical low-contrast slots through contrastFloors; emphasisMin standard (phosphor classic full)"
+    },
+    "highContrastVariants": [
+      "github-dark-high-contrast",
+      "github-light-high-contrast",
+      "projectious-hc-dark",
+      "projectious-hc-light"
+    ],
+    "decision": "owner Q7"
+  },
+  "prompts": {
+    "source": "catalog/prompts.json",
+    "default": "default",
+    "schema": "schemas/prompt-presets.schema.json",
+    "render": "the template of the preset with every {{slot}} replaced by the effective colour; where the active_foreground role has no `bold` the words `bold `, `italic `, `underline `, `dimmed ` and `strikethrough ` are removed from the result",
+    "placeholders": [
+      "bg",
+      "fg",
+      "accent",
+      "accent_fill",
+      "green",
+      "red",
+      "yellow",
+      "orange",
+      "cyan",
+      "muted"
+    ],
+    "sameOutput": [
+      "pastel",
+      "powerline-pastel"
+    ],
+    "fontClassRule": "catalog/prompts.json fontClasses, computed over the rendered bytes",
+    "fontClasses": {
+      "default": "unicode",
+      "plain": "unicode",
+      "minimal": "unicode",
+      "nerd-font": "nerd-font",
+      "pastel": "powerline",
+      "powerline-pastel": "powerline",
+      "bracketed": "unicode",
+      "arrow": "unicode"
+    },
+    "fontNote": "default and bracketed use the symbols of Starship's own modules; the Nerd Font is a host terminal font and aibox installs none",
+    "alias": {
+      "pastel-powerline": "powerline-pastel (converter only)"
+    }
+  },
+  "consumers": {
+    "list": {
+      "tmux": {
+        "files": [
+          "tmux/palette.conf",
+          "tmux/powerkit-theme.sh"
+        ],
+        "templates": [
+          "catalog/consumers/palette.conf.tmpl",
+          "catalog/consumers/powerkit-theme.sh.tmpl"
+        ],
+        "reads": "source-file of the managed tmux.conf (generation.tmuxInclude); PowerKit reads the custom theme through @powerkit_custom_theme_path",
+        "liveness": "live",
+        "native": {
+          "path": "tmux/user.conf",
+          "rule": "layered"
+        }
+      },
+      "starship": {
+        "files": [
+          "theme/starship.toml"
+        ],
+        "templates": [
+          "catalog/presets/<prompt>.toml.tmpl"
+        ],
+        "reads": "the environment variable STARSHIP_CONFIG exported by theme/env.sh",
+        "liveness": "next_prompt",
+        "native": {
+          "path": "starship.toml",
+          "rule": "replaces"
+        }
+      },
+      "shell": {
+        "files": [
+          "theme/env.sh"
+        ],
+        "templates": [
+          "catalog/consumers/env.sh.tmpl"
+        ],
+        "exports": [
+          "AIBOX_THEME_ID",
+          "FZF_DEFAULT_OPTS (appended --color=...)",
+          "EZA_COLORS",
+          "LESS_TERMCAP_md us so me ue se",
+          "GROFF_NO_SGR",
+          "AIBOX_ERROR_SGR",
+          "STARSHIP_CONFIG (conditional)"
+        ],
+        "reads": "the shell init of the Feature (delivery.shellInit), which sources it and again at a prompt when the generation changed",
+        "liveness": "next_prompt",
+        "native": {
+          "path": null,
+          "rule": "the user's own rc files run after the init and win"
+        }
+      },
+      "yazi": {
+        "files": [
+          "theme/yazi/theme.toml"
+        ],
+        "templates": [
+          "catalog/consumers/yazi.theme.toml.tmpl"
+        ],
+        "reads": "YAZI_CONFIG_HOME exported by theme/env.sh only where $XDG_CONFIG_HOME/yazi does not exist (premise U1)",
+        "liveness": "next_start",
+        "native": {
+          "path": "yazi",
+          "rule": "replaces",
+          "meaning": "an existing yazi directory means Yazi is configured by the user: the generated theme is not delivered; `aibox-theme show yazi` prints it"
+        },
+        "separators": "tab and status separators are the empty strings that v0 ships"
+      },
+      "lnav": {
+        "files": [
+          "theme/lnav/configs/aibox/theme.json"
+        ],
+        "reads": "a shell function lnav() { command lnav -I \"$AIBOX_THEME_LNAV\" \"$@\"; } defined by theme/env.sh (premise U2)",
+        "liveness": "next_start",
+        "native": {
+          "path": "lnav/config.json",
+          "rule": "layered"
+        }
+      }
+    },
+    "unverifiedPremises": {
+      "U1": {
+        "statement": "Yazi reads its whole configuration from YAZI_CONFIG_HOME and takes theme.toml from there",
+        "check": "with the pinned Yazi of workspace/terminal start Yazi with YAZI_CONFIG_HOME set to a directory that holds only theme.toml and read the applied colours",
+        "status": "unverified"
+      },
+      "U2": {
+        "statement": "lnav -I DIR loads DIR/configs/*/*.json as configuration and the `ui.theme` value selects the theme",
+        "check": "with the pinned lnav run lnav -I DIR -n -c ':config /ui/theme' and read the value",
+        "status": "unverified"
+      },
+      "U3": {
+        "statement": "tmux 3.5a expands #{d:current_file} in `source-file -F` and in `set -gF` while a file is sourced",
+        "check": "offline-tmux journey J-TH-21 on tmux 3.5a",
+        "status": "unverified"
+      },
+      "U4": {
+        "statement": "Starship reads STARSHIP_CONFIG at every prompt",
+        "check": "host journey J-TH-31",
+        "status": "unverified"
+      }
+    },
+    "lnavPopup": "the lnav of `aibox-tmux logs` (terminal-workspace TW-075) is started without the shell function and shows the lnav default theme (gap G9)"
+  },
+  "generation": {
+    "themePart": {
+      "files": [
+        "theme/starship.toml",
+        "theme/env.sh",
+        "theme/yazi/theme.toml",
+        "theme/lnav/configs/aibox/theme.json",
+        "theme/selection.json",
+        "tmux/palette.conf",
+        "tmux/powerkit-theme.sh"
+      ],
+      "where": "inside the generation directory $XDG_CONFIG_HOME/aibox/generated/<generationId>/ of terminal-workspace@v1, rendered by the same refresh, covered by its manifest, hashes, atomic pointer switch, retention and recovery",
+      "when": "the marker of the Feature workspace/theme exists and names this executable's feature version",
+      "modes": {
+        "files": "0644",
+        "executables": "none"
+      }
+    },
+    "tmuxInclude": {
+      "line": "source-file -q -F \"#{d:current_file}/palette.conf\"",
+      "position": "last line of tmux/tmux.conf",
+      "only": "in a generation that contains tmux/palette.conf",
+      "reason": "terminal-workspace@v1 has no line that loads the fragment (gap G4)"
+    },
+    "determinism": "the bytes of every file depend only on the validated theme intent (including the signals of resolution.auto and emphasis.auto, recorded in selection.json) and the catalog; they never depend on the home state, the native overrides, the time, the process ID or the previous generation",
+    "selectionRecord": {
+      "file": "theme/selection.json",
+      "schema": "schemas/selection-record.schema.json"
+    },
+    "resetOnChange": "the reload resets the options that the previous palette.conf set (set-option -gu per name, set-environment -gu AIBOX_THEME_ID, unbind of the chooser key) before the source-file of the new generation, as terminal-workspace TW-201 does for tmux.conf (gap G4)",
+    "goldens": "fixtures/render/<case>/files/** with sha256.json"
+  },
+  "refresh": {
+    "scopes": {
+      "tmux": "renders the tmux generation and, where the Feature is installed, the theme part",
+      "all": "the same as tmux",
+      "theme": "not offered (usage_error, exit 2; MCP -32602), as terminal-workspace TW-199"
+    },
+    "warnings": {
+      "theme_deferred": "emitted on scope all only where the Feature workspace/theme is not installed; never where the theme part was rendered (supersedes TW-199, gap G1)"
+    },
+    "data": {
+      "changedFiles": "includes the created or replaced files of the theme part, relative to $XDG_CONFIG_HOME with the prefix of terminal-workspace files.base",
+      "rebuildRequired": "see rebuildRequired",
+      "sessionRestartRequired": "never set by a theme or prompt change"
+    },
+    "rebuildRequired": {
+      "true": "the definition selects the Feature workspace/theme and its marker is absent or names another feature version than the selected one, so that the theme part cannot be rendered; nothing of the theme part is written",
+      "false": "every other case, including a theme or prompt change on an installed Feature, an absent Feature that the definition does not select, and the presence of native overrides",
+      "supersedes": "terminal-workspace TW-194 (constant false) and operation-core refresh_workspace semantics are respected: the member exists, only its value changes (gap G2)"
+    },
+    "result": "valid against terminal-workspace schemas/local-operation-result.schema.json; the per-surface detail is not in the result because the closed `data` of operation-core@v1 has no member for it (gap G5): it is `aibox-theme status`",
+    "supersedes": [
+      {
+        "statement": "terminal-workspace TW-199: scope all adds theme_deferred",
+        "by": "TH-062",
+        "gap": "G1"
+      },
+      {
+        "statement": "terminal-workspace TW-194: rebuildRequired is false in this version",
+        "by": "TH-065",
+        "gap": "G2"
+      },
+      {
+        "statement": "terminal-workspace TW-010: the generation holds exactly the files of files.generation",
+        "by": "TH-060",
+        "gap": "G3"
+      },
+      {
+        "statement": "terminal-workspace TW-201 and render.reloadSteps: the reset covers the options of tmux.conf",
+        "by": "TH-063",
+        "gap": "G4"
+      },
+      {
+        "statement": "terminal-workspace TW-074 and fields.map theme_switch: carried unchanged, no binding",
+        "by": "TH-090",
+        "gap": "G7"
+      },
+      {
+        "statement": "terminal-workspace TW-018: no colour literal before palette.conf",
+        "by": "TH-032",
+        "gap": "G4",
+        "note": "consistent: the literals are in palette.conf and powerkit-theme.sh only"
+      }
+    ],
+    "examples": [
+      "aibox refresh --project examples/customized --format json",
+      "aibox-theme status --format json"
+    ],
+    "parity": "TW-200 holds unchanged for the theme part"
+  },
+  "liveness": {
+    "surfaces": [
+      "tmux",
+      "starship",
+      "shell",
+      "yazi",
+      "lnav"
+    ],
+    "states": {
+      "live": "applied to running processes now",
+      "next_prompt": "applied at the next prompt of a shell that runs the init of the Feature",
+      "next_start": "applied when the tool is started again; a running instance keeps its colours",
+      "next_session": "applied when tmux starts (no server is running)",
+      "native_override": "the user's native file governs this surface; the generated one is not delivered or is layered below it",
+      "rebuild": "needs a rebuild of the image before it can apply",
+      "unavailable": "the surface cannot be determined"
+    },
+    "table": {
+      "tmux": {
+        "server": "live",
+        "noServer": "next_session"
+      },
+      "starship": {
+        "default": "next_prompt",
+        "native": "native_override"
+      },
+      "shell": "next_prompt",
+      "yazi": {
+        "default": "next_start",
+        "native": "native_override"
+      },
+      "lnav": {
+        "default": "next_start",
+        "native": "native_override"
+      }
+    },
+    "rebuild": "all surfaces are `rebuild` and renders is false where rebuildRequired is true",
+    "golden": "fixtures/liveness/cases.json",
+    "status": "schemas/theme-status.schema.json",
+    "statusGolden": "fixtures/status/*.json",
+    "shellSync": {
+      "function": "__aibox_theme_sync",
+      "hook": "PROMPT_COMMAND (bash)",
+      "rule": "at each prompt readlink of $XDG_CONFIG_HOME/aibox/generated/current is compared with the last seen value; on a change theme/env.sh is sourced once; a missing link or file does nothing and prints nothing; no key is sent to any pane"
+    },
+    "truthfulness": "every state `live` and `next_prompt` of the table is proved by a host journey (J-TH-31); a state that cannot be determined is reported unavailable, never live"
+  },
+  "executables": {
+    "aibox-theme": {
+      "synopsis": [
+        "aibox-theme status [--project DIR] [--format json|text]",
+        "aibox-theme list [--family ID] [--format json|text]",
+        "aibox-theme show CONSUMER [--format text]",
+        "aibox-theme choose (--theme VARIANT_ID | --toggle-mode | --clear)",
+        "aibox-theme restart-tools [--confirm true|false]",
+        "aibox-theme --version"
+      ],
+      "context": "container-local, runs as the container user",
+      "reads": [
+        "$XDG_CONFIG_HOME/aibox/generated/current/**",
+        "native override paths of overrides.consumers (stat only)",
+        "the choice file",
+        "the marker of the Feature"
+      ],
+      "writes": [
+        "$XDG_STATE_HOME/aibox/theme-choice.json (choose only)"
+      ],
+      "network": "none",
+      "runs": [
+        "aibox refresh --scope tmux (choose only)",
+        "tmux commands on the socket of terminal-workspace TW-004 (restart-tools only)"
+      ],
+      "inputsFromEnvironment": [
+        "HOME",
+        "XDG_CONFIG_HOME",
+        "XDG_STATE_HOME",
+        "COLORFGBG (refresh only)",
+        "NO_COLOR (refresh only)",
+        "TERM (refresh only)"
+      ],
+      "exit": {
+        "0": "success",
+        "2": "usage_error",
+        "1": "failure"
+      },
+      "statusIsReadOnly": "status, list and show change no file, record or tmux state"
+    }
+  },
+  "overrides": {
+    "principle": "aibox writes no file that the user owns; a user override is a native file of the consuming tool in the persistent home, which survives refresh because refresh writes only below generated/ and survives rebuild because the home is a volume (premise P1)",
+    "consumers": {
+      "tmux": {
+        "path": "tmux/user.conf",
+        "rule": "layered"
+      },
+      "starship": {
+        "path": "starship.toml",
+        "rule": "replaces"
+      },
+      "shell": {
+        "path": null,
+        "rule": "the user's own rc files run after the init and win"
+      },
+      "yazi": {
+        "path": "yazi",
+        "rule": "replaces"
+      },
+      "lnav": {
+        "path": "lnav/config.json",
+        "rule": "layered"
+      }
+    },
+    "rules": {
+      "layered": "the native file is read by the tool after the generated one and wins key by key, by the tool's own rule",
+      "replaces": "the generated file is not delivered while the native path exists; the tool reads its native file alone"
+    },
+    "existenceCheck": "a native path counts only if it is a regular file (starship.toml, user.conf, config.json) or a directory (yazi) and not a symbolic link; anything else is reported `ignored` with reason not_a_regular_file or not_a_regular_directory and is never followed",
+    "projectLevel": "customizations.aibox.workspace.emphasis_overrides (typed, validated) and the keys of the theme intent",
+    "choiceFile": {
+      "path": "$XDG_STATE_HOME/aibox/theme-choice.json",
+      "schema": "schemas/theme-choice.schema.json",
+      "mode": "0600, directory 0700",
+      "write": "temporary file in the same directory, fsync, rename; never a symbolic link",
+      "deletedBy": "aibox-theme choose --clear only; never by refresh, retention or rebuild"
+    },
+    "premises": {
+      "P1": {
+        "statement": "the user home persists across a rebuild through a volume or bind mount (native-starters@v1 starters mount aibox-home-${devcontainerId})",
+        "check": "J-TH-32",
+        "status": "unverified"
+      }
+    },
+    "golden": "fixtures/overrides/cases.json",
+    "survival": "the SHA-256 of every native override file and of the choice file is equal before and after any number of refreshes",
+    "docs": "the page `native overrides` lists the paths, rules, `aibox-theme show`, and says that a path created after a refresh needs another refresh for the surfaces that are decided at render time"
+  },
+  "chooser": {
+    "defaults": {
+      "enabled": true,
+      "prefix-key": "T",
+      "themes": [
+        "gruvbox-dark",
+        "catppuccin-mocha",
+        "tokyo-night",
+        "dracula",
+        "projectious"
+      ],
+      "include-mode-toggle": true,
+      "confirm-restart-tuis": true
+    },
+    "themesItems": "variant ids of the catalog",
+    "menu": "bind-key -N \"Choose theme\" <prefix-key> display-menu ... written into tmux/palette.conf after the options; shortcuts: the first unused ASCII letter of the item, lower case, then upper case, then ?",
+    "actions": {
+      "choose --theme ID": "writes the choice file (family, mode, variant of the id), then runs aibox refresh --scope tmux",
+      "choose --toggle-mode": "flips the effective mode of the current selection, keeps the family, drops the variant, refuses where the family has no such mode",
+      "choose --clear": "removes the choice file, then refreshes",
+      "restart-tools": "see TH-092"
+    },
+    "goldens": "fixtures/chooser/cases.json and the bind-key block of fixtures/render/*/files/tmux/palette.conf",
+    "restartTools": {
+      "commands": [
+        "yazi",
+        "lnav",
+        "lazygit"
+      ],
+      "never": [
+        "harness panes",
+        "the pane that runs the command",
+        "panes of other users"
+      ],
+      "consent": "a display-menu Yes/No unless --confirm false",
+      "method": "respawn-pane -k with the pane's own start command, no send-keys"
+    }
+  },
+  "errors": {
+    "invalid_input": "an invalid theme intent, choice file, id or native-override state that cannot be ignored; refused before any change",
+    "unsupported_definition": "terminal-workspace TW-019/TW-020 unchanged (no marker of workspace/terminal)",
+    "operation_record_unavailable": "terminal-workspace unchanged",
+    "choice_invalid": "a choice file that does not validate is ignored by refresh and reported by status (`choiceIgnored`), never deleted"
+  },
+  "delivery": {
+    "feature": {
+      "id": "workspace/theme",
+      "group": "workspace-theme",
+      "role": "tool",
+      "owner": "aibox",
+      "featureVersion": "1.0.0",
+      "targets": [
+        "debian-13-amd64",
+        "debian-13-arm64"
+      ],
+      "source": "features/src/workspace/theme/ (devcontainer-feature.json, install.sh, pins.json, lib/)",
+      "optIn": "selected in the definition like any other Feature; workspace/runtime, workspace/terminal and harness-state@v2 are not changed (owner Q10; one Feature per phase)",
+      "options": {
+        "version": {
+          "type": "string",
+          "enum": [
+            "1.0.0"
+          ],
+          "default": "1.0.0"
+        }
+      },
+      "dependsOn": [],
+      "requires": [
+        "workspace/terminal"
+      ],
+      "requiresMeaning": "documented, not enforced by the installer: refresh needs the marker of workspace/terminal (TW-019); without it the theme part is never rendered",
+      "installsAfter": [
+        "workspace/terminal"
+      ],
+      "installs": [
+        "/usr/local/bin/aibox-theme",
+        "/usr/local/bin/starship",
+        "/etc/profile.d/aibox-theme.sh",
+        "a marked block in /etc/bash.bashrc",
+        "/usr/local/share/aibox/theme/feature.json",
+        "/usr/local/share/aibox/<featureVersion>/theme/init.sh"
+      ],
+      "marker": {
+        "path": "/usr/local/share/aibox/theme/feature.json",
+        "members": {
+          "featureVersion": "string",
+          "items": "[{name, kind, value, sha256}] copied from pins.json",
+          "assetRoot": "/usr/local/share/aibox/<featureVersion>/theme/"
+        }
+      },
+      "forbiddenMetadata": "none of tool-catalog@v1 forbiddenMetadata (no mounts, privileged, capAdd, securityOpt, init, entrypoint, lifecycle hook, containerEnv)",
+      "disable": "not selecting the Feature leaves none of these files, no theme part and no change to a shell; terminal-workspace behaves as in V1-11",
+      "withoutTerminal": "the executable and the shell init are installed; no theme part is rendered because refresh refuses without the terminal marker"
+    },
+    "pins": {
+      "file": "features/src/workspace/theme/pins.json",
+      "schema": "schemas/pins.schema.json",
+      "draft": "fixtures/delivery/pins.draft.json",
+      "rule": "as terminal-workspace TW-022: an unverified entry, a null value or checksum, or a fetched artifact that differs fails the build with AIBOX_FEATURE_VERIFICATION_FAILED; the acceptance gate refuses an unverified pin"
+    },
+    "shellInit": {
+      "files": {
+        "/etc/profile.d/aibox-theme.sh": "mode 0644, owner root: sources init.sh",
+        "/etc/bash.bashrc": "a block delimited by the lines '# >>> aibox theme >>>' and '# <<< aibox theme <<<' that sources init.sh for interactive bash; added once, removable by deleting the block"
+      },
+      "behaviour": [
+        "acts only in an interactive shell with a terminal on standard input and output; prints nothing; sets nothing else",
+        "sources theme/env.sh of generated/current when it is a readable regular file, ignoring every error",
+        "defines __aibox_theme_sync and prepends it to PROMPT_COMMAND once",
+        "runs `eval \"$(starship init bash)\"` once per shell when starship is executable and STARSHIP_CONFIG or the native starship.toml exists",
+        "AIBOX_THEME_AUTOLOAD=0 turns it off",
+        "never starts tmux, never reads the network, never blocks"
+      ],
+      "recovery": "the shell of `aibox attach` loads it like any interactive bash and a broken or absent generation changes nothing (terminal-workspace TW-007)"
+    },
+    "example": {
+      "path": "examples/customized",
+      "requires": [
+        "the Feature workspace/theme and workspace/terminal selected",
+        "customizations.aibox.workspace.theme, variant and prompt set to a documented choice"
+      ],
+      "documentedChoice": {
+        "theme": "projectious",
+        "mode": "dark",
+        "variant": "deep",
+        "prompt": "powerline-pastel"
+      }
+    }
+  },
+  "docs": {
+    "pages": [
+      "docs-site/content/docs/workspace/themes.md",
+      "docs-site/content/docs/workspace/theme-gallery.md",
+      "docs-site/content/docs/workspace/prompts.md",
+      "docs-site/content/docs/workspace/native-overrides.md",
+      "docs-site/content/docs/workspace/live-versus-rebuild.md"
+    ],
+    "gallery": {
+      "source": "fixtures/docs/gallery.json and `aibox-theme list --format json`",
+      "entries": 82,
+      "each": [
+        "id",
+        "family",
+        "mode",
+        "variant",
+        "minimum text contrast ratio",
+        "emphasis minimum",
+        "a specimen of the ten palette colours rendered as HTML",
+        "the accessibility exceptions where they apply",
+        "the suspect flag where it applies"
+      ],
+      "noRaster": "no screenshot is required; the specimen is HTML"
+    },
+    "prompts": "eight entries with the sample of the golden, the font class and the Nerd Font note",
+    "examples": [
+      "aibox refresh --project examples/customized --format json",
+      "aibox-theme status --format json"
+    ],
+    "responseExamples": {
+      "live-versus-rebuild.md#refresh": "fixtures/results/refresh-theme-succeeded.json",
+      "live-versus-rebuild.md#rebuild": "fixtures/results/refresh-theme-rebuild-required.json",
+      "live-versus-rebuild.md#status": "fixtures/status/live.json"
+    },
+    "build": "the v1 site builds with the local Hugo build of V1-02; every page is in the navigation of the workspace section"
+  },
+  "targets": {
+    "offline": "gate image localhost/aibox-docs-build:go1.27.0, no container engine, no network",
+    "offlineTmux": "offline plus tmux 3.5a and a pseudo-terminal (as terminal-workspace)",
+    "host": "linux/amd64 with Docker on a disposable host that a human confirmed; Ghostty and one generic xterm-compatible terminal started by a human; the Nerd Font journey needs a host terminal with a Nerd Font",
+    "qualified": [
+      "debian-13-amd64",
+      "debian-13-arm64 (build only)"
+    ],
+    "untested": [
+      "macOS",
+      "linux/arm64 runtime",
+      "Podman",
+      "Windows"
+    ]
+  },
+  "v0Mapping": {
+    "sources": [
+      "cli/assets/aibox-theme-corrections.toml",
+      "cli/src/themes.rs",
+      "cli/src/config.rs",
+      "cli/src/theme_cmd.rs",
+      "cli/src/tmux/status.rs theme_switch_binding",
+      "cli/src/templates/aibox-tmux-refresh-theme.sh",
+      "docs-site/content/docs/customization/*.md",
+      "docs-site/data/theme_catalog.json",
+      "docs-site/static/img/themes/variants/*.png"
+    ],
+    "inventory": [
+      {
+        "id": "T01",
+        "v0": "37 theme families",
+        "disposition": "preserved",
+        "requirements": [
+          "TH-010"
+        ]
+      },
+      {
+        "id": "T02",
+        "v0": "82 concrete variants (docs and roadmap say 76: the screenshot count)",
+        "disposition": "preserved",
+        "reason": "owner Q2: no variant is dropped",
+        "requirements": [
+          "TH-011",
+          "TH-013"
+        ]
+      },
+      {
+        "id": "T03",
+        "v0": "legacy concrete theme names such as ayu-dark",
+        "disposition": "changed",
+        "reason": "converter only (WC-016); every id maps to family, mode and variant",
+        "requirements": [
+          "TH-026"
+        ]
+      },
+      {
+        "id": "T04",
+        "v0": "Projectious concrete theme reachable only by its legacy name",
+        "disposition": "changed",
+        "reason": "owner Q2: variant name legacy",
+        "requirements": [
+          "TH-013"
+        ]
+      },
+      {
+        "id": "T05",
+        "v0": "mode auto follows host appearance (gsettings, defaults, registry)",
+        "disposition": "dropped",
+        "reason": "owner Q3: a container never queries the host (chapter 11); COLORFGBG then dark",
+        "requirements": [
+          "TH-023"
+        ]
+      },
+      {
+        "id": "T06",
+        "v0": "environment variable AIBOX_HOST_THEME_MODE",
+        "disposition": "dropped",
+        "reason": "harness-state@v2 D23: no environment variable as input",
+        "requirements": [
+          "TH-023"
+        ]
+      },
+      {
+        "id": "T07",
+        "v0": "aibox theme and aibox set theme.* commands writing aibox.toml",
+        "disposition": "changed",
+        "reason": "the definition is native and never written by aibox; the choice file replaces the write",
+        "requirements": [
+          "TH-025",
+          "TH-091"
+        ]
+      },
+      {
+        "id": "T08",
+        "v0": "emphasis levels auto, full, standard, minimal, none",
+        "disposition": "preserved",
+        "requirements": [
+          "TH-040"
+        ]
+      },
+      {
+        "id": "T09",
+        "v0": "emphasis_overrides over 35 roles",
+        "disposition": "preserved",
+        "requirements": [
+          "TH-042"
+        ]
+      },
+      {
+        "id": "T10",
+        "v0": "NO_COLOR resolves auto to none",
+        "disposition": "preserved",
+        "reason": "raised to the variant minimum (owner Q7)",
+        "requirements": [
+          "TH-044"
+        ]
+      },
+      {
+        "id": "T11",
+        "v0": "audited palette and chrome data",
+        "disposition": "preserved",
+        "reason": "derived values are materialized",
+        "requirements": [
+          "TH-012",
+          "TH-015"
+        ]
+      },
+      {
+        "id": "T12",
+        "v0": "contrast floors and audit",
+        "disposition": "preserved",
+        "reason": "made executable; eight exceptions",
+        "requirements": [
+          "TH-045",
+          "TH-046",
+          "TH-047"
+        ]
+      },
+      {
+        "id": "T13",
+        "v0": "eight Starship presets",
+        "disposition": "preserved",
+        "requirements": [
+          "TH-050",
+          "TH-051"
+        ]
+      },
+      {
+        "id": "T14",
+        "v0": "pastel and powerline-pastel render the same file",
+        "disposition": "preserved",
+        "reason": "owner Q6",
+        "requirements": [
+          "TH-051"
+        ]
+      },
+      {
+        "id": "T15",
+        "v0": "alias pastel-powerline",
+        "disposition": "changed",
+        "reason": "converter only",
+        "requirements": [
+          "TH-053"
+        ]
+      },
+      {
+        "id": "T16",
+        "v0": "starship.toml written to .aibox-home/.config/",
+        "disposition": "changed",
+        "reason": "generation file selected by STARSHIP_CONFIG; a native starship.toml replaces it",
+        "requirements": [
+          "TH-054",
+          "TH-080"
+        ]
+      },
+      {
+        "id": "T17",
+        "v0": "PowerKit custom theme and tmux window and pane styles",
+        "disposition": "preserved",
+        "requirements": [
+          "TH-032"
+        ]
+      },
+      {
+        "id": "T18",
+        "v0": "Yazi theme.toml from the palette",
+        "disposition": "changed",
+        "reason": "delivered by YAZI_CONFIG_HOME only without a native yazi directory (owner Q12); separators stay empty as in v0",
+        "requirements": [
+          "TH-034",
+          "TH-080"
+        ]
+      },
+      {
+        "id": "T19",
+        "v0": "lnav config.json with a generated theme",
+        "disposition": "changed",
+        "reason": "theme file loaded by a wrapper function (owner Q12)",
+        "requirements": [
+          "TH-035"
+        ]
+      },
+      {
+        "id": "T20",
+        "v0": "theme-env.sh with BAT_THEME, FZF_DEFAULT_OPTS, EZA_COLORS, LESS_TERMCAP_*",
+        "disposition": "changed",
+        "reason": "BAT_THEME dropped; the file is idempotent and re-sourced at a prompt",
+        "requirements": [
+          "TH-036",
+          "TH-072"
+        ]
+      },
+      {
+        "id": "T21",
+        "v0": "bat and delta syntax theme (TextMate)",
+        "disposition": "dropped",
+        "reason": "deferred to V1-13 and V1-18 (owner Q4)",
+        "requirements": [
+          "TH-038"
+        ]
+      },
+      {
+        "id": "T22",
+        "v0": "Vim colour scheme",
+        "disposition": "dropped",
+        "reason": "deferred to V1-13 (owner Q4)",
+        "requirements": [
+          "TH-038"
+        ]
+      },
+      {
+        "id": "T23",
+        "v0": "LazyGit theme",
+        "disposition": "dropped",
+        "reason": "deferred to V1-18 (owner Q4)",
+        "requirements": [
+          "TH-038"
+        ]
+      },
+      {
+        "id": "T24",
+        "v0": "native themes of Claude Code, Gemini, OpenCode, Aider and Codex",
+        "disposition": "dropped",
+        "reason": "aibox writes no harness file (owner Q4)",
+        "requirements": [
+          "TH-038"
+        ]
+      },
+      {
+        "id": "T25",
+        "v0": "Prefix+T theme chooser with default list and mode toggle",
+        "disposition": "preserved",
+        "reason": "owner Q9",
+        "requirements": [
+          "TH-090"
+        ]
+      },
+      {
+        "id": "T26",
+        "v0": "Toggle light/dark item set mode auto",
+        "disposition": "changed",
+        "reason": "it flips the effective mode",
+        "requirements": [
+          "TH-091"
+        ]
+      },
+      {
+        "id": "T27",
+        "v0": "tier 1 refresh sends keys into shell, Vim and Yazi panes",
+        "disposition": "dropped",
+        "reason": "injects input into arbitrary panes; the prompt hook replaces it",
+        "requirements": [
+          "TH-072",
+          "TH-073"
+        ]
+      },
+      {
+        "id": "T28",
+        "v0": "tier 2 kills and respawns lazygit, lnav and harness panes with confirmation",
+        "disposition": "changed",
+        "reason": "owner Q9: consent, three tools, never harness panes",
+        "requirements": [
+          "TH-092"
+        ]
+      },
+      {
+        "id": "T29",
+        "v0": "emphasis_min documented but not enforced",
+        "disposition": "changed",
+        "reason": "owner Q7: enforced",
+        "requirements": [
+          "TH-043"
+        ]
+      },
+      {
+        "id": "T30",
+        "v0": "five palettes flagged suspect in the v0 catalog",
+        "disposition": "preserved",
+        "reason": "owner Q11: flagged",
+        "requirements": [
+          "TH-016"
+        ]
+      },
+      {
+        "id": "T31",
+        "v0": "gallery of 76 screenshots and six asciicasts",
+        "disposition": "changed",
+        "reason": "82 data-driven HTML specimens",
+        "requirements": [
+          "TH-110",
+          "TH-111"
+        ]
+      },
+      {
+        "id": "T32",
+        "v0": "custom prompts by editing the generated file",
+        "disposition": "changed",
+        "reason": "a native starship.toml replaces the generated one and survives refresh",
+        "requirements": [
+          "TH-080",
+          "TH-081"
+        ]
+      },
+      {
+        "id": "T33",
+        "v0": "harnesses without a native palette inherit the terminal (Tau, Hermes, Copilot, Continue, Cursor)",
+        "disposition": "preserved",
+        "requirements": [
+          "TH-038"
+        ]
+      },
+      {
+        "id": "T34",
+        "v0": "theme_switch fields enabled, prefix-key, themes, include-mode-toggle, confirm-restart-tuis",
+        "disposition": "preserved",
+        "requirements": [
+          "TH-090",
+          "TH-093"
+        ]
+      },
+      {
+        "id": "T35",
+        "v0": "PowerKit separator style mirrored into Yazi",
+        "disposition": "dropped",
+        "reason": "v0 ships empty Yazi separators; nothing to mirror",
+        "requirements": [
+          "TH-034"
+        ]
+      }
+    ]
+  },
+  "gaps": [
+    {
+      "id": "G1",
+      "against": "terminal-workspace@v1 TW-190, TW-199; operator-interface@v2 refresh scope and registry",
+      "text": "The request is closed to scopes tmux and all and refuses theme; scope all must emit theme_deferred; operation-core@v1 admits scope theme and the invocation values theme and mode. This version renders the theme part under tmux and all and keeps `theme` refused, but must drop theme_deferred where the theme was rendered.",
+      "successor": "terminal-workspace@v2 and operator-interface@v3",
+      "question": "Q1"
+    },
+    {
+      "id": "G2",
+      "against": "terminal-workspace@v1 TW-194",
+      "text": "rebuildRequired is constant false; this version sets it for an absent Feature.",
+      "successor": "terminal-workspace@v2",
+      "question": "Q1"
+    },
+    {
+      "id": "G3",
+      "against": "terminal-workspace@v1 TW-010, files.generation",
+      "text": "The generation is specified as the tmux files; the theme part lives in the same generation.",
+      "successor": "terminal-workspace@v2",
+      "question": "Q1"
+    },
+    {
+      "id": "G4",
+      "against": "terminal-workspace@v1 TW-018, TW-201, render.reloadSteps",
+      "text": "No requirement loads palette.conf, and the reset does not cover its options.",
+      "successor": "terminal-workspace@v2",
+      "question": "Q1"
+    },
+    {
+      "id": "G5",
+      "against": "operation-core@v1 refresh_workspace data",
+      "text": "The closed `data` has no member for per-surface liveness.",
+      "successor": "operation-core@v2 (an optional member) ",
+      "question": "Q1"
+    },
+    {
+      "id": "G6",
+      "against": "settings-and-logging@v1",
+      "text": "The settings carry theme, mode and layout only; variant, prompt and emphasis come from the definition and the choice file is a new input outside the settings layers.",
+      "successor": "settings-and-logging@v2",
+      "question": "Q9"
+    },
+    {
+      "id": "G7",
+      "against": "terminal-workspace@v1 TW-074, TW-072",
+      "text": "The key help lists the generated keymap only; the chooser binding is in palette.conf and is not listed.",
+      "successor": "terminal-workspace@v2",
+      "question": "Q9"
+    },
+    {
+      "id": "G8",
+      "against": "workspace-customization@v1",
+      "text": "emphasis_overrides keys and values, variant and theme_switch.themes are unconstrained strings in the schema; this version validates them (schemas/intent.schema.json) as WC-015 allows.",
+      "successor": "workspace-customization@v2 may close them",
+      "question": null
+    },
+    {
+      "id": "G9",
+      "against": "terminal-workspace@v1 TW-075",
+      "text": "`aibox-tmux logs` starts lnav without the shell function: the log popup shows lnav's own theme.",
+      "successor": "terminal-workspace@v2",
+      "question": "Q12"
+    },
+    {
+      "id": "G10",
+      "against": "V1-13 (not yet specified)",
+      "text": "Yazi's configuration home is owned by V1-13; this version delivers theme.toml only where no native yazi directory exists.",
+      "successor": "V1-13",
+      "question": "Q12"
+    }
+  ]
+}

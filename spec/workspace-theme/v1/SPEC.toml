@@ -1,0 +1,11 @@
+# Draft. Not frozen: no FREEZE.sha256, no tag. Drafted on branch spec/v1-12-themes-prompts.
+slug = "workspace-theme"
+version = 1
+status = "draft"
+roadmap = ["V1-12"]
+issues = []
+decisions = [
+  "owner questions Q1 to Q13 are open: the review file /home/aibox/worktrees/reviews/v112-owner-questions.md lists each with the recommendation first; the requirements mark them (Qn) and are written on the recommendations",
+  "owner rule (carried from V1-11, V1-14, V1-15): one opt-in Feature per phase (workspace/theme); workspace/runtime, workspace/terminal and harness-state@v2 stay untouched; aibox stays standalone and generic",
+  "frozen specifications are not edited: statements this version cannot satisfy are recorded as gaps G1 to G10 in interfaces.json with the successor version that must change them",
+]
