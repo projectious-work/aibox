@@ -421,8 +421,12 @@ func checkGuide(opts Options, g GuideSource, guideIDs map[string]bool) (guideDat
 	for _, m := range sectionPattern.FindAllStringSubmatch(string(body), -1) {
 		heads = append(heads, m[1])
 	}
-	if strings.Join(heads, "\n") != strings.Join(GuideSections, "\n") {
-		return guideData{}, fail(ReasonMissingSection, g.ID, "the level-2 sections are not exactly %s", strings.Join(GuideSections, ", "))
+	want := GuideSections
+	if len(g.Sections) > 0 {
+		want = g.Sections
+	}
+	if strings.Join(heads, "\n") != strings.Join(want, "\n") {
+		return guideData{}, fail(ReasonMissingSection, g.ID, "the level-2 sections are not exactly %s", strings.Join(want, ", "))
 	}
 	for _, r := range g.Related {
 		if !guideIDs[r] {

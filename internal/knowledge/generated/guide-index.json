@@ -54,6 +54,21 @@
       ]
     },
     {
+      "id": "processkit",
+      "title": "Add processkit (or another content product) as a Dev Container Feature",
+      "summary": "Add a content product such as processkit as a third-party Dev Container Feature: the snippet, the pin, the owner name, the first run, detach and status.",
+      "uri": "aibox://guides/v1/processkit",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "sourcePath": "docs-site/content/docs/guides/processkit.md",
+      "sourceDigest": "sha256:dde22924dc7687f9507467f1c58c54b1f864cfa56b1f7a2312a5e1cb1cb8bc1c",
+      "bytes": 5024,
+      "publicPath": "/docs/guides/processkit/",
+      "related": [
+        "authority",
+        "start"
+      ]
+    },
+    {
       "id": "start",
       "title": "Start with the aibox MCP server",
       "summary": "Start the read-only knowledge server, read a guide and a template, and move on to the local context.",

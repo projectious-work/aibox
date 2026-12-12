@@ -110,6 +110,13 @@ func TestRegistryMatchesTheGoldens(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			// processkit-integration@v1 (V1-15) fills the topic that the operator-interface
+			// goldens leave reserved: one more guide, placed by URI order.
+			want.Resources = append(want.Resources, struct {
+				URI      string `json:"uri"`
+				MIMEType string `json:"mimeType"`
+			}{"aibox://guides/v1/processkit", "text/markdown"})
+			sort.SliceStable(want.Resources, func(i, j int) bool { return want.Resources[i].URI < want.Resources[j].URI })
 			if len(resources.Resources) != len(want.Resources) {
 				t.Fatalf("%d resources, want %d", len(resources.Resources), len(want.Resources))
 			}
