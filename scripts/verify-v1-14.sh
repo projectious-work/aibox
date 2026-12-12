@@ -190,8 +190,8 @@ git diff --check
 # The acceptance suite of the tests track, when it exists (tests/acceptance/v1-14/run.sh).
 if [[ -x tests/acceptance/v1-14/run.sh && -z "$acceptance_summary" ]]; then
   mkdir -p "$evidence_dir/acceptance"
-  tests/acceptance/v1-14/run.sh --aibox "$evidence_dir/aibox" --audio "$evidence_dir/aibox-audio" \
-    --audio-test "$evidence_dir/aibox-audio-test" --evidence "$evidence_dir/acceptance"
+  tests/acceptance/v1-14/run.sh --aibox "$evidence_dir/aibox" --aibox-audio "$evidence_dir/aibox-audio" \
+    --aibox-audio-test "$evidence_dir/aibox-audio-test" --evidence "$evidence_dir/acceptance"
   acceptance_summary="$evidence_dir/acceptance/summary.json"
 fi
 
