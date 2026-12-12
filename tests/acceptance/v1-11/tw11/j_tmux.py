@@ -380,8 +380,8 @@ def j14(t: T) -> None:
             h.run([h.exe("aibox-agent-signal"), "question", "--harness", "claude", "--message", "hi"], extra_env=env)
             c1.pump(1.0)
             t.check(len(OSC9.findall(c1.buf[start:])) <= 1, "a repeated state is not notified again", reqs="TW-167")
-            hooks = tm(h, "show-hooks", "-g")
-            t.check(re.search(r"pane-died\[90\].*aibox-agent-signal refresh --window", hooks) is not None, "the pane-died[90] hook refreshes the title", reqs="TW-168", actual=hooks[:300])
+            hooks = tm(h, "show-hooks", "-g", "pane-died")  # R-HOOKS: a bare show-hooks -g does not list an array hook of tmux 3.5a reliably; the hook is asked for by name
+            t.check(re.search(r"pane-died\[90\].*aibox-agent-signal refresh --window", hooks) is not None, "the pane-died[90] hook refreshes the title", reqs="TW-168", actual=hooks)
             c1.send(b"\x07q")
             time.sleep(0.5)
             c1.send(b"y")
@@ -437,6 +437,7 @@ def j14(t: T) -> None:
         h = standard_home(t, tmux="real", harnesses=("claude",))
         h.definition(aibox_def({"tmux": wl}))
         h.refresh()
+        Path(sock(h)).parent.mkdir(parents=True, exist_ok=True)  # tmux does not create the directory of -S
         subprocess.run([h.tools.tmux, "-S", sock(h), "-f", str(h.generation_dir() / "tmux" / "tmux.conf"), "new-session", "-d", "-s", "demo", "-x", "80", "-y", "24", "sleep 600"], env=h.env(), capture_output=True)
         try:
             pid = tm(h, "display", "-p", "#{pid}").strip()
