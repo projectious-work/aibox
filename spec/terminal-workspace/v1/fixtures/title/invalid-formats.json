@@ -1,0 +1,38 @@
+[
+  {
+    "format": "",
+    "reason": "empty"
+  },
+  {
+    "format": "   ",
+    "reason": "empty"
+  },
+  {
+    "format": "{unknown}",
+    "reason": "unknown placeholder"
+  },
+  {
+    "format": "{project",
+    "reason": "unterminated placeholder"
+  },
+  {
+    "format": "project}",
+    "reason": "closing brace without placeholder"
+  },
+  {
+    "format": "{{project}}",
+    "reason": "nested opening brace"
+  },
+  {
+    "format": "a\u001b[31m{state}",
+    "reason": "control character in literal"
+  },
+  {
+    "format": "ab{state}",
+    "reason": "C1 control character in literal"
+  },
+  {
+    "format": "{project}\nx",
+    "reason": "line break in literal"
+  }
+]

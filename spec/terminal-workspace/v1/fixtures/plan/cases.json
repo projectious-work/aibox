@@ -1,0 +1,2739 @@
+[
+  {
+    "id": "dev-none",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "workspace": {
+            "tmux": {
+              "layout": "dev"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "dev",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "shell-side",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            },
+            {
+              "id": "shell-below",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [
+            {
+              "pane": "shell-side",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            },
+            {
+              "pane": "shell-below",
+              "from": "files",
+              "placement": "below",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "dev-one",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude"
+            ]
+          },
+          "workspace": {
+            "tmux": {
+              "layout": "dev"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "dev",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "shell-side",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            },
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "shell-side",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            },
+            {
+              "pane": "harness-claude",
+              "from": "files",
+              "placement": "below",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "lazygit",
+          "panes": [
+            {
+              "id": "lazygit",
+              "role": "lazygit",
+              "command": {
+                "kind": "lazygit"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "lazygit"
+        },
+        {
+          "index": 3,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "dev-three",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/codex:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/gemini:1": {},
+        "ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude",
+              "codex",
+              "gemini"
+            ]
+          },
+          "workspace": {
+            "tmux": {
+              "layout": "dev"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "dev",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "shell-side",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            },
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "shell-side",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            },
+            {
+              "pane": "harness-claude",
+              "from": "files",
+              "placement": "below",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "lazygit",
+          "panes": [
+            {
+              "id": "lazygit",
+              "role": "lazygit",
+              "command": {
+                "kind": "lazygit"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "lazygit"
+        },
+        {
+          "index": 3,
+          "name": "ai",
+          "panes": [
+            {
+              "id": "harness-codex",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "codex"
+              },
+              "harness": "codex"
+            },
+            {
+              "id": "harness-gemini",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "gemini"
+              },
+              "harness": "gemini"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "harness-gemini",
+              "from": "harness-codex",
+              "placement": "right",
+              "percent": null
+            }
+          ],
+          "arrange": "even-horizontal",
+          "focusPane": "harness-codex"
+        },
+        {
+          "index": 4,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "dev-three-nolazygit",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/codex:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/gemini:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude",
+              "codex",
+              "gemini"
+            ]
+          },
+          "workspace": {
+            "tmux": {
+              "layout": "dev"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "dev",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "shell-side",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            },
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "shell-side",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            },
+            {
+              "pane": "harness-claude",
+              "from": "files",
+              "placement": "below",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "ai",
+          "panes": [
+            {
+              "id": "harness-codex",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "codex"
+              },
+              "harness": "codex"
+            },
+            {
+              "id": "harness-gemini",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "gemini"
+              },
+              "harness": "gemini"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "harness-gemini",
+              "from": "harness-codex",
+              "placement": "right",
+              "percent": null
+            }
+          ],
+          "arrange": "even-horizontal",
+          "focusPane": "harness-codex"
+        },
+        {
+          "index": 3,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "ai-none",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "workspace": {
+            "tmux": {
+              "layout": "ai"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "ai",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "shell-side",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [
+            {
+              "pane": "shell-side",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "ai-one",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude"
+            ]
+          },
+          "workspace": {
+            "tmux": {
+              "layout": "ai"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "ai",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "harness-claude",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "lazygit",
+          "panes": [
+            {
+              "id": "lazygit",
+              "role": "lazygit",
+              "command": {
+                "kind": "lazygit"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "lazygit"
+        },
+        {
+          "index": 3,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "ai-three",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/codex:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/gemini:1": {},
+        "ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude",
+              "codex",
+              "gemini"
+            ]
+          },
+          "workspace": {
+            "tmux": {
+              "layout": "ai"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "ai",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "harness-claude",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "ai",
+          "panes": [
+            {
+              "id": "harness-codex",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "codex"
+              },
+              "harness": "codex"
+            },
+            {
+              "id": "harness-gemini",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "gemini"
+              },
+              "harness": "gemini"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "harness-gemini",
+              "from": "harness-codex",
+              "placement": "right",
+              "percent": null
+            }
+          ],
+          "arrange": "even-horizontal",
+          "focusPane": "harness-codex"
+        },
+        {
+          "index": 3,
+          "name": "lazygit",
+          "panes": [
+            {
+              "id": "lazygit",
+              "role": "lazygit",
+              "command": {
+                "kind": "lazygit"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "lazygit"
+        },
+        {
+          "index": 4,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "ai-three-nolazygit",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/codex:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/gemini:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude",
+              "codex",
+              "gemini"
+            ]
+          },
+          "workspace": {
+            "tmux": {
+              "layout": "ai"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "ai",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "harness-claude",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "ai",
+          "panes": [
+            {
+              "id": "harness-codex",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "codex"
+              },
+              "harness": "codex"
+            },
+            {
+              "id": "harness-gemini",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "gemini"
+              },
+              "harness": "gemini"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "harness-gemini",
+              "from": "harness-codex",
+              "placement": "right",
+              "percent": null
+            }
+          ],
+          "arrange": "even-horizontal",
+          "focusPane": "harness-codex"
+        },
+        {
+          "index": 3,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "focus-none",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "workspace": {
+            "tmux": {
+              "layout": "focus"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "focus",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "files",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "files"
+    }
+  },
+  {
+    "id": "focus-one",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude"
+            ]
+          },
+          "workspace": {
+            "tmux": {
+              "layout": "focus"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "focus",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "files",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "claude",
+          "panes": [
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-claude"
+        },
+        {
+          "index": 3,
+          "name": "lazygit",
+          "panes": [
+            {
+              "id": "lazygit",
+              "role": "lazygit",
+              "command": {
+                "kind": "lazygit"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "lazygit"
+        },
+        {
+          "index": 4,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "files"
+    }
+  },
+  {
+    "id": "focus-three",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/codex:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/gemini:1": {},
+        "ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude",
+              "codex",
+              "gemini"
+            ]
+          },
+          "workspace": {
+            "tmux": {
+              "layout": "focus"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "focus",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "files",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "claude",
+          "panes": [
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-claude"
+        },
+        {
+          "index": 3,
+          "name": "codex",
+          "panes": [
+            {
+              "id": "harness-codex",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "codex"
+              },
+              "harness": "codex"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-codex"
+        },
+        {
+          "index": 4,
+          "name": "gemini",
+          "panes": [
+            {
+              "id": "harness-gemini",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "gemini"
+              },
+              "harness": "gemini"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-gemini"
+        },
+        {
+          "index": 5,
+          "name": "lazygit",
+          "panes": [
+            {
+              "id": "lazygit",
+              "role": "lazygit",
+              "command": {
+                "kind": "lazygit"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "lazygit"
+        },
+        {
+          "index": 6,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "files"
+    }
+  },
+  {
+    "id": "focus-three-nolazygit",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/codex:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/gemini:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude",
+              "codex",
+              "gemini"
+            ]
+          },
+          "workspace": {
+            "tmux": {
+              "layout": "focus"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "focus",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "files",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "claude",
+          "panes": [
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-claude"
+        },
+        {
+          "index": 3,
+          "name": "codex",
+          "panes": [
+            {
+              "id": "harness-codex",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "codex"
+              },
+              "harness": "codex"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-codex"
+        },
+        {
+          "index": 4,
+          "name": "gemini",
+          "panes": [
+            {
+              "id": "harness-gemini",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "gemini"
+              },
+              "harness": "gemini"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-gemini"
+        },
+        {
+          "index": 5,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "files"
+    }
+  },
+  {
+    "id": "cowork-none",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "workspace": {
+            "tmux": {
+              "layout": "cowork"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "cowork",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "shell-side",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [
+            {
+              "pane": "shell-side",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "cowork-one",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude"
+            ]
+          },
+          "workspace": {
+            "tmux": {
+              "layout": "cowork"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "cowork",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "shell-side",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [
+            {
+              "pane": "shell-side",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "ai",
+          "panes": [
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-claude"
+        },
+        {
+          "index": 3,
+          "name": "lazygit",
+          "panes": [
+            {
+              "id": "lazygit",
+              "role": "lazygit",
+              "command": {
+                "kind": "lazygit"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "lazygit"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "cowork-three",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/codex:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/gemini:1": {},
+        "ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude",
+              "codex",
+              "gemini"
+            ]
+          },
+          "workspace": {
+            "tmux": {
+              "layout": "cowork"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "cowork",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "shell-side",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [
+            {
+              "pane": "shell-side",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "ai",
+          "panes": [
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            },
+            {
+              "id": "harness-codex",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "codex"
+              },
+              "harness": "codex"
+            },
+            {
+              "id": "harness-gemini",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "gemini"
+              },
+              "harness": "gemini"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "harness-codex",
+              "from": "harness-claude",
+              "placement": "right",
+              "percent": null
+            },
+            {
+              "pane": "harness-gemini",
+              "from": "harness-codex",
+              "placement": "right",
+              "percent": null
+            }
+          ],
+          "arrange": "even-horizontal",
+          "focusPane": "harness-claude"
+        },
+        {
+          "index": 3,
+          "name": "lazygit",
+          "panes": [
+            {
+              "id": "lazygit",
+              "role": "lazygit",
+              "command": {
+                "kind": "lazygit"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "lazygit"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "cowork-three-nolazygit",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/codex:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/gemini:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude",
+              "codex",
+              "gemini"
+            ]
+          },
+          "workspace": {
+            "tmux": {
+              "layout": "cowork"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "cowork",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "shell-side",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [
+            {
+              "pane": "shell-side",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "ai",
+          "panes": [
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            },
+            {
+              "id": "harness-codex",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "codex"
+              },
+              "harness": "codex"
+            },
+            {
+              "id": "harness-gemini",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "gemini"
+              },
+              "harness": "gemini"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "harness-codex",
+              "from": "harness-claude",
+              "placement": "right",
+              "percent": null
+            },
+            {
+              "pane": "harness-gemini",
+              "from": "harness-codex",
+              "placement": "right",
+              "percent": null
+            }
+          ],
+          "arrange": "even-horizontal",
+          "focusPane": "harness-claude"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "default-layout-is-dev",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude"
+            ]
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "dev",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "shell-side",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            },
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "shell-side",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            },
+            {
+              "pane": "harness-claude",
+              "from": "files",
+              "placement": "below",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "workspace-layout-key",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude"
+            ]
+          },
+          "workspace": {
+            "layout": "focus"
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "focus",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "files",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "claude",
+          "panes": [
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-claude"
+        },
+        {
+          "index": 3,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "files"
+    }
+  },
+  {
+    "id": "tmux-layout-wins",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude"
+            ]
+          },
+          "workspace": {
+            "layout": "focus",
+            "tmux": {
+              "layout": "cowork"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "cowork",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "shell-side",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [
+            {
+              "pane": "shell-side",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "ai",
+          "panes": [
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-claude"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "invocation-override",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/codex:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude",
+              "codex"
+            ]
+          },
+          "workspace": {
+            "tmux": {
+              "layout": "dev"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {
+      "layout": "ai"
+    },
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "ai",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "harness-claude",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "ai",
+          "panes": [
+            {
+              "id": "harness-codex",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "codex"
+              },
+              "harness": "codex"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-codex"
+        },
+        {
+          "index": 3,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "order-and-disabled",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/codex:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/pi:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "pi",
+              "claude"
+            ],
+            "launch": {
+              "codex": {
+                "enabled": false
+              }
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {
+      "layout": "focus"
+    },
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "focus",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "files",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "pi",
+          "panes": [
+            {
+              "id": "harness-pi",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "pi"
+              },
+              "harness": "pi"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-pi"
+        },
+        {
+          "index": 3,
+          "name": "claude",
+          "panes": [
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-claude"
+        },
+        {
+          "index": 4,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "files"
+    }
+  },
+  {
+    "id": "requested-not-installed",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude",
+              "aider"
+            ]
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {
+      "layout": "ai"
+    },
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "ai",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "harness-claude",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "ai",
+          "panes": [
+            {
+              "id": "harness-aider",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "aider"
+              },
+              "harness": "aider"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-aider"
+        },
+        {
+          "index": 3,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "continue-binary-name",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/continue:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "continue",
+              "claude"
+            ]
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {
+      "layout": "focus"
+    },
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "demo",
+      "layout": "focus",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "files",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "cn",
+          "panes": [
+            {
+              "id": "harness-continue",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "continue"
+              },
+              "harness": "continue"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-continue"
+        },
+        {
+          "index": 3,
+          "name": "claude",
+          "panes": [
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "harness-claude"
+        },
+        {
+          "index": 4,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "files"
+    }
+  },
+  {
+    "id": "session-name-sanitized",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude"
+            ]
+          },
+          "workspace": {
+            "tmux": {
+              "session_name": "my.project:x y"
+            }
+          }
+        }
+      },
+      "name": "demo"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "my-project-xy",
+      "layout": "dev",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "shell-side",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            },
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "shell-side",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            },
+            {
+              "pane": "harness-claude",
+              "from": "files",
+              "placement": "below",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "session-name-from-definition",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude"
+            ]
+          }
+        }
+      },
+      "name": "Demo App.v2"
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "DemoApp-v2",
+      "layout": "dev",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "shell-side",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            },
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "shell-side",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            },
+            {
+              "pane": "harness-claude",
+              "from": "files",
+              "placement": "below",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  },
+  {
+    "id": "session-name-fallback-root",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {},
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {}
+      },
+      "customizations": {
+        "aibox": {
+          "schemaVersion": "1",
+          "harnesses": {
+            "order": [
+              "claude"
+            ]
+          }
+        }
+      }
+    },
+    "projectRoot": "/workspace",
+    "args": {},
+    "expected": {
+      "schemaVersion": "aibox.session-plan/v1",
+      "session": "workspace",
+      "layout": "dev",
+      "workspaceDir": "/workspace",
+      "windows": [
+        {
+          "index": 1,
+          "name": "work",
+          "panes": [
+            {
+              "id": "files",
+              "role": "files",
+              "command": {
+                "kind": "files"
+              }
+            },
+            {
+              "id": "shell-side",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            },
+            {
+              "id": "harness-claude",
+              "role": "harness",
+              "command": {
+                "kind": "harness",
+                "harness": "claude"
+              },
+              "harness": "claude"
+            }
+          ],
+          "splits": [
+            {
+              "pane": "shell-side",
+              "from": "files",
+              "placement": "right",
+              "percent": 50
+            },
+            {
+              "pane": "harness-claude",
+              "from": "files",
+              "placement": "below",
+              "percent": 50
+            }
+          ],
+          "arrange": null,
+          "focusPane": "files"
+        },
+        {
+          "index": 2,
+          "name": "shell",
+          "panes": [
+            {
+              "id": "shell",
+              "role": "shell",
+              "command": {
+                "kind": "shell"
+              }
+            }
+          ],
+          "splits": [],
+          "arrange": null,
+          "focusPane": "shell"
+        }
+      ],
+      "focusWindow": "work"
+    }
+  }
+]

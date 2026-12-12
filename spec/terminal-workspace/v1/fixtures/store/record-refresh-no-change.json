@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "aibox.operation-record/v1",
+  "operationId": "refresh-2",
+  "requestFingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "operation": "refresh_workspace",
+  "projectRoot": "/ROOT",
+  "configPath": "/ROOT/.devcontainer/devcontainer.json",
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:02Z",
+  "executor": "aibox",
+  "state": "no_change",
+  "lastConfirmedStep": "authorized",
+  "resources": [],
+  "completedEffects": [],
+  "unknownEffects": [],
+  "result": {
+    "schemaVersion": "aibox.operation-result/v1",
+    "operation": "refresh_workspace",
+    "requestId": "refresh-2",
+    "actors": {
+      "initiator": "cli",
+      "executor": "aibox"
+    },
+    "outcome": "no_change",
+    "changedResources": [],
+    "warnings": [],
+    "evidence": [
+      "operation-record:refresh-2"
+    ],
+    "target": {
+      "scope": "local",
+      "workspaceRoot": "/ROOT"
+    },
+    "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "data": {
+      "changedFiles": [],
+      "rebuildRequired": false,
+      "sessionRestartRequired": false
+    }
+  }
+}

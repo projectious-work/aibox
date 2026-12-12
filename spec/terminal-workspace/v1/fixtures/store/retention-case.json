@@ -1,0 +1,71 @@
+{
+  "records": [
+    {
+      "id": "a1",
+      "kind": "record",
+      "state": "succeeded",
+      "ageDays": 29
+    },
+    {
+      "id": "a2",
+      "kind": "record",
+      "state": "succeeded",
+      "ageDays": 30
+    },
+    {
+      "id": "a3",
+      "kind": "record",
+      "state": "failed",
+      "ageDays": 400
+    },
+    {
+      "id": "a4",
+      "kind": "record",
+      "state": "partial",
+      "ageDays": 400
+    },
+    {
+      "id": "a5",
+      "kind": "record",
+      "state": "executing",
+      "ageDays": 400
+    },
+    {
+      "id": "a6",
+      "kind": "record",
+      "state": "validated",
+      "ageDays": 400
+    },
+    {
+      "id": "a7",
+      "kind": "record",
+      "state": "no_change",
+      "ageDays": 31
+    },
+    {
+      "id": "t1",
+      "kind": "tombstone",
+      "state": "succeeded",
+      "ageDays": 179
+    },
+    {
+      "id": "t2",
+      "kind": "tombstone",
+      "state": "succeeded",
+      "ageDays": 180
+    },
+    {
+      "id": "a8",
+      "kind": "record",
+      "state": "refused",
+      "ageDays": 30
+    }
+  ],
+  "expectedDeleted": [
+    "a2",
+    "a3",
+    "a7",
+    "a8",
+    "t2"
+  ]
+}

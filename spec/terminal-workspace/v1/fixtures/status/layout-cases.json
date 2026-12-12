@@ -1,0 +1,377 @@
+[
+  {
+    "id": "defaults",
+    "workspace": {},
+    "processkit": false,
+    "expected": {
+      "line1-left": [
+        "session",
+        "windows"
+      ],
+      "line1-right": [
+        "aibox_log",
+        "aibox_oom",
+        "aibox_proc",
+        "aibox_ai",
+        "weather",
+        "uptime",
+        "datetime"
+      ],
+      "line2-left": [
+        "forge",
+        "kubernetes",
+        "terraform",
+        "cloud"
+      ],
+      "line2-right": [
+        "hostname",
+        "externalip",
+        "ssh",
+        "netspeed",
+        "ping",
+        "cpu",
+        "loadavg",
+        "memory",
+        "swap",
+        "disk",
+        "gpu"
+      ]
+    }
+  },
+  {
+    "id": "defaults-processkit",
+    "workspace": {},
+    "processkit": true,
+    "expected": {
+      "line1-left": [
+        "session",
+        "windows"
+      ],
+      "line1-right": [
+        "aibox_log",
+        "aibox_oom",
+        "aibox_proc",
+        "aibox_ai",
+        "aibox_mcp",
+        "aibox_mig",
+        "weather",
+        "uptime",
+        "datetime"
+      ],
+      "line2-left": [
+        "forge",
+        "kubernetes",
+        "terraform",
+        "cloud"
+      ],
+      "line2-right": [
+        "hostname",
+        "externalip",
+        "ssh",
+        "netspeed",
+        "ping",
+        "cpu",
+        "loadavg",
+        "memory",
+        "swap",
+        "disk",
+        "gpu"
+      ]
+    }
+  },
+  {
+    "id": "aibox-off",
+    "workspace": {
+      "tmux": {
+        "status": {
+          "elements": {
+            "aibox": false
+          }
+        }
+      }
+    },
+    "processkit": false,
+    "expected": {
+      "line1-left": [
+        "session",
+        "windows"
+      ],
+      "line1-right": [
+        "weather",
+        "uptime",
+        "datetime"
+      ],
+      "line2-left": [
+        "forge",
+        "kubernetes",
+        "terraform",
+        "cloud"
+      ],
+      "line2-right": [
+        "hostname",
+        "externalip",
+        "ssh",
+        "netspeed",
+        "ping",
+        "cpu",
+        "loadavg",
+        "memory",
+        "swap",
+        "disk",
+        "gpu"
+      ]
+    }
+  },
+  {
+    "id": "one-metric-off",
+    "workspace": {
+      "tmux": {
+        "status": {
+          "elements": {
+            "aibox-metrics": {
+              "proc": false,
+              "ai": false
+            }
+          }
+        }
+      }
+    },
+    "processkit": true,
+    "expected": {
+      "line1-left": [
+        "session",
+        "windows"
+      ],
+      "line1-right": [
+        "aibox_log",
+        "aibox_oom",
+        "aibox_mcp",
+        "aibox_mig",
+        "weather",
+        "uptime",
+        "datetime"
+      ],
+      "line2-left": [
+        "forge",
+        "kubernetes",
+        "terraform",
+        "cloud"
+      ],
+      "line2-right": [
+        "hostname",
+        "externalip",
+        "ssh",
+        "netspeed",
+        "ping",
+        "cpu",
+        "loadavg",
+        "memory",
+        "swap",
+        "disk",
+        "gpu"
+      ]
+    }
+  },
+  {
+    "id": "system-off-git-on",
+    "workspace": {
+      "tmux": {
+        "status": {
+          "elements": {
+            "cpu": false,
+            "gpu": false,
+            "forge": false,
+            "git": true,
+            "github": true
+          }
+        }
+      }
+    },
+    "processkit": false,
+    "expected": {
+      "line1-left": [
+        "session",
+        "windows"
+      ],
+      "line1-right": [
+        "aibox_log",
+        "aibox_oom",
+        "aibox_proc",
+        "aibox_ai",
+        "weather",
+        "uptime",
+        "datetime"
+      ],
+      "line2-left": [
+        "git",
+        "github",
+        "kubernetes",
+        "terraform",
+        "cloud"
+      ],
+      "line2-right": [
+        "hostname",
+        "externalip",
+        "ssh",
+        "netspeed",
+        "ping",
+        "loadavg",
+        "memory",
+        "swap",
+        "disk"
+      ]
+    }
+  },
+  {
+    "id": "providers-enabled",
+    "workspace": {
+      "tmux": {
+        "status": {
+          "model_providers": {
+            "enabled": true,
+            "providers": [
+              {
+                "provider": "zai"
+              },
+              {
+                "provider": "anthropic"
+              },
+              {
+                "provider": "openai"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "processkit": false,
+    "expected": {
+      "line1-left": [
+        "session",
+        "windows"
+      ],
+      "line1-right": [
+        "aibox_log",
+        "aibox_oom",
+        "aibox_proc",
+        "aibox_ai",
+        "modelstatus_openai",
+        "modelstatus_anthropic",
+        "modelstatus_zai",
+        "weather",
+        "uptime",
+        "datetime"
+      ],
+      "line2-left": [
+        "forge",
+        "kubernetes",
+        "terraform",
+        "cloud"
+      ],
+      "line2-right": [
+        "hostname",
+        "externalip",
+        "ssh",
+        "netspeed",
+        "ping",
+        "cpu",
+        "loadavg",
+        "memory",
+        "swap",
+        "disk",
+        "gpu"
+      ]
+    }
+  },
+  {
+    "id": "providers-disabled-explicit-line",
+    "workspace": {
+      "tmux": {
+        "status": {
+          "model_providers": {
+            "enabled": false,
+            "providers": [
+              {
+                "provider": "openai"
+              }
+            ]
+          },
+          "layout": {
+            "line1-right": [
+              "modelstatus_openai",
+              "datetime"
+            ]
+          }
+        }
+      }
+    },
+    "processkit": false,
+    "expected": {
+      "line1-left": [
+        "session",
+        "windows"
+      ],
+      "line1-right": [
+        "modelstatus_openai",
+        "datetime"
+      ],
+      "line2-left": [
+        "forge",
+        "kubernetes",
+        "terraform",
+        "cloud"
+      ],
+      "line2-right": [
+        "hostname",
+        "externalip",
+        "ssh",
+        "netspeed",
+        "ping",
+        "cpu",
+        "loadavg",
+        "memory",
+        "swap",
+        "disk",
+        "gpu"
+      ]
+    }
+  },
+  {
+    "id": "explicit-lines",
+    "workspace": {
+      "tmux": {
+        "status": {
+          "layout": {
+            "line1-left": [
+              "windows",
+              "session"
+            ],
+            "line1-right": [
+              "datetime"
+            ],
+            "line2-left": [],
+            "line2-right": [
+              "cpu",
+              "memory"
+            ]
+          }
+        }
+      }
+    },
+    "processkit": false,
+    "expected": {
+      "line1-left": [
+        "windows",
+        "session"
+      ],
+      "line1-right": [
+        "datetime"
+      ],
+      "line2-left": [],
+      "line2-right": [
+        "cpu",
+        "memory"
+      ]
+    }
+  }
+]
