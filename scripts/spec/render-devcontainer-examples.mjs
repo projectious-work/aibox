@@ -10,6 +10,9 @@ const harnessExample = JSON.parse(readFileSync(path.join(at.harnessState, 'inter
 const harnessFeatures = harnessExample.features;
 const nativeFeatureFixture = JSON.parse(readFileSync(path.join(at.toolCatalog, 'fixtures/v1-05-native-features.json'), 'utf8'));
 const check = process.argv.includes('--check');
+// terminal-workspace@v1 (V1-11): the customized example selects the Features of the terminal workspace,
+// workspace/runtime (the harness panes) and the opt-in workspace/terminal, after the reviewed native selection.
+export const terminalFeatures = ['ghcr.io/projectious-work/aibox-features/workspace/runtime:1', 'ghcr.io/projectious-work/aibox-features/workspace/terminal:1'];
 
 const native = [
   ['build', { type: 'object', properties: { dockerfile: { type: 'string' }, context: { type: 'string' } } },
@@ -268,7 +271,8 @@ function render(flavor) {
     'devcontainer.mounts': bindHome
       ? [{source: '${localWorkspaceFolder}/.aibox-home', target: '/home/aibox', type: 'bind'}]
       : [`source=aibox-home-\${devcontainerId},target=/home/${username},type=volume`],
-    'devcontainer.features': harnesses ? Object.fromEntries(harnessFeatures.map(ref => [ref, {}])) : nativeFeatureFixture.selected,
+    'devcontainer.features': harnesses ? Object.fromEntries(harnessFeatures.map(ref => [ref, {}]))
+      : customized ? { ...nativeFeatureFixture.selected, ...Object.fromEntries(terminalFeatures.map(ref => [ref, {}])) } : nativeFeatureFixture.selected,
     'aibox.harnesses': harnessExample.harnesses,
     'aibox.harnesses.order': harnessExample.harnesses.order,
     'aibox.harnesses.launch': harnessExample.harnesses.launch,
@@ -276,11 +280,16 @@ function render(flavor) {
     'aibox.workspace.theme': 'gruvbox',
     'aibox.workspace.mode': 'dark',
     'aibox.workspace.layout': 'dev',
+    'aibox.workspace.tmux.session_name': 'customized',
+    'aibox.workspace.tmux.status.mode': 'extended',
+    'aibox.workspace.tmux.title.max-length': 48,
   };
   const selected = new Set(['devcontainer.name', 'devcontainer.build', 'devcontainer.build.dockerfile', 'devcontainer.build.context', 'devcontainer.containerUser', 'devcontainer.remoteUser', 'devcontainer.mounts']);
   if (customized) for (const pointer of ['devcontainer.features', 'devcontainer.customizations', 'devcontainer.customizations.aibox',
     'aibox.schemaVersion', 'aibox.workspace', 'aibox.workspace.theme', 'aibox.workspace.mode', 'aibox.workspace.layout'])
     if (!harnesses || !pointer.startsWith('aibox.workspace')) selected.add(pointer);
+  if (flavor === 'customized') for (const pointer of ['aibox.workspace.tmux', 'aibox.workspace.tmux.session_name', 'aibox.workspace.tmux.status',
+    'aibox.workspace.tmux.status.mode', 'aibox.workspace.tmux.title', 'aibox.workspace.tmux.title.max-length']) selected.add(pointer);
   if (harnesses) for (const pointer of ['aibox.harnesses', 'aibox.harnesses.order', 'aibox.harnesses.launch']) selected.add(pointer);
   const lines = [
     '// aibox v1 example: standard Dev Container JSON with Comments (JSONC).',

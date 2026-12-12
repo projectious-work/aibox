@@ -44,8 +44,8 @@
       "uri": "aibox://guides/v1/operations",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "docs-site/content/docs/guides/operations.md",
-      "sourceDigest": "sha256:01506dbd6191b146890207aa5d98070130fef68c073f32e889780b5bf2b58102",
-      "bytes": 3318,
+      "sourceDigest": "sha256:5b5d5a693aaa2e1a5473b171957bcf46d6ce9cb0de222087af8d183216bce03c",
+      "bytes": 3469,
       "publicPath": "/docs/guides/operations/",
       "related": [
         "authority",
@@ -60,8 +60,8 @@
       "uri": "aibox://guides/v1/start",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "docs-site/content/docs/guides/start.md",
-      "sourceDigest": "sha256:2de4fd9c755c6e9df82a537bf59a1cb407b9e2a81eaa3c3034aaf61e3ceab7f3",
-      "bytes": 2908,
+      "sourceDigest": "sha256:f084266304dafcd533ec33a59615b194cb02178e8eeb65f4f7fa4f191d31efc8",
+      "bytes": 2950,
       "publicPath": "/docs/guides/start/",
       "related": [
         "authority",

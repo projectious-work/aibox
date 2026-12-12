@@ -19,6 +19,7 @@ import (
 	"github.com/projectious-work/aibox/internal/logging"
 	"github.com/projectious-work/aibox/internal/logread"
 	"github.com/projectious-work/aibox/internal/settings"
+	"github.com/projectious-work/aibox/internal/terminal/refresh"
 	"github.com/projectious-work/aibox/internal/usecase"
 )
 
@@ -102,12 +103,24 @@ var knowledgeProps = map[string]string{
 	"version":  `{"type":"string","pattern":"` + versionPatter + `","default":"v1"}`,
 }
 
+// refreshProps are the members of refresh_workspace (refresh.request: scope
+// tmux or all, no theme and no mode; the layout is a name, never a path).
+var refreshProps = map[string]string{
+	"requestId":           memberSchemas["requestId"],
+	"projectRoot":         memberSchemas["projectRoot"],
+	"configPath":          memberSchemas["configPath"],
+	"scope":               `{"enum":["tmux","all"]}`,
+	"layout":              `{"type":"string","pattern":"^[a-z][a-z0-9-]{0,31}$"}`,
+	"expectedInputDigest": memberSchemas["expectedInputDigest"],
+	"operationId":         memberSchemas["operationId"],
+}
+
 func logProps(source string, operator bool) map[string]string {
 	p := map[string]string{
 		"requestId":           memberSchemas["requestId"],
 		"projectRoot":         memberSchemas["projectRoot"],
 		"configPath":          memberSchemas["configPath"],
-		"source":              `{"enum":["` + source + `"]}`,
+		"source":              `{"enum":[` + source + `]}`,
 		"tailLines":           `{"type":"integer","minimum":1,"maximum":1000}`,
 		"expectedInputDigest": memberSchemas["expectedInputDigest"],
 		"since":               `{"type":"string","format":"date-time"}`,
@@ -137,7 +150,11 @@ func (s *Server) toolsFor(contextName string) ([]*toolDef, error) {
 			&toolDef{name: "inspect_workspace", schema: inspectWorkspaceSchema, ann: &mcp.ToolAnnotations{ReadOnlyHint: true, DestructiveHint: boolPtr(false), OpenWorldHint: boolPtr(false)},
 				output: workspaceResultSchema, class: "read", run: s.inspectWorkspace, proto: func() any { return &InspectWorkspaceInput{} }},
 			&toolDef{name: "read_logs", ann: ann(true, false, true), output: s.store.SchemaText("read-logs-result"), class: "read", run: s.readLogsLocal, proto: func() any { return &logsInput{} },
-				schema: closedSchema([]string{"requestId", "projectRoot", "source", "tailLines"}, []string{"configPath", "expectedInputDigest", "since"}, logProps("aibox", false), "")})
+				schema: closedSchema([]string{"requestId", "projectRoot", "source", "tailLines"}, []string{"configPath", "expectedInputDigest", "since"}, logProps(`"aibox","session"`, false), "")},
+			&toolDef{name: "inspect_operation", ann: ann(true, false, true), output: localResultSchema, class: "read", run: s.inspectOperationLocal, proto: func() any { return &localOperationInput{} },
+				schema: closedSchema([]string{"requestId", "projectRoot", "operationId"}, nil, refreshProps, "")},
+			&toolDef{name: "refresh_workspace", ann: ann(false, false, true), output: localResultSchema, class: "mutating", run: s.refreshWorkspace, proto: func() any { return &localOperationInput{} },
+				schema: closedSchema([]string{"requestId", "projectRoot", "scope", "expectedInputDigest"}, []string{"configPath", "layout"}, refreshProps, "")})
 	case ContextOperator:
 		for _, t := range operatorTools {
 			t := t
@@ -149,7 +166,7 @@ func (s *Server) toolsFor(contextName string) ([]*toolDef, error) {
 			defs = append(defs, def)
 		}
 		defs = append(defs, &toolDef{name: "read_logs", ann: ann(true, false, true), output: s.store.SchemaText("read-logs-result"), class: "read", run: s.readLogsOperator, proto: func() any { return &logsInput{} },
-			schema: closedSchema([]string{"requestId", "projectRoot", "source", "tailLines", "runtimeContext", "resourceId"}, []string{"configPath", "expectedInputDigest", "since"}, logProps("runtime", true), "")})
+			schema: closedSchema([]string{"requestId", "projectRoot", "source", "tailLines", "runtimeContext", "resourceId"}, []string{"configPath", "expectedInputDigest", "since"}, logProps(`"runtime"`, true), "")})
 	}
 	for _, d := range defs {
 		var sc jsonschema.Schema
@@ -250,7 +267,7 @@ func wireBytes(body []byte) int {
 
 func mutatingOperation(op contract.Operation) bool {
 	switch op {
-	case contract.BuildEnvironment, contract.StartEnvironment, contract.StopEnvironment, contract.RemoveEnvironment, contract.RebuildEnvironment:
+	case contract.BuildEnvironment, contract.StartEnvironment, contract.StopEnvironment, contract.RemoveEnvironment, contract.RebuildEnvironment, contract.RefreshWorkspace:
 		return true
 	}
 	return false
@@ -332,7 +349,58 @@ func (s *Server) readLogsLocal(ctx context.Context, c *call) callResult {
 	logs.Paths = deps.Settings.Paths()
 	return wrapOperation(logs.ReadAibox(ctx, resolved, usecase.ReadLogsRequest{
 		RequestID: in.RequestID, Initiator: "mcp", ProjectRoot: in.ProjectRoot, Tail: in.TailLines, Since: in.Since,
-		ExpectedInputDigest: in.ExpectedInputDigest}, scope))
+		ExpectedInputDigest: in.ExpectedInputDigest, Source: in.Source}, scope))
+}
+
+// localOperationInput is the input of refresh_workspace and of the local inspect_operation.
+type localOperationInput struct {
+	RequestID           string `json:"requestId"`
+	ProjectRoot         string `json:"projectRoot"`
+	ConfigPath          string `json:"configPath"`
+	Scope               string `json:"scope"`
+	Layout              string `json:"layout"`
+	ExpectedInputDigest string `json:"expectedInputDigest"`
+	OperationID         string `json:"operationId"`
+}
+
+// localProject resolves the settings of the project of a local call; a
+// non-canonical root is invalid_request, as for read_logs.
+func (s *Server) localProject(in localOperationInput) (*settings.Resolved, *logging.Scope, *callResult) {
+	scope := s.deps.Logger.Scope(in.RequestID)
+	if filepath.Clean(in.ProjectRoot) != in.ProjectRoot {
+		r := wrapOperation(contract.InvalidRequestResult(in.RequestID, "mcp", "The project root is not a canonical absolute path."))
+		return nil, scope, &r
+	}
+	resolved, rejection := s.deps.Settings.Resolve(settings.ReadProject(in.ProjectRoot))
+	if rejection != nil {
+		scope.EmitStderr(logging.RejectedEvent(rejection.Fields()))
+		r := wrapOperation(contract.InvalidRequestResult(in.RequestID, "mcp", "the settings were rejected: "+string(rejection.Reason)))
+		return nil, scope, &r
+	}
+	return resolved, scope, nil
+}
+
+func (s *Server) refreshWorkspace(ctx context.Context, c *call) callResult {
+	var in localOperationInput
+	_ = json.Unmarshal(c.args, &in)
+	resolved, scope, failed := s.localProject(in)
+	if failed != nil {
+		return *failed
+	}
+	return wrapOperation(s.deps.refreshPort().Refresh(ctx, resolved, refresh.Request{
+		RequestID: in.RequestID, Initiator: "mcp", ProjectRoot: in.ProjectRoot, ConfigPath: in.ConfigPath,
+		Scope: in.Scope, Layout: in.Layout, ExpectedInputDigest: in.ExpectedInputDigest}, scope))
+}
+
+func (s *Server) inspectOperationLocal(ctx context.Context, c *call) callResult {
+	var in localOperationInput
+	_ = json.Unmarshal(c.args, &in)
+	resolved, scope, failed := s.localProject(in)
+	if failed != nil {
+		return *failed
+	}
+	return wrapOperation(s.deps.refreshPort().InspectOperation(ctx, resolved, refresh.InspectRequest{
+		RequestID: in.RequestID, Initiator: "mcp", ProjectRoot: in.ProjectRoot, ConfigPath: in.ConfigPath, OperationID: in.OperationID}, scope))
 }
 
 func (s *Server) readLogsOperator(ctx context.Context, c *call) callResult {
@@ -384,4 +452,22 @@ func (s *Server) cleanKnowledge(r knowledge.Result) knowledge.Result {
 		r.Error = &e
 	}
 	return r
+}
+
+// refusingPort is the refresh port of a server built without the terminal
+// workspace service; it changes nothing and says so.
+type refusingPort struct{}
+
+func (refusingPort) Refresh(_ context.Context, _ *settings.Resolved, request refresh.Request, _ usecase.Events) contract.Result {
+	result := contract.NewResult(contract.RefreshWorkspace, request.RequestID, request.Initiator)
+	result.Outcome = contract.Refused
+	result.Error = &contract.Error{Code: "unsupported_definition", Category: "incompatible", Message: "the terminal workspace service is not part of this server", NextAction: "edit_configuration"}
+	return result
+}
+
+func (refusingPort) InspectOperation(_ context.Context, _ *settings.Resolved, request refresh.InspectRequest, _ usecase.Events) contract.Result {
+	result := contract.NewResult(contract.InspectOperation, request.RequestID, request.Initiator)
+	result.Outcome = contract.Failed
+	result.Error = &contract.Error{Code: "unknown_operation", Category: "invalid_input", Message: "no local operation record with this ID for this project root", NextAction: "none"}
+	return result
 }

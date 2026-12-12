@@ -4,6 +4,8 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/projectious-work/aibox/internal/contract"
@@ -35,6 +37,20 @@ type ReadLogsRequest struct {
 	Since       string
 	// ExpectedInputDigest is the optional digest of the log file path.
 	ExpectedInputDigest string
+	// Source is SourceAibox (default) or SourceSession (OI-332).
+	Source string
+}
+
+// The sources of read_logs in the context local.
+const (
+	SourceAibox   = "aibox"
+	SourceSession = "session"
+)
+
+// SessionLogFile is the file of the source session: session.log in the log
+// directory below the state home (readLogs.sources.session).
+func SessionLogFile(paths settings.Paths) string {
+	return filepath.Join(paths.LogDirectory(), "session.log")
 }
 
 // FileDigest is sha256 of the UTF-8 bytes of the absolute resolved log file path.
@@ -101,6 +117,9 @@ func (l Logs) read(ctx context.Context, resolved *settings.Resolved, request Rea
 		result.Error = contract.ReadError(code, message)
 		return result
 	}
+	if request.Source == SourceSession {
+		return l.readSession(ctx, result, request, now)
+	}
 	file := resolved.Text(settings.LoggingFile)
 	result.InputDigest = FileDigest(file)
 	if file == "" {
@@ -122,6 +141,42 @@ func (l Logs) read(ctx context.Context, resolved *settings.Resolved, request Rea
 			return result
 		}
 		return fail(contract.CodeSourceUnavailable, contract.Failed, "The aibox log file and its rotation set cannot be read; check logging.file and try again.")
+	}
+	result.Warnings = append(result.Warnings, warnings...)
+	result.Outcome = contract.Succeeded
+	result.Data = data
+	return logread.Fit(result)
+}
+
+// readSession reads the rotation set of session.log (readLogs.sources.session):
+// the path must resolve to itself inside the log directory and must not be a
+// symbolic link, as for the aibox source; no setting selects the file.
+func (l Logs) readSession(ctx context.Context, result contract.Result, request ReadLogsRequest, now func() time.Time) contract.Result {
+	file := SessionLogFile(l.Paths)
+	result.InputDigest = FileDigest(file)
+	unavailable := func(message string) contract.Result {
+		result.Outcome = contract.Failed
+		result.Error = contract.ReadError(contract.CodeSourceUnavailable, message)
+		return result
+	}
+	confined, err := l.Paths.ConfineLogFile(file)
+	if err != nil || confined != file {
+		return unavailable("The session log is outside the permitted log directory, so it has no source; check the state directory and try again.")
+	}
+	if info, err := os.Lstat(file); err == nil && info.Mode()&os.ModeSymlink != 0 {
+		return unavailable("The session log is a symbolic link, which is never followed, so it has no source; remove the link and try again.")
+	}
+	if request.ExpectedInputDigest != "" && request.ExpectedInputDigest != result.InputDigest {
+		result.Outcome = contract.Refused
+		result.Error = contract.ReadError(contract.CodeInputChanged, "The declared input set changed since the digest of the request; nothing was read.")
+		return result
+	}
+	data, warnings, err := logread.ReadSession(l.Redactor, file, logread.Window{Tail: request.Tail, Since: request.Since, Current: request.RequestID, Context: ctx}, now())
+	if err != nil {
+		if ctx.Err() != nil {
+			return result
+		}
+		return unavailable("The session log does not exist or cannot be read, so it has no source; start a workspace session and try again.")
 	}
 	result.Warnings = append(result.Warnings, warnings...)
 	result.Outcome = contract.Succeeded

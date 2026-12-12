@@ -112,7 +112,9 @@ func (line *commandLine) applyExtra(name, value string) *settings.Rejection {
 	case "--harness":
 		l.harness = value
 	default:
-		line.applyLogs(name, value)
+		if !line.applyRefresh(name, value) {
+			line.applyLogs(name, value)
+		}
 	}
 	return nil
 }

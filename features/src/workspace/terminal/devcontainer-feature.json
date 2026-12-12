@@ -1,0 +1,25 @@
+{
+  "id": "terminal",
+  "version": "1.0.0",
+  "name": "aibox-tmux",
+  "description": "Installs aibox-tmux (aibox catalog ID workspace/terminal).",
+  "documentationURL": "https://github.com/projectious-work/aibox/blob/main/docs-site/content/docs/workspace/_index.md",
+  "options": {
+    "version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ],
+      "default": "1.0.0",
+      "description": "Version of aibox-tmux to install."
+    },
+    "configPath": {
+      "type": "string",
+      "default": "",
+      "description": "absolute path of the Dev Container definition for the first render; empty means the definition of the workspace folder"
+    }
+  },
+  "installsAfter": [
+    "ghcr.io/projectious-work/aibox-features/workspace/runtime"
+  ]
+}

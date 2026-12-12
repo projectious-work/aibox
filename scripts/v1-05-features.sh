@@ -59,22 +59,23 @@ publish() {
   version="$("${cli[@]}" --version 2>/dev/null)" || fail 'the Dev Container CLI does not run'
   [[ "$version" == "$cli_version" ]] || fail "Dev Container CLI $cli_version is required, found ${version:-nothing}"
 
-  # workspace/runtime ships aibox-harness and audio/diagnostics ships aibox-audio, each built from
-  # this commit (harness-state@v2, audio-bridge@v1): one reproducible static binary per
+  # workspace/runtime ships aibox-harness, audio/diagnostics ships aibox-audio and workspace/terminal
+  # ships aibox, aibox-tmux, aibox-agent-signal and aibox-status, each built from this commit
+  # (harness-state@v2, audio-bridge@v1, terminal-workspace@v1): one reproducible static binary per
   # architecture, with a SHA256SUMS file.
   local selects_binaries=1 arg
   if ((${#args[@]})); then
     selects_binaries=0
     for arg in "${args[@]}"; do
-      [[ "$arg" == workspace/runtime || "$arg" == audio/diagnostics ]] && selects_binaries=1
+      [[ "$arg" == workspace/runtime || "$arg" == audio/diagnostics || "$arg" == workspace/terminal ]] && selects_binaries=1
     done
   fi
   if ((selects_binaries)) && [[ -z "$features_dir" ]]; then
-    command -v go >/dev/null 2>&1 || fail 'the Go toolchain is required to build workspace/runtime and audio/diagnostics (go not found on PATH)'
+    command -v go >/dev/null 2>&1 || fail 'the Go toolchain is required to build workspace/runtime, audio/diagnostics and workspace/terminal (go not found on PATH)'
     local arch binary
     mkdir -p "$work/runtime-bin"
     for arch in amd64 arm64; do
-      for binary in aibox-harness aibox-audio; do
+      for binary in aibox-harness aibox-audio aibox aibox-tmux aibox-agent-signal aibox-status; do
         (cd "$repo_root" && CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -buildvcs=false \
           -ldflags "-s -w -buildid=" -o "$work/runtime-bin/$binary-linux-$arch" "./cmd/$binary") \
           || fail "building $binary for linux/$arch failed"

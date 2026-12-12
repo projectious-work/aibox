@@ -82,17 +82,17 @@ func (line *commandLine) checkLogs() *settings.Rejection {
 	case line.life.digest != "" && !logsDigest.MatchString(line.life.digest):
 		return invalid("The expected input digest must be sha256: and 64 hexadecimal digits.")
 	case l.source == "":
-		return invalid("The source is required: aibox or runtime.")
-	case l.source != "aibox" && l.source != "runtime":
-		return invalid("The source is not available; use aibox or runtime.")
+		return invalid("The source is required: aibox, session or runtime.")
+	case l.source != "aibox" && l.source != "session" && l.source != "runtime":
+		return invalid("The source is not available; use aibox, session or runtime.")
 	case l.source == "runtime" && l.context == "local":
-		return invalid("The source runtime is not available in the local context; use the operator context or the source aibox.")
-	case l.source == "aibox" && l.context == "operator":
-		return invalid("The source aibox is not available in the operator context; use the local context or the source runtime.")
+		return invalid("The source runtime is not available in the local context; use the operator context or the sources aibox and session.")
+	case l.source != "runtime" && l.context == "operator":
+		return invalid("The source " + l.source + " is not available in the operator context; use the context local or the source runtime.")
 	case l.source == "runtime" && line.life.resourceID == "":
 		return invalid("The source runtime needs a resource ID; read the ID with the status command or inspect_environment.")
-	case l.source == "aibox" && (line.life.resourceID != "" || line.life.runtimeContext != "" || line.life.policy != ""):
-		return invalid("The source aibox takes no resource ID, runtime context or policy.")
+	case l.source != "runtime" && (line.life.resourceID != "" || line.life.runtimeContext != "" || line.life.policy != ""):
+		return invalid("The sources aibox and session take no resource ID, runtime context or policy.")
 	}
 	return line.life.check(commandLogs)
 }

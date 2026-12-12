@@ -35,6 +35,8 @@ func commandTopic(args []string) string {
 const helpExamples = `Examples:
   aibox inspect --context local --project examples/minimal --format json
   aibox logs --context local --source aibox --tail 20 --project examples/minimal --log-file demo.log --format json
+  aibox logs --context local --source session --tail 20 --project examples/customized --format json
+  aibox refresh --project examples/customized --format json
   aibox status --project examples/minimal --format json
   aibox mcp serve --context knowledge
   aibox mcp serve --context local
@@ -43,13 +45,13 @@ const helpExamples = `Examples:
 
 const logsHelp = `aibox logs: read a bounded tail of a redacted log.
 
-Usage: aibox logs [--context local|operator] --source aibox|runtime [--tail N] [--since RFC3339]
+Usage: aibox logs [--context local|operator] --source aibox|session|runtime [--tail N] [--since RFC3339]
                   [--resource-id ID] [--expected-input-digest DIGEST] [--project PATH]
                   [--config PATH] [--runtime-context NAME] [--policy ABSOLUTE_PATH] [--request-id ID]
                   [--format human|json|yaml] [--log-file PATH] [--timeout SECONDS]
 
-  --context     local reads the aibox log (source aibox); operator reads a container log (source runtime). Default local.
-  --source      aibox or runtime. Required.
+  --context     local reads the aibox log or the session log (sources aibox and session); operator reads a container log (source runtime). Default local.
+  --source      aibox, session or runtime. Required.
   --tail        the number of lines, 1 to 1000. Default 100.
   --since       only events or lines at or after this RFC 3339 time.
   --resource-id the full container ID; required with the source runtime.

@@ -1,4 +1,4 @@
-// Package architecture checks rules A1 to A5 of operator-interface@v1
+// Package architecture checks rules A1 to A5 of operator-interface@v2
 // (interfaces.json architecture) over the import graph and the sources.
 package architecture
 
@@ -93,7 +93,7 @@ func TestA2AdaptersAreIndependent(t *testing.T) {
 
 // A3: the use-case packages import neither adapter nor the SDK.
 func TestA3UseCasesImportNoAdapter(t *testing.T) {
-	for _, pkg := range []string{"usecase", "lifecycle", "knowledge", "logread", "operation", "settings"} {
+	for _, pkg := range []string{"usecase", "lifecycle", "knowledge", "logread", "operation", "settings", "terminal/refresh"} {
 		d := deps(t, module+"/internal/"+pkg)
 		for _, forbidden := range []string{module + "/cmd/aibox", module + "/internal/mcpserver", module + "/internal/output", sdk} {
 			if hasPrefix(d, forbidden) {
@@ -106,7 +106,7 @@ func TestA3UseCasesImportNoAdapter(t *testing.T) {
 // A4: each operation of interfaces.json has one use-case entry point that both
 // adapters call.
 func TestA4OperationsHaveOneEntryPoint(t *testing.T) {
-	raw, err := os.ReadFile("../../spec/operator-interface/v1/interfaces.json")
+	raw, err := os.ReadFile("../../spec/operator-interface/v2/interfaces.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,13 +137,24 @@ func TestA4OperationsHaveOneEntryPoint(t *testing.T) {
 		return all.String()
 	}
 	cli, mcp := source("cmd/aibox"), source("internal/mcpserver")
-	core := source("internal/usecase") + source("internal/lifecycle") + source("internal/knowledge")
-	if len(spec.Operations) != 9 || len(spec.Knowledge) != 6 {
+	core := source("internal/usecase") + source("internal/lifecycle") + source("internal/knowledge") + source("internal/terminal/refresh")
+	if len(spec.Operations) != 10 || len(spec.Knowledge) != 6 {
 		t.Fatalf("the contract lists %d operations and %d resources", len(spec.Operations), len(spec.Knowledge))
 	}
 	for _, op := range spec.Operations {
 		pattern := regexp.MustCompile(`func \([^)]*\) ` + op.UseCase + `\(`)
 		lifecycleOp := strings.HasSuffix(op.UseCase, "Environment") && op.UseCase != "InspectEnvironment" || op.UseCase == "InspectOperation" || op.UseCase == "InspectEnvironment" || op.UseCase == "ReadLogs"
+		if op.UseCase == "RefreshWorkspace" {
+			// The terminal workspace use case is the port refresh.Port: its
+			// method Refresh is the entry point, and both adapters call it.
+			if !strings.Contains(core, "Refresh(ctx context.Context, resolved *settings.Resolved, request Request") {
+				t.Errorf("%s: no use-case entry point", op.UseCase)
+			}
+			if !strings.Contains(cli, ".Refresh(") || !strings.Contains(mcp, ".Refresh(") {
+				t.Errorf("%s: not called by both adapters", op.UseCase)
+			}
+			continue
+		}
 		if lifecycleOp {
 			// The lifecycle operations share lifecycle.Service.Execute, which
 			// dispatches on the operation; each has one case there.
@@ -197,6 +208,7 @@ func TestA5NoAdapterRunsAibox(t *testing.T) {
 var useCaseTable = []struct{ useCase, dir, symbol string }{
 	{"InspectWorkspace", "internal/usecase", "func (w Workspace) InspectWorkspace("},
 	{"ReadLogs", "internal/lifecycle", "func (f *flow) readLogs("},
+	{"RefreshWorkspace", "internal/terminal/refresh", "Refresh(ctx context.Context, resolved *settings.Resolved, request Request"},
 	{"InspectOperation", "internal/lifecycle", "InspectOperation"},
 	{"InspectEnvironment", "internal/lifecycle", "InspectEnvironment"},
 	{"BuildEnvironment", "internal/lifecycle", "BuildEnvironment"},
@@ -213,7 +225,7 @@ var useCaseTable = []struct{ useCase, dir, symbol string }{
 }
 
 func TestUseCaseTableCoversTheContract(t *testing.T) {
-	raw, err := os.ReadFile("../../spec/operator-interface/v1/interfaces.json")
+	raw, err := os.ReadFile("../../spec/operator-interface/v2/interfaces.json")
 	if err != nil {
 		t.Fatal(err)
 	}
