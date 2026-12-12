@@ -1,6 +1,6 @@
 # Documentation matrix: overview (version 1)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-19, "Qualify the alpha and beta documentation matrix". It is written on the owner's decisions Q1 to Q16 (see Owner decisions below) and is not yet frozen.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is **frozen** (2026-12-12) for roadmap phase V1-19, "Qualify the alpha and beta documentation matrix". It is written on the owner's decisions Q1 to Q16 (see Owner decisions below) and is not yet frozen.
 
 ## Goal
 
@@ -207,3 +207,7 @@ Chapter 15 says the read-only product resources should describe the same candida
 - The offline journeys that build run in the gate image as it is plus one documented prime step; `jq` and the prime step are V1-19 work (`interfaces.json` `gate`).
 - Real-browser and real-remote journeys are host journeys; no offline journey claims to have exercised GitHub Pages.
 - Promotion of a line to stable, signing and provenance of binaries, and knowledge-resource consistency are V1-23 (Q16).
+
+## Approval
+
+- Frozen 2026-12-12 for V1-19 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `86fccc92`. Owner answers of 2026-12-12 are recorded in SPEC.toml `decisions`. Owner answers Q1–Q16 of 2026-12-12: all option A.

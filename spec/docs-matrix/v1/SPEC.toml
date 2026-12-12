@@ -1,8 +1,10 @@
+# Frozen 2026-12-12 after two independent review rounds (sage, rounds 1 and 2)
+# and the integration owner's check of the round-2 fixes (86fccc92).
 # Draft for roadmap phase V1-19. Not frozen. The owner decided Q1 to Q16 on
 # 2026-12-12 (option A each); the decisions are recorded here and in overview.md.
 slug = "docs-matrix"
 version = 1
-status = "draft"
+status = "frozen"
 roadmap = ["V1-19"]
 issues = []
 decisions = [
