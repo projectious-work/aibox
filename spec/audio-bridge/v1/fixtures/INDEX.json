@@ -27,6 +27,8 @@
     "declarations/d12-no-helper.expected.json",
     "declarations/d13-tcp6-bracketed.devcontainer.json",
     "declarations/d13-tcp6-bracketed.expected.json",
+    "declarations/d14-helper-only.devcontainer.json",
+    "declarations/d14-helper-only.expected.json",
     "diagnostics/expected/c01-ready.json",
     "diagnostics/expected/c02-ready-pipewire.json",
     "diagnostics/expected/c03-client-missing.json",
@@ -76,6 +78,11 @@
     "diagnostics/expected/h21-anonymous-true.json",
     "diagnostics/expected/h22-ipv6-open.json",
     "diagnostics/expected/h23-ipv6-broad.json",
+    "diagnostics/expected/h24-macos-module-missing.json",
+    "diagnostics/expected/h25-macos-server-down.json",
+    "diagnostics/expected/h26-macos-acl-refuses.json",
+    "diagnostics/expected/h27-macos-no-pgrep.json",
+    "diagnostics/expected/h28-linux-no-runtime-dir.json",
     "diagnostics/invalid/x01-ready-with-failure.json",
     "diagnostics/invalid/x02-skipped-without-reason.json",
     "diagnostics/invalid/x03-extra-member.json",
@@ -132,6 +139,11 @@
     "diagnostics/scenarios/h21-anonymous-true.json",
     "diagnostics/scenarios/h22-ipv6-open.json",
     "diagnostics/scenarios/h23-ipv6-broad.json",
+    "diagnostics/scenarios/h24-macos-module-missing.json",
+    "diagnostics/scenarios/h25-macos-server-down.json",
+    "diagnostics/scenarios/h26-macos-acl-refuses.json",
+    "diagnostics/scenarios/h27-macos-no-pgrep.json",
+    "diagnostics/scenarios/h28-linux-no-runtime-dir.json",
     "evidence/host-evidence.example.json",
     "evidence/invalid/e01-audio-stored.json",
     "evidence/invalid/e02-canary-found.json",
@@ -168,6 +180,7 @@
     "recipes/invalid/r05-tcp-no-port-attr.json",
     "recipes/invalid/r06-cookie-env.json",
     "recipes/invalid/r07-rw-asound.json",
+    "recipes/invalid/r08-rw-socket-dir.json",
     "recipes/socket-linux.json",
     "recipes/tcp-host-docker.json",
     "recipes/tcp-linux-engine.json",
@@ -189,7 +202,8 @@
         "recipes/invalid/r04-socket-with-port-attr.json",
         "recipes/invalid/r05-tcp-no-port-attr.json",
         "recipes/invalid/r06-cookie-env.json",
-        "recipes/invalid/r07-rw-asound.json"
+        "recipes/invalid/r07-rw-asound.json",
+        "recipes/invalid/r08-rw-socket-dir.json"
       ]
     },
     {
@@ -207,7 +221,8 @@
         "declarations/d10-socket-mismatch.expected.json",
         "declarations/d11-jsonc.expected.json",
         "declarations/d12-no-helper.expected.json",
-        "declarations/d13-tcp6-bracketed.expected.json"
+        "declarations/d13-tcp6-bracketed.expected.json",
+        "declarations/d14-helper-only.expected.json"
       ],
       "invalid": []
     },
@@ -262,7 +277,12 @@
         "diagnostics/expected/h20-two-modules-one-open.json",
         "diagnostics/expected/h21-anonymous-true.json",
         "diagnostics/expected/h22-ipv6-open.json",
-        "diagnostics/expected/h23-ipv6-broad.json"
+        "diagnostics/expected/h23-ipv6-broad.json",
+        "diagnostics/expected/h24-macos-module-missing.json",
+        "diagnostics/expected/h25-macos-server-down.json",
+        "diagnostics/expected/h26-macos-acl-refuses.json",
+        "diagnostics/expected/h27-macos-no-pgrep.json",
+        "diagnostics/expected/h28-linux-no-runtime-dir.json"
       ],
       "invalid": [
         "diagnostics/invalid/x01-ready-with-failure.json",
@@ -325,7 +345,12 @@
         "diagnostics/scenarios/h20-two-modules-one-open.json",
         "diagnostics/scenarios/h21-anonymous-true.json",
         "diagnostics/scenarios/h22-ipv6-open.json",
-        "diagnostics/scenarios/h23-ipv6-broad.json"
+        "diagnostics/scenarios/h23-ipv6-broad.json",
+        "diagnostics/scenarios/h24-macos-module-missing.json",
+        "diagnostics/scenarios/h25-macos-server-down.json",
+        "diagnostics/scenarios/h26-macos-acl-refuses.json",
+        "diagnostics/scenarios/h27-macos-no-pgrep.json",
+        "diagnostics/scenarios/h28-linux-no-runtime-dir.json"
       ],
       "invalid": []
     },

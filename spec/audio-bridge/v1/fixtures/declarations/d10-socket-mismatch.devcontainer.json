@@ -10,6 +10,6 @@
     "AUDIODRIVER": "pulseaudio"
   },
   "mounts": [
-    "source=${localEnv:XDG_RUNTIME_DIR}/pulse,target=/run/user/1000/pulse,type=bind"
+    "source=${localEnv:XDG_RUNTIME_DIR}/pulse,target=/run/user/1000/pulse,type=bind,readonly"
   ]
 }

@@ -82,7 +82,8 @@ def inspect(doc: dict):
     socket_target = next((m["target"] for m in mounts if m["target"].endswith("/pulse/native") or m["target"].endswith("/pulse")), None)
     runtime = next((k for k in sorted(features) if DIAG_RE.match(k)), None)
     alsa = any(m["target"] == "/etc/asound.conf" for m in mounts)
-    if feature is None and server is None and socket_target is None and not alsa:
+    helper_only = feature is None and runtime is not None
+    if feature is None and runtime is None and server is None and socket_target is None and not alsa:
         return None
     route, host, port, unix_path = parse_server(server)
     if route == "none" and socket_target is not None:
@@ -101,6 +102,8 @@ def inspect(doc: dict):
         findings.add("diagnostics_helper_absent")
     if bridge and not feature:
         findings.add("bridge_without_client")
+    if helper_only:
+        findings.add("helper_without_client")
     if route in ("tcp", "socket"):
         findings.add("bridge_exposes_input")
     if route == "unrecognized":
@@ -296,7 +299,7 @@ def container_check(s):
             c8 = _check("input-level", "fail", False, detail={"cause": classify_cause(p)}, cls="input_failed")
         else:
             peak = p["samplePeak"]
-            c8 = _check("input-level", "pass" if peak > 3 else "warn", False, detail={"peak": "signal" if peak > 3 else "silent"})
+            c8 = _check("input-level", "pass" if peak > 3 else "warn", False, detail={"peak": "signal" if peak > 3 else "silent", "seconds": flags.get("seconds", 2)})
     checks.append(c8)
     return _finish("container", route if route in ("tcp", "socket") else "unknown", checks,
                    {"play": bool(flags.get("play")), "inputTest": bool(flags.get("inputTest"))})
@@ -350,7 +353,20 @@ def host_check(s):
     c1 = _check("pactl-present", "pass" if "pactl" in s.get("commands", []) else "fail", True, cls="host_tools_missing")
     checks.append(c1)
     flavor = None
+    darwin = s["platform"] == "darwin"
     if c1["status"] != "pass":
+        c2 = _check("server-running", "skipped", True, reason="prerequisite_failed")
+    elif darwin and tcp:
+        if "pgrep" not in s.get("commands", []):
+            c2 = _check("server-running", "skipped", True, reason="command_absent")
+        else:
+            p = probe_of(s, "pgrep -x pulseaudio")
+            if p and p["exit"] == 0:
+                flavor = "pulseaudio"
+                c2 = _check("server-running", "pass", True, detail={"flavor": flavor})
+            else:
+                c2 = _check("server-running", "fail", True, cls="server_not_running")
+    elif tcp and s.get("files", {}).get("xdgRuntimeDirSet", True) is False:
         c2 = _check("server-running", "skipped", True, reason="prerequisite_failed")
     elif tcp and s["platform"] == "linux" and s.get("files", {}).get("xdgSocket", True) is False:
         c2 = _check("server-running", "fail", True, cls="server_not_running")
@@ -368,9 +384,21 @@ def host_check(s):
         if c2["status"] != "pass":
             c3 = _check("tcp-module", "skipped", True, reason="prerequisite_failed")
         else:
-            lines = [l for l in probe_of(s, "pactl list short modules")["stdout"].splitlines() if "module-native-protocol-tcp" in l]
+            mp_ = probe_of(s, "pactl list short modules")
+            if mp_["exit"] != 0 or mp_.get("timedOut"):
+                cause = classify_cause(mp_)
+                lines = []
+                if cause in ("access_denied", "connection_terminated"):
+                    c3 = _check("tcp-module", "fail", True, detail={"cause": cause}, cls="acl_refuses_loopback")
+                else:
+                    c3 = _check("tcp-module", "fail", True, detail={"cause": cause}, cls="tcp_module_missing")
+                modules = []
+            else:
+                lines = [l for l in mp_["stdout"].splitlines() if "module-native-protocol-tcp" in l]
             modules = [parse_module(l) for l in lines]
-            if not modules:
+            if mp_["exit"] != 0 or mp_.get("timedOut"):
+                pass
+            elif not modules:
                 c3 = _check("tcp-module", "fail", True, cls="tcp_module_missing")
             else:
                 chosen = next((m for m in modules if int(m.get("port", 4713)) == port), modules[0])
@@ -410,7 +438,7 @@ def host_check(s):
     if not tcp or flavor == "pipewire" or c2["status"] != "pass":
         checks.append(_check("persistence", "skipped", False, reason="not_applicable" if (not tcp or flavor == "pipewire") else "prerequisite_failed"))
     else:
-        text = s.get("files", {}).get("userDefaultPa") or s.get("files", {}).get("systemDefaultPa")
+        text = s.get("files", {}).get("userDefaultPa") or s.get("files", {}).get("systemDefaultPa") or s.get("files", {}).get("homebrewDefaultPa")
         lines = [l for l in (text or "").splitlines() if not l.lstrip().startswith("#") and "module-native-protocol-tcp" in l]
         checks.append(_check("persistence", "pass" if any(f"port={port}" in l for l in lines) else "warn", False))
     if s.get("platform") != "darwin":
@@ -419,6 +447,8 @@ def host_check(s):
         out = probe_of(s, "launchctl list")
         checks.append(_check("autostart", "pass" if out and "pulseaudio" in out["stdout"].lower() else "warn", False))
     if not tcp:
+        checks.append(_check("loopback-connect", "skipped", False, reason="not_applicable"))
+    elif darwin:
         checks.append(_check("loopback-connect", "skipped", False, reason="not_applicable"))
     elif not modules:
         checks.append(_check("loopback-connect", "skipped", False, reason="prerequisite_failed"))

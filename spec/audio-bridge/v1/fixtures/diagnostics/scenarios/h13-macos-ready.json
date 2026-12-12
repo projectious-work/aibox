@@ -9,10 +9,11 @@
   "commands": [
     "pactl",
     "lsof",
-    "launchctl"
+    "launchctl",
+    "pgrep"
   ],
   "files": {
-    "userDefaultPa": "# comment\nload-module module-native-protocol-tcp port=4714 auth-ip-acl=127.0.0.1;192.168.64.0/24\n"
+    "homebrewDefaultPa": "# comment\nload-module module-native-protocol-tcp port=4714 listen=127.0.0.1 auth-ip-acl=127.0.0.1\n"
   },
   "probes": {
     "pactl info": {
@@ -22,7 +23,7 @@
     },
     "pactl list short modules": {
       "exit": 0,
-      "stdout": "7\tmodule-native-protocol-tcp\tport=4714 listen=172.17.0.1 auth-ip-acl=172.17.0.0/16\n",
+      "stdout": "7\tmodule-native-protocol-tcp\tport=4714 listen=127.0.0.1 auth-ip-acl=127.0.0.1\n",
       "stderr": ""
     },
     "ss -ltnH": {
@@ -31,13 +32,18 @@
       "stderr": ""
     },
     "pactl info@tcp:127.0.0.1:4714": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connection failure: Connection refused"
+    },
+    "pgrep -x pulseaudio": {
       "exit": 0,
-      "stdout": "Server String: /run/user/1000/pulse/native\nServer Name: pulseaudio\nServer Version: 17.0\n",
+      "stdout": "812\n",
       "stderr": ""
     },
     "lsof -nP -iTCP:4714 -sTCP:LISTEN": {
       "exit": 0,
-      "stdout": "COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME\npulseaudi 812 me 7u IPv4 0x1 0t0 TCP *:4714 (LISTEN)\n",
+      "stdout": "COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME\npulseaudi 812 me 7u IPv4 0x1 0t0 TCP localhost:4714 (LISTEN)\n",
       "stderr": ""
     },
     "launchctl list": {
@@ -48,10 +54,9 @@
   },
   "expected": "diagnostics/expected/h13-macos-ready.json",
   "expectedCalls": [
-    "pactl info",
+    "pgrep -x pulseaudio",
     "pactl list short modules",
     "lsof -nP -iTCP:4714 -sTCP:LISTEN",
-    "launchctl list",
-    "pactl info@tcp:127.0.0.1:4714"
+    "launchctl list"
   ]
 }

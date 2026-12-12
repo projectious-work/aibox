@@ -42,7 +42,7 @@
       "status": "pass",
       "required": true,
       "detail": {
-        "bind": "loopback"
+        "bind": "any"
       }
     },
     {
@@ -57,15 +57,16 @@
     },
     {
       "id": "loopback-connect",
-      "status": "pass",
-      "required": false
+      "status": "skipped",
+      "required": false,
+      "reason": "not_applicable"
     }
   ],
   "summary": {
-    "pass": 6,
+    "pass": 5,
     "warn": 2,
     "fail": 0,
-    "skipped": 0
+    "skipped": 1
   },
   "optionalTests": {
     "play": false,

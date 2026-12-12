@@ -134,6 +134,7 @@
               "persist",
               "verify",
               "permission",
+              "note",
               "undo"
             ]
           },

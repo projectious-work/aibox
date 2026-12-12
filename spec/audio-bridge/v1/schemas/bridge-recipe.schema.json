@@ -167,7 +167,10 @@
             },
             "properties": {
               "mounts": {
-                "minItems": 2
+                "minItems": 2,
+                "items": {
+                  "pattern": ",readonly$"
+                }
               },
               "runArgs": {
                 "maxItems": 0

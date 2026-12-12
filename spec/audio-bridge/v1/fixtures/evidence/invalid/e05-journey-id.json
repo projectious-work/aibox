@@ -74,7 +74,9 @@
   ],
   "facts": {
     "packagesPresentWithFeature": true,
-    "helperPresentWithRuntimeFeature": true,
+    "helperPresentWithDiagnosticsFeature": true,
+    "helperDigestMatchesBuild": true,
+    "inputNoticeBeforeRecording": true,
     "packagesAbsentWithoutFeature": true,
     "audioEnvAbsentWithoutBridge": true,
     "outputPeakObserved": true,

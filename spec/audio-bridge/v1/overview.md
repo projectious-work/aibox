@@ -62,7 +62,7 @@ A PulseAudio server over TCP lets any permitted client both play and record. Dec
 - `pactl` message texts used by the cause table are matched case-insensitively as substrings (`diagnostics.causes`); an unmatched text becomes `unknown`, never a guess.
 - The container uid of the starters is assumed to be 1000 for the socket route (`container-uid-matches-host` is a prerequisite identifier, not a check).
 - `audio/diagnostics` is an aibox-owned Feature that tool-catalog@v1 does not list; this version specifies it (`ownedFeature`) and the next tool-catalog version takes the row over (Q13).
-- Unverified: that `pipewire-pulse` honours `listen` and `auth-ip-acl` in the drop-in of the T04 PipeWire plan; that the macOS runtimes forward container traffic to the host's loopback address (the T01 to T03 plans use loopback only, Q9); that `.nofail` keeps PulseAudio starting when the engine network is absent.
+- Unverified: that `pipewire-pulse` honours `listen` and `auth-ip-acl` in the drop-in of the T04 PipeWire plan; that the macOS runtimes forward container traffic to the host's loopback address (the T01 to T03 plans use loopback only, Q9); that `.nofail` keeps PulseAudio starting when the engine network is absent; that a Unix socket can be used through a read-only bind mount of its directory (the socket recipe) and that macOS `pgrep -x pulseaudio` finds the Homebrew server.
 - Retired from this version: the real-device requirement AU-122 and journey J-AU-36 (V1-22 work, Q15).
 - No Windows host, no remote daemon and no Kubernetes claim (04 T08, T09).
 

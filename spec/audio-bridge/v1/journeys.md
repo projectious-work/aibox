@@ -24,7 +24,7 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 
 - **Kind:** offline.
 - **Covers:** AU-001, AU-003.
-- **Steps:** (a) Run `aibox inspect --context local --format json` on `examples/minimal`, every other directory of `examples/` except `audio`, and every project that `templates/src` renders for a starter. (b) Search the same files and the rendered starter files for the members of `bridge.signals`. (c) Take the `examples/audio` definition, drop the Feature and every member of `bridge.signals`, and inspect it again.
+- **Steps:** (a) Run `aibox inspect --context local --format json` on `examples/minimal`, every other directory of `examples/` except `audio`, and every project that `templates/src` renders for a starter. (b) Search the same files and the rendered starter files for the members of `bridge.signals` (which include a reference to either Feature). (c) Take the `examples/audio` definition, drop both Features (`audio/voice` and `audio/diagnostics`) and every member of `bridge.signals`, and inspect it again.
 - **Expected:** (a) No result holds `devcontainer.audio`; the results of `examples/minimal` are byte-equal to the frozen goldens. (b) No file other than `examples/audio` holds a signal. (c) The entry is absent and no audio member remains in the definition.
 
 ### J-AU-03: Recipes and the example
@@ -32,21 +32,21 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 - **Kind:** offline.
 - **Covers:** AU-010, AU-011, AU-012, AU-013, AU-014, AU-015, AU-016, AU-017, AU-082, AU-091.
 - **Steps:** Validate the four recipe fixtures and the `invalid` ones (`r01` to `r07`). Compare `examples/audio/.devcontainer/devcontainer.json` members with the recipe `tcp-host-docker`, its `asound.conf` with `fixtures/recipes/asound.conf`, and search every recipe, the example and the plan fixtures for `bridge.forbidden`.
-- **Expected:** Valid recipes validate and invalid ones are rejected. The example's audio members equal the recipe, selects `audio/voice`, holds no lifecycle command; `asound.conf` is byte-equal. The default server is `tcp:host.docker.internal:4714`, TCP recipes ignore auto-forward of their port, only `tcp-linux-engine` adds the `--add-host` argument, `socket-linux` has the socket mount and no port attribute, and no forbidden member appears anywhere, including no cookie variable or mount.
+- **Expected:** Valid recipes validate and invalid ones are rejected. The example's audio members equal the recipe, selects exactly `example.features` (`audio/voice` and `audio/diagnostics`), holds no lifecycle command; `asound.conf` is byte-equal. The default server is `tcp:host.docker.internal:4714`, TCP recipes ignore auto-forward of their port, only `tcp-linux-engine` adds the `--add-host` argument, `socket-linux` has the socket mount and no port attribute, and no forbidden member appears anywhere, including no cookie variable or mount.
 
 ### J-AU-04: Inspection of the declaration
 
 - **Kind:** offline.
 - **Covers:** AU-001, AU-002, AU-017, AU-030, AU-031, AU-032, AU-033, AU-034, AU-035, AU-036, AU-051.
 - **Steps:** For each `fixtures/declarations/<id>.devcontainer.json` (d01 to d13) run `aibox inspect --context local --project P --format json` and the MCP tool `inspect_workspace` (context `local`) on a copy as `.devcontainer/devcontainer.json`. Validate the entry against `schemas/audio-inspection.schema.json`. Compare each result with `<id>.expected.json`. Run `inspect` for `examples/audio`. Run under a recorder that fails on any child process, network connection or file access outside `.devcontainer/devcontainer.json`.
-- **Expected:** The entry equals the golden (absent for d01), keyed `devcontainer.audio`, layer `project`, domain `native`; the CLI and the MCP tool return equal results apart from `observedAt`, request ID and initiator; the other entries and, for d01, the whole result are unchanged; the JSONC variant d11 parses (a `//` inside a string is not a comment); no environment value except a recognized `PULSE_SERVER` string and no mount source appears in the result; no process, connection or file access is recorded; the prerequisites list is identifiers only; d02 and d12 report `diagnostics_helper_absent` and d03 reports only `bridge_exposes_input` (every recognized bridge does); d13 (`tcp6:[::1]:4714`) is route `tcp`. The `examples/audio` result has route `tcp`, no finding of severity `warning` and the TCP prerequisites.
+- **Expected:** The entry equals the golden (absent for d01), keyed `devcontainer.audio`, layer `project`, domain `native`; the CLI and the MCP tool return equal results apart from `observedAt`, request ID and initiator; the other entries and, for d01, the whole result are unchanged; the JSONC variant d11 parses (a `//` inside a string is not a comment); no environment value except a recognized `PULSE_SERVER` string and no mount source appears in the result; no process, connection or file access is recorded; the prerequisites list is identifiers only; d02 and d12 report `diagnostics_helper_absent`, d14 (helper Feature only) reports `helper_without_client` and an entry and d03 reports only `bridge_exposes_input` (every recognized bridge does); d13 (`tcp6:[::1]:4714`) is route `tcp`. The `examples/audio` result has route `tcp`, no finding of severity `warning` and the TCP prerequisites.
 
 ### J-AU-05: The client Feature
 
 - **Kind:** offline.
 - **Covers:** AU-004, AU-005, AU-006, AU-051, AU-059.
-- **Steps:** Read `features/src/audio/voice/devcontainer-feature.json` and `install.sh`, the `audio/voice` entry of `tool-catalog@v1`, and the manifest of `audio/diagnostics`. Run the Feature installer against a fake `apt-get` that logs. Select another Feature alone and run its installer under the same fake. Build `audio/diagnostics` twice from one commit for both architectures; corrupt one packaged binary and run its installer.
-- **Expected:** The Feature has no options, its packages are exactly `feature.packages`, and its manifest declares none of `feature.mustNotDeclare`. The fake `apt-get` receives exactly one `install` invocation, naming exactly the four packages, and no other `install` invocation (the shared installer's `update` is allowed); another Feature's installer never names them. `aibox-audio` is not in `audio/voice`. The two builds give equal SHA-256 per architecture; `SHA256SUMS` lists the two binaries; the installer installs `/usr/local/bin/aibox-audio` (mode 0755, root) for its architecture only, fails on the corrupted binary, and its `--version` equals the Feature version.
+- **Steps:** Read `features/src/audio/voice/devcontainer-feature.json` and `install.sh`, the `audio/voice` entry of `tool-catalog@v1`, and the manifest of `audio/diagnostics`. Run the Feature installer against a fake `apt-get` that logs. Select another Feature alone and run its installer under the same fake. Build `audio/diagnostics` twice from one commit for both architectures; corrupt one packaged binary and run its installer; run the installer with the version option `0.0.1`.
+- **Expected:** The Feature has no options, its packages are exactly `feature.packages`, and its manifest declares none of `feature.mustNotDeclare`. The fake `apt-get` receives exactly one `install` invocation, naming exactly the four packages, and no other `install` invocation (the shared installer's `update` is allowed); another Feature's installer never names them. `aibox-audio` is not in `audio/voice`. The two builds give equal SHA-256 per architecture; `SHA256SUMS` lists the two binaries; the installer installs `/usr/local/bin/aibox-audio` (mode 0755, root) for its architecture only, fails on the corrupted binary with `AIBOX_FEATURE_VERIFICATION_FAILED` and refuses `0.0.1` at build time, selects the binary by `dpkg --print-architecture`, installs only the executable and the marker file `/var/lib/aibox-features/<id>/version`, declares none of `ownedFeature.mustNotDeclare`, and its `--version` equals the Feature version.
 
 ### J-AU-06: Container diagnostics from scenarios
 
@@ -66,14 +66,14 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 
 - **Kind:** offline.
 - **Covers:** AU-057, AU-070, AU-072, AU-073, AU-074, AU-075, AU-076, AU-077, AU-078.
-- **Steps:** For each host scenario `h01` to `h23` run the test build of `aibox-audio host check` with the route and port of the scenario, `--format json`, and compare with `expected`.
-- **Expected:** Each document equals its golden and validates. Exposure classes are `open` (fail, `exposure_open`), `broad`, `cookie_only` (warn) and `scoped` (pass); the bind classes, the missing module, the wrong port, the loopback-only listener, the absent `ss` and `lsof`, PipeWire (persistence not applicable), macOS launch agent presence and absence, the socket route and `--port 4800` behave as the goldens say; two modules classify as the worst (h20), `auth-anonymous=true` and `::/0` are `open` (h21, h22), an IPv6 `/10` is `broad` (h23), and with the Linux socket absent (h19) `server-running` fails without any call; recorded calls equal `expectedCalls`. In the container scenario every check is skipped `not_authorized`, the verdict is `incomplete`, the diagnosis `host_scope_refused` and the exit code 3. No host check is reported passed while skipped.
+- **Steps:** For each host scenario `h01` to `h28` run the test build of `aibox-audio host check` with the route and port of the scenario, `--format json`, and compare with `expected`.
+- **Expected:** Each document equals its golden and validates. Exposure classes are `open` (fail, `exposure_open`), `broad`, `cookie_only` (warn) and `scoped` (pass); the bind classes, the missing module, the wrong port, the loopback-only listener, the absent `ss` and `lsof`, PipeWire (persistence not applicable), macOS launch agent presence and absence, a macOS server that is up with the module missing (h24: `tcp_module_missing`, never `server_not_running`), refused by the ACL (h26: `acl_refuses_loopback`), stopped (h25), without `pgrep` (h27: skipped `command_absent`), a Linux host without `XDG_RUNTIME_DIR` (h28: `server-running` skipped), the Homebrew file for persistence (h13), the socket route and `--port 4800` behave as the goldens say; two modules classify as the worst (h20), `auth-anonymous=true` and `::/0` are `open` (h21, h22), an IPv6 `/10` is `broad` (h23), and with the Linux socket absent (h19) `server-running` fails without any call; recorded calls equal `expectedCalls`. In the container scenario every check is skipped `not_authorized`, the verdict is `incomplete`, the diagnosis `host_scope_refused` and the exit code 3. No host check is reported passed while skipped.
 
 ### J-AU-09: Host probes are read-only
 
 - **Kind:** offline.
 - **Covers:** AU-063, AU-071, AU-079, AU-090.
-- **Steps:** Run every host scenario under recorders: the fakes log each argument vector, the home tree is hashed before and after, and a static check lists the argument vectors in the source of `aibox-audio host`; a fake `pactl` that starts a fake server whenever `PULSE_SERVER` is unset or its `HOME` holds no private marker records a violation.
+- **Steps:** Run every host scenario under recorders: the fakes log each argument vector, the home tree is hashed before and after, and a static check lists the argument vectors in the source of `aibox-audio host`; a fake `pactl` that starts a fake server whenever `PULSE_SERVER` is unset, or whose `HOME` is not a fresh directory under the run's temporary tree (different from the real `HOME`, mode 0700; the fake records the path), records a violation.
 - **Expected:** Every recorded vector equals one of `hostProbes.argv` or its override form, with no shell, within 5 seconds; none contains a `hostProbes.forbiddenVerbs` word; the home tree hash is unchanged, no fake server was started, every child ran with the private `HOME`; files read are within `hostProbes.files`; the static list equals `hostProbes.argv`.
 
 ### J-AU-10: Host plans
@@ -81,7 +81,7 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 - **Kind:** offline.
 - **Covers:** AU-080, AU-081, AU-082, AU-083, AU-090.
 - **Steps:** Run `aibox-audio host plan` for every fixture under `host-plan` (`--target`, `--server`, `--route`, `--port` as named; the `4800` fixture with `--port 4800`) with `--format json`, with an empty `PATH` containing a recorder, a read-only home and no network (a network namespace where `unshare -rn` works, otherwise a `strace` check for `connect` as in J-HS-09); also run for an unknown target, for `T01` with `--route socket` and for `--port 80`.
-- **Expected:** Each output equals its fixture and validates; the invalid plans are rejected. The recorder sees no child, no file is written, no host state is read and nothing is contacted. Every step has `executedByAibox` false; every step with `changesHost` has a scope and an undo step; every TCP plan has exactly one ACL naming only the loopback address or the engine subnet, never `auth-anonymous` or a forbidden range, matches its `exposure`, and states who can reach the listener and that clients can play and record; every placeholder is produced by a discover step and Linux module lines sit between `.nofail` and `.fail`; `--port 4800` changes only the occurrences of the port; unverified plans carry `V1-22`; usage errors exit 2.
+- **Expected:** Each output equals its fixture and validates; the invalid plans are rejected. The recorder sees no child, no file is written, no host state is read and nothing is contacted. Every step has `executedByAibox` false; every step with `changesHost` has a scope and an undo step; every TCP plan has exactly one ACL naming only the loopback address or the engine subnet, never `auth-anonymous` or a forbidden range, matches its `exposure`, and states who can reach the listener and that clients can play and record; every placeholder is produced by a discover step and Linux module lines sit between `.nofail` and `.fail`; `--port 4800` changes only the occurrences of the port and adds the `update-definition` note step; unverified plans carry `V1-22`; usage errors exit 2.
 
 ### J-AU-11: Authority and absence
 
@@ -122,8 +122,8 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 
 - **Kind:** host.
 - **Covers:** AU-005, AU-006, AU-120, AU-121.
-- **Steps:** Build and start the project copy of `examples/audio` with the recipe `tcp-linux-engine` (and the registry prefix of its two Features rewritten to the test registry). In the container run `command -v pactl parec sox play aibox-audio` and `dpkg-query` for the four packages. Build a second copy that drops the Feature and the bridge members. Record `docker inspect` of both.
-- **Expected:** With the Feature: the four packages and executables exist, the container has `PULSE_SERVER` and `AUDIODRIVER` and the read-only `/etc/asound.conf`, no privileged flag, capability, device or host network. Without it: none of the packages, no audio variable, mount or port attribute. `aibox-audio --version` runs as the container user. Evidence: `packagesPresentWithFeature`, `helperPresentWithRuntimeFeature`, `packagesAbsentWithoutFeature`, `audioEnvAbsentWithoutBridge`.
+- **Steps:** Build and start the project copy of `examples/audio` with the recipe `tcp-linux-engine` (and the registry prefix of its two Features rewritten to the test registry). In the container run `command -v pactl parec sox play aibox-audio` and `dpkg-query` for the four packages. Build a second copy that drops both Features and the bridge members. Record `docker inspect` of both.
+- **Expected:** With the Feature: the four packages and executables exist, the container has `PULSE_SERVER` and `AUDIODRIVER` and the read-only `/etc/asound.conf`, no privileged flag, capability, device or host network. Without them: none of the packages, no `/usr/local/bin/aibox-audio`, no audio variable, mount or port attribute. `aibox-audio --version` runs as the container user. The installed `aibox-audio` has the SHA-256 of the reproducible build of the commit under test. Evidence: `packagesPresentWithFeature`, `helperPresentWithDiagnosticsFeature`, `helperDigestMatchesBuild`, `packagesAbsentWithoutFeature`, `audioEnvAbsentWithoutBridge`.
 
 ### J-AU-31: Output over TCP
 
@@ -132,12 +132,12 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 - **Steps:** Start the private server with a null sink and the TCP module bound to the engine gateway address with the ACL of the engine subnet. In the container run `aibox-audio check --play --format json`. On the host, start reading the sink's monitor before the tone and record for 2 seconds, then compute its peak; repeat with the container stopped.
 - **Expected:** The container document verdict is `ready` with `output-play` pass; the monitor peak is above silence during the tone and at silence without it. Evidence: `outputPeakObserved`.
 
-### J-AU-32: Input over TCP with consent
+### J-AU-32: Input over TCP
 
 - **Kind:** host.
 - **Covers:** AU-061, AU-062, AU-092, AU-120, AU-123.
-- **Steps:** With a virtual source fed by a sine tone, run `aibox-audio check --input-test --format json` in the container under a pseudo-terminal answering yes, then without a terminal. Scan the container, image layers, evidence and logs for the audio canary.
-- **Expected:** With the terminal the `input-level` check passes with peak class `signal`; without it the check is skipped `not_authorized` and the server shows no recording client. No audio byte or canary is stored anywhere. Evidence: `inputClassSignal`, `audioBytesStored` false, `canaryFound` false.
+- **Steps:** With a virtual source fed by a sine tone, run `aibox-audio check --input-test --format json` in the container with no terminal, capturing both streams, and watch the server for recording clients. Then run `aibox-audio check --format json` without the flag. Scan the container, image layers, evidence and logs for the audio canary.
+- **Expected:** The first run's `input-level` passes with class `signal` and `detail.seconds` 2; the notice line `aibox-audio: reading the microphone for 2 seconds; no audio is kept.` is on standard error before the recording client appears on the server. The second run skips `input-level` with `not_requested` and the server shows no recording client. No audio byte or canary is stored anywhere. Evidence: `inputClassSignal`, `inputNoticeBeforeRecording`, `audioBytesStored` false, `canaryFound` false.
 
 ### J-AU-33: Failure causes and degradation
 
@@ -150,8 +150,8 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 
 - **Kind:** host.
 - **Covers:** AU-014, AU-120, AU-123.
-- **Steps:** Start the private server with its native socket in a temporary runtime directory; start a container from the recipe `socket-linux` whose mount source is that directory and whose user id equals the host user's. Run `aibox-audio check --play --input-test` under a pseudo-terminal.
-- **Expected:** No TCP listener exists for the server (`ss` shows none); the document is `ready`, playback reaches the sink monitor and the input class is `signal`; restarting the server leaves the container able to reach it (directory mount). Evidence: `socketRouteVerified`.
+- **Steps:** Start the private server with its native socket in a temporary runtime directory; start a container from the recipe `socket-linux` whose mount source is that directory and whose user id equals the host user's. Run `aibox-audio check --play --input-test` (no terminal needed). In the container run `touch /run/user/1000/pulse/x` and `rm /run/user/1000/pulse/native`.
+- **Expected:** No TCP listener exists for the server (`ss` shows none); the document is `ready`, playback reaches the sink monitor and the input class is `signal`; both container commands fail (the directory is mounted read-only) while playback still works; restarting the server leaves the container able to reach it (directory mount). Evidence: `socketRouteVerified`.
 
 ### J-AU-35: Host check and plan against a real server
 
@@ -164,5 +164,5 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 
 - **Kind:** host.
 - **Covers:** AU-003, AU-121, AU-125.
-- **Steps:** After J-AU-30 to J-AU-35, remove the Feature and every bridge member from the project copy, rebuild, and inspect the container. Remove the containers, images, volumes and the private server by recorded identifier. List what remains.
-- **Expected:** No audio package, variable, mount or port attribute remains; the host shows no change from aibox; exactly the created objects were removed and no other object was touched (the recorder shows no deleting call outside the list). Evidence: `disabledLeavesNoTrace`.
+- **Steps:** After J-AU-30 to J-AU-35, remove both Features and every bridge member from the project copy, rebuild, and inspect the container. Remove the containers, images, volumes and the private server by recorded identifier. List what remains.
+- **Expected:** No audio package, no `/usr/local/bin/aibox-audio`, no variable, mount or port attribute remains; the host shows no change from aibox; exactly the created objects were removed and no other object was touched (the recorder shows no deleting call outside the list). Evidence: `disabledLeavesNoTrace`.

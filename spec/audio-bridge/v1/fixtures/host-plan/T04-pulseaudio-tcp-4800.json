@@ -71,6 +71,17 @@
       "executedByAibox": false
     },
     {
+      "id": "update-definition",
+      "kind": "note",
+      "title": "Set PULSE_SERVER to tcp:<host>:4800 and portsAttributes.4800.onAutoForward to ignore in the project definition so that it matches this port.",
+      "argv": null,
+      "file": null,
+      "changesHost": false,
+      "scope": "none",
+      "undoes": null,
+      "executedByAibox": false
+    },
+    {
       "id": "verify-host",
       "kind": "verify",
       "title": "Check the host (read-only).",

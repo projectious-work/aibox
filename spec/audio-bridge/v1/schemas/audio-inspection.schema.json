@@ -123,6 +123,7 @@
           "bridge_without_client",
           "client_without_bridge",
           "diagnostics_helper_absent",
+          "helper_without_client",
           "host_alias_needs_add_host",
           "port_forward_not_ignored",
           "server_remote",

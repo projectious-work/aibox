@@ -110,6 +110,8 @@ for p in sorted((ROOT / "fixtures/host-plan").glob("*.json")):
         n = sum(1 for s in configure for l in (s.get("file") or {}).get("lines", []) if "auth-ip-acl=" in l)
         if n != 1 or plan["exposure"]["authentication"] != "ip_acl":
             fail(f"{p.name}: a TCP plan needs exactly one ACL line and authentication ip_acl")
+    if plan["port"] not in (None, 4714) and not any(s["kind"] == "note" for s in plan["steps"]):
+        fail(f"{p.name}: a plan for another port needs the update-definition note step")
     discover = " ".join(" ".join(s["argv"] or []) for s in plan["steps"] if s["kind"] == "discover")
     for s in configure:
         body = json.dumps(s)

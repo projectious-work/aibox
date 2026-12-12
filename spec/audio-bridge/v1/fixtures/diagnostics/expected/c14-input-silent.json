@@ -61,7 +61,8 @@
       "status": "warn",
       "required": false,
       "detail": {
-        "peak": "silent"
+        "peak": "silent",
+        "seconds": 2
       }
     }
   ],

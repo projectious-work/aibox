@@ -61,7 +61,8 @@
       "status": "pass",
       "required": false,
       "detail": {
-        "peak": "signal"
+        "peak": "signal",
+        "seconds": 2
       }
     }
   ],

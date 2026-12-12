@@ -57,6 +57,11 @@
           "minimum": 1024,
           "maximum": 65535
         },
+        "seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
         "route": {
           "enum": [
             "tcp",
@@ -95,7 +100,13 @@
         "systemDefaultPa": {
           "type": "string"
         },
+        "homebrewDefaultPa": {
+          "type": "string"
+        },
         "xdgSocket": {
+          "type": "boolean"
+        },
+        "xdgRuntimeDirSet": {
           "type": "boolean"
         }
       }

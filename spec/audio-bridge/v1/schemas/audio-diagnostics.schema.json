@@ -62,7 +62,8 @@
             "tcp_module_missing",
             "exposure_open",
             "port_not_listening",
-            "socket_missing"
+            "socket_missing",
+            "acl_refuses_loopback"
           ]
         },
         "cause": {
@@ -174,6 +175,11 @@
               "count": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
               },
               "port": {
                 "type": "integer",

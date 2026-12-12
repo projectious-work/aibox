@@ -255,7 +255,9 @@
       "additionalProperties": false,
       "required": [
         "packagesPresentWithFeature",
-        "helperPresentWithRuntimeFeature",
+        "helperPresentWithDiagnosticsFeature",
+        "helperDigestMatchesBuild",
+        "inputNoticeBeforeRecording",
         "packagesAbsentWithoutFeature",
         "audioEnvAbsentWithoutBridge",
         "outputPeakObserved",
@@ -274,7 +276,13 @@
         "packagesPresentWithFeature": {
           "type": "boolean"
         },
-        "helperPresentWithRuntimeFeature": {
+        "helperPresentWithDiagnosticsFeature": {
+          "type": "boolean"
+        },
+        "helperDigestMatchesBuild": {
+          "type": "boolean"
+        },
+        "inputNoticeBeforeRecording": {
           "type": "boolean"
         },
         "packagesAbsentWithoutFeature": {
