@@ -1,0 +1,916 @@
+[
+  {
+    "id": "register-and-rerun",
+    "note": "pkfix-beta and the hook are added; the personal pkfix-alpha (same name, no marker) is skipped name_collision; the aibox-owned pkfix-gamma is skipped foreign_owner; the second run changes nothing",
+    "steps": [
+      {
+        "files": [
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "skipped",
+                "name": "pkfix-alpha",
+                "reason": "name_collision"
+              },
+              {
+                "action": "added",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "skipped",
+                "name": "pkfix-gamma",
+                "reason": "foreign_owner"
+              }
+            ],
+            "harness": "claude",
+            "kind": "mcp",
+            "path": ".mcp.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "claude",
+            "kind": "hooks",
+            "path": ".claude/settings.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-alpha",
+                "reason": null
+              },
+              {
+                "action": "added",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "added",
+                "name": "pkfix-gamma",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "mcp",
+            "path": ".codex/config.toml",
+            "reason": null
+          },
+          {
+            "action": "created",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "hooks",
+            "path": ".codex/hooks.json",
+            "reason": null
+          }
+        ],
+        "harnesses": [
+          "claude",
+          "codex"
+        ],
+        "op": "register",
+        "source": "managed-entries.json",
+        "treeAfter": {
+          ".claude/settings.json": "03d91d516376b8a01e1d709437706952ea8a0f379c24648cf710ca43c037718e",
+          ".codex/config.toml": "75d6d6b5b5e3c4077200550df5ba0159345c57a9b93ec461a46fa6b81ed4533d",
+          ".codex/hooks.json": "f830e4fb0ddd9a791cf967edcf91c2d2f44b996483ab030cb9498fb09580ad56",
+          ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+          ".mcp.json": "90a73f733e49c6dd53afd77ad028a083292d6155b22ba10be88516faca59e3a8",
+          "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+          "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+        }
+      },
+      {
+        "files": [
+          {
+            "action": "unchanged",
+            "entries": [
+              {
+                "action": "skipped",
+                "name": "pkfix-alpha",
+                "reason": "name_collision"
+              },
+              {
+                "action": "unchanged",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "skipped",
+                "name": "pkfix-gamma",
+                "reason": "foreign_owner"
+              }
+            ],
+            "harness": "claude",
+            "kind": "mcp",
+            "path": ".mcp.json",
+            "reason": null
+          },
+          {
+            "action": "unchanged",
+            "entries": [
+              {
+                "action": "unchanged",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "claude",
+            "kind": "hooks",
+            "path": ".claude/settings.json",
+            "reason": null
+          },
+          {
+            "action": "unchanged",
+            "entries": [
+              {
+                "action": "unchanged",
+                "name": "pkfix-alpha",
+                "reason": null
+              },
+              {
+                "action": "unchanged",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "unchanged",
+                "name": "pkfix-gamma",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "mcp",
+            "path": ".codex/config.toml",
+            "reason": null
+          },
+          {
+            "action": "unchanged",
+            "entries": [
+              {
+                "action": "unchanged",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "hooks",
+            "path": ".codex/hooks.json",
+            "reason": null
+          }
+        ],
+        "harnesses": [
+          "claude",
+          "codex"
+        ],
+        "op": "register",
+        "source": "managed-entries.json",
+        "treeAfter": {
+          ".claude/settings.json": "03d91d516376b8a01e1d709437706952ea8a0f379c24648cf710ca43c037718e",
+          ".codex/config.toml": "75d6d6b5b5e3c4077200550df5ba0159345c57a9b93ec461a46fa6b81ed4533d",
+          ".codex/hooks.json": "f830e4fb0ddd9a791cf967edcf91c2d2f44b996483ab030cb9498fb09580ad56",
+          ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+          ".mcp.json": "90a73f733e49c6dd53afd77ad028a083292d6155b22ba10be88516faca59e3a8",
+          "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+          "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+        }
+      }
+    ],
+    "treeBefore": {
+      ".claude/settings.json": "ad26d1ae212bd4097a21fe02ca6eb9f0dada519c0a1e270b58a87c51b78e89ca",
+      ".codex/config.toml": "e0375b368404441a8d16134e58491ea5b5c60aff19daf5885135c7a0c94ad2be",
+      ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+      ".mcp.json": "e17e8aa2e2293f1af069a42c6d1a7aaa115ec847bdd07291620e67c17d92f53c",
+      "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+      "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+    }
+  },
+  {
+    "id": "edited-entry-kept",
+    "note": "an entry that the user edited after registration is kept user_edited on the next run",
+    "steps": [
+      {
+        "files": [
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "skipped",
+                "name": "pkfix-alpha",
+                "reason": "name_collision"
+              },
+              {
+                "action": "added",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "skipped",
+                "name": "pkfix-gamma",
+                "reason": "foreign_owner"
+              }
+            ],
+            "harness": "claude",
+            "kind": "mcp",
+            "path": ".mcp.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "claude",
+            "kind": "hooks",
+            "path": ".claude/settings.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-alpha",
+                "reason": null
+              },
+              {
+                "action": "added",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "added",
+                "name": "pkfix-gamma",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "mcp",
+            "path": ".codex/config.toml",
+            "reason": null
+          },
+          {
+            "action": "created",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "hooks",
+            "path": ".codex/hooks.json",
+            "reason": null
+          }
+        ],
+        "harnesses": [
+          "claude",
+          "codex"
+        ],
+        "op": "register",
+        "source": "managed-entries.json",
+        "treeAfter": {
+          ".claude/settings.json": "03d91d516376b8a01e1d709437706952ea8a0f379c24648cf710ca43c037718e",
+          ".codex/config.toml": "75d6d6b5b5e3c4077200550df5ba0159345c57a9b93ec461a46fa6b81ed4533d",
+          ".codex/hooks.json": "f830e4fb0ddd9a791cf967edcf91c2d2f44b996483ab030cb9498fb09580ad56",
+          ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+          ".mcp.json": "90a73f733e49c6dd53afd77ad028a083292d6155b22ba10be88516faca59e3a8",
+          "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+          "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+        }
+      },
+      {
+        "note": "the user edits pkfix-beta",
+        "op": "edit",
+        "path": ".mcp.json"
+      },
+      {
+        "files": [
+          {
+            "action": "unchanged",
+            "entries": [
+              {
+                "action": "skipped",
+                "name": "pkfix-alpha",
+                "reason": "name_collision"
+              },
+              {
+                "action": "skipped",
+                "name": "pkfix-beta",
+                "reason": "user_edited"
+              },
+              {
+                "action": "skipped",
+                "name": "pkfix-gamma",
+                "reason": "foreign_owner"
+              }
+            ],
+            "harness": "claude",
+            "kind": "mcp",
+            "path": ".mcp.json",
+            "reason": null
+          },
+          {
+            "action": "unchanged",
+            "entries": [
+              {
+                "action": "unchanged",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "claude",
+            "kind": "hooks",
+            "path": ".claude/settings.json",
+            "reason": null
+          },
+          {
+            "action": "unchanged",
+            "entries": [
+              {
+                "action": "unchanged",
+                "name": "pkfix-alpha",
+                "reason": null
+              },
+              {
+                "action": "unchanged",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "unchanged",
+                "name": "pkfix-gamma",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "mcp",
+            "path": ".codex/config.toml",
+            "reason": null
+          },
+          {
+            "action": "unchanged",
+            "entries": [
+              {
+                "action": "unchanged",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "hooks",
+            "path": ".codex/hooks.json",
+            "reason": null
+          }
+        ],
+        "harnesses": [
+          "claude",
+          "codex"
+        ],
+        "op": "register",
+        "source": "managed-entries.json",
+        "treeAfter": {
+          ".claude/settings.json": "03d91d516376b8a01e1d709437706952ea8a0f379c24648cf710ca43c037718e",
+          ".codex/config.toml": "75d6d6b5b5e3c4077200550df5ba0159345c57a9b93ec461a46fa6b81ed4533d",
+          ".codex/hooks.json": "f830e4fb0ddd9a791cf967edcf91c2d2f44b996483ab030cb9498fb09580ad56",
+          ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+          ".mcp.json": "0a33134d39d0f19cd253bee6eac7e4e469f4e936246222ec39300f5ea289059a",
+          "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+          "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+        }
+      }
+    ],
+    "treeBefore": {
+      ".claude/settings.json": "ad26d1ae212bd4097a21fe02ca6eb9f0dada519c0a1e270b58a87c51b78e89ca",
+      ".codex/config.toml": "e0375b368404441a8d16134e58491ea5b5c60aff19daf5885135c7a0c94ad2be",
+      ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+      ".mcp.json": "e17e8aa2e2293f1af069a42c6d1a7aaa115ec847bdd07291620e67c17d92f53c",
+      "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+      "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+    }
+  },
+  {
+    "id": "detach-keeps-personal",
+    "note": "an empty source of owner pkfix removes the unedited pkfix entries and the hook; personal entries, the permissions member, the aibox-owned entry and the content files stay",
+    "steps": [
+      {
+        "files": [
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "skipped",
+                "name": "pkfix-alpha",
+                "reason": "name_collision"
+              },
+              {
+                "action": "added",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "skipped",
+                "name": "pkfix-gamma",
+                "reason": "foreign_owner"
+              }
+            ],
+            "harness": "claude",
+            "kind": "mcp",
+            "path": ".mcp.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "claude",
+            "kind": "hooks",
+            "path": ".claude/settings.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-alpha",
+                "reason": null
+              },
+              {
+                "action": "added",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "added",
+                "name": "pkfix-gamma",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "mcp",
+            "path": ".codex/config.toml",
+            "reason": null
+          },
+          {
+            "action": "created",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "hooks",
+            "path": ".codex/hooks.json",
+            "reason": null
+          }
+        ],
+        "harnesses": [
+          "claude",
+          "codex"
+        ],
+        "op": "register",
+        "source": "managed-entries.json",
+        "treeAfter": {
+          ".claude/settings.json": "03d91d516376b8a01e1d709437706952ea8a0f379c24648cf710ca43c037718e",
+          ".codex/config.toml": "75d6d6b5b5e3c4077200550df5ba0159345c57a9b93ec461a46fa6b81ed4533d",
+          ".codex/hooks.json": "f830e4fb0ddd9a791cf967edcf91c2d2f44b996483ab030cb9498fb09580ad56",
+          ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+          ".mcp.json": "90a73f733e49c6dd53afd77ad028a083292d6155b22ba10be88516faca59e3a8",
+          "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+          "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+        }
+      },
+      {
+        "files": [
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "removed",
+                "name": "pkfix-beta",
+                "reason": null
+              }
+            ],
+            "harness": "claude",
+            "kind": "mcp",
+            "path": ".mcp.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "removed",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "claude",
+            "kind": "hooks",
+            "path": ".claude/settings.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "removed",
+                "name": "pkfix-alpha",
+                "reason": null
+              },
+              {
+                "action": "removed",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "removed",
+                "name": "pkfix-gamma",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "mcp",
+            "path": ".codex/config.toml",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "removed",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "hooks",
+            "path": ".codex/hooks.json",
+            "reason": null
+          }
+        ],
+        "harnesses": [
+          "claude",
+          "codex"
+        ],
+        "op": "detach",
+        "source": "empty-entries.json",
+        "treeAfter": {
+          ".claude/settings.json": "ad26d1ae212bd4097a21fe02ca6eb9f0dada519c0a1e270b58a87c51b78e89ca",
+          ".codex/config.toml": "75c5021d5f16dd76073aea8e83cf26ab9f63b448449349a7e0e85bb072af6850",
+          ".codex/hooks.json": "78922a784ee78e9e50587e93628cd3b9d4dfbe49087adc4514e6781cea38cbb9",
+          ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+          ".mcp.json": "e17e8aa2e2293f1af069a42c6d1a7aaa115ec847bdd07291620e67c17d92f53c",
+          "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+          "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+        }
+      }
+    ],
+    "treeBefore": {
+      ".claude/settings.json": "ad26d1ae212bd4097a21fe02ca6eb9f0dada519c0a1e270b58a87c51b78e89ca",
+      ".codex/config.toml": "e0375b368404441a8d16134e58491ea5b5c60aff19daf5885135c7a0c94ad2be",
+      ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+      ".mcp.json": "e17e8aa2e2293f1af069a42c6d1a7aaa115ec847bdd07291620e67c17d92f53c",
+      "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+      "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+    }
+  },
+  {
+    "id": "detach-keeps-edited",
+    "note": "detach keeps an edited entry (user_edited) and removes the others",
+    "steps": [
+      {
+        "files": [
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "skipped",
+                "name": "pkfix-alpha",
+                "reason": "name_collision"
+              },
+              {
+                "action": "added",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "skipped",
+                "name": "pkfix-gamma",
+                "reason": "foreign_owner"
+              }
+            ],
+            "harness": "claude",
+            "kind": "mcp",
+            "path": ".mcp.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "claude",
+            "kind": "hooks",
+            "path": ".claude/settings.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-alpha",
+                "reason": null
+              },
+              {
+                "action": "added",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "added",
+                "name": "pkfix-gamma",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "mcp",
+            "path": ".codex/config.toml",
+            "reason": null
+          },
+          {
+            "action": "created",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "hooks",
+            "path": ".codex/hooks.json",
+            "reason": null
+          }
+        ],
+        "harnesses": [
+          "claude",
+          "codex"
+        ],
+        "op": "register",
+        "source": "managed-entries.json",
+        "treeAfter": {
+          ".claude/settings.json": "03d91d516376b8a01e1d709437706952ea8a0f379c24648cf710ca43c037718e",
+          ".codex/config.toml": "75d6d6b5b5e3c4077200550df5ba0159345c57a9b93ec461a46fa6b81ed4533d",
+          ".codex/hooks.json": "f830e4fb0ddd9a791cf967edcf91c2d2f44b996483ab030cb9498fb09580ad56",
+          ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+          ".mcp.json": "90a73f733e49c6dd53afd77ad028a083292d6155b22ba10be88516faca59e3a8",
+          "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+          "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+        }
+      },
+      {
+        "note": "the user edits pkfix-beta",
+        "op": "edit",
+        "path": ".mcp.json"
+      },
+      {
+        "files": [
+          {
+            "action": "unchanged",
+            "entries": [
+              {
+                "action": "skipped",
+                "name": "pkfix-beta",
+                "reason": "user_edited"
+              }
+            ],
+            "harness": "claude",
+            "kind": "mcp",
+            "path": ".mcp.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "removed",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "claude",
+            "kind": "hooks",
+            "path": ".claude/settings.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "removed",
+                "name": "pkfix-alpha",
+                "reason": null
+              },
+              {
+                "action": "removed",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "removed",
+                "name": "pkfix-gamma",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "mcp",
+            "path": ".codex/config.toml",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "removed",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "hooks",
+            "path": ".codex/hooks.json",
+            "reason": null
+          }
+        ],
+        "harnesses": [
+          "claude",
+          "codex"
+        ],
+        "op": "detach",
+        "source": "empty-entries.json",
+        "treeAfter": {
+          ".claude/settings.json": "ad26d1ae212bd4097a21fe02ca6eb9f0dada519c0a1e270b58a87c51b78e89ca",
+          ".codex/config.toml": "75c5021d5f16dd76073aea8e83cf26ab9f63b448449349a7e0e85bb072af6850",
+          ".codex/hooks.json": "78922a784ee78e9e50587e93628cd3b9d4dfbe49087adc4514e6781cea38cbb9",
+          ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+          ".mcp.json": "0a33134d39d0f19cd253bee6eac7e4e469f4e936246222ec39300f5ea289059a",
+          "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+          "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+        }
+      }
+    ],
+    "treeBefore": {
+      ".claude/settings.json": "ad26d1ae212bd4097a21fe02ca6eb9f0dada519c0a1e270b58a87c51b78e89ca",
+      ".codex/config.toml": "e0375b368404441a8d16134e58491ea5b5c60aff19daf5885135c7a0c94ad2be",
+      ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+      ".mcp.json": "e17e8aa2e2293f1af069a42c6d1a7aaa115ec847bdd07291620e67c17d92f53c",
+      "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+      "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+    }
+  },
+  {
+    "id": "status-writes-nothing",
+    "note": "a dry run reports what register would do and writes nothing",
+    "steps": [
+      {
+        "files": [
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "skipped",
+                "name": "pkfix-alpha",
+                "reason": "name_collision"
+              },
+              {
+                "action": "added",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "skipped",
+                "name": "pkfix-gamma",
+                "reason": "foreign_owner"
+              }
+            ],
+            "harness": "claude",
+            "kind": "mcp",
+            "path": ".mcp.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "claude",
+            "kind": "hooks",
+            "path": ".claude/settings.json",
+            "reason": null
+          },
+          {
+            "action": "updated",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-alpha",
+                "reason": null
+              },
+              {
+                "action": "added",
+                "name": "pkfix-beta",
+                "reason": null
+              },
+              {
+                "action": "added",
+                "name": "pkfix-gamma",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "mcp",
+            "path": ".codex/config.toml",
+            "reason": null
+          },
+          {
+            "action": "created",
+            "entries": [
+              {
+                "action": "added",
+                "name": "pkfix-gate",
+                "reason": null
+              }
+            ],
+            "harness": "codex",
+            "kind": "hooks",
+            "path": ".codex/hooks.json",
+            "reason": null
+          }
+        ],
+        "harnesses": [
+          "claude",
+          "codex"
+        ],
+        "op": "status",
+        "source": "managed-entries.json",
+        "treeAfter": {
+          ".claude/settings.json": "ad26d1ae212bd4097a21fe02ca6eb9f0dada519c0a1e270b58a87c51b78e89ca",
+          ".codex/config.toml": "e0375b368404441a8d16134e58491ea5b5c60aff19daf5885135c7a0c94ad2be",
+          ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+          ".mcp.json": "e17e8aa2e2293f1af069a42c6d1a7aaa115ec847bdd07291620e67c17d92f53c",
+          "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+          "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+        }
+      }
+    ],
+    "treeBefore": {
+      ".claude/settings.json": "ad26d1ae212bd4097a21fe02ca6eb9f0dada519c0a1e270b58a87c51b78e89ca",
+      ".codex/config.toml": "e0375b368404441a8d16134e58491ea5b5c60aff19daf5885135c7a0c94ad2be",
+      ".cursor/mcp.json": "d69635190948da33421105fe1b7ce0a0cfecc5c3500f8b4a24895275526104be",
+      ".mcp.json": "e17e8aa2e2293f1af069a42c6d1a7aaa115ec847bdd07291620e67c17d92f53c",
+      "AGENTS.md": "334e0890c101344048733e3e84cde12c582f46f7defae8b5bb875fe6614e99c7",
+      "context/NOTES.md": "a22cbf55d0f20962d1c44af88a98babbb7efd626d1bd7ac7d3064668dfb03553"
+    }
+  }
+]

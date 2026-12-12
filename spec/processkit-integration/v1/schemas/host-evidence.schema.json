@@ -58,10 +58,8 @@
         "properties": {
           "id": {
             "enum": [
-              "J-PK-12",
-              "J-PK-13",
-              "J-PK-14",
-              "J-PK-15"
+              "J-PK-06",
+              "J-PK-07"
             ]
           },
           "passed": {
@@ -80,27 +78,21 @@
               "properties": {
                 "id": {
                   "enum": [
-                    "archive_digest_enforced",
-                    "tamper_fails_build",
-                    "no_image_on_failure",
-                    "payload_readonly",
-                    "helper_present_only_when_opted_in",
-                    "harness_only_has_no_processkit_files",
-                    "harness_only_has_no_processkit_helper",
-                    "apply_creates_owned_files",
-                    "apply_idempotent",
+                    "feature_installed",
+                    "postcreate_ran_merge",
+                    "entries_marked_owner",
                     "personal_mcp_preserved",
                     "personal_hook_preserved",
-                    "processkit_entries_marked",
+                    "aibox_owned_entry_preserved",
+                    "second_run_unchanged",
                     "cursor_not_written",
-                    "upgrade_keeps_user_edits",
-                    "repin_blocked_without_acceptance",
-                    "persists_across_recreate",
-                    "no_runtime_network_use",
+                    "content_files_untouched",
+                    "detach_removes_owned_only",
+                    "detach_keeps_personal",
+                    "harness_only_has_no_content_parts",
+                    "harness_only_harnesses_work",
                     "no_runtime_socket",
-                    "recorder_clean",
-                    "real_release_digest_verified",
-                    "real_release_interface_recorded"
+                    "recorder_clean"
                   ]
                 },
                 "passed": {

@@ -3,17 +3,21 @@
 # requires-python = ">=3.11"
 # dependencies = ["jsonschema[format]==4.23.0", "referencing==0.35.1"]
 # ///
-"""Validate (and with `goldens` regenerate) the fixtures of processkit-integration@v1 offline (J-PK-01).
+"""Validate (and with `goldens` regenerate) the fixtures of processkit-integration@v1 offline (J-PK-01 to J-PK-05).
 
 Usage: check-processkit-fixtures.py [check|goldens]
 
-check: compile every schema; rebuild the archives and compare bytes and digests;
-re-run the reference model (processkit_reference.py) over the stage, inspect,
-apply, verify and entries cases and compare with the committed goldens; validate
-every golden and every fixtures/invalid file against its schema.
+The merge goldens come from the frozen reference model of harness-state@v2
+(harness_state_reference.py), used with the third-party owner `pkfix`. Nothing
+here needs Docker, a network or the Go binary.
 """
+import hashlib
 import json
+import os
+import re
 import shutil
+import stat
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -21,460 +25,394 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
-import processkit_reference as R
-from processkit_reference import FIX, REPO, SPEC, Refusal, pretty, sha
+import harness_state_reference as H
+from spec_paths import PROCESSKIT_INTEGRATION as SPEC, REPO
 
+FIX = SPEC / "fixtures"
 HS = REPO / "spec/harness-state/v2/schemas"
-schemas = {p.name.split(".")[0]: json.loads(p.read_text()) for p in sorted((SPEC / "schemas").glob("*.schema.json"))}
-ext = [json.loads((HS / n).read_text()) for n in ("managed-entries.schema.json", "merge-result.schema.json")]
-registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in [*schemas.values(), *ext])
-validators = {n: Draft202012Validator(s, registry=registry, format_checker=FormatChecker()) for n, s in schemas.items()}
+OWN = {p.name.split(".")[0]: json.loads(p.read_text()) for p in sorted((SPEC / "schemas").glob("*.schema.json"))}
+MANAGED = json.loads((HS / "managed-entries.schema.json").read_text())
+registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in [*OWN.values(), MANAGED])
 problems = []
 count = {"valid": 0, "invalid": 0}
+PK = FIX / "project/.devcontainer/pkfix"
+HARNESSES = ["claude", "codex"]
 
 
-def validate(name, doc, label, valid=True):
-    errors = list(validators[name].iter_errors(doc))
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def pretty(v):
+    return json.dumps(v, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def validate(schema, doc, label, valid=True):
+    errors = list(Draft202012Validator(schema, registry=registry, format_checker=FormatChecker()).iter_errors(doc))
     if bool(errors) == valid:
-        problems.append(f"{label}: {'schema ' + name + ' rejects it' if valid else 'schema ' + name + ' accepts an invalid document'} {[e.message for e in errors][:2]}")
+        problems.append(f"{label}: schema {'rejects a valid' if valid else 'accepts an invalid'} document {[e.message for e in errors][:2]}")
     count["valid" if valid else "invalid"] += 1
 
 
-def arc(rel):
-    return (FIX / "archives" / rel).read_bytes()
+# ---------------------------------------------------------------- merge driver (harness-state@v2 reference model)
+MCP_FILE = {"claude": ".mcp.json", "codex": ".codex/config.toml"}
+HOOK_FILE = {"claude": ".claude/settings.json", "codex": ".codex/hooks.json"}
 
 
-SEL = {"packages": ["minimal"], "include": [], "exclude": [], "serving": None, "servingArgs": []}
-FULL = {**SEL, "packages": ["full"]}
-SRC2 = "https://fork.example.test/pkfix/pkfix"
-D = json.loads((FIX / "archives/DIGESTS.json").read_text()) if (FIX / "archives/DIGESTS.json").exists() else {}
+def merge_run(files, source, harnesses, kind="all", dry_run=False):
+    """files: path -> text. Returns (new files, per-file results) like `aibox-harness merge` for the model's targets."""
+    files = dict(files)
+    rows = []
+    for harness in harnesses:
+        for k, table, fn in (("mcp", MCP_FILE, H.merge_mcp), ("hooks", HOOK_FILE, H.merge_hooks)):
+            if kind not in ("all", k):
+                continue
+            path = table[harness]
+            before = files.get(path)
+            try:
+                text, res = fn(harness, before, source)
+            except H.Refuse as e:
+                rows.append({"harness": harness, "kind": k, "path": path, "action": "refused", "reason": e.reason, "entries": []})
+                continue
+            changed = text != before and any(a in ("added", "updated", "removed") for _, a, _ in res)
+            action = ("created" if before is None else "updated") if changed else "unchanged"
+            if changed and not dry_run:
+                files[path] = text
+            rows.append({"harness": harness, "kind": k, "path": path, "action": action, "reason": None,
+                         "entries": [{"name": n, "action": a, "reason": r} for n, a, r in res]})
+    return files, rows
 
 
-def digest(name):
-    return D[name]["sha256"]
+def tree_digest(files):
+    return {p: sha(t.encode()) for p, t in sorted(files.items())}
 
 
-# ---------------------------------------------------------------- case builders
-def inspect_cases():
-    ok = {"source": R.SOURCE, "version": "1.0.0", "archive": "pkfix-1.0.0.tar", "archiveSha256": digest("pkfix-1.0.0.tar")}
-    url = {"source": R.SOURCE, "version": "1.0.0", "archiveUrl": "https://example.test/pkfix/releases/pkfix-1.0.0.tar", "archiveSha256": digest("pkfix-1.0.0.tar")}
-    k = R.FEATURE_KEY
-    def d(opts, extra=None):
-        f = {"ghcr.io/projectious-work/aibox-features/ai/claude:1": {}, **(extra or {})}
-        if opts is not None:
-            f[k] = opts
-        return {"name": "pk-demo", "build": {"dockerfile": "Dockerfile"}, "features": f}
-    return [
-        ("harness-only", d(None)),
-        ("minimal-vendored", d(ok)),
-        ("minimal-url", d(url)),
-        ("with-selection", d({**ok, "packages": "minimal,full", "include": "beta", "exclude": "gamma", "serving": "aggregate"})),
-        ("default-source", d({k2: v for k2, v in ok.items() if k2 != "source"})),
-        ("version-latest", d({**ok, "version": "latest"})),
-        ("version-unset", d({**ok, "version": "unset"})),
-        ("version-branch", d({**ok, "version": "main"})),
-        ("missing-digest", d({k2: v for k2, v in ok.items() if k2 != "archiveSha256"})),
-        ("uppercase-digest", d({**ok, "archiveSha256": digest("pkfix-1.0.0.tar").upper()})),
-        ("source-credentials", d({**ok, "source": "https://user:secret@example.test/pkfix/pkfix"})),
-        ("source-ssh", d({**ok, "source": "git@example.test:pkfix/pkfix.git"})),
-        ("url-http", d({**url, "archiveUrl": "http://example.test/pkfix/pkfix-1.0.0.tar"})),
-        ("url-and-archive", d({**url, "archive": "pkfix-1.0.0.tar"})),
-        ("neither-url-nor-archive", d({k2: v for k2, v in ok.items() if k2 != "archive"})),
-        ("archive-path-escape", d({**ok, "archive": "../pkfix-1.0.0.tar"})),
-        ("package-bad-name", d({**ok, "packages": "Minimal"})),
-        ("serving-bad", d({**ok, "serving": "Agg Regate"})),
-        ("local-feature", {"name": "pk-demo", "build": {"dockerfile": "Dockerfile"}, "features": {"./features/process/processkit": ok}}),
-        ("empty-version", d({**ok, "version": ""})),
-        ("serving-args", d({**ok, "serving": "aggregate", "servingArgs": "--port=8765,--lazy"})),
-        ("serving-args-bad", d({**ok, "servingArgs": "a b"})),
-        ("duplicate-feature", d(ok, {"ghcr.io/projectious-work/aibox-features/process/processkit:1.0": ok})),
-    ]
+def project_files():
+    """The user's starting files: personal entries, a personal permissions member, content files of the product."""
+    alpha = {"command": "/usr/bin/personal-alpha"}
+    gamma = {"command": "/usr/bin/aibox-gamma"}
+    gamma_marked = dict(gamma, _aibox_managed=H.marker("aibox", "pkfix-gamma", gamma))
+    return {
+        ".mcp.json": H.dumps({"mcpServers": {"mine": {"command": "/usr/bin/mine"}, "pkfix-alpha": alpha, "pkfix-gamma": gamma_marked}}),
+        ".claude/settings.json": H.dumps({"permissions": {"allow": ["Bash(ls)"]},
+                                          "hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "/usr/bin/personal-hook"}]}]}}),
+        ".codex/config.toml": "# my codex settings\nmodel = \"personal\"\n\n[mcp_servers.mine]\ncommand = \"/usr/bin/mine\"\n",
+        ".cursor/mcp.json": H.dumps({"mcpServers": {"mine": {"command": "/usr/bin/mine"}}}),
+        "AGENTS.md": (FIX / "project/AGENTS.md").read_text(),
+        "context/NOTES.md": (FIX / "project/context/NOTES.md").read_text(),
+    }
 
 
-def stage_cases():
-    base, want = "pkfix-1.0.0.tar", digest("pkfix-1.0.0.tar")
-    rows = [("valid", base, "1.0.0", want), ("wrong-digest", base, "1.0.0", "0" * 64),
-            ("version-mismatch", base, "1.0.1", want), ("fork-valid", "pkfix-fork-1.0.0.tar", "1.0.0", digest("pkfix-fork-1.0.0.tar")),
-            ("setuid-cleared", "pkfix-setuid-1.0.0.tar", "1.0.0", digest("pkfix-setuid-1.0.0.tar")),
-            ("legacy-no-interface", "legacy-0.28.8.tar", "0.28.8", digest("legacy-0.28.8.tar"))]
-    for u in ("traversal", "absolute", "backslash", "symlink", "symlink-escape", "hardlink", "duplicate", "no-manifest", "manifest-invalid",
-              "payload-file-missing", "file-digest-mismatch", "unlisted-file", "installer-directory", "installer-symlink"):
-        rows.append((f"unsafe-{u}", f"unsafe/{u}.tar", "1.0.0", digest(f"unsafe/{u}.tar")))
-    rows.append(("tampered-after-pin", base, "1.0.0", digest("unsafe/file-digest-mismatch.tar")))
+def source_doc(name="managed-entries.json"):
+    return json.loads((PK / name).read_text())
+
+
+def edit_beta(files):
+    files = dict(files)
+    doc = json.loads(files[".mcp.json"])
+    doc["mcpServers"]["pkfix-beta"]["args"] = ["--stdio", "--edited-by-user"]
+    files[".mcp.json"] = H.dumps(doc)
+    return files
+
+
+def merge_cases():
+    full, empty = source_doc(), source_doc("empty-entries.json")
     out = []
-    for cid, a, v, w in rows:
-        try:
-            pin = R.stage(arc(a), v, w)
-            out.append({"id": cid, "archive": a, "version": v, "archiveSha256": w, "exit": 0, "refusal": None, "pin": pin})
-        except Refusal as e:
-            out.append({"id": cid, "archive": a, "version": v, "archiveSha256": w, "exit": e.exit_code,
-                        "refusal": R.refusal("stage", e.code, e.exit_code), "pin": None})
+
+    def scenario(cid, note, steps):
+        files = project_files()
+        start = tree_digest(files)
+        res_steps = []
+        for st in steps:
+            if st == "edit-beta":
+                files = edit_beta(files); res_steps.append({"op": "edit", "path": ".mcp.json", "note": "the user edits pkfix-beta"}); continue
+            source = full if st in ("register", "register-again", "status") else empty
+            files, rows = merge_run(files, source, HARNESSES, "all", dry_run=(st == "status"))
+            res_steps.append({"op": st if st != "register-again" else "register", "source": "managed-entries.json" if source is full else "empty-entries.json",
+                              "harnesses": HARNESSES, "files": rows, "treeAfter": tree_digest(files)})
+        out.append({"id": cid, "note": note, "treeBefore": start, "steps": res_steps})
+
+    scenario("register-and-rerun", "pkfix-beta and the hook are added; the personal pkfix-alpha (same name, no marker) is skipped name_collision; the aibox-owned pkfix-gamma is skipped foreign_owner; the second run changes nothing",
+             ["register", "register"])
+    scenario("edited-entry-kept", "an entry that the user edited after registration is kept user_edited on the next run",
+             ["register", "edit-beta", "register"])
+    scenario("detach-keeps-personal", "an empty source of owner pkfix removes the unedited pkfix entries and the hook; personal entries, the permissions member, the aibox-owned entry and the content files stay",
+             ["register", "detach"])
+    scenario("detach-keeps-edited", "detach keeps an edited entry (user_edited) and removes the others",
+             ["register", "edit-beta", "detach"])
+    scenario("status-writes-nothing", "a dry run reports what register would do and writes nothing", ["status"])
     return out
 
 
-def tree(project):
-    return sorted(str(p.relative_to(project)) for p in project.rglob("*") if p.is_file())
+# ---------------------------------------------------------------- script calls (stub aibox-harness)
+STUB = "#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$STUB_OUT\"\nexit \"${STUB_EXIT:-0}\"\n"
 
 
-EXIT = {"same_version_repin": 5, "source_change": 5, "downgrade": 5, "installer_contract_violation": 4}
-
-
-def run_step(project, step):
-    if step["op"] == "edit":
-        p = project / step["path"]; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(step["content"]); return None
-    if step["op"] == "delete":
-        (project / step["path"]).unlink(); return None
-    if step["op"] == "symlink":
-        target = project.parent / "elsewhere"; target.mkdir(exist_ok=True)
-        (project / step["path"]).symlink_to("../elsewhere"); return None
-    a = step["archive"]
-    out = {"op": "apply", "archive": a, "version": step["version"], "selection": step["selection"],
-           "source": step.get("source", R.SOURCE), "dryRun": step.get("dryRun", False),
-           "acceptRepin": step.get("acceptRepin", False), "overwrite": step.get("overwrite", [])}
-    if "archiveSha256" in step:
-        out["archiveSha256"] = step["archiveSha256"]
-    if "path" in step:
-        out["path"] = step["path"]
+def run_script(mode, harnesses="claude,codex", helper=True, stub_exit=0):
+    tmp = Path(tempfile.mkdtemp())
     try:
-        res, lock = R.apply(project, arc(a), step["version"], step.get("archiveSha256", digest(a)), step["selection"],
-                            source=out["source"], dry_run=out["dryRun"], accept_repin=out["acceptRepin"], overwrite=out["overwrite"],
-                            path_env=step.get("path"))
-        out["exit"] = EXIT.get(res["reason"], 0) if res["status"] == "blocked" else 0
-        out["result"], out["refusal"] = res, None
-        lp = project / ".devcontainer/processkit.lock.json"
-        out["lockAfter"] = json.loads(lp.read_text()) if lp.exists() else None
-    except Refusal as e:
-        out.update(exit=e.exit_code, refusal=R.refusal("apply", e.code, e.exit_code), result=None, lockAfter=None)
-    out["treeAfter"] = tree(project)
-    return out
+        home, proj, bindir = tmp / "home", tmp / "project", tmp / "bin"
+        for d in (home, proj, bindir):
+            d.mkdir()
+        for n in ("managed-entries.json", "empty-entries.json", "pkfix-merge.sh"):
+            shutil.copy(PK / n, home / n)
+        (home / "harnesses").write_text(harnesses + "\n")
+        if helper:
+            (bindir / "aibox-harness").write_text(STUB)
+            (bindir / "aibox-harness").chmod(0o755)
+        env = {"PATH": f"{bindir}:/usr/bin:/bin", "PKFIX_HOME": str(home), "STUB_OUT": str(tmp / "argv"), "STUB_EXIT": str(stub_exit)}
+        # the project path in argv is replaced by a token so that goldens do not hold a temporary path
+        p = subprocess.run(["/bin/sh", str(home / "pkfix-merge.sh"), mode], cwd=proj, env=env, capture_output=True, text=True, timeout=30)
+        argv = None
+        if (tmp / "argv").exists():
+            argv = [a.replace(str(proj), "<project>").replace(str(home), "<pkfix-home>") for a in (tmp / "argv").read_text().splitlines()]
+        return {"exit": p.returncode, "argv": argv, "stderr": p.stderr.replace(str(home), "<pkfix-home>").strip()}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
-def scenarios():
-    s = []
-    def sc(i, desc, steps):
-        s.append({"id": i, "description": desc, "projectName": "pk-demo", "steps": steps})
-    ap = lambda a, v, sel=SEL, **kw: {"op": "apply", "archive": a, "version": v, "selection": {"servingArgs": [], **sel}, **kw}
-    ed = lambda p, c: {"op": "edit", "path": p, "content": c}
-    A1, A2, AF, AM, AL, AN = "pkfix-1.0.0.tar", "pkfix-1.1.0.tar", "pkfix-fork-1.0.0.tar", "pkfix-misbehave-1.0.0.tar", "legacy-0.28.8.tar", "pkfix-noscript-1.0.0.tar"
-    sc("fresh-and-idempotent", "fresh install, then the same run again", [ap(A1, "1.0.0"), ap(A1, "1.0.0")])
-    sc("dry-run-writes-nothing", "plan then apply", [ap(A1, "1.0.0", dryRun=True), ap(A1, "1.0.0")])
-    sc("agents-md-user-owned", "an existing AGENTS.md is never replaced", [ed("AGENTS.md", "# mine\n"), ap(A1, "1.0.0")])
-    sc("adopt-existing-files", "files equal to the plan are adopted, a different file is kept (the v0 conversion case)",
-       [ed("context/INDEX.md", "# Index (pkfix 1.0.0)\n"), ed("context/schemas/item.yaml", "kind: mine\n"), ap(A1, "1.0.0")])
-    sc("default-packages", "an empty packages selection means the manifest defaultPackages", [ap(A1, "1.0.0", {**SEL, "packages": []})])
-    sc("user-deleted-file-stays-deleted", "a deleted processkit file is kept deleted and recreated only by --overwrite",
-       [ap(A1, "1.0.0"), {"op": "delete", "path": "context/skills/alpha/SKILL.md"}, ap(A1, "1.0.0"), ap(A1, "1.0.0"),
-        ap(A1, "1.0.0", overwrite=["context/skills/alpha/SKILL.md"])])
-    sc("unknown-names", "a package or skill name that the manifest does not list is refused",
-       [ap(A1, "1.0.0", {**SEL, "packages": ["nosuch"]}), ap(A1, "1.0.0", {**SEL, "include": ["nosuch"]})])
-    sc("installer-runtime-missing", "a command required by the manifest is absent", [ap(A1, "1.0.0", path="/nonexistent")])
-    sc("overwrite-refused", "--overwrite of a create-only file or an unplanned path is refused",
-       [ap(A1, "1.0.0"), ap(A1, "1.0.0", overwrite=["AGENTS.md"]), ap(A1, "1.0.0", overwrite=["context/none.md"])])
-    sc("installer-edits-user-file", "an installer that changes a user file outside the plan is blocked",
-       [ed("context/notes.md", "my notes\n"), ap("pkfix-misedit-1.0.0.tar", "1.0.0")])
-    sc("installer-deletes-user-file", "an installer that deletes a user file is blocked",
-       [ed("context/notes.md", "my notes\n"), ap("pkfix-misdelete-1.0.0.tar", "1.0.0")])
-    sc("installer-wrong-mode", "an installer that writes another mode than the plan is blocked", [ap("pkfix-mismode-1.0.0.tar", "1.0.0")])
-    sc("plan-agents-not-create-only", "a plan that does not mark AGENTS.md create-only is blocked", [ap("pkfix-agentsflag-1.0.0.tar", "1.0.0")])
-    sc("installer-ignores-exclude", "a plan that lists an excluded skill is blocked", [ap("pkfix-ignoreexclude-1.0.0.tar", "1.0.0", {**FULL, "exclude": ["beta"]})])
-    sc("project-path-symlink", "a plan path below a symbolic link is blocked", [{"op": "symlink", "path": "context"}, ap(A1, "1.0.0")])
-    sc("exclude-wins", "exclude removes a skill that a package lists", [ap(A1, "1.0.0", {**FULL, "exclude": ["beta"]})])
-    sc("required-skill-excluded", "excluding a required skill is refused", [ap(A1, "1.0.0", {**SEL, "exclude": ["alpha"]})])
-    sc("user-edit-survives-upgrade", "upgrade keeps an edited file, updates unedited ones, keeps files removed upstream",
-       [ap(A1, "1.0.0", FULL), ed("context/skills/alpha/SKILL.md", "# alpha (mine)\n"), ed("context/skills/mine/SKILL.md", "# my own skill\n"), ap(A2, "1.1.0", FULL)])
-    sc("overwrite-named-file", "an explicit --overwrite replaces exactly that edited file",
-       [ap(A1, "1.0.0"), ed("context/skills/alpha/SKILL.md", "# alpha (mine)\n"), ap(A2, "1.1.0", overwrite=["context/skills/alpha/SKILL.md"])])
-    sc("same-version-repin", "the same version with another digest is blocked, then accepted",
-       [ap(A1, "1.0.0"), ap(AF, "1.0.0"), ap(AF, "1.0.0", acceptRepin=True)])
-    sc("source-change", "another source with the same version is blocked, then accepted",
-       [ap(A1, "1.0.0"), ap(AF, "1.0.0", source=SRC2), ap(AF, "1.0.0", source=SRC2, acceptRepin=True)])
-    sc("downgrade", "a lower version is blocked", [ap(A2, "1.1.0"), ap(A1, "1.0.0")])
-    sc("installer-writes-outside-plan", "a file written outside the plan blocks the run and writes no lock", [ap(AM, "1.0.0")])
-    sc("entry-script-missing", "an entry whose script is not in the install is dropped and reported", [ap(AN, "1.0.0", FULL)])
-    sc("legacy-no-interface", "a release without integration.json is a blocking result", [ap(AL, "0.28.8")])
-    sc("tampered-archive", "an archive whose digest differs from the pin is refused before extraction",
-       [ap(A1, "1.0.0", archiveSha256=digest("unsafe/file-digest-mismatch.tar"))])
+def call_cases():
+    rows = [("register", {}), ("status", {}), ("detach", {}),
+            ("register-three-harnesses", {"mode": "register", "harnesses": "claude,codex,gemini"}),
+            ("helper-absent", {"mode": "register", "helper": False}),
+            ("no-harness-selected", {"mode": "register", "harnesses": ""}),
+            ("cursor-refused", {"mode": "register", "harnesses": "claude,cursor"}),
+            ("merge-refused-exit-3", {"mode": "register", "stub_exit": 3}),
+            ("bad-mode", {"mode": "reset"})]
     out = []
-    for item in s:
-        project = Path(tempfile.mkdtemp()) / item["projectName"]
-        project.mkdir(parents=True)
-        item["steps"] = [{**st, **(run_step(project, st) or {})} for st in item["steps"]]
-        shutil.rmtree(project.parent, ignore_errors=True)
-        out.append(item)
+    for cid, kw in rows:
+        kw = dict(kw)
+        mode = kw.pop("mode", cid)
+        out.append({"id": cid, "mode": mode, **{k: v for k, v in kw.items()}, **run_script(mode, **kw)})
     return out
 
 
-def entries_cases():
-    import io, tarfile
+# ---------------------------------------------------------------- inspect equality (harnessState)
+def load_jsonc(path):
+    text = "\n".join(l for l in path.read_text().splitlines() if not l.strip().startswith("//"))
+    return json.loads(text)
+
+
+def inspect_cases():
     out = []
-    for cid, a, sel, serving, sargs in (("granular-minimal", "pkfix-1.0.0.tar", ["alpha", "skill-gate"], None, []),
-                                         ("granular-full", "pkfix-1.0.0.tar", ["alpha", "beta", "skill-gate"], None, []),
-                                         ("aggregate", "pkfix-1.0.0.tar", ["alpha", "skill-gate"], "aggregate", []),
-                                         ("aggregate-serving-args", "pkfix-1.0.0.tar", ["alpha", "skill-gate"], "aggregate", ["--port=8765", "--lazy"]),
-                                         ("serving-args-ignored-by-granular", "pkfix-1.0.0.tar", ["alpha", "skill-gate"], None, ["--port=8765"]),
-                                         ("no-hook-skill", "pkfix-1.0.0.tar", ["alpha"], None, []),
-                                         ("serving-unknown", "pkfix-1.0.0.tar", ["alpha"], "daemon", []),
-                                         ("required-excluded", "pkfix-1.0.0.tar", ["beta"], None, [])):
-        man = json.loads(tarfile.open(fileobj=io.BytesIO(arc(a))).extractfile("integration.json").read())
-        try:
-            out.append({"id": cid, "archive": a, "skills": sel, "serving": serving, "servingArgs": sargs, "exit": 0, "refusal": None,
-                        "document": R.entries_document(man, sel, serving, sargs)})
-        except Refusal as e:
-            out.append({"id": cid, "archive": a, "skills": sel, "serving": serving, "servingArgs": sargs, "exit": e.exit_code,
-                        "refusal": R.refusal("entries", e.code, e.exit_code), "document": None})
+    for cid, rel in (("with-content-feature", "project"), ("harness-only", "project-harness-only")):
+        doc = load_jsonc(FIX / rel / ".devcontainer/devcontainer.json")
+        st = H.state(doc)
+        out.append({"id": cid, "definition": f"{rel}/.devcontainer/devcontainer.json", "harnessState": st,
+                    "dataMembersAdded": []})
     return out
 
 
-def verify_cases():
-    out = []
-    pin = R.stage(arc("pkfix-1.0.0.tar"), "1.0.0", digest("pkfix-1.0.0.tar"))
-    pin2 = R.stage(arc("pkfix-1.1.0.tar"), "1.1.0", digest("pkfix-1.1.0.tar"))
-    ok = json.loads(json.dumps({"features": {R.FEATURE_KEY: {"source": R.SOURCE, "version": "1.0.0", "archive": "pkfix-1.0.0.tar", "archiveSha256": digest("pkfix-1.0.0.tar")}}}))
-    def case(cid, definition, pinv, setup, payload_ok=True):
-        project = Path(tempfile.mkdtemp()) / "pk-demo"; project.mkdir(parents=True)
-        setup(project)
-        state = R.inspect_state(json.dumps(definition))
-        out.append({"id": cid, "definition": definition, "pin": pinv, "setup": setup.__doc__, "payloadIntact": payload_ok, "expected": R.verify(project, pinv, state, payload_ok)})
-        shutil.rmtree(project.parent, ignore_errors=True)
-    fresh = lambda p: R.apply(p, arc("pkfix-1.0.0.tar"), "1.0.0", digest("pkfix-1.0.0.tar"), SEL)
-    def s_healthy(p):
-        "apply pkfix-1.0.0 minimal"; fresh(p)
-    def s_modified(p):
-        "apply pkfix-1.0.0 minimal; edit context/skills/alpha/SKILL.md"; fresh(p); (p / "context/skills/alpha/SKILL.md").write_text("edited\n")
-    def s_missing(p):
-        "apply pkfix-1.0.0 minimal; delete context/INDEX.md"; fresh(p); (p / "context/INDEX.md").unlink()
-    def s_none(p):
-        "no apply"
-    def s_invalid(p):
-        "apply pkfix-1.0.0 minimal; truncate the lock to {"; fresh(p); (p / ".devcontainer/processkit.lock.json").write_text("{")
-    def s_deleted(p):
-        "apply pkfix-1.0.0 minimal; delete context/skills/alpha/SKILL.md; apply again"
-        fresh(p); (p / "context/skills/alpha/SKILL.md").unlink()
-        R.apply(p, arc("pkfix-1.0.0.tar"), "1.0.0", digest("pkfix-1.0.0.tar"), SEL)
-    case("healthy", ok, pin, s_healthy)
-    case("file-deleted-by-user", ok, pin, s_deleted)
-    case("payload-tampered", ok, pin, s_healthy, payload_ok=False)
-    case("files-modified", ok, pin, s_modified)
-    case("files-missing", ok, pin, s_missing)
-    case("not-applied", ok, pin, s_none)
-    case("lock-invalid", ok, pin, s_invalid)
-    case("not-staged", ok, None, s_none)
-    case("not-opted-in", {"features": {}}, None, s_none)
-    case("pin-mismatch", ok, pin2, s_healthy)
-    ok2 = json.loads(json.dumps(ok)); o = ok2["features"][R.FEATURE_KEY]; o.update(version="1.1.0", archiveSha256=digest("pkfix-1.1.0.tar"), archive="pkfix-1.1.0.tar")
-    case("lock-pin-differs", ok2, pin2, s_healthy)
-    return out
-
-
-def inspect_golden():
-    return [{"id": i, "definition": d, "expected": R.inspect_state(json.dumps(d))} for i, d in inspect_cases()]
-
-
-def write(rel, doc):
+# ---------------------------------------------------------------- goldens
+def write(rel, value):
     p = FIX / rel
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(pretty(doc))
-
-
-def static_docs():
-    stage_ok = json.loads((FIX / "stage/cases.json").read_text())[0]["pin"]
-    lock = json.loads((FIX / "apply/scenarios.json").read_text())[0]["steps"][0]["lockAfter"]
-    plan = {"schemaVersion": "processkit.install-plan/v1", "skills": ["alpha"], "files": [
-        {"path": "AGENTS.md", "sha256": "1" * 64, "mode": "0644", "createOnly": True},
-        {"path": "context/skills/alpha/SKILL.md", "sha256": "2" * 64, "mode": "0644", "createOnly": False}]}
-    req = {"schemaVersion": "processkit.installer-request/v1", "archiveRoot": "/usr/local/share/aibox/processkit/root", "projectRoot": "/workspaces/pk-demo",
-           "packages": ["minimal"], "include": [], "exclude": [], "variables": {"PROJECT_NAME": "pk-demo", "PROCESSKIT_SOURCE": R.SOURCE, "PROCESSKIT_VERSION": "1.0.0"}}
-    ev = {"schemaVersion": "aibox.processkit-host-evidence/v1",
-          "run": {"commit": "a" * 40, "target": "linux/amd64+docker", "engineKind": "docker", "devcontainerCliVersion": "0.89.0", "engineVersion": "27.3.1"},
-          "journeys": [{"id": "J-PK-12", "passed": True, "checks": [{"id": "archive_digest_enforced", "passed": True},
-                                                                   {"id": "apply_idempotent", "passed": True, "count": 0},
-                                                                   {"id": "real_release_interface_recorded", "passed": True, "recordOnly": True}]}],
-          "recorder": {"calls": 12, "forbiddenCalls": 0}}
-    valid = {"valid/pin.example.json": stage_ok, "valid/lock.example.json": lock, "valid/installer-plan.example.json": plan,
-             "valid/installer-request.example.json": req, "valid/host-evidence.example.json": ev}
-    def mod(doc, f):
-        d = json.loads(json.dumps(doc)); f(d); return d
-    invalid = {
-        "invalid/pin.floating-version.json": mod(stage_ok, lambda d: d.update(version="latest")),
-        "invalid/pin.digest-short.json": mod(stage_ok, lambda d: d.update(archiveSha256="abc")),
-        "invalid/lock.timestamp-member.json": mod(lock, lambda d: d.update(installedAt="2026-12-12T00:00:00Z")),
-        "invalid/lock.digest-uppercase.json": mod(lock, lambda d: d["files"][0].update(sha256="A" * 64)),
-        "invalid/lock.path-traversal.json": mod(lock, lambda d: d["files"][0].update(path="../outside")),
-        "invalid/installer-plan.path-traversal.json": mod(plan, lambda d: d["files"][0].update(path="context/../../x")),
-        "invalid/installer-plan.mode-777.json": mod(plan, lambda d: d["files"][0].update(mode="0777")),
-        "invalid/installer-request.extra-variable.json": mod(req, lambda d: d["variables"].update(HOSTNAME="x")),
-        "invalid/apply-result.unknown-action.json": mod(json.loads((FIX / "apply/scenarios.json").read_text())[0]["steps"][0]["result"], lambda d: d["files"][0].update(action="deleted")),
-        "invalid/apply-result.credential-source.json": mod(json.loads((FIX / "apply/scenarios.json").read_text())[0]["steps"][0]["result"], lambda d: d["pin"].update(source="https://u:p@example.test/x/y")),
-        "invalid/processkit-state.optedout-with-config.json": {"schemaVersion": "aibox.processkit-state/v1", "optedIn": False, "status": "configured",
-            "configured": {"source": None, "version": None, "archiveSha256": None, "archiveSource": None, "packages": [], "include": [], "exclude": [], "serving": None}, "findings": []},
-        "invalid/processkit-state.value-echo.json": {"schemaVersion": "aibox.processkit-state/v1", "optedIn": True, "status": "invalid", "configured": {"source": None, "version": None, "archiveSha256": None,
-            "archiveSource": None, "packages": [], "include": [], "exclude": [], "serving": None}, "findings": [{"code": "processkit_source_invalid", "severity": "error", "option": "source", "value": "https://u:p@x/y"}]},
-        "invalid/verify-result.unknown-status.json": {"schemaVersion": "aibox.processkit-verify/v1", "status": "ok", "findings": [], "files": {"match": 0, "modified": 0, "missing": 0}},
-        "invalid/integration-manifest.installer-traversal.json": mod(json.loads((FIX / "source/pkfix-1.0.0/integration.json").read_text()), lambda d: d["installer"].update(path="../install.py")),
-        "invalid/integration-manifest.hook-cursor.json": mod(json.loads((FIX / "source/pkfix-1.0.0/integration.json").read_text()), lambda d: d["hooks"][0].update(harnesses=["cursor"])),
-        "invalid/integration-manifest.no-interface-version.json": mod(json.loads((FIX / "source/pkfix-1.0.0/integration.json").read_text()), lambda d: d["installer"].update(interface="processkit.installer/v2")),
-        "invalid/host-evidence.extra-path-member.json": mod(ev, lambda d: d["run"].update(hostPath="/home/someone")),
-        "invalid/host-evidence.unknown-check.json": mod(ev, lambda d: d["journeys"][0]["checks"][0].update(id="anything_else")),
-    }
-    return valid, invalid
-
-
-def write_index():
-    valid, invalid = static_docs()
-    for rel, doc in {**valid, **invalid}.items():
-        write(rel, doc)
-    files = sorted(str(p.relative_to(FIX)) for p in FIX.rglob("*") if p.is_file() and p.name != "INDEX.json")
-    write("INDEX.json", {"description": "Inventory of the fixtures of processkit-integration@v1; validated by J-PK-01 (scripts/spec/check-processkit-fixtures.py).",
-                         "valid": sorted(valid), "invalid": sorted(invalid), "files": files})
+    p.write_text(pretty(value))
 
 
 def goldens():
-    global D
-    R.build()
-    D = json.loads((FIX / "archives/DIGESTS.json").read_text())
-    write("inspect/cases.json", inspect_golden())
-    write("stage/cases.json", stage_cases())
-    write("apply/scenarios.json", scenarios())
-    write("entries/cases.json", entries_cases())
-    write("verify/cases.json", verify_cases())
-    write_index()
+    write("merge/cases.json", merge_cases())
+    write("calls/cases.json", call_cases())
+    write("inspect/cases.json", inspect_cases())
+    print("goldens written")
 
 
-def check():
-    # fixtures reproduce
-    built = R.build_archives()
-    for rel, data in built.items():
-        have = arc(rel)
-        if have != data:
-            problems.append(f"archives/{rel}: differs from the rebuilt archive")
-        if D.get(rel, {}).get("sha256") != sha(data):
-            problems.append(f"archives/DIGESTS.json: {rel} digest differs")
-    for name in R.SOURCES:
-        for p, (b, mode) in R.source_tree(name).items():
-            f = FIX / "source" / name / p
-            if not f.is_file() or f.read_bytes() != b or (f.stat().st_mode & 0o777) != mode:
-                problems.append(f"source/{name}/{p}: differs")
-    for rel in [f"{n}.tar" for n in R.SOURCES if n != "legacy-0.28.8"]:
-        import io, tarfile
-        man = json.loads(tarfile.open(fileobj=io.BytesIO(arc(rel))).extractfile("integration.json").read())
-        validate("integration-manifest", man, rel)
-    # goldens reproduce
-    for rel, doc in (("inspect/cases.json", inspect_golden()), ("stage/cases.json", stage_cases()), ("apply/scenarios.json", scenarios()),
-                     ("entries/cases.json", entries_cases()), ("verify/cases.json", verify_cases())):
-        if json.loads((FIX / rel).read_text()) != json.loads(json.dumps(doc)):
-            problems.append(f"{rel}: differs from the reference model")
-    valid, invalid = static_docs()
-    for rel, doc in {**valid, **invalid}.items():
-        if json.loads((FIX / rel).read_text()) != doc:
-            problems.append(f"{rel}: differs from the generated document")
-    # schema validation of goldens
-    for c in json.loads((FIX / "inspect/cases.json").read_text()):
-        validate("processkit-state", c["expected"], f"inspect/{c['id']}")
-    for c in json.loads((FIX / "stage/cases.json").read_text()):
-        if c["pin"]:
-            validate("pin", c["pin"], f"stage/{c['id']}")
-        if c["refusal"]:
-            validate("refusal", c["refusal"], f"stage/{c['id']}.refusal")
-    for c in json.loads((FIX / "entries/cases.json").read_text()):
-        if c["refusal"]:
-            validate("refusal", c["refusal"], f"entries/{c['id']}.refusal")
-    for sc in json.loads((FIX / "apply/scenarios.json").read_text()):
-        for i, st in enumerate(sc["steps"]):
-            if st.get("result"):
-                validate("apply-result", st["result"], f"apply/{sc['id']}#{i}")
-            if st.get("refusal"):
-                validate("refusal", st["refusal"], f"apply/{sc['id']}#{i}.refusal")
-            if st.get("lockAfter"):
-                validate("lock", st["lockAfter"], f"apply/{sc['id']}#{i}.lock")
-            doc = (st.get("result") or {}).get("entries") or {}
-            if doc.get("document"):
-                validate("apply-result", st["result"], f"apply/{sc['id']}#{i}")
-    for c in json.loads((FIX / "verify/cases.json").read_text()):
-        validate("verify-result", c["expected"], f"verify/{c['id']}")
-    for c in json.loads((FIX / "entries/cases.json").read_text()):
-        if c["document"]:
-            errs = list(Draft202012Validator(ext[0]).iter_errors(c["document"]))
-            if errs:
-                problems.append(f"entries/{c['id']}: {errs[0].message}")
-    # invalid fixtures: <schema>.<name>.json must be rejected by <schema>
-    index = json.loads((FIX / "INDEX.json").read_text())
-    for rel in index["invalid"]:
-        name = Path(rel).name.split(".")[0]
-        validate(name, json.loads((FIX / rel).read_text()), rel, valid=False)
-    for rel in index["valid"]:
-        name = Path(rel).name.split(".")[0]
-        validate(name, json.loads((FIX / rel).read_text()), rel)
-    # index covers every file
-    listed = set(index["files"])
-    on_disk = {str(p.relative_to(FIX)) for p in FIX.rglob("*") if p.is_file() and p.name != "INDEX.json"}
-    for extra in sorted(on_disk - listed):
-        problems.append(f"INDEX.json: file not listed: {extra}")
-    for gone in sorted(listed - on_disk):
-        problems.append(f"INDEX.json: listed file missing: {gone}")
-    # requirements and journeys cite each other
-    import re
+# ---------------------------------------------------------------- checks
+def read(rel):
+    return json.loads((FIX / rel).read_text())
+
+
+def check_goldens():
+    for rel, fn in (("merge/cases.json", merge_cases), ("calls/cases.json", call_cases), ("inspect/cases.json", inspect_cases)):
+        if read(rel) != json.loads(pretty(fn())):
+            problems.append(f"fixtures/{rel}: differs from the output of the reference model; run `goldens` and review")
+    for c in read("merge/cases.json"):
+        validate(OWN["merge-case"], c, f"merge/{c['id']}")
+    # every file of every golden step is untouched outside the native files
+    for c in read("merge/cases.json"):
+        for st in c["steps"]:
+            if st["op"] == "edit":
+                continue
+            for p in ("AGENTS.md", "context/NOTES.md", ".cursor/mcp.json"):
+                if st["treeAfter"][p] != c["treeBefore"][p]:
+                    problems.append(f"merge/{c['id']}: {p} changed")
+            if any(r["path"].startswith(".cursor") for r in st["files"]):
+                problems.append(f"merge/{c['id']}: a cursor file was targeted")
+    ins = {c["id"]: c for c in read("inspect/cases.json")}
+    if ins["with-content-feature"]["harnessState"] != ins["harness-only"]["harnessState"]:
+        problems.append("inspect: a content Feature changed data.harnessState")
+
+
+def check_documents():
+    idx = read("INDEX.json")
+    for rel in idx["valid"]:
+        validate(MANAGED, json.loads((FIX / rel).read_text()), rel)
+    for rel in idx["invalid"]:
+        validate(MANAGED, json.loads((FIX / rel).read_text()), rel, valid=False)
+    listed = {p for k in ("valid", "invalid") for p in idx[k]}
+    on_disk = {str(p.relative_to(FIX)) for d in ("valid", "invalid") for p in (FIX / d).glob("*.json")}
+    if listed != on_disk:
+        problems.append(f"INDEX.json differs from the files of valid/ and invalid/: {sorted(listed ^ on_disk)}")
+    for name in ("managed-entries.json", "empty-entries.json"):
+        validate(MANAGED, source_doc(name), f"pkfix/{name}")
+        if source_doc(name)["owner"] != "pkfix":
+            problems.append(f"pkfix/{name}: owner is not pkfix")
+
+
+def check_feature():
+    meta = json.loads((PK / "devcontainer-feature.json").read_text())
+    if meta.get("id") != "pkfix" or not re.match(r"^[0-9]+\.[0-9]+\.[0-9]+$", meta.get("version", "")):
+        problems.append("pkfix feature: id or version")
+    if "ghcr.io/projectious-work/aibox-features/workspace/runtime" not in meta.get("installsAfter", []):
+        problems.append("pkfix feature: installsAfter lacks workspace/runtime (CF-2)")
+    if meta.get("postCreateCommand") != "/usr/local/share/pkfix/pkfix-merge.sh register":
+        problems.append("pkfix feature: postCreateCommand is not the register call (CF-2)")
+    for forbidden in ("mounts", "privileged", "capAdd", "securityOpt", "init", "entrypoint", "containerEnv", "onCreateCommand", "postStartCommand"):
+        if forbidden in meta:
+            problems.append(f"pkfix feature: declares {forbidden}")
+    install = (PK / "install.sh").read_text()
+    if "aibox-harness" in install:
+        problems.append("pkfix install.sh calls aibox-harness (CF-2: the project is not mounted at build time)")
+    merge_sh = (PK / "pkfix-merge.sh").read_text()
+    if len(re.findall(r"exec aibox-harness ", merge_sh)) != 1 or "aibox-harness merge" in merge_sh.replace("set -- merge", ""):
+        problems.append("pkfix-merge.sh: must call aibox-harness once, through merge (CF-2)")
+    for needle in ("--source", "--project", "--kind all", "command -v aibox-harness"):
+        if needle not in merge_sh:
+            problems.append(f"pkfix-merge.sh: missing {needle}")
+    for p in (".mcp.json", ".claude", ".codex", ".gemini", "AGENTS.md", "context/", "aibox.lock", "devcontainer.json"):
+        if p in merge_sh or p in install:
+            problems.append(f"pkfix scripts name {p} (CF-6: no direct write to native or aibox-owned files)")
+    for n in ("install.sh", "pkfix-merge.sh"):
+        if not os.access(PK / n, os.X_OK):
+            problems.append(f"pkfix/{n}: not executable")
+    for d in ("project", "project-harness-only"):
+        text = (FIX / d / ".devcontainer/devcontainer.json").read_text()
+        if re.search(r"processkit", text, re.I):
+            problems.append(f"{d}: the definition names processkit; the fixtures use the test product pkfix")
+    harness_only = load_jsonc(FIX / "project-harness-only/.devcontainer/devcontainer.json")
+    if any(not k.startswith("ghcr.io/projectious-work/aibox-features/") for k in harness_only["features"]):
+        problems.append("project-harness-only: holds a Feature that aibox does not own")
+
+
+def check_independence():
+    pat = re.compile(r"processkit", re.I)
+    allowed = {"internal/knowledge/manifest.go"}
+    for d in ("cmd", "internal", "features"):
+        for p in sorted((REPO / d).rglob("*")):
+            if not p.is_file() or p.suffix in (".png", ".tar", ".gz"):
+                continue
+            rel = str(p.relative_to(REPO))
+            if rel in allowed:
+                continue
+            try:
+                if pat.search(p.read_text(errors="ignore")) or pat.search(rel):
+                    problems.append(f"independence: {rel} names processkit (PK-150)")
+            except OSError:
+                pass
+    cat = (REPO / "spec/tool-catalog/v1/interfaces.json").read_text()
+    if pat.search(cat):
+        problems.append("independence: tool-catalog@v1 names processkit")
+    for d in (SPEC.parent.parent.parent / "examples").iterdir():
+        for p in d.rglob("*"):
+            if p.is_file() and pat.search(p.name):
+                problems.append(f"independence: example {p} names processkit")
+
+
+def table_rows(text, first):
+    return [re.match(r"\| (%s-\d+) \| (.*?) \| (.*?) \| (.*?) \|$" % first, l) for l in text.splitlines() if re.match(r"\| %s-\d+ \|" % first, l)]
+
+
+def check_ledger():
     req = (SPEC / "requirements.md").read_text()
     jr = (SPEC / "journeys.md").read_text()
-    rows = [(m.group(1), m.group(2)) for m in re.finditer(r"^\| (PK-\d+) \|.*\| ([^|]*) \|$", req, re.M)]
-    order = [r[0] for r in rows]
-    if len(set(order)) != len(order):
+    iface = json.loads((SPEC / "interfaces.json").read_text())
+    rows = [m for m in table_rows(req, "PK") if m]
+    ids = [m.group(1) for m in rows]
+    if len(set(ids)) != len(ids):
         problems.append("requirements.md: duplicate requirement id")
+    retired = set(re.findall(r"PK-\d+", " ".join(
+        l for l in req.split("## Retired identifiers")[1].splitlines() if l.startswith("|")))) if "## Retired identifiers" in req else set()
+    ranges = re.findall(r"PK-(\d+) to PK-(\d+)", req.split("## Retired identifiers")[1]) if "## Retired identifiers" in req else []
+    retired_ids = set()
+    for a, b in ranges:
+        retired_ids.update(f"PK-{n:03d}" for n in range(int(a), int(b) + 1))
+    for m in re.finditer(r"\| (PK-\d+) \|", req.split("## Retired identifiers")[1] if "## Retired identifiers" in req else ""):
+        retired_ids.add(m.group(1))
+    overlap = retired_ids & set(ids)
+    if overlap:
+        problems.append(f"requirements.md: ids both live and retired: {sorted(overlap)[:5]}")
+    for n in range(1, 150):
+        i = f"PK-{n:03d}"
+        if i not in set(ids) and i not in retired_ids:
+            problems.append(f"requirements.md: {i} is neither live nor in the retired table")
     cited = {}
-    for rid, cell in rows:
-        js = re.findall(r"J-PK-\d+", cell)
-        if not js and not cell.startswith("C"):
-            problems.append(f"requirements.md: {rid} cites no journey")
+    for m in rows:
+        js = re.findall(r"J-PK-\d+", m.group(4))
+        if not js:
+            problems.append(f"requirements.md: {m.group(1)} cites no journey")
         for j in js:
-            cited.setdefault(j, set()).add(rid)
+            cited.setdefault(j, set()).add(m.group(1))
     jrows = {m.group(1): m for m in re.finditer(r"^\| (J-PK-\d+) \| (Offline|Host) \| ([^|]*) \|", jr, re.M)}
     for j in cited:
         if j not in jrows:
             problems.append(f"requirements.md: cites unknown journey {j}")
+    live = sorted(ids)
     for j, m in jrows.items():
-        ids = set()
-        parts = [x.strip() for x in m.group(3).split(",")]
-        for part in parts:
+        got = set()
+        for part in [x.strip() for x in m.group(3).split(",")]:
             r2 = re.match(r"(PK-\d+) to (PK-\d+)", part)
             if r2:
-                a, b = order.index(r2.group(1)), order.index(r2.group(2))
-                ids.update(order[a:b + 1])
+                lo, hi = live.index(r2.group(1)), live.index(r2.group(2))
+                got.update(live[lo:hi + 1])
             else:
-                ids.add(part)
-        if ids != cited.get(j, set()):
-            problems.append(f"journeys.md: {j} covers {sorted(ids ^ cited.get(j, set()))} differently from requirements.md")
-    for name in re.findall(r"schemas/([a-z-]+)\.schema\.json", req + jr + json.dumps(json.loads((SPEC / "interfaces.json").read_text()))):
-        if not (SPEC / "schemas" / f"{name}.schema.json").exists() and name not in ("managed-entries", "merge-result", "harness-state"):
-            problems.append(f"unknown schema referenced: {name}")
-    # interface catalog: v0 mapping covers every processkit-related configuration row of the ledger
-    iface = json.loads((SPEC / "interfaces.json").read_text())
-    ledger = json.loads((REPO / "ledger/v0-parity/configuration.json").read_text())
+                got.add(part)
+        if got != cited.get(j, set()):
+            problems.append(f"journeys.md: {j} covers {sorted(got ^ cited.get(j, set()))} differently from requirements.md")
+    # v0 ledger coverage
+    led = json.loads((REPO / "ledger/v0-parity/configuration.json").read_text())
+    rowsl = led["rows"] if isinstance(led, dict) and "rows" in led else led
     cov = iface["v0MappingCoverage"]["covered_by_prefix"]
     cfgs = {c for r in iface["v0Mapping"] for c in r.get("cfg", [])}
-    scope = ("CFG:processkit.", "CFG:context.", "CFG:process.", "CFG:skills.", "CFG:agents.", "CFG:ai.agents.", "CFG:mcp.gateway.",
-             "CFG:ai.mcp.gateway.", "CFG:local.mcp.gateway.", "CFG:container.resource_thresholds.processkit")
-    for row in ledger:
-        i = j = row["id"]
-        if i.startswith(scope):
-            for pfx, canon in cov.items():
-                if j.startswith(pfx):
-                    j = canon + j[len(pfx):]
-            if j not in cfgs:
-                problems.append(f"interfaces.json v0Mapping: ledger row {i} is not covered")
+    scope = re.compile(r"^CFG:(processkit\.|context\.|process\.|skills\.|agents\.|ai\.agents\.|mcp\.gateway\.|ai\.mcp\.gateway\.|local\.mcp\.gateway\.|container\.resource_thresholds\.processkit)")
+    for i, r in enumerate(rowsl):
+        rid = r["id"] if isinstance(r, dict) else r
+        if scope.match(rid):
+            key = rid
+            for a, b in cov.items():
+                if rid.startswith(a):
+                    key = b + rid[len(a):]
+            if key not in cfgs and rid not in cfgs:
+                problems.append(f"interfaces.json v0Mapping: ledger row {rid} is not covered")
     for r in iface["v0Mapping"]:
-        if r["disposition"] not in ("preserved", "changed", "dropped") or not r["why"]:
-            problems.append(f"interfaces.json v0Mapping: bad row {r['v0']}")
-    for p in sorted(SPEC.glob("schemas/*.json")):
-        Draft202012Validator.check_schema(json.loads(p.read_text()))
+        if not all(k in r for k in ("v0", "disposition", "v1", "why")) or r["disposition"] not in ("moved", "kept", "dropped"):
+            problems.append(f"interfaces.json v0Mapping: bad row {r.get('v0')}")
+    for i in iface["contract"]["rules"]:
+        if i["id"] not in req and i["id"] not in (SPEC / "overview.md").read_text():
+            problems.append(f"contract rule {i['id']} is not cited")
+    for t in iface["targets"]["hostRuns"].values():
+        for j in t:
+            if j not in jrows or jrows[j].group(2) != "Host":
+                problems.append(f"targets.hostRuns: {j} is not a host journey")
+    if (SPEC / "SPEC.toml").read_text().find('status = "draft"') < 0:
+        problems.append("SPEC.toml: not draft")
 
 
-if __name__ == "__main__":
+def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "check"
     if mode == "goldens":
         goldens()
-        print("goldens written")
-    else:
-        check()
-        print(f"processkit fixtures: {count['valid']} valid, {count['invalid']} invalid documents checked")
-        if problems:
-            print("\n".join(problems))
-            sys.exit(1)
+        return
+    for n, s in OWN.items():
+        Draft202012Validator.check_schema(s)
+    check_documents()
+    check_feature()
+    check_goldens()
+    check_independence()
+    check_ledger()
+    if problems:
+        print("\n".join(problems))
+        sys.exit(1)
+    print(f"processkit fixtures: {count['valid']} valid, {count['invalid']} invalid documents checked")
+
+
+main()

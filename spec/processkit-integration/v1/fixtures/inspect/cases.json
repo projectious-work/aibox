@@ -1,0 +1,150 @@
+[
+  {
+    "dataMembersAdded": [],
+    "definition": "project/.devcontainer/devcontainer.json",
+    "harnessState": {
+      "authority": {
+        "kinds": [],
+        "sensitiveRequestCount": 0
+      },
+      "findings": [
+        {
+          "code": "home_not_persistent",
+          "harness": null,
+          "severity": "warning"
+        }
+      ],
+      "harnesses": [
+        {
+          "feature": {
+            "id": "ai/claude",
+            "selected": true,
+            "selectedVersion": "2.1.308"
+          },
+          "id": "claude",
+          "kind": "container",
+          "launch": {
+            "enabled": null,
+            "ordered": true,
+            "position": 1,
+            "requested": true
+          },
+          "stateDirs": [
+            ".claude",
+            ".claude.json"
+          ],
+          "status": "launchable"
+        },
+        {
+          "feature": {
+            "id": "ai/codex",
+            "selected": true,
+            "selectedVersion": "0.165.0"
+          },
+          "id": "codex",
+          "kind": "container",
+          "launch": {
+            "enabled": null,
+            "ordered": true,
+            "position": 2,
+            "requested": true
+          },
+          "stateDirs": [
+            ".codex"
+          ],
+          "status": "launchable"
+        }
+      ],
+      "home": {
+        "mount": {
+          "kind": "none",
+          "readOnly": false
+        },
+        "path": "/home/aibox",
+        "persistent": false,
+        "user": "aibox"
+      },
+      "panes": [
+        "claude",
+        "codex"
+      ],
+      "probed": false,
+      "schemaVersion": "aibox.harness-state/v1"
+    },
+    "id": "with-content-feature"
+  },
+  {
+    "dataMembersAdded": [],
+    "definition": "project-harness-only/.devcontainer/devcontainer.json",
+    "harnessState": {
+      "authority": {
+        "kinds": [],
+        "sensitiveRequestCount": 0
+      },
+      "findings": [
+        {
+          "code": "home_not_persistent",
+          "harness": null,
+          "severity": "warning"
+        }
+      ],
+      "harnesses": [
+        {
+          "feature": {
+            "id": "ai/claude",
+            "selected": true,
+            "selectedVersion": "2.1.308"
+          },
+          "id": "claude",
+          "kind": "container",
+          "launch": {
+            "enabled": null,
+            "ordered": true,
+            "position": 1,
+            "requested": true
+          },
+          "stateDirs": [
+            ".claude",
+            ".claude.json"
+          ],
+          "status": "launchable"
+        },
+        {
+          "feature": {
+            "id": "ai/codex",
+            "selected": true,
+            "selectedVersion": "0.165.0"
+          },
+          "id": "codex",
+          "kind": "container",
+          "launch": {
+            "enabled": null,
+            "ordered": true,
+            "position": 2,
+            "requested": true
+          },
+          "stateDirs": [
+            ".codex"
+          ],
+          "status": "launchable"
+        }
+      ],
+      "home": {
+        "mount": {
+          "kind": "none",
+          "readOnly": false
+        },
+        "path": "/home/aibox",
+        "persistent": false,
+        "user": "aibox"
+      },
+      "panes": [
+        "claude",
+        "codex"
+      ],
+      "probed": false,
+      "schemaVersion": "aibox.harness-state/v1"
+    },
+    "id": "harness-only"
+  }
+]

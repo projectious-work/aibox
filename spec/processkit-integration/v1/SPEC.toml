@@ -3,4 +3,7 @@ version = 1
 status = "draft"
 roadmap = ["V1-15"]
 issues = []
-decisions = []
+decisions = [
+  "2026-12-12 owner: aibox has no processkit-specific code, helper, Feature, pin, lock or installer interface; processkit is a third-party Dev Container Feature built and released by its publisher; V1-15 specifies the generic guarantees and the small contract for any third-party content Feature, with processkit as the worked example (D-OWN-1).",
+  "2026-12-12 owner: every remaining recommendation of the first-round owner questions is accepted; the questions about the installer, pin, lock, archive, forks, upgrades, conflicts, the helper and the example are closed as moot (D-OWN-2).",
+]

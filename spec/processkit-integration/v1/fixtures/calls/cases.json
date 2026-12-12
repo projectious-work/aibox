@@ -1,0 +1,143 @@
+[
+  {
+    "argv": [
+      "merge",
+      "--source",
+      "<pkfix-home>/managed-entries.json",
+      "--project",
+      "<project>",
+      "--harness",
+      "claude",
+      "--harness",
+      "codex",
+      "--kind",
+      "all",
+      "--format",
+      "json"
+    ],
+    "exit": 0,
+    "id": "register",
+    "mode": "register",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "merge",
+      "--source",
+      "<pkfix-home>/managed-entries.json",
+      "--project",
+      "<project>",
+      "--harness",
+      "claude",
+      "--harness",
+      "codex",
+      "--kind",
+      "all",
+      "--format",
+      "json",
+      "--dry-run"
+    ],
+    "exit": 0,
+    "id": "status",
+    "mode": "status",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "merge",
+      "--source",
+      "<pkfix-home>/empty-entries.json",
+      "--project",
+      "<project>",
+      "--harness",
+      "claude",
+      "--harness",
+      "codex",
+      "--kind",
+      "all",
+      "--format",
+      "json"
+    ],
+    "exit": 0,
+    "id": "detach",
+    "mode": "detach",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "merge",
+      "--source",
+      "<pkfix-home>/managed-entries.json",
+      "--project",
+      "<project>",
+      "--harness",
+      "claude",
+      "--harness",
+      "codex",
+      "--harness",
+      "gemini",
+      "--kind",
+      "all",
+      "--format",
+      "json"
+    ],
+    "exit": 0,
+    "harnesses": "claude,codex,gemini",
+    "id": "register-three-harnesses",
+    "mode": "register",
+    "stderr": ""
+  },
+  {
+    "argv": null,
+    "exit": 0,
+    "helper": false,
+    "id": "helper-absent",
+    "mode": "register",
+    "stderr": "pkfix: aibox-harness not found; entries are not registered"
+  },
+  {
+    "argv": null,
+    "exit": 0,
+    "harnesses": "",
+    "id": "no-harness-selected",
+    "mode": "register",
+    "stderr": "pkfix: no harness selected; nothing to register"
+  },
+  {
+    "argv": null,
+    "exit": 2,
+    "harnesses": "claude,cursor",
+    "id": "cursor-refused",
+    "mode": "register",
+    "stderr": "pkfix: cursor is refused"
+  },
+  {
+    "argv": [
+      "merge",
+      "--source",
+      "<pkfix-home>/managed-entries.json",
+      "--project",
+      "<project>",
+      "--harness",
+      "claude",
+      "--harness",
+      "codex",
+      "--kind",
+      "all",
+      "--format",
+      "json"
+    ],
+    "exit": 3,
+    "id": "merge-refused-exit-3",
+    "mode": "register",
+    "stderr": "",
+    "stub_exit": 3
+  },
+  {
+    "argv": null,
+    "exit": 1,
+    "id": "bad-mode",
+    "mode": "reset",
+    "stderr": "usage: pkfix-merge.sh [register|status|detach]"
+  }
+]

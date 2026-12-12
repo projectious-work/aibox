@@ -1,0 +1,9 @@
+// Fixture project of the content Feature specification. The same definition without a content Feature (harness-only).
+{
+  "name": "Fixture project",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "containerUser": "aibox",
+  "remoteUser": "aibox",
+  "features": {"ghcr.io/projectious-work/aibox-features/ai/claude:1": {}, "ghcr.io/projectious-work/aibox-features/ai/codex:1": {}, "ghcr.io/projectious-work/aibox-features/node/node:1": {}, "ghcr.io/projectious-work/aibox-features/workspace/runtime:1": {}},
+  "customizations": {"aibox": {"schemaVersion": "1", "harnesses": {"order": ["claude", "codex"]}}}
+}
