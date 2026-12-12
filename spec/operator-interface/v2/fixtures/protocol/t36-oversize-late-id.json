@@ -1,0 +1,60 @@
+{
+  "id": "t36-oversize-late-id",
+  "journeys": [
+    "J-OI-21",
+    "J-OI-24"
+  ],
+  "description": "An oversize request whose id comes after its params is answered with id null: the bounded reader never knows the id.",
+  "context": "knowledge",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "sendRaw": "$OVERSIZE_REQUEST_ID_LAST"
+    },
+    {
+      "expect": {
+        "id": null,
+        "errorCode": -32600,
+        "errorDataCode": "invalid_input"
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "ping"
+      }
+    },
+    {
+      "expect": {
+        "id": 4,
+        "result": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v2/schemas/protocol-transcript.schema.json",
+  "title": "aibox raw protocol transcript",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "journeys",
+    "description",
+    "context",
+    "steps"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^t[0-9]{2}-[a-z0-9-]+$"
+    },
+    "journeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^J-OI-[0-9]{2}$"
+      }
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context": {
+      "enum": [
+        "knowledge",
+        "local",
+        "operator"
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "send"
+            ],
+            "properties": {
+              "send": {
+                "type": "object"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sendRaw"
+            ],
+            "properties": {
+              "sendRaw": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "expect"
+            ],
+            "properties": {
+              "expect": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {},
+                  "result": {
+                    "type": "object"
+                  },
+                  "errorCode": {
+                    "type": "integer"
+                  },
+                  "errorDataCode": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string"
+                  },
+                  "errorData": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "expectNone"
+            ],
+            "properties": {
+              "expectNone": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "withinMillis"
+                ],
+                "properties": {
+                  "withinMillis": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "method": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "expectAbsent"
+            ],
+            "properties": {
+              "expectAbsent": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "resultMembers"
+                ],
+                "properties": {
+                  "id": {},
+                  "resultMembers": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "expectNoReply"
+            ],
+            "properties": {
+              "expectNoReply": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {}
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "description": "Messages that a raw JSON-RPC stdio client sends to the built binary and the subset of each reply that must match. `expect` with `id` matches the next reply with that id (notifications and replies to other ids that arrive before it are ignored); `expect` with `method` and no `id` matches the next notification of that method. Objects match as subsets; arrays match element by element and with equal length; scalars are equal; $ANY matches any value. `expectAbsent` requires that none of the dotted result members of the reply to `id` exists. `expectNoReply` requires that no reply to that id has arrived when the transcript ends. `expectNone` requires that no message (of the given method, if one is given) arrives within the time. `sendRaw` sends a line as is; the placeholders are defined in interfaces.json protocol.transcriptSemantics."
+}

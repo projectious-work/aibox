@@ -1,0 +1,100 @@
+{
+  "id": "t32-tools-list-stateless",
+  "journeys": [
+    "J-OI-20"
+  ],
+  "description": "tools/list with the stateless _meta of 2026-07-28 is refused with -32022, with or without a handshake before it.",
+  "context": "knowledge",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "transcript",
+              "version": "0"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1,
+        "errorCode": -32022,
+        "errorData": {
+          "supported": [
+            "2025-11-25",
+            "2025-06-18"
+          ],
+          "requested": "2026-07-28"
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 2
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+          "name": "get_guide",
+          "arguments": {
+            "topic": "start"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "transcript",
+              "version": "0"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 3,
+        "errorCode": -32022,
+        "errorData": {
+          "supported": [
+            "2025-11-25",
+            "2025-06-18"
+          ],
+          "requested": "2026-07-28"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v2/schemas/cli-case.schema.json",
+  "title": "aibox CLI grammar case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "journeys",
+    "argv",
+    "expect"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^g[0-9]{2}-[a-z0-9-]+$"
+    },
+    "journeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^J-OI-[0-9]{2}$"
+      }
+    },
+    "argv": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exit",
+        "stdout",
+        "stderr"
+      ],
+      "properties": {
+        "exit": {
+          "type": "integer",
+          "enum": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            124,
+            130
+          ]
+        },
+        "stdout": {
+          "enum": [
+            "empty",
+            "envelope",
+            "text"
+          ]
+        },
+        "stderr": {
+          "enum": [
+            "empty",
+            "bootstrap",
+            "events",
+            "text"
+          ]
+        },
+        "operation": {
+          "type": "string"
+        },
+        "errorCode": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "stdoutContains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stdoutAbsent": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "description": "One command line and its observable result; no settings file and no project are read unless the case names one."
+}

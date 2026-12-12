@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "refresh_workspace",
+  "requestId": "refresh-13",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "refused",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "error": {
+    "code": "target_not_owned",
+    "category": "denied",
+    "message": "the generated directory contains a symbolic link that aibox does not own",
+    "retryable": false,
+    "nextAction": "edit_configuration"
+  }
+}

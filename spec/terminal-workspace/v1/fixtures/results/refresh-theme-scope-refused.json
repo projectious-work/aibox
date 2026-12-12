@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "refresh_workspace",
+  "requestId": "refresh-14",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "refused",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "error": {
+    "code": "unsupported_definition",
+    "category": "incompatible",
+    "message": "scope theme is delivered by a later phase",
+    "retryable": false,
+    "nextAction": "edit_configuration"
+  }
+}

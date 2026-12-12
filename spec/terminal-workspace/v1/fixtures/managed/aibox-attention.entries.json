@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "aibox.managed-entries/v1",
+  "owner": "aibox",
+  "hooks": [
+    {
+      "name": "attention-claude-session-start",
+      "event": "SessionStart",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal idle --harness claude --hook-input'",
+      "harnesses": [
+        "claude"
+      ]
+    },
+    {
+      "name": "attention-claude-prompt",
+      "event": "UserPromptSubmit",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal working --harness claude --hook-input'",
+      "harnesses": [
+        "claude"
+      ]
+    },
+    {
+      "name": "attention-claude-permission",
+      "event": "PermissionRequest",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal question --harness claude --hook-input'",
+      "harnesses": [
+        "claude"
+      ]
+    },
+    {
+      "name": "attention-claude-notification",
+      "event": "Notification",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal question --harness claude --hook-input'",
+      "harnesses": [
+        "claude"
+      ],
+      "matcher": "permission_prompt|idle_prompt|elicitation_dialog"
+    },
+    {
+      "name": "attention-claude-stop",
+      "event": "Stop",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal done --harness claude --hook-input'",
+      "harnesses": [
+        "claude"
+      ]
+    },
+    {
+      "name": "attention-claude-stop-failure",
+      "event": "StopFailure",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal error --harness claude --hook-input'",
+      "harnesses": [
+        "claude"
+      ]
+    },
+    {
+      "name": "attention-codex-session-start",
+      "event": "SessionStart",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal idle --harness codex --hook-input'",
+      "harnesses": [
+        "codex"
+      ]
+    },
+    {
+      "name": "attention-codex-prompt",
+      "event": "UserPromptSubmit",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal working --harness codex --hook-input'",
+      "harnesses": [
+        "codex"
+      ]
+    },
+    {
+      "name": "attention-codex-pre-tool",
+      "event": "PreToolUse",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal working --harness codex --hook-input'",
+      "harnesses": [
+        "codex"
+      ]
+    },
+    {
+      "name": "attention-codex-post-tool",
+      "event": "PostToolUse",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal working --harness codex --hook-input'",
+      "harnesses": [
+        "codex"
+      ]
+    },
+    {
+      "name": "attention-codex-permission",
+      "event": "PermissionRequest",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal question --harness codex --hook-input'",
+      "harnesses": [
+        "codex"
+      ]
+    },
+    {
+      "name": "attention-codex-stop",
+      "event": "Stop",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal done --harness codex --hook-input'",
+      "harnesses": [
+        "codex"
+      ]
+    },
+    {
+      "name": "attention-codex-session-end",
+      "event": "SessionEnd",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal idle --harness codex --hook-input'",
+      "harnesses": [
+        "codex"
+      ]
+    },
+    {
+      "name": "attention-gemini-before-agent",
+      "event": "BeforeAgent",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal working --harness gemini --hook-input'",
+      "harnesses": [
+        "gemini"
+      ]
+    },
+    {
+      "name": "attention-gemini-before-model",
+      "event": "BeforeModel",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal working --harness gemini --hook-input'",
+      "harnesses": [
+        "gemini"
+      ]
+    },
+    {
+      "name": "attention-gemini-after-agent",
+      "event": "AfterAgent",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal done --harness gemini --hook-input --infer-question'",
+      "harnesses": [
+        "gemini"
+      ]
+    },
+    {
+      "name": "attention-gemini-notification",
+      "event": "Notification",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal question --harness gemini --hook-input'",
+      "harnesses": [
+        "gemini"
+      ],
+      "matcher": "ToolPermission"
+    },
+    {
+      "name": "attention-gemini-session-end",
+      "event": "SessionEnd",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal idle --harness gemini --hook-input'",
+      "harnesses": [
+        "gemini"
+      ]
+    },
+    {
+      "name": "attention-cursor-before-submit",
+      "event": "beforeSubmitPrompt",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal working --harness cursor --hook-input'",
+      "harnesses": [
+        "cursor"
+      ]
+    },
+    {
+      "name": "attention-cursor-stop",
+      "event": "stop",
+      "command": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal done --harness cursor --hook-input'",
+      "harnesses": [
+        "cursor"
+      ]
+    }
+  ]
+}

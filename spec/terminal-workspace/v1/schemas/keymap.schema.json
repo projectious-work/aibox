@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v1/schemas/keymap.schema.json",
+  "title": "aibox tmux keymap (terminal-workspace@v1)",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "table",
+      "key",
+      "command",
+      "note",
+      "source"
+    ],
+    "properties": {
+      "table": {
+        "type": "string",
+        "pattern": "^(prefix|root|copy-mode-vi|aibox_layouts)$"
+      },
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      },
+      "command": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+      },
+      "note": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "source": {
+        "type": "string",
+        "pattern": "^(aibox|tmux|plugin:[a-z-]+)$"
+      }
+    }
+  }
+}

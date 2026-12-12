@@ -1,0 +1,85 @@
+{
+  "note": "v0 defaults; a provider with no URL has no poll and shows unknown",
+  "providers": [
+    {
+      "provider": "openai",
+      "status-url": "https://status.openai.com/api/v2/summary.json",
+      "statusUrlDefault": true
+    },
+    {
+      "provider": "anthropic",
+      "status-url": "https://status.claude.com/api/v2/summary.json",
+      "statusUrlDefault": true
+    },
+    {
+      "provider": "google",
+      "status-url": "https://status.cloud.google.com/incidents.json",
+      "statusUrlDefault": true
+    },
+    {
+      "provider": "mistral",
+      "status-url": "https://status.mistral.ai/api/v2/summary.json",
+      "statusUrlDefault": true
+    },
+    {
+      "provider": "deepseek",
+      "status-url": "https://status.deepseek.com/api/v2/summary.json",
+      "statusUrlDefault": true
+    },
+    {
+      "provider": "cohere",
+      "status-url": "https://status.cohere.com/api/v2/summary.json",
+      "statusUrlDefault": true
+    },
+    {
+      "provider": "xai",
+      "status-url": null,
+      "statusUrlDefault": false
+    },
+    {
+      "provider": "alibaba",
+      "status-url": null,
+      "statusUrlDefault": false
+    },
+    {
+      "provider": "aws",
+      "status-url": null,
+      "statusUrlDefault": false
+    },
+    {
+      "provider": "meta",
+      "status-url": null,
+      "statusUrlDefault": false
+    },
+    {
+      "provider": "microsoft",
+      "status-url": null,
+      "statusUrlDefault": false
+    },
+    {
+      "provider": "minimax",
+      "status-url": null,
+      "statusUrlDefault": false
+    },
+    {
+      "provider": "moonshot",
+      "status-url": null,
+      "statusUrlDefault": false
+    },
+    {
+      "provider": "nvidia",
+      "status-url": null,
+      "statusUrlDefault": false
+    },
+    {
+      "provider": "xiaomi",
+      "status-url": null,
+      "statusUrlDefault": false
+    },
+    {
+      "provider": "zai",
+      "status-url": null,
+      "statusUrlDefault": false
+    }
+  ]
+}

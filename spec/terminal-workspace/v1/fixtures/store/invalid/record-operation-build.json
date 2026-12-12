@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "aibox.operation-record/v1",
+  "operationId": "build-1",
+  "requestFingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "operation": "build_environment",
+  "projectRoot": "/ROOT",
+  "configPath": "/ROOT/.devcontainer/devcontainer.json",
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:02Z",
+  "executor": "aibox",
+  "state": "succeeded",
+  "lastConfirmedStep": "inspected",
+  "resources": [],
+  "completedEffects": [],
+  "unknownEffects": []
+}

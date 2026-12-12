@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "inspect_operation",
+  "requestId": "insp-3",
+  "actors": {
+    "initiator": "mcp",
+    "executor": "aibox"
+  },
+  "target": {
+    "scope": "local",
+    "workspaceRoot": "/ROOT"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "outcome": "succeeded",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "data": {
+    "operationId": "refresh-4",
+    "originalOperation": "refresh_workspace",
+    "state": "partial",
+    "lastConfirmedStep": "restored",
+    "completedEffects": [
+      {
+        "resource": "file:generated/current",
+        "action": "select",
+        "status": "confirmed"
+      },
+      {
+        "resource": "file:generated/current",
+        "action": "restore",
+        "status": "confirmed"
+      }
+    ],
+    "unknownEffects": [
+      {
+        "resource": "tmux:reload",
+        "action": "restore",
+        "status": "unknown"
+      }
+    ],
+    "nextAction": "manual_recovery"
+  }
+}

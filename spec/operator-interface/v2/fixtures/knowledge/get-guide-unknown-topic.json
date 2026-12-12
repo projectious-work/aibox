@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.knowledge-result/v1",
+  "kind": "guide",
+  "outcome": "failed",
+  "warnings": [],
+  "error": {
+    "code": "unknown_topic",
+    "category": "invalid_input",
+    "message": "No guide has the topic ID zeta in this release; read the guide index for the declared topics.",
+    "retryable": false,
+    "nextAction": "read_guide"
+  }
+}

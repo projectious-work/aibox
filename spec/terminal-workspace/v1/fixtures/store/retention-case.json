@@ -1,0 +1,1060 @@
+{
+  "cap": 100,
+  "cases": [
+    {
+      "id": "mixed",
+      "files": [
+        {
+          "name": "a1.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 29
+        },
+        {
+          "name": "a2.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 30
+        },
+        {
+          "name": "a3.json",
+          "kind": "record",
+          "state": "failed",
+          "ageDays": 400
+        },
+        {
+          "name": "a4.json",
+          "kind": "record",
+          "state": "partial",
+          "ageDays": 400
+        },
+        {
+          "name": "a5.json",
+          "kind": "record",
+          "state": "executing",
+          "ageDays": 400
+        },
+        {
+          "name": "a6.json",
+          "kind": "record",
+          "state": "validated",
+          "ageDays": 400
+        },
+        {
+          "name": "a7.json",
+          "kind": "record",
+          "state": "no_change",
+          "ageDays": 31
+        },
+        {
+          "name": "t1.json",
+          "kind": "tombstone",
+          "state": "tombstone",
+          "ageDays": 179
+        },
+        {
+          "name": "t2.json",
+          "kind": "tombstone",
+          "state": "tombstone",
+          "ageDays": 180
+        },
+        {
+          "name": "a8.json",
+          "kind": "record",
+          "state": "refused",
+          "ageDays": 30
+        },
+        {
+          "name": "notes.txt",
+          "kind": "stray",
+          "state": "none",
+          "ageDays": 900
+        }
+      ],
+      "expectedDeleted": [
+        "a2.json",
+        "a3.json",
+        "a7.json",
+        "a8.json",
+        "t2.json"
+      ],
+      "expectedTombstones": [
+        "a2.json",
+        "a3.json",
+        "a7.json",
+        "a8.json"
+      ],
+      "remaining": [
+        "a1.json",
+        "a4.json",
+        "a5.json",
+        "a6.json",
+        "notes.txt",
+        "tombstones/a2.json",
+        "tombstones/a3.json",
+        "tombstones/a7.json",
+        "tombstones/a8.json",
+        "tombstones/t1.json"
+      ]
+    },
+    {
+      "id": "cap-oldest-first",
+      "note": "105 eligible records and one eligible tombstone: the 100 oldest by age are deleted (the tombstone is the oldest of all); each deleted record gets a tombstone that does not count toward the cap",
+      "files": [
+        {
+          "name": "r001.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 31
+        },
+        {
+          "name": "r002.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 32
+        },
+        {
+          "name": "r003.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 33
+        },
+        {
+          "name": "r004.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 34
+        },
+        {
+          "name": "r005.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 35
+        },
+        {
+          "name": "r006.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 36
+        },
+        {
+          "name": "r007.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 37
+        },
+        {
+          "name": "r008.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 38
+        },
+        {
+          "name": "r009.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 39
+        },
+        {
+          "name": "r010.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 40
+        },
+        {
+          "name": "r011.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 41
+        },
+        {
+          "name": "r012.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 42
+        },
+        {
+          "name": "r013.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 43
+        },
+        {
+          "name": "r014.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 44
+        },
+        {
+          "name": "r015.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 45
+        },
+        {
+          "name": "r016.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 46
+        },
+        {
+          "name": "r017.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 47
+        },
+        {
+          "name": "r018.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 48
+        },
+        {
+          "name": "r019.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 49
+        },
+        {
+          "name": "r020.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 50
+        },
+        {
+          "name": "r021.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 51
+        },
+        {
+          "name": "r022.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 52
+        },
+        {
+          "name": "r023.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 53
+        },
+        {
+          "name": "r024.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 54
+        },
+        {
+          "name": "r025.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 55
+        },
+        {
+          "name": "r026.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 56
+        },
+        {
+          "name": "r027.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 57
+        },
+        {
+          "name": "r028.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 58
+        },
+        {
+          "name": "r029.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 59
+        },
+        {
+          "name": "r030.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 60
+        },
+        {
+          "name": "r031.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 61
+        },
+        {
+          "name": "r032.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 62
+        },
+        {
+          "name": "r033.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 63
+        },
+        {
+          "name": "r034.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 64
+        },
+        {
+          "name": "r035.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 65
+        },
+        {
+          "name": "r036.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 66
+        },
+        {
+          "name": "r037.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 67
+        },
+        {
+          "name": "r038.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 68
+        },
+        {
+          "name": "r039.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 69
+        },
+        {
+          "name": "r040.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 70
+        },
+        {
+          "name": "r041.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 71
+        },
+        {
+          "name": "r042.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 72
+        },
+        {
+          "name": "r043.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 73
+        },
+        {
+          "name": "r044.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 74
+        },
+        {
+          "name": "r045.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 75
+        },
+        {
+          "name": "r046.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 76
+        },
+        {
+          "name": "r047.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 77
+        },
+        {
+          "name": "r048.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 78
+        },
+        {
+          "name": "r049.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 79
+        },
+        {
+          "name": "r050.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 80
+        },
+        {
+          "name": "r051.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 81
+        },
+        {
+          "name": "r052.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 82
+        },
+        {
+          "name": "r053.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 83
+        },
+        {
+          "name": "r054.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 84
+        },
+        {
+          "name": "r055.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 85
+        },
+        {
+          "name": "r056.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 86
+        },
+        {
+          "name": "r057.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 87
+        },
+        {
+          "name": "r058.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 88
+        },
+        {
+          "name": "r059.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 89
+        },
+        {
+          "name": "r060.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 90
+        },
+        {
+          "name": "r061.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 91
+        },
+        {
+          "name": "r062.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 92
+        },
+        {
+          "name": "r063.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 93
+        },
+        {
+          "name": "r064.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 94
+        },
+        {
+          "name": "r065.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 95
+        },
+        {
+          "name": "r066.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 96
+        },
+        {
+          "name": "r067.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 97
+        },
+        {
+          "name": "r068.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 98
+        },
+        {
+          "name": "r069.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 99
+        },
+        {
+          "name": "r070.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 100
+        },
+        {
+          "name": "r071.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 101
+        },
+        {
+          "name": "r072.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 102
+        },
+        {
+          "name": "r073.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 103
+        },
+        {
+          "name": "r074.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 104
+        },
+        {
+          "name": "r075.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 105
+        },
+        {
+          "name": "r076.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 106
+        },
+        {
+          "name": "r077.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 107
+        },
+        {
+          "name": "r078.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 108
+        },
+        {
+          "name": "r079.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 109
+        },
+        {
+          "name": "r080.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 110
+        },
+        {
+          "name": "r081.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 111
+        },
+        {
+          "name": "r082.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 112
+        },
+        {
+          "name": "r083.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 113
+        },
+        {
+          "name": "r084.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 114
+        },
+        {
+          "name": "r085.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 115
+        },
+        {
+          "name": "r086.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 116
+        },
+        {
+          "name": "r087.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 117
+        },
+        {
+          "name": "r088.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 118
+        },
+        {
+          "name": "r089.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 119
+        },
+        {
+          "name": "r090.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 120
+        },
+        {
+          "name": "r091.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 121
+        },
+        {
+          "name": "r092.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 122
+        },
+        {
+          "name": "r093.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 123
+        },
+        {
+          "name": "r094.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 124
+        },
+        {
+          "name": "r095.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 125
+        },
+        {
+          "name": "r096.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 126
+        },
+        {
+          "name": "r097.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 127
+        },
+        {
+          "name": "r098.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 128
+        },
+        {
+          "name": "r099.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 129
+        },
+        {
+          "name": "r100.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 130
+        },
+        {
+          "name": "r101.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 131
+        },
+        {
+          "name": "r102.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 132
+        },
+        {
+          "name": "r103.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 133
+        },
+        {
+          "name": "r104.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 134
+        },
+        {
+          "name": "r105.json",
+          "kind": "record",
+          "state": "succeeded",
+          "ageDays": 135
+        },
+        {
+          "name": "notes.txt",
+          "kind": "stray",
+          "state": "none",
+          "ageDays": 999
+        },
+        {
+          "name": "old-t.json",
+          "kind": "tombstone",
+          "state": "tombstone",
+          "ageDays": 500
+        }
+      ],
+      "expectedDeleted": [
+        "old-t.json",
+        "r007.json",
+        "r008.json",
+        "r009.json",
+        "r010.json",
+        "r011.json",
+        "r012.json",
+        "r013.json",
+        "r014.json",
+        "r015.json",
+        "r016.json",
+        "r017.json",
+        "r018.json",
+        "r019.json",
+        "r020.json",
+        "r021.json",
+        "r022.json",
+        "r023.json",
+        "r024.json",
+        "r025.json",
+        "r026.json",
+        "r027.json",
+        "r028.json",
+        "r029.json",
+        "r030.json",
+        "r031.json",
+        "r032.json",
+        "r033.json",
+        "r034.json",
+        "r035.json",
+        "r036.json",
+        "r037.json",
+        "r038.json",
+        "r039.json",
+        "r040.json",
+        "r041.json",
+        "r042.json",
+        "r043.json",
+        "r044.json",
+        "r045.json",
+        "r046.json",
+        "r047.json",
+        "r048.json",
+        "r049.json",
+        "r050.json",
+        "r051.json",
+        "r052.json",
+        "r053.json",
+        "r054.json",
+        "r055.json",
+        "r056.json",
+        "r057.json",
+        "r058.json",
+        "r059.json",
+        "r060.json",
+        "r061.json",
+        "r062.json",
+        "r063.json",
+        "r064.json",
+        "r065.json",
+        "r066.json",
+        "r067.json",
+        "r068.json",
+        "r069.json",
+        "r070.json",
+        "r071.json",
+        "r072.json",
+        "r073.json",
+        "r074.json",
+        "r075.json",
+        "r076.json",
+        "r077.json",
+        "r078.json",
+        "r079.json",
+        "r080.json",
+        "r081.json",
+        "r082.json",
+        "r083.json",
+        "r084.json",
+        "r085.json",
+        "r086.json",
+        "r087.json",
+        "r088.json",
+        "r089.json",
+        "r090.json",
+        "r091.json",
+        "r092.json",
+        "r093.json",
+        "r094.json",
+        "r095.json",
+        "r096.json",
+        "r097.json",
+        "r098.json",
+        "r099.json",
+        "r100.json",
+        "r101.json",
+        "r102.json",
+        "r103.json",
+        "r104.json",
+        "r105.json"
+      ],
+      "expectedTombstones": [
+        "r007.json",
+        "r008.json",
+        "r009.json",
+        "r010.json",
+        "r011.json",
+        "r012.json",
+        "r013.json",
+        "r014.json",
+        "r015.json",
+        "r016.json",
+        "r017.json",
+        "r018.json",
+        "r019.json",
+        "r020.json",
+        "r021.json",
+        "r022.json",
+        "r023.json",
+        "r024.json",
+        "r025.json",
+        "r026.json",
+        "r027.json",
+        "r028.json",
+        "r029.json",
+        "r030.json",
+        "r031.json",
+        "r032.json",
+        "r033.json",
+        "r034.json",
+        "r035.json",
+        "r036.json",
+        "r037.json",
+        "r038.json",
+        "r039.json",
+        "r040.json",
+        "r041.json",
+        "r042.json",
+        "r043.json",
+        "r044.json",
+        "r045.json",
+        "r046.json",
+        "r047.json",
+        "r048.json",
+        "r049.json",
+        "r050.json",
+        "r051.json",
+        "r052.json",
+        "r053.json",
+        "r054.json",
+        "r055.json",
+        "r056.json",
+        "r057.json",
+        "r058.json",
+        "r059.json",
+        "r060.json",
+        "r061.json",
+        "r062.json",
+        "r063.json",
+        "r064.json",
+        "r065.json",
+        "r066.json",
+        "r067.json",
+        "r068.json",
+        "r069.json",
+        "r070.json",
+        "r071.json",
+        "r072.json",
+        "r073.json",
+        "r074.json",
+        "r075.json",
+        "r076.json",
+        "r077.json",
+        "r078.json",
+        "r079.json",
+        "r080.json",
+        "r081.json",
+        "r082.json",
+        "r083.json",
+        "r084.json",
+        "r085.json",
+        "r086.json",
+        "r087.json",
+        "r088.json",
+        "r089.json",
+        "r090.json",
+        "r091.json",
+        "r092.json",
+        "r093.json",
+        "r094.json",
+        "r095.json",
+        "r096.json",
+        "r097.json",
+        "r098.json",
+        "r099.json",
+        "r100.json",
+        "r101.json",
+        "r102.json",
+        "r103.json",
+        "r104.json",
+        "r105.json"
+      ],
+      "remaining": [
+        "notes.txt",
+        "r001.json",
+        "r002.json",
+        "r003.json",
+        "r004.json",
+        "r005.json",
+        "r006.json",
+        "tombstones/r007.json",
+        "tombstones/r008.json",
+        "tombstones/r009.json",
+        "tombstones/r010.json",
+        "tombstones/r011.json",
+        "tombstones/r012.json",
+        "tombstones/r013.json",
+        "tombstones/r014.json",
+        "tombstones/r015.json",
+        "tombstones/r016.json",
+        "tombstones/r017.json",
+        "tombstones/r018.json",
+        "tombstones/r019.json",
+        "tombstones/r020.json",
+        "tombstones/r021.json",
+        "tombstones/r022.json",
+        "tombstones/r023.json",
+        "tombstones/r024.json",
+        "tombstones/r025.json",
+        "tombstones/r026.json",
+        "tombstones/r027.json",
+        "tombstones/r028.json",
+        "tombstones/r029.json",
+        "tombstones/r030.json",
+        "tombstones/r031.json",
+        "tombstones/r032.json",
+        "tombstones/r033.json",
+        "tombstones/r034.json",
+        "tombstones/r035.json",
+        "tombstones/r036.json",
+        "tombstones/r037.json",
+        "tombstones/r038.json",
+        "tombstones/r039.json",
+        "tombstones/r040.json",
+        "tombstones/r041.json",
+        "tombstones/r042.json",
+        "tombstones/r043.json",
+        "tombstones/r044.json",
+        "tombstones/r045.json",
+        "tombstones/r046.json",
+        "tombstones/r047.json",
+        "tombstones/r048.json",
+        "tombstones/r049.json",
+        "tombstones/r050.json",
+        "tombstones/r051.json",
+        "tombstones/r052.json",
+        "tombstones/r053.json",
+        "tombstones/r054.json",
+        "tombstones/r055.json",
+        "tombstones/r056.json",
+        "tombstones/r057.json",
+        "tombstones/r058.json",
+        "tombstones/r059.json",
+        "tombstones/r060.json",
+        "tombstones/r061.json",
+        "tombstones/r062.json",
+        "tombstones/r063.json",
+        "tombstones/r064.json",
+        "tombstones/r065.json",
+        "tombstones/r066.json",
+        "tombstones/r067.json",
+        "tombstones/r068.json",
+        "tombstones/r069.json",
+        "tombstones/r070.json",
+        "tombstones/r071.json",
+        "tombstones/r072.json",
+        "tombstones/r073.json",
+        "tombstones/r074.json",
+        "tombstones/r075.json",
+        "tombstones/r076.json",
+        "tombstones/r077.json",
+        "tombstones/r078.json",
+        "tombstones/r079.json",
+        "tombstones/r080.json",
+        "tombstones/r081.json",
+        "tombstones/r082.json",
+        "tombstones/r083.json",
+        "tombstones/r084.json",
+        "tombstones/r085.json",
+        "tombstones/r086.json",
+        "tombstones/r087.json",
+        "tombstones/r088.json",
+        "tombstones/r089.json",
+        "tombstones/r090.json",
+        "tombstones/r091.json",
+        "tombstones/r092.json",
+        "tombstones/r093.json",
+        "tombstones/r094.json",
+        "tombstones/r095.json",
+        "tombstones/r096.json",
+        "tombstones/r097.json",
+        "tombstones/r098.json",
+        "tombstones/r099.json",
+        "tombstones/r100.json",
+        "tombstones/r101.json",
+        "tombstones/r102.json",
+        "tombstones/r103.json",
+        "tombstones/r104.json",
+        "tombstones/r105.json"
+      ]
+    }
+  ]
+}

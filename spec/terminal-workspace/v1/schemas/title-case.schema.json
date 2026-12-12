@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v1/schemas/title-case.schema.json",
+  "title": "aibox title case (terminal-workspace@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "format",
+    "directoryStyle",
+    "maxLength",
+    "values",
+    "expression",
+    "expected"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string"
+    },
+    "directoryStyle": {
+      "enum": [
+        "basename",
+        "abbreviated",
+        "full"
+      ]
+    },
+    "maxLength": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 240
+    },
+    "values": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "expression": {
+      "type": "string"
+    },
+    "expected": {
+      "type": "string"
+    }
+  }
+}
