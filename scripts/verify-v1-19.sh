@@ -71,8 +71,8 @@ for page in docs-site/content/docs/maintainers/_index.md docs-site/content/docs/
   [[ -f "$page" ]]
 done
 for word in manifest candidate profile stamp immutab guard "dry run" withdraw migrat recover; do
-  grep -qi -- "$word" docs-site/README.md
-  grep -qi -- "$word" docs-site/content/docs/maintainers/docs-matrix.md docs-site/content/docs/maintainers/deploy.md
+  grep -qi -- "$word" docs-site/README.md || { printf 'docs-site/README.md does not cover: %s\n' "$word" >&2; exit 1; }
+  cat docs-site/content/docs/maintainers/*.md | grep -qi -- "$word" || { printf 'the maintainer pages do not cover: %s\n' "$word" >&2; exit 1; }
 done
 grep -q 'docs-deploy' CONTRIBUTING.md
 grep -q '\bjq\b' tools/docs-build/Containerfile

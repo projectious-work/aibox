@@ -80,7 +80,7 @@ candidate's source tree.
 
 The deployment fetches the remote head H, builds one commit with H as its only
 parent, runs the guard on it and pushes a fast-forward, never forced.
-`--dry-run` stops before the push and leaves the remote unchanged. A withdrawal
+A dry run (`--dry-run`) builds and checks everything, then stops before the push and leaves the remote unchanged. A withdrawal
 keeps the files and hides the entry. `--migrate` is the one-off schema 1 to 2
 move. `PAGES_REMOTE` may be a local bare repository, which is how the tests run
 (`python3 scripts/docs_matrix/tests/test_deploy.py` in the gate image).
