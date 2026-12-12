@@ -107,7 +107,7 @@ def main() -> int:
             continue
         stamp = json.loads((dest / "candidate.json").read_text())
         manifest = core.next_manifest(manifest, rec, stamp["treeSha256"])
-        trees[f"archive {v}"] = (dest, "archive", "v1.x", v, base)
+        trees[f"archive {v}"] = (dest, "archive", "v1.x", v, base, pre_path)
         check(stamp["builtWith"]["theme"]["version"] == "v0.3.4" and stamp["role"] == "archive", f"stamp of {v} names role and theme")
         # DM-032: a second build of the same candidate has the same digest
         if v == "v1.1.0-alpha.1":
@@ -125,7 +125,7 @@ def main() -> int:
     r = build(final, v1_root, dest, recs["v1.1.0-beta.1"])
     check(r.returncode == 0, f"build of the preview root: {r.stderr[-300:] if r.returncode else 'ok'}")
     if r.returncode == 0:
-        trees["v1 preview root"] = (dest, "preview-root", "v1.x", None, v1_root)
+        trees["v1 preview root"] = (dest, "preview-root", "v1.x", None, v1_root, final)
 
     # DM-005: the build refuses a dirty worktree and a tree that is not the record's
     (src / "docs-site/content/dirty.md").write_text("---\ntitle: dirty\n---\n")
@@ -138,13 +138,15 @@ def main() -> int:
     testkit.git(src, "checkout", "-q", "--detach", commits["v1.1.0-beta.1"])
 
     # J-DM-11: the archive check of every tree, with the repository at the candidate tree
-    for name, (d, role, line, version, base) in trees.items():
-        args = [checker, "archive", "check", d, "--manifest", final, "--profile", profile, "--role", role, "--line", line,
+    for name, (d, role, line, version, base, used) in trees.items():
+        if role == "current":
+            continue
+        args = [checker, "archive", "check", d, "--manifest", used, "--profile", profile, "--role", role, "--line", line,
                 "--base-url", base, "--repo", src]
         if version:
             args += ["--version", version]
         r = run(args)
-        check(r.returncode == 0, f"archive check of {name}: {r.stdout.strip()[:400] if r.returncode else 'no violation'}")
+        check(r.returncode == 0, f"archive check of {name}: {(r.stdout.strip()[:400] + r.stderr[-300:]) if r.returncode else 'no violation'}")
 
     # the v0 current site, from a checkout of lts/v0 that carries the port
     if a.v0_repo:
@@ -156,11 +158,11 @@ def main() -> int:
         r = build(final, site_base, dest, None, cwd=v0)
         check(r.returncode == 0, f"build of the v0 current site: {r.stderr[-300:] if r.returncode else 'ok'}")
         if r.returncode == 0:
-            trees["v0 current"] = (dest, "current", "v0.x", None, site_base)
+            trees["v0 current"] = (dest, "current", "v0.x", None, site_base, final)
 
     # J-DM-12: the dropdown rendered by Hugo equals the model of `menu render` on the home page and a nested page
-    for name, (d, role, line, version, base) in trees.items():
-        want = json.loads(run([checker, "menu", "render", "--manifest", final, "--active-base", base, "--profile",
+    for name, (d, role, line, version, base, used) in trees.items():
+        want = json.loads(run([checker, "menu", "render", "--manifest", used, "--active-base", base, "--profile",
                                (v0 / "docs-site/docs-matrix.json") if name == "v0 current" else profile]).stdout)
         nested = sorted(p for p in d.rglob("index.html") if p.parent != d)
         for page in (d / "index.html", nested[0] if nested else None):
@@ -168,13 +170,16 @@ def main() -> int:
                 continue
             got = extract_menu(page.read_text())
             check(got == want, f"dropdown of {name}, {page.relative_to(d)} equals the model")
-    # both lines show the same entries: compare the labels of the trees with each other
-    models = {n: extract_menu((d / "index.html").read_text()) for n, (d, *_r) in trees.items()}
+    # built from the same manifest, both lines show the same entries: the preview root and the v0 current site (DM-051)
+    models = {n: extract_menu((d / "index.html").read_text()) for n, (d, *_r) in trees.items() if n in ("v1 preview root", "v0 current")}
     flat = {n: [(i["label"], i["href"], i["accessibleName"], i["badge"], i["candidateId"]) for g in m["groups"] for i in g["items"]]
             for n, m in models.items()}
     check(len({json.dumps(v) for v in flat.values()}) == 1, "every site lists the same entries in the same order")
     check(len({tuple(i["href"] for g in m["groups"] for i in g["items"] if i["current"]) for m in models.values()}) == len(models),
           "the active entry differs per site")
+    check(len({i["href"] for n, (d, *_r) in trees.items() for i in [next(i for g in extract_menu((d / "index.html").read_text())["groups"]
+                                                                          for i in g["items"] if i["current"])]}) == len(trees),
+          "every built site has its own active entry")
     for name, (d, *_r) in trees.items():
         check("<script" not in (d / "index.html").read_text().split("release-menu__list")[1].split("</ul>")[0],
               f"the dropdown of {name} needs no script")

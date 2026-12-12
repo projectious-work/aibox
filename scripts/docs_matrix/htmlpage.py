@@ -75,7 +75,7 @@ class Page(HTMLParser):
         if tag in ("a", "link", "img", "script") and not (tag == "link" and a.get("rel") == "canonical"):
             for k in ("href", "src"):
                 if k in a:
-                    self.refs.append((a[k], self._nav, tag, cls))
+                    self.refs.append((a[k] or "", self._nav, tag, cls))  # minified <img src=""> parses as None
         if self._notice and tag == "a":
             self.notice["links"].append(a.get("href"))
         if tag == "a" and "edit-link" in cls:

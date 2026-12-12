@@ -325,3 +325,6 @@ def main(argv=None) -> int:
         return 2
     except BrokenPipeError:
         return 2
+    except Exception as exc:  # noqa: BLE001 - an unexpected failure is an error exit with nothing on stdout, never a pass
+        sys.stderr.write(f"docs-matrix: internal error: {type(exc).__name__}: {exc}\n")
+        return 2
