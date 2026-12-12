@@ -84,7 +84,7 @@ if [[ -n "${DOCS_BUILD_OFFLINE:-}" ]]; then
 else
   NPM_CI_ARGS=()
 fi
-if [[ ! -d "${DOCS_ROOT}/node_modules/@tabler/icons/icons/outline" || ! -x "${DOCS_ROOT}/node_modules/.bin/tailwindcss" ]]; then
+if [[ ! -d "${DOCS_ROOT}/node_modules/@tabler/icons/icons/outline" || ! -x "${DOCS_ROOT}/node_modules/.bin/tailwindcss" || ! -f "${DOCS_ROOT}/node_modules/mermaid/dist/mermaid.min.js" ]]; then
   npm --prefix "${DOCS_ROOT}" ci ${NPM_CI_ARGS[@]+"${NPM_CI_ARGS[@]}"}
 fi
 

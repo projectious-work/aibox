@@ -107,7 +107,9 @@ def main() -> int:
             continue
         stamp = json.loads((dest / "candidate.json").read_text())
         manifest = core.next_manifest(manifest, rec, stamp["treeSha256"])
-        trees[f"archive {v}"] = (dest, "archive", "v1.x", v, base, pre_path)
+        post_path = work / f"manifest-{v}.json"
+        testkit.write_manifest(post_path, manifest)
+        trees[f"archive {v}"] = (dest, "archive", "v1.x", v, base, post_path)
         check(stamp["builtWith"]["theme"]["version"] == "v0.3.4" and stamp["role"] == "archive", f"stamp of {v} names role and theme")
         # DM-032: a second build of the same candidate has the same digest
         if v == "v1.1.0-alpha.1":

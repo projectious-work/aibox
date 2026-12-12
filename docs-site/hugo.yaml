@@ -16,6 +16,11 @@ module:
       target: assets
     - source: node_modules/@tabler/icons/icons/outline
       target: assets/tabler-icons/outline
+    # mermaid is self-hosted (params.selfHostAssets): a tree of the documentation matrix loads nothing from another host.
+    - source: node_modules/mermaid/dist
+      target: static/vendor/mermaid
+      includeFiles:
+        - mermaid.min.js
 
 build:
   buildStats:
@@ -65,6 +70,7 @@ pagination:
 
 params:
   version: "v1.x preview"
+  selfHostAssets: true
   versionMenuLabel: "Releases"
   description: "Go-based developer environments and AI-ready workspace tools."
   github: "https://github.com/projectious-work/aibox/"
@@ -104,7 +110,7 @@ menu:
       pageRef: /changelog
     - name: GitHub
       weight: 60
-      url: "https://github.com/projectious-work/aibox"
+      url: "https://github.com/projectious-work/aibox/"
 
 taxonomies:
   tag: tags

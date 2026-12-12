@@ -11,8 +11,8 @@ and reviewers, not for users who want to run a workspace; for that, read the
 [native workspace starters](../native-starters.md) and the
 [tool catalog](../tool-catalog.md).
 
-The pages follow the [arc42](https://arc42.org/overview) template and use
-[C4 diagrams](https://c4model.com/) for the context and container views.
+The pages follow the arc42 template and use
+C4 diagrams for the context and container views.
 They describe what exists on `main` now. Later roadmap phases
 are named where they will change a part, and are marked **Planned**.
 
