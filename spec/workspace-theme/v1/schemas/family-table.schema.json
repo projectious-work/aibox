@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-theme/v1/schemas/family-table.schema.json",
+  "title": "aibox theme family table (workspace-theme@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "families"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.theme-families/v1"
+    },
+    "families": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "v0Id",
+          "modes"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "andromeeda",
+              "aurora-x",
+              "ayu",
+              "borland",
+              "catppuccin",
+              "dracula",
+              "everforest",
+              "github",
+              "gruvbox",
+              "houston",
+              "kanagawa",
+              "laserwave",
+              "material",
+              "min",
+              "monokai",
+              "mono",
+              "moonlight",
+              "night-owl",
+              "nord",
+              "norton",
+              "one-dark",
+              "plastic",
+              "poimandres",
+              "phosphor",
+              "projectious",
+              "contrast",
+              "contrast-mono",
+              "red",
+              "rose-pine",
+              "slack",
+              "snazzy",
+              "solarized",
+              "synthwave84",
+              "tokyo-night",
+              "vesper",
+              "vitesse",
+              "vs-code"
+            ]
+          },
+          "v0Id": {
+            "type": "string"
+          },
+          "modes": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "enum": [
+                "dark",
+                "light"
+              ]
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "default",
+                "variants"
+              ],
+              "properties": {
+                "default": {
+                  "type": "string"
+                },
+                "variants": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

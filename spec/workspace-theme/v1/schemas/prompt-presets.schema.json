@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-theme/v1/schemas/prompt-presets.schema.json",
+  "title": "aibox prompt presets (workspace-theme@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "source",
+    "default",
+    "placeholders",
+    "presets",
+    "fontClasses"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.prompt-presets/v1"
+    },
+    "source": {
+      "type": "string"
+    },
+    "default": {
+      "enum": [
+        "default",
+        "plain",
+        "minimal",
+        "nerd-font",
+        "pastel",
+        "powerline-pastel",
+        "bracketed",
+        "arrow"
+      ]
+    },
+    "placeholders": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fontClasses": {
+      "type": "object"
+    },
+    "presets": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "v0Name",
+          "template",
+          "lines",
+          "modules",
+          "usesStarshipDefaultSymbols",
+          "summary"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "default",
+              "plain",
+              "minimal",
+              "nerd-font",
+              "pastel",
+              "powerline-pastel",
+              "bracketed",
+              "arrow"
+            ]
+          },
+          "v0Name": {
+            "type": "string"
+          },
+          "template": {
+            "type": "string",
+            "pattern": "^presets/[a-z-]+\\.toml\\.tmpl$"
+          },
+          "lines": {
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "aliasesAcceptedBy": {
+            "type": "string"
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "usesStarshipDefaultSymbols": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+# aibox starship config — default preset
+palette = "aibox"
+
+format = "$directory$git_branch$git_status$python$rust$nodejs$golang$cmd_duration$line_break$character"
+
+[directory]
+style = "bold fg:{{accent}}"
+truncation_length = 3
+
+[git_branch]
+style = "fg:{{green}}"
+
+[git_status]
+style = "fg:{{accent}}"
+
+[python]
+style = "fg:{{yellow}}"
+format = "[$symbol$version]($style) "
+
+[rust]
+style = "fg:{{orange}}"
+format = "[$symbol$version]($style) "
+
+[nodejs]
+style = "fg:{{green}}"
+format = "[$symbol$version]($style) "
+
+[golang]
+style = "fg:{{cyan}}"
+format = "[$symbol$version]($style) "
+
+[cmd_duration]
+style = "fg:{{muted}}"
+min_time = 2_000
+
+[character]
+success_symbol = "[❯](bold fg:{{green}})"
+error_symbol = "[❯](bold fg:{{red}})"
+
+[palettes.aibox]
+bg = "{{bg}}"
+fg = "{{fg}}"
+accent = "{{accent}}"
+accent_fill = "{{accent_fill}}"

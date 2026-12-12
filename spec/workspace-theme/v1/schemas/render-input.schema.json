@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-theme/v1/schemas/render-input.schema.json",
+  "title": "aibox theme render input (workspace-theme@v1): the input of one render golden",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "theme": {
+      "enum": [
+        "andromeeda",
+        "aurora-x",
+        "ayu",
+        "borland",
+        "catppuccin",
+        "dracula",
+        "everforest",
+        "github",
+        "gruvbox",
+        "houston",
+        "kanagawa",
+        "laserwave",
+        "material",
+        "min",
+        "monokai",
+        "mono",
+        "moonlight",
+        "night-owl",
+        "nord",
+        "norton",
+        "one-dark",
+        "plastic",
+        "poimandres",
+        "phosphor",
+        "projectious",
+        "contrast",
+        "contrast-mono",
+        "red",
+        "rose-pine",
+        "slack",
+        "snazzy",
+        "solarized",
+        "synthwave84",
+        "tokyo-night",
+        "vesper",
+        "vitesse",
+        "vs-code"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "auto",
+        "light",
+        "dark"
+      ]
+    },
+    "variant": {
+      "type": "string"
+    },
+    "prompt": {
+      "type": "string"
+    },
+    "emphasis": {
+      "type": "string"
+    },
+    "overrides": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "noColor": {
+      "type": "boolean"
+    },
+    "terminfo": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "italic": {
+          "type": "boolean"
+        },
+        "dim": {
+          "type": "boolean"
+        }
+      }
+    },
+    "colorfgbg": {
+      "type": "string",
+      "pattern": "^[0-9]+(;[0-9]+){1,2}$"
+    },
+    "themeSwitch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "prefix-key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]$"
+        },
+        "themes": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          }
+        },
+        "include-mode-toggle": {
+          "type": "boolean"
+        },
+        "confirm-restart-tuis": {
+          "type": "boolean"
+        }
+      }
+    },
+    "choice": {
+      "type": "string"
+    }
+  }
+}

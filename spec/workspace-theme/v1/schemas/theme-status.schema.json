@@ -1,0 +1,495 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-theme/v1/schemas/theme-status.schema.json",
+  "title": "output of aibox-theme status --format json (workspace-theme@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "installed",
+    "featureVersion",
+    "generation",
+    "selection",
+    "rebuildRequired",
+    "sessionRestartRequired",
+    "surfaces"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.theme-status/v1"
+    },
+    "installed": {
+      "type": "boolean"
+    },
+    "featureVersion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "generation": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{12}$"
+    },
+    "selection": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schemaVersion",
+            "id",
+            "family",
+            "mode",
+            "effectiveMode",
+            "modeSource",
+            "variant",
+            "variantApplied",
+            "from",
+            "prompt",
+            "promptFontClass",
+            "emphasis",
+            "emphasisRaised",
+            "emphasisOverrides"
+          ],
+          "properties": {
+            "schemaVersion": {
+              "const": "aibox.theme-selection/v1"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "family": {
+              "enum": [
+                "andromeeda",
+                "aurora-x",
+                "ayu",
+                "borland",
+                "catppuccin",
+                "dracula",
+                "everforest",
+                "github",
+                "gruvbox",
+                "houston",
+                "kanagawa",
+                "laserwave",
+                "material",
+                "min",
+                "monokai",
+                "mono",
+                "moonlight",
+                "night-owl",
+                "nord",
+                "norton",
+                "one-dark",
+                "plastic",
+                "poimandres",
+                "phosphor",
+                "projectious",
+                "contrast",
+                "contrast-mono",
+                "red",
+                "rose-pine",
+                "slack",
+                "snazzy",
+                "solarized",
+                "synthwave84",
+                "tokyo-night",
+                "vesper",
+                "vitesse",
+                "vs-code"
+              ]
+            },
+            "mode": {
+              "enum": [
+                "auto",
+                "light",
+                "dark"
+              ]
+            },
+            "effectiveMode": {
+              "enum": [
+                "light",
+                "dark"
+              ]
+            },
+            "modeSource": {
+              "enum": [
+                "configured",
+                "COLORFGBG",
+                "fallback",
+                "family"
+              ]
+            },
+            "variant": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "variantApplied": {
+              "type": "boolean"
+            },
+            "from": {
+              "enum": [
+                "settings",
+                "choice"
+              ]
+            },
+            "prompt": {
+              "enum": [
+                "default",
+                "plain",
+                "minimal",
+                "nerd-font",
+                "pastel",
+                "powerline-pastel",
+                "bracketed",
+                "arrow"
+              ]
+            },
+            "promptFontClass": {
+              "enum": [
+                "ascii",
+                "unicode",
+                "powerline",
+                "nerd-font"
+              ]
+            },
+            "emphasis": {
+              "enum": [
+                "full",
+                "standard",
+                "minimal",
+                "none"
+              ]
+            },
+            "emphasisRaised": {
+              "type": "boolean"
+            },
+            "emphasisOverrides": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "code_keyword",
+                  "code_type",
+                  "code_function",
+                  "code_string",
+                  "code_number",
+                  "code_operator",
+                  "code_comment",
+                  "code_decorator",
+                  "code_invalid",
+                  "code_deprecated",
+                  "diff_add",
+                  "diff_delete",
+                  "diff_change",
+                  "diff_emphasis",
+                  "diff_header",
+                  "diff_hunk",
+                  "status_error",
+                  "status_warning",
+                  "status_success",
+                  "status_info",
+                  "status_ok",
+                  "status_disabled",
+                  "active_foreground",
+                  "pane_active_foreground",
+                  "inactive_foreground",
+                  "pane_inactive_foreground",
+                  "border_active",
+                  "border_inactive",
+                  "search_match",
+                  "search_current",
+                  "git_modified",
+                  "git_staged",
+                  "git_untracked",
+                  "git_ignored",
+                  "git_conflicted"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(bold|italic|dim|underline|strikethrough)( (bold|italic|dim|underline|strikethrough))*$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "rebuildRequired": {
+      "type": "boolean"
+    },
+    "sessionRestartRequired": {
+      "const": false
+    },
+    "surfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tmux",
+        "starship",
+        "shell",
+        "yazi",
+        "lnav"
+      ],
+      "properties": {
+        "tmux": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "source"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "live",
+                "next_prompt",
+                "next_start",
+                "next_session",
+                "native_override",
+                "rebuild",
+                "unavailable"
+              ]
+            },
+            "source": {
+              "enum": [
+                "generated",
+                "native",
+                "ignored"
+              ]
+            },
+            "rule": {
+              "enum": [
+                "layered",
+                "replaces",
+                null
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        },
+        "starship": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "source"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "live",
+                "next_prompt",
+                "next_start",
+                "next_session",
+                "native_override",
+                "rebuild",
+                "unavailable"
+              ]
+            },
+            "source": {
+              "enum": [
+                "generated",
+                "native",
+                "ignored"
+              ]
+            },
+            "rule": {
+              "enum": [
+                "layered",
+                "replaces",
+                null
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        },
+        "shell": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "source"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "live",
+                "next_prompt",
+                "next_start",
+                "next_session",
+                "native_override",
+                "rebuild",
+                "unavailable"
+              ]
+            },
+            "source": {
+              "enum": [
+                "generated",
+                "native",
+                "ignored"
+              ]
+            },
+            "rule": {
+              "enum": [
+                "layered",
+                "replaces",
+                null
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        },
+        "yazi": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "source"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "live",
+                "next_prompt",
+                "next_start",
+                "next_session",
+                "native_override",
+                "rebuild",
+                "unavailable"
+              ]
+            },
+            "source": {
+              "enum": [
+                "generated",
+                "native",
+                "ignored"
+              ]
+            },
+            "rule": {
+              "enum": [
+                "layered",
+                "replaces",
+                null
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        },
+        "lnav": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "source"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "live",
+                "next_prompt",
+                "next_start",
+                "next_session",
+                "native_override",
+                "rebuild",
+                "unavailable"
+              ]
+            },
+            "source": {
+              "enum": [
+                "generated",
+                "native",
+                "ignored"
+              ]
+            },
+            "rule": {
+              "enum": [
+                "layered",
+                "replaces",
+                null
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "openTools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "command",
+          "paneId",
+          "keepsOldColours"
+        ],
+        "properties": {
+          "command": {
+            "enum": [
+              "yazi",
+              "lnav",
+              "lazygit"
+            ]
+          },
+          "paneId": {
+            "type": "string",
+            "pattern": "^%[0-9]+$"
+          },
+          "keepsOldColours": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

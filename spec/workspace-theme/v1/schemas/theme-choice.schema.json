@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-theme/v1/schemas/theme-choice.schema.json",
+  "title": "aibox theme choice file, $XDG_STATE_HOME/aibox/theme-choice.json (workspace-theme@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "family",
+    "mode",
+    "variant"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.theme-choice/v1"
+    },
+    "family": {
+      "enum": [
+        "andromeeda",
+        "aurora-x",
+        "ayu",
+        "borland",
+        "catppuccin",
+        "dracula",
+        "everforest",
+        "github",
+        "gruvbox",
+        "houston",
+        "kanagawa",
+        "laserwave",
+        "material",
+        "min",
+        "monokai",
+        "mono",
+        "moonlight",
+        "night-owl",
+        "nord",
+        "norton",
+        "one-dark",
+        "plastic",
+        "poimandres",
+        "phosphor",
+        "projectious",
+        "contrast",
+        "contrast-mono",
+        "red",
+        "rose-pine",
+        "slack",
+        "snazzy",
+        "solarized",
+        "synthwave84",
+        "tokyo-night",
+        "vesper",
+        "vitesse",
+        "vs-code"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "light",
+        "dark"
+      ]
+    },
+    "variant": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z][a-z0-9-]*$"
+    }
+  }
+}

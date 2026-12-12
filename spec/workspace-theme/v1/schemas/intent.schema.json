@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-theme/v1/schemas/intent.schema.json",
+  "title": "aibox workspace theme intent (workspace-theme@v1): the theme members of customizations.aibox.workspace after the semantic validation of workspace-customization@v1 WC-015",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "theme": {
+      "enum": [
+        "andromeeda",
+        "aurora-x",
+        "ayu",
+        "borland",
+        "catppuccin",
+        "dracula",
+        "everforest",
+        "github",
+        "gruvbox",
+        "houston",
+        "kanagawa",
+        "laserwave",
+        "material",
+        "min",
+        "monokai",
+        "mono",
+        "moonlight",
+        "night-owl",
+        "nord",
+        "norton",
+        "one-dark",
+        "plastic",
+        "poimandres",
+        "phosphor",
+        "projectious",
+        "contrast",
+        "contrast-mono",
+        "red",
+        "rose-pine",
+        "slack",
+        "snazzy",
+        "solarized",
+        "synthwave84",
+        "tokyo-night",
+        "vesper",
+        "vitesse",
+        "vs-code"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "auto",
+        "light",
+        "dark"
+      ]
+    },
+    "variant": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "prompt": {
+      "enum": [
+        "default",
+        "plain",
+        "minimal",
+        "nerd-font",
+        "pastel",
+        "powerline-pastel",
+        "bracketed",
+        "arrow"
+      ]
+    },
+    "emphasis": {
+      "enum": [
+        "auto",
+        "full",
+        "standard",
+        "minimal",
+        "none"
+      ]
+    },
+    "emphasis_overrides": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "code_keyword",
+          "code_type",
+          "code_function",
+          "code_string",
+          "code_number",
+          "code_operator",
+          "code_comment",
+          "code_decorator",
+          "code_invalid",
+          "code_deprecated",
+          "diff_add",
+          "diff_delete",
+          "diff_change",
+          "diff_emphasis",
+          "diff_header",
+          "diff_hunk",
+          "status_error",
+          "status_warning",
+          "status_success",
+          "status_info",
+          "status_ok",
+          "status_disabled",
+          "active_foreground",
+          "pane_active_foreground",
+          "inactive_foreground",
+          "pane_inactive_foreground",
+          "border_active",
+          "border_inactive",
+          "search_match",
+          "search_current",
+          "git_modified",
+          "git_staged",
+          "git_untracked",
+          "git_ignored",
+          "git_conflicted"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(bold|italic|dim|underline|strikethrough)( (bold|italic|dim|underline|strikethrough))*$"
+      }
+    },
+    "tmux": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "theme_switch": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "prefix-key": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]$"
+            },
+            "themes": {
+              "type": "array",
+              "maxItems": 32,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              }
+            },
+            "include-mode-toggle": {
+              "type": "boolean"
+            },
+            "confirm-restart-tuis": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

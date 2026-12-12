@@ -1,0 +1,25 @@
+# aibox starship config — plain preset (no Nerd Font needed)
+format = "$directory$git_branch$git_status$cmd_duration$line_break$character"
+
+[directory]
+style = "bold fg:{{accent}}"
+
+[git_branch]
+symbol = ""
+style = "fg:{{green}}"
+
+[git_status]
+style = "fg:{{accent}}"
+
+[character]
+success_symbol = "[>](bold fg:{{green}})"
+error_symbol = "[>](bold fg:{{red}})"
+
+[python]
+symbol = "py "
+[rust]
+symbol = "rs "
+[nodejs]
+symbol = "js "
+[golang]
+symbol = "go "

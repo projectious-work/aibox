@@ -1,0 +1,365 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-theme/v1/schemas/theme-catalog.schema.json",
+  "title": "aibox theme catalog (workspace-theme@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "source",
+    "floors",
+    "floorReasons",
+    "selectionFloor",
+    "v0Meta",
+    "variants"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.theme-catalog/v1"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "commit",
+        "files"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "gitBlob",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "gitBlob": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "floors": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 1
+      }
+    },
+    "floorReasons": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "selectionFloor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dark",
+        "light"
+      ],
+      "properties": {
+        "dark": {
+          "type": "number"
+        },
+        "light": {
+          "type": "number"
+        }
+      }
+    },
+    "v0Meta": {
+      "type": "object"
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "v0Name",
+          "family",
+          "v0Family",
+          "mode",
+          "variant",
+          "palette",
+          "chrome",
+          "derived",
+          "attributes",
+          "emphasisMin",
+          "noneAllowed",
+          "contrastFloor",
+          "contrastFloors"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "v0Name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]+$"
+          },
+          "family": {
+            "enum": [
+              "andromeeda",
+              "aurora-x",
+              "ayu",
+              "borland",
+              "catppuccin",
+              "dracula",
+              "everforest",
+              "github",
+              "gruvbox",
+              "houston",
+              "kanagawa",
+              "laserwave",
+              "material",
+              "min",
+              "monokai",
+              "mono",
+              "moonlight",
+              "night-owl",
+              "nord",
+              "norton",
+              "one-dark",
+              "plastic",
+              "poimandres",
+              "phosphor",
+              "projectious",
+              "contrast",
+              "contrast-mono",
+              "red",
+              "rose-pine",
+              "slack",
+              "snazzy",
+              "solarized",
+              "synthwave84",
+              "tokyo-night",
+              "vesper",
+              "vitesse",
+              "vs-code"
+            ]
+          },
+          "v0Family": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "dark",
+              "light"
+            ]
+          },
+          "variant": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "palette": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "bg",
+              "fg",
+              "accent",
+              "green",
+              "red",
+              "yellow",
+              "orange",
+              "cyan",
+              "muted",
+              "magenta"
+            ],
+            "properties": {
+              "bg": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "fg": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "accent": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "green": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "red": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "yellow": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "orange": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "cyan": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "muted": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "magenta": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              }
+            }
+          },
+          "chrome": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "accent_text",
+              "accent_fill",
+              "surface",
+              "selection_bg",
+              "selection_fg",
+              "cursor",
+              "cursor_text",
+              "status_active_ink",
+              "border_inactive",
+              "border_active",
+              "pane_inactive_bg",
+              "pane_inactive_fg"
+            ],
+            "properties": {
+              "accent_text": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "accent_fill": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "surface": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "selection_bg": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "selection_fg": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "cursor": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "cursor_text": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "status_active_ink": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "border_inactive": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "border_active": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "pane_inactive_bg": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "pane_inactive_fg": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "diff_add_bg": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "diff_del_bg": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              },
+              "diff_change_bg": {
+                "type": "string",
+                "pattern": "^#[0-9A-F]{6}$"
+              }
+            }
+          },
+          "derived": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^(bold|italic|dim|underline|strikethrough)( (bold|italic|dim|underline|strikethrough))*$"
+            }
+          },
+          "emphasisMin": {
+            "enum": [
+              "none",
+              "standard",
+              "full"
+            ]
+          },
+          "noneAllowed": {
+            "type": "boolean"
+          },
+          "contrastFloor": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "contrastFloors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "v0Suspect": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
