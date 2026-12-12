@@ -1,0 +1,81 @@
+{
+  "cases": [
+    {
+      "channel": "stable",
+      "line": "v0.x",
+      "valid": true,
+      "version": "v0.35.6"
+    },
+    {
+      "channel": "alpha",
+      "line": "v1.x",
+      "valid": true,
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "channel": "beta",
+      "line": "v1.x",
+      "valid": true,
+      "version": "v1.1.0-beta.12"
+    },
+    {
+      "channel": "stable",
+      "line": "v1.x",
+      "valid": true,
+      "version": "v1.0.0"
+    },
+    {
+      "valid": false,
+      "version": "v1.1.0-alpha.0"
+    },
+    {
+      "valid": false,
+      "version": "v1.1.0-rc.1"
+    },
+    {
+      "valid": false,
+      "version": "1.1.0-alpha.1"
+    },
+    {
+      "valid": false,
+      "version": "v1.01.0"
+    },
+    {
+      "valid": false,
+      "version": "v1.1.0-alpha"
+    },
+    {
+      "valid": false,
+      "version": "v1.1.0+build"
+    },
+    {
+      "valid": false,
+      "version": "v1.1"
+    },
+    {
+      "valid": false,
+      "version": "v1.1.0-alpha.01"
+    }
+  ],
+  "ordering": {
+    "descending": [
+      "v1.1.0",
+      "v1.1.0-beta.1",
+      "v1.1.0-alpha.10",
+      "v1.1.0-alpha.2",
+      "v1.1.0-alpha.1",
+      "v1.0.0",
+      "v0.35.6"
+    ],
+    "input": [
+      "v1.1.0-alpha.2",
+      "v1.1.0-alpha.10",
+      "v1.1.0-beta.1",
+      "v1.1.0",
+      "v1.0.0",
+      "v0.35.6",
+      "v1.1.0-alpha.1"
+    ]
+  },
+  "schema": "docs-matrix.version-cases/v1"
+}

@@ -1,0 +1,143 @@
+{
+  "cases": [
+    {
+      "errors": [
+        "channel_not_allowed_on_line"
+      ],
+      "file": "manifests/semantic/s01-alpha-on-stable-line.json",
+      "id": "s01-alpha-on-stable-line"
+    },
+    {
+      "errors": [
+        "url_mismatch"
+      ],
+      "file": "manifests/semantic/s02-url-outside-scheme.json",
+      "id": "s02-url-outside-scheme"
+    },
+    {
+      "errors": [
+        "channel_mismatch"
+      ],
+      "file": "manifests/semantic/s03-channel-differs-from-version.json",
+      "id": "s03-channel-differs-from-version"
+    },
+    {
+      "errors": [
+        "duplicate_url",
+        "duplicate_version"
+      ],
+      "file": "manifests/semantic/s04-duplicate-version.json",
+      "id": "s04-duplicate-version"
+    },
+    {
+      "errors": [
+        "release_order"
+      ],
+      "file": "manifests/semantic/s05-release-order.json",
+      "id": "s05-release-order"
+    },
+    {
+      "errors": [
+        "preview_current_not_latest"
+      ],
+      "file": "manifests/semantic/s06-preview-not-latest.json",
+      "id": "s06-preview-not-latest"
+    },
+    {
+      "errors": [
+        "candidate_id_mismatch"
+      ],
+      "file": "manifests/semantic/s07-candidate-id.json",
+      "id": "s07-candidate-id"
+    },
+    {
+      "errors": [
+        "legacy_not_allowed",
+        "shown_not_published"
+      ],
+      "file": "manifests/semantic/s08-published-legacy-on-preview.json",
+      "id": "s08-published-legacy-on-preview"
+    },
+    {
+      "errors": [
+        "label_mismatch"
+      ],
+      "file": "manifests/semantic/s09-label.json",
+      "id": "s09-label"
+    },
+    {
+      "errors": [
+        "shown_not_published"
+      ],
+      "file": "manifests/semantic/s10-shown-not-published.json",
+      "id": "s10-shown-not-published"
+    },
+    {
+      "errors": [
+        "binaries_unsorted",
+        "candidate_id_mismatch"
+      ],
+      "file": "manifests/semantic/s11-binaries-unsorted.json",
+      "id": "s11-binaries-unsorted"
+    },
+    {
+      "errors": [
+        "current_unknown_release"
+      ],
+      "file": "manifests/semantic/s12-current-unknown.json",
+      "id": "s12-current-unknown"
+    },
+    {
+      "errors": [
+        "current_display_mismatch"
+      ],
+      "file": "manifests/semantic/s18-display-version.json",
+      "id": "s18-display-version"
+    },
+    {
+      "errors": [
+        "channels_not_for_role"
+      ],
+      "file": "manifests/semantic/s19-channels-not-for-role.json",
+      "id": "s19-channels-not-for-role"
+    },
+    {
+      "errors": [
+        "version_not_in_line"
+      ],
+      "file": "manifests/semantic/s13-version-in-wrong-line.json",
+      "id": "s13-version-in-wrong-line"
+    },
+    {
+      "errors": [
+        "duplicate_line",
+        "duplicate_url"
+      ],
+      "file": "manifests/semantic/s15-duplicate-line.json",
+      "id": "s15-duplicate-line"
+    },
+    {
+      "errors": [
+        "line_order"
+      ],
+      "file": "manifests/semantic/s16-line-order.json",
+      "id": "s16-line-order"
+    },
+    {
+      "errors": [
+        "release_order"
+      ],
+      "file": "manifests/semantic/s17-hidden-order.json",
+      "id": "s17-hidden-order"
+    },
+    {
+      "errors": [
+        "not_canonical"
+      ],
+      "file": "manifests/semantic/s14-not-canonical.json",
+      "id": "s14-not-canonical",
+      "textLevel": true
+    }
+  ],
+  "schema": "docs-matrix.semantic-cases/v1"
+}

@@ -1,0 +1,345 @@
+{
+  "cases": [
+    {
+      "currentBase": "https://projectious-work.github.io/aibox/",
+      "expected": {
+        "legacy-client/release-menu.docsy.js": [
+          {
+            "heading": "v0.x"
+          },
+          {
+            "current": true,
+            "href": "https://projectious-work.github.io/aibox/",
+            "label": "Current (v0.35.6)"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/",
+            "label": "v0.35.6"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/",
+            "label": "v0.35.5"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.4/",
+            "label": "v0.35.4"
+          },
+          {
+            "heading": "v1.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/",
+            "label": "Current (preview)"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/",
+            "label": "v1.1.0-beta.1"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+            "label": "v1.1.0-alpha.1"
+          }
+        ],
+        "legacy-client/release-menu.lts-v0.js": [
+          {
+            "heading": "v0.x"
+          },
+          {
+            "current": true,
+            "href": "https://projectious-work.github.io/aibox/",
+            "label": "Current: v0.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/",
+            "label": "v0.35.6"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/",
+            "label": "v0.35.5"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.4/",
+            "label": "v0.35.4"
+          },
+          {
+            "heading": "v1.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/",
+            "label": "v1.x preview"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/",
+            "label": "v1.1.0-beta.1"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+            "label": "v1.1.0-alpha.1"
+          }
+        ]
+      },
+      "id": "lc01-matrix-at-v0-root",
+      "manifest": "manifests/m03-matrix.json",
+      "pageUrl": "https://projectious-work.github.io/aibox/"
+    },
+    {
+      "currentBase": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/",
+      "expected": {
+        "legacy-client/release-menu.docsy.js": [
+          {
+            "heading": "v0.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/docs/",
+            "label": "Current (v0.35.6)"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/docs/",
+            "label": "v0.35.6"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/docs/",
+            "label": "v0.35.5"
+          },
+          {
+            "heading": "v1.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/docs/",
+            "label": "Current (preview)"
+          },
+          {
+            "current": true,
+            "href": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/docs/",
+            "label": "v1.1.0-beta.1"
+          }
+        ],
+        "legacy-client/release-menu.lts-v0.js": [
+          {
+            "heading": "v0.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/",
+            "label": "Current: v0.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/",
+            "label": "v0.35.6"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/",
+            "label": "v0.35.5"
+          },
+          {
+            "heading": "v1.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/",
+            "label": "v1.x preview"
+          },
+          {
+            "current": true,
+            "href": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/",
+            "label": "v1.1.0-beta.1"
+          }
+        ]
+      },
+      "id": "lc02-withdrawn-and-unlisted-at-alpha",
+      "manifest": "manifests/m04-withdrawn-unlisted.json",
+      "pageUrl": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/docs/"
+    },
+    {
+      "currentBase": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/",
+      "expected": {
+        "legacy-client/release-menu.docsy.js": [
+          {
+            "heading": "v0.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/",
+            "label": "Current (v0.35.6)"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/",
+            "label": "v0.35.6"
+          },
+          {
+            "current": true,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/",
+            "label": "v0.35.5"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.4/",
+            "label": "v0.35.4"
+          },
+          {
+            "heading": "v1.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/",
+            "label": "Current (preview)"
+          }
+        ],
+        "legacy-client/release-menu.lts-v0.js": [
+          {
+            "heading": "v0.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/",
+            "label": "Current: v0.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/",
+            "label": "v0.35.6"
+          },
+          {
+            "current": true,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/",
+            "label": "v0.35.5"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.4/",
+            "label": "v0.35.4"
+          },
+          {
+            "heading": "v1.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/",
+            "label": "v1.x preview"
+          }
+        ]
+      },
+      "id": "lc03-initial-at-v0-archive",
+      "manifest": "manifests/m01-initial.json",
+      "pageUrl": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/"
+    },
+    {
+      "currentBase": "https://projectious-work.github.io/aibox/v0.x/v0.35.4/",
+      "expected": {
+        "legacy-client/release-menu.docsy.js": [
+          {
+            "heading": "v0.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/docs/getting-started/",
+            "label": "Current (v0.35.6)"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/docs/getting-started/",
+            "label": "v0.35.6"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/docs/getting-started/",
+            "label": "v0.35.5"
+          },
+          {
+            "current": true,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.4/docs/getting-started/",
+            "label": "v0.35.4"
+          },
+          {
+            "heading": "v1.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/docs/getting-started/",
+            "label": "Current (preview)"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/docs/getting-started/",
+            "label": "v1.1.0-beta.1"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/docs/getting-started/",
+            "label": "v1.1.0-alpha.1"
+          }
+        ],
+        "legacy-client/release-menu.lts-v0.js": [
+          {
+            "heading": "v0.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/",
+            "label": "Current: v0.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/",
+            "label": "v0.35.6"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/",
+            "label": "v0.35.5"
+          },
+          {
+            "current": true,
+            "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.4/",
+            "label": "v0.35.4"
+          },
+          {
+            "heading": "v1.x"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/",
+            "label": "v1.x preview"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/",
+            "label": "v1.1.0-beta.1"
+          },
+          {
+            "current": false,
+            "href": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+            "label": "v1.1.0-alpha.1"
+          }
+        ]
+      },
+      "id": "lc04-matrix-at-old-v0-archive",
+      "manifest": "manifests/m03-matrix.json",
+      "pageUrl": "https://projectious-work.github.io/aibox/v0.x/v0.35.4/docs/getting-started/"
+    }
+  ],
+  "schema": "docs-matrix.legacy-client-cases/v1",
+  "scripts": [
+    "legacy-client/release-menu.docsy.js",
+    "legacy-client/release-menu.lts-v0.js"
+  ]
+}

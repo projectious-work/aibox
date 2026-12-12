@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/docs-matrix/v1/schemas/host-evidence.schema.json",
+  "title": "Documentation matrix host evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run",
+    "journeys",
+    "facts"
+  ],
+  "properties": {
+    "schema": {
+      "const": "docs-matrix.host-evidence/v1"
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "aiboxVersion",
+        "candidateId",
+        "hugo",
+        "browser",
+        "siteKind",
+        "operatorConfirmedDisposable",
+        "gateImageDigest",
+        "lts0Commit"
+      ],
+      "properties": {
+        "target": {
+          "enum": [
+            "linux/amd64"
+          ]
+        },
+        "aiboxVersion": {
+          "type": "string",
+          "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(alpha|beta)\\.[1-9][0-9]*)?$"
+        },
+        "candidateId": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "hugo": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "browser": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "version"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          }
+        },
+        "siteKind": {
+          "enum": [
+            "local-static-server",
+            "disposable-pages-fork",
+            "published-site"
+          ]
+        },
+        "operatorConfirmedDisposable": {
+          "const": true
+        },
+        "gateImageDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "lts0Commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "journeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "passed",
+          "checks",
+          "failures",
+          "durationSeconds"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^J-DM-3[0-9]$"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "checks": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "failures": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "durationSeconds": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "archiveTreeSha256Matches",
+        "menuCandidateMatches",
+        "v0PreservedAfterV1Deploy",
+        "v1PreservedAfterV0Deploy",
+        "noJavascriptMenuComplete",
+        "keyboardOperable",
+        "missingPageFallsBack",
+        "searchWorks",
+        "legacyScriptListUnchanged",
+        "allReleasesPageCurrent"
+      ],
+      "properties": {
+        "archiveTreeSha256Matches": {
+          "type": "boolean"
+        },
+        "menuCandidateMatches": {
+          "type": "boolean"
+        },
+        "v0PreservedAfterV1Deploy": {
+          "type": "boolean"
+        },
+        "v1PreservedAfterV0Deploy": {
+          "type": "boolean"
+        },
+        "noJavascriptMenuComplete": {
+          "type": "boolean"
+        },
+        "keyboardOperable": {
+          "type": "boolean"
+        },
+        "missingPageFallsBack": {
+          "type": "boolean"
+        },
+        "searchWorks": {
+          "type": "boolean"
+        },
+        "legacyScriptListUnchanged": {
+          "type": "boolean"
+        },
+        "allReleasesPageCurrent": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

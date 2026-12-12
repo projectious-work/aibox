@@ -1,0 +1,86 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "equivalent": true,
+        "explanation": null,
+        "href": "https://projectious-work.github.io/aibox/docs/getting-started/"
+      },
+      "id": "n01-equivalent-exists",
+      "javascript": true,
+      "note": "same page exists in the target",
+      "pageBase": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/",
+      "pagePath": "docs/getting-started/",
+      "targetExistingPaths": [
+        "docs/getting-started/",
+        "docs/"
+      ],
+      "targetUrl": "https://projectious-work.github.io/aibox/"
+    },
+    {
+      "expected": {
+        "equivalent": false,
+        "explanation": "No equivalent page exists there; opening its home page.",
+        "href": "https://projectious-work.github.io/aibox/"
+      },
+      "id": "n02-missing-falls-back",
+      "javascript": true,
+      "note": "page missing: home page and a visible explanation",
+      "pageBase": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/",
+      "pagePath": "docs/audio/",
+      "targetExistingPaths": [
+        "docs/getting-started/"
+      ],
+      "targetUrl": "https://projectious-work.github.io/aibox/"
+    },
+    {
+      "expected": {
+        "equivalent": false,
+        "explanation": null,
+        "href": "https://projectious-work.github.io/aibox/"
+      },
+      "id": "n03-no-javascript",
+      "javascript": false,
+      "note": "without JavaScript the link is the home page",
+      "pageBase": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/",
+      "pagePath": "docs/getting-started/",
+      "targetExistingPaths": [
+        "docs/getting-started/"
+      ],
+      "targetUrl": "https://projectious-work.github.io/aibox/"
+    },
+    {
+      "expected": {
+        "equivalent": false,
+        "explanation": null,
+        "href": "https://projectious-work.github.io/aibox/v1.x/"
+      },
+      "id": "n04-from-home",
+      "javascript": true,
+      "note": "from a home page: the target home page, no explanation",
+      "pageBase": "https://projectious-work.github.io/aibox/",
+      "pagePath": "",
+      "targetExistingPaths": [
+        "docs/"
+      ],
+      "targetUrl": "https://projectious-work.github.io/aibox/v1.x/"
+    },
+    {
+      "expected": {
+        "equivalent": true,
+        "explanation": null,
+        "href": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/docs/getting-started/"
+      },
+      "id": "n05-to-archive",
+      "javascript": true,
+      "note": "archives are targets as well",
+      "pageBase": "https://projectious-work.github.io/aibox/v1.x/",
+      "pagePath": "docs/getting-started/",
+      "targetExistingPaths": [
+        "docs/getting-started/"
+      ],
+      "targetUrl": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/"
+    }
+  ],
+  "schema": "docs-matrix.navigation-cases/v1"
+}

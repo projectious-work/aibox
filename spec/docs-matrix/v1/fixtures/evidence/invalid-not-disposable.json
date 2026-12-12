@@ -1,0 +1,38 @@
+{
+  "facts": {
+    "allReleasesPageCurrent": true,
+    "archiveTreeSha256Matches": true,
+    "keyboardOperable": true,
+    "legacyScriptListUnchanged": true,
+    "menuCandidateMatches": true,
+    "missingPageFallsBack": true,
+    "noJavascriptMenuComplete": true,
+    "searchWorks": true,
+    "v0PreservedAfterV1Deploy": true,
+    "v1PreservedAfterV0Deploy": true
+  },
+  "journeys": [
+    {
+      "checks": 9,
+      "durationSeconds": 12.5,
+      "failures": 0,
+      "id": "J-DM-30",
+      "passed": true
+    }
+  ],
+  "run": {
+    "aiboxVersion": "v1.1.0-alpha.1",
+    "browser": {
+      "name": "chromium",
+      "version": "130.0.0"
+    },
+    "candidateId": "sha256:98c247ece4ddfafc13849dd3eabd7f386eef3b03d908315fbb4065447c0ef51e",
+    "gateImageDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "hugo": "0.165.0",
+    "lts0Commit": "2222222222222222222222222222222222222222",
+    "operatorConfirmedDisposable": false,
+    "siteKind": "local-static-server",
+    "target": "linux/amd64"
+  },
+  "schema": "docs-matrix.host-evidence/v1"
+}

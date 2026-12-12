@@ -1,0 +1,59 @@
+{
+  "lines": [
+    {
+      "archivePath": "v2.x/",
+      "channels": [
+        "stable"
+      ],
+      "current": {
+        "label": "Current: v2.x",
+        "release": "v2.4.0",
+        "url": "https://docs.example.org/tool/",
+        "version": "v2.4.0"
+      },
+      "currentPath": "",
+      "hidden": [
+        {
+          "channel": "stable",
+          "docsTreeSha256": "f9049d1855fbfdf5f97a3618709149308444d525b8fb24e9a88591c24c33d593",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://docs.example.org/tool/v2.x/v2.3.9/",
+          "version": "v2.3.9"
+        }
+      ],
+      "line": "v2.x",
+      "releases": [
+        {
+          "channel": "stable",
+          "docsTreeSha256": "16070464443e3d32936c37044f625d72c839c514e2bb44a37108b22f68996790",
+          "identity": "legacy",
+          "status": "published",
+          "url": "https://docs.example.org/tool/v2.x/v2.4.0/",
+          "version": "v2.4.0"
+        }
+      ],
+      "role": "stable"
+    },
+    {
+      "archivePath": "next/",
+      "channels": [
+        "alpha",
+        "beta"
+      ],
+      "current": {
+        "label": "v3.x preview",
+        "release": null,
+        "url": "https://docs.example.org/tool/next/",
+        "version": "preview"
+      },
+      "currentPath": "next/",
+      "hidden": [],
+      "line": "v3.x",
+      "releases": [],
+      "role": "preview"
+    }
+  ],
+  "schemaVersion": 2,
+  "siteBase": "https://docs.example.org/tool/"
+}

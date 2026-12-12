@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/docs-matrix/v1/schemas/menu-model.schema.json",
+  "title": "Releases dropdown model",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "note",
+    "groups",
+    "allReleases"
+  ],
+  "properties": {
+    "note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "groups": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "heading",
+          "items"
+        ],
+        "properties": {
+          "heading": {
+            "type": "string",
+            "pattern": "^v(0|[1-9][0-9]*)\\.x$"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/item"
+            }
+          }
+        }
+      }
+    },
+    "allReleases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "href"
+      ],
+      "properties": {
+        "label": {
+          "const": "All releases"
+        },
+        "href": {
+          "type": "string",
+          "pattern": "^https?://[^/\\s]+(/[^\\s]*)?/$"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "label",
+        "href",
+        "accessibleName",
+        "current",
+        "badge",
+        "latest",
+        "candidateId"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "current",
+            "release"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "href": {
+          "type": "string",
+          "pattern": "^https?://[^/\\s]+(/[^\\s]*)?/$"
+        },
+        "accessibleName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "current": {
+          "type": "boolean"
+        },
+        "badge": {
+          "enum": [
+            "alpha",
+            "beta",
+            null
+          ]
+        },
+        "latest": {
+          "type": "boolean"
+        },
+        "candidateId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
