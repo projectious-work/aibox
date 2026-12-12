@@ -1,0 +1,22 @@
+{{- /* The theme's feed without the Atom namespace and the self link, and without dates: every URL of the feed is a URL of its
+       own tree (docs-matrix: containment) and no timestamp is embedded (DM-032). */ -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+{{- printf "<?xml-stylesheet type=\"text/xsl\" href=\"%s\"?>" (absURL "feed.xsl") | safeHTML }}
+<rss version="2.0">
+  <channel>
+    <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>{{ or .Description site.Params.description }}</description>
+    <language>{{ .Language.Locale }}</language>
+    {{ with site.Copyright }}<copyright>{{ . }}</copyright>{{ end }}
+    {{ range (.Pages.Limit 30) }}
+    <item>
+      <title>{{ .Title }}</title>
+      <link>{{ .Permalink }}</link>
+      <guid>{{ .Permalink }}</guid>
+      <description>{{ or .Description .Summary | plainify | truncate 400 }}</description>
+      {{ range .Params.tags }}<category>{{ . }}</category>{{ end }}
+    </item>
+    {{ end }}
+  </channel>
+</rss>

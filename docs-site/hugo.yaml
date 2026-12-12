@@ -2,7 +2,10 @@ baseURL: "https://projectious-work.github.io/aibox/v1.x/"
 title: aibox
 description: "Go-based developer environments and AI-ready workspace tools"
 enableRobotsTXT: true
-enableGitInfo: true
+# No alias redirect pages: every page of a tree is a page of the documentation (docs-matrix archive rules).
+disableAliases: true
+# No git dates: a candidate is its source tree, and the same tree must build to the same bytes on any history (DM-032).
+enableGitInfo: false
 enableEmoji: true
 
 module:
@@ -38,7 +41,7 @@ markup:
 outputs:
   home: [HTML, RSS, SearchIndex, LLMS]
   page: [HTML, Markdown]
-  section: [HTML, RSS, Print, Markdown]
+  section: [HTML, RSS, Markdown]
 
 outputFormats:
   SearchIndex:
@@ -46,12 +49,6 @@ outputFormats:
     baseName: index
     isPlainText: true
     notAlternative: true
-  Print:
-    mediaType: text/html
-    baseName: print
-    isHTML: true
-    notAlternative: true
-    permalinkable: true
   LLMS:
     mediaType: text/plain
     baseName: llms
@@ -69,7 +66,7 @@ params:
   version: "v1.x preview"
   versionMenuLabel: "Releases"
   description: "Go-based developer environments and AI-ready workspace tools."
-  github: "https://github.com/projectious-work/aibox"
+  github: "https://github.com/projectious-work/aibox/"
   codeTheme: adaptive
   sidebarOpenDepth: 0
   sidebarSections: [docs]

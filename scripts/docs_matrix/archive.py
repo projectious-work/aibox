@@ -13,7 +13,8 @@ from .htmlpage import menu_of, parse_page
 
 REQUIRED_FILES = ("index.html", "index.json", "llms.txt", "sitemap.xml", STAMP)
 REQUIRED_EMPTY_FILES = ("index.html", STAMP)
-CONTAINED_SUFFIXES = (".xml", ".md", ".txt", ".json")
+CONTAINED_SUFFIXES = (".xml", ".md")
+CONTAINED_NAMES = ("llms.txt", "index.json", "robots.txt")  # interfaces.json archive.pageRules.containment
 URL_RE = re.compile(r"https?://[^\s<>\"')\]]+")
 SITEMAP_NS = "http://www.sitemaps.org/"
 
@@ -158,7 +159,7 @@ def check_archive(root: Path, m, base_url: str, role: str, line: str, version, p
             exempt = any(rel.startswith(x) for x in stale["exemptPagePrefixes"])
             if stale_on and not exempt and re.search(stale["textPattern"], "\n".join(pg.code_text)):
                 v.add(("stale_claim", rel))
-        if rel.endswith(CONTAINED_SUFFIXES) or rel == "robots.txt":
+        if rel.endswith(CONTAINED_SUFFIXES) or rel.rsplit("/", 1)[-1] in CONTAINED_NAMES:
             for u in URL_RE.findall(data):
                 if not (u.startswith(base) or u.startswith(prof["repositoryURL"] + "/") or u.startswith(SITEMAP_NS)):
                     v.add(("url_containment", rel))

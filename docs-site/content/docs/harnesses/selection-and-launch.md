@@ -41,7 +41,7 @@ Launch intent comes only from `customizations.aibox.harnesses`:
 }
 ```
 
-A harness is requested when `launch.<id>.enabled` is true, or when it is in `order` and `enabled` is not false. `aibox-harness launch <id>` starts the harness at `/usr/local/bin/<binary>` with no argument and with exactly one added environment variable, `AIBOX_AGENT_HARNESS`. When the harness cannot be started, it prints one warning line and starts a login-like shell, so the pane always gives a shell. No harness receives the Docker socket or a host credential, and aibox never transfers a host credential to a harness; credential delivery stays the explicit, reviewed paths of the [credentials](../credentials/) recipes.
+A harness is requested when `launch.<id>.enabled` is true, or when it is in `order` and `enabled` is not false. `aibox-harness launch <id>` starts the harness at `/usr/local/bin/<binary>` with no argument and with exactly one added environment variable, `AIBOX_AGENT_HARNESS`. When the harness cannot be started, it prints one warning line and starts a login-like shell, so the pane always gives a shell. No harness receives the Docker socket or a host credential, and aibox never transfers a host credential to a harness; credential delivery stays the explicit, reviewed paths of the [credentials](../credentials/_index.md) recipes.
 
 ## Ordered panes {#ordered-panes}
 
