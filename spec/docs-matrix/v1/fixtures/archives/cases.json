@@ -1,0 +1,389 @@
+{
+  "cases": [
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/alpha-1",
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "a01-alpha",
+      "line": "v1.x",
+      "manifest": "manifests/m03-matrix.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/",
+      "dir": "archives/beta-1",
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "a02-beta",
+      "line": "v1.x",
+      "manifest": "manifests/m03-matrix.json",
+      "role": "archive",
+      "version": "v1.1.0-beta.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/",
+      "dir": "archives/preview-root",
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "a03-preview-root",
+      "line": "v1.x",
+      "manifest": "manifests/m03-matrix.json",
+      "role": "preview-root",
+      "version": null
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/",
+      "dir": "archives/v0-legacy",
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "a04-v0-legacy",
+      "line": "v0.x",
+      "manifest": "manifests/m03-matrix.json",
+      "role": "archive",
+      "version": "v0.35.6"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-tampered",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "",
+            "rule": "tree_digest_mismatch"
+          }
+        ]
+      },
+      "id": "b-tampered",
+      "line": "v1.x",
+      "manifest": "manifests/m03-matrix.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-canonical",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "index.html",
+            "rule": "canonical_mismatch"
+          }
+        ]
+      },
+      "id": "b-canonical",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-canonical.manifest.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-no-stamp",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "candidate.json",
+            "rule": "stamp_missing"
+          }
+        ]
+      },
+      "id": "b-no-stamp",
+      "line": "v1.x",
+      "manifest": "manifests/m03-matrix.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-candidate-meta",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "index.html",
+            "rule": "candidate_meta_mismatch"
+          },
+          {
+            "path": "index.html",
+            "rule": "menu_active_mismatch"
+          }
+        ]
+      },
+      "id": "b-candidate-meta",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-candidate-meta.manifest.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-no-notice",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "index.html",
+            "rule": "prerelease_notice_missing"
+          }
+        ]
+      },
+      "id": "b-no-notice",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-no-notice.manifest.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-containment",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "llms.txt",
+            "rule": "url_containment"
+          }
+        ]
+      },
+      "id": "b-containment",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-containment.manifest.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-asset",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "index.html",
+            "rule": "asset_unresolved"
+          }
+        ]
+      },
+      "id": "b-asset",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-asset.manifest.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-escape",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "index.html",
+            "rule": "reference_escapes_archive"
+          }
+        ]
+      },
+      "id": "b-escape",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-escape.manifest.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-docsy",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "css/docsy.css",
+            "rule": "stale_asset"
+          }
+        ]
+      },
+      "id": "b-docsy",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-docsy.manifest.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-stale-claim",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "docs/getting-started/index.html",
+            "rule": "stale_claim"
+          }
+        ]
+      },
+      "id": "b-stale-claim",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-stale-claim.manifest.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-journey",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "docs/getting-started/index.html",
+            "rule": "journey_not_documented"
+          }
+        ]
+      },
+      "id": "b-journey",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-journey.manifest.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-menu-active",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "index.html",
+            "rule": "menu_active_mismatch"
+          }
+        ]
+      },
+      "id": "b-menu-active",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-menu-active.manifest.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-edit-link",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "index.html",
+            "rule": "edit_link_mismatch"
+          }
+        ]
+      },
+      "id": "b-edit-link",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-edit-link.manifest.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-no-llms",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "llms.txt",
+            "rule": "required_file_missing"
+          }
+        ]
+      },
+      "id": "b-no-llms",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-no-llms.manifest.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-stamp-commit",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "candidate.json",
+            "rule": "candidate_id_mismatch"
+          },
+          {
+            "path": "candidate.json",
+            "rule": "stamp_manifest_mismatch"
+          }
+        ]
+      },
+      "id": "b-stamp-commit",
+      "line": "v1.x",
+      "manifest": "manifests/m03-matrix.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-no-menu",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "index.html",
+            "rule": "menu_missing"
+          }
+        ]
+      },
+      "id": "b-no-menu",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-no-menu.manifest.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+      "dir": "archives/bad-no-notes",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "changelog/release-v1-1-0-alpha-1/index.html",
+            "rule": "release_notes_page_missing"
+          }
+        ]
+      },
+      "id": "b-no-notes",
+      "line": "v1.x",
+      "manifest": "archives/manifests/bad-no-notes.manifest.json",
+      "role": "archive",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "baseURL": "https://projectious-work.github.io/aibox/v1.x/",
+      "dir": "archives/bad-preview-stale",
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "candidate.json",
+            "rule": "stamp_manifest_mismatch"
+          }
+        ]
+      },
+      "id": "b-preview-stale",
+      "line": "v1.x",
+      "manifest": "manifests/m03-matrix.json",
+      "role": "preview-root",
+      "version": null
+    }
+  ],
+  "schema": "aibox.docs-archive-cases/v1"
+}

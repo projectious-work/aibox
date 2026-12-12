@@ -1,0 +1,121 @@
+{
+  "lines": [
+    {
+      "archivePath": "v0.x/",
+      "channels": [
+        "stable"
+      ],
+      "current": {
+        "label": "Current: v0.x",
+        "url": "https://projectious-work.github.io/aibox/",
+        "version": "v0.35.6"
+      },
+      "currentPath": "",
+      "line": "v0.x",
+      "releases": [
+        {
+          "channel": "stable",
+          "identity": "legacy",
+          "listed": true,
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/",
+          "version": "v0.35.6"
+        },
+        {
+          "channel": "stable",
+          "identity": "legacy",
+          "listed": true,
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/",
+          "version": "v0.35.5"
+        },
+        {
+          "channel": "stable",
+          "identity": "legacy",
+          "listed": true,
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.4/",
+          "version": "v0.35.4"
+        }
+      ],
+      "role": "stable"
+    },
+    {
+      "archivePath": "v1.x/",
+      "channels": [
+        "alpha",
+        "beta"
+      ],
+      "current": {
+        "label": "v1.x preview",
+        "url": "https://projectious-work.github.io/aibox/v1.x/",
+        "version": "v1.1.0-beta.1"
+      },
+      "currentPath": "v1.x/",
+      "line": "v1.x",
+      "releases": [
+        {
+          "candidate": {
+            "binaries": [
+              {
+                "file": "aibox_v1.1.0-beta.1_linux_amd64",
+                "sha256": "a9d76ab7364ea89a3ce3a35e914603b9ed3b14efe5931b186b6bd7de1e862d65",
+                "target": "linux/amd64"
+              },
+              {
+                "file": "aibox_v1.1.0-beta.1_linux_arm64",
+                "sha256": "5ea5f6eb93c4231ed2a12b23dcc74e6383ad93134790850a28c8d19221600b1f",
+                "target": "linux/arm64"
+              }
+            ],
+            "candidateId": "sha256:c812242d3610ae71f3e8e8442ced13a72cbd30b283117b79cfc09a8aef353c39",
+            "commit": "bbbbbbbb22222222222222222222222222222222",
+            "docsTreeSha256": "c8285a1a79b9d1c1bad154d5634efc8658c43f8e0095aaed840e7bf7728b2296"
+          },
+          "channel": "beta",
+          "identity": "candidate",
+          "listed": true,
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/",
+          "version": "v1.1.0-beta.1"
+        },
+        {
+          "candidate": {
+            "binaries": [
+              {
+                "file": "aibox_v1.1.0-alpha.1_linux_amd64",
+                "sha256": "088868fdee2a1ae48825b2367ceefa6b9e5bb10705736fc0505deaec4fa14305",
+                "target": "linux/amd64"
+              },
+              {
+                "file": "aibox_v1.1.0-alpha.1_linux_arm64",
+                "sha256": "93609430e9ebe057283d43df1b1de989eb717def0c8594b456f4ce19972a13e2",
+                "target": "linux/arm64"
+              }
+            ],
+            "candidateId": "sha256:7546a19aa6249bdf33373a3dd14274f299069614107c712b3321d2f1cf7611df",
+            "commit": "aaaaaaaa11111111111111111111111111111111",
+            "docsTreeSha256": "cb33126b2e6cbdf7442be281925597c26cea3ccadb5f3c4a5594a13d854f8cda"
+          },
+          "channel": "alpha",
+          "identity": "candidate",
+          "listed": true,
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+          "version": "v1.1.0-alpha.1"
+        },
+        {
+          "channel": "alpha",
+          "identity": "legacy",
+          "listed": false,
+          "status": "withdrawn",
+          "url": "https://projectious-work.github.io/aibox/v1.x/v1.0.0-alpha.1/",
+          "version": "v1.0.0-alpha.1"
+        }
+      ],
+      "role": "preview"
+    }
+  ],
+  "schemaVersion": 2,
+  "siteBase": "https://projectious-work.github.io/aibox/"
+}

@@ -1,0 +1,562 @@
+{
+  "base": {
+    "listing": "preservation/base.listing.json",
+    "manifest": "manifests/m03-matrix.json"
+  },
+  "cases": [
+    {
+      "deploy": {
+        "line": "v1.x",
+        "version": "v1.1.0-alpha.2"
+      },
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "p01-v1-adds-alpha",
+      "manifestAfter": "manifests/m06-after-v1-alpha2.json",
+      "note": "v1 deployment of a new alpha: passes",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "v1.x/index.html",
+          "sha256": "f67efef756581651e640381ca89a50d3b1a1bcd8a379019a6cd3723467a01f46"
+        },
+        {
+          "op": "modify",
+          "path": "v1.x/docs/index.html",
+          "sha256": "e48554d46b6b566b0abdd1a23387c5a99fcfa963154055035ee48e25433b9dde"
+        },
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "add",
+          "path": "v1.x/v1.1.0-alpha.2/index.html",
+          "sha256": "8113499aa5f6fb916ac83497980252e2d0810f3240c7086148b13fef43e63c72"
+        },
+        {
+          "op": "add",
+          "path": "v1.x/v1.1.0-alpha.2/docs/index.html",
+          "sha256": "19307661451882072c6ec596749a59db4654459880278d4927eb73db1e700097"
+        },
+        {
+          "op": "add",
+          "path": "v1.x/v1.1.0-alpha.2/candidate.json",
+          "sha256": "66312cfbe6639406b9c6db5897b70304bb5f263f6c8cef2bf0581ca31f9e0ded"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "version": "v0.35.7"
+      },
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "p02-v0-adds-release",
+      "manifestAfter": "manifests/m07-after-v0-35-7.json",
+      "note": "v0 deployment of a new release: passes and keeps every v1 file and entry",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "index.html",
+          "sha256": "40d903539a019b247cfe9ceda172ca1808b56d3be100f73d96c96d5926439b95"
+        },
+        {
+          "op": "modify",
+          "path": "docs/index.html",
+          "sha256": "d146aac94253e1097f3d004329192f0ef0fee967c83fcc7067ab249d73ac41d3"
+        },
+        {
+          "op": "delete",
+          "path": "css/site.css"
+        },
+        {
+          "op": "add",
+          "path": "css/site2.css",
+          "sha256": "29de685eb64db292ed60deccb52efdcad921d3ce455e03363225fe75f9779f74"
+        },
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "add",
+          "path": "v0.x/v0.35.7/index.html",
+          "sha256": "64715964b83f61eab07880f08a25634ad8887bf369a19b8b76591f9064aaa13e"
+        },
+        {
+          "op": "add",
+          "path": "v0.x/v0.35.7/docs/index.html",
+          "sha256": "30e91bba4e79101cc1a13e424b5e2493bacbe0c7ac1f0f9c849607cda5cf9f15"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "index.html",
+            "rule": "foreign_current_changed"
+          }
+        ]
+      },
+      "id": "p03-v1-touches-v0-root",
+      "manifestAfter": null,
+      "note": "a v1 deployment alters a v0 page",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "index.html",
+          "sha256": "40d903539a019b247cfe9ceda172ca1808b56d3be100f73d96c96d5926439b95"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v1.x/docs/index.html",
+            "rule": "foreign_current_changed"
+          },
+          {
+            "path": "v1.x/index.html",
+            "rule": "foreign_current_changed"
+          }
+        ]
+      },
+      "id": "p04-v0-deletes-v1-preview",
+      "manifestAfter": null,
+      "note": "a v0 deployment removes v1 preview pages",
+      "ops": [
+        {
+          "op": "delete",
+          "path": "v1.x/index.html"
+        },
+        {
+          "op": "delete",
+          "path": "v1.x/docs/index.html"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "version": "v1.1.0-alpha.1"
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v1.x/v1.1.0-alpha.1/index.html",
+            "rule": "archive_modified"
+          }
+        ]
+      },
+      "id": "p05-v1-edits-own-archive",
+      "manifestAfter": null,
+      "note": "rebuilding a published archive",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "v1.x/v1.1.0-alpha.1/index.html",
+          "sha256": "0513daf094a5a7f19c1f4f3cfb3007632ae707fd06b7fc219e59c9bd1867162f"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v0.x/v0.35.5/docs/index.html",
+            "rule": "archive_removed"
+          }
+        ]
+      },
+      "id": "p06-v0-removes-archive-file",
+      "manifestAfter": null,
+      "note": "an archive loses a page",
+      "ops": [
+        {
+          "op": "delete",
+          "path": "v0.x/v0.35.5/docs/index.html"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "version": "v0.35.6"
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v0.x/v0.35.6/index.html",
+            "rule": "archive_modified"
+          }
+        ]
+      },
+      "id": "p07-v0-rebuilds-current-archive",
+      "manifestAfter": null,
+      "note": "re-deploying an existing version with different pages",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "v0.x/v0.35.6/index.html",
+          "sha256": "607fe7cc12bf0403c884ca6cc7a72783a9411ee45d0518905bc53025a84679df"
+        },
+        {
+          "op": "modify",
+          "path": "index.html",
+          "sha256": "40d903539a019b247cfe9ceda172ca1808b56d3be100f73d96c96d5926439b95"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v0.x/v0.35.4/",
+            "rule": "archive_not_in_manifest"
+          },
+          {
+            "path": "v0.x/v0.35.5/",
+            "rule": "archive_not_in_manifest"
+          },
+          {
+            "path": "releases.json#v0.x/v0.35.4",
+            "rule": "manifest_entry_removed"
+          },
+          {
+            "path": "releases.json#v0.x/v0.35.5",
+            "rule": "manifest_entry_removed"
+          }
+        ]
+      },
+      "id": "p08-v1-drops-v0-entries",
+      "manifestAfter": "manifests/after/p08-drops-v0-entries.json",
+      "note": "a v1 deployment writes a manifest without two v0 entries",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "version": "v0.35.7"
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json",
+            "rule": "manifest_downgrade"
+          }
+        ]
+      },
+      "id": "p09-v0-writes-old-manifest",
+      "manifestAfter": "manifests/after/p09-v1-shape.json",
+      "note": "a v0 deployment with old tooling writes the schemaVersion 1 shape and loses v1 identities",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "add",
+          "path": "v0.x/v0.35.7/index.html",
+          "sha256": "64715964b83f61eab07880f08a25634ad8887bf369a19b8b76591f9064aaa13e"
+        },
+        {
+          "op": "add",
+          "path": "v0.x/v0.35.7/docs/index.html",
+          "sha256": "30e91bba4e79101cc1a13e424b5e2493bacbe0c7ac1f0f9c849607cda5cf9f15"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "version": "v1.1.0-alpha.2"
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v1.x/v1.1.0-alpha.2/",
+            "rule": "archive_not_in_manifest"
+          }
+        ]
+      },
+      "id": "p10-archive-without-entry",
+      "manifestAfter": null,
+      "note": "an archive directory is added but not listed",
+      "ops": [
+        {
+          "op": "add",
+          "path": "v1.x/v1.1.0-alpha.2/index.html",
+          "sha256": "8113499aa5f6fb916ac83497980252e2d0810f3240c7086148b13fef43e63c72"
+        },
+        {
+          "op": "add",
+          "path": "v1.x/v1.1.0-alpha.2/docs/index.html",
+          "sha256": "19307661451882072c6ec596749a59db4654459880278d4927eb73db1e700097"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "version": "v1.1.0-alpha.3"
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v1.x/v1.1.0-alpha.3",
+            "rule": "manifest_entry_without_archive"
+          }
+        ]
+      },
+      "id": "p11-entry-without-archive",
+      "manifestAfter": "manifests/after/p11-entry-without-archive.json",
+      "note": "the manifest lists a version whose archive is missing",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "v0.x/stray.html",
+            "rule": "path_outside_area"
+          }
+        ]
+      },
+      "id": "p12-stray-path",
+      "manifestAfter": null,
+      "note": "a file below an archive container that is not an archive",
+      "ops": [
+        {
+          "op": "add",
+          "path": "v0.x/stray.html",
+          "sha256": "bcc161475ef3a3593131985450fff6b7335f9f4a3c5b3e326bb3a169eb41f600"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v1.x/v1.1.0-beta.1",
+            "rule": "manifest_identity_changed"
+          }
+        ]
+      },
+      "id": "p13-identity-changed",
+      "manifestAfter": "manifests/after/p13-identity-changed.json",
+      "note": "a published entry gets another candidate identity",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "version": null
+      },
+      "expected": {
+        "verdict": "pass",
+        "violations": []
+      },
+      "id": "p14-withdraw",
+      "manifestAfter": "manifests/after/p14-withdraw.json",
+      "note": "withdrawing a prerelease changes the manifest only: passes",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v0.x",
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v1.x",
+            "rule": "manifest_foreign_changed"
+          }
+        ]
+      },
+      "id": "p15-v0-changes-v1-label",
+      "manifestAfter": "manifests/after/p15-v1-label.json",
+      "note": "a v0 deployment edits the v1 line's label",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        }
+      ]
+    },
+    {
+      "deploy": {
+        "line": "v1.x",
+        "version": null
+      },
+      "expected": {
+        "verdict": "fail",
+        "violations": [
+          {
+            "path": "releases.json#v1.x/v1.1.0-alpha.2",
+            "rule": "manifest_unexpected_entry"
+          },
+          {
+            "path": "v1.x/v1.1.0-alpha.2/candidate.json",
+            "rule": "path_outside_area"
+          },
+          {
+            "path": "v1.x/v1.1.0-alpha.2/docs/index.html",
+            "rule": "path_outside_area"
+          },
+          {
+            "path": "v1.x/v1.1.0-alpha.2/index.html",
+            "rule": "path_outside_area"
+          }
+        ]
+      },
+      "id": "p16-unexpected-entry",
+      "manifestAfter": "manifests/m06-after-v1-alpha2.json",
+      "note": "a deployment without --version adds an entry",
+      "ops": [
+        {
+          "op": "modify",
+          "path": "releases.json",
+          "sha256": "932259e54aa7b5fd5d3466f35f655f3b707a96e13b1d5c90b5a33e24dd4cb581"
+        },
+        {
+          "op": "add",
+          "path": "v1.x/v1.1.0-alpha.2/index.html",
+          "sha256": "8113499aa5f6fb916ac83497980252e2d0810f3240c7086148b13fef43e63c72"
+        },
+        {
+          "op": "add",
+          "path": "v1.x/v1.1.0-alpha.2/docs/index.html",
+          "sha256": "19307661451882072c6ec596749a59db4654459880278d4927eb73db1e700097"
+        },
+        {
+          "op": "add",
+          "path": "v1.x/v1.1.0-alpha.2/candidate.json",
+          "sha256": "66312cfbe6639406b9c6db5897b70304bb5f263f6c8cef2bf0581ca31f9e0ded"
+        }
+      ]
+    }
+  ],
+  "generic": {
+    "cases": [
+      {
+        "deploy": {
+          "line": "v3.x",
+          "version": null
+        },
+        "expected": {
+          "verdict": "fail",
+          "violations": [
+            {
+              "path": "index.html",
+              "rule": "foreign_current_changed"
+            }
+          ]
+        },
+        "id": "g01-other-line-edit",
+        "manifestAfter": null,
+        "ops": [
+          {
+            "op": "modify",
+            "path": "index.html",
+            "sha256": "40d903539a019b247cfe9ceda172ca1808b56d3be100f73d96c96d5926439b95"
+          }
+        ]
+      },
+      {
+        "deploy": {
+          "line": "v3.x",
+          "version": null
+        },
+        "expected": {
+          "verdict": "pass",
+          "violations": []
+        },
+        "id": "g02-own-current",
+        "manifestAfter": null,
+        "ops": [
+          {
+            "op": "modify",
+            "path": "next/index.html",
+            "sha256": "ec69de1cf156972d75734549640bb009f1700fc5a4552207ba2c059c297e4330"
+          }
+        ]
+      }
+    ],
+    "listing": "preservation/generic.listing.json",
+    "manifest": "manifests/m05-generic.json"
+  },
+  "schema": "aibox.docs-preservation-cases/v1"
+}

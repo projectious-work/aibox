@@ -1,0 +1,86 @@
+{
+  "groups": [
+    {
+      "heading": "v0.x",
+      "items": [
+        {
+          "accessibleName": "Current stable release v0.x, version v0.35.6",
+          "badge": null,
+          "candidateId": null,
+          "current": false,
+          "href": "https://projectious-work.github.io/aibox/",
+          "kind": "current",
+          "label": "Current: v0.x",
+          "latest": false
+        },
+        {
+          "accessibleName": "Archived release v0.35.6",
+          "badge": null,
+          "candidateId": null,
+          "current": false,
+          "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/",
+          "kind": "release",
+          "label": "v0.35.6",
+          "latest": false
+        },
+        {
+          "accessibleName": "Archived release v0.35.5",
+          "badge": null,
+          "candidateId": null,
+          "current": false,
+          "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/",
+          "kind": "release",
+          "label": "v0.35.5",
+          "latest": false
+        },
+        {
+          "accessibleName": "Archived release v0.35.4",
+          "badge": null,
+          "candidateId": null,
+          "current": false,
+          "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.4/",
+          "kind": "release",
+          "label": "v0.35.4",
+          "latest": false
+        }
+      ]
+    },
+    {
+      "heading": "v1.x",
+      "items": [
+        {
+          "accessibleName": "Preview line v1.x, latest prerelease v1.1.0-beta.1",
+          "badge": null,
+          "candidateId": null,
+          "current": true,
+          "href": "https://projectious-work.github.io/aibox/v1.x/",
+          "kind": "current",
+          "label": "v1.x preview",
+          "latest": false
+        },
+        {
+          "accessibleName": "Beta prerelease v1.1.0-beta.1, latest prerelease",
+          "badge": "beta",
+          "candidateId": "sha256:c812242d3610ae71f3e8e8442ced13a72cbd30b283117b79cfc09a8aef353c39",
+          "current": false,
+          "href": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/",
+          "kind": "release",
+          "label": "v1.1.0-beta.1",
+          "latest": true
+        },
+        {
+          "accessibleName": "Alpha prerelease v1.1.0-alpha.1",
+          "badge": "alpha",
+          "candidateId": "sha256:7546a19aa6249bdf33373a3dd14274f299069614107c712b3321d2f1cf7611df",
+          "current": false,
+          "href": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/",
+          "kind": "release",
+          "label": "v1.1.0-alpha.1",
+          "latest": false
+        }
+      ]
+    }
+  ],
+  "note": "Each link opens that release line's documentation home; the same page opens there where it exists.",
+  "staleNotice": null
+}

@@ -1,0 +1,27 @@
+{
+  "files": {
+    ".nojekyll": "b51c3d6f933838c74a6f833284068cdd95760da121bfee6d6a46330cffe5e33f",
+    "css/site.css": "1a04869f58bcea5f3fadf8ab078e4b2e7c454ccf3532bf0e3a28b97cb711e134",
+    "docs/index.html": "d462812a384defbc2c64152639bf50b46ee8662e2ef5413e6eeb58efeb859754",
+    "index.html": "0cbb2ae31ca453c44ac646a10ed15bbb78175f18ac2f73ab4dd71a93b564fc6a",
+    "releases.json": "a7a79d2493f9835121c91fc3fb49908c37f25c37236ec39169840cf465efd371",
+    "v0.x/v0.35.4/docs/index.html": "58020f87f825c7c14959f772e6d0f1765b1b57bbfbb625ad8dfe292697a1427b",
+    "v0.x/v0.35.4/index.html": "e2f82f0f5e2c22f6dbd79479c449587151c54b8a7f5fe0642702884c08ac8446",
+    "v0.x/v0.35.5/docs/index.html": "74d033afa2ba7973a0756b3e1e4e3da9b0f81c82ddd524ffed23931c0001b6ca",
+    "v0.x/v0.35.5/index.html": "84ba115847a19384d47d82e308b29fe8036b5586ee02ca4427e4bb59d574e121",
+    "v0.x/v0.35.6/docs/index.html": "f8123b9fd52d77585ee0491187c5c75f0971498a1ff095949dadeb6b8a3250a4",
+    "v0.x/v0.35.6/index.html": "f4fab2f1944d6205f649f70df0b61ac3dfe3168d36c395be03fde0841dd88375",
+    "v1.x/css/site.css": "295acb534549c021c18cd738f46c84ae0e63d7f349507f5a0bf549de685cd647",
+    "v1.x/docs/index.html": "397cbbf3707ef602cfe3a06227933d72e1bb5c552d5ba316daaff5b6beff45ff",
+    "v1.x/index.html": "28e33f40211d10453d62b61ed291bf66bc06fec02ade847714f7dfde954ca797",
+    "v1.x/v1.0.0-alpha.1/docs/index.html": "060c7762b22c4303b35fe3c81876d116da06275b2af47a1046cf80a36797a768",
+    "v1.x/v1.0.0-alpha.1/index.html": "18a8c996afe3485ac4b8d036e4bd9c61b655e334d7dfa3c98e0bc271e1b28278",
+    "v1.x/v1.1.0-alpha.1/candidate.json": "1b36945a3bf3aded959807f47cc0cc71740a14a135b13082c86e3eed61dd1de9",
+    "v1.x/v1.1.0-alpha.1/docs/index.html": "7321c2ea2a8b6033592074c1a017dfc2f3ea90da7302e938e1fda7d508cb3692",
+    "v1.x/v1.1.0-alpha.1/index.html": "8953f806243babe517ff87af49d713c8dbb0b7a335284c188003b6836a95dbd6",
+    "v1.x/v1.1.0-beta.1/candidate.json": "1feb0a71be48d05d6aa25079739193f76b8acee9eb3695406d3aef96de25274f",
+    "v1.x/v1.1.0-beta.1/docs/index.html": "a49a179f5e47226f054b5b64f67d1e85b4919d489a773a282470c8780b1ac2d8",
+    "v1.x/v1.1.0-beta.1/index.html": "c62ac7dca250d5a17a5b3f6b058e6085b8ba1ae70475fb1ad505f2d7e5360277"
+  },
+  "schema": "aibox.docs-site-listing/v1"
+}

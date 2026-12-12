@@ -1,0 +1,40 @@
+{
+  "binaries": [
+    {
+      "file": "aibox_v1.1.0-beta.1_linux_amd64",
+      "sha256": "a9d76ab7364ea89a3ce3a35e914603b9ed3b14efe5931b186b6bd7de1e862d65",
+      "target": "linux/amd64"
+    },
+    {
+      "file": "aibox_v1.1.0-beta.1_linux_arm64",
+      "sha256": "5ea5f6eb93c4231ed2a12b23dcc74e6383ad93134790850a28c8d19221600b1f",
+      "target": "linux/arm64"
+    }
+  ],
+  "commit": "bbbbbbbb22222222222222222222222222222222",
+  "journeys": [
+    {
+      "command": [
+        "aibox",
+        "inspect",
+        "--context",
+        "local",
+        "--project",
+        "examples/minimal",
+        "--format",
+        "json"
+      ],
+      "id": "inspect-minimal",
+      "page": "docs/getting-started/",
+      "project": "examples/minimal"
+    }
+  ],
+  "line": "v1.x",
+  "releaseNotes": {
+    "file": "release-notes/v1.1.0-beta.1.md",
+    "page": "changelog/release-v1-1-0-beta-1/",
+    "sha256": "a0106c99dd49c766ad41efd86ce7b2374614f207cfe74c70b8d1e844d61d0dcd"
+  },
+  "schema": "aibox.docs-candidate-record/v1",
+  "version": "v1.1.0-beta.1"
+}

@@ -1,0 +1,52 @@
+{
+  "baseURL": "https://projectious-work.github.io/aibox/v1.x/",
+  "binaries": [
+    {
+      "file": "aibox_v1.1.0-beta.1_linux_amd64",
+      "sha256": "a9d76ab7364ea89a3ce3a35e914603b9ed3b14efe5931b186b6bd7de1e862d65",
+      "target": "linux/amd64"
+    },
+    {
+      "file": "aibox_v1.1.0-beta.1_linux_arm64",
+      "sha256": "5ea5f6eb93c4231ed2a12b23dcc74e6383ad93134790850a28c8d19221600b1f",
+      "target": "linux/arm64"
+    }
+  ],
+  "builtWith": {
+    "hugo": "0.165.0",
+    "theme": {
+      "module": "github.com/projectious-work/brand-theme-hugo-vanilla",
+      "version": "v0.3.4"
+    }
+  },
+  "candidateId": "sha256:c812242d3610ae71f3e8e8442ced13a72cbd30b283117b79cfc09a8aef353c39",
+  "channel": "beta",
+  "commit": "bbbbbbbb22222222222222222222222222222222",
+  "journeys": [
+    {
+      "command": [
+        "aibox",
+        "inspect",
+        "--context",
+        "local",
+        "--project",
+        "examples/minimal",
+        "--format",
+        "json"
+      ],
+      "id": "inspect-minimal",
+      "page": "docs/getting-started/index.html",
+      "project": "examples/minimal"
+    }
+  ],
+  "line": "v1.x",
+  "releaseNotes": {
+    "file": "release-notes/v1.1.0-beta.1.md",
+    "page": "changelog/release-v1-1-0-beta-1/index.html",
+    "sha256": "a0106c99dd49c766ad41efd86ce7b2374614f207cfe74c70b8d1e844d61d0dcd"
+  },
+  "role": "preview-root",
+  "schema": "aibox.docs-candidate/v1",
+  "treeSha256": "ab11d138c19875f05bccfc1bc1d4ef28451274a1e9d9043ff2349829ab0ce726",
+  "version": "v1.1.0-beta.1"
+}

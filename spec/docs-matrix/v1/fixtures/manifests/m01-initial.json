@@ -1,0 +1,62 @@
+{
+  "lines": [
+    {
+      "archivePath": "v0.x/",
+      "channels": [
+        "stable"
+      ],
+      "current": {
+        "label": "Current: v0.x",
+        "url": "https://projectious-work.github.io/aibox/",
+        "version": "v0.35.6"
+      },
+      "currentPath": "",
+      "line": "v0.x",
+      "releases": [
+        {
+          "channel": "stable",
+          "identity": "legacy",
+          "listed": true,
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/",
+          "version": "v0.35.6"
+        },
+        {
+          "channel": "stable",
+          "identity": "legacy",
+          "listed": true,
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/",
+          "version": "v0.35.5"
+        },
+        {
+          "channel": "stable",
+          "identity": "legacy",
+          "listed": true,
+          "status": "published",
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.4/",
+          "version": "v0.35.4"
+        }
+      ],
+      "role": "stable"
+    },
+    {
+      "archivePath": "v1.x/",
+      "channels": [
+        "alpha",
+        "beta"
+      ],
+      "current": {
+        "label": "v1.x preview",
+        "url": "https://projectious-work.github.io/aibox/v1.x/",
+        "version": null
+      },
+      "currentPath": "v1.x/",
+      "line": "v1.x",
+      "releases": [],
+      "role": "preview"
+    }
+  ],
+  "schemaVersion": 2,
+  "siteBase": "https://projectious-work.github.io/aibox/"
+}

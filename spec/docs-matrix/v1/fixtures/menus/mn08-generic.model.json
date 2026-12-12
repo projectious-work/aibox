@@ -1,0 +1,56 @@
+{
+  "groups": [
+    {
+      "heading": "v2.x",
+      "items": [
+        {
+          "accessibleName": "Current stable release v2.x, version v2.4.0",
+          "badge": null,
+          "candidateId": null,
+          "current": false,
+          "href": "https://docs.example.org/tool/",
+          "kind": "current",
+          "label": "Current: v2.x",
+          "latest": false
+        },
+        {
+          "accessibleName": "Archived release v2.4.0",
+          "badge": null,
+          "candidateId": null,
+          "current": false,
+          "href": "https://docs.example.org/tool/v2.x/v2.4.0/",
+          "kind": "release",
+          "label": "v2.4.0",
+          "latest": false
+        },
+        {
+          "accessibleName": "Archived release v2.3.9",
+          "badge": null,
+          "candidateId": null,
+          "current": false,
+          "href": "https://docs.example.org/tool/v2.x/v2.3.9/",
+          "kind": "release",
+          "label": "v2.3.9",
+          "latest": false
+        }
+      ]
+    },
+    {
+      "heading": "v3.x",
+      "items": [
+        {
+          "accessibleName": "Preview line v3.x, no prerelease published",
+          "badge": null,
+          "candidateId": null,
+          "current": true,
+          "href": "https://docs.example.org/tool/next/",
+          "kind": "current",
+          "label": "v3.x preview",
+          "latest": false
+        }
+      ]
+    }
+  ],
+  "note": "Each link opens that release line's documentation home; the same page opens there where it exists.",
+  "staleNotice": null
+}

@@ -1,0 +1,33 @@
+{
+  "facts": {
+    "archiveTreeSha256Matches": true,
+    "menuCandidateMatches": true,
+    "missingPageFallsBack": true,
+    "noJavascriptMenuComplete": true,
+    "searchWorks": true,
+    "v0PreservedAfterV1Deploy": true,
+    "v1PreservedAfterV0Deploy": true
+  },
+  "journeys": [
+    {
+      "checks": 6,
+      "durationSeconds": 12.5,
+      "failures": 0,
+      "id": "J-DM-30",
+      "passed": true
+    }
+  ],
+  "run": {
+    "aiboxVersion": "v1.1.0-alpha.1",
+    "browser": {
+      "name": "chromium",
+      "version": "130.0.0"
+    },
+    "candidateId": "sha256:7546a19aa6249bdf33373a3dd14274f299069614107c712b3321d2f1cf7611df",
+    "hugo": "0.165.0",
+    "operatorConfirmedDisposable": true,
+    "siteKind": "local-static-server",
+    "target": "linux/amd64"
+  },
+  "schema": "aibox.docs-matrix-host-evidence/v1"
+}

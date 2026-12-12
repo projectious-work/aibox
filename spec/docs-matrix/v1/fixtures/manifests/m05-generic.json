@@ -1,0 +1,54 @@
+{
+  "lines": [
+    {
+      "archivePath": "v2.x/",
+      "channels": [
+        "stable"
+      ],
+      "current": {
+        "label": "Current: v2.x",
+        "url": "https://docs.example.org/tool/",
+        "version": "v2.4.0"
+      },
+      "currentPath": "",
+      "line": "v2.x",
+      "releases": [
+        {
+          "channel": "stable",
+          "identity": "legacy",
+          "listed": true,
+          "status": "published",
+          "url": "https://docs.example.org/tool/v2.x/v2.4.0/",
+          "version": "v2.4.0"
+        },
+        {
+          "channel": "stable",
+          "identity": "legacy",
+          "listed": true,
+          "status": "published",
+          "url": "https://docs.example.org/tool/v2.x/v2.3.9/",
+          "version": "v2.3.9"
+        }
+      ],
+      "role": "stable"
+    },
+    {
+      "archivePath": "next/",
+      "channels": [
+        "alpha",
+        "beta"
+      ],
+      "current": {
+        "label": "v3.x preview",
+        "url": "https://docs.example.org/tool/next/",
+        "version": null
+      },
+      "currentPath": "next/",
+      "line": "v3.x",
+      "releases": [],
+      "role": "preview"
+    }
+  ],
+  "schemaVersion": 2,
+  "siteBase": "https://docs.example.org/tool/"
+}

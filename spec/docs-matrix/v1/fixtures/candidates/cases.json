@@ -1,0 +1,111 @@
+{
+  "cases": [
+    {
+      "archive": "archives/alpha-1",
+      "binary": "candidates/bin/aibox_v1.1.0-alpha.1_linux_amd64",
+      "expected": {
+        "rules": [],
+        "verdict": "pass"
+      },
+      "expectedVersionOutput": "v1.1.0-alpha.1",
+      "id": "c01-match",
+      "manifest": "manifests/m03-matrix.json",
+      "note": "binary, archive and manifest of one candidate",
+      "target": "linux/amd64",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "archive": "archives/alpha-1",
+      "binary": "candidates/bin/aibox_v1.1.0-alpha.1_linux_arm64",
+      "expected": {
+        "rules": [],
+        "verdict": "pass"
+      },
+      "expectedVersionOutput": "v1.1.0-alpha.1",
+      "id": "c02-match-arm64",
+      "manifest": "manifests/m03-matrix.json",
+      "note": "second target",
+      "target": "linux/arm64",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "archive": "archives/alpha-1",
+      "binary": "candidates/bin/aibox_v1.1.0-beta.1_linux_amd64",
+      "expected": {
+        "rules": [
+          "binary_digest_mismatch"
+        ],
+        "verdict": "fail"
+      },
+      "expectedVersionOutput": "v1.1.0-alpha.1",
+      "id": "c03-binary-of-other-candidate",
+      "manifest": "manifests/m03-matrix.json",
+      "note": "a beta binary offered for the alpha archive",
+      "target": "linux/amd64",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "archive": "archives/alpha-1",
+      "binary": "candidates/bin/aibox_v1.1.0-alpha.1_linux_arm64",
+      "expected": {
+        "rules": [
+          "binary_digest_mismatch"
+        ],
+        "verdict": "fail"
+      },
+      "expectedVersionOutput": "v1.1.0-alpha.1",
+      "id": "c04-wrong-target",
+      "manifest": "manifests/m03-matrix.json",
+      "note": "arm64 file checked as amd64",
+      "target": "linux/amd64",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "archive": "archives/alpha-1",
+      "binary": "candidates/bin/aibox_v1.1.0-alpha.1_linux_amd64",
+      "expected": {
+        "rules": [
+          "binary_version_mismatch"
+        ],
+        "verdict": "fail"
+      },
+      "expectedVersionOutput": "v1.1.0-alpha.2",
+      "id": "c05-version-output",
+      "manifest": "manifests/m03-matrix.json",
+      "note": "binary prints another version",
+      "target": "linux/amd64",
+      "version": "v1.1.0-alpha.1"
+    },
+    {
+      "archive": "archives/beta-1",
+      "binary": "candidates/bin/aibox_v1.1.0-alpha.1_linux_amd64",
+      "expected": {
+        "rules": [
+          "stamp_manifest_mismatch"
+        ],
+        "verdict": "fail"
+      },
+      "expectedVersionOutput": "v1.1.0-alpha.1",
+      "id": "c06-archive-of-other-candidate",
+      "manifest": "manifests/m03-matrix.json",
+      "note": "the beta archive offered for the alpha entry",
+      "target": "linux/amd64",
+      "version": "v1.1.0-alpha.1"
+    }
+  ],
+  "journey": {
+    "command": [
+      "aibox",
+      "inspect",
+      "--context",
+      "local",
+      "--project",
+      "examples/minimal",
+      "--format",
+      "json"
+    ],
+    "expectExit": 0,
+    "expectStdout": "a JSON object"
+  },
+  "schema": "aibox.docs-candidate-cases/v1"
+}
