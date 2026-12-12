@@ -9,7 +9,8 @@ import (
 	"github.com/projectious-work/aibox/internal/terminal/attention"
 )
 
-const sep = "\x1f"
+// sep is a printable separator: tmux escapes control characters in display-message output.
+const sep = "\u241f"
 
 var (
 	paneIDPattern   = regexp.MustCompile(`^%[0-9]{1,9}$`)
@@ -110,7 +111,10 @@ func (b AttentionBackend) Pane(id string) (attention.PaneState, bool, error) {
 		return attention.PaneState{}, false, nil
 	}
 	p, ok := parsePane(strings.TrimRight(out, "\n"))
-	return p, ok, nil
+	if !ok || p.ID != id {
+		return attention.PaneState{}, false, nil
+	}
+	return p, true, nil
 }
 
 // WindowPanes lists the panes of a window.

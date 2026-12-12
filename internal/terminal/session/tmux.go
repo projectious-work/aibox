@@ -59,7 +59,7 @@ func (t Tmux) Run(args ...string) (string, error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, bin, append([]string{"-S", t.Socket}, args...)...)
+	cmd := exec.CommandContext(ctx, bin, append([]string{"-u", "-S", t.Socket}, args...)...)
 	out := &limitedBuffer{n: MaxOutput}
 	var stderr limitedBuffer
 	stderr.n = 4096
