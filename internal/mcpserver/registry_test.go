@@ -11,7 +11,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-const oiFixtures = "../../spec/operator-interface/v1/fixtures"
+const oiFixtures = "../../spec/operator-interface/v2/fixtures"
 
 type registryGolden struct {
 	Tools []struct {

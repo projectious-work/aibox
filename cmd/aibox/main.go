@@ -295,6 +295,7 @@ func (h host) serve(line commandLine, requestID string, loaded *settings.Loaded,
 		Version: version, Settings: loaded, Logger: logger,
 		Workspace: usecase.Workspace{Inspect: h.inspect, Health: logger, Redactor: redactor},
 	}
+	deps.Refresh = h.refresh
 	deps.Context = line.operator.context
 	if deps.Context == "" {
 		deps.Context = mcpserver.ContextKnowledge

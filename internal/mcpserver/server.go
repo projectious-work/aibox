@@ -1,5 +1,5 @@
 // Package mcpserver exposes the guarded MCP surface of aibox over stdio: the
-// knowledge, local and operator contexts of operator-interface@v1.
+// knowledge, local and operator contexts of operator-interface@v2.
 package mcpserver
 
 import (
@@ -22,6 +22,7 @@ import (
 	"github.com/projectious-work/aibox/internal/logging"
 	"github.com/projectious-work/aibox/internal/redact"
 	"github.com/projectious-work/aibox/internal/settings"
+	"github.com/projectious-work/aibox/internal/terminal/refresh"
 	"github.com/projectious-work/aibox/internal/usecase"
 )
 
@@ -64,6 +65,9 @@ type Dependencies struct {
 	// of the aibox source.
 	Workspace usecase.Workspace
 	Logs      usecase.Logs
+	// Refresh is the terminal workspace use case behind refresh_workspace and
+	// the local inspect_operation; nil selects a port that refuses.
+	Refresh refresh.Port
 	// Store is the knowledge store; nil loads the embedded one.
 	Store *knowledge.Store
 	// Operator is set for the operator context.
@@ -81,6 +85,14 @@ type Dependencies struct {
 
 // Emitter is the part of a logging scope that the server uses.
 type Emitter interface{ Emit(logging.Event) }
+
+// refreshPort is the port of the local terminal workspace tools.
+func (d Dependencies) refreshPort() refresh.Port {
+	if d.Refresh != nil {
+		return d.Refresh
+	}
+	return refusingPort{}
+}
 
 func (d Dependencies) context() string {
 	switch {
@@ -127,7 +139,7 @@ func instructions(contextName string) string {
 	case ContextKnowledge:
 		what = "the read-only knowledge context: it reads no project, runtime or policy"
 	case ContextLocal:
-		what = "the local context: it inspects one project and reads the aibox log; it is not a security boundary until V1-21"
+		what = "the local context: it inspects one project, reads the aibox and session logs and refreshes the terminal workspace; it is not a security boundary until V1-21"
 	default:
 		what = "the operator context: lifecycle and runtime reads under the operator policy"
 	}
