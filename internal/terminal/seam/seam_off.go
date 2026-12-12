@@ -1,0 +1,27 @@
+//go:build !twtest
+
+// Package seam holds the few values that a test may replace. In the release
+// build (no tag twtest) every function returns the fixed production value and
+// no environment variable is read (terminal-workspace TW-004, harness-state@v2
+// D23).
+package seam
+
+import "time"
+
+// TmuxBinary is the tmux executable of the helpers.
+func TmuxBinary() string { return "/usr/bin/tmux" }
+
+// ProcRoot is the procfs root read by aibox-status.
+func ProcRoot() string { return "/proc" }
+
+// CgroupRoot is the cgroup file system root read by aibox-status.
+func CgroupRoot() string { return "/sys/fs/cgroup" }
+
+// MarkerRoot is the directory that holds the marker of the Feature.
+func MarkerRoot() string { return "/usr/local/share/aibox" }
+
+// Now is the clock.
+func Now() time.Time { return time.Now() }
+
+// Enabled reports whether this is a twtest build.
+func Enabled() bool { return false }
