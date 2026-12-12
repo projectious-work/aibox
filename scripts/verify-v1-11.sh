@@ -78,8 +78,10 @@ for helper in aibox-tmux aibox-agent-signal; do
     exit 1
   fi
 done
-if grep -E '^os/exec$' "$evidence_dir/aibox-status-deps.txt"; then
-  printf 'aibox-status depends on os/exec (TW-114).\n' >&2
+# `aibox-status list` reads tmux options through the session runner (dev-note reading F4 R5, spec
+# defect D1: TW-095 against TW-114), so only the collector sources must run no external program.
+if grep -l '"os/exec"' internal/terminal/status/*.go cmd/aibox-status/*.go 2>/dev/null | grep -v _test.go; then
+  printf 'the aibox-status collectors import os/exec (TW-114).\n' >&2
   exit 1
 fi
 
