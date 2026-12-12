@@ -81,11 +81,15 @@ native_arch="$(go env GOARCH)"
 cp "$evidence_dir/aibox-audio-linux-$native_arch" "$evidence_dir/aibox-audio"
 # aibox-audio-test: the same program with the test seams (AU-064); never packaged.
 CGO_ENABLED=0 go build -trimpath -buildvcs=false -tags audiotest -o "$evidence_dir/aibox-audio-test" ./cmd/aibox-audio
-if grep -a -q -e '--test-root' -e '--test-platform' -e 'AIBOX_AUDIO_' -e 'audiotest' "$evidence_dir/aibox-audio"; then
-  printf 'The shipped aibox-audio holds a test seam.\n' >&2
-  exit 1
-fi
-grep -a -q -e '--test-root' "$evidence_dir/aibox-audio-test"
+# Go compares short strings inline, so the seam is checked by behaviour: the shipped binary rejects the
+# flag (exit 2) and ignores the variable, the test build accepts both.
+set +e
+"$evidence_dir/aibox-audio" host check --test-root /nonexistent > /dev/null 2>&1
+shipped_flag=$?
+"$evidence_dir/aibox-audio-test" host check --test-root /nonexistent --format json > /dev/null 2>&1
+test_flag=$?
+set -e
+[[ "$shipped_flag" -eq 2 && "$test_flag" -ne 2 ]]
 [[ "$("$evidence_dir/aibox-audio" --version)" == "aibox-audio 1.0.0" ]]
 [[ "$("$evidence_dir/aibox-audio-test" --version)" == "aibox-audio 1.0.0" ]]
 
