@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v1/schemas/preview-check.schema.json",
+  "title": "aibox-preview check result (workspace-preview@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "sandbox",
+    "formats",
+    "findings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.preview-check/v1"
+    },
+    "sandbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "networkIsolation"
+      ],
+      "properties": {
+        "networkIsolation": {
+          "type": "boolean"
+        }
+      }
+    },
+    "formats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "availability",
+          "missingTools"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "availability": {
+            "enum": [
+              "full",
+              "degraded",
+              "text-only"
+            ]
+          },
+          "missingTools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tool",
+                "feature"
+              ],
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                "feature": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 64
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "cache_unavailable",
+              "input_too_large",
+              "latex_config_invalid",
+              "magic_mismatch",
+              "not_regular_file",
+              "optional_tool_missing",
+              "output_truncated",
+              "pixel_limit",
+              "preview_cache_dir_missing",
+              "preview_environment_set",
+              "preview_image_unpinned",
+              "preview_mounts_workspace",
+              "preview_privileged",
+              "preview_public_bind",
+              "preview_publishes_extra_port",
+              "preview_rootfs_writable",
+              "preview_service_absent",
+              "preview_user_root",
+              "preview_writable_mount",
+              "sandbox_network_isolation_unavailable",
+              "shell_escape_enabled",
+              "timeout",
+              "tool_failed",
+              "tool_missing",
+              "toolchain_missing",
+              "unsupported_format",
+              "user_file_kept",
+              "vim_absent",
+              "yazi_absent",
+              "yazi_version_unsupported"
+            ]
+          },
+          "tool": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "feature": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          }
+        }
+      }
+    }
+  }
+}

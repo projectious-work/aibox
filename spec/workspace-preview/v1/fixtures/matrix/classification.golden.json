@@ -1,0 +1,146 @@
+{
+  "c01": {
+    "format": "image",
+    "extension": "png",
+    "findings": []
+  },
+  "c02": {
+    "format": "archive",
+    "extension": "tar.gz",
+    "findings": []
+  },
+  "c03": {
+    "format": "binary",
+    "extension": "png",
+    "findings": [
+      "magic_mismatch"
+    ]
+  },
+  "c04": {
+    "format": "binary",
+    "extension": "db",
+    "findings": [
+      "magic_mismatch"
+    ]
+  },
+  "c05": {
+    "format": "sqlite",
+    "extension": "db",
+    "findings": []
+  },
+  "c06": {
+    "format": "binary",
+    "extension": "rar",
+    "findings": [
+      "unsupported_format"
+    ]
+  },
+  "c07": {
+    "format": "binary",
+    "extension": "docx",
+    "findings": [
+      "unsupported_format"
+    ]
+  },
+  "c08": {
+    "format": "text",
+    "extension": "",
+    "findings": []
+  },
+  "c09": {
+    "format": "binary",
+    "extension": "",
+    "findings": []
+  },
+  "c10": {
+    "format": "directory",
+    "extension": "",
+    "findings": []
+  },
+  "c11": {
+    "format": "binary",
+    "extension": "",
+    "findings": [
+      "not_regular_file"
+    ]
+  },
+  "c12": {
+    "format": "binary",
+    "extension": "",
+    "findings": [
+      "unsupported_format"
+    ]
+  },
+  "c13": {
+    "format": "pdf",
+    "extension": "pdf",
+    "findings": []
+  },
+  "c14": {
+    "format": "text",
+    "extension": "",
+    "findings": []
+  },
+  "c15": {
+    "format": "excalidraw",
+    "extension": "excalidraw",
+    "findings": []
+  },
+  "c16": {
+    "format": "spreadsheet",
+    "extension": "xlsx",
+    "findings": []
+  },
+  "c17": {
+    "format": "spreadsheet",
+    "extension": "xls",
+    "findings": []
+  },
+  "c18": {
+    "format": "video",
+    "extension": "mp4",
+    "findings": []
+  },
+  "c19": {
+    "format": "archive",
+    "extension": "tar.xz",
+    "findings": []
+  },
+  "c20": {
+    "format": "text",
+    "extension": "py",
+    "findings": []
+  },
+  "c21": {
+    "format": "image",
+    "extension": "gif",
+    "findings": []
+  },
+  "c22": {
+    "format": "eps",
+    "extension": "eps",
+    "findings": []
+  },
+  "c23": {
+    "format": "binary",
+    "extension": "eps",
+    "findings": [
+      "magic_mismatch"
+    ]
+  },
+  "c24": {
+    "format": "markdown",
+    "extension": "md",
+    "findings": []
+  },
+  "c25": {
+    "format": "svg",
+    "extension": "svg",
+    "findings": []
+  },
+  "c26": {
+    "format": "archive",
+    "extension": "tgz",
+    "findings": []
+  }
+}

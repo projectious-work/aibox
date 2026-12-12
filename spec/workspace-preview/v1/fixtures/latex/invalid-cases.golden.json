@@ -1,0 +1,299 @@
+{
+  "i01-unknown-preview-key": {
+    "ok": false,
+    "errors": [
+      "unknown_member"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i02-engine": {
+    "ok": false,
+    "errors": [
+      "engine_unsupported"
+    ],
+    "engine": "context",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i03-cache-abs": {
+    "ok": false,
+    "errors": [
+      "cache_dir_unsafe"
+    ],
+    "engine": "lualatex",
+    "cache_dir": null,
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i04-cache-root": {
+    "ok": false,
+    "errors": [
+      "cache_dir_unsafe"
+    ],
+    "engine": "lualatex",
+    "cache_dir": null,
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i05-cache-dotdot": {
+    "ok": false,
+    "errors": [
+      "cache_dir_unsafe"
+    ],
+    "engine": "lualatex",
+    "cache_dir": null,
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i06-name-bad": {
+    "ok": false,
+    "errors": [
+      "document_name_invalid"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i07-name-dup": {
+    "ok": false,
+    "errors": [
+      "document_name_duplicate",
+      "document_output_dir_duplicate"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i08-source-abs": {
+    "ok": false,
+    "errors": [
+      "document_source_unsafe"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i09-source-dotdot": {
+    "ok": false,
+    "errors": [
+      "document_source_unsafe"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i10-source-not-tex": {
+    "ok": false,
+    "errors": [
+      "document_source_not_tex"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i11-output-outside": {
+    "ok": false,
+    "errors": [
+      "document_output_dir_outside_cache"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i12-output-shared-v0-default": {
+    "ok": false,
+    "errors": [
+      "document_output_dir_duplicate"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i13-output-nested": {
+    "ok": false,
+    "errors": [
+      "document_output_dir_duplicate"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i14-output-equals-cache": {
+    "ok": false,
+    "errors": [
+      "document_output_dir_outside_cache"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i15-output-unsafe": {
+    "ok": false,
+    "errors": [
+      "document_output_dir_unsafe"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i16-option-outdir": {
+    "ok": false,
+    "errors": [
+      "option_forbidden"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-outdir=x"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i17-option-pvc": {
+    "ok": false,
+    "errors": [
+      "option_forbidden"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-pvc"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i18-option-newline": {
+    "ok": false,
+    "errors": [
+      "option_invalid"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-x\ny"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i19-option-empty": {
+    "ok": false,
+    "errors": [
+      "option_invalid"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      ""
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i20-preview-unknown": {
+    "ok": false,
+    "errors": [
+      "preview_document_unknown"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": "zzz"
+  },
+  "i21-unknown-document-key": {
+    "ok": false,
+    "errors": [
+      "unknown_member"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i22-no-source": {
+    "ok": false,
+    "errors": [
+      "document_source_unsafe"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i23-no-name": {
+    "ok": false,
+    "errors": [
+      "document_name_invalid"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i24-too-many-docs": {
+    "ok": false,
+    "errors": [
+      "documents_too_many"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "i25-option-engine-flag": {
+    "ok": false,
+    "errors": [
+      "option_forbidden"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-xelatex"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i26-top-level-unknown": {
+    "ok": false,
+    "errors": [
+      "unknown_member"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  }
+}

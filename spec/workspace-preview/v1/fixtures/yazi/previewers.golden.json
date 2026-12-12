@@ -1,0 +1,178 @@
+[
+  {
+    "url": "*/",
+    "run": "dir-preview"
+  },
+  {
+    "url": "*.[mM][dD]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[mM][aA][rR][kK][dD][oO][wW][nN]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[mM][dD][oO][wW][nN]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[mM][kK][dD]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[rR][sS][tT]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[jJ][sS][oO][nN]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[iI][pP][yY][nN][bB]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[jJ][pP][gG]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[jJ][pP][eE][gG]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[pP][nN][gG]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[gG][iI][fF]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[wW][eE][bB][pP]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[bB][mM][pP]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[tT][iI][fF][fF]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[tT][iI][fF]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[sS][vV][gG]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[eE][pP][sS]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[pP][dD][fF]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[mM][pP]4",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[mM][kK][vV]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[wW][eE][bB][mM]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[aA][vV][iI]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[mM][pP]3",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[fF][lL][aA][cC]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[oO][gG][gG]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[oO][pP][uU][sS]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[wW][aA][vV]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[mM]4[aA]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[zZ][iI][pP]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[tT][aA][rR]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[tT][gG][zZ]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[gG][zZ]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[bB][zZ]2",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[xX][zZ]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.7[zZ]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[cC][sS][vV]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[tT][sS][vV]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[xX][lL][sS]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[xX][lL][sS][xX]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[sS][qQ][lL][iI][tT][eE]",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[sS][qQ][lL][iI][tT][eE]3",
+    "run": "aibox-preview"
+  },
+  {
+    "url": "*.[dD][bB]",
+    "run": "aibox-preview"
+  },
+  {
+    "mime": "text/*",
+    "run": "preview-options"
+  }
+]

@@ -1,0 +1,160 @@
+{
+  "cases": [
+    {
+      "id": "c01",
+      "path": "/w/photo.PNG",
+      "headHex": "89504e470d0a1a0a0000000d49484452",
+      "kind": "file"
+    },
+    {
+      "id": "c02",
+      "path": "/w/archive.tar.gz",
+      "headHex": "1f8b0808",
+      "kind": "file"
+    },
+    {
+      "id": "c03",
+      "path": "/w/fake.png",
+      "headHex": "504b03040a000000",
+      "kind": "file"
+    },
+    {
+      "id": "c04",
+      "path": "/w/data.db",
+      "headHex": "00000000000000000000000000000000",
+      "kind": "file"
+    },
+    {
+      "id": "c05",
+      "path": "/w/data.DB",
+      "headHex": "53514c69746520666f726d6174203300",
+      "kind": "file"
+    },
+    {
+      "id": "c06",
+      "path": "/w/old.rar",
+      "headHex": "526172211a0700",
+      "kind": "file"
+    },
+    {
+      "id": "c07",
+      "path": "/w/report.docx",
+      "headHex": "504b03040a000000",
+      "kind": "file"
+    },
+    {
+      "id": "c08",
+      "path": "/w/README",
+      "headHex": "48656c6c6f0a",
+      "kind": "file"
+    },
+    {
+      "id": "c09",
+      "path": "/w/blob",
+      "headHex": "0001020300ff",
+      "kind": "file"
+    },
+    {
+      "id": "c10",
+      "path": "/w/dir",
+      "headHex": "",
+      "kind": "directory"
+    },
+    {
+      "id": "c11",
+      "path": "/w/pipe",
+      "headHex": "",
+      "kind": "fifo"
+    },
+    {
+      "id": "c12",
+      "path": "/w/tool",
+      "headHex": "7f454c4602010100",
+      "kind": "file"
+    },
+    {
+      "id": "c13",
+      "path": "/w/doc.Pdf",
+      "headHex": "255044462d312e370a",
+      "kind": "file"
+    },
+    {
+      "id": "c14",
+      "path": "/w/.bashrc",
+      "headHex": "6578706f7274",
+      "kind": "file"
+    },
+    {
+      "id": "c15",
+      "path": "/w/x.excalidraw",
+      "headHex": "7b7d",
+      "kind": "file"
+    },
+    {
+      "id": "c16",
+      "path": "/w/sheet.xlsx",
+      "headHex": "504b03040a000000",
+      "kind": "file"
+    },
+    {
+      "id": "c17",
+      "path": "/w/sheet.xls",
+      "headHex": "d0cf11e0a1b11ae1",
+      "kind": "file"
+    },
+    {
+      "id": "c18",
+      "path": "/w/clip.MP4",
+      "headHex": "000000186674797069736f6d",
+      "kind": "file"
+    },
+    {
+      "id": "c19",
+      "path": "/w/a.tar.xz",
+      "headHex": "fd377a585a00",
+      "kind": "file"
+    },
+    {
+      "id": "c20",
+      "path": "/w/n.py",
+      "headHex": "7072696e742829",
+      "kind": "file"
+    },
+    {
+      "id": "c21",
+      "path": "/w/anim.gif",
+      "headHex": "474946383961",
+      "kind": "file"
+    },
+    {
+      "id": "c22",
+      "path": "/w/page.eps",
+      "headHex": "252150532d41646f62652d332e30",
+      "kind": "file"
+    },
+    {
+      "id": "c23",
+      "path": "/w/page.eps",
+      "headHex": "00000000",
+      "kind": "file"
+    },
+    {
+      "id": "c24",
+      "path": "/w/notes.md",
+      "headHex": "232048",
+      "kind": "file"
+    },
+    {
+      "id": "c25",
+      "path": "/w/s.svg",
+      "headHex": "3c737667",
+      "kind": "file"
+    },
+    {
+      "id": "c26",
+      "path": "/w/m.tgz",
+      "headHex": "1f8b",
+      "kind": "file"
+    }
+  ]
+}

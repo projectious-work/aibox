@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v1/schemas/tex-result.schema.json",
+  "title": "aibox-tex result (workspace-preview@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "command",
+    "status",
+    "exit",
+    "engine",
+    "documents",
+    "findings",
+    "missingTools",
+    "error"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.tex-result/v1"
+    },
+    "command": {
+      "enum": [
+        "list",
+        "build",
+        "watch",
+        "clean",
+        "check",
+        "logs"
+      ]
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "failed",
+        "toolchain_missing",
+        "config_invalid"
+      ]
+    },
+    "exit": {
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "engine": {
+      "enum": [
+        "lualatex",
+        "pdflatex",
+        "xelatex",
+        "tectonic",
+        null
+      ]
+    },
+    "documents": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "source",
+          "outputDir",
+          "pdf",
+          "status",
+          "lastGoodPdf",
+          "published"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "outputDir": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "pdf": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "status": {
+            "enum": [
+              "built",
+              "failed",
+              "timeout",
+              "missing_source",
+              "not_attempted",
+              "never_built"
+            ]
+          },
+          "lastGoodPdf": {
+            "type": "boolean"
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "exitCode": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "log": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "cache_unavailable",
+              "input_too_large",
+              "latex_config_invalid",
+              "magic_mismatch",
+              "not_regular_file",
+              "optional_tool_missing",
+              "output_truncated",
+              "pixel_limit",
+              "preview_cache_dir_missing",
+              "preview_environment_set",
+              "preview_image_unpinned",
+              "preview_mounts_workspace",
+              "preview_privileged",
+              "preview_public_bind",
+              "preview_publishes_extra_port",
+              "preview_rootfs_writable",
+              "preview_service_absent",
+              "preview_user_root",
+              "preview_writable_mount",
+              "sandbox_network_isolation_unavailable",
+              "shell_escape_enabled",
+              "timeout",
+              "tool_failed",
+              "tool_missing",
+              "toolchain_missing",
+              "unsupported_format",
+              "user_file_kept",
+              "vim_absent",
+              "yazi_absent",
+              "yazi_version_unsupported",
+              "unknown_member",
+              "engine_unsupported",
+              "cache_dir_unsafe",
+              "documents_too_many",
+              "document_name_invalid",
+              "document_name_duplicate",
+              "document_source_unsafe",
+              "document_source_not_tex",
+              "document_output_dir_unsafe",
+              "document_output_dir_outside_cache",
+              "document_output_dir_duplicate",
+              "options_too_many",
+              "option_invalid",
+              "option_forbidden",
+              "preview_document_unknown"
+            ]
+          },
+          "tool": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "feature": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          }
+        }
+      }
+    },
+    "missingTools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "feature"
+        ],
+        "properties": {
+          "tool": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "feature": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          }
+        }
+      }
+    },
+    "error": {
+      "enum": [
+        null,
+        "latex_config_invalid",
+        "toolchain_missing",
+        "unknown_document",
+        "no_documents",
+        "source_missing",
+        "clean_outside_cache",
+        "cache_unavailable",
+        "project_not_found",
+        "unsupported_watch_engine"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "toolchain_missing"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit": {
+            "const": 3
+          },
+          "missingTools": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "config_invalid"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit": {
+            "const": 4
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exit": {
+            "const": 0
+          }
+        }
+      }
+    }
+  ]
+}

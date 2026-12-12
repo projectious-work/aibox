@@ -1,0 +1,78 @@
+{
+  "e01-loopback-recipe": [],
+  "e02-forward-recipe": [],
+  "e03-short-port-all-interfaces": [
+    "preview_public_bind"
+  ],
+  "e04-short-port-loopback": [],
+  "e05-short-port-ipv6-loopback": [],
+  "e06-long-all": [
+    "preview_public_bind"
+  ],
+  "e07-long-no-host-ip": [
+    "preview_public_bind"
+  ],
+  "e08-lan-ip": [
+    "preview_public_bind"
+  ],
+  "e09-writable-mount": [
+    "preview_writable_mount"
+  ],
+  "e10-short-volume-rw": [
+    "preview_writable_mount"
+  ],
+  "e11-short-volume-ro": [],
+  "e12-mounts-workspace": [
+    "preview_mounts_workspace"
+  ],
+  "e13-mounts-other-dir": [
+    "preview_mounts_workspace"
+  ],
+  "e14-mounts-cache-via-dots": [],
+  "e15-privileged": [
+    "preview_privileged"
+  ],
+  "e16-docker-sock": [
+    "preview_mounts_workspace",
+    "preview_privileged"
+  ],
+  "e17-unpinned": [
+    "preview_image_unpinned"
+  ],
+  "e18-environment": [
+    "preview_environment_set"
+  ],
+  "e19-extra-port": [
+    "preview_publishes_extra_port"
+  ],
+  "e20-root-user": [
+    "preview_user_root"
+  ],
+  "e21-no-user": [
+    "preview_user_root"
+  ],
+  "e22-absent": [
+    "preview_service_absent"
+  ],
+  "e23-rootfs-writable": [
+    "preview_rootfs_writable"
+  ],
+  "e24-host-network": [
+    "preview_privileged"
+  ],
+  "e25-misnamed-service": [
+    "preview_service_absent"
+  ],
+  "e26-port-target-mismatch": [
+    "preview_publishes_extra_port"
+  ],
+  "e27-worst": [
+    "preview_image_unpinned",
+    "preview_mounts_workspace",
+    "preview_privileged",
+    "preview_public_bind",
+    "preview_rootfs_writable",
+    "preview_user_root",
+    "preview_writable_mount"
+  ]
+}

@@ -1,0 +1,525 @@
+{
+  "cases": [
+    {
+      "id": "i01-unknown-preview-key",
+      "config": {
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ],
+        "preview": {
+          "port": 8765
+        }
+      },
+      "expected": [
+        "unknown_member"
+      ]
+    },
+    {
+      "id": "i02-engine",
+      "config": {
+        "engine": "context",
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "engine_unsupported"
+      ]
+    },
+    {
+      "id": "i03-cache-abs",
+      "config": {
+        "cache_dir": "/tmp/x",
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "cache_dir_unsafe"
+      ]
+    },
+    {
+      "id": "i04-cache-root",
+      "config": {
+        "cache_dir": ".",
+        "documents": []
+      },
+      "expected": [
+        "cache_dir_unsafe"
+      ]
+    },
+    {
+      "id": "i05-cache-dotdot",
+      "config": {
+        "cache_dir": "../x",
+        "documents": []
+      },
+      "expected": [
+        "cache_dir_unsafe"
+      ]
+    },
+    {
+      "id": "i06-name-bad",
+      "config": {
+        "documents": [
+          {
+            "name": "my doc",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "document_name_invalid"
+      ]
+    },
+    {
+      "id": "i07-name-dup",
+      "config": {
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          },
+          {
+            "name": "a",
+            "source": "b.tex"
+          }
+        ]
+      },
+      "expected": [
+        "document_name_duplicate",
+        "document_output_dir_duplicate"
+      ]
+    },
+    {
+      "id": "i08-source-abs",
+      "config": {
+        "documents": [
+          {
+            "name": "a",
+            "source": "/etc/a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "document_source_unsafe"
+      ]
+    },
+    {
+      "id": "i09-source-dotdot",
+      "config": {
+        "documents": [
+          {
+            "name": "a",
+            "source": "../a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "document_source_unsafe"
+      ]
+    },
+    {
+      "id": "i10-source-not-tex",
+      "config": {
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.md"
+          }
+        ]
+      },
+      "expected": [
+        "document_source_not_tex"
+      ]
+    },
+    {
+      "id": "i11-output-outside",
+      "config": {
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex",
+            "output_dir": "out"
+          }
+        ]
+      },
+      "expected": [
+        "document_output_dir_outside_cache"
+      ]
+    },
+    {
+      "id": "i12-output-shared-v0-default",
+      "config": {
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex",
+            "output_dir": ".latex-cache/output"
+          },
+          {
+            "name": "b",
+            "source": "b.tex",
+            "output_dir": ".latex-cache/output"
+          }
+        ]
+      },
+      "expected": [
+        "document_output_dir_duplicate"
+      ]
+    },
+    {
+      "id": "i13-output-nested",
+      "config": {
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex",
+            "output_dir": ".latex-cache/x"
+          },
+          {
+            "name": "b",
+            "source": "b.tex",
+            "output_dir": ".latex-cache/x/y"
+          }
+        ]
+      },
+      "expected": [
+        "document_output_dir_duplicate"
+      ]
+    },
+    {
+      "id": "i14-output-equals-cache",
+      "config": {
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex",
+            "output_dir": ".latex-cache"
+          }
+        ]
+      },
+      "expected": [
+        "document_output_dir_outside_cache"
+      ]
+    },
+    {
+      "id": "i15-output-unsafe",
+      "config": {
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex",
+            "output_dir": "a\\b"
+          }
+        ]
+      },
+      "expected": [
+        "document_output_dir_unsafe"
+      ]
+    },
+    {
+      "id": "i16-option-outdir",
+      "config": {
+        "options": [
+          "-outdir=x"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i17-option-pvc",
+      "config": {
+        "options": [
+          "-pvc"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i18-option-newline",
+      "config": {
+        "options": [
+          "-x\ny"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_invalid"
+      ]
+    },
+    {
+      "id": "i19-option-empty",
+      "config": {
+        "options": [
+          ""
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_invalid"
+      ]
+    },
+    {
+      "id": "i20-preview-unknown",
+      "config": {
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ],
+        "preview": {
+          "document": "zzz"
+        }
+      },
+      "expected": [
+        "preview_document_unknown"
+      ]
+    },
+    {
+      "id": "i21-unknown-document-key",
+      "config": {
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex",
+            "engine": "xelatex"
+          }
+        ]
+      },
+      "expected": [
+        "unknown_member"
+      ]
+    },
+    {
+      "id": "i22-no-source",
+      "config": {
+        "documents": [
+          {
+            "name": "a"
+          }
+        ]
+      },
+      "expected": [
+        "document_source_unsafe"
+      ]
+    },
+    {
+      "id": "i23-no-name",
+      "config": {
+        "documents": [
+          {
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "document_name_invalid"
+      ]
+    },
+    {
+      "id": "i24-too-many-docs",
+      "config": {
+        "documents": [
+          {
+            "name": "d0",
+            "source": "d0.tex"
+          },
+          {
+            "name": "d1",
+            "source": "d1.tex"
+          },
+          {
+            "name": "d2",
+            "source": "d2.tex"
+          },
+          {
+            "name": "d3",
+            "source": "d3.tex"
+          },
+          {
+            "name": "d4",
+            "source": "d4.tex"
+          },
+          {
+            "name": "d5",
+            "source": "d5.tex"
+          },
+          {
+            "name": "d6",
+            "source": "d6.tex"
+          },
+          {
+            "name": "d7",
+            "source": "d7.tex"
+          },
+          {
+            "name": "d8",
+            "source": "d8.tex"
+          },
+          {
+            "name": "d9",
+            "source": "d9.tex"
+          },
+          {
+            "name": "d10",
+            "source": "d10.tex"
+          },
+          {
+            "name": "d11",
+            "source": "d11.tex"
+          },
+          {
+            "name": "d12",
+            "source": "d12.tex"
+          },
+          {
+            "name": "d13",
+            "source": "d13.tex"
+          },
+          {
+            "name": "d14",
+            "source": "d14.tex"
+          },
+          {
+            "name": "d15",
+            "source": "d15.tex"
+          },
+          {
+            "name": "d16",
+            "source": "d16.tex"
+          },
+          {
+            "name": "d17",
+            "source": "d17.tex"
+          },
+          {
+            "name": "d18",
+            "source": "d18.tex"
+          },
+          {
+            "name": "d19",
+            "source": "d19.tex"
+          },
+          {
+            "name": "d20",
+            "source": "d20.tex"
+          },
+          {
+            "name": "d21",
+            "source": "d21.tex"
+          },
+          {
+            "name": "d22",
+            "source": "d22.tex"
+          },
+          {
+            "name": "d23",
+            "source": "d23.tex"
+          },
+          {
+            "name": "d24",
+            "source": "d24.tex"
+          },
+          {
+            "name": "d25",
+            "source": "d25.tex"
+          },
+          {
+            "name": "d26",
+            "source": "d26.tex"
+          },
+          {
+            "name": "d27",
+            "source": "d27.tex"
+          },
+          {
+            "name": "d28",
+            "source": "d28.tex"
+          },
+          {
+            "name": "d29",
+            "source": "d29.tex"
+          },
+          {
+            "name": "d30",
+            "source": "d30.tex"
+          },
+          {
+            "name": "d31",
+            "source": "d31.tex"
+          },
+          {
+            "name": "d32",
+            "source": "d32.tex"
+          }
+        ]
+      },
+      "expected": [
+        "documents_too_many"
+      ]
+    },
+    {
+      "id": "i25-option-engine-flag",
+      "config": {
+        "options": [
+          "-xelatex"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i26-top-level-unknown",
+      "config": {
+        "latexmkrc": "x"
+      },
+      "expected": [
+        "unknown_member"
+      ]
+    }
+  ]
+}

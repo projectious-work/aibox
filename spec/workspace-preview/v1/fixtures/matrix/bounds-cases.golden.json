@@ -1,0 +1,27 @@
+{
+  "b01-lines": {
+    "lines": 2000,
+    "bytes": 21999,
+    "truncated": true
+  },
+  "b02-cols": {
+    "lines": 3,
+    "bytes": 3002,
+    "truncated": true
+  },
+  "b03-bytes": {
+    "lines": 654,
+    "bytes": 262144,
+    "truncated": true
+  },
+  "b04-fits": {
+    "lines": 100,
+    "bytes": 5099,
+    "truncated": false
+  },
+  "b05-archive-lines": {
+    "lines": 500,
+    "bytes": 10499,
+    "truncated": true
+  }
+}

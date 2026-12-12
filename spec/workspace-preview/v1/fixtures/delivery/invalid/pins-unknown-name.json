@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "aibox.preview-pins/v1",
+  "items": [
+    {
+      "name": "curl",
+      "kind": "built",
+      "source": "this repository at the commit of the Feature version",
+      "version": "1.0.0",
+      "status": "unverified",
+      "check": "by build: sha256 of the built executable per architecture",
+      "sha256": {
+        "amd64": null,
+        "arm64": null
+      }
+    },
+    {
+      "name": "aibox-tex",
+      "kind": "built",
+      "source": "this repository",
+      "version": "1.0.0",
+      "status": "unverified",
+      "check": "by build",
+      "sha256": {
+        "amd64": null,
+        "arm64": null
+      }
+    },
+    {
+      "name": "aibox-copy",
+      "kind": "built",
+      "source": "this repository",
+      "version": "1.0.0",
+      "status": "unverified",
+      "check": "by build",
+      "sha256": {
+        "amd64": null,
+        "arm64": null
+      }
+    },
+    {
+      "name": "aibox-pdf-server",
+      "kind": "built",
+      "source": "this repository",
+      "version": "1.0.0",
+      "status": "unverified",
+      "check": "by build",
+      "sha256": {
+        "amd64": null,
+        "arm64": null
+      }
+    },
+    {
+      "name": "yazi-assets",
+      "kind": "data",
+      "source": "share/yazi of the Feature package",
+      "version": "1.0.0",
+      "status": "unverified",
+      "check": "sha256 over the sorted file hashes of the yazi directory",
+      "sha256": {
+        "any": null
+      }
+    },
+    {
+      "name": "vim",
+      "kind": "debian-package",
+      "source": "package vim of the base snapshot (tool-catalog TOOL-024)",
+      "version": null,
+      "status": "unverified",
+      "check": "apt-cache policy vim in the image built from the starter snapshot; record the version; set status verified"
+    },
+    {
+      "name": "preview-sidecar-image",
+      "kind": "container-image",
+      "source": "ghcr.io/projectious-work/aibox-preview",
+      "version": null,
+      "status": "unverified",
+      "check": "digest of the image published by the release (owner question Q5); record it in the recipes and here",
+      "sha256": {
+        "any": null
+      }
+    }
+  ]
+}

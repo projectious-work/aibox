@@ -1,0 +1,14 @@
+{
+  "engine": "pdflatex",
+  "cache_dir": ".latex-cache",
+  "documents": [
+    {
+      "name": "overview",
+      "source": "docs/overview.tex"
+    },
+    {
+      "name": "appendix",
+      "source": "docs/appendix.tex"
+    }
+  ]
+}

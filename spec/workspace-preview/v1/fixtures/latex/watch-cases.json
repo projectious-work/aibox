@@ -1,0 +1,173 @@
+{
+  "cases": [
+    {
+      "id": "w01-single-save",
+      "events": [
+        {
+          "t": 10000,
+          "kind": "change"
+        }
+      ],
+      "durations": [
+        2000,
+        2000
+      ]
+    },
+    {
+      "id": "w02-burst",
+      "events": [
+        {
+          "t": 10000,
+          "kind": "change"
+        },
+        {
+          "t": 10200,
+          "kind": "change"
+        },
+        {
+          "t": 10400,
+          "kind": "change"
+        },
+        {
+          "t": 10600,
+          "kind": "change"
+        }
+      ],
+      "durations": [
+        2000,
+        2000
+      ]
+    },
+    {
+      "id": "w03-save-during-build",
+      "events": [
+        {
+          "t": 1000,
+          "kind": "change"
+        },
+        {
+          "t": 1500,
+          "kind": "change"
+        }
+      ],
+      "durations": [
+        3000,
+        2000,
+        2000
+      ]
+    },
+    {
+      "id": "w04-two-saves-apart",
+      "events": [
+        {
+          "t": 5000,
+          "kind": "change"
+        },
+        {
+          "t": 20000,
+          "kind": "change"
+        }
+      ],
+      "durations": [
+        1000,
+        1000,
+        1000
+      ]
+    },
+    {
+      "id": "w05-failing-then-fixed",
+      "events": [
+        {
+          "t": 5000,
+          "kind": "change"
+        },
+        {
+          "t": 12000,
+          "kind": "change"
+        }
+      ],
+      "durations": [
+        1000,
+        1000,
+        1000
+      ],
+      "results": [
+        "ok",
+        "fail",
+        "ok"
+      ]
+    },
+    {
+      "id": "w06-ignored-cache-change",
+      "events": [
+        {
+          "t": 5000,
+          "kind": "ignored"
+        }
+      ],
+      "durations": [
+        1000,
+        1000
+      ]
+    },
+    {
+      "id": "w07-on-tick",
+      "events": [
+        {
+          "t": 5000,
+          "kind": "change"
+        }
+      ],
+      "durations": [
+        1000,
+        1000
+      ]
+    },
+    {
+      "id": "w08-just-after-tick",
+      "events": [
+        {
+          "t": 5001,
+          "kind": "change"
+        }
+      ],
+      "durations": [
+        1000,
+        1000
+      ]
+    },
+    {
+      "id": "w09-fail-initial",
+      "events": [
+        {
+          "t": 4000,
+          "kind": "change"
+        }
+      ],
+      "durations": [
+        500,
+        500
+      ],
+      "results": [
+        "fail",
+        "ok"
+      ]
+    }
+  ],
+  "watchSetCases": [
+    {
+      "id": "ws1",
+      "workspace": "/ws",
+      "cache_dir": ".latex-cache",
+      "source": "docs/overview.tex",
+      "fls": "PWD /ws\nINPUT /usr/share/texlive/article.cls\nINPUT /ws/docs/overview.tex\nINPUT /ws/docs/chapter.tex\nINPUT docs/refs.bib\nINPUT /ws/.latex-cache/overview/.stage/overview.aux\nINPUT .latex-cache/texmf-var/x.cfg\nOUTPUT /ws/.latex-cache/overview/.stage/overview.pdf\n"
+    },
+    {
+      "id": "ws2-no-fls",
+      "workspace": "/ws",
+      "cache_dir": ".latex-cache",
+      "source": "a.tex",
+      "fls": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "engine": "xelatex",
+  "cache_dir": "build/tex",
+  "options": [
+    "-bibtex"
+  ],
+  "documents": [
+    {
+      "name": "a",
+      "source": "a.tex",
+      "output_dir": "build/tex/out-a"
+    },
+    {
+      "name": "b",
+      "source": "sub/b.tex"
+    }
+  ],
+  "preview": {
+    "document": "b"
+  }
+}

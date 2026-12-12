@@ -1,0 +1,230 @@
+{
+  "explicit-output.json": {
+    "a": {
+      "name": "a",
+      "engine": "xelatex",
+      "cwd": "/ws",
+      "argv": [
+        "latexmk",
+        "-xelatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-file-line-error",
+        "-recorder",
+        "-outdir=build/tex/out-a/.stage",
+        "-bibtex",
+        "a.tex"
+      ],
+      "env": {
+        "HOME": "<inherited>",
+        "PATH": "<inherited>",
+        "LANG": "C.UTF-8",
+        "TERM": "dumb",
+        "TEXMFVAR": "/ws/build/tex/texmf-var",
+        "TEXMFCONFIG": "/ws/build/tex/texmf-config",
+        "openout_any": "p"
+      },
+      "stage": "build/tex/out-a/.stage",
+      "stagePdf": "build/tex/out-a/.stage/a.pdf",
+      "publishedPdf": "build/tex/out-a/a.pdf",
+      "buildLog": "build/tex/logs/a.build.log",
+      "texLog": "build/tex/logs/a.tex.log",
+      "state": "build/tex/state/a.json",
+      "findings": []
+    },
+    "b": {
+      "name": "b",
+      "engine": "xelatex",
+      "cwd": "/ws",
+      "argv": [
+        "latexmk",
+        "-xelatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-file-line-error",
+        "-recorder",
+        "-outdir=build/tex/b/.stage",
+        "-bibtex",
+        "sub/b.tex"
+      ],
+      "env": {
+        "HOME": "<inherited>",
+        "PATH": "<inherited>",
+        "LANG": "C.UTF-8",
+        "TERM": "dumb",
+        "TEXMFVAR": "/ws/build/tex/texmf-var",
+        "TEXMFCONFIG": "/ws/build/tex/texmf-config",
+        "openout_any": "p"
+      },
+      "stage": "build/tex/b/.stage",
+      "stagePdf": "build/tex/b/.stage/b.pdf",
+      "publishedPdf": "build/tex/b/b.pdf",
+      "buildLog": "build/tex/logs/b.build.log",
+      "texLog": "build/tex/logs/b.tex.log",
+      "state": "build/tex/state/b.json",
+      "findings": []
+    }
+  },
+  "lualatex-shell-escape.json": {
+    "code": {
+      "name": "code",
+      "engine": "lualatex",
+      "cwd": "/ws",
+      "argv": [
+        "latexmk",
+        "-lualatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-file-line-error",
+        "-recorder",
+        "-outdir=.latex-cache/code/.stage",
+        "-shell-escape",
+        "code.tex"
+      ],
+      "env": {
+        "HOME": "<inherited>",
+        "PATH": "<inherited>",
+        "LANG": "C.UTF-8",
+        "TERM": "dumb",
+        "TEXMFVAR": "/ws/.latex-cache/texmf-var",
+        "TEXMFCONFIG": "/ws/.latex-cache/texmf-config",
+        "openout_any": "p"
+      },
+      "stage": ".latex-cache/code/.stage",
+      "stagePdf": ".latex-cache/code/.stage/code.pdf",
+      "publishedPdf": ".latex-cache/code/code.pdf",
+      "buildLog": ".latex-cache/logs/code.build.log",
+      "texLog": ".latex-cache/logs/code.tex.log",
+      "state": ".latex-cache/state/code.json",
+      "findings": [
+        "shell_escape_enabled"
+      ]
+    }
+  },
+  "single-defaults.json": {
+    "paper": {
+      "name": "paper",
+      "engine": "lualatex",
+      "cwd": "/ws",
+      "argv": [
+        "latexmk",
+        "-lualatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-file-line-error",
+        "-recorder",
+        "-outdir=.latex-cache/paper/.stage",
+        "paper/main.tex"
+      ],
+      "env": {
+        "HOME": "<inherited>",
+        "PATH": "<inherited>",
+        "LANG": "C.UTF-8",
+        "TERM": "dumb",
+        "TEXMFVAR": "/ws/.latex-cache/texmf-var",
+        "TEXMFCONFIG": "/ws/.latex-cache/texmf-config",
+        "openout_any": "p"
+      },
+      "stage": ".latex-cache/paper/.stage",
+      "stagePdf": ".latex-cache/paper/.stage/main.pdf",
+      "publishedPdf": ".latex-cache/paper/paper.pdf",
+      "buildLog": ".latex-cache/logs/paper.build.log",
+      "texLog": ".latex-cache/logs/paper.tex.log",
+      "state": ".latex-cache/state/paper.json",
+      "findings": []
+    }
+  },
+  "tectonic.json": {
+    "note": {
+      "name": "note",
+      "engine": "tectonic",
+      "cwd": "/ws",
+      "argv": [
+        "tectonic",
+        "--outdir",
+        ".latex-cache/note/.stage",
+        "note.tex"
+      ],
+      "env": {
+        "HOME": "<inherited>",
+        "PATH": "<inherited>",
+        "LANG": "C.UTF-8",
+        "TERM": "dumb",
+        "TEXMFVAR": "/ws/.latex-cache/texmf-var",
+        "TEXMFCONFIG": "/ws/.latex-cache/texmf-config",
+        "openout_any": "p"
+      },
+      "stage": ".latex-cache/note/.stage",
+      "stagePdf": ".latex-cache/note/.stage/note.pdf",
+      "publishedPdf": ".latex-cache/note/note.pdf",
+      "buildLog": ".latex-cache/logs/note.build.log",
+      "texLog": ".latex-cache/logs/note.tex.log",
+      "state": ".latex-cache/state/note.json",
+      "findings": []
+    }
+  },
+  "two-documents.json": {
+    "overview": {
+      "name": "overview",
+      "engine": "pdflatex",
+      "cwd": "/ws",
+      "argv": [
+        "latexmk",
+        "-pdf",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-file-line-error",
+        "-recorder",
+        "-outdir=.latex-cache/overview/.stage",
+        "docs/overview.tex"
+      ],
+      "env": {
+        "HOME": "<inherited>",
+        "PATH": "<inherited>",
+        "LANG": "C.UTF-8",
+        "TERM": "dumb",
+        "TEXMFVAR": "/ws/.latex-cache/texmf-var",
+        "TEXMFCONFIG": "/ws/.latex-cache/texmf-config",
+        "openout_any": "p"
+      },
+      "stage": ".latex-cache/overview/.stage",
+      "stagePdf": ".latex-cache/overview/.stage/overview.pdf",
+      "publishedPdf": ".latex-cache/overview/overview.pdf",
+      "buildLog": ".latex-cache/logs/overview.build.log",
+      "texLog": ".latex-cache/logs/overview.tex.log",
+      "state": ".latex-cache/state/overview.json",
+      "findings": []
+    },
+    "appendix": {
+      "name": "appendix",
+      "engine": "pdflatex",
+      "cwd": "/ws",
+      "argv": [
+        "latexmk",
+        "-pdf",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-file-line-error",
+        "-recorder",
+        "-outdir=.latex-cache/appendix/.stage",
+        "docs/appendix.tex"
+      ],
+      "env": {
+        "HOME": "<inherited>",
+        "PATH": "<inherited>",
+        "LANG": "C.UTF-8",
+        "TERM": "dumb",
+        "TEXMFVAR": "/ws/.latex-cache/texmf-var",
+        "TEXMFCONFIG": "/ws/.latex-cache/texmf-config",
+        "openout_any": "p"
+      },
+      "stage": ".latex-cache/appendix/.stage",
+      "stagePdf": ".latex-cache/appendix/.stage/appendix.pdf",
+      "publishedPdf": ".latex-cache/appendix/appendix.pdf",
+      "buildLog": ".latex-cache/logs/appendix.build.log",
+      "texLog": ".latex-cache/logs/appendix.tex.log",
+      "state": ".latex-cache/state/appendix.json",
+      "findings": []
+    }
+  }
+}

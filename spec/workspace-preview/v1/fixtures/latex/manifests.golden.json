@@ -1,0 +1,60 @@
+{
+  "explicit-output.json": {
+    "schemaVersion": "aibox.preview-site/v1",
+    "preferred": "b",
+    "documents": [
+      {
+        "name": "a",
+        "pdf": "out-a/a.pdf"
+      },
+      {
+        "name": "b",
+        "pdf": "b/b.pdf"
+      }
+    ]
+  },
+  "lualatex-shell-escape.json": {
+    "schemaVersion": "aibox.preview-site/v1",
+    "preferred": "code",
+    "documents": [
+      {
+        "name": "code",
+        "pdf": "code/code.pdf"
+      }
+    ]
+  },
+  "single-defaults.json": {
+    "schemaVersion": "aibox.preview-site/v1",
+    "preferred": "paper",
+    "documents": [
+      {
+        "name": "paper",
+        "pdf": "paper/paper.pdf"
+      }
+    ]
+  },
+  "tectonic.json": {
+    "schemaVersion": "aibox.preview-site/v1",
+    "preferred": "note",
+    "documents": [
+      {
+        "name": "note",
+        "pdf": "note/note.pdf"
+      }
+    ]
+  },
+  "two-documents.json": {
+    "schemaVersion": "aibox.preview-site/v1",
+    "preferred": "overview",
+    "documents": [
+      {
+        "name": "overview",
+        "pdf": "overview/overview.pdf"
+      },
+      {
+        "name": "appendix",
+        "pdf": "appendix/appendix.pdf"
+      }
+    ]
+  }
+}

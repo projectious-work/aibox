@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v1/schemas/tex-state.schema.json",
+  "title": "aibox-tex per-document state (workspace-preview@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "name",
+    "status",
+    "lastGood",
+    "lastAttempt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.tex-state/v1"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "status": {
+      "enum": [
+        "never_built",
+        "built",
+        "failed",
+        "timeout",
+        "toolchain_missing"
+      ]
+    },
+    "lastGood": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pdf",
+            "sha256",
+            "bytes",
+            "builtAt"
+          ],
+          "properties": {
+            "pdf": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 5
+            },
+            "builtAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      ]
+    },
+    "lastAttempt": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "startedAt",
+            "finishedAt",
+            "exitCode",
+            "durationMs",
+            "engine"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "build",
+                "watch"
+              ]
+            },
+            "startedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "finishedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "exitCode": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "engine": {
+              "enum": [
+                "lualatex",
+                "pdflatex",
+                "xelatex",
+                "tectonic"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

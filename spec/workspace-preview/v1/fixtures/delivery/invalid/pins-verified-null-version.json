@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "aibox.preview-pins/v1",
+  "items": [
+    {
+      "name": "aibox-preview",
+      "kind": "built",
+      "source": "this repository at the commit of the Feature version",
+      "version": "1.0.0",
+      "status": "verified",
+      "check": "by build: sha256 of the built executable per architecture",
+      "sha256": {
+        "amd64": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "arm64": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "aibox-tex",
+      "kind": "built",
+      "source": "this repository",
+      "version": "1.0.0",
+      "status": "verified",
+      "check": "by build",
+      "sha256": {
+        "amd64": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "arm64": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "aibox-copy",
+      "kind": "built",
+      "source": "this repository",
+      "version": "1.0.0",
+      "status": "verified",
+      "check": "by build",
+      "sha256": {
+        "amd64": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "arm64": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "aibox-pdf-server",
+      "kind": "built",
+      "source": "this repository",
+      "version": "1.0.0",
+      "status": "verified",
+      "check": "by build",
+      "sha256": {
+        "amd64": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "arm64": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "yazi-assets",
+      "kind": "data",
+      "source": "share/yazi of the Feature package",
+      "version": "1.0.0",
+      "status": "verified",
+      "check": "sha256 over the sorted file hashes of the yazi directory",
+      "sha256": {
+        "any": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "vim",
+      "kind": "debian-package",
+      "source": "package vim of the base snapshot (tool-catalog TOOL-024)",
+      "version": null,
+      "status": "verified",
+      "check": "apt-cache policy vim in the image built from the starter snapshot; record the version; set status verified"
+    },
+    {
+      "name": "preview-sidecar-image",
+      "kind": "container-image",
+      "source": "ghcr.io/projectious-work/aibox-preview",
+      "version": "3:9.1.1230-2",
+      "status": "verified",
+      "check": "digest of the image published by the release (owner question Q5); record it in the recipes and here",
+      "sha256": {
+        "any": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ]
+}

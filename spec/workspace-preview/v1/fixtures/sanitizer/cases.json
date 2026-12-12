@@ -1,0 +1,94 @@
+{
+  "cases": [
+    {
+      "id": "s01-plain",
+      "class": "data",
+      "inputHex": "68656c6c6f0a776f726c640921"
+    },
+    {
+      "id": "s02-osc52",
+      "class": "data",
+      "inputHex": "611b5d35323b633b51554a440762"
+    },
+    {
+      "id": "s03-osc52-sgr",
+      "class": "sgr",
+      "inputHex": "611b5d35323b633b51554a440762"
+    },
+    {
+      "id": "s04-sgr-kept",
+      "class": "sgr",
+      "inputHex": "1b5b313b33316d7265641b5b306d"
+    },
+    {
+      "id": "s05-sgr-data",
+      "class": "data",
+      "inputHex": "1b5b313b33316d7265641b5b306d"
+    },
+    {
+      "id": "s06-osc8",
+      "class": "sgr",
+      "inputHex": "1b5d383b3b687474703a2f2f6576696c2f1b5c6c696e6b1b5d383b3b1b5c"
+    },
+    {
+      "id": "s07-title",
+      "class": "sgr",
+      "inputHex": "781b5d303b70776e65640779"
+    },
+    {
+      "id": "s08-cursor",
+      "class": "sgr",
+      "inputHex": "611b5b324a1b5b4862"
+    },
+    {
+      "id": "s09-dcs",
+      "class": "sgr",
+      "inputHex": "611b50746d75783b1b1b5d35323b633b51513d3d071b5c62"
+    },
+    {
+      "id": "s10-c1",
+      "class": "data",
+      "inputHex": "c29b33313b316d"
+    },
+    {
+      "id": "s11-cr",
+      "class": "data",
+      "inputHex": "610d0a620d63"
+    },
+    {
+      "id": "s12-nul-del",
+      "class": "data",
+      "inputHex": "6100627f63"
+    },
+    {
+      "id": "s13-bad-utf8",
+      "class": "data",
+      "inputHex": "61ff62"
+    },
+    {
+      "id": "s14-sgr-colon",
+      "class": "sgr",
+      "inputHex": "1b5b33383a323a313a323a336d781b5b6d"
+    },
+    {
+      "id": "s15-sgr-intermediate",
+      "class": "sgr",
+      "inputHex": "1b5b31206d78"
+    },
+    {
+      "id": "s16-lone-esc",
+      "class": "sgr",
+      "inputHex": "61621b"
+    },
+    {
+      "id": "s17-unterminated-osc",
+      "class": "sgr",
+      "inputHex": "61621b5d303b7469746c65"
+    },
+    {
+      "id": "s18-bell",
+      "class": "data",
+      "inputHex": "610762"
+    }
+  ]
+}

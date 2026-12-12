@@ -1,0 +1,2054 @@
+{
+  "composeDir": ".devcontainer",
+  "cacheDir": ".latex-cache",
+  "cases": [
+    {
+      "id": "e01-loopback-recipe",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": []
+    },
+    {
+      "id": "e02-forward-recipe",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            },
+            "expose": [
+              "8765"
+            ]
+          }
+        }
+      },
+      "expected": []
+    },
+    {
+      "id": "e03-short-port-all-interfaces",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              "8765:8765"
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_public_bind"
+      ]
+    },
+    {
+      "id": "e04-short-port-loopback",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              "127.0.0.1:8765:8765"
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": []
+    },
+    {
+      "id": "e05-short-port-ipv6-loopback",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              "[::1]:8765:8765/tcp"
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": []
+    },
+    {
+      "id": "e06-long-all",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "0.0.0.0",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_public_bind"
+      ]
+    },
+    {
+      "id": "e07-long-no-host-ip",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_public_bind"
+      ]
+    },
+    {
+      "id": "e08-lan-ip",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "192.168.1.5",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_public_bind"
+      ]
+    },
+    {
+      "id": "e09-writable-mount",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": false
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_writable_mount"
+      ]
+    },
+    {
+      "id": "e10-short-volume-rw",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              "../.latex-cache:/preview"
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_writable_mount"
+      ]
+    },
+    {
+      "id": "e11-short-volume-ro",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              "../.latex-cache:/preview:ro"
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": []
+    },
+    {
+      "id": "e12-mounts-workspace",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_mounts_workspace"
+      ]
+    },
+    {
+      "id": "e13-mounts-other-dir",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../docs",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_mounts_workspace"
+      ]
+    },
+    {
+      "id": "e14-mounts-cache-via-dots",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../x/../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": []
+    },
+    {
+      "id": "e15-privileged",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            },
+            "privileged": true
+          }
+        }
+      },
+      "expected": [
+        "preview_privileged"
+      ]
+    },
+    {
+      "id": "e16-docker-sock",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              },
+              {
+                "type": "bind",
+                "source": "/var/run/docker.sock",
+                "target": "/s",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_mounts_workspace",
+        "preview_privileged"
+      ]
+    },
+    {
+      "id": "e17-unpinned",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview:1.0.0",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_image_unpinned"
+      ]
+    },
+    {
+      "id": "e18-environment",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            },
+            "environment": {
+              "A": "b"
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_environment_set"
+      ]
+    },
+    {
+      "id": "e19-extra-port",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              },
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 9000,
+                "published": "9000",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_publishes_extra_port"
+      ]
+    },
+    {
+      "id": "e20-root-user",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "root",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_user_root"
+      ]
+    },
+    {
+      "id": "e21-no-user",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_user_root"
+      ]
+    },
+    {
+      "id": "e22-absent",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          }
+        }
+      },
+      "expected": [
+        "preview_service_absent"
+      ]
+    },
+    {
+      "id": "e23-rootfs-writable",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": false,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_rootfs_writable"
+      ]
+    },
+    {
+      "id": "e24-host-network",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            },
+            "network_mode": "host"
+          }
+        }
+      },
+      "expected": [
+        "preview_privileged"
+      ]
+    },
+    {
+      "id": "e25-misnamed-service",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 8765,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_service_absent"
+      ]
+    },
+    {
+      "id": "e26-port-target-mismatch",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": true,
+            "user": "65532:65532",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "../.latex-cache",
+                "target": "/preview",
+                "read_only": true
+              }
+            ],
+            "ports": [
+              {
+                "mode": "host",
+                "host_ip": "127.0.0.1",
+                "target": 9999,
+                "published": "8765",
+                "protocol": "tcp"
+              }
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            }
+          }
+        }
+      },
+      "expected": [
+        "preview_publishes_extra_port"
+      ]
+    },
+    {
+      "id": "e27-worst",
+      "compose": {
+        "services": {
+          "workspace": {
+            "build": {
+              "context": ".",
+              "dockerfile": "Dockerfile"
+            },
+            "command": [
+              "sleep",
+              "infinity"
+            ],
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "..",
+                "target": "/workspaces/project"
+              }
+            ]
+          },
+          "latex-preview": {
+            "image": "x",
+            "command": [
+              "serve",
+              "--root",
+              "/preview",
+              "--bind",
+              "0.0.0.0",
+              "--port",
+              "8765"
+            ],
+            "read_only": false,
+            "user": "0",
+            "cap_drop": [
+              "ALL"
+            ],
+            "security_opt": [
+              "no-new-privileges:true"
+            ],
+            "mem_limit": "128m",
+            "pids_limit": 64,
+            "restart": "no",
+            "volumes": [
+              "..:/p"
+            ],
+            "ports": [
+              "8765:8765"
+            ],
+            "healthcheck": {
+              "test": [
+                "CMD",
+                "/usr/local/bin/aibox-pdf-server",
+                "healthcheck",
+                "--port",
+                "8765"
+              ],
+              "interval": "30s",
+              "timeout": "3s",
+              "retries": 3
+            },
+            "privileged": true
+          }
+        }
+      },
+      "expected": [
+        "preview_image_unpinned",
+        "preview_mounts_workspace",
+        "preview_privileged",
+        "preview_public_bind",
+        "preview_rootfs_writable",
+        "preview_user_root",
+        "preview_writable_mount"
+      ]
+    }
+  ]
+}

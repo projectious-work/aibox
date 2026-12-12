@@ -1,0 +1,43 @@
+{
+  "image": "ghcr.io/projectious-work/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "command": [
+    "serve",
+    "--root",
+    "/preview",
+    "--bind",
+    "0.0.0.0",
+    "--port",
+    "8765"
+  ],
+  "read_only": true,
+  "user": "65532:65532",
+  "cap_drop": [
+    "ALL"
+  ],
+  "security_opt": [
+    "no-new-privileges:true"
+  ],
+  "mem_limit": "128m",
+  "pids_limit": 64,
+  "restart": "no",
+  "volumes": [
+    {
+      "type": "bind",
+      "source": "../.latex-cache",
+      "target": "/preview",
+      "read_only": true
+    }
+  ],
+  "healthcheck": {
+    "test": [
+      "CMD",
+      "/usr/local/bin/aibox-pdf-server",
+      "healthcheck",
+      "--port",
+      "8765"
+    ],
+    "interval": "30s",
+    "timeout": "3s",
+    "retries": 3
+  }
+}

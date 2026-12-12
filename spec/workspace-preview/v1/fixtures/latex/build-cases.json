@@ -1,0 +1,352 @@
+{
+  "cases": [
+    {
+      "id": "t01-all-ok",
+      "config": {
+        "engine": "pdflatex",
+        "cache_dir": ".latex-cache",
+        "documents": [
+          {
+            "name": "overview",
+            "source": "docs/overview.tex"
+          },
+          {
+            "name": "appendix",
+            "source": "docs/appendix.tex"
+          }
+        ]
+      },
+      "names": [],
+      "installed": [
+        "latexmk",
+        "pdflatex"
+      ],
+      "sources": [
+        "docs/overview.tex",
+        "docs/appendix.tex"
+      ]
+    },
+    {
+      "id": "t02-one-named",
+      "config": {
+        "engine": "pdflatex",
+        "cache_dir": ".latex-cache",
+        "documents": [
+          {
+            "name": "overview",
+            "source": "docs/overview.tex"
+          },
+          {
+            "name": "appendix",
+            "source": "docs/appendix.tex"
+          }
+        ]
+      },
+      "names": [
+        "appendix"
+      ],
+      "installed": [
+        "latexmk",
+        "pdflatex"
+      ],
+      "sources": [
+        "docs/overview.tex",
+        "docs/appendix.tex"
+      ]
+    },
+    {
+      "id": "t03-one-fails",
+      "config": {
+        "engine": "pdflatex",
+        "cache_dir": ".latex-cache",
+        "documents": [
+          {
+            "name": "overview",
+            "source": "docs/overview.tex"
+          },
+          {
+            "name": "appendix",
+            "source": "docs/appendix.tex"
+          }
+        ]
+      },
+      "names": [],
+      "installed": [
+        "latexmk",
+        "pdflatex"
+      ],
+      "sources": [
+        "docs/overview.tex",
+        "docs/appendix.tex"
+      ],
+      "outcomes": {
+        "overview": "fail"
+      },
+      "lastGood": [
+        "overview"
+      ]
+    },
+    {
+      "id": "t04-timeout",
+      "config": {
+        "engine": "pdflatex",
+        "cache_dir": ".latex-cache",
+        "documents": [
+          {
+            "name": "overview",
+            "source": "docs/overview.tex"
+          },
+          {
+            "name": "appendix",
+            "source": "docs/appendix.tex"
+          }
+        ]
+      },
+      "names": [],
+      "installed": [
+        "latexmk",
+        "pdflatex"
+      ],
+      "sources": [
+        "docs/overview.tex",
+        "docs/appendix.tex"
+      ],
+      "outcomes": {
+        "appendix": "timeout"
+      }
+    },
+    {
+      "id": "t05-missing-source",
+      "config": {
+        "engine": "pdflatex",
+        "cache_dir": ".latex-cache",
+        "documents": [
+          {
+            "name": "overview",
+            "source": "docs/overview.tex"
+          },
+          {
+            "name": "appendix",
+            "source": "docs/appendix.tex"
+          }
+        ]
+      },
+      "names": [],
+      "installed": [
+        "latexmk",
+        "pdflatex"
+      ],
+      "sources": [
+        "docs/overview.tex"
+      ]
+    },
+    {
+      "id": "t06-no-latexmk",
+      "config": {
+        "engine": "pdflatex",
+        "cache_dir": ".latex-cache",
+        "documents": [
+          {
+            "name": "overview",
+            "source": "docs/overview.tex"
+          },
+          {
+            "name": "appendix",
+            "source": "docs/appendix.tex"
+          }
+        ]
+      },
+      "names": [],
+      "installed": [
+        "pdflatex"
+      ],
+      "sources": [
+        "docs/overview.tex",
+        "docs/appendix.tex"
+      ],
+      "lastGood": [
+        "overview",
+        "appendix"
+      ]
+    },
+    {
+      "id": "t07-no-engine",
+      "config": {
+        "engine": "pdflatex",
+        "cache_dir": ".latex-cache",
+        "documents": [
+          {
+            "name": "overview",
+            "source": "docs/overview.tex"
+          },
+          {
+            "name": "appendix",
+            "source": "docs/appendix.tex"
+          }
+        ]
+      },
+      "names": [],
+      "installed": [
+        "latexmk"
+      ],
+      "sources": [
+        "docs/overview.tex",
+        "docs/appendix.tex"
+      ]
+    },
+    {
+      "id": "t08-nothing",
+      "config": {
+        "engine": "lualatex",
+        "documents": [
+          {
+            "name": "x",
+            "source": "x.tex"
+          }
+        ]
+      },
+      "names": [],
+      "installed": [],
+      "sources": [
+        "x.tex"
+      ]
+    },
+    {
+      "id": "t09-tectonic-ok",
+      "config": {
+        "engine": "tectonic",
+        "documents": [
+          {
+            "name": "note",
+            "source": "note.tex"
+          }
+        ]
+      },
+      "names": [],
+      "installed": [
+        "tectonic"
+      ],
+      "sources": [
+        "note.tex"
+      ]
+    },
+    {
+      "id": "t10-tectonic-missing",
+      "config": {
+        "engine": "tectonic",
+        "documents": [
+          {
+            "name": "note",
+            "source": "note.tex"
+          }
+        ]
+      },
+      "names": [],
+      "installed": [
+        "latexmk"
+      ],
+      "sources": [
+        "note.tex"
+      ]
+    },
+    {
+      "id": "t11-unknown-name",
+      "config": {
+        "engine": "pdflatex",
+        "cache_dir": ".latex-cache",
+        "documents": [
+          {
+            "name": "overview",
+            "source": "docs/overview.tex"
+          },
+          {
+            "name": "appendix",
+            "source": "docs/appendix.tex"
+          }
+        ]
+      },
+      "names": [
+        "nope"
+      ],
+      "installed": [
+        "latexmk",
+        "pdflatex"
+      ],
+      "sources": [
+        "docs/overview.tex",
+        "docs/appendix.tex"
+      ]
+    },
+    {
+      "id": "t12-invalid-config",
+      "config": {
+        "documents": [
+          {
+            "name": "a b",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "names": [],
+      "installed": [
+        "latexmk",
+        "lualatex"
+      ],
+      "sources": [
+        "a.tex"
+      ]
+    },
+    {
+      "id": "t13-no-documents",
+      "config": {},
+      "names": [],
+      "installed": [
+        "latexmk",
+        "lualatex"
+      ],
+      "sources": []
+    },
+    {
+      "id": "t14-shell-escape",
+      "config": {
+        "engine": "lualatex",
+        "options": [
+          "-shell-escape"
+        ],
+        "documents": [
+          {
+            "name": "code",
+            "source": "code.tex"
+          }
+        ]
+      },
+      "names": [],
+      "installed": [
+        "latexmk",
+        "lualatex"
+      ],
+      "sources": [
+        "code.tex"
+      ]
+    },
+    {
+      "id": "t15-xelatex-missing",
+      "config": {
+        "engine": "xelatex",
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "names": [],
+      "installed": [
+        "latexmk"
+      ],
+      "sources": [
+        "a.tex"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "defaults-only.json": {
+    "ok": true,
+    "errors": [],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [],
+    "preview_document": null
+  },
+  "explicit-output.json": {
+    "ok": true,
+    "errors": [],
+    "engine": "xelatex",
+    "cache_dir": "build/tex",
+    "options": [
+      "-bibtex"
+    ],
+    "documents": [
+      {
+        "name": "a",
+        "source": "a.tex",
+        "output_dir": "build/tex/out-a"
+      },
+      {
+        "name": "b",
+        "source": "sub/b.tex",
+        "output_dir": "build/tex/b"
+      }
+    ],
+    "preview_document": "b"
+  },
+  "lualatex-shell-escape.json": {
+    "ok": true,
+    "errors": [],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-shell-escape"
+    ],
+    "documents": [
+      {
+        "name": "code",
+        "source": "code.tex",
+        "output_dir": ".latex-cache/code"
+      }
+    ],
+    "preview_document": null
+  },
+  "single-defaults.json": {
+    "ok": true,
+    "errors": [],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [
+      {
+        "name": "paper",
+        "source": "paper/main.tex",
+        "output_dir": ".latex-cache/paper"
+      }
+    ],
+    "preview_document": null
+  },
+  "tectonic.json": {
+    "ok": true,
+    "errors": [],
+    "engine": "tectonic",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [
+      {
+        "name": "note",
+        "source": "note.tex",
+        "output_dir": ".latex-cache/note"
+      }
+    ],
+    "preview_document": null
+  },
+  "two-documents.json": {
+    "ok": true,
+    "errors": [],
+    "engine": "pdflatex",
+    "cache_dir": ".latex-cache",
+    "options": [],
+    "documents": [
+      {
+        "name": "overview",
+        "source": "docs/overview.tex",
+        "output_dir": ".latex-cache/overview"
+      },
+      {
+        "name": "appendix",
+        "source": "docs/appendix.tex",
+        "output_dir": ".latex-cache/appendix"
+      }
+    ],
+    "preview_document": null
+  }
+}

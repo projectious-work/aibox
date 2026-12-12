@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v1/schemas/latex-config.schema.json",
+  "title": "customizations.aibox.latex as run-time validated by aibox-tex (workspace-preview@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "engine": {
+      "enum": [
+        "lualatex",
+        "pdflatex",
+        "xelatex",
+        "tectonic"
+      ]
+    },
+    "cache_dir": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "options": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "pattern": "^[^\\r\\n\\x00]+$"
+      }
+    },
+    "documents": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "source"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^[^\\x00\\\\]{1,256}\\.tex$"
+          },
+          "output_dir": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "document": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        }
+      }
+    }
+  }
+}

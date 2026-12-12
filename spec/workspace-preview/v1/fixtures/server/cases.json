@@ -1,0 +1,758 @@
+{
+  "manifest": {
+    "schemaVersion": "aibox.preview-site/v1",
+    "preferred": "overview",
+    "documents": [
+      {
+        "name": "overview",
+        "pdf": "overview/overview.pdf"
+      },
+      {
+        "name": "appendix",
+        "pdf": "appendix/appendix.pdf"
+      },
+      {
+        "name": "broken",
+        "pdf": "broken/broken.pdf"
+      },
+      {
+        "name": "outside",
+        "pdf": "outside/outside.pdf"
+      },
+      {
+        "name": "huge",
+        "pdf": "huge/huge.pdf"
+      },
+      {
+        "name": "missing",
+        "pdf": "missing/missing.pdf"
+      }
+    ]
+  },
+  "manifests": {
+    "single": {
+      "schemaVersion": "aibox.preview-site/v1",
+      "preferred": "overview",
+      "documents": [
+        {
+          "name": "overview",
+          "pdf": "overview/overview.pdf"
+        }
+      ]
+    }
+  },
+  "fs": {
+    "overview/overview.pdf": {
+      "kind": "pdf",
+      "size": 1000
+    },
+    "appendix/appendix.pdf": {
+      "kind": "pdf",
+      "size": 2000
+    },
+    "broken/broken.pdf": {
+      "kind": "nonpdf",
+      "size": 10
+    },
+    "outside/outside.pdf": {
+      "kind": "link-out"
+    },
+    "huge/huge.pdf": {
+      "kind": "pdf",
+      "size": 300000000
+    }
+  },
+  "cases": [
+    {
+      "id": "v01-health",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v02-health-head",
+      "request": {
+        "method": "HEAD",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v03-index",
+      "request": {
+        "method": "GET",
+        "target": "/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v04-single-root",
+      "request": {
+        "method": "GET",
+        "target": "/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      },
+      "manifestKey": "single"
+    },
+    {
+      "id": "v05-viewer",
+      "request": {
+        "method": "GET",
+        "target": "/documents/overview/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v06-viewer-noslash",
+      "request": {
+        "method": "GET",
+        "target": "/documents/appendix",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v07-pdf",
+      "request": {
+        "method": "GET",
+        "target": "/documents/overview/document.pdf",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v08-pdf-head",
+      "request": {
+        "method": "HEAD",
+        "target": "/documents/overview/document.pdf",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v09-pdf-range",
+      "request": {
+        "method": "GET",
+        "target": "/documents/overview/document.pdf",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ],
+          [
+            "Range",
+            "bytes=0-99"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v10-pdf-multi-range",
+      "request": {
+        "method": "GET",
+        "target": "/documents/overview/document.pdf",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ],
+          [
+            "Range",
+            "bytes=0-1,5-9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v11-pdf-missing",
+      "request": {
+        "method": "GET",
+        "target": "/documents/missing/document.pdf",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v12-pdf-nonpdf",
+      "request": {
+        "method": "GET",
+        "target": "/documents/broken/document.pdf",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v13-pdf-link-out",
+      "request": {
+        "method": "GET",
+        "target": "/documents/outside/document.pdf",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v14-pdf-huge",
+      "request": {
+        "method": "GET",
+        "target": "/documents/huge/document.pdf",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v15-events",
+      "request": {
+        "method": "GET",
+        "target": "/documents/overview/events",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v16-events-head",
+      "request": {
+        "method": "HEAD",
+        "target": "/documents/overview/events",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v17-events-limit",
+      "request": {
+        "method": "GET",
+        "target": "/documents/overview/events",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      },
+      "openStreams": 32
+    },
+    {
+      "id": "v18-events-31",
+      "request": {
+        "method": "GET",
+        "target": "/documents/overview/events",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      },
+      "openStreams": 31
+    },
+    {
+      "id": "v19-compat-pdf",
+      "request": {
+        "method": "GET",
+        "target": "/document.pdf",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v20-compat-events",
+      "request": {
+        "method": "GET",
+        "target": "/events",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v21-asset-js",
+      "request": {
+        "method": "GET",
+        "target": "/assets/viewer.js",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v22-asset-css",
+      "request": {
+        "method": "GET",
+        "target": "/assets/viewer.css",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v23-unknown-doc",
+      "request": {
+        "method": "GET",
+        "target": "/documents/zzz/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v24-unknown-path",
+      "request": {
+        "method": "GET",
+        "target": "/etc/passwd",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v25-assets-other",
+      "request": {
+        "method": "GET",
+        "target": "/assets/other.js",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v26-post",
+      "request": {
+        "method": "POST",
+        "target": "/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v27-options",
+      "request": {
+        "method": "OPTIONS",
+        "target": "/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v28-trace",
+      "request": {
+        "method": "TRACE",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v29-put",
+      "request": {
+        "method": "PUT",
+        "target": "/documents/overview/document.pdf",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v30-delete",
+      "request": {
+        "method": "DELETE",
+        "target": "/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v31-dotdot",
+      "request": {
+        "method": "GET",
+        "target": "/documents/../etc/passwd",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v32-encoded-dotdot",
+      "request": {
+        "method": "GET",
+        "target": "/documents/%2e%2e/x/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v33-encoded-slash",
+      "request": {
+        "method": "GET",
+        "target": "/documents/a%2fb/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v34-double-slash",
+      "request": {
+        "method": "GET",
+        "target": "//documents/overview/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v35-backslash",
+      "request": {
+        "method": "GET",
+        "target": "/documents\\overview/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v36-nul",
+      "request": {
+        "method": "GET",
+        "target": "/documents/overview%00/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v37-bad-name",
+      "request": {
+        "method": "GET",
+        "target": "/documents/bad%20name/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v38-long-name",
+      "request": {
+        "method": "GET",
+        "target": "/documents/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v39-body",
+      "request": {
+        "method": "POST",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ],
+        "body": true
+      }
+    },
+    {
+      "id": "v40-get-body",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ],
+        "body": true
+      }
+    },
+    {
+      "id": "v41-evil-host",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "evil.example"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v42-evil-host-port",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "evil.example:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v43-no-host",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": []
+      }
+    },
+    {
+      "id": "v44-two-hosts",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "localhost"
+          ],
+          [
+            "Host",
+            "evil.example"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v45-loopback-ip",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "127.0.0.1:9999"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v46-ipv6",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "[::1]:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v47-allowed-extra",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "preview.lan:8765"
+          ]
+        ]
+      },
+      "allowedHosts": [
+        "preview.lan"
+      ]
+    },
+    {
+      "id": "v48-extra-not-listed",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "preview.lan:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v49-query",
+      "request": {
+        "method": "GET",
+        "target": "/documents/overview/document.pdf?v=123",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v50-host-upper",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "LOCALHOST"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v51-subdomain-trick",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "localhost.evil.example"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v52-origin-form-only",
+      "request": {
+        "method": "GET",
+        "target": "http://localhost/health",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1059 @@
+{
+  "r01-markdown-glow": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/readme.md",
+    "format": "markdown",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "glow",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "glow",
+      "-s",
+      "dark",
+      "-w",
+      "80",
+      "/w/readme.md"
+    ],
+    "findings": []
+  },
+  "r02-markdown-bat": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/readme.md",
+    "format": "markdown",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": "bat",
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "bat",
+      "--color=always",
+      "--style=plain",
+      "--paging=never",
+      "--wrap=never",
+      "--language=md",
+      "/w/readme.md"
+    ],
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "glow",
+        "feature": "preview/enhanced/glow"
+      }
+    ]
+  },
+  "r03-markdown-glow-fails": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/readme.md",
+    "format": "markdown",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": "bat",
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "bat",
+      "--color=always",
+      "--style=plain",
+      "--paging=never",
+      "--wrap=never",
+      "--language=md",
+      "/w/readme.md"
+    ],
+    "findings": [
+      {
+        "id": "tool_failed",
+        "tool": "glow"
+      }
+    ]
+  },
+  "r04-markdown-no-tools": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/readme.md",
+    "format": "markdown",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 2,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "bat",
+        "feature": "preview/enhanced/bat"
+      },
+      {
+        "id": "tool_missing",
+        "tool": "glow",
+        "feature": "preview/enhanced/glow"
+      }
+    ]
+  },
+  "r05-json-bat": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/data.json",
+    "format": "json",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "bat",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "bat",
+      "--color=always",
+      "--style=plain",
+      "--paging=never",
+      "--wrap=never",
+      "--language=json",
+      "/w/data.json"
+    ],
+    "findings": []
+  },
+  "r06-ipynb-bat": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/nb.ipynb",
+    "format": "ipynb",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "bat",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "bat",
+      "--color=always",
+      "--style=plain",
+      "--paging=never",
+      "--wrap=never",
+      "--language=json",
+      "/w/nb.ipynb"
+    ],
+    "findings": []
+  },
+  "r07-png-native": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/p.png",
+    "format": "image",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "image",
+      "mediaType": "image/*"
+    },
+    "argv": null,
+    "findings": []
+  },
+  "r08-png-pixel-limit": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/p.png",
+    "format": "image",
+    "status": "card",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "card",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "pixel_limit"
+      }
+    ]
+  },
+  "r09-png-text-chafa": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/p.png",
+    "format": "image",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": "chafa",
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "chafa",
+      "--format=symbols",
+      "--animate=off",
+      "--colors=full",
+      "--size=100x30",
+      "/w/p.png"
+    ],
+    "findings": []
+  },
+  "r10-png-text-no-chafa": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/p.png",
+    "format": "image",
+    "status": "card",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 2,
+    "output": {
+      "kind": "card",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "chafa",
+        "feature": "preview/archive/chafa"
+      }
+    ]
+  },
+  "r11-svg-resvg": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/d.svg",
+    "format": "svg",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "resvg",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "image",
+      "mediaType": "image/png"
+    },
+    "argv": [
+      "resvg",
+      "--width",
+      "320",
+      "--height",
+      "96",
+      "--resources-dir",
+      "/cache/preview/tmp/d014c1863d6971b0074c53a9181eb443/empty",
+      "/w/d.svg",
+      "/cache/preview/e/d014c1863d6971b0074c53a9181eb443.png"
+    ],
+    "findings": []
+  },
+  "r12-svg-rsvg": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/d.svg",
+    "format": "svg",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": "rsvg-convert",
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "image",
+      "mediaType": "image/png"
+    },
+    "argv": [
+      "rsvg-convert",
+      "--width",
+      "320",
+      "--height",
+      "96",
+      "--keep-aspect-ratio",
+      "--output",
+      "/cache/preview/e/d014c1863d6971b0074c53a9181eb443.png",
+      "/w/d.svg"
+    ],
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "resvg",
+        "feature": "preview/archive/resvg"
+      }
+    ]
+  },
+  "r13-svg-no-tools": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/d.svg",
+    "format": "svg",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 2,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "resvg",
+        "feature": "preview/archive/resvg"
+      },
+      {
+        "id": "tool_missing",
+        "tool": "rsvg-convert",
+        "feature": "preview/archive/librsvg"
+      }
+    ]
+  },
+  "r14-eps-gs": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/p.eps",
+    "format": "eps",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "gs",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "image",
+      "mediaType": "image/png"
+    },
+    "argv": [
+      "gs",
+      "-q",
+      "-dSAFER",
+      "-dNOPAUSE",
+      "-dBATCH",
+      "-dEPSCrop",
+      "-sDEVICE=png16m",
+      "-r150",
+      "-sOutputFile=/cache/preview/e/f1b288a82f8e8b51117edf731bdb1e2f.png",
+      "/w/p.eps"
+    ],
+    "findings": []
+  },
+  "r15-eps-no-gs": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/p.eps",
+    "format": "eps",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "gs",
+        "feature": "preview/enhanced/ghostscript"
+      }
+    ]
+  },
+  "r16-pdf-page3": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/p.pdf",
+    "format": "pdf",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "pdftoppm",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "image",
+      "mediaType": "image/png"
+    },
+    "argv": [
+      "pdftoppm",
+      "-png",
+      "-singlefile",
+      "-f",
+      "3",
+      "-l",
+      "3",
+      "-r",
+      "144",
+      "/w/p.pdf",
+      "/cache/preview/e/a7efa33251640011cc1675b56dc321f8"
+    ],
+    "findings": []
+  },
+  "r17-pdf-mutool": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/p.pdf",
+    "format": "pdf",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": "mutool",
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "image",
+      "mediaType": "image/png"
+    },
+    "argv": [
+      "mutool",
+      "draw",
+      "-q",
+      "-r",
+      "144",
+      "-o",
+      "/cache/preview/e/2c41bfa2debf9b6c626fc116ac4218bd.png",
+      "/w/p.pdf",
+      "1"
+    ],
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "pdftoppm",
+        "feature": "preview/archive/poppler"
+      }
+    ]
+  },
+  "r18-pdf-text": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/p.pdf",
+    "format": "pdf",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": "pdftotext",
+    "fallbackLevel": 2,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "pdftotext",
+      "-f",
+      "1",
+      "-l",
+      "1",
+      "-layout",
+      "/w/p.pdf",
+      "-"
+    ],
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "mutool",
+        "feature": "preview/archive/mupdf"
+      },
+      {
+        "id": "tool_missing",
+        "tool": "pdftoppm",
+        "feature": "preview/archive/poppler"
+      }
+    ]
+  },
+  "r19-pdf-nothing": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/p.pdf",
+    "format": "pdf",
+    "status": "card",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 3,
+    "output": {
+      "kind": "card",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "mutool",
+        "feature": "preview/archive/mupdf"
+      },
+      {
+        "id": "tool_missing",
+        "tool": "pdftoppm",
+        "feature": "preview/archive/poppler"
+      },
+      {
+        "id": "tool_missing",
+        "tool": "pdftotext",
+        "feature": "preview/archive/poppler"
+      }
+    ]
+  },
+  "r20-pdf-timeout": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/p.pdf",
+    "format": "pdf",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": "mutool",
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "image",
+      "mediaType": "image/png"
+    },
+    "argv": [
+      "mutool",
+      "draw",
+      "-q",
+      "-r",
+      "144",
+      "-o",
+      "/cache/preview/e/2c41bfa2debf9b6c626fc116ac4218bd.png",
+      "/w/p.pdf",
+      "1"
+    ],
+    "findings": [
+      {
+        "id": "timeout",
+        "tool": "pdftoppm"
+      }
+    ]
+  },
+  "r21-video-frame": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/v.mp4",
+    "format": "video",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "ffmpeg",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "image",
+      "mediaType": "image/png"
+    },
+    "argv": [
+      "ffmpeg",
+      "-nostdin",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-protocol_whitelist",
+      "file",
+      "-ss",
+      "1",
+      "-i",
+      "/w/v.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale=320:-2",
+      "-y",
+      "/cache/preview/e/08da2242304216d696f9c6814b132249.png"
+    ],
+    "findings": []
+  },
+  "r22-video-probe": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/v.mp4",
+    "format": "video",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": "ffprobe",
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "ffprobe",
+      "-v",
+      "error",
+      "-protocol_whitelist",
+      "file",
+      "-show_format",
+      "-show_streams",
+      "-of",
+      "default=noprint_wrappers=1",
+      "/w/v.mp4"
+    ],
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "ffmpeg",
+        "feature": "preview/enhanced/ffmpeg"
+      }
+    ]
+  },
+  "r23-audio-probe": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/a.flac",
+    "format": "audio",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "ffprobe",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "ffprobe",
+      "-v",
+      "error",
+      "-protocol_whitelist",
+      "file",
+      "-show_format",
+      "-show_streams",
+      "-of",
+      "default=noprint_wrappers=1",
+      "/w/a.flac"
+    ],
+    "findings": []
+  },
+  "r24-audio-no-ffprobe": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/a.flac",
+    "format": "audio",
+    "status": "card",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "card",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "ffprobe",
+        "feature": "preview/enhanced/ffmpeg"
+      }
+    ]
+  },
+  "r25-archive-7z": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/a.zip",
+    "format": "archive",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "7z",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "7z",
+      "l",
+      "-ba",
+      "/w/a.zip"
+    ],
+    "findings": []
+  },
+  "r26-archive-no-7z": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/a.zip",
+    "format": "archive",
+    "status": "card",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "card",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "7z",
+        "feature": "preview/archive/p7zip"
+      }
+    ]
+  },
+  "r27-csv": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/t.csv",
+    "format": "csv",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "csvlook",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "csvlook",
+      "--max-rows",
+      "200",
+      "--max-columns",
+      "40",
+      "/w/t.csv"
+    ],
+    "findings": []
+  },
+  "r28-tsv": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/t.tsv",
+    "format": "tsv",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "csvlook",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "csvlook",
+      "--tabs",
+      "--max-rows",
+      "200",
+      "--max-columns",
+      "40",
+      "/w/t.tsv"
+    ],
+    "findings": []
+  },
+  "r29-xlsx-pipe": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/t.xlsx",
+    "format": "spreadsheet",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "in2csv",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      [
+        "in2csv",
+        "/w/t.xlsx"
+      ],
+      [
+        "csvlook",
+        "--max-rows",
+        "200",
+        "--max-columns",
+        "40"
+      ]
+    ],
+    "findings": []
+  },
+  "r30-xlsx-no-csvlook": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/t.xlsx",
+    "format": "spreadsheet",
+    "status": "card",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "card",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "csvlook",
+        "feature": "data/preview/csvkit"
+      }
+    ]
+  },
+  "r31-sqlite": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/d.sqlite",
+    "format": "sqlite",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "sqlite3",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "sqlite3",
+      "-readonly",
+      "-safe",
+      "-init",
+      "/dev/null",
+      "-cmd",
+      ".mode box",
+      "-cmd",
+      ".headers on",
+      "/w/d.sqlite",
+      "SELECT 'SQLite database: ' || sqlite_version() AS summary; SELECT ''; SELECT type, name, tbl_name AS owner FROM sqlite_schema WHERE type IN ('table', 'view', 'index', 'trigger') ORDER BY type, name LIMIT 120; SELECT ''; SELECT m.name AS table_name, p.cid, p.name AS column_name, p.type, p.pk FROM sqlite_schema AS m JOIN pragma_table_info(m.name) AS p WHERE m.type IN ('table', 'view') ORDER BY m.name, p.cid LIMIT 240;"
+    ],
+    "findings": []
+  },
+  "r32-db-not-sqlite": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/d.db",
+    "format": "binary",
+    "status": "card",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "card",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "magic_mismatch"
+      }
+    ]
+  },
+  "r33-png-is-zip": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/fake.png",
+    "format": "binary",
+    "status": "card",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "card",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "magic_mismatch"
+      }
+    ]
+  },
+  "r34-rar-card": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/a.rar",
+    "format": "binary",
+    "status": "card",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "card",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "unsupported_format"
+      }
+    ]
+  },
+  "r35-binary": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/blob.bin",
+    "format": "binary",
+    "status": "card",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "card",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": []
+  },
+  "r36-directory": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/dir",
+    "format": "directory",
+    "status": "rendered",
+    "previewer": "yazi-dir",
+    "tool": null,
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": []
+  },
+  "r37-fifo": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/pipe",
+    "format": "binary",
+    "status": "refused",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "card",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "not_regular_file"
+      }
+    ]
+  },
+  "r38-csv-too-large": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/big.csv",
+    "format": "csv",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "input_too_large"
+      }
+    ]
+  },
+  "r39-pdf-too-large": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/big.pdf",
+    "format": "pdf",
+    "status": "card",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 3,
+    "output": {
+      "kind": "card",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "input_too_large"
+      }
+    ]
+  },
+  "r40-markdown-too-large": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/big.md",
+    "format": "markdown",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 2,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "input_too_large"
+      }
+    ]
+  },
+  "r41-svg-large-head": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/big.svg",
+    "format": "svg",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 2,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "input_too_large"
+      }
+    ]
+  },
+  "r42-output-truncated": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/readme.md",
+    "format": "markdown",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "glow",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "glow",
+      "-s",
+      "dark",
+      "-w",
+      "80",
+      "/w/readme.md"
+    ],
+    "findings": [
+      {
+        "id": "output_truncated"
+      }
+    ]
+  },
+  "r43-text-bat": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/main.go",
+    "format": "text",
+    "status": "rendered",
+    "previewer": "yazi-code",
+    "tool": "bat",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "bat",
+      "--color=always",
+      "--style=plain",
+      "--paging=never",
+      "--wrap=never",
+      "/w/main.go"
+    ],
+    "findings": []
+  },
+  "r44-json-no-bat": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/data.json",
+    "format": "json",
+    "status": "fallback",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "bat",
+        "feature": "preview/enhanced/bat"
+      }
+    ]
+  },
+  "r45-upper-ext": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/SHEET.CSV",
+    "format": "csv",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "csvlook",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "csvlook",
+      "--max-rows",
+      "200",
+      "--max-columns",
+      "40",
+      "/w/SHEET.CSV"
+    ],
+    "findings": []
+  }
+}

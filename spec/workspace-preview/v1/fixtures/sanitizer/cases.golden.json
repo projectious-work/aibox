@@ -1,0 +1,20 @@
+{
+  "s01-plain": "hello\nworld\t!",
+  "s02-osc52": "a�]52;c;QUJD�b",
+  "s03-osc52-sgr": "ab",
+  "s04-sgr-kept": "\u001b[1;31mred\u001b[0m",
+  "s05-sgr-data": "�[1;31mred�[0m",
+  "s06-osc8": "link",
+  "s07-title": "xy",
+  "s08-cursor": "ab",
+  "s09-dcs": "ab",
+  "s10-c1": "�31;1m",
+  "s11-cr": "a\nbc",
+  "s12-nul-del": "a�b�c",
+  "s13-bad-utf8": "a�b",
+  "s14-sgr-colon": "\u001b[38:2:1:2:3mx\u001b[m",
+  "s15-sgr-intermediate": "x",
+  "s16-lone-esc": "ab",
+  "s17-unterminated-osc": "ab",
+  "s18-bell": "a�b"
+}

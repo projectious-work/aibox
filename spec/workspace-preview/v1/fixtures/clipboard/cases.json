@@ -1,0 +1,117 @@
+{
+  "cases": [
+    {
+      "id": "k01-empty",
+      "env": {
+        "tmux": true,
+        "tmuxBinary": true,
+        "tty": true
+      },
+      "payloadLen": 0
+    },
+    {
+      "id": "k02-direct",
+      "env": {
+        "tty": true
+      },
+      "payloadHex": "68656c6c6f"
+    },
+    {
+      "id": "k03-tmux",
+      "env": {
+        "tmux": true,
+        "tmuxBinary": true,
+        "tty": true
+      },
+      "payloadHex": "68656c6c6f"
+    },
+    {
+      "id": "k04-tmux-no-tty",
+      "env": {
+        "tmux": true,
+        "tmuxBinary": true,
+        "tty": false
+      },
+      "payloadHex": "68656c6c6f"
+    },
+    {
+      "id": "k05-tmux-fails-tty",
+      "env": {
+        "tmux": true,
+        "tmuxBinary": true,
+        "tmuxOk": false,
+        "tty": true
+      },
+      "payloadHex": "68c3a96c6c6f20e29c93"
+    },
+    {
+      "id": "k06-tmux-fails-no-tty",
+      "env": {
+        "tmux": true,
+        "tmuxBinary": true,
+        "tmuxOk": false,
+        "tty": false
+      },
+      "payloadHex": "78"
+    },
+    {
+      "id": "k07-tmux-set-no-binary",
+      "env": {
+        "tmux": true,
+        "tmuxBinary": false,
+        "tty": true
+      },
+      "payloadHex": "78"
+    },
+    {
+      "id": "k08-none",
+      "env": {},
+      "payloadHex": "78"
+    },
+    {
+      "id": "k09-limit",
+      "env": {
+        "tty": true
+      },
+      "payloadLen": 75000
+    },
+    {
+      "id": "k10-over",
+      "env": {
+        "tty": true
+      },
+      "payloadLen": 75001
+    },
+    {
+      "id": "k11-below",
+      "env": {
+        "tty": true
+      },
+      "payloadLen": 74999
+    },
+    {
+      "id": "k12-lower-max",
+      "env": {
+        "tty": true
+      },
+      "payloadLen": 11,
+      "maxBytes": 10
+    },
+    {
+      "id": "k13-binary",
+      "env": {
+        "tty": true
+      },
+      "payloadHex": "00ff10fe"
+    },
+    {
+      "id": "k14-newline",
+      "env": {
+        "tmux": true,
+        "tmuxBinary": true,
+        "tty": true
+      },
+      "payloadHex": "610a620a"
+    }
+  ]
+}

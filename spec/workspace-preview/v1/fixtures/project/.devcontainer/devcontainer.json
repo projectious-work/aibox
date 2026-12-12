@@ -1,0 +1,25 @@
+// workspace-preview@v1 fixture project: standard JSON with Comments; aibox reads customizations.aibox.latex only.
+{
+  "name": "preview-fixture",
+  "dockerComposeFile": ["docker-compose.yml"],
+  "service": "workspace",
+  "runServices": ["workspace", "latex-preview"],
+  "workspaceFolder": "/workspaces/project",
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/workspace/preview:1.0.0": {}
+  },
+  "portsAttributes": { "8765": { "label": "LaTeX preview", "onAutoForward": "ignore" } },
+  "customizations": {
+    "aibox": {
+      "schemaVersion": "1",
+      "latex": {
+        "engine": "pdflatex",
+        "documents": [
+          { "name": "overview", "source": "docs/overview.tex" },
+          { "name": "appendix", "source": "docs/appendix.tex" }
+        ],
+        "preview": { "document": "overview" }
+      }
+    }
+  }
+}

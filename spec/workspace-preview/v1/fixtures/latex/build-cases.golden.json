@@ -1,0 +1,398 @@
+{
+  "t01-all-ok": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "ok",
+    "exit": 0,
+    "engine": "pdflatex",
+    "documents": [
+      {
+        "name": "overview",
+        "source": "docs/overview.tex",
+        "outputDir": ".latex-cache/overview",
+        "pdf": ".latex-cache/overview/overview.pdf",
+        "status": "built",
+        "lastGoodPdf": true,
+        "published": true
+      },
+      {
+        "name": "appendix",
+        "source": "docs/appendix.tex",
+        "outputDir": ".latex-cache/appendix",
+        "pdf": ".latex-cache/appendix/appendix.pdf",
+        "status": "built",
+        "lastGoodPdf": true,
+        "published": true
+      }
+    ],
+    "findings": [],
+    "missingTools": [],
+    "error": null
+  },
+  "t02-one-named": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "ok",
+    "exit": 0,
+    "engine": "pdflatex",
+    "documents": [
+      {
+        "name": "appendix",
+        "source": "docs/appendix.tex",
+        "outputDir": ".latex-cache/appendix",
+        "pdf": ".latex-cache/appendix/appendix.pdf",
+        "status": "built",
+        "lastGoodPdf": true,
+        "published": true
+      }
+    ],
+    "findings": [],
+    "missingTools": [],
+    "error": null
+  },
+  "t03-one-fails": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "failed",
+    "exit": 1,
+    "engine": "pdflatex",
+    "documents": [
+      {
+        "name": "overview",
+        "source": "docs/overview.tex",
+        "outputDir": ".latex-cache/overview",
+        "pdf": ".latex-cache/overview/overview.pdf",
+        "status": "failed",
+        "lastGoodPdf": true,
+        "published": false
+      },
+      {
+        "name": "appendix",
+        "source": "docs/appendix.tex",
+        "outputDir": ".latex-cache/appendix",
+        "pdf": ".latex-cache/appendix/appendix.pdf",
+        "status": "built",
+        "lastGoodPdf": true,
+        "published": true
+      }
+    ],
+    "findings": [],
+    "missingTools": [],
+    "error": null
+  },
+  "t04-timeout": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "failed",
+    "exit": 1,
+    "engine": "pdflatex",
+    "documents": [
+      {
+        "name": "overview",
+        "source": "docs/overview.tex",
+        "outputDir": ".latex-cache/overview",
+        "pdf": ".latex-cache/overview/overview.pdf",
+        "status": "built",
+        "lastGoodPdf": true,
+        "published": true
+      },
+      {
+        "name": "appendix",
+        "source": "docs/appendix.tex",
+        "outputDir": ".latex-cache/appendix",
+        "pdf": ".latex-cache/appendix/appendix.pdf",
+        "status": "timeout",
+        "lastGoodPdf": false,
+        "published": false
+      }
+    ],
+    "findings": [],
+    "missingTools": [],
+    "error": null
+  },
+  "t05-missing-source": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "failed",
+    "exit": 1,
+    "engine": "pdflatex",
+    "documents": [
+      {
+        "name": "overview",
+        "source": "docs/overview.tex",
+        "outputDir": ".latex-cache/overview",
+        "pdf": ".latex-cache/overview/overview.pdf",
+        "status": "built",
+        "lastGoodPdf": true,
+        "published": true
+      },
+      {
+        "name": "appendix",
+        "source": "docs/appendix.tex",
+        "outputDir": ".latex-cache/appendix",
+        "pdf": ".latex-cache/appendix/appendix.pdf",
+        "status": "missing_source",
+        "lastGoodPdf": false,
+        "published": false
+      }
+    ],
+    "findings": [],
+    "missingTools": [],
+    "error": null
+  },
+  "t06-no-latexmk": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "toolchain_missing",
+    "exit": 3,
+    "engine": "pdflatex",
+    "documents": [
+      {
+        "name": "overview",
+        "source": "docs/overview.tex",
+        "outputDir": ".latex-cache/overview",
+        "pdf": ".latex-cache/overview/overview.pdf",
+        "status": "not_attempted",
+        "lastGoodPdf": true,
+        "published": false
+      },
+      {
+        "name": "appendix",
+        "source": "docs/appendix.tex",
+        "outputDir": ".latex-cache/appendix",
+        "pdf": ".latex-cache/appendix/appendix.pdf",
+        "status": "not_attempted",
+        "lastGoodPdf": true,
+        "published": false
+      }
+    ],
+    "findings": [
+      {
+        "id": "toolchain_missing"
+      }
+    ],
+    "missingTools": [
+      {
+        "tool": "latexmk",
+        "feature": "latex/recommended"
+      }
+    ],
+    "error": null
+  },
+  "t07-no-engine": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "toolchain_missing",
+    "exit": 3,
+    "engine": "pdflatex",
+    "documents": [
+      {
+        "name": "overview",
+        "source": "docs/overview.tex",
+        "outputDir": ".latex-cache/overview",
+        "pdf": ".latex-cache/overview/overview.pdf",
+        "status": "not_attempted",
+        "lastGoodPdf": false,
+        "published": false
+      },
+      {
+        "name": "appendix",
+        "source": "docs/appendix.tex",
+        "outputDir": ".latex-cache/appendix",
+        "pdf": ".latex-cache/appendix/appendix.pdf",
+        "status": "not_attempted",
+        "lastGoodPdf": false,
+        "published": false
+      }
+    ],
+    "findings": [
+      {
+        "id": "toolchain_missing"
+      }
+    ],
+    "missingTools": [
+      {
+        "tool": "pdflatex",
+        "feature": "latex/core"
+      }
+    ],
+    "error": null
+  },
+  "t08-nothing": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "toolchain_missing",
+    "exit": 3,
+    "engine": "lualatex",
+    "documents": [
+      {
+        "name": "x",
+        "source": "x.tex",
+        "outputDir": ".latex-cache/x",
+        "pdf": ".latex-cache/x/x.pdf",
+        "status": "not_attempted",
+        "lastGoodPdf": false,
+        "published": false
+      }
+    ],
+    "findings": [
+      {
+        "id": "toolchain_missing"
+      }
+    ],
+    "missingTools": [
+      {
+        "tool": "latexmk",
+        "feature": "latex/recommended"
+      },
+      {
+        "tool": "lualatex",
+        "feature": "latex/fonts"
+      }
+    ],
+    "error": null
+  },
+  "t09-tectonic-ok": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "ok",
+    "exit": 0,
+    "engine": "tectonic",
+    "documents": [
+      {
+        "name": "note",
+        "source": "note.tex",
+        "outputDir": ".latex-cache/note",
+        "pdf": ".latex-cache/note/note.pdf",
+        "status": "built",
+        "lastGoodPdf": true,
+        "published": true
+      }
+    ],
+    "findings": [],
+    "missingTools": [],
+    "error": null
+  },
+  "t10-tectonic-missing": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "toolchain_missing",
+    "exit": 3,
+    "engine": "tectonic",
+    "documents": [
+      {
+        "name": "note",
+        "source": "note.tex",
+        "outputDir": ".latex-cache/note",
+        "pdf": ".latex-cache/note/note.pdf",
+        "status": "not_attempted",
+        "lastGoodPdf": false,
+        "published": false
+      }
+    ],
+    "findings": [
+      {
+        "id": "toolchain_missing"
+      }
+    ],
+    "missingTools": [
+      {
+        "tool": "tectonic",
+        "feature": null
+      }
+    ],
+    "error": null
+  },
+  "t11-unknown-name": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "config_invalid",
+    "exit": 4,
+    "engine": "pdflatex",
+    "documents": [],
+    "findings": [],
+    "missingTools": [],
+    "error": "unknown_document"
+  },
+  "t12-invalid-config": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "config_invalid",
+    "exit": 4,
+    "engine": null,
+    "documents": [],
+    "findings": [
+      {
+        "id": "document_name_invalid"
+      }
+    ],
+    "missingTools": [],
+    "error": "latex_config_invalid"
+  },
+  "t13-no-documents": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "config_invalid",
+    "exit": 4,
+    "engine": "lualatex",
+    "documents": [],
+    "findings": [],
+    "missingTools": [],
+    "error": "no_documents"
+  },
+  "t14-shell-escape": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "ok",
+    "exit": 0,
+    "engine": "lualatex",
+    "documents": [
+      {
+        "name": "code",
+        "source": "code.tex",
+        "outputDir": ".latex-cache/code",
+        "pdf": ".latex-cache/code/code.pdf",
+        "status": "built",
+        "lastGoodPdf": true,
+        "published": true
+      }
+    ],
+    "findings": [
+      {
+        "id": "shell_escape_enabled"
+      }
+    ],
+    "missingTools": [],
+    "error": null
+  },
+  "t15-xelatex-missing": {
+    "schemaVersion": "aibox.tex-result/v1",
+    "command": "build",
+    "status": "toolchain_missing",
+    "exit": 3,
+    "engine": "xelatex",
+    "documents": [
+      {
+        "name": "a",
+        "source": "a.tex",
+        "outputDir": ".latex-cache/a",
+        "pdf": ".latex-cache/a/a.pdf",
+        "status": "not_attempted",
+        "lastGoodPdf": false,
+        "published": false
+      }
+    ],
+    "findings": [
+      {
+        "id": "toolchain_missing"
+      }
+    ],
+    "missingTools": [
+      {
+        "tool": "xelatex",
+        "feature": "latex/recommended"
+      }
+    ],
+    "error": null
+  }
+}

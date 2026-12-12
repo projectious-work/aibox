@@ -1,0 +1,249 @@
+[
+  {
+    "id": "text",
+    "previewer": "yazi-code",
+    "extensions": [],
+    "chain": [
+      "bat",
+      "text-head",
+      "card"
+    ]
+  },
+  {
+    "id": "excalidraw",
+    "previewer": "yazi-code",
+    "extensions": [
+      "excalidraw"
+    ],
+    "chain": [
+      "bat",
+      "text-head",
+      "card"
+    ]
+  },
+  {
+    "id": "directory",
+    "previewer": "yazi-dir",
+    "extensions": [],
+    "chain": [
+      "yazi-dir"
+    ]
+  },
+  {
+    "id": "markdown",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "md",
+      "markdown",
+      "mdown",
+      "mkd"
+    ],
+    "chain": [
+      "glow",
+      "bat",
+      "text-head",
+      "card"
+    ]
+  },
+  {
+    "id": "rst",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "rst"
+    ],
+    "chain": [
+      "bat",
+      "text-head",
+      "card"
+    ]
+  },
+  {
+    "id": "json",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "json"
+    ],
+    "chain": [
+      "bat",
+      "text-head",
+      "card"
+    ]
+  },
+  {
+    "id": "ipynb",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "ipynb"
+    ],
+    "chain": [
+      "bat",
+      "text-head",
+      "card"
+    ]
+  },
+  {
+    "id": "image",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "jpg",
+      "jpeg",
+      "png",
+      "gif",
+      "webp",
+      "bmp",
+      "tiff",
+      "tif"
+    ],
+    "chain": [
+      "image-native",
+      "chafa",
+      "card"
+    ]
+  },
+  {
+    "id": "svg",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "svg"
+    ],
+    "chain": [
+      "resvg",
+      "rsvg-convert",
+      "text-head",
+      "card"
+    ]
+  },
+  {
+    "id": "eps",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "eps"
+    ],
+    "chain": [
+      "gs",
+      "text-head",
+      "card"
+    ]
+  },
+  {
+    "id": "pdf",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "pdf"
+    ],
+    "chain": [
+      "pdftoppm",
+      "mutool",
+      "pdftotext",
+      "card"
+    ]
+  },
+  {
+    "id": "video",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "mp4",
+      "mkv",
+      "webm",
+      "avi"
+    ],
+    "chain": [
+      "ffmpeg",
+      "ffprobe",
+      "card"
+    ]
+  },
+  {
+    "id": "audio",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "mp3",
+      "flac",
+      "ogg",
+      "opus",
+      "wav",
+      "m4a"
+    ],
+    "chain": [
+      "ffprobe",
+      "card"
+    ]
+  },
+  {
+    "id": "archive",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "zip",
+      "tar",
+      "tgz",
+      "tar.gz",
+      "tar.bz2",
+      "tar.xz",
+      "gz",
+      "bz2",
+      "xz",
+      "7z"
+    ],
+    "chain": [
+      "7z",
+      "card"
+    ]
+  },
+  {
+    "id": "csv",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "csv"
+    ],
+    "chain": [
+      "csvlook",
+      "text-head",
+      "card"
+    ]
+  },
+  {
+    "id": "tsv",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "tsv"
+    ],
+    "chain": [
+      "csvlook",
+      "text-head",
+      "card"
+    ]
+  },
+  {
+    "id": "spreadsheet",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "xls",
+      "xlsx"
+    ],
+    "chain": [
+      "in2csv",
+      "card"
+    ]
+  },
+  {
+    "id": "sqlite",
+    "previewer": "aibox-preview",
+    "extensions": [
+      "sqlite",
+      "sqlite3",
+      "db"
+    ],
+    "chain": [
+      "sqlite3",
+      "card"
+    ]
+  },
+  {
+    "id": "binary",
+    "previewer": "aibox-preview",
+    "extensions": [],
+    "chain": [
+      "card"
+    ]
+  }
+]

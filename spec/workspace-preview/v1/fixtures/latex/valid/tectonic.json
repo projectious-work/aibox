@@ -1,0 +1,9 @@
+{
+  "engine": "tectonic",
+  "documents": [
+    {
+      "name": "note",
+      "source": "note.tex"
+    }
+  ]
+}
