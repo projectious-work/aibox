@@ -1,4 +1,4 @@
-"""Offline journeys J-OI-09, J-OI-10, J-OI-11 and J-OI-22 of operator-interface@v1 (parity, refusals, the demo)."""
+"""Offline journeys J-OI-09, J-OI-10, J-OI-11 and J-OI-22 of operator-interface@v2 (parity, refusals, the demo)."""
 
 from __future__ import annotations
 
@@ -73,11 +73,13 @@ def j09(ctx: Ctx):
     cli, mcp, sb = R.run_pair(ctx, c, "p12")
     blob = json.dumps(mcp.env) if mcp and mcp.env else ""
     ctx.check("p12-prior" in blob, "p12: the MCP inspect_operation result carries the operation ID that the CLI recorded", blob[:300])
-    ctx.check("inspect_operation" in {t for t in ["inspect_operation"]} and "inspect_operation" in [t["name"] for t in C.registry_golden("operator")["tools"]]
-              and "inspect_operation" not in [t["name"] for t in C.registry_golden("local")["tools"]],
-              "the local registry golden has no inspect_operation, the operator one has")
+    # operator-interface@v2 (C-1): the local registry golden lists inspect_operation too (over the local store, J-OI-37, p35, p36)
+    ctx.check("inspect_operation" in [t["name"] for t in C.registry_golden("operator")["tools"]]
+              and "inspect_operation" in [t["name"] for t in C.registry_golden("local")["tools"]]
+              and "inspect_operation" not in [t["name"] for t in C.registry_golden("knowledge")["tools"]],
+              "the local and the operator registry goldens list inspect_operation, the knowledge one does not (v2)")
     sb2 = ctx.sandbox("g31")
-    grammar(ctx, sb2, "g31")
+    grammar(ctx, sb2, "g31")        # v2: unknown_operation with an envelope, exit 2 (was usage_error)
 
 
 @journey("J-OI-10")

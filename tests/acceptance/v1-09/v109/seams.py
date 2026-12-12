@@ -54,6 +54,17 @@ def socket_recorder(log_path: str) -> Seam:
     return Seam("socket-recorder", {"AIBOX_TEST_SOCKET_LOG": log_path}, "record network sockets")
 
 
+# terminal-workspace@v1 (J-OI-37, R-V2-TW1): "the build tag twtest reads the marker root from a directory given by the test"
+# (interfaces.json delivery.feature.marker.testSeam) does not say HOW the test gives it. The suite proposes this name, in the same
+# style as the other seams; the binary of --aibox-seams must then be built with both tags (`aibox_testseams twtest`).
+TW_BUILD_TAG = "twtest"
+
+
+def tw_marker_root(path: str) -> Seam:
+    """The directory that replaces /usr/local/share/aibox: <path>/terminal/feature.json is the marker of the Feature workspace/terminal."""
+    return Seam("tw-marker-root", {"AIBOX_TEST_TW_MARKER_ROOT": path}, "read the Feature marker below this directory instead of /usr/local/share/aibox")
+
+
 def env_of(*seams: Seam) -> dict:
     out: dict = {}
     for s in seams:
@@ -88,7 +99,7 @@ REAL_COMMITTED = "internal/knowledge/generated"
 # The seams exist only in a binary built with `-tags aibox_testseams` (--aibox-seams). The shipped binary (--aibox) has none.
 BUILD_TAG = "aibox_testseams"
 ALL_ENV_NAMES = ["AIBOX_TEST_KNOWLEDGE_STORE", "AIBOX_TEST_PRODUCT_VERSION", "AIBOX_TEST_REGISTRY_COLLISION",
-                 "AIBOX_TEST_FILE_ACCESS_LOG", "AIBOX_TEST_SOCKET_LOG"]
+                 "AIBOX_TEST_FILE_ACCESS_LOG", "AIBOX_TEST_SOCKET_LOG", "AIBOX_TEST_TW_MARKER_ROOT"]
 
 
 def needs_seam_binary(env: dict | None) -> list[str]:

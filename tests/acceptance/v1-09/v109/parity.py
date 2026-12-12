@@ -1,4 +1,4 @@
-"""The parity rule of operator-interface@v1 (interfaces.json `parity`), implemented literally.
+"""The parity rule of operator-interface@v2 (interfaces.json `parity`), implemented literally.
 
 compare   outcome, error.{code,category,message,retryable,nextAction}, target (every member), inputDigest,
           data (every member, observedAt aside), changedResources, warnings, evidence, completedEffects,

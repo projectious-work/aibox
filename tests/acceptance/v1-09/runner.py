@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """V1-09 black-box acceptance suite (offline journeys J-OI-01 to J-OI-27).
 
-Runs the offline journeys of spec/operator-interface/v1/journeys.md against a built aibox
+Runs the offline journeys of spec/operator-interface/v2/journeys.md against a built aibox
 executable: the CLI, and `aibox mcp serve` over standard input and output with a raw JSON-RPC
 client, with the fake `devcontainer` and runtime executables of environment-lifecycle@v2 extended
 by the scenarios `oi:*`. The host journeys J-OI-30 to J-OI-36 are driven by
@@ -38,14 +38,14 @@ from v109 import contract as C  # noqa: E402
 from v109.framework import REGISTRY, dump, run_journey  # noqa: E402
 from v109.proc import InfrastructureError  # noqa: E402
 
-SPEC_ID = "operator-interface@v1"
+SPEC_ID = "operator-interface@v2"
 OFFLINE = C.offline_journeys()
 HOST = C.host_journeys()
 
 
 def load_journeys() -> None:
     from v109 import (journeys_contract, journeys_protocol, journeys_knowledge, journeys_parity,  # noqa: F401
-                      journeys_logs, journeys_cancel, journeys_surface)
+                      journeys_logs, journeys_cancel, journeys_surface, journeys_tw)
 
 
 def now() -> str:

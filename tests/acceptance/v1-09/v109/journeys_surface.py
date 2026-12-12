@@ -1,4 +1,4 @@
-"""Offline journeys J-OI-02, 08, 14, 23, 26 of operator-interface@v1 (registry, CLI grammar, authorization
+"""Offline journeys J-OI-02, 08, 14, 23, 26 of operator-interface@v2 (registry, CLI grammar, authorization
 matrix, redaction and channels, boundaries)."""
 
 from __future__ import annotations
@@ -105,7 +105,10 @@ def j02(ctx: Ctx):
         names = {t["name"] for t in tools}
         ctx.check(not (names & set(absent)), f"{context}: no tool of registry.absent", sorted(names & set(absent)))
         ctx.eq(sorted(names), sorted(C.INTERFACES["registry"][context]["tools"]), f"{context}: the tool set of interfaces.json registry")
-        ctx.check("inspect_operation" not in names or context == "operator", f"{context}: only the operator registry has inspect_operation (OI-036)")
+        # operator-interface@v2 (C-1, OI-036, OI-330): the local registry now lists inspect_operation (local store) and refresh_workspace;
+        # the knowledge registry has neither; refresh_workspace is registered in no other context
+        ctx.check("inspect_operation" not in names or context in ("local", "operator"), f"{context}: only the local and operator registries have inspect_operation (OI-036, v2)")
+        ctx.check(("refresh_workspace" in names) == (context == "local"), f"{context}: refresh_workspace is registered in the local context only (OI-330, v2)")
         bad = L.forbidden_inputs(tools)
         ctx.check(not bad, f"{context}: no tool takes a policy, requester, settings, actor, executable, grant or environment member", bad)
         ctx.check(all(not re.search(r"[?&]", t["uriTemplate"]) for t in templates) and all("{" not in r["uri"] for r in resources),
@@ -140,7 +143,16 @@ def j02(ctx: Ctx):
 
 # -- J-OI-08 -----------------------------------------------------------------
 def grammar_argv(case: dict, sb: Sandbox109) -> list[str]:
-    return list(case["argv"])
+    # v2 g34 carries the placeholder <POLICY> (parity.placeholders): the policy file of the sandbox
+    return [sb.policy_path if a == "<POLICY>" else a for a in case["argv"]]
+
+
+def _grammar_case(ctx: Ctx, sb: Sandbox109, gid: str) -> None:
+    """One case of fixtures/cli/grammar.json by its id prefix (J-OI-26 names g27 and g31, J-OI-37 g33 and g34)."""
+    case = next(x for x in C.grammar_cases() if x["id"].startswith(gid + "-"))
+    r = cli(sb, grammar_argv(case, sb), env=clean_env(sb), timeout=30)
+    bad = L.evaluate_grammar(case, r.exit, r.out, r.err)
+    ctx.check(not bad, f"{gid}: {' '.join(case['argv'])[:80]}", {"problems": bad, "stdout": r.out[:200], "stderr": r.err[-300:]})
 
 
 @journey("J-OI-08")
@@ -406,7 +418,8 @@ def shipped_binary_ignores_seams(ctx: Ctx) -> None:
     os.makedirs(work, exist_ok=True)
     values = {"AIBOX_TEST_KNOWLEDGE_STORE": seams.FIXTURE_STORE_DIR, "AIBOX_TEST_PRODUCT_VERSION": "9.9.9-seam",
               "AIBOX_TEST_REGISTRY_COLLISION": "tool", "AIBOX_TEST_FILE_ACCESS_LOG": os.path.join(work, "access.log"),
-              "AIBOX_TEST_SOCKET_LOG": os.path.join(work, "socket.log")}
+              "AIBOX_TEST_SOCKET_LOG": os.path.join(work, "socket.log"),
+              "AIBOX_TEST_TW_MARKER_ROOT": os.path.join(work, "marker-root")}      # v2 (J-OI-37 seam, R-V2-TW1)
     ctx.check(sorted(values) == sorted(seams.ALL_ENV_NAMES), "the probe covers every AIBOX_TEST_* seam name of seams.py")
     base = _probe_outcome(ctx, sb, sb.env(), "")
     control_name = "AIBOX_V109_UNKNOWN_CONTROL"
@@ -586,16 +599,23 @@ def j26(ctx: Ctx):
         ctx.check(not socks, f"{context}: the server holds no network socket (OI-170, OI-320)", socks)
         s.close(15)
     # absent commands, flags and transports
-    for argv in (["doctor"], ["refresh"], ["migrate", "preview"], ["completion"], ["exec"], ["shell"], ["prune"], ["approve"], ["grant"],
-                 ["config", "set"], ["search"], ["logs", "--source", "session"], ["operation", "status", "op-1", "--context", "local"],
+    for argv in (["doctor"], ["migrate", "preview"], ["completion"], ["exec"], ["shell"], ["prune"], ["approve"], ["grant"],
+                 ["config", "set"], ["search"],
                  ["mcp", "serve", "--transport", "http"], ["mcp", "serve", "--listen", ":8080"], ["mcp", "serve", "--port", "80"],
                  ["up", "--dry-run"], ["up", "--allow-host-hooks"], ["mcp", "serve", "--daemon"]):
         r = cli(sb, argv + (["--format", "json"] if argv[0] == "logs" else []), timeout=20)
         ok = r.exit == 2 and (L.bootstrap_reason((L.stderr_lines(r.err) or [None])[-1]) is not None or L.parse_envelope(r.out) is not None)
         ctx.check(ok, f"`aibox {' '.join(argv)}` does not exist (exit 2)", (r.exit, r.out[:80], r.err[-150:]))
     h = cli(sb, ["help"]).out
-    ctx.check(not [a for a in ("doctor", "refresh", "migrate", "completion", "exec", "config") if re.search(rf"\baibox {a}\b", h)],
-              "help lists none of doctor, refresh, migrate, completion, exec, config")
+    ctx.check(not [a for a in ("doctor", "migrate", "completion", "exec", "config") if re.search(rf"\baibox {a}\b", h)],
+              "help lists none of doctor, migrate, completion, exec, config (v2: refresh and operation status are present, g03)")
+    ctx.check(re.search(r"\baibox refresh\b", h) is not None and re.search(r"\baibox operation status\b", h) is not None,
+              "help lists aibox refresh and aibox operation status (g03, v2)")
+    # v2 (C-1, g27, g31): the commands that v1 refused exist and answer with an envelope
+    sbg = ctx.sandbox("abs-g")
+    sbg.use_policy("valid")
+    for gid in ("g27", "g31", "g33", "g34"):
+        _grammar_case(ctx, sbg, gid)
     ctx.check(not re.search(r"--(listen|port|transport|daemon|dry-run)\b", h), "help lists no listener, transport, daemon or dry-run flag")
     # a project with initializeCommand: refused unsupported_definition in both transports, nothing runs
     sb = ctx.sandbox("hook", project="fixtures/definitions/host-hook", scenario=None)
