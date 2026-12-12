@@ -113,3 +113,10 @@ func AssetPath(path string) string {
 	}
 	return path
 }
+
+// Self returns the path of the running executable (the path that hook and key
+// bindings of a generation name for this helper); "" where it is unknown.
+func Self() string {
+	self, _ := os.Executable()
+	return self
+}

@@ -16,11 +16,11 @@ The header sets no colour of its own, so it is legible in light, dark and low-co
 
 The lists `line1-left`, `line1-right`, `line2-left` and `line2-right` take names from this set; an unknown or duplicate name is refused with `invalid_input` and the list of valid names before anything changes. An explicit list replaces the default list of that line only.
 
-- aibox: `session`, `windows`, `aibox_log`, `aibox_oom`, `aibox_proc`, `aibox_ai`, `aibox_mcp`, `aibox_mig`
+- aibox: `session`, `windows`, `aibox_log`, `aibox_oom`, `aibox_proc`, `aibox_ai`
 - PowerKit: `weather`, `uptime`, `datetime`, `forge`, `git`, `github`, `kubernetes`, `terraform`, `cloud`, `cloudstatus`, `hostname`, `externalip`, `ssh`, `netspeed`, `ping`, `cpu`, `loadavg`, `memory`, `swap`, `disk`, `gpu`
 - model providers: `modelstatus_openai`, `modelstatus_anthropic`, `modelstatus_google`, `modelstatus_mistral`, `modelstatus_deepseek`, `modelstatus_cohere`, `modelstatus_xai`, `modelstatus_alibaba`, `modelstatus_aws`, `modelstatus_meta`, `modelstatus_microsoft`, `modelstatus_minimax`, `modelstatus_moonshot`, `modelstatus_nvidia`, `modelstatus_xiaomi`, `modelstatus_zai`
 
-The segments `aibox_mcp` and `aibox_mig` are in the default list only where the definition selects processkit.
+aibox ships no segment of a third-party Feature. A Feature that wants its own segment provides it as a PowerKit plugin and the definition names it in `elements`; the Terminal workspace does not know such a Feature.
 
 ## Collectors {#collectors}
 
@@ -32,8 +32,6 @@ The aibox segments show what `aibox-status --plugin-json NAME` prints: one JSON 
 | `aibox_oom` | container OOM kill count from memory.events | `ok`, `info`, `warning` or `error` |
 | `aibox_proc` | process and thread counts from /proc | `ok`, `info`, `warning` or `error` |
 | `aibox_ai` | count of agent process families (the harness binaries of the catalog) running in the container | `ok`, `info`, `warning` or `error` |
-| `aibox_mcp` | processkit MCP server health (processkit only) | `ok`, `info`, `warning` or `error` |
-| `aibox_mig` | pending migration count (processkit only) | `ok`, `info`, `warning` or `error` |
 
 ## Network segments {#network-segments}
 
@@ -80,8 +78,8 @@ The column **Effect** tells you when a change takes hold. **live**: `aibox refre
 | `workspace.tmux.status.elements.aibox` | live | `true` | membership in @powerkit_plugins: aibox |
 | `workspace.tmux.status.elements.aibox-metrics.ai` | live | `true` | membership in @powerkit_plugins: aibox_ai |
 | `workspace.tmux.status.elements.aibox-metrics.log` | live | `true` | membership in @powerkit_plugins: aibox_log |
-| `workspace.tmux.status.elements.aibox-metrics.mcp` | live | `true` | membership in @powerkit_plugins: aibox_mcp |
-| `workspace.tmux.status.elements.aibox-metrics.mig` | live | `true` | membership in @powerkit_plugins: aibox_mig |
+| `workspace.tmux.status.elements.aibox-metrics.mcp` | live | `true` | accepted; no segment is rendered in this version |
+| `workspace.tmux.status.elements.aibox-metrics.mig` | live | `true` | accepted; no segment is rendered in this version |
 | `workspace.tmux.status.elements.aibox-metrics.oom` | live | `true` | membership in @powerkit_plugins: aibox_oom |
 | `workspace.tmux.status.elements.aibox-metrics.proc` | live | `true` | membership in @powerkit_plugins: aibox_proc |
 | `workspace.tmux.status.elements.cloud` | live | `true` | membership in @powerkit_plugins: cloud |
@@ -108,8 +106,8 @@ The column **Effect** tells you when a change takes hold. **live**: `aibox refre
 | `workspace.tmux.status.forge.github-hosts` | live | `["github.com"]` | @powerkit_plugin_forge_github_hosts |
 | `workspace.tmux.status.labels.aibox-ai` | live | plugin default | @powerkit_plugin_aibox_ai_label |
 | `workspace.tmux.status.labels.aibox-log` | live | plugin default | @powerkit_plugin_aibox_log_label |
-| `workspace.tmux.status.labels.aibox-mcp` | live | plugin default | @powerkit_plugin_aibox_mcp_label |
-| `workspace.tmux.status.labels.aibox-mig` | live | plugin default | @powerkit_plugin_aibox_mig_label |
+| `workspace.tmux.status.labels.aibox-mcp` | live | plugin default | accepted; no segment is rendered in this version |
+| `workspace.tmux.status.labels.aibox-mig` | live | plugin default | accepted; no segment is rendered in this version |
 | `workspace.tmux.status.labels.aibox-oom` | live | plugin default | @powerkit_plugin_aibox_oom_label |
 | `workspace.tmux.status.labels.aibox-proc` | live | plugin default | @powerkit_plugin_aibox_proc_label |
 | `workspace.tmux.status.labels.cloud` | live | plugin default | @powerkit_plugin_cloud_icon |

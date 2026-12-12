@@ -375,7 +375,13 @@ def state_blobs(sb: Sandbox109) -> dict:
 
 
 def _norm_err(line: str | None, name: str) -> str | None:
-    return None if line is None else (line.replace(name, "<NAME>") if name else line)[:200]
+    if line is None:
+        return None
+    line = line.replace(name, "<NAME>") if name else line
+    # R-V2-SEAMHINT (READINGS.md): the settings layer closes the refusal with `did you mean <closest known name>?`, and the
+    # closest name depends on the unknown name, so the hint is not part of "refused like an unknown setting".
+    line = re.sub(r"; did you mean [A-Z0-9_]+\?", "", line)
+    return line[:200]
 
 
 def _probe_outcome(ctx: Ctx, sb: Sandbox109, env: dict, name: str) -> dict:

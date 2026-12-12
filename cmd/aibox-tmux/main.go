@@ -75,7 +75,7 @@ func fail(p process, err error) int {
 func (p process) sessionEnv() session.Env {
 	home := p.env("HOME")
 	tm := session.Tmux{Socket: session.Socket(home)}
-	self, _ := os.Executable()
+	self := seam.Self()
 	_, runtimeErr := os.Stat(seam.Executable("aibox-harness"))
 	e := session.Env{
 		Home: home, ConfigHome: session.ConfigHome(p.env("XDG_CONFIG_HOME"), home), Cwd: p.cwd, UID: p.uid,

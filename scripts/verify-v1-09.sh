@@ -56,7 +56,8 @@ go mod verify
 CGO_ENABLED=0 go build -trimpath -o "$evidence_dir/aibox" ./cmd/aibox
 # The test seams exist only under the build tag aibox_testseams: the acceptance suite gets that binary as
 # --aibox-seams for exactly the steps that need a seam, and the shipped binary above as --aibox for all others.
-CGO_ENABLED=0 go build -trimpath -tags aibox_testseams -o "$evidence_dir/aibox-testseams" ./cmd/aibox
+# V1-11 (R-V2-TW1): the terminal-workspace seams of J-OI-37 (the marker root) are read in a build with the tag twtest as well.
+CGO_ENABLED=0 go build -trimpath -tags aibox_testseams,twtest -o "$evidence_dir/aibox-testseams" ./cmd/aibox
 printf 'acceptance: tests/acceptance/v1-09/run.sh --aibox %s --aibox-seams %s --evidence <dir>\n' "$evidence_dir/aibox" "$evidence_dir/aibox-testseams"
 GOOS=darwin GOARCH=arm64 go build -trimpath -o "$evidence_dir/aibox-darwin-arm64" ./cmd/aibox
 
@@ -164,7 +165,7 @@ const evidence = {
   actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   go: {nativeTarget: `${process.platform}/${process.arch}`, binary: 'aibox', static: true, binaryDigest: digest('aibox'),
-    testSeamsBinary: 'aibox-testseams', testSeamsBuildTag: 'aibox_testseams', testSeamsBinaryDigest: digest('aibox-testseams'),
+    testSeamsBinary: 'aibox-testseams', testSeamsBuildTag: 'aibox_testseams,twtest', testSeamsBinaryDigest: digest('aibox-testseams'),
     darwinArm64Binary: 'aibox-darwin-arm64', darwinArm64Digest: digest('aibox-darwin-arm64')},
   smoke: {command: 'aibox mcp serve (no --context): initialize 2025-11-25, resources/read aibox://product/v1', exit: smoke.exit,
     result: 'smoke-mcp-knowledge.json', resultDigest: digest('smoke-mcp-knowledge.json'),
