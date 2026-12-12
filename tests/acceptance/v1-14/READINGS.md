@@ -168,3 +168,26 @@ the suite works around it as stated.
 - **R-E1 - SPEC DEFECT.** J-AU-04, J-AU-09 and J-AU-11 require a recorder of file, process and network access, and J-AU-10 a network
   namespace or strace; `localhost/aibox-docs-build:go1.27.0` (`tools/docs-build/Containerfile`) holds no `strace`. Without it these
   journeys fail with `missing input: strace`. Add `strace` to the gate image (and check that `unshare -rn` works there).
+
+- **R-I1** - The suite's decoy variable was named `AIBOX_V114_DECOY`; `aibox` rejects any unknown `AIBOX_*` environment name
+  (`settings.rejected ... unknown_environment_name`, exit 2), correctly. The decoy is now `V114_DECOY`, outside the product's namespace.
+
+- **R-I2** - R-S3 materialized the Unix socket only where `xdgSocket` is true. The host scenarios h01, h04 and the like omit the
+  key and expect `server-running` to run `pactl info` (h04 lists it in `expectedCalls`), while h19 sets `xdgSocket: false` and
+  expects no call. So an absent key means the socket exists for host scenarios; only an explicit `false` removes it. Fixed in the rig.
+
+- **R-I3** - AU-051 asks that the Feature install `/usr/local/bin/aibox-audio`. The Feature installer states the path through the shared
+  function `af_install_bin SOURCE NAME` (`/usr/local/bin/NAME`), as every aibox-owned Feature does. The text check accepts that call
+  together with the library line that fixes the directory, next to the literal path. The behaviour is run by J-AU-05's installer rigs.
+- **R-I4** - The strace checks of J-AU-09 follow children (`-f`). A fake probe from the rig is a script that starts `python3`; the files
+  and processes after the exec of a fake belong to the rig, not to the product, and are not judged.
+
+- **R-I5** - AU-100 says the anchor of a section is the identifier with underscores replaced by hyphens. A Markdown heading may state it
+  with a heading attribute (`## What is installed {#what-is-installed}`), which is how the documentation does it. The source check now
+  reads that attribute; the built page's `<h2 id>` is checked as before.
+
+- **R-I6** - AU-101 wants the row to say whether the cell is qualified. The table's last column is headed "Qualified" and holds `yes`
+  or `no, untested until V1-22`; the check accepts `yes` as well as the word "qualified" for a qualified cell.
+
+- **R-I7** - The target-table row of a cell is the row whose first column is the cell. Matching any row that mentions the cell took
+  T05 and T06 ("as T04") for T04 and judged their `V1-22` text against T04.

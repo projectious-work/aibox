@@ -279,10 +279,17 @@ def allowed_vectors(port: int) -> list[list[str]]:
             ["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN"], ["launchctl", "list"], ["pgrep", "-x", "pulseaudio"]]
 
 
-def parse_strace(text: str) -> dict:
+def parse_strace(text: str, fakebin: str = "") -> dict:
+    """Events of the product and of its children. Once a process has executed a fake probe from `fakebin`, the rest of
+    that process (the fake's interpreter and its own files) is the rig, not the product, and is not recorded."""
     opens, execs, connects = [], [], []
+    rig_pids = set()
     for ln in text.splitlines():
+        pm = re.match(r"^(\d+)\s+", ln)
+        pid = pm.group(1) if pm else ""
         ln = re.sub(r"^\d+\s+", "", ln)
+        if pid in rig_pids:
+            continue
         m = re.match(r'(?:openat|open)\((?:AT_FDCWD, )?"([^"]*)", ([^)]*)\)\s+= (-?\d+)', ln)
         if m:
             if int(m.group(3)) >= 0 and "O_DIRECTORY" not in m.group(2):
@@ -291,6 +298,8 @@ def parse_strace(text: str) -> dict:
         m = re.match(r'execve\("([^"]*)"', ln)
         if m:
             execs.append(m.group(1))
+            if fakebin and m.group(1).startswith(fakebin):
+                rig_pids.add(pid)
             continue
         m = re.match(r"connect\(\d+, \{sa_family=(AF_\w+)", ln)
         if m:
@@ -344,7 +353,7 @@ def j09(ctx: Ctx):
         rig = make_rig(ctx, scenario, label=f"{sid}-strace")
         log = rig.dir / "strace.log"
         res = invoke(ctx, rig, wrapper=[ctx.tools.strace, "-f", "-qq", "-e", "trace=openat,open,execve", "-o", str(log), "--"])
-        info = parse_strace(log.read_text() if log.exists() else "")
+        info = parse_strace(log.read_text() if log.exists() else "", str(rig.fakebin))
         root = str(rig.root)
         reads = [p[len(root):] if p.startswith(root) else p for p in info["opens"]]
         stray = [p for p in reads if not (p.startswith(SYSTEM_PREFIXES) or p in allowed or p.startswith(str(rig.tmp)) or p.startswith(str(rig.fakebin))
@@ -432,8 +441,10 @@ def j12(ctx: Ctx):
     else:
         meta = json.loads((diag / "devcontainer-feature.json").read_text())
         ctx.check(meta.get("id") == "diagnostics" and meta.get("version") == "1.0.0", "the Feature audio/diagnostics has id diagnostics and version 1.0.0 (AU-059)", meta.get("id"))
-        text = "\n".join(p.read_text(errors="replace") for p in diag.rglob("install.sh"))
-        ctx.check("/usr/local/bin/aibox-audio" in text, "its installer installs /usr/local/bin/aibox-audio (AU-051)")
+        text = "\n".join(p.read_text(errors="replace") for p in diag.rglob("*.sh"))
+        # the installer may call a shared library function that fixes /usr/local/bin (af_install_bin SOURCE aibox-audio)
+        installs = "/usr/local/bin/aibox-audio" in text or (re.search(r"af_install_bin\s+\S+\s+aibox-audio\b", text) and "$AF_ROOT/usr/local/bin/$2" in text)
+        ctx.check(bool(installs), "its installer installs /usr/local/bin/aibox-audio (AU-051)")
     vtext = "\n".join(p.read_text(errors="replace") for p in voice.rglob("*") if p.is_file())
     ctx.check("aibox-audio" not in vtext, "the Feature audio/voice carries no aibox-audio (AU-051)")
     ctx.note("hostAsset", "the host copy is a release asset with a digest (V1-23); its absence before V1-23 is not tested here (R-A9)")

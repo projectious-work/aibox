@@ -93,9 +93,8 @@ to `examples/audio` by the freeze.
    needs no home volume for a demonstration of inspection.
 10. `check-audio-docs.py` reads a table row by its first cell: one row per class and cause, plus the three rows
     of AU-102 (first cells `` `XDG_RUNTIME_DIR` unset``, `server restarted`, `missing diagnostics helper`).
-11. The gate runs `tests/acceptance/v1-14/run.sh --aibox P --audio P --audio-test P --evidence DIR` when that file
-    exists and no `--acceptance-summary` is given. The option names are a guess for the integration owner to
-    align with the tests track.
+11. The gate runs `tests/acceptance/v1-14/run.sh --aibox P --aibox-audio P --aibox-audio-test P --evidence DIR`
+    when that file exists and no `--acceptance-summary` is given (the option names of the suite; aligned at integration).
 
 ## Spec defects found
 
@@ -108,6 +107,31 @@ to `examples/audio` by the freeze.
 | SD-5 | `hostPlan.portRule` marks the 4800 plan `verified: true`, but `targets.verifiedDefinition` exercises only the default port. | The plan equals the golden. |
 | SD-6 | `hostPlan.portRule` has a missing full stop ("usage error Where N differs"); `executable.parec` does not say how many bytes are read, although the scenarios append canary bytes after the samples. | Reading 3. |
 
+Reconciled with the five SPEC DEFECT entries of `tests/acceptance/v1-14/READINGS.md` (one entry each, same reading on both
+tracks): R-S2 is SD-2 (same flag `--test-platform linux|darwin`, same test-build-only rule); R-D11 is SD-3 (`host check` has no
+`--server`; the suite never passes it); R-F1 is SD-8 below; R-H10 is SD-9 below; R-E1 is SD-10 below. SD-1, SD-4, SD-5 and SD-6 are
+read by the implementation track and need no behaviour from the suite beyond the goldens.
+
+| ID | Defect | Reading taken |
+|---|---|---|
+| SD-7 | `executable.parec` says the child is stopped after N seconds but not how a stream faster than real time is treated, while the scenarios' fake parec writes at twice real time and then canary bytes. | Only the first N seconds of samples count (N times 32000 bytes); the rest is drained unread; SIGTERM goes out after N seconds, not when the byte budget is reached. |
+| SD-8 | J-AU-03 names the invalid recipes `r01` to `r07`; `fixtures/INDEX.json` lists eight (`r08-rw-socket-dir`). | All eight are rejected by the schema. |
+| SD-9 | `host-evidence.schema.json` has no place for a per-journey failure reason or for cleanup counts. | The host harness writes valid evidence; labels of failed checks go to standard error. |
+| SD-10 | J-AU-04, 09, 10, 11 need a recorder of file, process and network access, but the gate image has no `strace`. | Environment: `strace` added to `tools/docs-build/Containerfile`; `unshare -rn` works in the image as root. |
+| SD-11 | `diagnostics.host` scenarios omit `files.xdgSocket` in h01, h04 and others, and set it `false` only in h17 and h19; the meaning of an absent key is unstated. | Absent means the socket exists on host scenarios (h01 and h04 call `pactl info`); only `false` removes it (READINGS R-I2). |
+
+### For v2
+
+- SD-1: the demo and J-AU-04 d03 should list `bridge_exposes_input` and `host_alias_needs_add_host`.
+- SD-2: name `--test-platform linux|darwin` (and `AIBOX_AUDIO_TEST_PLATFORM`) in `executable.seams`.
+- SD-3: drop "or the value of --server" from `server-running`, or add `--server` to `host check`.
+- SD-4: `ownedFeature.metadata.documentationURL` must be a URL; add option descriptions.
+- SD-5: the 4800 plan is `verified: true` but only the default port is exercised.
+- SD-6, SD-7: state the byte budget and the stop rule of `parec` for streams faster than real time.
+- SD-8: `r01` to `r08` in J-AU-03.
+- SD-9: per-journey failure reason and cleanup counts in `host-evidence.schema.json`.
+- SD-11: state the default of `files.xdgSocket` in the scenario schema.
+
 ## Logbook
 
 - Go 1.27 runs only in `localhost/aibox-docs-build:go1.27.0`; `go test ./...`, `go test -tags audiotest ./cmd/aibox-audio`
@@ -118,3 +142,12 @@ to `examples/audio` by the freeze.
   fixture script uses octal escapes.
 - Go compares short strings inline, so the gate checks the seams by behaviour, not by `grep` in the binary.
 - Gate V1-14: green, with the V1-10 gate (V1-06, V1-07) chained; V1-09 and V1-10 spot-run at the end.
+- Integration, run 1 (gate on the merged tree, strace added to the image, which was rebuilt under its tag; `unshare -rn` and
+  `strace -f` work in it as root): the suite ran 15 journeys, 9 failed. Classes: I decoy variable `AIBOX_V114_DECOY` rejected by
+  `aibox` as an unknown `AIBOX_*` name (fixed, J-AU-02, 04, 11 and others); T example may hold the native starter files and an
+  absent `runArgs` equals the recipe's empty one (J-AU-03); P `Capture` stopped parec when the byte budget was reached after 1 s
+  instead of after N seconds (J-AU-07, fixed in `internal/audiodiag/real.go`); T the rig did not create the Unix socket for host
+  scenarios without `xdgSocket` (J-AU-08); T strace judged the interpreter of the fake probes (J-AU-09); T installer text check
+  and docs anchors with `{#id}` and the qualified column and the target-row match (J-AU-12, 13). Entries R-I1 to R-I7 in READINGS.md.
+- Integration, run 2: suite alone with the fixes: 15 of 15 journeys pass. `python3 -m unittest` on `tests/acceptance/v1-14/unit`:
+  24 tests OK. `verify-v1-14-host.py --selftest`: ok.

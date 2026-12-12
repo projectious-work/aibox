@@ -21,7 +21,7 @@ KEY = "devcontainer.audio"
 
 def clean_env(ctx: Ctx, home: Path, extra: dict | None = None) -> dict:
     env = {"PATH": "/usr/bin:/bin", "HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config"), "XDG_STATE_HOME": str(home / ".state"),
-           "XDG_CACHE_HOME": str(home / ".cache"), "LANG": "C", "AIBOX_V114_DECOY": ctx.tools.decoy}
+           "XDG_CACHE_HOME": str(home / ".cache"), "LANG": "C", "V114_DECOY": ctx.tools.decoy}
     env.update(extra or {})
     return env
 

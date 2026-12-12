@@ -83,7 +83,7 @@ class Rig:
     def env(self, tools: core.Tools, extra: dict | None = None) -> dict:
         s = self.scenario
         env = {"PATH": str(self.fakebin), "HOME": LOGICAL_HOME, "LANG": "de_DE.UTF-8", "TMPDIR": str(self.tmp),
-               "AIBOX_V114_DECOY": tools.decoy}
+               "V114_DECOY": tools.decoy}
         if s["platform"] == "linux" and s["files"].get("xdgRuntimeDirSet", True):
             env["XDG_RUNTIME_DIR"] = RUNTIME_DIR
         env.update(s["env"])
@@ -120,7 +120,7 @@ def make_rig(ctx: Ctx, scenario: dict, *, label: str | None = None, seconds: int
     if "homebrewDefaultPa" in f:
         core.write(rig.root / "opt/homebrew/etc/pulse/default.pa", f["homebrewDefaultPa"])
     rig.caller_home.mkdir(parents=True, exist_ok=True)
-    if f.get("xdgSocket"):
+    if f.get("xdgSocket", s.get("scope") == "host"):
         d = rig.root / RUNTIME_DIR.lstrip("/") / "pulse"
         d.mkdir(parents=True, exist_ok=True)
         _bind_socket(d / "native")

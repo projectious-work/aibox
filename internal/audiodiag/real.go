@@ -256,19 +256,24 @@ func (r *Real) Capture(argv []string, seconds int) Probe {
 		var peak, total int
 		var carry []byte
 		eof := false
-		for total < budget {
-			n, err := reader.Read(buf[:min(len(buf), budget-total)])
-			chunk := append(carry, buf[:n]...)
-			total += n
-			i := 0
-			for ; i+1 < len(chunk); i += 2 {
-				v := int(int16(uint16(chunk[i]) | uint16(chunk[i+1])<<8))
-				if v < 0 {
-					v = -v
+		for {
+			n, err := reader.Read(buf)
+			// Only the first `seconds` of samples count; a faster stream is drained so that the child is
+			// stopped by the duration, not by the volume (AU-061).
+			if room := budget - total; room > 0 {
+				use := min(n, room)
+				chunk := append(carry, buf[:use]...)
+				total += use
+				i := 0
+				for ; i+1 < len(chunk); i += 2 {
+					v := int(int16(uint16(chunk[i]) | uint16(chunk[i+1])<<8))
+					if v < 0 {
+						v = -v
+					}
+					peak = max(peak, v)
 				}
-				peak = max(peak, v)
+				carry = append([]byte(nil), chunk[i:]...)
 			}
-			carry = append([]byte(nil), chunk[i:]...)
 			if err != nil {
 				eof = true
 				break

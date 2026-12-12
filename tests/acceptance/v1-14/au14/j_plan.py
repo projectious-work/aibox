@@ -115,7 +115,7 @@ def j10(ctx: Ctx):
         # the recorder dir is the whole PATH; a read-only home
         mode = os.stat(rig.caller_home).st_mode & 0o7777
         os.chmod(rig.caller_home, 0o555)
-        env = {"PATH": str(rig.fakebin), "HOME": str(rig.caller_home), "LC_ALL": "C", "TMPDIR": str(rig.tmp), "AIBOX_V114_DECOY": ctx.tools.decoy}
+        env = {"PATH": str(rig.fakebin), "HOME": str(rig.caller_home), "LC_ALL": "C", "TMPDIR": str(rig.tmp), "V114_DECOY": ctx.tools.decoy}
         argv = [exe] + plan_args(want) + (["--port", str(port)] if port != 4714 else []) + ["--format", "json"]
         net = "none"
         if unshare:

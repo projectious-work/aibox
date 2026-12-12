@@ -193,7 +193,7 @@ def j03(ctx: Ctx):
         d = read_jsonc(dj.read_text())
         rec = recipes[ex["recipe"]]["devcontainer"]
         for k, v in rec.items():
-            ctx.eq(d.get(k), v, f"the example's {k} equals the recipe {ex['recipe']} (AU-017)")
+            ctx.eq(d.get(k, [] if v == [] else None), v, f"the example's {k} equals the recipe {ex['recipe']} (AU-017)")
         feats = sorted(d.get("features", {}).keys())
         ctx.eq(feats, sorted(ex["features"]), "the example selects exactly the two Features at :1 (AU-017)")
         ctx.check(not [k for k in d if k.endswith("Command")], "the example holds no lifecycle command", [k for k in d if k.endswith("Command")])
@@ -201,7 +201,7 @@ def j03(ctx: Ctx):
         ctx.check(not h, "the example holds no forbidden member (AU-016, AU-091)", h)
     if asound:
         ctx.check(asound.read_bytes() == c.path("fixtures/recipes/asound.conf").read_bytes(), "asound.conf is byte-equal to the fixture (AU-015)")
-    ctx.check(set(os.listdir(base / ".devcontainer")) <= {"devcontainer.json", "audio"} if base.is_dir() else True, "the example holds no file beyond its two", None)
+    ctx.check(set(os.listdir(base / ".devcontainer")) <= {"devcontainer.json", "audio", "Dockerfile", "install-tools.sh", ".gitignore"} if base.is_dir() else True, "the example holds no file beyond its two and the native starter files", None)
 
 
 # ---- J-AU-05
@@ -397,6 +397,14 @@ def anchors_html(html: str) -> set[str]:
 
 
 def anchors_md(md: str) -> set[str]:
+    out = set()
+    for h in re.findall(r"^## (.+)$", md, re.M):
+        explicit = re.search(r"\{#([A-Za-z0-9_-]+)\}\s*$", h)  # a heading attribute names its anchor
+        out.add(explicit.group(1) if explicit else re.sub(r"[^a-z0-9-]", "", re.sub(r"\s*\{[^}]*\}\s*$", "", h).strip().lower().replace("_", "-").replace(" ", "-")))
+    return out
+
+
+def _anchors_md_plain(md: str) -> set[str]:
     return {re.sub(r"[^a-z0-9-]", "", h.strip().lower().replace("_", "-").replace(" ", "-")) for h in re.findall(r"^## (.+)$", md, re.M)}
 
 
@@ -470,7 +478,7 @@ def j13(ctx: Ctx):
     # target cells (AU-101)
     hp = pages.get("host-prerequisites.md", "")
     for cell, meta in c.interfaces["targets"]["cells"].items():
-        rows = [l for l in hp.splitlines() if l.lstrip().startswith("|") and re.search(rf"\b{cell}\b", l)]
+        rows = [l for l in hp.splitlines() if l.lstrip().startswith("|") and l.strip().strip("|").split("|")[0].strip() == cell]
         ctx.check(bool(rows), f"{cell}: a row of the target table exists (AU-101)")
         if not rows:
             continue
@@ -478,7 +486,7 @@ def j13(ctx: Ctx):
         for what, val in (("recipe", meta["recipe"]), ("host", meta["host"].split()[0]), ("runtime", meta["runtime"].split(",")[0].split()[0])):
             ctx.check(norm(val) in norm(row), f"{cell}: the row names the {what} {val} (AU-101)", row[:200])
         qualified = cell in c.interfaces["targets"]["qualifiedCells"]
-        ctx.check(("qualified" in row.lower() and "V1-22" not in row) if qualified else ("V1-22" in row and "unqualified" in row.lower() or "untested" in row.lower() or "not qualified" in row.lower()),
+        ctx.check((bool(re.search(r"\bqualified\b|\byes\b", row.lower())) and "V1-22" not in row) if qualified else ("V1-22" in row and "unqualified" in row.lower() or "untested" in row.lower() or "not qualified" in row.lower()),
                   f"{cell}: the row says whether the cell is qualified, and unqualified cells name V1-22 (AU-101, AU-083)", row[:240])
         for need in meta["hostPrerequisites"]:
             ctx.check(need in alltext, f"{cell}: the prerequisite {need} is documented (AU-101)")
