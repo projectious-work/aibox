@@ -176,10 +176,13 @@ def colour_literals(text: str) -> list[str]:
     return out
 
 
+ARRAY_JOIN = {"update-environment": " ", "terminal-features": ",", "terminal-overrides": ","}
+
+
 def real_options(tmux: str, conf: str, workdir: str, names: list[str], env: dict) -> dict[str, str] | None:
     """Start a private server with `-f conf` and read each name with show-options -gv (hooks with show-hooks -g)."""
     sock = os.path.join(workdir, "eval.sock")
-    base = [tmux, "-S", sock]
+    base = [tmux, "-u", "-S", sock]  # -u: no locale in the sandbox; without it tmux shows non-ASCII as "_" (R-REAL-TMUX)
     try:
         subprocess.run([*base, "-f", conf, "new-session", "-d", "-s", "eval", "sleep 30"], env=env, capture_output=True, timeout=20, check=False)
         out = {}
@@ -193,6 +196,8 @@ def real_options(tmux: str, conf: str, workdir: str, names: list[str], env: dict
             cp = subprocess.run([*base, "show-options", "-gqv", n], env=env, capture_output=True, text=True, timeout=10)
             if cp.returncode == 0 and cp.stdout != "":
                 out[n] = cp.stdout.rstrip("\n")
+                if n in ARRAY_JOIN:  # array options are shown one entry per line (R-REAL-TMUX)
+                    out[n] = ARRAY_JOIN[n].join(out[n].split("\n"))
         return out
     except (OSError, subprocess.TimeoutExpired):
         return None

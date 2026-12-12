@@ -33,8 +33,31 @@ import json, os, re, sys, time
 here = os.path.dirname(os.path.abspath(__file__))
 SP = os.path.join(here, "tmux-state.json")
 argv = sys.argv[1:]
-with open(os.path.join(here, "calls.jsonl"), "a") as fh:
-    fh.write(json.dumps({"name": "tmux", "argv": argv, "cwd": os.getcwd(), "t": time.time()}) + "\n")
+if not os.environ.get("FAKE_TMUX_SEGMENT"):
+    with open(os.path.join(here, "calls.jsonl"), "a") as fh:
+        fh.write(json.dumps({"name": "tmux", "argv": argv, "cwd": os.getcwd(), "t": time.time()}) + "\n")
+    # R-FAKE-SEMICOLON: a real tmux client runs `cmd ; cmd` (arguments that are a lone ";") as a sequence of commands.
+    if ";" in argv:
+        k = 0
+        while k < len(argv) and argv[k].startswith("-") and argv[k] != "-V":
+            k += 2 if argv[k] in ("-S", "-f", "-L", "-c", "-T") else 1
+        glob, rest, segs, cur = argv[:k], argv[k:], [], []
+        for a in rest:
+            if a == ";":
+                segs.append(cur); cur = []
+            else:
+                cur.append(a)
+        segs.append(cur)
+        import subprocess
+        rc = 0
+        for seg in segs:
+            if not seg:
+                continue
+            r = subprocess.run([sys.argv[0], *glob, *seg], env=dict(os.environ, FAKE_TMUX_SEGMENT="1"))
+            rc = r.returncode
+            if rc:
+                break
+        sys.exit(rc)
 try:
     S = json.load(open(SP))
 except (OSError, ValueError):

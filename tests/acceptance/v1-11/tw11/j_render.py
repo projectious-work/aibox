@@ -49,7 +49,7 @@ def real_compare(t: T, h: Home, names: list[str], ev: evaluator.Evaluated) -> No
         return
     for n in names:
         if n in ev.options and n in got:
-            t.eq(got[n], ev.options[n], f"real tmux -f shows {n} as the evaluator does", reqs="TW-091")
+            t.eq(got[n], ev.options[n].lstrip(",") if n.startswith("terminal-") else ev.options[n], f"real tmux -f shows {n} as the evaluator does", reqs="TW-091")
 
 
 @journey("J-TW-05", "offline", ["TW-002", "TW-018", "TW-090", "TW-091", "TW-092", "TW-093", "TW-094", "TW-095", "TW-096", "TW-166", "TW-168"])
