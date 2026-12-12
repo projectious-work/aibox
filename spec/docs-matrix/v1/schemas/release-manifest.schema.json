@@ -267,7 +267,8 @@
           "required": [
             "label",
             "url",
-            "version"
+            "version",
+            "release"
           ],
           "properties": {
             "label": {
@@ -279,6 +280,10 @@
               "pattern": "^https?://[^/\\s]+(/[^\\s]*)?/$"
             },
             "version": {
+              "type": "string",
+              "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(alpha|beta)\\.[1-9][0-9]*)?$|^preview$"
+            },
+            "release": {
               "oneOf": [
                 {
                   "type": "string",

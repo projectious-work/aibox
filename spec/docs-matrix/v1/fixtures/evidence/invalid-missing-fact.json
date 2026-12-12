@@ -33,5 +33,5 @@
     "siteKind": "local-static-server",
     "target": "linux/amd64"
   },
-  "schema": "aibox.docs-matrix-host-evidence/v1"
+  "schema": "docs-matrix.host-evidence/v1"
 }

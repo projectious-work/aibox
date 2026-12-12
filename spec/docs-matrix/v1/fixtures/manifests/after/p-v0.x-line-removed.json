@@ -7,6 +7,7 @@
       ],
       "current": {
         "label": "Current: v0.x",
+        "release": "v0.35.6",
         "url": "https://projectious-work.github.io/aibox/",
         "version": "v0.35.6"
       },
@@ -16,7 +17,7 @@
       "releases": [
         {
           "channel": "stable",
-          "docsTreeSha256": "0dc73e69f2d2cf144a8607c3efe1ac5600342fa499f6711627e3ea2890f0593a",
+          "docsTreeSha256": "5883e4e42354026871a4c7a68717d9cb4efbad31786a3ab7bffb7b007b790547",
           "identity": "legacy",
           "status": "published",
           "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/",

@@ -89,6 +89,20 @@
     },
     {
       "errors": [
+        "current_display_mismatch"
+      ],
+      "file": "manifests/semantic/s18-display-version.json",
+      "id": "s18-display-version"
+    },
+    {
+      "errors": [
+        "channels_not_for_role"
+      ],
+      "file": "manifests/semantic/s19-channels-not-for-role.json",
+      "id": "s19-channels-not-for-role"
+    },
+    {
+      "errors": [
         "version_not_in_line"
       ],
       "file": "manifests/semantic/s13-version-in-wrong-line.json",
@@ -125,5 +139,5 @@
       "textLevel": true
     }
   ],
-  "schema": "aibox.docs-semantic-cases/v1"
+  "schema": "docs-matrix.semantic-cases/v1"
 }

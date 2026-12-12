@@ -5,7 +5,7 @@
     "index.html": "f69f98fe5095e565425a763bf27c1a5b00edc2e16f270517807cb7dc06037a02",
     "next/docs/index.html": "8f45d46dc9ba037ea21368e57ea63a0833bf002064bcef486eddc6817050e536",
     "next/index.html": "552e33e635459db172650552c1ca38531fa46a7611bf4e9c1ed693f25768da65",
-    "next/v3.0.0-alpha.1/candidate.json": "bd08b5cc113c4fdce3df12e5c921a4a079ae2768a846ee8c6b41eb57ddd217a3",
+    "next/v3.0.0-alpha.1/candidate.json": "7d33267cd321f26e5e8d321b9031c582dc938ca01a890f5b2ba43a381529c538",
     "next/v3.0.0-alpha.1/changelog/release-v3-0-0-alpha-1/index.html": "476c161f3c607a08908b656af2415d857293c31d1319792bce6e393cfd6be016",
     "next/v3.0.0-alpha.1/css/site.css": "ba789a2cc83d9609ed2e428e4bbe36241f4e256750dd7cf4f29534744d9ebf78",
     "next/v3.0.0-alpha.1/docs/getting-started/index.html": "cf455e311a5c169af839bc8b448a17e387f39b85f5d5e5db1b7cc19fbfe91013",
@@ -17,11 +17,11 @@
     "next/v3.0.0-alpha.1/robots.txt": "5fee8707c289584a404807a7269fb340094e03fe2d633cbba7cea3f1c66aa2b5",
     "next/v3.0.0-alpha.1/sitemap.xml": "bff5738fc5072df55ab608a360c079a922d3f4e5a9b1ddc18cace9cfb49e99ca",
     "releases.json": "fb18b1697e9f5b7223eadcf144b6d9ea273d1606c20d2b7279dd74b202759246",
-    "releases/index.html": "7823c840212eeb774434d62262b5d49edca8a57383272864750b7af275c1000d",
+    "releases/index.html": "e434581afaa8ca808df6c6af2b893a07a0284f108bcbe7b927daef46486a33f3",
     "v2.x/v2.3.9/docs/index.html": "22e21145650550ae0a303aa286c02ab6bba551c2fc28f407af2037886f1e32c1",
     "v2.x/v2.3.9/index.html": "5c41191fbe8ecff01454d781e07325e133ba8c6dca81f93cc37eae90a31efcad",
     "v2.x/v2.4.0/docs/index.html": "56596425aa4c0b170739943515a826931d8b3ef3a2cee70e4bf0a1c57096064b",
     "v2.x/v2.4.0/index.html": "ccb90c473d44e622c59953c079b34b29e326f8fc14a12e154e2b201698fd2c31"
   },
-  "schema": "aibox.docs-site-listing/v1"
+  "schema": "docs-matrix.site-listing/v1"
 }

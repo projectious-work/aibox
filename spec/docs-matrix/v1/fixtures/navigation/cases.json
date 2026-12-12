@@ -82,5 +82,5 @@
       "targetUrl": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1/"
     }
   ],
-  "schema": "aibox.docs-navigation-cases/v1"
+  "schema": "docs-matrix.navigation-cases/v1"
 }

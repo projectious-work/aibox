@@ -14,7 +14,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "aibox.docs-preservation-cases/v1"
+      "const": "docs-matrix.preservation-cases/v1"
     },
     "base": {
       "type": "object",
@@ -121,6 +121,7 @@
             "additionalProperties": false,
             "required": [
               "id",
+              "targetRule",
               "note",
               "ops",
               "expected"
@@ -128,6 +129,30 @@
             "properties": {
               "id": {
                 "type": "string"
+              },
+              "targetRule": {
+                "enum": [
+                  "archive_digest_mismatch",
+                  "archive_modified",
+                  "archive_not_in_manifest",
+                  "archive_removed",
+                  "foreign_current_changed",
+                  "manifest_downgrade",
+                  "manifest_entry_changed",
+                  "manifest_entry_removed",
+                  "manifest_entry_without_archive",
+                  "manifest_foreign_changed",
+                  "manifest_identity_changed",
+                  "manifest_invalid",
+                  "manifest_settings_changed",
+                  "manifest_unexpected_entry",
+                  "migration_mismatch",
+                  "migration_required",
+                  "path_mode_forbidden",
+                  "path_outside_area",
+                  "releases_page_mismatch",
+                  null
+                ]
               },
               "note": {
                 "type": "string"
@@ -227,7 +252,8 @@
                             "migration_mismatch",
                             "migration_required",
                             "path_mode_forbidden",
-                            "path_outside_area"
+                            "path_outside_area",
+                            "releases_page_mismatch"
                           ]
                         },
                         "path": {
@@ -250,6 +276,7 @@
       "additionalProperties": false,
       "required": [
         "id",
+        "targetRule",
         "deploy",
         "ops",
         "manifestAfter",
@@ -258,6 +285,30 @@
       "properties": {
         "id": {
           "type": "string"
+        },
+        "targetRule": {
+          "enum": [
+            "archive_digest_mismatch",
+            "archive_modified",
+            "archive_not_in_manifest",
+            "archive_removed",
+            "foreign_current_changed",
+            "manifest_downgrade",
+            "manifest_entry_changed",
+            "manifest_entry_removed",
+            "manifest_entry_without_archive",
+            "manifest_foreign_changed",
+            "manifest_identity_changed",
+            "manifest_invalid",
+            "manifest_settings_changed",
+            "manifest_unexpected_entry",
+            "migration_mismatch",
+            "migration_required",
+            "path_mode_forbidden",
+            "path_outside_area",
+            "releases_page_mismatch",
+            null
+          ]
         },
         "note": {
           "type": "string"
@@ -392,7 +443,8 @@
                       "migration_mismatch",
                       "migration_required",
                       "path_mode_forbidden",
-                      "path_outside_area"
+                      "path_outside_area",
+                      "releases_page_mismatch"
                     ]
                   },
                   "path": {

@@ -10,7 +10,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "aibox.docs-site-listing/v1"
+      "const": "docs-matrix.site-listing/v1"
     },
     "files": {
       "type": "object",

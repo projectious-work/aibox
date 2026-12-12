@@ -6,6 +6,7 @@
   "additionalProperties": false,
   "required": [
     "schema",
+    "line",
     "product",
     "metaPrefix",
     "repositoryURL",
@@ -15,7 +16,11 @@
   ],
   "properties": {
     "schema": {
-      "const": "aibox.docs-site-profile/v1"
+      "const": "docs-matrix.site-profile/v1"
+    },
+    "line": {
+      "type": "string",
+      "pattern": "^v(0|[1-9][0-9]*)\\.x$"
     },
     "product": {
       "type": "string",

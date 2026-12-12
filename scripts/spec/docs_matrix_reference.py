@@ -27,6 +27,8 @@ NAV_LABEL = "Documentation releases"
 MENU_NOTE = ("Each link opens that release line's documentation home. This list was complete when this page was "
              "built; All releases is always current.")
 ALL_LABEL = "All releases"
+PREVIEW_DISPLAY = "preview"
+ROLE_CHANNELS = {"stable": ["stable"], "preview": ["alpha", "beta"]}
 CONTAINED_SUFFIXES = (".xml", ".md", ".txt", ".json")
 
 
@@ -168,14 +170,18 @@ def manifest_errors(m) -> list[str]:
             if order != sorted(order, key=precedence, reverse=True):
                 errs.add("release_order")
         shown_v = [r["version"] for r in ln["releases"]]
-        if cur["version"] is not None and cur["version"] not in shown_v:
+        if cur["release"] is not None and cur["release"] not in shown_v:
             errs.add("current_unknown_release")
-        if ln["role"] == "stable" and cur["version"] is None:
+        if ln["role"] == "stable" and cur["release"] is None:
             errs.add("current_unknown_release")
+        if cur["version"] != (cur["release"] if ln["role"] == "stable" else PREVIEW_DISPLAY):
+            errs.add("current_display_mismatch")
         if ln["role"] == "preview":
             want = max(shown_v, key=precedence) if shown_v else None
-            if cur["version"] != want:
+            if cur["release"] != want:
                 errs.add("preview_current_not_latest")
+        if sorted(ln["channels"]) != sorted(ROLE_CHANNELS[ln["role"]]):
+            errs.add("channels_not_for_role")
     if [l["line"] for l in m["lines"]] != sorted((l["line"] for l in m["lines"]), key=line_number):
         errs.add("line_order")
     return sorted(errs)
@@ -203,9 +209,10 @@ def migrate_legacy(old, line_config, listing):
         shown.sort(key=lambda r: precedence(r["version"]), reverse=True)
         hidden.sort(key=lambda r: precedence(r["version"]), reverse=True)
         cur_v = ol["current"]["version"] if cfg["role"] == "stable" else (max((r["version"] for r in shown), key=precedence) if shown else None)
+        disp = cur_v if cfg["role"] == "stable" else PREVIEW_DISPLAY
         label = f"Current: {ol['line']}" if cfg["role"] == "stable" else f"{ol['line']} preview"
         lines.append({"line": ol["line"], "role": cfg["role"], "currentPath": cfg["currentPath"], "archivePath": cfg["archivePath"],
-                      "channels": cfg["channels"], "current": {"label": label, "url": ol["current"]["url"], "version": cur_v},
+                      "channels": cfg["channels"], "current": {"label": label, "url": ol["current"]["url"], "version": disp, "release": cur_v},
                       "releases": shown, "hidden": hidden})
     lines.sort(key=lambda l: line_number(l["line"]))
     return {"schemaVersion": 2, "siteBase": old["siteBase"], "lines": lines}
@@ -220,7 +227,7 @@ def menu_model(m, active_base: str | None):
         shown = ln["releases"]
         latest = max((r["version"] for r in shown), key=precedence) if (ln["role"] == "preview" and shown) else None
         if ln["role"] == "stable":
-            name = f"Current stable release {ln['line']}, version {cur['version']}"
+            name = f"Current stable release {ln['line']}, version {cur['release']}"
         elif latest:
             name = f"Preview line {ln['line']}, latest prerelease {latest}"
         else:
@@ -263,12 +270,11 @@ def render_menu_html(model, manifest_url: str, prof) -> str:
     return "\n".join(out) + "\n"
 
 
-def render_releases_page(m, prof) -> str:
-    """The shared All releases page: self-contained, no theme, the complete current manifest."""
+def render_releases_page(m) -> str:
+    """The shared All releases page: self-contained, no theme, derived from the manifest alone."""
     e = html.escape
-    p = prof["product"]
-    out = ['<!doctype html>', '<html lang="en"><head><meta charset="utf-8">', f"<title>{e(p)} releases</title>",
-           f'<link rel="canonical" href="{e(m["siteBase"])}releases/"></head><body><main>', f"<h1>{e(p)} releases</h1>"]
+    out = ['<!doctype html>', '<html lang="en"><head><meta charset="utf-8">', f"<title>Releases of {e(m['siteBase'])}</title>",
+           f'<link rel="canonical" href="{e(m["siteBase"])}releases/"></head><body><main>', "<h1>Releases</h1>"]
     for ln in m["lines"]:
         out.append(f'<section data-line="{ln["line"]}"><h2>{ln["line"]}</h2>')
         out.append(f'<p><a href="{e(ln["current"]["url"])}" data-kind="current">{e(ln["current"]["label"])}</a></p><ul>')
@@ -290,7 +296,7 @@ class _Page(HTMLParser):
         self.meta = {}
         self.refs = []
         self.text = []        # all visible text
-        self.code_text = []   # text inside pre/code outside exempt elements
+        self.code_text = []   # text inside <pre> blocks outside exempt elements
         self.notice = None
         self.menu = None
         self.edit = []
@@ -316,7 +322,7 @@ class _Page(HTMLParser):
                 self._exempt += 1
         if tag in ("script", "style"):
             self._skip += 1
-        if tag in ("pre", "code"):
+        if tag == "pre":
             self._code += 1
         if tag == "link" and a.get("rel") == "canonical":
             self.canonical = a.get("href")
@@ -359,7 +365,7 @@ class _Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag in ("script", "style"):
             self._skip -= 1
-        if tag in ("pre", "code"):
+        if tag == "pre":
             self._code -= 1
         while self._stack:
             t, ex = self._stack.pop()
@@ -464,24 +470,60 @@ IDENTITY_KEYS = ("identity", "candidate", "docsTreeSha256", "url")
 LINE_SETTINGS = ("role", "currentPath", "archivePath", "channels")
 
 
+def _keys(o, req, opt=()):
+    return isinstance(o, dict) and set(req) <= set(o) <= set(req) | set(opt)
+
+
+def shape_ok(m) -> bool:
+    """Structural check of a schema version 2 manifest (what release-manifest.schema.json requires)."""
+    if not _keys(m, ("schemaVersion", "siteBase", "lines")) or m["schemaVersion"] != 2 or not isinstance(m["lines"], list) or not m["lines"]:
+        return False
+    for ln in m["lines"]:
+        if not _keys(ln, ("line", "role", "currentPath", "archivePath", "channels", "current", "releases", "hidden")):
+            return False
+        if not _keys(ln["current"], ("label", "url", "version", "release")):
+            return False
+        for r, _ in entries(ln):
+            if not _keys(r, ("version", "channel", "url", "status", "identity", "docsTreeSha256"), ("candidate",)):
+                return False
+            if (r["identity"] == "candidate") != ("candidate" in r):
+                return False
+            if "candidate" in r and not _keys(r["candidate"], ("candidateId", "sourceTree", "binaries")):
+                return False
+    return True
+
+
 def preservation(deploy, before_l, after_l, before_m, after_m, line_config=None):
     """Report {verdict, violations[{rule,path}]} for a deployment of deploy['line'].
 
     deploy: {line, version|None, migrate: bool}. before_l/after_l: listings (path -> sha256 or {sha256, mode}).
-    Any internal error is a violation manifest_invalid: the guard fails closed."""
+    Any exception is a violation manifest_invalid: the guard fails closed."""
     try:
         v = _preservation(deploy, before_l, after_l, before_m, after_m, line_config)
-    except (KeyError, TypeError, IndexError, ValueError, AttributeError):
+    except Exception:
         v = {("manifest_invalid", "releases.json")}
     viol = [{"rule": r, "path": p} for r, p in sorted(v)]
     return {"verdict": "fail" if viol else "pass", "violations": viol}
 
 
+def releases_page_digest(m) -> str:
+    return sha256_hex(render_releases_page(m).encode())
+
+
 def _preservation(deploy, b, a, before_m, after_m, line_config):
     v = set()
     line, ver, migrate = deploy["line"], deploy.get("version"), deploy.get("migrate", False)
+    bv, av = before_m.get("schemaVersion"), after_m.get("schemaVersion")
+    if bv not in (1, 2) or av not in (1, 2):
+        return {("manifest_invalid", "releases.json")}
+    if bv == 2 and not shape_ok(before_m):
+        return {("manifest_invalid", "releases.json")}
+    if av < bv:
+        return {("manifest_downgrade", "releases.json")}
+    if av == 2 and not shape_ok(after_m):
+        return {("manifest_invalid", "releases.json")}
     before_eff = before_m
-    if before_m["schemaVersion"] == 1:
+    if bv == 1:
         before_eff = migrate_legacy(before_m, line_config, b)
         if not migrate:
             v.add(("migration_required", "releases.json"))
@@ -489,10 +531,8 @@ def _preservation(deploy, b, a, before_m, after_m, line_config):
             v.add(("migration_mismatch", "releases.json"))
     elif migrate:
         v.add(("migration_required", "releases.json"))
-    errs = manifest_errors(after_m) if after_m["schemaVersion"] == 2 else []
-    if after_m["schemaVersion"] < before_eff["schemaVersion"]:
-        v.add(("manifest_downgrade", "releases.json"))
-    elif errs:
+    errs = manifest_errors(after_m) if av == 2 else []
+    if errs:
         v.add(("manifest_invalid", "releases.json"))
     for p, val in a.items():
         if mode_of(val) not in ALLOWED_MODES:
@@ -515,8 +555,10 @@ def _preservation(deploy, b, a, before_m, after_m, line_config):
                 v.add(("foreign_current_changed", p))
         else:
             v.add(("path_outside_area", p))
-    if any(r == "manifest_downgrade" for r, _ in v) or errs or after_m["schemaVersion"] != 2:
+    if av != 2:
         return v
+    if releases_page_digest(after_m) != digest_of(a.get("releases/index.html", "")):
+        v.add(("releases_page_mismatch", "releases/index.html"))
     if migrate:
         return v
     # settings
@@ -548,7 +590,7 @@ def _preservation(deploy, b, a, before_m, after_m, line_config):
         elif (n["channel"], n["version"]) != (r["channel"], r["version"]):
             v.add(("manifest_entry_changed", path))
         elif (n["status"], nshown) != (r["status"], shown):
-            allowed = shown and not nshown          # leaving the shown list, as published or withdrawn
+            allowed = (shown and not nshown) or (not shown and not nshown and r["status"] == "published" and n["status"] == "withdrawn")
             if not allowed:
                 v.add(("manifest_entry_changed", path))
     for key, (n, nshown) in am.items():
@@ -581,6 +623,8 @@ def audit(listing, m):
     for p, val in listing.items():
         if mode_of(val) not in ALLOWED_MODES:
             v.add(("path_mode_forbidden", p))
+    if releases_page_digest(m) != digest_of(listing.get("releases/index.html", "")):
+        v.add(("releases_page_mismatch", "releases/index.html"))
     dirs = {(o[1], o[2]) for p in listing for o in [owner(p, m)] if o[0] == "archive"}
     am = release_map(m)
     for (ln, ver), (r, shown) in am.items():

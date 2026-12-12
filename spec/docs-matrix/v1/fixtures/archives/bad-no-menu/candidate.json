@@ -45,8 +45,8 @@
     "sha256": "f86425d1aeb5c312e0e4d93adc8303ddfe158120c26040080c774fa016e2751b"
   },
   "role": "archive",
-  "schema": "aibox.docs-candidate/v1",
+  "schema": "docs-matrix.candidate-stamp/v1",
   "sourceTree": "aaaaaaaa11111111111111111111111111111111",
-  "treeSha256": "65fdd086de9cf14c4de16464d59587cd3583b79062050aa75ab22395046045f5",
+  "treeSha256": "06be069e0b0523d486cc66c69203c8ed6dfa4524ddcd6b9bf09d6fa811f928a4",
   "version": "v1.1.0-alpha.1"
 }

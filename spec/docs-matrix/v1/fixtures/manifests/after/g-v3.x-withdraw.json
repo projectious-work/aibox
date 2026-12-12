@@ -7,6 +7,7 @@
       ],
       "current": {
         "label": "Current: v2.x",
+        "release": "v2.4.0",
         "url": "https://docs.example.org/tool/",
         "version": "v2.4.0"
       },
@@ -42,8 +43,9 @@
       ],
       "current": {
         "label": "v3.x preview",
+        "release": null,
         "url": "https://docs.example.org/tool/next/",
-        "version": null
+        "version": "preview"
       },
       "currentPath": "next/",
       "hidden": [

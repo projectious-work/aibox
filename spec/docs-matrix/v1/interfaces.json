@@ -104,10 +104,10 @@
     },
     "publishedScripts": {
       "variants": [
-        "fixtures/legacy-client/release-menu.main.js",
-        "fixtures/legacy-client/release-menu.lts-v0.js"
+        "fixtures/legacy-client/release-menu.docsy.js (git blob 4bf9b8ef, in 23 published trees)",
+        "fixtures/legacy-client/release-menu.lts-v0.js (git blob e709a3fd, in 7 published trees)"
       ],
-      "contract": "the published scripts read manifest.lines[].line, .current.url and .releases[].version and .url, render every element of releases[], take heading and current labels from hard-coded text, and ignore every other member. A manifest of any later schema version shall keep these members with these meanings, and shall hold in releases[] only entries that may be shown",
+      "contract": "the published scripts read manifest.siteBase, lines[].line, lines[].current.url, lines[].current.version (the docsy variant prints it as the text 'Current (<version>)'; the other variant ignores it and hard-codes its labels), lines[].releases[].version and .url, render every element of releases[] and ignore every other member. A manifest of any later schema version shall keep these members with these meanings: lines[].current.version is the DISPLAY text, the version of the release for a stable line and the constant \"preview\" for a preview line (so that no prerelease is ever printed as current); the pointer is lines[].current.release. releases[] holds only entries that may be shown. The docsy variant links an item to the same page path in the target without an existence probe (known, accepted exception to navigation.rule)",
       "fixture": "fixtures/legacy-client/cases.json, run with fixtures/legacy-client/harness.mjs in node"
     },
     "semanticErrors": {
@@ -125,13 +125,15 @@
       "candidate_id_mismatch": "candidateId is not the digest of (version, sourceTree, binaries)",
       "binaries_unsorted": "binaries not sorted by target",
       "release_order": "releases[] or hidden[] not in precedence-descending order",
-      "current_unknown_release": "current.version names no element of releases[] (a stable line must name one)",
-      "preview_current_not_latest": "current.version of a preview line is not the newest element of releases[] (null when none)",
+      "current_unknown_release": "current.release names no element of releases[] (a stable line must name one)",
+      "current_display_mismatch": "current.version is not the display text: the version of current.release for a stable line, the constant 'preview' for a preview line",
+      "channels_not_for_role": "line.channels is not exactly [stable] for role stable or exactly [alpha, beta] for role preview",
+      "preview_current_not_latest": "current.release of a preview line is not the newest element of releases[] (null when none)",
       "not_canonical": "the file text differs from canonicalForm (checked on the text, not the parsed value)"
     },
     "legacy": {
-      "shape": "schemaVersion 1: lines[].current{version,url} and releases[]{version,url} only",
-      "migration": "every release becomes identity legacy with channel derived and docsTreeSha256 computed from its directory of the published tree (candidate.stamp.treeSha256 algorithm); on a stable line it stays shown and published; on a preview line it becomes hidden and withdrawn (owner question Q7); current.label by the rule of label_mismatch; current.version of a preview line is its newest shown release or null; lines and releases in canonical order",
+      "shape": "schemaVersion 1: lines[].current{version,url} (version is the display text) and releases[]{version,url} only",
+      "migration": "every release becomes identity legacy with channel derived and docsTreeSha256 computed from its directory of the published tree (candidate.stamp.treeSha256 algorithm); on a stable line it stays shown and published; on a preview line it becomes hidden and withdrawn (owner question Q7); current.label by the rule of label_mismatch; current.release of a preview line is its newest shown release or null and current.version is the constant preview (stable: both are the old current version); lines and releases in canonical order",
       "lineConfig": "fixtures/manifests/legacy-line-config.json",
       "fixture": [
         "fixtures/manifests/legacy-v1-shape.json",
@@ -188,10 +190,11 @@
   },
   "profile": {
     "schema": "schemas/site-profile.schema.json",
-    "members": "product; metaPrefix (the page metadata names are <metaPrefix>-candidate and <metaPrefix>-version); repositoryURL (edit links are <repositoryURL>/blob/<version>/...); menu.summaryClass; notices.alpha, notices.beta, notices.archived (templates with {product} and {version}); stale.assetPattern, stale.textPattern, stale.exemptPagePrefixes, stale.exemptAttribute",
+    "members": "line (the one line this source tree publishes); product; metaPrefix (the page metadata names are <metaPrefix>-candidate and <metaPrefix>-version); repositoryURL (edit links are <repositoryURL>/blob/<version>/...); menu.summaryClass; notices.alpha, notices.beta, notices.archived (templates with {product} and {version}); stale.assetPattern, stale.textPattern, stale.exemptPagePrefixes, stale.exemptAttribute",
     "location": "docs-site/docs-matrix.json in the source tree of each line; the build, the checker and the deployment read it from there",
     "fixtures": [
-      "fixtures/profiles/aibox.json",
+      "fixtures/profiles/aibox.json (line v1.x, for main)",
+      "fixtures/profiles/aibox-v0.json (line v0.x, for lts/v0)",
       "fixtures/profiles/generic.json"
     ]
   },
@@ -217,7 +220,7 @@
     "stale": {
       "appliesTo": "trees of lines with role preview",
       "assetPattern": "profile stale.assetPattern, case-insensitive, matched against every file path and every href or src",
-      "textPattern": "profile stale.textPattern, matched against the text inside <pre> and <code> elements only, so that prose that says what the product does not do passes",
+      "textPattern": "profile stale.textPattern, matched against the text inside <pre> blocks only (commands presented as runnable); inline <code> and prose, including prose that says what the product does not do, never match",
       "exempt": "pages whose path starts with a profile stale.exemptPagePrefixes entry, and elements carrying the attribute stale.exemptAttribute (history that deliberately names old commands)",
       "note": "the patterns are profile data, not contract text; their content is owner question Q13"
     },
@@ -277,7 +280,7 @@
     "fixture": "fixtures/menus/cases.json",
     "noJavascript": "everything above is rendered by Hugo from the manifest; the dropdown opens and closes without script (details/summary); the note says the list is a snapshot and the All releases link is the always current list",
     "allReleasesPage": {
-      "path": "releases/index.html at the site base, written by every deployment by `site releases-page` from the new manifest; self-contained (no theme assets): the product heading, and for each line its current link and every published entry of releases[] and hidden[] (withdrawn entries are omitted), newest first",
+      "path": "releases/index.html at the site base, written by every deployment by `site releases-page` from the new manifest; self-contained (no theme assets, no profile: it is derived from the manifest alone, so two source trees produce the same bytes): a heading from the site base, and for each line its current link and every published entry of releases[] and hidden[] (withdrawn entries are omitted), newest first",
       "fixture": "fixtures/releases/cases.json"
     },
     "javascript": "the enhancement script (docs-site/static/js/release-menu.js, in this repository on both lines) may fetch data-release-manifest and re-render the list. It shall do nothing (leave the Hugo-rendered list as it is, raise no visible error) when the request fails, when the manifest is invalid, or when manifest.schemaVersion is not one it knows. A script of this repository that knows schemaVersion 2 renders releases[] of each line only",
@@ -304,16 +307,17 @@
   "preservation": {
     "descriptor": "{line, version|null, migrate}: the deployment of one line, with an optional new archive of that version, or the one-off migration of a schema version 1 manifest",
     "objects": "the before listing is the tree of the remote head H that the deployment fetched; the after listing is the tree of the exact commit object that will be pushed. Both are read with `git ls-tree -r` and hold every entry with its mode; a mode other than 100644 and 100755 (a symbolic link, a submodule, a directory entry) is path_mode_forbidden",
-    "allowedWrites": "paths whose owner is the shared files, the current area of the deployed line and (only if no file of it existed before) the archive directory of the descriptor's version; for a migration additionally nothing but the preview line's current area",
-    "manifestRules": "after validating both manifests, the deployment may change only: one new shown entry for the descriptor's version with identity candidate (and the line's current pointer); the move of an entry of the deployed line from releases[] to hidden[] (unlisting, or withdrawing with status withdrawn); and nothing else. Every setting of every line (role, currentPath, archivePath, channels, label, URL), the set and order of lines and siteBase are fixed, for the deployed line as well; another line's current pointer and entries are fixed",
-    "failClosed": "a manifest that is invalid, of an unknown shape or that makes the guard raise an error is verdict fail (manifest_invalid) with exit 1; the guard never reports pass after an internal error",
+    "allowedWrites": "paths whose owner is the shared files (releases/index.html only with the exact content of the new manifest), the current area of the deployed line and (only if no file of it existed before) the archive directory of the descriptor's version; for a migration additionally nothing but the preview line's current area",
+    "manifestRules": "after validating both manifests, the deployment may change only: one new shown entry for the descriptor's version with identity candidate (and the line's current pointer); the move of an entry of the deployed line from releases[] to hidden[] (unlisting with status published, or withdrawing with status withdrawn); the withdrawal of an unlisted entry (hidden, published to hidden, withdrawn); a backfill (a version older than the newest shown one) which leaves the current pointer and the preview root unchanged; and nothing else. Every setting of every line (role, currentPath, archivePath, channels, label, URL), the set and order of lines and siteBase are fixed, for the deployed line as well; another line's current pointer and entries are fixed",
+    "failClosed": "the guard first checks the shape of both manifests: a schemaVersion other than 1 or 2, a new manifest that is not schema version 2 (outside a migration), a manifest that fails release-manifest.schema.json, or any exception raised while evaluating, gives verdict fail with only manifest_invalid (exit 1) and no other rule is evaluated, because the shape is unknown. A schema-valid manifest that has a semantic error (manifest.semanticErrors) is reported as manifest_invalid TOGETHER WITH every other rule that applies. The guard never reports pass after an internal error",
     "rules": {
       "archive_modified": "a file of an archive directory that existed before has another digest",
       "archive_removed": "a file of an archive directory that existed before is gone",
       "foreign_current_changed": "a path of the current area of a line other than the deployed one is added, changed or removed",
       "path_outside_area": "a path is added, changed or removed that is unowned, or in an archive directory that is new but not the descriptor's",
       "path_mode_forbidden": "an entry of the after listing has a mode other than 100644 or 100755",
-      "manifest_invalid": "the new manifest is not valid under the schema or has a semantic error, or the guard could not evaluate it",
+      "manifest_invalid": "an old or new manifest has an unknown schema version or fails the schema, or the new manifest has a semantic error, or the guard could not evaluate it",
+      "releases_page_mismatch": "releases/index.html of the after listing is not the page that `site releases-page` produces from the new manifest (missing, stale or edited)",
       "manifest_downgrade": "schemaVersion of the new manifest is lower than before (nothing else of the manifest is checked)",
       "manifest_settings_changed": "siteBase, the set or order of lines, or a setting of the deployed line (role, currentPath, archivePath, channels, label, URL) changed",
       "manifest_entry_removed": "a release entry of the old manifest is missing in the new one",
@@ -328,17 +332,20 @@
       "migration_mismatch": "with migrate, the new manifest is not exactly the migration of the old one"
     },
     "report": {
+      "authorizationChecked": "boolean, false for --dry-run",
+      "pagesSourceChecked": "boolean, false for a local-path or file:// remote",
       "verdict": "pass | fail",
       "violations": "[{rule, path}] sorted by rule then path; the path of a manifest rule is releases.json#<line>/<version>, releases.json#<line>, releases.json#settings or releases.json; of archive_not_in_manifest and archive_digest_mismatch the directory with a trailing slash"
     },
     "listing": "schemas/site-listing.schema.json: path to SHA-256 (a regular file) or {mode, sha256}",
-    "audit": "`site audit` applies archive_digest_mismatch, manifest_entry_without_archive, archive_not_in_manifest and path_mode_forbidden to the published tree and its manifest, for every entry",
+    "audit": "`site audit` applies archive_digest_mismatch, manifest_entry_without_archive, archive_not_in_manifest, releases_page_mismatch and path_mode_forbidden to the published tree and its manifest, for every entry",
     "fixture": "fixtures/preservation/cases.json (members cases, generic, migration, audit)"
   },
   "deploy": {
     "script": "scripts/deploy-docs.sh (one script per source line; the lts/v0 copy implements the same contract); scripts/maintain.sh docs-deploy passes every option through",
     "options": {
-      "--line": "required; the one line this source tree publishes (the profile of the source tree names it and the script refuses another with exit 2)",
+      "--line": "required; the one line this source tree publishes: it must equal profile.line, otherwise the tool exits 2 before any build and with no side effect",
+      "--unlist": "VERSION; moves that shown entry to hidden[] with status published (unlisted); changes no archive file",
       "--version": "a v-prefixed version; publishes a new archive. Exit 2 for a version of channel alpha or beta without --candidate",
       "--candidate": "FILE, a candidate record; required with --version on both lines (owner question Q14). For --line of a preview line without --version, the record of the newest shown release, whose sourceTree must equal the tree of HEAD, rebuilds the preview root; otherwise exit 2",
       "--withdraw": "VERSION; moves that entry to hidden[] with status withdrawn, changes no archive file and, where it was the newest, rebuilds the preview root from --candidate (the record of the new newest release) or writes the empty state when none remains",
@@ -358,15 +365,15 @@
     },
     "preconditions": [
       "the source worktree is clean and, with --candidate, the tree of HEAD equals the sourceTree of the record",
-      "the publisher is authorized (the remote accepts a push of the branch) and the Pages source of the repository is the branch at / (a read-only probe; skipped with a recorded note only in a local-remote journey)",
+      "the publisher is authorized (the remote accepts a push of the branch; skipped by --dry-run, which reports authorizationChecked false) and the Pages source of the repository is the branch at / (a read-only probe; skipped only when PAGES_REMOTE is a local filesystem path or a file:// URL, reported as pagesSourceChecked false; every other failure of the probe exits 1)",
       "SITE_BASE_URL equals the siteBase of the previous manifest",
       "the previous manifest (or none) is valid under schema version 2, or is schema version 1 and the run is --migrate",
       "the Hugo build of the current area and of the archive succeeds with DOCS_RELEASES_MANIFEST naming the new manifest; there is no fallback to the configuration menu in a deployment build"
     ],
-    "staging": "disposable worktree of the fetched head H; the new commit is created there; before anything is pushed the tool runs `manifest check` on the new manifest, `archive check` on the staged archive and on the staged preview root (with --repo at the candidate tree), `site releases-page` and the guard on the exact commit against H, and the dropdown rebuilt from the new manifest",
+    "staging": "disposable worktree of the fetched head H; the new commit is created there; before anything is pushed the tool runs `manifest check` on the new manifest, `archive check` on the staged archive and on the staged preview root (with --repo at the candidate tree), `site releases-page` and the guard on the exact commit against H, and the dropdown rebuilt from the new manifest; the commit it creates has exactly one parent, H; the Hugo build fails when its output contains the reserved path releases/index.html",
     "confirmation": "unless --yes or --dry-run, the tool prints the report and the changed paths and pushes only after an interactive confirmation",
     "commit": "one commit on the publication branch, message 'docs: deploy <line>[ <version>]' with trailers Source-Repository, Source-Commit, Source-Tree, Generator (Hugo and theme versions) and Build-Timestamp-Policy: none (no timestamp is embedded in any page)",
-    "push": "a fast-forward of the remote branch from H; never --force and never a replacement of the branch; a rejected push (the remote moved) exits 1 and the run is repeated from the start; --force-with-lease pinned to H is the only allowed form of a forced update and is not needed",
+    "push": "a fast-forward of the remote branch from H; never --force and never a replacement of the branch; a rejected push (the remote moved) exits 1 and the run is repeated from the start; no forced update of any form is allowed",
     "idempotence": "the same descriptor and candidate again yields exit 0 and no commit; the same version with another candidateId or another tree digest is manifest_identity_changed and exit 1",
     "recovery": "an interrupted run leaves the remote branch and every served page unchanged and is repeated from the start"
   },
@@ -433,7 +440,7 @@
       "archive check DIR --manifest FILE --profile FILE --role ROLE --line L [--version V] --base-url URL [--repo DIR]": "stdout {verdict, violations[]}; exit 0 pass, 1 fail",
       "preserve check --before-listing F --after-listing F --before-manifest F --after-manifest F --line L [--version V] [--migrate --lines CONFIG]": "stdout {verdict, violations[]}; exit 0 pass, 1 fail; any internal error is a fail report, never exit 0",
       "site audit --listing F --manifest F": "stdout {verdict, violations[]}; exit 0 pass, 1 fail",
-      "site releases-page --manifest FILE --profile FILE": "stdout the HTML of the All releases page",
+      "site releases-page --manifest FILE": "stdout the HTML of the All releases page",
       "site empty-preview --manifest FILE --profile FILE --base-url URL --out DIR": "writes the empty-state preview root",
       "match --manifest FILE --version V --archive DIR --binary FILE --target T [--version-output TEXT]": "stdout {verdict, rules[], unchecked[]}; never runs the binary; exit 0 pass, 1 fail"
     },

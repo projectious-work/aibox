@@ -21,7 +21,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "aibox.docs-candidate/v1"
+      "const": "docs-matrix.candidate-stamp/v1"
     },
     "role": {
       "enum": [

@@ -34,7 +34,7 @@
     "page": "changelog/release-v1-1-0-alpha-1/index.html",
     "sha256": "f86425d1aeb5c312e0e4d93adc8303ddfe158120c26040080c774fa016e2751b"
   },
-  "schema": "aibox.docs-candidate-record/v1",
+  "schema": "docs-matrix.candidate-record/v1",
   "sourceCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
   "sourceTree": "aaaaaaaa11111111111111111111111111111111",
   "version": "v1.1.0-alpha.1"

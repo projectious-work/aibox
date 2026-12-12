@@ -7,6 +7,7 @@
       ],
       "current": {
         "label": "Current: v2.x",
+        "release": "v2.4.0",
         "url": "https://docs.example.org/tool/",
         "version": "v2.4.0"
       },
@@ -16,7 +17,7 @@
           "channel": "stable",
           "docsTreeSha256": "f9049d1855fbfdf5f97a3618709149308444d525b8fb24e9a88591c24c33d593",
           "identity": "legacy",
-          "status": "withdrawn",
+          "status": "published",
           "url": "https://docs.example.org/tool/v2.x/v2.3.9/",
           "version": "v2.3.9"
         }
@@ -42,8 +43,9 @@
       ],
       "current": {
         "label": "v3.x preview",
+        "release": "v3.0.0-alpha.1",
         "url": "https://docs.example.org/tool/next/",
-        "version": "v3.0.0-alpha.1"
+        "version": "preview"
       },
       "currentPath": "next/",
       "hidden": [],
@@ -77,6 +79,6 @@
       "role": "preview"
     }
   ],
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "siteBase": "https://docs.example.org/tool/"
 }

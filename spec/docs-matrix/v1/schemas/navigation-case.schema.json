@@ -10,7 +10,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "aibox.docs-navigation-cases/v1"
+      "const": "docs-matrix.navigation-cases/v1"
     },
     "cases": {
       "type": "array",

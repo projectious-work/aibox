@@ -1,4 +1,5 @@
 {
+  "line": "v1.x",
   "menu": {
     "summaryClass": "chipbtn target"
   },
@@ -10,7 +11,7 @@
   },
   "product": "aibox",
   "repositoryURL": "https://github.com/projectious-work/aibox",
-  "schema": "aibox.docs-site-profile/v1",
+  "schema": "docs-matrix.site-profile/v1",
   "stale": {
     "assetPattern": "docsy|bootstrap|fontawesome|font-awesome",
     "exemptAttribute": "data-docs-history",

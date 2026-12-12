@@ -130,5 +130,5 @@
     "expectExit": 0,
     "expectStdout": "a JSON object"
   },
-  "schema": "aibox.docs-candidate-cases/v1"
+  "schema": "docs-matrix.candidate-cases/v1"
 }

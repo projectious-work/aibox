@@ -12,7 +12,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "aibox.docs-matrix-host-evidence/v1"
+      "const": "docs-matrix.host-evidence/v1"
     },
     "run": {
       "type": "object",

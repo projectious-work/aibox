@@ -1,26 +1,25 @@
-# Draft for roadmap phase V1-19. Not frozen: the owner decisions Q1 to Q16 of
-# overview.md are open and every requirement marked (Qn) is written on the
-# recommended answer.
+# Draft for roadmap phase V1-19. Not frozen. The owner decided Q1 to Q16 on
+# 2026-12-12 (option A each); the decisions are recorded here and in overview.md.
 slug = "docs-matrix"
 version = 1
 status = "draft"
 roadmap = ["V1-19"]
 issues = []
 decisions = [
-  "Q1 (recommended A): channels are alpha, beta and stable; no rc",
-  "Q2 (recommended A): what is immutable: archive trees byte for byte, the preview root is not",
-  "Q3 (recommended A): the preview root shows the newest published prerelease, never unreleased main",
-  "Q4 (recommended A): old prereleases stay published and listed",
-  "Q5 (recommended A): every published v0 archive stays listed",
-  "Q6 (recommended A): URL scheme as deployed",
-  "Q7 (recommended A): the old v1.0.0-alpha.1 archive is withdrawn, not deleted",
-  "Q8 (recommended A): the lts/v0 line adopts the same checker and manifest",
-  "Q9 (recommended A): binary and documentation are bound by digest, not by a commit printed by aibox version",
-  "Q10 (recommended A): the manifest is carried forward by each deployment, not rebuilt from a directory scan",
-  "Q11 (recommended A): a generated All releases page gives a complete list without JavaScript",
-  "Q12 (recommended A): the candidate is bound to the source tree; docs are built before the tag",
-  "Q13 (recommended A): stale-claim patterns apply to commands in code, with exemptions",
-  "Q14 (recommended A): every new release on both lines carries a candidate record",
-  "Q15 (recommended A): withdrawn archives stay crawlable",
-  "Q16 (recommended A): knowledge-resource consistency with the archive is left to V1-23",
+  "Q1 (A, owner answer 2026-12-12): channels are alpha, beta and stable; no rc",
+  "Q2 (A, owner answer 2026-12-12): what is immutable: archive trees byte for byte, the preview root is not",
+  "Q3 (A, owner answer 2026-12-12): the preview root shows the newest published prerelease, never unreleased main",
+  "Q4 (A, owner answer 2026-12-12): old prereleases stay published and listed",
+  "Q5 (A, owner answer 2026-12-12): every published v0 archive stays listed",
+  "Q6 (A, owner answer 2026-12-12): URL scheme as deployed",
+  "Q7 (A, owner answer 2026-12-12): the old v1.0.0-alpha.1 archive is withdrawn, not deleted",
+  "Q8 (A, owner answer 2026-12-12): the lts/v0 line adopts the same checker and manifest",
+  "Q9 (A, owner answer 2026-12-12): binary and documentation are bound by digest, not by a commit printed by aibox version",
+  "Q10 (A, owner answer 2026-12-12): the manifest is carried forward by each deployment, not rebuilt from a directory scan",
+  "Q11 (A, owner answer 2026-12-12): a generated All releases page gives a complete list without JavaScript",
+  "Q12 (A, owner answer 2026-12-12): the candidate is bound to the source tree; docs are built before the tag",
+  "Q13 (A, owner answer 2026-12-12): stale-claim patterns apply to commands in code, with exemptions",
+  "Q14 (A, owner answer 2026-12-12): every new release on both lines carries a candidate record",
+  "Q15 (A, owner answer 2026-12-12): withdrawn archives stay crawlable",
+  "Q16 (A, owner answer 2026-12-12): knowledge-resource consistency with the archive is left to V1-23",
 ]

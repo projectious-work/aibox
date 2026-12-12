@@ -3,15 +3,13 @@
     {
       "html": "releases/m03.releases.html",
       "id": "r01-matrix",
-      "manifest": "manifests/m03-matrix.json",
-      "profile": "profiles/aibox.json"
+      "manifest": "manifests/m03-matrix.json"
     },
     {
       "html": "releases/m04.releases.html",
       "id": "r02-hidden",
-      "manifest": "manifests/m04-withdrawn-unlisted.json",
-      "profile": "profiles/aibox.json"
+      "manifest": "manifests/m04-withdrawn-unlisted.json"
     }
   ],
-  "schema": "aibox.docs-releases-page-cases/v1"
+  "schema": "docs-matrix.releases-page-cases/v1"
 }

@@ -131,26 +131,45 @@ for c in load("fixtures/menus/cases.json")["cases"]:
 
 # ---- All releases page
 for c in load("fixtures/releases/cases.json")["cases"]:
-    if R.render_releases_page(load("fixtures/" + c["manifest"]), profile(c["profile"])) != text("fixtures/" + c["html"]):
+    if R.render_releases_page(load("fixtures/" + c["manifest"])) != text("fixtures/" + c["html"]):
         fail(f"releases page {c['id']} differs")
 
-# ---- published scripts run by node against the manifests
+# ---- published scripts run by node against the manifests (the two blobs that gh-pages holds: 4bf9b8ef and e709a3fd)
 lc = load("fixtures/legacy-client/cases.json")
 node = shutil.which("node")
+BLOBS = {"legacy-client/release-menu.docsy.js": "4bf9b8ef", "legacy-client/release-menu.lts-v0.js": "e709a3fd"}
+for sc, blob in BLOBS.items():
+    got = subprocess.run(["git", "hash-object", str(ROOT / "fixtures" / sc)], capture_output=True, text=True).stdout.strip()
+    if not got.startswith(blob):
+        fail(f"{sc}: is blob {got[:8]}, not the published {blob}")
+if sorted(lc["scripts"]) != sorted(BLOBS):
+    fail("legacy-client scripts differ from the two published blobs")
 if not node:
     fail("node not found (needed for legacy-client)")
 else:
     for sc in lc["scripts"]:
         for c in lc["cases"]:
             r = subprocess.run([node, str(ROOT / "fixtures/legacy-client/harness.mjs"), str(ROOT / "fixtures" / sc),
-                                str(ROOT / "fixtures" / c["manifest"]), c["pageUrl"]], capture_output=True, text=True)
+                                str(ROOT / "fixtures" / c["manifest"]), c["pageUrl"], c["currentBase"]], capture_output=True, text=True)
             try:
                 got = json.loads(r.stdout)
             except ValueError:
-                got = r.stderr[:200]
-            want = [{k: v for k, v in e.items()} for e in c["expectedList"]]
-            if [{k: e[k] for k in e if k != "current"} for e in got] != [{k: e[k] for k in e if k != "current"} for e in want] if isinstance(got, list) else True:
-                fail(f"legacy-client {c['id']} with {sc}: {got}")
+                fail(f"legacy-client {c['id']} with {sc}: {r.stderr[:200]}")
+                continue
+            if got != c["expected"][sc]:
+                fail(f"legacy-client {c['id']} with {sc}: list or labels differ")
+            m = load("fixtures/" + c["manifest"])
+            allowed = {ln["current"]["url"] for ln in m["lines"]} | {r_["url"] for ln in m["lines"] for r_ in ln["releases"]}
+            hidden = {r_["url"] for ln in m["lines"] for r_ in ln["hidden"]}
+            for e in got:
+                if "href" in e and (e["href"] in hidden):
+                    fail(f"legacy-client {c['id']} with {sc}: shows a hidden entry {e['href']}")
+            shown_releases = [e for e in got if "href" in e and e["label"] != "" and not e["label"].startswith(("Current", "v1.x preview"))]
+            if {r_["version"] for ln in m["lines"] for r_ in ln["releases"]} != {e["label"] for e in shown_releases}:
+                fail(f"legacy-client {c['id']} with {sc}: rendered releases differ from releases[]")
+            for e in got:
+                if e.get("label", "").startswith("Current (") and not re.fullmatch(r"Current \((v\d+\.\d+\.\d+|preview)\)", e["label"]):
+                    fail(f"legacy-client {c['id']} with {sc}: a prerelease or null labelled Current: {e['label']}")
 
 # ---- navigation
 for c in load("fixtures/navigation/cases.json")["cases"]:
@@ -160,6 +179,21 @@ for c in load("fixtures/navigation/cases.json")["cases"]:
 
 # ---- preservation, migration, audit
 pc = load("fixtures/preservation/cases.json")
+
+
+targets = set()
+
+
+def check_target(c):
+    t = c["targetRule"]
+    rules = [v["rule"] for v in c["expected"]["violations"]]
+    if t is None:
+        if rules:
+            fail(f"{c['id']}: no targetRule but violations {rules}")
+    elif t not in rules:
+        fail(f"{c['id']}: targetRule {t} not in {rules}")
+    else:
+        targets.add(t)
 
 
 def run_cases(listing_path, manifest_path, cases, line_config=None):
@@ -172,6 +206,7 @@ def run_cases(listing_path, manifest_path, cases, line_config=None):
         if got != c["expected"]:
             fail(f"preservation {c['id']}: {got}")
         seen["preservation"].update(v["rule"] for v in c["expected"]["violations"])
+        check_target(c)
 
 
 lcfg = load("fixtures/" + pc["base"]["lineConfig"])
@@ -185,16 +220,33 @@ for c in pc["audit"]["cases"]:
     if got != c["expected"]:
         fail(f"audit {c['id']}: {got}")
     seen["preservation"].update(v["rule"] for v in c["expected"]["violations"])
+    check_target(c)
 passing = {c["deploy"]["line"] for c in pc["cases"] if c["expected"]["verdict"] == "pass"}
 if passing != {"v0.x", "v1.x"}:
     fail("preservation: both directions need a passing case")
 kinds = {}
 for c in pc["cases"]:
     kinds.setdefault(c["id"].split("-", 2)[2], set()).add(c["deploy"]["line"])
+kinds.pop("withdrawn-republished", None)  # needs a line that has a withdrawn entry
 if any(len(v) != 2 for v in kinds.values()):
     fail(f"preservation: a kind is not run in both directions: {[k for k, v in kinds.items() if len(v) != 2]}")
 if {c["deploy"]["line"] for c in pc["generic"]["cases"]} != {"v2.x", "v3.x"}:
     fail("generic preservation must run for both lines")
+
+if set(iface["preservation"]["rules"]) - targets:
+    fail(f"rules that are the targetRule of no case: {sorted(set(iface['preservation']['rules']) - targets)}")
+
+# ---- profiles name their line; the two aibox profiles differ in the line only
+pa, pv0 = profile("profiles/aibox.json"), profile("profiles/aibox-v0.json")
+if pa["line"] != "v1.x" or pv0["line"] != "v0.x" or {k: v for k, v in pa.items() if k != "line"} != {k: v for k, v in pv0.items() if k != "line"}:
+    fail("profiles aibox.json and aibox-v0.json must differ in line only")
+if profile("profiles/generic.json")["line"] not in {ln["line"] for ln in load("fixtures/manifests/m05-generic.json")["lines"]}:
+    fail("generic profile names a line that is not in its manifest")
+
+# ---- oracle shape check agrees with the schema for the valid manifests
+for f in valid_manifests:
+    if load("fixtures/" + f)["schemaVersion"] == 2 and not R.shape_ok(load("fixtures/" + f)):
+        fail(f"{f}: shape_ok rejects a schema-valid manifest")
 
 # ---- archives
 for c in load("fixtures/archives/cases.json")["cases"]:

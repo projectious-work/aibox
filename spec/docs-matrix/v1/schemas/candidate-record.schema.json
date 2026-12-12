@@ -16,7 +16,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "aibox.docs-candidate-record/v1"
+      "const": "docs-matrix.candidate-record/v1"
     },
     "version": {
       "type": "string",

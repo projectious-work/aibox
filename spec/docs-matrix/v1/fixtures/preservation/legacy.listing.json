@@ -11,7 +11,7 @@
     "v0.x/v0.35.5/index.html": "84ba115847a19384d47d82e308b29fe8036b5586ee02ca4427e4bb59d574e121",
     "v0.x/v0.35.6/css/site.css": "ba789a2cc83d9609ed2e428e4bbe36241f4e256750dd7cf4f29534744d9ebf78",
     "v0.x/v0.35.6/docs/getting-started/index.html": "ac5025091d55a4093ad083dd6feeca91ec53ddc2dcfbba26848365a29b617521",
-    "v0.x/v0.35.6/index.html": "f9cac842980002ea4b237b0c5607f751af1e601df93fc2a5b118b62eaad2fab2",
+    "v0.x/v0.35.6/index.html": "64e9604141a952f859de6c441d713e8fd9f81c7428e2b26cab8baa0f2ef381b1",
     "v0.x/v0.35.6/index.json": "452e36cc435aeede5155a61a0059cf5f067fe0902228860d2b36431727cd662d",
     "v0.x/v0.35.6/index.md": "7d471d079dd92d7121149a6b36696270658077019c501d7c14bebb2cf1f1a4f6",
     "v0.x/v0.35.6/index.xml": "0e3bae9a8009b9244433ed27ef732e1782f978d32e661dea2d2a97af702d0404",
@@ -24,5 +24,5 @@
     "v1.x/v1.0.0-alpha.1/docs/index.html": "060c7762b22c4303b35fe3c81876d116da06275b2af47a1046cf80a36797a768",
     "v1.x/v1.0.0-alpha.1/index.html": "18a8c996afe3485ac4b8d036e4bd9c61b655e334d7dfa3c98e0bc271e1b28278"
   },
-  "schema": "aibox.docs-site-listing/v1"
+  "schema": "docs-matrix.site-listing/v1"
 }

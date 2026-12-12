@@ -1,4 +1,5 @@
 {
+  "line": "v3.x",
   "menu": {
     "summaryClass": "btn"
   },
@@ -10,7 +11,7 @@
   },
   "product": "Acme Tool",
   "repositoryURL": "https://git.example.org/acme/tool",
-  "schema": "aibox.docs-site-profile/v1",
+  "schema": "docs-matrix.site-profile/v1",
   "stale": {
     "assetPattern": "jquery",
     "exemptAttribute": "data-history",
