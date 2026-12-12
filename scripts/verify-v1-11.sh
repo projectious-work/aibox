@@ -111,7 +111,7 @@ for name in aibox aibox-tmux aibox-agent-signal aibox-status; do
 done
 # The shipped helpers hold no test seam: the seams are behind the build tag twtest.
 for name in aibox-tmux aibox-agent-signal aibox-status; do
-  if grep -a -q -e 'twtest' "$evidence_dir/$name-linux-$native_arch"; then
+  if grep -a -q -e 'AIBOX_TEST_TW_' "$evidence_dir/$name-linux-$native_arch"; then
     printf 'The shipped %s holds a test seam.\n' "$name" >&2
     exit 1
   fi
@@ -187,12 +187,24 @@ fi
 python3 scripts/spec/check-terminal-docs.py "$evidence_dir/hugo"
 git diff --check
 
-# The V1-11 acceptance suite, where it exists: run.sh --aibox PATH --evidence DIR (see its README).
+# The V1-11 acceptance suite (tests/acceptance/v1-11/README.md): the products under test are built with
+# the build tag twtest, whose seams are the environment names AIBOX_TEST_TW_* (dev note, reading S-SEAMS);
+# the build without the tag is --aibox-release, which must ignore them (TW-004). The offline-tmux
+# journeys run on the tmux 3.5a of this image.
 acceptance_status=absent
 if [[ -x tests/acceptance/v1-11/run.sh ]]; then
   acceptance_status=ran
-  tests/acceptance/v1-11/run.sh --aibox "$evidence_dir/aibox" --evidence "$evidence_dir/acceptance" \
-    > "$evidence_dir/acceptance.txt"
+  seam_dir="$evidence_dir/twtest-bin"
+  mkdir -p "$seam_dir"
+  for name in aibox aibox-tmux aibox-agent-signal aibox-status; do
+    CGO_ENABLED=0 go build -trimpath -tags twtest -o "$seam_dir/$name" "./cmd/$name"
+  done
+  CGO_ENABLED=0 go build -trimpath -o "$seam_dir/aibox-harness" ./cmd/aibox-harness
+  tests/acceptance/v1-11/run.sh --aibox "$seam_dir/aibox" --aibox-tmux "$seam_dir/aibox-tmux" \
+    --aibox-agent-signal "$seam_dir/aibox-agent-signal" --aibox-status "$seam_dir/aibox-status" \
+    --aibox-harness "$seam_dir/aibox-harness" --aibox-release "$evidence_dir/aibox" \
+    --repo "$repo_root" --evidence "$evidence_dir/acceptance" > "$evidence_dir/acceptance.txt"
+  rm -rf "$seam_dir"
 fi
 
 # The earlier phases still pass: V1-10 chains V1-06 and V1-07. The V1-09 suite reads operator-interface@v2

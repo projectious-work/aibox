@@ -3,6 +3,7 @@ package status
 import (
 	"context"
 	"encoding/json"
+	"github.com/projectious-work/aibox/internal/terminal/seam"
 	"io"
 	"net/http"
 	"net/url"
@@ -91,6 +92,7 @@ func (p Poller) poll(c ProviderConfig) string {
 		return Unknown
 	}
 	req.Header.Set("User-Agent", "aibox-status")
+	seam.Trace("connect", c.URL)
 	resp, err := hc.Do(req)
 	if err != nil {
 		return Unknown

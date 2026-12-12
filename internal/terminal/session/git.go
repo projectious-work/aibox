@@ -2,6 +2,7 @@ package session
 
 import (
 	"context"
+	"github.com/projectious-work/aibox/internal/terminal/seam"
 	"os/exec"
 	"path"
 	"path/filepath"
@@ -15,6 +16,7 @@ type Git struct{}
 func gitOut(dir string, args ...string) string {
 	ctx, cancel := context.WithTimeout(context.Background(), ChildLimit)
 	defer cancel()
+	seam.Trace("exec", "git", args...)
 	cmd := exec.CommandContext(ctx, "git", args...)
 	cmd.Dir = dir
 	cmd.Env = append(cmd.Environ(), "GIT_TERMINAL_PROMPT=0", "GIT_OPTIONAL_LOCKS=0")

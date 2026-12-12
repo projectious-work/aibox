@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/projectious-work/aibox/internal/terminal/featureversion"
 	"io"
 	"os"
 	"os/signal"
@@ -29,8 +30,9 @@ import (
 	"github.com/projectious-work/aibox/internal/usecase"
 )
 
-// version may be set at build time; the default identifies a development CLI.
-var version = "v1.0.0-dev"
+// version is the Feature version of workspace/terminal: `aibox --version` equals featureVersion
+// (terminal-workspace@v1 TW-020; the delivery build command sets no linker variable).
+var version = featureversion.Version
 
 const usageText = `aibox v1
 Usage: aibox inspect [--context local] [--project PATH] [--effective-config]

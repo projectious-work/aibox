@@ -3,6 +3,7 @@ package session
 import (
 	"context"
 	"fmt"
+	"github.com/projectious-work/aibox/internal/terminal/seam"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -101,6 +102,7 @@ func ReloadCurrent(tm Runner, g Generation) error {
 func FirstRender(aibox, project, configPath string, stderr *os.File) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
+	seam.Trace("exec", aibox, "refresh")
 	cmd := exec.CommandContext(ctx, aibox, "refresh", "--scope", "tmux", "--config", configPath, "--project", project)
 	cmd.Dir = project
 	cmd.Stdout, cmd.Stderr = stderr, stderr

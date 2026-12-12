@@ -25,3 +25,6 @@ func Now() time.Time { return time.Now() }
 
 // Enabled reports whether this is a twtest build.
 func Enabled() bool { return false }
+
+// Trace records nothing in the release build.
+func Trace(string, string, ...string) {}

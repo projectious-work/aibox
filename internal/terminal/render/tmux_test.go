@@ -24,7 +24,7 @@ func tmuxServer(t *testing.T) func(args ...string) (string, error) {
 	t.Cleanup(func() { os.RemoveAll(dir) })
 	sock := filepath.Join(dir, "sock")
 	run := func(args ...string) (string, error) {
-		cmd := exec.Command(bin, append([]string{"-S", sock}, args...)...)
+		cmd := exec.Command(bin, append([]string{"-u", "-S", sock}, args...)...)
 		cmd.Env = append(os.Environ(), "HOME="+dir)
 		done := make(chan struct{})
 		var out []byte

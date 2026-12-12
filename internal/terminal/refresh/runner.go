@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"github.com/projectious-work/aibox/internal/terminal/seam"
 	"os"
 	"os/exec"
 	"strings"
@@ -54,6 +55,7 @@ func (ExecRunner) Run(ctx context.Context, argv []string) (Output, error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, ChildLimit)
 	defer cancel()
+	seam.Trace("exec", argv[0], argv[1:]...)
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
 	var env []string
 	for _, entry := range os.Environ() {

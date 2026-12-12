@@ -221,6 +221,9 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 		if err := u.j.Expect(resReload, "reload"); err != nil {
 			return u.saveFailed()
 		}
+		if err := seamReloadFailure(); err != nil {
+			return u.rollback(prevID, gen, srv, err.Error())
+		}
 		if err := s.sourceSteps(ctx, load, false); err != nil {
 			return u.rollback(prevID, gen, srv, err.Error())
 		}
@@ -297,7 +300,10 @@ func (u *run) rollback(prevID string, gen render.Generation, srv server, detail 
 		steps, err := render.ReloadSteps(newKeymap, newConf, target)
 		if err == nil {
 			_ = u.j.Expect(resReload, "restore")
-			if err = s.sourceSteps(u.ctx, steps, true); err == nil {
+			if err = seamRestoreFailure(); err == nil {
+				err = s.sourceSteps(u.ctx, steps, true)
+			}
+			if err == nil {
 				_ = u.j.Confirm(resReload, "restore", localstore.StepRestored)
 			}
 		}

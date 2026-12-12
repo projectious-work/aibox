@@ -3,6 +3,7 @@ package session
 import (
 	"errors"
 	"fmt"
+	"github.com/projectious-work/aibox/internal/terminal/seam"
 	"io"
 	"os"
 	"os/exec"
@@ -183,6 +184,7 @@ func (e Env) runDropIn(path, name, dir, mode string, conf []string) error {
 			return err
 		}
 	}
+	seam.Trace("exec", path)
 	cmd := exec.Command(path)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "AIBOX_TMUX_SESSION="+name, "AIBOX_TMUX_SOCKET="+e.Tmux.Socket, "AIBOX_WORKSPACE="+dir, "AIBOX_LAYOUT_MODE="+mode)
@@ -203,6 +205,7 @@ func (e Env) attach(name string) error {
 	if e.InsideTmux {
 		verb = "switch-client"
 	}
+	seam.Trace("exec", e.tmuxBin(), verb)
 	cmd := exec.Command(e.tmuxBin(), "-S", e.Tmux.Socket, verb, "-t", "="+name)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	if err := cmd.Start(); err != nil {

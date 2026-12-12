@@ -59,6 +59,7 @@ func (t Tmux) Run(args ...string) (string, error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
+	seam.Trace("exec", bin, args...)
 	cmd := exec.CommandContext(ctx, bin, append([]string{"-u", "-S", t.Socket}, args...)...)
 	out := &limitedBuffer{n: MaxOutput}
 	var stderr limitedBuffer

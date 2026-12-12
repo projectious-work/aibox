@@ -338,11 +338,13 @@ func cmdPane(p process, args []string) int {
 	}
 	id := args[0]
 	signal := func(a ...string) {
+		seam.Trace("exec", "aibox-agent-signal", a...)
 		c := exec.Command("aibox-agent-signal", a...)
 		c.Stdout, c.Stderr = nil, nil
 		_ = c.Run()
 	}
 	launch := func(id string) error {
+		seam.Trace("exec", "aibox-harness", "launch", id)
 		c := exec.Command("aibox-harness", "launch", id)
 		c.Stdin, c.Stdout, c.Stderr = os.Stdin, os.Stdout, os.Stderr
 		return c.Run()

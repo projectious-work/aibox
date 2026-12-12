@@ -3,15 +3,21 @@
 // Package seam: the twtest build reads the replacement values from the
 // environment of the test. The release build has none of this.
 //
-//	AIBOX_TEST_TMUX          tmux executable (a fake tmux)
-//	AIBOX_TEST_PROC_ROOT     fake /proc
-//	AIBOX_TEST_CGROUP_ROOT   fake /sys/fs/cgroup
-//	AIBOX_TEST_MARKER_ROOT   replaces /usr/local/share/aibox
-//	AIBOX_TEST_NOW           injected clock, unix seconds or RFC3339
+//	AIBOX_TEST_TW_MARKER_ROOT   DIR replacing /usr/local/share/aibox
+//	AIBOX_TEST_TW_PROC_ROOT     DIR with proc/ and sys/fs/cgroup/ (a fake /proc and cgroup tree)
+//	AIBOX_TEST_TW_NOW           injected clock, epoch seconds (or RFC3339)
+//	AIBOX_TEST_TW_FAIL_RELOAD   "1": the reload into the running server fails (aibox refresh)
+//	AIBOX_TEST_TW_FAIL_RESTORE  "1": the restore of the previous generation fails too (aibox refresh)
+//	AIBOX_TEST_TW_KILL_AFTER    STEP: SIGKILL after the step is confirmed (aibox refresh)
+//	AIBOX_TEST_TW_TRACE         FILE: one JSON line per child process and network connection
+//	AIBOX_TEST_TW_TMUX          tmux executable (default: tmux on PATH)
 package seam
 
 import (
+	"encoding/json"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"strconv"
 	"time"
 )
@@ -24,20 +30,38 @@ func env(name, def string) string {
 }
 
 // TmuxBinary is the tmux executable of the helpers.
-func TmuxBinary() string { return env("AIBOX_TEST_TMUX", "/usr/bin/tmux") }
+func TmuxBinary() string {
+	if v := os.Getenv("AIBOX_TEST_TW_TMUX"); v != "" {
+		return v
+	}
+	if p, err := exec.LookPath("tmux"); err == nil {
+		return p
+	}
+	return "/usr/bin/tmux"
+}
 
 // ProcRoot is the procfs root read by aibox-status.
-func ProcRoot() string { return env("AIBOX_TEST_PROC_ROOT", "/proc") }
+func ProcRoot() string {
+	if v := os.Getenv("AIBOX_TEST_TW_PROC_ROOT"); v != "" {
+		return filepath.Join(v, "proc")
+	}
+	return "/proc"
+}
 
 // CgroupRoot is the cgroup file system root read by aibox-status.
-func CgroupRoot() string { return env("AIBOX_TEST_CGROUP_ROOT", "/sys/fs/cgroup") }
+func CgroupRoot() string {
+	if v := os.Getenv("AIBOX_TEST_TW_PROC_ROOT"); v != "" {
+		return filepath.Join(v, "sys", "fs", "cgroup")
+	}
+	return "/sys/fs/cgroup"
+}
 
 // MarkerRoot is the directory that holds the marker of the Feature.
-func MarkerRoot() string { return env("AIBOX_TEST_MARKER_ROOT", "/usr/local/share/aibox") }
+func MarkerRoot() string { return env("AIBOX_TEST_TW_MARKER_ROOT", "/usr/local/share/aibox") }
 
 // Now is the clock.
 func Now() time.Time {
-	v := os.Getenv("AIBOX_TEST_NOW")
+	v := os.Getenv("AIBOX_TEST_TW_NOW")
 	if v == "" {
 		return time.Now()
 	}
@@ -52,3 +76,22 @@ func Now() time.Time {
 
 // Enabled reports whether this is a twtest build.
 func Enabled() bool { return true }
+
+// Trace appends one JSON line {"kind":..,"name":..} to the file named by AIBOX_TEST_TW_TRACE. The
+// kind is "exec" (a child process) or "connect" (a network connection).
+func Trace(kind, name string, args ...string) {
+	path := os.Getenv("AIBOX_TEST_TW_TRACE")
+	if path == "" {
+		return
+	}
+	line, err := json.Marshal(map[string]any{"kind": kind, "name": name, "args": args})
+	if err != nil {
+		return
+	}
+	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	_, _ = f.Write(append(line, '\n'))
+}
