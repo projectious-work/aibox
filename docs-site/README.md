@@ -21,31 +21,75 @@ From the repository root, start the live v1 preview at
 ./scripts/maintain.sh docs-serve
 ```
 
-To make the production build, including the repository base path and `.nojekyll`:
+To make the production build with the repository base path:
 
 ```sh
 ./scripts/build-docs.sh
 ```
 
-When `DOCS_RELEASES_MANIFEST` points to the validated shared `releases.json`,
-the build loads it as Hugo data and renders the current v0.x root, v0.x
-archives, v1.x preview root, and published v1.x archives directly into the
-release menu. Without that variable, the menu uses the local `versions`
-configuration above as a standalone preview fallback.
-
-The build script installs locked Node dependencies with `npm ci` when the
-required theme assets are missing. Hugo resolves the pinned theme module from
-`docs-site/go.mod` and `go.sum`. To build into a scratch directory, pass Hugo
-arguments through the script, for example:
+`build-docs.sh` needs `hugo`, `go`, `npm`, `jq` and `python3` (the gate image
+`localhost/aibox-docs-build:go1.27.0` has them). `DOCS_RELEASES_MANIFEST` names
+the schema version 2 `releases.json` the dropdown is built from (checked with
+`scripts/docs-matrix manifest check`). `--candidate RECORD` (or
+`DOCS_CANDIDATE`) builds an archive from a candidate record: it refuses a dirty
+worktree and a HEAD whose tree differs from the record's `sourceTree`, derives
+the base URL, the role and the stamp, and writes `candidate.json`.
+`DOCS_BUILD_OFFLINE=1` installs with `npm ci --offline` and Go with
+`GOPROXY=off` for `--network none` runs; fill the caches first with
+`tools/docs-build/prime.sh`. Other arguments pass through to Hugo:
 
 ```sh
 ./scripts/build-docs.sh --destination /tmp/aibox-v1-docs
 ```
 
-The v1 source sets its preview base path to `/aibox/v1.x/`. Public publication
-is a separate operation: do not push generated files or deploy docs as part
-of ordinary content edits. Release workflows validate and publish the
-candidate snapshot while preserving the v0.x root and other archives.
+## The documentation matrix
+
+The maintainer pages in the built site (`docs/maintainers/`) are the full
+reference; this is the summary. The contract is `spec/docs-matrix/v1`.
+
+- **Manifest**: `releases.json` (schema version 2) at the site root lists each
+  line's shown `releases[]` and its `hidden[]` entries (withdrawn, unlisted);
+  identity is `candidate` (`candidateId`, `sourceTree`, `binaries`) or `legacy`.
+- **Candidate record**: the JSON file a release is published from (version,
+  line, `sourceTree`, binaries with digests, journeys, release-notes file).
+- **Profile**: `docs-site/docs-matrix.json` holds everything product-specific
+  (line, product, meta prefix, repository URL, notices, stale-page patterns);
+  `docs-site/docs-matrix-lines.json` configures the migration.
+- **Stamp**: `candidate.json` at the top of each archive and preview root,
+  with `treeSha256` over every file except the stamp.
+- **Archive layout**: `v0.x/<version>/` and `v1.x/<version>/` are immutable
+  archives; the v0.x pages at the root and `v1.x/` are the current areas;
+  `releases.json`, `releases/index.html` and `.nojekyll` are shared.
+- **Immutability**: a published archive is never rewritten; another candidate
+  for a published version is refused.
+- **Guard**: `scripts/docs-matrix preserve check` runs on the exact commit
+  before the push and fails closed; `site audit` checks a whole tree.
+
+Release notes live in `release-notes/<version>.md` and the changelog page in
+`docs-site/content/changelog/release-<version with dashes>.md`; both are in the
+candidate's source tree.
+
+### Deploy
+
+```sh
+./scripts/maintain.sh docs-deploy --line v1.x --version VERSION --candidate RECORD [--dry-run] [--yes]
+./scripts/maintain.sh docs-deploy --line v1.x --withdraw VERSION [--candidate NEXT_RECORD]
+./scripts/maintain.sh docs-deploy --line v1.x --unlist VERSION
+./scripts/maintain.sh docs-deploy --line v1.x --migrate
+```
+
+The deployment fetches the remote head H, builds one commit with H as its only
+parent, runs the guard on it and pushes a fast-forward, never forced.
+`--dry-run` stops before the push and leaves the remote unchanged. A withdrawal
+keeps the files and hides the entry. `--migrate` is the one-off schema 1 to 2
+move. `PAGES_REMOTE` may be a local bare repository, which is how the tests run
+(`python3 scripts/docs_matrix/tests/test_deploy.py` in the gate image).
+Recovery: repeat from the start if the branch moved; withdraw a bad release and
+publish a fixed candidate as the next version; restore a bad pushed state with a
+revert commit, never a force push. Details: the maintainer pages.
+
+Public publication stays a reviewed release step: do not deploy for ordinary
+content edits.
 
 ## Content workflow
 
