@@ -10,7 +10,10 @@ import re
 
 REGISTRY_PREFIX = "ghcr.io/projectious-work/aibox-features/"
 FEATURE_RE = re.compile(r"^ghcr\.io/projectious-work/aibox-features/audio/voice(?:[:@].+)?$")
-LOCAL_HOSTS = {"host.docker.internal", "host.containers.internal", "localhost", "127.0.0.1"}
+DIAG_RE = re.compile(r"^ghcr\.io/projectious-work/aibox-features/audio/diagnostics(?:[:@].+)?$")
+LOCAL_HOSTS = {"host.docker.internal", "host.containers.internal", "localhost", "127.0.0.1", "[::1]"}
+CALLS = []
+TRUE_VALUES = {"1", "true", "yes", "on"}
 PREREQUISITES = {
     "tcp": ["host-pulse-server", "host-tcp-listener", "host-acl-scoped", "engine-reaches-host", "host-audio-permission"],
     "socket": ["host-pulse-server", "host-socket-present", "container-uid-matches-host", "host-audio-permission"],
@@ -49,7 +52,7 @@ def parse_server(value):
     """Return (route, host, port, unix_path) for a PULSE_SERVER value."""
     if value is None:
         return "none", None, None, None
-    m = re.fullmatch(r"tcp:([A-Za-z0-9.-]{1,253})(?::([0-9]{1,5}))?", value)
+    m = re.fullmatch(r"tcp[46]?:((?:[A-Za-z0-9.-]{1,253})|(?:\[[0-9A-Fa-f:]{2,45}\]))(?::([0-9]{1,5}))?", value)
     if m and (m.group(2) is None or 1 <= int(m.group(2)) <= 65535):
         return "tcp", m.group(1), int(m.group(2) or 4713), None
     m = re.fullmatch(r"unix:(/[^\s,]{1,4000})", value)
@@ -76,7 +79,8 @@ def inspect(doc: dict):
     env = doc.get("containerEnv") or {}
     server = env.get("PULSE_SERVER") if isinstance(env.get("PULSE_SERVER"), str) else None
     mounts = _mounts(doc)
-    socket_target = next((m["target"] for m in mounts if m["target"].endswith("/pulse/native")), None)
+    socket_target = next((m["target"] for m in mounts if m["target"].endswith("/pulse/native") or m["target"].endswith("/pulse")), None)
+    runtime = next((k for k in sorted(features) if DIAG_RE.match(k)), None)
     alsa = any(m["target"] == "/etc/asound.conf" for m in mounts)
     if feature is None and server is None and socket_target is None and not alsa:
         return None
@@ -93,8 +97,12 @@ def inspect(doc: dict):
     bridge = route in ("tcp", "socket", "unrecognized")
     if feature and not bridge:
         findings.add("client_without_bridge")
+    if feature and not runtime:
+        findings.add("diagnostics_helper_absent")
     if bridge and not feature:
         findings.add("bridge_without_client")
+    if route in ("tcp", "socket"):
+        findings.add("bridge_exposes_input")
     if route == "unrecognized":
         findings.add("server_unrecognized")
     if route == "tcp":
@@ -107,14 +115,14 @@ def inspect(doc: dict):
     if route == "socket":
         if server is None:
             findings.add("server_unset")
-        if socket_target is None or (unix_path is not None and unix_path != socket_target):
+        if socket_target is None or (unix_path is not None and unix_path not in (socket_target, socket_target + "/native")):
             findings.add("socket_path_mismatch")
     if (feature or bridge) and not alsa:
         findings.add("alsa_config_missing")
     if bridge and env.get("AUDIODRIVER") != "pulseaudio":
         findings.add("audio_driver_unset")
     return {
-        "client": {"feature": feature},
+        "client": {"feature": feature, "helperFeature": runtime},
         "bridge": {
             "route": route,
             "server": server if route in ("tcp", "socket") else None,
@@ -191,10 +199,32 @@ def _finish(scope, route, checks, optional):
 
 
 def probe_of(s, key):
+    CALLS.append(key)
     return s.get("probes", {}).get(key)
 
 
+def alsa_routes_to_pulse(text):
+    """True where an uncommented pcm.!default block (or single line) selects the pulse plugin."""
+    lines = [l for l in (text or "").splitlines() if not l.lstrip().startswith("#")]
+    for n, line in enumerate(lines):
+        m = re.match(r"\s*pcm\.!default\b(.*)$", line)
+        if not m:
+            continue
+        rest = m.group(1).strip()
+        if rest.startswith("{"):
+            body, depth, k = [rest[1:]], 1 + rest.count("{") - 1 - rest.count("}"), n
+            depth = 1 + rest[1:].count("{") - rest.count("}")
+            while depth > 0 and k + 1 < len(lines):
+                k += 1
+                depth += lines[k].count("{") - lines[k].count("}")
+                body.append(lines[k])
+            return any(re.search(r"\btype\s+pulse\b", b) for b in body)
+        return rest.strip('"') == "pulse"
+    return False
+
+
 def container_check(s):
+    del CALLS[:]
     flags = s.get("flags", {})
     env = s.get("env", {})
     checks = []
@@ -205,8 +235,10 @@ def container_check(s):
     checks.append(c1)
     server = env.get("PULSE_SERVER")
     route, _, _, _ = parse_server(server)
-    if route not in ("tcp", "socket"):
+    if server is None:
         c2 = _check("bridge-env", "fail", True, cls="client_misconfigured")
+    elif route == "unrecognized":
+        c2 = _check("bridge-env", "warn", True)
     elif env.get("AUDIODRIVER") != "pulseaudio":
         c2 = _check("bridge-env", "warn", True, detail={"server": server})
     else:
@@ -221,41 +253,50 @@ def container_check(s):
         else:
             c3 = _check("server-reachable", "fail", True, detail={"cause": classify_cause(p or {})}, cls="host_service_unreachable")
     checks.append(c3)
-    sinks = sources = None
+    sources = None
     if c3["status"] != "pass":
         c4 = _check("sink-present", "skipped", True, reason="prerequisite_failed")
     else:
-        lines = [l for l in probe_of(s, "pactl list short sinks")["stdout"].splitlines() if l.strip()]
-        sinks = len(lines)
-        c4 = _check("sink-present", "pass" if sinks else "fail", True, detail={"count": sinks}, cls="host_service_no_device")
+        p = probe_of(s, "pactl list short sinks")
+        if p["exit"] != 0 or p.get("timedOut"):
+            c4 = _check("sink-present", "fail", True, detail={"cause": classify_cause(p)}, cls="host_service_unreachable")
+        else:
+            n = len([l for l in p["stdout"].splitlines() if l.strip()])
+            c4 = _check("sink-present", "pass" if n else "fail", True, detail={"count": n}, cls="host_service_no_device")
     checks.append(c4)
     if c3["status"] != "pass":
         c5 = _check("source-present", "skipped", False, reason="prerequisite_failed")
     else:
-        lines = [l.split("\t") for l in probe_of(s, "pactl list short sources")["stdout"].splitlines() if l.strip()]
-        sources = len([l for l in lines if len(l) > 1 and not l[1].endswith(".monitor")])
-        c5 = _check("source-present", "pass" if sources else "warn", False, detail={"count": sources})
+        p = probe_of(s, "pactl list short sources")
+        if p["exit"] != 0 or p.get("timedOut"):
+            c5 = _check("source-present", "fail", False, detail={"cause": classify_cause(p)}, cls="host_service_unreachable")
+        else:
+            lines = [l.split("\t") for l in p["stdout"].splitlines() if l.strip()]
+            sources = len([l for l in lines if len(l) > 1 and not l[1].endswith(".monitor")])
+            c5 = _check("source-present", "pass" if sources else "warn", False, detail={"count": sources})
     checks.append(c5)
-    asound = s.get("files", {}).get("asoundConf")
-    ok = asound is not None and any(re.match(r"\s*pcm\.!default\b", l) and "pulse" in asound for l in asound.splitlines() if not l.lstrip().startswith("#"))
-    checks.append(_check("alsa-route", "pass" if ok else "warn", False))
+    checks.append(_check("alsa-route", "pass" if alsa_routes_to_pulse(s.get("files", {}).get("asoundConf")) else "warn", False))
     if not flags.get("play"):
         c7 = _check("output-play", "skipped", False, reason="not_requested")
     elif c3["status"] != "pass" or c4["status"] != "pass":
         c7 = _check("output-play", "skipped", False, reason="prerequisite_failed")
     else:
         p = probe_of(s, "play -q -n synth 0.5 sine 440")
-        c7 = _check("output-play", "pass" if p["exit"] == 0 else "fail", False, cls="output_failed")
+        c7 = _check("output-play", "pass" if p["exit"] == 0 and not p.get("timedOut") else "fail", False, cls="output_failed")
     checks.append(c7)
     if not flags.get("inputTest"):
         c8 = _check("input-level", "skipped", False, reason="not_requested")
-    elif not flags.get("tty"):
-        c8 = _check("input-level", "skipped", False, reason="not_authorized")
-    elif c3["status"] != "pass" or not sources:
+    elif c3["status"] != "pass" or c5["status"] != "pass" or not sources:
+        c8 = _check("input-level", "skipped", False, reason="prerequisite_failed")
+    elif probe_of(s, "pactl get-default-source")["stdout"].strip().endswith(".monitor"):
         c8 = _check("input-level", "skipped", False, reason="prerequisite_failed")
     else:
-        peak = int(re.search(r"peak=(\d+)", probe_of(s, "parec-peak")["stdout"]).group(1))
-        c8 = _check("input-level", "pass" if peak > 3 else "warn", False, detail={"peak": "signal" if peak > 3 else "silent"})
+        p = probe_of(s, "parec")
+        if p["exit"] != 0 or p.get("timedOut"):
+            c8 = _check("input-level", "fail", False, detail={"cause": classify_cause(p)}, cls="input_failed")
+        else:
+            peak = p["samplePeak"]
+            c8 = _check("input-level", "pass" if peak > 3 else "warn", False, detail={"peak": "signal" if peak > 3 else "silent"})
     checks.append(c8)
     return _finish("container", route if route in ("tcp", "socket") else "unknown", checks,
                    {"play": bool(flags.get("play")), "inputTest": bool(flags.get("inputTest"))})
@@ -263,20 +304,24 @@ def container_check(s):
 
 def parse_module(line):
     args = line.split("\t")[2] if line.count("\t") >= 2 else " ".join(line.split()[2:])
-    kv = dict(t.split("=", 1) for t in args.split() if "=" in t)
-    return kv
+    return dict(t.split("=", 1) for t in args.split() if "=" in t)
 
 
 def acl_class(kv):
     acl = [a for a in kv.get("auth-ip-acl", "").split(";") if a]
-    if kv.get("auth-anonymous") == "1" or "0.0.0.0/0" in acl:
+    if kv.get("auth-anonymous", "").lower() in TRUE_VALUES or "0.0.0.0/0" in acl or "::/0" in acl:
         return "open"
     if not acl:
         return "cookie_only"
     for a in acl:
-        if "/" in a and int(a.split("/")[1]) < 16:
-            return "broad"
+        if "/" in a:
+            prefix = int(a.split("/")[1])
+            if prefix < (64 if ":" in a else 16):
+                return "broad"
     return "scoped"
+
+
+ACL_ORDER = ["scoped", "cookie_only", "broad", "open"]
 
 
 def bind_class(addr):
@@ -289,11 +334,12 @@ def bind_class(addr):
 
 
 def host_check(s):
+    del CALLS[:]
     flags = s.get("flags", {})
     port = flags.get("port", 4714)
     route = flags.get("route", "tcp")
     tcp = route == "tcp"
-    ids = [("server-installed", True), ("server-running", True), ("tcp-module" if tcp else "unix-socket", True),
+    ids = [("pactl-present", True), ("server-running", True), ("tcp-module" if tcp else "unix-socket", True),
            ("tcp-exposure", tcp), ("tcp-listening", tcp), ("persistence", False), ("autostart", False), ("loopback-connect", False)]
     if s.get("inContainer"):
         checks = [_check(i, "skipped", r, reason="not_authorized") for i, r in ids]
@@ -301,14 +347,13 @@ def host_check(s):
         d["diagnosis"] = {"class": "host_scope_refused", "cause": None}
         return d
     checks = []
-    if "pactl" not in s.get("commands", []):
-        c1 = _check("server-installed", "fail", True, cls="server_missing")
-    else:
-        c1 = _check("server-installed", "pass", True)
+    c1 = _check("pactl-present", "pass" if "pactl" in s.get("commands", []) else "fail", True, cls="host_tools_missing")
     checks.append(c1)
     flavor = None
     if c1["status"] != "pass":
         c2 = _check("server-running", "skipped", True, reason="prerequisite_failed")
+    elif tcp and s["platform"] == "linux" and s.get("files", {}).get("xdgSocket", True) is False:
+        c2 = _check("server-running", "fail", True, cls="server_not_running")
     else:
         p = probe_of(s, "pactl info")
         if p and p["exit"] == 0 and not p.get("timedOut"):
@@ -317,27 +362,28 @@ def host_check(s):
         else:
             c2 = _check("server-running", "fail", True, cls="server_not_running")
     checks.append(c2)
-    module = None
+    modules = []
     bind = None
     if tcp:
         if c2["status"] != "pass":
             c3 = _check("tcp-module", "skipped", True, reason="prerequisite_failed")
         else:
             lines = [l for l in probe_of(s, "pactl list short modules")["stdout"].splitlines() if "module-native-protocol-tcp" in l]
-            if not lines:
+            modules = [parse_module(l) for l in lines]
+            if not modules:
                 c3 = _check("tcp-module", "fail", True, cls="tcp_module_missing")
             else:
-                module = parse_module(lines[0])
-                mp = int(module.get("port", 4713))
+                chosen = next((m for m in modules if int(m.get("port", 4713)) == port), modules[0])
+                mp = int(chosen.get("port", 4713))
                 c3 = _check("tcp-module", "pass" if mp == port else "warn", True, detail={"port": mp})
         checks.append(c3)
-        if module is None:
+        if not modules:
             c4 = _check("tcp-exposure", "skipped", True, reason="prerequisite_failed")
         else:
-            cls = acl_class(module)
+            cls = max((acl_class(m) for m in modules), key=ACL_ORDER.index)
             c4 = _check("tcp-exposure", {"scoped": "pass", "broad": "warn", "cookie_only": "warn", "open": "fail"}[cls], True, detail={"acl": cls}, cls="exposure_open")
         checks.append(c4)
-        if module is None:
+        if not modules:
             c5 = _check("tcp-listening", "skipped", True, reason="prerequisite_failed")
         elif "ss" in s.get("commands", []) or "lsof" in s.get("commands", []):
             if "ss" in s.get("commands", []):
@@ -350,40 +396,31 @@ def host_check(s):
                 c5 = _check("tcp-listening", "fail", True, cls="port_not_listening")
             else:
                 b = bind = bind_class(addrs[0])
-                c5 = _check("tcp-listening", "warn" if b == "loopback" else "pass", True, detail={"bind": b})
+                c5 = _check("tcp-listening", "warn" if b == "loopback" and s["platform"] != "darwin" else "pass", True, detail={"bind": b})
         else:
             c5 = _check("tcp-listening", "skipped", True, reason="command_absent")
         checks.append(c5)
     else:
-        sock = s.get("files", {}).get("xdgSocket")
         if c2["status"] != "pass":
             c3 = _check("unix-socket", "skipped", True, reason="prerequisite_failed")
         else:
-            c3 = _check("unix-socket", "pass" if sock else "fail", True, cls="socket_missing")
+            c3 = _check("unix-socket", "pass" if s.get("files", {}).get("xdgSocket") else "fail", True, cls="socket_missing")
         checks.append(c3)
         checks += [_check("tcp-exposure", "skipped", False, reason="not_applicable"), _check("tcp-listening", "skipped", False, reason="not_applicable")]
-    # persistence
     if not tcp or flavor == "pipewire" or c2["status"] != "pass":
         checks.append(_check("persistence", "skipped", False, reason="not_applicable" if (not tcp or flavor == "pipewire") else "prerequisite_failed"))
     else:
         text = s.get("files", {}).get("userDefaultPa") or s.get("files", {}).get("systemDefaultPa")
         lines = [l for l in (text or "").splitlines() if not l.lstrip().startswith("#") and "module-native-protocol-tcp" in l]
-        if not lines:
-            checks.append(_check("persistence", "warn", False))
-        elif any(f"port={port}" in l for l in lines):
-            checks.append(_check("persistence", "pass", False))
-        else:
-            checks.append(_check("persistence", "warn", False))
-    # autostart
+        checks.append(_check("persistence", "pass" if any(f"port={port}" in l for l in lines) else "warn", False))
     if s.get("platform") != "darwin":
         checks.append(_check("autostart", "skipped", False, reason="not_applicable"))
     else:
         out = probe_of(s, "launchctl list")
         checks.append(_check("autostart", "pass" if out and "pulseaudio" in out["stdout"].lower() else "warn", False))
-    # loopback connect
     if not tcp:
         checks.append(_check("loopback-connect", "skipped", False, reason="not_applicable"))
-    elif module is None:
+    elif not modules:
         checks.append(_check("loopback-connect", "skipped", False, reason="prerequisite_failed"))
     elif bind == "specific":
         checks.append(_check("loopback-connect", "skipped", False, reason="not_applicable"))

@@ -76,6 +76,8 @@ for p in sorted((ROOT / "fixtures/diagnostics/scenarios").glob("*.json")):
     fn = ref.container_check if s["scope"] == "container" else ref.host_check
     if load("fixtures/" + s["expected"]) != fn(s):
         fail(f"scenario {s['id']}: golden differs from the reference model")
+    if s["expectedCalls"] != ref.CALLS:
+        fail(f"scenario {s['id']}: expectedCalls differ from the reference model: {ref.CALLS}")
     if not list((ROOT / "fixtures" / s["expected"]).parent.glob(Path(s["expected"]).name)):
         fail(f"scenario {s['id']}: missing expected file")
 
@@ -96,11 +98,26 @@ for p in sorted((ROOT / "fixtures/host-plan").glob("*.json")):
     for bad in forbidden:
         if bad in text:
             fail(f"{p.name}: contains {bad}")
+    acls = []
     for s in plan["steps"]:
         for line in (s.get("file") or {}).get("lines", []):
-            m = re.search(r"auth-ip-acl=(\S+)", line)
-            if m and not all(a in ("127.0.0.1", "<ENGINE_SUBNET>") for a in m.group(1).split(";")):
-                fail(f"{p.name}: ACL outside loopback and engine subnet: {m.group(1)}")
+            for m in re.finditer(r"auth-ip-acl=([^\s\"]+)", line):
+                acls.append(m.group(1))
+                if s["kind"] != "undo" and not all(a in ("127.0.0.1", "<ENGINE_SUBNET>") for a in m.group(1).split(";")):
+                    fail(f"{p.name}: ACL outside loopback and engine subnet: {m.group(1)}")
+    configure = [s for s in plan["steps"] if s["kind"] == "configure"]
+    if plan["route"] == "tcp":
+        n = sum(1 for s in configure for l in (s.get("file") or {}).get("lines", []) if "auth-ip-acl=" in l)
+        if n != 1 or plan["exposure"]["authentication"] != "ip_acl":
+            fail(f"{p.name}: a TCP plan needs exactly one ACL line and authentication ip_acl")
+    discover = " ".join(" ".join(s["argv"] or []) for s in plan["steps"] if s["kind"] == "discover")
+    for s in configure:
+        body = json.dumps(s)
+        for ph, word in (("<ENGINE_SUBNET>", "Subnet"), ("<ENGINE_GATEWAY>", "Gateway")):
+            if ph in body and word not in discover:
+                fail(f"{p.name}: {ph} used without a discover step that prints it")
+        if "listen=<ENGINE_GATEWAY>" in body and ".nofail" not in body and "nofail" not in body:
+            fail(f"{p.name}: gateway listener without nofail guard")
 
 # recipe fixtures vs interfaces
 iface = load("interfaces.json")
