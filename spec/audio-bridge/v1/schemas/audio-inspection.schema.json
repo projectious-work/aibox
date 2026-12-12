@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/audio-bridge/v1/schemas/audio-inspection.schema.json",
+  "title": "aibox audio-bridge inspection value (devcontainer.audio)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "client",
+    "bridge",
+    "prerequisites",
+    "findings"
+  ],
+  "properties": {
+    "client": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "feature"
+      ],
+      "properties": {
+        "feature": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512
+        }
+      }
+    },
+    "bridge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route",
+        "server",
+        "host",
+        "port",
+        "hostGatewayAlias",
+        "portForwardIgnored",
+        "socketMount",
+        "alsaConfig"
+      ],
+      "properties": {
+        "route": {
+          "enum": [
+            "none",
+            "tcp",
+            "socket",
+            "unrecognized"
+          ]
+        },
+        "server": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4096
+        },
+        "host": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 253
+        },
+        "port": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "hostGatewayAlias": {
+          "type": "boolean"
+        },
+        "portForwardIgnored": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "socketMount": {
+          "type": "boolean"
+        },
+        "alsaConfig": {
+          "type": "boolean"
+        }
+      }
+    },
+    "prerequisites": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "bridge-declaration",
+          "container-uid-matches-host",
+          "engine-reaches-host",
+          "host-acl-scoped",
+          "host-audio-permission",
+          "host-pulse-server",
+          "host-socket-present",
+          "host-tcp-listener"
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "alsa_config_missing",
+          "audio_driver_unset",
+          "bridge_without_client",
+          "client_without_bridge",
+          "host_alias_needs_add_host",
+          "port_forward_not_ignored",
+          "server_remote",
+          "server_unrecognized",
+          "server_unset",
+          "socket_path_mismatch"
+        ]
+      },
+      "uniqueItems": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "bridge": {
+            "properties": {
+              "route": {
+                "const": "tcp"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bridge": {
+            "properties": {
+              "host": {
+                "type": "string"
+              },
+              "port": {
+                "type": "integer"
+              },
+              "portForwardIgnored": {
+                "type": "boolean"
+              },
+              "server": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "bridge": {
+            "properties": {
+              "host": {
+                "type": "null"
+              },
+              "port": {
+                "type": "null"
+              },
+              "portForwardIgnored": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "bridge": {
+            "properties": {
+              "route": {
+                "enum": [
+                  "none",
+                  "unrecognized"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bridge": {
+            "properties": {
+              "server": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

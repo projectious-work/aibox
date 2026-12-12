@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "aibox.audio-scenario/v1",
+  "id": "h13-macos-ready",
+  "scope": "host",
+  "platform": "darwin",
+  "inContainer": false,
+  "flags": {},
+  "env": {},
+  "commands": [
+    "pactl",
+    "lsof",
+    "launchctl"
+  ],
+  "files": {
+    "userDefaultPa": "# comment\nload-module module-native-protocol-tcp port=4714 auth-ip-acl=127.0.0.1;192.168.64.0/24\n"
+  },
+  "probes": {
+    "pactl --version": {
+      "exit": 0,
+      "stdout": "pactl 17.0\n",
+      "stderr": ""
+    },
+    "pactl info": {
+      "exit": 0,
+      "stdout": "Server String: /run/user/1000/pulse/native\nServer Name: pulseaudio\nServer Version: 17.0\n",
+      "stderr": ""
+    },
+    "pactl list short modules": {
+      "exit": 0,
+      "stdout": "7\tmodule-native-protocol-tcp\tport=4714 listen=172.17.0.1 auth-ip-acl=172.17.0.0/16\n",
+      "stderr": ""
+    },
+    "ss -ltnH": {
+      "exit": 0,
+      "stdout": "LISTEN 0 32 172.17.0.1:4714 0.0.0.0:*\n",
+      "stderr": ""
+    },
+    "pactl info@tcp:127.0.0.1:4714": {
+      "exit": 0,
+      "stdout": "Server String: /run/user/1000/pulse/native\nServer Name: pulseaudio\nServer Version: 17.0\n",
+      "stderr": ""
+    },
+    "lsof -nP -iTCP:4714 -sTCP:LISTEN": {
+      "exit": 0,
+      "stdout": "COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME\npulseaudi 812 me 7u IPv4 0x1 0t0 TCP *:4714 (LISTEN)\n",
+      "stderr": ""
+    },
+    "launchctl list": {
+      "exit": 0,
+      "stdout": "812\t0\thomebrew.mxcl.pulseaudio\n",
+      "stderr": ""
+    }
+  },
+  "expected": "diagnostics/expected/h13-macos-ready.json"
+}

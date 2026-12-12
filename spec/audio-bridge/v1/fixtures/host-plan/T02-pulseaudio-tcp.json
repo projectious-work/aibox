@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "aibox.audio-host-plan/v1",
+  "target": "T02",
+  "server": "pulseaudio",
+  "route": "tcp",
+  "port": 4714,
+  "execution": "never",
+  "verified": false,
+  "unverifiedUntil": "V1-22",
+  "exposure": {
+    "listener": "all_interfaces_with_acl",
+    "authentication": "ip_acl",
+    "reachableBy": "hosts whose address is 127.0.0.1 or inside the engine subnet",
+    "capabilities": [
+      "play",
+      "record"
+    ]
+  },
+  "steps": [
+    {
+      "id": "install-server",
+      "kind": "install",
+      "title": "Install the PulseAudio server with Homebrew (skip when pulseaudio is already installed).",
+      "argv": [
+        "brew",
+        "install",
+        "pulseaudio"
+      ],
+      "file": null,
+      "changesHost": true,
+      "scope": "user",
+      "undoes": null,
+      "executedByAibox": false
+    },
+    {
+      "id": "discover-engine-subnet",
+      "kind": "discover",
+      "title": "Read the subnet of the container engine's default network; substitute it for <ENGINE_SUBNET> below.",
+      "argv": [
+        "docker",
+        "network",
+        "inspect",
+        "bridge",
+        "--format",
+        "{{(index .IPAM.Config 0).Subnet}}"
+      ],
+      "file": null,
+      "changesHost": false,
+      "scope": "none",
+      "undoes": null,
+      "executedByAibox": false
+    },
+    {
+      "id": "configure-tcp",
+      "kind": "configure",
+      "title": "Create the user PulseAudio configuration that includes the system defaults and loads the TCP module with an address ACL.",
+      "argv": null,
+      "file": {
+        "path": "~/.config/pulse/default.pa",
+        "lines": [
+          ".include /opt/homebrew/etc/pulse/default.pa",
+          "load-module module-native-protocol-tcp port=4714 auth-ip-acl=127.0.0.1;<ENGINE_SUBNET>"
+        ]
+      },
+      "changesHost": true,
+      "scope": "user",
+      "undoes": null,
+      "executedByAibox": false
+    },
+    {
+      "id": "start-server",
+      "kind": "persist",
+      "title": "Start the server now and at login with the Homebrew service.",
+      "argv": [
+        "brew",
+        "services",
+        "start",
+        "pulseaudio"
+      ],
+      "file": null,
+      "changesHost": true,
+      "scope": "user",
+      "undoes": null,
+      "executedByAibox": false
+    },
+    {
+      "id": "permission-microphone",
+      "kind": "permission",
+      "title": "macOS asks you to allow microphone access for the application that runs PulseAudio when the first input client connects; answer Don't Allow to keep playback only.",
+      "argv": null,
+      "file": null,
+      "changesHost": false,
+      "scope": "none",
+      "undoes": null,
+      "executedByAibox": false
+    },
+    {
+      "id": "verify-host",
+      "kind": "verify",
+      "title": "Check the host (read-only).",
+      "argv": [
+        "aibox-audio",
+        "host",
+        "check",
+        "--port",
+        "4714"
+      ],
+      "file": null,
+      "changesHost": false,
+      "scope": "none",
+      "undoes": null,
+      "executedByAibox": false
+    },
+    {
+      "id": "undo-service",
+      "kind": "undo",
+      "title": "Stop and remove the service.",
+      "argv": [
+        "brew",
+        "services",
+        "stop",
+        "pulseaudio"
+      ],
+      "file": null,
+      "changesHost": true,
+      "scope": "user",
+      "undoes": "start-server",
+      "executedByAibox": false
+    },
+    {
+      "id": "undo-configure",
+      "kind": "undo",
+      "title": "Delete the lines added to ~/.config/pulse/default.pa (or the file, if you created it).",
+      "argv": null,
+      "file": {
+        "path": "~/.config/pulse/default.pa",
+        "lines": [
+          "load-module module-native-protocol-tcp port=4714 auth-ip-acl=127.0.0.1;<ENGINE_SUBNET>"
+        ]
+      },
+      "changesHost": true,
+      "scope": "user",
+      "undoes": "configure-tcp",
+      "executedByAibox": false
+    },
+    {
+      "id": "undo-install",
+      "kind": "undo",
+      "title": "Uninstall the server (optional).",
+      "argv": [
+        "brew",
+        "uninstall",
+        "pulseaudio"
+      ],
+      "file": null,
+      "changesHost": true,
+      "scope": "user",
+      "undoes": "install-server",
+      "executedByAibox": false
+    }
+  ]
+}

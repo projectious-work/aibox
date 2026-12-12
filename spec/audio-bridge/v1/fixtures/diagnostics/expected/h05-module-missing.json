@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "aibox.audio-diagnostics/v1",
+  "scope": "host",
+  "route": "tcp",
+  "verdict": "not_ready",
+  "diagnosis": {
+    "class": "tcp_module_missing",
+    "cause": null
+  },
+  "checks": [
+    {
+      "id": "server-installed",
+      "status": "pass",
+      "required": true
+    },
+    {
+      "id": "server-running",
+      "status": "pass",
+      "required": true,
+      "detail": {
+        "flavor": "pulseaudio"
+      }
+    },
+    {
+      "id": "tcp-module",
+      "status": "fail",
+      "required": true
+    },
+    {
+      "id": "tcp-exposure",
+      "status": "skipped",
+      "required": true,
+      "reason": "prerequisite_failed"
+    },
+    {
+      "id": "tcp-listening",
+      "status": "skipped",
+      "required": true,
+      "reason": "prerequisite_failed"
+    },
+    {
+      "id": "persistence",
+      "status": "pass",
+      "required": false
+    },
+    {
+      "id": "autostart",
+      "status": "skipped",
+      "required": false,
+      "reason": "not_applicable"
+    },
+    {
+      "id": "loopback-connect",
+      "status": "skipped",
+      "required": false,
+      "reason": "prerequisite_failed"
+    }
+  ],
+  "summary": {
+    "pass": 3,
+    "warn": 0,
+    "fail": 1,
+    "skipped": 4
+  },
+  "optionalTests": {
+    "play": false,
+    "inputTest": false
+  }
+}

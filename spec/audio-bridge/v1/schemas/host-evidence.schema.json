@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/audio-bridge/v1/schemas/host-evidence.schema.json",
+  "title": "aibox audio-bridge host evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "run",
+    "journeys",
+    "facts"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.audio-bridge-host-evidence/v1"
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "aiboxDigest",
+        "aiboxVersion",
+        "engine",
+        "serverFlavor",
+        "virtualDevices",
+        "operatorConfirmedDisposable"
+      ],
+      "properties": {
+        "target": {
+          "enum": [
+            "linux/amd64+docker"
+          ]
+        },
+        "aiboxDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "aiboxVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "engine": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "version"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "docker"
+              ]
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        "serverFlavor": {
+          "enum": [
+            "pulseaudio",
+            "pipewire"
+          ]
+        },
+        "virtualDevices": {
+          "const": true
+        },
+        "operatorConfirmedDisposable": {
+          "const": true
+        }
+      }
+    },
+    "journeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "passed",
+          "checks",
+          "failures",
+          "durationSeconds"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^J-AU-3[0-9]$"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "checks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failures": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "durationSeconds": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packagesPresentWithFeature",
+        "packagesAbsentWithoutFeature",
+        "audioEnvAbsentWithoutBridge",
+        "outputPeakObserved",
+        "inputClassSignal",
+        "causesClassified",
+        "hostStateUnchanged",
+        "audioBytesStored",
+        "canaryFound",
+        "containerStartedWithServerDown",
+        "disabledLeavesNoTrace"
+      ],
+      "properties": {
+        "packagesPresentWithFeature": {
+          "type": "boolean"
+        },
+        "packagesAbsentWithoutFeature": {
+          "type": "boolean"
+        },
+        "audioEnvAbsentWithoutBridge": {
+          "type": "boolean"
+        },
+        "outputPeakObserved": {
+          "type": "boolean"
+        },
+        "inputClassSignal": {
+          "type": "boolean"
+        },
+        "causesClassified": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "hostStateUnchanged": {
+          "type": "boolean"
+        },
+        "audioBytesStored": {
+          "const": false
+        },
+        "canaryFound": {
+          "const": false
+        },
+        "containerStartedWithServerDown": {
+          "type": "boolean"
+        },
+        "disabledLeavesNoTrace": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

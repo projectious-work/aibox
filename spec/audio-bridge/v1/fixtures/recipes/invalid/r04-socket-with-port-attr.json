@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "aibox.audio-recipe/v1",
+  "id": "socket-linux",
+  "route": "socket",
+  "cells": [
+    "T04",
+    "T05",
+    "T06"
+  ],
+  "devcontainer": {
+    "containerEnv": {
+      "PULSE_SERVER": "unix:/run/user/1000/pulse/native",
+      "AUDIODRIVER": "pulseaudio"
+    },
+    "runArgs": [],
+    "mounts": [
+      "source=${localEnv:XDG_RUNTIME_DIR}/pulse/native,target=/run/user/1000/pulse/native,type=bind",
+      "source=${localWorkspaceFolder}/.devcontainer/audio/asound.conf,target=/etc/asound.conf,type=bind,readonly"
+    ],
+    "portsAttributes": {
+      "4714": {
+        "onAutoForward": "ignore"
+      }
+    }
+  },
+  "files": [
+    {
+      "path": ".devcontainer/audio/asound.conf",
+      "fixture": "recipes/asound.conf"
+    }
+  ]
+}

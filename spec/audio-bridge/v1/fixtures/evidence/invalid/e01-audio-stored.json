@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "aibox.audio-bridge-host-evidence/v1",
+  "run": {
+    "target": "linux/amd64+docker",
+    "aiboxDigest": "sha256:abababababababababababababababababababababababababababababababab",
+    "aiboxVersion": "1.0.0-example",
+    "engine": {
+      "kind": "docker",
+      "version": "27.3.1"
+    },
+    "serverFlavor": "pulseaudio",
+    "virtualDevices": true,
+    "operatorConfirmedDisposable": true
+  },
+  "journeys": [
+    {
+      "id": "J-AU-30",
+      "passed": true,
+      "checks": 4,
+      "failures": 0,
+      "durationSeconds": 20.5
+    },
+    {
+      "id": "J-AU-31",
+      "passed": true,
+      "checks": 5,
+      "failures": 0,
+      "durationSeconds": 20.5
+    },
+    {
+      "id": "J-AU-32",
+      "passed": true,
+      "checks": 6,
+      "failures": 0,
+      "durationSeconds": 20.5
+    },
+    {
+      "id": "J-AU-33",
+      "passed": true,
+      "checks": 7,
+      "failures": 0,
+      "durationSeconds": 20.5
+    },
+    {
+      "id": "J-AU-34",
+      "passed": true,
+      "checks": 8,
+      "failures": 0,
+      "durationSeconds": 20.5
+    },
+    {
+      "id": "J-AU-35",
+      "passed": true,
+      "checks": 9,
+      "failures": 0,
+      "durationSeconds": 20.5
+    }
+  ],
+  "facts": {
+    "packagesPresentWithFeature": true,
+    "packagesAbsentWithoutFeature": true,
+    "audioEnvAbsentWithoutBridge": true,
+    "outputPeakObserved": true,
+    "inputClassSignal": true,
+    "causesClassified": 4,
+    "hostStateUnchanged": true,
+    "audioBytesStored": true,
+    "canaryFound": false,
+    "containerStartedWithServerDown": true,
+    "disabledLeavesNoTrace": true
+  }
+}

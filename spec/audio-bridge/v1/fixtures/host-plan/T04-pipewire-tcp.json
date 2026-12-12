@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "aibox.audio-host-plan/v1",
+  "target": "T04",
+  "server": "pipewire",
+  "route": "tcp",
+  "port": 4714,
+  "execution": "never",
+  "verified": false,
+  "unverifiedUntil": "V1-22",
+  "exposure": {
+    "listener": "engine_gateway",
+    "authentication": "ip_acl",
+    "reachableBy": "containers of the engine's default network (subnet ACL); the listener is not bound to any other address",
+    "capabilities": [
+      "play",
+      "record"
+    ]
+  },
+  "steps": [
+    {
+      "id": "discover-engine",
+      "kind": "discover",
+      "title": "Read the subnet and gateway address of the container engine's default network; substitute them for <ENGINE_SUBNET> and <ENGINE_GATEWAY>.",
+      "argv": [
+        "docker",
+        "network",
+        "inspect",
+        "bridge",
+        "--format",
+        "{{(index .IPAM.Config 0).Subnet}}"
+      ],
+      "file": null,
+      "changesHost": false,
+      "scope": "none",
+      "undoes": null,
+      "executedByAibox": false
+    },
+    {
+      "id": "configure-tcp",
+      "kind": "configure",
+      "title": "Create a PipeWire PulseAudio-protocol drop-in that listens on the engine gateway address only.",
+      "argv": null,
+      "file": {
+        "path": "~/.config/pipewire/pipewire-pulse.conf.d/50-aibox-audio.conf",
+        "lines": [
+          "pulse.properties = {",
+          "    server.address = [ \"unix:native\", \"tcp:<ENGINE_GATEWAY>:4714\" ]",
+          "}"
+        ]
+      },
+      "changesHost": true,
+      "scope": "user",
+      "undoes": null,
+      "executedByAibox": false
+    },
+    {
+      "id": "restart-server",
+      "kind": "load",
+      "title": "Restart the PipeWire PulseAudio server for your user.",
+      "argv": [
+        "systemctl",
+        "--user",
+        "restart",
+        "pipewire-pulse.service"
+      ],
+      "file": null,
+      "changesHost": true,
+      "scope": "user",
+      "undoes": null,
+      "executedByAibox": false
+    },
+    {
+      "id": "verify-host",
+      "kind": "verify",
+      "title": "Check the host (read-only).",
+      "argv": [
+        "aibox-audio",
+        "host",
+        "check",
+        "--port",
+        "4714"
+      ],
+      "file": null,
+      "changesHost": false,
+      "scope": "none",
+      "undoes": null,
+      "executedByAibox": false
+    },
+    {
+      "id": "undo-restart",
+      "kind": "undo",
+      "title": "Restart the server after removing the file.",
+      "argv": [
+        "systemctl",
+        "--user",
+        "restart",
+        "pipewire-pulse.service"
+      ],
+      "file": null,
+      "changesHost": true,
+      "scope": "user",
+      "undoes": "restart-server",
+      "executedByAibox": false
+    },
+    {
+      "id": "undo-configure",
+      "kind": "undo",
+      "title": "Delete the drop-in file.",
+      "argv": [
+        "rm",
+        "~/.config/pipewire/pipewire-pulse.conf.d/50-aibox-audio.conf"
+      ],
+      "file": null,
+      "changesHost": true,
+      "scope": "user",
+      "undoes": "configure-tcp",
+      "executedByAibox": false
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "entry": {
+    "client": {
+      "feature": "ghcr.io/projectious-work/aibox-features/audio/voice:1"
+    },
+    "bridge": {
+      "route": "socket",
+      "server": "unix:/run/user/1000/pulse/native",
+      "host": null,
+      "port": null,
+      "hostGatewayAlias": false,
+      "portForwardIgnored": null,
+      "socketMount": true,
+      "alsaConfig": true
+    },
+    "prerequisites": [
+      "host-pulse-server",
+      "host-socket-present",
+      "container-uid-matches-host",
+      "host-audio-permission"
+    ],
+    "findings": []
+  }
+}

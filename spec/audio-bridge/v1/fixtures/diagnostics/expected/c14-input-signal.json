@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "aibox.audio-diagnostics/v1",
+  "scope": "container",
+  "route": "tcp",
+  "verdict": "ready",
+  "diagnosis": {
+    "class": "none",
+    "cause": null
+  },
+  "checks": [
+    {
+      "id": "client-binaries",
+      "status": "pass",
+      "required": true
+    },
+    {
+      "id": "bridge-env",
+      "status": "pass",
+      "required": true,
+      "detail": {
+        "server": "tcp:host.docker.internal:4714"
+      }
+    },
+    {
+      "id": "server-reachable",
+      "status": "pass",
+      "required": true,
+      "detail": {
+        "flavor": "pulseaudio"
+      }
+    },
+    {
+      "id": "sink-present",
+      "status": "pass",
+      "required": true,
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "id": "source-present",
+      "status": "pass",
+      "required": false,
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "id": "alsa-route",
+      "status": "pass",
+      "required": false
+    },
+    {
+      "id": "output-play",
+      "status": "skipped",
+      "required": false,
+      "reason": "not_requested"
+    },
+    {
+      "id": "input-level",
+      "status": "pass",
+      "required": false,
+      "detail": {
+        "peak": "signal"
+      }
+    }
+  ],
+  "summary": {
+    "pass": 7,
+    "warn": 0,
+    "fail": 0,
+    "skipped": 1
+  },
+  "optionalTests": {
+    "play": false,
+    "inputTest": true
+  }
+}

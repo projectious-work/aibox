@@ -1,0 +1,24 @@
+{
+  "entry": {
+    "client": {
+      "feature": "ghcr.io/projectious-work/aibox-features/audio/voice:1"
+    },
+    "bridge": {
+      "route": "none",
+      "server": null,
+      "host": null,
+      "port": null,
+      "hostGatewayAlias": false,
+      "portForwardIgnored": null,
+      "socketMount": false,
+      "alsaConfig": false
+    },
+    "prerequisites": [
+      "bridge-declaration"
+    ],
+    "findings": [
+      "alsa_config_missing",
+      "client_without_bridge"
+    ]
+  }
+}

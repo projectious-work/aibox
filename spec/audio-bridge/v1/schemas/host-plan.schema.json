@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/audio-bridge/v1/schemas/host-plan.schema.json",
+  "title": "aibox-audio host plan output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "target",
+    "server",
+    "route",
+    "port",
+    "execution",
+    "verified",
+    "unverifiedUntil",
+    "exposure",
+    "steps"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.audio-host-plan/v1"
+    },
+    "target": {
+      "enum": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06"
+      ]
+    },
+    "server": {
+      "enum": [
+        "pulseaudio",
+        "pipewire"
+      ]
+    },
+    "route": {
+      "enum": [
+        "tcp",
+        "socket"
+      ]
+    },
+    "port": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1024,
+      "maximum": 65535
+    },
+    "execution": {
+      "const": "never"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "unverifiedUntil": {
+      "enum": [
+        "V1-22",
+        null
+      ]
+    },
+    "exposure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "listener",
+        "authentication",
+        "reachableBy",
+        "capabilities"
+      ],
+      "properties": {
+        "listener": {
+          "enum": [
+            "engine_gateway",
+            "all_interfaces_with_acl",
+            "loopback",
+            "unix_socket"
+          ]
+        },
+        "authentication": {
+          "enum": [
+            "ip_acl",
+            "unix_peer"
+          ]
+        },
+        "reachableBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "play",
+              "record"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "argv",
+          "file",
+          "changesHost",
+          "scope",
+          "undoes",
+          "executedByAibox"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,47}$"
+          },
+          "kind": {
+            "enum": [
+              "install",
+              "discover",
+              "configure",
+              "load",
+              "persist",
+              "verify",
+              "permission",
+              "undo"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "argv": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "maxItems": 16
+          },
+          "file": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "lines"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 1024
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          },
+          "changesHost": {
+            "type": "boolean"
+          },
+          "scope": {
+            "enum": [
+              "none",
+              "user",
+              "system"
+            ]
+          },
+          "undoes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "executedByAibox": {
+            "const": false
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "changesHost": {
+                  "const": false
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "scope": {
+                  "const": "none"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "changesHost": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "scope": {
+                  "enum": [
+                    "user",
+                    "system"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "undo"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "undoes": {
+                  "type": "string"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "undoes": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 3,
+      "maxItems": 24
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verified": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "unverifiedUntil": {
+            "const": null
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "unverifiedUntil": {
+            "const": "V1-22"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "route": {
+            "const": "socket"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "port": {
+            "const": null
+          },
+          "exposure": {
+            "properties": {
+              "listener": {
+                "const": "unix_socket"
+              },
+              "authentication": {
+                "const": "unix_peer"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "port": {
+            "type": "integer"
+          },
+          "exposure": {
+            "properties": {
+              "authentication": {
+                "const": "ip_acl"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
