@@ -46,13 +46,13 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from urllib.request import Request, urlopen
+from urllib.request import ProxyHandler, Request, build_opener, urlopen
 
 REPO = Path(__file__).resolve().parent.parent
 SUITE = REPO / "tests" / "acceptance" / "v1-14"
 sys.path.insert(0, str(SUITE))
 from au14 import schema as js  # noqa: E402
-from au14.core import audio_marker, bytes_forms, new_canary, scan_bytes, scanner_self_test  # noqa: E402
+from au14.core import audio_marker, bytes_forms, scan_bytes, scanner_self_test  # noqa: E402
 
 SPEC = REPO / "spec/audio-bridge/v1"
 REGISTRY_IMAGE = "docker.io/library/registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373"
@@ -87,6 +87,13 @@ def sha_file(p: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def user_socket_refusal(path: Path) -> str | None:
+    """The user's own PulseAudio socket (armed by socket activation or running) makes the run refuse (H-5; pure)."""
+    if path.exists():
+        return f"{path} exists: a PulseAudio server of this user is armed (socket activation) or running; this journey never touches it"
+    return None
 
 
 def refusals(args, *, system=None, machine=None, euid=None) -> list[str]:
@@ -268,6 +275,7 @@ class Evidence:
         self.facts["audioBytesStored"] = False
         self.facts["canaryFound"] = False
         self.started: dict[str, float] = {}
+        self.notes: dict = {}  # facts the closed evidence schema has no place for (host-notes.json)
 
     def begin(self, jid: str):
         self.started[jid] = time.time()
@@ -280,6 +288,7 @@ class Evidence:
             j["failures"] += 1
             j["labels"].append(label)
             print(f"{jid}: FAILED: {label}", file=sys.stderr)
+        j["seconds"] = round(time.time() - self.started.get(jid, time.time()), 1)  # the end of the journey is its last check
         return bool(ok)
 
     def fail(self, jid: str, why: str):
@@ -294,7 +303,7 @@ def build_document(ev: Evidence, run: dict, selected: list[str]) -> dict:
             journeys.append({"id": jid, "passed": False, "checks": 0, "failures": 0 if jid not in selected else 1, "durationSeconds": 0.0})
             continue
         journeys.append({"id": jid, "passed": j["failures"] == 0 and j["checks"] > 0, "checks": j["checks"], "failures": j["failures"],
-                         "durationSeconds": round(time.time() - ev.started.get(jid, time.time()), 1) if jid in ev.started and "t" not in j else j.get("seconds", 0.0)})
+                         "durationSeconds": j.get("seconds", 0.0)})
     return {"schemaVersion": "aibox.audio-bridge-host-evidence/v1", "run": run, "journeys": journeys, "facts": dict(ev.facts)}
 
 
@@ -416,7 +425,6 @@ class Host:
         self.registry = "localhost:5000/aibox-features"
         self.marker = audio_marker()
         self.secrets: list[bytes] = [self.marker]
-        self.canary = new_canary()
         self.commit = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "HEAD"], text=True).strip() if not os.environ.get("AU_SELFTEST") else "0" * 40
         self.aibox_audio = aibox_audio
         self.build_sha: str | None = None
@@ -469,8 +477,16 @@ class Host:
         ps = self.rec.run(["ps", "-eo", "comm"], timeout=10).stdout.decode().split()
         if any(c in ("pulseaudio", "pipewire-pulse") for c in ps):
             raise Refusal("a PulseAudio or PipeWire-Pulse server of the user is running; this journey never touches it (stop it, or use a disposable machine)")
-        net = json.loads(self.docker("network", "inspect", "bridge", check=True).stdout)[0]["IPAM"]["Config"][0]
+        why = user_socket_refusal(Path(f"/run/user/{os.getuid()}/pulse/native"))
+        if why:
+            raise Refusal(why)
+        configs = json.loads(self.docker("network", "inspect", "bridge", check=True).stdout)[0]["IPAM"]["Config"]
+        net = next((c for c in configs if ":" not in c.get("Subnet", "")), configs[0])  # the IPv4 entry (N-6)
         self.subnet, self.gateway = net["Subnet"], net["Gateway"]
+
+    @property
+    def server_config(self) -> Path:
+        return self.priv_home / ".config/pulse/default.pa"
 
     def write_server_config(self, modules: list[str]):
         for d in (self.priv_home, self.priv_cfg / "pulse", self.priv_run):
@@ -484,7 +500,10 @@ class Host:
                  "load-module module-null-sink sink_name=aibox_null sink_properties=device.description=aibox_null",
                  f"load-module module-pipe-source source_name=aibox_in file={fifo} format=s16le rate=16000 channels=1",
                  "set-default-sink aibox_null", "set-default-source aibox_in"] + modules
-        (self.priv / "default.pa").write_text("\n".join(lines) + "\n")
+        # The product's `persistence` check reads ~/.config/pulse/default.pa of the caller's HOME (the private
+        # home of host check), so the private server is started from that very file: "ready" is reachable.
+        self.server_config.parent.mkdir(parents=True, exist_ok=True)
+        self.server_config.write_text("\n".join(lines) + "\n")
 
     def tcp_module(self, acl: str | None = None, anonymous=False) -> str:
         m = f"load-module module-native-protocol-tcp port={PORT} listen={self.gateway}"
@@ -492,7 +511,7 @@ class Host:
 
     def start_server(self, modules: list[str]):
         self.write_server_config(modules)
-        self.server = self.rec.spawn(["pulseaudio", "-n", "--daemonize=no", "--exit-idle-time=-1", "--log-target=stderr", "-F", str(self.priv / "default.pa")],
+        self.server = self.rec.spawn(["pulseaudio", "-n", "--daemonize=no", "--exit-idle-time=-1", "--log-target=stderr", "-F", str(self.server_config)],
                                      extra_env=self.pa_env(), log=self.priv / "server.log")
         self.server_pid = self.server.pid
         for _ in range(50):
@@ -534,7 +553,7 @@ class Host:
         except OSError:
             self.server_pid = None
             return
-        if str(self.priv / "default.pa") not in cmd:
+        if str(self.server_config) not in cmd:
             raise Infrastructure("the recorded server PID no longer names this run's server; it is not touched")
         os.kill(self.server_pid, signal.SIGTERM)
         for _ in range(50):
@@ -563,19 +582,21 @@ class Host:
         raise Infrastructure("the test registry did not start")
 
     def publish_features(self):
-        cp = self.rec.run(["bash", str(REPO / "scripts/v1-05-features.sh"), "publish", "--registry", self.registry], cwd=REPO, timeout=3000)
+        cp = self.rec.run(["bash", str(REPO / "scripts/v1-05-features.sh"), "publish", "--registry", self.registry, "--feature", "audio/voice", "--feature", "audio/diagnostics"], cwd=REPO, timeout=3000)
         if cp.returncode != 0:
             raise Infrastructure("publishing the Features failed")
         for name in ("voice", "diagnostics"):
             req = Request(f"http://127.0.0.1:5000/v2/aibox-features/audio/{name}/manifests/1.0.0",
                           headers={"Accept": "application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json"}, method="HEAD")
             try:
-                with urlopen(req, timeout=30) as r:
+                # the local registry is never reached through a proxy of the environment
+                with build_opener(ProxyHandler({})).open(req, timeout=30) as r:
                     d = r.headers.get("Docker-Content-Digest", "")
             except OSError:
                 d = ""
-            if re.fullmatch(r"sha256:[0-9a-f]{64}", d):
-                self.digests[f"audio/{name}"] = d
+            if not re.fullmatch(r"sha256:[0-9a-f]{64}", d):
+                raise Infrastructure(f"the digest of audio/{name} could not be read from the local registry; the evidence would hold a placeholder")
+            self.digests[f"audio/{name}"] = d
 
     def build_helper(self):
         """The host copy of aibox-audio, built from the commit under test (ownedFeature.build, linux/amd64)."""
@@ -817,13 +838,19 @@ class Host:
                       classify(self.check_doc(cid), "host_service_unreachable", ("connection_refused", "timeout")))
         noclient = self.project_copy("project-noclient", drop_features=("voice",))
         ncid = self.up(noclient)
-        started = bool(ncid) and self.exec(ncid, "echo", "ok").stdout.decode().strip() == "ok" and self.exec(ncid, "git", "--version").returncode in (0, 127)
+        started = bool(ncid) and self.exec(ncid, "echo", "ok").stdout.decode().strip() == "ok" and self.exec(ncid, "bash", "--version").returncode == 0
         self.ev.facts["containerStartedWithServerDown"] = self.ev.check(J, "the environment starts and other tools run with the server down", started)
         if ncid:
             self.ev.check(J, "(5) without audio/voice: client_missing", classify(self.check_doc(ncid), "client_missing", None))
         self.start_server([self.tcp_module()])
-        self.ev.check(J, "(2) an unresolvable PULSE_SERVER: name_not_resolved",
-                      classify(self.check_doc(cid, env={"PULSE_SERVER": "tcp:no-such-host.invalid:4714"}), "host_service_unreachable", ("name_not_resolved",)))
+        # SD-13: real libpulse may report an unresolvable name as "Connection refused"; either cause is accepted when
+        # the remediation text names the host, and the observed cause goes into the evidence (notes).
+        unresolved = self.check_doc(cid, env={"PULSE_SERVER": "tcp:no-such-host.invalid:4714"}) or {}
+        ok = classify(unresolved, "host_service_unreachable", ("name_not_resolved", "connection_refused"))
+        cause = (unresolved.get("diagnosis") or {}).get("cause")
+        names_host = "no-such-host.invalid" in json.dumps(unresolved)  # the document has no remediation text: bridge-env names the server
+        self.ev.notes["unresolvableNameCause"] = str(cause)
+        self.ev.check(J, "(2) an unresolvable PULSE_SERVER: name_not_resolved or connection_refused, the remediation names the host (SD-13)", ok and names_host)
         self.pactl("unload-module", "module-native-protocol-tcp")
         self.ev.check(J, "(3) the TCP module unloaded: connection_refused", classify(self.check_doc(cid), "host_service_unreachable", ("connection_refused",)))
         self.pactl("load-module", "module-native-protocol-tcp", f"port={PORT}", f"listen={self.gateway}", "auth-ip-acl=192.0.2.0/24")
@@ -946,8 +973,15 @@ class Host:
         # the cleanup runs here, by recorded identifier (proof before removal, never -f, never prune)
         self.cleanup()
         after = self.inventory()
-        same = self.inventory_before == after
-        self.ev.check(J, "the inventory of containers, images and volumes equals the inventory before the run", same)
+        before = self.inventory_before or {}
+        kept = all(set(before.get(k, [])) <= set(after.get(k, [])) for k in ("containers", "images", "volumes"))
+        gone = not any(i in after.get(k, []) for k, ids in (("containers", self.ledger.get("containers", []) + self.ledger.get("extra", [])),
+                                                              ("images", self.ledger.get("images", [])), ("volumes", self.ledger.get("volumes", []))) for i in ids)
+        extra = {k: sorted(set(after.get(k, [])) - set(before.get(k, []))) for k in ("containers", "images", "volumes")}
+        same = kept and gone and not any(extra.values())
+        if not same:
+            print(f"J-AU-37: inventory kept={kept} ledger-gone={gone} left over={extra}", file=sys.stderr)
+        self.ev.check(J, "everything before the run is still there, every object of the ledger is gone, and nothing else remains (containers, images, volumes)", same)
         bad = ledger_violations([c for c in self.rec.calls()], self.ledger, self.rec.run_id)
         self.ev.check(J, "the recorder shows no deleting call outside the ledger, no -f and no prune", not bad)
         self.ev.check(J, "no aibox lifecycle command was used", not any(AIBOX_LIFECYCLE.search(c) for c in self.rec.calls()))
@@ -960,7 +994,23 @@ class Host:
         except (ValueError, KeyError, IndexError, TypeError, AttributeError):
             return ""
 
+    def track_images(self):
+        """Record every image that appeared since the inventory before the run: the registry image that was pulled,
+        the built image, and the vsc- parent of the -uid image (a container does not use the last two directly)."""
+        before = set((self.inventory_before or {}).get("images", []))
+        for i in self.inventory()["images"]:
+            if i not in before and i not in self.rec.images:
+                self.rec.images.append(i)
+
+    def image_tags(self, image: str) -> list[str]:
+        cp = self.docker("image", "inspect", "--format", "{{json .RepoTags}}", image)
+        try:
+            return [t for t in (json.loads(cp.stdout.decode().strip() or "null") or []) if t]
+        except ValueError:
+            return []
+
     def cleanup(self):
+        self.track_images()
         self.ledger = {"containers": list(self.rec.containers), "images": list(self.rec.images), "volumes": list(self.rec.volumes), "extra": list(self.rec.extra_containers)}
         self.stop_server()
         for c in list(dict.fromkeys(self.rec.containers + self.rec.extra_containers)):
@@ -969,14 +1019,32 @@ class Host:
                 continue
             self.docker("stop", c)
             self.docker("rm", c)
+        # Images: everything this run added to the inventory (pulled, built, the vsc- parents), removed by tag
+        # (the last tag deletes the image), child first, never -f. Images that existed before the run stay.
+        before_images = set((self.inventory_before or {}).get("images", []))
+        pending = [i for i in self.rec.images if i not in before_images]
         for i in self.rec.images:
-            users = self.docker("ps", "-aq", "--filter", f"ancestor={i}").stdout.decode().split()
-            if users:
-                print(f"cleanup: image {i[:19]} is still used by {len(users)} container(s); it is not removed", file=sys.stderr)
-                continue
-            self.docker("rmi", i)
-        for v in self.rec.volumes:  # the explicit, last step
-            self.docker("volume", "rm", v)
+            if i in before_images:
+                print(f"cleanup: image {i[:19]} existed before the run; it is not removed", file=sys.stderr)
+        tags = {i: self.image_tags(i) for i in pending}
+        self.ledger["images"] = list(pending) + [t for ts in tags.values() for t in ts]
+        for _ in range(5):
+            for i in list(pending):
+                users = self.docker("ps", "-aq", "--filter", f"ancestor={i}").stdout.decode().split()
+                if users:
+                    print(f"cleanup: image {i[:19]} is still used by {len(users)} container(s); it is not removed", file=sys.stderr)
+                    continue
+                for t in tags[i]:
+                    self.docker("rmi", t)
+                if self.docker("image", "inspect", i).returncode == 0:
+                    self.docker("rmi", i)
+            pending = [i for i in pending if self.docker("image", "inspect", i).returncode == 0]
+            if not pending:
+                break
+        before_volumes = set((self.inventory_before or {}).get("volumes", []))
+        for v in self.rec.volumes:  # the explicit, last step; a volume of before the run stays
+            if v not in before_volumes:
+                self.docker("volume", "rm", v)
         self.rec.containers, self.rec.extra_containers, self.rec.images, self.rec.volumes = [], [], [], []
 
 
@@ -1041,6 +1109,8 @@ def execute(args, make_recorder, make_host, prepare=None) -> int:
             data = finalize_evidence(build_document(ev, run_info_of(host, info, args), selected), schema, host.secrets if host else [])
             out.mkdir(parents=True, mode=0o700)
             (out / "host-run.json").write_bytes(data)
+            if ev.notes:
+                (out / "host-notes.json").write_text(json.dumps(ev.notes, indent=2, sort_keys=True) + "\n")
             print(f"evidence: {out / 'host-run.json'}")
         except Exception as exc:  # noqa: BLE001
             print(f"verify-v1-14-host: evidence not written: {exc}", file=sys.stderr)
@@ -1060,7 +1130,7 @@ class World:
 
     def __init__(self, rec_work: Path, *, break_: str = ""):
         self.containers: dict[str, dict] = {}
-        self.images: dict[str, int] = {}
+        self.images: dict[str, list[str]] = {"sha256:preexisting": ["keep:1"]}  # an image of the user, there before the run
         self.volumes: set[str] = set()
         self.server_up = True
         self.modules = ["module-native-protocol-tcp acl=subnet"]
@@ -1077,7 +1147,10 @@ class World:
             return self.doc("not_ready", "client_missing")
         pulse = (env or {}).get("PULSE_SERVER", c["env"].get("PULSE_SERVER", ""))
         if "no-such-host" in pulse:
-            return self.doc("not_ready", "host_service_unreachable", "name_not_resolved")
+            # SD-13: real libpulse may say "Connection refused" for a name that does not resolve
+            cause = "connection_refused" if self.break_ == "refused-name" else "name_not_resolved"
+            return self.doc("not_ready", "host_service_unreachable", cause,
+                            [{"id": "bridge-env", "status": "pass", "required": True, "detail": {"server": pulse}}])
         tcp = "tcp" in pulse
         if not self.server_up:
             return self.doc("not_ready", "host_service_unreachable", "connection_refused")
@@ -1153,6 +1226,11 @@ class World:
 
     recording = False
 
+    def image_id(self, ref: str):
+        if ref in self.images:
+            return ref
+        return next((i for i, tags in self.images.items() if ref in tags), None)
+
     def docker(self, a):
         if a[:1] == ["info"]:
             return FakeProc(0, json.dumps({"OSType": "linux", "Architecture": "x86_64", "ServerVersion": "27.3.1"}).encode())
@@ -1161,12 +1239,18 @@ class World:
         if a[:1] == ["run"]:
             cid = "reg" + "0" * 61
             self.containers[cid] = {"label": "RUN", "features": set(), "env": {}, "mounts": []}
+            self.images["sha256:regimg"] = ["registry:2"]  # pulled by docker run; no container of the run uses it afterwards
             return FakeProc(0, cid.encode())
         if a[:1] == ["ps"]:
             anc = [x.split("=", 1)[1] for x in a if x.startswith("ancestor=")]
             return FakeProc(0, "\n".join(c for c, v in self.containers.items() if not anc or v.get("image") == anc[0]).encode())
         if a[:2] == ["image", "ls"]:
             return FakeProc(0, "\n".join(self.images).encode())
+        if a[:2] == ["image", "inspect"]:
+            ident = self.image_id(a[-1])
+            if ident is None:
+                return FakeProc(1)
+            return FakeProc(0, json.dumps(self.images[ident]).encode())
         if a[:2] == ["volume", "ls"]:
             return FakeProc(0, "\n".join(sorted(self.volumes)).encode())
         if a[:1] == ["inspect"]:
@@ -1187,7 +1271,19 @@ class World:
                 del self.containers[a[1]]
             return FakeProc(0)
         if a[:1] == ["rmi"]:
-            self.images.pop(a[1], None)
+            # like Docker without -f: an id that carries several tags is refused; a tag is untagged, and the last
+            # untag deletes the image
+            if a[1] in self.images:
+                if len(self.images[a[1]]) > 1:
+                    return FakeProc(1, b"", b"image is referenced in multiple repositories")
+                self.images.pop(a[1])
+                return FakeProc(0)
+            ident = self.image_id(a[1])
+            if ident is None:
+                return FakeProc(1)
+            self.images[ident].remove(a[1])
+            if not self.images[ident]:
+                self.images.pop(ident)
             return FakeProc(0)
         if a[:2] == ["volume", "rm"]:
             self.volumes.discard(a[2])
@@ -1238,7 +1334,10 @@ class World:
         self.n += 1
         cid = f"c{self.n}" + "0" * 63
         feats = d.get("features", {})
-        c = {"label": "RUN", "features": set(), "env": dict(d.get("containerEnv", {})), "mounts": ["/etc/asound.conf"] if d.get("mounts") else [], "image": f"sha256:img{self.n}"}
+        # the first two projects build the same image (a cache hit: one id, two vsc- tags), and every build leaves a
+        # vsc- parent image that no container uses
+        c = {"label": "RUN", "features": set(), "env": dict(d.get("containerEnv", {})), "mounts": ["/etc/asound.conf"] if d.get("mounts") else [],
+             "image": f"sha256:img{1 if self.n <= 2 else self.n}"}
         if any("/voice" in k for k in feats):
             c["features"].add("client")
         if any("/diagnostics" in k for k in feats):
@@ -1246,7 +1345,8 @@ class World:
         if self.break_ == "label" and self.n == 2:
             c["label"] = "OTHER"
         self.containers[cid] = c
-        self.images[c["image"]] = 1
+        self.images.setdefault(c["image"], []).append(f"vsc-p{self.n}-uid")
+        self.images[f"sha256:par{self.n}"] = [f"vsc-p{self.n}-features"]
         return FakeProc(0, json.dumps({"outcome": "success", "containerId": cid, "remoteWorkspaceFolder": "/workspaces/x"}).encode())
 
 
@@ -1310,6 +1410,25 @@ def selftest_helpers() -> list[str]:
                             "r", None, None, drop_features=("voice", "diagnostics"), drop_bridge=True)
     if bare != {"image": "x"}:
         out.append(f"the bare definition is {bare}")
+    # H-1: the private server starts from the file that `persistence` reads (HOME/.config/pulse/default.pa)
+    h = Host.__new__(Host)
+    tmp = Path(tempfile.mkdtemp(prefix="aibox-v1-14-selftest-cfg-")).resolve()
+    h.priv = tmp / "pulse"
+    h.priv_home, h.priv_run, h.priv_cfg = h.priv / "home", tmp / "run", h.priv / "config"
+    h.write_server_config([f"load-module module-native-protocol-tcp port={PORT} listen=172.17.0.1 auth-ip-acl=172.17.0.0/16"])
+    conf = h.priv_home / ".config/pulse/default.pa"
+    text = conf.read_text() if conf.is_file() else ""
+    if not re.search(rf"^load-module module-native-protocol-tcp .*port={PORT}\b", text, re.M) or h.server_config != conf:
+        out.append(f"the server configuration is not where the persistence check reads it: {conf}")
+    shutil.rmtree(tmp, ignore_errors=True)
+    # H-5: the user's socket refuses the run; the OrbStack setup masks the user units globally
+    tmp = Path(tempfile.mkdtemp(prefix="aibox-v1-14-selftest-sock-")).resolve()
+    if user_socket_refusal(tmp / "native") is not None or user_socket_refusal(tmp) is None:
+        out.append("user_socket_refusal does not refuse exactly when the socket path exists")
+    shutil.rmtree(tmp, ignore_errors=True)
+    orb = (REPO / "tests/acceptance/run-orbstack-amd64.sh").read_text() if (REPO / "tests/acceptance/run-orbstack-amd64.sh").is_file() else ""
+    if "systemctl --global mask pulseaudio.socket pulseaudio.service" not in orb or "pulse/native" not in orb:
+        out.append("run-orbstack-amd64.sh does not mask the user units globally and refuse when the user's socket exists")
     planted = marker + b"tail"
     import io
     buf = io.BytesIO()
@@ -1326,7 +1445,7 @@ def selftest_helpers() -> list[str]:
 
 def selftest_run() -> list[str]:
     out = []
-    for break_, expect in (("", 0), ("label", 1)):
+    for break_, expect in (("", 0), ("label", 1), ("refused-name", 0)):
         base = Path(tempfile.mkdtemp(prefix="aibox-v1-14-selftest-")).resolve()
         outdir = base / "out"
         args = argparse.Namespace(confirm_disposable=True, allow_root=True, output=str(outdir), journey=[], registry_image="x", aibox_audio=None, aibox=None, operator_is_human=True)
@@ -1433,7 +1552,7 @@ def selftest_run() -> list[str]:
             errs = js.validate(doc, schema)
             if errs:
                 out.append(f"the evidence is invalid: {errs[:2]}")
-            if not break_:
+            if break_ != "label":
                 if not all(j["passed"] for j in doc["journeys"]):
                     out.append(f"journeys failed: {[j for j in doc['journeys'] if not j['passed']]}")
                 want_true = [k for k in FACTS if k not in ("causesClassified", "audioBytesStored", "canaryFound")]
@@ -1443,9 +1562,15 @@ def selftest_run() -> list[str]:
             else:
                 if all(j["passed"] for j in doc["journeys"]) and doc["facts"]["disabledLeavesNoTrace"]:
                     out.append("a container without this run's label was removed or the run still passed")
+        notes = outdir / "host-notes.json"
+        if break_ != "label":
+            want = "connection_refused" if break_ == "refused-name" else "name_not_resolved"
+            got = json.loads(notes.read_text()).get("unresolvableNameCause") if notes.is_file() else None
+            if got != want:
+                out.append(f"the observed cause of the unresolvable name is {got!r} in host-notes.json, expected {want!r}")
         w = world_box.get("w")
-        if w and not break_ and (w.containers or w.images):
-            out.append(f"objects remain after the cleanup: {list(w.containers)} {list(w.images)}")
+        if w and break_ != "label" and (w.containers or set(w.images) != {"sha256:preexisting"}):
+            out.append(f"objects remain after the cleanup, or an image of before the run is gone: {list(w.containers)} {dict(w.images)}")
         if w and break_ == "label" and not any(c for c in w.containers):
             out.append("the container without the run's label was removed")
         shutil.rmtree(base, ignore_errors=True)

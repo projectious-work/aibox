@@ -284,52 +284,66 @@ func (r *Real) Capture(argv []string, seconds int) Probe {
 	done := make(chan error, 1)
 	go func() { done <- cmd.Wait() }()
 
+	// One deadline of N plus 5 seconds covers every wait (executable.children.limitsSeconds.parec). The
+	// duration timer sends SIGTERM at N seconds and SIGKILL 2 seconds later; the deadline sends SIGKILL to the
+	// group and closes the reader, so a child that closes stdout and ignores SIGTERM, or a descendant that left
+	// the process group and holds the pipe, cannot keep the check waiting.
 	var got result
 	var waitErr error
-	exited, stopped := false, false
-	timer := time.NewTimer(time.Duration(seconds) * time.Second)
-	defer timer.Stop()
-	for !exited && !stopped {
+	haveRead, haveDone := false, false
+	stopped, forced := false, false
+	soft := time.NewTimer(time.Duration(seconds) * time.Second)
+	hard := time.NewTimer(time.Duration(seconds+5) * time.Second)
+	defer soft.Stop()
+	defer hard.Stop()
+	var kill <-chan time.Time
+	for !(haveRead && haveDone) {
 		select {
 		case waitErr = <-done:
-			exited = true
-			got = <-read
+			haveDone = true
 		case got = <-read:
-			if got.eof {
-				// The stream ended: the child has exited or is about to.
-				waitErr = <-done
-				exited = true
-			} else {
-				stopped = true
-			}
-		case <-timer.C:
+			haveRead = true
+		case <-soft.C:
 			stopped = true
 			signalGroup(cmd, syscall.SIGTERM)
-			select {
-			case got = <-read:
-			case <-time.After(2 * time.Second):
-				signalGroup(cmd, syscall.SIGKILL)
-				got = <-read
+			kill = time.After(2 * time.Second)
+		case <-kill:
+			signalGroup(cmd, syscall.SIGKILL)
+			kill = nil
+		case <-hard.C:
+			stopped, forced = true, true
+			signalGroup(cmd, syscall.SIGKILL)
+			_ = cmd.Process.Kill()
+			reader.Close()
+			// the child is dead; give the two goroutines a moment, then report what is known
+			grace := time.After(2 * time.Second)
+			for !(haveRead && haveDone) {
+				select {
+				case waitErr = <-done:
+					haveDone = true
+				case got = <-read:
+					haveRead = true
+				case <-grace:
+					haveRead, haveDone = true, true
+				}
 			}
 		}
 	}
 	probe := Probe{Peak: got.peak}
-	if stopped {
-		signalGroup(cmd, syscall.SIGTERM)
-		select {
-		case waitErr = <-done:
-		case <-time.After(2 * time.Second):
-			signalGroup(cmd, syscall.SIGKILL)
-			waitErr = <-done
-		}
-		// A child that was stopped without having delivered a sample did not
-		// record: that is a timeout, not a silent microphone.
-		if got.bytes == 0 {
+	switch {
+	case stopped:
+		// A child that was stopped without having delivered a sample did not record: a timeout, not a
+		// silent microphone.
+		if got.bytes == 0 || forced {
 			probe.TimedOut = true
 			probe.Exit = -1
 		}
-	} else {
+	default:
 		probe.Exit = exitCode(waitErr)
+		if probe.Exit == 0 && got.bytes == 0 {
+			// parec ended by itself without one sample: nothing was recorded, which is a failure.
+			probe.Exit = -1
+		}
 	}
 	probe.Stderr = stderr.buf.String()
 	return probe

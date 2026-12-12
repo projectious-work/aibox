@@ -5,6 +5,7 @@ package audiodiag
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -161,5 +162,47 @@ func TestRootPrefixesEveryFileRead(t *testing.T) {
 	}
 	if _, ok := r.ReadFile("/etc/passwd"); ok {
 		t.Error("read outside the root")
+	}
+}
+
+// B-1: the capture is bounded by N plus 5 seconds in every wait (executable.children.limitsSeconds.parec).
+func TestCaptureBoundedWhenChildClosesStdoutAndIgnoresSIGTERM(t *testing.T) {
+	bin := t.TempDir()
+	script(t, bin, "parec", `trap '' TERM; exec >&-; sleep 12`)
+	r := newReal(t, bin)
+	start := time.Now()
+	p := r.Capture(parecVector, 1)
+	if elapsed := time.Since(start); elapsed > 9*time.Second {
+		t.Errorf("the capture waited %s, more than N plus 5 seconds", elapsed)
+	}
+	if p.OK() || classifyCause(p) != "timeout" {
+		t.Errorf("a child that recorded nothing and hung must fail as a timeout: %+v", p)
+	}
+}
+
+func TestCaptureBoundedWhenADescendantHoldsThePipe(t *testing.T) {
+	if _, err := exec.LookPath("setsid"); err != nil {
+		t.Skip("setsid is not installed")
+	}
+	bin := t.TempDir()
+	script(t, bin, "parec", captureScript(18342)+"setsid sleep 12 &\nexec sleep 12\n")
+	r := newReal(t, bin)
+	start := time.Now()
+	p := r.Capture(parecVector, 1)
+	if elapsed := time.Since(start); elapsed > 9*time.Second {
+		t.Errorf("the capture waited %s for a descendant outside the process group", elapsed)
+	}
+	if p.OK() {
+		t.Errorf("a capture that needed the deadline must not pass: %+v", p)
+	}
+}
+
+func TestCaptureExitWithoutASampleIsAFailure(t *testing.T) {
+	bin := t.TempDir()
+	script(t, bin, "parec", `exit 0`)
+	r := newReal(t, bin)
+	p := r.Capture(parecVector, 1)
+	if p.OK() || classifyCause(p) != "unknown" {
+		t.Errorf("an exit 0 without a sample is input_failed, not silent: %+v", p)
 	}
 }

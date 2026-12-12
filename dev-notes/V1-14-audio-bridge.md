@@ -5,10 +5,10 @@ V1-14 implements the frozen specification `audio-bridge@v1`
 Implementation commits carry `Spec: audio-bridge@v1` and never change `spec/`. Wire constants
 (`aibox.audio-diagnostics/v1`, `aibox.audio-host-plan/v1`) are those of the schemas.
 
-Status: implementation track delivered on `feat/v1-14-impl`. The acceptance tests
-(`tests/acceptance/v1-14`), `scripts/verify-v1-14-host.py`, the host run (J-AU-30 to J-AU-35 and
-J-AU-37) and the verification are separate tracks. The roadmap status of V1-14 is not changed by this
-note.
+Status: integrated on `feat/v1-14-audio-bridge` (the implementation, the acceptance tests of
+`tests/acceptance/v1-14` and `scripts/verify-v1-14-host.py`, merged, with the offline gate green and
+verification round 1 applied). The host run (J-AU-30 to J-AU-35 and J-AU-37) is still to do, on a disposable
+linux/amd64 machine. The roadmap status of V1-14 is not changed by this note.
 
 ## Plan
 
@@ -104,7 +104,7 @@ to `examples/audio` by the freeze.
 | SD-2 | `executable.seams` defines only `--test-root`, but the macOS scenarios (h13, h14, h24 to h27) need a darwin platform on a Linux gate. | Adds `--test-platform linux\|darwin` and `AIBOX_AUDIO_TEST_PLATFORM` to the test build only; the shipped binary has neither. |
 | SD-3 | `diagnostics.host.checks.server-running` says "or the value of --server", but `executable.commands` has no `--server` for `host check`. | No such flag. |
 | SD-4 | `ownedFeature.metadata.documentationURL` is a repository path, not a URL, and the metadata block has no option description while generated Feature manifests carry both. | The block is written as stated (reading 8). |
-| SD-5 | `hostPlan.portRule` marks the 4800 plan `verified: true`, but `targets.verifiedDefinition` exercises only the default port. | The plan equals the golden. |
+| SD-5 | `hostPlan.portRule` marks the 4800 plan `verified: true`, although the host journeys exercise only the default port. | Not a defect (verification round 1): `targets.verifiedDefinition` is keyed on cell, server and route, not on the port. The plan equals the golden. |
 | SD-6 | `hostPlan.portRule` has a missing full stop ("usage error Where N differs"); `executable.parec` does not say how many bytes are read, although the scenarios append canary bytes after the samples. | Reading 3. |
 
 Reconciled with the five SPEC DEFECT entries of `tests/acceptance/v1-14/READINGS.md` (one entry each, same reading on both
@@ -118,7 +118,10 @@ read by the implementation track and need no behaviour from the suite beyond the
 | SD-8 | J-AU-03 names the invalid recipes `r01` to `r07`; `fixtures/INDEX.json` lists eight (`r08-rw-socket-dir`). | All eight are rejected by the schema. |
 | SD-9 | `host-evidence.schema.json` has no place for a per-journey failure reason or for cleanup counts. | The host harness writes valid evidence; labels of failed checks go to standard error. |
 | SD-10 | J-AU-04, 09, 10, 11 need a recorder of file, process and network access, but the gate image has no `strace`. | Environment: `strace` added to `tools/docs-build/Containerfile`; `unshare -rn` works in the image as root. |
-| SD-11 | `diagnostics.host` scenarios omit `files.xdgSocket` in h01, h04 and others, and set it `false` only in h17 and h19; the meaning of an absent key is unstated. | Absent means the socket exists on host scenarios (h01 and h04 call `pactl info`); only `false` removes it (READINGS R-I2). |
+| SD-11 | `diagnostics.host` scenarios omit `files.xdgSocket` in h01, h04 and others, and set it `false` only in h17 and h19; the meaning of an absent key is unstated. | Absent means the socket exists on host scenarios (h01 and h04 call `pactl info`); only `false` removes it (READINGS R-X2). The reference model reads an absent key as missing on the socket route; no scenario relies on that (h16 sets `true`). |
+| SD-12 | `executable.parec` says the input test runs after the default-source test passed; the `input-level` rule skips only when the default source is a `.monitor`. | A failing `get-default-source` (non-zero exit or timeout) still lets the capture run, as the rule and the reference model say. |
+| SD-13 | `diagnostics.causes` names `name_not_resolved`; real libpulse likely reports an unresolvable name as "Connection refused" (the resolver text is logged at debug level only). | Owner reading: J-AU-33 step (2) accepts `name_not_resolved` or `connection_refused` when the document names the host; the observed cause goes to `host-notes.json`. The host run shows which one libpulse gives (READINGS R-X9). |
+| SD-14 | The contract does not say which `default.pa` the private host-run server and the `persistence` check share. | The harness starts the server from `HOME/.config/pulse/default.pa` of the private home that `host check` uses (R-X10). |
 
 ### For v2
 
@@ -126,11 +129,14 @@ read by the implementation track and need no behaviour from the suite beyond the
 - SD-2: name `--test-platform linux|darwin` (and `AIBOX_AUDIO_TEST_PLATFORM`) in `executable.seams`.
 - SD-3: drop "or the value of --server" from `server-running`, or add `--server` to `host check`.
 - SD-4: `ownedFeature.metadata.documentationURL` must be a URL; add option descriptions.
-- SD-5: the 4800 plan is `verified: true` but only the default port is exercised.
+- SD-5 is not a defect (verified is keyed on cell, server and route); at most a v2 suggestion to say so in `portRule`.
 - SD-6, SD-7: state the byte budget and the stop rule of `parec` for streams faster than real time.
 - SD-8: `r01` to `r08` in J-AU-03.
 - SD-9: per-journey failure reason and cleanup counts in `host-evidence.schema.json`.
-- SD-11: state the default of `files.xdgSocket` in the scenario schema.
+- SD-11: state the default of `files.xdgSocket` in the scenario schema, and make the reference model agree on the socket route.
+- SD-12: `executable.parec` says the test runs "after the default-source test passed", while the `input-level` rule skips only for a `.monitor` default source. Say what a failing `pactl get-default-source` means (the product captures anyway; the reference model agrees).
+- SD-13: `diagnostics.causes` expects `name_not_resolved` for an unresolvable host name, but real libpulse may report "Connection refused". Settle the needles after the host smoke run, or resolve the name in `aibox-audio` itself only if a lookup by the helper is accepted (AU-063 forbids it now); otherwise drop the cause.
+- SD-14: `hostRun` and J-AU-35 should state which `default.pa` the private server and the `persistence` check share (`HOME/.config/pulse/default.pa`), so that `ready` is reachable by construction.
 
 ## Logbook
 
@@ -148,11 +154,16 @@ read by the implementation track and need no behaviour from the suite beyond the
   absent `runArgs` equals the recipe's empty one (J-AU-03); P `Capture` stopped parec when the byte budget was reached after 1 s
   instead of after N seconds (J-AU-07, fixed in `internal/audiodiag/real.go`); T the rig did not create the Unix socket for host
   scenarios without `xdgSocket` (J-AU-08); T strace judged the interpreter of the fake probes (J-AU-09); T installer text check
-  and docs anchors with `{#id}` and the qualified column and the target-row match (J-AU-12, 13). Entries R-I1 to R-I7 in READINGS.md.
+  and docs anchors with `{#id}` and the qualified column and the target-row match (J-AU-12, 13). Entries R-X1 to R-X7 in READINGS.md.
 - Integration, run 2: suite alone with the fixes: 15 of 15 journeys pass. `python3 -m unittest` on `tests/acceptance/v1-14/unit`:
   24 tests OK. `verify-v1-14-host.py --selftest`: ok.
 - Integration, run 3: I the gate read `summary.json` by keys the suite does not write (`aiboxSha256`, `not_run`); it now reads
   `inputs.aibox`, `partial`, `frozenInputs` and `counts` (all 15 passed). Gate V1-14 green with the acceptance suite recorded
   (15 of 15) and the chained V1-10 gate (V1-06, V1-07). Gate V1-10 green. Gate V1-09 green with its suite as uid 65534
   (27 of 27); one earlier full run showed J-OI-20 `t32-tools-list-stateless` "no reply with id 1" once, and J-OI-20 passed alone
-  and in the next full run (a timing flake of the MCP stdio rig, not touched by V1-14; J-AU-11 showed the same once in run 1).
+  and in the next full run (most likely CPU starvation while several gates ran at once; no product race found in verification round 1, and the rigs now keep the received lines and arrival times of a failed expectation). J-AU-11 in run 1 was not that flake: the suite's decoy variable `AIBOX_V114_DECOY` made `aibox mcp serve` exit 2 before `initialize` (R-X1).
+- Verification round 1 (`reviews/v114-verify-r1.md`, ready after fixes), applied: B-1 `Capture` has one N plus 5 s deadline over every
+  wait, SIGKILL and a closed reader at the deadline, and a zero-byte exit is `input_failed` (tests: stdout closed with SIGTERM
+  ignored, a `setsid` grandchild holding the pipe, an exit without a sample). H-1, H-2, H-3, H-5, H-4 (SD-13), N-5, N-6, W-3 to W-5
+  in the host harness with the selftest covering each (R-X10). W-1 and W-2: recorders of `*at` calls and `connect` (R-X8). N-1 reading
+  IDs renamed R-X1 to R-X7. N-7 corrected above. N-8 received lines in the MCP checks of v1-14 and v1-09.

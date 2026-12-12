@@ -198,6 +198,69 @@ class NoProduct(unittest.TestCase):
         self.assertIn("host", cp.stderr)
 
 
+class Recorders(unittest.TestCase):
+    """W-1 and W-2: the recorders see the *at forms and connect, and the fakes of a rig are not the product."""
+
+    ALLOWED = ("/t/tmp", "/t/run")
+
+    def test_write_recorder_sees_the_modern_forms(self):
+        lines = [
+            '10 mkdirat(AT_FDCWD, "/home/u/newdir", 0777) = 0',
+            '10 renameat2(AT_FDCWD, "/home/u/a", AT_FDCWD, "/home/u/b", RENAME_NOREPLACE) = 0',
+            '10 unlinkat(AT_FDCWD, "/home/u/.bashrc", 0) = 0',
+            '10 fchmodat(AT_FDCWD, "/home/u/x", 0600) = 0',
+            '10 symlinkat("/etc/passwd", AT_FDCWD, "/home/u/link") = 0',
+            '10 linkat(AT_FDCWD, "/home/u/c", AT_FDCWD, "/home/u/d", 0) = 0',
+            '10 openat(AT_FDCWD, "/home/u/new", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3',
+            '10 mkdir("/home/u/legacy", 0777) = 0',
+        ]
+        for ln in lines:
+            self.assertTrue(j_diag.parse_writes(ln, self.ALLOWED), ln)
+        quiet = [
+            '10 unlinkat(AT_FDCWD, "/t/tmp/x", 0) = 0',
+            '10 mkdirat(AT_FDCWD, "/t/run/d", 0700) = 0',
+            '10 unlinkat(AT_FDCWD, "/home/u/.bashrc", 0) = -1 ENOENT (No such file or directory)',
+            '10 openat(AT_FDCWD, "/etc/passwd", O_RDONLY|O_CLOEXEC) = 3',
+            '10 openat(AT_FDCWD, "/dev/null", O_RDWR) = 3',
+            '10 symlinkat("/home/u/target", AT_FDCWD, "/t/tmp/link") = 0',
+        ]
+        for ln in quiet:
+            self.assertEqual(j_diag.parse_writes(ln, self.ALLOWED), [], ln)
+        self.assertEqual(j_diag.parse_writes('10 renameat2(AT_FDCWD, "/t/tmp/a", AT_FDCWD, "/home/u/b", 0) = 0', self.ALLOWED), ["renameat2 /home/u/b"])
+
+    def test_connect_recorder(self):
+        inet = '10 connect(3, {sa_family=AF_INET, sin_port=htons(4714), sin_addr=inet_addr("1.2.3.4")}, 16) = 0'
+        unix_ok = '10 connect(3, {sa_family=AF_UNIX, sun_path="/t/run/x"}, 110) = 0'
+        unix_bad = '10 connect(3, {sa_family=AF_UNIX, sun_path="/run/user/1000/pulse/native"}, 110) = 0'
+        self.assertEqual(len(j_diag.foreign_connects([inet, unix_ok, unix_bad], ("/t/run",))), 2)
+        self.assertEqual(j_diag.foreign_connects([unix_ok], ("/t/run",)), [])
+
+    def test_a_rig_fake_is_not_judged_as_the_product(self):
+        text = ('10 execve("/fake/pactl", [], []) = 0\n10 openat(AT_FDCWD, "/py/lib.so", O_RDONLY) = 3\n10 connect(3, {sa_family=AF_INET}, 16) = 0\n'
+                '11 execve("/bin/sh", [], []) = 0\n')
+        info = j_diag.parse_strace(text, "/fake")
+        self.assertEqual(info["opens"], [])
+        self.assertEqual(info["connects"], [])
+        self.assertEqual(info["execs"], ["/fake/pactl", "/bin/sh"])
+
+    def _planted(self, extra: str, journey: str, label: str):
+        # the fake strace of the PATH (BIN) appends the planted lines to every log it writes
+        planted = BIN / "strace-extra.log"
+        planted.write_text(extra)
+        try:
+            code, _, per = run_suite([journey])
+        finally:
+            planted.unlink()
+        self.assertEqual(code, 1)
+        self.assertTrue(any(label in f["label"] for f in per[journey]["failures"]), per[journey]["failures"][:3])
+
+    def test_a_planted_write_is_detected_by_the_inspection_recorder(self):
+        self._planted('999 unlinkat(AT_FDCWD, "/home/u/.bashrc", 0) = 0\n', "J-AU-11", "no file is created or changed")
+
+    def test_a_planted_connect_is_detected_by_the_host_probe_recorder(self):
+        self._planted('999 connect(3, {sa_family=AF_INET, sin_port=htons(4714), sin_addr=inet_addr("10.0.0.1")}, 16) = 0\n', "J-AU-09", "no connection of its own")
+
+
 class WithFakeAudio(unittest.TestCase):
     def test_diagnostics_journeys_pass_against_the_reference_model(self):
         code, summary, per = run_suite(["J-AU-06", "J-AU-07", "J-AU-08", "J-AU-09", "J-AU-10", "J-AU-12", "J-AU-15"])

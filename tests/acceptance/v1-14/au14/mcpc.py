@@ -17,6 +17,12 @@ class MCPError(Exception):
     pass
 
 
+def received_summary(lines: list[bytes], limit: int = 600) -> str:
+    """What the server wrote so far, for the failure text: a missing reply and a late one look alike without it (N-8)."""
+    text = b"".join(lines).decode("utf-8", "replace").replace("\n", " | ")
+    return f"received {len(lines)} line(s): {text[:limit]!r}"
+
+
 class Session:
     def __init__(self, argv: list[str], env: dict[str, str], cwd: str):
         self.argv, self.cwd = argv, cwd
@@ -59,7 +65,7 @@ class Session:
                 return self.responses.pop(rid)
             left = end - time.monotonic()
             if left <= 0:
-                raise MCPError(f"no response to {method} within {timeout}s")
+                raise MCPError(f"no response to {method} within {timeout}s; {received_summary(self.out)}")
             try:
                 item = self.q.get(timeout=min(left, 0.1))
             except queue.Empty:
@@ -68,7 +74,7 @@ class Session:
                 self.q.put(None)
                 if rid in self.responses:
                     return self.responses.pop(rid)
-                raise MCPError(f"server closed stdout before answering {method}")
+                raise MCPError(f"server closed stdout before answering {method}; {received_summary(self.out)}; stderr {b''.join(self.err)[:300]!r}")
             if "id" in item and ("result" in item or "error" in item):
                 self.responses[item["id"]] = item
 

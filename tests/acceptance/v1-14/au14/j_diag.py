@@ -307,6 +307,50 @@ def parse_strace(text: str, fakebin: str = "") -> dict:
     return {"opens": opens, "execs": execs, "connects": connects}
 
 
+# File-changing system calls: the legacy and the *at forms (linux/arm64 has only the *at forms; Go, glibc and
+# coreutils use them on every architecture). `symlink*` changes only its last path (the link), the others every path.
+_WRITE_CALLS = {"creat", "mkdir", "mkdirat", "rename", "renameat", "renameat2", "unlink", "unlinkat", "rmdir", "symlink", "symlinkat",
+                "link", "linkat", "chmod", "fchmodat", "fchmodat2", "chown", "lchown", "fchownat", "truncate", "utimensat", "mknod", "mknodat"}
+WRITE_TRACE = "trace=%file,%process,connect"
+_STR = r'"((?:[^"\\]|\\.)*)"'
+
+
+def parse_writes(text: str, allowed: tuple[str, ...], ignore: tuple[str, ...] = ()) -> list[str]:
+    """Calls of a strace log that create or change a file outside `allowed` (prefixes), successful ones only (pure)."""
+    out = []
+    for ln in text.splitlines():
+        ln = re.sub(r"^\d+\s+", "", ln)
+        m = re.match(r"(\w+)\((.*)\)\s+= (-?\d+|\?)", ln)
+        if not m or m.group(3) in ("?",) or int(m.group(3)) < 0:
+            continue
+        name, args = m.group(1), m.group(2)
+        paths = re.findall(_STR, args)
+        if name in ("open", "openat", "openat2"):
+            if paths and re.search(r"O_CREAT|O_WRONLY|O_RDWR|O_TRUNC", args) and not paths[0].startswith(("/dev/", "/proc/") + ignore):
+                targets = [paths[0]]
+            else:
+                targets = []
+        elif name in _WRITE_CALLS and paths:
+            targets = paths[-1:] if name in ("symlink", "symlinkat") else paths
+        else:
+            targets = []
+        for t in targets:
+            if not t.startswith(allowed):
+                out.append(f"{name} {t}")
+    return out
+
+
+def foreign_connects(connects: list[str], allowed_unix: tuple[str, ...]) -> list[str]:
+    """connect calls of the product itself: any AF_INET/AF_INET6, and an AF_UNIX path outside `allowed_unix` (pure)."""
+    bad = []
+    for ln in connects:
+        m = re.search(r'sun_path="([^"]*)"', ln)
+        if "AF_UNIX" in ln and m and m.group(1).startswith(allowed_unix):
+            continue
+        bad.append(ln.strip()[:160])
+    return bad
+
+
 SYSTEM_PREFIXES = ("/proc/", "/sys/", "/dev/", "/usr/lib/", "/lib/", "/lib64/", "/usr/lib64/", "/etc/ld.so", "/etc/localtime",
                    "/etc/passwd", "/etc/nsswitch.conf", "/etc/group", "/usr/share/zoneinfo/", "/etc/ld-")
 
@@ -352,13 +396,15 @@ def j09(ctx: Ctx):
         scenario = ctx.c.scenario(sid)
         rig = make_rig(ctx, scenario, label=f"{sid}-strace")
         log = rig.dir / "strace.log"
-        res = invoke(ctx, rig, wrapper=[ctx.tools.strace, "-f", "-qq", "-e", "trace=openat,open,execve", "-o", str(log), "--"])
+        res = invoke(ctx, rig, wrapper=[ctx.tools.strace, "-f", "-qq", "-e", "trace=openat,open,execve,connect", "-o", str(log), "--"])
         info = parse_strace(log.read_text() if log.exists() else "", str(rig.fakebin))
         root = str(rig.root)
         reads = [p[len(root):] if p.startswith(root) else p for p in info["opens"]]
         stray = [p for p in reads if not (p.startswith(SYSTEM_PREFIXES) or p in allowed or p.startswith(str(rig.tmp)) or p.startswith(str(rig.fakebin))
                                           or p == ctx.tools.aibox_audio_test or p.startswith(str(rig.rundir)) or p == "/dev/null")]
         ctx.check(not stray, f"{sid}: files opened are within hostProbes.files (and the system libraries)", stray[:6])
+        net = foreign_connects(info["connects"], (str(rig.dir),))
+        ctx.check(not net, f"{sid}: no connection of its own, network or other (AU-063)", net[:3])
         ex = [e for e in info["execs"] if e != ctx.tools.aibox_audio_test]
         ctx.check(all(e.startswith(str(rig.fakebin)) for e in ex), f"{sid}: every process started is a fake probe, none a shell", ex[:6])
 

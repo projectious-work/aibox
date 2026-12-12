@@ -169,25 +169,45 @@ the suite works around it as stated.
   namespace or strace; `localhost/aibox-docs-build:go1.27.0` (`tools/docs-build/Containerfile`) holds no `strace`. Without it these
   journeys fail with `missing input: strace`. Add `strace` to the gate image (and check that `unshare -rn` works there).
 
-- **R-I1** - The suite's decoy variable was named `AIBOX_V114_DECOY`; `aibox` rejects any unknown `AIBOX_*` environment name
+- **R-X1** - The suite's decoy variable was named `AIBOX_V114_DECOY`; `aibox` rejects any unknown `AIBOX_*` environment name
   (`settings.rejected ... unknown_environment_name`, exit 2), correctly. The decoy is now `V114_DECOY`, outside the product's namespace.
 
-- **R-I2** - R-S3 materialized the Unix socket only where `xdgSocket` is true. The host scenarios h01, h04 and the like omit the
+- **R-X2** - R-S3 materialized the Unix socket only where `xdgSocket` is true. The host scenarios h01, h04 and the like omit the
   key and expect `server-running` to run `pactl info` (h04 lists it in `expectedCalls`), while h19 sets `xdgSocket: false` and
   expects no call. So an absent key means the socket exists for host scenarios; only an explicit `false` removes it. Fixed in the rig.
 
-- **R-I3** - AU-051 asks that the Feature install `/usr/local/bin/aibox-audio`. The Feature installer states the path through the shared
+- **R-X3** - AU-051 asks that the Feature install `/usr/local/bin/aibox-audio`. The Feature installer states the path through the shared
   function `af_install_bin SOURCE NAME` (`/usr/local/bin/NAME`), as every aibox-owned Feature does. The text check accepts that call
   together with the library line that fixes the directory, next to the literal path. The behaviour is run by J-AU-05's installer rigs.
-- **R-I4** - The strace checks of J-AU-09 follow children (`-f`). A fake probe from the rig is a script that starts `python3`; the files
+- **R-X4** - The strace checks of J-AU-09 follow children (`-f`). A fake probe from the rig is a script that starts `python3`; the files
   and processes after the exec of a fake belong to the rig, not to the product, and are not judged.
 
-- **R-I5** - AU-100 says the anchor of a section is the identifier with underscores replaced by hyphens. A Markdown heading may state it
+- **R-X5** - AU-100 says the anchor of a section is the identifier with underscores replaced by hyphens. A Markdown heading may state it
   with a heading attribute (`## What is installed {#what-is-installed}`), which is how the documentation does it. The source check now
   reads that attribute; the built page's `<h2 id>` is checked as before.
 
-- **R-I6** - AU-101 wants the row to say whether the cell is qualified. The table's last column is headed "Qualified" and holds `yes`
+- **R-X6** - AU-101 wants the row to say whether the cell is qualified. The table's last column is headed "Qualified" and holds `yes`
   or `no, untested until V1-22`; the check accepts `yes` as well as the word "qualified" for a qualified cell.
 
-- **R-I7** - The target-table row of a cell is the row whose first column is the cell. Matching any row that mentions the cell took
+- **R-X7** - The target-table row of a cell is the row whose first column is the cell. Matching any row that mentions the cell took
   T05 and T06 ("as T04") for T04 and judged their `V1-22` text against T04.
+
+## Verification round 1 (integration)
+
+- **R-X8** - J-AU-11(f) and J-AU-09 trace `%file,%process,connect`. Go, glibc and coreutils use the `*at` forms
+  (`mkdirat`, `unlinkat`, `renameat2`, `fchmodat`, `symlinkat`, `linkat`), and linux/arm64, the gate's architecture, has none of the
+  legacy calls; the old list of legacy names saw only `O_CREAT` opens there. `parse_writes` reads every file-changing call, successful
+  ones only, and `foreign_connects` fails on any network connect or any Unix connect outside the rig. Planted faults (an `unlinkat` of
+  a host file, an `AF_INET` connect) are caught by unit tests and by the journeys.
+- **R-X9 - SPEC DEFECT (SD-13).** `diagnostics.causes` names `name_not_resolved` for a host name that does not resolve, but real
+  libpulse may fail the connection context with "Connection refused" and log the resolver text at debug level only. The owner's
+  reading (delegated approval): J-AU-33 step (2) accepts `name_not_resolved` or `connection_refused`, provided the document names the
+  unresolvable host (the `bridge-env` check holds the server string; the document has no remediation text). The cause that real
+  libpulse gave is written to `host-notes.json` next to `host-run.json` (the closed evidence schema has no place for it) and
+  counted by `causesClassified`.
+- **R-X10** - The host harness starts its private server from `HOME/.config/pulse/default.pa` of the private home that `host check`
+  also uses, so the `persistence` check finds the TCP module line and J-AU-35 can read `ready` (H-1). A pulled or built image is
+  recorded by the inventory difference, removed by tag, child first, never with `-f` (H-2, H-3); an image or volume that existed
+  before the run is never removed. The user's `/run/user/<uid>/pulse/native` makes the preflight refuse, and the OrbStack script
+  masks the PulseAudio user units globally (H-5). J-AU-33 "other tools run" uses `bash --version` (N-5); the digest of a published
+  Feature that cannot be read fails the run (W-5); a journey's duration ends with its last check (W-4).

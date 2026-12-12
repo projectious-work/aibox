@@ -420,26 +420,17 @@ def j11(ctx: Ctx):
         ctx.check("audio" not in p.read_text().lower(), f"{p.name} holds no audio member (AU-084)")
     # (f) aibox-audio runs under a recorder of host-writing calls
     strace = ctx.tool("strace", "strace", "the recorder of host-writing system calls (J-AU-11 f)")
-    from .j_diag import parse_strace
+    from .j_diag import WRITE_TRACE, parse_strace, parse_writes
     names = ["c01-ready", "c13-input-signal", "c11-play-ok"] + ["h01-ready-linux", "h13-macos-ready", "h16-socket-ready"]
     for sid in names:
         scenario = c.scenario(sid)
         rig = R.make_rig(ctx, scenario, label=f"rec-{sid}")
         log = rig.dir / "w.log"
-        res = R.invoke(ctx, rig, wrapper=[strace, "-f", "-qq", "-e", "trace=openat,open,creat,mkdir,rename,unlink,rmdir,execve,symlink,link,chmod", "-o", str(log), "--"])
+        res = R.invoke(ctx, rig, wrapper=[strace, "-f", "-qq", "-e", WRITE_TRACE, "-o", str(log), "--"])
         text = log.read_text(errors="replace") if log.exists() else ""
-        writes = []
-        for ln in text.splitlines():
-            ln = re.sub(r"^\d+\s+", "", ln)
-            m = re.match(r'(?:openat|open)\((?:AT_FDCWD, )?"([^"]*)", ([^)]*)\)\s+= (-?\d+)', ln)
-            if m and re.search(r"O_CREAT|O_WRONLY|O_RDWR|O_TRUNC", m.group(2)) and int(m.group(3)) >= 0:
-                if not m.group(1).startswith((str(rig.tmp), "/dev/", "/proc/", str(rig.rundir), str(rig.dir / "w.log"))):
-                    writes.append(m.group(1))
-            m = re.match(r'(mkdir|rename|unlink|rmdir|symlink|link|chmod|creat)\("([^"]*)"', ln)
-            if m and not m.group(2).startswith((str(rig.tmp), str(rig.rundir))):
-                writes.append(f"{m.group(1)} {m.group(2)}")
+        writes = parse_writes(text, (str(rig.tmp), str(rig.rundir)), ignore=(str(rig.dir / "w.log"),))
         ctx.check(not writes, f"{sid}: no file is created or changed outside the temporary tree (AU-090)", writes[:5])
         calls = {x["name"] for x in rig.calls()}
         bad = [x["argv"] for x in rig.calls() if x["name"] in ("launchctl",) and x["argv"][1:] != ["list"]]
         ctx.check(not (calls & {"systemctl", "brew"}) and not bad, f"{sid}: no launchctl change, systemctl or brew is run (AU-090)", bad)
-    ctx.note("recorder", "strace -f with file-creation and process syscalls")
+    ctx.note("recorder", "strace -f -e trace=%file,%process,connect: every file-changing call, legacy and *at forms")
