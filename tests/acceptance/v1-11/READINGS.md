@@ -126,3 +126,27 @@ the spec should close; the suite follows the reading below until then.
   `.codex/hooks.json` and `.gemini/settings.json`, a guess to confirm against harness-state@v2.
 - **SD-21** (HD-5) The host-evidence schema requires one `host.tmuxVersion` per document, but J-TW-24 also runs in a
   terminal outside the container.
+
+## Integration readings (V1-11 gate)
+
+Found when the two tracks were joined. Each is a reading of the suite; the matching spec defect is in `dev-notes/V1-11-terminal-workspace.md`.
+
+- **R-DETACH** The golden keymap binds prefix `d` to `split-window -v` and has no detach binding, so the journeys detach every client of the private server with `tmux detach-client` (SD-12 of the dev note).
+- **R-PANE-PATH** `pane_current_path` is empty where the gate container has no `/proc` of its own for the tmux pids; the journeys read `pane_start_path`.
+- **R-PLUGIN-OFFLINE** The plugin-owned keys are compared only where the Feature is installed (J-TW-24, J-TW-25); the live-reload journeys put no-op plugin scripts below `/usr/local/share/aibox/<featureVersion>/terminal/tmux/plugins` and remove them (SD-20).
+- **R-NOSERVER** The result fixtures that do not list `reload_skipped_no_server` describe a run with a server; the suite sets that warning aside there (SD-08).
+- **R-SORT** `changedFiles` is checked as sorted on the real paths, not after the generation ID became `<GEN>`.
+- **R-EVIDENCE** The failed-reload fixture is read without its `evidence` entry; the failed record is saved and named (SD-06).
+- **R-EFFECTS** `refresh-partial.json` is read as a subsequence of the effects of the record (SD-07).
+- **R-HUMAN** A `--format human` run is made without the helper that adds `--format json` (a second `--format` is a usage error).
+- **R-SETORDER** `required` and `optional` of a tool input are compared as sets (SD-09).
+- **R-SEAM-REJECT** The release binary refuses an unknown `AIBOX_TEST_TW_*` name; that counts as "ignored" when nothing is rendered (SD-23).
+- **R-DOCS-BUILD** The Hugo build of J-TW-23 runs `scripts/build-docs.sh`, which provides Go modules and the Tailwind CLI.
+- **R-LOGIN** The profile script is sourced in `bash -ic` (an interactive shell; `-l` resets PATH and drops the stub `aibox-tmux`); it replaces SD-14's `bash -lc` of R-PROFILE.
+- **R-LAYOUT4** The four layouts of TW-030 are `dev`, `ai`, `focus`, `cowork`.
+- **R-HOOKS** A hook is asked for by name (`show-hooks -g pane-died`); the plain list of tmux 3.5a does not show it reliably.
+- **R-DROPIN** A layout drop-in creates its session on `$AIBOX_TMUX_SOCKET` (SD-40).
+- **R-STOREMODE** Every directory of a store the journey plants is 0700.
+- **R-LOGDIR** The log writer may create `aibox/logs`; "no record" is checked on the records only.
+- **R-VALIDATION-SERVER** The private validation server of TW-195 is another server in the fake and in the kill checks.
+- **R-FAKE-SCRIPT** The fake tmux keeps the lines of a `source-file` script (the product sends reset and load steps as one file that it removes afterwards).
