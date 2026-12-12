@@ -56,16 +56,6 @@ func Features(def Definition) map[string]bool {
 	return out
 }
 
-// Processkit reports whether the definition selects processkit (TW-115).
-func Processkit(def Definition) bool {
-	for f := range Features(def) {
-		if f == "process/processkit" {
-			return true
-		}
-	}
-	return false
-}
-
 // SanitizeSession is the sanitizing of TW-035; "" when nothing is left.
 func SanitizeSession(s string) string {
 	var b strings.Builder

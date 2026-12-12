@@ -3,7 +3,7 @@ package render
 import "strings"
 
 var (
-	metricOrder = [][2]string{{"log", "aibox_log"}, {"oom", "aibox_oom"}, {"proc", "aibox_proc"}, {"ai", "aibox_ai"}, {"mcp", "aibox_mcp"}, {"mig", "aibox_mig"}}
+	metricOrder = [][2]string{{"log", "aibox_log"}, {"oom", "aibox_oom"}, {"proc", "aibox_proc"}, {"ai", "aibox_ai"}}
 	line1Tail   = [][2]string{{"weather", "weather"}, {"uptime", "uptime"}, {"datetime", "datetime"}}
 	line2Left   = [][2]string{{"forge", "forge"}, {"git", "git"}, {"github", "github"}, {"kubernetes", "kubernetes"}, {"terraform", "terraform"}, {"cloud", "cloud"}, {"cloudstatus", "cloudstatus"}}
 	line2Right  = [][2]string{{"hostname", "hostname"}, {"external-ip", "externalip"}, {"ssh", "ssh"}, {"netspeed", "netspeed"}, {"ping", "ping"}, {"cpu", "cpu"}, {"loadavg", "loadavg"}, {"mem", "memory"}, {"swap", "swap"}, {"disk", "disk"}, {"gpu", "gpu"}}
@@ -40,7 +40,7 @@ func (c config) element(name string) bool {
 	return c.boolean(!elementOff[name], "status", "elements", name)
 }
 
-func resolveStatusLayout(cfg Config, processkit bool) StatusLayout {
+func resolveStatusLayout(cfg Config) StatusLayout {
 	c := cfg.c
 	lay := func(key string, def func() []string) []string {
 		if c.has("status", "layout", key) {
@@ -64,9 +64,6 @@ func resolveStatusLayout(cfg Config, processkit bool) StatusLayout {
 		if c.element("aibox") {
 			for _, m := range metricOrder {
 				on := c.boolean(true, "status", "elements", "aibox-metrics", m[0])
-				if (m[0] == "mcp" || m[0] == "mig") && !processkit {
-					on = false
-				}
 				if on {
 					out = append(out, m[1])
 				}

@@ -57,8 +57,6 @@ type Intent struct {
 	// Layout is the default layout of the generation (TW-032): the
 	// invocation-only override, else the settings layers, else Config.Layout.
 	Layout string
-	// Processkit is true where the definition selects processkit (TW-115).
-	Processkit bool
 	// FeatureVersion names the shipped plugin directory
 	// /usr/local/share/aibox/<FeatureVersion>/terminal/ (TW-008).
 	FeatureVersion string
@@ -78,8 +76,6 @@ type IntentOptions struct {
 	Layout string
 	// FeatureVersion is the version of the marker feature.json.
 	FeatureVersion string
-	// Processkit overrides the detection (false: detect from the definition).
-	Processkit bool
 }
 
 // NewIntent validates the definition (a parsed devcontainer.json) and builds
@@ -174,8 +170,8 @@ type StatusLayout struct {
 }
 
 // ResolveStatusLayout resolves the lists of a validated config.
-func ResolveStatusLayout(config Config, processkit bool) StatusLayout {
-	return resolveStatusLayout(config, processkit)
+func ResolveStatusLayout(config Config) StatusLayout {
+	return resolveStatusLayout(config)
 }
 
 // Option is one tmux option setting of the managed tmux.conf.

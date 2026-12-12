@@ -132,7 +132,7 @@ def vars_of(pane):
     def ctx(k):
         if k in simple: return simple[k]
         if k.startswith("@"): return lookup(k, pane) or ""
-        return ""
+        return S["global"].get(k, "")
     return ctx
 def expand_fmt(fmt, pane):
     return tmuxfmt_expand(fmt, vars_of(pane))

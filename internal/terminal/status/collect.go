@@ -42,15 +42,15 @@ type Reader struct {
 	ProcRoot, CgroupRoot string
 	// LogDir is ${XDG_STATE_HOME:-$HOME/.local/state}/aibox/logs.
 	LogDir string
-	// Cwd locates ./context/migrations/pending for aibox_mig.
+	// Cwd is the working directory of the collector (reserved).
 	Cwd string
 	Now func() time.Time
 }
 
 // Segments names the collector segments (status.segments.aibox minus the layout ones).
-var Segments = []string{"aibox_log", "aibox_oom", "aibox_proc", "aibox_ai", "aibox_mcp", "aibox_mig"}
+var Segments = []string{"aibox_log", "aibox_oom", "aibox_proc", "aibox_ai"}
 
-var icons = map[string]string{"aibox_log": "LOG", "aibox_oom": "OOM", "aibox_proc": "PROC", "aibox_ai": "AI", "aibox_mcp": "MCP", "aibox_mig": "MIG"}
+var icons = map[string]string{"aibox_log": "LOG", "aibox_oom": "OOM", "aibox_proc": "PROC", "aibox_ai": "AI"}
 
 // AgentBinaries are the harness binaries of the catalog counted by aibox_ai.
 var AgentBinaries = []string{"claude", "codex", "gemini", "cursor-agent", "aider", "cn", "continue", "copilot", "opencode", "hermes", "tau", "vibe", "pi", "grok", "mistral", "deepseek", "cohere"}
@@ -82,10 +82,6 @@ func (r Reader) Collect(name string) (PluginJSON, bool) {
 		r.proc(&out)
 	case "aibox_ai":
 		r.ai(&out)
-	case "aibox_mcp":
-		r.mcp(&out)
-	case "aibox_mig":
-		r.mig(&out)
 	}
 	return out, true
 }
@@ -191,49 +187,6 @@ func (r Reader) ai(out *PluginJSON) {
 	out.Value, out.Health, out.Degraded = strconv.Itoa(families), "ok", truncated
 	if families == 0 {
 		out.Health = "info"
-	}
-}
-
-func (r Reader) mcp(out *PluginJSON) {
-	pids, truncated := numericEntries(r.ProcRoot)
-	if len(pids) == 0 {
-		return
-	}
-	n := 0
-	for _, pid := range pids {
-		data, err := ReadBounded(filepath.Join(r.ProcRoot, pid, "cmdline"))
-		if err != nil {
-			continue
-		}
-		cmd := string(data)
-		if strings.Contains(cmd, "processkit") && strings.Contains(cmd, "mcp") {
-			n++
-		}
-	}
-	out.Value, out.Degraded = strconv.Itoa(n), truncated
-	out.Health = "ok"
-	if n == 0 {
-		out.Health = "warning"
-	}
-}
-
-func (r Reader) mig(out *PluginJSON) {
-	if r.Cwd == "" {
-		return
-	}
-	entries, err := os.ReadDir(filepath.Join(r.Cwd, "context", "migrations", "pending"))
-	if err != nil {
-		return
-	}
-	n := 0
-	for _, e := range entries {
-		if !e.IsDir() && !strings.HasPrefix(e.Name(), ".") {
-			n++
-		}
-	}
-	out.Value, out.Health = strconv.Itoa(n), "ok"
-	if n > 0 {
-		out.Health = "warning"
 	}
 }
 

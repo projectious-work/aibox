@@ -29,6 +29,9 @@ type Options struct {
 	Color bool
 	// Redactor redacts the human summary, including the workspace root.
 	Redactor *redact.Redactor
+	// Notes are extra lines of the human summary (for example the include line of TW-016); the JSON
+	// result does not carry them.
+	Notes []string
 }
 
 // Write writes the result in the selected format, followed by a newline.
@@ -47,7 +50,7 @@ func Write(out io.Writer, result contract.Result, options Options) error {
 			_, err = out.Write(text)
 		}
 	default:
-		_, err = io.WriteString(out, options.Redactor.Secrets(humanSummary(result, encoded, options.Color)))
+		_, err = io.WriteString(out, options.Redactor.Secrets(humanSummary(result, encoded, options.Color)+humanNotes(options.Notes)))
 	}
 	return err
 }
@@ -122,6 +125,14 @@ func humanSummary(result contract.Result, encoded []byte, color bool) string {
 		for _, warning := range result.Warnings {
 			fmt.Fprintf(&b, "    %s\n", paint(warning, yellow, color))
 		}
+	}
+	return b.String()
+}
+
+func humanNotes(notes []string) string {
+	var b strings.Builder
+	for _, note := range notes {
+		fmt.Fprintf(&b, "  %s\n", note)
 	}
 	return b.String()
 }

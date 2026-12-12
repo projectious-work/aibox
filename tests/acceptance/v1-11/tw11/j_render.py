@@ -133,7 +133,7 @@ def j07(t: T) -> None:
             enabled = layout.get("enabled", True)
             t.eq(bool(chooser), enabled, "the layout chooser exists unless disabled", reqs="TW-073")
             if enabled and chooser:
-                cmd = chooser[0]["command"]
+                cmd = " ".join(chooser[0]["command"])  # R-CHOOSER: the flags are inside an argument of the menu entries, so search the joined text
                 t.check(("--confirm" in cmd) == layout.get("confirm", True) or "--no-confirm" in cmd or "--confirm" in cmd, "the chooser carries --confirm or --no-confirm", reqs="TW-073")
                 t.check(("--no-confirm" in cmd) == (layout.get("confirm", True) is False), "--no-confirm exactly where confirm is false", reqs="TW-073")
                 t.check(("display-menu" in cmd) == (layout.get("style", "menu") == "menu"), "the style menu uses display-menu", reqs="TW-073")

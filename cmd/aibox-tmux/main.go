@@ -232,8 +232,11 @@ func cmdPlan(p process, args []string) int {
 		return fail(p, fmt.Errorf("no Dev Container definition in %s", root))
 	}
 	if layout == "" {
-		layout = plan.SettingsLayout(def)
-		if layout == "" {
+		// TW-030, TW-032: the plan is the one the session entry builds, so the layout of the current
+		// generation (which may come from an invocation-only layout of its refresh) wins over the settings.
+		if g := e.Generation(); g.Present() {
+			layout = g.DefaultLayout()
+		} else if layout = plan.SettingsLayout(def); layout == "" {
 			layout = "dev"
 		}
 	}

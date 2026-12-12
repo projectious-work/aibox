@@ -341,5 +341,6 @@ def j11(t: T) -> None:
         h.definition(aibox_def())
         r = h.run([h.exe("aibox-tmux"), "pane", "claude"], stdin=b"exit\n", extra_env={"TERM": "dumb"}, timeout=30)
         sig = [c["argv"][0] for c in h.calls("aibox-agent-signal")]
-        t.eq(sig, ["unknown"], "without aibox-harness the pane signals unknown and nothing else", reqs=["TW-023", "TW-056"], result=r)
-        t.eq((r.out + r.err).lower().count("aibox-harness"), 1, "and says once that the harness launcher is not installed", reqs="TW-023", result=r)
+        # R-PANE-ABSENT (READINGS.md): `aibox-tmux pane` is TW-056 ("a missing binary included" signals error); the plain
+        # shell, the single notice and `unknown` of TW-023 belong to `aibox-tmux session` (J-TW-13 checks them there).
+        t.eq(sig, ["unknown", "error"], "without aibox-harness the pane signals unknown, then error (TW-056: a missing binary included)", reqs=["TW-023", "TW-056"], result=r)

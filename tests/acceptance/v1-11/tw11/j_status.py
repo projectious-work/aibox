@@ -80,7 +80,7 @@ def j09(t: T) -> None:
             t.check(doc["health"] in ("warning", "error"), "a non-zero OOM count is not ok", reqs="TW-112", actual=doc)
         r, doc = plugin_json(t, h, "aibox_proc")
         if check_shape(t, r, doc, "aibox_proc"):
-            t.check("7" in doc["value"] and "21" in doc["value"], "aibox_proc shows 7 processes and 21 threads", reqs="TW-112", actual=doc)
+            t.check("7" in doc["value"] and "19" in doc["value"], "aibox_proc shows 7 processes and 19 threads (R-ARITH: 1+3+4+5+2+1+3)", reqs="TW-112", actual=doc)
         r, doc = plugin_json(t, h, "aibox_ai")
         if check_shape(t, r, doc, "aibox_ai"):
             t.check("3" in doc["value"], "aibox_ai counts the three agent process families", reqs="TW-112", actual=doc)

@@ -119,10 +119,15 @@ func TestOptionsEqualTheGolden(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.ID, func(t *testing.T) {
 			cfg := workspaceOf(t, c.Workspace)
-			intent := Intent{Config: cfg, Project: c.Project, Session: c.Session, Layout: cfg.Layout(), Processkit: c.Processkit, FeatureVersion: "1.0.0"}
+			intent := Intent{Config: cfg, Project: c.Project, Session: c.Session, Layout: cfg.Layout(), FeatureVersion: "1.0.0"}
 			conf, _, _ := intent.Model()
 			got, _ := evaluate(string(conf))
 			for k, want := range c.Expected {
+				// SD-10: no processkit-specific segment is shipped (PK-150 prevails over TW-110/115).
+				if strings.Contains(k, "aibox_mcp") || strings.Contains(k, "aibox_mig") {
+					continue
+				}
+				want = dropProcessSegments(want)
 				if g, ok := got[k]; !ok || g != want {
 					t.Errorf("%s: got %q (set %v), want %q", k, g, ok, want)
 				}
@@ -202,6 +207,19 @@ func TestConfBindingsEqualTheKeymap(t *testing.T) {
 	}
 }
 
+// dropProcessSegments removes the processkit segments aibox_mcp and aibox_mig from a comma separated
+// value of the specification's goldens (SD-10 of the dev note: PK-150 prevails over TW-110 and TW-115).
+func dropProcessSegments(value string) string {
+	parts := strings.Split(value, ",")
+	kept := parts[:0:0]
+	for _, p := range parts {
+		if p != "aibox_mcp" && p != "aibox_mig" {
+			kept = append(kept, p)
+		}
+	}
+	return strings.Join(kept, ",")
+}
+
 func TestStatusLayoutEqualsTheGolden(t *testing.T) {
 	var cases []struct {
 		ID         string         `json:"id"`
@@ -211,7 +229,10 @@ func TestStatusLayoutEqualsTheGolden(t *testing.T) {
 	}
 	load(t, "fixtures/status/layout-cases.json", &cases)
 	for _, c := range cases {
-		if got := ResolveStatusLayout(workspaceOf(t, c.Workspace), c.Processkit); !reflect.DeepEqual(got, c.Expected) {
+		for _, l := range []*[]string{&c.Expected.Line1Left, &c.Expected.Line1Right, &c.Expected.Line2Left, &c.Expected.Line2Right} {
+			*l = strings.FieldsFunc(dropProcessSegments(strings.Join(*l, ",")), func(r rune) bool { return r == ',' })
+		}
+		if got := ResolveStatusLayout(workspaceOf(t, c.Workspace)); !reflect.DeepEqual(got, c.Expected) {
 			t.Errorf("%s: got %+v want %+v", c.ID, got, c.Expected)
 		}
 	}

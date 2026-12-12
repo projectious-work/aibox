@@ -41,19 +41,23 @@ func newIntent(def map[string]any, o IntentOptions) (Intent, error) {
 	}
 	// Status layout names are validated by ParseConfig; the effective lists
 	// may still repeat a name across lines (a duplicate in @powerkit_plugins).
-	lay := ResolveStatusLayout(cfg, o.Processkit || plan.Processkit(def))
+	lay := ResolveStatusLayout(cfg)
 	seen := map[string]string{}
-	for line, l := range map[string][]string{"line1-left": lay.Line1Left, "line1-right": lay.Line1Right, "line2-left": lay.Line2Left, "line2-right": lay.Line2Right} {
-		for _, name := range l {
+	for _, entry := range []struct {
+		line string
+		list []string
+	}{{"line1-left", lay.Line1Left}, {"line1-right", lay.Line1Right}, {"line2-left", lay.Line2Left}, {"line2-right", lay.Line2Right}} {
+		line := entry.line
+		for _, name := range entry.list {
 			if prev, dup := seen[name]; dup && prev != line {
-				return Intent{}, &ValidationError{Path: "workspace.tmux.status.layout." + line, Message: fmt.Sprintf("%q is already in %s", name, prev)}
+				return Intent{}, &ValidationError{Path: "workspace.tmux.status.layout." + line, Message: fmt.Sprintf("%q is already in %s; the segments are %s", name, prev, strings.Join(SegmentNames(), ", "))}
 			}
 			seen[name] = line
 		}
 	}
 	return Intent{
 		Config: cfg, Project: projectName(o.ProjectRoot), Session: plans[layout].Session, Layout: layout,
-		Processkit: o.Processkit || plan.Processkit(def), FeatureVersion: o.FeatureVersion, Plans: plans,
+		FeatureVersion: o.FeatureVersion, Plans: plans,
 	}, nil
 }
 
@@ -78,7 +82,7 @@ func canonical(v any) []byte {
 
 // model is everything that determines the bytes of the generation.
 func (i Intent) model() (conf []byte, km []KeyBinding, opts []Option) {
-	opts = effectiveOptions(i.Config, i.Project, i.Layout, i.Processkit)
+	opts = effectiveOptions(i.Config, i.Project, i.Layout)
 	km = keymap(i.Config, i.Session)
 	conf = renderConf(i, opts, km)
 	return

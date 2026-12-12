@@ -164,8 +164,24 @@ func (h host) runLocal(line commandLine, requestID string, loaded *settings.Load
 	}
 	format := resolved.Text(settings.OutputFormat)
 	color := output.ColorEnabled(format, resolved.Text(settings.OutputColor), environValue(h.environ, "NO_COLOR"), h.stdoutTerminal)
-	if err := output.Write(h.stdout, result, output.Options{Format: format, Color: color, Redactor: redactor}); err != nil {
+	if err := output.Write(h.stdout, result, output.Options{Format: format, Color: color, Redactor: redactor, Notes: h.notes(result)}); err != nil {
 		return 5
 	}
 	return result.ExitCode()
+}
+
+// notes are the lines that only the human output carries: the exact include line of TW-016 where
+// the managed integration is inactive.
+func (h host) notes(result contract.Result) []string {
+	if result.Operation != contract.RefreshWorkspace {
+		return nil
+	}
+	for _, warning := range result.Warnings {
+		if warning == "managed_integration_inactive" {
+			if s, ok := h.refresh.(interface{ IncludeLine() string }); ok {
+				return []string{"add this line to ~/.config/tmux/tmux.conf to activate the managed integration:", "  " + s.IncludeLine()}
+			}
+		}
+	}
+	return nil
 }

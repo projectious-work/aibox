@@ -60,6 +60,8 @@ def _spec(inner, ctx):
         truthy = cond not in ("", "0")
         pick = parts[1] if truthy else (parts[2] if len(parts) > 2 else "")
         return expand(pick, ctx)
+    if inner.startswith("E:"):  # R-FAKE-E: tmux expands the value of the named variable or option as a format again
+        return expand(str(ctx(inner[2:]) or ""), ctx)
     m = re.match(r"=(-?\d+):(.*)$", inner, re.S)
     if m:
         val, k = expand(m.group(2), ctx), int(m.group(1))

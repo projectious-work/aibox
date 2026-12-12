@@ -27,7 +27,7 @@ func TestUsage(t *testing.T) {
 }
 
 func TestPluginJSONShape(t *testing.T) {
-	code, out, _ := call("--plugin-json", "aibox_mig")
+	code, out, _ := call("--plugin-json", "aibox_log")
 	if code != 0 {
 		t.Fatal(code)
 	}

@@ -55,7 +55,7 @@ var defaultStates = map[string]string{"working": "● ", "question": "❓ ", "do
 
 var labelOption = map[string][2]string{
 	"aibox-log": {"aibox_log", "label"}, "aibox-oom": {"aibox_oom", "label"}, "aibox-proc": {"aibox_proc", "label"},
-	"aibox-ai": {"aibox_ai", "label"}, "aibox-mcp": {"aibox_mcp", "label"}, "aibox-mig": {"aibox_mig", "label"},
+	"aibox-ai":   {"aibox_ai", "label"},
 	"kubernetes": {"kubernetes", "icon"}, "cloud": {"cloud", "icon"}, "cloud-aws": {"cloud", "icon_aws"},
 	"cloud-gcp": {"cloud", "icon_gcp"}, "cloud-azure": {"cloud", "icon_azure"}, "cloud-multi": {"cloud", "icon_multi"},
 	"uptime": {"uptime", "icon"}, "netspeed": {"netspeed", "icon"}, "netspeed-download": {"netspeed", "icon_download"},
@@ -66,7 +66,7 @@ var labelOrder = []string{"aibox-log", "aibox-oom", "aibox-proc", "aibox-ai", "a
 
 // effectiveOptions is the ordered option list of the managed tmux.conf; its
 // evaluation equals fixtures/render/option-cases.json for the compared keys.
-func effectiveOptions(cfg Config, project, layout string, processkit bool) []Option {
+func effectiveOptions(cfg Config, project, layout string) []Option {
 	c := cfg.c
 	mode := c.str("extended", "status", "mode")
 	interval := c.num(15, "status", "refresh", "interval-seconds")
@@ -120,7 +120,7 @@ func effectiveOptions(cfg Config, project, layout string, processkit bool) []Opt
 	if mode != "extended" {
 		return o.list
 	}
-	lay := resolveStatusLayout(cfg, processkit)
+	lay := resolveStatusLayout(cfg)
 	plugins := append(append(append([]string{}, lay.Line1Right...), lay.Line2Left...), lay.Line2Right...)
 	has := func(name string) bool {
 		for _, p := range plugins {

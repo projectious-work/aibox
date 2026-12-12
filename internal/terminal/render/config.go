@@ -219,6 +219,9 @@ func validate(path string, n *node, v any) error {
 			}
 			if s, isStr := item.(string); isStr && (n.unique || n.item.kind == "segment") {
 				if seen[s] {
+					if n.item.kind == "segment" {
+						return fail(fmt.Sprintf("%s[%d]", path, i), "%q is listed twice; the segments are %s", s, strings.Join(SegmentNames(), ", "))
+					}
 					return fail(fmt.Sprintf("%s[%d]", path, i), "%q is listed twice", s)
 				}
 				seen[s] = true
