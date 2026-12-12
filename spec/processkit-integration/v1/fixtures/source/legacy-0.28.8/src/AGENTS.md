@@ -1,1 +1,0 @@
-# AGENTS.md - {{PROJECT_NAME}}
