@@ -199,7 +199,7 @@ def j16(t: T) -> None:
     with t.case("reload into a running server; sessionRestartRequired"):
         h = standard_home(t)
         h.refresh()
-        h.fake_tmux.start_server(session="workspace", panes=("%1", "%2", "%3"), path=str(h.project))  # R-SESSNAME: the session is named like the project (TW-194 compares the name)
+        h.fake_tmux.start_server(session="demo", panes=("%1", "%2", "%3"), path=str(h.project))
         h.definition(aibox_def({"tmux": {"title": {"max-length": 44}}}))
         r, rid = h.refresh()
         doc = only_one_json(t, r, "live")
