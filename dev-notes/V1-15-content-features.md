@@ -76,4 +76,4 @@ behaviour (`check-processkit-fixtures.py`).
 | Date | Step |
 |---|---|
 | 2026-12-12 | Read spec, harness-state@v2 docs, the knowledge generator. Reserved id and section rule changed; recipe and pages written; store regenerated (`storegen`), tests updated. |
-| 2026-12-12 | Gate scripts written; `verify-v1-15.sh` and the spot run of `verify-v1-10.sh` recorded below. |
+| 2026-12-12 | Gate scripts written. `verify-v1-15.sh` passed (exit 0) on `0784c8f3` in the gate image, including the chained V1-10, V1-07 and V1-06 gates; `phase-gate.sh v115-impl 10` passed on the same commit. The acceptance suite of the tests track was not present and did not run. |
