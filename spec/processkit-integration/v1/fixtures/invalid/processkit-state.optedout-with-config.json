@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "aibox.processkit-state/v1",
+  "optedIn": false,
+  "status": "configured",
+  "configured": {
+    "source": null,
+    "version": null,
+    "archiveSha256": null,
+    "archiveSource": null,
+    "packages": [],
+    "include": [],
+    "exclude": [],
+    "serving": null
+  },
+  "findings": []
+}

@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/processkit-integration/v1/schemas/apply-result.schema.json",
+  "title": "aibox-processkit apply and plan result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "dryRun",
+    "status",
+    "reason",
+    "pin",
+    "pinChange",
+    "files",
+    "counts",
+    "entries"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.processkit-apply/v1"
+    },
+    "dryRun": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "applied",
+        "planned",
+        "unchanged",
+        "blocked"
+      ]
+    },
+    "reason": {
+      "enum": [
+        null,
+        "same_version_repin",
+        "source_change",
+        "downgrade",
+        "installer_contract_violation",
+        "required_skill_excluded",
+        "serving_profile_unknown",
+        "integration_interface_unavailable",
+        "integration_manifest_invalid",
+        "archive_digest_mismatch",
+        "unsafe_archive_entry",
+        "version_mismatch",
+        "payload_digest_mismatch",
+        "payload_unlisted_file",
+        "payload_file_missing",
+        "installer_not_regular_file",
+        "installer_failed",
+        "pin_mismatch",
+        "not_staged",
+        "invalid_configuration"
+      ]
+    },
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "version",
+        "archiveSha256"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^https://[a-z0-9.-]+(:[0-9]{1,5})?/[A-Za-z0-9._~/-]{1,200}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "archiveSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "pinChange": {
+      "enum": [
+        "none",
+        "upgrade",
+        "downgrade",
+        "source_change",
+        "same_version_repin"
+      ]
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 20000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "action",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._][A-Za-z0-9._/-]{0,255}$",
+            "not": {
+              "pattern": "(^|/)\\.\\.(/|$)"
+            }
+          },
+          "action": {
+            "enum": [
+              "create",
+              "update",
+              "unchanged",
+              "adopt",
+              "created",
+              "kept_create_only",
+              "kept_user_modified",
+              "overwritten",
+              "removed_upstream_kept"
+            ]
+          },
+          "sha256": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "create",
+          "update",
+          "unchanged",
+          "adopt",
+          "created",
+          "kept_create_only",
+          "kept_user_modified",
+          "overwritten",
+          "removed_upstream_kept"
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "entries": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "merge",
+            "reason",
+            "dropped"
+          ],
+          "properties": {
+            "merge": {
+              "enum": [
+                "not_run",
+                "applied",
+                "refused"
+              ]
+            },
+            "reason": {
+              "enum": [
+                null,
+                "no_harness_helper",
+                "no_included_harness",
+                "native_file_refused"
+              ]
+            },
+            "document": {
+              "$ref": "https://github.com/projectious-work/aibox/blob/main/spec/harness-state/v2/schemas/managed-entries.schema.json"
+            },
+            "result": {
+              "$ref": "https://github.com/projectious-work/aibox/blob/main/spec/harness-state/v2/schemas/merge-result.schema.json"
+            },
+            "dropped": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "reason"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                  },
+                  "reason": {
+                    "const": "script_missing"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

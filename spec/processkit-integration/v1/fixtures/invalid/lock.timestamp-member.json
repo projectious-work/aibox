@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "aibox.processkit-lock/v1",
+  "pin": {
+    "source": "https://example.test/pkfix/pkfix",
+    "version": "1.0.0",
+    "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+    "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
+    "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656"
+  },
+  "selection": {
+    "packages": [
+      "minimal"
+    ],
+    "include": [],
+    "exclude": [],
+    "serving": "granular"
+  },
+  "files": [
+    {
+      "path": "context/INDEX.md",
+      "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+    },
+    {
+      "path": "context/schemas/item.yaml",
+      "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+    },
+    {
+      "path": "context/skills/alpha/SKILL.md",
+      "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+    },
+    {
+      "path": "context/skills/alpha/mcp/aggregate.py",
+      "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+    },
+    {
+      "path": "context/skills/alpha/mcp/server.py",
+      "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+    },
+    {
+      "path": "context/skills/skill-gate/SKILL.md",
+      "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+    },
+    {
+      "path": "context/skills/skill-gate/scripts/gate.py",
+      "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+    }
+  ],
+  "installedAt": "2026-12-12T00:00:00Z"
+}

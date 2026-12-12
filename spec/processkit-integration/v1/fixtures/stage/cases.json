@@ -1,0 +1,152 @@
+[
+  {
+    "id": "valid",
+    "archive": "pkfix-1.0.0.tar",
+    "version": "1.0.0",
+    "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+    "exit": 0,
+    "code": null,
+    "pin": {
+      "schemaVersion": "aibox.processkit-pin/v1",
+      "source": "https://example.test/pkfix/pkfix",
+      "version": "1.0.0",
+      "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+      "archiveFormat": "tar",
+      "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
+      "name": "pkfix",
+      "contextSchemaVersion": "1.0.0",
+      "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656",
+      "fileCount": 11,
+      "vendored": true
+    }
+  },
+  {
+    "id": "wrong-digest",
+    "archive": "pkfix-1.0.0.tar",
+    "version": "1.0.0",
+    "archiveSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "exit": 3,
+    "code": "archive_digest_mismatch",
+    "pin": null
+  },
+  {
+    "id": "version-mismatch",
+    "archive": "pkfix-1.0.0.tar",
+    "version": "1.0.1",
+    "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+    "exit": 3,
+    "code": "version_mismatch",
+    "pin": null
+  },
+  {
+    "id": "fork-valid",
+    "archive": "pkfix-fork-1.0.0.tar",
+    "version": "1.0.0",
+    "archiveSha256": "c752573224efd7ae8ce7e881b5bf92d576a3f9fea371e68c268661a6efab76d1",
+    "exit": 0,
+    "code": null,
+    "pin": {
+      "schemaVersion": "aibox.processkit-pin/v1",
+      "source": "https://example.test/pkfix/pkfix",
+      "version": "1.0.0",
+      "archiveSha256": "c752573224efd7ae8ce7e881b5bf92d576a3f9fea371e68c268661a6efab76d1",
+      "archiveFormat": "tar",
+      "manifestSha256": "7721f312e4e7ea8a06df6b657f955f5d446cd5e764228a5e15e0c8c10049c3f8",
+      "name": "pkfix",
+      "contextSchemaVersion": "1.0.0",
+      "payloadTreeSha256": "2b34516c9aee00e55972c2678922f9eff02e15b3e16586f4e763fc744fd4e094",
+      "fileCount": 11,
+      "vendored": true
+    }
+  },
+  {
+    "id": "legacy-no-interface",
+    "archive": "legacy-0.28.8.tar",
+    "version": "0.28.8",
+    "archiveSha256": "e0e506350dec5d2d67c93c75ebc650dc161d2a9d8219fc505566a57b8f145f7d",
+    "exit": 4,
+    "code": "integration_interface_unavailable",
+    "pin": null
+  },
+  {
+    "id": "unsafe-traversal",
+    "archive": "unsafe/traversal.tar",
+    "version": "1.0.0",
+    "archiveSha256": "57018782c054283eb8fff1e2f3174918e2aeffbd6de77af046e0b597b6466ff7",
+    "exit": 3,
+    "code": "unsafe_archive_entry",
+    "pin": null
+  },
+  {
+    "id": "unsafe-absolute",
+    "archive": "unsafe/absolute.tar",
+    "version": "1.0.0",
+    "archiveSha256": "89a9c5e915face92d23f9434f270801e5852339dfd3e01ef317aea77995cb193",
+    "exit": 3,
+    "code": "unsafe_archive_entry",
+    "pin": null
+  },
+  {
+    "id": "unsafe-symlink-escape",
+    "archive": "unsafe/symlink-escape.tar",
+    "version": "1.0.0",
+    "archiveSha256": "bbda2f0e7b132890e54f5bd94e66e90a0bd82e89b271a34e5d85e4e8be610b34",
+    "exit": 3,
+    "code": "unsafe_archive_entry",
+    "pin": null
+  },
+  {
+    "id": "unsafe-duplicate",
+    "archive": "unsafe/duplicate.tar",
+    "version": "1.0.0",
+    "archiveSha256": "7d58def75724d56c8ecf462b05beff775a2a6c70895d4b79c471b471a6abec18",
+    "exit": 3,
+    "code": "unsafe_archive_entry",
+    "pin": null
+  },
+  {
+    "id": "unsafe-no-manifest",
+    "archive": "unsafe/no-manifest.tar",
+    "version": "1.0.0",
+    "archiveSha256": "03c3f123f588e1a18a761838ce2d5c388d278c9cb315397938e3649a7298e6db",
+    "exit": 4,
+    "code": "integration_interface_unavailable",
+    "pin": null
+  },
+  {
+    "id": "unsafe-file-digest-mismatch",
+    "archive": "unsafe/file-digest-mismatch.tar",
+    "version": "1.0.0",
+    "archiveSha256": "16c7a83b5e758eb22b05c18677d87672b9c93e0469ec22dc97174efb1e4bc756",
+    "exit": 3,
+    "code": "payload_digest_mismatch",
+    "pin": null
+  },
+  {
+    "id": "unsafe-unlisted-file",
+    "archive": "unsafe/unlisted-file.tar",
+    "version": "1.0.0",
+    "archiveSha256": "53faf7be6f74a0ca7ddad3e091c08f409daedfa4596d96b6fea6b53730af0610",
+    "exit": 3,
+    "code": "payload_unlisted_file",
+    "pin": null
+  },
+  {
+    "id": "unsafe-installer-symlink",
+    "archive": "unsafe/installer-symlink.tar",
+    "version": "1.0.0",
+    "archiveSha256": "3347f794f314734c72b5753cd2ea2a3f861d98ab00501187ec1382877755b0df",
+    "exit": 3,
+    "code": "unsafe_archive_entry",
+    "pin": null
+  },
+  {
+    "id": "tampered-after-pin",
+    "archive": "pkfix-1.0.0.tar",
+    "version": "1.0.0",
+    "archiveSha256": "16c7a83b5e758eb22b05c18677d87672b9c93e0469ec22dc97174efb1e4bc756",
+    "exit": 3,
+    "code": "archive_digest_mismatch",
+    "pin": null
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "aibox.processkit-verify/v1",
+  "status": "ok",
+  "findings": [],
+  "files": {
+    "match": 0,
+    "modified": 0,
+    "missing": 0
+  }
+}

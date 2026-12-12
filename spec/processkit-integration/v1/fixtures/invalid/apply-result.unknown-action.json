@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "aibox.processkit-apply/v1",
+  "dryRun": false,
+  "status": "applied",
+  "reason": null,
+  "pin": {
+    "source": "https://example.test/pkfix/pkfix",
+    "version": "1.0.0",
+    "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+  },
+  "pinChange": "none",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "action": "deleted",
+      "sha256": "cf4f2ee8c3bd03ccf6d31446fa74c52e63fbc5ba68bfe285cc828c371d6823f9"
+    },
+    {
+      "path": "context/INDEX.md",
+      "action": "create",
+      "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+    },
+    {
+      "path": "context/schemas/item.yaml",
+      "action": "create",
+      "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+    },
+    {
+      "path": "context/skills/alpha/SKILL.md",
+      "action": "create",
+      "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+    },
+    {
+      "path": "context/skills/alpha/mcp/aggregate.py",
+      "action": "create",
+      "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+    },
+    {
+      "path": "context/skills/alpha/mcp/server.py",
+      "action": "create",
+      "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+    },
+    {
+      "path": "context/skills/skill-gate/SKILL.md",
+      "action": "create",
+      "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+    },
+    {
+      "path": "context/skills/skill-gate/scripts/gate.py",
+      "action": "create",
+      "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+    }
+  ],
+  "counts": {
+    "create": 7,
+    "created": 1
+  },
+  "entries": {
+    "merge": "not_run",
+    "reason": "no_harness_helper",
+    "document": {
+      "schemaVersion": "aibox.managed-entries/v1",
+      "owner": "processkit",
+      "mcpServers": [
+        {
+          "name": "pkfix-alpha",
+          "command": "python3",
+          "args": [
+            "context/skills/alpha/mcp/server.py"
+          ]
+        }
+      ],
+      "hooks": [
+        {
+          "name": "pkfix-gate",
+          "event": "PreToolUse",
+          "matcher": "Edit|Write",
+          "command": "python3 context/skills/skill-gate/scripts/gate.py",
+          "timeoutSeconds": 10,
+          "harnesses": [
+            "claude"
+          ]
+        }
+      ]
+    },
+    "dropped": []
+  }
+}

@@ -1,0 +1,766 @@
+[
+  {
+    "id": "harness-only",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {}
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": false,
+      "status": "not_opted_in",
+      "configured": null,
+      "findings": []
+    }
+  },
+  {
+    "id": "minimal-vendored",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "configured",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": []
+    }
+  },
+  {
+    "id": "minimal-url",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archiveUrl": "https://example.test/pkfix/releases/pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "configured",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": "url",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": []
+    }
+  },
+  {
+    "id": "with-selection",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+          "packages": "minimal,full",
+          "include": "beta",
+          "exclude": "gamma",
+          "serving": "aggregate"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "configured",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": "vendored",
+        "packages": [
+          "minimal",
+          "full"
+        ],
+        "include": [
+          "beta"
+        ],
+        "exclude": [
+          "gamma"
+        ],
+        "serving": "aggregate"
+      },
+      "findings": []
+    }
+  },
+  {
+    "id": "default-source",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "configured",
+      "configured": {
+        "source": "https://github.com/projectious-work/processkit",
+        "version": "1.0.0",
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": []
+    }
+  },
+  {
+    "id": "version-latest",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "latest",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": null,
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": [
+        {
+          "code": "processkit_version_floating",
+          "severity": "error",
+          "option": "version"
+        }
+      ]
+    }
+  },
+  {
+    "id": "version-unset",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "unset",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": null,
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": [
+        {
+          "code": "processkit_version_floating",
+          "severity": "error",
+          "option": "version"
+        }
+      ]
+    }
+  },
+  {
+    "id": "version-branch",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "main",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": null,
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": [
+        {
+          "code": "processkit_version_floating",
+          "severity": "error",
+          "option": "version"
+        }
+      ]
+    }
+  },
+  {
+    "id": "missing-digest",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": null,
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": [
+        {
+          "code": "processkit_option_missing",
+          "severity": "error",
+          "option": "archiveSha256"
+        }
+      ]
+    }
+  },
+  {
+    "id": "uppercase-digest",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "34AD0A20A28B5EF687D82275A80AB124338EC5127D211ACAEB074318D9685FA0"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": null,
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": [
+        {
+          "code": "processkit_digest_invalid",
+          "severity": "error",
+          "option": "archiveSha256"
+        }
+      ]
+    }
+  },
+  {
+    "id": "source-credentials",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://user:secret@example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": null,
+        "version": "1.0.0",
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": [
+        {
+          "code": "processkit_source_invalid",
+          "severity": "error",
+          "option": "source"
+        }
+      ]
+    }
+  },
+  {
+    "id": "source-ssh",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "git@example.test:pkfix/pkfix.git",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": null,
+        "version": "1.0.0",
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": [
+        {
+          "code": "processkit_source_invalid",
+          "severity": "error",
+          "option": "source"
+        }
+      ]
+    }
+  },
+  {
+    "id": "url-http",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archiveUrl": "http://example.test/pkfix/pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": null,
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": [
+        {
+          "code": "processkit_archive_url_insecure",
+          "severity": "error",
+          "option": "archiveUrl"
+        }
+      ]
+    }
+  },
+  {
+    "id": "url-and-archive",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archiveUrl": "https://example.test/pkfix/releases/pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+          "archive": "pkfix-1.0.0.tar"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": null,
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": [
+        {
+          "code": "processkit_option_invalid",
+          "severity": "error",
+          "option": "archive"
+        }
+      ]
+    }
+  },
+  {
+    "id": "neither-url-nor-archive",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": null,
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": [
+        {
+          "code": "processkit_option_missing",
+          "severity": "error",
+          "option": "archiveUrl"
+        }
+      ]
+    }
+  },
+  {
+    "id": "archive-path-escape",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "../pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": null,
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": [
+        {
+          "code": "processkit_option_invalid",
+          "severity": "error",
+          "option": "archive"
+        }
+      ]
+    }
+  },
+  {
+    "id": "package-bad-name",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+          "packages": "Minimal"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": [
+        {
+          "code": "processkit_option_invalid",
+          "severity": "error",
+          "option": "packages"
+        }
+      ]
+    }
+  },
+  {
+    "id": "serving-bad",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+          "serving": "Agg Regate"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": [
+        {
+          "code": "processkit_option_invalid",
+          "severity": "error",
+          "option": "serving"
+        }
+      ]
+    }
+  },
+  {
+    "id": "local-feature",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "./features/process/processkit": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "configured",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": []
+    }
+  },
+  {
+    "id": "duplicate-feature",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1.0": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+        },
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "configured",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null
+      },
+      "findings": [
+        {
+          "code": "processkit_duplicate_feature",
+          "severity": "warning"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "processkit.install-plan/v1",
+  "skills": [
+    "alpha"
+  ],
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "mode": "0644",
+      "createOnly": true
+    },
+    {
+      "path": "context/skills/alpha/SKILL.md",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "mode": "0644",
+      "createOnly": false
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "aibox.processkit-host-evidence/v1",
+  "run": {
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "target": "linux/amd64+docker",
+    "engineKind": "docker",
+    "devcontainerCliVersion": "0.89.0",
+    "engineVersion": "27.3.1"
+  },
+  "journeys": [
+    {
+      "id": "J-PK-12",
+      "passed": true,
+      "checks": [
+        {
+          "id": "anything_else",
+          "passed": true
+        },
+        {
+          "id": "apply_idempotent",
+          "passed": true,
+          "count": 0
+        },
+        {
+          "id": "real_release_interface_recorded",
+          "passed": true,
+          "recordOnly": true
+        }
+      ]
+    }
+  ],
+  "recorder": {
+    "calls": 12,
+    "forbiddenCalls": 0
+  }
+}

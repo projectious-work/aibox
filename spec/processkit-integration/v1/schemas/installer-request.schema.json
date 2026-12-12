@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/processkit-integration/v1/schemas/installer-request.schema.json",
+  "title": "processkit installer request (aibox to the upstream installer)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "archiveRoot",
+    "projectRoot",
+    "packages",
+    "include",
+    "exclude",
+    "variables"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "processkit.installer-request/v1"
+    },
+    "archiveRoot": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "projectRoot": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+      },
+      "maxItems": 64
+    },
+    "include": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+      },
+      "maxItems": 64
+    },
+    "exclude": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+      },
+      "maxItems": 64
+    },
+    "variables": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "PROJECT_NAME",
+        "PROCESSKIT_SOURCE",
+        "PROCESSKIT_VERSION"
+      ],
+      "properties": {
+        "PROJECT_NAME": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "PROCESSKIT_SOURCE": {
+          "type": "string",
+          "pattern": "^https://[a-z0-9.-]+(:[0-9]{1,5})?/[A-Za-z0-9._~/-]{1,200}$"
+        },
+        "PROCESSKIT_VERSION": {
+          "type": "string",
+          "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"
+        }
+      }
+    },
+    "write": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._][A-Za-z0-9._/-]{0,255}$",
+        "not": {
+          "pattern": "(^|/)\\.\\.(/|$)"
+        }
+      },
+      "maxItems": 20000,
+      "uniqueItems": true,
+      "description": "present for apply only: the exact project-relative paths the installer may write"
+    }
+  }
+}

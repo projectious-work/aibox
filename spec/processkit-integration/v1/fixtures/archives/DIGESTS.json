@@ -1,0 +1,58 @@
+{
+  "legacy-0.28.8.tar": {
+    "sha256": "e0e506350dec5d2d67c93c75ebc650dc161d2a9d8219fc505566a57b8f145f7d",
+    "bytes": 10240
+  },
+  "pkfix-1.0.0.tar": {
+    "sha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+    "bytes": 20480
+  },
+  "pkfix-1.1.0.tar": {
+    "sha256": "5048e079d02b5ab353a070c27e1169af9209179e1dd2ee556bcfa2809b0bfddc",
+    "bytes": 20480
+  },
+  "pkfix-fork-1.0.0.tar": {
+    "sha256": "c752573224efd7ae8ce7e881b5bf92d576a3f9fea371e68c268661a6efab76d1",
+    "bytes": 20480
+  },
+  "pkfix-misbehave-1.0.0.tar": {
+    "sha256": "d525c6fc4e45eb50516cd56d5f82c5eb41575739829c029bb98a7de2b4b69ef8",
+    "bytes": 20480
+  },
+  "pkfix-noscript-1.0.0.tar": {
+    "sha256": "acaa9aa2b0764cb2f6e5bcfffb251b763f7bed0483fa0a18a6a78b044161160f",
+    "bytes": 20480
+  },
+  "unsafe/absolute.tar": {
+    "sha256": "89a9c5e915face92d23f9434f270801e5852339dfd3e01ef317aea77995cb193",
+    "bytes": 20480
+  },
+  "unsafe/duplicate.tar": {
+    "sha256": "7d58def75724d56c8ecf462b05beff775a2a6c70895d4b79c471b471a6abec18",
+    "bytes": 20480
+  },
+  "unsafe/file-digest-mismatch.tar": {
+    "sha256": "16c7a83b5e758eb22b05c18677d87672b9c93e0469ec22dc97174efb1e4bc756",
+    "bytes": 20480
+  },
+  "unsafe/installer-symlink.tar": {
+    "sha256": "3347f794f314734c72b5753cd2ea2a3f861d98ab00501187ec1382877755b0df",
+    "bytes": 20480
+  },
+  "unsafe/no-manifest.tar": {
+    "sha256": "03c3f123f588e1a18a761838ce2d5c388d278c9cb315397938e3649a7298e6db",
+    "bytes": 20480
+  },
+  "unsafe/symlink-escape.tar": {
+    "sha256": "bbda2f0e7b132890e54f5bd94e66e90a0bd82e89b271a34e5d85e4e8be610b34",
+    "bytes": 20480
+  },
+  "unsafe/traversal.tar": {
+    "sha256": "57018782c054283eb8fff1e2f3174918e2aeffbd6de77af046e0b597b6466ff7",
+    "bytes": 20480
+  },
+  "unsafe/unlisted-file.tar": {
+    "sha256": "53faf7be6f74a0ca7ddad3e091c08f409daedfa4596d96b6fea6b53730af0610",
+    "bytes": 20480
+  }
+}
