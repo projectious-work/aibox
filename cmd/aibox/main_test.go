@@ -278,3 +278,23 @@ func TestPreviewBinaryMissingProject(t *testing.T) {
 		t.Fatalf("invalid project leaked success or target: %s", stdout.String())
 	}
 }
+
+// AU-084 (audio-bridge@v1): aibox has no audio command; the help names none and
+// `apply audio`, `doctor audio` and `audio` are usage errors that run nothing.
+func TestNoAudioCommand(t *testing.T) {
+	binary := buildPreview(t)
+	help, err := cleanCommand(t, binary, "--help").CombinedOutput()
+	if err != nil {
+		t.Fatalf("help: %v %s", err, help)
+	}
+	if strings.Contains(strings.ToLower(string(help)), "audio") {
+		t.Errorf("the help mentions audio:\n%s", help)
+	}
+	for _, args := range [][]string{{"apply", "audio"}, {"doctor", "audio"}, {"audio"}, {"audio", "check"}} {
+		out, err := cleanCommand(t, binary, args...).CombinedOutput()
+		exit, ok := err.(*exec.ExitError)
+		if !ok || exit.ExitCode() != 2 {
+			t.Errorf("%v: %v %s", args, err, out)
+		}
+	}
+}
