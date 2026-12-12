@@ -17,6 +17,7 @@ Every context serves the same resources, from the store that is embedded in the 
 | `aibox://guides/v1/authority` | Grant operator authority | Write the operator policy file, start the operator context, and learn what is never an approval. |
 | `aibox://guides/v1/lifecycle` | Run the environment lifecycle | Build, start, stop and remove an environment through the guarded operator tools and recover after an interruption. |
 | `aibox://guides/v1/operations` | Choose an operation and read its result | Which operation each context offers, how CLI and MCP results agree, and how to read isError, exit codes and read_logs. |
+| `aibox://guides/v1/processkit` | Add processkit (or another content product) as a Dev Container Feature | Add a content product such as processkit as a third-party Dev Container Feature: the snippet, the pin, the owner name, the first run, detach and status. |
 | `aibox://guides/v1/start` | Start with the aibox MCP server | Start the read-only knowledge server, read a guide and a template, and move on to the local context. |
 
 ## template-index
