@@ -16,6 +16,8 @@ module:
       target: assets
     - source: node_modules/@tabler/icons/icons/outline
       target: assets/tabler-icons/outline
+    - source: static
+      target: static
     # mermaid is self-hosted (params.selfHostAssets): a tree of the documentation matrix loads nothing from another host.
     - source: node_modules/mermaid/dist
       target: static/vendor/mermaid
