@@ -37,8 +37,8 @@ while [[ $# -gt 0 ]]; do
 done
 [[ "${BUILD_DIR}" == /* ]] || BUILD_DIR="${DOCS_ROOT}/${BUILD_DIR}"
 
-for tool in hugo go npm jq python3; do
-  command -v "${tool}" >/dev/null 2>&1 || die "${tool} is required (Hugo Extended, Go for the pinned module, Node with npm for the theme assets, jq, python3)."
+for tool in hugo go npm; do
+  command -v "${tool}" >/dev/null 2>&1 || die "${tool} is required (Hugo Extended, Go for the pinned module, Node with npm for the theme assets)."
 done
 
 WORK_DIR="$(mktemp -d)"
@@ -51,6 +51,7 @@ cp -- "${PROFILE}" "${DATA_DIR}/docsmatrix.json"
 
 ROLE=""
 if [[ -n "${DOCS_RELEASES_MANIFEST:-}" ]]; then
+  command -v python3 >/dev/null 2>&1 || die "python3 is required for the release manifest checker."
   [[ -f "${DOCS_RELEASES_MANIFEST}" && -r "${DOCS_RELEASES_MANIFEST}" ]] \
     || die "DOCS_RELEASES_MANIFEST must name a readable JSON file: ${DOCS_RELEASES_MANIFEST}"
   "${DOCS_MATRIX}" manifest check "${DOCS_RELEASES_MANIFEST}" >/dev/null \
@@ -69,6 +70,7 @@ elif [[ -n "${CANDIDATE}" ]]; then
 fi
 
 if [[ -n "${CANDIDATE}" ]]; then
+  command -v jq >/dev/null 2>&1 || die "jq is required to read the candidate record (rebuild the gate image: tools/docs-build/Containerfile)."
   # DM-005: the candidate is the source tree. The build never runs on a dirty worktree or on another tree.
   [[ -z "$(git -C "${PROJECT_ROOT}" status --porcelain --untracked-files=all)" ]] \
     || die "The source worktree is not clean; a candidate is built only from its committed tree."

@@ -137,12 +137,11 @@
     if (spec.latest) link.setAttribute("data-latest", "true");
     var isActive = active && pathOf(spec.href) === active.path && originOf(spec.href) === window.location.origin;
     if (isActive) link.setAttribute("aria-current", "page");
-    link.textContent = spec.label;
+    link.textContent = spec.badge ? spec.label + " " : spec.label;
     if (spec.badge) {
       var badge = document.createElement("span");
       badge.className = "release-menu__badge";
       badge.textContent = spec.badge;
-      link.appendChild(document.createTextNode(" "));
       link.appendChild(badge);
     }
     li.appendChild(link);
