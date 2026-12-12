@@ -185,6 +185,9 @@ func (s *Service) refresh(ctx context.Context, resolved *settings.Resolved, req 
 	if _, now, _, derr := s.d.Inspect(ctx, root); derr != nil || now != digest {
 		return fail(r, contract.Refused, errInputChanged())
 	}
+	if ctx.Err() != nil {
+		return u.res
+	}
 	j, err := store.Open(localstore.Header{OperationID: req.RequestID, RequestFingerprint: fingerprint, ProjectRoot: root, ConfigPath: configPath, InputDigest: digest}, s.d.Now)
 	if err != nil {
 		return fail(r, contract.Refused, errRecordUnavailable("the local operation record cannot be saved; nothing was changed"))

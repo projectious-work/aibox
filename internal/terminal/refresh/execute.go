@@ -110,6 +110,9 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 		existing = true
 	}
 
+	if ctx.Err() != nil {
+		return u.res
+	}
 	srv := s.probe(ctx)
 	if err := u.j.Advance("executing", ""); err != nil {
 		return u.saveFailedBeforeChange()
@@ -128,6 +131,9 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 	}
 	restart := s.sessionRestartRequired(ctx, srv, intent.Session, gen.Layout, prevID, u.l, newFiles)
 
+	if ctx.Err() != nil {
+		return u.res
+	}
 	var changed []string
 	rel := func(parts ...string) string {
 		return filepath.ToSlash(filepath.Join(append([]string{"aibox", "generated"}, parts...)...))
@@ -177,6 +183,9 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 		warnings = append(warnings, "managed_integration_inactive")
 	}
 
+	if ctx.Err() != nil {
+		return u.res
+	}
 	if err := u.j.Expect(resCurrent, "select"); err != nil {
 		return u.saveFailed()
 	}
@@ -189,6 +198,9 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 	}
 	afterStep(localstore.StepSelected)
 
+	if ctx.Err() != nil {
+		return u.res
+	}
 	if srv.running {
 		newConf := filepath.Join(u.l.current, "tmux", "tmux.conf")
 		steps, serr := render.ReloadSteps(prevKeymap, prevConf, newConf)
