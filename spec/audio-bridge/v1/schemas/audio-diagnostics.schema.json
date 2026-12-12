@@ -1,0 +1,407 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/audio-bridge/v1/schemas/audio-diagnostics.schema.json",
+  "title": "aibox-audio check output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "scope",
+    "route",
+    "verdict",
+    "diagnosis",
+    "checks",
+    "summary",
+    "optionalTests"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.audio-diagnostics/v1"
+    },
+    "scope": {
+      "enum": [
+        "container",
+        "host"
+      ]
+    },
+    "route": {
+      "enum": [
+        "tcp",
+        "socket",
+        "unknown"
+      ]
+    },
+    "verdict": {
+      "enum": [
+        "ready",
+        "ready_with_warnings",
+        "not_ready",
+        "incomplete"
+      ]
+    },
+    "diagnosis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "cause"
+      ],
+      "properties": {
+        "class": {
+          "enum": [
+            "none",
+            "client_missing",
+            "client_misconfigured",
+            "host_service_unreachable",
+            "host_service_no_device",
+            "output_failed",
+            "input_failed",
+            "host_scope_refused",
+            "host_tools_missing",
+            "server_not_running",
+            "tcp_module_missing",
+            "exposure_open",
+            "port_not_listening",
+            "socket_missing",
+            "acl_refuses_loopback"
+          ]
+        },
+        "cause": {
+          "enum": [
+            "timeout",
+            "access_denied",
+            "connection_refused",
+            "name_not_resolved",
+            "socket_missing",
+            "connection_terminated",
+            "unknown",
+            null
+          ]
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "required"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "client-binaries",
+              "bridge-env",
+              "server-reachable",
+              "sink-present",
+              "source-present",
+              "alsa-route",
+              "output-play",
+              "input-level",
+              "pactl-present",
+              "server-running",
+              "tcp-module",
+              "unix-socket",
+              "tcp-exposure",
+              "tcp-listening",
+              "persistence",
+              "autostart",
+              "loopback-connect"
+            ]
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "warn",
+              "fail",
+              "skipped"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "reason": {
+            "enum": [
+              "not_requested",
+              "command_absent",
+              "not_authorized",
+              "prerequisite_failed",
+              "not_applicable"
+            ]
+          },
+          "detail": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "missing": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "pactl",
+                    "parec",
+                    "sox",
+                    "play",
+                    "alsa-plugin"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "server": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "cause": {
+                "enum": [
+                  "timeout",
+                  "access_denied",
+                  "connection_refused",
+                  "name_not_resolved",
+                  "socket_missing",
+                  "connection_terminated",
+                  "unknown"
+                ]
+              },
+              "flavor": {
+                "enum": [
+                  "pulseaudio",
+                  "pipewire"
+                ]
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "acl": {
+                "enum": [
+                  "scoped",
+                  "broad",
+                  "cookie_only",
+                  "open"
+                ]
+              },
+              "bind": {
+                "enum": [
+                  "any",
+                  "loopback",
+                  "specific"
+                ]
+              },
+              "peak": {
+                "enum": [
+                  "silent",
+                  "signal"
+                ]
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "skipped"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reason"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 8,
+      "maxItems": 8
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pass",
+        "warn",
+        "fail",
+        "skipped"
+      ],
+      "properties": {
+        "pass": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "warn": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "fail": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        }
+      }
+    },
+    "optionalTests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "play",
+        "inputTest"
+      ],
+      "properties": {
+        "play": {
+          "type": "boolean"
+        },
+        "inputTest": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "ready",
+              "ready_with_warnings"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnosis": {
+            "properties": {
+              "class": {
+                "const": "none"
+              }
+            }
+          },
+          "checks": {
+            "items": {
+              "if": {
+                "properties": {
+                  "required": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "pass",
+                      "warn"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "ready"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "summary": {
+            "properties": {
+              "warn": {
+                "const": 0
+              },
+              "fail": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "not_ready"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "summary": {
+            "properties": {
+              "fail": {
+                "minimum": 1
+              }
+            }
+          },
+          "diagnosis": {
+            "properties": {
+              "class": {
+                "not": {
+                  "const": "none"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "incomplete"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "summary": {
+            "properties": {
+              "fail": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

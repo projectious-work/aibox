@@ -1,0 +1,29 @@
+# Frozen 2026-12-12 after two independent review rounds (sage, rounds 1 and 2)
+# and the integration owner's check of the round-2 fixes (caf6d686).
+slug = "audio-bridge"
+version = 1
+status = "frozen"
+roadmap = ["V1-14"]
+issues = []
+decisions = [
+  "owner questions Q1 to Q19 of V1-14 answered by the owner: all accepted as recommended",
+  "Q1 (A): TCP on every cell plus a Linux socket route",
+  "Q2 (A): host setup is an operator action; aibox prints a plan and never runs it",
+  "Q3 (A): the bridge carries output and input, with disclosure",
+  "Q4 (A): the helper executable aibox-audio (container checks, read-only host checks, printed plan)",
+  "Q5 (A): native declarations only, no aibox audio key",
+  "Q6 (A): linux/amd64 with Docker and virtual devices qualifies; other cells unverified until V1-22",
+  "Q7 (A): new examples/audio demo",
+  "Q8 (A): project asound.conf mounted read-only at /etc/asound.conf",
+  "Q9 (A): narrow exposure; Linux engine gateway and engine-subnet ACL, macOS loopback only",
+  "Q10 (A): Podman cell documented, unverified until V1-22",
+  "Q11 (A): legacy [audio] conversion as in the converter block",
+  "Q12 (D): --input-test plus a visible notice, no terminal gate",
+  "Q13 (A): the helper is its own opt-in Feature audio/diagnostics; harness-state@v2 and workspace/runtime stay untouched (cross-phase rule: each phase ships its own opt-in Feature)",
+  "Q14 (A): the host copy of aibox-audio is a release asset built and signed by V1-23",
+  "Q15 (A): real-device evidence (AU-122, J-AU-36) is retired from this version and is V1-22 work",
+  "Q16 (A): exposure thresholds /16 (IPv4) and /64 (IPv6); cookie_only warns",
+  "Q17 (A): container user id 1000 in the socket recipe, an operator prerequisite",
+  "Q18 (A): the bridge_exposes_input notice for every recognized bridge",
+  "Q19 (A): the roadmap edit changes only the V1-14 demo path to examples/audio",
+]

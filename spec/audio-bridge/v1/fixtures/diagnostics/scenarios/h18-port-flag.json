@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "aibox.audio-scenario/v1",
+  "id": "h18-port-flag",
+  "scope": "host",
+  "platform": "linux",
+  "inContainer": false,
+  "flags": {
+    "port": 4800
+  },
+  "env": {},
+  "commands": [
+    "pactl",
+    "ss"
+  ],
+  "files": {
+    "userDefaultPa": "load-module module-native-protocol-tcp port=4800 auth-ip-acl=172.17.0.0/16\n"
+  },
+  "probes": {
+    "pactl info": {
+      "exit": 0,
+      "stdout": "Server String: /run/user/1000/pulse/native\nServer Name: pulseaudio\nServer Version: 17.0\n",
+      "stderr": ""
+    },
+    "pactl list short modules": {
+      "exit": 0,
+      "stdout": "7\tmodule-native-protocol-tcp\tport=4800 auth-ip-acl=172.17.0.0/16\n",
+      "stderr": ""
+    },
+    "ss -ltnH": {
+      "exit": 0,
+      "stdout": "LISTEN 0 32 172.17.0.1:4800 0.0.0.0:*\n",
+      "stderr": ""
+    },
+    "pactl info@tcp:127.0.0.1:4714": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Connection failure: Connection refused"
+    },
+    "pactl info@tcp:127.0.0.1:4800": {
+      "exit": 0,
+      "stdout": "Server String: /run/user/1000/pulse/native\nServer Name: pulseaudio\nServer Version: 17.0\n",
+      "stderr": ""
+    }
+  },
+  "expected": "diagnostics/expected/h18-port-flag.json",
+  "expectedCalls": [
+    "pactl info",
+    "pactl list short modules",
+    "ss -ltnH"
+  ]
+}
