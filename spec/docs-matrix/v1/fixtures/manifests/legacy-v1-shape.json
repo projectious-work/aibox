@@ -1,0 +1,40 @@
+{
+  "lines": [
+    {
+      "current": {
+        "url": "https://projectious-work.github.io/aibox/",
+        "version": "v0.35.6"
+      },
+      "line": "v0.x",
+      "releases": [
+        {
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/",
+          "version": "v0.35.6"
+        },
+        {
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/",
+          "version": "v0.35.5"
+        },
+        {
+          "url": "https://projectious-work.github.io/aibox/v0.x/v0.35.4/",
+          "version": "v0.35.4"
+        }
+      ]
+    },
+    {
+      "current": {
+        "url": "https://projectious-work.github.io/aibox/v1.x/",
+        "version": "preview"
+      },
+      "line": "v1.x",
+      "releases": [
+        {
+          "url": "https://projectious-work.github.io/aibox/v1.x/v1.0.0-alpha.1/",
+          "version": "v1.0.0-alpha.1"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "siteBase": "https://projectious-work.github.io/aibox/"
+}

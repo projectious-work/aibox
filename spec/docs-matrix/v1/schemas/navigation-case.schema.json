@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/docs-matrix/v1/schemas/navigation-case.schema.json",
+  "title": "Cross-version navigation cases",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "cases"
+  ],
+  "properties": {
+    "schema": {
+      "const": "docs-matrix.navigation-cases/v1"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "pageBase",
+          "pagePath",
+          "targetUrl",
+          "targetExistingPaths",
+          "javascript",
+          "note",
+          "expected"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "pageBase": {
+            "type": "string",
+            "pattern": "^https?://[^/\\s]+(/[^\\s]*)?/$"
+          },
+          "pagePath": {
+            "type": "string"
+          },
+          "targetUrl": {
+            "type": "string",
+            "pattern": "^https?://[^/\\s]+(/[^\\s]*)?/$"
+          },
+          "targetExistingPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "javascript": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "href",
+              "equivalent",
+              "explanation"
+            ],
+            "properties": {
+              "href": {
+                "type": "string"
+              },
+              "equivalent": {
+                "type": "boolean"
+              },
+              "explanation": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

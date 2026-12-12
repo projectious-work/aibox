@@ -1,0 +1,69 @@
+{
+  "cases": [
+    {
+      "activeBaseURL": "https://projectious-work.github.io/aibox/",
+      "html": "menus/mn01-v0-root-initial.html",
+      "id": "mn01-v0-root-initial",
+      "manifest": "manifests/m01-initial.json",
+      "model": "menus/mn01-v0-root-initial.model.json",
+      "profile": "profiles/aibox.json"
+    },
+    {
+      "activeBaseURL": "https://projectious-work.github.io/aibox/v1.x/",
+      "html": "menus/mn02-preview-initial.html",
+      "id": "mn02-preview-initial",
+      "manifest": "manifests/m01-initial.json",
+      "model": "menus/mn02-preview-initial.model.json",
+      "profile": "profiles/aibox.json"
+    },
+    {
+      "activeBaseURL": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-alpha.1",
+      "html": "menus/mn03-v1-alpha-archive.html",
+      "id": "mn03-v1-alpha-archive",
+      "manifest": "manifests/m03-matrix.json",
+      "model": "menus/mn03-v1-alpha-archive.model.json",
+      "profile": "profiles/aibox.json"
+    },
+    {
+      "activeBaseURL": "https://projectious-work.github.io/aibox/v1.x/",
+      "html": "menus/mn04-preview-root.html",
+      "id": "mn04-preview-root",
+      "manifest": "manifests/m03-matrix.json",
+      "model": "menus/mn04-preview-root.model.json",
+      "profile": "profiles/aibox.json"
+    },
+    {
+      "activeBaseURL": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/",
+      "html": "menus/mn05-v0-archive.html",
+      "id": "mn05-v0-archive",
+      "manifest": "manifests/m03-matrix.json",
+      "model": "menus/mn05-v0-archive.model.json",
+      "profile": "profiles/aibox.json"
+    },
+    {
+      "activeBaseURL": "http://localhost:1316/aibox/v1.x/",
+      "html": "menus/mn06-local-build-no-active.html",
+      "id": "mn06-local-build-no-active",
+      "manifest": "manifests/m03-matrix.json",
+      "model": "menus/mn06-local-build-no-active.model.json",
+      "profile": "profiles/aibox.json"
+    },
+    {
+      "activeBaseURL": "https://projectious-work.github.io/aibox/",
+      "html": "menus/mn07-withdrawn-unlisted.html",
+      "id": "mn07-withdrawn-unlisted",
+      "manifest": "manifests/m04-withdrawn-unlisted.json",
+      "model": "menus/mn07-withdrawn-unlisted.model.json",
+      "profile": "profiles/aibox.json"
+    },
+    {
+      "activeBaseURL": "https://docs.example.org/tool/next/",
+      "html": "menus/mn08-generic.html",
+      "id": "mn08-generic",
+      "manifest": "manifests/m05-generic.json",
+      "model": "menus/mn08-generic.model.json",
+      "profile": "profiles/generic.json"
+    }
+  ],
+  "schema": "docs-matrix.menu-cases/v1"
+}

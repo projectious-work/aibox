@@ -1,0 +1,69 @@
+{
+  "allReleases": {
+    "href": "https://projectious-work.github.io/aibox/releases/",
+    "label": "All releases"
+  },
+  "groups": [
+    {
+      "heading": "v0.x",
+      "items": [
+        {
+          "accessibleName": "Current stable release v0.x, version v0.35.6",
+          "badge": null,
+          "candidateId": null,
+          "current": true,
+          "href": "https://projectious-work.github.io/aibox/",
+          "kind": "current",
+          "label": "Current: v0.x",
+          "latest": false
+        },
+        {
+          "accessibleName": "Archived release v0.35.6",
+          "badge": null,
+          "candidateId": null,
+          "current": false,
+          "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.6/",
+          "kind": "release",
+          "label": "v0.35.6",
+          "latest": false
+        },
+        {
+          "accessibleName": "Archived release v0.35.5",
+          "badge": null,
+          "candidateId": null,
+          "current": false,
+          "href": "https://projectious-work.github.io/aibox/v0.x/v0.35.5/",
+          "kind": "release",
+          "label": "v0.35.5",
+          "latest": false
+        }
+      ]
+    },
+    {
+      "heading": "v1.x",
+      "items": [
+        {
+          "accessibleName": "Preview line v1.x, latest prerelease v1.1.0-beta.1",
+          "badge": null,
+          "candidateId": null,
+          "current": false,
+          "href": "https://projectious-work.github.io/aibox/v1.x/",
+          "kind": "current",
+          "label": "v1.x preview",
+          "latest": false
+        },
+        {
+          "accessibleName": "Beta prerelease v1.1.0-beta.1, latest prerelease",
+          "badge": "beta",
+          "candidateId": "sha256:7acad50a3a64dfc5f091d6e0c381dce55c4318e0b9ea2ebdf4aec132174b0434",
+          "current": false,
+          "href": "https://projectious-work.github.io/aibox/v1.x/v1.1.0-beta.1/",
+          "kind": "release",
+          "label": "v1.1.0-beta.1",
+          "latest": true
+        }
+      ]
+    }
+  ],
+  "note": "Each link opens that release line's documentation home. This list was complete when this page was built; All releases is always current."
+}

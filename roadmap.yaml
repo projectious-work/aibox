@@ -70,7 +70,7 @@
       "id": "documentation", "title": "Cross-line prerelease documentation qualification",
       "note": "Earlier verified checkpoints may already publish scoped alpha/beta binaries and matching documentation; this phase hardens their full cross-line archive and navigation matrix",
       "phases": [
-        {"id":"V1-19","title":"Qualify the alpha and beta documentation matrix","summary":"Extend already candidate-matched preview snapshots to the full shared Releases dropdown, alpha/beta archive matrix and bidirectional v0/v1 preservation checks; never defer a checkpoint's matching documentation to this phase.","docs":"Validate the expanded alpha/beta archive, release navigation and cross-line preservation matrix; build both lines.","status":"planned","dependencies":["V1-02","V1-09"],"spec":["docs/product/v1/15-documentation.md","docs/product/v1/05-acceptance.md"]}
+        {"id":"V1-19","title":"Qualify the alpha and beta documentation matrix","summary":"Extend already candidate-matched preview snapshots to the full shared Releases dropdown, alpha/beta archive matrix and bidirectional v0/v1 preservation checks; never defer a checkpoint's matching documentation to this phase.","docs":"Validate the expanded alpha/beta archive, release navigation and cross-line preservation matrix; build both lines.","status":"planned","specs":["docs-matrix@v1"],"dependencies":["V1-02","V1-09"],"spec":["docs/product/v1/15-documentation.md","docs/product/v1/05-acceptance.md"]}
       ]
     },
     {

@@ -1,0 +1,21 @@
+{
+  "baseURL": "https://projectious-work.github.io/aibox/v1.x/",
+  "binaries": [],
+  "builtWith": {
+    "hugo": "0.165.0",
+    "theme": {
+      "module": "github.com/projectious-work/brand-theme-hugo-vanilla",
+      "version": "v0.3.4"
+    }
+  },
+  "candidateId": null,
+  "channel": null,
+  "journeys": [],
+  "line": "v1.x",
+  "releaseNotes": null,
+  "role": "preview-root",
+  "schema": "docs-matrix.candidate-stamp/v1",
+  "sourceTree": null,
+  "treeSha256": "40f6eb5eb73c7eab3f12c5b82224715958dd55f4b53873b94900ca11521850ea",
+  "version": null
+}

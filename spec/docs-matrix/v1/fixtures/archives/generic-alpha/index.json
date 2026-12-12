@@ -1,0 +1,14 @@
+[
+  {
+    "title": "Documentation home",
+    "url": "https://docs.example.org/tool/next/v3.0.0-alpha.1/"
+  },
+  {
+    "title": "Getting started",
+    "url": "https://docs.example.org/tool/next/v3.0.0-alpha.1/docs/getting-started/"
+  },
+  {
+    "title": "Release notes v3.0.0-alpha.1",
+    "url": "https://docs.example.org/tool/next/v3.0.0-alpha.1/changelog/release-v3-0-0-alpha-1/"
+  }
+]

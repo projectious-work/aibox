@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stand-in for the aibox executable of v1.1.0-beta.1; prints canned output only.
+case "$1" in
+  version) echo "v1.1.0-beta.1" ;;
+  inspect) printf '%s\n' '{"ok":true,"standIn":"v1.1.0-beta.1"}' ;;
+  *) echo "usage: aibox version | inspect ..." >&2; exit 2 ;;
+esac
+# target linux/arm64
