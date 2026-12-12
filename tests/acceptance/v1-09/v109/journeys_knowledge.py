@@ -400,12 +400,12 @@ def j07(ctx: Ctx):
     ti = one_text(ctx, rd(s, "aibox://templates/v1/index"), "template index")
     gdoc = json.loads(gi["text"]) if gi else {"topics": []}
     tdoc = json.loads(ti["text"]) if ti else {"templates": []}
-    ctx.eq([t["id"] for t in gdoc["topics"]], sorted(SHIPPED["guides"]), "the guide index lists the topics of store.shipped only, sorted")
+    ctx.eq([t["id"] for t in gdoc["topics"]], sorted(C.ALL_GUIDES), "the guide index lists the topics of store.shipped (and the V1-15 guide) only, sorted")
     ctx.eq([t["id"] for t in tdoc["templates"]], sorted(SHIPPED["templates"]), "the template index lists the templates of store.shipped only, sorted")
     ctx.check(len(gdoc["topics"]) <= LIMIT("topics") and len(tdoc["templates"]) <= LIMIT("templates"), "topic and template counts are within the limits")
     for t in gdoc["topics"]:
         page = guide_page(t["id"]) if t["id"] in SHIPPED["guides"] else None
-        ctx.eq(t.get("sourcePath"), SHIPPED["guides"].get(t["id"]), f"{t['id']}: sourcePath is its own guide page, not an interface page")
+        ctx.eq(t.get("sourcePath"), C.ALL_GUIDES.get(t["id"]), f"{t['id']}: sourcePath is its own guide page, not an interface page")
         if page and page.exists():
             raw = page.read_bytes()
             ctx.eq(t["sourceDigest"], K.sha(raw), f"{t['id']}: sourceDigest is the digest of the page")

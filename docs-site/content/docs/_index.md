@@ -40,6 +40,11 @@ workspace a credential with the native tools, one reviewed recipe per mode, and
 how `aibox inspect --effective-config` lists the credential-bearing requests of
 a project before you approve anything.
 
+The [content products](content-features/_index.md) section explains how
+processkit, or any other content product, is added as a third-party Dev
+Container Feature, the contract that such a Feature follows, and how the v0
+processkit keys map to v1.
+
 The [audio](audio/_index.md) section explains the optional audio bridge: the
 client and diagnostics Features, the recipe for each supported target, what the
 host operator must provide, and the privacy limits of giving a container access

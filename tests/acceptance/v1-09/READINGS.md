@@ -208,3 +208,7 @@ ToolSearch, so without it Claude never sees `inspect_workspace`. Host run 3 show
 with a plain `timeout` (which runs the client in a background process group) left Claude with no MCP server at all. The
 helper therefore uses `timeout --foreground` and keeps tool search on. The command lines of
 the servers are the documented ones, unchanged.
+
+## V1-15 delta
+
+- R-V115-1 (OI-051, OI-054, OI-061, store.shipped, store.reserved): the frozen operator-interface `interfaces.json` (v1, and v2 unchanged) lists the shipped guides and the registry goldens list four; later topics are only `store.reserved`. One overlay in `v109/contract.py` (`EXTRA_GUIDES`) derives the extra guides: the guides of `internal/knowledge/store.source.json` whose id is reserved (V1-15: `processkit`; V1-13 and V1-16 need no new delta) and that are not shipped. The guide index, the `sourcePath` table, the `resources.md` table and the registry resources (added in URI order to a golden that lists guides, the frozen files read unchanged) expect shipped plus exactly these; a topic that is neither shipped nor reserved still fails. The body and section checks stay on the shipped guides (an extra guide declares its own `sections`). The overlay reads `store.reserved`, so it applies unchanged on operator-interface@v2.

@@ -110,6 +110,34 @@ func TestRegistryMatchesTheGoldens(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			// The goldens list the four shipped guides. A guide that a later phase adds to the
+			// embedded store (V1-15) is one more guide resource, placed by URI order.
+			indexRaw, err := os.ReadFile("../knowledge/generated/guide-index.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var index struct {
+				Topics []struct {
+					URI string `json:"uri"`
+				} `json:"topics"`
+			}
+			if err := json.Unmarshal(indexRaw, &index); err != nil {
+				t.Fatal(err)
+			}
+			for _, topic := range index.Topics {
+				if !slices.ContainsFunc(want.Resources, func(r struct {
+					URI      string `json:"uri"`
+					MIMEType string `json:"mimeType"`
+				}) bool {
+					return r.URI == topic.URI
+				}) {
+					want.Resources = append(want.Resources, struct {
+						URI      string `json:"uri"`
+						MIMEType string `json:"mimeType"`
+					}{topic.URI, "text/markdown"})
+				}
+			}
+			sort.SliceStable(want.Resources, func(i, j int) bool { return want.Resources[i].URI < want.Resources[j].URI })
 			if len(resources.Resources) != len(want.Resources) {
 				t.Fatalf("%d resources, want %d", len(resources.Resources), len(want.Resources))
 			}
