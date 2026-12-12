@@ -1,0 +1,10 @@
+{
+  "id": "pkfix",
+  "version": "1.0.0",
+  "name": "pkfix (fixture content Feature)",
+  "description": "Test product used by the fixtures of the content Feature specification. Registers MCP entries and a hook under owner pkfix through the aibox harness helper.",
+  "installsAfter": [
+    "ghcr.io/projectious-work/aibox-features/workspace/runtime"
+  ],
+  "postCreateCommand": "/usr/local/share/pkfix/pkfix-merge.sh postcreate"
+}

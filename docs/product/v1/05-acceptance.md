@@ -279,11 +279,15 @@ context, not copied into fixtures or logs.
 ### AC-PK — optional processkit
 
 Fresh harness-only environment has no mandatory processkit files/services/hooks.
-Enabled integration verifies pinned source/version/hash, compatible fork/source,
-content/user override preservation, custom MCP entries and processkit-owned
-migration/doctor workflows. Missing supported API is a blocking integration
-result. Removing aibox's entity commands does not remove access to those user
-workflows. Include source changes and same-version manifest changes in tests.
+processkit is a third-party Dev Container Feature released by its publisher;
+aibox holds no processkit code and installs nothing itself. The Dev Container
+CLI resolves the Feature reference (version tag or digest; a fork is another
+reference). aibox guarantees what passes through `aibox-harness merge`: marked
+entries under the Feature's owner name, preserved custom MCP entries and
+user-edited entries, and no write of `AGENTS.md`, `context/` or other content
+files. Migration and doctor workflows belong to the publisher. Removing aibox's
+entity commands does not remove access to those user workflows. Tests use a
+fixture content Feature and a no-Feature fixture.
 
 ### AC-UX — terminal and customization parity
 

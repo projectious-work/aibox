@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "aibox.managed-entries/v1",
+  "owner": "pkfix",
+  "mcpServers": [
+    {
+      "name": "x",
+      "command": "/bin/x",
+      "env": {
+        "TOKEN": "abc"
+      }
+    }
+  ],
+  "hooks": [
+    {
+      "name": "pkfix-gate",
+      "event": "PreToolUse",
+      "matcher": "Bash",
+      "command": "/usr/local/share/pkfix/bin/gate",
+      "timeoutSeconds": 10,
+      "harnesses": [
+        "claude",
+        "codex"
+      ]
+    }
+  ]
+}

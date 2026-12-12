@@ -46,7 +46,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3817",
     "id": "CFG:agents.canonical",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3812",
     "enum_evidence": null
@@ -59,7 +59,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3821",
     "id": "CFG:agents.provider_mode",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3812",
     "enum_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3796"
@@ -72,7 +72,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3817",
     "id": "CFG:ai.agents.canonical",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3812",
     "enum_evidence": null
@@ -85,7 +85,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3821",
     "id": "CFG:ai.agents.provider_mode",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3812",
     "enum_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3796"
@@ -1060,7 +1060,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L390",
     "id": "CFG:context.mode",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L388",
     "enum_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L371"
@@ -1073,7 +1073,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L394",
     "id": "CFG:context.packages",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L388",
     "enum_evidence": null
@@ -1086,7 +1086,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L392",
     "id": "CFG:context.schema_version",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L388",
     "enum_evidence": null
@@ -3297,7 +3297,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L420",
     "id": "CFG:process.packages",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L418",
     "enum_evidence": null
@@ -3310,7 +3310,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3572",
     "id": "CFG:processkit.branch",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3557",
     "enum_evidence": null
@@ -3323,7 +3323,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L390",
     "id": "CFG:processkit.context.mode",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L388",
     "enum_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L371"
@@ -3336,7 +3336,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L394",
     "id": "CFG:processkit.context.packages",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L388",
     "enum_evidence": null
@@ -3349,7 +3349,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L392",
     "id": "CFG:processkit.context.schema_version",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L388",
     "enum_evidence": null
@@ -3362,7 +3362,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3580",
     "id": "CFG:processkit.release_asset_url_template",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3557",
     "enum_evidence": null
@@ -3375,7 +3375,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3560",
     "id": "CFG:processkit.source",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3557",
     "enum_evidence": null
@@ -3388,7 +3388,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3568",
     "id": "CFG:processkit.src_path",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3557",
     "enum_evidence": null
@@ -3401,7 +3401,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3565",
     "id": "CFG:processkit.version",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L3557",
     "enum_evidence": null
@@ -3429,7 +3429,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L1201",
     "id": "CFG:skills.exclude",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L1197",
     "enum_evidence": null
@@ -3444,7 +3444,7 @@
     "source": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L1199",
     "id": "CFG:skills.include",
     "disposition": "delegate-processkit",
-    "target": "Optional processkit Feature/integration and processkit-owned configuration; no entity engine",
+    "target": "Optional third-party processkit Feature (publisher-owned); aibox holds no processkit code and no entity engine",
     "acceptance": "AC-PK",
     "default_evidence": "https://github.com/projectious-work/aibox/blob/9061bf76d2a1f6ac3c7093d8c605bcc4de7eddf6/cli/src/config.rs#L1197",
     "enum_evidence": null

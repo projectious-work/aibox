@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/processkit-integration/v1/schemas/merge-case.schema.json",
+  "title": "third-party owner merge scenario (golden of the harness-state@v2 reference model)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "note",
+    "treeBefore",
+    "steps"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}$"
+    },
+    "note": {
+      "type": "string"
+    },
+    "treeBefore": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "path",
+              "note"
+            ],
+            "properties": {
+              "op": {
+                "const": "edit"
+              },
+              "path": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "source",
+              "harnesses",
+              "files",
+              "treeAfter"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "register",
+                  "status",
+                  "detach"
+                ]
+              },
+              "source": {
+                "enum": [
+                  "managed-entries.json",
+                  "empty-entries.json"
+                ]
+              },
+              "harnesses": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "claude",
+                    "codex",
+                    "opencode"
+                  ]
+                }
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "harness",
+                    "kind",
+                    "path",
+                    "action",
+                    "reason",
+                    "entries"
+                  ],
+                  "properties": {
+                    "harness": {
+                      "enum": [
+                        "claude",
+                        "codex",
+                        "opencode"
+                      ]
+                    },
+                    "kind": {
+                      "enum": [
+                        "mcp",
+                        "hooks"
+                      ]
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "enum": [
+                        "created",
+                        "updated",
+                        "unchanged",
+                        "refused",
+                        "unsupported"
+                      ]
+                    },
+                    "reason": {
+                      "enum": [
+                        null,
+                        "native_file_unparseable",
+                        "native_shape_mismatch",
+                        "duplicate_marker",
+                        "no_native_target"
+                      ]
+                    },
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "name",
+                          "action",
+                          "reason"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "enum": [
+                              "added",
+                              "updated",
+                              "unchanged",
+                              "removed",
+                              "skipped"
+                            ]
+                          },
+                          "reason": {
+                            "enum": [
+                              null,
+                              "name_collision",
+                              "foreign_owner",
+                              "user_edited",
+                              "env_reference_unsupported",
+                              "unsupported_event",
+                              "operator_endpoint"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "treeAfter": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
