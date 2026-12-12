@@ -6,27 +6,32 @@
       "tmux": {
         "source": "generated",
         "rule": null,
-        "path": "tmux/user.conf"
+        "path": "tmux/user.conf",
+        "symlink": false
       },
       "starship": {
         "source": "generated",
         "rule": null,
-        "path": "starship.toml"
+        "path": "starship.toml",
+        "symlink": false
       },
       "yazi": {
         "source": "generated",
         "rule": null,
-        "path": "yazi"
+        "path": "yazi",
+        "symlink": false
       },
       "lnav": {
         "source": "generated",
         "rule": null,
-        "path": "lnav/config.json"
+        "path": "lnav/config.json",
+        "symlink": false
       },
       "shell": {
         "source": "generated",
         "rule": null,
-        "path": null
+        "path": null,
+        "symlink": false
       }
     }
   },
@@ -39,27 +44,32 @@
       "tmux": {
         "source": "generated",
         "rule": null,
-        "path": "tmux/user.conf"
+        "path": "tmux/user.conf",
+        "symlink": false
       },
       "starship": {
         "source": "native",
         "rule": "replaces",
-        "path": "starship.toml"
+        "path": "starship.toml",
+        "symlink": false
       },
       "yazi": {
         "source": "generated",
         "rule": null,
-        "path": "yazi"
+        "path": "yazi",
+        "symlink": false
       },
       "lnav": {
         "source": "generated",
         "rule": null,
-        "path": "lnav/config.json"
+        "path": "lnav/config.json",
+        "symlink": false
       },
       "shell": {
         "source": "generated",
         "rule": null,
-        "path": null
+        "path": null,
+        "symlink": false
       }
     }
   },
@@ -73,27 +83,32 @@
       "tmux": {
         "source": "native",
         "rule": "layered",
-        "path": "tmux/user.conf"
+        "path": "tmux/user.conf",
+        "symlink": false
       },
       "starship": {
         "source": "generated",
         "rule": null,
-        "path": "starship.toml"
+        "path": "starship.toml",
+        "symlink": false
       },
       "yazi": {
         "source": "native",
         "rule": "replaces",
-        "path": "yazi"
+        "path": "yazi",
+        "symlink": false
       },
       "lnav": {
         "source": "generated",
         "rule": null,
-        "path": "lnav/config.json"
+        "path": "lnav/config.json",
+        "symlink": false
       },
       "shell": {
         "source": "generated",
         "rule": null,
-        "path": null
+        "path": null,
+        "symlink": false
       }
     }
   },
@@ -106,62 +121,187 @@
       "tmux": {
         "source": "generated",
         "rule": null,
-        "path": "tmux/user.conf"
+        "path": "tmux/user.conf",
+        "symlink": false
       },
       "starship": {
         "source": "ignored",
         "rule": null,
         "path": "starship.toml",
+        "symlink": false,
         "reason": "not_a_regular_file"
       },
       "yazi": {
         "source": "generated",
         "rule": null,
-        "path": "yazi"
+        "path": "yazi",
+        "symlink": false
       },
       "lnav": {
         "source": "generated",
         "rule": null,
-        "path": "lnav/config.json"
+        "path": "lnav/config.json",
+        "symlink": false
       },
       "shell": {
         "source": "generated",
         "rule": null,
-        "path": null
+        "path": null,
+        "symlink": false
       }
     }
   },
   {
-    "name": "starship-symlink",
+    "name": "starship-symlink-to-file",
     "existing": {
-      "starship.toml": "symlink"
+      "starship.toml": "symlink-file"
     },
     "expected": {
       "tmux": {
         "source": "generated",
         "rule": null,
-        "path": "tmux/user.conf"
+        "path": "tmux/user.conf",
+        "symlink": false
+      },
+      "starship": {
+        "source": "native",
+        "rule": "replaces",
+        "path": "starship.toml",
+        "symlink": true
+      },
+      "yazi": {
+        "source": "generated",
+        "rule": null,
+        "path": "yazi",
+        "symlink": false
+      },
+      "lnav": {
+        "source": "generated",
+        "rule": null,
+        "path": "lnav/config.json",
+        "symlink": false
+      },
+      "shell": {
+        "source": "generated",
+        "rule": null,
+        "path": null,
+        "symlink": false
+      }
+    }
+  },
+  {
+    "name": "starship-symlink-broken",
+    "existing": {
+      "starship.toml": "symlink-broken"
+    },
+    "expected": {
+      "tmux": {
+        "source": "generated",
+        "rule": null,
+        "path": "tmux/user.conf",
+        "symlink": false
       },
       "starship": {
         "source": "ignored",
         "rule": null,
         "path": "starship.toml",
+        "symlink": true,
         "reason": "not_a_regular_file"
       },
       "yazi": {
         "source": "generated",
         "rule": null,
-        "path": "yazi"
+        "path": "yazi",
+        "symlink": false
       },
       "lnav": {
         "source": "generated",
         "rule": null,
-        "path": "lnav/config.json"
+        "path": "lnav/config.json",
+        "symlink": false
       },
       "shell": {
         "source": "generated",
         "rule": null,
-        "path": null
+        "path": null,
+        "symlink": false
+      }
+    }
+  },
+  {
+    "name": "yazi-symlink-to-directory",
+    "existing": {
+      "yazi": "symlink-directory"
+    },
+    "expected": {
+      "tmux": {
+        "source": "generated",
+        "rule": null,
+        "path": "tmux/user.conf",
+        "symlink": false
+      },
+      "starship": {
+        "source": "generated",
+        "rule": null,
+        "path": "starship.toml",
+        "symlink": false
+      },
+      "yazi": {
+        "source": "native",
+        "rule": "replaces",
+        "path": "yazi",
+        "symlink": true
+      },
+      "lnav": {
+        "source": "generated",
+        "rule": null,
+        "path": "lnav/config.json",
+        "symlink": false
+      },
+      "shell": {
+        "source": "generated",
+        "rule": null,
+        "path": null,
+        "symlink": false
+      }
+    }
+  },
+  {
+    "name": "yazi-is-file",
+    "existing": {
+      "yazi": "file"
+    },
+    "expected": {
+      "tmux": {
+        "source": "generated",
+        "rule": null,
+        "path": "tmux/user.conf",
+        "symlink": false
+      },
+      "starship": {
+        "source": "generated",
+        "rule": null,
+        "path": "starship.toml",
+        "symlink": false
+      },
+      "yazi": {
+        "source": "ignored",
+        "rule": null,
+        "path": "yazi",
+        "symlink": false,
+        "reason": "not_a_regular_directory"
+      },
+      "lnav": {
+        "source": "generated",
+        "rule": null,
+        "path": "lnav/config.json",
+        "symlink": false
+      },
+      "shell": {
+        "source": "generated",
+        "rule": null,
+        "path": null,
+        "symlink": false
       }
     }
   },
@@ -174,27 +314,32 @@
       "tmux": {
         "source": "generated",
         "rule": null,
-        "path": "tmux/user.conf"
+        "path": "tmux/user.conf",
+        "symlink": false
       },
       "starship": {
         "source": "generated",
         "rule": null,
-        "path": "starship.toml"
+        "path": "starship.toml",
+        "symlink": false
       },
       "yazi": {
         "source": "generated",
         "rule": null,
-        "path": "yazi"
+        "path": "yazi",
+        "symlink": false
       },
       "lnav": {
         "source": "native",
         "rule": "layered",
-        "path": "lnav/config.json"
+        "path": "lnav/config.json",
+        "symlink": false
       },
       "shell": {
         "source": "generated",
         "rule": null,
-        "path": null
+        "path": null,
+        "symlink": false
       }
     }
   }

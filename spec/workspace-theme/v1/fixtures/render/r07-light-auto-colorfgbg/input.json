@@ -1,7 +1,10 @@
 {
   "theme": "solarized",
   "mode": "auto",
-  "colorfgbg": "0;15",
+  "signals": {
+    "colorfgbg": "0;15",
+    "italic": true
+  },
   "prompt": "pastel",
   "themeSwitch": {
     "prefix-key": "Y",

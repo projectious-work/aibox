@@ -17,7 +17,12 @@
     "promptFontClass": "unicode",
     "emphasis": "standard",
     "emphasisRaised": false,
-    "emphasisOverrides": {}
+    "emphasisOverrides": {},
+    "signals": {
+      "colorfgbg": null,
+      "noColor": false,
+      "italic": true
+    }
   },
   "rebuildRequired": false,
   "sessionRestartRequired": false,
@@ -26,31 +31,36 @@
       "state": "live",
       "source": "generated",
       "rule": null,
-      "path": "tmux/user.conf"
+      "path": "tmux/user.conf",
+      "symlink": false
     },
     "starship": {
       "state": "native_override",
       "source": "native",
       "rule": "replaces",
-      "path": "starship.toml"
+      "path": "starship.toml",
+      "symlink": false
     },
     "shell": {
       "state": "next_prompt",
       "source": "generated",
       "rule": null,
-      "path": null
+      "path": null,
+      "symlink": false
     },
     "yazi": {
       "state": "next_start",
       "source": "generated",
       "rule": null,
-      "path": "yazi"
+      "path": "yazi",
+      "symlink": false
     },
     "lnav": {
       "state": "next_start",
       "source": "generated",
       "rule": null,
-      "path": "lnav/config.json"
+      "path": "lnav/config.json",
+      "symlink": false
     }
   }
 }

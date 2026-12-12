@@ -82,7 +82,7 @@ def sgr(h):
 
 # ---------------------------------------------------------------- selection
 def resolve_mode(mode, colorfgbg=None):
-    """Return (effective mode, source). `auto` reads COLORFGBG ('fg;bg', background index 7 or 15 = light)."""
+    """Return (effective mode, source). `auto` reads the recorded COLORFGBG signal ('fg;bg', background index 7 or 15 = light)."""
     if mode in ("light", "dark"):
         return mode, "configured"
     if mode != "auto":
@@ -90,7 +90,7 @@ def resolve_mode(mode, colorfgbg=None):
     if colorfgbg:
         last = colorfgbg.split(";")[-1]
         if last.isdigit():
-            return ("light" if int(last) in (7, 15) else "dark"), "COLORFGBG"
+            return ("light" if int(last) in (7, 15) else "dark"), "terminal_signal"
     return "dark", "fallback"
 
 
@@ -126,16 +126,12 @@ def selection_from_id(cid):
 
 
 # ---------------------------------------------------------------- emphasis
-def resolve_emphasis(requested, minimum="none", no_color=False, terminfo=None):
-    """terminfo: None (probe failed or TERM unset) or {'italic': bool, 'dim': bool}."""
+def resolve_emphasis(requested, minimum="none", no_color=False, italic=None):
+    """italic: None (probe failed or TERM unset), True or False (recorded signal). NO_COLOR keeps decoration (standard)."""
     if requested not in ("auto", "full", "standard", "minimal", "none"):
         raise ThemeError("invalid_input", f"emphasis {requested!r} is not auto, full, standard, minimal or none")
     if requested == "auto":
-        if no_color:
-            level = "none"
-        elif terminfo is None:
-            level = "standard"
-        elif terminfo.get("italic"):
+        if no_color or italic is None or italic:
             level = "standard"
         else:
             level = "minimal"
@@ -210,8 +206,14 @@ def effective(v):
     return e
 
 
+def round2(x):
+    """Display rounding: half away from zero to two decimals (never used for the pass rule)."""
+    from decimal import Decimal, ROUND_HALF_UP
+    return float(Decimal(repr(x)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
 def contrast_checks(v):
-    """Every named check of the variant: (name, ratio, floor)."""
+    """Every named check of the variant: (name, exact ratio, floor). A check passes iff the exact ratio >= floor."""
     e, fl = effective(v), THEMES["floors"]
     bg = e["bg"]
     theme_floor, per_slot = v["contrastFloor"], v["contrastFloors"]
@@ -229,18 +231,22 @@ def contrast_checks(v):
     out.append(("border.inactive", ratio(e["border_inactive"], bg), fl["border"]))
     out.append(("pane_inactive.text", ratio(e["pane_inactive_fg"], e["pane_inactive_bg"]), fl["pane_inactive_fg"]))
     out.append(("selection.step", ratio(e["selection_bg"], bg), THEMES["selectionFloor"][v["mode"]]))
-    return [(n, round(r, 2), f) for n, r, f in out]
+    out.append(("status.text", ratio(e["fg"], e["surface"]), 4.5))
+    out.append(("selection.text", ratio(e["selection_fg"], e["selection_bg"]), 4.5))
+    out.append(("accent.ink", ratio(e["status_active_ink"], e["accent_fill"]), 4.5))
+    out.append(("cursor.text", ratio(e["cursor_text"], e["cursor"]), 3))
+    return out
 
 
 def contrast_report():
     rows, failures = [], []
     for v in THEMES["variants"]:
         checks = contrast_checks(v)
-        rows.append({"id": v["id"], "checks": {n: r for n, r, _ in checks},
-                     "minTextRatio": min(r for n, r, _ in checks if n.startswith("text."))})
+        rows.append({"id": v["id"], "checks": {n: round2(r) for n, r, _ in checks},
+                     "minTextRatio": min(round2(r) for n, r, _ in checks if n.startswith("text."))})
         for n, r, f in checks:
-            if r < f - 0.0051:
-                failures.append({"id": v["id"], "check": n, "ratio": r, "floor": f})
+            if r < f:
+                failures.append({"id": v["id"], "check": n, "ratio": round2(r), "exact": round(r, 6), "floor": f})
     return rows, failures
 
 
@@ -306,6 +312,7 @@ def lnav_json(e, level, overrides):
 
 
 def shortcut(label, used):
+    """First unused ASCII letter of the label, lower case, then upper case, then '?'. `used` holds the reserved keys q and R first."""
     for ch in (c for c in label if c.isascii() and c.isalpha()):
         if ch.lower() not in used:
             used.add(ch.lower())
@@ -317,49 +324,60 @@ def shortcut(label, used):
     return "?"
 
 
-def chooser_binding(switch):
-    """The bind-key lines for the theme chooser (empty when disabled)."""
+def chooser_menu(switch):
+    """The content of theme/chooser.tmux: one display-menu command ('' when the chooser is disabled).
+    Reserved keys: q (Cancel) and R (Restart open tools) are put into `used` first."""
     sw = {**DEFAULT_THEME_SWITCH, **switch}
     if not sw["enabled"]:
         return ""
+    if len(sw["themes"]) > 32 or len(set(sw["themes"])) != len(sw["themes"]):
+        raise ThemeError("invalid_input", "theme_switch.themes holds more than 32 entries or a duplicate")
+    if not re.fullmatch(r"[A-Za-z0-9]", sw["prefix-key"]):
+        raise ThemeError("invalid_input", f"theme_switch.prefix-key {sw['prefix-key']!r} is not one ASCII letter or digit")
     for t in sw["themes"]:
         if t not in VARIANTS:
             raise ThemeError("invalid_input", f"theme_switch.themes entry {t!r} is not a theme variant id")
-    used = set()
-    lines = [f'bind-key -N "Choose theme" {sw["prefix-key"]} display-menu -T "#[align=centre]Theme" -x C -y C \\']
+    used = {"q", "R"}
+    lines = ['display-menu -T "#[align=centre]Theme" -x C -y C \\']
     for t in sw["themes"]:
-        lines.append(f'  "{t.replace("-", " ")}" {shortcut(t, used)} "run-shell \'aibox-theme choose --theme {t}\'" \\')
+        lines.append(f'  "{t.replace("-", " ")}" {shortcut(t, used)} "run-shell -b \'aibox-theme choose --theme {t}\'" \\')
     if sw["include-mode-toggle"]:
         lines.append('  "" \\')
-        lines.append(f'  "Toggle light/dark" {shortcut("light_dark_toggle", used)} "run-shell \'aibox-theme choose --toggle-mode\'" \\')
+        lines.append(f'  "Toggle light/dark" {shortcut("light_dark_toggle", used)} "run-shell -b \'aibox-theme choose --toggle-mode\'" \\')
     lines.append('  "" \\')
     flag = "true" if sw["confirm-restart-tuis"] else "false"
-    lines.append(f'  "Restart open tools (yazi, lnav, lazygit)" R "run-shell \'aibox-theme restart-tools --confirm {flag}\'" \\')
+    lines.append(f'  "Restart open yazi and lnav" R "run-shell -b \'aibox-theme restart-tools --confirm {flag}\'" \\')
     lines.append('  "" \\')
     lines.append('  "Cancel" q ""')
     return "\n".join(lines) + "\n"
 
 
+ENV_LAYERS = ("environment", "env_file")
+
+
 def render(inputs):
-    """inputs: theme, mode, variant, prompt, emphasis, overrides, noColor, terminfo, colorfgbg, themeSwitch, choice.
+    """inputs: theme, mode, variant, prompt, emphasis, overrides, signals{colorfgbg,noColor,italic}, themeSwitch, choice,
+    themeLayer (the settings layer that supplied theme/mode: default, system, user, project, env_file, environment).
     Returns {selection, files}; files maps generation-relative paths to text."""
+    sig = {"colorfgbg": None, "noColor": False, "italic": None, **(inputs.get("signals") or {})}
     choice = inputs.get("choice")
-    if choice:
+    layer = inputs.get("themeLayer") or "default"
+    if choice and layer not in ENV_LAYERS:  # (Q16) the choice ranks above system, user and project, below env_file and environment
         sel_in = selection_from_id(choice)
-        sel = resolve_selection(sel_in["family"], sel_in["mode"], sel_in["variant"], inputs.get("colorfgbg"))
+        sel = resolve_selection(sel_in["family"], sel_in["mode"], sel_in["variant"], sig["colorfgbg"])
         sel["from"] = "choice"
     else:
-        sel = resolve_selection(inputs.get("theme") or FAMILY_DEFAULT_THEME, inputs.get("mode") or "auto", inputs.get("variant"), inputs.get("colorfgbg"))
+        sel = resolve_selection(inputs.get("theme") or FAMILY_DEFAULT_THEME, inputs.get("mode") or "auto", inputs.get("variant"), sig["colorfgbg"])
         sel["from"] = "settings"
     v = VARIANTS[sel["id"]]
     ov = inputs.get("overrides") or {}
     validate_overrides(ov)
-    level, raised = resolve_emphasis(inputs.get("emphasis") or "auto", v["emphasisMin"], bool(inputs.get("noColor")), inputs.get("terminfo"))
+    level, raised = resolve_emphasis(inputs.get("emphasis") or "auto", v["emphasisMin"], sig["noColor"], sig["italic"])
     prompt = inputs.get("prompt") or DEFAULT_PROMPT
     if prompt not in PROMPTS:
         raise ThemeError("invalid_input", f"unknown prompt preset {prompt!r}")
+    chooser = chooser_menu(inputs.get("themeSwitch") or {})
     e = effective(v)
-    A = lambda role: role_attrs(level, role, ov, v["attributes"])
     base = dict(e)
     base["id"] = v["id"]
     files = {}
@@ -379,11 +397,21 @@ def render(inputs):
     files["theme/yazi/theme.toml"] = fill((CAT / "consumers/yazi.theme.toml.tmpl").read_text(), y)
     # lnav
     files["theme/lnav/configs/aibox/theme.json"] = lnav_json(e, level, ov)
-    # shell
+    # shell: under NO_COLOR the ANSI colour of fzf, eza and less is dropped and only attributes remain (Q14)
     none = level == "none"
-    s = dict(base, fzf=fzf_spec(e, level, ov), eza=eza_spec(e, level, ov), acc=sgr(e["accent"]), yel=sgr(e["yellow"]), red=sgr(e["red"]),
-             bold="" if none else ";1", underline="" if none else ";4", reverse="" if none else ";7")
-    files["theme/env.sh"] = fill((CAT / "consumers/env.sh.tmpl").read_text(), s)
+    bold = "" if none else "1"
+    nc = sig["noColor"]
+    fzf = (f"__aibox_theme_set FZF_DEFAULT_OPTS \"${{AIBOX_FZF_BASE}} --color={fzf_spec(e, level, ov)}\" \"${{AIBOX_FZF_BASE}}\"" if not nc else
+           ": # NO_COLOR is present: no fzf colour")
+    eza = (f"__aibox_theme_set EZA_COLORS \"{eza_spec(e, level, ov)}\"" if not nc else ": # NO_COLOR is present: no eza colour")
+    def sgrs(*parts):
+        return ";".join(p for p in parts if p)
+    less = []
+    for var, colour, attr in (("md", sgr(e["accent"]), bold), ("us", sgr(e["yellow"]), "" if none else "4"), ("so", sgr(e["accent"]), "" if none else "7")):
+        code = sgrs("" if nc else colour, attr)
+        less.append(f"__aibox_theme_set LESS_TERMCAP_{var} $'\\e[{code}m'" if code else f": # level none: no decoration for LESS_TERMCAP_{var}")
+    sh = dict(base, fzf_line=fzf, eza_line=eza, less_block="\n".join(less), error_sgr=sgr(e["red"]))
+    files["theme/env.sh"] = fill((CAT / "consumers/env.sh.tmpl").read_text(), sh)
     # tmux
     pk = dict(base, active_ink=e["status_active_ink"], active_style=tmux_attrs(level, "active_foreground", ov),
               inactive_style=tmux_attrs(level, "inactive_foreground", ov), error_style=tmux_attrs(level, "status_error", ov),
@@ -391,13 +419,13 @@ def render(inputs):
     files["tmux/powerkit-theme.sh"] = fill((CAT / "consumers/powerkit-theme.sh.tmpl").read_text(), pk)
     ms = tmux_attrs(level, "active_foreground", ov)
     pal = dict(base, active_ink=e["status_active_ink"], message_style=("," + ms) if ms else "")
-    palette = fill((CAT / "consumers/palette.conf.tmpl").read_text(), pal)
-    chooser = chooser_binding(inputs.get("themeSwitch") or {})
-    files["tmux/palette.conf"] = palette + (("\n" + chooser) if chooser else "")
+    files["tmux/palette.conf"] = fill((CAT / "consumers/palette.conf.tmpl").read_text(), pal)
+    files["theme/chooser.tmux"] = chooser if chooser else "# the theme chooser is disabled (workspace.tmux.theme_switch.enabled is false)\n"
     record = {"schemaVersion": "aibox.theme-selection/v1", "id": v["id"], "family": sel["family"], "mode": sel["mode"],
               "effectiveMode": sel["effectiveMode"], "modeSource": sel["modeSource"], "variant": sel["variant"],
               "variantApplied": sel["variantApplied"], "from": sel["from"], "prompt": prompt, "promptFontClass": font_class(files["theme/starship.toml"]),
-              "emphasis": level, "emphasisRaised": raised, "emphasisOverrides": dict(sorted(ov.items()))}
+              "emphasis": level, "emphasisRaised": raised, "emphasisOverrides": dict(sorted(ov.items())),
+              "signals": {"colorfgbg": sig["colorfgbg"], "noColor": sig["noColor"], "italic": sig["italic"]}}
     files["theme/selection.json"] = json.dumps(record, indent=2, sort_keys=True) + "\n"
     return {"selection": record, "files": files}
 
@@ -417,17 +445,47 @@ SURFACES = ["tmux", "starship", "shell", "yazi", "lnav"]
 
 
 def liveness(change, state):
-    """change: which inputs changed; state: {featureInstalled, featureSelected, tmuxServer, nativeOverrides:[...], yazi_home_native}.
-    Returns the observable report of `aibox-theme status` and the flags of the refresh result."""
-    if state.get("featureSelected") and not state.get("featureInstalled"):
-        return {"rebuildRequired": True, "sessionRestartRequired": False, "surfaces": {s: {"state": "rebuild"} for s in SURFACES},
-                "renders": False}
+    """state: {featureSelected, markerState: absent|compatible|incompatible, tmuxServer, nativeOverrides:[...]}.
+    Returns the refresh flags and the report of `aibox-theme status` (None where the helper is not installed)."""
+    marker = state.get("markerState", "absent")
+    selected = state.get("featureSelected", False)
+    if selected and marker != "compatible":
+        status = None if marker == "absent" else {s: {"state": "rebuild"} for s in SURFACES}
+        return {"rebuildRequired": True, "sessionRestartRequired": False, "renders": False, "statusAvailable": marker == "incompatible", "surfaces": status}
+    if not selected:
+        status = {s: {"state": "unavailable"} for s in SURFACES} if marker == "compatible" else None
+        return {"rebuildRequired": False, "sessionRestartRequired": False, "renders": False, "statusAvailable": marker == "compatible", "surfaces": status}
     surf = {"tmux": {"state": "live" if state.get("tmuxServer") else "next_session"},
             "starship": {"state": "native_override" if "starship" in state.get("nativeOverrides", []) else "next_prompt"},
             "shell": {"state": "next_prompt"},
             "yazi": {"state": "native_override" if "yazi" in state.get("nativeOverrides", []) else "next_start"},
-            "lnav": {"state": "native_override" if "lnav" in state.get("nativeOverrides", []) else "next_start"}}
-    return {"rebuildRequired": False, "sessionRestartRequired": False, "surfaces": surf, "renders": state.get("featureInstalled", False)}
+            "lnav": {"state": "next_start"}}
+    return {"rebuildRequired": False, "sessionRestartRequired": False, "renders": True, "statusAvailable": True, "surfaces": surf}
+
+
+COMPATIBLE_MAJOR = 1
+
+
+def feature_selects(key):
+    """Does a key of the `features` object of the definition select workspace/theme (terminal-workspace@v2 TW-281)?
+    Returns (selects, tag major or None)."""
+    k = key.rstrip("/")
+    k = re.sub(r"@sha256:[0-9a-f]+$", "", k)
+    head, _, last = k.rpartition("/")
+    tag = None
+    if ":" in last:
+        last, _, tag = last.partition(":")
+    last = re.sub(r"\.tgz$", "", last)
+    path = (head + "/" + last) if head else last
+    selects = path == "workspace/theme" or path.endswith("/workspace/theme")
+    major = int(tag.split(".")[0]) if tag and re.fullmatch(r"[0-9]+(\.[0-9]+)*", tag) else None
+    return selects, (major if selects else None)
+
+
+def theme_part_cases(selects, marker):
+    """TW-281, TW-194, TW-199: marker is absent, compatible or incompatible."""
+    rendered = selects and marker == "compatible"
+    return {"themePartRendered": rendered, "rebuildRequired": bool(selects and marker != "compatible"), "themeDeferredOnAll": not rendered}
 
 
 def sha(b):
@@ -444,17 +502,18 @@ OVERRIDES = {  # consumer -> (native path relative to $XDG_CONFIG_HOME, kind, ru
 
 
 def override_state(existing):
-    """existing: {relative path: 'file'|'directory'|'symlink'|'other'} of the native paths that exist. Per consumer: source and rule."""
+    """existing: {relative path: kind} of the native paths, kind one of file, directory, symlink-file, symlink-directory,
+    symlink-broken, other. A symbolic link that resolves to the expected kind counts as native (it is only stat-ed)."""
     out = {}
     for c, (path, kind, rule) in OVERRIDES.items():
         have = existing.get(path)
-        if have == kind:
-            out[c] = {"source": "native", "rule": rule, "path": path}
-        elif have is None:
-            out[c] = {"source": "generated", "rule": None, "path": path}
+        if have is None:
+            out[c] = {"source": "generated", "rule": None, "path": path, "symlink": False}
+        elif have in (kind, "symlink-" + kind):
+            out[c] = {"source": "native", "rule": rule, "path": path, "symlink": have.startswith("symlink-")}
         else:
-            out[c] = {"source": "ignored", "rule": None, "path": path, "reason": "not_a_regular_" + kind}
-    out["shell"] = {"source": "generated", "rule": None, "path": None}
+            out[c] = {"source": "ignored", "rule": None, "path": path, "symlink": have.startswith("symlink-"), "reason": "not_a_regular_" + kind}
+    out["shell"] = {"source": "generated", "rule": None, "path": None, "symlink": False}
     return out
 
 

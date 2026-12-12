@@ -18,7 +18,8 @@
     "promptFontClass",
     "emphasis",
     "emphasisRaised",
-    "emphasisOverrides"
+    "emphasisOverrides",
+    "signals"
   ],
   "properties": {
     "schemaVersion": {
@@ -85,7 +86,7 @@
     "modeSource": {
       "enum": [
         "configured",
-        "COLORFGBG",
+        "terminal_signal",
         "fallback",
         "family"
       ]
@@ -180,6 +181,37 @@
       "additionalProperties": {
         "type": "string",
         "pattern": "^(bold|italic|dim|underline|strikethrough)( (bold|italic|dim|underline|strikethrough))*$"
+      }
+    },
+    "signals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "colorfgbg",
+        "noColor",
+        "italic"
+      ],
+      "properties": {
+        "colorfgbg": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]{1,3}(;[0-9]{1,3}){0,2}$"
+            }
+          ]
+        },
+        "noColor": {
+          "type": "boolean"
+        },
+        "italic": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
       }
     }
   }

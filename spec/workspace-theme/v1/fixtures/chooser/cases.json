@@ -59,8 +59,13 @@
     }
   ],
   "menus": {
-    "default": "bind-key -N \"Choose theme\" T display-menu -T \"#[align=centre]Theme\" -x C -y C \\\n  \"gruvbox dark\" g \"run-shell 'aibox-theme choose --theme gruvbox-dark'\" \\\n  \"catppuccin mocha\" c \"run-shell 'aibox-theme choose --theme catppuccin-mocha'\" \\\n  \"tokyo night\" t \"run-shell 'aibox-theme choose --theme tokyo-night'\" \\\n  \"dracula\" d \"run-shell 'aibox-theme choose --theme dracula'\" \\\n  \"projectious\" p \"run-shell 'aibox-theme choose --theme projectious'\" \\\n  \"\" \\\n  \"Toggle light/dark\" l \"run-shell 'aibox-theme choose --toggle-mode'\" \\\n  \"\" \\\n  \"Restart open tools (yazi, lnav, lazygit)\" R \"run-shell 'aibox-theme restart-tools --confirm true'\" \\\n  \"\" \\\n  \"Cancel\" q \"\"\n",
+    "default": "display-menu -T \"#[align=centre]Theme\" -x C -y C \\\n  \"gruvbox dark\" g \"run-shell -b 'aibox-theme choose --theme gruvbox-dark'\" \\\n  \"catppuccin mocha\" c \"run-shell -b 'aibox-theme choose --theme catppuccin-mocha'\" \\\n  \"tokyo night\" t \"run-shell -b 'aibox-theme choose --theme tokyo-night'\" \\\n  \"dracula\" d \"run-shell -b 'aibox-theme choose --theme dracula'\" \\\n  \"projectious\" p \"run-shell -b 'aibox-theme choose --theme projectious'\" \\\n  \"\" \\\n  \"Toggle light/dark\" l \"run-shell -b 'aibox-theme choose --toggle-mode'\" \\\n  \"\" \\\n  \"Restart open yazi and lnav\" R \"run-shell -b 'aibox-theme restart-tools --confirm true'\" \\\n  \"\" \\\n  \"Cancel\" q \"\"\n",
     "disabled": "",
-    "shortcutCollision": "bind-key -N \"Choose theme\" T display-menu -T \"#[align=centre]Theme\" -x C -y C \\\n  \"dracula\" d \"run-shell 'aibox-theme choose --theme dracula'\" \\\n  \"dracula soft\" r \"run-shell 'aibox-theme choose --theme dracula-soft'\" \\\n  \"red\" e \"run-shell 'aibox-theme choose --theme red'\" \\\n  \"\" \\\n  \"Toggle light/dark\" l \"run-shell 'aibox-theme choose --toggle-mode'\" \\\n  \"\" \\\n  \"Restart open tools (yazi, lnav, lazygit)\" R \"run-shell 'aibox-theme restart-tools --confirm true'\" \\\n  \"\" \\\n  \"Cancel\" q \"\"\n"
-  }
+    "reservedKeys": "display-menu -T \"#[align=centre]Theme\" -x C -y C \\\n  \"red\" r \"run-shell -b 'aibox-theme choose --theme red'\" \\\n  \"rose pine\" o \"run-shell -b 'aibox-theme choose --theme rose-pine'\" \\\n  \"rose pine moon\" s \"run-shell -b 'aibox-theme choose --theme rose-pine-moon'\" \\\n  \"rose pine dawn\" e \"run-shell -b 'aibox-theme choose --theme rose-pine-dawn'\" \\\n  \"\" \\\n  \"Toggle light/dark\" l \"run-shell -b 'aibox-theme choose --toggle-mode'\" \\\n  \"\" \\\n  \"Restart open yazi and lnav\" R \"run-shell -b 'aibox-theme restart-tools --confirm true'\" \\\n  \"\" \\\n  \"Cancel\" q \"\"\n"
+  },
+  "reservedKeys": [
+    "q",
+    "R"
+  ],
+  "toggleLabel": "light_dark_toggle"
 }

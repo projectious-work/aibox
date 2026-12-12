@@ -1,0 +1,10 @@
+{
+  "theme/chooser.tmux": "e9a60a0b53486f667a8cdc7f360547991fa6c1b5bb88a7a508fdeab7a8bc9a1d",
+  "theme/env.sh": "55e03cef7f80ac60a5232ae144e3b363ecb07fa3e673fc7c4eaf1be0d6c135cc",
+  "theme/lnav/configs/aibox/theme.json": "c1bd2ecc60ee707333e8f25a208b6fdfa450a1d704f45a3ffed702925036225f",
+  "theme/selection.json": "5233589f9540c257ee242cb88b71624195985c766b9d18c5221dc7b2308fc1bd",
+  "theme/starship.toml": "469a5bef5f693f37b405cf0f452b84eb10c87ce2de22df889880208ef9cb4a1e",
+  "theme/yazi/theme.toml": "714ac6d806d9435481b897fb235720ad1a83ca33b689f9874f7ba896855e2f24",
+  "tmux/palette.conf": "ce824b3a102aae9571e2106693dfcd48e2ad4a23d5efb1bc7a789140bf904b7d",
+  "tmux/powerkit-theme.sh": "a383ef76b29ca4e76168b7981b4ba2f230a4cfa4a22f7f4c1fe8214dc7c5731b"
+}

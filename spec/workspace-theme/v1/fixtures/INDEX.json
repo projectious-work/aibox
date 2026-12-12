@@ -27,7 +27,9 @@
     "intent/valid-minimal.json",
     "liveness/cases.json",
     "overrides/cases.json",
+    "render/digests.json",
     "render/invalid-inputs.json",
+    "render/r01-gruvbox-auto/files/theme/chooser.tmux",
     "render/r01-gruvbox-auto/files/theme/env.sh",
     "render/r01-gruvbox-auto/files/theme/lnav/configs/aibox/theme.json",
     "render/r01-gruvbox-auto/files/theme/selection.json",
@@ -37,6 +39,7 @@
     "render/r01-gruvbox-auto/files/tmux/powerkit-theme.sh",
     "render/r01-gruvbox-auto/input.json",
     "render/r01-gruvbox-auto/sha256.json",
+    "render/r02-contrast-mono-max-nocolor/files/theme/chooser.tmux",
     "render/r02-contrast-mono-max-nocolor/files/theme/env.sh",
     "render/r02-contrast-mono-max-nocolor/files/theme/lnav/configs/aibox/theme.json",
     "render/r02-contrast-mono-max-nocolor/files/theme/selection.json",
@@ -46,6 +49,7 @@
     "render/r02-contrast-mono-max-nocolor/files/tmux/powerkit-theme.sh",
     "render/r02-contrast-mono-max-nocolor/input.json",
     "render/r02-contrast-mono-max-nocolor/sha256.json",
+    "render/r03-snazzy-plain-none/files/theme/chooser.tmux",
     "render/r03-snazzy-plain-none/files/theme/env.sh",
     "render/r03-snazzy-plain-none/files/theme/lnav/configs/aibox/theme.json",
     "render/r03-snazzy-plain-none/files/theme/selection.json",
@@ -55,6 +59,7 @@
     "render/r03-snazzy-plain-none/files/tmux/powerkit-theme.sh",
     "render/r03-snazzy-plain-none/input.json",
     "render/r03-snazzy-plain-none/sha256.json",
+    "render/r04-catppuccin-macchiato-arrow-overrides/files/theme/chooser.tmux",
     "render/r04-catppuccin-macchiato-arrow-overrides/files/theme/env.sh",
     "render/r04-catppuccin-macchiato-arrow-overrides/files/theme/lnav/configs/aibox/theme.json",
     "render/r04-catppuccin-macchiato-arrow-overrides/files/theme/selection.json",
@@ -64,6 +69,7 @@
     "render/r04-catppuccin-macchiato-arrow-overrides/files/tmux/powerkit-theme.sh",
     "render/r04-catppuccin-macchiato-arrow-overrides/input.json",
     "render/r04-catppuccin-macchiato-arrow-overrides/sha256.json",
+    "render/r05-projectious-deep-nerd-minimal/files/theme/chooser.tmux",
     "render/r05-projectious-deep-nerd-minimal/files/theme/env.sh",
     "render/r05-projectious-deep-nerd-minimal/files/theme/lnav/configs/aibox/theme.json",
     "render/r05-projectious-deep-nerd-minimal/files/theme/selection.json",
@@ -73,6 +79,7 @@
     "render/r05-projectious-deep-nerd-minimal/files/tmux/powerkit-theme.sh",
     "render/r05-projectious-deep-nerd-minimal/input.json",
     "render/r05-projectious-deep-nerd-minimal/sha256.json",
+    "render/r06-phosphor-classic-bracketed-chooser-off/files/theme/chooser.tmux",
     "render/r06-phosphor-classic-bracketed-chooser-off/files/theme/env.sh",
     "render/r06-phosphor-classic-bracketed-chooser-off/files/theme/lnav/configs/aibox/theme.json",
     "render/r06-phosphor-classic-bracketed-chooser-off/files/theme/selection.json",
@@ -82,6 +89,7 @@
     "render/r06-phosphor-classic-bracketed-chooser-off/files/tmux/powerkit-theme.sh",
     "render/r06-phosphor-classic-bracketed-chooser-off/input.json",
     "render/r06-phosphor-classic-bracketed-chooser-off/sha256.json",
+    "render/r07-light-auto-colorfgbg/files/theme/chooser.tmux",
     "render/r07-light-auto-colorfgbg/files/theme/env.sh",
     "render/r07-light-auto-colorfgbg/files/theme/lnav/configs/aibox/theme.json",
     "render/r07-light-auto-colorfgbg/files/theme/selection.json",
@@ -91,24 +99,42 @@
     "render/r07-light-auto-colorfgbg/files/tmux/powerkit-theme.sh",
     "render/r07-light-auto-colorfgbg/input.json",
     "render/r07-light-auto-colorfgbg/sha256.json",
-    "render/r08-choice-over-settings/files/theme/env.sh",
-    "render/r08-choice-over-settings/files/theme/lnav/configs/aibox/theme.json",
-    "render/r08-choice-over-settings/files/theme/selection.json",
-    "render/r08-choice-over-settings/files/theme/starship.toml",
-    "render/r08-choice-over-settings/files/theme/yazi/theme.toml",
-    "render/r08-choice-over-settings/files/tmux/palette.conf",
-    "render/r08-choice-over-settings/files/tmux/powerkit-theme.sh",
-    "render/r08-choice-over-settings/input.json",
-    "render/r08-choice-over-settings/sha256.json",
-    "results/invalid/extra-data-member.json",
-    "results/refresh-theme-no-change.json",
-    "results/refresh-theme-rebuild-required.json",
-    "results/refresh-theme-succeeded.json",
+    "render/r08-choice-over-project-settings/files/theme/chooser.tmux",
+    "render/r08-choice-over-project-settings/files/theme/env.sh",
+    "render/r08-choice-over-project-settings/files/theme/lnav/configs/aibox/theme.json",
+    "render/r08-choice-over-project-settings/files/theme/selection.json",
+    "render/r08-choice-over-project-settings/files/theme/starship.toml",
+    "render/r08-choice-over-project-settings/files/theme/yazi/theme.toml",
+    "render/r08-choice-over-project-settings/files/tmux/palette.conf",
+    "render/r08-choice-over-project-settings/files/tmux/powerkit-theme.sh",
+    "render/r08-choice-over-project-settings/input.json",
+    "render/r08-choice-over-project-settings/sha256.json",
+    "render/r09-environment-over-choice/files/theme/chooser.tmux",
+    "render/r09-environment-over-choice/files/theme/env.sh",
+    "render/r09-environment-over-choice/files/theme/lnav/configs/aibox/theme.json",
+    "render/r09-environment-over-choice/files/theme/selection.json",
+    "render/r09-environment-over-choice/files/theme/starship.toml",
+    "render/r09-environment-over-choice/files/theme/yazi/theme.toml",
+    "render/r09-environment-over-choice/files/tmux/palette.conf",
+    "render/r09-environment-over-choice/files/tmux/powerkit-theme.sh",
+    "render/r09-environment-over-choice/input.json",
+    "render/r09-environment-over-choice/sha256.json",
+    "render/r10-chooser-key-collisions/files/theme/chooser.tmux",
+    "render/r10-chooser-key-collisions/files/theme/env.sh",
+    "render/r10-chooser-key-collisions/files/theme/lnav/configs/aibox/theme.json",
+    "render/r10-chooser-key-collisions/files/theme/selection.json",
+    "render/r10-chooser-key-collisions/files/theme/starship.toml",
+    "render/r10-chooser-key-collisions/files/theme/yazi/theme.toml",
+    "render/r10-chooser-key-collisions/files/tmux/palette.conf",
+    "render/r10-chooser-key-collisions/files/tmux/powerkit-theme.sh",
+    "render/r10-chooser-key-collisions/input.json",
+    "render/r10-chooser-key-collisions/sha256.json",
     "selection/reachable.json",
     "selection/resolution-table.json",
+    "status/deselected.json",
     "status/live.json",
-    "status/native-starship.json",
-    "status/rebuild.json"
+    "status/marker-incompatible.json",
+    "status/native-starship.json"
   ],
   "validate": [
     {
@@ -138,7 +164,9 @@
         "render/r05-projectious-deep-nerd-minimal/input.json",
         "render/r06-phosphor-classic-bracketed-chooser-off/input.json",
         "render/r07-light-auto-colorfgbg/input.json",
-        "render/r08-choice-over-settings/input.json"
+        "render/r08-choice-over-project-settings/input.json",
+        "render/r09-environment-over-choice/input.json",
+        "render/r10-chooser-key-collisions/input.json"
       ],
       "invalid": []
     },
@@ -152,7 +180,9 @@
         "render/r05-projectious-deep-nerd-minimal/files/theme/selection.json",
         "render/r06-phosphor-classic-bracketed-chooser-off/files/theme/selection.json",
         "render/r07-light-auto-colorfgbg/files/theme/selection.json",
-        "render/r08-choice-over-settings/files/theme/selection.json"
+        "render/r08-choice-over-project-settings/files/theme/selection.json",
+        "render/r09-environment-over-choice/files/theme/selection.json",
+        "render/r10-chooser-key-collisions/files/theme/selection.json"
       ],
       "invalid": []
     },
@@ -169,9 +199,10 @@
     {
       "schema": "theme-status",
       "valid": [
+        "status/deselected.json",
         "status/live.json",
-        "status/native-starship.json",
-        "status/rebuild.json"
+        "status/marker-incompatible.json",
+        "status/native-starship.json"
       ],
       "invalid": []
     },
@@ -194,17 +225,6 @@
         "evidence/invalid/extra-member.json",
         "evidence/invalid/free-text.json",
         "evidence/invalid/not-disposable.json"
-      ]
-    },
-    {
-      "schema": "terminal-workspace:local-operation-result",
-      "valid": [
-        "results/refresh-theme-no-change.json",
-        "results/refresh-theme-rebuild-required.json",
-        "results/refresh-theme-succeeded.json"
-      ],
-      "invalid": [
-        "results/invalid/extra-data-member.json"
       ]
     }
   ]

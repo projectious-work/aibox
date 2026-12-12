@@ -7,10 +7,15 @@
   "from": "settings",
   "id": "solarized-light",
   "mode": "auto",
-  "modeSource": "COLORFGBG",
+  "modeSource": "terminal_signal",
   "prompt": "pastel",
   "promptFontClass": "powerline",
   "schemaVersion": "aibox.theme-selection/v1",
+  "signals": {
+    "colorfgbg": "0;15",
+    "italic": true,
+    "noColor": false
+  },
   "variant": null,
   "variantApplied": true
 }

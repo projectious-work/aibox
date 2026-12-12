@@ -4,7 +4,7 @@
       "requested": "auto",
       "minimum": "none",
       "noColor": false,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "standard",
         "raised": false
@@ -14,10 +14,7 @@
       "requested": "auto",
       "minimum": "none",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "standard",
         "raised": false
@@ -27,10 +24,7 @@
       "requested": "auto",
       "minimum": "none",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "minimal",
         "raised": false
@@ -40,9 +34,9 @@
       "requested": "auto",
       "minimum": "none",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "expected": {
-        "level": "none",
+        "level": "standard",
         "raised": false
       }
     },
@@ -50,12 +44,9 @@
       "requested": "auto",
       "minimum": "none",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
-        "level": "none",
+        "level": "standard",
         "raised": false
       }
     },
@@ -63,20 +54,7 @@
       "requested": "auto",
       "minimum": "none",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
-      "expected": {
-        "level": "none",
-        "raised": false
-      }
-    },
-    {
-      "requested": "auto",
-      "minimum": "standard",
-      "noColor": false,
-      "terminfo": null,
+      "italic": false,
       "expected": {
         "level": "standard",
         "raised": false
@@ -86,10 +64,7 @@
       "requested": "auto",
       "minimum": "standard",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": null,
       "expected": {
         "level": "standard",
         "raised": false
@@ -99,10 +74,17 @@
       "requested": "auto",
       "minimum": "standard",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": true,
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "standard",
+      "noColor": false,
+      "italic": false,
       "expected": {
         "level": "standard",
         "raised": true
@@ -112,43 +94,37 @@
       "requested": "auto",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "standard",
-        "raised": true
+        "raised": false
       }
     },
     {
       "requested": "auto",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "standard",
-        "raised": true
+        "raised": false
       }
     },
     {
       "requested": "auto",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "standard",
-        "raised": true
+        "raised": false
       }
     },
     {
       "requested": "auto",
       "minimum": "full",
       "noColor": false,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "full",
         "raised": true
@@ -158,10 +134,7 @@
       "requested": "auto",
       "minimum": "full",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "full",
         "raised": true
@@ -171,10 +144,7 @@
       "requested": "auto",
       "minimum": "full",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "full",
         "raised": true
@@ -184,7 +154,7 @@
       "requested": "auto",
       "minimum": "full",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "full",
         "raised": true
@@ -194,10 +164,7 @@
       "requested": "auto",
       "minimum": "full",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "full",
         "raised": true
@@ -207,10 +174,7 @@
       "requested": "auto",
       "minimum": "full",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "full",
         "raised": true
@@ -220,7 +184,7 @@
       "requested": "full",
       "minimum": "none",
       "noColor": false,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "full",
         "raised": false
@@ -230,10 +194,7 @@
       "requested": "full",
       "minimum": "none",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "full",
         "raised": false
@@ -243,10 +204,7 @@
       "requested": "full",
       "minimum": "none",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "full",
         "raised": false
@@ -256,7 +214,7 @@
       "requested": "full",
       "minimum": "none",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "full",
         "raised": false
@@ -266,10 +224,7 @@
       "requested": "full",
       "minimum": "none",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "full",
         "raised": false
@@ -279,10 +234,7 @@
       "requested": "full",
       "minimum": "none",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "full",
         "raised": false
@@ -292,7 +244,7 @@
       "requested": "full",
       "minimum": "standard",
       "noColor": false,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "full",
         "raised": false
@@ -302,10 +254,7 @@
       "requested": "full",
       "minimum": "standard",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "full",
         "raised": false
@@ -315,10 +264,7 @@
       "requested": "full",
       "minimum": "standard",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "full",
         "raised": false
@@ -328,7 +274,7 @@
       "requested": "full",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "full",
         "raised": false
@@ -338,10 +284,7 @@
       "requested": "full",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "full",
         "raised": false
@@ -351,10 +294,7 @@
       "requested": "full",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "full",
         "raised": false
@@ -364,7 +304,7 @@
       "requested": "full",
       "minimum": "full",
       "noColor": false,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "full",
         "raised": false
@@ -374,10 +314,7 @@
       "requested": "full",
       "minimum": "full",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "full",
         "raised": false
@@ -387,10 +324,7 @@
       "requested": "full",
       "minimum": "full",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "full",
         "raised": false
@@ -400,7 +334,7 @@
       "requested": "full",
       "minimum": "full",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "full",
         "raised": false
@@ -410,10 +344,7 @@
       "requested": "full",
       "minimum": "full",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "full",
         "raised": false
@@ -423,10 +354,7 @@
       "requested": "full",
       "minimum": "full",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "full",
         "raised": false
@@ -436,7 +364,7 @@
       "requested": "standard",
       "minimum": "none",
       "noColor": false,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "standard",
         "raised": false
@@ -446,10 +374,7 @@
       "requested": "standard",
       "minimum": "none",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "standard",
         "raised": false
@@ -459,10 +384,7 @@
       "requested": "standard",
       "minimum": "none",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "standard",
         "raised": false
@@ -472,7 +394,7 @@
       "requested": "standard",
       "minimum": "none",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "standard",
         "raised": false
@@ -482,10 +404,7 @@
       "requested": "standard",
       "minimum": "none",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "standard",
         "raised": false
@@ -495,10 +414,7 @@
       "requested": "standard",
       "minimum": "none",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "standard",
         "raised": false
@@ -508,7 +424,7 @@
       "requested": "standard",
       "minimum": "standard",
       "noColor": false,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "standard",
         "raised": false
@@ -518,10 +434,7 @@
       "requested": "standard",
       "minimum": "standard",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "standard",
         "raised": false
@@ -531,10 +444,7 @@
       "requested": "standard",
       "minimum": "standard",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "standard",
         "raised": false
@@ -544,7 +454,7 @@
       "requested": "standard",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "standard",
         "raised": false
@@ -554,10 +464,7 @@
       "requested": "standard",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "standard",
         "raised": false
@@ -567,10 +474,7 @@
       "requested": "standard",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "standard",
         "raised": false
@@ -580,7 +484,7 @@
       "requested": "standard",
       "minimum": "full",
       "noColor": false,
-      "terminfo": null,
+      "italic": null,
       "error": {
         "code": "invalid_input"
       }
@@ -589,10 +493,7 @@
       "requested": "standard",
       "minimum": "full",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "error": {
         "code": "invalid_input"
       }
@@ -601,10 +502,7 @@
       "requested": "standard",
       "minimum": "full",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "error": {
         "code": "invalid_input"
       }
@@ -613,7 +511,7 @@
       "requested": "standard",
       "minimum": "full",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "error": {
         "code": "invalid_input"
       }
@@ -622,10 +520,7 @@
       "requested": "standard",
       "minimum": "full",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "error": {
         "code": "invalid_input"
       }
@@ -634,10 +529,7 @@
       "requested": "standard",
       "minimum": "full",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "error": {
         "code": "invalid_input"
       }
@@ -646,7 +538,7 @@
       "requested": "minimal",
       "minimum": "none",
       "noColor": false,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "minimal",
         "raised": false
@@ -656,10 +548,7 @@
       "requested": "minimal",
       "minimum": "none",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "minimal",
         "raised": false
@@ -669,10 +558,7 @@
       "requested": "minimal",
       "minimum": "none",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "minimal",
         "raised": false
@@ -682,7 +568,7 @@
       "requested": "minimal",
       "minimum": "none",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "minimal",
         "raised": false
@@ -692,10 +578,7 @@
       "requested": "minimal",
       "minimum": "none",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "minimal",
         "raised": false
@@ -705,10 +588,7 @@
       "requested": "minimal",
       "minimum": "none",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "minimal",
         "raised": false
@@ -718,7 +598,7 @@
       "requested": "minimal",
       "minimum": "standard",
       "noColor": false,
-      "terminfo": null,
+      "italic": null,
       "error": {
         "code": "invalid_input"
       }
@@ -727,10 +607,7 @@
       "requested": "minimal",
       "minimum": "standard",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "error": {
         "code": "invalid_input"
       }
@@ -739,10 +616,7 @@
       "requested": "minimal",
       "minimum": "standard",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "error": {
         "code": "invalid_input"
       }
@@ -751,7 +625,7 @@
       "requested": "minimal",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "error": {
         "code": "invalid_input"
       }
@@ -760,10 +634,7 @@
       "requested": "minimal",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "error": {
         "code": "invalid_input"
       }
@@ -772,10 +643,7 @@
       "requested": "minimal",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "error": {
         "code": "invalid_input"
       }
@@ -784,7 +652,7 @@
       "requested": "minimal",
       "minimum": "full",
       "noColor": false,
-      "terminfo": null,
+      "italic": null,
       "error": {
         "code": "invalid_input"
       }
@@ -793,10 +661,7 @@
       "requested": "minimal",
       "minimum": "full",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "error": {
         "code": "invalid_input"
       }
@@ -805,10 +670,7 @@
       "requested": "minimal",
       "minimum": "full",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "error": {
         "code": "invalid_input"
       }
@@ -817,7 +679,7 @@
       "requested": "minimal",
       "minimum": "full",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "error": {
         "code": "invalid_input"
       }
@@ -826,10 +688,7 @@
       "requested": "minimal",
       "minimum": "full",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "error": {
         "code": "invalid_input"
       }
@@ -838,10 +697,7 @@
       "requested": "minimal",
       "minimum": "full",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "error": {
         "code": "invalid_input"
       }
@@ -850,7 +706,7 @@
       "requested": "none",
       "minimum": "none",
       "noColor": false,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "none",
         "raised": false
@@ -860,10 +716,7 @@
       "requested": "none",
       "minimum": "none",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "none",
         "raised": false
@@ -873,10 +726,7 @@
       "requested": "none",
       "minimum": "none",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "none",
         "raised": false
@@ -886,7 +736,7 @@
       "requested": "none",
       "minimum": "none",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "expected": {
         "level": "none",
         "raised": false
@@ -896,10 +746,7 @@
       "requested": "none",
       "minimum": "none",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "expected": {
         "level": "none",
         "raised": false
@@ -909,10 +756,7 @@
       "requested": "none",
       "minimum": "none",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "expected": {
         "level": "none",
         "raised": false
@@ -922,7 +766,7 @@
       "requested": "none",
       "minimum": "standard",
       "noColor": false,
-      "terminfo": null,
+      "italic": null,
       "error": {
         "code": "invalid_input"
       }
@@ -931,10 +775,7 @@
       "requested": "none",
       "minimum": "standard",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "error": {
         "code": "invalid_input"
       }
@@ -943,10 +784,7 @@
       "requested": "none",
       "minimum": "standard",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "error": {
         "code": "invalid_input"
       }
@@ -955,7 +793,7 @@
       "requested": "none",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "error": {
         "code": "invalid_input"
       }
@@ -964,10 +802,7 @@
       "requested": "none",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "error": {
         "code": "invalid_input"
       }
@@ -976,10 +811,7 @@
       "requested": "none",
       "minimum": "standard",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "error": {
         "code": "invalid_input"
       }
@@ -988,7 +820,7 @@
       "requested": "none",
       "minimum": "full",
       "noColor": false,
-      "terminfo": null,
+      "italic": null,
       "error": {
         "code": "invalid_input"
       }
@@ -997,10 +829,7 @@
       "requested": "none",
       "minimum": "full",
       "noColor": false,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "error": {
         "code": "invalid_input"
       }
@@ -1009,10 +838,7 @@
       "requested": "none",
       "minimum": "full",
       "noColor": false,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "error": {
         "code": "invalid_input"
       }
@@ -1021,7 +847,7 @@
       "requested": "none",
       "minimum": "full",
       "noColor": true,
-      "terminfo": null,
+      "italic": null,
       "error": {
         "code": "invalid_input"
       }
@@ -1030,10 +856,7 @@
       "requested": "none",
       "minimum": "full",
       "noColor": true,
-      "terminfo": {
-        "italic": true,
-        "dim": true
-      },
+      "italic": true,
       "error": {
         "code": "invalid_input"
       }
@@ -1042,10 +865,7 @@
       "requested": "none",
       "minimum": "full",
       "noColor": true,
-      "terminfo": {
-        "italic": false,
-        "dim": true
-      },
+      "italic": false,
       "error": {
         "code": "invalid_input"
       }

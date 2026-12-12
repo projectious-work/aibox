@@ -11,6 +11,11 @@
   "prompt": "bracketed",
   "promptFontClass": "unicode",
   "schemaVersion": "aibox.theme-selection/v1",
+  "signals": {
+    "colorfgbg": null,
+    "italic": null,
+    "noColor": false
+  },
   "variant": "classic",
   "variantApplied": true
 }

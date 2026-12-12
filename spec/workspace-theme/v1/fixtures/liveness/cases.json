@@ -3,14 +3,16 @@
     "name": "theme-edit-live",
     "change": "workspace.theme",
     "state": {
-      "featureInstalled": true,
       "featureSelected": true,
+      "markerState": "compatible",
       "tmuxServer": true,
       "nativeOverrides": []
     },
     "expected": {
       "rebuildRequired": false,
       "sessionRestartRequired": false,
+      "renders": true,
+      "statusAvailable": true,
       "surfaces": {
         "tmux": {
           "state": "live"
@@ -27,22 +29,23 @@
         "lnav": {
           "state": "next_start"
         }
-      },
-      "renders": true
+      }
     }
   },
   {
     "name": "prompt-edit-no-server",
     "change": "workspace.prompt",
     "state": {
-      "featureInstalled": true,
       "featureSelected": true,
+      "markerState": "compatible",
       "tmuxServer": false,
       "nativeOverrides": []
     },
     "expected": {
       "rebuildRequired": false,
       "sessionRestartRequired": false,
+      "renders": true,
+      "statusAvailable": true,
       "surfaces": {
         "tmux": {
           "state": "next_session"
@@ -59,16 +62,15 @@
         "lnav": {
           "state": "next_start"
         }
-      },
-      "renders": true
+      }
     }
   },
   {
     "name": "native-starship-and-yazi",
     "change": "workspace.prompt",
     "state": {
-      "featureInstalled": true,
       "featureSelected": true,
+      "markerState": "compatible",
       "tmuxServer": true,
       "nativeOverrides": [
         "starship",
@@ -78,6 +80,8 @@
     "expected": {
       "rebuildRequired": false,
       "sessionRestartRequired": false,
+      "renders": true,
+      "statusAvailable": true,
       "surfaces": {
         "tmux": {
           "state": "live"
@@ -94,22 +98,40 @@
         "lnav": {
           "state": "next_start"
         }
-      },
-      "renders": true
+      }
     }
   },
   {
-    "name": "feature-added-needs-rebuild",
+    "name": "feature-selected-not-installed",
     "change": "features",
     "state": {
-      "featureInstalled": false,
       "featureSelected": true,
+      "markerState": "absent",
       "tmuxServer": true,
       "nativeOverrides": []
     },
     "expected": {
       "rebuildRequired": true,
       "sessionRestartRequired": false,
+      "renders": false,
+      "statusAvailable": false,
+      "surfaces": null
+    }
+  },
+  {
+    "name": "feature-selected-marker-incompatible",
+    "change": "features",
+    "state": {
+      "featureSelected": true,
+      "markerState": "incompatible",
+      "tmuxServer": true,
+      "nativeOverrides": []
+    },
+    "expected": {
+      "rebuildRequired": true,
+      "sessionRestartRequired": false,
+      "renders": false,
+      "statusAvailable": true,
       "surfaces": {
         "tmux": {
           "state": "rebuild"
@@ -126,40 +148,57 @@
         "lnav": {
           "state": "rebuild"
         }
-      },
-      "renders": false
+      }
     }
   },
   {
-    "name": "feature-not-selected",
-    "change": "workspace.theme",
+    "name": "feature-deselected-still-installed",
+    "change": "features",
     "state": {
-      "featureInstalled": false,
       "featureSelected": false,
+      "markerState": "compatible",
       "tmuxServer": true,
       "nativeOverrides": []
     },
     "expected": {
       "rebuildRequired": false,
       "sessionRestartRequired": false,
+      "renders": false,
+      "statusAvailable": true,
       "surfaces": {
         "tmux": {
-          "state": "live"
+          "state": "unavailable"
         },
         "starship": {
-          "state": "next_prompt"
+          "state": "unavailable"
         },
         "shell": {
-          "state": "next_prompt"
+          "state": "unavailable"
         },
         "yazi": {
-          "state": "next_start"
+          "state": "unavailable"
         },
         "lnav": {
-          "state": "next_start"
+          "state": "unavailable"
         }
-      },
-      "renders": false
+      }
+    }
+  },
+  {
+    "name": "feature-not-selected-not-installed",
+    "change": "workspace.theme",
+    "state": {
+      "featureSelected": false,
+      "markerState": "absent",
+      "tmuxServer": true,
+      "nativeOverrides": []
+    },
+    "expected": {
+      "rebuildRequired": false,
+      "sessionRestartRequired": false,
+      "renders": false,
+      "statusAvailable": false,
+      "surfaces": null
     }
   }
 ]

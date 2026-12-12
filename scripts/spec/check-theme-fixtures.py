@@ -55,9 +55,6 @@ for p in sorted((ROOT / "schemas").glob("*.schema.json")):
     if s.get("$id") != BASE + p.name:
         fail(f"{p.name}: $id {s.get('$id')}")
     schemas[p.name.removesuffix(".schema.json")] = Draft202012Validator(s, format_checker=FormatChecker(), registry=registry)
-schemas["terminal-workspace:local-operation-result"] = Draft202012Validator(
-    {"$ref": "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v1/schemas/local-operation-result.schema.json"},
-    format_checker=FormatChecker(), registry=registry)
 
 I = load("interfaces.json")
 themes = load("catalog/themes.json")
@@ -125,17 +122,21 @@ def _ratio(a, b):
 
 
 gold = load("fixtures/accessibility/contrast.json")
-fails = []
+_pairs = {"text.fg": ("fg", "bg"), "text.muted": ("muted", "bg"), "text.accent": ("accent", "bg"), "text.green": ("green", "bg"), "text.red": ("red", "bg"),
+          "text.yellow": ("yellow", "bg"), "text.orange": ("orange", "bg"), "text.cyan": ("cyan", "bg"), "text.magenta": ("magenta", "bg"),
+          "surface.step": ("surface", "bg"), "border.active": ("border_active", "bg"), "border.inactive": ("border_inactive", "bg"),
+          "pane_inactive.text": ("pane_inactive_fg", "pane_inactive_bg"), "selection.step": ("selection_bg", "bg"), "status.text": ("fg", "surface"),
+          "selection.text": ("selection_fg", "selection_bg"), "accent.ink": ("status_active_ink", "accent_fill"), "cursor.text": ("cursor_text", "cursor")}
+from decimal import Decimal, ROUND_HALF_UP
 for row, v in zip(gold["rows"], V):
     e = ref.effective(v)
-    for slot in ("fg", "muted", "accent", "green", "red", "yellow", "orange", "cyan", "magenta"):
-        if abs(_ratio(e[slot], e["bg"]) - row["checks"]["text." + slot]) > 0.0051:
-            fail(f"{v['id']}: text.{slot} ratio")
-    for name, ratio_ in row["checks"].items():
-        pass
+    for name, (a_, b_) in _pairs.items():
+        shown = float(Decimal(repr(_ratio(e[a_], e[b_]))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+        if abs(shown - row["checks"][name]) > 0.0001:
+            fail(f"{v['id']}: {name} ratio {shown} != {row['checks'][name]}")
 for x in gold["exceptions"]:
-    if x["ratio"] >= x["floor"]:
-        fail(f"exception {x} is not below its floor")
+    if x["exact"] >= x["floor"]:
+        fail(f"exception {x} is not below its floor (the pass rule uses the exact ratio)")
 if len(gold["exceptions"]) != I["accessibility"]["exceptions"]["count"]:
     fail("exception count differs from interfaces.json")
 for v in V:
@@ -167,7 +168,7 @@ for p in prompts["presets"]:
                 if emph == "none":
                     continue
                 emph = "full"
-            out = ref.render({"choice": vid, "prompt": p["id"], "emphasis": emph})
+            out = ref.render({"choice": vid, "prompt": p["id"], "emphasis": emph, "signals": {"italic": True}})
             try:
                 _t.loads(out["files"]["theme/starship.toml"])
                 _t.loads(out["files"]["theme/yazi/theme.toml"])
@@ -191,6 +192,11 @@ for d in sorted((ROOT / "fixtures/render").glob("r*")):
         fail(f"{d.name}: files differ from generation.themePart.files")
     if not (d / "files/tmux/palette.conf").read_text().count("set-environment -g AIBOX_THEME_ID"):
         fail(f"{d.name}: palette.conf")
+    if re.search(r"bind-key|display-menu", (d / "files/tmux/palette.conf").read_text()):
+        fail(f"{d.name}: palette.conf holds a binding (the chooser is a keymap row of terminal-workspace@v2)")
+dg = load("fixtures/render/digests.json")["rows"]
+if len(dg) != 164 or {x["id"] for x in dg} != {v["id"] for v in V}:
+    fail("digests.json: every variant at two emphasis levels required")
 
 # ---- fixtures
 index = load("fixtures/INDEX.json")
@@ -219,13 +225,35 @@ for b in bad_render:
     except ref.ThemeError as e:
         if e.code != b["error"]["code"]:
             fail("error code differs")
-st = load("fixtures/status/rebuild.json")
+st = load("fixtures/status/marker-incompatible.json")
 if not (st["rebuildRequired"] and all(s["state"] == "rebuild" for s in st["surfaces"].values())):
-    fail("status/rebuild.json: every surface must be rebuild")
+    fail("status/marker-incompatible.json: every surface must be rebuild")
+st = load("fixtures/status/deselected.json")
+if st["rebuildRequired"] or st["selection"] is not None or any(s["state"] != "unavailable" for s in st["surfaces"].values()):
+    fail("status/deselected.json: no selection and every surface unavailable")
+TW2 = REPO / "spec/terminal-workspace/v2"
+for row in json.loads((TW2 / "fixtures/refresh/theme-feature-match.json").read_text())["rows"]:
+    sel, major = ref.feature_selects(row["reference"])
+    if sel != row["selects"] or major != row["tagMajor"]:
+        fail(f"theme-feature-match: {row['reference']}")
+    if sel and row["compatibleWithMajor1"] != (major in (None, ref.COMPATIBLE_MAJOR)):
+        fail(f"theme-feature-match compatibility: {row['reference']}")
+for c in json.loads((TW2 / "fixtures/refresh/theme-cases.json").read_text())["cases"]:
+    want = ref.theme_part_cases(c["selects"], c["marker"])
+    if any(c[k] != want[k] for k in want):
+        fail(f"theme-cases: {c['id']}")
+for c in load("fixtures/liveness/cases.json"):
+    st_ = c["state"]
+    if c["expected"]["rebuildRequired"] != ref.theme_part_cases(st_["featureSelected"], st_["markerState"])["rebuildRequired"]:
+        fail(f"liveness {c['name']}: rebuildRequired differs from TW-194")
+want_files = set(I["generation"]["themePart"]["files"])
+tw_files = set(json.loads((TW2 / "interfaces.json").read_text())["files"]["themePart"])
+if want_files != tw_files:
+    fail("generation.themePart.files differ from terminal-workspace@v2 files.themePart")
 # security: no unvalidated input reaches a file (spot check of the generator's closed sets)
 for t in ("../x", "$(id)", "a;b", "a b", "X"):
     try:
-        ref.chooser_binding({"themes": [t]})
+        ref.chooser_menu({"themes": [t]})
         fail(f"chooser accepted theme id {t!r}")
     except ref.ThemeError:
         pass
@@ -281,15 +309,14 @@ gap_ids = {g["id"] for g in I["gaps"]}
 for g in re.findall(r"\(gap (G\d+)\)", req):
     if g not in gap_ids:
         fail(f"unknown gap {g}")
-for s in I["refresh"]["supersedes"]:
-    if s["by"] not in rid or s["gap"] not in gap_ids:
-        fail(f"supersedes {s}")
+if "supersedes" in json.dumps(I) or "supersede" in req.lower():
+    fail("no statement of a frozen version may be superseded from this specification (terminal-workspace@v2 carries the changes)")
 qs = set(re.findall(r"\(Q(\d+)", req)) | set(re.findall(r"\bQ(\d+)\b", json.dumps(I)))
 spec = tomllib.loads((ROOT / "SPEC.toml").read_text())
 if spec["status"] != "draft" or (ROOT / "FREEZE.sha256").exists():
     fail("a draft has status draft and no FREEZE.sha256")
-if not all(int(q) <= 13 for q in qs):
-    fail(f"owner questions beyond Q13: {sorted(qs)}")
+if not all(int(q) <= 18 for q in qs):
+    fail(f"owner questions beyond Q18: {sorted(qs)}")
 for ex in ("examples/customized/.devcontainer/devcontainer.json",):
     pass
 
@@ -313,4 +340,4 @@ else:
 if problems:
     print("\n".join(problems))
     sys.exit(1)
-print(f"workspace-theme@v1: {len(rid)} requirements, {len(jids)} journeys, {len(schemas) - 1} schemas, {len(index['files']) + 1} fixture files, {len(V)} variants, {len(families['families'])} families, {len(prompts['presets'])} presets ok")
+print(f"workspace-theme@v1: {len(rid)} requirements, {len(jids)} journeys, {len(schemas)} schemas, {len(index['files']) + 1} fixture files, {len(V)} variants, {len(families['families'])} families, {len(prompts['presets'])} presets ok")

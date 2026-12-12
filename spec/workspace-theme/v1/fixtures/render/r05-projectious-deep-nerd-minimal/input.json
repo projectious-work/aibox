@@ -4,8 +4,7 @@
   "mode": "dark",
   "prompt": "nerd-font",
   "emphasis": "auto",
-  "terminfo": {
-    "italic": false,
-    "dim": true
+  "signals": {
+    "italic": false
   }
 }

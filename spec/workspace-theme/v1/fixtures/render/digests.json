@@ -1,0 +1,2154 @@
+{
+  "note": "SHA-256 of every theme-part file for each of the 82 variants at emphasis standard and none (prompt default, chooser default, no overrides, signals italic true); an emphasis below the variant minimum is refused",
+  "rows": [
+    {
+      "id": "andromeeda",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "fdf0695a6ec8de5f7ccd5341c9a7509cd5bd5f251c6fbbe752aa5f937b629c7a",
+        "theme/lnav/configs/aibox/theme.json": "5671f78a110cfa9db2a57a88adb1b4a177b4ad6779d7d27cb4faed1eec7b4b5b",
+        "theme/selection.json": "ce96c025926d9b7d4bcb8e338f87b53a95d17c9807887e81869cbdb16819836c",
+        "theme/starship.toml": "026c5212032394697255fb1afc4e249e86610890e03f98c712710cb5a9c895f7",
+        "theme/yazi/theme.toml": "bcdd2137e3e34961eeb376d47203360836e1fc61cd8d6f5bcb9838a62a5823d6",
+        "tmux/palette.conf": "bb187629c5c16c6d3d42eef48ae3ef3d6ba903f631aa1e9006e04bd5d9435ba5",
+        "tmux/powerkit-theme.sh": "590e27aa374956ae17bf8c398d89b35e8abd68b41a4db73001db18c66b644afa"
+      }
+    },
+    {
+      "id": "andromeeda",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "8ec11a1c2c28f2bf736f7a55b709b5fd3d2eed1112a372da96de39dfbcda9dbd",
+        "theme/lnav/configs/aibox/theme.json": "268be93ff5dc7226c2408e7414845f97513c32a51ff98cf827b50c2342192161",
+        "theme/selection.json": "bcac6701b3617bca3a8d0e059821717c96b27b560c62d0042e53529e8f6bd0af",
+        "theme/starship.toml": "b7bc9640c67fa8d3eb69feb5fd3d4142bbd24383d17f1cc765a337ebe549de52",
+        "theme/yazi/theme.toml": "09afa33e51074439f157fe783de0099aeb07e6367e47d3433fcb9efffab4d3fe",
+        "tmux/palette.conf": "76fd560d83961034213ab606ec1450349f808325d6074da19348b2dc484fdb33",
+        "tmux/powerkit-theme.sh": "3701cb3ad968b0f0f8e50ce8cc86fd578c877ab55bc3c1146c337baed87b7383"
+      }
+    },
+    {
+      "id": "aurora-x",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "39d41a3a87b210c67141edd31dd4001590c52f74677a4bc1a37a3989569aab06",
+        "theme/lnav/configs/aibox/theme.json": "a29a23deb6810e123d015877fb9adc3e7c5cbd432f1f058667b226c57ad25301",
+        "theme/selection.json": "eefd919a8545e83c265406f8adef3feba4eca3f5076cc57715ec77978f786deb",
+        "theme/starship.toml": "889d95dc69db6c899a3db6ff4adb06a0cc666d443f5030c26215f80b86b1a69e",
+        "theme/yazi/theme.toml": "62485146225ac88597f56d4556e0bd9b55d3296e755781e600be2d1453cd7f72",
+        "tmux/palette.conf": "194b5662f05b0621168f990a9a4f387f7508c3fdb5386ae9d839cb683a078e3a",
+        "tmux/powerkit-theme.sh": "393db91e2279a16a4b788d06dbe1b1982e2bb9da86f58bae0a528cb15e8fab46"
+      }
+    },
+    {
+      "id": "aurora-x",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "42895099e04bad872980fd6454cd1c24689157ba20f647244120a040c4518706",
+        "theme/lnav/configs/aibox/theme.json": "f09ba67e7d8cb1738e65785bda2fb289c4bde1465000a0090e54a806a7a7f03e",
+        "theme/selection.json": "49ffa1ce73ef8b954c973cfe27736b0cc4f8597474cab8e6e3ad940a7c53cf1c",
+        "theme/starship.toml": "312ceca4495c6df95586bcdc5e91acf2ccaa475a390a2a2075741ae4af9f008a",
+        "theme/yazi/theme.toml": "609cbb75b657100fa2279e164d74a0c6193a57ee01b7ca5209741de4dcf2db66",
+        "tmux/palette.conf": "d5e61880d4e64da29f2eec6da16ecd1af3d6f24531185da4c08c715d0327c8cf",
+        "tmux/powerkit-theme.sh": "283acd43734cb56e9f09f7accf4ba2b5aa71ec31ae51cd58e78f11b1159892b5"
+      }
+    },
+    {
+      "id": "ayu-dark",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "1435dc0d0ae953400028f4c07e93d4de437f40033129ca5d35a0719641d205b9",
+        "theme/lnav/configs/aibox/theme.json": "fa364279136fda7acf701d6710a135fa870a4ac818c9454214422a1b480e7e84",
+        "theme/selection.json": "94fe3b1a88deca42d008762afa380c623e94ddf3c41d320bcf9816d92688e115",
+        "theme/starship.toml": "5f6ceeedfe9e3ca9bd6a208a6c8d348a1e93b544da61b913d6fe35ca86b73bdc",
+        "theme/yazi/theme.toml": "8af318c3f06b9ae49088dcec634d37bfea2dc6044182b0b884ae447cf95d0e26",
+        "tmux/palette.conf": "baf89fc22c9d99fbc7f8408b9bd2ff56a137a213a429e69c99291618633a8828",
+        "tmux/powerkit-theme.sh": "6e85028efafff5ee8228ba6cdf3d51caa424c3fc45f4015b1d2d1f44f47e4905"
+      }
+    },
+    {
+      "id": "ayu-dark",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "783b9cce214b523d561faea47e8383d49e556a8bad7ac5f06046640454a829f2",
+        "theme/lnav/configs/aibox/theme.json": "ca6339fb42ecb15614b95e615a1c8d09ba35be5a08e50a65ca776bb67beea3f2",
+        "theme/selection.json": "5997363718ec7f76104673782b1ae2a17515749dff0821ac0bccf2060ec2bcc2",
+        "theme/starship.toml": "5df98786f01750bd98778f585d7b42336d5d61ed19b3a9d76fee27667ac16386",
+        "theme/yazi/theme.toml": "bcb8495106006118534d84c9742388f5ae58dacb74320f9af35b998e1965d279",
+        "tmux/palette.conf": "62b417db0d1d415da78675d70b634b20e5a139f5adac42f896242f8b22cbc416",
+        "tmux/powerkit-theme.sh": "349efe39eb59cb3289db0429df330df8c3a6c51b455cc867ba2a444b7a1d74a7"
+      }
+    },
+    {
+      "id": "ayu-mirage",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "f013f10aae6f163aff6e417fb92c4faaf4bf07897e26ef1501f16023e8c86a3b",
+        "theme/lnav/configs/aibox/theme.json": "06504a3697b875eefc2b0a38bb1e1b01a970cc3b7debcc32632b69e79be14bd0",
+        "theme/selection.json": "0d7d29803d5538c873d493e1a1ada1a65536f1d53ffc03ac76d1c2ac3202d964",
+        "theme/starship.toml": "66718f1553b9a1488c33c53b7f8c26b025e811f97bfa7daadf837965d289b08a",
+        "theme/yazi/theme.toml": "7a34210050b1fa9a69bf9230c5b0395b35175fa1168bd47d481a19fb403f6a77",
+        "tmux/palette.conf": "0cf256ffc6313f5b2d40556e8d752f54aaf1d1b0812a2c7962ccfa076b4d6e06",
+        "tmux/powerkit-theme.sh": "4638914bb567524e1c378c6b1f84402afc482c457958674e120d58b9dc91c293"
+      }
+    },
+    {
+      "id": "ayu-mirage",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "20b2100da226fb80c64ee6699aa1eae066c41954d34751e1f4a84ae33bc0a978",
+        "theme/lnav/configs/aibox/theme.json": "dc3bface065c6a57bc65a2524a30976bdccc20d9660ccd1ec7ee5156f4dc1893",
+        "theme/selection.json": "f9304f499b68861af76157b8b79d15ba3f42171246b60957460afcdbedc495b1",
+        "theme/starship.toml": "90f539ae3888ed3adb7b3b189ca73e2e36ba6ae81f8e10e80fecd2dd3303a3de",
+        "theme/yazi/theme.toml": "529043a08aae097b422db896a47909a1a066edae29d05927164939905c456ab7",
+        "tmux/palette.conf": "01ce0fa2ec2891287108f6147f2b64816d64c4b3990675c47eb29f495fc7a504",
+        "tmux/powerkit-theme.sh": "efceb1a9b1b739ab0a7be2bfb76c0ed0b1e7b73d26defbe8bf185ac5d2ce66d6"
+      }
+    },
+    {
+      "id": "ayu-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "6a028ad50d742c013d30829abd32ca4f5f58a2b28f0e7f53eba1710338f59f9d",
+        "theme/lnav/configs/aibox/theme.json": "938f3ece879c68429a00f25204cc0744201d8e4f23ce0469c0aa3660554bdab2",
+        "theme/selection.json": "187724fb96780c4a083a3f12e30f481ddcd91116e475734b3a4541c51ab79cdc",
+        "theme/starship.toml": "87007158c7c3bd56a8258ef5a4c5f367bd1f6d4dab35818d5be72a72c346ade9",
+        "theme/yazi/theme.toml": "18a375228e4f4f45a7f2e120216c1260d7f6a244b538ec1bff5a2dabaded032a",
+        "tmux/palette.conf": "2a45efa16906e9904f1dd4b268ca56fd7467cc2c3a6c5c163da1e2e53219c7a9",
+        "tmux/powerkit-theme.sh": "6ffffc25463566fad4de001f725df8acf8253eb84e883d35851eba9fa2fd6c97"
+      }
+    },
+    {
+      "id": "ayu-light",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "e4e20c10dbe0df0133194069b636e33d101e0bd5c5fba5b52ab8bdfa7283689b",
+        "theme/lnav/configs/aibox/theme.json": "b9ab5350cfef0ffb2c319cf388b430eb59dd11b63acd3ae611ca964b935a4469",
+        "theme/selection.json": "8c616a73c8681c1c6c00199dc0849e1e8e04d2bba70880586ded983e9f0ed80b",
+        "theme/starship.toml": "913b0b8205980b516fdf6f6c8e71b4bc820c9374f3b6420af5754e082fe48160",
+        "theme/yazi/theme.toml": "1c20e39104a0ad30aa876983853b7e6d59925a771e7ad936330a63dd74b57af8",
+        "tmux/palette.conf": "f41e4d5732850e57dd48254280cb736929ea2eb4a70d40ed90e3715a44947e95",
+        "tmux/powerkit-theme.sh": "96726b5e3a14da17a09feac3933c777ed119879ccb3d372163f307b6a62f3d8d"
+      }
+    },
+    {
+      "id": "catppuccin-mocha",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "fa0ce6e6f2079b03f1f80155f1232eee2091b0c5f38404e8fb3f44beb95ae75a",
+        "theme/lnav/configs/aibox/theme.json": "9b252d9c6713a99a94fe60fe2934e3f8df292f311c265a6c3c94f73d4fbe6fe4",
+        "theme/selection.json": "f8e2bf996730e82329ac55fb49566b091d9b433768c193ce7497b1ceb2e3233e",
+        "theme/starship.toml": "ef8abe997678a4f7dd7449bbf03d9440f40063f2566f8bb3568958c8664bdbae",
+        "theme/yazi/theme.toml": "19094f3f0f145c4a4b3f8cae9def2cd900cb485838aa4eb0c112657c0bb19b38",
+        "tmux/palette.conf": "83dd1fc24608e499a81cad1119771809d48b25b3b2e23572f0b296c077448073",
+        "tmux/powerkit-theme.sh": "3aa25c5c63bea0860be01f0315133a414e8ab53d5cc40ba5691df4dbfebd5e0e"
+      }
+    },
+    {
+      "id": "catppuccin-mocha",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "ec735e11a4ae4199bc311aa2c8e67961a9fda478158c34297b2144086f4c6c34",
+        "theme/lnav/configs/aibox/theme.json": "a5e7000f9c64c186a08e50c8dae8dba8db69b2351db870939ffe133664cf3afd",
+        "theme/selection.json": "0fc965db5f9c283e7c092971c3e13a1ce2cb5c23b18637ebed6694c2d96dafe9",
+        "theme/starship.toml": "893fa7c0f8d17cbf87458db3d046a4420bb8149f6ccf050de33c05e2bb20bde8",
+        "theme/yazi/theme.toml": "62e5769b756686901d0341018e8e876724d03ea107dd9c2577aa4b9e5a519327",
+        "tmux/palette.conf": "00c73d57d309ce3692293b23a16f1cc21d74c9d7b8820aeed30f5626e842cef2",
+        "tmux/powerkit-theme.sh": "acb65e0f743d38cc7db63bf51d34b7f3d7c4685f7cfe09e0d0f7c39d830027f0"
+      }
+    },
+    {
+      "id": "catppuccin-macchiato",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "3a4a42d8f4241cbfac16380852a7d3b0619a61c5b02bf38ffd5ccee4487637c9",
+        "theme/lnav/configs/aibox/theme.json": "fe6357673acf092ae5f7a6d4fc25103546399d03aa82707fa94e4a2fdf87e55f",
+        "theme/selection.json": "32c14ef85f8d18d6c8b32a835ebbbf8df0fa2bf39f5946668ce419abd31b38cf",
+        "theme/starship.toml": "4f1fc9cfd9c52182097aa084b576ceec4ca64fba1358cda260cca4fd5793d31a",
+        "theme/yazi/theme.toml": "fa51f700a3ea85fdce1afcd2b077e17fa1a42bd82d71562e52bf10b03470b8ed",
+        "tmux/palette.conf": "e0a5cc26b69443882afaa14069adb9f4e96d00d3ce2180cd0ced02ac4e9cd958",
+        "tmux/powerkit-theme.sh": "3aeddd26a07bd3403f489c92836a3205959a4b242ed339fa9d698cfae164e9fb"
+      }
+    },
+    {
+      "id": "catppuccin-macchiato",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "08cc498ac9590622cc668d52a7cf17f663fd58c7c6b8c1222bf1760034bde164",
+        "theme/lnav/configs/aibox/theme.json": "1e6dcee95f5c4c4c44ae4e9354e4e78669ee2a01f9b920333328bc40e1684010",
+        "theme/selection.json": "57c78979936e3f281d718f67a248d1c57a1544cbc5b7316f503368b2fc8f3eea",
+        "theme/starship.toml": "0d6370790e3da774f14730722f157532192f50d314d5923abd4fbc380024f2e9",
+        "theme/yazi/theme.toml": "9551c9476c4ebc6e61638f51f7cf4f3a0073bc67e6b0c9853b32db4720dfa2d6",
+        "tmux/palette.conf": "9d8b6c4b6d10ae6af0edbe314d11af2c0b8ce9c63477b7af68cc4f07569f6155",
+        "tmux/powerkit-theme.sh": "3c454e9a2acc3879b0b1619d0eccc5b985ac747ab1703f3a915fcada43da2fd5"
+      }
+    },
+    {
+      "id": "catppuccin-frappe",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "d61ecb7c9ff847cdec34d9945da92743ee3807488eea535e1a50a2deedb146c8",
+        "theme/lnav/configs/aibox/theme.json": "59b41031e406eca2e864337631252911f2df947b52ef407a6877080b1bece747",
+        "theme/selection.json": "07f5d26687e481e98c5e16077d7f8128cd2a40ddd6309590d68eda9d14ba7349",
+        "theme/starship.toml": "38c24d0c2d68d2c2de627cf43d3e197dea8f43135370148f4d57d7f4122111b2",
+        "theme/yazi/theme.toml": "5864855ae90869361218fa3263f09bc228440f9d1ebca7783e50d37800b4ce18",
+        "tmux/palette.conf": "77bdde24a6f31a6dd0a4f4085cd08e7ce03e9a8d74582e7ad8d68de7e09a974c",
+        "tmux/powerkit-theme.sh": "4cbef0d251ac90c33358aef053ebfbadcf3fa45d8e19ae855604220801adc169"
+      }
+    },
+    {
+      "id": "catppuccin-frappe",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "c27673501caf18ea012b8bf669b35f83089754cd77fb9273423125fc5597ab73",
+        "theme/lnav/configs/aibox/theme.json": "b76dee12122bc9cee583c95f5d61a8abd9a7c52a2f1dc5515648bf24ef4bc08a",
+        "theme/selection.json": "9cf0580c0acd27c20e8a6131fa114809adee9310ff5fe325e54c227203ce635b",
+        "theme/starship.toml": "31953e53d71dc8e62c03cbe7a959220a1aea6b8b975de78f4eb4b081cad17025",
+        "theme/yazi/theme.toml": "ca8fec3ba68eab38e588b8398aa42efaaf884be0bd9984663e1a3702a14df04f",
+        "tmux/palette.conf": "b05a57e1123e0218914348c5b05f09c75d7f5e928e36dac083bc6545fa8ccd8d",
+        "tmux/powerkit-theme.sh": "aa90e3c20af268dfe8204d02ef8aa4ba0174d8833112caf86d559d1fedae54e4"
+      }
+    },
+    {
+      "id": "catppuccin-latte",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "94b4367dce0d1d5102410bb801af9566670e408c4e504c5f3e3d5e42c514877d",
+        "theme/lnav/configs/aibox/theme.json": "053ac39ab77ef784a1a449b52e98c99736343690236e85506a963c523271a4c1",
+        "theme/selection.json": "092dc87fb39adacc93ba0bf2b361ed7878d90fe9a11630b6626783937b1d4a19",
+        "theme/starship.toml": "b6c0e354b505052d7976f9542265bd1ac90b65eb50f873bbcb9d29a1f096df42",
+        "theme/yazi/theme.toml": "55199435aa8d5f97edc73c65c3899ff806c3db185b75f4f167d8f3ed8bfc4603",
+        "tmux/palette.conf": "02380ac4d1f0f89ec8453ab088fc5068e407766c0b2ca597e519761d8a5861a5",
+        "tmux/powerkit-theme.sh": "f451b15d76fd18bf30f39e3fbd34a58990c051485870c7b8a7c7aa4e23e03db9"
+      }
+    },
+    {
+      "id": "catppuccin-latte",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "e22d60485096467449e86e97c4965b1937a48acbfa757b0ebacf8f9b08f23f37",
+        "theme/lnav/configs/aibox/theme.json": "3e2a874d5667e79794e22170ff4881b45b6df0cbde12fdc7800660d7918fd69b",
+        "theme/selection.json": "8ecb6ab49bc94e4ecaf9ee0a9d0ae43c868f49cec8ae0fc4bf0d957d3251c21b",
+        "theme/starship.toml": "cb55b9e7679ae15352c6f5f6045a999f02282b450137eacc4ae55a3b58ab7fa1",
+        "theme/yazi/theme.toml": "b9dc16e015be28fedd9be8557ef94f7a7b2d154128388f8e9a2ba2ad838a0512",
+        "tmux/palette.conf": "97e6e594a3676f7cbf21806142c1cc4dfe555b631953864d297795ffacea41dd",
+        "tmux/powerkit-theme.sh": "b69fbe94677ae45d977352d63073b2d0e34ad4a48ef965f0bc3141c864945ffd"
+      }
+    },
+    {
+      "id": "dracula",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "ed8e2ed984ff22f4807539d36a6235c6102e3ccd70c40e5f22e9fc91d068f6a4",
+        "theme/lnav/configs/aibox/theme.json": "97d819f6843a5a067eadfe372852f55d7afb8f2160d67d1d4208a6274b891f04",
+        "theme/selection.json": "f951c3c2b539a09da913322d0aeec23bc60668d12fdc63fef6b0cc61f40c3549",
+        "theme/starship.toml": "670f497e0340ba673d71fe93e05da7d20601cbfdabf2d5002885febe0874de50",
+        "theme/yazi/theme.toml": "ef226b9044a4fb72e6ab44ca5cf889f46fcee5e4a4e482b868d3ccc798683d33",
+        "tmux/palette.conf": "1dab77190bbb89c0ae649c932e1945b3029ba0a5b65f94a453b0250be8155c10",
+        "tmux/powerkit-theme.sh": "c15be161142f7be3ec4f7e760002e7beb6c73dd0ad79e07b72a23f159b46de9e"
+      }
+    },
+    {
+      "id": "dracula",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "03d1796dfab0f6ab9175860b00c712f18c0055094e78d73133a40584cb5fbf6b",
+        "theme/lnav/configs/aibox/theme.json": "d7d757e236c7d60469998475a1dbf75cd71555b352acd0392e4ada01deebd503",
+        "theme/selection.json": "f71cf944843a6b67853246a4ea4983ee26cf72c989bc6361c0edaba6fa435702",
+        "theme/starship.toml": "35214175a8447a35f3ebb1edc8c0c51af600eb84d01bbcc04fd5811e2e45115f",
+        "theme/yazi/theme.toml": "21fa9c77c4069ac71a8663116d0aa770dbeabf270ee3acb041fe45ac3fc75847",
+        "tmux/palette.conf": "fcfb33ae5f2074e6b7ba000132cd24c578ccca33b7b89d32716d4948c68987cb",
+        "tmux/powerkit-theme.sh": "89954b5d79e718d6467c8fba12193494ef6cdbfeba927da5f09d5e24193e540a"
+      }
+    },
+    {
+      "id": "dracula-soft",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "f5f052a642f08bc38edf356ea95360d95463f4c639cc01c8d918f9ca1cb9bf4c",
+        "theme/lnav/configs/aibox/theme.json": "a2221cdb9ba71ffee8912c1368e82630b5230d3a20ac7ec1b7f112e964be4661",
+        "theme/selection.json": "765446569b3b2e29901eafb3cdbfa52ad6e5139d2695257e676e21c363bd07e2",
+        "theme/starship.toml": "cd45625d147bc3d969a3222c11b6553aea8a33d5c83851e277d2d8e903c4f783",
+        "theme/yazi/theme.toml": "02871551744f0c545185b5bbcbb7e7269c940fed3f3060c4acaf209731abc698",
+        "tmux/palette.conf": "d2f8f94aacd893f212a5a497be5db1d5ed0074335b09728f4f81f5c4e3f36f20",
+        "tmux/powerkit-theme.sh": "66df3deabcc0f760f48a365118537e2716b89a3a281f865d0bd2d251d5b1e725"
+      }
+    },
+    {
+      "id": "dracula-soft",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "dae75e11c05816e4338f9c49488f40a84fdf91012efb88d5d536af7d55b8d738",
+        "theme/lnav/configs/aibox/theme.json": "25f4c038bc131d1ee83aca085fe96de8781f2c625ab6b3830f291b3aa000c499",
+        "theme/selection.json": "ed494fb30c8502fff413be6121a4e1a6a2c37b410f2ad95060634d06a67bd093",
+        "theme/starship.toml": "0e71817381fec07f7d47376f80ab9c6dd072983762796bb4d776ddaf6d2ef5a8",
+        "theme/yazi/theme.toml": "0e3ca758a51c6e4c2d873b7db666d632f1208a61f6298ed4cf989d852931ec35",
+        "tmux/palette.conf": "2ceeea9af82e8dcc55ed74a8aed24878b0251bc16e92ccd6fd1b3e87042af996",
+        "tmux/powerkit-theme.sh": "b93b63f0dbb1cd533dc89136bca9ba20cd87d85068f6ddddc2009106589ed96d"
+      }
+    },
+    {
+      "id": "everforest-dark",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "ebf4764d9cb624accdb47bd0572d626803b7ce49ab9994cbae655dca20278ada",
+        "theme/lnav/configs/aibox/theme.json": "f6fa5cea110dd77e54d66c4f95d85b0f9526f6bfa32afef10a4da29f195f3ddd",
+        "theme/selection.json": "5e04eb9869e69925dcc76dc43432c3f5c3414c63a122490e3dba34f0bfd24408",
+        "theme/starship.toml": "748492164bbe5b66d9e84faa31fc22b75b1d0778af64d968e471a85b31d4ebb9",
+        "theme/yazi/theme.toml": "7b5e27e611cc20d01c13d9d37adfd199746ef311ba1c1e72d5e06ce7c584302a",
+        "tmux/palette.conf": "1a50201941bc2457cd41f54fd043a9cda6e395de9b48b8bc3b7c816b328f1b4a",
+        "tmux/powerkit-theme.sh": "932434cc46d482bf9ff929e6a02997c09c32ac1a59b0107492813cee26c853a4"
+      }
+    },
+    {
+      "id": "everforest-dark",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "8c0d69cc2b200093706f00912296e4630da9c80dfa70dacc0c7a5e5427acce5b",
+        "theme/lnav/configs/aibox/theme.json": "4b352c18710f4bd6340a4a4c26b5b6f2de598d5be469c3242c30cb5a2ad1c221",
+        "theme/selection.json": "667596e8df2f993a587e159450820cdd7164a4843393f4edee7e6f90ab1d0e13",
+        "theme/starship.toml": "86fe6bcb41a8dfaa761eac69dc740b219a1c846a9f311ea382b920c3ba39afcc",
+        "theme/yazi/theme.toml": "46bd2b11ac57f8476981c69acb9dc1b2c653bf092deff27169e06734ef3a9038",
+        "tmux/palette.conf": "990ab032ea50871a6afef14eba97146b1f3d4721fe788df8a20cb0df5cf497c0",
+        "tmux/powerkit-theme.sh": "882e3f1a3a03b7f1763db3184b931b6a14be92e462d46aec88b3b8f3f4621f4d"
+      }
+    },
+    {
+      "id": "everforest-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "40cdde9f86bacfdbee64c7bb6755c0bd942731b1ca3f39928a994a23cbd74e97",
+        "theme/lnav/configs/aibox/theme.json": "2342abb4a76cf70ec7499714a796d81ca0424cb6bdcedf593afed8a1015016b1",
+        "theme/selection.json": "6a57f5427d87608f392b71bc43e297e7aecf27dd121500d3bbaf40ac88e2a6cd",
+        "theme/starship.toml": "5f941c99313023194af56b8109f00f60baba6d5aa4c54a79d2aee997d5695268",
+        "theme/yazi/theme.toml": "51c78c4cb50196157dd6d38f39718b784863ef7be7fc9bee678ae97add1c4487",
+        "tmux/palette.conf": "4f7ebb4094cc55bda185a7af508be41df05853eaa110139e9d6b2cf701ff30f3",
+        "tmux/powerkit-theme.sh": "623c4ab160326057559ae026713c6494d4152c1d57583b0af75dfe83f1ef4245"
+      }
+    },
+    {
+      "id": "everforest-light",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "ddfac56804d28478dcd7ab2b1a62208b61980b6ee2314dfd35a214c586078459",
+        "theme/lnav/configs/aibox/theme.json": "af0808a07f751e4406c0c005ea75aaee0645e3f866c96d1c8e5af70e674e9160",
+        "theme/selection.json": "7504267cf23086a8730921dabd56baf56089eda1ed6184c505ad312dfc6095f3",
+        "theme/starship.toml": "3d4b8a45dcf379d7d3da5273daf79f7fdafcf9cf130dda368faf600daacd2ae0",
+        "theme/yazi/theme.toml": "6683df09c2dafe4a3954f0f2a3a6b86ad4369295d88fbdec9c3a9e051d265736",
+        "tmux/palette.conf": "77a8ed82a2d79f720bb9e5425b02046fa7bdb76b6bd772d428b6085024581692",
+        "tmux/powerkit-theme.sh": "75ce9986ea060b7b531a3108d09801bfb95657df6608bb0d3c5415bb21027462"
+      }
+    },
+    {
+      "id": "github-dark",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "14a4962b73d7623edd85938b0e3a5fabb0c0c255729d38b9ea6c84d6eafcc924",
+        "theme/lnav/configs/aibox/theme.json": "748f8b66e68893fe6f3fabccf377775d18404484c9797ec61049b179e10a5058",
+        "theme/selection.json": "44a87da14de612b874754fda93eefdbbb8910dfde2f306d741df23312e542fd4",
+        "theme/starship.toml": "a05226d808ae85202363478ee7a2e94664514057425bc6910fc97fe9165f8f7f",
+        "theme/yazi/theme.toml": "5925cf912b7d90f0711909fb6382697eb38c1463290ac2cb73dda6d528fee0aa",
+        "tmux/palette.conf": "8a9b735b38c067c75cbaf2719dd442a4c23d620d3f8d088d73d0d50d0d07b4f7",
+        "tmux/powerkit-theme.sh": "c34cfc5f57201d8895e05c40d5a96e80efded512cb56664740acc59426adbff1"
+      }
+    },
+    {
+      "id": "github-dark",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "7ef5c7b223c69d66ecd4cae09e596d209af1c131db087757f9e5c2abdfef71cb",
+        "theme/lnav/configs/aibox/theme.json": "4e0f5ba317acb729871c325ebeda58c8b9840934c58482c81d1ba5b050fd9630",
+        "theme/selection.json": "9ed87db43087b3d5c2c20332a8fb42d0f47b0db4c3712a2a40a26b5680857c15",
+        "theme/starship.toml": "e60afa66eb86314a09c6a792fdc148bbe4629b045701d41809e35dd555ad5831",
+        "theme/yazi/theme.toml": "555ab7dde1d968a68819499e0e39bedb8e96690fdd54d6c50965e22cf50573cf",
+        "tmux/palette.conf": "44fbdd5a3cbe1c07ec3d483ab00960ee9cdd895c0c63e94f25f007a503b69d0e",
+        "tmux/powerkit-theme.sh": "5af67cded84f583543c04c7c73647fc0b1ea1e14eb78215d9b3f0062349ea8ee"
+      }
+    },
+    {
+      "id": "github-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "8181fb1594ec1b32e41cc8509c830f525a2124acb96fa74fdd40a4dfad18fa1a",
+        "theme/lnav/configs/aibox/theme.json": "4a0c0df878a2ef8e0b57861f63485054549652c822f964b4ae390febd56123e4",
+        "theme/selection.json": "34366f128a65a3a70f6ec3e8243422a505adf1b8a7f12937f7b8b829aaa5c1f9",
+        "theme/starship.toml": "18f64654215280d0c671edf7de2e0231823ffaa85764e944feb17fab19bad77d",
+        "theme/yazi/theme.toml": "ca4e04ea75bfb26da7d409c6c2495654fd3f528a2bc6db24c49f207f80673255",
+        "tmux/palette.conf": "d88e279b130b6206ed1a31b4eb9c7191178f392190bbef5d16361638e651be60",
+        "tmux/powerkit-theme.sh": "8212c712f186bdcf3c827337e934596974c24c4d5bc0c209b61e1d7cd77fe260"
+      }
+    },
+    {
+      "id": "github-light",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "2727d4898b4308703516968a9be56907681ba9a7d7754c3c9930056592e92636",
+        "theme/lnav/configs/aibox/theme.json": "b0a3b87f6d86c15414360e52aea190e31bcb20fa4707008ecbc9ec98734fff5f",
+        "theme/selection.json": "c85dcf0caf2a6c2a6226e57085bb9f49cb2e9639d078f187b78d03684b3f2e49",
+        "theme/starship.toml": "38f12578b01d9e1ec581074715d2d8679a5de7767028b1311acfb46683e4e8e3",
+        "theme/yazi/theme.toml": "85f142dc25d140d22e602c7299a1b91ddbc9df35620b3794d63fb93c76242101",
+        "tmux/palette.conf": "43bfd32c8a69d1cf051be57cb76bb6ab5ea2f3d77b8290780d40727ef2af7f98",
+        "tmux/powerkit-theme.sh": "3bad39fe5b75fea53a357276406c6dd3d6708aceee766c95d67c1bed26bc9752"
+      }
+    },
+    {
+      "id": "github-dark-dimmed",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "fb90316ebc84854d882850a5f110dcab669c1c1ef3f3252e472524c4c6c1c4b6",
+        "theme/lnav/configs/aibox/theme.json": "3fa3b4448d7d066a877a2f902e3c22d8ae75f5d5ab4800a77d77c19ebdd4a150",
+        "theme/selection.json": "90fd67e743bb8397c36a9835770a24babdc7946bc61459a7bc62cc9e4fdb91e0",
+        "theme/starship.toml": "c94e6d8ba668e588928e4f8bc1c6dcf3a34c74c4f94257ff4748aff1c4cd5032",
+        "theme/yazi/theme.toml": "e3acf77af799981103a73e8ee82ece463e2e31d164b0f8b62ecb094acbde3369",
+        "tmux/palette.conf": "25b08aae3b41c863f0c6c9a3e06352d02328375b2375cfa743a6bb625d56bde0",
+        "tmux/powerkit-theme.sh": "48b1dff4e7375527a53b261279131c463f2f784e2f2b800af349a97fdcfab82b"
+      }
+    },
+    {
+      "id": "github-dark-dimmed",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "e9c88ce039ddf54f3d0f981beb3a6bb55966d4518c890aca2ea3b57a3fe887ed",
+        "theme/lnav/configs/aibox/theme.json": "84ff6477234e46a63ca53e311c65b4c80a13a6bbcd910d6f8ad4a8a224eaf5ba",
+        "theme/selection.json": "ca46e7cffc52c9690e6c55ad45e7c2a5c889c0bbca5fe50ad1a34078b63a5644",
+        "theme/starship.toml": "7e32a1c767095c950acbb9d8709c557f0cf718c484b03e86c967d7adba431ae6",
+        "theme/yazi/theme.toml": "11b1e2377854b98342072652734b0de8f8230c9a14fcecac8ff53f71f50e872e",
+        "tmux/palette.conf": "7097a9d0333c487494482183078c69690104e6dd963d50fc94e2fcabd7dec5c0",
+        "tmux/powerkit-theme.sh": "3d819d30d2066ba4236fe79a3d805e064c5b8867381a5f06c25a7b21f9456fd6"
+      }
+    },
+    {
+      "id": "github-dark-high-contrast",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "fec4b29e18faa09fa6a0a57ac2c13cc337bf996b0268b89f43150046e7c7b5c5",
+        "theme/lnav/configs/aibox/theme.json": "8f3f73e16ca7cefc0a59a3cd8fea41e9adba2594c1611c3d79e8eddcbd6af019",
+        "theme/selection.json": "9a12408681b69d540371c0357d330556b2d4deb022b38a58480a6b7bf6d6a284",
+        "theme/starship.toml": "e3b2b7e448799a3d46f39dd7f6bbf0ab151caeef2559327079ae0fb922be5cea",
+        "theme/yazi/theme.toml": "820ec434b4e1c238b5ef61222d894eac4e77114be3eec188e1af9c64b469232d",
+        "tmux/palette.conf": "314758c3f9ac37ca287bd93f18388c0cebfd26ac7acf75dd2cdf1645899edb90",
+        "tmux/powerkit-theme.sh": "7167384fa23d528a379a260915aeb4eb462e7ee5d88e9f3ec3cfd12cb33ded70"
+      }
+    },
+    {
+      "id": "github-dark-high-contrast",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "bcfa5e6a623f98e6b84e56dd5891444ba6414979600fbd8a71cdb6c45af9fb20",
+        "theme/lnav/configs/aibox/theme.json": "95631198c9312a502db59298b9e59d15468583fe7b751c479f63e1a2d4ceaefe",
+        "theme/selection.json": "b602decbd2493c68271a43338a00d757d311856ef8753dadb660053b25f5fa6d",
+        "theme/starship.toml": "3b1f54474a2ef99056443b359ce8da0e80844731f1372eeb32801f08c5e65b3f",
+        "theme/yazi/theme.toml": "6e109a6060f3bb51b43bc59c53617a99f32b0c3bb06d82444c647d8992c9bfa0",
+        "tmux/palette.conf": "5f52069eafaebc8cbb21c93d9d6f5b3b86398ebe16a48846bc3ac9676c215e36",
+        "tmux/powerkit-theme.sh": "30dd9b487839031d2257281e008fa1dc02d6eee4b800e54dbb39e4f6fa385bb8"
+      }
+    },
+    {
+      "id": "github-light-high-contrast",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "205996a28857723a9dd3ebedc892ae1b2e1554ce1764044ac226fc9e03af633e",
+        "theme/lnav/configs/aibox/theme.json": "48703a8ac8c6d79b6a5440e6ff3d0155ce47aa4a1683febdcd88b984fe331911",
+        "theme/selection.json": "8a00d1f763991a9f577821aeec444edc968428b87c9ebb8895aaf1c155b4f349",
+        "theme/starship.toml": "614f8266082c09cad26e1352581f4da5fa057034716351f8accb5319a4cfa9fa",
+        "theme/yazi/theme.toml": "062f5153110c1b9567542d44aabce28b250b3d408de7b329e8b91d2ea3cff81b",
+        "tmux/palette.conf": "5fcdd61e2fd6a690a66c3ed46d8a2fa617caf791bf12437941c2d086e5a41a66",
+        "tmux/powerkit-theme.sh": "03a1d56be0e04fc3b5a0f28f9c60bf577f3a3c813254b869bde39d6dda728222"
+      }
+    },
+    {
+      "id": "github-light-high-contrast",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "e4f6985aa1a503ebe151f1bdcff6817fc2598b43bb804b54affa5be144353561",
+        "theme/lnav/configs/aibox/theme.json": "ab2a25f56c19b5b6563909be8bde9607143e88ea99669f3c1a1d4cf537b8386a",
+        "theme/selection.json": "04d69e71e2a7a0e18577283a186de5b1cb679bfb5b79ed88a3a753b56dbc48a8",
+        "theme/starship.toml": "08ac82c39ad47f2887758f59aba0a56ed4bcbebe535e20c897d7d6c5971fa3ca",
+        "theme/yazi/theme.toml": "e86d71435337705e45474b6d37ffe1a20bb448371ffc97488c4e4559942bf1e5",
+        "tmux/palette.conf": "7ea91d2e52f997a1f86e9dc889f62ca0243879408c21c0dc19fc56b10e710f42",
+        "tmux/powerkit-theme.sh": "f3e99a5b03f48ab9631f92a04232325b613eff48e0c8cbea60f0b65906e7f217"
+      }
+    },
+    {
+      "id": "gruvbox-dark",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "55e03cef7f80ac60a5232ae144e3b363ecb07fa3e673fc7c4eaf1be0d6c135cc",
+        "theme/lnav/configs/aibox/theme.json": "c1bd2ecc60ee707333e8f25a208b6fdfa450a1d704f45a3ffed702925036225f",
+        "theme/selection.json": "b71bbce5db7406374bd76802e88a82b6ed4bbea6a54ecac30e35c9534ad40253",
+        "theme/starship.toml": "469a5bef5f693f37b405cf0f452b84eb10c87ce2de22df889880208ef9cb4a1e",
+        "theme/yazi/theme.toml": "714ac6d806d9435481b897fb235720ad1a83ca33b689f9874f7ba896855e2f24",
+        "tmux/palette.conf": "ce824b3a102aae9571e2106693dfcd48e2ad4a23d5efb1bc7a789140bf904b7d",
+        "tmux/powerkit-theme.sh": "a383ef76b29ca4e76168b7981b4ba2f230a4cfa4a22f7f4c1fe8214dc7c5731b"
+      }
+    },
+    {
+      "id": "gruvbox-dark",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "fe4dd3a792bd88460eb3776d2133ad37301ee84d436f55783dfb519b5b404243",
+        "theme/lnav/configs/aibox/theme.json": "408828cf428ec69ce6ba11b6eab4275894453806b316dd713404f308947fd92a",
+        "theme/selection.json": "52220f487d1ee8127e32b8c53150eaaca8b6ef1a431b8288cce1c5a10a5d677e",
+        "theme/starship.toml": "0800d49720432366db9ab889f9a40d0648577e4cea3a5b03f459249c6db256d8",
+        "theme/yazi/theme.toml": "2fdc545b94251548cd61d99187270d461a3fda4d34f40c3c1de31b6fc6f70c74",
+        "tmux/palette.conf": "a676f71511e11e2a67e9fad9066dfc383a1ad597511669d34e460a7104221c82",
+        "tmux/powerkit-theme.sh": "f595722fc8d4cf71d38599d813cd745683a816ab2598fed6445132086c475750"
+      }
+    },
+    {
+      "id": "gruvbox-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "b8633ba0ae5dce23afa03a7628a75dd694b51e86b4ce48d07cbdb808a40a26c0",
+        "theme/lnav/configs/aibox/theme.json": "1dd26de7eb38c8a187e87be5b4fba9f2f5751bc8035e76726a0b79cfb51e99ed",
+        "theme/selection.json": "fb5e10c572c5ebcf8c922d04d1e91b2963607c6bbf62320c1638c696f232a64c",
+        "theme/starship.toml": "61516fa5a23b442ecb29f5887a95106c030e8a6b320ca94576e65cc143fdb798",
+        "theme/yazi/theme.toml": "eb521419272e476c5a9344e94216c1f1e7eacbb1933c2c8913c686037208daf1",
+        "tmux/palette.conf": "fb2cb998904c8582baa3be8ae1ce2ec8f774aaa5dcefc2f163c7ce3fe108d504",
+        "tmux/powerkit-theme.sh": "7de6b9ba7a2e6ff4d0805ed8768c3d576b2b69f6a79e71538a3cdc0fb6def818"
+      }
+    },
+    {
+      "id": "gruvbox-light",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "532391217174fc5371a01bd933706840f4222733fe2abafba281a76dd5a14bf1",
+        "theme/lnav/configs/aibox/theme.json": "6c2407567f9d0d636a1644ce320726a932b725a7abcb8f60f4ff91044b0a8f21",
+        "theme/selection.json": "399342afe6952bf4f5450a06b5c1ac5e7ece6862fd403eaa2e5456392a69f64f",
+        "theme/starship.toml": "ae81920aa1fac208b130c9d15992b8c4e868449fbc367935a3bbe2c012b182c0",
+        "theme/yazi/theme.toml": "8b5c4aeca23b7f74797e66c9d583ae8372c315466854ed731fdbe9a230d00e42",
+        "tmux/palette.conf": "fe9aca194247e93753f84b4a4bb5899243d2147680b8c5ff7faee4b4f7f54038",
+        "tmux/powerkit-theme.sh": "4937eeb58c59edd41830c31fa7fbf55e67da8a554ef01d7256448b090909f6a4"
+      }
+    },
+    {
+      "id": "houston",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "4ebbe1fd0cacd54d24a43a1c6b277cf1108959ce3d4af01b433ddcbe45954de8",
+        "theme/lnav/configs/aibox/theme.json": "ddd83060a435960d746eb3af0cc19c4503a91b7804ec3a39ff42b13f52e84847",
+        "theme/selection.json": "98613c4ffd14134dc755ccd0f24c8f1b82d734bd3d1fbc63a152a1531c91bed6",
+        "theme/starship.toml": "764fe7511063bbde41a9974e53c8f634537dad028ce0299fece0e20f31616eff",
+        "theme/yazi/theme.toml": "eb86826324daa3e6b71d4179d6dd83a5138622743ee97d492e6cbcc8f23a9a4a",
+        "tmux/palette.conf": "4d6de40d0975ba84487c4ef44f469f8918a55201acac9e7e5341ee271f753b5f",
+        "tmux/powerkit-theme.sh": "c938c9f147b93943b6159b8f55bbe90e48de3d11b57e70302bbcce4907bd198d"
+      }
+    },
+    {
+      "id": "houston",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "711b58a2af3ada5c4d583ffd3396665376afe2f4ea14be26203092916371e5da",
+        "theme/lnav/configs/aibox/theme.json": "620c4c4c2d25bf30e0527c533c41cca3fa080274ab4d7589e97fdfd7ab2d1722",
+        "theme/selection.json": "a1a206e879227cb9e86a2da8708ed89e29e9128a6737f3cff4a64ce3c12f5758",
+        "theme/starship.toml": "104ac6964f8a191ef559cf56a2a1537730b0d51ea1b495415b5d17fcbac048d0",
+        "theme/yazi/theme.toml": "17d979937d8bce606b801513f6436aa4832c67a400fdf0c49f6347afac7568fd",
+        "tmux/palette.conf": "fa4fca9ce8cc8b46a7e4c06c22956b953a797c01443118e2c69408e2ed7fa055",
+        "tmux/powerkit-theme.sh": "45e41f40f779ccdb8b539b42f4bb9d932b93a38cc8e96d4971c1a6b005ee00e7"
+      }
+    },
+    {
+      "id": "kanagawa-wave",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "f23dd7422a04441270644be29dedd9a5a3491577f149a0d7dedd192ac58e08ee",
+        "theme/lnav/configs/aibox/theme.json": "0a785ab2dff0c5fc7082b24d80756545370cb33bb67ee49ca80dd673065969a7",
+        "theme/selection.json": "b8e0909bbc428665732128cabf5649f7b993d62b06ba2ad3e4e127a6f496c697",
+        "theme/starship.toml": "4b36a39bcdb11b67adbee5cde02c61402af800f5f4b2936aa7d1da53f3bda5a8",
+        "theme/yazi/theme.toml": "f2e82a1f033a18afd510842b02789eb66dd43dc76b0d4570c83da2de4b2fb307",
+        "tmux/palette.conf": "96752670628943f733d1aa60f630ca1a826ab05cedfc678339a5739fadaf1cbd",
+        "tmux/powerkit-theme.sh": "e98f9d002650ee7467c3844351aa454ca4309ebe68aed6ae173067ad2df3b8f2"
+      }
+    },
+    {
+      "id": "kanagawa-wave",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "47f04458bf8a62a6d33db58be8f65e7259dbdb2b7f729e58f298d9628ac4d08e",
+        "theme/lnav/configs/aibox/theme.json": "f774988547c7d88c679b866f8648f61f1dc6cbb7c3b03a1c1b9cafe59cf12e44",
+        "theme/selection.json": "8c60b60967e5ca97e94b8a834b7bcf3149fe0f31755826c016abeae29b508c40",
+        "theme/starship.toml": "e060a6c3073335bb6151a18e5e42f7a1d70a6493c91c506fbfaa962952059dec",
+        "theme/yazi/theme.toml": "10ffff73ffe05b19c114b705b910dea53a01b0dc497a71fedc82a6fd0849777b",
+        "tmux/palette.conf": "9e981d7c9b0e7bf0a259add3ca70397cf7eb2ce179f28611e1109db1cbe1453a",
+        "tmux/powerkit-theme.sh": "dedfeb5d03b567440dcb8dcbbe5f68adbffb4e453c91eb10861648c8e84f5c3a"
+      }
+    },
+    {
+      "id": "kanagawa-dragon",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "783c795beb0df577c3cb2ca166b4f49b8452cc2d40dfa3fadeededd7787f8044",
+        "theme/lnav/configs/aibox/theme.json": "5fc2d93b4e52f642b7ad867a401bfa994db997fa32b725341fab9ff059edc63c",
+        "theme/selection.json": "bf8c94da52f1b889f6f0e4244adc8e90c79a703cc7232cdaaac766f0cef1d32f",
+        "theme/starship.toml": "58efca7752b53f0a5bd8bf0d61a44a001d80ec8568704ae9005d3c5902791823",
+        "theme/yazi/theme.toml": "85e107469f04e5c261d95ae50b6f16b3fafc2b87bc753ed9ac314da8fdbbf790",
+        "tmux/palette.conf": "5a68cdc5300e7a5343f9b5238f54d9b0f84d5cb948ad26e347b9d8094685ea51",
+        "tmux/powerkit-theme.sh": "57b66434d745575e5fa9bea90a45ca5febe66c08788ea18f8f861c097e89c0af"
+      }
+    },
+    {
+      "id": "kanagawa-dragon",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "833510ac2d66a199ed1334adae8136ff5b707019f6e7d8772a0d3c81ea054ff7",
+        "theme/lnav/configs/aibox/theme.json": "b9458c03ccc68abea9f2a02c558466876ad4c186f67924d1a882870149534ec3",
+        "theme/selection.json": "d281fc39c011bc8aaefe30d4c506e03df31188f9db3184bebcf757ad0ae78fc7",
+        "theme/starship.toml": "4c6ddec43ad93507913edb0dad15bc3c56305c7b5287da4e2140e466ca512b7e",
+        "theme/yazi/theme.toml": "cd27a4b4ac5b51764149f1c4ae5f9d56e57b9a2f99ada2cca3acebc07f2e6fa8",
+        "tmux/palette.conf": "48637c1cbe8123c1c4a41f677aa9b41750fc766031403b15fbd49cb407aeff17",
+        "tmux/powerkit-theme.sh": "cd996be2645714b33ba1515e51829cc391e0b1dfa2f792b06729c18949fa949f"
+      }
+    },
+    {
+      "id": "kanagawa-lotus",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "9a0b40453ef352079c143a493eb08c71cd659865859d5d07ff58ba4992e367df",
+        "theme/lnav/configs/aibox/theme.json": "6a2a93267ec56274504570130c2016975113e2687b84ecd6aee8d55155b313c2",
+        "theme/selection.json": "bf739abe99c42e27bf1869965727fc70ec28eb7b8b5023e09817405ae5b48d3e",
+        "theme/starship.toml": "200034c7e82a2d8e50030ef7ad8ae54d0ac7bfcb9b8b2450ccdba3f885399a39",
+        "theme/yazi/theme.toml": "e38743f51d332a983ebd376a7d65d3c438d1383983cd38aae1d316d615b6514d",
+        "tmux/palette.conf": "220499c20d72ca20a6a06d0b85eb372b371bcb90ede06bff3afb9bed18f43b41",
+        "tmux/powerkit-theme.sh": "8bf2f5d3bdfa47f5d8500291dddb97590545c4e10c15e4f6ebb7874d48a18927"
+      }
+    },
+    {
+      "id": "kanagawa-lotus",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "2f36a9710e3296a2f33ccc2b8cc72367be1dde69854a40169a18f3c5005b5936",
+        "theme/lnav/configs/aibox/theme.json": "5b86f083c9839569ca16ca1437c742ff81aa860597dd439573a0b73add84e100",
+        "theme/selection.json": "c5a0344043e64178b94319f277f2306b0cca78443cc9b93128e3d2963e6fa74d",
+        "theme/starship.toml": "e15dc20d556c64e41e764ae1e6fb2b6f2176c981bf62b2a69b022790d841fc09",
+        "theme/yazi/theme.toml": "9e8f6a7eeee65ee2ef658bc56571d1dc19f1a932364217790c970b5e7df10c18",
+        "tmux/palette.conf": "eca8635131cb0ff6abbc7adc3fa1fd589e87fb5b3cea475672b45825bab1b6a3",
+        "tmux/powerkit-theme.sh": "8aea5631f82d492ebb00b89768a55c31b0ca6b81f5576600e4d2d932b858e4e9"
+      }
+    },
+    {
+      "id": "laserwave",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "88689d51ff8ec65b80815ecb08caaf29c33ecb50762d2d573c3b48a9a9430e83",
+        "theme/lnav/configs/aibox/theme.json": "816629c5b54f7ceb0a53eae871010841bc43adfbe7c33d3a049a9ef5e7a427e5",
+        "theme/selection.json": "73ea5bc61b1d1f878f0a32a2536f88b9032316a571c8f164e76e6eb08d6cae12",
+        "theme/starship.toml": "fecec376a78a45c9cea33140c207cad187ae5a106e0129abab18ad151007843f",
+        "theme/yazi/theme.toml": "3c0bb45021ede93ff7fe28a0f1905cd6aaf36b55ce5d138104a15de686acb2a6",
+        "tmux/palette.conf": "14623c18d127076d16dd94e7b6034dc9f804c387bddefca7f2efddc1b1a71894",
+        "tmux/powerkit-theme.sh": "163f155eab59c07868054f5d711605eacc99411fc88b689d9fb2022bcb7672e6"
+      }
+    },
+    {
+      "id": "laserwave",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "7b2d25a4d4f6c3ffdea73efee76528c278cc3843ed6bc384a42777259bd5079d",
+        "theme/lnav/configs/aibox/theme.json": "cb1241fb9bc45b280d870613c3a6394af118b5868f9368767301ba798b9e1172",
+        "theme/selection.json": "beb93707d9d4b0e518a0aaaf6081c6299021c8a13d8bde67e66c3e9cc76d5a7f",
+        "theme/starship.toml": "fffc8144ed542e82cf55a864ae7004ec177ecc3b814fdfb3f74fe2d808e9096e",
+        "theme/yazi/theme.toml": "5e26b84f57ac8137de33a39c4df0eabd6c04fbb74e79988e14c74bcec07d77e7",
+        "tmux/palette.conf": "065734461027cd24d06a3d68a1e121ba0695af9b47a065aa964f9dfba6859e4b",
+        "tmux/powerkit-theme.sh": "c46e3237fe9f42045fa423c600c8711a6d182fe45921408a8f3cfe8913aa1b5d"
+      }
+    },
+    {
+      "id": "material",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "fa0e22163886d35170c75e0ae77b1e3f883fc9d2c49fbf458ca9ad84e4ecda0a",
+        "theme/lnav/configs/aibox/theme.json": "ce5ee4b17c798111b8de2cfc9de0ba8ea2cbb9e449b51b7481b9b75e83ce5d1b",
+        "theme/selection.json": "85c5a45ff3d5ae175b9ec3d4ad63673707fb1fa6a43807189e0dc91cd54ea230",
+        "theme/starship.toml": "43aec75e617a374b499a7077e39c7839c10bc695ffedff6375a09d3c2e2c0c42",
+        "theme/yazi/theme.toml": "4efbdcb398b1b99ab19a9f071869584893624c3ac5c9602f8c8b31f68f677cd6",
+        "tmux/palette.conf": "12f589f25c2c4146203fc3b6e9fb8f05e3091f72072e6c71809328d428ebe6bd",
+        "tmux/powerkit-theme.sh": "56f7fc1340f83833f8093cd75b26982fd742df91e84d2b2c477455a9ecc213cb"
+      }
+    },
+    {
+      "id": "material",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "2d50338c5bf0136b6920b6337ee3e90cbcc71ab2379f590896f389a95d7f25f0",
+        "theme/lnav/configs/aibox/theme.json": "df915a52b2ed8713f188ddfb06ab211de574b78a878265c852051ef3dfb23dd4",
+        "theme/selection.json": "31ed2b272473bb8ecf87b9e23718662e7f88bee292f138b7ef25077a97b0dc5f",
+        "theme/starship.toml": "b5885befe0a54aa675a4ad783ecafb8094d96240dd74c4a62ce2fb249013683f",
+        "theme/yazi/theme.toml": "782079cc8af42ba2c2f0bb98004e837175f66aa1b42a96864487c0849a8f643a",
+        "tmux/palette.conf": "a71b3ec4c4ed7c69ce7ca34d7b9a35b5352b84f99cf695bf736a0ddb516a3773",
+        "tmux/powerkit-theme.sh": "8bdbed34497035c8a44fde255941157cddb3c532244ef74d1716bfdccda92606"
+      }
+    },
+    {
+      "id": "material-ocean",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "bdf069ed8555d1631e110158baeaf263da11c7d7913bfe009be0d32e24a86e53",
+        "theme/lnav/configs/aibox/theme.json": "1820e014077cd217975cd8462f012115aecac1a313f249daab0ba8f56e6dde17",
+        "theme/selection.json": "fb9562ec57c132877a688499e5a99d055665a1c232c2d8f0ec5e5c2d6f294588",
+        "theme/starship.toml": "a4d07ec35d55b4a4c94def33a5ec0987494e967a611b3f20822cf65def0b17b7",
+        "theme/yazi/theme.toml": "30f8f0bd4ff18240010759b6dd7842f56a1fbc3040f401a8c3deda6f228c0036",
+        "tmux/palette.conf": "9414507d100a0e9f5fce10284bf7b2ac0b2665d55ecb4cc4a21c747562fa56c5",
+        "tmux/powerkit-theme.sh": "392cbefdbbfb4f9da87550ef67f71ca57de3b0fee323e49ca9b4d8edfb85705e"
+      }
+    },
+    {
+      "id": "material-ocean",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "8cd3e0fac6f019486e8b35edf0bc54169b5195d4ed27e84196c8e425f0e8ff24",
+        "theme/lnav/configs/aibox/theme.json": "b645826daf4268d7de09c6e4f2f3a0cef3f2baec8531cdd00047c91fc6cd885b",
+        "theme/selection.json": "dd26426efbd778964a31aa69e5a7608b989c8a8fb90865ce49bf01c250b0e5ce",
+        "theme/starship.toml": "a99b7f2b73ec68696f4abea0b791222d016106ec34fede87621a207d5e009c29",
+        "theme/yazi/theme.toml": "6ad7d94dd9937f60cfab4bde5a9b1dd0184837c42f98f921480dcf604f49add3",
+        "tmux/palette.conf": "c8d0cabf3d3553354f2b71c53a90926103b789793ad8b0f904fa5654300124aa",
+        "tmux/powerkit-theme.sh": "709468d70e21600a51cccee7b29de2751bdf733453a8bde74dc72c6b95c25c30"
+      }
+    },
+    {
+      "id": "material-palenight",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "c7d6c0d5a7bf8f00afb6319472f8b2bea905b75dd1191bd0a564fb9b86ef3d32",
+        "theme/lnav/configs/aibox/theme.json": "969bd53eff04e25d32b6299c2278ae94bf317bee04df868c8e25a4e88236be6a",
+        "theme/selection.json": "cfbfc34fec0f0196af3d1143e25506f3967184f1b9a094a95c69783b0f035068",
+        "theme/starship.toml": "a2c5283564c73cc2a203323b35de8210495bebdd376d7c2fddd0f82cdf869858",
+        "theme/yazi/theme.toml": "a138c517829a424099e7e9d9ef64b895a7c277668e8512e699815789cdda30a7",
+        "tmux/palette.conf": "3c2dfe5f77364df16e860273c45268db1644c2deccfa59cbe60010d558ca4a12",
+        "tmux/powerkit-theme.sh": "456b85c7b33ba522c7eab3b0e67ccc7021063d9dae773477bbe37b0e505cc87f"
+      }
+    },
+    {
+      "id": "material-palenight",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "68f3874ae29f6566be505182faf283a0cd74f4e4664ac974e008e0637f06f0fd",
+        "theme/lnav/configs/aibox/theme.json": "5869e58680b49c9b5a93899099e8938b56de9e520258c9b3ca82f5b652ae158a",
+        "theme/selection.json": "f14b1e9b357f0ced96730274175803de7870afa6ba88e355c1577b607b124c90",
+        "theme/starship.toml": "038460d597191b339863fc74f1ee21d33c3fd673cb00d81601d358d6cffd7bee",
+        "theme/yazi/theme.toml": "af46d686800f61f80dc91a695457c243c98a7cd04130f056cad6a331a41d3df3",
+        "tmux/palette.conf": "0641da40d2cf60a96056f5c049789a016885b32be07f6cfeb48a1f8ca092e371",
+        "tmux/powerkit-theme.sh": "fd513e39651fce2baa48d99ceec80cc6b818525e2b1e82ea5e0e0cda87e3f66c"
+      }
+    },
+    {
+      "id": "material-lighter",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "f1020fc6062b663f28dd0b7d265bf94dacc8d08479a7b80576b04d0ec0c60d3c",
+        "theme/lnav/configs/aibox/theme.json": "48692ecc464dc58aac6896bfda3184aceb0ff9dda8b82a049930c86612ce4eca",
+        "theme/selection.json": "057f7de983d24deae2597730963955e51e7dfe22f34cb698393d04ab2208d07b",
+        "theme/starship.toml": "dd51c8db5ac4c16f4dfbd6614c0a7ce51f59d4cc9b3439d5568c8f51b1ed82fe",
+        "theme/yazi/theme.toml": "07c68331df629f82a718e6a13bab67d5ae65b6b92c9dfb79ee710d7858c0dd54",
+        "tmux/palette.conf": "dff839c9668ce5779b6402eb7e9f8653707c751a4421e902bea252084723b695",
+        "tmux/powerkit-theme.sh": "fba5f00b06ff3e8c8783d61a7ef3874a1596d8aab6f52d04cd47c0270fd19f52"
+      }
+    },
+    {
+      "id": "material-lighter",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "454de0498264f527b4e9b6c5d318286a0e9f0a5d6ecb88955b10ef91bd710b03",
+        "theme/lnav/configs/aibox/theme.json": "bbc15e0c1602e74f7f8410dc7c9575e7664f7107a1b5cc95413654702f0c7d3f",
+        "theme/selection.json": "362fe0f79668b19c2ca02ee79caccbb17dffd95638ed6d9b2523032e4b7cb409",
+        "theme/starship.toml": "1b1d1ec6350513d69be519e3b71331b5db6c9acc407cbe50f51a86023cc253eb",
+        "theme/yazi/theme.toml": "5a1f01f20ce4806d76c6530bbf74f0243df5dc710398d0467ae831bafca54b68",
+        "tmux/palette.conf": "b8173892532c26d593254ab13906793e22ccf68607059d8d4ec5b9dd98f0ef9d",
+        "tmux/powerkit-theme.sh": "0848d46b699b597ac8c0e774305269f85b1db17f562c1ca10442cec10d8e5928"
+      }
+    },
+    {
+      "id": "material-darker",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "21076e9d0010eef2955c0e228c9ca79fb51ea5cc89c1065d35c488fe3fa8d7ec",
+        "theme/lnav/configs/aibox/theme.json": "a1b687dcca0ec11fb9546450c74dca5e3335a7a9f6ddd2673aad404d1b18e0a5",
+        "theme/selection.json": "f896bdb70f2af02db19dd3ae4cf9adc4074ca4e0e1c1d9b754b8f3ac1ffc45a2",
+        "theme/starship.toml": "a8f78a9107b917b7c80ead188dc9f853089006a2de61fc7fb05a071ad2707442",
+        "theme/yazi/theme.toml": "0c342fa866ed38b485c9ec2b1c7fe221956bf0984476a08e6970ea4b2d797c80",
+        "tmux/palette.conf": "5880d64d63ee61776dd33fa0efc5efb6109470e3ef488d0e5d195de9cc6a13a0",
+        "tmux/powerkit-theme.sh": "d9118cd11961f9e3a34a37c5230aa1b0d805dd22d724c1dfeb874e69b898c067"
+      }
+    },
+    {
+      "id": "material-darker",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "3ba813d3417d38c081aaae2ba3b199ac16a0f2f1a3a8a22e56763a0d08eb060a",
+        "theme/lnav/configs/aibox/theme.json": "b2f2e9c987f7cb1ed7aa1b0370b905a87e1d4eecdc39067ead6703537dc1f009",
+        "theme/selection.json": "c1eac702dae84f9b9065e72475c5e2c64b4781c95e6d5f2b6819fadeb1a85a12",
+        "theme/starship.toml": "bdc0e686d463ea268f85b297b8a9740cc4aa16f41b43635b5383391548600ad3",
+        "theme/yazi/theme.toml": "8824920236ff1f9bb8a92a1b2e76cf2d88cd37e77915d7da49d329c038c7171b",
+        "tmux/palette.conf": "e3a6cb9034b2196d1f9652223b2154569ceed17e1305d6811eda092a405ff581",
+        "tmux/powerkit-theme.sh": "68a0f94af38fadddc3b086e1b2f0d32efb0bd36d778932b3c8427ca887e4a9a1"
+      }
+    },
+    {
+      "id": "min-dark",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "7ed90eef1790183fc7696dea921cdd3ffef9bbe24bb1c1e4dd4a67c8ea3dc506",
+        "theme/lnav/configs/aibox/theme.json": "a115b35a3dd4d0b277af0b51ce740ed3f76a6e383d741509aadf6dc676352b56",
+        "theme/selection.json": "71b42136ee0e08df318e83cb668b4c04ecd15b883c6ed4be0d778aa628bf01ac",
+        "theme/starship.toml": "5bd1190242f2d4e42972d3217f317753fae8af3b7bc03318889008aa0f128e14",
+        "theme/yazi/theme.toml": "7417c689ebd4a18ade0521e86a6f002a448197cd67c08992094e506252711cf5",
+        "tmux/palette.conf": "e297be10d2d2e0397b2f0c68067cb37ccae085fb3397a107af1cb0276453e6ee",
+        "tmux/powerkit-theme.sh": "e2ab0913d1a5040647eb0b89938f60f3d1a5d33e025053a29493ccdbda8acb7b"
+      }
+    },
+    {
+      "id": "min-dark",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "795e719b1d5604c550eb784fca767eb5040765f557076c37aac3bc95396f809a",
+        "theme/lnav/configs/aibox/theme.json": "eaa755f19843d034c289843a63b9b1dd2f984d1d045771ea5c7551579770a331",
+        "theme/selection.json": "4ccb77091226bace888412fecafb16cdd14ce225c4b407177a13b0847c3dbd57",
+        "theme/starship.toml": "27cdc9577d2ca391ba0d1f7681b9ff5629d4f4d7fca03e55d17c17eef859a423",
+        "theme/yazi/theme.toml": "042610bea2e59402a53fbf2fdd879f20c80590c34b281901f1999b42bea89602",
+        "tmux/palette.conf": "37d5a21432bb4f0efb07fa3faf141c876a920909fb09d68b4ec4dff3c902ef86",
+        "tmux/powerkit-theme.sh": "87f5887cb8e4bcc2a289b5880550bd82937b682d24637156caaaec919703a00f"
+      }
+    },
+    {
+      "id": "min-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "6428e8d37c960ca7746ad21b657ac29834dc0fd31950fbc5e6a4a6a1fe573f7f",
+        "theme/lnav/configs/aibox/theme.json": "db9a24cc9edfab2816caad374475dd6a554d02eaddac392c99b2f106521acf15",
+        "theme/selection.json": "ecc7210ea34ae13e62d76d691c5dbdef790dd8e586d386516d4a5ea8e9306a94",
+        "theme/starship.toml": "fa8af988dce49d68a56d12563dd1725e79d2d285e14f784adeb3685e42f934de",
+        "theme/yazi/theme.toml": "9bbe35562fa0d0f7193d6bd4367f1b2a3d3147ecb88997338b1c43751231ce56",
+        "tmux/palette.conf": "823c7ceb8b12a02a8698b99acc1a6a6f69371de0aaf9f2737273c49f428a130d",
+        "tmux/powerkit-theme.sh": "7c74d8ece5d714255d9441f6525e0b6a9e6826320fd581db10462d37e831b3e5"
+      }
+    },
+    {
+      "id": "min-light",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "bd8d704c5577b437d171026605680eb38c6fdd90b8871227ef7000fd932ec313",
+        "theme/lnav/configs/aibox/theme.json": "04b4b62ab0d5ff0c6e25b5023179e3cb51dc564dc3220160721f3a27054b7356",
+        "theme/selection.json": "163920de1eac0cd8ec752317e9cdfdb6383e1f5483ac4571e42faddfd1568435",
+        "theme/starship.toml": "b9b8a55c54d229b60f5445004d1c7d8671964487f37992f80601ade197d41c9d",
+        "theme/yazi/theme.toml": "ea1e002c2aab00295357ae48985b9f7adee87d98abbca3978dd45dfbd5984952",
+        "tmux/palette.conf": "eed40c494ff3bace95da5d032023f0dd355062959f38af0f5811e6e4c329749d",
+        "tmux/powerkit-theme.sh": "f948bae843b1bd6746abf1edc897cb77f3ada1b81205f599e899f2c13615e49b"
+      }
+    },
+    {
+      "id": "monokai",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "e02309eb56236997a04248573a64fd198ccd1b7e1cd68b558d527d7994949337",
+        "theme/lnav/configs/aibox/theme.json": "3f6f2e731efc606dabea665d8f399b35eb66d92736fc635cf2164ba04134bb77",
+        "theme/selection.json": "474f3a7c4dc6f81935c53cc8bbfc1601a7f37803ec7f0e93b340ddb5b7922d53",
+        "theme/starship.toml": "36502e4bcfeeaf2011948adf5198034326c6a1c54a24904236d38c62aece9237",
+        "theme/yazi/theme.toml": "92238bc5084febe08742a7602a5f66a5a187f0c7ac0715ebbdd84e444392f369",
+        "tmux/palette.conf": "eeda0fd7166296a6d8f78b9edfb2b0b68c1da90f29b8e6bb2e24c14047a44523",
+        "tmux/powerkit-theme.sh": "770ef889aecabd17e6aace2745093054dc83a630b2d53cc8b0448d2242a655b5"
+      }
+    },
+    {
+      "id": "monokai",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "7480ff13b5906f721c73e33312472ea131c8acaf5fc1b0867e58e409639d3c78",
+        "theme/lnav/configs/aibox/theme.json": "ad6985bdd5f833791a4cf4f2c3e45b4bee3514499580ec86f2b77ace67666c69",
+        "theme/selection.json": "66f8540655081679edef8ca3899147afec9d0e5baa84726f358b039c29ba75f8",
+        "theme/starship.toml": "849c393d40efe526b6cbf84eb8cda639c53b47a3ab03fc5853906ed126c66594",
+        "theme/yazi/theme.toml": "c55af219db5378e54ee26d71c03ae17a3fa0f90c442ddca2fcb25cce25c7e2e6",
+        "tmux/palette.conf": "3d24febbee42e3dbee147d76f2ce54f7656afc442008b2bee49c70316a76a85c",
+        "tmux/powerkit-theme.sh": "6e1bdef640cd9de377219c7e8dc3e2ee6e4c7968046f4b7e8941d20591c0fedc"
+      }
+    },
+    {
+      "id": "moonlight",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "3b147b4a602394ab78400ccc083bde4192b9a657b141ab82cb8ed6f654c3e3b4",
+        "theme/lnav/configs/aibox/theme.json": "fa50bf863b5379d706e75e5b0a6217b53a5c18f79420f3781f480070fcb32fcd",
+        "theme/selection.json": "45d0b59c0c2b5f0a3bf74c1a21f99c8c85a03a8613a4ba3ea1dc26b04927f143",
+        "theme/starship.toml": "c9c049bdb5053b544e2691bb2b6ec6f4a5ff59ef9bcb5c09cc8a8494c9b7ebef",
+        "theme/yazi/theme.toml": "3f49822394cb9a92d703f0db925dde88c52e11190ae0db0a83e9c4e24313fbb7",
+        "tmux/palette.conf": "9e57cc760a0a998cfa769450df97e929a1585ae8112ddbe092dc2a82aac61faf",
+        "tmux/powerkit-theme.sh": "ce6cbf7135a79d9d8ed372d8a49e047e12c38157eae52b5f432e68e8a6d0c2ac"
+      }
+    },
+    {
+      "id": "moonlight",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "9d61cbec01970560f2d1161029425e5621f1002c2487f6be5e65a694fe3a4dc0",
+        "theme/lnav/configs/aibox/theme.json": "b56153d67775c04e81ac5b2de2daf4a44dd59c0606a01bc979291dda8c17f3ba",
+        "theme/selection.json": "911571ad400d9a0b6e7ffd92213f797faa4f980c1a555b444758a279ca88eacb",
+        "theme/starship.toml": "27bc524034bd2219904c8b20ee5f8ffed75cc300a5ada0d9f333478d9555a6d6",
+        "theme/yazi/theme.toml": "425ec150874a40907c38e7169a37779528e3ea4a1959a0c29cca1ae3fb3ca1cf",
+        "tmux/palette.conf": "8894eb25450acb63a02263f4bdbf3a6e442a2bcb9ba91d4b5188e0051dc1e0c5",
+        "tmux/powerkit-theme.sh": "14b4fa60146d38e477ae89b3a379c4c57ba0fd6ad249903f865801e05e50d011"
+      }
+    },
+    {
+      "id": "night-owl",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "e1d3fe75cd89e529c7ec5c2be575929fe2ca56dafdaaaf5f19710794112ad405",
+        "theme/lnav/configs/aibox/theme.json": "7f58fbd2a2dac453120d019bad2f8f3f4adc8349ccccd4a0059071a2027186b3",
+        "theme/selection.json": "29e6c4a97b4bdd1e96122dda9f0a79d6c136f965516d1ef3f35e7d7cacdcf2d1",
+        "theme/starship.toml": "133de0260e6488de62cba7bb92acf5f0b7540eb045b9dfa5a2ab922900f44f33",
+        "theme/yazi/theme.toml": "18e88fc7168f94c10a9ff9c9d502450b37d0d358397854f094c57e0aba570ecd",
+        "tmux/palette.conf": "e429cae68cf5a66007e2d2f8c67392eae1d29d7cd33a077cba4c05be9807bda5",
+        "tmux/powerkit-theme.sh": "e3e0b0332e0e46f47eabf177466ec7109e54b15542eb186ac22dde04cb30d358"
+      }
+    },
+    {
+      "id": "night-owl",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "fe80db1f9afd9aa8055f8c52fdfb0dab5f53b4ca406bc01bc6e971c3415d6e34",
+        "theme/lnav/configs/aibox/theme.json": "20a48d9f2ca9396622cd297c0de2a6d50cdf95c745f945b4de8c21fb459e3aa5",
+        "theme/selection.json": "68d35a51dbce5c00defee6d630849bcb9794cf87367a71ef08483c3eef50750d",
+        "theme/starship.toml": "ee4061c9d2b4c34b99f6f9bb4b3193bbd4c7fc0c8ecddf26d328e085d9726815",
+        "theme/yazi/theme.toml": "2b66d47ff1c8f4559955844983c609f5d9eeeeda14bf572d313f40d0e1ccfc11",
+        "tmux/palette.conf": "c2f7e573c494913d440fb27db44b71dd88d768598d18ccc1ae24b0a262d7a893",
+        "tmux/powerkit-theme.sh": "67005bfe12370b9b2e8d0d7d0a74a7c4fcd5b583099f37bb75506f0c17280492"
+      }
+    },
+    {
+      "id": "night-owl-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "e7a92f76cd24a2a717f7bf87f26dc9477f35d112c48df9e0c449209cfd836a67",
+        "theme/lnav/configs/aibox/theme.json": "fda25fa10749aa73027f54e7048915d20e9707b9278f7323bd55c266d721328a",
+        "theme/selection.json": "02c1d1294abf0d8fb4b5fc59699673e0f38a033e32291eb92b022ccfddbcd692",
+        "theme/starship.toml": "68f77ac96bf660c1dd9d27e3dca577750b654e5c49d1f0fa3f7297b2d568a111",
+        "theme/yazi/theme.toml": "caf3bb52b8a2e55dbf4a245f7e02e47de75507a1f6149ae680452c0a8cbe586f",
+        "tmux/palette.conf": "4cb3490fba0453199079dc0168119a08e1e5f5cf71a55b657c041988379d82e3",
+        "tmux/powerkit-theme.sh": "80011e99ccca85e4c250ccdcb6f8099cedcd3b354a4da25c50ad75b9c34e6279"
+      }
+    },
+    {
+      "id": "night-owl-light",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "10c560b5e2beed3b385b7ac769a9392c05a188127650eccc2103e33afadaee1a",
+        "theme/lnav/configs/aibox/theme.json": "8f4022296519d25142ac9d81412a004d82256e60670de2aa2f803ad92fc87e91",
+        "theme/selection.json": "4546f110725181285de40811c7a5cf7bbdb048451c41eb6bc77106753c8ca029",
+        "theme/starship.toml": "4019d1fceb3ef288dd04a9c40a7a3f5f9af67818e2113c692fe942244742c0a4",
+        "theme/yazi/theme.toml": "5c1f7f7cfbef06ffe036fedc9db5375cb37401a447de7783aa43763870d86831",
+        "tmux/palette.conf": "020e53623254ad7bf28820d4c8725c736b8af890f512a00470f943643b548c17",
+        "tmux/powerkit-theme.sh": "e2f6b2e7d4c0ebd791ea0f58faf55ed92532e7d73eb7a65eedc8032381708de6"
+      }
+    },
+    {
+      "id": "nord",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "90d9f62aaa73cf2c218d680317ae5f8a962c86b592480629537ce0572e1c69ff",
+        "theme/lnav/configs/aibox/theme.json": "4630fd2f6795774e7a8c1da37323515848f2ff3a6e8ea23ed43258c09c26c328",
+        "theme/selection.json": "22c7a394f759b5d518b005ad3ca5f69fe5999c4224f46a80af8c892b0ac79f0d",
+        "theme/starship.toml": "af85961bab1f592f872ebab2856d5da63176de5b45ebb5130f5f7aa06fdc4329",
+        "theme/yazi/theme.toml": "41d18716e324dfda92ada16849a14a846564003c4fe4166d6c62eb4435319609",
+        "tmux/palette.conf": "36c2d6f8e4c69ea1c08a6174d70195efb7b807582925e2f1e35b92d69874db69",
+        "tmux/powerkit-theme.sh": "416738ba7a1476582e2a33b80b6bd6ba249d709bb6368cb7139e8601d99bbe04"
+      }
+    },
+    {
+      "id": "nord",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "0acae6ea745e683e63789ac473ff994b5255ed5489021e93a61e3f9d8ede8fb0",
+        "theme/lnav/configs/aibox/theme.json": "9d666868a8ab333c64a6e87a2aeb19ddd2efd16fd3c87612f5625fea726c55e1",
+        "theme/selection.json": "b38d4d0790cff5c5fa5d869a1b0395e9e2f04ad18eb38e341c778b35cf8e33ce",
+        "theme/starship.toml": "be3a8c3f6b2c3ed2f2a95d1f06073bcb123b1c8986597132a6a7f1ff71a5142d",
+        "theme/yazi/theme.toml": "a7e9542dfd890f7d5e2c26a36181728b4da10bac91de956badbfdad1b3a91ecb",
+        "tmux/palette.conf": "0b8bb91a64ffc5cb07c2947660a6e56fe695b9fb161de76df83ec75280e568fe",
+        "tmux/powerkit-theme.sh": "508cbe6edf0d93fa6f7ecc26b65d7f7e989b5b90a9ef091d4629f47ba0b09ec8"
+      }
+    },
+    {
+      "id": "one-dark-pro",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "f5ab179c8c02936dac52cf89fc24a61bd97f7511d1fc5f77c420eed910f99936",
+        "theme/lnav/configs/aibox/theme.json": "dfec246576d2d981949763c4159c690667b7be935866dca0ad451e5a13029ffa",
+        "theme/selection.json": "03b00185bcc6a0e236c28da71b3e83e26760633a0c047d378fda15c861d20683",
+        "theme/starship.toml": "1f21b6a51256532175796f788fff8c8005316ad0d5f1339c11fe24c2e39cad06",
+        "theme/yazi/theme.toml": "d50a4afc78cbb0a8561b88159ac2153ef75a0a2a9b74ab9910670df074ddb9be",
+        "tmux/palette.conf": "08b8985e8da5ed562a110f587c4c33b44baf3fd76e9a213ef18a07f833ec96d5",
+        "tmux/powerkit-theme.sh": "bfd9ec91423a9824107eff4c0574428d1a0c30fa907a34d2c51aacfb9ba25e1b"
+      }
+    },
+    {
+      "id": "one-dark-pro",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "65e038c34377294b26613b303ac16902b3ccccb76ffbda63c9115bb9d8af027b",
+        "theme/lnav/configs/aibox/theme.json": "93d998c911e9d0779179d3b15186cc7432dedb7494caea78c13051fae0c957f7",
+        "theme/selection.json": "69ace8b2963e4ad4832679058f40a892d86e7687647c6ca41ae340729d8a2576",
+        "theme/starship.toml": "2771f6c7542933be7f51806830fd004ad0f21f39058be9c2bf0c2ac15b7c3f2a",
+        "theme/yazi/theme.toml": "47a28aef2ee52051865c32029ea0c96892acaa444fd399a2d61ddf66cd5d7343",
+        "tmux/palette.conf": "9b2d3b170b5248a3fe1a1a4ad2ca4756fa6aa378b3a6fababad0435139d96147",
+        "tmux/powerkit-theme.sh": "3c47a8bd1f13fbdd65f29f5143a9b96f104c8496f1e9597f4de56f928d83254c"
+      }
+    },
+    {
+      "id": "one-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "4111cc1ec2c66d8b568c8d22d309810242118d18e2dcfcac0da14e30cc088650",
+        "theme/lnav/configs/aibox/theme.json": "dd0345afa1eeccbed89b7e7a8a6774c85d0a129f7dbaa82385fcac6fcb4d7c7f",
+        "theme/selection.json": "10f1bf03bef29b77e1f5ee295db32202d87c3085e71b3d3675c18387d96428e6",
+        "theme/starship.toml": "b199314a5464ced94eeab7a614cda2d5f874667076dff41bed8870d3b993f456",
+        "theme/yazi/theme.toml": "ed79dcda8e0270f91a40e2e5d1578e7c9d3a303c5ad9f60fb8762d9ff9a44e16",
+        "tmux/palette.conf": "0df7bb7c770fee410af74ead2cfea36500c7e1b21958fa6c3c9c9cc36c8aace1",
+        "tmux/powerkit-theme.sh": "7ac0f562bcb60d126dadcc5b73659896706abd634562a65723b3908f9b335194"
+      }
+    },
+    {
+      "id": "one-light",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "35ac3b6f7d3a981b52a9c7794a94ba9f7604c7b2237f56dae675cc814a94f3ef",
+        "theme/lnav/configs/aibox/theme.json": "e79017d0589c72e3abad0863bc75058f40af4cf272cbb66afd1de944a29fe1dd",
+        "theme/selection.json": "9124e465e64742ea0c54d21447010391cbdb303eaab5c20af87ed7fd943d0752",
+        "theme/starship.toml": "91b6e45553a31740c29f569abf99398c8a322e42b9e5cb9acd33d181b26e3145",
+        "theme/yazi/theme.toml": "276efaeb99d1f26348630eee3ac6e4fe13cc862b3e0c62b3fea69cf02f852755",
+        "tmux/palette.conf": "fbadb353fc0b2a288cdae70396ff7f5fb140cc80b48b9ff00b756dce6614eeca",
+        "tmux/powerkit-theme.sh": "4eff24dcc7b20d06ddb9799f8b9ae2c76f6f89ee67e3433c8d3802fe7be024c0"
+      }
+    },
+    {
+      "id": "plastic",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "a35977a2094d24156a8534771c203f3d7f4b304e8f121a5e010f2fa3be499bfd",
+        "theme/lnav/configs/aibox/theme.json": "8265ba9b03ac1ad503773923e4d97c2029801f2e3ec3f8c3ef76bcf26ff557de",
+        "theme/selection.json": "545e8e62e2e3651be878e653ecac5576700efd9fb9842d0c92426c2c1e2700fd",
+        "theme/starship.toml": "b0677e2d7c6d2b8e66f53fbe548a5231f86d94bff39465fea634eeddc52d1f50",
+        "theme/yazi/theme.toml": "718af5fa4c8def574e8ccd7c587f089c0ce9ffb85669be44b72e61fa58fd43f0",
+        "tmux/palette.conf": "4f5b5355860ec56eb31117a20a7c3e2878ddbf5ad172c95d8f98aeaa0fb0d723",
+        "tmux/powerkit-theme.sh": "cca748524b7a4d4268933c975d79fd54b2c883a7107afecb3d4bb97a03b4e158"
+      }
+    },
+    {
+      "id": "plastic",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "5843ca57e2833b302ed2312e0ac924ce5f7e0e2cfefbd831378c982127432c99",
+        "theme/lnav/configs/aibox/theme.json": "123e3ed07703fa927008abe87b329b9150f6e2596176e65f239c6a32c7c9252e",
+        "theme/selection.json": "c855ecd7b3249526d1d9018feb03c4e6468e6ca40dfa869d82b88a0bb5b24dcb",
+        "theme/starship.toml": "9bf80593d985a0d483be60bd58d963d3c156ba041c2e52492bea8a23b2a7d9f6",
+        "theme/yazi/theme.toml": "f68ab4422642fe5be2902817a2b455309f1c35f392b5c19921db4e1b8fbdfd13",
+        "tmux/palette.conf": "5e14119e312e1be607d519abbcad711aa4ce12acc6e083563de9afdb7f709757",
+        "tmux/powerkit-theme.sh": "1dc088bfa07f138534c3215db8ff334dc186b89a3a515416e801c7ba0b65d220"
+      }
+    },
+    {
+      "id": "poimandres",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "1966fdfaf33c5ffe38f626f1b4d5a81dd773fa868e643a1f29288d5c63641144",
+        "theme/lnav/configs/aibox/theme.json": "09e5c96264acbf94cb5b69b8e671364c11d3be83e0ec6499322474ab8d62a5e2",
+        "theme/selection.json": "332bcf7823d3962d14f75ad24afd582f4eca9ea60febdad54b789f3858e42ab3",
+        "theme/starship.toml": "c70827253c57ca1d0e4d315a7583879dd1387b0b94c6e314551adb4d383ab0f6",
+        "theme/yazi/theme.toml": "6e13cc1a0af6e909fda9f8e25c12190138ff709fa38493cf408c6a44cb928803",
+        "tmux/palette.conf": "c288038fcd33af27cfd1050b5b2f9e2360630db876966591b2d91006637e98b8",
+        "tmux/powerkit-theme.sh": "1ac34e1b911dab933d9d9c3b84277cb7d068a81cde867a15d23a9c8a8b5ff99b"
+      }
+    },
+    {
+      "id": "poimandres",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "2dd78d3ff15cf9c7da1375b88c95577ab582eda65e33b7861b9300ac47bd4696",
+        "theme/lnav/configs/aibox/theme.json": "d69da657302fe541b8d1bf0df4fdf5f875d62264ac54815c74d1dfff23499f1d",
+        "theme/selection.json": "50cb212aa27e9889147e2779f5a6680676cbda416d8d84be4759f9728f8fd2cf",
+        "theme/starship.toml": "cf2b290a045fa61e08f76cf5a2d1ddfe80fff2a4900edc636c332f3dea000678",
+        "theme/yazi/theme.toml": "f965912bedf1fc1d887c3638af3ca43da6055ee231b6c3b3991bca3d19f1fb50",
+        "tmux/palette.conf": "7a5174930b0c6430924d496de09fe021ebff724c5f20351ddcff3e3db959ad7f",
+        "tmux/powerkit-theme.sh": "e05b53bf1ea7ade24e0a2e2bdb61e2867bc9ca4498c08f7ad9ea41b6a4ff4daa"
+      }
+    },
+    {
+      "id": "projectious",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "012b0affc8572564c4698af61c04748dee8ab3a49ba929a8081fc5c46d13c68e",
+        "theme/lnav/configs/aibox/theme.json": "15ac63b8f1a53d845e0dcd412ac84898e31339093a8d924b62d4555adab52817",
+        "theme/selection.json": "551897bb5380559d621cb37ec6c2ad751e5cf5bb7dc0e890bd62f8f41ce77927",
+        "theme/starship.toml": "0bc74c8a09c2c8511fbeb2f27a322f81949a2395299c6a17150da62282ea8e35",
+        "theme/yazi/theme.toml": "d1117aa5630883ffe2eca8d3141c0937f637dc16e12bf5d278d96410991deb01",
+        "tmux/palette.conf": "b9390ea17f8605c5e23015269cf0f448f2acdbd584ca022e6ccb6faae14e1b34",
+        "tmux/powerkit-theme.sh": "ad1ec6315064966400d6d079e185ef340a61f428a5902ac2b1a7788f8fa480f7"
+      }
+    },
+    {
+      "id": "projectious",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "38e1ac68c11aaf6fe7ba6d8eaaa3a587569c4739155b5cb0c9d6659489f3ae1f",
+        "theme/lnav/configs/aibox/theme.json": "99b8236a7c3ffd6b5850180ff2211b15f3d19c2f9267f801bc7abd7decf3d179",
+        "theme/selection.json": "6c5ca06f8d23d12a23de86429b3c583ff57d322b2803e916fd125dcd68c75dd6",
+        "theme/starship.toml": "e45e261fe4d415d55d082561eba8301d0b1a6034650cd380ed51bbae0a6302d4",
+        "theme/yazi/theme.toml": "21cb1e1198eadafa38e9752c900413ab890816509e137920bd6ad0cc456910f1",
+        "tmux/palette.conf": "cce58279da9bab61fb70666f532c42c70539348a7d4f313d5164b74aa7bae35f",
+        "tmux/powerkit-theme.sh": "67ca3d5e25661f02347c104cbb8404bc1079ff7182e9dd1eeff1e029a76684fa"
+      }
+    },
+    {
+      "id": "red",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "9dbf9881aab5c57680b98c9b78db7c5106dd13bc378143ce58b0160e2b76934c",
+        "theme/lnav/configs/aibox/theme.json": "937c66a9d820de81d46bea6d357b84c987b380661cf78d9015df049aec32b3a6",
+        "theme/selection.json": "516f20ff39c690fad1a87bf756f2ed3cbc5b0dd1d0a3dd56c1d6d03c4f534829",
+        "theme/starship.toml": "f23d8fd1c3f8301f9ada84f691bd377d74ec844793f4d89c038ce2f34aa0efae",
+        "theme/yazi/theme.toml": "7689236c9c25c58ef8f783422c73936d0bb894f8a1fe0df09bc8497516ad7b5e",
+        "tmux/palette.conf": "0314a4d39b9bd47dffdfaf470222433ee6f6437736c7d7b1917a288a0c8bd478",
+        "tmux/powerkit-theme.sh": "8d3a772063a23d3d65739854421bafa5880cbff6b98917f81cab74efbc6df67a"
+      }
+    },
+    {
+      "id": "red",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "860d2820a3e636797cbf66de1ada39b929044e0d94bd7cb4db550ac834612f5a",
+        "theme/lnav/configs/aibox/theme.json": "87c0103cc4241d70887d9b2c0de4f16f77bf0dbcb3a988ef272ef59b7872ac02",
+        "theme/selection.json": "903184266188c1f7320c77f7bd42794486d82a5fcf2c63a4732dc9ce2d8b2afc",
+        "theme/starship.toml": "a599fa76a18488f84e91e7be1f7412abdd9072b0f6a349dab77d4683ed6f4bc7",
+        "theme/yazi/theme.toml": "770e99214835012167655b97e6400f57e06b38c12a2173d48931415df3bfd206",
+        "tmux/palette.conf": "0767a1f10e7508bb63d873a914538f63f04927811b5311c0bca53b080ec9d295",
+        "tmux/powerkit-theme.sh": "c9f508afb642764280e67beda83057a072c55a11d15e96ab7341aba61567679c"
+      }
+    },
+    {
+      "id": "rose-pine",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "4e2cbea7629736ae84a208fb8cf0fb59c9c809e1606a627fe30d44317da68ca5",
+        "theme/lnav/configs/aibox/theme.json": "eeb358764f72b5bb4ddb1464c28231c72bd9ca94382986451459a5083b9fa841",
+        "theme/selection.json": "94541ff0cb32d7ec6a373afe23e86a350a058acf2b9d3695056b8f23f5fd00ea",
+        "theme/starship.toml": "f6ebc5430aadea34caa3358b8d0e77f071f60aa333181e215630109e160b186f",
+        "theme/yazi/theme.toml": "f30af9cde353e7ed80bef7c13bb9f23c6ecf3b6a285201a08302c9accace775f",
+        "tmux/palette.conf": "a468a0ab15d50f53fb88d1aef4e39ea32d49647f784368b428fb6322547d08da",
+        "tmux/powerkit-theme.sh": "696d5b9423e39204755d6846068a987fe27fcf66a3f0eee249abf8171ce97a52"
+      }
+    },
+    {
+      "id": "rose-pine",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "5e60e7242671247511021a46e2805a42e4f4695786a257b6c160b8d558e5dfc3",
+        "theme/lnav/configs/aibox/theme.json": "70a6e15446dee77059d0ad0804c0449d87fd049b8f30c4e0cca684c6ab6153e9",
+        "theme/selection.json": "f307a779be5ae459d1bae5e7d3919f7fe5e79b3f65ac35bcceffef69ee296e58",
+        "theme/starship.toml": "1de57f1dde598564280cbfd475a984f89e4515d7e01bcd03855088cc622ec3f4",
+        "theme/yazi/theme.toml": "e7c8ad88aee1deb1b32c27daffefe997cb2b37e455c3ddd7ac0543efb3601f76",
+        "tmux/palette.conf": "be70b3e3a847246b47a9f188d07e8e5a9e11be77c4febd8f8e5a740082d995f7",
+        "tmux/powerkit-theme.sh": "1ca47f74c8a469b6b7d5e29e8ce82a221e0b12d42bc1e51fecb733e99dd8c953"
+      }
+    },
+    {
+      "id": "rose-pine-moon",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "7ef9670d11584f494f99d8e2e879b8315212dcda6ea971e53adb7415f8007ed8",
+        "theme/lnav/configs/aibox/theme.json": "d0908e685db96e0e99ccf88830ec7ff4b7aabe91c950839940d0686dace01f40",
+        "theme/selection.json": "cacd09e0a5e4536f03dc6b1a16c318b0d26d956ef9e3b1ce01003c3b8a90aa3f",
+        "theme/starship.toml": "a0c7c4d4b6059c67eb0b27b8ac2d63cf7d9ebbc9fc0d9a761db3cfdc6ae8e9b4",
+        "theme/yazi/theme.toml": "252beece9bf7e6f4accf33e8e2df449cd95faf65f4f48aafb91dddf2d26fe1f7",
+        "tmux/palette.conf": "761fcdd02aedc1001892515db89d3d9f1d516ce9dd8c2774f4bc46f24b403cff",
+        "tmux/powerkit-theme.sh": "3d3ff0bf6757feaf8ff7417ddeeb8f24838ae491e71eeaa97db83e2b8e4ec71c"
+      }
+    },
+    {
+      "id": "rose-pine-moon",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "e92993ac81eae44903f9b30114f2b8c86e5627cd79dd3a55d84487390bc140ce",
+        "theme/lnav/configs/aibox/theme.json": "6e5799015ca40a0f350818f148cab685aa6613fcbb3e63109b31178775666646",
+        "theme/selection.json": "a4f30f1445aadff588c2ae2a72fc7e4b1646386ee0b5034b9a5e38ec0cf23e38",
+        "theme/starship.toml": "05fc1329f9455e0885a64065c209c392ea59f8f3ecfbeb835a3f15dab708c636",
+        "theme/yazi/theme.toml": "e867dff5a62c6068bf848f1eadc7284dedde1810d602904317725decbbccdb0e",
+        "tmux/palette.conf": "a59befa7900dada285e307bac9602f73d88494a158f55f1ab708daef494f4a49",
+        "tmux/powerkit-theme.sh": "d0db0334c50a97422792c924dfb328943c0f0a7eac1aebc75df5f3e5a728fbb6"
+      }
+    },
+    {
+      "id": "rose-pine-dawn",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "e6b4fd0c78bb9b61a442e2f41e23a48263ac8b35ebe1116641550d26e3bd5b63",
+        "theme/lnav/configs/aibox/theme.json": "fa7f82ff13504c48511cfff20f54a764fa13c89c837c07a6ab528c4d715b4bf8",
+        "theme/selection.json": "ed0d10e6d9d870ab946f66d42327061f0f5cc17995356e95e82a9301a8c2f515",
+        "theme/starship.toml": "19bc70f101c368ef309d4cee8f63706040fa23804b1e70b35b01599c927da437",
+        "theme/yazi/theme.toml": "c42062720d30e04f567859e1d9df5944fbcc5dc98101e9bb138200f436344107",
+        "tmux/palette.conf": "c906eb03d18ebb0b84a12620a4c02663ef067c78062bd1727a7958372f5d0703",
+        "tmux/powerkit-theme.sh": "dc6f2c2b8cc24e31ae3ee7d374eb6c697af7627aca82a0684702186ad46813d8"
+      }
+    },
+    {
+      "id": "rose-pine-dawn",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "207483a39202ae09c33368056293d09e42543f9e98fd547173d35dfcd279b5d0",
+        "theme/lnav/configs/aibox/theme.json": "b633cf85fcb74d5b744bdc64ae057aedfe50c4d16b4acb4affbb7271d442b1ce",
+        "theme/selection.json": "177034a88c107cac5d7c9a4d3cd9b9ff1ef1f829e06a47ff81cf9ac2e5d56121",
+        "theme/starship.toml": "ef7aae6980af57083c1ff963883f47d2fbb9ff2a405b32ed30ef1afdcd24b77c",
+        "theme/yazi/theme.toml": "7a43b643aaf60430ad355afc175ccc6bbff6a5a1524c911e3e1914f9f41cd276",
+        "tmux/palette.conf": "428bc9b17d898ccfe9d8fcbc2acad474c566a90d15e48b78e6b6453feb904da8",
+        "tmux/powerkit-theme.sh": "aa25da56ebd38b39d8e14ccffccc3cebb54e6d1472ca55038b7418af46dda7c1"
+      }
+    },
+    {
+      "id": "slack-dark",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "29082c6bd98b797380423b89e31b2ea9ec12b52622e82cc4ed55e80cc4d1d73a",
+        "theme/lnav/configs/aibox/theme.json": "8efc0dc5f6b0fa40336e1228421a8161661d29e92b57ac42aff14bb86b2bd192",
+        "theme/selection.json": "fc78b46c1dddee6b009b05f51e7836b981910c9129da016d5116577e1019aba3",
+        "theme/starship.toml": "c5ff70bf86316e3d79225aa0337000c5dbe466b61764f785f7d479c358a19170",
+        "theme/yazi/theme.toml": "c094f3ec12a8f17ea0f38fb63d3e4dad9193c6ff5c361fa237709a95fd195e41",
+        "tmux/palette.conf": "35cb1ff815e34e8c1dc995242a4147f43cd4ed800c2406154668f974f8692a2e",
+        "tmux/powerkit-theme.sh": "5c12472a20049e0378951e1d06e2c91049bb3b4f0d338cd54d972fd8048f51b3"
+      }
+    },
+    {
+      "id": "slack-dark",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "1840a8b6dc9d994642ab2ee3729b62c9ca7ddbd208ec6c738eaf149906258749",
+        "theme/lnav/configs/aibox/theme.json": "0e0ddd60d82a6d7aaacf3081bf21496d8796ef841f99794613a716be1218d04c",
+        "theme/selection.json": "b5ff0fb656aa4ae1179a74ecdd561f2454ae32f71c454cdf3e9f4a8aa3fd33be",
+        "theme/starship.toml": "f6a9d328a538059a4bdeb27fc547308f1d41503ec9edfc3ce7ef9a8927f166ce",
+        "theme/yazi/theme.toml": "97df51e33bcdc39cb7b7c9fa50fa781bc5dd732096e7ee57b5ff2c8b002c33d7",
+        "tmux/palette.conf": "b250ab4dc1e35d69aea5ff5711f656f009d6df899a600cadf1d76d0e37fdf447",
+        "tmux/powerkit-theme.sh": "be9c164bd4154cc8a2e633fa430030ea373c58ab95f95a9acb84e6fd566dc3fe"
+      }
+    },
+    {
+      "id": "slack-ochin",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "edffe19629b4c4784ee6fd64a0d851c69b1c5b63a59881bf5aace7ffa71a4693",
+        "theme/lnav/configs/aibox/theme.json": "d9157522f7238f288846ababc933dd412c20d088fb365234637c932d79ca283d",
+        "theme/selection.json": "cd5f2b4b64d2b87020c940b44a3188e3d0e3aeb750653d3955922a70c3ee2a5b",
+        "theme/starship.toml": "59e10ea0151d5b768886785e3376922ab8b12ff279647337c5b52e26690c428f",
+        "theme/yazi/theme.toml": "e01b7c7eca5d72b34e5371cdb495a0ca80c998e4f2b7d01f9c4fa055e44adfbe",
+        "tmux/palette.conf": "95645830df4c1c7776050f7dfea94ed18f3fbc2c6576f27824d7d19d153b8028",
+        "tmux/powerkit-theme.sh": "0169e512e19095bf52fc1a8bc1895aa63d9d71c9490e204f5591a1beaa696cfd"
+      }
+    },
+    {
+      "id": "slack-ochin",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "5d3bb5caf6c2f5d164a908ad7dd3105b1b409012f70d710bca395fe7cde55645",
+        "theme/lnav/configs/aibox/theme.json": "d4b86addf83c06e0ca9ea8aacf7420e88338ac828eaa20ded496e539497d77d0",
+        "theme/selection.json": "9e13725f7f5fffb12a1928b5fc1f3e9e4bc545ee97eae89589c08a7d80e64a3e",
+        "theme/starship.toml": "7bf011c2104094f46829a3858c56b623038d0791eb99f9afee882addacd67039",
+        "theme/yazi/theme.toml": "67cf74c44121c34339b1e99badbafee8795d6ed6f5f3d52edec3c54993e6b3cc",
+        "tmux/palette.conf": "fddded13744fbef45c55c779e1a99adccb5dca04232ee211bdf1e2ad643d5a2a",
+        "tmux/powerkit-theme.sh": "30ebbf92593de243aa93b8390fc87fe3b2223c2699c0304e7eb482c45e051913"
+      }
+    },
+    {
+      "id": "snazzy-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "f463f0f86086938107a8062afa0a1484495665f92d4625ffee4f00c4e98e9b3e",
+        "theme/lnav/configs/aibox/theme.json": "084a4086cb8e4abfbd155eaa84d4c3fb6e5b9536539d6d19784321ca417a2a5a",
+        "theme/selection.json": "d9bbc725a4fcb7c26223edcc793ea34b429f220e1d1c6bc05f664d62388c99d4",
+        "theme/starship.toml": "840365d991a8f804ea9a3b0b13700b8e78659643cd1fc126d357dab891a80875",
+        "theme/yazi/theme.toml": "66eb849412df4454bec981d37b6a10b4ba208cbf208869eea3aa05237f082523",
+        "tmux/palette.conf": "1929a10e4350518bf9dce5fade8f65aec610bf61358436e1dd5709ed6e2f8464",
+        "tmux/powerkit-theme.sh": "4b7bdb98dd92607c5e3ab12aee9a5f11e5d7dc381f4662e48d28b9ccd434ea9d"
+      }
+    },
+    {
+      "id": "snazzy-light",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "a0d462ce315feec5985cec3ce10c037927f0132adef701107e6fee172884acb2",
+        "theme/lnav/configs/aibox/theme.json": "c8dc129799bd76913e8ce25b4a47c02c7d4006288938d6137073841d9c0c6784",
+        "theme/selection.json": "cca7ff0c5bfcaa81715fb3f3b7828077cc20f7054cd3cfc49a5861d46df66111",
+        "theme/starship.toml": "a17cabb8b076c2c80be168c3dbb2596627db34526c45c13fbd9445cbcf9068a4",
+        "theme/yazi/theme.toml": "4602ecef3a367ff2e3391ce8210b32d8337d7b07b2bda1f6f92cf0f6b9d7c2e6",
+        "tmux/palette.conf": "2a4298b9653cfed1aa37debde0ad64352c211f6d613025ffc0f440049dd8c2c7",
+        "tmux/powerkit-theme.sh": "8e20c765973e4f367d48a7dd1baa9f8798c8a25b0041d8669614e80a45e03153"
+      }
+    },
+    {
+      "id": "solarized-dark",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "7fbd07662ff53fff0368808a5f41c87c735c0ba3579bdf8c9b6729704efeab24",
+        "theme/lnav/configs/aibox/theme.json": "e7992fc22b0808a4d746f3552958e419ac823c6efe16c4d6a907d14038b5cb8e",
+        "theme/selection.json": "91a53d56d226b6dd926333f5578189ba0d226bd9ff3107d727ee33150c71749e",
+        "theme/starship.toml": "8dd4e873372afa39870429e9684d8de560bf1e214991c25ca3fc8a061f20c9e3",
+        "theme/yazi/theme.toml": "53975a1b807a455edd8060a154fcf918860ad9f6f7328282dcdae0143480cd4e",
+        "tmux/palette.conf": "8b0ba92055507f8b9926d628226f3c35772caab756651f196f64a04a6cefbc39",
+        "tmux/powerkit-theme.sh": "0cd1f53b3cb95d9ddb687f14a1c31c3b81e5d2440120e8ba34f475af6180e815"
+      }
+    },
+    {
+      "id": "solarized-dark",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "6da032da9a0db62b9f0f67b479152559f48705806888d67928ad8cb3a5a8f45f",
+        "theme/lnav/configs/aibox/theme.json": "5dc7de18f2d830f5da25d4e8385b43ce212cf3d62bc6a75b0dd6ea15b3e8f120",
+        "theme/selection.json": "f3009045a1ec188c3e25b599d71afd4d9d348906fdeb11d028abd320aaaa724e",
+        "theme/starship.toml": "057fad3ccf3d11ae4bdecb000a9bb395d2275649f5f6582aa4de884c089381e4",
+        "theme/yazi/theme.toml": "f1a8a3979b2223cea2d116d23175c1e1ecdff0dcaa05b15f6eb344166cd96baa",
+        "tmux/palette.conf": "88ca430fd7235e8251ca95394942a1f75b996b6363740eb270e4e1d6037f3c03",
+        "tmux/powerkit-theme.sh": "fd26c09130bd79f7563aa4c3a8c11fc2f4a1118bcfd09da9df54aba5c5e06ec8"
+      }
+    },
+    {
+      "id": "solarized-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "a59caf4d369e06878eadb8df07f7dd6a0ee9a330960a485bc81ac600322735cd",
+        "theme/lnav/configs/aibox/theme.json": "2e068686748acf53609c4c104a2b741793f9818b75e9855d57b9134db39951ce",
+        "theme/selection.json": "15150eaabaa54340884973410ed05e293caf14ae9880f48872818389e08dee10",
+        "theme/starship.toml": "89c6a23e641d9d9ec1a97fe39ea8732a3b3dff7410f997528cae882a4f065cec",
+        "theme/yazi/theme.toml": "f7fbcfcf6f74dfd5405ab4d444a5cc9fca181e17d67182158c7802de0ab4d4ef",
+        "tmux/palette.conf": "2bb4142024eef571497b3e9ba8a1adf1c1fd3a666f4f4d07cbfadf3048f267b3",
+        "tmux/powerkit-theme.sh": "ff26e0ba9fd056501407fe918ade97d7f9eca0fa8687e93feb810673a0b3726a"
+      }
+    },
+    {
+      "id": "solarized-light",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "ae78256f6dc5ed0231769ca7a24cf230e49d0befc220959a61d968d67cf5e519",
+        "theme/lnav/configs/aibox/theme.json": "dd9e3e7d996717aae6ee4501f0cbf2a8d93795d30707b92801da1e9c0ab46e87",
+        "theme/selection.json": "4321ec9698f561fca788c4fee39f68e0e17f18e75ab36695518a98a8843e1595",
+        "theme/starship.toml": "fd4b27d0bf72f6770f4db319f7df48b754941aa2967d26a2631fc68fafd91268",
+        "theme/yazi/theme.toml": "bc505ac23b9c9fed8383b509bfb4fffcf5b936a3968ec20229b052a897992507",
+        "tmux/palette.conf": "4fa726f20b0fa7d8733c393a7951087e1dec495a09bc48fd2a8949f80f9c0e92",
+        "tmux/powerkit-theme.sh": "13f7065f66513b8628b2a68f12c2ba3fe90c84cb5ddb96ba339420eb1171060b"
+      }
+    },
+    {
+      "id": "synthwave-84",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "00eb5121aa9958dc2646f0342d8d4d74f86877af6763203a68537243e5e05487",
+        "theme/lnav/configs/aibox/theme.json": "590338c4c11ac555ddda66923223825cd9e23357f5c69cbacb7486c6f72f19de",
+        "theme/selection.json": "a4d433666ebe9da469b4d010a9c68604d3dba64f49dcff473373ab8c855f1f17",
+        "theme/starship.toml": "a33ef469e50deeb868c5ce6a1451ddeb2e3ec03f7b4d55c3c84e401187631bbe",
+        "theme/yazi/theme.toml": "a8b6b646d0a2d74ce0c07694dbac92035363c89a229d179e9e3e4c711853d23e",
+        "tmux/palette.conf": "854dfd5900ea03890a010922ede48abfe9f89f8444931516175db039faf279dc",
+        "tmux/powerkit-theme.sh": "41c8be1cefef6da8cba4b18ae9e6003a424c629ab7bcd8285143e471034cddf8"
+      }
+    },
+    {
+      "id": "synthwave-84",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "da9caf84ca437c633a8ffa040537e1f2001f61048e5c818bf0c13843ca1dd6a3",
+        "theme/lnav/configs/aibox/theme.json": "bbf5df50cd552b110818adf536062b60525615a3a0a4a5f716ff2afacf842b29",
+        "theme/selection.json": "aba08511eb5c2391d171139e6d20e546a64bf2a9407ea1f3823a0197ecc647ca",
+        "theme/starship.toml": "05ea092bf6fa65d66d9f99e6a53f0e3d972c2cdea69b45042cb0ce109fe05968",
+        "theme/yazi/theme.toml": "4f334deb44c4cfee474715d3575823dbff5cae6d412580481a3588c689f68aeb",
+        "tmux/palette.conf": "892d8e2bc214c6bb750b5fc706c6ae6846d9cda1a4836989464da0159209c668",
+        "tmux/powerkit-theme.sh": "c540d2a7205f1fa73af04e340fe94b53cd4047e1de8c9f0c005ddce5ba8fdba1"
+      }
+    },
+    {
+      "id": "tokyo-night",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "ac1ea57119b6f9367d125f2a57b4a53b184e25742dcf7b226b8f460874ae7e84",
+        "theme/lnav/configs/aibox/theme.json": "37b0459208e6d47529551a1779e99fedf081863b15186bb347c458dbe3d1872f",
+        "theme/selection.json": "ef4599a858e7c860f43926bb58fc90f1954aead22a11ec4b5e6eb998ca51a29a",
+        "theme/starship.toml": "d8791af34be94c3487646c3e7fa61878af7b12df42814f922e738c63a9ab8550",
+        "theme/yazi/theme.toml": "f9db948b805c4240d93e42b62d7ad3076024ea2f7b41ecebe7cfdff83e9fd3b5",
+        "tmux/palette.conf": "09ca1159ab0d04be299c715adb214b47b1160192d2d08497ec07a227ac4832cc",
+        "tmux/powerkit-theme.sh": "56f13916847f71df6e2c42b398aa6251f48ca963591de265683f555742e3d508"
+      }
+    },
+    {
+      "id": "tokyo-night",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "7aebc81d72161327026371227bf260425930de9efbe58cca2a322c0261a425cf",
+        "theme/lnav/configs/aibox/theme.json": "d520d289daa6837b81a4b8cc18864e0a48435b774f64bc8e2f89bbaab9989b4f",
+        "theme/selection.json": "99d312ceac7fbda837ac510b2718bb2d0e46092cca326ddb91a8f6d76356099e",
+        "theme/starship.toml": "16d9f5dfd80a392e5e6e0ad376b4e1e0ee3fe2e1ab7e17785dc87d93a6ad3e46",
+        "theme/yazi/theme.toml": "fe7b52406909ea83f8f6e5bf0b945aa339c2f373a71665e79d70fd44c5eae39a",
+        "tmux/palette.conf": "7c1c1acc8db1010488f46fe9bbe2e8466f7848422386a483add06e83d10c704e",
+        "tmux/powerkit-theme.sh": "e84184769fe6041a46c01c469b51b63e335605899e0a74c6ff5bcafa9efced58"
+      }
+    },
+    {
+      "id": "tokyo-night-storm",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "815214dc0a2b4ec17a7a150f2573c257ef488cd9b0a8756bff1d1af22aec0e77",
+        "theme/lnav/configs/aibox/theme.json": "db3b2e03df00e3cad3f8e17dbfa7dfa129faa60f4d7716b83241d73786369e6d",
+        "theme/selection.json": "136e9f236f5bb48728cbbbb1f88be3d85ca6fd5ed650c1fe7f77ae2e7e16419a",
+        "theme/starship.toml": "b82290ec028e4f5174a2b49655a81b011dfa5a3d1d2715633c422140fcc3a87b",
+        "theme/yazi/theme.toml": "3fa3e65623ada105f9d12cb134a8a6757c824bb112e0fbf3612246a44b3d9446",
+        "tmux/palette.conf": "c624ce88ef91e1ce51fd5a8536ad39a7c269924e26b41622e66a039c3b2202f4",
+        "tmux/powerkit-theme.sh": "c50463982159e318fcb57f3d88ecbf46e836ab974b821032f7b5034b960305c3"
+      }
+    },
+    {
+      "id": "tokyo-night-storm",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "d1e11a9357e542759fda2092457ba56809f26a802b00c1c30f21df281eaa2fe9",
+        "theme/lnav/configs/aibox/theme.json": "a754c43c16d03725aed99f16c28542260ecee6674d2aec698fb1e84c5d8a4a17",
+        "theme/selection.json": "58ca608eef3d6e84170666e9edd5d44cbc5e15f18b2d1d1c4e8e0f92b7871d45",
+        "theme/starship.toml": "0787f50e7d9de99fb75ae1bff9f0477418d21582fe2f456a9977de0a7d2c07fe",
+        "theme/yazi/theme.toml": "90fa0d8a9dfbcf0b8cf6dc69ee4c8402d5597284d16ab0f63771decddf1e7af2",
+        "tmux/palette.conf": "12c0f21f9e35159174efa5f7d16c28f484ce8d699aef8f586c55525bc567b967",
+        "tmux/powerkit-theme.sh": "d5dcac1514b7d4177fc16d65037e2349e9582578bc29b9eeb00237ee246d4fed"
+      }
+    },
+    {
+      "id": "tokyo-night-day",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "229dda39b60c5fd2ba4293fd8704fb0d6ed3c637bb790555f7da7dade3a9c419",
+        "theme/lnav/configs/aibox/theme.json": "a3cd2bf44c4cb5dd4d86898361576f41c686453517f255adb31a2b8fbf35ed7a",
+        "theme/selection.json": "9130ac5b05b7347fd835b32a413f442159c9323578ea633d746d76f7b3df2716",
+        "theme/starship.toml": "3de5ae0a556c870f1300d4d4df7c9d0dd921eea5e00b000fe6225e40d86dbeed",
+        "theme/yazi/theme.toml": "f0ca0bce22c2a317f56fc8d9e45e33cc53c13614b6f0c3333aac8a9b55533c2d",
+        "tmux/palette.conf": "3f37993ced808fe48ff1dd3219238b8afd9b2812cc9b138e4f40fe406737a0c6",
+        "tmux/powerkit-theme.sh": "cda8b4aeaed2c44d8373326c1f2fa5ba1fb2d17ec568125f222c734eafff0c7d"
+      }
+    },
+    {
+      "id": "tokyo-night-day",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "1215b2babe5e1a38bc0e8b1155a085cb087eab37b01f711603928619763fc6db",
+        "theme/lnav/configs/aibox/theme.json": "60303057308f7fb45072d623964bf9ed8d613835f7f69105e8278df45adddec3",
+        "theme/selection.json": "21cc73adcf60f4a774a842b0310818277c8b8f27b080b4e6acabad123843ec2a",
+        "theme/starship.toml": "1d72a2940ede4d76c639b657ea254aab82a44baa7a5fd6865c73f0ff9ec71256",
+        "theme/yazi/theme.toml": "77382ccd4a26754285f4a9ad824ffdd91c6672833e44c2a2f1f1e41313c0e064",
+        "tmux/palette.conf": "c95f178bee8fda5584dd0dae30f684ad4a33b64b004a8022b006b572e72bc6eb",
+        "tmux/powerkit-theme.sh": "50d83eb0b4dadba3bba52f7cf35d3d696ce7b81322337aedb39b65c2af11f8dd"
+      }
+    },
+    {
+      "id": "vesper",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "8e3bfe2bdd857e99cfbd0a331a9acf1d272ea36e10010dc7a543e9057300e19b",
+        "theme/lnav/configs/aibox/theme.json": "4477b8f86fa276210ddc4e3fc6c7b8274cec4ac60aeb570e7077fe084d5fb08f",
+        "theme/selection.json": "30fa4c5647a3f73b12ec57767fdb2cde353bafce0cead64af1238e874ec35b18",
+        "theme/starship.toml": "aa905beef93740a972b97db48fcd683875b012b225a4f7f616767b86e0d3a574",
+        "theme/yazi/theme.toml": "65c237a4f1188327d5303e838454689d9978c2b489acc1772059213ad8f9f018",
+        "tmux/palette.conf": "3b622c82437a547b385bbfc94c4c6b9aed4e8966fcca77f2e548fe6d4eb6106e",
+        "tmux/powerkit-theme.sh": "7c29f6a2e60fa9f67d9c929c8b50579826e3a102e7bd6f783a4fcaace35438ce"
+      }
+    },
+    {
+      "id": "vesper",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "fcb3075d49ce90b68796aa7271d1e1c51c67a90f33ee61e21f7647675d5a5305",
+        "theme/lnav/configs/aibox/theme.json": "737879c4a529aa55bbb8d67208017d8b022666b54852d7657a2ec5804f0dd399",
+        "theme/selection.json": "bc28548577649f703840312ad3f076f883e967d824122152ec3d6204befc7b7c",
+        "theme/starship.toml": "4b16f780a15a2f7e0ae099b1f29f6021d733dcba65b6912d9df103fcdbb1578d",
+        "theme/yazi/theme.toml": "22cc3f6cc5fd139c2c0a37cd812bcaf8dd22076df3694c8456c544f71839fc62",
+        "tmux/palette.conf": "88321b7dc181427a0951507a2eea9b4459975209b6711f32f267c4f6cf7743f2",
+        "tmux/powerkit-theme.sh": "e6635d2220969253d5ae310e5ce59a53a9bcbdeeabca24d0267152897c1155bb"
+      }
+    },
+    {
+      "id": "vitesse-dark",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "ecac1d9377f3cb817612500c0f02739c8b86d04262145a6a6330a9df714af8a8",
+        "theme/lnav/configs/aibox/theme.json": "442cb66e4f8364c563d586e0d65de3bba776360b2f7ed444f481c4a15b679079",
+        "theme/selection.json": "5db16b78fea32ed89264f2861e8a39223fc6f64b550e7e1b9d955be970477db4",
+        "theme/starship.toml": "12c70ab98fc6d8d5fe3a8728cfd0b0a506687c5fa371963d820b02dae7caa0a1",
+        "theme/yazi/theme.toml": "da1b8f3ec639aa9531beb989a1d4863c58d421b65bee876dc11103f88c607007",
+        "tmux/palette.conf": "fd9777b5799c6189169c875c5bfa64d6dab3f4369f381d672e822c9b4e931948",
+        "tmux/powerkit-theme.sh": "d30a687f932ffa632d8c847e08c00e07660b8dc15b5949947893d3f0ac1a28a0"
+      }
+    },
+    {
+      "id": "vitesse-dark",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "948bafef358efb0105984fa578508d1bdd2edea8e4be4dfe2399a26ab9250e8f",
+        "theme/lnav/configs/aibox/theme.json": "a3c9714a95bae2b3b371c17ac143c8294216dda4d92cf4a552457a6dbd340798",
+        "theme/selection.json": "3bb9d86944549669483703ec52009851f10909dc35652efd954503c279c774b8",
+        "theme/starship.toml": "2d5be2f0bfaa77eb15226c3b462f6733e37d808d588edea54f89e6276edac56d",
+        "theme/yazi/theme.toml": "236b084771829092b0ca269200c0af3664b63fd06262fef27c756465681cb497",
+        "tmux/palette.conf": "da76b06a6e2d210433af5db513c7c9bfc265d74795a101249592cad9354606c3",
+        "tmux/powerkit-theme.sh": "5c5baa0ff3f29ad7ccb42bd17858371320a20cea176025c2ed550fafbfb8b296"
+      }
+    },
+    {
+      "id": "vitesse-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "ac98e39c776267c6682b81c81a23641b501c78ffcfe567fba7ad4267ceb0667a",
+        "theme/lnav/configs/aibox/theme.json": "00d37d5b83b369e45a28217d3b8bdff773b1c019aa613425c0fa608d01c30153",
+        "theme/selection.json": "199158301027421799009a1e0c81aadaeda14a1918277e1d7c75c0186ab1959d",
+        "theme/starship.toml": "f8e3394d0b11538dd9abee3851a1d27b39446e1049e7b083688b703c3b7135e0",
+        "theme/yazi/theme.toml": "1a3f57a51553c92fe0df76c21376b2a8360880f6c2d9d18c06dec062d1193f3d",
+        "tmux/palette.conf": "1ca0dcad9d567b6a11548a1b95cbd457da6b35748440f89bc5d8229da4f27f77",
+        "tmux/powerkit-theme.sh": "2260be8eb1447f12b4fdb7ede34299f030a12f7003452186ad81947afa36f346"
+      }
+    },
+    {
+      "id": "vitesse-light",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "7558d2c91d2f90cf45f09a0217ab96a84a5dfc1260f3ca353c0396dd6c4ff2e6",
+        "theme/lnav/configs/aibox/theme.json": "12003c307a771952f24e5b2328cdd50071b6260208ddf2f1604a760659474d28",
+        "theme/selection.json": "0b4d50a0fb58903239f3666f35e1d3c2a5145d1b130038c163dc9fb35f0f56d3",
+        "theme/starship.toml": "fbfbb15b9bb105ae69add266b451aa67c89ef8ff9387ce96f6c93691f30cc0cb",
+        "theme/yazi/theme.toml": "15fececa9abf6e079508edb2af1dafbb8a66a4795160a56e37036a3cc0ac5ef5",
+        "tmux/palette.conf": "24ef1b905a5e5f47ee9a7a37a4545f96916a0705cb6e34ce5cf047f0cbf83ccb",
+        "tmux/powerkit-theme.sh": "e48833e56a7509309205a69a0c68aed034457f1c51bf8e2dfcee4cca249190e1"
+      }
+    },
+    {
+      "id": "vitesse-black",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "3ef819f9d7b9f9c5d0230e3a646f11047d2c3189860cb55496775d43128857e6",
+        "theme/lnav/configs/aibox/theme.json": "1ad38f2ae1fd3edf495ba8888e4654d67e1782effc9e3bc0f75eb4f6c8dcdc04",
+        "theme/selection.json": "a3206761d8cf268e1d12042871d36e83afe0d4023f613134eb09f20e228d881a",
+        "theme/starship.toml": "88555b805f8e949fd0a5993b9334e6eeaba4da63883f8c7aa781b634eaa9a636",
+        "theme/yazi/theme.toml": "c1a9f95265167af06c3e9de62a7e85561f9f6380746f595d126b058f2d6f4165",
+        "tmux/palette.conf": "c1ccc67db7b46d0b7dbe625b5f606721f9c3c8b450a521333f6f3823554b5994",
+        "tmux/powerkit-theme.sh": "8f9b876cab5805819267e99a680a0a8f0a9c0611df3d100e6d68ef8ddab154a5"
+      }
+    },
+    {
+      "id": "vitesse-black",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "fa92ae00a240727a706065deac42abe6923c6f54554bbf2586c03898eaf89d35",
+        "theme/lnav/configs/aibox/theme.json": "7e682efe20849495ba16794a36941bef1477a417678dcf137031d96ac2ce99ea",
+        "theme/selection.json": "938d87379a9d04c59a60e5c9867025ee50a8f070c816d7bab79e769f9495c133",
+        "theme/starship.toml": "826962c7446f53cd3ee099d6f691aecd75016ead04621a7838076b2783c25b37",
+        "theme/yazi/theme.toml": "6aef8b045f32b187f96d650dfccf4a11ce1d4455b405c09df4e2e314e9d6a4a7",
+        "tmux/palette.conf": "cebc4ab8b722b8b5c9a5da8a295cfb7c197aa70e604fb64a3b074c5738f40ed1",
+        "tmux/powerkit-theme.sh": "41875f0f6215a9085149efb1e53b36735b297ea31e54a73ef47c944a9a13301e"
+      }
+    },
+    {
+      "id": "vscode-dark-plus",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "ed9398873c81026111bce6654e8816d51eaaedaace50afcd54f4685cb3ee3f02",
+        "theme/lnav/configs/aibox/theme.json": "81582c4d3261670209c78240cf8521d3b1712f19b94dd45c82490efd738f9f28",
+        "theme/selection.json": "34e3e07b9a0bea8c0069709f2f8b9573aa4d8ef0ac0ba497d8ccf09078918678",
+        "theme/starship.toml": "d0006c32fd7cec5d03aaee29aef34a3ecfe48781baf635bc24e567f098f3804e",
+        "theme/yazi/theme.toml": "1b64fa8796231103fa622b66d657dfd85c89d7969eee5d9bf0417e2e7b8ef7ae",
+        "tmux/palette.conf": "2d069fd2f67a1e1dfb2fbe43f0b70478cd0a9b6abd8f49993cf53f46dae162b4",
+        "tmux/powerkit-theme.sh": "ff0e6d9a45c9a312d094f17602e655633e5505e88b610dfc9a095188022d698f"
+      }
+    },
+    {
+      "id": "vscode-dark-plus",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "f77fe7cb4e06822f6f2ca7e75c2233a08d491ec26d3da0ee34b493b92e99246f",
+        "theme/lnav/configs/aibox/theme.json": "30ef1597611dc434f360455c8586d9cd7de9700663f37dec74fcb11960f595d9",
+        "theme/selection.json": "7800b06daf8effe54907e0d4c71cbca2f7bca713589abecfa57212d9a4ccfc43",
+        "theme/starship.toml": "73195dc0fea9dd26712fe20b69617f909ceb5bc871afa58ba552410a2e739da1",
+        "theme/yazi/theme.toml": "1cde4beee21feb9bfaa6b26bdb573bc1ff7c43911ecf2d767e91d3f9fc3b2b0a",
+        "tmux/palette.conf": "3c038b2cd3899bee41a724faebb7a7b4111ac7e12f034e38d981f4dec5ce9668",
+        "tmux/powerkit-theme.sh": "60f53cff4e2ad381cc2887fcd27582801854d0f62f8e5850551c3ed4e0740fd5"
+      }
+    },
+    {
+      "id": "vscode-light-plus",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "a46815a370fc23cc2806ac8fc41300e7931b5cb003bb461537f794c452b758dc",
+        "theme/lnav/configs/aibox/theme.json": "2a5ba201601b5f73ee73e65ff44c92c7884e5f42d5267824684b556cceb63864",
+        "theme/selection.json": "385e3fb19aff6b0279a461c6c19e5f7a359f07c158b588c2c160230b4f099675",
+        "theme/starship.toml": "bdabd09c8fa4780e4537ad71068dbe27c935232cedfd163bfd8f1049b2a219db",
+        "theme/yazi/theme.toml": "1e7c4b6c514176e282edaa32f805a8966d574343af7dbea220fa6e0f6dc1f52d",
+        "tmux/palette.conf": "70f3fb49aef5a6babfe9afca951a0d7b2b87e368d1c820b3247c8e1bf31b80b6",
+        "tmux/powerkit-theme.sh": "b1c988cc37a93d6ac7b23464ce493434bb7674f7145e260054daa2b127e8a050"
+      }
+    },
+    {
+      "id": "vscode-light-plus",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "16f6054dbffe4a5313e4e55892fce40a23af2df36eba35065dbee04566758016",
+        "theme/lnav/configs/aibox/theme.json": "4f0c1258647e4af00bc5277853da8c8a2ada46c87518b3da8e6506c578aabcb8",
+        "theme/selection.json": "e5226ecc84712f742104c030300ea0cea6e54a761e7c1487de3c76f0238dbddb",
+        "theme/starship.toml": "e6450ccc591df265d37bc87914fe41a9f1556e08674a8530da9fd7764fbb659b",
+        "theme/yazi/theme.toml": "35fe2a16f920ae049c059deb42df10aa7ab3640e1960b43368110e1d6cf06318",
+        "tmux/palette.conf": "09628d78665c75d56d51a1144cdc8d86200e9b203ed73e0c0435e966e102a26f",
+        "tmux/powerkit-theme.sh": "d4d651fc129422c26dc07a09a0550946775b2f32548d1d17d903e299669b53dc"
+      }
+    },
+    {
+      "id": "projectious-navy",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "07e2d663765305a2e1b27692787c1ed4b253001e44fe3e45006ca100f6711b72",
+        "theme/lnav/configs/aibox/theme.json": "b794456bd3910dfa690b7b331ddbcf3fcb6153f8f8f0f0ff298a9efe37ed290c",
+        "theme/selection.json": "431ea03c575bbbb2f4b3774d4b5681930d270eb1c5a095e33090ab9ff8cc392d",
+        "theme/starship.toml": "6b6f1bcfb81a6c8d207ae489f81872d46196ad6e99c04bb79014c4cd44376f2a",
+        "theme/yazi/theme.toml": "c91a74abf5e2bec1ff868b7a0f06052aff35076b0f1fe51b177f558573799b9c",
+        "tmux/palette.conf": "5d26f4ca91e474f3b73bf8b330e4996400a125d9656293e1d6a6c049cd4a05c6",
+        "tmux/powerkit-theme.sh": "7289179abb91cbcee424348e0e44ff8981b0744fcc90824be56029a3f967590a"
+      }
+    },
+    {
+      "id": "projectious-navy",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "6fbb1ba4836e37682da2393fc62971bbcbb2b19812f28e17c03ccb9337cdca3c",
+        "theme/lnav/configs/aibox/theme.json": "b9ac530aab219263f19a97ffa9c3dbb2a7dfd6e95487b82bc910ad0957f2bd4d",
+        "theme/selection.json": "8d2f034692041c6e315ed9316bda7e710217f0e4b2809c0b8ab565ed592fb639",
+        "theme/starship.toml": "5a38015ba16373a4ae6854f41094060fcb25d5509921221d3d1d73975f753549",
+        "theme/yazi/theme.toml": "c5f7fd319bb9d7ae9b64075782e9c33aa0afe2ad5b3789a3925193dda7bca5a2",
+        "tmux/palette.conf": "af21dc2e1ac2c1570121523685401c41ba88d707ea37b2a468727f0b6f6085c2",
+        "tmux/powerkit-theme.sh": "5e56c7cb89c8db6a514780779db1feb194e44601091b495ecfea123b6c41502a"
+      }
+    },
+    {
+      "id": "projectious-deep",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "5740aba15e009997e02d40bd2849c9775e293c706b6f1462bd84698204ef1f46",
+        "theme/lnav/configs/aibox/theme.json": "aef098d97635eec80a247a4cde81bd71bc04ba69baf53902c5188adfcc9b3d98",
+        "theme/selection.json": "372a409f986bfcf6eb64a5f9cc79c359cf6a9298525537d774fe7c68d0643b82",
+        "theme/starship.toml": "430b3280176bccfa59c44cc70ea108e6be42f226a1beb1500d9ba89081817f99",
+        "theme/yazi/theme.toml": "04540b419d83f8ca9bd2823e39061fac4d86a2bdc9189b6ce16403694c560c83",
+        "tmux/palette.conf": "908a6c9505a600317fd3665b8ad9694e79821a33d01d32dc95026e9ed4c2c1d7",
+        "tmux/powerkit-theme.sh": "8a7fef9aac3126ca9d28f8e31cf24e70d4454dd2941b65a660583abb85d0a03b"
+      }
+    },
+    {
+      "id": "projectious-deep",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "c83c9bbc7e2f03ffa5607ec1eecf56aca27b2f7e13226340afa1ff5f00c70957",
+        "theme/lnav/configs/aibox/theme.json": "0ee647d8038ca46c36e64bbe3cb51bfa7b233c67b56a1ea85b5abe4f7e7fde01",
+        "theme/selection.json": "53191bcac7628303bbccb3f43ff27e85b021710f5e52cc1f1687a48001e992ae",
+        "theme/starship.toml": "398ad01a88d8f2eb5c231414fb7f728fd0b5acf0086939d86c297c3be1186a35",
+        "theme/yazi/theme.toml": "ee0b0e7294134986478b83593e522e7fe80aca2baf6e8b5395178083a261277a",
+        "tmux/palette.conf": "b2f74254688cc07fbee1613f782c9881a3648d1f5cdccbb2886573cad986bdc0",
+        "tmux/powerkit-theme.sh": "b7dea010a856e5689f56c55d63d4b048597a017dd80d4d864e6eeb4992be05ac"
+      }
+    },
+    {
+      "id": "projectious-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "eae7eb05cf36d03df586659b1da66524c8072d5ab0aa59fb58fbe51051675d05",
+        "theme/lnav/configs/aibox/theme.json": "d95d3b2ff6392ffab23d9da12ef5da5749889d304a1afe06113aeb014656b044",
+        "theme/selection.json": "f4f52f3fcbc823a0bea7d315acef380f49b9a02c2e2d6fa618d2d18dfe7f6052",
+        "theme/starship.toml": "082d59f37cc07f1be8e1174ffddcd7c33437bdeef66992021b8357187390ee39",
+        "theme/yazi/theme.toml": "ebdfd7229506127d1fcf2fada552c434eb97dcd2b3fee46146ee7b84eb203026",
+        "tmux/palette.conf": "72cb435503519f19ddc5848f6aa3c76dc1be7ae19bf8f1a4c2ba1d125e84d8a9",
+        "tmux/powerkit-theme.sh": "bde2bbfa467a3a2f2b6a3850f67920ec906612112dbd468509f224c18b92ffe4"
+      }
+    },
+    {
+      "id": "projectious-light",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "203ec77b3068e4cc629691182139bad4b82973a01b474af5e06a2cfba17442d6",
+        "theme/lnav/configs/aibox/theme.json": "8478021faa33d51e27e9d9adb0425d9eb67f5f49f5c499ddcdceb2a8fef1e2a4",
+        "theme/selection.json": "e73e484204c20bad840693d7fcbdfb281a38885f258b51da2a73cede5b4cf355",
+        "theme/starship.toml": "d07a132f99cb5d291abd23b123566a2c90c4f2683e6199069e8f7e559ff99102",
+        "theme/yazi/theme.toml": "a06e820c637d74858c1f915eaead23ede6ae368edac4ff6f5385a596c97a6e83",
+        "tmux/palette.conf": "d547fef010d7d1c9e651e352d71490c098f92b794ea5df4f1d58a6283ae4db18",
+        "tmux/powerkit-theme.sh": "a81bbd8221b9bf0ab884bf416076e1cf66f46d978d0f23084be982b632192a50"
+      }
+    },
+    {
+      "id": "projectious-hc-dark",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "e58f4b568d11b415bcac25b8862efbd324ba7f62d1593e86156061d53ed77eae",
+        "theme/lnav/configs/aibox/theme.json": "cba04cf22ee34456b5fbc6720dfbf95f196b565f25ac6eb89c31374be76c1915",
+        "theme/selection.json": "8e333baaefd9b95e2473db2bcce014943154619fcf4a491b9ea48e46afeb9710",
+        "theme/starship.toml": "0452a45f659e1e2a54ab4ba9d35956f4f4fb24590533fb1f007545811863fd86",
+        "theme/yazi/theme.toml": "891966d7745f4079ca417d5af34a7b3c29492a81acf87b5a1393feabce0f5c10",
+        "tmux/palette.conf": "76f52effedfc213f345f9c31d41791a0532a13e975c74f040677d798d4e02f3b",
+        "tmux/powerkit-theme.sh": "0f3d5ca2a64afdc350a9303305e322f2f6e6915a5adaacb3cc34071a46c0b31c"
+      }
+    },
+    {
+      "id": "projectious-hc-dark",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "5cea29e4f1d9398497620fb595bcfb2efc8529cd48c8f23c02180e9570f1cb1e",
+        "theme/lnav/configs/aibox/theme.json": "510a4faf186ad998e4157c1786111ce903b8a0b9be3f6529ae32801f5ee09efb",
+        "theme/selection.json": "bf333e3b3d1b2d8b46cf218d3d8b797621ef6cd5140658108a096689f89c9ac9",
+        "theme/starship.toml": "4be02d341119455f1008219cabed38c44b3a6357c1fed7636448c4f2bf468947",
+        "theme/yazi/theme.toml": "23802a264c8ad21cac65b16aedcfe47690a3d089b888d177a19b0e88e0300542",
+        "tmux/palette.conf": "324f3ccea17e254fb09941da4b79f3665abaade24b2f1ca1c90f8505c8da25cf",
+        "tmux/powerkit-theme.sh": "fb4e80ac2484ed41055530895e1906f560b2497b2dd6333a24e109866ee66cc7"
+      }
+    },
+    {
+      "id": "projectious-hc-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "68c6f35bbdb4970c919c8f0d71ef08fbe6293e331ef2a7f4b71256e3d52ea635",
+        "theme/lnav/configs/aibox/theme.json": "05f67b6d43940c76a3155249dfa908b5027ae64e6a0a3595f73c504262c57747",
+        "theme/selection.json": "9dee535d2d024294d0d889678e8200c2af8ebefedeb98b7e3e33be748d86ef15",
+        "theme/starship.toml": "6109255c1b86548e56037930d418014055ea0d45e09c817f0c02b2e621cc6d44",
+        "theme/yazi/theme.toml": "3f12089b03e3d48c3761be38e45e6ee3dfa628acb701d39e5c5c6f1be26c8703",
+        "tmux/palette.conf": "e178a5543d4dd9775b9188a308f849a0bff33b31b3d8fafcb0f92492d947e112",
+        "tmux/powerkit-theme.sh": "c5c09d49fd53057fac714a3350c5223495927841aa24952470e693a2722c0726"
+      }
+    },
+    {
+      "id": "projectious-hc-light",
+      "emphasis": "none",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "6f5fd320248671e18526717f3d6c190433b3c9ae745ea849075e392dc7cb230c",
+        "theme/lnav/configs/aibox/theme.json": "63db0b50c1e97760f46bf47f6367a7bb638d8251e0dde3cdfe2e58349f14b199",
+        "theme/selection.json": "f1d71cde68e5b5ab1402933231d0b762d0fcfb1753deb0ba04c4516d95ff7389",
+        "theme/starship.toml": "b7827ff0905c0e4a304acd064a8374b9d97c942d917e1481a8b61b8b9d34abf6",
+        "theme/yazi/theme.toml": "d5b8e9db066e01dc12e5319dcd91088bbff389e2938646795169a4e2b7ed7143",
+        "tmux/palette.conf": "ed7b70088cc534989e12255821f6bde6506233f08b869b823d886d5cb96aa3d9",
+        "tmux/powerkit-theme.sh": "5b87437d1cd034694ec88d6a24cf0acd9a010361d325f371885f33ce30971c8b"
+      }
+    },
+    {
+      "id": "mono-dark",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "42faa05dfb4f9fc0bafc9bed274a760c347b4ac375afdbf41e43c0bd093810f9",
+        "theme/lnav/configs/aibox/theme.json": "03fcfc702c8caa93c89092c08e930a8b6e2144300fa7c8ce3579f1344e45bcf5",
+        "theme/selection.json": "ae89e8b2086cd0d0fcfb2298e9fb904cbd8e81020994ad8f18c4dbad39e32151",
+        "theme/starship.toml": "bca59b7586406c859930347e40ee4df5c3b11a4215e68c8912a4426c216262b4",
+        "theme/yazi/theme.toml": "56f99ec90b8029d3841e9747a7d37d31c501352c859c574f0f761af78bb59065",
+        "tmux/palette.conf": "c04e54faa26a8c71c5f340a4f5b36c61077b6f96bb2a57f2bc1e78c4c2067c9a",
+        "tmux/powerkit-theme.sh": "41cd375895b0b5114823579171f3dbadf4d0dff2eecb92c91dab7257dd12f90c"
+      }
+    },
+    {
+      "id": "mono-dark",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "mono-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "ade0cab7abb7dba5b62b51ff8a7a86b5d11a9e94c46d70feca5ae6fd670056c5",
+        "theme/lnav/configs/aibox/theme.json": "6f6feca3fd97101dbe6212ce3dbbd575d64396da668b7d418d227f53eb09f9c8",
+        "theme/selection.json": "7a880e387d5a20d2f29a7b500491e2ba13a0614078ae217910dd9632b5feaf12",
+        "theme/starship.toml": "ae2c5f2187b9bf40aeeaa1e04463488511f1905da7f2f0df9a502c781cc6bae7",
+        "theme/yazi/theme.toml": "adc819da80e8b33b20382dfabb851d55fbb35d5ffef1e89ab489e7340cd8a3f4",
+        "tmux/palette.conf": "0afa0609cb3071e3da722941eaea9a9370d8006b6cb2bcc3fc6f213774f7f035",
+        "tmux/powerkit-theme.sh": "ac503d1479e702c93443fc550177b720c8bc082ec17a2cdb25b322616865e894"
+      }
+    },
+    {
+      "id": "mono-light",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "contrast-dark",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "2d6bbf011c8b02b1fbbb75905f9bcedb68ee4d494a3b8d571f33d16b6cadbdb5",
+        "theme/lnav/configs/aibox/theme.json": "5b8495608b2b64b5e6d4f3e0d585b5353bf8c7f889d688db6cc1e4d5bde1cef0",
+        "theme/selection.json": "e1b2e549fca2c91ec5d998412de0becb0c2668066c3dbd4ffc895407e689f295",
+        "theme/starship.toml": "fd4d810dec1f0287283ce1f8f25d37187b8030f0ef5e1296007185cf36a07c63",
+        "theme/yazi/theme.toml": "268d22574f25b042d768f5c92e38eb80bf65716af72d4ad2e486767e3d43df03",
+        "tmux/palette.conf": "ea9b6b4ddd2ab2ca1d356515e978c68b669a0030e052aca59f64ed99ddf55c69",
+        "tmux/powerkit-theme.sh": "b0a7fb1a50028eea0baea342e0703c6bdfc8e710b48ee71b9c1b6f79a9add7e8"
+      }
+    },
+    {
+      "id": "contrast-dark",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "contrast-dark-max",
+      "emphasis": "standard",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "contrast-dark-max",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "contrast-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "e8aadf16f8692b4b8fe3ee0e2f347e1ddbb7773c39d17db96179e9836393f607",
+        "theme/lnav/configs/aibox/theme.json": "9ddd2e3aa2cc68d113d628685eaddc0c45ee0d2a0ee2153ac995674c248fd7b4",
+        "theme/selection.json": "8aa5143cde1bbccab8ea33f5911d3f644fafdd1d1f79c341e803d8471abad918",
+        "theme/starship.toml": "61a3c4d7bae67727195441c454a4d0a7226fd4bd90ffa2942ab99818677640fd",
+        "theme/yazi/theme.toml": "9d1e95be8e6955debb8edd656927814a9211d6a4d9b6c990f9d57cd1de88dfd5",
+        "tmux/palette.conf": "a8ea04c73ca767cfbf42c0cbc76620ed023ca021592a5e09332ab9464ce71a99",
+        "tmux/powerkit-theme.sh": "b3c69a96820ddc975934acd07e29a501542925b876974096b149fbee6e207eae"
+      }
+    },
+    {
+      "id": "contrast-light",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "contrast-light-max",
+      "emphasis": "standard",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "contrast-light-max",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "contrast-mono-dark",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "f7105c79ed3148400e37cec70113b8b74c55e08f8d7e50b8aad60e1023e6c863",
+        "theme/lnav/configs/aibox/theme.json": "ea5364346d495491b35a7ade9e36041e6296bbc2784db7a5ff2b36b3949fd848",
+        "theme/selection.json": "1942195c1c6eb291119cfbdbe8d5f324dc021c35e58d55b900d57f432334bd09",
+        "theme/starship.toml": "42b568284957ca435edc9eb12836b37174f6becc5019b088515c54a9a2f48da4",
+        "theme/yazi/theme.toml": "04f589d8869aae804f3a9db9b5dfe48b167948ff5882c116815ebded1ef1b66e",
+        "tmux/palette.conf": "01edf32dbcff1a205796550ffbcf660786cf33fb814dd59957c36674808f1597",
+        "tmux/powerkit-theme.sh": "4df73f99f867d8f57596b0c317455a52a347259d35d170e8ef168bc3964fbb7a"
+      }
+    },
+    {
+      "id": "contrast-mono-dark",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "contrast-mono-dark-max",
+      "emphasis": "standard",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "contrast-mono-dark-max",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "contrast-mono-light",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "b702a1e0461a53521466fb504bebeac37dbd897f52f7d878fbeedab8c7a08e37",
+        "theme/lnav/configs/aibox/theme.json": "179405d1f43ccb298607eb61457c4b826037b0da0bba6f60ac05600b30638d97",
+        "theme/selection.json": "429745ad4594e2bc637e18ade5465ff3b663b7e40f35e08dd8995b38ff66f43e",
+        "theme/starship.toml": "6ea93c3e9c3f10d2ce4cb9c654ff9a496c184c81dc480dc876f60e245c3c2932",
+        "theme/yazi/theme.toml": "8d97617bfb16010506647b87dd7ab2b9706e73ac3018d0bc1880af48242d6834",
+        "tmux/palette.conf": "bf1d4a1b274e7688e8002541fd5f5c370181a32e8b5f5c87b37f622ade061e7a",
+        "tmux/powerkit-theme.sh": "63d9beeced09058d0e01ddf7e6658ccc82311ab918ea015f80251fa87d060909"
+      }
+    },
+    {
+      "id": "contrast-mono-light",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "contrast-mono-light-max",
+      "emphasis": "standard",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "contrast-mono-light-max",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "borland-classic",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "276bee8e74901955dc6acb4a892476dadcff737d8776bcd195f306aa98c481bc",
+        "theme/lnav/configs/aibox/theme.json": "fc52f051f3353a9c3750b0ee20e6214c2e1b37bc8334119b3c05dd88027f719e",
+        "theme/selection.json": "f45a53a2d6d6c6425b23a9e69b14d23518d434c1fc75806acd2f155bfa230f4d",
+        "theme/starship.toml": "18c5a93fdc72ef32645d33444e8f9259ae0926ab2ce76f010f7f3e279b920d76",
+        "theme/yazi/theme.toml": "5ede91ec0554e8acf152355d4c5f181259cc93fababa68db19799a537dacf2ee",
+        "tmux/palette.conf": "39022b651c28e4286236b01a7870f114891e471f4f9986c12a7016d28aef5987",
+        "tmux/powerkit-theme.sh": "1f0b78355bc3331b163e9eec580743c6f56d3ddfe5292dc0b87782e82b0ee2af"
+      }
+    },
+    {
+      "id": "borland-classic",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "borland-optimized",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "95088c4103a89027d316cc4bdf2aea5356dc22e63ca8eaa042f3b9a3a96a802b",
+        "theme/lnav/configs/aibox/theme.json": "35b471e836f6cd1becaebfa24d794c07815a66c2dc3972822e1e1e5660776e9a",
+        "theme/selection.json": "9bf944dfd1e43590ebbecfe29505578dd6a20a842b8e1c4ecfda0124b5281950",
+        "theme/starship.toml": "d294a4c0303a0f8c64e31f908a0052efcbc8f491212731f9ca52777bcebccce7",
+        "theme/yazi/theme.toml": "6554ec591ae08dc8bb036f6d01acd3ccc3e3028f6d47f6acfa46abfeded23013",
+        "tmux/palette.conf": "5b1ca76563d36ac1614d8d53d79de6e4faa9000a515dca5e11f25b959197da9a",
+        "tmux/powerkit-theme.sh": "290dc863f2962cca49c502f535752ac96836eab5146f4cd5f8a8d6225d276e0f"
+      }
+    },
+    {
+      "id": "borland-optimized",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "norton-classic",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "07042c85ca7011e1e1e32230d28297edaf7663f582941ce25cad63158bbd851c",
+        "theme/lnav/configs/aibox/theme.json": "fb9bbac97c98d31880731358679213f06c597284b04fcf2c8458bfd5817b8d01",
+        "theme/selection.json": "4c777046569d06ac67ef4476a7f5bbe96d07771cbbf736eef48bb1baecd160ea",
+        "theme/starship.toml": "6c2e3161bca7e562b487d126cdecdeee85932590abe94f84b43d97b71dcfce65",
+        "theme/yazi/theme.toml": "de7ec738afd0b12a2ecc5bf8c4ce0f0d18c44d0d2f6323afb84a498dd758f069",
+        "tmux/palette.conf": "cc80fcf3adfdfd0998f4fdaaeb63d6fbdf1d3e60b813d6d7199914f012be73c1",
+        "tmux/powerkit-theme.sh": "762377e49e5a42575c484db5f298de4d96b8dce03e2c33a0d0f449ce742642c6"
+      }
+    },
+    {
+      "id": "norton-classic",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "norton-optimized",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "5ade8bf914057f7bf7e0e39ca7cd09889328e87bc03a77b3033c05c334ea5cba",
+        "theme/lnav/configs/aibox/theme.json": "12b6c47f7a4f22f5bd899781db2e547295c0b9c75599826aeca5452f1c86bdd1",
+        "theme/selection.json": "cb91acf1b44281b5e0a0b6d1e3f49a22a3743881db00dfe5c94c65eb43e31d89",
+        "theme/starship.toml": "3024577d5424543bcb2a707b7995ac9355d434928d9edaaa45efda3f2685316d",
+        "theme/yazi/theme.toml": "de609db9c967325581f3173623a92b0bebfd8e32c6438e56d459e012da863868",
+        "tmux/palette.conf": "6f7efdd4788b92b2dbf63bcb0a0e5bd1f332b68030b05b6814991f7d0b3f7975",
+        "tmux/powerkit-theme.sh": "df1184dddd7e09e96e66098a533c19d11a4d64355fe953c92eb6b8942b13f970"
+      }
+    },
+    {
+      "id": "norton-optimized",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "phosphor-classic",
+      "emphasis": "standard",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "phosphor-classic",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "id": "phosphor-optimized",
+      "emphasis": "standard",
+      "sha256": {
+        "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
+        "theme/env.sh": "db91cbba3d65c35a3a427dcca3cac3eea3ac1e893743de2224fb9109d3fc4534",
+        "theme/lnav/configs/aibox/theme.json": "b64d607d8b79ec11e63f94fedea76033128ff5c933299c748d8ec3118fc50171",
+        "theme/selection.json": "55ee555df95884b151e4bc2942a620254c3ce984f508426f804e3409d04e14a8",
+        "theme/starship.toml": "6ae659a8ef8bc234cc4aa040b85af04989f2ceeac8099374ab2b0dfa0e32cfa2",
+        "theme/yazi/theme.toml": "1815b9d1cf53c4abe501e2b5e4edf01ca8da6ab5bd10a711c8de8af035871ae0",
+        "tmux/palette.conf": "b16cef3cd235a2ad762ca2bdea66f43b664754c71353abda17557988c58e63d0",
+        "tmux/powerkit-theme.sh": "62035f6e180619d37b353dcd37c02811962f75ae1cdc8efbd902e3cecc2a948d"
+      }
+    },
+    {
+      "id": "phosphor-optimized",
+      "emphasis": "none",
+      "error": {
+        "code": "invalid_input"
+      }
+    }
+  ]
+}

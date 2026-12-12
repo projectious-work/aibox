@@ -2,5 +2,8 @@
   "theme": "contrast-mono",
   "mode": "light",
   "variant": "max",
-  "noColor": true
+  "signals": {
+    "noColor": true,
+    "italic": true
+  }
 }

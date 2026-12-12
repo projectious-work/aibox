@@ -14,6 +14,11 @@
   "prompt": "arrow",
   "promptFontClass": "unicode",
   "schemaVersion": "aibox.theme-selection/v1",
+  "signals": {
+    "colorfgbg": null,
+    "italic": null,
+    "noColor": false
+  },
   "variant": "macchiato",
   "variantApplied": true
 }

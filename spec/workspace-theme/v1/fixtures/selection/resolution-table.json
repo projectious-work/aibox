@@ -170,7 +170,7 @@
       "expected": {
         "id": "ayu-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -193,7 +193,7 @@
       "expected": {
         "id": "ayu-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -449,7 +449,7 @@
       "expected": {
         "id": "catppuccin-latte",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -472,7 +472,7 @@
       "expected": {
         "id": "catppuccin-latte",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -495,7 +495,7 @@
       "expected": {
         "id": "catppuccin-latte",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -611,7 +611,7 @@
       "expected": {
         "id": "contrast-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -634,7 +634,7 @@
       "expected": {
         "id": "contrast-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -657,7 +657,7 @@
       "expected": {
         "id": "contrast-light-max",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -779,7 +779,7 @@
       "expected": {
         "id": "contrast-mono-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -802,7 +802,7 @@
       "expected": {
         "id": "contrast-mono-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -825,7 +825,7 @@
       "expected": {
         "id": "contrast-mono-light-max",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -1064,7 +1064,7 @@
       "expected": {
         "id": "everforest-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -1142,7 +1142,7 @@
       "expected": {
         "id": "github-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -1165,7 +1165,7 @@
       "expected": {
         "id": "github-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -1188,7 +1188,7 @@
       "expected": {
         "id": "github-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -1211,7 +1211,7 @@
       "expected": {
         "id": "github-light-high-contrast",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -1346,7 +1346,7 @@
       "expected": {
         "id": "gruvbox-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -1499,7 +1499,7 @@
       "expected": {
         "id": "kanagawa-lotus",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -1522,7 +1522,7 @@
       "expected": {
         "id": "kanagawa-lotus",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -1694,7 +1694,7 @@
       "expected": {
         "id": "material-lighter",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -1717,7 +1717,7 @@
       "expected": {
         "id": "material-lighter",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -1740,7 +1740,7 @@
       "expected": {
         "id": "material-lighter",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -1763,7 +1763,7 @@
       "expected": {
         "id": "material-lighter",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -1898,7 +1898,7 @@
       "expected": {
         "id": "min-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -1976,7 +1976,7 @@
       "expected": {
         "id": "mono-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -2204,7 +2204,7 @@
       "expected": {
         "id": "night-owl-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -2516,7 +2516,7 @@
       "expected": {
         "id": "one-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -2903,7 +2903,7 @@
       "expected": {
         "id": "projectious-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -2926,7 +2926,7 @@
       "expected": {
         "id": "projectious-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -2949,7 +2949,7 @@
       "expected": {
         "id": "projectious-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -2972,7 +2972,7 @@
       "expected": {
         "id": "projectious-hc-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -2995,7 +2995,7 @@
       "expected": {
         "id": "projectious-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -3224,7 +3224,7 @@
       "expected": {
         "id": "rose-pine-dawn",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -3247,7 +3247,7 @@
       "expected": {
         "id": "rose-pine-dawn",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -3344,7 +3344,7 @@
       "expected": {
         "id": "slack-ochin",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -3367,7 +3367,7 @@
       "expected": {
         "id": "slack-ochin",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -3464,7 +3464,7 @@
       "expected": {
         "id": "snazzy-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -3539,7 +3539,7 @@
       "expected": {
         "id": "solarized-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -3692,7 +3692,7 @@
       "expected": {
         "id": "tokyo-night-day",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -3715,7 +3715,7 @@
       "expected": {
         "id": "tokyo-night-day",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -3887,7 +3887,7 @@
       "expected": {
         "id": "vitesse-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },
@@ -3910,7 +3910,7 @@
       "expected": {
         "id": "vitesse-light",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": false
       }
     },
@@ -4007,7 +4007,7 @@
       "expected": {
         "id": "vscode-light-plus",
         "effectiveMode": "light",
-        "modeSource": "COLORFGBG",
+        "modeSource": "terminal_signal",
         "variantApplied": true
       }
     },

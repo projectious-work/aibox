@@ -1,5 +1,6 @@
 {
   "theme": "gruvbox",
+  "themeLayer": "project",
   "choice": "tokyo-night-storm",
   "prompt": "minimal"
 }

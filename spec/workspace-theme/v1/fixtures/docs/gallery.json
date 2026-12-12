@@ -9,6 +9,7 @@
       "variant": null,
       "minTextRatio": 4.52,
       "emphasisMin": "none",
+      "accessibleName": "andromeeda: dark theme of the family andromeeda",
       "specimen": {
         "bg": "#23262E",
         "fg": "#D5CED9",
@@ -29,6 +30,7 @@
       "variant": null,
       "minTextRatio": 4.55,
       "emphasisMin": "none",
+      "accessibleName": "aurora-x: dark theme of the family aurora-x",
       "specimen": {
         "bg": "#07090F",
         "fg": "#D4D4D4",
@@ -49,6 +51,7 @@
       "variant": null,
       "minTextRatio": 4.58,
       "emphasisMin": "none",
+      "accessibleName": "ayu-dark: dark theme of the family ayu",
       "specimen": {
         "bg": "#0A0E14",
         "fg": "#B3B1AD",
@@ -69,6 +72,7 @@
       "variant": "mirage",
       "minTextRatio": 4.63,
       "emphasisMin": "none",
+      "accessibleName": "ayu-mirage: dark theme of the family ayu",
       "specimen": {
         "bg": "#1F2430",
         "fg": "#CCCAC2",
@@ -89,6 +93,7 @@
       "variant": null,
       "minTextRatio": 4.52,
       "emphasisMin": "none",
+      "accessibleName": "ayu-light: light theme of the family ayu",
       "specimen": {
         "bg": "#FAFAFA",
         "fg": "#4D5761",
@@ -109,6 +114,7 @@
       "variant": null,
       "minTextRatio": 5.81,
       "emphasisMin": "none",
+      "accessibleName": "catppuccin-mocha: dark theme of the family catppuccin",
       "specimen": {
         "bg": "#1E1E2E",
         "fg": "#CDD6F4",
@@ -129,6 +135,7 @@
       "variant": "macchiato",
       "minTextRatio": 5.29,
       "emphasisMin": "none",
+      "accessibleName": "catppuccin-macchiato: dark theme of the family catppuccin",
       "specimen": {
         "bg": "#24273A",
         "fg": "#CAD3F5",
@@ -149,6 +156,7 @@
       "variant": "frappe",
       "minTextRatio": 4.53,
       "emphasisMin": "none",
+      "accessibleName": "catppuccin-frappe: dark theme of the family catppuccin",
       "specimen": {
         "bg": "#303446",
         "fg": "#C6D0F5",
@@ -169,6 +177,7 @@
       "variant": null,
       "minTextRatio": 4.5,
       "emphasisMin": "none",
+      "accessibleName": "catppuccin-latte: light theme of the family catppuccin",
       "specimen": {
         "bg": "#EFF1F5",
         "fg": "#4C4F69",
@@ -189,6 +198,7 @@
       "variant": null,
       "minTextRatio": 4.53,
       "emphasisMin": "none",
+      "accessibleName": "dracula: dark theme of the family dracula",
       "specimen": {
         "bg": "#282A36",
         "fg": "#F8F8F2",
@@ -209,6 +219,7 @@
       "variant": "soft",
       "minTextRatio": 4.6,
       "emphasisMin": "none",
+      "accessibleName": "dracula-soft: dark theme of the family dracula",
       "specimen": {
         "bg": "#22212C",
         "fg": "#F8F8F2",
@@ -229,6 +240,7 @@
       "variant": null,
       "minTextRatio": 4.55,
       "emphasisMin": "none",
+      "accessibleName": "everforest-dark: dark theme of the family everforest",
       "specimen": {
         "bg": "#2D353B",
         "fg": "#D3C6AA",
@@ -249,6 +261,7 @@
       "variant": null,
       "minTextRatio": 4.5,
       "emphasisMin": "none",
+      "accessibleName": "everforest-light: light theme of the family everforest",
       "specimen": {
         "bg": "#FDF6E3",
         "fg": "#4A555B",
@@ -269,6 +282,7 @@
       "variant": null,
       "minTextRatio": 5.61,
       "emphasisMin": "none",
+      "accessibleName": "github-dark: dark theme of the family github",
       "specimen": {
         "bg": "#0D1117",
         "fg": "#E6EDF3",
@@ -289,6 +303,7 @@
       "variant": null,
       "minTextRatio": 4.55,
       "emphasisMin": "none",
+      "accessibleName": "github-light: light theme of the family github",
       "specimen": {
         "bg": "#FFFFFF",
         "fg": "#24292F",
@@ -309,6 +324,7 @@
       "variant": "dimmed",
       "minTextRatio": 4.57,
       "emphasisMin": "none",
+      "accessibleName": "github-dark-dimmed: dark theme of the family github",
       "specimen": {
         "bg": "#22272E",
         "fg": "#ADBAC7",
@@ -329,6 +345,7 @@
       "variant": "high-contrast-dark",
       "minTextRatio": 6.72,
       "emphasisMin": "none",
+      "accessibleName": "github-dark-high-contrast: dark theme of the family github",
       "specimen": {
         "bg": "#0A0C10",
         "fg": "#F0F3F6",
@@ -349,6 +366,7 @@
       "variant": "high-contrast-light",
       "minTextRatio": 4.94,
       "emphasisMin": "none",
+      "accessibleName": "github-light-high-contrast: light theme of the family github",
       "specimen": {
         "bg": "#FFFFFF",
         "fg": "#0E1116",
@@ -369,6 +387,7 @@
       "variant": null,
       "minTextRatio": 4.52,
       "emphasisMin": "none",
+      "accessibleName": "gruvbox-dark: dark theme of the family gruvbox",
       "specimen": {
         "bg": "#282828",
         "fg": "#EBDBB2",
@@ -389,6 +408,7 @@
       "variant": null,
       "minTextRatio": 4.52,
       "emphasisMin": "none",
+      "accessibleName": "gruvbox-light: light theme of the family gruvbox",
       "specimen": {
         "bg": "#FBF1C7",
         "fg": "#3C3836",
@@ -409,6 +429,7 @@
       "variant": null,
       "minTextRatio": 4.53,
       "emphasisMin": "none",
+      "accessibleName": "houston: dark theme of the family houston",
       "specimen": {
         "bg": "#17191E",
         "fg": "#CDD6F4",
@@ -429,6 +450,7 @@
       "variant": null,
       "minTextRatio": 4.67,
       "emphasisMin": "none",
+      "accessibleName": "kanagawa-wave: dark theme of the family kanagawa",
       "specimen": {
         "bg": "#1F1F28",
         "fg": "#DCD7BA",
@@ -449,6 +471,7 @@
       "variant": "dragon",
       "minTextRatio": 5.21,
       "emphasisMin": "none",
+      "accessibleName": "kanagawa-dragon: dark theme of the family kanagawa",
       "specimen": {
         "bg": "#181616",
         "fg": "#C5C9C5",
@@ -469,6 +492,7 @@
       "variant": null,
       "minTextRatio": 4.54,
       "emphasisMin": "none",
+      "accessibleName": "kanagawa-lotus: light theme of the family kanagawa",
       "specimen": {
         "bg": "#F2ECBC",
         "fg": "#4C4C5A",
@@ -489,6 +513,7 @@
       "variant": null,
       "minTextRatio": 4.61,
       "emphasisMin": "none",
+      "accessibleName": "laserwave: dark theme of the family laserwave",
       "specimen": {
         "bg": "#27212E",
         "fg": "#FFFFFF",
@@ -509,6 +534,7 @@
       "variant": null,
       "minTextRatio": 4.6,
       "emphasisMin": "none",
+      "accessibleName": "material: dark theme of the family material",
       "specimen": {
         "bg": "#263238",
         "fg": "#EEFFFF",
@@ -529,6 +555,7 @@
       "variant": "ocean",
       "minTextRatio": 4.6,
       "emphasisMin": "none",
+      "accessibleName": "material-ocean: dark theme of the family material",
       "specimen": {
         "bg": "#0F111A",
         "fg": "#A6ACCD",
@@ -549,6 +576,7 @@
       "variant": "palenight",
       "minTextRatio": 4.57,
       "emphasisMin": "none",
+      "accessibleName": "material-palenight: dark theme of the family material",
       "specimen": {
         "bg": "#292D3E",
         "fg": "#B4B9D5",
@@ -569,6 +597,7 @@
       "variant": null,
       "minTextRatio": 4.51,
       "emphasisMin": "none",
+      "accessibleName": "material-lighter: light theme of the family material",
       "specimen": {
         "bg": "#FAFAFA",
         "fg": "#435862",
@@ -589,6 +618,7 @@
       "variant": "darker",
       "minTextRatio": 4.52,
       "emphasisMin": "none",
+      "accessibleName": "material-darker: dark theme of the family material",
       "specimen": {
         "bg": "#212121",
         "fg": "#EEFFFF",
@@ -609,6 +639,7 @@
       "variant": null,
       "minTextRatio": 4.53,
       "emphasisMin": "none",
+      "accessibleName": "min-dark: dark theme of the family min",
       "specimen": {
         "bg": "#1F1F1F",
         "fg": "#F8F8F8",
@@ -629,6 +660,7 @@
       "variant": null,
       "minTextRatio": 4.5,
       "emphasisMin": "none",
+      "accessibleName": "min-light: light theme of the family min",
       "specimen": {
         "bg": "#F8F8F8",
         "fg": "#333333",
@@ -649,6 +681,7 @@
       "variant": null,
       "minTextRatio": 4.51,
       "emphasisMin": "none",
+      "accessibleName": "monokai: dark theme of the family monokai",
       "specimen": {
         "bg": "#272822",
         "fg": "#F8F8F2",
@@ -669,6 +702,7 @@
       "variant": null,
       "minTextRatio": 4.59,
       "emphasisMin": "none",
+      "accessibleName": "moonlight: dark theme of the family moonlight",
       "specimen": {
         "bg": "#212337",
         "fg": "#C8D3F5",
@@ -689,6 +723,7 @@
       "variant": null,
       "minTextRatio": 4.53,
       "emphasisMin": "none",
+      "accessibleName": "night-owl: dark theme of the family night-owl",
       "specimen": {
         "bg": "#011627",
         "fg": "#D6DEEB",
@@ -709,6 +744,7 @@
       "variant": null,
       "minTextRatio": 4.51,
       "emphasisMin": "none",
+      "accessibleName": "night-owl-light: light theme of the family night-owl",
       "specimen": {
         "bg": "#FBFBFB",
         "fg": "#403F53",
@@ -729,6 +765,7 @@
       "variant": null,
       "minTextRatio": 4.52,
       "emphasisMin": "none",
+      "accessibleName": "nord: dark theme of the family nord",
       "specimen": {
         "bg": "#2E3440",
         "fg": "#D8DEE9",
@@ -749,6 +786,7 @@
       "variant": null,
       "minTextRatio": 4.6,
       "emphasisMin": "none",
+      "accessibleName": "one-dark-pro: dark theme of the family one-dark",
       "specimen": {
         "bg": "#282C34",
         "fg": "#B2B8C4",
@@ -769,6 +807,7 @@
       "variant": null,
       "minTextRatio": 4.54,
       "emphasisMin": "none",
+      "accessibleName": "one-light: light theme of the family one-dark",
       "specimen": {
         "bg": "#FAFAFA",
         "fg": "#383A42",
@@ -789,6 +828,7 @@
       "variant": null,
       "minTextRatio": 4.63,
       "emphasisMin": "none",
+      "accessibleName": "plastic: dark theme of the family plastic",
       "specimen": {
         "bg": "#1B1D23",
         "fg": "#ABB2BF",
@@ -809,6 +849,7 @@
       "variant": null,
       "minTextRatio": 4.53,
       "emphasisMin": "none",
+      "accessibleName": "poimandres: dark theme of the family poimandres",
       "specimen": {
         "bg": "#1B1E28",
         "fg": "#A6ACCD",
@@ -829,6 +870,7 @@
       "variant": "legacy",
       "minTextRatio": 4.67,
       "emphasisMin": "none",
+      "accessibleName": "projectious: dark theme of the family projectious",
       "specimen": {
         "bg": "#0E1720",
         "fg": "#C5DAF0",
@@ -849,6 +891,7 @@
       "variant": null,
       "minTextRatio": 4.51,
       "emphasisMin": "none",
+      "accessibleName": "red: dark theme of the family red",
       "specimen": {
         "bg": "#390000",
         "fg": "#F8F8F8",
@@ -869,6 +912,7 @@
       "variant": null,
       "minTextRatio": 4.63,
       "emphasisMin": "none",
+      "accessibleName": "rose-pine: dark theme of the family rose-pine",
       "specimen": {
         "bg": "#191724",
         "fg": "#E0DEF4",
@@ -889,6 +933,7 @@
       "variant": "moon",
       "minTextRatio": 4.53,
       "emphasisMin": "none",
+      "accessibleName": "rose-pine-moon: dark theme of the family rose-pine",
       "specimen": {
         "bg": "#232136",
         "fg": "#E0DEF4",
@@ -909,6 +954,7 @@
       "variant": null,
       "minTextRatio": 4.59,
       "emphasisMin": "none",
+      "accessibleName": "rose-pine-dawn: light theme of the family rose-pine",
       "specimen": {
         "bg": "#FAF4ED",
         "fg": "#524D72",
@@ -929,6 +975,7 @@
       "variant": null,
       "minTextRatio": 4.6,
       "emphasisMin": "none",
+      "accessibleName": "slack-dark: dark theme of the family slack",
       "specimen": {
         "bg": "#222529",
         "fg": "#D1D2D3",
@@ -949,6 +996,7 @@
       "variant": "ochin",
       "minTextRatio": 4.52,
       "emphasisMin": "none",
+      "accessibleName": "slack-ochin: light theme of the family slack",
       "specimen": {
         "bg": "#F9F9F9",
         "fg": "#383A3C",
@@ -969,6 +1017,7 @@
       "variant": null,
       "minTextRatio": 4.51,
       "emphasisMin": "none",
+      "accessibleName": "snazzy-light: light theme of the family snazzy",
       "specimen": {
         "bg": "#FAFBFC",
         "fg": "#2D2D2D",
@@ -989,6 +1038,7 @@
       "variant": null,
       "minTextRatio": 4.51,
       "emphasisMin": "none",
+      "accessibleName": "solarized-dark: dark theme of the family solarized",
       "specimen": {
         "bg": "#002B36",
         "fg": "#A9B4B4",
@@ -1009,6 +1059,7 @@
       "variant": null,
       "minTextRatio": 4.51,
       "emphasisMin": "none",
+      "accessibleName": "solarized-light: light theme of the family solarized",
       "specimen": {
         "bg": "#FDF6E3",
         "fg": "#45565B",
@@ -1029,6 +1080,7 @@
       "variant": null,
       "minTextRatio": 4.56,
       "emphasisMin": "none",
+      "accessibleName": "synthwave-84: dark theme of the family synthwave84",
       "specimen": {
         "bg": "#2A2139",
         "fg": "#FFFFFF",
@@ -1049,6 +1101,7 @@
       "variant": null,
       "minTextRatio": 4.54,
       "emphasisMin": "none",
+      "accessibleName": "tokyo-night: dark theme of the family tokyo-night",
       "specimen": {
         "bg": "#1A1B26",
         "fg": "#C0CAF5",
@@ -1069,6 +1122,7 @@
       "variant": "storm",
       "minTextRatio": 4.57,
       "emphasisMin": "none",
+      "accessibleName": "tokyo-night-storm: dark theme of the family tokyo-night",
       "specimen": {
         "bg": "#24283B",
         "fg": "#C0CAF5",
@@ -1089,6 +1143,7 @@
       "variant": null,
       "minTextRatio": 4.52,
       "emphasisMin": "none",
+      "accessibleName": "tokyo-night-day: light theme of the family tokyo-night",
       "specimen": {
         "bg": "#E1E2E7",
         "fg": "#28458A",
@@ -1109,6 +1164,7 @@
       "variant": null,
       "minTextRatio": 7.28,
       "emphasisMin": "none",
+      "accessibleName": "vesper: dark theme of the family vesper",
       "specimen": {
         "bg": "#101010",
         "fg": "#FFFFFF",
@@ -1129,6 +1185,7 @@
       "variant": null,
       "minTextRatio": 4.79,
       "emphasisMin": "none",
+      "accessibleName": "vitesse-dark: dark theme of the family vitesse",
       "specimen": {
         "bg": "#121212",
         "fg": "#DBD7CA",
@@ -1149,6 +1206,7 @@
       "variant": null,
       "minTextRatio": 4.54,
       "emphasisMin": "none",
+      "accessibleName": "vitesse-light: light theme of the family vitesse",
       "specimen": {
         "bg": "#FFFFFF",
         "fg": "#393A34",
@@ -1169,6 +1227,7 @@
       "variant": "black",
       "minTextRatio": 4.62,
       "emphasisMin": "none",
+      "accessibleName": "vitesse-black: dark theme of the family vitesse",
       "specimen": {
         "bg": "#000000",
         "fg": "#DBD7CA",
@@ -1189,6 +1248,7 @@
       "variant": null,
       "minTextRatio": 4.64,
       "emphasisMin": "none",
+      "accessibleName": "vscode-dark-plus: dark theme of the family vs-code",
       "specimen": {
         "bg": "#1E1E1E",
         "fg": "#D4D4D4",
@@ -1209,6 +1269,7 @@
       "variant": null,
       "minTextRatio": 4.59,
       "emphasisMin": "none",
+      "accessibleName": "vscode-light-plus: light theme of the family vs-code",
       "specimen": {
         "bg": "#FFFFFF",
         "fg": "#000000",
@@ -1229,6 +1290,7 @@
       "variant": null,
       "minTextRatio": 5.31,
       "emphasisMin": "none",
+      "accessibleName": "projectious-navy: dark theme of the family projectious",
       "specimen": {
         "bg": "#132440",
         "fg": "#C5DAF0",
@@ -1249,6 +1311,7 @@
       "variant": "deep",
       "minTextRatio": 6.18,
       "emphasisMin": "none",
+      "accessibleName": "projectious-deep: dark theme of the family projectious",
       "specimen": {
         "bg": "#0E1720",
         "fg": "#C5DAF0",
@@ -1269,6 +1332,7 @@
       "variant": null,
       "minTextRatio": 4.67,
       "emphasisMin": "none",
+      "accessibleName": "projectious-light: light theme of the family projectious",
       "specimen": {
         "bg": "#F8F9FB",
         "fg": "#142438",
@@ -1289,6 +1353,7 @@
       "variant": "high-contrast-dark",
       "minTextRatio": 7.37,
       "emphasisMin": "none",
+      "accessibleName": "projectious-hc-dark: dark theme of the family projectious",
       "specimen": {
         "bg": "#0E1720",
         "fg": "#FFFFFF",
@@ -1309,6 +1374,7 @@
       "variant": "high-contrast-light",
       "minTextRatio": 7.21,
       "emphasisMin": "none",
+      "accessibleName": "projectious-hc-light: light theme of the family projectious",
       "specimen": {
         "bg": "#FFFFFF",
         "fg": "#000000",
@@ -1329,6 +1395,7 @@
       "variant": null,
       "minTextRatio": 5.43,
       "emphasisMin": "standard",
+      "accessibleName": "mono-dark: dark theme of the family mono",
       "specimen": {
         "bg": "#121212",
         "fg": "#EDEDED",
@@ -1349,6 +1416,7 @@
       "variant": null,
       "minTextRatio": 5.11,
       "emphasisMin": "standard",
+      "accessibleName": "mono-light: light theme of the family mono",
       "specimen": {
         "bg": "#FAFAFA",
         "fg": "#1A1A1A",
@@ -1369,6 +1437,7 @@
       "variant": null,
       "minTextRatio": 8.62,
       "emphasisMin": "standard",
+      "accessibleName": "contrast-dark: dark theme of the family contrast",
       "specimen": {
         "bg": "#0B0B0B",
         "fg": "#F5F5F5",
@@ -1389,6 +1458,7 @@
       "variant": "max",
       "minTextRatio": 12.3,
       "emphasisMin": "full",
+      "accessibleName": "contrast-dark-max: dark theme of the family contrast",
       "specimen": {
         "bg": "#000000",
         "fg": "#FFFFFF",
@@ -1409,6 +1479,7 @@
       "variant": null,
       "minTextRatio": 7.01,
       "emphasisMin": "standard",
+      "accessibleName": "contrast-light: light theme of the family contrast",
       "specimen": {
         "bg": "#FFFFFF",
         "fg": "#121212",
@@ -1429,6 +1500,7 @@
       "variant": "max",
       "minTextRatio": 12.42,
       "emphasisMin": "full",
+      "accessibleName": "contrast-light-max: light theme of the family contrast",
       "specimen": {
         "bg": "#FFFFFF",
         "fg": "#000000",
@@ -1449,6 +1521,7 @@
       "variant": null,
       "minTextRatio": 7.01,
       "emphasisMin": "standard",
+      "accessibleName": "contrast-mono-dark: dark theme of the family contrast-mono",
       "specimen": {
         "bg": "#000000",
         "fg": "#F0F0F0",
@@ -1469,6 +1542,7 @@
       "variant": "max",
       "minTextRatio": 13.08,
       "emphasisMin": "full",
+      "accessibleName": "contrast-mono-dark-max: dark theme of the family contrast-mono",
       "specimen": {
         "bg": "#000000",
         "fg": "#E6E6E6",
@@ -1489,6 +1563,7 @@
       "variant": null,
       "minTextRatio": 7.0,
       "emphasisMin": "standard",
+      "accessibleName": "contrast-mono-light: light theme of the family contrast-mono",
       "specimen": {
         "bg": "#FFFFFF",
         "fg": "#141414",
@@ -1509,6 +1584,7 @@
       "variant": "max",
       "minTextRatio": 12.63,
       "emphasisMin": "full",
+      "accessibleName": "contrast-mono-light-max: light theme of the family contrast-mono",
       "specimen": {
         "bg": "#FFFFFF",
         "fg": "#1A1A1A",
@@ -1529,6 +1605,7 @@
       "variant": "classic",
       "minTextRatio": 2.54,
       "emphasisMin": "standard",
+      "accessibleName": "borland-classic: dark theme of the family borland",
       "specimen": {
         "bg": "#0000AA",
         "fg": "#FFFF55",
@@ -1549,6 +1626,7 @@
       "variant": null,
       "minTextRatio": 5.3,
       "emphasisMin": "standard",
+      "accessibleName": "borland-optimized: dark theme of the family borland",
       "specimen": {
         "bg": "#0000AA",
         "fg": "#FFFF55",
@@ -1569,6 +1647,7 @@
       "variant": "classic",
       "minTextRatio": 2.54,
       "emphasisMin": "standard",
+      "accessibleName": "norton-classic: dark theme of the family norton",
       "specimen": {
         "bg": "#0000AA",
         "fg": "#55FFFF",
@@ -1589,6 +1668,7 @@
       "variant": null,
       "minTextRatio": 5.3,
       "emphasisMin": "standard",
+      "accessibleName": "norton-optimized: dark theme of the family norton",
       "specimen": {
         "bg": "#0000AA",
         "fg": "#55FFFF",
@@ -1609,6 +1689,7 @@
       "variant": "classic",
       "minTextRatio": 14.17,
       "emphasisMin": "full",
+      "accessibleName": "phosphor-classic: dark theme of the family phosphor",
       "specimen": {
         "bg": "#001300",
         "fg": "#33FF33",
@@ -1629,6 +1710,7 @@
       "variant": null,
       "minTextRatio": 6.36,
       "emphasisMin": "standard",
+      "accessibleName": "phosphor-optimized: dark theme of the family phosphor",
       "specimen": {
         "bg": "#001807",
         "fg": "#33FF33",
@@ -1641,6 +1723,64 @@
         "muted": "#2EAE2E",
         "magenta": "#D6FFD6"
       }
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "projectious-navy",
+      "check": "surface.step",
+      "ratio": 1.08,
+      "exact": 1.077514,
+      "floor": 1.2
+    },
+    {
+      "id": "projectious-deep",
+      "check": "surface.step",
+      "ratio": 1.07,
+      "exact": 1.074172,
+      "floor": 1.2
+    },
+    {
+      "id": "projectious-light",
+      "check": "surface.step",
+      "ratio": 1.05,
+      "exact": 1.053446,
+      "floor": 1.2
+    },
+    {
+      "id": "projectious-hc-light",
+      "check": "surface.step",
+      "ratio": 1.05,
+      "exact": 1.053446,
+      "floor": 1.2
+    },
+    {
+      "id": "mono-dark",
+      "check": "selection.step",
+      "ratio": 1.72,
+      "exact": 1.724658,
+      "floor": 1.8
+    },
+    {
+      "id": "contrast-dark",
+      "check": "selection.step",
+      "ratio": 1.7,
+      "exact": 1.696296,
+      "floor": 1.8
+    },
+    {
+      "id": "contrast-mono-dark",
+      "check": "selection.step",
+      "ratio": 1.79,
+      "exact": 1.790925,
+      "floor": 1.8
+    },
+    {
+      "id": "contrast-mono-dark-max",
+      "check": "selection.step",
+      "ratio": 1.71,
+      "exact": 1.712026,
+      "floor": 1.8
     }
   ],
   "prompts": [

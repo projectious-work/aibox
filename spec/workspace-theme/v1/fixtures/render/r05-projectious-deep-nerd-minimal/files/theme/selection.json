@@ -11,6 +11,11 @@
   "prompt": "nerd-font",
   "promptFontClass": "nerd-font",
   "schemaVersion": "aibox.theme-selection/v1",
+  "signals": {
+    "colorfgbg": null,
+    "italic": false,
+    "noColor": false
+  },
   "variant": "deep",
   "variantApplied": true
 }
