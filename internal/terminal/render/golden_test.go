@@ -108,12 +108,11 @@ func evaluate(conf string) (map[string]string, []KeyBinding) {
 
 func TestOptionsEqualTheGolden(t *testing.T) {
 	var cases []struct {
-		ID         string         `json:"id"`
-		Workspace  map[string]any `json:"workspace"`
-		Project    string         `json:"project"`
-		Session    string         `json:"session"`
-		Processkit bool           `json:"processkit"`
-		Expected   map[string]string
+		ID        string         `json:"id"`
+		Workspace map[string]any `json:"workspace"`
+		Project   string         `json:"project"`
+		Session   string         `json:"session"`
+		Expected  map[string]string
 	}
 	load(t, "fixtures/render/option-cases.json", &cases)
 	for _, c := range cases {
@@ -123,7 +122,7 @@ func TestOptionsEqualTheGolden(t *testing.T) {
 			conf, _, _ := intent.Model()
 			got, _ := evaluate(string(conf))
 			for k, want := range c.Expected {
-				// SD-10: no processkit-specific segment is shipped (PK-150 prevails over TW-110/115).
+				// SD-10: no segment of a third-party Feature is shipped (SD-30 of the dev note).
 				if strings.Contains(k, "aibox_mcp") || strings.Contains(k, "aibox_mig") {
 					continue
 				}
@@ -207,8 +206,8 @@ func TestConfBindingsEqualTheKeymap(t *testing.T) {
 	}
 }
 
-// dropProcessSegments removes the processkit segments aibox_mcp and aibox_mig from a comma separated
-// value of the specification's goldens (SD-10 of the dev note: PK-150 prevails over TW-110 and TW-115).
+// dropProcessSegments removes the segments aibox_mcp and aibox_mig from a comma separated
+// value of the specification's goldens (SD-30 of the dev note).
 func dropProcessSegments(value string) string {
 	parts := strings.Split(value, ",")
 	kept := parts[:0:0]
@@ -222,10 +221,9 @@ func dropProcessSegments(value string) string {
 
 func TestStatusLayoutEqualsTheGolden(t *testing.T) {
 	var cases []struct {
-		ID         string         `json:"id"`
-		Workspace  map[string]any `json:"workspace"`
-		Processkit bool           `json:"processkit"`
-		Expected   StatusLayout   `json:"expected"`
+		ID        string         `json:"id"`
+		Workspace map[string]any `json:"workspace"`
+		Expected  StatusLayout   `json:"expected"`
 	}
 	load(t, "fixtures/status/layout-cases.json", &cases)
 	for _, c := range cases {
