@@ -3,6 +3,6 @@
   "mimeType": "application/schema+json",
   "bytes": 24450,
   "sourceDigest": "sha256:9dad5c3e4830beceddb94a188c95d378fa946efc9b227f9bb9a24f05856b061f",
-  "productVersion": "1.0.0-dev",
+  "productVersion": "1.0.0",
   "storeVersion": "v1"
 }

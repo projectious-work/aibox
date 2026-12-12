@@ -178,7 +178,7 @@ def verdict_pair(c: dict, cli: Side, mcp: Side) -> list[tuple[bool, str, object]
     ec, em = calls_key(cli.calls), calls_key(mcp.calls)
     out.append((ec == em, "child argument vectors, working directories and variable names are equal and in order (OI-012)", {"cli": ec[:4], "mcp": em[:4]}))
     if c["expect"].get("recordEqual"):
-        diff = P.record_errors(cli.records.get(cli.rid), mcp.records.get(mcp.rid), cli.rid, mcp.rid)
+        diff = P.record_errors(cli.records.get(cli.rid), mcp.records.get(mcp.rid), cli.rid, mcp.rid, local=str(c.get("scenario", "")).startswith("tw:"))
         out.append((not diff, "operation records equal except the members of parity.record (OI-012)", diff[:6]))
     return out
 
