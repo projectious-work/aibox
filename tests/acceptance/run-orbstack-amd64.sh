@@ -168,6 +168,16 @@ in_root sh -euxc '
   for attempt in 1 2 3 4 5 6 7 8 9 10; do docker info >/dev/null 2>&1 && exit 0; sleep 3; done
   docker info
 ' </dev/null
+if [ "$phase" = V1-14 ]; then
+  say "Installing the private PulseAudio server and tools for V1-14"
+  # The journeys start their own PulseAudio instance with virtual devices (never the user's), and need ss and ps.
+  in_root sh -euxc '
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils iproute2 procps
+    # no system-wide instance: the machine holds no audio server except the one a journey starts
+    systemctl disable --now pulseaudio.service pulseaudio.socket 2>/dev/null || true
+  ' </dev/null
+fi
 linux_user=$(in_user id -un)
 in_root usermod -aG docker "$linux_user"
 say "Checking Docker in the machine"
