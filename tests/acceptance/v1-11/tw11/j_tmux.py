@@ -89,6 +89,7 @@ class Client:
 
 
 def sock(h: Home) -> str:
+    (h.home / ".tmux").mkdir(parents=True, exist_ok=True)  # tmux does not create the directory of -S
     return str(h.home / ".tmux" / "aibox.sock")
 
 
@@ -299,7 +300,7 @@ def j13(t: T) -> None:
                 env = h.env({"TERM": "xterm", **extra})
                 if tty:
                     master, slave = pty.openpty()
-                    p = subprocess.Popen(["bash", "-lic", f". {prof}; echo AFTER"], env=env, stdin=slave, stdout=slave, stderr=slave, preexec_fn=os.setsid)
+                    p = subprocess.Popen(["bash", "-ic", f". {prof}; echo AFTER"], env=env, stdin=slave, stdout=slave, stderr=slave, preexec_fn=os.setsid)
                     os.close(slave)
                     time.sleep(1.5)
                     out = b""
@@ -311,7 +312,7 @@ def j13(t: T) -> None:
                     p.wait(timeout=10)
                     os.close(master)
                 else:
-                    cp = subprocess.run(["bash", "-lic", f". {prof}; echo AFTER"], env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
+                    cp = subprocess.run(["bash", "-ic", f". {prof}; echo AFTER"], env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
                     out = cp.stdout
                 t.eq(mark.exists(), expect, f"{label}: aibox-tmux session {'is' if expect else 'is not'} run by exec", reqs="TW-021")
                 if not expect:
@@ -321,7 +322,7 @@ def j13(t: T) -> None:
             fake.unlink()
             write(fake, "#!/bin/sh\nexit 1\n", 0o755)
             master, slave = pty.openpty()
-            p = subprocess.Popen(["bash", "-lic", f". {prof}; echo AUTOSTART=$AIBOX_TMUX_AUTOSTART"], env=h.env({"TERM": "xterm"}), stdin=slave, stdout=slave, stderr=slave, preexec_fn=os.setsid)
+            p = subprocess.Popen(["bash", "-ic", f". {prof}; echo AUTOSTART=$AIBOX_TMUX_AUTOSTART"], env=h.env({"TERM": "xterm"}), stdin=slave, stdout=slave, stderr=slave, preexec_fn=os.setsid)
             os.close(slave)
             time.sleep(1.5)
             out = os.read(master, 4096) if select.select([master], [], [], 0.5)[0] else b""
