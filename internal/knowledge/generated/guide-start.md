@@ -28,7 +28,7 @@ This guide applies to aibox 1.x. It starts the MCP server in the read-only `know
 
 5. The same inspection is available from the shell, and its result equals the tool result apart from the request ID, the initiator and the time of observation:
 
-   ```sh
+   ```text
    aibox inspect --context local --project examples/minimal --format json
    ```
 
