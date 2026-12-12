@@ -623,5 +623,27 @@
       "stderr": "bootstrap",
       "reason": "usage_error"
     }
+  },
+  {
+    "id": "g34-operation-status-local-policy",
+    "journeys": [
+      "J-OI-08",
+      "J-OI-37"
+    ],
+    "argv": [
+      "operation",
+      "status",
+      "op-1",
+      "--context",
+      "local",
+      "--policy",
+      "<POLICY>"
+    ],
+    "expect": {
+      "exit": 2,
+      "stdout": "empty",
+      "stderr": "bootstrap",
+      "reason": "usage_error"
+    }
   }
 ]

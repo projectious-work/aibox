@@ -8,5 +8,7 @@ roadmap = ["V1-11"]
 issues = []
 decisions = [
   "owner question Q14 (A, answered): operator-interface@v2 is frozen together with terminal-workspace@v1 as a small change",
-  "V1-09 decisions D7, D8, D10/E5, D21, D28, D29, D31 and the readings R-OI-policy-reason, R-OI-child-tail-open, R-OI-inspect-request-id-v2, R-OI-jsonrpc-id-echo, R-OI-outbound-bound, R-OI-knowledge-fallback, R-OI-cancel-keys, R-OI-read-without-store, R-OI-appliesto, R-OI-schema-list become requirements OI-335 to OI-344 and the changed texts listed in CHANGES.md",
+  "V1-09 decisions D7, D8, D10/E5, D28, D29, D31 and the readings R-OI-policy-reason, R-OI-child-tail-open, R-OI-inspect-request-id-v2, R-OI-jsonrpc-id-echo, R-OI-outbound-bound, R-OI-knowledge-fallback, R-OI-cancel-keys, R-OI-read-without-store, R-OI-appliesto, R-OI-schema-list become requirements OI-330 to OI-345 and the changed texts listed in CHANGES.md",
+  "the owner decisions of operator-interface@v1 (owner questions Q1 to Q13 of its overview.md) still govern; this version changes none of them",
+  "freeze order (R29): operator-interface@v2 and terminal-workspace@v1 freeze in one squash commit with two tags (spec/operator-interface/v2 and spec/terminal-workspace/v1), because each references the other (OI-330 to OI-334 and the tw: parity scenarios; TW-231 and TW-251); the freeze commit also adds specs [operator-interface@v2, terminal-workspace@v1] to V1-11 in roadmap.yaml",
 ]

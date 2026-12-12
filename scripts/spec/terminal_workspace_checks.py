@@ -46,6 +46,11 @@ def run():
         for c in load(rel): ok(val["session-plan.schema.json"], c["expected"], True, c["id"])
     for rel in V["keymaps"]: ok(val["keymap.schema.json"], load(rel), True, rel)
     for c in load("fixtures/keymap/variants.json"): ok(val["keymap.schema.json"], c["bindings"], True, c["id"])
+    for rel in V["scenarios"]:
+        sc = load(rel); assert sc["id"] == "tw-" + Path(rel).stem and sc["kind"] in ("refresh", "session-log"), rel
+        for st in sc.get("steps", []): assert (root / st["result"]).is_file(), st["result"]
+        if sc["kind"] == "session-log":
+            assert sc["lines"] == [e["text"] for e in load(sc["result"])["data"]["entries"]], rel
     for rel in V["pins"]: ok(val["pins.schema.json"], load(rel), True, rel)
     for rel in V["invalidPins"]: ok(val["pins.schema.json"], load(rel), False, rel)
     for rel in V["evidence"]: ok(val["host-evidence.schema.json"], load(rel), True, rel)

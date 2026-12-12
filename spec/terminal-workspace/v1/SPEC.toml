@@ -8,4 +8,5 @@ decisions = [
   "owner answers (2026-12-12): (A) for Q1 to Q13, Q15 to Q19 and Q21 to Q23 (Q5 as reworded); the requirements mark them (Qn)",
   "Q14 (A): operator-interface@v2 is frozen together with this version; this version depends on it and supersedes nothing of operator-interface@v1",
   "Q20: no growth of workspace/runtime; the own opt-in Feature workspace/terminal installs tmux, Yazi, lnav, PowerKit, the pinned plugins and the helpers and carries the first-render trigger; pins not verifiable offline are marked unverified with an explicit check step",
+  "freeze order (R29): terminal-workspace@v1 and operator-interface@v2 freeze in one squash commit with two tags (spec/terminal-workspace/v1 and spec/operator-interface/v2); the freeze commit adds specs [operator-interface@v2, terminal-workspace@v1] to V1-11 in roadmap.yaml",
 ]

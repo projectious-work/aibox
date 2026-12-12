@@ -15,7 +15,7 @@
     "relation": {
       "operation-core@v1": "OPC-120 (one tool), OPC-125 (no operator or knowledge registry, no lifecycle tool) and OPC-140 (only version, help, inspect, mcp serve) are superseded: the registry of each context is `registry`. The `read_logs` request branch is used unchanged: `resourceId` is required with the source `runtime` (there is no CLI discovery of it for `read_logs`, LC-008 does not apply) and `session` is offered in the context `local` only (V1-11). SUPERSEDED for `read_logs`: the closed payload `$defs.read_logs` of operation-core@v1 `schemas/operation-result.schema.json` are replaced by `$defs.read_logs` of `schemas/operation-result.schema.json` of this version (members: returned, truncatedBy, skippedLines, untrusted, observedAt, container, entries[].stream, entries[].event); a result valid under this version is not valid under the frozen schema, and the frozen schema is not in force for `read_logs`. Every other statement is used unchanged, including the envelope, exit codes, the other closed request branches, record store, lock, process runner, executable resolver and input manifest.",
       "settings-and-logging@v1": "Used unchanged: settings layers, keys, log event schema, redaction, sinks, usage errors (CFG-056), output rules. This version adds commands, events and the context flag values of mcp serve; it adds no settings key. The default of --context of mcp serve changes from local to knowledge (the value local is unchanged). Reading the `aibox` log source (readLogs.sources.aibox) is a new reader of the file sink of LOG-001 to LOG-014; it writes nothing and takes no lock.",
-      "environment-lifecycle@v2": "Used unchanged: the seven operations, identity, input digest, approval, policy and grant shapes, record, replay, cancellation, time limits, exit codes. LC-240 (the context local holds only inspect_workspace) is superseded by `registry`. The policy schema in force is the lifecycle one, with no new member. MOVED to V1-21 (owner answer Q9 (A), 2026-12-06; the frozen text is not edited): the follow-up that LC-075 and `followUp` of environment-lifecycle@v2 assign to V1-09 (the operator-controlled read-only snapshot of host-executed code) and the deferral of `expansion of operator policy (V1-09)`; every host hook stays refused (D31, LC-075) and `allowHostHooks` has no effect. The local `inspect_operation` is not part of V1-09 (owner question Q14): `inspect_operation` stays an operator-context tool under LC-088; V1-11 may add a local variant with a separate record store. The error table of `errors` follows operation-core@v1 `errors.codes` (the convention of a read without a record) and differs from environment-lifecycle@v2 `errors.codes` for five codes, listed in `errors.differsFromLifecycle`.",
+      "environment-lifecycle@v2": "Used unchanged: the seven operations, identity, input digest, approval, policy and grant shapes, record, replay, cancellation, time limits, exit codes. LC-240 (the context local holds only inspect_workspace) is superseded by `registry`. The policy schema in force is the lifecycle one, with no new member. MOVED to V1-21 (owner answer Q9 (A), 2026-12-06; the frozen text is not edited): the follow-up that LC-075 and `followUp` of environment-lifecycle@v2 assign to V1-09 (the operator-controlled read-only snapshot of host-executed code) and the deferral of `expansion of operator policy (V1-09)`; every host hook stays refused (D31, LC-075) and `allowHostHooks` has no effect. `inspect_operation` in the operator context follows LC-088; the local variant (OI-331, owner question Q14) reads only the local record store of terminal-workspace@v1 and takes no policy. The error table of `errors` follows operation-core@v1 `errors.codes` (the convention of a read without a record) and differs from environment-lifecycle@v2 `errors.codes` for five codes, listed in `errors.differsFromLifecycle`.",
       "credential-transfer@v2": "inspect_workspace and its result schema are not redefined; harness-state@v2 extends that result after V1-10.",
       "harness-state@v2": "The result schema in force for inspect_workspace is harness-state@v2 schemas/operation-result.schema.json (V1-10 is implemented; the product embeds it as outputschemas/harness-state-v2.operation-result.schema.json)."
     },
@@ -88,13 +88,13 @@
         "local",
         "operator"
       ],
-      "owner": "V1-09 (operator), V1-11 (local, over its own store)",
+      "owner": "V1-09 (operator), V1-11 (local, over its own store; carried here by owner question Q14)",
       "schemaInForce": "operator context: environment-lifecycle@v2 operation-result.schema.json; local context: terminal-workspace@v1 schemas/local-operation-result.schema.json",
       "approval": {
-        "cli": "policy checks of LC-088",
-        "mcp": "policy checks of LC-088"
+        "cli": "operator: policy checks of LC-088; local: none (no policy, TW-224)",
+        "mcp": "operator: policy checks of LC-088; local: none"
       },
-      "note": "operator context only; a local variant with its own record store is V1-11 (owner question Q14)",
+      "note": "operator: the store of the policy principal; local: the local record store of terminal-workspace@v1 only; no flag, member or setting selects the store, and `--policy` with `--context local` is a usage_error (OI-331)",
       "localStore": "terminal-workspace@v1 record.store (never the operator directory)"
     },
     {
@@ -632,7 +632,7 @@
     "guideSectionNote": "The guide sources of `store.shipped.guides` have, as their level-2 headings, exactly these names in this order, once each; the first heading is a level-1 title equal to the index title. The anchors are the names.",
     "body": "the source file with its front matter removed, LF line ends, UTF-8, otherwise byte-identical. The front matter is the lines from the opening delimiter (---, or +++ for TOML) up to and including the closing delimiter line, and the blank lines that directly follow it are removed too; the body starts at the first line that is not blank",
     "sourceDigest": "see `serialization`",
-    "appliesTo": "an appliesTo that does not parse, or a product version that it excludes, fails the load of a store item when the product version is a semantic version; a product version that is not semver (a test build) is not checked; build metadata (+meta) is accepted",
+    "appliesTo": "the loader of guides and templates (not schemas) fails the load of an item whose appliesTo does not parse or excludes the product version, when the product version is a semantic version; a product version that is not semver (a test build) is not checked; build metadata (+meta) is accepted on the product version; the generator still fails a product version that is not semver; the range pattern of the schemas does not allow build metadata (internal/knowledge/store.go)",
     "driftReasons": [
       "sourceDigest",
       "missing_source",
@@ -664,7 +664,7 @@
     "driftOrder": "checks run per item in this order and the first that fails is the reported reason: invalid_id, reserved_id, duplicate_id, missing_source, unsafe_path, not_text, oversize, shortcode, secret_shape, missing_section, invalid_schema, related_unknown, not_applicable; then for the whole store sourceDigest (the digest in a committed index differs from the source) and last generated_drift (the committed generated files differ from a regeneration). A source edit that changes a digest therefore reports sourceDigest, and generated_drift only where every digest is current and a generated file still differs",
     "oversizeMessage": "see resources.limits.readResultBytes",
     "schemaList": "schema-list.json is generated in addition to the layout above (it lists the schemas of the store); the committed set is the complete output of the generator",
-    "knowledgeFallback": "a server-side failure of get_guide or get_template (too large, not valid, panic) is a failed knowledge result with code invalid_input, category invalid_input and next action read_guide, and a message that says that it is not an error of the request and names the kind of the tool (guide or template)"
+    "knowledgeFallback": "a server-side failure of get_guide or get_template (too large, not valid, panic) is a failed knowledge result with code invalid_input, category invalid_input and next action read_guide; the result member `kind` names `guide` or `template`, and the message says that the failure is not an error of the request (V1-09 code: internal/mcpserver/server.go failedKnowledge)"
   },
   "readLogs": {
     "class": "read",
@@ -684,7 +684,7 @@
         "order": "oldest first by file position (the older file first, then the lines of a file in order)",
         "since": "events with timestamp at or after since",
         "entry": "text is the redacted event line verbatim (redaction applies to the whole line, then control characters, then the cut of 4096 characters, see `entry.order`); timestamp and event are taken from the parsed event",
-        "fileRules": "regular files only, opened without following a final symbolic link; a member of the set that is not a regular file is not read and is not counted and a member that resolves outside logging.fileSink.permittedRoot at read time is not read (source_unavailable where none remains); a configured logging.file that resolves outside the root, directly or through a symbolic link, is refused at settings resolution with path_escape (settings-and-logging@v1 LOG-014), exit 2, and mcp serve does not start (V1-09 decision E5)",
+        "fileRules": "regular files only; the call fails with source_unavailable where no logging.file is resolved, where logging.file does not resolve to itself inside logging.fileSink.permittedRoot at read time (the whole call fails, no member is skipped) or where logging.file is a symbolic link (never followed); a rotation member that is not a regular file is neither read nor counted; a configured logging.file that resolves outside the root, directly or through a symbolic link, is refused earlier at settings resolution with path_escape (settings-and-logging@v1 LOG-014), exit 2, and mcp serve does not start (V1-09 decision E5; internal/usecase/readlogs.go)",
         "scan": "every line of every scanned file is read and classified, whatever `since` and the window say; the files are scanned newest first as long as the bytes of the files scanned so far plus the next file are at most readLogs.limits.scanBytes; where a file is not scanned for that reason the result carries the warning `log_scan_limited` and skippedLines counts only the scanned files",
         "inputDigest": "sha256 of the UTF-8 bytes of the absolute resolved logging.file path; the project is not read. expectedInputDigest, where given, is compared with it (input_changed). The call reads no project file; the projectRoot only locates settings",
         "scope": "the log holds the events of every project and client of the user; the local context is not a security boundary until V1-21 and docs say so"
@@ -721,15 +721,15 @@
         "entry": "as the source aibox",
         "unavailable": "the file and every rotation member are absent: source_unavailable",
         "owner": "terminal-workspace@v1 TW-251",
-        "fileRules": "regular files only, opened without following a final symbolic link; a path that resolves outside logging.fileSink.permittedRoot (LOG-014) fails the call with source_unavailable; a member of the set that is not a regular file is not read and is not counted",
+        "fileRules": "as the aibox source: regular files only; a path that does not resolve to itself inside logging.fileSink.permittedRoot, or a symbolic link, fails the whole call with source_unavailable; a rotation member that is not a regular file is neither read nor counted",
         "inputDigest": "sha256 of the UTF-8 bytes of the absolute path of session.log"
       }
     },
     "sourcesRejected": {
-      "session": "not a value of the CLI flag or of the MCP schema in any context",
       "aiboxInOperator": "invalid_input (Q8)",
       "runtimeInLocal": "invalid_input",
-      "runtimeWithoutResourceId": "invalid_input (schema: required; CLI: invalid_request)"
+      "runtimeWithoutResourceId": "invalid_input (schema: required; CLI: invalid_request)",
+      "sessionInOperator": "invalid_input in the context operator (OI-103); a valid value in the context local (OI-332)"
     },
     "entry": {
       "textMaxLength": 4096,
@@ -777,7 +777,7 @@
     "targetAndDigest": "target and inputDigest are present exactly when established before the end of the call (LC-149), in the order of `sequence`: busy and invalid_request carry neither; not_authorized carries target without inputDigest and without resourceId; input_changed and identity_changed carry target without resourceId and with inputDigest; a result after discovery carries target with resourceId",
     "messages": "error.message of a result is compared exactly with the fixture (as in environment-lifecycle@v2 results); the message texts of fixtures/results are normative for the codes they show",
     "childTailRule": "the first line of a truncated child stream is always dropped, because the runner does not report whether the byte before the kept tail was an LF; truncatedBy child_tail",
-    "withoutStore": "read_logs keeps no record and takes no lock, so an unavailable record store does not refuse it: authorization results come first and a read with a valid policy is served without the store; the other reads and the mutations keep operation_record_unavailable",
+    "withoutStore": "read_logs keeps no record and takes no lock, so an unavailable record store does not refuse it: authorization results come first and a read with a valid policy is served without the store; in the operator context every other tool keeps operation_record_unavailable (a mutation always, a read as environment-lifecycle@v2 LC-205 says); the local reads keep no record and are unaffected",
     "queueTimeout": "a read that times out or is cancelled while it waits in the read queue has established neither target nor input digest: its result is r09 (r08) without target and inputDigest; r09 as a fixture shows the post-discovery case only (see readLogs.targetAndDigest)"
   },
   "errors": {
@@ -1152,11 +1152,15 @@
         "fixtures/scenarios/oi-logs-runtime.json",
         "fixtures/scenarios/oi-logs-runtime-hang.json"
       ],
-      "callRequestId": "for the scenario oi:logs-fixture both calls of a pair use the request ID CURRENT (the one exception to a unique <ID>), the request ID whose events the aibox source excludes; the scenario sets logging.level off for the CLI and the MCP server so that neither process writes its own events into the file it reads (LOG-005; logging.file is still resolved)"
+      "callRequestId": "for the scenario oi:logs-fixture both calls of a pair use the request ID CURRENT (the one exception to a unique <ID>), the request ID whose events the aibox source excludes; the scenario sets logging.level off for the CLI and the MCP server so that neither process writes its own events into the file it reads (LOG-005; logging.file is still resolved)",
+      "tw": "a scenario of terminal-workspace@v1 fixtures/scenarios (a file named tw-<name>.json whose id equals tw-<name>); the other prefixes are lc, oi and none, and a scenario with any other prefix is a specification defect"
     },
     "placeholders": {
       "<MISSING_POLICY>": "an absolute path of a policy file that does not exist, in the policy directory (case p27)",
-      "<SWAPPED>": "the ID of the second context that the scenario swaps in (C2), which differs from the C1 that the request names"
+      "<SWAPPED>": "the ID of the second context that the scenario swaps in (C2), which differs from the C1 that the request names",
+      "<DIGEST>": "the inputDigest that a preceding dry call of the same request returned (case p33)",
+      "<STALE>": "a digest that differs from the current inputDigest (case p34)",
+      "<PRIOR_ID>": "the operationId of the record that the case p33 saved in the local store"
     }
   },
   "cancellation": {
@@ -1677,6 +1681,9 @@
           "--project",
           "--policy",
           "--request-id"
+        ],
+        "rejects": [
+          "--policy together with --context local (usage_error, exit 2)"
         ]
       },
       {
@@ -1840,7 +1847,7 @@
       "request ID echoes: a secret-shaped requestId is refused (MCP: invalid_request result with a generated request ID; CLI: usage_error, exit 2), never echoed"
     ],
     "build": "the store generator fails on a secret shape in a source (drift reason secret_shape)",
-    "canary": "ghp_ followed by 36 A characters, put in an environment variable whose name matches the secret name pattern of settings-and-logging@v1 and is no registered AIBOX_ name (the test uses OI_TEST_TOKEN; AIBOX_TEST_TOKEN is refused with unknown_environment_name) and in a log line, must appear in no standard output, standard error, result, resource, protocol error or log event of any journey",
+    "canary": "ghp_ followed by 36 A characters, put in an environment variable whose name matches the secret name pattern of settings-and-logging@v1 and is no registered AIBOX_ name (the test uses OI_V109_TEST_TOKEN; AIBOX_TEST_TOKEN is refused with unknown_environment_name) and in a log line, must appear in no standard output, standard error, result, resource, protocol error or log event of any journey",
     "protocolIdEcho": "the JSON-RPC id of a request and the _meta.progressToken are echoed as the protocol requires and are outside the canary rule, which covers every tool result, tool requestId, error message, log event, entry and URI"
   },
   "limits": {

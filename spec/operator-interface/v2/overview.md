@@ -35,7 +35,7 @@ Finish the pairing of the Go CLI and the MCP server: one catalog of operations, 
 | Q11 | CLI style | (A) Git-style verbs as shipped |
 | Q12 | Resources in every context | (A) every context |
 | Q13 | Real clients on the host phase | (A) Codex and Claude, started by a human |
-| Q14 | Local `inspect_operation` | (A) moved to V1-11 with its own record store |
+| Q14 | Local `inspect_operation` | (A) moved to V1-11 with its own record store; carried out in version 2 (OI-331) |
 
 ## Decisions
 
@@ -47,7 +47,7 @@ Finish the pairing of the Go CLI and the MCP server: one catalog of operations, 
 | D4 | `get_guide` and `get_template` are always registered (Q3 (A)). | Deterministic registry; resource support is not uniform across clients; no dependency on future host evidence. |
 | D5 | Guides and templates are resources of one embedded store, version line `v1` in the URI, product version in `_meta` and the index. | URIs stay stable across releases; a store layout change is `v2`. |
 | D6 | V1-09 ships the mechanism and the content that exists: guides `start`, `operations`, `authority`, `lifecycle`, templates `minimal`, `curated` and six schemas (Q5 (A), Q10 (B)). Each guide has its own public how-to page under `docs-site/content/docs/guides/`; the interface reference pages and the V1-08 lifecycle page are not guide sources. | The roadmap gives task-sized guidance, the `feature` template and Adapt a Feature to V1-16; V1-09 delivers the generator and this content. |
-| D7 | `read_logs` reads two sources: `aibox` (local) and `runtime` (operator, `resourceId` required as in the frozen request). `session` waits for V1-11; `aibox` in the operator context is refused (Q8 (A)). The context `local` is not a security boundary until V1-21. | An operator-side aibox log mixes events of every project and client; a host that starts `local` reads the host log. |
+| D7 | `read_logs` reads three sources: `aibox` and `session` (local, `session` added in version 2) and `runtime` (operator, `resourceId` required as in the frozen request); `aibox` in the operator context is refused (Q8 (A)). The context `local` is not a security boundary until V1-21. | An operator-side aibox log mixes events of every project and client; a host that starts `local` reads the host log. |
 | D8 | Logs are data: `untrusted` is always true, text is redacted, stripped of control characters and bounded. | Prompt injection through logs. |
 | D9 | MCP protocol claims: 2025-06-18 and 2025-11-25 only (Q1 (D), corrected from (A) by decision B1). Any other `initialize` is answered 2025-11-25; a request of the stateless 2026-07-28 protocol is refused with -32022. | In go-sdk v1.8.0 2026-07-28 is the stateless protocol (`server/discover`, per-request `_meta`, no `initialize`) and `initialize` never negotiates it; claiming it needs its own specification and host evidence, a later version. |
 | D10 | MCP cancellation cancels the use case; the reply is best effort; recovery is by `inspect_operation`. | A client that gives up cannot be relied on to read the reply; the record is the evidence. |
@@ -55,7 +55,7 @@ Finish the pairing of the Go CLI and the MCP server: one catalog of operations, 
 | D12 | CLI style A (Git-style subcommands) is recorded; `--dry-run`, completion and short options are recorded deviations (Q6, Q7, Q11 (A)). | The commands exist and follow chapter 10; renaming would break the frozen lifecycle documents. |
 | D13 | Resources and the compatibility tools are registered in every context (Q12 (A)). | The same how-to is next to the tools it explains. |
 | D14 | Schema resources `aibox://schemas/v1/{name}` for six schemas, read by name; no index, no search, no `llms.txt` (Q10 (B)). | The accessibility standard expects configuration schemas as resources; the policy schema is the configuration schema that an operator needs. |
-| D15 | `inspect_operation` stays an operator-context tool; the local variant and its record store move to V1-11 (Q14). | No local operation saves a record before V1-11, and the operator store is the same directory as a host-local store, so a local reader would bypass LC-088 on a host. |
+| D15 | `inspect_operation` is an operator-context tool; version 2 adds the local variant over its own record store (OI-331, Q14). | No local operation saves a record before V1-11, and the operator store is the same directory as a host-local store, so a local reader would bypass LC-088 on a host. |
 | D16 | The 1 MiB bound is a bound on the JSON-RPC message on the wire, in both directions, enforced by aibox's own stdio transport (`protocol.messageLimit.transport`); the `read_logs` envelope is bounded at 262144 bytes so that its message (which carries the envelope twice) stays below it. | The SDK ends the session on an oversize frame and nothing measured the outbound message; chapter 18's bound is on application input and result, a different thing. |
 | D17 | Parity compares raw values; only the initiator, the request ID and `data.observedAt` are ignored. | Digests, roots and identifiers are the values most likely to diverge between adapters. |
 
@@ -63,13 +63,13 @@ Finish the pairing of the Go CLI and the MCP server: one catalog of operations, 
 
 In: the catalog and registries; parity rules and cases; the authorization matrix; the knowledge store (guides, templates, schemas) and its generator; `read_logs`; cancellation, shutdown, time limits, progress; protocol claims and tests; the CLI grammar and ADR; redaction and events for the new surfaces; documentation.
 
-Out (with owner phase): `doctor` and `check_*`, task-sized guidance and its synchronization with public documentation, the `feature` template and Adapt a Feature (V1-16); `refresh` and the local `inspect_operation` with its record store (V1-11, V1-12, V1-13); `migrate` (V1-20); the host-hook snapshot, in-container denial and the policy-expansion deferral (V1-21); the 2026-07-28 stateless protocol (a later version with host evidence); platform and client matrix beyond the evidence (V1-22); a schema index, a search tool, shell completion, remote transport (not scheduled).
+Out (with owner phase): `doctor` and `check_*`, task-sized guidance and its synchronization with public documentation, the `feature` template and Adapt a Feature (V1-16); the refresh scope `theme` (V1-12) and the beta features of V1-13; `migrate` (V1-20); the host-hook snapshot, in-container denial and the policy-expansion deferral (V1-21); the 2026-07-28 stateless protocol (a later version with host evidence); platform and client matrix beyond the evidence (V1-22); a schema index, a search tool, shell completion, remote transport (not scheduled).
 
 ## Places where the product description and the roadmap disagree
 
 - Chapter 10 lists as "initial" the guide topics `features`, `tools`, `themes` and others and the template `feature`; the roadmap gives the `features` guide, the Adapt a Feature recipe and the `feature` template to V1-16. This version follows the roadmap and keeps those ids reserved, each with the phase that owns its subject (`latex` V1-13, `processkit` V1-15, `migration` V1-20, the others V1-16).
 - Chapter 10 names `get_guide(topic, version)` without saying what `version` is; the URIs carry `v1`. This version defines `version` as the store line.
-- Chapters 3 and 10 list `doctor`, `check_*` and `refresh` among the operations; their phases are V1-16 and V1-11. They are absent here and named in `notIncluded`.
+- Chapters 3 and 10 list `doctor`, `check_*` and `refresh` among the operations; `refresh` is registered in the context `local` by this version (V1-11, OI-330); `doctor` and `check_*` (V1-16) are absent and named in `notIncluded`.
 - `environment-lifecycle@v2` gives the host-hook snapshot to V1-09 (and defers the expansion of operator policy to it); the roadmap text of V1-09 mentions neither. The owner moved both to V1-21 (Q9 (A)).
 - The V1-09 docs deliverable says "complete CLI/MCP operations"; complete is read as complete for the operations that exist at V1-09.
 - Chapter 3 maps both `status` and `inspect` to `inspect_environment`; the shipped CLI uses `status` for it and `inspect` for `inspect_workspace`.

@@ -244,6 +244,19 @@ def write_all(R):
         {"id": "layout-switch-disabled", "workspace": {"tmux": {"layout_switch": {"enabled": False}}}, "bindings": keymap(enabled=False)},
         {"id": "layout-confirm-off", "workspace": {"tmux": {"layout_switch": {"confirm": False}}}, "bindings": keymap(confirm=False)}])
 
+    # ---- scenarios named by the parity cases of operator-interface@v2 (prefix tw:)
+    sess = json.load(open(R.DEFAULT_BINDINGS.parents[1] / "results/read-logs-session.json"))
+    R.write("fixtures/scenarios/refresh-workspace.json", {
+        "id": "tw-refresh-workspace", "journeys": ["J-TW-16", "J-TW-20", "J-OI-37"], "kind": "refresh",
+        "description": "A temporary home and a copy of examples/customized, a fake tmux with no server, the marker root seam holding a feature.json at the running version; the first refresh saves one record in the local store; the second uses a stale expectedInputDigest",
+        "steps": [{"id": "first", "run": "refresh --scope tmux", "result": "fixtures/results/refresh-succeeded.json"},
+                  {"id": "stale", "run": "refresh --scope tmux --expected-input-digest <STALE>", "result": "fixtures/results/refresh-input-changed.json"}],
+        "records": "the step first saves the record that <PRIOR_ID> names; the local inspect_operation reads it (fixtures/results/inspect-operation-succeeded.json)"})
+    R.write("fixtures/scenarios/session-log.json", {
+        "id": "tw-session-log", "journeys": ["J-TW-21", "J-OI-37"], "kind": "session-log",
+        "description": "session.log below the state directory of the temporary home holds these lines, oldest first; logging.level off",
+        "lines": [e["text"] for e in sess["data"]["entries"]], "result": "fixtures/results/read-logs-session.json"})
+
     # ---- delivery pins (draft; values that cannot be verified offline stay unverified with a check step)
     GIT = "at the Feature build: git ls-remote the repository, choose the tag, record its 40-character commit, fetch the archive of that commit twice, compare the SHA-256 values and record them; set status verified"
     REL = "at the Feature build: download the release archive for amd64 and arm64, compare each SHA-256 with the checksum the producer publishes, record both; set status verified"

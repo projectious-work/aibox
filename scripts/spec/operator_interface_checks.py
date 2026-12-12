@@ -182,6 +182,21 @@ def run(root=root, v2=False):
         raw = (store / sc["source"]).read_bytes(); d = json.loads(raw); assert "$schema" in d and ser(d).encode() == raw
         meta = load("fixtures/store/golden/schema-sample.meta.json")
         assert meta == {"uri": f"aibox://schemas/v1/{sc['id']}", "mimeType": "application/schema+json", "bytes": len(raw), "sourceDigest": "sha256:" + hashlib.sha256(raw).hexdigest(), "productVersion": "1.0.0-fixture", "storeVersion": "v1"}
+    if v2:
+        golden = root / "fixtures/store/golden"
+        want = {"guide-index.json", "template-index.json", "schema-list.json", "schema-sample.json", "schema-sample.meta.json"}
+        for g in src["guides"]:
+            want.add("guide-%s.md" % g["id"]); assert text("fixtures/store/golden/guide-%s.md" % g["id"]) == body_of((store / g["source"]).read_bytes()), g["id"]
+        for t in src["templates"]:
+            base = store / t["source"]
+            for p in base.rglob("*"):
+                if p.is_file():
+                    rel = "template-%s/%s" % (t["id"], p.relative_to(base).as_posix()); want.add(rel)
+                    assert (golden / rel).read_bytes() == p.read_bytes(), rel
+        for sc in src["schemas"]: assert (golden / "schema-sample.json").read_bytes() == (store / sc["source"]).read_bytes()
+        have = {p.relative_to(golden).as_posix() for p in golden.rglob("*") if p.is_file()}
+        assert have == want, (have ^ want)
+        assert [e["id"] for e in load("fixtures/store/golden/schema-list.json")] == sorted(s["id"] for s in src["schemas"])
     drift = load("fixtures/store/drift.json")
     assert {d["expectFailure"] for d in drift} == set(iface["store"]["driftReasons"])
     assert [d["expectFailure"] for d in drift if d["id"] < "d99"] and len({d["id"] for d in drift}) == len(drift)
@@ -251,6 +266,9 @@ def run(root=root, v2=False):
                 assert (LC / f"fixtures/scenarios/{sc['base'][3:]}.json").is_file()
             else:
                 for f in sc["files"]: assert (root / f).is_file(), f
+        if s.startswith("tw:"):
+            sc = load(REPO / "spec/terminal-workspace/v1/fixtures/scenarios" / f"{s[3:]}.json"); assert sc["id"] == "tw-" + s[3:], s
+        assert s == "none" or s.split(":")[0] in ("oi", "lc", "tw"), ("unknown scenario prefix", c["id"], s)
         if s.startswith("lc:"):
             sc = load(lcdir / f"{s[3:]}.json")
             argv0 = (c.get("cli") or {}).get("argv", [None])[0]
@@ -315,5 +333,14 @@ def run(root=root, v2=False):
         assert sorted(got) == files and all(hashlib.sha256((root / f).read_bytes()).hexdigest() == h for f, h in got.items()), "FREEZE.sha256"
     else:
         assert meta["status"] == "draft" and not fz.exists()
-    assert v2 or '"specs":["operator-interface@v1"]' in (REPO / "roadmap.yaml").read_text()
+    rm = (REPO / "roadmap.yaml").read_text()
+    assert '"specs":["operator-interface@v1"]' in rm, "V1-09 keeps naming v1"
+    if v2:
+        assert meta["supersedes"] == "operator-interface@v1" and meta["version"] == 2
+        v1root = REPO / "spec/operator-interface/v1"
+        names = lambda r: {str(p.relative_to(r)) for p in r.rglob("*") if p.is_file() and p.name != "FREEZE.sha256"}
+        changed = {n for n in names(root) | names(v1root) if n != "CHANGES.md" and (not (root / n).exists() or not (v1root / n).exists() or (root / n).read_bytes() != (v1root / n).read_bytes())}
+        listed = text("CHANGES.md")
+        assert all(n in listed or n.rsplit("/", 1)[-1] in listed for n in changed), sorted(n for n in changed if n not in listed)
+        assert "Test impact" in listed
     print(f"Operator-interface@{ver} contracts passed: {len(ids)} requirements, {len(jids)} journeys, {len(idx['files'])} fixture files, {cnt} schema checks, {resolved} scenario outcomes resolved, {len(exp['cases'])} log windows recomputed.")

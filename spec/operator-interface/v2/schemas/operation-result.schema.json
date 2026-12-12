@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v2/schemas/operation-result.schema.json",
-  "title": "aibox read_logs operation result (operator-interface@v1)",
+  "title": "aibox read_logs operation result (operator-interface@v2)",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -1156,5 +1156,5 @@
       }
     }
   },
-  "description": "Closed result envelope of read_logs and of invalid_request for operator-interface@v1. Same envelope as operation-core@v1; operation is narrowed to read_logs and invalid_request, error.code to errors.codes of interfaces.json with the fixed category, retryable and nextAction of each code, and read_logs has a closed data payload. The results of the other operations keep the schemas in force of their own specifications. read_logs supersedes the closed payload of operation-core@v1 (baseline.relation)."
+  "description": "Closed result envelope of read_logs and of invalid_request for operator-interface@v2. Same envelope as operation-core@v1; operation is narrowed to read_logs and invalid_request, error.code to errors.codes of interfaces.json with the fixed category, retryable and nextAction of each code, and read_logs has a closed data payload. The results of the other operations keep the schemas in force of their own specifications. read_logs supersedes the closed payload of operation-core@v1 (baseline.relation)."
 }
