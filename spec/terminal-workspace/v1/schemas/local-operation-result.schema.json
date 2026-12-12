@@ -91,7 +91,8 @@
                 "theme_deferred",
                 "reload_skipped_no_server",
                 "replayed_result",
-                "log_sink_degraded"
+                "log_sink_degraded",
+                "symlinked_parent"
               ]
             }
           },
@@ -113,6 +114,7 @@
                   "enum": [
                     "render",
                     "select",
+                    "reset",
                     "reload",
                     "restore"
                   ]
@@ -132,6 +134,7 @@
                   "enum": [
                     "render",
                     "select",
+                    "reset",
                     "reload",
                     "restore"
                   ]
@@ -182,6 +185,7 @@
                       "enum": [
                         "render",
                         "select",
+                        "reset",
                         "reload",
                         "restore"
                       ]
@@ -201,6 +205,7 @@
                       "enum": [
                         "render",
                         "select",
+                        "reset",
                         "reload",
                         "restore"
                       ]

@@ -2,6 +2,9 @@
   "description": "Inventory of the fixtures of terminal-workspace@v1; validated by the checks of J-TW-01.",
   "files": [
     "fixtures/attention/cases.json",
+    "fixtures/delivery/invalid/pins-short-sha256.json",
+    "fixtures/delivery/invalid/pins-verified-with-null.json",
+    "fixtures/delivery/pins.draft.json",
     "fixtures/evidence/host-evidence.example.json",
     "fixtures/evidence/invalid/extra-member.json",
     "fixtures/evidence/invalid/free-text-result.json",
@@ -17,6 +20,8 @@
     "fixtures/render/invalid/manifest-user-owner.json",
     "fixtures/render/manifest.example.json",
     "fixtures/render/option-cases.json",
+    "fixtures/render/reload-cases.json",
+    "fixtures/render/tmux-default-bindings.json",
     "fixtures/results/inspect-operation-left-behind.json",
     "fixtures/results/inspect-operation-partial.json",
     "fixtures/results/inspect-operation-succeeded.json",
@@ -47,6 +52,7 @@
     "fixtures/results/refresh-plugin-pin-conflict.json",
     "fixtures/results/refresh-reload-failed.json",
     "fixtures/results/refresh-replayed.json",
+    "fixtures/results/refresh-request-id-reused-tombstone.json",
     "fixtures/results/refresh-request-id-reused.json",
     "fixtures/results/refresh-succeeded.json",
     "fixtures/results/refresh-target-not-owned.json",
@@ -90,7 +96,8 @@
       "fixtures/results/refresh-request-id-reused.json",
       "fixtures/results/refresh-succeeded.json",
       "fixtures/results/refresh-target-not-owned.json",
-      "fixtures/results/refresh-theme-scope-refused.json"
+      "fixtures/results/refresh-theme-scope-refused.json",
+      "fixtures/results/refresh-request-id-reused-tombstone.json"
     ],
     "invalidResults": [
       "fixtures/results/invalid/inspect-container-effect.json",
@@ -154,6 +161,13 @@
     ],
     "invalidTombstones": [
       "fixtures/store/invalid/tombstone-with-result.json"
+    ],
+    "pins": [
+      "fixtures/delivery/pins.draft.json"
+    ],
+    "invalidPins": [
+      "fixtures/delivery/invalid/pins-verified-with-null.json",
+      "fixtures/delivery/invalid/pins-short-sha256.json"
     ]
   }
 }

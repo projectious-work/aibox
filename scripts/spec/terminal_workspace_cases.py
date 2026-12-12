@@ -1,5 +1,6 @@
 """Case definitions that generate the goldens of terminal-workspace@v1 (see terminal_workspace_reference.py)."""
 import copy
+import json
 
 FEAT = "ghcr.io/projectious-work/aibox-features/"
 
@@ -124,6 +125,7 @@ def write_all(R):
     oadd("labels", {"tmux": {"status": {"labels": {"aibox-log": "L", "kubernetes": "K8S", "cloud-aws": "AWS", "netspeed-download": "DN", "netspeed-upload": "UP", "uptime": "UP"}}}})
     oadd("providers", {"tmux": {"status": {"model_providers": {"enabled": True, "cache-ttl-seconds": 120, "timeout-seconds": 5, "show-glyph-when-ok": True,
          "providers": [{"provider": "openai", "overall-components": ["API"], "agent-binaries": ["codex"], "show-agent-count": True}, {"provider": "xai"}]}}}})
+    oadd("providers-all-leaves", {"tmux": {"status": {"model_providers": {"enabled": True, "admin-usage-enabled": True, "providers": [{"provider": "anthropic", "label": "ANT", "checks": ["overall", "models"], "status-url": "https://status.example.org/api/v2/summary.json", "overall-components": ["API"], "model-components": ["Models"], "harness-components": ["Console"], "agent-binaries": ["claude"], "show-agent-count": False, "show-quota": True, "quota-window": "requests", "quota-api-key-env": "ANT_QUOTA_KEY", "show-admin-usage": True, "admin-api-key-env": "ANT_ADMIN_KEY"}]}}}})
     oadd("refresh-ttls", {"tmux": {"status": {"refresh": {"kubernetes-cache-ttl-seconds": 7, "cloud-cache-ttl-seconds": 8}, "elements": {"git": True, "github": True}}}})
     oadd("network-segments-opt-in", {"tmux": {"status": {"elements": {"weather": True, "external-ip": True, "ping": True}}}})
     R.write("fixtures/render/option-cases.json", ocases)
@@ -233,18 +235,59 @@ def write_all(R):
         "plugins": [
             {"plugin": "vim-tmux-navigator", "bindings": [["root", "C-h"], ["root", "C-Down"], ["root", "C-k"], ["root", "C-l"], ["root", "C-\\"]]},
             {"plugin": "tmux-yank", "bindings": [["copy-mode-vi", "y"], ["copy-mode-vi", "Y"], ["prefix", "y"], ["prefix", "Y"]]},
-            {"plugin": "tmux-sensible", "bindings": [["prefix", "C-p"], ["prefix", "C-n"]]}]})
+            {"plugin": "tmux-sensible", "bindings": [["prefix", "C-p"], ["prefix", "C-n"]],
+             "collides": [["prefix", "R"], ["prefix", "g"]], "status": "unverified", "check": "at the pinned commit of tmux-sensible read its bindings and record every key; the colliding keys R (source-file) and the prefix letter (last-window, only where the prefix is not C-b) are bound by the plugin when unbound, and the managed tmux.conf loads the plugins before the aibox bindings so that the aibox binding stays (TW-071)"}],
+        "loadOrder": "plugins first, aibox bindings last"})
     R.write("fixtures/keymap/variants.json", [
         {"id": "prefix-c-a", "workspace": {"tmux": {"prefix": "C-a"}}, "bindings": keymap(prefix="C-a")},
         {"id": "layout-table-key-m", "workspace": {"tmux": {"layout_switch": {"style": "table", "prefix-key": "M"}}}, "bindings": keymap(style="table", key="M")},
         {"id": "layout-switch-disabled", "workspace": {"tmux": {"layout_switch": {"enabled": False}}}, "bindings": keymap(enabled=False)},
         {"id": "layout-confirm-off", "workspace": {"tmux": {"layout_switch": {"confirm": False}}}, "bindings": keymap(confirm=False)}])
 
+    # ---- delivery pins (draft; values that cannot be verified offline stay unverified with a check step)
+    GIT = "at the Feature build: git ls-remote the repository, choose the tag, record its 40-character commit, fetch the archive of that commit twice, compare the SHA-256 values and record them; set status verified"
+    REL = "at the Feature build: download the release archive for amd64 and arm64, compare each SHA-256 with the checksum the producer publishes, record both; set status verified"
+    def pin(name, kind, source, check, **kw):
+        d = {"name": name, "kind": kind, "source": source, "version": None, "status": "unverified", "check": check}
+        d.update(kw)
+        return d
+    pins = {"schemaVersion": "aibox.terminal-pins/v1", "items": [
+        pin("tmux", "debian-package", "package tmux of the base snapshot (tool-catalog TOOL-024)", "apt-cache policy tmux in the image built from the starter snapshot; record the candidate version (3.5a-3 was seen in Debian 13.7); set status verified", version="3.5a-3"),
+        pin("yazi", "release-archive", "producer release archive, linux amd64 and arm64: confirm the repository and the asset name", REL, sha256={"amd64": None, "arm64": None}),
+        pin("lnav", "release-archive", "producer release archive, linux amd64 and arm64: confirm the repository and the asset name", REL, sha256={"amd64": None, "arm64": None}),
+        pin("powerkit", "git-archive", "archive of a pinned commit of the producer repository: confirm the repository", GIT, commit=None, sha256={"any": None}),
+        pin("vim-tmux-navigator", "git-archive", "archive of a pinned commit of the producer repository: confirm the repository", GIT, commit=None, sha256={"any": None}),
+        pin("tmux-sensible", "git-archive", "archive of a pinned commit of the producer repository: confirm the repository", GIT, commit=None, sha256={"any": None}),
+        pin("tmux-yank", "git-archive", "archive of a pinned commit of the producer repository: confirm the repository", GIT, commit=None, sha256={"any": None})]}
+    R.write("fixtures/delivery/pins.draft.json", pins)
+    bad = json.loads(json.dumps(pins)); bad["items"][3]["status"] = "verified"
+    R.write("fixtures/delivery/invalid/pins-verified-with-null.json", bad)
+    bad2 = json.loads(json.dumps(pins)); bad2["items"][0]["sha256"] = {"amd64": "abc"}
+    R.write("fixtures/delivery/invalid/pins-short-sha256.json", bad2)
+
     # ---- retention
-    recs = [
-        {"id": "a1", "kind": "record", "state": "succeeded", "ageDays": 29}, {"id": "a2", "kind": "record", "state": "succeeded", "ageDays": 30},
-        {"id": "a3", "kind": "record", "state": "failed", "ageDays": 400}, {"id": "a4", "kind": "record", "state": "partial", "ageDays": 400},
-        {"id": "a5", "kind": "record", "state": "executing", "ageDays": 400}, {"id": "a6", "kind": "record", "state": "validated", "ageDays": 400},
-        {"id": "a7", "kind": "record", "state": "no_change", "ageDays": 31}, {"id": "t1", "kind": "tombstone", "state": "succeeded", "ageDays": 179},
-        {"id": "t2", "kind": "tombstone", "state": "succeeded", "ageDays": 180}, {"id": "a8", "kind": "record", "state": "refused", "ageDays": 30}]
-    R.write("fixtures/store/retention-case.json", {"records": recs, "expectedDeleted": R.retention(recs, None)})
+    files = [
+        {"name": "a1.json", "kind": "record", "state": "succeeded", "ageDays": 29}, {"name": "a2.json", "kind": "record", "state": "succeeded", "ageDays": 30},
+        {"name": "a3.json", "kind": "record", "state": "failed", "ageDays": 400}, {"name": "a4.json", "kind": "record", "state": "partial", "ageDays": 400},
+        {"name": "a5.json", "kind": "record", "state": "executing", "ageDays": 400}, {"name": "a6.json", "kind": "record", "state": "validated", "ageDays": 400},
+        {"name": "a7.json", "kind": "record", "state": "no_change", "ageDays": 31}, {"name": "t1.json", "kind": "tombstone", "state": "tombstone", "ageDays": 179},
+        {"name": "t2.json", "kind": "tombstone", "state": "tombstone", "ageDays": 180}, {"name": "a8.json", "kind": "record", "state": "refused", "ageDays": 30},
+        {"name": "notes.txt", "kind": "stray", "state": "none", "ageDays": 900}]
+    many = [{"name": "r%03d.json" % i, "kind": "record", "state": "succeeded", "ageDays": 30 + i} for i in range(1, 106)]
+    many.append({"name": "notes.txt", "kind": "stray", "state": "none", "ageDays": 999})
+    many.append({"name": "old-t.json", "kind": "tombstone", "state": "tombstone", "ageDays": 500})
+    R.write("fixtures/store/retention-case.json", {"cap": 100, "cases": [
+        dict({"id": "mixed", "files": files}, **R.retention(files)),
+        dict({"id": "cap-oldest-first", "note": "105 eligible records and one eligible tombstone: the 100 oldest by age are deleted (the tombstone is the oldest of all); each deleted record gets a tombstone that does not count toward the cap", "files": many}, **R.retention(many))]})
+    # ---- reload reset
+    dflt = json.load(open(R.DEFAULT_BINDINGS))["lines"]
+    prev_opts = next(o for o in ocases if o["id"] == "defaults")["expected"]
+    next_opts = next(o for o in ocases if o["id"] == "title-off")["expected"]
+    pb = keymap()
+    nb = keymap(enabled=False)
+    R.write("fixtures/render/reload-cases.json", [{
+        "id": "a-to-b-chooser-and-title-off",
+        "note": "A is the default generation, B turns the layout chooser and the title off; the commands run in this order before source-file of B; the bytes of the generations do not depend on A",
+        "previousBindings": [[b["table"], b["key"]] for b in pb], "previousOptions": sorted(prev_opts),
+        "nextBindings": [[b["table"], b["key"]] for b in nb], "nextOptions": sorted(next_opts),
+        "expectedCommands": R.reload_commands(pb, prev_opts, dflt)}])

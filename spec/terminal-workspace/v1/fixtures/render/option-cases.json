@@ -910,6 +910,132 @@
     }
   },
   {
+    "id": "providers-all-leaves",
+    "workspace": {
+      "tmux": {
+        "status": {
+          "model_providers": {
+            "enabled": true,
+            "admin-usage-enabled": true,
+            "providers": [
+              {
+                "provider": "anthropic",
+                "label": "ANT",
+                "checks": [
+                  "overall",
+                  "models"
+                ],
+                "status-url": "https://status.example.org/api/v2/summary.json",
+                "overall-components": [
+                  "API"
+                ],
+                "model-components": [
+                  "Models"
+                ],
+                "harness-components": [
+                  "Console"
+                ],
+                "agent-binaries": [
+                  "claude"
+                ],
+                "show-agent-count": false,
+                "show-quota": true,
+                "quota-window": "requests",
+                "quota-api-key-env": "ANT_QUOTA_KEY",
+                "show-admin-usage": true,
+                "admin-api-key-env": "ANT_ADMIN_KEY"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "project": "demo",
+    "session": "demo",
+    "processkit": false,
+    "expected": {
+      "default-shell": "/bin/bash",
+      "default-command": "/bin/bash",
+      "base-index": "1",
+      "pane-base-index": "1",
+      "renumber-windows": "on",
+      "mouse": "on",
+      "history-limit": "50000",
+      "escape-time": "10",
+      "focus-events": "on",
+      "xterm-keys": "on",
+      "extended-keys": "on",
+      "allow-passthrough": "on",
+      "set-clipboard": "external",
+      "mode-keys": "vi",
+      "default-terminal": "tmux-256color",
+      "terminal-features": ",*:extkeys,wezterm:RGB,clipboard,xterm-256color:RGB,clipboard,tmux-256color:RGB",
+      "terminal-overrides": ",xterm-256color:Tc,tmux-256color:Tc",
+      "update-environment": "TERM_PROGRAM TERM_PROGRAM_VERSION KITTY_WINDOW_ID KITTY_PUBLIC_KEY WEZTERM_PANE WEZTERM_EXECUTABLE WEZTERM_CONFIG_FILE ITERM_SESSION_ID ITERM_PROFILE GHOSTTY_RESOURCES_DIR ALACRITTY_LOG ALACRITTY_SOCKET KONSOLE_VERSION KONSOLE_DBUS_SERVICE VTE_VERSION WT_SESSION WT_PROFILE_ID FOOT_VERSION HYPER_VERSION XTERM_VERSION VSCODE_INJECTION",
+      "status-interval": "15",
+      "prefix": "C-g",
+      "status": "2",
+      "status-left": " #S #{W:#I:#W#{@aibox_attention_symbol} ,#[reverse]#I:#W#{@aibox_attention_symbol}#[noreverse] }",
+      "status-left-length": "80",
+      "status-right": "#(aibox-status --once 2>/dev/null || true) %H:%M",
+      "set-titles": "on",
+      "set-titles-string": "#{=60:#{@aibox_attention_symbol}#{@aibox_attention_repository}#{?#{@aibox_attention_harness}, — #{?#{@aibox_attention_agent},#{@aibox_attention_agent}@,}#{@aibox_attention_harness},}}",
+      "@aibox_title_project": "demo",
+      "@aibox_title_message_max_length": "32",
+      "@aibox_title_repository_style": "basename",
+      "@aibox_title_agent_style": "basename",
+      "@aibox_done_ttl_seconds": "10",
+      "@aibox_notifications_enabled": "0",
+      "@aibox_notifications_protocol": "osc-9",
+      "@aibox_notifications_include_message": "1",
+      "@aibox_notification_states": "question,error",
+      "@aibox_title_state_working": "● ",
+      "@aibox_title_state_question": "❓ ",
+      "@aibox_title_state_done": "✓ ",
+      "@aibox_title_state_error": "! ",
+      "@aibox_title_state_idle": "",
+      "@aibox_title_state_unknown": "? ",
+      "pane-died[90]": "run-shell -b \"aibox-agent-signal refresh --window \\\"#{window_id}\\\"\"",
+      "@powerkit_plugins": "aibox_log,aibox_oom,aibox_proc,aibox_ai,modelstatus_anthropic,uptime,datetime,forge,git,kubernetes,terraform,cloud,hostname,ssh,netspeed,cpu,loadavg,memory,swap,disk,gpu",
+      "@powerkit_bar_layout": "double",
+      "@powerkit_status_order": "session,plugins",
+      "@powerkit_separator_style": "rounded",
+      "@powerkit_edge_separator_style": "rounded",
+      "@powerkit_elements_spacing": "both",
+      "@powerkit_status_interval": "15",
+      "@powerkit_line1_right": "aibox_log,aibox_oom,aibox_proc,aibox_ai,modelstatus_anthropic,uptime,datetime",
+      "@powerkit_line2_left": "forge,git,kubernetes,terraform,cloud",
+      "@powerkit_line2_right": "hostname,ssh,netspeed,cpu,loadavg,memory,swap,disk,gpu",
+      "@powerkit_plugin_netspeed_speed_width": "7",
+      "@powerkit_plugin_aibox_log_cache_ttl": "30",
+      "@powerkit_plugin_aibox_oom_cache_ttl": "30",
+      "@powerkit_plugin_aibox_proc_cache_ttl": "30",
+      "@powerkit_plugin_aibox_ai_cache_ttl": "30",
+      "@powerkit_plugin_netspeed_cache_ttl": "10",
+      "@powerkit_plugin_kubernetes_cache_ttl": "120",
+      "@powerkit_plugin_cloud_cache_ttl": "120",
+      "@powerkit_plugin_forge_cache_ttl": "120",
+      "pane-border-indicators": "both",
+      "status-format[0]": "#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log,aibox_oom,aibox_proc,aibox_ai,modelstatus_anthropic,uptime,datetime)#[pop-default]#[norange default]",
+      "status-format[1]": "#[align=left]#(aibox-status list left forge,git,kubernetes,terraform,cloud)#[align=right]#(aibox-status list right hostname,ssh,netspeed,cpu,loadavg,memory,swap,disk,gpu)",
+      "@powerkit_plugin_modelstatus_anthropic_cache_ttl": "300",
+      "@powerkit_plugin_modelstatus_anthropic_timeout": "3",
+      "@powerkit_plugin_modelstatus_anthropic_show_ok": "false",
+      "@powerkit_plugin_modelstatus_anthropic_show_glyph_when_ok": "false",
+      "@powerkit_plugin_modelstatus_anthropic_force_render": "true",
+      "@powerkit_plugin_modelstatus_anthropic_status_url": "https://status.example.org/api/v2/summary.json",
+      "@powerkit_plugin_modelstatus_anthropic_label": "ANT",
+      "@powerkit_plugin_modelstatus_anthropic_checks": "overall,models",
+      "@powerkit_plugin_modelstatus_anthropic_overall_components": "API",
+      "@powerkit_plugin_modelstatus_anthropic_model_components": "Models",
+      "@powerkit_plugin_modelstatus_anthropic_harness_components": "Console",
+      "@powerkit_plugin_modelstatus_anthropic_agent_binaries": "claude",
+      "@powerkit_plugin_modelstatus_anthropic_quota_window": "requests",
+      "@powerkit_plugin_modelstatus_anthropic_show_agent_count": "false",
+      "@powerkit_plugin_forge_github_hosts": "github.com"
+    }
+  },
+  {
     "id": "refresh-ttls",
     "workspace": {
       "tmux": {

@@ -27,6 +27,7 @@
             "authorized",
             "staged",
             "selected",
+            "reset",
             "reloaded",
             "restored"
           ]
@@ -61,6 +62,7 @@
           "enum": [
             "render",
             "select",
+            "reset",
             "reload",
             "restore"
           ]

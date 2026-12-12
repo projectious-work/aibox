@@ -567,9 +567,91 @@
         "effect": "live"
       },
       {
-        "path": "workspace.tmux.status.model_providers.providers",
-        "options": "per provider options @powerkit_plugin_modelstatus_<p>_*",
-        "default": "per provider",
+        "path": "workspace.tmux.status.model_providers.providers[].admin-api-key-env",
+        "options": "read by aibox-status: the name of the environment variable that holds the admin key; no fallback (TW-117, F48-b)",
+        "default": "none",
+        "effect": "live"
+      },
+      {
+        "path": "workspace.tmux.status.model_providers.providers[].agent-binaries",
+        "options": "@powerkit_plugin_modelstatus_<p>_agent_binaries: process names counted as running agents of the provider for the segment count",
+        "default": "per provider: anthropic claude, openai codex, google gemini, mistral mistral, deepseek deepseek, cohere cohere, xai grok and xai, microsoft copilot, others none",
+        "effect": "live"
+      },
+      {
+        "path": "workspace.tmux.status.model_providers.providers[].checks",
+        "options": "@powerkit_plugin_modelstatus_<p>_checks: which of overall, models, harness are polled; the worst status wins (outage over degraded over unknown over ok)",
+        "default": [
+          "overall",
+          "models",
+          "harness"
+        ],
+        "effect": "live"
+      },
+      {
+        "path": "workspace.tmux.status.model_providers.providers[].harness-components",
+        "options": "@powerkit_plugin_modelstatus_<p>_harness_components: component-name filter of the harness check; empty means all",
+        "default": "per provider default of status.providers.defaults",
+        "effect": "live"
+      },
+      {
+        "path": "workspace.tmux.status.model_providers.providers[].label",
+        "options": "@powerkit_plugin_modelstatus_<p>_label: the short header of the segment",
+        "default": "per provider default of status.providers.defaults (v0 config.rs default_model_provider_status_providers)",
+        "effect": "live"
+      },
+      {
+        "path": "workspace.tmux.status.model_providers.providers[].model-components",
+        "options": "@powerkit_plugin_modelstatus_<p>_model_components: component-name filter of the models check; empty means all",
+        "default": "per provider default of status.providers.defaults",
+        "effect": "live"
+      },
+      {
+        "path": "workspace.tmux.status.model_providers.providers[].overall-components",
+        "options": "@powerkit_plugin_modelstatus_<p>_overall_components: component-name filter of the overall check; empty means all",
+        "default": [],
+        "effect": "live"
+      },
+      {
+        "path": "workspace.tmux.status.model_providers.providers[].provider",
+        "options": "provider ID of the entry, one of the 16 of status.providers (TW-116); selects the segment modelstatus_<provider> and the suffix <p> of the options below; required, unique within the list",
+        "default": "none (required)",
+        "effect": "live"
+      },
+      {
+        "path": "workspace.tmux.status.model_providers.providers[].quota-api-key-env",
+        "options": "read by aibox-status: the name of the environment variable that holds the quota key; no fallback to a standard variable (TW-117, F48-b)",
+        "default": "none",
+        "effect": "live"
+      },
+      {
+        "path": "workspace.tmux.status.model_providers.providers[].quota-window",
+        "options": "@powerkit_plugin_modelstatus_<p>_quota_window: the rate-limit dimension shown by aibox-status, tokens or requests",
+        "default": "tokens",
+        "effect": "live"
+      },
+      {
+        "path": "workspace.tmux.status.model_providers.providers[].show-admin-usage",
+        "options": "read by aibox-status: the month's usage rollup; effective only with model_providers.admin-usage-enabled (TW-117)",
+        "default": false,
+        "effect": "live"
+      },
+      {
+        "path": "workspace.tmux.status.model_providers.providers[].show-agent-count",
+        "options": "@powerkit_plugin_modelstatus_<p>_show_agent_count: show the count of running agents next to the provider",
+        "default": true,
+        "effect": "live"
+      },
+      {
+        "path": "workspace.tmux.status.model_providers.providers[].show-quota",
+        "options": "read by aibox-status, no tmux option: poll the provider quota (TW-117); off unless true",
+        "default": false,
+        "effect": "live"
+      },
+      {
+        "path": "workspace.tmux.status.model_providers.providers[].status-url",
+        "options": "@powerkit_plugin_modelstatus_<p>_status_url: the JSON status endpoint polled (TW-116)",
+        "default": "per provider default of status.providers.defaults (fixtures/status/provider-urls.json)",
         "effect": "live"
       },
       {
@@ -851,32 +933,21 @@
     "optionEvaluation": "set-option and bind-key lines of the managed tmux.conf evaluated in order, later lines replacing earlier ones, append (-a) lines appended; the pane-died hook index 90 is part of the result",
     "golden": "fixtures/render/option-cases.json",
     "manifest": "schemas/generation-manifest.schema.json",
-    "resetBlock": [
-      "unbind every key of keymap.json of the previous generation (-T prefix, root, copy-mode-vi)",
-      "unbind -a -T aibox_layouts",
-      "set -gu every option of render.ownedOptions",
-      "set-hook -gu pane-died[90]",
-      "then the options and bindings of the new generation"
-    ],
-    "ownedOptions": {
-      "prefixes": [
-        "@aibox_",
-        "@powerkit_"
+    "reloadSteps": {
+      "when": "after the candidate validated and before source-file of the new generation (TW-195, TW-201)",
+      "from": "the previously selected generation: its keymap.json and the names of the options its tmux.conf sets",
+      "commands": [
+        "unbind-key -T <table> <key> for every binding of keymap.json in the tables prefix, root and copy-mode-vi, each followed by the tmux default binding of the same key where fixtures/render/tmux-default-bindings.json has one",
+        "unbind-key -a -T aibox_layouts",
+        "set-option -gu <name> for every option name the previous tmux.conf sets",
+        "set-hook -gu pane-died[90]",
+        "source-file <new generation>/tmux/tmux.conf"
       ],
-      "names": [
-        "status-format[0]",
-        "status-format[1]",
-        "status-left",
-        "status-right",
-        "status-left-length",
-        "set-titles",
-        "set-titles-string",
-        "pane-border-indicators",
-        "status",
-        "status-interval",
-        "prefix"
-      ],
-      "note": "the user options of the user are never unset; the reset block lists exactly these"
+      "golden": "fixtures/render/reload-cases.json",
+      "defaultBindings": "fixtures/render/tmux-default-bindings.json",
+      "record": "effect reset and step reset (between selected and reloaded)",
+      "bytes": "the files of a generation never contain the reset; they depend on the intent only (TW-012)",
+      "userState": "options, hooks and keys that the previous generation did not set are not touched"
     },
     "comparedOptions": "every key of expected in fixtures/render/option-cases.json; options outside it follow the rules of fields.map"
   },
@@ -1058,7 +1129,7 @@
     ],
     "integrations": {
       "claude": {
-        "level": "native",
+        "level": "partial",
         "events": {
           "SessionStart": "idle",
           "UserPromptSubmit": "working",
@@ -1136,7 +1207,7 @@
         ]
       },
       "note": "computed from harness-state@v2 hooks.supported; a later harness-state version closes the gap (Q5, Q18); codex Stop is unsupported, so a codex pane stays working until its pane ends",
-      "installedAt": "/usr/local/share/aibox/terminal/harness/aibox-attention.entries.json",
+      "installedAt": "/usr/local/share/aibox/<featureVersion>/terminal/harness/aibox-attention.entries.json",
       "merge": "aibox-harness merge --kind hooks --source <installedAt>",
       "commandForm": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal STATE --harness H --hook-input'"
     },
@@ -1231,7 +1302,8 @@
       "theme_deferred",
       "reload_skipped_no_server",
       "replayed_result",
-      "log_sink_degraded"
+      "log_sink_degraded",
+      "symlinked_parent"
     ],
     "class": "mutating",
     "context": "local",
@@ -1271,6 +1343,7 @@
       "authorized",
       "staged",
       "selected",
+      "reset",
       "reloaded",
       "restored"
     ],
@@ -1771,6 +1844,20 @@
         "reason": "Same providers and URLs (fixtures/status/provider-urls.json)."
       },
       {
+        "id": "F48-c",
+        "v0": "per-provider options label, checks, status-url, *-components, agent-binaries, show-agent-count",
+        "source": "origin/lts/v0:config.rs:2695-2760",
+        "disposition": "preserved",
+        "reason": "One row per leaf in fields.map with option, default and effect; the defaults are those of v0 (agent-binaries per provider, show-agent-count true, checks overall models harness)."
+      },
+      {
+        "id": "F48-d",
+        "v0": "per-provider show-quota, quota-window, quota-api-key-env, show-admin-usage, admin-api-key-env",
+        "source": "origin/lts/v0:config.rs:2737-2757",
+        "disposition": "preserved",
+        "reason": "Read by aibox-status only, off by default (TW-117)."
+      },
+      {
         "id": "F48-b",
         "v0": "quota and admin keys fall back to standard variables",
         "source": "origin/lts/v0:modelstatus_provider.sh:234,358",
@@ -1846,7 +1933,7 @@
       "aibox refresh --project examples/customized --format json",
       "aibox operation status OPERATION_ID --context local --project examples/customized --format json",
       "aibox logs --context local --source session --tail 20 --project examples/customized --format json",
-      "aibox-harness merge --kind hooks --source /usr/local/share/aibox/terminal/harness/aibox-attention.entries.json"
+      "aibox-harness merge --kind hooks --source /usr/local/share/aibox/<featureVersion>/terminal/harness/aibox-attention.entries.json"
     ],
     "responseExamples": {
       "refresh.md#succeeded": "fixtures/results/refresh-succeeded.json",
@@ -1868,6 +1955,7 @@
         "debian-13-amd64",
         "debian-13-arm64"
       ],
+      "source": "features/src/workspace/terminal/ (devcontainer-feature.json, install.sh, pins.json, lib/)",
       "optIn": "the Feature is selected in the definition like any other; V1-11 changes neither workspace/runtime nor harness-state@v2 (owner answer to Q20: one Feature per phase; V1-14 uses the same pattern with audio/diagnostics)",
       "options": {
         "version": {
@@ -1885,180 +1973,182 @@
       },
       "dependsOn": [],
       "requires": [],
-      "installsAfter": [],
+      "installsAfter": [
+        "workspace/runtime"
+      ],
+      "withoutRuntime": "aibox-harness absent: harness panes become plain shell panes with one notice (TW-023)",
       "build": {
         "aibox": "CGO_ENABLED=0 GOOS=linux GOARCH=<amd64|arm64> go build -trimpath -buildvcs=false -ldflags \"-s -w -buildid=\" -o <name> ./cmd/<name> for the four commands aibox, aibox-tmux, aibox-agent-signal and aibox-status, with the toolchain of go.mod in the gate image localhost/aibox-docs-build:go1.27.0",
         "reproducible": "two builds of one commit give one SHA-256 per executable and architecture (an offline journey); the version printed by --version is a source constant",
-        "thirdParty": "vendored: the publish step fetches each pinned archive, verifies the upstream checksum and ships the archive inside the Feature package; install.sh unpacks it offline"
+        "thirdParty": "fetched by install.sh at image build, never at run time, from the URL of the item with the SHA-256 of pins.json (the pattern of git-ui/lazygit: af_fetch with a pinned digest); tmux comes from apt by the debian-package method of tool-catalog@v1 TOOL-024"
       },
-      "shipping": "The Feature package holds, per target, bin/<name>-linux-<arch> for the four aibox executables, the archives of the third-party items, the data file harness/aibox-attention.entries.json and a SHA256SUMS file over all of them; install.sh selects by dpkg --print-architecture, verifies each sha256 against SHA256SUMS and fails the build with AIBOX_FEATURE_VERIFICATION_FAILED on a mismatch",
-      "installer": "install.sh, as root, offline; installs with mode 0755 (executables) or 0644 (data), owner root; writes the marker /usr/local/share/aibox/terminal/feature.json {featureVersion, configPath}; apt-installs nothing at run time",
-      "provenance": "A release publication attaches a GitHub artifact attestation (SLSA provenance v1) for the executables and the Feature package built from the tagged commit; the test registry run has no attestation and the digest check stands in; verifying the attestation inside the Feature is a follow-up",
-      "marker": "/usr/local/share/aibox/terminal/feature.json",
+      "pins": {
+        "file": "features/src/workspace/terminal/pins.json",
+        "schema": "schemas/pins.schema.json",
+        "draft": "fixtures/delivery/pins.draft.json",
+        "rule": "read by install.sh at build time; an entry that is unverified, has a null value or checksum, or whose fetched artifact differs makes the build fail with AIBOX_FEATURE_VERIFICATION_FAILED before any change; the acceptance gate refuses a file with an unverified entry (TW-022)"
+      },
+      "shipping": "The Feature package holds, per target, bin/<name>-linux-<arch> for the four aibox executables, the data file harness/aibox-attention.entries.json, pins.json and a SHA256SUMS file over all of them; install.sh selects by dpkg --print-architecture, verifies each sha256 against SHA256SUMS and fails the build with AIBOX_FEATURE_VERIFICATION_FAILED on a mismatch; third-party items are not in the package (they are fetched at build as the pins say)",
+      "installer": "install.sh, as root; reads /etc/os-release and dpkg --print-architecture first (TOOL-040), installs with mode 0755 (executables) or 0644 (data), owner root; installs tmux with apt-get install --no-install-recommends; writes /etc/profile.d/aibox-tmux.sh (TW-021) and the marker; runs no command at container start",
+      "provenance": "A release publication attaches a GitHub artifact attestation (SLSA provenance v1) for the aibox executables and the Feature package built from the tagged commit; the test registry run has no attestation and the digest check stands in; third-party artifacts are covered by the pinned checksums; verifying the attestation inside the Feature is a follow-up",
+      "marker": {
+        "path": "/usr/local/share/aibox/terminal/feature.json",
+        "members": {
+          "featureVersion": "string",
+          "configPath": "string",
+          "assetRoot": "/usr/local/share/aibox/<featureVersion>/terminal/",
+          "items": "[{name, kind, value, sha256}] copied from pins.json"
+        },
+        "testSeam": "the build tag twtest reads the marker root from a directory given by the test; the release binary reads only the absolute path"
+      },
       "forbiddenMetadata": "the Feature declares none of tool-catalog@v1 forbiddenMetadata (no mounts, no privileged, no capAdd, no securityOpt, no init, no entrypoint, no lifecycle hook, no containerEnv)",
       "installs": [
         "/usr/local/bin/aibox",
         "/usr/local/bin/aibox-tmux",
         "/usr/local/bin/aibox-agent-signal",
         "/usr/local/bin/aibox-status",
-        "/usr/local/bin/tmux",
+        "/usr/bin/tmux (apt, with its dependencies)",
         "/usr/local/bin/yazi",
         "/usr/local/bin/lnav",
-        "/usr/local/share/aibox/terminal/**"
+        "/etc/profile.d/aibox-tmux.sh",
+        "/usr/local/share/aibox/terminal/feature.json",
+        "/usr/local/share/aibox/<featureVersion>/terminal/**"
       ],
       "disable": "Not selecting the Feature leaves none of these files and no tmux configuration; aibox-harness and the recovery entry are unaffected",
-      "conformance": "present and version run, unsupported-version, absent when not selected, the reproducible build and the pin and checksum checks (offline journeys J-TW-04 and J-TW-23)",
+      "conformance": {
+        "offline": [
+          "the reproducible build (two builds, one SHA-256)",
+          "pins.json valid against schemas/pins.schema.json and every static check of install.sh (J-TW-04)"
+        ],
+        "host": [
+          "present at the pins, --version, unsupported version 0.0.1, absent when not selected, a corrupted checksum fails the build, installs and notInstalled (J-TW-25)"
+        ]
+      },
       "supersedes": "nothing: HS-118 of harness-state@v2 concerns workspace/runtime only"
     },
-    "root": "/usr/local/share/aibox/terminal/",
+    "root": "/usr/local/share/aibox/<featureVersion>/terminal/",
     "networkAtRuntime": false,
-    "vendored": true,
+    "networkAtBuild": "third-party items and apt only",
     "items": [
       {
         "name": "tmux",
         "kind": "executable",
-        "source": "Debian package archive or upstream release",
-        "installPath": "/usr/local/bin/tmux",
-        "pin": {
-          "value": null,
-          "expected": "3.5a",
-          "status": "unverified",
-          "check": "apt-cache policy tmux on debian-13 and the upstream release list; set the exact package version or release SHA-256"
-        },
-        "verify": "tmux -V prints the pinned version"
+        "method": "debian-package",
+        "installPath": "/usr/bin/tmux",
+        "source": "package tmux of the base's snapshot (TOOL-024)",
+        "pinFile": "features/src/workspace/terminal/pins.json",
+        "observe": "dpkg-query -W -f='${Version}' tmux",
+        "pinCheck": "candidate version 3.5a-3 was seen in Debian 13.7; confirm with apt-cache policy tmux in the image built from the starter snapshot, then record it"
       },
       {
         "name": "yazi",
         "kind": "executable",
-        "source": "upstream release archive",
+        "method": "release-archive",
         "installPath": "/usr/local/bin/yazi",
-        "pin": {
-          "value": null,
-          "expected": "an exact release",
-          "status": "unverified",
-          "check": "at the Feature build: download the upstream release archive for linux amd64 and arm64, compare its SHA-256 with the checksum that the upstream release publishes, record it in SHA256SUMS; set before the acceptance tests begin"
-        },
-        "verify": "yazi --version"
+        "source": "producer release archive, linux amd64 and arm64",
+        "pinFile": "features/src/workspace/terminal/pins.json",
+        "observe": "yazi --version",
+        "pinCheck": "at the Feature build: download the release archive for amd64 and arm64, compare its SHA-256 with the checksum that the producer publishes, record both in pins.json with status verified"
       },
       {
         "name": "lnav",
         "kind": "executable",
-        "source": "upstream release archive",
+        "method": "release-archive",
         "installPath": "/usr/local/bin/lnav",
-        "pin": {
-          "value": null,
-          "expected": "an exact release",
-          "status": "unverified",
-          "check": "at the Feature build: download the upstream release archive for linux amd64 and arm64, compare its SHA-256 with the checksum that the upstream release publishes, record it in SHA256SUMS; set before the acceptance tests begin"
-        },
-        "verify": "lnav -V"
+        "source": "producer release archive, linux amd64 and arm64",
+        "pinFile": "features/src/workspace/terminal/pins.json",
+        "observe": "lnav -V",
+        "pinCheck": "at the Feature build: download the release archive for amd64 and arm64, compare its SHA-256 with the checksum that the producer publishes, record both in pins.json with status verified"
       },
       {
         "name": "powerkit",
         "kind": "plugin",
-        "source": "vendored git archive",
-        "installPath": "/usr/local/share/aibox/terminal/plugins/tmux-powerkit/",
-        "pin": {
-          "value": null,
-          "expected": "an exact commit",
-          "status": "unverified",
-          "check": "at the Feature build: git ls-remote the upstream repository, choose a tag, record the 40-character commit, fetch the archive of that commit, record its SHA-256 in SHA256SUMS and compare with a second fetch; the value is set before the acceptance tests begin"
-        },
-        "verify": "the commit in plugin.json equals the pin"
+        "method": "git-archive",
+        "installPath": "/usr/local/share/aibox/<featureVersion>/terminal/tmux/plugins/tmux-powerkit/",
+        "source": "archive of a pinned commit of the producer repository",
+        "pinFile": "features/src/workspace/terminal/pins.json",
+        "observe": "content of .aibox-pin",
+        "pinCheck": "at the Feature build: run git ls-remote on the repository, choose the tag to ship, record its 40-character commit, fetch the archive of that commit twice, compare the two SHA-256 values and record them in pins.json with status verified"
       },
       {
         "name": "vim-tmux-navigator",
         "kind": "plugin",
-        "source": "vendored git archive",
-        "installPath": "/usr/local/share/aibox/terminal/plugins/vim-tmux-navigator/",
-        "pin": {
-          "value": null,
-          "expected": "an exact commit",
-          "status": "unverified",
-          "check": "at the Feature build: git ls-remote the upstream repository, choose a tag, record the 40-character commit, fetch the archive of that commit, record its SHA-256 in SHA256SUMS and compare with a second fetch; the value is set before the acceptance tests begin"
-        },
-        "verify": "the commit equals the pin"
+        "method": "git-archive",
+        "installPath": "/usr/local/share/aibox/<featureVersion>/terminal/tmux/plugins/vim-tmux-navigator/",
+        "source": "archive of a pinned commit of the producer repository",
+        "pinFile": "features/src/workspace/terminal/pins.json",
+        "observe": "content of .aibox-pin",
+        "pinCheck": "at the Feature build: run git ls-remote on the repository, choose the tag to ship, record its 40-character commit, fetch the archive of that commit twice, compare the two SHA-256 values and record them in pins.json with status verified"
       },
       {
         "name": "tmux-sensible",
         "kind": "plugin",
-        "source": "vendored git archive",
-        "installPath": "/usr/local/share/aibox/terminal/plugins/tmux-sensible/",
-        "pin": {
-          "value": null,
-          "expected": "an exact commit",
-          "status": "unverified",
-          "check": "at the Feature build: git ls-remote the upstream repository, choose a tag, record the 40-character commit, fetch the archive of that commit, record its SHA-256 in SHA256SUMS and compare with a second fetch; the value is set before the acceptance tests begin"
-        },
-        "verify": "the commit equals the pin"
+        "method": "git-archive",
+        "installPath": "/usr/local/share/aibox/<featureVersion>/terminal/tmux/plugins/tmux-sensible/",
+        "source": "archive of a pinned commit of the producer repository",
+        "pinFile": "features/src/workspace/terminal/pins.json",
+        "observe": "content of .aibox-pin",
+        "pinCheck": "at the Feature build: run git ls-remote on the repository, choose the tag to ship, record its 40-character commit, fetch the archive of that commit twice, compare the two SHA-256 values and record them in pins.json with status verified"
       },
       {
         "name": "tmux-yank",
         "kind": "plugin",
-        "source": "vendored git archive",
-        "installPath": "/usr/local/share/aibox/terminal/plugins/tmux-yank/",
-        "pin": {
-          "value": null,
-          "expected": "an exact commit",
-          "status": "unverified",
-          "check": "at the Feature build: git ls-remote the upstream repository, choose a tag, record the 40-character commit, fetch the archive of that commit, record its SHA-256 in SHA256SUMS and compare with a second fetch; the value is set before the acceptance tests begin"
-        },
-        "verify": "the commit equals the pin"
+        "method": "git-archive",
+        "installPath": "/usr/local/share/aibox/<featureVersion>/terminal/tmux/plugins/tmux-yank/",
+        "source": "archive of a pinned commit of the producer repository",
+        "pinFile": "features/src/workspace/terminal/pins.json",
+        "observe": "content of .aibox-pin",
+        "pinCheck": "at the Feature build: run git ls-remote on the repository, choose the tag to ship, record its 40-character commit, fetch the archive of that commit twice, compare the two SHA-256 values and record them in pins.json with status verified"
       },
       {
         "name": "aibox",
         "kind": "executable",
-        "source": "this repository at the commit of the Feature version",
+        "method": "built",
         "installPath": "/usr/local/bin/aibox",
-        "pin": {
-          "value": "the commit of the Feature version",
-          "status": "by build"
-        },
-        "verify": "aibox --version"
+        "source": "this repository at the commit of the Feature version",
+        "pinFile": "features/src/workspace/terminal/pins.json",
+        "observe": "aibox --version equals featureVersion",
+        "pinCheck": "by build"
       },
       {
         "name": "aibox-tmux",
         "kind": "executable",
-        "source": "this repository",
+        "method": "built",
         "installPath": "/usr/local/bin/aibox-tmux",
-        "pin": {
-          "value": "the commit of the Feature version",
-          "status": "by build"
-        },
-        "verify": "aibox-tmux --version"
+        "source": "this repository",
+        "pinFile": "features/src/workspace/terminal/pins.json",
+        "observe": "aibox-tmux --version equals featureVersion",
+        "pinCheck": "by build"
       },
       {
         "name": "aibox-agent-signal",
         "kind": "executable",
-        "source": "this repository",
+        "method": "built",
         "installPath": "/usr/local/bin/aibox-agent-signal",
-        "pin": {
-          "value": "the commit of the Feature version",
-          "status": "by build"
-        },
-        "verify": "aibox-agent-signal --version"
+        "source": "this repository",
+        "pinFile": "features/src/workspace/terminal/pins.json",
+        "observe": "aibox-agent-signal --version equals featureVersion",
+        "pinCheck": "by build"
       },
       {
         "name": "aibox-status",
         "kind": "executable",
-        "source": "this repository",
+        "method": "built",
         "installPath": "/usr/local/bin/aibox-status",
-        "pin": {
-          "value": "the commit of the Feature version",
-          "status": "by build"
-        },
-        "verify": "aibox-status --version"
+        "source": "this repository",
+        "pinFile": "features/src/workspace/terminal/pins.json",
+        "observe": "aibox-status --version equals featureVersion",
+        "pinCheck": "by build"
       },
       {
         "name": "aibox-attention.entries.json",
         "kind": "data",
+        "method": "built",
+        "installPath": "/usr/local/share/aibox/<featureVersion>/terminal/harness/aibox-attention.entries.json",
         "source": "this version",
-        "installPath": "/usr/local/share/aibox/terminal/harness/aibox-attention.entries.json",
-        "pin": {
-          "value": "the fixture",
-          "status": "by build"
-        },
-        "verify": "sha256 equals the fixture"
+        "pinFile": "features/src/workspace/terminal/pins.json",
+        "observe": "sha256 equals fixtures/managed/aibox-attention.entries.json",
+        "pinCheck": "by build"
       }
     ],
     "notInstalled": [
@@ -2066,7 +2156,8 @@
       "tmux-resurrect",
       "tmux-continuum"
     ],
-    "firstRender": "aibox-tmux session (TW-009); no lifecycle hook",
-    "conflict": "refresh refuses with unsupported_definition where an installed value differs from its pin"
+    "firstRender": "aibox-tmux session (TW-009)",
+    "entry": "/etc/profile.d/aibox-tmux.sh for a login shell outside tmux (TW-021); the opt-out is AIBOX_TMUX_AUTOSTART=0",
+    "conflict": "refresh refuses with unsupported_definition where an observed value differs from the marker (TW-020)"
   }
 }

@@ -17,6 +17,7 @@ import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2] / "spec/terminal-workspace/v1"
+DEFAULT_BINDINGS = Path(__file__).resolve().parents[2] / "spec/terminal-workspace/v1/fixtures/render/tmux-default-bindings.json"
 
 # harness-state@v2 catalog order and binaries (interfaces.json harnesses.identities)
 CATALOG = [("claude", "claude", "container"), ("codex", "codex", "container"), ("gemini", "gemini", "container"),
@@ -350,8 +351,13 @@ def effective_options(ws, project, session, processkit=False):
                 o[pre + "show_ok"] = glyph
                 o[pre + "show_glyph_when_ok"] = glyph
                 o[pre + "force_render"] = "true"
-                if DEFAULT_STATUS_URL.get(pr["provider"]):
-                    o[pre + "status_url"] = DEFAULT_STATUS_URL[pr["provider"]]
+                url = pr.get("status-url") or DEFAULT_STATUS_URL.get(pr["provider"])
+                if url:
+                    o[pre + "status_url"] = url
+                if pr.get("label"):
+                    o[pre + "label"] = pr["label"]
+                if pr.get("checks"):
+                    o[pre + "checks"] = ",".join(pr["checks"])
                 for key, opt in (("overall-components", "overall_components"), ("model-components", "model_components"),
                                  ("harness-components", "harness_components"), ("agent-binaries", "agent_binaries")):
                     if pr.get(key):
@@ -469,18 +475,54 @@ def aggregate(panes, cfg, now):
 
 
 # ---------------------------------------------------------------- local record store retention
-def retention(records, now_days):
-    """records: [{id, state, ageDays, kind: 'record'|'tombstone'}] -> ids to delete."""
-    drop = []
-    for r in records:
-        terminal = r["state"] in ("succeeded", "no_change", "failed", "cancelled", "partial", "timed_out", "refused", "rebuild_required")
-        if r["kind"] == "record" and r["state"] == "partial":
+TERMINAL_STATES = ("succeeded", "no_change", "failed", "cancelled", "partial", "timed_out", "refused", "rebuild_required")
+
+
+def retention(files, cap=100):
+    """files: [{name, kind: 'record'|'tombstone'|'stray', state, ageDays}] -> result of one retention pass.
+
+    Eligible: a record in a terminal state other than partial that is at least 30 days old, and a tombstone at least
+    180 days old; a stray file never. Oldest first (ageDays descending, then name), at most `cap` deletions; each deleted
+    record is replaced by a tombstone (created first, not counted); `remaining` lists what is left, tombstones as
+    tombstones/<name>."""
+    eligible = []
+    for f in files:
+        if f["kind"] == "record" and f["state"] in TERMINAL_STATES and f["state"] != "partial" and f["ageDays"] >= 30:
+            eligible.append(f)
+        elif f["kind"] == "tombstone" and f["ageDays"] >= 180:
+            eligible.append(f)
+    eligible.sort(key=lambda f: (-f["ageDays"], f["name"]))
+    chosen = eligible[:cap]
+    deleted = sorted(f["name"] for f in chosen)
+    created = sorted(f["name"] for f in chosen if f["kind"] == "record")
+    gone = {(f["kind"], f["name"]) for f in chosen}
+    remaining = [("tombstones/" if f["kind"] == "tombstone" else "") + f["name"] for f in files if (f["kind"], f["name"]) not in gone]
+    remaining += ["tombstones/" + n for n in created]
+    return {"expectedDeleted": deleted, "expectedTombstones": created, "remaining": sorted(remaining)}
+
+
+# ---------------------------------------------------------------- reload reset (TW-201)
+def reload_commands(prev_bindings, prev_option_names, default_lines, candidate="<candidate>/tmux.conf"):
+    """The commands sent to the running server before `source-file` of the new generation, from the previous generation."""
+    import re as _re
+    defaults = {}
+    for ln in default_lines:
+        m = _re.match(r"^bind-key\s+(?:-r\s+)?-T\s+(\S+)\s+(\S+)\s+(.*)$", ln)
+        if m:
+            defaults[(m.group(1), m.group(2))] = ln
+    cmds = []
+    for b in prev_bindings:
+        if b["table"] == "aibox_layouts":
             continue
-        if r["kind"] == "record" and terminal and r["ageDays"] >= 30:
-            drop.append(r["id"])
-        if r["kind"] == "tombstone" and r["ageDays"] >= 180:
-            drop.append(r["id"])
-    return sorted(drop)
+        cmds.append("unbind-key -T %s %s" % (b["table"], b["key"]))
+        if (b["table"], b["key"]) in defaults:
+            cmds.append(defaults[(b["table"], b["key"])])
+    cmds.append("unbind-key -a -T aibox_layouts")
+    for n in sorted(prev_option_names):
+        cmds.append("set-option -gu %s" % n)
+    cmds.append("set-hook -gu pane-died[90]")
+    cmds.append("source-file " + candidate)
+    return cmds
 
 
 def write(path, doc):

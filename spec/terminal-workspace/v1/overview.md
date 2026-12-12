@@ -29,7 +29,7 @@ The owner has answered every question: (A), the recommended answer, for Q1 to Q1
 | Question | Topic | Answer | Requirements |
 |---|---|---|---|
 | Q14 | conflict with operator-interface@v1 | (A, answered) freeze operator-interface@v2 with this version; depend on it | TW-231, TW-251 |
-| Q20 | delivery of tools and plugins, first render | answered: own opt-in Feature `workspace/terminal`, vendored pins, first render by `aibox-tmux session` | TW-008, TW-009, TW-020 |
+| Q20 | delivery of tools and plugins, first render | answered: own opt-in Feature `workspace/terminal`, pins in `pins.json`, tmux by the Debian package, entry by a login-shell profile snippet, first render by `aibox-tmux session` | TW-008, TW-009, TW-020 |
 | Q15 | `refresh` on a host | refuse outside the container | TW-019 |
 | Q16 | layout precedence | settings layers, project `tmux.layout` first | TW-032 |
 | Q17 | network segments by default | off | TW-119 |
@@ -58,8 +58,12 @@ Round 1 (independent review, findings S1 to S31) was applied in the commits afte
 
 ## Known gaps and unverified premises
 
-- harness-state@v2 does not support all hook events that the attention wiring needs (`attention.hookWiring.unsupportedByHarnessState`, per harness and computed by the checks); Claude and Gemini remain usable, Codex and Cursor are `partial`; the gap is recorded, not fixed.
-- The pins of the tools and plugins in `interfaces.json` `delivery.items` are marked unverified, each with an explicit check step that sets the value at the Feature build before acceptance (they cannot be verified offline).
+- harness-state@v2 does not support all hook events that the attention wiring needs (`attention.hookWiring.unsupportedByHarnessState`, per harness and computed by the checks); every hook harness is `partial` by the rule of TW-137 (the level is derived from the computed gap and checked); Claude and Gemini cover most states, Codex and Cursor fewer; the gap is recorded, not fixed.
+- The pins of Yazi, lnav, PowerKit and the plugins (and the tmux package version for the starter snapshot) are `unverified` in `fixtures/delivery/pins.draft.json`, each with an explicit check step; the Feature build and the acceptance gate refuse an unverified entry (TW-022). The tmux-sensible bindings that collide with aibox keys are unverified at the pin (`fixtures/keymap/plugin-owned.json`).
 - The v0 keymap and title behaviour were read from `origin/lts/v0` sources, not run.
 - The upstream `check-specs` errors of environment-lifecycle@v2 and harness-state@v2 (91) are not under this directory.
-- The `roadmap.yaml` `specs` entry for this phase is added when the version is frozen.
+- The `roadmap.yaml` `specs` entry for this phase (`operator-interface@v2` and `terminal-workspace@v1`) is added in the freeze commit.
+
+## How the workspace is entered, compared with v0
+
+In v0 `aibox attach` and `aibox start` ran `aibox-tmux-session` and so opened the tmux session. In v1 `attach` is the recovery entry and starts no tmux (LC-148). The closest equivalent that the frozen rules allow is a Feature-installed login-shell snippet, `/etc/profile.d/aibox-tmux.sh` (TW-021): a login shell on a terminal, outside tmux, runs `aibox-tmux session`; `AIBOX_TMUX_AUTOSTART=0` turns it off; the `bash` that `attach` runs is not a login shell and is not affected. The first render happens in that command (TW-009), because a Feature has no lifecycle hook. This is recorded as `changed` in `v0Mapping` (F18-e).

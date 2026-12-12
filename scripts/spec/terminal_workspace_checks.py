@@ -13,7 +13,7 @@ def run():
     load = lambda p: json.loads((p if isinstance(p, Path) else root / p).read_text())
     iface = load("interfaces.json"); idx = load("fixtures/INDEX.json")
     sch = {p.name: load(p) for p in (root / "schemas").glob("*.schema.json")}
-    expected = {"session-plan", "keymap", "generation-manifest", "local-operation-record", "local-operation-result", "local-tombstone", "title-case", "attention-case", "host-evidence"}
+    expected = {"session-plan", "keymap", "generation-manifest", "local-operation-record", "local-operation-result", "local-tombstone", "pins", "title-case", "attention-case", "host-evidence"}
     assert set(sch) == {n + ".schema.json" for n in expected}, sorted(sch)
     resources = []
     for d in (OPERATION_CORE / "schemas", OPERATOR_INTERFACE / "schemas", HARNESS_STATE / "schemas", root / "schemas"):
@@ -46,6 +46,8 @@ def run():
         for c in load(rel): ok(val["session-plan.schema.json"], c["expected"], True, c["id"])
     for rel in V["keymaps"]: ok(val["keymap.schema.json"], load(rel), True, rel)
     for c in load("fixtures/keymap/variants.json"): ok(val["keymap.schema.json"], c["bindings"], True, c["id"])
+    for rel in V["pins"]: ok(val["pins.schema.json"], load(rel), True, rel)
+    for rel in V["invalidPins"]: ok(val["pins.schema.json"], load(rel), False, rel)
     for rel in V["evidence"]: ok(val["host-evidence.schema.json"], load(rel), True, rel)
     for rel in V["invalidEvidence"]: ok(val["host-evidence.schema.json"], load(rel), False, rel)
     for c in load("fixtures/title/cases.json"): ok(val["title-case.schema.json"], c, True, c["id"])
@@ -65,8 +67,8 @@ def run():
     gap = {h: sorted(set(iface["attention"]["integrations"][h]["events"]) - set(hs[h]["events"])) for h in ("claude", "codex", "gemini", "cursor")}
     assert iface["attention"]["hookWiring"]["unsupportedByHarnessState"] == gap, gap
     for h in ("claude", "codex", "gemini", "cursor"):
-        expect = "native" if not gap[h] and h == "claude" else "partial"
-        assert iface["attention"]["integrations"][h]["level"] == expect or h == "claude", h
+        expect = "native" if not gap[h] else "partial"
+        assert iface["attention"]["integrations"][h]["level"] == expect, (h, expect)
     # chooser entries equal the L binding of the keymap golden
     km = load("fixtures/keymap/default.json")
     menu = next(b["command"] for b in km if b["table"] == "prefix" and b["key"] == "L")
@@ -93,6 +95,8 @@ def run():
     def leaves(n, p):
         if "properties" in n:
             for k, v in n["properties"].items(): yield from leaves(v, p + "." + k)
+        elif n.get("type") == "array" and isinstance(n.get("items"), dict) and "properties" in n["items"]:
+            for k, v in n["items"]["properties"].items(): yield from leaves(v, p + "[]." + k)
         else: yield p
     assert {"workspace." + p for p in leaves(find(wc), "tmux")} == {r["path"] for r in iface["fields"]["map"]}
     # error codes of the interface equal the rules of the result schema
@@ -121,6 +125,12 @@ def run():
                 rel = p.relative_to(t)
                 assert (root / rel).read_text() == p.read_text(), ("golden differs from the reference model", str(rel))
                 cnt += 1
+    rc = load("fixtures/store/retention-case.json")
+    for c in rc["cases"]:
+        assert len(c["expectedDeleted"]) <= rc["cap"] and set(c["expectedTombstones"]) <= set(c["expectedDeleted"]), c["id"]
+        assert not any(f["name"] in c["expectedDeleted"] for f in c["files"] if f["kind"] == "stray"), c["id"]
+    rl = load("fixtures/render/reload-cases.json")[0]["expectedCommands"]
+    assert rl[-1].startswith("source-file ") and "set-hook -gu pane-died[90]" in rl and "unbind-key -a -T aibox_layouts" in rl
     inv = iface["v0Mapping"]["inventory"]
     assert inv and all(i["disposition"] in {"preserved", "changed", "dropped"} and i["reason"] for i in inv)
     # traceability
