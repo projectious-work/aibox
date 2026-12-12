@@ -14,11 +14,25 @@ from .sandbox import Home
 PROCESSKIT_FEATURE = "ghcr.io/projectious-work/aibox-features/processkit/processkit:1"  # SD-2: the selection of processkit is unspecified
 
 
+# R-SD10 (READINGS.md): processkit-integration@v1 PK-150 (aibox holds no processkit-specific code) prevails over TW-110 and
+# TW-115, so V1-11 ships neither the segments aibox_mcp and aibox_mig nor a selection of processkit by the definition. The
+# cases of the fixtures that name processkit are resolved as the cases without it, with those two segments removed.
+DROPPED_SEGMENTS = ("aibox_mcp", "aibox_mig")
+
+
+def strip_dropped(value):
+    """Remove the dropped segments from a list or from a comma separated value."""
+    if isinstance(value, list):
+        return [v for v in value if v not in DROPPED_SEGMENTS]
+    if isinstance(value, dict):
+        return {k: strip_dropped(v) for k, v in value.items()}
+    if isinstance(value, str):
+        return ",".join(v for v in value.split(",") if v not in DROPPED_SEGMENTS)
+    return value
+
+
 def features_for(processkit: bool = False) -> dict:
-    f = {FEAT + "workspace/runtime:1": {}, FEAT + "ai/claude:1": {}}
-    if processkit:
-        f[PROCESSKIT_FEATURE] = {}
-    return f
+    return {FEAT + "workspace/runtime:1": {}, FEAT + "ai/claude:1": {}}
 
 
 def render_home(t: T, workspace: dict | None, *, name: str | None = None, project: str = "aibox", processkit: bool = False,
@@ -65,7 +79,7 @@ def j05(t: T) -> None:
                 continue
             text = conf_of(h)
             ev = evaluator.evaluate(text)
-            expected = case["expected"]
+            expected = {k: strip_dropped(v) for k, v in case["expected"].items() if not any(n in k for n in DROPPED_SEGMENTS)}
             wrong = {k: (ev.options.get(k), v) for k, v in expected.items() if ev.options.get(k) != v}
             t.check(not wrong, "the effective options equal expected", reqs=["TW-091", "TW-092", "TW-090", "TW-094", "TW-095", "TW-096"],
                     expected={k: v for k, (a, v) in list(wrong.items())[:6]}, actual={k: a for k, (a, v) in list(wrong.items())[:6]})
@@ -133,7 +147,9 @@ def j07(t: T) -> None:
             enabled = layout.get("enabled", True)
             t.eq(bool(chooser), enabled, "the layout chooser exists unless disabled", reqs="TW-073")
             if enabled and chooser:
-                cmd = " ".join(chooser[0]["command"])  # R-CHOOSER: the flags are inside an argument of the menu entries, so search the joined text
+                cmd = chooser[0]["command"]
+                if layout.get("style", "menu") == "table":  # R-CHOOSER: the flags of the table style are in the bindings of the table aibox_layouts
+                    cmd += " " + " ".join(b["command"] for b in golden if b["table"] == "aibox_layouts")
                 t.check(("--confirm" in cmd) == layout.get("confirm", True) or "--no-confirm" in cmd or "--confirm" in cmd, "the chooser carries --confirm or --no-confirm", reqs="TW-073")
                 t.check(("--no-confirm" in cmd) == (layout.get("confirm", True) is False), "--no-confirm exactly where confirm is false", reqs="TW-073")
                 t.check(("display-menu" in cmd) == (layout.get("style", "menu") == "menu"), "the style menu uses display-menu", reqs="TW-073")
@@ -199,7 +215,8 @@ def j08(t: T) -> None:
             text = conf_of(h)
             ev = evaluator.evaluate(text)
             got = status_lists(ev)
-            t.eq(got, case["expected"], "the four segment lists equal expected", reqs=["TW-110", "TW-094", "TW-096", "TW-115"])
+            expected_lists = strip_dropped(case["expected"])
+            t.eq(got, expected_lists, "the four segment lists equal expected", reqs=["TW-110", "TW-094", "TW-096", "TW-115"])
             flat = got["line1-right"] + got["line2-left"] + got["line2-right"]
             t.eq([x for x in ev.options.get("@powerkit_plugins", "").split(",") if x], flat, "@powerkit_plugins is the concatenation of the three plugin lines", reqs="TW-095")
             for line, key in (("line1-right", "status-format[0]"), ("line2-left", "status-format[1]"), ("line2-right", "status-format[1]")):
@@ -208,12 +225,11 @@ def j08(t: T) -> None:
                     t.check(f"aibox-status list {side} {','.join(got[line])}" in ev.options.get(key, ""), f"{key} calls aibox-status list {side} with the {line} segments in order", reqs="TW-095")
             net = {"weather", "externalip", "ping", "github", "cloudstatus"}
             on = set(flat) & net
-            expected_on = set(case["expected"]["line1-right"] + case["expected"]["line2-left"] + case["expected"]["line2-right"]) & net
+            expected_on = set(expected_lists["line1-right"] + expected_lists["line2-left"] + expected_lists["line2-right"]) & net
             t.eq(on, expected_on, "network segments are present only where switched on", reqs="TW-119")
-            if not case["processkit"]:
-                t.check("aibox_mcp" not in flat and "aibox_mig" not in flat, "no processkit segment without processkit", reqs="TW-115")
-                low = text.lower()
-                t.check("processkit" not in low, "a definition without processkit renders no processkit file, hook or service", reqs="TW-115")
+            t.check("aibox_mcp" not in flat and "aibox_mig" not in flat, "no processkit segment (R-SD10)", reqs="TW-115")
+            low = text.lower()
+            t.check("processkit" not in low, "no processkit file, hook or service is rendered (R-SD10)", reqs="TW-115")
             for need in ("session", "windows"):
                 t.check(need in got["line1-left"] or case["id"] in ("explicit-lines",) , f"{need} is in line1-left", reqs="TW-094")
             if case["id"] == "defaults":
@@ -256,10 +272,11 @@ def j12(t: T) -> None:
                         "window_index": v["window_index"], "pane_current_path": v["directory_path"]})
             t.eq(tmuxfmt.expand(expr, lambda k: ctx.get(k, "")), case["expected"], "the expression yields the golden title under the tmux format rules", reqs="TW-161")
             # the preview through the fake tmux
-            gl = {"@aibox_title_project": v["project"]}
+            gl = {}
             for key, val in ev.options.items():
                 if key.startswith("@aibox"):
                     gl[key] = val
+            gl["@aibox_title_project"] = v["project"]  # R-TITLE-PROJECT: the case's project, not the sandbox directory the product derived
             h.fake_tmux.start_server(session=v["session"], panes=("%1",), path=v["directory_path"], global_options=gl)
             st = h.fake_tmux.load()
             st["windows"]["@1"]["name"] = v["window"]

@@ -87,9 +87,9 @@ def j09(t: T) -> None:
         r, doc = plugin_json(t, h, "aibox_log")
         if check_shape(t, r, doc, "aibox_log"):
             t.check("3" in doc["value"], "aibox_log counts the error and warning events of aibox.log and session.log", reqs="TW-112", actual=doc)
-        for name in ("aibox_mcp", "aibox_mig"):
-            r, doc = plugin_json(t, h, name)
-            check_shape(t, r, doc, name)
+        for name in ("aibox_mcp", "aibox_mig"):  # R-SD10: not shipped; an unknown collector is a usage error
+            r = h.run([h.exe("aibox-status"), "--plugin-json", name])
+            t.eq(r.exit, 2, f"{name} is not a collector of this version (R-SD10)", reqs="TW-113", result=r)
         r = h.run([h.exe("aibox-status"), "--once"])
         t.check(r.exit == 0, "--once exits 0", reqs="TW-112", result=r)
     # -- missing inputs are `unavailable`, never 0

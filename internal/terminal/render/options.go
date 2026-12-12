@@ -89,7 +89,18 @@ func effectiveOptions(cfg Config, project, layout string) []Option {
 	o.set("status-interval", strconv.Itoa(map[bool]int{true: 60, false: interval}[mode == "disabled"]))
 	o.set("prefix", cfg.Prefix())
 	o.set("status", map[string]string{"extended": "2", "plain": "on", "disabled": "off"}[mode])
-	o.set("status-left", " #S #{W:#I:#W#{@aibox_attention_symbol} ,#[reverse]#I:#W#{@aibox_attention_symbol}#[noreverse] }")
+	// TW-094: the first row shows exactly session and windows, in the order of line1-left.
+	const sessionPart, windowsPart = "#S ", "#{W:#I:#W#{@aibox_attention_symbol} ,#[reverse]#I:#W#{@aibox_attention_symbol}#[noreverse] }"
+	statusLeft := " "
+	for _, name := range resolveStatusLayout(cfg).Line1Left {
+		switch name {
+		case "session":
+			statusLeft += sessionPart
+		case "windows":
+			statusLeft += windowsPart
+		}
+	}
+	o.set("status-left", statusLeft)
 	o.set("status-left-length", "80")
 	o.set("status-right", boolText(mode == "extended", "#(aibox-status --once 2>/dev/null || true) %H:%M", "%H:%M"))
 	o.set("set-titles", boolText(titleEnabled, "on", "off"))

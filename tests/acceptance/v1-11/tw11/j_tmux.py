@@ -168,7 +168,7 @@ def j13(t: T) -> None:
             try:
                 c1 = Client(h, [layout])
                 ok = wait_for(lambda: server_up(h) and len(panes(h)) >= 2, 10)
-                t.check(bool(ok), "aibox-tmux session creates the session on $HOME/.tmux/aibox.sock", reqs="TW-050", actual=c1.buf[-300:])
+                t.check(bool(ok), "aibox-tmux session creates the session on $HOME/.tmux/aibox.sock", reqs="TW-050", actual=(c1.pump(1.0), c1.buf[-600:])[1])
                 if not ok:
                     continue
                 t.check(h.current.is_symlink(), "the first render ran once (generated/current exists)", reqs="TW-009")

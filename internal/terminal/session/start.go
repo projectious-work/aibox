@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -71,6 +72,8 @@ func (e Env) definitionPath() string {
 
 // Start is `aibox-tmux session [LAYOUT] [SESSION]` (TW-050 to TW-054).
 func (e Env) Start(layout, sessionArg string) error {
+	// tmux does not create the directory of the socket $HOME/.tmux/aibox.sock (TW-004).
+	_ = os.MkdirAll(filepath.Dir(e.Tmux.Socket), 0o700)
 	g := e.Generation()
 	stderr := e.Stderr
 	if stderr == nil {

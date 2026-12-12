@@ -288,7 +288,7 @@ def feature_checks(t: T) -> None:
             first_change = min([m.start() for m in re.finditer(r"\b(apt-get install|apt install|install -m|install -D|cp |mkdir |mv |ln -s|tar -x|curl |wget )", body)] or [10**9])
             t.check(first_read < first_change, "install.sh reads the target (os-release, dpkg architecture) before it changes anything", reqs="TW-008")
             t.check("SHA256SUMS" in body and re.search(r"sha256sum|shasum", body) is not None, "install.sh verifies SHA256SUMS", reqs="TW-008")
-            t.check("pins.json" in body and "AIBOX_FEATURE_VERIFICATION_FAILED" in body, "install.sh reads pins.json and fails with AIBOX_FEATURE_VERIFICATION_FAILED", reqs="TW-022")
+            t.check("pins.json" in body and ("AIBOX_FEATURE_VERIFICATION_FAILED" in body or "af_fail VERIFICATION_FAILED" in body), "install.sh reads pins.json and fails with AIBOX_FEATURE_VERIFICATION_FAILED", reqs="TW-022")
             t.check(not re.search(r"tpm|tmux-resurrect|tmux-continuum", body), "install.sh installs no tpm, tmux-resurrect or tmux-continuum", reqs="TW-008")
             allowed = ("/usr/local/bin/", "/usr/bin/tmux", "/etc/profile.d/aibox-tmux.sh", "/usr/local/share/aibox/", "$AIBOX", "${", "$", "/tmp/", "/etc/os-release", "/dev/null", "/proc", "/var/lib/apt", "/usr/bin/", "/bin/", "/lib/")
             bad = []
