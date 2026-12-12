@@ -2,13 +2,22 @@
   "schemaVersion": "aibox.audio-bridge-host-evidence/v1",
   "run": {
     "target": "linux/amd64+docker",
-    "aiboxDigest": "sha256:abababababababababababababababababababababababababababababababab",
     "aiboxVersion": "1.0.0-example",
+    "aiboxAudioDigest": {
+      "container": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "host": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "featureDigests": {
+      "audio/voice": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "audio/diagnostics": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
     "engine": {
       "kind": "docker",
       "version": "27.3.1"
     },
+    "devcontainerCliVersion": "0.89.0",
     "serverFlavor": "pulseaudio",
+    "serverVersion": "17.0",
     "virtualDevices": true,
     "operatorConfirmedDisposable": true
   },
@@ -54,18 +63,29 @@
       "checks": 9,
       "failures": 0,
       "durationSeconds": 20.5
+    },
+    {
+      "id": "J-AU-37",
+      "passed": true,
+      "checks": 10,
+      "failures": 0,
+      "durationSeconds": 20.5
     }
   ],
   "facts": {
     "packagesPresentWithFeature": true,
+    "helperPresentWithRuntimeFeature": true,
     "packagesAbsentWithoutFeature": true,
     "audioEnvAbsentWithoutBridge": true,
     "outputPeakObserved": true,
     "inputClassSignal": true,
+    "socketRouteVerified": true,
     "causesClassified": 4,
     "hostStateUnchanged": true,
+    "journeyChangedModuleBetweenRuns": true,
     "audioBytesStored": false,
     "canaryFound": false,
+    "noServerStartedByProbes": true,
     "containerStartedWithServerDown": true,
     "disabledLeavesNoTrace": true,
     "transcript": "hello"

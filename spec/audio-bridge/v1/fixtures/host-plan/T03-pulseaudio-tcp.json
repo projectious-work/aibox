@@ -8,9 +8,9 @@
   "verified": false,
   "unverifiedUntil": "V1-22",
   "exposure": {
-    "listener": "all_interfaces_with_acl",
+    "listener": "loopback",
     "authentication": "ip_acl",
-    "reachableBy": "hosts whose address is 127.0.0.1 or inside the engine subnet",
+    "reachableBy": "every process on this Mac and every container of the runtime (the runtime forwards container traffic to the loopback address)",
     "capabilities": [
       "play",
       "record"
@@ -33,33 +33,15 @@
       "executedByAibox": false
     },
     {
-      "id": "discover-engine-subnet",
-      "kind": "discover",
-      "title": "Read the subnet of the container engine's default network; substitute it for <ENGINE_SUBNET> below.",
-      "argv": [
-        "docker",
-        "network",
-        "inspect",
-        "bridge",
-        "--format",
-        "{{(index .IPAM.Config 0).Subnet}}"
-      ],
-      "file": null,
-      "changesHost": false,
-      "scope": "none",
-      "undoes": null,
-      "executedByAibox": false
-    },
-    {
       "id": "configure-tcp",
       "kind": "configure",
-      "title": "Create the user PulseAudio configuration that includes the system defaults and loads the TCP module with an address ACL.",
+      "title": "Create the user PulseAudio configuration that includes the system defaults and loads the TCP module on the loopback address with an address ACL for it.",
       "argv": null,
       "file": {
         "path": "~/.config/pulse/default.pa",
         "lines": [
           ".include /usr/local/etc/pulse/default.pa",
-          "load-module module-native-protocol-tcp port=4714 auth-ip-acl=127.0.0.1;<ENGINE_SUBNET>"
+          "load-module module-native-protocol-tcp port=4714 listen=127.0.0.1 auth-ip-acl=127.0.0.1"
         ]
       },
       "changesHost": true,
@@ -135,7 +117,7 @@
       "file": {
         "path": "~/.config/pulse/default.pa",
         "lines": [
-          "load-module module-native-protocol-tcp port=4714 auth-ip-acl=127.0.0.1;<ENGINE_SUBNET>"
+          "load-module module-native-protocol-tcp port=4714 listen=127.0.0.1 auth-ip-acl=127.0.0.1"
         ]
       },
       "changesHost": true,

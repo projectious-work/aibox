@@ -1,7 +1,8 @@
 {
   "entry": {
     "client": {
-      "feature": null
+      "feature": null,
+      "helperFeature": null
     },
     "bridge": {
       "route": "tcp",
@@ -21,6 +22,7 @@
       "host-audio-permission"
     ],
     "findings": [
+      "bridge_exposes_input",
       "bridge_without_client",
       "host_alias_needs_add_host"
     ]

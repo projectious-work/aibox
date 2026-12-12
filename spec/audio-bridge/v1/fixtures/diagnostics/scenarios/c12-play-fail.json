@@ -37,11 +37,22 @@
       "stdout": "0\tnull-out.monitor\tmodule-null-sink.c\ts16le 2ch 44100Hz\tRUNNING\n1\tnull-in\tmodule-null-source.c\ts16le 2ch 44100Hz\tIDLE\n",
       "stderr": ""
     },
+    "pactl get-default-source": {
+      "exit": 0,
+      "stdout": "null-in\n",
+      "stderr": ""
+    },
     "play -q -n synth 0.5 sine 440": {
       "exit": 2,
       "stdout": "",
       "stderr": "play FAIL"
     }
   },
-  "expected": "diagnostics/expected/c12-play-fail.json"
+  "expected": "diagnostics/expected/c12-play-fail.json",
+  "expectedCalls": [
+    "pactl info",
+    "pactl list short sinks",
+    "pactl list short sources",
+    "play -q -n synth 0.5 sine 440"
+  ]
 }

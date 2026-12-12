@@ -14,11 +14,6 @@
     "userDefaultPa": ".include /etc/pulse/default.pa\nload-module module-native-protocol-tcp port=4714 listen=172.17.0.1 auth-ip-acl=172.17.0.0/16\n"
   },
   "probes": {
-    "pactl --version": {
-      "exit": 0,
-      "stdout": "pactl 17.0\n",
-      "stderr": ""
-    },
     "pactl info": {
       "exit": 0,
       "stdout": "Server String: /run/user/1000/pulse/native\nServer Name: pulseaudio\nServer Version: 17.0\n",
@@ -40,5 +35,11 @@
       "stderr": "Connection failure: Connection refused"
     }
   },
-  "expected": "diagnostics/expected/h11-loopback-only.json"
+  "expected": "diagnostics/expected/h11-loopback-only.json",
+  "expectedCalls": [
+    "pactl info",
+    "pactl list short modules",
+    "ss -ltnH",
+    "pactl info@tcp:127.0.0.1:4714"
+  ]
 }

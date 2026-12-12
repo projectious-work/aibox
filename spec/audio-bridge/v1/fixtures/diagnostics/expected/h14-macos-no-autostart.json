@@ -9,7 +9,7 @@
   },
   "checks": [
     {
-      "id": "server-installed",
+      "id": "pactl-present",
       "status": "pass",
       "required": true
     },
@@ -39,7 +39,7 @@
     },
     {
       "id": "tcp-listening",
-      "status": "warn",
+      "status": "pass",
       "required": true,
       "detail": {
         "bind": "loopback"
@@ -62,8 +62,8 @@
     }
   ],
   "summary": {
-    "pass": 5,
-    "warn": 3,
+    "pass": 6,
+    "warn": 2,
     "fail": 0,
     "skipped": 0
   },

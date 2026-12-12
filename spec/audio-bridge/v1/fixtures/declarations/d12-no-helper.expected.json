@@ -1,0 +1,30 @@
+{
+  "entry": {
+    "client": {
+      "feature": "ghcr.io/projectious-work/aibox-features/audio/voice:1",
+      "helperFeature": null
+    },
+    "bridge": {
+      "route": "tcp",
+      "server": "tcp:host.docker.internal:4714",
+      "host": "host.docker.internal",
+      "port": 4714,
+      "hostGatewayAlias": false,
+      "portForwardIgnored": true,
+      "socketMount": false,
+      "alsaConfig": true
+    },
+    "prerequisites": [
+      "host-pulse-server",
+      "host-tcp-listener",
+      "host-acl-scoped",
+      "engine-reaches-host",
+      "host-audio-permission"
+    ],
+    "findings": [
+      "bridge_exposes_input",
+      "diagnostics_helper_absent",
+      "host_alias_needs_add_host"
+    ]
+  }
+}

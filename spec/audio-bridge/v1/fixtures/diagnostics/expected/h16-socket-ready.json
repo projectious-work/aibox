@@ -9,7 +9,7 @@
   },
   "checks": [
     {
-      "id": "server-installed",
+      "id": "pactl-present",
       "status": "pass",
       "required": true
     },

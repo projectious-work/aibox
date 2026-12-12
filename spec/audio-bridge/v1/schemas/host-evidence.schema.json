@@ -19,10 +19,13 @@
       "additionalProperties": false,
       "required": [
         "target",
-        "aiboxDigest",
         "aiboxVersion",
+        "aiboxAudioDigest",
+        "featureDigests",
         "engine",
+        "devcontainerCliVersion",
         "serverFlavor",
+        "serverVersion",
         "virtualDevices",
         "operatorConfirmedDisposable"
       ],
@@ -32,14 +35,46 @@
             "linux/amd64+docker"
           ]
         },
-        "aiboxDigest": {
-          "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$"
-        },
         "aiboxVersion": {
           "type": "string",
           "minLength": 1,
           "maxLength": 64
+        },
+        "aiboxAudioDigest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "container",
+            "host"
+          ],
+          "properties": {
+            "container": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "host": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          }
+        },
+        "featureDigests": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "audio/voice",
+            "audio/diagnostics"
+          ],
+          "properties": {
+            "audio/voice": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "audio/diagnostics": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          }
         },
         "engine": {
           "type": "object",
@@ -61,11 +96,21 @@
             }
           }
         },
+        "devcontainerCliVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
         "serverFlavor": {
           "enum": [
             "pulseaudio",
             "pipewire"
           ]
+        },
+        "serverVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
         },
         "virtualDevices": {
           "const": true
@@ -77,7 +122,8 @@
     },
     "journeys": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 7,
+      "maxItems": 7,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -90,8 +136,15 @@
         ],
         "properties": {
           "id": {
-            "type": "string",
-            "pattern": "^J-AU-3[0-9]$"
+            "enum": [
+              "J-AU-30",
+              "J-AU-31",
+              "J-AU-32",
+              "J-AU-33",
+              "J-AU-34",
+              "J-AU-35",
+              "J-AU-37"
+            ]
           },
           "passed": {
             "type": "boolean"
@@ -109,26 +162,119 @@
             "minimum": 0
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "id": {
+                "const": "J-AU-30"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "id": {
+                "const": "J-AU-31"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "id": {
+                "const": "J-AU-32"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "id": {
+                "const": "J-AU-33"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "id": {
+                "const": "J-AU-34"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "id": {
+                "const": "J-AU-35"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "id": {
+                "const": "J-AU-37"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        }
+      ]
     },
     "facts": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "packagesPresentWithFeature",
+        "helperPresentWithRuntimeFeature",
         "packagesAbsentWithoutFeature",
         "audioEnvAbsentWithoutBridge",
         "outputPeakObserved",
         "inputClassSignal",
+        "socketRouteVerified",
         "causesClassified",
         "hostStateUnchanged",
+        "journeyChangedModuleBetweenRuns",
         "audioBytesStored",
         "canaryFound",
+        "noServerStartedByProbes",
         "containerStartedWithServerDown",
         "disabledLeavesNoTrace"
       ],
       "properties": {
         "packagesPresentWithFeature": {
+          "type": "boolean"
+        },
+        "helperPresentWithRuntimeFeature": {
           "type": "boolean"
         },
         "packagesAbsentWithoutFeature": {
@@ -143,6 +289,9 @@
         "inputClassSignal": {
           "type": "boolean"
         },
+        "socketRouteVerified": {
+          "type": "boolean"
+        },
         "causesClassified": {
           "type": "integer",
           "minimum": 0,
@@ -151,11 +300,17 @@
         "hostStateUnchanged": {
           "type": "boolean"
         },
+        "journeyChangedModuleBetweenRuns": {
+          "type": "boolean"
+        },
         "audioBytesStored": {
           "const": false
         },
         "canaryFound": {
           "const": false
+        },
+        "noServerStartedByProbes": {
+          "type": "boolean"
         },
         "containerStartedWithServerDown": {
           "type": "boolean"

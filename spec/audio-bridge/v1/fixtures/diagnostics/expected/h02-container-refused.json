@@ -9,7 +9,7 @@
   },
   "checks": [
     {
-      "id": "server-installed",
+      "id": "pactl-present",
       "status": "skipped",
       "required": true,
       "reason": "not_authorized"

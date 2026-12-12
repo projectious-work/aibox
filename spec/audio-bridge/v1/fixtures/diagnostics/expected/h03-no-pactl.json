@@ -4,12 +4,12 @@
   "route": "tcp",
   "verdict": "not_ready",
   "diagnosis": {
-    "class": "server_missing",
+    "class": "host_tools_missing",
     "cause": null
   },
   "checks": [
     {
-      "id": "server-installed",
+      "id": "pactl-present",
       "status": "fail",
       "required": true
     },

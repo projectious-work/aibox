@@ -16,11 +16,6 @@
     "xdgSocket": false
   },
   "probes": {
-    "pactl --version": {
-      "exit": 0,
-      "stdout": "pactl 17.0\n",
-      "stderr": ""
-    },
     "pactl info": {
       "exit": 0,
       "stdout": "Server String: /run/user/1000/pulse/native\nServer Name: pulseaudio\nServer Version: 17.0\n",
@@ -42,5 +37,8 @@
       "stderr": "Connection failure: Connection refused"
     }
   },
-  "expected": "diagnostics/expected/h17-socket-missing.json"
+  "expected": "diagnostics/expected/h17-socket-missing.json",
+  "expectedCalls": [
+    "pactl info"
+  ]
 }

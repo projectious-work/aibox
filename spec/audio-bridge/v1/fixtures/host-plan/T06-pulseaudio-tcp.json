@@ -20,14 +20,14 @@
     {
       "id": "discover-engine",
       "kind": "discover",
-      "title": "Read the subnet and gateway address of the container engine's default network; substitute them for <ENGINE_SUBNET> and <ENGINE_GATEWAY>.",
+      "title": "Read the subnet and the gateway address (printed in this order) of the container engine's default network; substitute them for <ENGINE_SUBNET> and <ENGINE_GATEWAY>.",
       "argv": [
         "podman",
         "network",
         "inspect",
         "podman",
         "--format",
-        "{{(index .Subnets 0).Subnet}}"
+        "{{(index .Subnets 0).Subnet}} {{(index .Subnets 0).Gateway}}"
       ],
       "file": null,
       "changesHost": false,
@@ -44,7 +44,9 @@
         "path": "~/.config/pulse/default.pa",
         "lines": [
           ".include /etc/pulse/default.pa",
-          "load-module module-native-protocol-tcp port=4714 listen=<ENGINE_GATEWAY> auth-ip-acl=<ENGINE_SUBNET>"
+          ".nofail",
+          "load-module module-native-protocol-tcp port=4714 listen=<ENGINE_GATEWAY> auth-ip-acl=<ENGINE_SUBNET>",
+          ".fail"
         ]
       },
       "changesHost": true,
@@ -109,7 +111,9 @@
       "file": {
         "path": "~/.config/pulse/default.pa",
         "lines": [
-          "load-module module-native-protocol-tcp port=4714 listen=<ENGINE_GATEWAY> auth-ip-acl=<ENGINE_SUBNET>"
+          ".nofail",
+          "load-module module-native-protocol-tcp port=4714 listen=<ENGINE_GATEWAY> auth-ip-acl=<ENGINE_SUBNET>",
+          ".fail"
         ]
       },
       "changesHost": true,

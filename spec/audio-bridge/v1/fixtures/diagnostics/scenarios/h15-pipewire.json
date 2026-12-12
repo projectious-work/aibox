@@ -12,11 +12,6 @@
   ],
   "files": {},
   "probes": {
-    "pactl --version": {
-      "exit": 0,
-      "stdout": "pactl 17.0\n",
-      "stderr": ""
-    },
     "pactl info": {
       "exit": 0,
       "stdout": "Server Name: PulseAudio (on PipeWire 1.2.7)\nServer Version: 15.0.0\n",
@@ -38,5 +33,10 @@
       "stderr": "Connection failure: Connection refused"
     }
   },
-  "expected": "diagnostics/expected/h15-pipewire.json"
+  "expected": "diagnostics/expected/h15-pipewire.json",
+  "expectedCalls": [
+    "pactl info",
+    "pactl list short modules",
+    "ss -ltnH"
+  ]
 }

@@ -1,7 +1,8 @@
 {
   "entry": {
     "client": {
-      "feature": "ghcr.io/projectious-work/aibox-features/audio/voice:1"
+      "feature": "ghcr.io/projectious-work/aibox-features/audio/voice:1",
+      "helperFeature": null
     },
     "bridge": {
       "route": "tcp",
@@ -22,6 +23,8 @@
     ],
     "findings": [
       "alsa_config_missing",
+      "bridge_exposes_input",
+      "diagnostics_helper_absent",
       "host_alias_needs_add_host",
       "port_forward_not_ignored"
     ]

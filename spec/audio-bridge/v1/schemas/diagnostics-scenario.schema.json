@@ -15,7 +15,8 @@
     "commands",
     "files",
     "probes",
-    "expected"
+    "expected",
+    "expectedCalls"
   ],
   "properties": {
     "schemaVersion": {
@@ -49,9 +50,6 @@
           "type": "boolean"
         },
         "inputTest": {
-          "type": "boolean"
-        },
-        "tty": {
           "type": "boolean"
         },
         "port": {
@@ -124,6 +122,11 @@
           },
           "timedOut": {
             "type": "boolean"
+          },
+          "samplePeak": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32767
           }
         }
       }
@@ -131,6 +134,13 @@
     "expected": {
       "type": "string",
       "pattern": "^diagnostics/expected/[a-z0-9-]+\\.json$"
+    },
+    "expectedCalls": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 12
     }
   }
 }

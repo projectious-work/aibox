@@ -34,7 +34,17 @@
       "exit": 0,
       "stdout": "0\tnull-out.monitor\tmodule-null-sink.c\ts16le 2ch 44100Hz\tRUNNING\n1\tnull-in\tmodule-null-source.c\ts16le 2ch 44100Hz\tIDLE\n",
       "stderr": ""
+    },
+    "pactl get-default-source": {
+      "exit": 0,
+      "stdout": "null-in\n",
+      "stderr": ""
     }
   },
-  "expected": "diagnostics/expected/c05-env-driver-warn.json"
+  "expected": "diagnostics/expected/c05-env-driver-warn.json",
+  "expectedCalls": [
+    "pactl info",
+    "pactl list short sinks",
+    "pactl list short sources"
+  ]
 }

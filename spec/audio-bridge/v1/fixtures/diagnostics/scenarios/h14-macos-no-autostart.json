@@ -13,11 +13,6 @@
   ],
   "files": {},
   "probes": {
-    "pactl --version": {
-      "exit": 0,
-      "stdout": "pactl 17.0\n",
-      "stderr": ""
-    },
     "pactl info": {
       "exit": 0,
       "stdout": "Server String: /run/user/1000/pulse/native\nServer Name: pulseaudio\nServer Version: 17.0\n",
@@ -49,5 +44,12 @@
       "stderr": ""
     }
   },
-  "expected": "diagnostics/expected/h14-macos-no-autostart.json"
+  "expected": "diagnostics/expected/h14-macos-no-autostart.json",
+  "expectedCalls": [
+    "pactl info",
+    "pactl list short modules",
+    "lsof -nP -iTCP:4714 -sTCP:LISTEN",
+    "launchctl list",
+    "pactl info@tcp:127.0.0.1:4714"
+  ]
 }

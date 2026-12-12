@@ -1,7 +1,8 @@
 {
   "entry": {
     "client": {
-      "feature": "ghcr.io/projectious-work/aibox-features/audio/voice:1"
+      "feature": "ghcr.io/projectious-work/aibox-features/audio/voice:1",
+      "helperFeature": "ghcr.io/projectious-work/aibox-features/audio/diagnostics:1"
     },
     "bridge": {
       "route": "tcp",
@@ -21,6 +22,7 @@
       "host-audio-permission"
     ],
     "findings": [
+      "bridge_exposes_input",
       "host_alias_needs_add_host"
     ]
   }

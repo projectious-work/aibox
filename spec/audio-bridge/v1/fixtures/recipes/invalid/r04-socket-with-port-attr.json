@@ -14,7 +14,7 @@
     },
     "runArgs": [],
     "mounts": [
-      "source=${localEnv:XDG_RUNTIME_DIR}/pulse/native,target=/run/user/1000/pulse/native,type=bind",
+      "source=${localEnv:XDG_RUNTIME_DIR}/pulse,target=/run/user/1000/pulse,type=bind",
       "source=${localWorkspaceFolder}/.devcontainer/audio/asound.conf,target=/etc/asound.conf,type=bind,readonly"
     ],
     "portsAttributes": {

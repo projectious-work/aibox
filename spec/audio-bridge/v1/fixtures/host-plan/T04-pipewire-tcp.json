@@ -20,14 +20,14 @@
     {
       "id": "discover-engine",
       "kind": "discover",
-      "title": "Read the subnet and gateway address of the container engine's default network; substitute them for <ENGINE_SUBNET> and <ENGINE_GATEWAY>.",
+      "title": "Read the subnet and the gateway address (printed in this order) of the container engine's default network; substitute them for <ENGINE_SUBNET> and <ENGINE_GATEWAY>.",
       "argv": [
         "docker",
         "network",
         "inspect",
         "bridge",
         "--format",
-        "{{(index .IPAM.Config 0).Subnet}}"
+        "{{(index .IPAM.Config 0).Subnet}} {{(index .IPAM.Config 0).Gateway}}"
       ],
       "file": null,
       "changesHost": false,
@@ -38,14 +38,14 @@
     {
       "id": "configure-tcp",
       "kind": "configure",
-      "title": "Create a PipeWire PulseAudio-protocol drop-in that listens on the engine gateway address only.",
+      "title": "Create a PipeWire drop-in that loads the TCP module on the engine gateway with an engine-subnet ACL (unverified: pipewire-pulse honours listen and auth-ip-acl).",
       "argv": null,
       "file": {
         "path": "~/.config/pipewire/pipewire-pulse.conf.d/50-aibox-audio.conf",
         "lines": [
-          "pulse.properties = {",
-          "    server.address = [ \"unix:native\", \"tcp:<ENGINE_GATEWAY>:4714\" ]",
-          "}"
+          "pulse.cmd = [",
+          "    { cmd = \"load-module\" args = \"module-native-protocol-tcp port=4714 listen=<ENGINE_GATEWAY> auth-ip-acl=<ENGINE_SUBNET>\" flags = [ \"nofail\" ] }",
+          "]"
         ]
       },
       "changesHost": true,

@@ -60,7 +60,7 @@
       "id": "input-level",
       "status": "skipped",
       "required": false,
-      "reason": "not_authorized"
+      "reason": "prerequisite_failed"
     }
   ],
   "summary": {

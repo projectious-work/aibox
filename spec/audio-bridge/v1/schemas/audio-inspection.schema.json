@@ -15,10 +15,18 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "feature"
+        "feature",
+        "helperFeature"
       ],
       "properties": {
         "feature": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512
+        },
+        "helperFeature": {
           "type": [
             "string",
             "null"
@@ -111,8 +119,10 @@
         "enum": [
           "alsa_config_missing",
           "audio_driver_unset",
+          "bridge_exposes_input",
           "bridge_without_client",
           "client_without_bridge",
+          "diagnostics_helper_absent",
           "host_alias_needs_add_host",
           "port_forward_not_ignored",
           "server_remote",

@@ -1,12 +1,11 @@
 {
   "schemaVersion": "aibox.audio-scenario/v1",
-  "id": "c13-input-no-tty",
+  "id": "c16-default-source-monitor",
   "scope": "container",
   "platform": "linux",
   "inContainer": true,
   "flags": {
-    "inputTest": true,
-    "tty": false
+    "inputTest": true
   },
   "env": {
     "PULSE_SERVER": "tcp:host.docker.internal:4714",
@@ -37,7 +36,18 @@
       "exit": 0,
       "stdout": "0\tnull-out.monitor\tmodule-null-sink.c\ts16le 2ch 44100Hz\tRUNNING\n1\tnull-in\tmodule-null-source.c\ts16le 2ch 44100Hz\tIDLE\n",
       "stderr": ""
+    },
+    "pactl get-default-source": {
+      "exit": 0,
+      "stdout": "null-out.monitor\n",
+      "stderr": ""
     }
   },
-  "expected": "diagnostics/expected/c13-input-no-tty.json"
+  "expected": "diagnostics/expected/c16-default-source-monitor.json",
+  "expectedCalls": [
+    "pactl info",
+    "pactl list short sinks",
+    "pactl list short sources",
+    "pactl get-default-source"
+  ]
 }
