@@ -1,0 +1,27 @@
+# operator-interface@v2: changes from v1
+
+Version 2 carries out owner question Q14 (A) of V1-11 and folds in the readings that the V1-09 implementation recorded "for operator-interface@v2". It supersedes v1 (frozen) in full: it is a complete copy, not a delta. Requirement and journey IDs are stable; new requirements are OI-330 to OI-345 and one journey, J-OI-37, is new. Wire-format constants are unchanged. Status is `draft`; it is frozen together with `terminal-workspace@v1`.
+
+## Changes
+
+| ID | Change | Requirements | Journeys | Files |
+|---|---|---|---|---|
+| C-1 | The local context registers `refresh_workspace` and `inspect_operation` (local store), and `read_logs` accepts `session`; the registry golden, `registry.absent`, the operations catalog, the CLI commands and the result schema `source` enum change; `notIncluded` drops the V1-11 items. | OI-006, OI-035, OI-036, OI-101, OI-103, OI-303, OI-330 to OI-334, OI-345 | J-OI-02, J-OI-08, J-OI-09, J-OI-12, J-OI-13, J-OI-26, J-OI-37 | `interfaces.json`, `requirements.md`, `journeys.md`, `fixtures/registry/local.json`, `schemas/operation-result.schema.json`, `schemas/parity-case.schema.json`, `fixtures/parity/cases.json`, `fixtures/cli/grammar.json`, `fixtures/results/r10-logs-invalid-input-wrong-context.json`, `fixtures/results/r16-logs-operator-session.json`, `fixtures/results/r17-logs-session-succeeded.json`, `fixtures/results/invalid/i05-source-unknown.json` (replaces the removed `fixtures/results/invalid/i05-source-session.json`) |
+| C-2 | `policy.rejected` reasons are specified (R-OI-policy-reason). | OI-032, OI-335 | J-OI-14 | `interfaces.json` (`authorization.policyRejectedReasons`) |
+| C-3 | The first line of a truncated child stream is always dropped (R-OI-child-tail-open). | OI-107, OI-338 | J-OI-13 | `interfaces.json` (`readLogs.childTailRule`) |
+| C-4 | `inspect` accepts `--request-id` (R-OI-inspect-request-id-v2). | OI-211, OI-336 | J-OI-08, J-OI-09 | `interfaces.json` (`cli.commands`) |
+| C-5 | The JSON-RPC id and the progress token echo is outside the canary rule; a secret-shaped request ID is refused (R-OI-jsonrpc-id-echo, D21). | OI-250, OI-337, OI-339 | J-OI-23, J-OI-24 | `interfaces.json` (`redaction`) |
+| C-6 | The outbound bound counts the echoed id and states the replacement chain (R-OI-outbound-bound). | OI-280 | J-OI-24, J-OI-21 | `interfaces.json` (`protocol.messageLimit.outboundCounting`) |
+| C-7 | A server-side failure of `get_guide` and `get_template` has a fixed code, category and next action (R-OI-knowledge-fallback). | OI-176 | J-OI-02, J-OI-22 | `interfaces.json` (`store.knowledgeFallback`) |
+| C-8 | Cancellation ids match as the SDK does (R-OI-cancel-keys); `read_logs` needs no record store (R-OI-read-without-store); `appliesTo` loading (R-OI-appliesto); `schema-list.json` (R-OI-schema-list). | OI-141, OI-253, OI-340, OI-341, OI-056 | J-OI-16, J-OI-12, J-OI-04 | `interfaces.json` (`protocol.cancellation`, `readLogs.withoutStore`, `store.appliesTo`, `store.schemaList`) |
+| C-9 | Authorization order for lifecycle operations follows environment-lifecycle@v2 (D7); `fileRules` and the path rule follow LOG-014 (D10, E5). | OI-042, OI-104 | J-OI-11, J-OI-12 | `interfaces.json` (`authorization.order`, `readLogs.sources.aibox.fileRules`), `requirements.md` |
+| C-10 | The golden of the fixture store is complete, nine files (D28). | OI-056 | J-OI-04 | `fixtures/store/golden/guide-beta.md`, `fixtures/store/golden/schema-list.json`, `fixtures/store/golden/schema-sample.json`, `fixtures/store/golden/template-gamma/.devcontainer/devcontainer.json`, `fixtures/store/golden/template-gamma/README.md` (new) |
+| C-11 | A2 names `cmd/aibox` the composition root; A4 for the knowledge surface is MCP only (D29, D30, D31). | OI-009, OI-342 | J-OI-03 | `interfaces.json` (`architecture.rules`) |
+| C-12 | The canary variable is `OI_TEST_TOKEN`; r15 and the cut-boundary fixture show `line_length`; the placeholders `<MISSING_POLICY>` (p27) and `<SWAPPED>` (D8) are defined; r09 is the post-discovery case and the queue case is stated (G1). | OI-113, OI-343, OI-344 | J-OI-12, J-OI-23, J-OI-11, J-OI-18 | `interfaces.json` (`redaction.canary`, `parity.placeholders`, `readLogs.queueTimeout`), `fixtures/results/r15-logs-runtime-split-canary.json`, `fixtures/logs/expected.json` |
+| C-13 | The result schema in force for `inspect_workspace` is harness-state@v2 (V1-10 is implemented). | OI-035 | J-OI-09, J-OI-22 | `interfaces.json` (`operations`, `baseline.relation`) |
+
+## Mechanical changes
+
+- Every `$id` and every path of this version names `spec/operator-interface/v2`. Files changed for that reason alone: `schemas/knowledge-result.schema.json`, `schemas/store-source.schema.json`, `schemas/host-evidence.schema.json`, `schemas/registry.schema.json`, `schemas/guide-index.schema.json`, `schemas/oi-scenario.schema.json`, `schemas/cli-case.schema.json`, `schemas/protocol-transcript.schema.json`, `schemas/template-index.schema.json`, `schemas/product-resource.schema.json`.
+- `SPEC.toml`, `overview.md`, `fixtures/INDEX.json`, `fixtures/results/r10-logs-invalid-input-wrong-context.json` (message names the sources aibox and session) and `FREEZE.sha256` (absent until the freeze) are changed or not yet present.
+- `schemas/operation-result.schema.json` also lists `session` in the `source` enum; `schemas/parity-case.schema.json` lists `refresh_workspace` and the scenario prefix `tw:`.

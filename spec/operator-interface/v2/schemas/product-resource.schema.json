@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v2/schemas/product-resource.schema.json",
+  "title": "aibox product resource",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "product",
+    "productVersion",
+    "storeVersion",
+    "context",
+    "protocolVersions",
+    "tools",
+    "resources",
+    "site",
+    "repository"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.product/v1"
+    },
+    "product": {
+      "const": "aibox"
+    },
+    "productVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "storeVersion": {
+      "const": "v1"
+    },
+    "context": {
+      "enum": [
+        "knowledge",
+        "local",
+        "operator"
+      ]
+    },
+    "protocolVersions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "2025-06-18",
+          "2025-11-25"
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "tools": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z_]*$"
+      }
+    },
+    "resources": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^aibox://"
+      },
+      "description": "The entry points: the product resource, the guide index and the template index. resources/list holds every topic, template and schema."
+    },
+    "site": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^https://"
+    }
+  },
+  "description": "Body of aibox://product/v1: identity and the capability snapshot of the running server context (product, versions, protocol versions, context, tool names, entry-point resources, site and repository). It holds no project, policy or environment value and no other member."
+}

@@ -1,0 +1,43 @@
+{
+  "id": "t25-request-before-initialize",
+  "journeys": [
+    "J-OI-21"
+  ],
+  "description": "A request before initialize is answered -32600 (the SDK answers code 0; a middleware maps it) and the session can still initialize.",
+  "context": "knowledge",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/list"
+      }
+    },
+    {
+      "expect": {
+        "id": 1,
+        "errorCode": -32600
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 2
+      }
+    }
+  ]
+}

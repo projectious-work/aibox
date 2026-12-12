@@ -4,7 +4,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 from spec_paths import OPERATOR_INTERFACE as root, ENVIRONMENT_LIFECYCLE as LC, SETTINGS_AND_LOGGING as SL, REPO
 import operator_interface_reader as oi_reader
 
-def run():
+def run(root=root, v2=False):
+    ver = 'v2' if v2 else 'v1'
     load = lambda p: json.loads((p if hasattr(p, 'read_text') else root / p).read_text())
     text = lambda p: (root / p).read_text()
     iface = load("interfaces.json"); idx = load("fixtures/INDEX.json")
@@ -13,7 +14,7 @@ def run():
     val = {}
     for n, s in sch.items():
         Draft202012Validator.check_schema(s)
-        assert s["$id"] == "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v1/schemas/" + n, n
+        assert s["$id"] == "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/%s/schemas/" % ver + n, n
         val[n] = Draft202012Validator(s, format_checker=FormatChecker())
     cnt = 0
     def ok(n, doc, valid=True, what=""):
@@ -191,7 +192,7 @@ def run():
     for n, p in sh["schemas"].items():
         f = REPO / p; assert f.is_file(), p
         assert f.stat().st_size <= iface["resources"]["limits"]["schemaBytes"], p
-    assert sh["schemas"]["read-logs-result"] == "spec/operator-interface/v1/schemas/operation-result.schema.json"
+    assert sh["schemas"]["read-logs-result"] == "spec/operator-interface/%s/schemas/operation-result.schema.json" % ver
     reserved = {x for k, v in iface["store"]["reserved"].items() if k != "V1-16 templates" for x in v}
     assert not (reserved & set(sh["guides"]))
     # ---- registries
@@ -208,7 +209,8 @@ def run():
         uris = [r["uri"] for r in g["resources"]]
         assert uris == sorted(uris) and shipped_uris <= set(uris) and len(set(uris)) == len(uris)
         assert [x["uriTemplate"] for x in g["resourceTemplates"]] == ["aibox://guides/v1/{topic}", "aibox://templates/v1/{template}", "aibox://schemas/v1/{name}"]
-    assert "inspect_operation" not in iface["registry"]["local"]["tools"] and "inspect_operation" in iface["registry"]["operator"]["tools"]
+    if v2: assert {"inspect_operation", "refresh_workspace"} <= set(iface["registry"]["local"]["tools"]) and "refresh_workspace" not in iface["registry"]["operator"]["tools"] and "refresh_workspace" not in iface["registry"]["absent"] and "inspect_operation" in iface["registry"]["operator"]["tools"]
+    else: assert "inspect_operation" not in iface["registry"]["local"]["tools"] and "inspect_operation" in iface["registry"]["operator"]["tools"]
     rl = {t["name"]: t for t in load("fixtures/registry/operator.json")["tools"]}["read_logs"]
     assert "resourceId" in rl["input"]["required"]
     # operations catalog against registries and CLI
@@ -234,7 +236,8 @@ def run():
             assert "cancelled" in outs, o["operation"]
             assert "timed_out" in outs, o["operation"]
             assert {c["expect"]["exit"] for c in mine} >= {130, 124}, o["operation"]
-    assert not any(c["operation"] == "inspect_operation" and c["context"] == "local" for c in cases)
+    assert v2 or not any(c["operation"] == "inspect_operation" and c["context"] == "local" for c in cases)
+    if v2: assert any(c["operation"] == "inspect_operation" and c["context"] == "local" for c in cases) and any(c["operation"] == "refresh_workspace" for c in cases)
     lcdir = LC / "fixtures/scenarios"
     cmdname = {o["operation"]: o["cli"] for o in iface["operations"]}
     resolved = 0
@@ -272,6 +275,9 @@ def run():
         assert any(s.get("expect", {}).get("errorCode") == -32022 and s["expect"]["errorData"]["supported"] == ["2025-11-25", "2025-06-18"] for s in load(f"fixtures/protocol/{n}.json")["steps"]), n
     assert load("fixtures/protocol/t24-oversized-message.json")["steps"][4]["expect"]["id"] is None
     assert load("fixtures/knowledge/product.knowledge.json")["protocolVersions"] == claimed
+    if v2:
+        cbk = load("fixtures/logs/expected.json")["cutBoundary"]; assert cbk["expectTruncatedBy"] == ["line_length"]
+        assert res("r15-logs-runtime-split-canary.json")["data"]["truncatedBy"] == ["line_length"]
     # ---- cli cases
     for c in load("fixtures/cli/grammar.json"):
         assert c["journeys"]
@@ -299,7 +305,7 @@ def run():
     # words that must not survive the review
     allmd = reqs + jr + text("overview.md") + json.dumps(iface)
     assert "2026-07-28" not in json.dumps(iface["protocol"]["claimed"])
-    import tomllib; meta = tomllib.loads(text("SPEC.toml")); assert meta["decisions"] and meta["roadmap"] == ["V1-09"], "decisions recorded"
+    import tomllib; meta = tomllib.loads(text("SPEC.toml")); assert meta["decisions"] and meta["roadmap"] == (["V1-11"] if v2 else ["V1-09"]), "decisions recorded"
     fz = root / "FREEZE.sha256"
     if meta["status"] == "frozen":
         got = {}
@@ -309,5 +315,5 @@ def run():
         assert sorted(got) == files and all(hashlib.sha256((root / f).read_bytes()).hexdigest() == h for f, h in got.items()), "FREEZE.sha256"
     else:
         assert meta["status"] == "draft" and not fz.exists()
-    assert '"specs":["operator-interface@v1"]' in (REPO / "roadmap.yaml").read_text()
-    print(f"Operator-interface@v1 contracts passed: {len(ids)} requirements, {len(jids)} journeys, {len(idx['files'])} fixture files, {cnt} schema checks, {resolved} scenario outcomes resolved, {len(exp['cases'])} log windows recomputed.")
+    assert v2 or '"specs":["operator-interface@v1"]' in (REPO / "roadmap.yaml").read_text()
+    print(f"Operator-interface@{ver} contracts passed: {len(ids)} requirements, {len(jids)} journeys, {len(idx['files'])} fixture files, {cnt} schema checks, {resolved} scenario outcomes resolved, {len(exp['cases'])} log windows recomputed.")

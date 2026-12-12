@@ -1,0 +1,2079 @@
+{
+  "catalogVersion": "operator-interface@v2",
+  "status": "draft",
+  "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and the fixtures; overview.md is not normative; the chapters of the v1 product description are provenance. A difference is a specification defect fixed in operator-interface@v2.",
+  "baseline": {
+    "frozen": [
+      "operation-core@v1",
+      "settings-and-logging@v1",
+      "environment-lifecycle@v2",
+      "credential-transfer@v2",
+      "harness-state@v2",
+      "native-starters@v1",
+      "terminal-workspace@v1 (owns the behaviour and payload of refresh_workspace, of the local inspect_operation and of the log source session; this version owns their registration, CLI grammar and context)"
+    ],
+    "relation": {
+      "operation-core@v1": "OPC-120 (one tool), OPC-125 (no operator or knowledge registry, no lifecycle tool) and OPC-140 (only version, help, inspect, mcp serve) are superseded: the registry of each context is `registry`. The `read_logs` request branch is used unchanged: `resourceId` is required with the source `runtime` (there is no CLI discovery of it for `read_logs`, LC-008 does not apply) and `session` is offered in the context `local` only (V1-11). SUPERSEDED for `read_logs`: the closed payload `$defs.read_logs` of operation-core@v1 `schemas/operation-result.schema.json` are replaced by `$defs.read_logs` of `schemas/operation-result.schema.json` of this version (members: returned, truncatedBy, skippedLines, untrusted, observedAt, container, entries[].stream, entries[].event); a result valid under this version is not valid under the frozen schema, and the frozen schema is not in force for `read_logs`. Every other statement is used unchanged, including the envelope, exit codes, the other closed request branches, record store, lock, process runner, executable resolver and input manifest.",
+      "settings-and-logging@v1": "Used unchanged: settings layers, keys, log event schema, redaction, sinks, usage errors (CFG-056), output rules. This version adds commands, events and the context flag values of mcp serve; it adds no settings key. The default of --context of mcp serve changes from local to knowledge (the value local is unchanged). Reading the `aibox` log source (readLogs.sources.aibox) is a new reader of the file sink of LOG-001 to LOG-014; it writes nothing and takes no lock.",
+      "environment-lifecycle@v2": "Used unchanged: the seven operations, identity, input digest, approval, policy and grant shapes, record, replay, cancellation, time limits, exit codes. LC-240 (the context local holds only inspect_workspace) is superseded by `registry`. The policy schema in force is the lifecycle one, with no new member. MOVED to V1-21 (owner answer Q9 (A), 2026-12-06; the frozen text is not edited): the follow-up that LC-075 and `followUp` of environment-lifecycle@v2 assign to V1-09 (the operator-controlled read-only snapshot of host-executed code) and the deferral of `expansion of operator policy (V1-09)`; every host hook stays refused (D31, LC-075) and `allowHostHooks` has no effect. The local `inspect_operation` is not part of V1-09 (owner question Q14): `inspect_operation` stays an operator-context tool under LC-088; V1-11 may add a local variant with a separate record store. The error table of `errors` follows operation-core@v1 `errors.codes` (the convention of a read without a record) and differs from environment-lifecycle@v2 `errors.codes` for five codes, listed in `errors.differsFromLifecycle`.",
+      "credential-transfer@v2": "inspect_workspace and its result schema are not redefined; harness-state@v2 extends that result after V1-10.",
+      "harness-state@v2": "The result schema in force for inspect_workspace is harness-state@v2 schemas/operation-result.schema.json (V1-10 is implemented; the product embeds it as outputschemas/harness-state-v2.operation-result.schema.json)."
+    },
+    "supersededDeclarations": [
+      "operation-core@v1 OPC-120, OPC-125, OPC-140 (registries and commands)",
+      "operation-core@v1 schemas/operation-result.schema.json $defs.read_logs and OPC-033 value `session` (for read_logs)",
+      "environment-lifecycle@v2 LC-240 (context local)",
+      "environment-lifecycle@v2 LC-075 followUp and the deferral of operator policy expansion: moved to V1-21 (frozen text not edited)",
+      "settings-and-logging@v1 default of --context of mcp serve"
+    ],
+    "supersedesVersion": "operator-interface@v1 (frozen), in full: this version is a complete copy; requirement and journey IDs are stable; the changes are listed in CHANGES.md"
+  },
+  "operations": [
+    {
+      "operation": "inspect_workspace",
+      "cli": "inspect",
+      "mcp": "inspect_workspace",
+      "useCase": "InspectWorkspace",
+      "class": "read",
+      "contexts": [
+        "local"
+      ],
+      "owner": "V1-03",
+      "schemaInForce": "harness-state@v2 schemas/operation-result.schema.json (V1-10 implemented)",
+      "approval": {
+        "cli": "none",
+        "mcp": "none"
+      }
+    },
+    {
+      "operation": "read_logs",
+      "cli": "logs",
+      "mcp": "read_logs",
+      "useCase": "ReadLogs",
+      "class": "read",
+      "contexts": [
+        "local",
+        "operator"
+      ],
+      "owner": "V1-09",
+      "schemaInForce": "schemas/operation-result.schema.json of this version",
+      "approval": {
+        "cli": "none (sources aibox and session, local); policy operations entry (source runtime, operator)",
+        "mcp": "none (sources aibox and session, local); policy operations entry (source runtime, operator); no grant"
+      }
+    },
+    {
+      "operation": "refresh_workspace",
+      "cli": "refresh",
+      "mcp": "refresh_workspace",
+      "useCase": "RefreshWorkspace",
+      "class": "mutating",
+      "contexts": [
+        "local"
+      ],
+      "owner": "V1-11",
+      "schemaInForce": "terminal-workspace@v1 schemas/local-operation-result.schema.json",
+      "approval": {
+        "cli": "none (a local, in-container operation; terminal-workspace@v1 TW-019 refuses it outside a container)",
+        "mcp": "none; no grant"
+      }
+    },
+    {
+      "operation": "inspect_operation",
+      "cli": "operation status",
+      "mcp": "inspect_operation",
+      "useCase": "InspectOperation",
+      "class": "read",
+      "contexts": [
+        "local",
+        "operator"
+      ],
+      "owner": "V1-09 (operator), V1-11 (local, over its own store)",
+      "schemaInForce": "operator context: environment-lifecycle@v2 operation-result.schema.json; local context: terminal-workspace@v1 schemas/local-operation-result.schema.json",
+      "approval": {
+        "cli": "policy checks of LC-088",
+        "mcp": "policy checks of LC-088"
+      },
+      "note": "operator context only; a local variant with its own record store is V1-11 (owner question Q14)",
+      "localStore": "terminal-workspace@v1 record.store (never the operator directory)"
+    },
+    {
+      "operation": "inspect_environment",
+      "cli": "status",
+      "mcp": "inspect_environment",
+      "useCase": "InspectEnvironment",
+      "class": "read",
+      "contexts": [
+        "operator"
+      ],
+      "owner": "V1-08",
+      "schemaInForce": "environment-lifecycle@v2",
+      "approval": {
+        "cli": "policy checks of LC-088",
+        "mcp": "policy checks of LC-088"
+      }
+    },
+    {
+      "operation": "build_environment",
+      "cli": "build",
+      "mcp": "build_environment",
+      "useCase": "BuildEnvironment",
+      "class": "mutating",
+      "contexts": [
+        "operator"
+      ],
+      "owner": "V1-08",
+      "schemaInForce": "environment-lifecycle@v2",
+      "approval": {
+        "cli": "invocation (confirmation where LC-076)",
+        "mcp": "policy grant"
+      }
+    },
+    {
+      "operation": "start_environment",
+      "cli": "up",
+      "mcp": "start_environment",
+      "useCase": "StartEnvironment",
+      "class": "mutating",
+      "contexts": [
+        "operator"
+      ],
+      "owner": "V1-08",
+      "schemaInForce": "environment-lifecycle@v2",
+      "approval": {
+        "cli": "invocation (confirmation where LC-076)",
+        "mcp": "policy grant"
+      }
+    },
+    {
+      "operation": "stop_environment",
+      "cli": "stop",
+      "mcp": "stop_environment",
+      "useCase": "StopEnvironment",
+      "class": "mutating",
+      "contexts": [
+        "operator"
+      ],
+      "owner": "V1-08",
+      "schemaInForce": "environment-lifecycle@v2",
+      "approval": {
+        "cli": "invocation",
+        "mcp": "policy grant"
+      }
+    },
+    {
+      "operation": "remove_environment",
+      "cli": "remove",
+      "mcp": "remove_environment",
+      "useCase": "RemoveEnvironment",
+      "class": "mutating, destructive",
+      "contexts": [
+        "operator"
+      ],
+      "owner": "V1-08",
+      "schemaInForce": "environment-lifecycle@v2",
+      "approval": {
+        "cli": "confirmation (--yes with IDs, or typed)",
+        "mcp": "policy grant (allowPurgeHome for purge)"
+      }
+    },
+    {
+      "operation": "rebuild_environment",
+      "cli": "rebuild",
+      "mcp": "rebuild_environment",
+      "useCase": "RebuildEnvironment",
+      "class": "mutating, destructive",
+      "contexts": [
+        "operator"
+      ],
+      "owner": "V1-08",
+      "schemaInForce": "environment-lifecycle@v2",
+      "approval": {
+        "cli": "confirmation (--yes with IDs, or typed)",
+        "mcp": "policy grant"
+      }
+    }
+  ],
+  "knowledgeSurface": [
+    {
+      "resource": "aibox://product/v1",
+      "useCase": "ReadProduct"
+    },
+    {
+      "resource": "aibox://guides/v1/index",
+      "useCase": "ReadGuideIndex"
+    },
+    {
+      "resource": "aibox://guides/v1/{topic}",
+      "useCase": "ReadGuide",
+      "tool": "get_guide"
+    },
+    {
+      "resource": "aibox://templates/v1/index",
+      "useCase": "ReadTemplateIndex"
+    },
+    {
+      "resource": "aibox://templates/v1/{template}",
+      "useCase": "ReadTemplate",
+      "tool": "get_template"
+    },
+    {
+      "resource": "aibox://schemas/v1/{name}",
+      "useCase": "ReadSchema"
+    }
+  ],
+  "notIncluded": [
+    {
+      "operation": "check_environment",
+      "cli": "doctor",
+      "owner": "V1-16",
+      "note": "absent from help and registries until then"
+    },
+    {
+      "operation": "check_workspace",
+      "cli": "doctor --context local",
+      "owner": "V1-16",
+      "note": "absent"
+    },
+    {
+      "operation": "migrate_preview, migrate_apply, migrate_rollback",
+      "cli": "migrate",
+      "owner": "V1-20",
+      "note": "absent"
+    },
+    {
+      "operation": "guide and template content beyond `store.shipped`",
+      "owner": "V1-16 (and the feature phases for their guides)",
+      "note": "V1-09 delivers the generator, the verification and the content of `store.shipped`; V1-16 delivers the task-sized guides, the `feature` template, the Adapt a Feature recipe and the synchronization of the guides with public documentation; reserved topics are absent, not empty"
+    },
+    {
+      "operation": "operator-controlled snapshot of host-executed code (host hooks)",
+      "owner": "V1-21 (owner answer Q9 (A)); recorded as a move in `baseline.relation`",
+      "note": "every host hook stays refused (LC-075); allowHostHooks has no effect"
+    },
+    {
+      "operation": "in-container proof of denied host authority",
+      "owner": "V1-21",
+      "note": "this version proves the registry and the schemas of the local context, not a running container"
+    },
+    {
+      "operation": "shell completion",
+      "owner": "not scheduled",
+      "note": "owner question Q6"
+    },
+    {
+      "operation": "a schema index resource, schema search and llms.txt",
+      "owner": "not scheduled",
+      "note": "schema resources are read by name (owner answer Q10 (B)); no index, no search tool"
+    },
+    {
+      "operation": "refresh scope theme",
+      "cli": "refresh --scope theme",
+      "owner": "V1-12",
+      "note": "not offered; terminal-workspace@v1 TW-199"
+    }
+  ],
+  "contexts": {
+    "knowledge": "default; reads nothing of a project, a runtime or a policy",
+    "local": "container-local, not a security boundary until V1-21 (a host that starts it can read the host aibox log); no runtime client, no policy; one project root per call",
+    "operator": "requires --policy ABSOLUTE_PATH; lifecycle and runtime reads under the operator policy"
+  },
+  "registry": {
+    "fixed": "The registry of a context is fixed when mcp serve starts and never changes while it runs (PW-AGENT-024).",
+    "knowledge": {
+      "tools": [
+        "get_guide",
+        "get_template"
+      ],
+      "fixture": "fixtures/registry/knowledge.json"
+    },
+    "local": {
+      "tools": [
+        "get_guide",
+        "get_template",
+        "inspect_operation",
+        "inspect_workspace",
+        "read_logs",
+        "refresh_workspace"
+      ],
+      "fixture": "fixtures/registry/local.json"
+    },
+    "operator": {
+      "tools": [
+        "build_environment",
+        "get_guide",
+        "get_template",
+        "inspect_environment",
+        "inspect_operation",
+        "read_logs",
+        "rebuild_environment",
+        "remove_environment",
+        "start_environment",
+        "stop_environment"
+      ],
+      "fixture": "fixtures/registry/operator.json"
+    },
+    "resources": "every context registers the same resources and templates (`resources`)",
+    "absent": [
+      "check_environment",
+      "check_workspace",
+      "migrate_preview",
+      "migrate_apply",
+      "migrate_rollback",
+      "approve",
+      "grant",
+      "exec",
+      "shell",
+      "prune",
+      "search",
+      "config_set"
+    ],
+    "toolOrder": "sorted by name in tools/list"
+  },
+  "tools": {
+    "read_logs": {
+      "local": {
+        "required": [
+          "requestId",
+          "projectRoot",
+          "source",
+          "tailLines"
+        ],
+        "optional": [
+          "configPath",
+          "expectedInputDigest",
+          "since"
+        ],
+        "source": [
+          "aibox",
+          "session"
+        ]
+      },
+      "operator": {
+        "required": [
+          "requestId",
+          "projectRoot",
+          "source",
+          "tailLines",
+          "runtimeContext",
+          "resourceId"
+        ],
+        "optional": [
+          "configPath",
+          "expectedInputDigest",
+          "since"
+        ],
+        "source": [
+          "runtime"
+        ]
+      },
+      "closed": true,
+      "tailLines": [
+        1,
+        1000
+      ],
+      "since": "RFC 3339 date-time",
+      "branchOf": "operation-core@v1 schemas/operation-request.schema.json read_logs (closed; resourceId required with source runtime), narrowed by context (OI-101): the local branch has the sources aibox and session and no runtimeContext or resourceId",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true,
+        "closedWorld": true
+      }
+    },
+    "inspect_operation": {
+      "operator": "environment-lifecycle@v2 mcp.tools (input requestId, projectRoot, operationId)",
+      "contexts": [
+        "local",
+        "operator"
+      ],
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true,
+        "closedWorld": true
+      },
+      "local": "operation-core@v1 request branch (requestId, projectRoot, operationId); the result and the store are owned by terminal-workspace@v1 (TW-220 to TW-227)"
+    },
+    "get_guide": {
+      "input": {
+        "required": [
+          "topic"
+        ],
+        "optional": [
+          "version"
+        ],
+        "closed": true,
+        "topic": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^v[0-9]+$",
+          "default": "v1"
+        }
+      },
+      "output": "schemas/knowledge-result.schema.json",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true,
+        "closedWorld": true
+      }
+    },
+    "get_template": {
+      "input": {
+        "required": [
+          "template"
+        ],
+        "optional": [
+          "version"
+        ],
+        "closed": true,
+        "template": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^v[0-9]+$",
+          "default": "v1"
+        }
+      },
+      "output": "schemas/knowledge-result.schema.json",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true,
+        "closedWorld": true
+      }
+    },
+    "others": "inspect_workspace: operation-core@v1 and settings-and-logging@v1 mcp; the seven lifecycle tools: environment-lifecycle@v2 mcp.tools, unchanged",
+    "outputSchema": "each tool declares the result schema in force for its operation (`operations[].schemaInForce`) as its outputSchema; get_guide and get_template declare schemas/knowledge-result.schema.json",
+    "isError": {
+      "operations": "true unless the outcome is succeeded or no_change",
+      "knowledge": "true exactly where outcome is failed"
+    },
+    "descriptions": "the description of every tool is the text of its golden (fixtures/registry/<context>.json) and is compared exactly (OI-003); the descriptions of the lifecycle tools are those of the operator golden, which this version fixes because environment-lifecycle@v2 gives none",
+    "validation": "The SDK reports a closed-schema violation of a typed tool as a tool result with isError (go-sdk v1.8.0 mcp/server.go toolForErr); aibox needs a receiving middleware or its own validation so that the violation is the protocol error -32602 with error.data.code invalid_input (OI-014). Knowledge: the tool schemas of get_guide and get_template are closed, so a violation is -32602 as well",
+    "refresh_workspace": {
+      "input": {
+        "required": [
+          "requestId",
+          "projectRoot",
+          "scope",
+          "expectedInputDigest"
+        ],
+        "optional": [
+          "configPath",
+          "layout"
+        ],
+        "closed": true,
+        "scope": [
+          "tmux",
+          "all"
+        ]
+      },
+      "output": "terminal-workspace@v1 schemas/local-operation-result.schema.json",
+      "contexts": [
+        "local"
+      ],
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": true,
+        "closedWorld": true
+      },
+      "owner": "terminal-workspace@v1 TW-190 to TW-199"
+    }
+  },
+  "resources": {
+    "uris": {
+      "product": "aibox://product/v1",
+      "guideIndex": "aibox://guides/v1/index",
+      "guide": "aibox://guides/v1/{topic}",
+      "templateIndex": "aibox://templates/v1/index",
+      "template": "aibox://templates/v1/{template}",
+      "templateFile": "aibox://templates/v1/{template}/{path}",
+      "schema": "aibox://schemas/v1/{name}"
+    },
+    "versionSegment": "v1 is the store line (the layout and meaning of these URIs and documents); a store layout change is v2 and v1 then stays readable for one release only if a later version of this specification says so; the product release a resource describes is the running binary and is stated in `_meta.productVersion`",
+    "list": "resources/list returns the product resource, the guide index, the template index, and one concrete resource per shipped guide topic, template and schema, sorted by URI (byte order); resources/templates/list returns the three templates `aibox://guides/v1/{topic}` (text/markdown), `aibox://templates/v1/{template}` (application/json) and `aibox://schemas/v1/{name}` (application/schema+json), in that order; there is no pagination. `aibox://templates/v1/{template}/{path}` is read by URI but is not listed (it is part of the template).",
+    "mimeTypes": {
+      "product": "application/json",
+      "indexes": "application/json",
+      "guide": "text/markdown",
+      "template": "application/json",
+      "templateFile": "by file extension: .json application/json, .md text/markdown, .sh text/x-shellscript, other text/plain",
+      "schema": "application/schema+json"
+    },
+    "read": {
+      "product": "one contents entry, JSON per schemas/product-resource.schema.json",
+      "guideIndex": "one contents entry, JSON per schemas/guide-index.schema.json",
+      "guide": "one contents entry, text/markdown, the body of the source without its front matter",
+      "template": "JSON per schemas/template-index.schema.json for the index; for a template one contents entry per file, sorted by path, each with uri aibox://templates/v1/{template}/{path}, mimeType and text",
+      "_meta": [
+        "productVersion",
+        "storeVersion",
+        "sourceDigest"
+      ],
+      "schema": "one contents entry, mimeType application/schema+json, text the bytes of the schema file that `store.shipped.schemas` names, verbatim, with _meta productVersion, storeVersion and sourceDigest (sha256 of those bytes)"
+    },
+    "errors": [
+      {
+        "condition": "URI is syntactically valid, store line v1, id not declared",
+        "jsonrpc": -32002,
+        "dataCode": "unknown_topic, unknown_template or unknown_schema"
+      },
+      {
+        "condition": "store line other than v1",
+        "jsonrpc": -32002,
+        "dataCode": "unknown_version"
+      },
+      {
+        "condition": "malformed URI: scheme other than aibox, uppercase, %-encoding, dot segments, query, fragment, userinfo, port, extra segment, empty segment, id over 64 characters, or the id index as a topic, template or schema name",
+        "jsonrpc": -32602,
+        "dataCode": "invalid_input"
+      },
+      {
+        "condition": "any other URI that matches no registered resource or template (a host or kind that is not declared, for example aibox://other/v1/x)",
+        "jsonrpc": -32002,
+        "dataCode": "invalid_input",
+        "note": "the SDK answers -32002 with data {\"uri\": <the full URI>}, unbounded and unredacted; the receiving middleware replaces data completely with {code, uri (at most 256 characters, redacted)} (OI-057)"
+      }
+    ],
+    "errorData": "error.data is {\"code\": <dataCode>, \"uri\": <the requested URI, at most 256 characters, redacted>}",
+    "limits": {
+      "guideIndexBytes": 16384,
+      "topicBytes": 65536,
+      "templateFileBytes": 65536,
+      "templateBytes": 262144,
+      "templateFiles": 32,
+      "topics": 64,
+      "templates": 16,
+      "schemaBytes": 65536,
+      "schemas": 16,
+      "readResultBytes": 1048576,
+      "note": "readResultBytes: the serialized JSON-RPC message of any resources/read result is at most 1 MiB; the generator fails with `oversize` where a resource would exceed it after JSON string escaping"
+    },
+    "lookup": "by key in an in-memory map built at start; no filesystem, network or process access serves a read",
+    "annotations": "none",
+    "kindOfSchemasUri": "aibox://schemas/v1/{name} where name matches ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ and is at most 64 characters"
+  },
+  "store": {
+    "sourceSchema": "schemas/store-source.schema.json",
+    "generated": [
+      "guide index",
+      "topic bodies",
+      "template index",
+      "template files",
+      "schema copies",
+      "embedded store"
+    ],
+    "generator": "deterministic: two runs on one checkout give byte-identical output",
+    "shipped": {
+      "guides": {
+        "start": "docs-site/content/docs/guides/start.md",
+        "operations": "docs-site/content/docs/guides/operations.md",
+        "authority": "docs-site/content/docs/guides/authority.md",
+        "lifecycle": "docs-site/content/docs/guides/lifecycle.md"
+      },
+      "templates": {
+        "minimal": "templates/src/minimal",
+        "curated": "templates/src/curated"
+      },
+      "schemas": {
+        "guide-index": "spec/operator-interface/v2/schemas/guide-index.schema.json",
+        "knowledge-result": "spec/operator-interface/v2/schemas/knowledge-result.schema.json",
+        "operator-policy": "spec/environment-lifecycle/v2/schemas/operator-policy.schema.json",
+        "product-resource": "spec/operator-interface/v2/schemas/product-resource.schema.json",
+        "read-logs-result": "spec/operator-interface/v2/schemas/operation-result.schema.json",
+        "template-index": "spec/operator-interface/v2/schemas/template-index.schema.json"
+      },
+      "note": "Each guide has its own public how-to page under docs-site/content/docs/guides/, written for V1-09; the interface reference pages and the V1-08 lifecycle page keep their own section rules and are not guide sources; a guide links to them. The schema names are the file name without `.schema.json`, except read-logs-result (the result schema of this version)."
+    },
+    "reserved": {
+      "V1-16": [
+        "tools",
+        "features",
+        "themes",
+        "tmux-header",
+        "terminal-title",
+        "sidebar",
+        "audio",
+        "previews",
+        "review",
+        "doctor"
+      ],
+      "V1-13": [
+        "latex"
+      ],
+      "V1-15": [
+        "processkit"
+      ],
+      "V1-20": [
+        "migration"
+      ],
+      "V1-16 templates": [
+        "feature"
+      ]
+    },
+    "guideSections": [
+      "applies-to",
+      "prerequisites",
+      "procedure",
+      "validation",
+      "undo",
+      "related"
+    ],
+    "guideSectionNote": "The guide sources of `store.shipped.guides` have, as their level-2 headings, exactly these names in this order, once each; the first heading is a level-1 title equal to the index title. The anchors are the names.",
+    "body": "the source file with its front matter removed, LF line ends, UTF-8, otherwise byte-identical. The front matter is the lines from the opening delimiter (---, or +++ for TOML) up to and including the closing delimiter line, and the blank lines that directly follow it are removed too; the body starts at the first line that is not blank",
+    "sourceDigest": "see `serialization`",
+    "appliesTo": "an appliesTo that does not parse, or a product version that it excludes, fails the load of a store item when the product version is a semantic version; a product version that is not semver (a test build) is not checked; build metadata (+meta) is accepted",
+    "driftReasons": [
+      "sourceDigest",
+      "missing_source",
+      "related_unknown",
+      "duplicate_id",
+      "reserved_id",
+      "oversize",
+      "shortcode",
+      "secret_shape",
+      "missing_section",
+      "invalid_id",
+      "not_text",
+      "unsafe_path",
+      "not_applicable",
+      "generated_drift",
+      "invalid_schema"
+    ],
+    "driftFixture": "fixtures/store/drift.json",
+    "fixtureStore": "fixtures/store/source.json with its goldens in fixtures/store/golden; product version 1.0.0-fixture; the fixture schema source is fixtures/store/schemas/sample.json",
+    "secretShapes": "the secretShapes of settings-and-logging@v1 interfaces.json redaction",
+    "shortcode": "the text {{< or {{%",
+    "serialization": {
+      "json": "every generated JSON document (the indexes, and the `text` of the JSON resources that aibox generates) is UTF-8, 2-space indentation, LF, members in the order of the `properties` of its schema, array elements in the order that this specification states, no trailing spaces, and exactly one LF at the end; the schema copies are exempt: they are served verbatim (`resources.read.schema`)",
+      "sourceDigestGuide": "sha256 of the complete bytes of the source file, written `sha256:` followed by 64 lowercase hex digits",
+      "sourceDigestTemplate": "sha256 of the UTF-8 bytes of the compact JSON (separators \",\" and \":\", no spaces, no final LF) of the array of the template files sorted by path in byte order, each element an object with the members `path`, `bytes`, `sha256` in this order, `sha256` keeping its `sha256:` prefix",
+      "sourceDigestSchema": "sha256 of the complete bytes of the schema file, with the `sha256:` prefix",
+      "check": "fixtures/store/golden is produced by these rules and the checks of J-OI-04 compare bytes"
+    },
+    "driftOrder": "checks run per item in this order and the first that fails is the reported reason: invalid_id, reserved_id, duplicate_id, missing_source, unsafe_path, not_text, oversize, shortcode, secret_shape, missing_section, invalid_schema, related_unknown, not_applicable; then for the whole store sourceDigest (the digest in a committed index differs from the source) and last generated_drift (the committed generated files differ from a regeneration). A source edit that changes a digest therefore reports sourceDigest, and generated_drift only where every digest is current and a generated file still differs",
+    "oversizeMessage": "see resources.limits.readResultBytes",
+    "schemaList": "schema-list.json is generated in addition to the layout above (it lists the schemas of the store); the committed set is the complete output of the generator",
+    "knowledgeFallback": "a server-side failure of get_guide or get_template (too large, not valid, panic) is a failed knowledge result with code invalid_input, category invalid_input and next action read_guide, and a message that says that it is not an error of the request and names the kind of the tool (guide or template)"
+  },
+  "readLogs": {
+    "class": "read",
+    "timeoutClass": "read (settings-and-logging@v1 execution.classDefaults.read, 30 seconds)",
+    "lock": "none",
+    "record": "none",
+    "evidence": "[]",
+    "sources": {
+      "aibox": {
+        "contexts": [
+          "local"
+        ],
+        "reads": "the rotation set of the resolved logging.file (settings-and-logging@v1 logging.fileSink.rotationSet): <file> and <file>.<n> for n from 1 to 99, newest first, never <file>.lock",
+        "unavailable": "no logging.file resolved: source_unavailable",
+        "excludes": "events whose requestId equals the request ID of the call (they are whole events, not skipped, and are not counted)",
+        "skips": "a line is a whole event where it is one complete JSON object, valid against log-event.schema.json, ended by LF; every other line of a scanned file is skipped and counted in skippedLines once, an unterminated last line and an empty line included, whatever `since`, the window and the exclusion say",
+        "order": "oldest first by file position (the older file first, then the lines of a file in order)",
+        "since": "events with timestamp at or after since",
+        "entry": "text is the redacted event line verbatim (redaction applies to the whole line, then control characters, then the cut of 4096 characters, see `entry.order`); timestamp and event are taken from the parsed event",
+        "fileRules": "regular files only, opened without following a final symbolic link; a member of the set that is not a regular file is not read and is not counted and a member that resolves outside logging.fileSink.permittedRoot at read time is not read (source_unavailable where none remains); a configured logging.file that resolves outside the root, directly or through a symbolic link, is refused at settings resolution with path_escape (settings-and-logging@v1 LOG-014), exit 2, and mcp serve does not start (V1-09 decision E5)",
+        "scan": "every line of every scanned file is read and classified, whatever `since` and the window say; the files are scanned newest first as long as the bytes of the files scanned so far plus the next file are at most readLogs.limits.scanBytes; where a file is not scanned for that reason the result carries the warning `log_scan_limited` and skippedLines counts only the scanned files",
+        "inputDigest": "sha256 of the UTF-8 bytes of the absolute resolved logging.file path; the project is not read. expectedInputDigest, where given, is compared with it (input_changed). The call reads no project file; the projectRoot only locates settings",
+        "scope": "the log holds the events of every project and client of the user; the local context is not a security boundary until V1-21 and docs say so"
+      },
+      "runtime": {
+        "contexts": [
+          "operator"
+        ],
+        "reads": "the log of the primary container of the environment, by full ID",
+        "argv": [
+          "<runtime>",
+          "logs",
+          "--tail",
+          "<tailLines+1>",
+          "[--since <since>]",
+          "--timestamps",
+          "<id>"
+        ],
+        "workingDirectory": "the canonical project root",
+        "environment": "environment-lifecycle@v2 delegation.environment (closed)",
+        "executable": "policy.executables.runtime resolved by ResolveExecutable",
+        "stream": "standard output of the child gives stream stdout, standard error gives stderr; a line starts with an RFC 3339 timestamp that becomes entry.timestamp",
+        "identity": "the discovery and the identity rules of environment-lifecycle@v2 (LC-040 to LC-043) with the ID of the request, where given, equal to the discovered primary",
+        "tailPlusOne": "aibox asks for tailLines + 1 lines so that it can tell whether more lines existed: where tailLines + 1 lines (or more) come back, it keeps the last tailLines and sets truncated and truncatedBy lines",
+        "order": "entries are ordered by timestamp, ties with stream stdout before stderr, remaining ties by arrival order; a line without a leading RFC 3339 timestamp takes the timestamp of the previous line of its stream and, as the first line, the observation time of the call",
+        "childTail": "at most 262144 bytes of each of standard output and standard error are kept, from the end; `truncatedBy` `child_tail` is set exactly when the runner reports dropped bytes (OPC-072); the first line of that stream is dropped only when the kept bytes do not start right after an LF",
+        "resourceId": "required (operation-core@v1 request branch); it must equal the discovered primary container or the call is refused identity_changed"
+      },
+      "session": {
+        "contexts": [
+          "local"
+        ],
+        "reads": "the rotation set of ${XDG_STATE_HOME:-$HOME/.local/state}/aibox/logs/session.log written by the helpers of terminal-workspace@v1 (TW-250)",
+        "entry": "as the source aibox",
+        "unavailable": "the file and every rotation member are absent: source_unavailable",
+        "owner": "terminal-workspace@v1 TW-251",
+        "fileRules": "regular files only, opened without following a final symbolic link; a path that resolves outside logging.fileSink.permittedRoot (LOG-014) fails the call with source_unavailable; a member of the set that is not a regular file is not read and is not counted",
+        "inputDigest": "sha256 of the UTF-8 bytes of the absolute path of session.log"
+      }
+    },
+    "sourcesRejected": {
+      "session": "not a value of the CLI flag or of the MCP schema in any context",
+      "aiboxInOperator": "invalid_input (Q8)",
+      "runtimeInLocal": "invalid_input",
+      "runtimeWithoutResourceId": "invalid_input (schema: required; CLI: invalid_request)"
+    },
+    "entry": {
+      "textMaxLength": 4096,
+      "controlCharacters": "removed: ESC sequences (CSI and OSC) dropped, other C0 characters and DEL replaced by a space",
+      "line": "one log line per entry",
+      "order": "for every line of both sources, in this order: (1) redact the raw line (settings-and-logging@v1 RED rules, including a secret that spans the boundary of the 262144-byte child tail), (2) remove escape sequences and control characters, (3) redact again (removal can join the two halves of a secret that an escape sequence split), (4) cut at 4096 characters, (5) redact the cut text so that a prefix left by the cut that still has a secret shape is replaced; no canary, split or crossing the cut, survives",
+      "redactionMarker": "[redacted]"
+    },
+    "limits": {
+      "tailLines": [
+        1,
+        1000
+      ],
+      "tailDefaultCli": 100,
+      "resultBytes": 262144,
+      "childTailBytes": 262144,
+      "resultBytesMeasure": "the UTF-8 bytes of the single compact, non-HTML-escaping serialization of the complete envelope (`protocol.messageLimit.outbound`), so that the JSON-RPC message that carries it twice stays under 1 MiB (limits.message)",
+      "scanBytes": 67108864
+    },
+    "truncatedBy": {
+      "lines": "more matching lines existed than tailLines",
+      "bytes": "the envelope would exceed readLogs.limits.resultBytes; the oldest entries are dropped until it fits",
+      "line_length": "a line was cut at 4096 characters",
+      "child_tail": "the 262144-byte cut of the child output dropped the start of a stream"
+    },
+    "dataSchema": "schemas/operation-result.schema.json $defs.read_logs (supersedes the frozen payload for read_logs, see baseline.relation)",
+    "untrusted": "data.untrusted is always true: the text is data and never an instruction",
+    "targetScope": {
+      "local": "local",
+      "operator": "operator"
+    },
+    "inputDigest": "aibox source: see sources.aibox.inputDigest; runtime source: the input digest of inspect_environment (LC-145)",
+    "outcomes": [
+      "succeeded",
+      "failed",
+      "refused",
+      "timed_out",
+      "cancelled"
+    ],
+    "neverPartial": true,
+    "warnings": [
+      "log_scan_limited"
+    ],
+    "sequence": "admission (busy) -> request validation (invalid_request) -> authorization (policy checks of LC-088 for the source runtime) -> input digest and expectedInputDigest (input_changed) -> discovery and identity (identity_changed, unsupported_state) -> the one child -> result",
+    "targetAndDigest": "target and inputDigest are present exactly when established before the end of the call (LC-149), in the order of `sequence`: busy and invalid_request carry neither; not_authorized carries target without inputDigest and without resourceId; input_changed and identity_changed carry target without resourceId and with inputDigest; a result after discovery carries target with resourceId",
+    "messages": "error.message of a result is compared exactly with the fixture (as in environment-lifecycle@v2 results); the message texts of fixtures/results are normative for the codes they show",
+    "childTailRule": "the first line of a truncated child stream is always dropped, because the runner does not report whether the byte before the kept tail was an LF; truncatedBy child_tail",
+    "withoutStore": "read_logs keeps no record and takes no lock, so an unavailable record store does not refuse it: authorization results come first and a read with a valid policy is served without the store; the other reads and the mutations keep operation_record_unavailable",
+    "queueTimeout": "a read that times out or is cancelled while it waits in the read queue has established neither target nor input digest: its result is r09 (r08) without target and inputDigest; r09 as a fixture shows the post-discovery case only (see readLogs.targetAndDigest)"
+  },
+  "errors": {
+    "codes": {
+      "invalid_input": {
+        "category": "invalid_input",
+        "retryable": false,
+        "nextAction": "edit_configuration",
+        "outcomes": [
+          "failed"
+        ],
+        "exit": 2
+      },
+      "input_changed": {
+        "category": "invalid_input",
+        "retryable": false,
+        "nextAction": "inspect_environment",
+        "outcomes": [
+          "refused"
+        ],
+        "exit": 2
+      },
+      "not_authorized": {
+        "category": "denied",
+        "retryable": false,
+        "nextAction": "request_authorization",
+        "outcomes": [
+          "refused"
+        ],
+        "exit": 3
+      },
+      "identity_changed": {
+        "category": "denied",
+        "retryable": false,
+        "nextAction": "inspect_environment",
+        "outcomes": [
+          "refused"
+        ],
+        "exit": 3
+      },
+      "ambiguous_environment": {
+        "category": "invalid_input",
+        "retryable": false,
+        "nextAction": "inspect_environment",
+        "outcomes": [
+          "refused"
+        ],
+        "exit": 2
+      },
+      "unsupported_state": {
+        "category": "invalid_input",
+        "retryable": false,
+        "nextAction": "inspect_environment",
+        "outcomes": [
+          "refused"
+        ],
+        "exit": 2
+      },
+      "dependency_missing": {
+        "category": "missing_dependency",
+        "retryable": false,
+        "nextAction": "install_dependency",
+        "outcomes": [
+          "failed"
+        ],
+        "exit": 4
+      },
+      "dependency_incompatible": {
+        "category": "incompatible",
+        "retryable": false,
+        "nextAction": "install_dependency",
+        "outcomes": [
+          "failed"
+        ],
+        "exit": 4
+      },
+      "remote_runtime_unsupported": {
+        "category": "incompatible",
+        "retryable": false,
+        "nextAction": "read_guide",
+        "outcomes": [
+          "refused"
+        ],
+        "exit": 4
+      },
+      "unsupported_definition": {
+        "category": "incompatible",
+        "retryable": false,
+        "nextAction": "edit_configuration",
+        "outcomes": [
+          "refused"
+        ],
+        "exit": 4
+      },
+      "source_unavailable": {
+        "category": "incompatible",
+        "retryable": false,
+        "nextAction": "edit_configuration",
+        "outcomes": [
+          "failed"
+        ],
+        "exit": 4
+      },
+      "busy": {
+        "category": "internal",
+        "retryable": true,
+        "nextAction": "retry_read",
+        "outcomes": [
+          "refused"
+        ],
+        "exit": 5
+      },
+      "child_failed": {
+        "category": "child_failure",
+        "retryable": false,
+        "nextAction": "inspect_environment",
+        "outcomes": [
+          "failed"
+        ],
+        "exit": 5
+      },
+      "internal_error": {
+        "category": "internal",
+        "retryable": false,
+        "nextAction": "manual_recovery",
+        "outcomes": [
+          "failed"
+        ],
+        "exit": 5
+      },
+      "operation_timeout": {
+        "category": "timeout",
+        "retryable": true,
+        "nextAction": "retry_read",
+        "outcomes": [
+          "timed_out"
+        ],
+        "exit": 124
+      },
+      "operation_cancelled": {
+        "category": "interrupted",
+        "retryable": true,
+        "nextAction": "retry_read",
+        "outcomes": [
+          "cancelled"
+        ],
+        "exit": 130
+      }
+    },
+    "newCodes": [
+      "source_unavailable"
+    ],
+    "reusedFrom": "The table is NOT environment-lifecycle@v2 errors.codes. Origin per code is in `origin`; the five codes of `differsFromLifecycle` differ from environment-lifecycle@v2 and the other codes equal it (category, retryable, nextAction, exit; outcomes a subset).",
+    "knowledge": {
+      "codes": [
+        "unknown_topic",
+        "unknown_template",
+        "unknown_schema",
+        "unknown_version",
+        "invalid_input"
+      ],
+      "category": "invalid_input",
+      "retryable": false,
+      "nextAction": "read_guide, or edit_configuration for invalid_input",
+      "note": "these codes occur in the result of get_guide and get_template (unknown_topic, unknown_template, unknown_version, invalid_input) and in protocol error data (all of them, unknown_schema included); no operation envelope carries them. An invalid id of a tool input is rejected by the closed schema as -32602 invalid_input and never reaches the tool result (J-OI-06)",
+      "newCodes": [
+        "unknown_topic",
+        "unknown_template",
+        "unknown_schema",
+        "unknown_version"
+      ]
+    },
+    "protocol": {
+      "-32700": "not JSON",
+      "-32600": "invalid request: a line over 1 MiB (id null), and a request the server cannot process in its state",
+      "-32601": "unknown method, and server/discover without the stateless _meta",
+      "-32602": "invalid params: unknown tool, schema violation, malformed resource URI",
+      "-32002": "resource not found",
+      "-32022": "a request that carries _meta io.modelcontextprotocol/protocolVersion >= 2026-07-28 (protocol.statelessRefusal)",
+      "dataCode": "error.data.code of a -32600 (oversize), -32602 or -32002 error is the code of the application error that the CLI reports for the same input (invalid_input) or the knowledge code; -32022 carries the data {supported, requested} and no code",
+      "beforeInitialize": "a request other than initialize, ping and notifications before initialize is answered by the SDK with JSON-RPC code 0 and the message \"method ... is invalid during session initialization\" (go-sdk v1.8.0 mcp/server.go handle, testdata/conformance/server/lifecycle.txtar); the transport of protocol.messageLimit.transport rewrites it to -32600 (OI-173)"
+    },
+    "differsFromLifecycle": {
+      "busy": {
+        "lifecycle": "nextAction inspect_operation",
+        "here": "nextAction retry_read"
+      },
+      "child_failed": {
+        "lifecycle": "nextAction inspect_operation; outcomes failed and partial",
+        "here": "nextAction inspect_environment; outcome failed only"
+      },
+      "internal_error": {
+        "lifecycle": "outcomes failed and partial",
+        "here": "outcome failed only"
+      },
+      "operation_timeout": {
+        "lifecycle": "retryable false, nextAction none or inspect_operation",
+        "here": "retryable true, nextAction retry_read"
+      },
+      "operation_cancelled": {
+        "lifecycle": "retryable false, nextAction none or inspect_operation",
+        "here": "retryable true, nextAction retry_read"
+      }
+    },
+    "toolErrors": "MCP 2025-11-25 recommends that input-validation errors are tool execution errors; this version knowingly reports a closed-schema violation as the protocol error -32602 with data.code invalid_input, following LC-243 and chapter 10, and the ADR records the departure (OI-014)",
+    "origin": {
+      "invalid_input": "operation-core@v1 errors.codes",
+      "operation_timeout": "operation-core@v1 OPC-130 (the read convention: retryable, retry_read)",
+      "operation_cancelled": "operation-core@v1 OPC-131 (the read convention: retryable, retry_read)",
+      "source_unavailable": "this version",
+      "busy": "this version (a read has no record: retry_read); environment-lifecycle@v2 gives inspect_operation",
+      "child_failed": "this version (a read has no partial outcome); environment-lifecycle@v2 gives inspect_operation and the partial outcome",
+      "internal_error": "this version (a read has no partial outcome)",
+      "others": [
+        "ambiguous_environment",
+        "dependency_incompatible",
+        "dependency_missing",
+        "identity_changed",
+        "input_changed",
+        "not_authorized",
+        "remote_runtime_unsupported",
+        "unsupported_definition",
+        "unsupported_state"
+      ]
+    }
+  },
+  "authorization": {
+    "principle": "Reuse of environment-lifecycle@v2: no new approval path, grant member, policy member or confirmation form; this version only states which of them applies to each operation and which operations exist in which context.",
+    "defaultOff": [
+      {
+        "capability": "guidance, template and product resources",
+        "default": "on",
+        "enable": "none",
+        "bounds": "embedded, read-only, size limits, no project or policy content"
+      },
+      {
+        "capability": "get_guide, get_template",
+        "default": "on (registered in every context)",
+        "enable": "none",
+        "bounds": "same store, same bytes"
+      },
+      {
+        "capability": "local inspection (inspect_workspace, read_logs aibox)",
+        "default": "off",
+        "enable": "launch mcp serve --context local",
+        "bounds": "canonical absolute project root per call, no runtime client, no policy, closed schemas without runtime members; NOT a security boundary until V1-21: a host that starts it reads the host aibox log and the host project files that the root names"
+      },
+      {
+        "capability": "operator reads (inspect_environment, read_logs runtime, inspect_operation)",
+        "default": "off",
+        "enable": "launch --context operator --policy ABSOLUTE_PATH; the policy lists the operation, an allowed root and a runtime context",
+        "bounds": "policy roots, contexts, executables; no lock, no record for reads"
+      },
+      {
+        "capability": "operator mutations (build, start, stop)",
+        "default": "off: registered in the operator registry, refused without a matching grant",
+        "enable": "a grant of the policy bound to requester, root, config, operation, runtime context, input digest, expiry",
+        "bounds": "grant match, lock per environment, time limit, record"
+      },
+      {
+        "capability": "destructive operations (remove, rebuild)",
+        "default": "off, as above",
+        "enable": "a grant, and acknowledgeDisruption true; purge of the home volume additionally allowPurgeHome with homeVolume",
+        "bounds": "exact container IDs, retention rules of environment-lifecycle@v2"
+      },
+      {
+        "capability": "host hooks",
+        "default": "refused",
+        "enable": "none in v1",
+        "bounds": "LC-075; the snapshot of host-executed code moves to V1-21"
+      },
+      {
+        "capability": "approve, grant, exec, shell, prune, config editing, search",
+        "default": "never registered",
+        "enable": "none",
+        "bounds": "absent from every registry and from help"
+      }
+    ],
+    "matrix": "operations[].approval",
+    "launchOptions": {
+      "requester": "--requester ID of mcp serve, operator context only, never a tool input",
+      "policy": "--policy ABSOLUTE_PATH, operator context only"
+    },
+    "neverApproval": [
+      "tool visibility",
+      "tool annotations",
+      "client UI confirmation",
+      "prompt text",
+      "a Git author",
+      "the initialize metadata of the client",
+      "a repository file",
+      "MCP initialize clientInfo",
+      "an elicitation, sampling or input-request exchange"
+    ],
+    "readsNeedGrant": false,
+    "localIsNotABoundary": "the context local gives no isolation of its own: it runs with the rights of the user that started it; the isolation of an agent from host authority is the in-container denial of V1-21; authorization.md says so",
+    "policyRejectedReasons": [
+      "path",
+      "unreadable",
+      "not_regular",
+      "changed",
+      "owner",
+      "writable",
+      "parent",
+      "too_large",
+      "schema",
+      "principal"
+    ],
+    "order": "environment-lifecycle@v2 authorization.order applies to the lifecycle operations: read-only runtime probes (version, context inspect, info) and discovery may run before a grant or confirmation refusal; no mutating child call, lock, record or effect happens before it; read_logs refuses before any child call"
+  },
+  "parity": {
+    "unit": "one logical request: the same normalized request, the same policy file, the same fakes, the same requester",
+    "normalizedRequest": [
+      "operation",
+      "canonical projectRoot",
+      "canonical configPath",
+      "runtimeContext",
+      "resourceId",
+      "expectedInputDigest",
+      "operation flags with defaults applied",
+      "requestId"
+    ],
+    "cliNormalization": "relative --project resolved against the working directory at start and canonicalized; --config against the root; defaults applied (frozenLockfile true, noCache false, tailLines 100); requestId generated as a UUID where --request-id is absent; where the policy names exactly one runtime context and --runtime-context is absent, that one is taken (LC-007); the CLI discovery of resourceId (LC-008) applies to the lifecycle commands that LC-008 names and NOT to `logs`, whose resourceId is required for the source runtime",
+    "mcpNormalization": "projectRoot and configPath must already be canonical absolute paths, or the call is a failed invalid_request (OPC-122); requestId is required by the tool schema",
+    "compare": [
+      "outcome",
+      "error.code",
+      "error.category",
+      "error.message",
+      "error.retryable",
+      "error.nextAction",
+      "target (every member)",
+      "inputDigest",
+      "data (every member, observedAt aside)",
+      "changedResources",
+      "warnings",
+      "evidence",
+      "completedEffects",
+      "unknownEffects"
+    ],
+    "ignored": [
+      "actors.initiator (cli versus mcp is the point of the field)",
+      "requestId and the same text inside evidence (each call has its own ID by construction)",
+      "data.observedAt (a clock reading)"
+    ],
+    "effects": "the sequence of child argument vectors, working directories and environment variable names (calls.log of the fakes) is equal, and unexpected.log is empty",
+    "record": "The operation records of a mutating pair are compared member by member; the members that may differ, each justified, are exactly: `operationId` (equal to the requestId, LC-106, which differs by construction), `grantId` (`cli-<requestId>` for the CLI invocation against the grant identifier of the policy), `createdAt` and `updatedAt` (clock readings, present, well formed and ordered in both), and inside the embedded `result`: `requestId`, `actors.initiator`, the `operation-record:` entry of `evidence`, and `data.observedAt` where present. Every other member is equal",
+    "adapterOnly": [
+      "--format human and yaml",
+      "attach",
+      "typed confirmation",
+      "--yes",
+      "the CLI invocation as approval (LC-082): grants apply to MCP only, so a case whose point is an expired or missing grant is an MCP case",
+      "progress notifications",
+      "mcp serve",
+      "help, version",
+      "protocol-level rejection of a closed-schema violation"
+    ],
+    "schemaRejection": "a closed-schema violation is a protocol error -32602 with data.code invalid_input over MCP, and exit 2 with an invalid_request envelope (error invalid_input) over the CLI; the pair is equal in code and in effects (none)",
+    "isError": "isError is true iff the CLI exit code is not 0",
+    "contentBlocks": "structuredContent equals the envelope; content[0].text is the same envelope serialized as JSON",
+    "fixture": "fixtures/parity/cases.json",
+    "schema": "schemas/parity-case.schema.json",
+    "cancellation": "for a cancelled case the CLI receives SIGINT or SIGTERM and the MCP client sends notifications/cancelled at the same step of the same scenario: the CLI envelope, the operation record and the effects are compared; the MCP reply, where one arrives, is compared too, and its absence is allowed",
+    "coverage": "every operation of `operations` has at least one succeeded or no_change case and one failed, refused, cancelled or timed_out case, except rebuild_environment, for which environment-lifecycle@v2 has no scenario that ends succeeded and which is covered by its refused and failed cases until a later version adds one; start_environment and read_logs also have one cancelled and one timed_out case",
+    "equalRaw": "Between the two transports the values are compared raw, with no normalization: inputDigest, target.workspaceRoot, target.runtimeContext, target.resourceId, container IDs, paths and error.message must be byte-equal, because both transports run on the same temporary root with the same fakes. `results.normalization` of environment-lifecycle@v2 applies only where a result is compared with a fixture file. Exception: `error.message` is not compared where the refusal is the approval step (the CLI by the confirmation rule of LC-082, MCP by the grant rule of LC-084: not_authorized of p19, and approval_expired); the code, category, retryable and nextAction are compared. The case says so with `compareMessage` false. For a mutating pair, the fake state, the operation-record directory and the lock directory are reset to the start state of the scenario between the CLI run and the MCP run; the root path stays the same",
+    "scenarios": {
+      "lc": "a scenario of environment-lifecycle@v2 fixtures/scenarios",
+      "oi": "a scenario of fixtures/scenarios of this version, validated by schemas/oi-scenario.schema.json (the frozen fake-scenario schema is not extended)",
+      "files": [
+        "fixtures/scenarios/oi-logs-fixture.json",
+        "fixtures/scenarios/oi-logs-runtime.json",
+        "fixtures/scenarios/oi-logs-runtime-hang.json"
+      ],
+      "callRequestId": "for the scenario oi:logs-fixture both calls of a pair use the request ID CURRENT (the one exception to a unique <ID>), the request ID whose events the aibox source excludes; the scenario sets logging.level off for the CLI and the MCP server so that neither process writes its own events into the file it reads (LOG-005; logging.file is still resolved)"
+    },
+    "placeholders": {
+      "<MISSING_POLICY>": "an absolute path of a policy file that does not exist, in the policy directory (case p27)",
+      "<SWAPPED>": "the ID of the second context that the scenario swaps in (C2), which differs from the C1 that the request names"
+    }
+  },
+  "cancellation": {
+    "cli": {
+      "signals": [
+        "SIGINT",
+        "SIGTERM"
+      ],
+      "effect": "environment-lifecycle@v2 LC-181: the running child's process group gets SIGTERM, 5 seconds, SIGKILL; candidate effects are inspected for up to 10 seconds; the envelope is printed; exit 130",
+      "reads": "cancelled, no inspection, no effect (cancelled, never partial)"
+    },
+    "mcp": {
+      "notification": "notifications/cancelled with the requestId of the in-flight request",
+      "effect": "the same cancellation of the call's context, the same record and events (operation.cancelled), plus the event request.cancel_received",
+      "reply": "none is required: the transport may drop the reply of a cancelled request; a reply that does arrive is the envelope that the CLI would print",
+      "ignored": [
+        "an unknown or finished request",
+        "initialize"
+      ],
+      "recovery": "inspect_operation with the request ID, the operation ID of a mutating call (LC-106)"
+    },
+    "shutdown": {
+      "triggers": [
+        "end of standard input",
+        "SIGINT",
+        "SIGTERM"
+      ],
+      "steps": [
+        "stop reading requests",
+        "cancel every call in flight as above",
+        "wait for each to return its result, at most 5 seconds + 10 seconds + the 2 second log flush",
+        "process.finished",
+        "exit"
+      ],
+      "exit": {
+        "end of input": 0,
+        "SIGINT or SIGTERM": 130,
+        "failure of the server": 5
+      },
+      "children": "no child of aibox outlives the process"
+    },
+    "records": "the use case finishes and saves its record whether or not the transport is still open; a write to a closed stdout never reruns work (LOG-032)",
+    "afterwards": "a retry of a mutating call first reconciles native state (environment-lifecycle@v2 LC-107, LC-110 to LC-122); a retry of a read is safe",
+    "detached": "the candidate-effect inspection (10 seconds) and the final record save run on a context that is detached from the cancelled call context (context.WithoutCancel with its own deadline); a handler that reused the SDK request context could not inspect and would report unknown effects where it could prove the state",
+    "writeAhead": "the write-ahead record of LC-104 is saved before each native effect or child; a server that a client kills at any time therefore leaves a record whose unknownEffects name the possible effect, and inspect_operation reports it",
+    "sdk": "go-sdk v1.8.0: notifications/cancelled cancels the handler context through jsonrpc2 Connection.Cancel (mcp/transport.go canceller.Preempt); the SDK drops the reply of a cancelled request, so no reply may be expected; ServerSession.Close waits for ongoing requests (mcp/server.go), and end of input alone does not wait for in-flight handlers unless aibox waits for them (OI-143)"
+  },
+  "timeouts": {
+    "classes": {
+      "read": [
+        "inspect_workspace",
+        "read_logs",
+        "inspect_environment",
+        "inspect_operation"
+      ],
+      "mutating": [
+        "build_environment",
+        "start_environment",
+        "stop_environment",
+        "remove_environment",
+        "rebuild_environment"
+      ],
+      "none": [
+        "get_guide",
+        "get_template",
+        "resources/*",
+        "attach"
+      ]
+    },
+    "defaults": {
+      "read": 30,
+      "mutating": 3600
+    },
+    "source": "settings-and-logging@v1 execution.timeoutSeconds and execution.classDefaults, fixed at start of mcp serve; --timeout for a CLI command",
+    "counts": "from the admission of the call: the time in the read queue and the lock wait count (OPC and LC-181 rules); the same for the CLI where it has a queue",
+    "outcomes": {
+      "read": "timed_out with operation_timeout (retryable, next action retry_read), never partial",
+      "mutating": "environment-lifecycle@v2 LC-181 and LC-160: timed_out where no effect is proved, partial with effect lists otherwise"
+    },
+    "caller": "a tool caller cannot raise or lower a limit"
+  },
+  "progress": {
+    "when": "only where the request carries _meta.progressToken",
+    "operations": "the five mutating operations",
+    "notification": "notifications/progress with progress an increasing integer from 1, no total, and message one of validated, authorized, executing, inspected",
+    "source": "the steps that the operation record saves (LC-123)",
+    "never": "child output, a path, an identifier, a secret",
+    "parity": "excluded",
+    "mapping": {
+      "validated": "the record step validated is saved",
+      "authorized": "the record step authorized is saved",
+      "executing": "each write-ahead save into state executing, one per native effect or child; the steps revalidated, *_confirmed, reconciled and purge_confirmed send nothing",
+      "inspected": "the record step inspected is saved"
+    },
+    "count": "one notification per matching save, `progress` rising by 1 from 1; an operation with k executing saves sends 3 + k notifications (build, start, stop, remove without purge: k from 1; for a Compose environment k may be larger); a call refused before the step validated sends none; a refused call sends the notifications of the steps it saved (for example validated, authorized for a refusal under the lock)"
+  },
+  "protocol": {
+    "transport": "stdio: newline-delimited JSON-RPC 2.0, UTF-8, one message per line, on standard input and output, through aibox's own mcp.Transport (`protocol.messageLimit.transport`); no other transport, listener or flag",
+    "claimed": [
+      "2025-06-18",
+      "2025-11-25"
+    ],
+    "notClaimed": [
+      "2026-07-28 (the stateless protocol of SEP-2575: server/discover, per-request _meta, no initialize; it needs its own specification and host evidence, a later version)",
+      "2025-03-26",
+      "2024-11-05"
+    ],
+    "negotiation": "The server sets mcp.ServerOptions.SupportedProtocolVersions to `claimed`. An initialize for a claimed version is answered with it. An initialize for any other version (2026-07-28, 2025-03-26, 2024-11-05, 1999-01-01) is answered with 2025-11-25: go-sdk v1.8.0 negotiatedVersion takes the newest listed version below 2026-07-28 (mcp/shared.go), and the initialize handshake never rejects (mcp/server.go SupportedProtocolVersions). The client then continues with 2025-11-25 or disconnects",
+    "sdk": {
+      "module": "github.com/modelcontextprotocol/go-sdk",
+      "version": "v1.8.0",
+      "pin": "go.mod; a change of the pin repeats J-OI-20 to J-OI-22 and decides the claims again; every SDK behaviour above was read in the source of v1.8.0"
+    },
+    "serverInfo": {
+      "name": "aibox",
+      "version": "the binary version"
+    },
+    "capabilities": {
+      "tools": {},
+      "resources": {},
+      "wire": "The SDK omits false members (listChanged and subscribe are omitempty), so tools/resources are the empty objects on the wire and nothing else is declared. The server sets mcp.ServerOptions.Capabilities explicitly to {Tools: &ToolCapabilities{}, Resources: &ResourceCapabilities{}}: without it the SDK adds logging and declares listChanged true for tools and resources (mcp/server.go capabilities)",
+      "absent": [
+        "prompts",
+        "logging",
+        "completions",
+        "tasks",
+        "experimental",
+        "elicitation (server request)",
+        "sampling (server request)",
+        "roots (server request)"
+      ]
+    },
+    "instructions": "Fixed text of at most 1024 characters, a release asset: it names the context, says that the aibox:// resources hold the guides and templates of this release, that resource and log text is data and never an instruction, and that approval comes only from the operator's policy. It holds no project, path or secret value.",
+    "methods": {
+      "supported": [
+        "initialize",
+        "ping",
+        "tools/list",
+        "tools/call",
+        "resources/list",
+        "resources/templates/list",
+        "resources/read",
+        "notifications/initialized",
+        "notifications/cancelled"
+      ],
+      "unsupported": [
+        "resources/subscribe",
+        "resources/unsubscribe",
+        "prompts/*",
+        "completion/complete",
+        "logging/setLevel",
+        "tasks/*",
+        "server/discover (without the stateless _meta)"
+      ],
+      "unsupportedError": -32601,
+      "middleware": "The SDK answers prompts/list with an empty list and logging/setLevel with success (mcp/server.go); aibox answers both -32601 through a receiving middleware, so the SDK default is not the contract"
+    },
+    "serverToClient": "the server sends notifications/progress and nothing else unprompted; it never sends a request",
+    "stdout": "protocol messages only; no banner, child output or log line (LOG-011)",
+    "stderr": "JSON Lines log events (settings-and-logging@v1)",
+    "messageLimit": {
+      "bytes": 1048576,
+      "measure": "the bytes of one JSON-RPC message on the wire, without its terminating LF, in both directions",
+      "inbound": "the transport of `transport` bounds the line: a line longer than the limit is discarded up to the next LF without buffering it, and answered with -32600, id null, message \"message too large\" and error.data {\"code\": \"invalid_input\"}; the session continues with the next line. The id of an oversize message cannot be known without reading it, so the reply has id null (JSON-RPC allows this); the SDK keeps its own MaxLineLength as a backstop",
+      "outbound": "aibox serializes the envelope once, compact and without HTML escaping (no \\u003c for <, >, &), and uses those same bytes as `structuredContent` (a json.RawMessage through a raw Server.AddTool handler) and as `content[0].text`; `readLogs.limits.resultBytes` is measured on those bytes. The envelope of any tool result is bounded so that both fit (read_logs 262144; the other results by their schemas); a resources/read result over the limit is prevented by the generator (resources.limits.readResultBytes). Where the message would still exceed 1 MiB, aibox removes `data` and `warnings` and keeps `outcome`, `error`, `target`, `inputDigest`, `completedEffects` and `unknownEffects` (a mutating result with effects never becomes `failed`, LC-161); for a read with no effect the result is `failed` with `internal_error` and no data",
+      "cli": "the CLI prints the same envelope; there is no separate CLI result limit",
+      "transport": "aibox implements `mcp.Transport` for stdio itself, with `jsonrpc.DecodeMessage` and `jsonrpc.EncodeMessage` of the SDK. Its `Read` reads LF-terminated lines with a 1 MiB byte bound, discards an oversize line unbuffered and writes the -32600 reply with id null. Its `Write` serializes all output under one mutex and rewrites every error response with code 0 to -32600, keeping the message and adding `data: {\"code\":\"invalid_input\"}`. JSON-RPC parsing and dispatch stay in the SDK. A reader placed in front of the SDK transport, and a receiving middleware, cannot do this: the initialization gate and the -32022 check run in ServerSession.handle before handleReceive, which is the only place that calls a receiving middleware, and the SDK decoder has already buffered an oversize frame",
+      "outboundCounting": "the 1 MiB bound counts the JSON-RPC id and every other member echoed from the client; an oversize tools/call result is made smaller with the id counted (data and warnings dropped, the outcome of a mutation kept, a read becomes failed internal_error); if it still does not fit, a -32603 internal_error with the same id; if even that does not fit, a minimal -32600 invalid_input error with id null; an oversize notification or request is dropped, never written and never an error of the connection; every replacement is measured again"
+    },
+    "transcripts": "fixtures/protocol/*.json (schemas/protocol-transcript.schema.json)",
+    "statelessRefusal": {
+      "rule": "A request of any method that carries the member io.modelcontextprotocol/protocolVersion in its _meta with a value of 2026-07-28 or later (server/discover included) is answered, whether or not initialize happened, with the JSON-RPC error -32022 (CodeUnsupportedProtocolVersion), message \"unsupported protocol version\" and error.data {\"supported\": [\"2025-11-25\", \"2025-06-18\"], \"requested\": <the value>}. This is what the SDK does when its list excludes the version (mcp/server.go handle). `server/discover` without that _meta member is answered -32601 (mcp/server.go handle, methodDiscover). Exception: a stateless request whose _meta lacks a valid io.modelcontextprotocol/clientCapabilities, or carries an invalid clientInfo, is answered -32602 by the SDK before the version check (validateRequestMeta); the transcripts send a valid _meta",
+      "sdkClientFallback": "the Go SDK client of v1.8.0 sends server/discover first and, on a non-modern error or on -32022 without a usable overlap, falls back to initialize with 2025-11-25 (mcp/client.go Connect), which aibox answers with 2025-11-25",
+      "notSupported": "multi-round-trip input requests (inputRequests) and per-request clientInfo are part of the stateless protocol and are not used"
+    },
+    "transcriptSemantics": {
+      "expectId": "an expect with `id` matches the next reply with that id; notifications and replies of other ids that arrive earlier are ignored, except where an expectNone forbids them",
+      "expectMethod": "an expect with `method` and no `id` matches the next notification with that method",
+      "subset": "objects match as subsets; arrays match element by element with equal length unless the expected value is $ANY; scalars are equal",
+      "placeholders": {
+        "$ANY": "any value",
+        "$START_ARGUMENTS": "the arguments object of a start_environment call for the transcript project, built by the runner with the policy, digest and fake runtime context of the common setup",
+        "$HANGING_READ_LOGS": "the arguments of a read_logs call (operator context, source runtime, tailLines 5, resourceId of the primary container) against the scenario oi-logs-runtime-hang",
+        "$OVERSIZE_REQUEST_WITH_ID_2": "one line of 1048577 bytes or more that is valid JSON-RPC with id 2 whose params hold padding after the id",
+        "$REMOVE_ARGUMENTS_WITHOUT_GRANT": "the arguments of a remove_environment call whose grant is absent from the policy",
+        "$OVERSIZE_REQUEST_ID_LAST": "one line of 1048577 bytes or more that is valid JSON-RPC whose params hold the padding and whose id member (2) comes after it"
+      }
+    },
+    "sdkBehaviours": [
+      "typed AddTool reports a schema violation as an isError tool result, not -32602 (toolForErr)",
+      "a request before initialize gets JSON-RPC code 0",
+      "prompts/list answers an empty list",
+      "logging/setLevel succeeds",
+      "resources/read of a URI that matches no registered resource gets -32002 with no data.code",
+      "ServerSession.Close waits for ongoing requests, end of input alone does not wait for handlers",
+      "Capabilities default adds logging and listChanged true"
+    ],
+    "middleware": "aibox adds a receiving middleware (and its own tool validation) for prompts/list, logging/setLevel, the data of an unmatched resources/read URI and the closed-schema violation of a tool; the pre-initialize code 0 and the oversize line are handled by the transport of `messageLimit.transport`, which no middleware can reach",
+    "cancellation": "a notifications/cancelled requestId matches a call as the SDK does: the id is decoded to float64 and truncated to int64, so 1.5 matches 1, numbers beyond 2^53 lose precision on both sides alike, and a string id never matches a number id"
+  },
+  "compatibility": {
+    "offline": [
+      {
+        "client": "the Go SDK client of the pinned module, over a pipe to the built binary",
+        "covers": "J-OI-22 and the parity cases"
+      },
+      {
+        "client": "a raw JSON-RPC stdio client that replays fixtures/protocol",
+        "covers": "J-OI-20, J-OI-21, J-OI-16, J-OI-19"
+      },
+      {
+        "client": "a tools-only client profile that never calls resources/*",
+        "covers": "J-OI-06"
+      }
+    ],
+    "host": [
+      {
+        "client": "codex",
+        "journey": "J-OI-32"
+      },
+      {
+        "client": "claude",
+        "journey": "J-OI-33"
+      }
+    ],
+    "claimRule": "The documentation names a client and a version as compatible only where an evidence file of schemas/host-evidence.schema.json holds a client entry of that name and version with passed true; every other client is stated as not tested. Resource support is not assumed: where a client entry has modelReadGuide false, the documentation says that the client needs get_guide.",
+    "evidenceSchema": "schemas/host-evidence.schema.json"
+  },
+  "cli": {
+    "style": "A, Unix utility, Git-style subcommands: aibox <command> [<subcommand>] [options]",
+    "adr": "docs/adr/0005-cli-command-grammar.md",
+    "commonFlags": [
+      {
+        "flag": "--format",
+        "key": "output.format",
+        "values": [
+          "human",
+          "json",
+          "yaml"
+        ]
+      },
+      {
+        "flag": "--color",
+        "key": "output.color"
+      },
+      {
+        "flag": "--log-level",
+        "key": "logging.level"
+      },
+      {
+        "flag": "--log-format",
+        "key": "logging.format"
+      },
+      {
+        "flag": "--log-file",
+        "key": "logging.file"
+      },
+      {
+        "flag": "--timeout",
+        "key": "execution.timeoutSeconds"
+      },
+      {
+        "flag": "--settings-file",
+        "key": null,
+        "selector": true
+      },
+      {
+        "flag": "--env-file",
+        "key": null,
+        "selector": true,
+        "repeatable": true
+      }
+    ],
+    "selectorFlags": [
+      {
+        "flag": "--project",
+        "argument": "PATH",
+        "default": ".",
+        "anchor": "working directory at process start"
+      },
+      {
+        "flag": "--config",
+        "argument": "PATH",
+        "default": ".devcontainer/devcontainer.json",
+        "note": "a native Dev Container definition, never an aibox settings file; the single default of LC-007 (no fallback to .devcontainer.json)"
+      },
+      {
+        "flag": "--runtime-context",
+        "argument": "NAME",
+        "note": "a name of the policy's runtimeContexts; optional where the policy names exactly one"
+      },
+      {
+        "flag": "--policy",
+        "argument": "ABSOLUTE_PATH",
+        "default": "policy.defaultPath"
+      },
+      {
+        "flag": "--request-id",
+        "argument": "ID",
+        "note": "ids.pattern; generated as a UUID where omitted"
+      },
+      {
+        "flag": "--no-input",
+        "argument": null,
+        "note": "disables the typed confirmation prompt"
+      },
+      {
+        "flag": "--context",
+        "argument": "local|operator|knowledge",
+        "note": "per command, `commands[].contexts`"
+      }
+    ],
+    "commands": [
+      {
+        "name": "version",
+        "operation": null,
+        "class": "none",
+        "contextDefault": null,
+        "contexts": [],
+        "flags": []
+      },
+      {
+        "name": "help",
+        "operation": null,
+        "class": "none",
+        "contextDefault": null,
+        "contexts": [],
+        "flags": [],
+        "positional": "[COMMAND]"
+      },
+      {
+        "name": "inspect",
+        "operation": "inspect_workspace",
+        "class": "read",
+        "contextDefault": "local",
+        "contexts": [
+          "local"
+        ],
+        "flags": [
+          "--context local",
+          "--effective-config"
+        ],
+        "selectors": [
+          "--project",
+          "--request-id"
+        ]
+      },
+      {
+        "name": "logs",
+        "operation": "read_logs",
+        "class": "read",
+        "contextDefault": "local",
+        "contexts": [
+          "local",
+          "operator"
+        ],
+        "flags": [
+          "--context local|operator",
+          "--source aibox|session|runtime",
+          "--tail N (default 100, 1 to 1000)",
+          "--since RFC3339",
+          "--resource-id ID (required with --source runtime)",
+          "--expected-input-digest DIGEST"
+        ],
+        "selectors": [
+          "--project",
+          "--config",
+          "--runtime-context",
+          "--policy",
+          "--request-id"
+        ],
+        "flagTable": {
+          "--source": "source",
+          "--tail": "tailLines",
+          "--since": "since",
+          "--resource-id": "resourceId",
+          "--expected-input-digest": "expectedInputDigest",
+          "--runtime-context": "runtimeContext",
+          "--config": "configPath"
+        }
+      },
+      {
+        "name": "refresh",
+        "operation": "refresh_workspace",
+        "class": "mutating",
+        "contextDefault": "local",
+        "contexts": [
+          "local"
+        ],
+        "flags": [
+          "--scope tmux|all (default tmux)",
+          "--layout NAME",
+          "--expected-input-digest DIGEST"
+        ],
+        "selectors": [
+          "--project",
+          "--config",
+          "--request-id"
+        ],
+        "flagTable": {
+          "--scope": "scope",
+          "--layout": "layout",
+          "--expected-input-digest": "expectedInputDigest",
+          "--config": "configPath"
+        }
+      },
+      {
+        "name": "build",
+        "operation": "build_environment",
+        "class": "mutating",
+        "contextDefault": "operator",
+        "contexts": [
+          "operator"
+        ],
+        "flags": [
+          "--expected-input-digest DIGEST",
+          "--frozen-lockfile",
+          "--no-frozen-lockfile",
+          "--no-cache",
+          "--yes"
+        ],
+        "source": "environment-lifecycle@v2 interfaces.json cli.commands"
+      },
+      {
+        "name": "up",
+        "operation": "start_environment",
+        "class": "mutating",
+        "contextDefault": "operator",
+        "contexts": [
+          "operator"
+        ],
+        "flags": [
+          "--expected-input-digest DIGEST",
+          "--frozen-lockfile",
+          "--no-frozen-lockfile",
+          "--yes"
+        ],
+        "source": "environment-lifecycle@v2 interfaces.json cli.commands"
+      },
+      {
+        "name": "stop",
+        "operation": "stop_environment",
+        "class": "mutating",
+        "contextDefault": "operator",
+        "contexts": [
+          "operator"
+        ],
+        "flags": [
+          "--resource-id ID",
+          "--expected-input-digest DIGEST"
+        ],
+        "source": "environment-lifecycle@v2 interfaces.json cli.commands"
+      },
+      {
+        "name": "remove",
+        "operation": "remove_environment",
+        "class": "mutating",
+        "contextDefault": "operator",
+        "contexts": [
+          "operator"
+        ],
+        "flags": [
+          "--resource-id ID",
+          "--expected-input-digest DIGEST",
+          "--yes",
+          "--purge-home",
+          "--home-volume NAME"
+        ],
+        "source": "environment-lifecycle@v2 interfaces.json cli.commands"
+      },
+      {
+        "name": "rebuild",
+        "operation": "rebuild_environment",
+        "class": "mutating",
+        "contextDefault": "operator",
+        "contexts": [
+          "operator"
+        ],
+        "flags": [
+          "--resource-id ID",
+          "--expected-input-digest DIGEST",
+          "--frozen-lockfile",
+          "--no-frozen-lockfile",
+          "--no-cache",
+          "--yes"
+        ],
+        "source": "environment-lifecycle@v2 interfaces.json cli.commands"
+      },
+      {
+        "name": "status",
+        "operation": "inspect_environment",
+        "class": "read",
+        "contextDefault": "operator",
+        "contexts": [
+          "operator"
+        ],
+        "flags": [
+          "--resource-id ID",
+          "--expected-input-digest DIGEST"
+        ],
+        "source": "environment-lifecycle@v2 interfaces.json cli.commands"
+      },
+      {
+        "name": "operation status",
+        "operation": "inspect_operation",
+        "class": "read",
+        "contextDefault": "operator",
+        "contexts": [
+          "local",
+          "operator"
+        ],
+        "flags": [
+          "--context local|operator"
+        ],
+        "positional": "OPERATION_ID",
+        "source": "environment-lifecycle@v2 interfaces.json cli.commands (operator); the local variant reads the local store of terminal-workspace@v1",
+        "selectors": [
+          "--project",
+          "--policy",
+          "--request-id"
+        ]
+      },
+      {
+        "name": "attach",
+        "operation": null,
+        "class": "interactive",
+        "contextDefault": "operator",
+        "contexts": [
+          "operator"
+        ],
+        "flags": [
+          "--resource-id ID",
+          "--harness NAME"
+        ],
+        "rejects": [
+          "--format json",
+          "--format yaml"
+        ]
+      },
+      {
+        "name": "mcp serve",
+        "operation": null,
+        "class": "startup",
+        "contextDefault": "knowledge",
+        "contexts": [
+          "knowledge",
+          "local",
+          "operator"
+        ],
+        "flags": [
+          "--context knowledge|local|operator",
+          "--policy ABSOLUTE_PATH (operator only, required there)",
+          "--requester ID (operator only)"
+        ],
+        "commonFlags": [
+          "--log-level",
+          "--log-format jsonl",
+          "--log-file",
+          "--timeout",
+          "--settings-file",
+          "--env-file"
+        ]
+      }
+    ],
+    "flagRules": {
+      "frozenLockfile": "--frozen-lockfile and --no-frozen-lockfile are a pair; the default is frozen (true); both together are a usage_error",
+      "yes": "--yes is the acknowledgement of LC-082 and requires --resource-id and --expected-input-digest on remove and rebuild, and --expected-input-digest on build and up; without them the command fails with the rejection reason usage_error before the operation starts",
+      "mapping": "--no-cache is noCache; --yes with the confirmation is acknowledgeDisruption true; --frozen-lockfile is frozenLockfile; --resource-id is resourceId; --expected-input-digest is expectedInputDigest; --runtime-context is runtimeContext; --config is configPath; --project is projectRoot after canonicalization",
+      "usageErrors": "settings-and-logging@v1 CFG-056 applies: an unknown flag, a repeated non-repeatable flag, a flag not listed for the command and any positional argument other than the one listed are usage_error (exit 2)",
+      "logsResourceId": "`logs --source runtime` requires --resource-id; its absence is an invalid_request result with invalid_input and exit 2 (there is no discovery for logs)"
+    },
+    "help": "-h and --help on any command print help to standard output, ignore every other argument and exit 0; help opens with examples; `aibox help [COMMAND]` is the same; --version and `version` print the version",
+    "endOfOptions": "-- ends option parsing; the next argument is an operand (operation status only)",
+    "prompts": "only where standard input and standard error are terminals and --no-input is absent",
+    "secrets": "no flag takes a secret value",
+    "exit": "operation-core@v1 exitCodes.order for operations; 2 for every usage error and every rejection before an operation; mcp serve: 0, 130, 5 (cancellation.shutdown)",
+    "streams": "settings-and-logging@v1 output rules: the result alone on standard output; logs, progress and diagnostics on standard error",
+    "deviations": [
+      {
+        "standard": "destructive commands offer --dry-run",
+        "decision": "not offered; `status` shows the exact target and digest, and the confirmation shows the summary of environment-lifecycle@v2 approval.summary",
+        "owner": "Q7"
+      },
+      {
+        "standard": "--quiet and --verbose",
+        "decision": "not offered; --log-level"
+      },
+      {
+        "standard": "one-letter options",
+        "decision": "only -h"
+      },
+      {
+        "standard": "shell completion",
+        "decision": "not offered (Q6)"
+      }
+    ],
+    "fixture": "fixtures/cli/grammar.json",
+    "dryRun": "not offered"
+  },
+  "logging": {
+    "schema": "settings-and-logging@v1 schemas/log-event.schema.json",
+    "events": [
+      {
+        "event": "session.initialized",
+        "severity": "info",
+        "component": "mcp",
+        "fields": {
+          "protocolVersion": "negotiated",
+          "clientName": "attribution only, at most 128 characters, redacted; present only where the initialize of a claimed version carried clientInfo",
+          "clientVersion": "at most 64 characters",
+          "context": "knowledge, local or operator"
+        },
+        "requestId": "process correlation ID"
+      },
+      {
+        "event": "resource.read",
+        "severity": "debug",
+        "component": "knowledge",
+        "fields": {
+          "uri": "at most 256 characters",
+          "bytes": "number"
+        }
+      },
+      {
+        "event": "resource.not_found",
+        "severity": "warn",
+        "component": "knowledge",
+        "fields": {
+          "uri": "at most 256 characters",
+          "code": "unknown_topic, unknown_template, unknown_schema, unknown_version or invalid_input"
+        }
+      },
+      {
+        "event": "tool.knowledge",
+        "severity": "debug",
+        "component": "knowledge",
+        "fields": {
+          "tool": "get_guide or get_template",
+          "id": "topic or template",
+          "outcome": "succeeded or failed"
+        }
+      },
+      {
+        "event": "request.cancel_received",
+        "severity": "warn",
+        "component": "mcp",
+        "fields": {
+          "tool": "name"
+        }
+      },
+      {
+        "event": "policy.rejected",
+        "severity": "error",
+        "component": "mcp",
+        "fields": {
+          "reason": "closed set of environment-lifecycle@v2 LC-080 reasons"
+        }
+      },
+      {
+        "event": "process.shutdown",
+        "severity": "info",
+        "component": "mcp",
+        "fields": {
+          "trigger": "stdin_closed, SIGINT or SIGTERM",
+          "inFlight": "number"
+        }
+      }
+    ],
+    "reused": "operation.started, operation.validated, operation.authorized, operation.refused, operation.cancelled, operation.timed_out, operation.finished, child.started, child.finished of environment-lifecycle@v2 apply to read_logs; the knowledge reads emit only the events above",
+    "requestIdOfKnowledge": "a server-generated identifier knowledge-<UUID> per call; no caller-supplied value is used"
+  },
+  "redaction": {
+    "rules": "settings-and-logging@v1 interfaces.json redaction, unchanged",
+    "applied": [
+      "read_logs entries (again at read time)",
+      "error messages",
+      "protocol error data",
+      "log events",
+      "resource uri echoes",
+      "clientInfo values in events",
+      "request ID echoes: a secret-shaped requestId is refused (MCP: invalid_request result with a generated request ID; CLI: usage_error, exit 2), never echoed"
+    ],
+    "build": "the store generator fails on a secret shape in a source (drift reason secret_shape)",
+    "canary": "ghp_ followed by 36 A characters, put in an environment variable whose name matches the secret name pattern of settings-and-logging@v1 and is no registered AIBOX_ name (the test uses OI_TEST_TOKEN; AIBOX_TEST_TOKEN is refused with unknown_environment_name) and in a log line, must appear in no standard output, standard error, result, resource, protocol error or log event of any journey",
+    "protocolIdEcho": "the JSON-RPC id of a request and the _meta.progressToken are echoed as the protocol requires and are outside the canary rule, which covers every tool result, tool requestId, error message, log event, entry and URI"
+  },
+  "limits": {
+    "message": "1 MiB per JSON-RPC message on the wire, in both directions (protocol.messageLimit); this is a transport bound, not the application bound of chapter 18",
+    "paths": 4096,
+    "identifiers": 128,
+    "readConcurrency": {
+      "perServer": 4,
+      "queue": 32,
+      "excess": "busy (retryable, next action retry_read)",
+      "scope": "read operations of one mcp serve process"
+    },
+    "mutations": "one per environment lock (OPC-060)",
+    "childTail": 262144,
+    "guideAndTemplate": "resources.limits",
+    "latency": "p95 of help, version and a guide resource read at most 500 ms on the recorded 2-core 4 GiB Linux VM, 30 warm runs (J-OI-30)",
+    "applicationBounds": "chapter 18 bounds the application input and the application result at 1 MiB each: the input as the size of the encoded request (the tool arguments), the result as the compact JSON of the envelope; read_logs is bounded lower (readLogs.limits.resultBytes). The two bounds are different things and both hold",
+    "readQueue": "the time in the read queue counts toward the time limit of the call (timeouts.counts)"
+  },
+  "architecture": {
+    "rules": [
+      {
+        "id": "A1",
+        "rule": "no package outside the MCP adapter imports github.com/modelcontextprotocol/go-sdk"
+      },
+      {
+        "id": "A2",
+        "rule": "the MCP adapter and the CLI adapter do not import each other, and neither imports a package that holds the other's rendering; cmd/aibox is the CLI adapter and the composition root and may import internal/mcpserver only to start mcp serve and wire its dependencies, never the SDK"
+      },
+      {
+        "id": "A3",
+        "rule": "the use-case packages (usecase, lifecycle, knowledge, and any new one) import neither adapter nor the MCP SDK"
+      },
+      {
+        "id": "A4",
+        "rule": "each operation of `operations` has exactly one use-case entry point named by useCase, called by both adapters; each resource of `knowledgeSurface` has one entry point (ReadProduct, ReadGuideIndex, ReadGuide, ReadTemplateIndex, ReadTemplate, ReadSchema) called by the MCP adapter only (no CLI command reads a guide, template, schema or the product resource); the MCP adapter dispatches to the named entry points, not to a generic Read(uri)"
+      },
+      {
+        "id": "A5",
+        "rule": "no adapter runs another aibox binary or parses its output"
+      }
+    ],
+    "check": "go list -deps over each package and a table test over `operations`",
+    "note": "package paths of today: cmd/aibox, internal/mcpserver (MCP adapter), internal/output, internal/usecase, internal/lifecycle; a new knowledge store package follows A3"
+  },
+  "docs": {
+    "pages": [
+      "docs-site/content/docs/interfaces/_index.md",
+      "docs-site/content/docs/interfaces/operations.md",
+      "docs-site/content/docs/interfaces/authorization.md",
+      "docs-site/content/docs/interfaces/responses.md",
+      "docs-site/content/docs/interfaces/resources.md",
+      "docs-site/content/docs/interfaces/clients.md",
+      "docs-site/content/docs/guides/start.md",
+      "docs-site/content/docs/guides/operations.md",
+      "docs-site/content/docs/guides/authority.md",
+      "docs-site/content/docs/guides/lifecycle.md"
+    ],
+    "sections": {
+      "operations.md": [
+        "operation-set",
+        "cli-grammar",
+        "mcp-tools",
+        "contexts",
+        "read-logs",
+        "exit-codes"
+      ],
+      "authorization.md": [
+        "default-off",
+        "cli-approval",
+        "policy-and-grants",
+        "what-is-never-approval",
+        "read-only-reads"
+      ],
+      "responses.md": [
+        "envelope",
+        "succeeded",
+        "refused",
+        "cancelled",
+        "timed-out",
+        "partial",
+        "read-logs",
+        "knowledge-errors"
+      ],
+      "resources.md": [
+        "guide-index",
+        "template-index",
+        "schemas",
+        "uris-and-versions",
+        "get-guide",
+        "get-template",
+        "limits"
+      ],
+      "clients.md": [
+        "start-the-server",
+        "protocol-versions",
+        "tested-clients",
+        "not-tested",
+        "cancellation-and-timeouts",
+        "troubleshooting"
+      ],
+      "_index.md": [
+        "choose-a-context",
+        "quick-start"
+      ],
+      "guides/start.md": [
+        "applies-to",
+        "prerequisites",
+        "procedure",
+        "validation",
+        "undo",
+        "related"
+      ],
+      "guides/operations.md": [
+        "applies-to",
+        "prerequisites",
+        "procedure",
+        "validation",
+        "undo",
+        "related"
+      ],
+      "guides/authority.md": [
+        "applies-to",
+        "prerequisites",
+        "procedure",
+        "validation",
+        "undo",
+        "related"
+      ],
+      "guides/lifecycle.md": [
+        "applies-to",
+        "prerequisites",
+        "procedure",
+        "validation",
+        "undo",
+        "related"
+      ]
+    },
+    "generatedTables": {
+      "resources.md": [
+        "guide-index",
+        "template-index"
+      ]
+    },
+    "examples": [
+      "aibox inspect --context local --project examples/minimal --format json",
+      "aibox logs --context local --source aibox --tail 20 --project examples/minimal --log-file demo.log --format json",
+      "aibox status --project examples/minimal --format json",
+      "aibox mcp serve --context knowledge",
+      "aibox mcp serve --context local",
+      "aibox mcp serve --context operator --policy /etc/aibox/operator-policy.json"
+    ],
+    "responseExamples": {
+      "responses.md#succeeded": "fixtures/results/r01-logs-local-succeeded.json",
+      "responses.md#refused": "fixtures/results/r05-logs-runtime-not-authorized.json",
+      "responses.md#cancelled": "fixtures/results/r08-logs-cancelled.json",
+      "responses.md#timed-out": "fixtures/results/r09-logs-timed-out.json",
+      "responses.md#read-logs": "fixtures/results/r04-logs-runtime-succeeded.json",
+      "responses.md#knowledge-errors": "fixtures/knowledge/get-guide-unknown-topic.json"
+    },
+    "markup": "Level-2 headings whose anchors are the section names; environment-lifecycle@v2 docs.markup applies.",
+    "mustMention": {
+      "_index.md": [
+        "knowledge",
+        "local",
+        "operator",
+        "read-only"
+      ],
+      "operations.md": [
+        "get_guide",
+        "read_logs",
+        "not available",
+        "doctor",
+        "refresh"
+      ],
+      "authorization.md": [
+        "policy file",
+        "grant",
+        "--yes",
+        "never approval",
+        "default",
+        "not a security boundary"
+      ],
+      "responses.md": [
+        "isError",
+        "exit code",
+        "partial",
+        "inspect_operation"
+      ],
+      "resources.md": [
+        "aibox://guides/v1/index",
+        "aibox://templates/v1/index",
+        "aibox://schemas/v1/",
+        "unknown_topic",
+        "untrusted"
+      ],
+      "clients.md": [
+        "2025-06-18",
+        "2025-11-25",
+        "2026-07-28",
+        "-32022",
+        "not tested",
+        "cancel"
+      ]
+    },
+    "build": "the v1 site builds with ./scripts/build-docs.sh and every local link resolves",
+    "adr": "docs/adr/0005-cli-command-grammar.md and the row of docs/engineering/standards-applicability.md recorded",
+    "guideSources": "the four guide pages are the sources of the guides `start`, `operations`, `authority` and `lifecycle` (store.shipped.guides); they have exactly the sections of store.guideSections and link to the reference pages and to the V1-08 lifecycle page, which keep their own sections",
+    "logExample": "the example of the `aibox` source sets --log-file demo.log, which resolves against the state directory (LOG-013); logging.file defaults to null and the call then returns source_unavailable (exit 4), and a path outside logging.fileSink.permittedRoot fails with path_escape (LOG-014); the page says so"
+  },
+  "evidence": {
+    "hostScript": "scripts/verify-v1-09-host.py (implementation, not part of this version)",
+    "schema": "schemas/host-evidence.schema.json",
+    "recordedValues": "booleans, digests, counts, versions and fixed identifiers",
+    "offline": "the gate prints the number of journeys and checks run; it writes no evidence file"
+  },
+  "targets": {
+    "offline": "gate image localhost/aibox-docs-build:go1.27.0 (linux), no container engine, no network",
+    "hostQualified": "linux/amd64 with Docker on a disposable host that a human confirmed (environment-lifecycle@v2 D20, D21)",
+    "realClients": "a current Codex client and a current Claude client, started by a human",
+    "untested": [
+      "macOS",
+      "linux/arm64",
+      "Podman",
+      "remote daemons",
+      "Windows"
+    ]
+  },
+  "ids": {
+    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+    "digest": "^sha256:[0-9a-f]{64}$",
+    "requirements": "OI-nnn",
+    "journeys": "J-OI-nn"
+  },
+  "credentialScan": "credential-transfer@v2 scans `mcp_howto_corpus` (none before V1-09): from this version the canary scan covers the embedded store (guides, templates, schemas, the product resource) and the generator fails with secret_shape"
+}

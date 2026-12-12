@@ -1,0 +1,12 @@
+# Draft. Carries V1-11 (the local additions) together with terminal-workspace@v1 and
+# the readings that the V1-09 implementation recorded for operator-interface@v2.
+slug = "operator-interface"
+version = 2
+status = "draft"
+supersedes = "operator-interface@v1"
+roadmap = ["V1-11"]
+issues = []
+decisions = [
+  "owner question Q14 (A, answered): operator-interface@v2 is frozen together with terminal-workspace@v1 as a small change",
+  "V1-09 decisions D7, D8, D10/E5, D21, D28, D29, D31 and the readings R-OI-policy-reason, R-OI-child-tail-open, R-OI-inspect-request-id-v2, R-OI-jsonrpc-id-echo, R-OI-outbound-bound, R-OI-knowledge-fallback, R-OI-cancel-keys, R-OI-read-without-store, R-OI-appliesto, R-OI-schema-list become requirements OI-335 to OI-344 and the changed texts listed in CHANGES.md",
+]

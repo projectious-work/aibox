@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v2/schemas/host-evidence.schema.json",
+  "title": "aibox operator-interface host evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "run",
+    "journeys"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.operator-interface-host-evidence/v1"
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "aiboxDigest",
+        "aiboxVersion",
+        "goSdkVersion",
+        "operatorConfirmedDisposable"
+      ],
+      "properties": {
+        "target": {
+          "enum": [
+            "linux/amd64+docker",
+            "linux/amd64"
+          ]
+        },
+        "aiboxDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "aiboxVersion": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "goSdkVersion": {
+          "type": "string",
+          "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "operatorConfirmedDisposable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "journeys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "passed",
+          "checks",
+          "failures",
+          "durationSeconds"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^J-OI-3[0-6]$"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "checks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failures": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "durationSeconds": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "clients": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "version",
+          "protocolVersion",
+          "startedByDocumentedCommand",
+          "toolsListed",
+          "resourcesListed",
+          "resourceTemplatesListed",
+          "modelReadGuide",
+          "modelReadTemplate",
+          "toolCallSucceeded",
+          "compatToolNeeded",
+          "passed"
+        ],
+        "properties": {
+          "name": {
+            "enum": [
+              "codex",
+              "claude"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9][0-9A-Za-z.+-]{0,63}$"
+          },
+          "protocolVersion": {
+            "enum": [
+              "2025-06-18",
+              "2025-11-25"
+            ]
+          },
+          "startedByDocumentedCommand": {
+            "type": "boolean"
+          },
+          "toolsListed": {
+            "type": "boolean"
+          },
+          "resourcesListed": {
+            "type": "boolean"
+          },
+          "resourceTemplatesListed": {
+            "type": "boolean"
+          },
+          "modelReadGuide": {
+            "type": "boolean"
+          },
+          "modelReadTemplate": {
+            "type": "boolean"
+          },
+          "toolCallSucceeded": {
+            "type": "boolean"
+          },
+          "compatToolNeeded": {
+            "type": "boolean"
+          },
+          "passed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "latency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "samples",
+        "p95Millis",
+        "passed"
+      ],
+      "properties": {
+        "samples": {
+          "type": "integer",
+          "minimum": 30
+        },
+        "p95Millis": {
+          "type": "number",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "parity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cases",
+        "mismatches"
+      ],
+      "properties": {
+        "cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mismatches": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "recorder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "childCalls",
+        "decoyContainersTouched",
+        "leftovers"
+      ],
+      "properties": {
+        "childCalls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decoyContainersTouched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "leftovers": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "description": "Evidence of the host journeys J-OI-30 to J-OI-36. Booleans, digests, counts, versions and fixed identifiers only: no name, path, log line, prompt or output of a client."
+}
