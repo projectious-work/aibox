@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/audio-bridge/v1/schemas/diagnostics-scenario.schema.json",
+  "title": "aibox audio-bridge diagnostics scenario (fake probes)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "scope",
+    "platform",
+    "inContainer",
+    "flags",
+    "env",
+    "commands",
+    "files",
+    "probes",
+    "expected",
+    "expectedCalls"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.audio-scenario/v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[ch][0-9]{2}-[a-z0-9-]+$"
+    },
+    "scope": {
+      "enum": [
+        "container",
+        "host"
+      ]
+    },
+    "platform": {
+      "enum": [
+        "linux",
+        "darwin"
+      ]
+    },
+    "inContainer": {
+      "type": "boolean"
+    },
+    "flags": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "play": {
+          "type": "boolean"
+        },
+        "inputTest": {
+          "type": "boolean"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 65535
+        },
+        "seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "route": {
+          "enum": [
+            "tcp",
+            "socket"
+          ]
+        }
+      }
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "alsaPlugin": {
+          "type": "boolean"
+        },
+        "asoundConf": {
+          "type": "string"
+        },
+        "userDefaultPa": {
+          "type": "string"
+        },
+        "systemDefaultPa": {
+          "type": "string"
+        },
+        "homebrewDefaultPa": {
+          "type": "string"
+        },
+        "xdgSocket": {
+          "type": "boolean"
+        },
+        "xdgRuntimeDirSet": {
+          "type": "boolean"
+        }
+      }
+    },
+    "probes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "exit",
+          "stdout",
+          "stderr"
+        ],
+        "properties": {
+          "exit": {
+            "type": "integer"
+          },
+          "stdout": {
+            "type": "string"
+          },
+          "stderr": {
+            "type": "string"
+          },
+          "timedOut": {
+            "type": "boolean"
+          },
+          "samplePeak": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32767
+          }
+        }
+      }
+    },
+    "expected": {
+      "type": "string",
+      "pattern": "^diagnostics/expected/[a-z0-9-]+\\.json$"
+    },
+    "expectedCalls": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 12
+    }
+  }
+}
