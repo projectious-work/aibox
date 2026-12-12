@@ -1,12 +1,11 @@
-# Draft. Not frozen: no FREEZE.sha256, no tag. Owner questions Q1 to Q13 are open
-# (see /home/aibox/worktrees/reviews/v111-owner-questions.md); the contract assumes the recommended answers.
+# Draft. Not frozen: no FREEZE.sha256, no tag. Frozen together with operator-interface@v2 (owner answer to Q14).
 slug = "terminal-workspace"
 version = 1
 status = "draft"
 roadmap = ["V1-11"]
 issues = []
 decisions = [
-  "open: owner questions Q1 to Q23 (see the review file v111-owner-questions.md); the contract assumes the recommended answer (A) of each and marks the requirements with (Qn)",
-  "open (blocking): Q14 operator-interface@v2 as a small change carrying the supersession list of interfaces.json baseline.relation",
-  "open (blocking): Q20 delivery of tmux, Yazi, lnav, PowerKit and the plugins, their pins, and the first render",
+  "owner answers (2026-12-12): (A) for Q1 to Q13, Q15 to Q19 and Q21 to Q23 (Q5 as reworded); the requirements mark them (Qn)",
+  "Q14 (A): operator-interface@v2 is frozen together with this version; this version depends on it and supersedes nothing of operator-interface@v1",
+  "Q20: no growth of workspace/runtime; the own opt-in Feature workspace/terminal installs tmux, Yazi, lnav, PowerKit, the pinned plugins and the helpers and carries the first-render trigger; pins not verifiable offline are marked unverified with an explicit check step",
 ]

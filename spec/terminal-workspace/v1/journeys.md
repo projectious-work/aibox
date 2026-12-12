@@ -154,7 +154,7 @@ Test-only seams (a fake `/proc` root, an injected clock, a failing reload, a kil
 - **Kind:** offline.
 - **Covers:** TW-001, TW-003, TW-004, TW-007, TW-190, TW-199, TW-200, TW-224, TW-231, TW-251, TW-272.
 - **Steps:** Start `mcp serve --context local`, `knowledge` and `operator`; list tools and resources; call the tools; run the CLI and MCP of the same requests and compare; run the build checks of A1 to A5 of operator-interface; execute the helpers under strace-like tracing (the test seam records process and network calls).
-- **Expected:** The local registry equals `fixtures/registry/local.json`; the other contexts are unchanged and `refresh_workspace` is in none of them; no request member accepts a theme, mode, policy or store; results are equal as TW-200; the helpers make no network, host, runtime or MCP call and no write outside `files.writes`; no container is started or stopped.
+- **Expected:** The local registry equals `fixtures/registry/local.json` of operator-interface@v2; the other contexts are unchanged and `refresh_workspace` is in none of them; no request member accepts a theme, mode, policy or store; results are equal as TW-200; the helpers make no network, host, runtime or MCP call and no write outside `files.writes`; no container is started or stopped.
 
 ### J-TW-21: Session log source
 

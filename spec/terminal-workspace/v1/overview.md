@@ -6,7 +6,7 @@ Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas 
 
 `terminal-workspace@v1` is the contract of roadmap phase V1-11, "Restore tmux layouts, status and titles". It describes the terminal workspace that a v1 Dev Container gives a person who attaches: four tmux layouts, a navigation keymap, a configurable two-row header, status segments, attention signals from agent harnesses, terminal titles that work in Ghostty and other xterm-compatible terminals, and a refresh that changes all of this safely while the session runs.
 
-It also delivers the local half of two operator-interface decisions: the local `inspect_operation`, with a local record store that is separate from the operator store (D15, Q14 of operator-interface@v1), and the local log source `session`.
+It also delivers the local half of two operator-interface decisions: the local `inspect_operation`, with a local record store that is separate from the operator store (D15; carried by operator-interface@v2 as owner question Q14 answered), and the local log source `session`.
 
 ## How the contract is built
 
@@ -24,12 +24,12 @@ The authoritative list is `interfaces.json` `v0Mapping`. In short:
 
 ## Owner questions
 
-The contract is written for the recommended answer of each question; nothing is answered yet. The full text with options is in `v111-owner-questions.md` of the review directory. Q14 and Q20 block freezing.
+The owner has answered every question: (A), the recommended answer, for Q1 to Q19 and Q21 to Q23 including the reworded Q5, with these two refinements. Q14 (A): operator-interface@v2 is drafted in `spec/operator-interface/v2/` and is frozen together with this version, which depends on it. Q20: V1-11 does not grow `workspace/runtime` or `harness-state@v2`; the tools are delivered by the own opt-in Feature `workspace/terminal` (`interfaces.json` `delivery.feature`), and V1-14 will use the same pattern with `audio/diagnostics`.
 
-| Question | Topic | Recommended | Requirements |
+| Question | Topic | Answer | Requirements |
 |---|---|---|---|
-| Q14 | conflict with operator-interface@v1 | freeze operator-interface@v2 with this version | TW-231, TW-251 |
-| Q20 | delivery of tools and plugins, first render | Feature `workspace/runtime` grows, vendored pins, post-start refresh | TW-008, TW-009, TW-020 |
+| Q14 | conflict with operator-interface@v1 | (A, answered) freeze operator-interface@v2 with this version; depend on it | TW-231, TW-251 |
+| Q20 | delivery of tools and plugins, first render | answered: own opt-in Feature `workspace/terminal`, vendored pins, first render by `aibox-tmux session` | TW-008, TW-009, TW-020 |
 | Q15 | `refresh` on a host | refuse outside the container | TW-019 |
 | Q16 | layout precedence | settings layers, project `tmux.layout` first | TW-032 |
 | Q17 | network segments by default | off | TW-119 |
@@ -54,12 +54,12 @@ The contract is written for the recommended answer of each question; nothing is 
 
 ## Review log
 
-Round 1 (independent review, findings S1 to S31) was applied in the commits after the first draft; the findings that depend on an owner answer are the questions above. Round 2 is pending.
+Round 1 (independent review, findings S1 to S31) was applied in the commits after the first draft; the findings that depend on an owner answer are the questions above. Round 2 is the application of the owner answers (operator-interface@v2, the Feature `workspace/terminal`).
 
 ## Known gaps and unverified premises
 
 - harness-state@v2 does not support all hook events that the attention wiring needs (`attention.hookWiring.unsupportedByHarnessState`, per harness and computed by the checks); Claude and Gemini remain usable, Codex and Cursor are `partial`; the gap is recorded, not fixed.
-- The pins of the tools and plugins in `interfaces.json` `delivery` are not set (Q20).
+- The pins of the tools and plugins in `interfaces.json` `delivery.items` are marked unverified, each with an explicit check step that sets the value at the Feature build before acceptance (they cannot be verified offline).
 - The v0 keymap and title behaviour were read from `origin/lts/v0` sources, not run.
 - The upstream `check-specs` errors of environment-lifecycle@v2 and harness-state@v2 (91) are not under this directory.
 - The `roadmap.yaml` `specs` entry for this phase is added when the version is frozen.

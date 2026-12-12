@@ -12,7 +12,6 @@
     "fixtures/keymap/variants.json",
     "fixtures/managed/aibox-attention.entries.json",
     "fixtures/plan/cases.json",
-    "fixtures/registry/local.json",
     "fixtures/render/invalid/manifest-mode-writable.json",
     "fixtures/render/invalid/manifest-traversal.json",
     "fixtures/render/invalid/manifest-user-owner.json",
@@ -149,9 +148,6 @@
       "fixtures/evidence/invalid/free-text-result.json",
       "fixtures/evidence/invalid/not-disposable.json",
       "fixtures/evidence/invalid/terminal-id.json"
-    ],
-    "registry": [
-      "fixtures/registry/local.json"
     ],
     "tombstones": [
       "fixtures/store/tombstone.example.json"

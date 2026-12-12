@@ -3,7 +3,7 @@ import json, re, tempfile
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import REPO, OPERATION_CORE, OPERATOR_INTERFACE, HARNESS_STATE
+from spec_paths import REPO, OPERATION_CORE, OPERATOR_INTERFACE_V2 as OPERATOR_INTERFACE, HARNESS_STATE
 
 root = REPO / "spec/terminal-workspace/v1"
 BASE = "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v1/schemas/"
@@ -51,8 +51,7 @@ def run():
     for c in load("fixtures/title/cases.json"): ok(val["title-case.schema.json"], c, True, c["id"])
     for c in load("fixtures/attention/cases.json"): ok(val["attention-case.schema.json"], c, True, c["id"])
     oireg = Draft202012Validator(load(OPERATOR_INTERFACE / "schemas/registry.schema.json"), format_checker=FormatChecker())
-    for rel in V["registry"]: ok(oireg, load(rel), True, rel)
-    reg_local = load("fixtures/registry/local.json")
+    reg_local = json.loads((OPERATOR_INTERFACE / "fixtures/registry/local.json").read_text()); ok(oireg, reg_local, True, "oi v2 local registry")
     assert [t["name"] for t in reg_local["tools"]] == sorted(iface["registry"]["tools"])
     assert not {"refresh_workspace"} & set(reg_local["absent"])
     hsme = Draft202012Validator(load(HARNESS_STATE / "schemas/managed-entries.schema.json"), format_checker=FormatChecker())

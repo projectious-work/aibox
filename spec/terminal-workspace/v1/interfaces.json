@@ -4,35 +4,17 @@
   "baseline": {
     "builtOn": [
       "operation-core@v1",
-      "operator-interface@v1",
+      "operator-interface@v2",
       "environment-lifecycle@v2",
       "harness-state@v2",
       "workspace-customization@v1",
       "settings-and-logging@v1"
     ],
     "relation": {
-      "operator-interface@v1": {
-        "supersedes": {
-          "OI-006": "the absence of refresh_workspace, of the local inspect_operation, of operation status --context local and of refresh in help",
-          "OI-036": "second half: the local context has no inspect_operation",
-          "OI-101": "local read_logs source is aibox only",
-          "OI-103": "the value session gives invalid_request",
-          "OI-303": "the documentation statement that refresh is not available",
-          "registry": "fixtures/registry/local.json and registry.absent",
-          "schemas": "the read_logs result schema resource, whose source enum is aibox and runtime"
-        },
-        "journeysRetargeted": [
-          "J-OI-02",
-          "J-OI-08",
-          "J-OI-12",
-          "J-OI-13",
-          "J-OI-26"
-        ],
-        "decision": "owner question Q14: operator-interface@v2 is frozen with this version as a small change; until then this version states each superseded statement here"
-      },
-      "harness-state@v2": "unchanged; the attention hooks are one more managed-entries source; the Feature workspace/runtime grows beyond HS-118 (delivery, Q20); the merge event gap is recorded per harness (attention.hookWiring)",
+      "harness-state@v2": "unchanged (the Feature workspace/runtime and HS-118 stay as they are); the attention hooks are one more managed-entries source; the tools are delivered by the own Feature workspace/terminal (delivery); the merge event gap is recorded per harness (attention.hookWiring)",
       "workspace-customization@v1": "unchanged; every workspace.tmux field is realized, none is added",
-      "operation-core@v1": "the record and result schemas are reused by allOf; no error code is added to the free-string set beyond errors.codes"
+      "operation-core@v1": "the record and result schemas are reused by allOf; no error code is added to the free-string set beyond errors.codes",
+      "operator-interface@v2": "the registration of refresh_workspace and of the local inspect_operation, the CLI commands refresh and operation status --context local, the log source session and the registry golden of the local context are owned by operator-interface@v2 (OI-330 to OI-334, owner answer to Q14); this version owns their behaviour and payload"
     }
   },
   "scope": {
@@ -56,7 +38,7 @@
     }
   },
   "executables": {
-    "feature": "workspace/runtime",
+    "feature": "workspace/terminal",
     "user": "container user",
     "files": {
       "aibox-tmux": "/usr/local/bin/aibox-tmux",
@@ -1154,7 +1136,7 @@
         ]
       },
       "note": "computed from harness-state@v2 hooks.supported; a later harness-state version closes the gap (Q5, Q18); codex Stop is unsupported, so a codex pane stays working until its pane ends",
-      "installedAt": "/usr/local/share/aibox/<version>/harness/aibox-attention.entries.json",
+      "installedAt": "/usr/local/share/aibox/terminal/harness/aibox-attention.entries.json",
       "merge": "aibox-harness merge --kind hooks --source <installedAt>",
       "commandForm": "sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal STATE --harness H --hook-input'"
     },
@@ -1389,7 +1371,7 @@
     "record": "CLI and MCP records of one logical request differ only in requestId, operationId, createdAt, updatedAt and result.actors.initiator"
   },
   "registry": {
-    "local": "fixtures/registry/local.json",
+    "local": "operator-interface@v2 fixtures/registry/local.json",
     "tools": [
       "get_guide",
       "get_template",
@@ -1398,7 +1380,7 @@
       "read_logs",
       "refresh_workspace"
     ],
-    "note": "descriptions and annotations of the added tools are in fixtures/registry/local.json"
+    "note": "descriptions and annotations of the added tools are in operator-interface@v2 fixtures/registry/local.json"
   },
   "logs": {
     "sessionFile": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/logs/session.log",
@@ -1864,7 +1846,7 @@
       "aibox refresh --project examples/customized --format json",
       "aibox operation status OPERATION_ID --context local --project examples/customized --format json",
       "aibox logs --context local --source session --tail 20 --project examples/customized --format json",
-      "aibox-harness merge --kind hooks --source /usr/local/share/aibox/current/harness/aibox-attention.entries.json"
+      "aibox-harness merge --kind hooks --source /usr/local/share/aibox/terminal/harness/aibox-attention.entries.json"
     ],
     "responseExamples": {
       "refresh.md#succeeded": "fixtures/results/refresh-succeeded.json",
@@ -1876,167 +1858,207 @@
     }
   },
   "delivery": {
-    "feature": "workspace/runtime",
-    "relationToHarnessState": "supersedes HS-118 content list for this Feature (Q20); the aibox-harness file stays",
-    "root": "/usr/local/share/aibox/<version>/",
-    "marker": "/usr/local/share/aibox/workspace-runtime.json",
-    "vendored": true,
+    "feature": {
+      "id": "workspace/terminal",
+      "group": "workspace-terminal",
+      "role": "tool",
+      "owner": "aibox",
+      "featureVersion": "1.0.0",
+      "targets": [
+        "debian-13-amd64",
+        "debian-13-arm64"
+      ],
+      "optIn": "the Feature is selected in the definition like any other; V1-11 changes neither workspace/runtime nor harness-state@v2 (owner answer to Q20: one Feature per phase; V1-14 uses the same pattern with audio/diagnostics)",
+      "options": {
+        "version": {
+          "type": "string",
+          "enum": [
+            "1.0.0"
+          ],
+          "default": "1.0.0"
+        },
+        "configPath": {
+          "type": "string",
+          "default": "",
+          "description": "absolute path of the Dev Container definition for the first render; empty means the definition of the workspace folder"
+        }
+      },
+      "dependsOn": [],
+      "requires": [],
+      "installsAfter": [],
+      "build": {
+        "aibox": "CGO_ENABLED=0 GOOS=linux GOARCH=<amd64|arm64> go build -trimpath -buildvcs=false -ldflags \"-s -w -buildid=\" -o <name> ./cmd/<name> for the four commands aibox, aibox-tmux, aibox-agent-signal and aibox-status, with the toolchain of go.mod in the gate image localhost/aibox-docs-build:go1.27.0",
+        "reproducible": "two builds of one commit give one SHA-256 per executable and architecture (an offline journey); the version printed by --version is a source constant",
+        "thirdParty": "vendored: the publish step fetches each pinned archive, verifies the upstream checksum and ships the archive inside the Feature package; install.sh unpacks it offline"
+      },
+      "shipping": "The Feature package holds, per target, bin/<name>-linux-<arch> for the four aibox executables, the archives of the third-party items, the data file harness/aibox-attention.entries.json and a SHA256SUMS file over all of them; install.sh selects by dpkg --print-architecture, verifies each sha256 against SHA256SUMS and fails the build with AIBOX_FEATURE_VERIFICATION_FAILED on a mismatch",
+      "installer": "install.sh, as root, offline; installs with mode 0755 (executables) or 0644 (data), owner root; writes the marker /usr/local/share/aibox/terminal/feature.json {featureVersion, configPath}; apt-installs nothing at run time",
+      "provenance": "A release publication attaches a GitHub artifact attestation (SLSA provenance v1) for the executables and the Feature package built from the tagged commit; the test registry run has no attestation and the digest check stands in; verifying the attestation inside the Feature is a follow-up",
+      "marker": "/usr/local/share/aibox/terminal/feature.json",
+      "forbiddenMetadata": "the Feature declares none of tool-catalog@v1 forbiddenMetadata (no mounts, no privileged, no capAdd, no securityOpt, no init, no entrypoint, no lifecycle hook, no containerEnv)",
+      "installs": [
+        "/usr/local/bin/aibox",
+        "/usr/local/bin/aibox-tmux",
+        "/usr/local/bin/aibox-agent-signal",
+        "/usr/local/bin/aibox-status",
+        "/usr/local/bin/tmux",
+        "/usr/local/bin/yazi",
+        "/usr/local/bin/lnav",
+        "/usr/local/share/aibox/terminal/**"
+      ],
+      "disable": "Not selecting the Feature leaves none of these files and no tmux configuration; aibox-harness and the recovery entry are unaffected",
+      "conformance": "present and version run, unsupported-version, absent when not selected, the reproducible build and the pin and checksum checks (offline journeys J-TW-04 and J-TW-23)",
+      "supersedes": "nothing: HS-118 of harness-state@v2 concerns workspace/runtime only"
+    },
+    "root": "/usr/local/share/aibox/terminal/",
     "networkAtRuntime": false,
+    "vendored": true,
     "items": [
       {
         "name": "tmux",
         "kind": "executable",
-        "source": "release tarball",
+        "source": "Debian package archive or upstream release",
         "installPath": "/usr/local/bin/tmux",
         "pin": {
           "value": null,
-          "fixedBy": "Q20",
-          "rule": "an exact version or commit, set before the acceptance tests begin"
+          "expected": "3.5a",
+          "status": "unverified",
+          "check": "apt-cache policy tmux on debian-13 and the upstream release list; set the exact package version or release SHA-256"
         },
-        "checksum": "sha256 listed in the Feature's SHA256SUMS and verified at image build",
-        "owner": "workspace/runtime"
+        "verify": "tmux -V prints the pinned version"
       },
       {
         "name": "yazi",
         "kind": "executable",
-        "source": "release archive",
+        "source": "upstream release archive",
         "installPath": "/usr/local/bin/yazi",
         "pin": {
           "value": null,
-          "fixedBy": "Q20",
-          "rule": "an exact version or commit, set before the acceptance tests begin"
+          "expected": "an exact release",
+          "status": "unverified",
+          "check": "at the Feature build: download the upstream release archive for linux amd64 and arm64, compare its SHA-256 with the checksum that the upstream release publishes, record it in SHA256SUMS; set before the acceptance tests begin"
         },
-        "checksum": "sha256 listed in the Feature's SHA256SUMS and verified at image build",
-        "owner": "workspace/runtime"
+        "verify": "yazi --version"
       },
       {
         "name": "lnav",
         "kind": "executable",
-        "source": "release archive",
+        "source": "upstream release archive",
         "installPath": "/usr/local/bin/lnav",
         "pin": {
           "value": null,
-          "fixedBy": "Q20",
-          "rule": "an exact version or commit, set before the acceptance tests begin"
+          "expected": "an exact release",
+          "status": "unverified",
+          "check": "at the Feature build: download the upstream release archive for linux amd64 and arm64, compare its SHA-256 with the checksum that the upstream release publishes, record it in SHA256SUMS; set before the acceptance tests begin"
         },
-        "checksum": "sha256 listed in the Feature's SHA256SUMS and verified at image build",
-        "owner": "workspace/runtime"
+        "verify": "lnav -V"
       },
       {
         "name": "powerkit",
         "kind": "plugin",
         "source": "vendored git archive",
-        "installPath": "/usr/local/share/aibox/<version>/tmux/plugins/tmux-powerkit/",
+        "installPath": "/usr/local/share/aibox/terminal/plugins/tmux-powerkit/",
         "pin": {
           "value": null,
-          "fixedBy": "Q20",
-          "rule": "an exact version or commit, set before the acceptance tests begin"
+          "expected": "an exact commit",
+          "status": "unverified",
+          "check": "at the Feature build: git ls-remote the upstream repository, choose a tag, record the 40-character commit, fetch the archive of that commit, record its SHA-256 in SHA256SUMS and compare with a second fetch; the value is set before the acceptance tests begin"
         },
-        "checksum": "sha256 listed in the Feature's SHA256SUMS and verified at image build",
-        "owner": "workspace/runtime"
+        "verify": "the commit in plugin.json equals the pin"
       },
       {
         "name": "vim-tmux-navigator",
         "kind": "plugin",
         "source": "vendored git archive",
-        "installPath": "/usr/local/share/aibox/<version>/tmux/plugins/vim-tmux-navigator/",
+        "installPath": "/usr/local/share/aibox/terminal/plugins/vim-tmux-navigator/",
         "pin": {
           "value": null,
-          "fixedBy": "Q20",
-          "rule": "an exact version or commit, set before the acceptance tests begin"
+          "expected": "an exact commit",
+          "status": "unverified",
+          "check": "at the Feature build: git ls-remote the upstream repository, choose a tag, record the 40-character commit, fetch the archive of that commit, record its SHA-256 in SHA256SUMS and compare with a second fetch; the value is set before the acceptance tests begin"
         },
-        "checksum": "sha256 listed in the Feature's SHA256SUMS and verified at image build",
-        "owner": "workspace/runtime"
+        "verify": "the commit equals the pin"
       },
       {
         "name": "tmux-sensible",
         "kind": "plugin",
         "source": "vendored git archive",
-        "installPath": "/usr/local/share/aibox/<version>/tmux/plugins/tmux-sensible/",
+        "installPath": "/usr/local/share/aibox/terminal/plugins/tmux-sensible/",
         "pin": {
           "value": null,
-          "fixedBy": "Q20",
-          "rule": "an exact version or commit, set before the acceptance tests begin"
+          "expected": "an exact commit",
+          "status": "unverified",
+          "check": "at the Feature build: git ls-remote the upstream repository, choose a tag, record the 40-character commit, fetch the archive of that commit, record its SHA-256 in SHA256SUMS and compare with a second fetch; the value is set before the acceptance tests begin"
         },
-        "checksum": "sha256 listed in the Feature's SHA256SUMS and verified at image build",
-        "owner": "workspace/runtime"
+        "verify": "the commit equals the pin"
       },
       {
         "name": "tmux-yank",
         "kind": "plugin",
         "source": "vendored git archive",
-        "installPath": "/usr/local/share/aibox/<version>/tmux/plugins/tmux-yank/",
+        "installPath": "/usr/local/share/aibox/terminal/plugins/tmux-yank/",
         "pin": {
           "value": null,
-          "fixedBy": "Q20",
-          "rule": "an exact version or commit, set before the acceptance tests begin"
+          "expected": "an exact commit",
+          "status": "unverified",
+          "check": "at the Feature build: git ls-remote the upstream repository, choose a tag, record the 40-character commit, fetch the archive of that commit, record its SHA-256 in SHA256SUMS and compare with a second fetch; the value is set before the acceptance tests begin"
         },
-        "checksum": "sha256 listed in the Feature's SHA256SUMS and verified at image build",
-        "owner": "workspace/runtime"
+        "verify": "the commit equals the pin"
       },
       {
         "name": "aibox",
         "kind": "executable",
-        "source": "release asset of this version",
+        "source": "this repository at the commit of the Feature version",
         "installPath": "/usr/local/bin/aibox",
         "pin": {
-          "value": null,
-          "fixedBy": "Q20",
-          "rule": "an exact version or commit, set before the acceptance tests begin"
+          "value": "the commit of the Feature version",
+          "status": "by build"
         },
-        "checksum": "sha256 listed in the Feature's SHA256SUMS and verified at image build",
-        "owner": "workspace/runtime"
+        "verify": "aibox --version"
       },
       {
         "name": "aibox-tmux",
         "kind": "executable",
-        "source": "release asset",
+        "source": "this repository",
         "installPath": "/usr/local/bin/aibox-tmux",
         "pin": {
-          "value": null,
-          "fixedBy": "Q20",
-          "rule": "an exact version or commit, set before the acceptance tests begin"
+          "value": "the commit of the Feature version",
+          "status": "by build"
         },
-        "checksum": "sha256 listed in the Feature's SHA256SUMS and verified at image build",
-        "owner": "workspace/runtime"
+        "verify": "aibox-tmux --version"
       },
       {
         "name": "aibox-agent-signal",
         "kind": "executable",
-        "source": "release asset",
+        "source": "this repository",
         "installPath": "/usr/local/bin/aibox-agent-signal",
         "pin": {
-          "value": null,
-          "fixedBy": "Q20",
-          "rule": "an exact version or commit, set before the acceptance tests begin"
+          "value": "the commit of the Feature version",
+          "status": "by build"
         },
-        "checksum": "sha256 listed in the Feature's SHA256SUMS and verified at image build",
-        "owner": "workspace/runtime"
+        "verify": "aibox-agent-signal --version"
       },
       {
         "name": "aibox-status",
         "kind": "executable",
-        "source": "release asset",
+        "source": "this repository",
         "installPath": "/usr/local/bin/aibox-status",
         "pin": {
-          "value": null,
-          "fixedBy": "Q20",
-          "rule": "an exact version or commit, set before the acceptance tests begin"
+          "value": "the commit of the Feature version",
+          "status": "by build"
         },
-        "checksum": "sha256 listed in the Feature's SHA256SUMS and verified at image build",
-        "owner": "workspace/runtime"
+        "verify": "aibox-status --version"
       },
       {
         "name": "aibox-attention.entries.json",
         "kind": "data",
         "source": "this version",
-        "installPath": "/usr/local/share/aibox/<version>/harness/aibox-attention.entries.json",
+        "installPath": "/usr/local/share/aibox/terminal/harness/aibox-attention.entries.json",
         "pin": {
           "value": "the fixture",
-          "fixedBy": "this version"
+          "status": "by build"
         },
-        "checksum": "as above",
-        "owner": "workspace/runtime"
+        "verify": "sha256 equals the fixture"
       }
     ],
     "notInstalled": [
@@ -2044,7 +2066,7 @@
       "tmux-resurrect",
       "tmux-continuum"
     ],
-    "firstRender": "post-start step of the Feature runs aibox refresh --scope tmux --config-path <definition path>; fallback in aibox-tmux session",
+    "firstRender": "aibox-tmux session (TW-009); no lifecycle hook",
     "conflict": "refresh refuses with unsupported_definition where an installed value differs from its pin"
   }
 }
