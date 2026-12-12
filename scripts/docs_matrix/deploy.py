@@ -511,10 +511,10 @@ def _deploy(a, profile, profile_path, plan, line, branch, remote, local, head, h
         raise Refused("the guard refused the deployment", report)
     changed_paths = [x for x in run_git(stage, "diff", "--name-status", fetched, commit).stdout.decode().splitlines()]
     say(f"{len(changed_paths)} changed paths:")
-    for line_ in changed_paths[:200]:
+    for line_ in changed_paths[:40]:
         sys.stderr.write(f"  {line_}\n")
-    if len(changed_paths) > 200:
-        sys.stderr.write(f"  ... and {len(changed_paths) - 200} more\n")
+    if len(changed_paths) > 40:
+        sys.stderr.write(f"  ... and {len(changed_paths) - 40} more\n")
     sys.stdout.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
     if a.dry_run:
         say("dry run: nothing was pushed and no branch was changed")

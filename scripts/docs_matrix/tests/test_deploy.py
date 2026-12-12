@@ -1,0 +1,391 @@
+"""J-DM-10: the deployment against local bare remotes (needs Hugo, Go and Node: the gate image).
+
+Run: python3 -m unittest scripts.docs_matrix.tests.test_deploy   (from the repository root; slow, it builds with Hugo)
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "scripts"))
+from docs_matrix import archive, core, guard, testkit  # noqa: E402
+
+ALPHA, BETA = "v1.1.0-alpha.1", "v1.1.0-beta.1"
+HAVE_BUILD = all(shutil.which(t) for t in ("hugo", "go", "npm", "jq"))
+
+
+def git(repo, *args):
+    proc = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
+    if proc.returncode:
+        raise RuntimeError(f"git {' '.join(args)}: {proc.stderr}")
+    return proc.stdout.strip()
+
+
+@unittest.skipUnless(HAVE_BUILD, "needs hugo, go, npm and jq (the gate image)")
+class DeployTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="docs-deploy-test-"))
+        cls.info = testkit.make_source(ROOT, cls.tmp / "src", [ALPHA, BETA])
+        cls.src = cls.info["src"]
+        cls.templates = cls.tmp / "templates"
+        cls.templates.mkdir()
+        testkit.seed_remote(cls.templates / "v2.git", 2)
+        testkit.seed_remote(cls.templates / "v1.git", 1)
+        shutil.copytree(cls.templates / "v2.git", cls.templates / "alpha.git")
+        cls.before_alpha = git(cls.templates / "alpha.git", "rev-parse", "gh-pages")
+        cls.first = cls.deploy_to(cls.templates / "alpha.git", ALPHA)
+        shutil.copytree(cls.templates / "alpha.git", cls.templates / "both.git")
+        cls.beta_run = cls.deploy_to(cls.templates / "both.git", BETA)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    # ------------------------------------------------------------ helpers
+    @classmethod
+    def checkout(cls, version):
+        git(cls.src, "checkout", "-q", "--detach", cls.info["commits"][version])
+
+    @classmethod
+    def deploy_to(cls, remote, version, *extra, env=None, line="v1.x", at=None, record=None, dry=False):
+        cls.checkout(at or version)
+        cmd = [str(cls.src / "scripts/deploy-docs.sh"), "--line", line, *extra]
+        if version and "--withdraw" not in extra and "--unlist" not in extra:
+            cmd += ["--version", version]
+        if record is not False:
+            cmd += ["--candidate", str(cls.info["recordFiles"][record or version])]
+        if not dry:
+            cmd.append("--yes")
+        return subprocess.run(cmd, cwd=cls.src, env={**os.environ, "PAGES_REMOTE": str(remote), **(env or {})}, capture_output=True, text=True)
+
+    def remote(self, template):
+        dest = self.tmp / f"r-{self._testMethodName}.git"
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(self.templates / template, dest)
+        return dest
+
+    @staticmethod
+    def head(remote):
+        return git(remote, "rev-parse", "gh-pages")
+
+    @staticmethod
+    def files(remote, rev="gh-pages"):
+        out = {}
+        for row in git(remote, "ls-tree", "-r", rev).splitlines():
+            meta, path = row.split("\t", 1)
+            mode, _kind, oid = meta.split()
+            out[path] = (mode, oid)
+        return out
+
+    def manifest(self, remote, rev="gh-pages"):
+        return json.loads(git(remote, "show", f"{rev}:releases.json"))
+
+    def stage(self, remote, rev="gh-pages"):
+        dest = self.tmp / f"co-{self._testMethodName}"
+        if dest.exists():
+            shutil.rmtree(dest)
+        subprocess.run(["git", "clone", "-q", "--no-checkout", str(remote), str(dest)], check=True)
+        git(dest, "checkout", "-q", rev)
+        return dest
+
+    def assertUnchanged(self, remote, before):
+        self.assertEqual(self.head(remote), before)
+
+    # ------------------------------------------------------------ the first publication
+    def test_first_run_pushes_one_fast_forward_commit(self):
+        self.assertEqual(self.first.returncode, 0, self.first.stderr[-2000:])
+        r = self.templates / "alpha.git"
+        new = self.head(r)
+        self.assertEqual(git(r, "rev-list", "--parents", "-n", "1", new).split(), [new, self.before_alpha])
+        body = git(r, "log", "-1", "--format=%B", new)
+        self.assertTrue(body.startswith(f"docs: deploy v1.x {ALPHA}"))
+        for key in ("Source-Repository:", "Source-Commit:", "Source-Tree:", "Generator: Hugo ", "Build-Timestamp-Policy: none"):
+            self.assertIn(key, body)
+        changed = git(r, "diff", "--name-only", self.before_alpha, new).splitlines()
+        for p in changed:
+            self.assertTrue(p.startswith(f"v1.x/{ALPHA}/") or p.startswith("v1.x/") or p in ("releases.json", "releases/index.html", ".nojekyll"), p)
+        self.assertFalse([p for p in changed if p.startswith("v0.x/") or p == "index.html"])
+        self.assertFalse([p for p in self.files(r) if p.startswith(".github/workflows")])
+        m = self.manifest(r)
+        v1 = [ln for ln in m["lines"] if ln["line"] == "v1.x"][0]
+        self.assertEqual([x["version"] for x in v1["releases"]], [ALPHA])
+        self.assertEqual(v1["current"]["release"], ALPHA)
+        co = self.stage(r)
+        prof = ROOT / "docs-site/docs-matrix.json"
+        pj = json.loads(prof.read_text())
+        self.assertEqual(archive.check_archive(co / f"v1.x/{ALPHA}", m, f"{m['siteBase']}v1.x/{ALPHA}/", "archive", "v1.x", ALPHA, pj, self.src), [])
+        self.assertEqual(archive.check_archive(co / "v1.x", m, f"{m['siteBase']}v1.x/", "preview-root", "v1.x", None, pj, self.src), [])
+        stamp = json.loads((co / "v1.x/candidate.json").read_text())
+        self.assertEqual((stamp["role"], stamp["version"]), ("preview-root", ALPHA))
+        self.assertEqual(core.releases_page_digest(m), core.sha256_hex((co / "releases/index.html").read_bytes()))
+
+    def test_second_candidate_builds_on_the_first(self):
+        self.assertEqual(self.beta_run.returncode, 0, self.beta_run.stderr[-2000:])
+        m = self.manifest(self.templates / "both.git")
+        v1 = [ln for ln in m["lines"] if ln["line"] == "v1.x"][0]
+        self.assertEqual([x["version"] for x in v1["releases"]], [BETA, ALPHA])
+        self.assertEqual(v1["current"]["release"], BETA)
+        self.assertEqual(core.manifest_errors(m), [])
+        old = self.files(self.templates / "alpha.git")
+        new = self.files(self.templates / "both.git")
+        for p, v in old.items():
+            if p.startswith(f"v1.x/{ALPHA}/") or p.startswith("v0.x/"):
+                self.assertEqual(new.get(p), v, p)
+
+    def test_dry_run_changes_nothing(self):
+        r = self.remote("v2.git")
+        before = self.head(r)
+        done = self.deploy_to(r, ALPHA, dry=True)
+        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+        rep = json.loads(done.stdout)
+        self.assertEqual((rep["verdict"], rep["authorizationChecked"], rep["pagesSourceChecked"]), ("pass", False, False))
+        self.assertIn("changed paths", done.stderr)
+        self.assertUnchanged(r, before)
+
+    def test_repeat_changes_nothing(self):
+        r = self.remote("alpha.git")
+        before = self.head(r)
+        done = self.deploy_to(r, ALPHA)
+        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+        self.assertUnchanged(r, before)
+
+    def test_another_candidate_for_the_same_version_is_refused(self):
+        r = self.remote("alpha.git")
+        before = self.head(r)
+        rec = json.loads(self.info["recordFiles"][ALPHA].read_text())
+        rec["binaries"][0]["sha256"] = "f" * 64
+        other = self.tmp / "other.record.json"
+        other.write_text(json.dumps(rec))
+        self.checkout(ALPHA)
+        done = subprocess.run([str(self.src / "scripts/deploy-docs.sh"), "--line", "v1.x", "--version", ALPHA, "--candidate", str(other), "--yes"],
+                              cwd=self.src, env={**os.environ, "PAGES_REMOTE": str(r)}, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("manifest_identity_changed", done.stdout)
+        self.assertUnchanged(r, before)
+
+    # ------------------------------------------------------------ refusals before any build
+    def test_usage_errors_exit_2_without_side_effect(self):
+        r = self.remote("v2.git")
+        before = self.head(r)
+        env = {**os.environ, "PAGES_REMOTE": str(r)}
+        self.checkout(ALPHA)
+        deploy = str(self.src / "scripts/deploy-docs.sh")
+        rec = str(self.info["recordFiles"][ALPHA])
+        for args in (["--line", "v0.x", "--version", "v0.35.7", "--candidate", rec],      # another line than the profile's
+                     ["--line", "v1.x", "--version", ALPHA],                               # no candidate
+                     ["--line", "v1.x", "--version", "v1.1.0-rc.1", "--candidate", rec],   # rc is not a version
+                     ["--line", "v1.x", "--version", ALPHA, "--withdraw", BETA, "--candidate", rec],
+                     ["--version", ALPHA, "--candidate", rec],                              # no line
+                     ["--line", "v1.x"]):                                                   # preview line, nothing to rebuild from
+            done = subprocess.run([deploy, *args, "--yes"], cwd=self.src, env=env, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 2, (args, done.stderr))
+            self.assertEqual(done.stdout, "")
+        self.assertUnchanged(r, before)
+
+    def test_dirty_worktree_and_wrong_tree_are_refused(self):
+        r = self.remote("v2.git")
+        before = self.head(r)
+        self.checkout(ALPHA)
+        (self.src / "stray.txt").write_text("x")
+        try:
+            done = self.deploy_to(r, ALPHA)
+            self.assertEqual(done.returncode, 1)
+            self.assertIn("not clean", done.stderr)
+        finally:
+            (self.src / "stray.txt").unlink()
+        done = self.deploy_to(r, BETA, at=ALPHA)       # HEAD is the alpha tree, the record is the beta's
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("sourceTree", done.stderr)
+        self.assertUnchanged(r, before)
+
+    def test_site_base_mismatch_is_refused(self):
+        r = self.remote("v2.git")
+        before = self.head(r)
+        done = self.deploy_to(r, ALPHA, env={"SITE_BASE_URL": "https://example.invalid/other/"})
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("site_base_mismatch", done.stderr)
+        self.assertUnchanged(r, before)
+
+    # ------------------------------------------------------------ failures that leave the remote alone
+    def shim_dir(self, name, body):
+        d = self.tmp / f"shim-{name}"
+        d.mkdir(exist_ok=True)
+        real = shutil.which(name)
+        f = d / name
+        f.write_text(f"#!/bin/sh\nREAL={real}\n{body}\n")
+        f.chmod(f.stat().st_mode | stat.S_IXUSR)
+        return d
+
+    def path_with(self, d):
+        return {"PATH": f"{d}{os.pathsep}{os.environ['PATH']}"}
+
+    def test_failing_build_leaves_the_remote(self):
+        r = self.remote("v2.git")
+        before = self.head(r)
+        done = self.deploy_to(r, ALPHA, env=self.path_with(self.shim_dir("hugo", "exit 3")))
+        self.assertEqual(done.returncode, 1)
+        self.assertUnchanged(r, before)
+
+    def test_symlink_in_the_staged_tree_is_refused(self):
+        r = self.remote("v2.git")
+        before = self.head(r)
+        body = ('"$REAL" "$@" || exit $?\nfor a in "$@"; do if [ "$prev" = "--destination" ]; then ln -s /etc/passwd "$a/link.txt"; fi; prev="$a"; done')
+        done = self.deploy_to(r, ALPHA, env=self.path_with(self.shim_dir("hugo", body)))
+        self.assertEqual(done.returncode, 1, done.stderr[-1500:])
+        self.assertIn("path_mode_forbidden", done.stdout)
+        self.assertUnchanged(r, before)
+
+    def test_a_remote_that_moves_before_the_push_is_never_overwritten(self):
+        r = self.remote("v2.git")
+        before = self.head(r)
+        mover = self.tmp / "mover"
+        subprocess.run(["git", "clone", "-q", str(r), str(mover)], check=True)
+        git(mover, "-c", "user.name=m", "-c", "user.email=m@m", "commit", "-q", "--allow-empty", "-m", "another deployment")
+        race = f"git -C {mover} push -q origin HEAD:gh-pages"
+        shim = self.shim_dir("git", f'case " $* " in *" push "*) case " $* " in *--dry-run*) ;; *) {race} ;; esac ;; esac\nexec "$REAL" "$@"')
+        done = self.deploy_to(r, ALPHA, env=self.path_with(shim))
+        self.assertEqual(done.returncode, 1, done.stderr[-1500:])
+        self.assertNotEqual(self.head(r), before)
+        self.assertEqual(git(r, "log", "-1", "--format=%s", "gh-pages"), "another deployment")
+        self.assertNotIn(ALPHA, "".join(self.files(r)))
+
+    def test_a_killed_run_leaves_the_remote(self):
+        r = self.remote("v2.git")
+        before = self.head(r)
+        shim = self.shim_dir("git", 'case " $* " in *" push "*) case " $* " in *--dry-run*) ;; *) sleep 120 ;; esac ;; esac\nexec "$REAL" "$@"')
+        self.checkout(ALPHA)
+        proc = subprocess.Popen([str(self.src / "scripts/deploy-docs.sh"), "--line", "v1.x", "--version", ALPHA, "--candidate",
+                                 str(self.info["recordFiles"][ALPHA]), "--yes"], cwd=self.src, start_new_session=True, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.PIPE, text=True, env={**os.environ, "PAGES_REMOTE": str(r), **self.path_with(shim)})
+        deadline = time.time() + 240
+        seen = ""
+        while time.time() < deadline and "changed paths" not in seen:
+            line = proc.stderr.readline()
+            if not line:
+                break
+            seen += line
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.wait()
+        self.assertIn("changed paths", seen)
+        self.assertUnchanged(r, before)
+
+    # ------------------------------------------------------------ withdraw, unlist, backfill, refresh, migrate
+    def test_withdraw_the_newest_rebuilds_the_root_from_the_remaining_release(self):
+        r = self.remote("both.git")
+        before = self.head(r)
+        done = self.deploy_to(r, BETA, "--withdraw", BETA, at=ALPHA, record=ALPHA)
+        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+        old, new = self.files(r, before), self.files(r)
+        for p, v in old.items():
+            if p.startswith(f"v1.x/{ALPHA}/") or p.startswith(f"v1.x/{BETA}/") or p.startswith("v0.x/"):
+                self.assertEqual(new.get(p), v, p)
+        m = self.manifest(r)
+        v1 = [ln for ln in m["lines"] if ln["line"] == "v1.x"][0]
+        self.assertEqual([x["version"] for x in v1["releases"]], [ALPHA])
+        self.assertEqual([(x["version"], x["status"]) for x in v1["hidden"]], [(BETA, "withdrawn")])
+        co = self.stage(r)
+        self.assertEqual(json.loads((co / "v1.x/candidate.json").read_text())["version"], ALPHA)
+
+    def test_withdrawing_the_last_release_writes_the_empty_state(self):
+        r = self.remote("alpha.git")
+        done = self.deploy_to(r, ALPHA, "--withdraw", ALPHA, record=False)
+        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+        co = self.stage(r)
+        stamp = json.loads((co / "v1.x/candidate.json").read_text())
+        self.assertIsNone(stamp["candidateId"])
+        self.assertIn("No prerelease has been published yet.", (co / "v1.x/index.html").read_text())
+        self.assertTrue((co / f"v1.x/{ALPHA}/index.html").is_file())
+
+    def test_withdrawing_the_newest_without_the_next_record_exits_2(self):
+        r = self.remote("both.git")
+        before = self.head(r)
+        done = self.deploy_to(r, BETA, "--withdraw", BETA, record=False)
+        self.assertEqual(done.returncode, 2)
+        self.assertUnchanged(r, before)
+
+    def test_unlist_moves_the_entry_and_changes_no_archive_file(self):
+        r = self.remote("both.git")
+        before = self.head(r)
+        done = self.deploy_to(r, ALPHA, "--unlist", ALPHA, at=BETA, record=BETA)
+        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+        m = self.manifest(r)
+        v1 = [ln for ln in m["lines"] if ln["line"] == "v1.x"][0]
+        self.assertEqual([(x["version"], x["status"]) for x in v1["hidden"]], [(ALPHA, "published")])
+        changed = git(r, "diff", "--name-only", before, "gh-pages").splitlines()
+        self.assertEqual(sorted(changed), ["releases.json", "releases/index.html"])
+
+    def test_the_preview_line_is_rebuilt_only_from_the_record_of_its_newest_release(self):
+        r = self.remote("both.git")
+        before = self.head(r)
+        self.checkout(ALPHA)
+        done = subprocess.run([str(self.src / "scripts/deploy-docs.sh"), "--line", "v1.x", "--candidate", str(self.info["recordFiles"][ALPHA]), "--yes"],
+                              cwd=self.src, env={**os.environ, "PAGES_REMOTE": str(r)}, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 2, done.stderr[-800:])      # the newest release is the beta
+        self.checkout(BETA)
+        done = subprocess.run([str(self.src / "scripts/deploy-docs.sh"), "--line", "v1.x", "--candidate", str(self.info["recordFiles"][BETA]), "--yes"],
+                              cwd=self.src, env={**os.environ, "PAGES_REMOTE": str(r)}, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr[-800:])
+        self.assertUnchanged(r, before)                                # same tree, same bytes: nothing to change
+
+    def test_a_backfill_leaves_the_root_and_the_pointer(self):
+        # the beta is published first, then the older alpha
+        r = self.remote("v2.git")
+        self.assertEqual(self.deploy_to(r, BETA).returncode, 0)
+        before = self.head(r)
+        done = self.deploy_to(r, ALPHA)
+        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+        old, new = self.files(r, before), self.files(r)
+        for p, v in old.items():
+            if p.startswith("v1.x/") and not p.startswith(f"v1.x/{BETA}/") or p == "index.html":
+                self.assertEqual(new.get(p), v, p)
+        m = self.manifest(r)
+        v1 = [ln for ln in m["lines"] if ln["line"] == "v1.x"][0]
+        self.assertEqual([x["version"] for x in v1["releases"]], [BETA, ALPHA])
+        self.assertEqual(v1["current"]["release"], BETA)
+
+    def test_migration_keeps_every_old_archive_and_empties_the_preview_root(self):
+        r = self.remote("v1.git")
+        before = self.head(r)
+        self.checkout(ALPHA)
+        done = subprocess.run([str(self.src / "scripts/deploy-docs.sh"), "--line", "v1.x", "--migrate", "--yes"], cwd=self.src,
+                              env={**os.environ, "PAGES_REMOTE": str(r)}, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+        old, new = self.files(r, before), self.files(r)
+        for p, v in old.items():
+            if p.startswith("v0.x/") or p.startswith("v1.x/v1.0.0-alpha.1/") or p == "index.html":
+                self.assertEqual(new.get(p), v, p)
+        self.assertNotIn("v1.x/css/docsy.css", new)
+        m = self.manifest(r)
+        self.assertEqual(m["schemaVersion"], 2)
+        v1 = [ln for ln in m["lines"] if ln["line"] == "v1.x"][0]
+        self.assertEqual(v1["releases"], [])
+        self.assertEqual([(x["version"], x["status"], x["identity"]) for x in v1["hidden"]], [("v1.0.0-alpha.1", "withdrawn", "legacy")])
+        v0 = [ln for ln in m["lines"] if ln["line"] == "v0.x"][0]
+        self.assertTrue(all(x["identity"] == "legacy" and x["status"] == "published" for x in v0["releases"]))
+        # and the next publication on the migrated site works
+        again = self.deploy_to(r, ALPHA)
+        self.assertEqual(again.returncode, 0, again.stderr[-1500:])
+
+    def test_a_schema_1_remote_needs_the_migration_first(self):
+        r = self.remote("v1.git")
+        before = self.head(r)
+        done = self.deploy_to(r, ALPHA)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("migration", done.stderr)
+        self.assertUnchanged(r, before)
+
+
+if __name__ == "__main__":
+    unittest.main()
