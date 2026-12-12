@@ -42,7 +42,7 @@ release gates to the scope it claims (chapter 14).
 | F23 | Terminal/tab header status incl. Ghostty; templates, symbols, identity, priority, bounds and restoration | AC-TITLE |
 | F24 | Working/question/done/error/idle signaling, native/partial/manual fallback, completion TTL | AC-TITLE |
 | F25 | Optional OSC-9/bell notifications, transition-only behavior and unsupported-terminal fallback | AC-TITLE |
-| F26 | All 37 theme families/76 variants; dark/light/auto and per-family overrides | AC-UX |
+| F26 | All 37 theme families/82 variants; dark/light/auto and per-family overrides | AC-UX |
 | F27 | Semantic palette/decoration mapping, emphasis levels/overrides, contrast, monochrome/no-color | AC-UX |
 | F28 | Consistent theme consumers: tmux/PowerKit, Vim, Yazi, Starship, LazyGit, bat/delta, fzf/eza, less/man, lnav and supported AI TUIs | AC-UX |
 | F29 | Eight prompt presets, legacy alias and custom native prompt configuration | AC-UX |
