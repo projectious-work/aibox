@@ -1,0 +1,179 @@
+{
+  "description": "Inventory of the fixtures of terminal-workspace@v1; validated by the checks of J-TW-01.",
+  "files": [
+    "fixtures/attention/cases.json",
+    "fixtures/delivery/invalid/pins-short-sha256.json",
+    "fixtures/delivery/invalid/pins-verified-with-null.json",
+    "fixtures/delivery/pins.draft.json",
+    "fixtures/evidence/host-evidence.example.json",
+    "fixtures/evidence/invalid/extra-member.json",
+    "fixtures/evidence/invalid/free-text-result.json",
+    "fixtures/evidence/invalid/not-disposable.json",
+    "fixtures/evidence/invalid/terminal-id.json",
+    "fixtures/keymap/default.json",
+    "fixtures/keymap/plugin-owned.json",
+    "fixtures/keymap/variants.json",
+    "fixtures/managed/aibox-attention.entries.json",
+    "fixtures/plan/cases.json",
+    "fixtures/render/invalid/manifest-mode-writable.json",
+    "fixtures/render/invalid/manifest-traversal.json",
+    "fixtures/render/invalid/manifest-user-owner.json",
+    "fixtures/render/manifest.example.json",
+    "fixtures/render/option-cases.json",
+    "fixtures/render/reload-cases.json",
+    "fixtures/render/tmux-default-bindings.json",
+    "fixtures/results/inspect-operation-left-behind.json",
+    "fixtures/results/inspect-operation-partial.json",
+    "fixtures/results/inspect-operation-succeeded.json",
+    "fixtures/results/inspect-operation-unknown.json",
+    "fixtures/results/invalid/inspect-container-effect.json",
+    "fixtures/results/invalid/inspect-evidence.json",
+    "fixtures/results/invalid/inspect-extra-member.json",
+    "fixtures/results/invalid/inspect-operator-scope.json",
+    "fixtures/results/invalid/inspect-original-lifecycle.json",
+    "fixtures/results/invalid/read-logs-session-control-char.json",
+    "fixtures/results/invalid/read-logs-session-executor.json",
+    "fixtures/results/invalid/read-logs-session-trusted.json",
+    "fixtures/results/invalid/refresh-data-extra-member.json",
+    "fixtures/results/invalid/refresh-data-type.json",
+    "fixtures/results/invalid/refresh-evidence-path.json",
+    "fixtures/results/invalid/refresh-executor.json",
+    "fixtures/results/invalid/refresh-foreign-warning.json",
+    "fixtures/results/invalid/refresh-input-changed-retryable.json",
+    "fixtures/results/invalid/refresh-operator-scope.json",
+    "fixtures/results/read-logs-session.json",
+    "fixtures/results/refresh-all-theme-deferred.json",
+    "fixtures/results/refresh-busy.json",
+    "fixtures/results/refresh-input-changed.json",
+    "fixtures/results/refresh-managed-integration-inactive.json",
+    "fixtures/results/refresh-no-change.json",
+    "fixtures/results/refresh-outside-container.json",
+    "fixtures/results/refresh-partial.json",
+    "fixtures/results/refresh-plugin-pin-conflict.json",
+    "fixtures/results/refresh-reload-failed.json",
+    "fixtures/results/refresh-replayed.json",
+    "fixtures/results/refresh-request-id-reused-tombstone.json",
+    "fixtures/results/refresh-request-id-reused.json",
+    "fixtures/results/refresh-succeeded.json",
+    "fixtures/results/refresh-target-not-owned.json",
+    "fixtures/results/refresh-theme-scope-refused.json",
+    "fixtures/scenarios/refresh-workspace.json",
+    "fixtures/scenarios/session-log.json",
+    "fixtures/status/layout-cases.json",
+    "fixtures/status/provider-urls.json",
+    "fixtures/store/invalid/record-effect-container.json",
+    "fixtures/store/invalid/record-executor-operator.json",
+    "fixtures/store/invalid/record-operation-build.json",
+    "fixtures/store/invalid/record-unknown-step.json",
+    "fixtures/store/invalid/record-with-grant.json",
+    "fixtures/store/invalid/record-with-policy-digest.json",
+    "fixtures/store/invalid/tombstone-with-result.json",
+    "fixtures/store/record-refresh-executing.json",
+    "fixtures/store/record-refresh-no-change.json",
+    "fixtures/store/record-refresh-partial.json",
+    "fixtures/store/record-refresh-succeeded.json",
+    "fixtures/store/retention-case.json",
+    "fixtures/store/tombstone.example.json",
+    "fixtures/title/cases.json",
+    "fixtures/title/invalid-formats.json",
+    "fixtures/title/invalid-values.json"
+  ],
+  "valid": {
+    "results": [
+      "fixtures/results/inspect-operation-left-behind.json",
+      "fixtures/results/inspect-operation-partial.json",
+      "fixtures/results/inspect-operation-succeeded.json",
+      "fixtures/results/inspect-operation-unknown.json",
+      "fixtures/results/read-logs-session.json",
+      "fixtures/results/refresh-all-theme-deferred.json",
+      "fixtures/results/refresh-busy.json",
+      "fixtures/results/refresh-input-changed.json",
+      "fixtures/results/refresh-managed-integration-inactive.json",
+      "fixtures/results/refresh-no-change.json",
+      "fixtures/results/refresh-outside-container.json",
+      "fixtures/results/refresh-partial.json",
+      "fixtures/results/refresh-plugin-pin-conflict.json",
+      "fixtures/results/refresh-reload-failed.json",
+      "fixtures/results/refresh-replayed.json",
+      "fixtures/results/refresh-request-id-reused.json",
+      "fixtures/results/refresh-succeeded.json",
+      "fixtures/results/refresh-target-not-owned.json",
+      "fixtures/results/refresh-theme-scope-refused.json",
+      "fixtures/results/refresh-request-id-reused-tombstone.json"
+    ],
+    "invalidResults": [
+      "fixtures/results/invalid/inspect-container-effect.json",
+      "fixtures/results/invalid/inspect-evidence.json",
+      "fixtures/results/invalid/inspect-extra-member.json",
+      "fixtures/results/invalid/inspect-operator-scope.json",
+      "fixtures/results/invalid/inspect-original-lifecycle.json",
+      "fixtures/results/invalid/read-logs-session-control-char.json",
+      "fixtures/results/invalid/read-logs-session-executor.json",
+      "fixtures/results/invalid/read-logs-session-trusted.json",
+      "fixtures/results/invalid/refresh-data-extra-member.json",
+      "fixtures/results/invalid/refresh-data-type.json",
+      "fixtures/results/invalid/refresh-evidence-path.json",
+      "fixtures/results/invalid/refresh-executor.json",
+      "fixtures/results/invalid/refresh-foreign-warning.json",
+      "fixtures/results/invalid/refresh-input-changed-retryable.json",
+      "fixtures/results/invalid/refresh-operator-scope.json"
+    ],
+    "records": [
+      "fixtures/store/record-refresh-executing.json",
+      "fixtures/store/record-refresh-no-change.json",
+      "fixtures/store/record-refresh-partial.json",
+      "fixtures/store/record-refresh-succeeded.json"
+    ],
+    "invalidRecords": [
+      "fixtures/store/invalid/record-effect-container.json",
+      "fixtures/store/invalid/record-executor-operator.json",
+      "fixtures/store/invalid/record-operation-build.json",
+      "fixtures/store/invalid/record-unknown-step.json",
+      "fixtures/store/invalid/record-with-grant.json",
+      "fixtures/store/invalid/record-with-policy-digest.json"
+    ],
+    "manifests": [
+      "fixtures/render/manifest.example.json"
+    ],
+    "invalidManifests": [
+      "fixtures/render/invalid/manifest-mode-writable.json",
+      "fixtures/render/invalid/manifest-traversal.json",
+      "fixtures/render/invalid/manifest-user-owner.json"
+    ],
+    "planCases": [
+      "fixtures/plan/cases.json"
+    ],
+    "keymaps": [
+      "fixtures/keymap/default.json"
+    ],
+    "managedEntries": [
+      "fixtures/managed/aibox-attention.entries.json"
+    ],
+    "evidence": [
+      "fixtures/evidence/host-evidence.example.json"
+    ],
+    "invalidEvidence": [
+      "fixtures/evidence/invalid/extra-member.json",
+      "fixtures/evidence/invalid/free-text-result.json",
+      "fixtures/evidence/invalid/not-disposable.json",
+      "fixtures/evidence/invalid/terminal-id.json"
+    ],
+    "tombstones": [
+      "fixtures/store/tombstone.example.json"
+    ],
+    "invalidTombstones": [
+      "fixtures/store/invalid/tombstone-with-result.json"
+    ],
+    "pins": [
+      "fixtures/delivery/pins.draft.json"
+    ],
+    "invalidPins": [
+      "fixtures/delivery/invalid/pins-verified-with-null.json",
+      "fixtures/delivery/invalid/pins-short-sha256.json"
+    ],
+    "scenarios": [
+      "fixtures/scenarios/refresh-workspace.json",
+      "fixtures/scenarios/session-log.json"
+    ]
+  }
+}

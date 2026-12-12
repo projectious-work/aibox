@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v1/schemas/local-operation-record.schema.json",
+  "title": "aibox local operation record (terminal-workspace@v1)",
+  "allOf": [
+    {
+      "$ref": "https://github.com/projectious-work/aibox/blob/main/spec/operation-core/v1/schemas/operation-record.schema.json"
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "refresh_workspace"
+        },
+        "executor": {
+          "const": "aibox"
+        },
+        "configPath": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "resources": {
+          "maxItems": 0
+        },
+        "lastConfirmedStep": {
+          "enum": [
+            "validated",
+            "authorized",
+            "staged",
+            "selected",
+            "reset",
+            "reloaded",
+            "restored"
+          ]
+        },
+        "completedEffects": {
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "unknownEffects": {
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "policyDigest": false,
+        "grantId": false
+      },
+      "required": [
+        "configPath"
+      ]
+    }
+  ],
+  "$defs": {
+    "effect": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "type": "string",
+          "pattern": "^(file|tmux):[A-Za-z0-9._/-]{1,256}$"
+        },
+        "action": {
+          "enum": [
+            "render",
+            "select",
+            "reset",
+            "reload",
+            "restore"
+          ]
+        }
+      }
+    }
+  }
+}

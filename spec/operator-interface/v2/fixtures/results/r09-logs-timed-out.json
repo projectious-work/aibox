@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "read_logs",
+  "requestId": "oi-r09",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "timed_out",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "target": {
+    "scope": "operator",
+    "workspaceRoot": "/ROOT",
+    "runtimeContext": "fake",
+    "resourceId": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "error": {
+    "code": "operation_timeout",
+    "category": "timeout",
+    "message": "The time limit ended during the read; it has no effect to inspect.",
+    "retryable": true,
+    "nextAction": "retry_read"
+  }
+}

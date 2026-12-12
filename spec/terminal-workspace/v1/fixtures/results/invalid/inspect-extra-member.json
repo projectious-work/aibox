@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "inspect_operation",
+  "requestId": "insp-9",
+  "actors": {
+    "initiator": "mcp",
+    "executor": "aibox"
+  },
+  "target": {
+    "scope": "local",
+    "workspaceRoot": "/ROOT"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "outcome": "succeeded",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "data": {
+    "operationId": "refresh-1",
+    "originalOperation": "refresh_workspace",
+    "state": "succeeded",
+    "lastConfirmedStep": "inspected",
+    "completedEffects": [],
+    "unknownEffects": [],
+    "nextAction": "none",
+    "stale": true
+  }
+}

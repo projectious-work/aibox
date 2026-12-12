@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "aibox.generation-manifest/v1",
+  "generationId": "3f9a1c7e5b20",
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "distributionVersion": "1.0.0",
+  "files": [
+    {
+      "path": "tmux/tmux.conf",
+      "owner": "aibox",
+      "mode": "0666",
+      "sourceSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "outputSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  ]
+}

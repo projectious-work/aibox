@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "read_logs",
+  "requestId": "logs-1",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "target": {
+    "scope": "local",
+    "workspaceRoot": "/ROOT"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "outcome": "succeeded",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [],
+  "data": {
+    "source": "session",
+    "entries": [
+      {
+        "text": "{\"schemaVersion\":\"aibox.log-event/v1\",\"timestamp\":\"2026-01-01T00:00:01Z\",\"severity\":\"info\",\"event\":\"session.created\",\"component\":\"aibox-tmux\",\"requestId\":\"sess-1\",\"sequence\":0}",
+        "timestamp": "2026-01-01T00:00:01Z",
+        "event": "session.created"
+      }
+    ],
+    "returned": 1,
+    "truncated": false,
+    "truncatedBy": [],
+    "skippedLines": 0,
+    "untrusted": true,
+    "observedAt": "2026-01-01T00:00:05Z"
+  }
+}

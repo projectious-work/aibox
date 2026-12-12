@@ -1,0 +1,65 @@
+{
+  "id": "t24-oversized-message",
+  "journeys": [
+    "J-OI-21",
+    "J-OI-24"
+  ],
+  "description": "A line over 1 MiB is discarded without being buffered and answered with -32600, id null and the code invalid_input; the session continues.",
+  "context": "knowledge",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "sendRaw": "$OVERSIZE_REQUEST_WITH_ID_2"
+    },
+    {
+      "expect": {
+        "id": null,
+        "errorCode": -32600,
+        "errorDataCode": "invalid_input"
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "ping"
+      }
+    },
+    {
+      "expect": {
+        "id": 3,
+        "result": {}
+      }
+    },
+    {
+      "expectNoReply": {
+        "id": 2
+      }
+    }
+  ]
+}

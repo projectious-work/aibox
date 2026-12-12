@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "refresh_workspace",
+  "requestId": "refresh-4",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "partial",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:refresh-4"
+  ],
+  "error": {
+    "code": "reload_failed",
+    "category": "child_failure",
+    "message": "tmux rejected the new configuration and the previous generation could not be reloaded",
+    "retryable": false,
+    "nextAction": "edit_configuration"
+  },
+  "completedEffects": [
+    {
+      "resource": "file:generated/current",
+      "action": "select",
+      "status": "confirmed"
+    },
+    {
+      "resource": "file:generated/current",
+      "action": "restore",
+      "status": "confirmed"
+    }
+  ],
+  "unknownEffects": [
+    {
+      "resource": "tmux:reload",
+      "action": "restore",
+      "status": "unknown"
+    }
+  ]
+}
