@@ -1,0 +1,16 @@
+{
+  "effectiveMode": "light",
+  "emphasis": "full",
+  "emphasisOverrides": {},
+  "emphasisRaised": true,
+  "family": "contrast-mono",
+  "from": "settings",
+  "id": "contrast-mono-light-max",
+  "mode": "light",
+  "modeSource": "configured",
+  "prompt": "default",
+  "promptFontClass": "unicode",
+  "schemaVersion": "aibox.theme-selection/v1",
+  "variant": "max",
+  "variantApplied": true
+}

@@ -1,0 +1,4070 @@
+{
+  "note": "every family x mode x variant (plus an unknown variant); auto rows are given without and with COLORFGBG 0;15 (light)",
+  "rows": [
+    {
+      "family": "andromeeda",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "andromeeda",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "andromeeda",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "andromeeda",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "andromeeda",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "andromeeda",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "andromeeda",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "andromeeda",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "andromeeda",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "andromeeda",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "andromeeda",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "aurora-x",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "aurora-x",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "aurora-x",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "aurora-x",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "aurora-x",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "aurora-x",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "aurora-x",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "aurora-x",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "aurora-x",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "aurora-x",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "aurora-x",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "ayu",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "ayu-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "ayu",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "ayu-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "ayu",
+      "mode": "auto",
+      "variant": "mirage",
+      "expected": {
+        "id": "ayu-mirage",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "ayu",
+      "mode": "auto",
+      "variant": "mirage",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "ayu-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "ayu",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "ayu",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "ayu",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "ayu-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "ayu",
+      "mode": "light",
+      "variant": "mirage",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "ayu",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "ayu",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "ayu-dark",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "ayu",
+      "mode": "dark",
+      "variant": "mirage",
+      "expected": {
+        "id": "ayu-mirage",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "ayu",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "borland-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "borland-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "auto",
+      "variant": "classic",
+      "expected": {
+        "id": "borland-classic",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "auto",
+      "variant": "classic",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "borland-classic",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "auto",
+      "variant": "optimized",
+      "expected": {
+        "id": "borland-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "auto",
+      "variant": "optimized",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "borland-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "light",
+      "variant": "classic",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "light",
+      "variant": "optimized",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "borland-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "dark",
+      "variant": "classic",
+      "expected": {
+        "id": "borland-classic",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "dark",
+      "variant": "optimized",
+      "expected": {
+        "id": "borland-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "borland",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "catppuccin-mocha",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "catppuccin-latte",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "auto",
+      "variant": "frappe",
+      "expected": {
+        "id": "catppuccin-frappe",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "auto",
+      "variant": "frappe",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "catppuccin-latte",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "auto",
+      "variant": "macchiato",
+      "expected": {
+        "id": "catppuccin-macchiato",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "auto",
+      "variant": "macchiato",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "catppuccin-latte",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "catppuccin-latte",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "light",
+      "variant": "frappe",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "light",
+      "variant": "macchiato",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "catppuccin-mocha",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "dark",
+      "variant": "frappe",
+      "expected": {
+        "id": "catppuccin-frappe",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "dark",
+      "variant": "macchiato",
+      "expected": {
+        "id": "catppuccin-macchiato",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "catppuccin",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "contrast-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "contrast-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "auto",
+      "variant": "high",
+      "expected": {
+        "id": "contrast-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "auto",
+      "variant": "high",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "contrast-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "auto",
+      "variant": "max",
+      "expected": {
+        "id": "contrast-dark-max",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "auto",
+      "variant": "max",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "contrast-light-max",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "contrast-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "light",
+      "variant": "high",
+      "expected": {
+        "id": "contrast-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "light",
+      "variant": "max",
+      "expected": {
+        "id": "contrast-light-max",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "contrast-dark",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "dark",
+      "variant": "high",
+      "expected": {
+        "id": "contrast-dark",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "dark",
+      "variant": "max",
+      "expected": {
+        "id": "contrast-dark-max",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "contrast-mono-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "contrast-mono-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "auto",
+      "variant": "high",
+      "expected": {
+        "id": "contrast-mono-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "auto",
+      "variant": "high",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "contrast-mono-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "auto",
+      "variant": "max",
+      "expected": {
+        "id": "contrast-mono-dark-max",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "auto",
+      "variant": "max",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "contrast-mono-light-max",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "contrast-mono-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "light",
+      "variant": "high",
+      "expected": {
+        "id": "contrast-mono-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "light",
+      "variant": "max",
+      "expected": {
+        "id": "contrast-mono-light-max",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "contrast-mono-dark",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "dark",
+      "variant": "high",
+      "expected": {
+        "id": "contrast-mono-dark",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "dark",
+      "variant": "max",
+      "expected": {
+        "id": "contrast-mono-dark-max",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "contrast-mono",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "dracula",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "dracula",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "dracula",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "dracula",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "dracula",
+      "mode": "auto",
+      "variant": "soft",
+      "expected": {
+        "id": "dracula-soft",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "dracula",
+      "mode": "auto",
+      "variant": "soft",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "dracula-soft",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "dracula",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "dracula",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "dracula",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "dracula",
+      "mode": "light",
+      "variant": "soft",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "dracula",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "dracula",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "dracula",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "dracula",
+      "mode": "dark",
+      "variant": "soft",
+      "expected": {
+        "id": "dracula-soft",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "dracula",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "everforest",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "everforest-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "everforest",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "everforest-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "everforest",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "everforest",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "everforest",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "everforest-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "everforest",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "everforest",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "everforest-dark",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "everforest",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "github",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "github-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "github",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "github-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "github",
+      "mode": "auto",
+      "variant": "dimmed",
+      "expected": {
+        "id": "github-dark-dimmed",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "github",
+      "mode": "auto",
+      "variant": "dimmed",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "github-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "github",
+      "mode": "auto",
+      "variant": "high-contrast-dark",
+      "expected": {
+        "id": "github-dark-high-contrast",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "github",
+      "mode": "auto",
+      "variant": "high-contrast-dark",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "github-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "github",
+      "mode": "auto",
+      "variant": "high-contrast-light",
+      "expected": {
+        "id": "github-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "github",
+      "mode": "auto",
+      "variant": "high-contrast-light",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "github-light-high-contrast",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "github",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "github",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "github",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "github-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "github",
+      "mode": "light",
+      "variant": "dimmed",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "github",
+      "mode": "light",
+      "variant": "high-contrast-dark",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "github",
+      "mode": "light",
+      "variant": "high-contrast-light",
+      "expected": {
+        "id": "github-light-high-contrast",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "github",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "github",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "github-dark",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "github",
+      "mode": "dark",
+      "variant": "dimmed",
+      "expected": {
+        "id": "github-dark-dimmed",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "github",
+      "mode": "dark",
+      "variant": "high-contrast-dark",
+      "expected": {
+        "id": "github-dark-high-contrast",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "github",
+      "mode": "dark",
+      "variant": "high-contrast-light",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "github",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "gruvbox",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "gruvbox-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "gruvbox",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "gruvbox-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "gruvbox",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "gruvbox",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "gruvbox",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "gruvbox-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "gruvbox",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "gruvbox",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "gruvbox-dark",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "gruvbox",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "houston",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "houston",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "houston",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "houston",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "houston",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "houston",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "houston",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "houston",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "houston",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "houston",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "houston",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "kanagawa",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "kanagawa-wave",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "kanagawa",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "kanagawa-lotus",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "kanagawa",
+      "mode": "auto",
+      "variant": "dragon",
+      "expected": {
+        "id": "kanagawa-dragon",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "kanagawa",
+      "mode": "auto",
+      "variant": "dragon",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "kanagawa-lotus",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "kanagawa",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "kanagawa",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "kanagawa",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "kanagawa-lotus",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "kanagawa",
+      "mode": "light",
+      "variant": "dragon",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "kanagawa",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "kanagawa",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "kanagawa-wave",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "kanagawa",
+      "mode": "dark",
+      "variant": "dragon",
+      "expected": {
+        "id": "kanagawa-dragon",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "kanagawa",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "laserwave",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "laserwave",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "laserwave",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "laserwave",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "laserwave",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "laserwave",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "laserwave",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "laserwave",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "laserwave",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "laserwave",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "laserwave",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "material",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "material",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "material",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "material-lighter",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "material",
+      "mode": "auto",
+      "variant": "darker",
+      "expected": {
+        "id": "material-darker",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "material",
+      "mode": "auto",
+      "variant": "darker",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "material-lighter",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "material",
+      "mode": "auto",
+      "variant": "ocean",
+      "expected": {
+        "id": "material-ocean",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "material",
+      "mode": "auto",
+      "variant": "ocean",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "material-lighter",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "material",
+      "mode": "auto",
+      "variant": "palenight",
+      "expected": {
+        "id": "material-palenight",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "material",
+      "mode": "auto",
+      "variant": "palenight",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "material-lighter",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "material",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "material",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "material",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "material-lighter",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "material",
+      "mode": "light",
+      "variant": "darker",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "material",
+      "mode": "light",
+      "variant": "ocean",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "material",
+      "mode": "light",
+      "variant": "palenight",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "material",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "material",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "material",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "material",
+      "mode": "dark",
+      "variant": "darker",
+      "expected": {
+        "id": "material-darker",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "material",
+      "mode": "dark",
+      "variant": "ocean",
+      "expected": {
+        "id": "material-ocean",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "material",
+      "mode": "dark",
+      "variant": "palenight",
+      "expected": {
+        "id": "material-palenight",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "material",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "min",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "min-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "min",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "min-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "min",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "min",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "min",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "min-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "min",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "min",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "min-dark",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "min",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "mono",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "mono-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "mono",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "mono-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "mono",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "mono",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "mono",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "mono-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "mono",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "mono",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "mono-dark",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "mono",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "monokai",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "monokai",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "monokai",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "monokai",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "monokai",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "monokai",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "monokai",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "monokai",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "monokai",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "monokai",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "monokai",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "moonlight",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "moonlight",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "moonlight",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "moonlight",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "moonlight",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "moonlight",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "moonlight",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "moonlight",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "moonlight",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "moonlight",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "moonlight",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "night-owl",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "night-owl",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "night-owl",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "night-owl-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "night-owl",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "night-owl",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "night-owl",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "night-owl-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "night-owl",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "night-owl",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "night-owl",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "night-owl",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "nord",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "nord",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "nord",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "nord",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "nord",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "nord",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "nord",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "nord",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "nord",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "nord",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "nord",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "norton-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "norton-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "auto",
+      "variant": "classic",
+      "expected": {
+        "id": "norton-classic",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "auto",
+      "variant": "classic",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "norton-classic",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "auto",
+      "variant": "optimized",
+      "expected": {
+        "id": "norton-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "auto",
+      "variant": "optimized",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "norton-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "light",
+      "variant": "classic",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "light",
+      "variant": "optimized",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "norton-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "dark",
+      "variant": "classic",
+      "expected": {
+        "id": "norton-classic",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "dark",
+      "variant": "optimized",
+      "expected": {
+        "id": "norton-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "norton",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "one-dark",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "one-dark-pro",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "one-dark",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "one-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "one-dark",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "one-dark",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "one-dark",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "one-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "one-dark",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "one-dark",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "one-dark-pro",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "one-dark",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "phosphor-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "phosphor-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "auto",
+      "variant": "classic",
+      "expected": {
+        "id": "phosphor-classic",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "auto",
+      "variant": "classic",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "phosphor-classic",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "auto",
+      "variant": "optimized",
+      "expected": {
+        "id": "phosphor-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "auto",
+      "variant": "optimized",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "phosphor-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "light",
+      "variant": "classic",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "light",
+      "variant": "optimized",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "phosphor-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "dark",
+      "variant": "classic",
+      "expected": {
+        "id": "phosphor-classic",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "dark",
+      "variant": "optimized",
+      "expected": {
+        "id": "phosphor-optimized",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "phosphor",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "plastic",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "plastic",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "plastic",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "plastic",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "plastic",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "plastic",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "plastic",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "plastic",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "plastic",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "plastic",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "plastic",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "poimandres",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "poimandres",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "poimandres",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "poimandres",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "poimandres",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "poimandres",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "poimandres",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "poimandres",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "poimandres",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "poimandres",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "poimandres",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "projectious-navy",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "projectious-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "auto",
+      "variant": "deep",
+      "expected": {
+        "id": "projectious-deep",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "auto",
+      "variant": "deep",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "projectious-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "auto",
+      "variant": "high-contrast-dark",
+      "expected": {
+        "id": "projectious-hc-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "auto",
+      "variant": "high-contrast-dark",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "projectious-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "auto",
+      "variant": "high-contrast-light",
+      "expected": {
+        "id": "projectious-navy",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "auto",
+      "variant": "high-contrast-light",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "projectious-hc-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "auto",
+      "variant": "legacy",
+      "expected": {
+        "id": "projectious",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "auto",
+      "variant": "legacy",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "projectious-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "projectious-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "light",
+      "variant": "deep",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "light",
+      "variant": "high-contrast-dark",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "light",
+      "variant": "high-contrast-light",
+      "expected": {
+        "id": "projectious-hc-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "light",
+      "variant": "legacy",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "projectious-navy",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "dark",
+      "variant": "deep",
+      "expected": {
+        "id": "projectious-deep",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "dark",
+      "variant": "high-contrast-dark",
+      "expected": {
+        "id": "projectious-hc-dark",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "dark",
+      "variant": "high-contrast-light",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "dark",
+      "variant": "legacy",
+      "expected": {
+        "id": "projectious",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "projectious",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "red",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "red",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "red",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "red",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "red",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "red",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "red",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "red",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "red",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "red",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "red",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "rose-pine",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "rose-pine",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "rose-pine",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "rose-pine-dawn",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "rose-pine",
+      "mode": "auto",
+      "variant": "moon",
+      "expected": {
+        "id": "rose-pine-moon",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "rose-pine",
+      "mode": "auto",
+      "variant": "moon",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "rose-pine-dawn",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "rose-pine",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "rose-pine",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "rose-pine",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "rose-pine-dawn",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "rose-pine",
+      "mode": "light",
+      "variant": "moon",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "rose-pine",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "rose-pine",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "rose-pine",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "rose-pine",
+      "mode": "dark",
+      "variant": "moon",
+      "expected": {
+        "id": "rose-pine-moon",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "rose-pine",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "slack",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "slack-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "slack",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "slack-ochin",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "slack",
+      "mode": "auto",
+      "variant": "ochin",
+      "expected": {
+        "id": "slack-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "slack",
+      "mode": "auto",
+      "variant": "ochin",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "slack-ochin",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "slack",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "slack",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "slack",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "slack-ochin",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "slack",
+      "mode": "light",
+      "variant": "ochin",
+      "expected": {
+        "id": "slack-ochin",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "slack",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "slack",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "slack-dark",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "slack",
+      "mode": "dark",
+      "variant": "ochin",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "slack",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "snazzy",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "snazzy-light",
+        "effectiveMode": "light",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "snazzy",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "snazzy-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "snazzy",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "snazzy",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "snazzy",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "snazzy-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "snazzy",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "snazzy",
+      "mode": "dark",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "snazzy",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "solarized",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "solarized-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "solarized",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "solarized-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "solarized",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "solarized",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "solarized",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "solarized-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "solarized",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "solarized",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "solarized-dark",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "solarized",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "synthwave84",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "synthwave-84",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "synthwave84",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "synthwave-84",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "synthwave84",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "synthwave84",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "synthwave84",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "synthwave84",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "synthwave84",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "synthwave-84",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "synthwave84",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "tokyo-night",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "tokyo-night",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "tokyo-night",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "tokyo-night-day",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "tokyo-night",
+      "mode": "auto",
+      "variant": "storm",
+      "expected": {
+        "id": "tokyo-night-storm",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "tokyo-night",
+      "mode": "auto",
+      "variant": "storm",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "tokyo-night-day",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "tokyo-night",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "tokyo-night",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "tokyo-night",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "tokyo-night-day",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "tokyo-night",
+      "mode": "light",
+      "variant": "storm",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "tokyo-night",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "tokyo-night",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "tokyo-night",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "tokyo-night",
+      "mode": "dark",
+      "variant": "storm",
+      "expected": {
+        "id": "tokyo-night-storm",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "tokyo-night",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "vesper",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "vesper",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "vesper",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "vesper",
+        "effectiveMode": "dark",
+        "modeSource": "family",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "vesper",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "vesper",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "vesper",
+      "mode": "light",
+      "variant": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "vesper",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "vesper",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "vesper",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "vesper",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "vitesse",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "vitesse-dark",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "vitesse",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "vitesse-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "vitesse",
+      "mode": "auto",
+      "variant": "black",
+      "expected": {
+        "id": "vitesse-black",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "vitesse",
+      "mode": "auto",
+      "variant": "black",
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "vitesse-light",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": false
+      }
+    },
+    {
+      "family": "vitesse",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "vitesse",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "vitesse",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "vitesse-light",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "vitesse",
+      "mode": "light",
+      "variant": "black",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "vitesse",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "vitesse",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "vitesse-dark",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "vitesse",
+      "mode": "dark",
+      "variant": "black",
+      "expected": {
+        "id": "vitesse-black",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "vitesse",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "vs-code",
+      "mode": "auto",
+      "variant": null,
+      "expected": {
+        "id": "vscode-dark-plus",
+        "effectiveMode": "dark",
+        "modeSource": "fallback",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "vs-code",
+      "mode": "auto",
+      "variant": null,
+      "colorfgbg": "0;15",
+      "expected": {
+        "id": "vscode-light-plus",
+        "effectiveMode": "light",
+        "modeSource": "COLORFGBG",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "vs-code",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "vs-code",
+      "mode": "auto",
+      "variant": "no-such-variant",
+      "colorfgbg": "0;15",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "vs-code",
+      "mode": "light",
+      "variant": null,
+      "expected": {
+        "id": "vscode-light-plus",
+        "effectiveMode": "light",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "vs-code",
+      "mode": "light",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "family": "vs-code",
+      "mode": "dark",
+      "variant": null,
+      "expected": {
+        "id": "vscode-dark-plus",
+        "effectiveMode": "dark",
+        "modeSource": "configured",
+        "variantApplied": true
+      }
+    },
+    {
+      "family": "vs-code",
+      "mode": "dark",
+      "variant": "no-such-variant",
+      "error": {
+        "code": "invalid_input"
+      }
+    }
+  ]
+}

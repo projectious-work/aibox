@@ -1,0 +1,16 @@
+{
+  "effectiveMode": "dark",
+  "emphasis": "minimal",
+  "emphasisOverrides": {},
+  "emphasisRaised": false,
+  "family": "projectious",
+  "from": "settings",
+  "id": "projectious-deep",
+  "mode": "dark",
+  "modeSource": "configured",
+  "prompt": "nerd-font",
+  "promptFontClass": "nerd-font",
+  "schemaVersion": "aibox.theme-selection/v1",
+  "variant": "deep",
+  "variantApplied": true
+}

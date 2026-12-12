@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "refresh_workspace",
+  "requestId": "refresh-12",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "succeeded",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:refresh-12"
+  ],
+  "target": {
+    "scope": "local",
+    "workspaceRoot": "/ROOT"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "data": {
+    "changedFiles": [
+      "aibox/generated/3f9a1c7e5b20/manifest.json",
+      "aibox/generated/3f9a1c7e5b20/theme/env.sh",
+      "aibox/generated/3f9a1c7e5b20/theme/lnav/configs/aibox/theme.json",
+      "aibox/generated/3f9a1c7e5b20/theme/selection.json",
+      "aibox/generated/3f9a1c7e5b20/theme/starship.toml",
+      "aibox/generated/3f9a1c7e5b20/theme/yazi/theme.toml",
+      "aibox/generated/3f9a1c7e5b20/tmux/palette.conf",
+      "aibox/generated/3f9a1c7e5b20/tmux/powerkit-theme.sh",
+      "aibox/generated/3f9a1c7e5b20/tmux/tmux.conf"
+    ],
+    "rebuildRequired": false,
+    "sessionRestartRequired": false
+  }
+}

@@ -1,0 +1,201 @@
+[
+  {
+    "name": "none",
+    "existing": {},
+    "expected": {
+      "tmux": {
+        "source": "generated",
+        "rule": null,
+        "path": "tmux/user.conf"
+      },
+      "starship": {
+        "source": "generated",
+        "rule": null,
+        "path": "starship.toml"
+      },
+      "yazi": {
+        "source": "generated",
+        "rule": null,
+        "path": "yazi"
+      },
+      "lnav": {
+        "source": "generated",
+        "rule": null,
+        "path": "lnav/config.json"
+      },
+      "shell": {
+        "source": "generated",
+        "rule": null,
+        "path": null
+      }
+    }
+  },
+  {
+    "name": "starship-file",
+    "existing": {
+      "starship.toml": "file"
+    },
+    "expected": {
+      "tmux": {
+        "source": "generated",
+        "rule": null,
+        "path": "tmux/user.conf"
+      },
+      "starship": {
+        "source": "native",
+        "rule": "replaces",
+        "path": "starship.toml"
+      },
+      "yazi": {
+        "source": "generated",
+        "rule": null,
+        "path": "yazi"
+      },
+      "lnav": {
+        "source": "generated",
+        "rule": null,
+        "path": "lnav/config.json"
+      },
+      "shell": {
+        "source": "generated",
+        "rule": null,
+        "path": null
+      }
+    }
+  },
+  {
+    "name": "yazi-dir-and-user-conf",
+    "existing": {
+      "yazi": "directory",
+      "tmux/user.conf": "file"
+    },
+    "expected": {
+      "tmux": {
+        "source": "native",
+        "rule": "layered",
+        "path": "tmux/user.conf"
+      },
+      "starship": {
+        "source": "generated",
+        "rule": null,
+        "path": "starship.toml"
+      },
+      "yazi": {
+        "source": "native",
+        "rule": "replaces",
+        "path": "yazi"
+      },
+      "lnav": {
+        "source": "generated",
+        "rule": null,
+        "path": "lnav/config.json"
+      },
+      "shell": {
+        "source": "generated",
+        "rule": null,
+        "path": null
+      }
+    }
+  },
+  {
+    "name": "starship-is-directory",
+    "existing": {
+      "starship.toml": "directory"
+    },
+    "expected": {
+      "tmux": {
+        "source": "generated",
+        "rule": null,
+        "path": "tmux/user.conf"
+      },
+      "starship": {
+        "source": "ignored",
+        "rule": null,
+        "path": "starship.toml",
+        "reason": "not_a_regular_file"
+      },
+      "yazi": {
+        "source": "generated",
+        "rule": null,
+        "path": "yazi"
+      },
+      "lnav": {
+        "source": "generated",
+        "rule": null,
+        "path": "lnav/config.json"
+      },
+      "shell": {
+        "source": "generated",
+        "rule": null,
+        "path": null
+      }
+    }
+  },
+  {
+    "name": "starship-symlink",
+    "existing": {
+      "starship.toml": "symlink"
+    },
+    "expected": {
+      "tmux": {
+        "source": "generated",
+        "rule": null,
+        "path": "tmux/user.conf"
+      },
+      "starship": {
+        "source": "ignored",
+        "rule": null,
+        "path": "starship.toml",
+        "reason": "not_a_regular_file"
+      },
+      "yazi": {
+        "source": "generated",
+        "rule": null,
+        "path": "yazi"
+      },
+      "lnav": {
+        "source": "generated",
+        "rule": null,
+        "path": "lnav/config.json"
+      },
+      "shell": {
+        "source": "generated",
+        "rule": null,
+        "path": null
+      }
+    }
+  },
+  {
+    "name": "lnav-config",
+    "existing": {
+      "lnav/config.json": "file"
+    },
+    "expected": {
+      "tmux": {
+        "source": "generated",
+        "rule": null,
+        "path": "tmux/user.conf"
+      },
+      "starship": {
+        "source": "generated",
+        "rule": null,
+        "path": "starship.toml"
+      },
+      "yazi": {
+        "source": "generated",
+        "rule": null,
+        "path": "yazi"
+      },
+      "lnav": {
+        "source": "native",
+        "rule": "layered",
+        "path": "lnav/config.json"
+      },
+      "shell": {
+        "source": "generated",
+        "rule": null,
+        "path": null
+      }
+    }
+  }
+]

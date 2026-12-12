@@ -1,0 +1,211 @@
+{
+  "description": "Inventory of the fixtures of workspace-theme@v1; validated by scripts/spec/check-theme-fixtures.py (J-TH-01). Goldens are computed by scripts/spec/workspace_theme_reference.py and written by scripts/spec/build-theme-goldens.py.",
+  "files": [
+    "accessibility/contrast.json",
+    "choice/invalid/auto-mode.json",
+    "choice/invalid/extra.json",
+    "choice/valid.json",
+    "chooser/cases.json",
+    "delivery/invalid/unknown-item.json",
+    "delivery/invalid/verified-with-null.json",
+    "delivery/pins.draft.json",
+    "docs/gallery.json",
+    "emphasis/cases.json",
+    "evidence/host-evidence.example.json",
+    "evidence/invalid/extra-member.json",
+    "evidence/invalid/free-text.json",
+    "evidence/invalid/not-disposable.json",
+    "intent/invalid/bad-attribute.json",
+    "intent/invalid/bad-emphasis.json",
+    "intent/invalid/bad-role.json",
+    "intent/invalid/bad-switch-theme.json",
+    "intent/invalid/extra-key.json",
+    "intent/invalid/null-value.json",
+    "intent/invalid/unknown-family.json",
+    "intent/invalid/unknown-prompt.json",
+    "intent/valid-demo.json",
+    "intent/valid-minimal.json",
+    "liveness/cases.json",
+    "overrides/cases.json",
+    "render/invalid-inputs.json",
+    "render/r01-gruvbox-auto/files/theme/env.sh",
+    "render/r01-gruvbox-auto/files/theme/lnav/configs/aibox/theme.json",
+    "render/r01-gruvbox-auto/files/theme/selection.json",
+    "render/r01-gruvbox-auto/files/theme/starship.toml",
+    "render/r01-gruvbox-auto/files/theme/yazi/theme.toml",
+    "render/r01-gruvbox-auto/files/tmux/palette.conf",
+    "render/r01-gruvbox-auto/files/tmux/powerkit-theme.sh",
+    "render/r01-gruvbox-auto/input.json",
+    "render/r01-gruvbox-auto/sha256.json",
+    "render/r02-contrast-mono-max-nocolor/files/theme/env.sh",
+    "render/r02-contrast-mono-max-nocolor/files/theme/lnav/configs/aibox/theme.json",
+    "render/r02-contrast-mono-max-nocolor/files/theme/selection.json",
+    "render/r02-contrast-mono-max-nocolor/files/theme/starship.toml",
+    "render/r02-contrast-mono-max-nocolor/files/theme/yazi/theme.toml",
+    "render/r02-contrast-mono-max-nocolor/files/tmux/palette.conf",
+    "render/r02-contrast-mono-max-nocolor/files/tmux/powerkit-theme.sh",
+    "render/r02-contrast-mono-max-nocolor/input.json",
+    "render/r02-contrast-mono-max-nocolor/sha256.json",
+    "render/r03-snazzy-plain-none/files/theme/env.sh",
+    "render/r03-snazzy-plain-none/files/theme/lnav/configs/aibox/theme.json",
+    "render/r03-snazzy-plain-none/files/theme/selection.json",
+    "render/r03-snazzy-plain-none/files/theme/starship.toml",
+    "render/r03-snazzy-plain-none/files/theme/yazi/theme.toml",
+    "render/r03-snazzy-plain-none/files/tmux/palette.conf",
+    "render/r03-snazzy-plain-none/files/tmux/powerkit-theme.sh",
+    "render/r03-snazzy-plain-none/input.json",
+    "render/r03-snazzy-plain-none/sha256.json",
+    "render/r04-catppuccin-macchiato-arrow-overrides/files/theme/env.sh",
+    "render/r04-catppuccin-macchiato-arrow-overrides/files/theme/lnav/configs/aibox/theme.json",
+    "render/r04-catppuccin-macchiato-arrow-overrides/files/theme/selection.json",
+    "render/r04-catppuccin-macchiato-arrow-overrides/files/theme/starship.toml",
+    "render/r04-catppuccin-macchiato-arrow-overrides/files/theme/yazi/theme.toml",
+    "render/r04-catppuccin-macchiato-arrow-overrides/files/tmux/palette.conf",
+    "render/r04-catppuccin-macchiato-arrow-overrides/files/tmux/powerkit-theme.sh",
+    "render/r04-catppuccin-macchiato-arrow-overrides/input.json",
+    "render/r04-catppuccin-macchiato-arrow-overrides/sha256.json",
+    "render/r05-projectious-deep-nerd-minimal/files/theme/env.sh",
+    "render/r05-projectious-deep-nerd-minimal/files/theme/lnav/configs/aibox/theme.json",
+    "render/r05-projectious-deep-nerd-minimal/files/theme/selection.json",
+    "render/r05-projectious-deep-nerd-minimal/files/theme/starship.toml",
+    "render/r05-projectious-deep-nerd-minimal/files/theme/yazi/theme.toml",
+    "render/r05-projectious-deep-nerd-minimal/files/tmux/palette.conf",
+    "render/r05-projectious-deep-nerd-minimal/files/tmux/powerkit-theme.sh",
+    "render/r05-projectious-deep-nerd-minimal/input.json",
+    "render/r05-projectious-deep-nerd-minimal/sha256.json",
+    "render/r06-phosphor-classic-bracketed-chooser-off/files/theme/env.sh",
+    "render/r06-phosphor-classic-bracketed-chooser-off/files/theme/lnav/configs/aibox/theme.json",
+    "render/r06-phosphor-classic-bracketed-chooser-off/files/theme/selection.json",
+    "render/r06-phosphor-classic-bracketed-chooser-off/files/theme/starship.toml",
+    "render/r06-phosphor-classic-bracketed-chooser-off/files/theme/yazi/theme.toml",
+    "render/r06-phosphor-classic-bracketed-chooser-off/files/tmux/palette.conf",
+    "render/r06-phosphor-classic-bracketed-chooser-off/files/tmux/powerkit-theme.sh",
+    "render/r06-phosphor-classic-bracketed-chooser-off/input.json",
+    "render/r06-phosphor-classic-bracketed-chooser-off/sha256.json",
+    "render/r07-light-auto-colorfgbg/files/theme/env.sh",
+    "render/r07-light-auto-colorfgbg/files/theme/lnav/configs/aibox/theme.json",
+    "render/r07-light-auto-colorfgbg/files/theme/selection.json",
+    "render/r07-light-auto-colorfgbg/files/theme/starship.toml",
+    "render/r07-light-auto-colorfgbg/files/theme/yazi/theme.toml",
+    "render/r07-light-auto-colorfgbg/files/tmux/palette.conf",
+    "render/r07-light-auto-colorfgbg/files/tmux/powerkit-theme.sh",
+    "render/r07-light-auto-colorfgbg/input.json",
+    "render/r07-light-auto-colorfgbg/sha256.json",
+    "render/r08-choice-over-settings/files/theme/env.sh",
+    "render/r08-choice-over-settings/files/theme/lnav/configs/aibox/theme.json",
+    "render/r08-choice-over-settings/files/theme/selection.json",
+    "render/r08-choice-over-settings/files/theme/starship.toml",
+    "render/r08-choice-over-settings/files/theme/yazi/theme.toml",
+    "render/r08-choice-over-settings/files/tmux/palette.conf",
+    "render/r08-choice-over-settings/files/tmux/powerkit-theme.sh",
+    "render/r08-choice-over-settings/input.json",
+    "render/r08-choice-over-settings/sha256.json",
+    "results/invalid/extra-data-member.json",
+    "results/refresh-theme-no-change.json",
+    "results/refresh-theme-rebuild-required.json",
+    "results/refresh-theme-succeeded.json",
+    "selection/reachable.json",
+    "selection/resolution-table.json",
+    "status/live.json",
+    "status/native-starship.json",
+    "status/rebuild.json"
+  ],
+  "validate": [
+    {
+      "schema": "intent",
+      "valid": [
+        "intent/valid-demo.json",
+        "intent/valid-minimal.json"
+      ],
+      "invalid": [
+        "intent/invalid/bad-attribute.json",
+        "intent/invalid/bad-emphasis.json",
+        "intent/invalid/bad-role.json",
+        "intent/invalid/bad-switch-theme.json",
+        "intent/invalid/extra-key.json",
+        "intent/invalid/null-value.json",
+        "intent/invalid/unknown-family.json",
+        "intent/invalid/unknown-prompt.json"
+      ]
+    },
+    {
+      "schema": "render-input",
+      "valid": [
+        "render/r01-gruvbox-auto/input.json",
+        "render/r02-contrast-mono-max-nocolor/input.json",
+        "render/r03-snazzy-plain-none/input.json",
+        "render/r04-catppuccin-macchiato-arrow-overrides/input.json",
+        "render/r05-projectious-deep-nerd-minimal/input.json",
+        "render/r06-phosphor-classic-bracketed-chooser-off/input.json",
+        "render/r07-light-auto-colorfgbg/input.json",
+        "render/r08-choice-over-settings/input.json"
+      ],
+      "invalid": []
+    },
+    {
+      "schema": "selection-record",
+      "valid": [
+        "render/r01-gruvbox-auto/files/theme/selection.json",
+        "render/r02-contrast-mono-max-nocolor/files/theme/selection.json",
+        "render/r03-snazzy-plain-none/files/theme/selection.json",
+        "render/r04-catppuccin-macchiato-arrow-overrides/files/theme/selection.json",
+        "render/r05-projectious-deep-nerd-minimal/files/theme/selection.json",
+        "render/r06-phosphor-classic-bracketed-chooser-off/files/theme/selection.json",
+        "render/r07-light-auto-colorfgbg/files/theme/selection.json",
+        "render/r08-choice-over-settings/files/theme/selection.json"
+      ],
+      "invalid": []
+    },
+    {
+      "schema": "theme-choice",
+      "valid": [
+        "choice/valid.json"
+      ],
+      "invalid": [
+        "choice/invalid/auto-mode.json",
+        "choice/invalid/extra.json"
+      ]
+    },
+    {
+      "schema": "theme-status",
+      "valid": [
+        "status/live.json",
+        "status/native-starship.json",
+        "status/rebuild.json"
+      ],
+      "invalid": []
+    },
+    {
+      "schema": "pins",
+      "valid": [
+        "delivery/pins.draft.json"
+      ],
+      "invalid": [
+        "delivery/invalid/unknown-item.json",
+        "delivery/invalid/verified-with-null.json"
+      ]
+    },
+    {
+      "schema": "host-evidence",
+      "valid": [
+        "evidence/host-evidence.example.json"
+      ],
+      "invalid": [
+        "evidence/invalid/extra-member.json",
+        "evidence/invalid/free-text.json",
+        "evidence/invalid/not-disposable.json"
+      ]
+    },
+    {
+      "schema": "terminal-workspace:local-operation-result",
+      "valid": [
+        "results/refresh-theme-no-change.json",
+        "results/refresh-theme-rebuild-required.json",
+        "results/refresh-theme-succeeded.json"
+      ],
+      "invalid": [
+        "results/invalid/extra-data-member.json"
+      ]
+    }
+  ]
+}

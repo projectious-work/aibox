@@ -1,0 +1,16 @@
+{
+  "effectiveMode": "light",
+  "emphasis": "standard",
+  "emphasisOverrides": {},
+  "emphasisRaised": false,
+  "family": "solarized",
+  "from": "settings",
+  "id": "solarized-light",
+  "mode": "auto",
+  "modeSource": "COLORFGBG",
+  "prompt": "pastel",
+  "promptFontClass": "powerline",
+  "schemaVersion": "aibox.theme-selection/v1",
+  "variant": null,
+  "variantApplied": true
+}

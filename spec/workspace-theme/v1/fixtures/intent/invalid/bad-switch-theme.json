@@ -1,0 +1,9 @@
+{
+  "tmux": {
+    "theme_switch": {
+      "themes": [
+        "Gruvbox Dark"
+      ]
+    }
+  }
+}

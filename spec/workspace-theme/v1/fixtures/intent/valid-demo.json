@@ -1,0 +1,19 @@
+{
+  "theme": "projectious",
+  "mode": "dark",
+  "variant": "deep",
+  "prompt": "powerline-pastel",
+  "emphasis": "auto",
+  "emphasis_overrides": {
+    "code_comment": "italic dim"
+  },
+  "tmux": {
+    "theme_switch": {
+      "themes": [
+        "gruvbox-dark",
+        "nord"
+      ],
+      "prefix-key": "T"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+# aibox starship config — minimal preset
+format = "$directory$git_branch$line_break$character"
+
+[directory]
+style = "bold fg:#7AA2F7"
+truncation_length = 2
+
+[git_branch]
+style = "fg:#9ECE6A"
+format = " [$branch]($style)"
+
+[character]
+success_symbol = "[❯](fg:#7AA2F7)"
+error_symbol = "[❯](bold fg:#F7768E)"

@@ -1,0 +1,102 @@
+[
+  {
+    "input": {
+      "theme": "dracula",
+      "mode": "light"
+    },
+    "error": {
+      "code": "invalid_input"
+    }
+  },
+  {
+    "input": {
+      "theme": "snazzy",
+      "mode": "dark"
+    },
+    "error": {
+      "code": "invalid_input"
+    }
+  },
+  {
+    "input": {
+      "theme": "nope"
+    },
+    "error": {
+      "code": "invalid_input"
+    }
+  },
+  {
+    "input": {
+      "theme": "gruvbox",
+      "variant": "ocean",
+      "mode": "dark"
+    },
+    "error": {
+      "code": "invalid_input"
+    }
+  },
+  {
+    "input": {
+      "theme": "gruvbox",
+      "prompt": "fancy"
+    },
+    "error": {
+      "code": "invalid_input"
+    }
+  },
+  {
+    "input": {
+      "theme": "contrast-mono",
+      "variant": "max",
+      "mode": "dark",
+      "emphasis": "none"
+    },
+    "error": {
+      "code": "invalid_input"
+    }
+  },
+  {
+    "input": {
+      "theme": "gruvbox",
+      "overrides": {
+        "code_nothing": "bold"
+      }
+    },
+    "error": {
+      "code": "invalid_input"
+    }
+  },
+  {
+    "input": {
+      "theme": "gruvbox",
+      "overrides": {
+        "code_comment": "blink"
+      }
+    },
+    "error": {
+      "code": "invalid_input"
+    }
+  },
+  {
+    "input": {
+      "theme": "gruvbox",
+      "emphasis": "loud"
+    },
+    "error": {
+      "code": "invalid_input"
+    }
+  },
+  {
+    "input": {
+      "theme": "gruvbox",
+      "themeSwitch": {
+        "themes": [
+          "not-a-theme"
+        ]
+      }
+    },
+    "error": {
+      "code": "invalid_input"
+    }
+  }
+]

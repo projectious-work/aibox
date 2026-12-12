@@ -1,0 +1,16 @@
+{
+  "effectiveMode": "light",
+  "emphasis": "none",
+  "emphasisOverrides": {},
+  "emphasisRaised": false,
+  "family": "snazzy",
+  "from": "settings",
+  "id": "snazzy-light",
+  "mode": "auto",
+  "modeSource": "family",
+  "prompt": "plain",
+  "promptFontClass": "unicode",
+  "schemaVersion": "aibox.theme-selection/v1",
+  "variant": null,
+  "variantApplied": true
+}

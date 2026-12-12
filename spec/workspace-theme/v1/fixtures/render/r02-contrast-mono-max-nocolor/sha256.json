@@ -1,0 +1,9 @@
+{
+  "theme/env.sh": "991088bb596ebd51175d471903bb8a308cc5a0024718ae5a2d935804d46e6def",
+  "theme/lnav/configs/aibox/theme.json": "bc7034daad572574a808bfbc6cf907a841ab585debb0ec8aecabbfad9ab2ab07",
+  "theme/selection.json": "a3a015f4f431f0b92028d925df954f348e10bf1a73121d5c6f3af90582592ab8",
+  "theme/starship.toml": "7e8c742a0d390c9f26cd590dd10b03acdba2164cb6a0fc0689d3df3210ce8a80",
+  "theme/yazi/theme.toml": "5cdc231de163a8257ed72d535324f1b46e84edd9a1e45be872c17601d3340917",
+  "tmux/palette.conf": "0f39c864db299e968cf059e8dfbe34c3ea8a8af22f03e956a58e88310323a2ee",
+  "tmux/powerkit-theme.sh": "50c4acd024629caf0d2e6acbf00cdd79c9cafa93805dcb3db500d2ebd9c4346d"
+}

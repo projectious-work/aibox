@@ -1,0 +1,16 @@
+{
+  "effectiveMode": "dark",
+  "emphasis": "full",
+  "emphasisOverrides": {},
+  "emphasisRaised": true,
+  "family": "phosphor",
+  "from": "settings",
+  "id": "phosphor-classic",
+  "mode": "auto",
+  "modeSource": "fallback",
+  "prompt": "bracketed",
+  "promptFontClass": "unicode",
+  "schemaVersion": "aibox.theme-selection/v1",
+  "variant": "classic",
+  "variantApplied": true
+}

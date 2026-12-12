@@ -1,0 +1,19 @@
+{
+  "effectiveMode": "dark",
+  "emphasis": "standard",
+  "emphasisOverrides": {
+    "code_comment": "italic dim",
+    "status_error": "bold underline"
+  },
+  "emphasisRaised": false,
+  "family": "catppuccin",
+  "from": "settings",
+  "id": "catppuccin-macchiato",
+  "mode": "dark",
+  "modeSource": "configured",
+  "prompt": "arrow",
+  "promptFontClass": "unicode",
+  "schemaVersion": "aibox.theme-selection/v1",
+  "variant": "macchiato",
+  "variantApplied": true
+}

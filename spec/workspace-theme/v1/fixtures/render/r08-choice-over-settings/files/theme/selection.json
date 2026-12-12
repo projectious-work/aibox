@@ -1,0 +1,16 @@
+{
+  "effectiveMode": "dark",
+  "emphasis": "standard",
+  "emphasisOverrides": {},
+  "emphasisRaised": false,
+  "family": "tokyo-night",
+  "from": "choice",
+  "id": "tokyo-night-storm",
+  "mode": "dark",
+  "modeSource": "configured",
+  "prompt": "minimal",
+  "promptFontClass": "unicode",
+  "schemaVersion": "aibox.theme-selection/v1",
+  "variant": "storm",
+  "variantApplied": true
+}

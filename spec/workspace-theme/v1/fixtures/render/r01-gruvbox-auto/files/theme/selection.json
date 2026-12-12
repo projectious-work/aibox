@@ -1,0 +1,16 @@
+{
+  "effectiveMode": "dark",
+  "emphasis": "standard",
+  "emphasisOverrides": {},
+  "emphasisRaised": false,
+  "family": "gruvbox",
+  "from": "settings",
+  "id": "gruvbox-dark",
+  "mode": "auto",
+  "modeSource": "fallback",
+  "prompt": "default",
+  "promptFontClass": "unicode",
+  "schemaVersion": "aibox.theme-selection/v1",
+  "variant": null,
+  "variantApplied": true
+}

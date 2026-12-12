@@ -1,0 +1,1234 @@
+{
+  "resolution": [
+    {
+      "requested": "auto",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": null,
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "minimal",
+        "raised": false
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": null,
+      "expected": {
+        "level": "none",
+        "raised": false
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "none",
+        "raised": false
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "none",
+        "raised": false
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": null,
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "standard",
+        "raised": true
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": null,
+      "expected": {
+        "level": "standard",
+        "raised": true
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "standard",
+        "raised": true
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "standard",
+        "raised": true
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": null,
+      "expected": {
+        "level": "full",
+        "raised": true
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": true
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": true
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": null,
+      "expected": {
+        "level": "full",
+        "raised": true
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": true
+      }
+    },
+    {
+      "requested": "auto",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": true
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": null,
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": null,
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": null,
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": null,
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": null,
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": null,
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "full",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "full",
+        "raised": false
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": null,
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": null,
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": null,
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": null,
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "standard",
+        "raised": false
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "standard",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": null,
+      "expected": {
+        "level": "minimal",
+        "raised": false
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "minimal",
+        "raised": false
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "minimal",
+        "raised": false
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": null,
+      "expected": {
+        "level": "minimal",
+        "raised": false
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "minimal",
+        "raised": false
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "minimal",
+        "raised": false
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "minimal",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": null,
+      "expected": {
+        "level": "none",
+        "raised": false
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "none",
+        "raised": false
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "none",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "none",
+        "raised": false
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": null,
+      "expected": {
+        "level": "none",
+        "raised": false
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "expected": {
+        "level": "none",
+        "raised": false
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "none",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "expected": {
+        "level": "none",
+        "raised": false
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "standard",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "standard",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "full",
+      "noColor": false,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": null,
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": {
+        "italic": true,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    },
+    {
+      "requested": "none",
+      "minimum": "full",
+      "noColor": true,
+      "terminfo": {
+        "italic": false,
+        "dim": true
+      },
+      "error": {
+        "code": "invalid_input"
+      }
+    }
+  ],
+  "roleAttributes": {
+    "full": {
+      "code_keyword": "bold",
+      "code_type": "bold",
+      "code_function": "",
+      "code_string": "",
+      "code_number": "",
+      "code_operator": "",
+      "code_comment": "italic",
+      "code_decorator": "italic",
+      "code_invalid": "bold underline",
+      "code_deprecated": "strikethrough dim",
+      "diff_add": "",
+      "diff_delete": "",
+      "diff_change": "",
+      "diff_emphasis": "bold",
+      "diff_header": "bold",
+      "diff_hunk": "dim",
+      "status_error": "bold",
+      "status_warning": "bold",
+      "status_success": "",
+      "status_info": "",
+      "status_ok": "",
+      "status_disabled": "dim",
+      "active_foreground": "bold",
+      "pane_active_foreground": "bold",
+      "inactive_foreground": "dim",
+      "pane_inactive_foreground": "dim",
+      "border_active": "",
+      "border_inactive": "",
+      "search_match": "",
+      "search_current": "bold underline",
+      "git_modified": "bold",
+      "git_staged": "bold",
+      "git_untracked": "italic",
+      "git_ignored": "dim",
+      "git_conflicted": "bold underline"
+    },
+    "standard": {
+      "code_keyword": "bold",
+      "code_type": "bold",
+      "code_function": "",
+      "code_string": "",
+      "code_number": "",
+      "code_operator": "",
+      "code_comment": "italic",
+      "code_decorator": "italic",
+      "code_invalid": "bold",
+      "code_deprecated": "dim",
+      "diff_add": "",
+      "diff_delete": "",
+      "diff_change": "",
+      "diff_emphasis": "bold",
+      "diff_header": "bold",
+      "diff_hunk": "dim",
+      "status_error": "bold",
+      "status_warning": "bold",
+      "status_success": "",
+      "status_info": "",
+      "status_ok": "",
+      "status_disabled": "dim",
+      "active_foreground": "bold",
+      "pane_active_foreground": "bold",
+      "inactive_foreground": "dim",
+      "pane_inactive_foreground": "dim",
+      "border_active": "",
+      "border_inactive": "",
+      "search_match": "",
+      "search_current": "bold",
+      "git_modified": "bold",
+      "git_staged": "bold",
+      "git_untracked": "italic",
+      "git_ignored": "dim",
+      "git_conflicted": "bold"
+    },
+    "minimal": {
+      "code_keyword": "bold",
+      "code_type": "bold",
+      "code_function": "",
+      "code_string": "",
+      "code_number": "",
+      "code_operator": "",
+      "code_comment": "dim",
+      "code_decorator": "dim",
+      "code_invalid": "bold",
+      "code_deprecated": "dim",
+      "diff_add": "",
+      "diff_delete": "",
+      "diff_change": "",
+      "diff_emphasis": "bold",
+      "diff_header": "bold",
+      "diff_hunk": "dim",
+      "status_error": "bold",
+      "status_warning": "bold",
+      "status_success": "",
+      "status_info": "",
+      "status_ok": "",
+      "status_disabled": "dim",
+      "active_foreground": "bold",
+      "pane_active_foreground": "bold",
+      "inactive_foreground": "dim",
+      "pane_inactive_foreground": "dim",
+      "border_active": "",
+      "border_inactive": "",
+      "search_match": "",
+      "search_current": "bold",
+      "git_modified": "bold",
+      "git_staged": "bold",
+      "git_untracked": "",
+      "git_ignored": "dim",
+      "git_conflicted": "bold"
+    },
+    "none": {
+      "code_keyword": "",
+      "code_type": "",
+      "code_function": "",
+      "code_string": "",
+      "code_number": "",
+      "code_operator": "",
+      "code_comment": "",
+      "code_decorator": "",
+      "code_invalid": "",
+      "code_deprecated": "",
+      "diff_add": "",
+      "diff_delete": "",
+      "diff_change": "",
+      "diff_emphasis": "",
+      "diff_header": "",
+      "diff_hunk": "",
+      "status_error": "",
+      "status_warning": "",
+      "status_success": "",
+      "status_info": "",
+      "status_ok": "",
+      "status_disabled": "",
+      "active_foreground": "",
+      "pane_active_foreground": "",
+      "inactive_foreground": "",
+      "pane_inactive_foreground": "",
+      "border_active": "",
+      "border_inactive": "",
+      "search_match": "",
+      "search_current": "",
+      "git_modified": "",
+      "git_staged": "",
+      "git_untracked": "",
+      "git_ignored": "",
+      "git_conflicted": ""
+    }
+  },
+  "overrideClamp": [
+    {
+      "level": "full",
+      "override": {
+        "code_comment": "italic underline strikethrough"
+      },
+      "expected": "italic underline strikethrough"
+    },
+    {
+      "level": "standard",
+      "override": {
+        "code_comment": "italic underline strikethrough"
+      },
+      "expected": "italic bold dim"
+    },
+    {
+      "level": "minimal",
+      "override": {
+        "code_comment": "italic underline strikethrough"
+      },
+      "expected": "dim bold"
+    },
+    {
+      "level": "none",
+      "override": {
+        "code_comment": "italic underline strikethrough"
+      },
+      "expected": ""
+    }
+  ]
+}

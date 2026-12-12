@@ -1,0 +1,15 @@
+{
+  "theme": "solarized",
+  "mode": "auto",
+  "colorfgbg": "0;15",
+  "prompt": "pastel",
+  "themeSwitch": {
+    "prefix-key": "Y",
+    "themes": [
+      "nord",
+      "solarized-light"
+    ],
+    "include-mode-toggle": false,
+    "confirm-restart-tuis": false
+  }
+}

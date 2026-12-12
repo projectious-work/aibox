@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "aibox.theme-pins/v1",
+  "items": [
+    {
+      "name": "yazi",
+      "kind": "release-archive",
+      "source": "x",
+      "status": "unverified",
+      "check": "x"
+    }
+  ]
+}

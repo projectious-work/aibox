@@ -1,0 +1,30 @@
+# aibox starship config — bracketed segments preset
+format = "$directory$git_branch$git_status$python$rust$nodejs$golang$cmd_duration$line_break$character"
+
+[directory]
+style = "fg:#C8FFC8"
+format = "[$path]($style)[$read_only]($read_only_style) "
+
+[git_branch]
+style = "fg:#33FF33"
+format = "[\\[$branch\\]]($style) "
+
+[git_status]
+style = "fg:#C8FFC8"
+format = "[\\[$all_status$ahead_behind\\]]($style) "
+
+[python]
+format = "[\\[$symbol$version\\]](fg:#C8FFC8) "
+[rust]
+format = "[\\[$symbol$version\\]](fg:#33FF33) "
+[nodejs]
+format = "[\\[$symbol$version\\]](fg:#33FF33) "
+[golang]
+format = "[\\[$symbol$version\\]](fg:#33FF33) "
+
+[cmd_duration]
+format = "[\\[$duration\\]](fg:#33FF33) "
+
+[character]
+success_symbol = "[❯](bold fg:#33FF33)"
+error_symbol = "[❯](bold fg:#C8FFC8)"
