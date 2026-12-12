@@ -13,7 +13,8 @@
     "pinChange",
     "files",
     "counts",
-    "entries"
+    "entries",
+    "installerSandbox"
   ],
   "properties": {
     "schemaVersion": {
@@ -37,21 +38,8 @@
         "source_change",
         "downgrade",
         "installer_contract_violation",
-        "required_skill_excluded",
-        "serving_profile_unknown",
-        "integration_interface_unavailable",
-        "integration_manifest_invalid",
-        "archive_digest_mismatch",
-        "unsafe_archive_entry",
-        "version_mismatch",
-        "payload_digest_mismatch",
-        "payload_unlisted_file",
-        "payload_file_missing",
-        "installer_not_regular_file",
-        "installer_failed",
         "pin_mismatch",
-        "not_staged",
-        "invalid_configuration"
+        "payload_digest_mismatch"
       ]
     },
     "pin": {
@@ -112,8 +100,10 @@
               "unchanged",
               "adopt",
               "created",
+              "recreated",
               "kept_create_only",
               "kept_user_modified",
+              "kept_user_deleted",
               "overwritten",
               "removed_upstream_kept"
             ]
@@ -141,8 +131,10 @@
           "unchanged",
           "adopt",
           "created",
+          "recreated",
           "kept_create_only",
           "kept_user_modified",
+          "kept_user_deleted",
           "overwritten",
           "removed_upstream_kept"
         ]
@@ -178,7 +170,8 @@
                 null,
                 "no_harness_helper",
                 "no_included_harness",
-                "native_file_refused"
+                "native_file_refused",
+                "merge_input_refused"
               ]
             },
             "document": {
@@ -211,6 +204,32 @@
           }
         }
       ]
+    },
+    "installerSandbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network",
+        "filesystem",
+        "home"
+      ],
+      "properties": {
+        "network": {
+          "enum": [
+            "denied",
+            "unrestricted"
+          ]
+        },
+        "filesystem": {
+          "enum": [
+            "restricted",
+            "unrestricted"
+          ]
+        },
+        "home": {
+          "const": "private"
+        }
+      }
     }
   }
 }

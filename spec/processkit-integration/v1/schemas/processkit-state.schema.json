@@ -41,7 +41,8 @@
             "packages",
             "include",
             "exclude",
-            "serving"
+            "serving",
+            "servingArgs"
           ],
           "properties": {
             "source": {
@@ -118,6 +119,14 @@
                   "type": "null"
                 }
               ]
+            },
+            "servingArgs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9=._:/@-]{1,128}$"
+              },
+              "maxItems": 16
             }
           }
         }
@@ -161,7 +170,8 @@
               "packages",
               "include",
               "exclude",
-              "serving"
+              "serving",
+              "servingArgs"
             ]
           }
         }

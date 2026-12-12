@@ -108,6 +108,10 @@
           "sha256": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
+          },
+          "deleted": {
+            "const": true,
+            "description": "the user deleted the file after install; it stays deleted until --overwrite"
           }
         }
       }

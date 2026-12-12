@@ -1,9 +1,12 @@
 {
   "contextSchemaVersion": "1.0.0",
+  "defaultPackages": [
+    "minimal"
+  ],
   "files": [
     {
       "path": "installer/install.py",
-      "sha256": "35835f8e96025a78ddb12314d418a0cfa84df869d4ef68a8a650e6c7767d6506"
+      "sha256": "fe00e90da1e533b15b88a5a1435bec80f09f3dea4d49cbe80421abe955b7c1a7"
     },
     {
       "path": "payload/AGENTS.md",
@@ -66,6 +69,7 @@
     "profiles": {
       "aggregate": [
         {
+          "acceptsServingArgs": true,
           "args": [
             "context/skills/alpha/mcp/aggregate.py"
           ],
@@ -121,6 +125,9 @@
     ]
   },
   "payloadRoot": "payload",
+  "requires": [
+    "python3"
+  ],
   "schemaVersion": "processkit.integration/v1",
   "skills": [
     "alpha",

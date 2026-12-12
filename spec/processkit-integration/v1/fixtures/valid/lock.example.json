@@ -3,9 +3,9 @@
   "pin": {
     "source": "https://example.test/pkfix/pkfix",
     "version": "1.0.0",
-    "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
-    "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
-    "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656"
+    "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+    "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+    "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
   },
   "selection": {
     "packages": [
@@ -16,6 +16,14 @@
     "serving": "granular"
   },
   "files": [
+    {
+      "path": ".claude/skills/alpha/SKILL.md",
+      "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+    },
+    {
+      "path": ".claude/skills/skill-gate/SKILL.md",
+      "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+    },
     {
       "path": "context/INDEX.md",
       "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"

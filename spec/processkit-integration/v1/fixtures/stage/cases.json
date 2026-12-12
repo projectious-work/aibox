@@ -3,19 +3,19 @@
     "id": "valid",
     "archive": "pkfix-1.0.0.tar",
     "version": "1.0.0",
-    "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+    "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
     "exit": 0,
-    "code": null,
+    "refusal": null,
     "pin": {
       "schemaVersion": "aibox.processkit-pin/v1",
       "source": "https://example.test/pkfix/pkfix",
       "version": "1.0.0",
-      "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+      "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
       "archiveFormat": "tar",
-      "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
+      "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
       "name": "pkfix",
       "contextSchemaVersion": "1.0.0",
-      "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656",
+      "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427",
       "fileCount": 11,
       "vendored": true
     }
@@ -26,35 +26,66 @@
     "version": "1.0.0",
     "archiveSha256": "0000000000000000000000000000000000000000000000000000000000000000",
     "exit": 3,
-    "code": "archive_digest_mismatch",
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "archive_digest_mismatch",
+      "exit": 3
+    },
     "pin": null
   },
   {
     "id": "version-mismatch",
     "archive": "pkfix-1.0.0.tar",
     "version": "1.0.1",
-    "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+    "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
     "exit": 3,
-    "code": "version_mismatch",
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "version_mismatch",
+      "exit": 3
+    },
     "pin": null
   },
   {
     "id": "fork-valid",
     "archive": "pkfix-fork-1.0.0.tar",
     "version": "1.0.0",
-    "archiveSha256": "c752573224efd7ae8ce7e881b5bf92d576a3f9fea371e68c268661a6efab76d1",
+    "archiveSha256": "3ae827a7e125fbd502749c802decd1532699008a5b8615aeaeec525ab40f23da",
     "exit": 0,
-    "code": null,
+    "refusal": null,
     "pin": {
       "schemaVersion": "aibox.processkit-pin/v1",
       "source": "https://example.test/pkfix/pkfix",
       "version": "1.0.0",
-      "archiveSha256": "c752573224efd7ae8ce7e881b5bf92d576a3f9fea371e68c268661a6efab76d1",
+      "archiveSha256": "3ae827a7e125fbd502749c802decd1532699008a5b8615aeaeec525ab40f23da",
       "archiveFormat": "tar",
-      "manifestSha256": "7721f312e4e7ea8a06df6b657f955f5d446cd5e764228a5e15e0c8c10049c3f8",
+      "manifestSha256": "9b6c5a7a79ee13591c1dda0f705661b6db3d7a8b012fcc3ef410319f53760ec5",
       "name": "pkfix",
       "contextSchemaVersion": "1.0.0",
-      "payloadTreeSha256": "2b34516c9aee00e55972c2678922f9eff02e15b3e16586f4e763fc744fd4e094",
+      "payloadTreeSha256": "2fd9c6d39bbd4bdf7bd86a16055e0bebf50180fe22c43925edabec9cf224cbcd",
+      "fileCount": 11,
+      "vendored": true
+    }
+  },
+  {
+    "id": "setuid-cleared",
+    "archive": "pkfix-setuid-1.0.0.tar",
+    "version": "1.0.0",
+    "archiveSha256": "d41925bce4a1a979ad7f77ac26ed8fc64896fb675a4558c735846217ee18a0bc",
+    "exit": 0,
+    "refusal": null,
+    "pin": {
+      "schemaVersion": "aibox.processkit-pin/v1",
+      "source": "https://example.test/pkfix/pkfix",
+      "version": "1.0.0",
+      "archiveSha256": "d41925bce4a1a979ad7f77ac26ed8fc64896fb675a4558c735846217ee18a0bc",
+      "archiveFormat": "tar",
+      "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+      "name": "pkfix",
+      "contextSchemaVersion": "1.0.0",
+      "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427",
       "fileCount": 11,
       "vendored": true
     }
@@ -65,88 +96,222 @@
     "version": "0.28.8",
     "archiveSha256": "e0e506350dec5d2d67c93c75ebc650dc161d2a9d8219fc505566a57b8f145f7d",
     "exit": 4,
-    "code": "integration_interface_unavailable",
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "integration_interface_unavailable",
+      "exit": 4
+    },
     "pin": null
   },
   {
     "id": "unsafe-traversal",
     "archive": "unsafe/traversal.tar",
     "version": "1.0.0",
-    "archiveSha256": "57018782c054283eb8fff1e2f3174918e2aeffbd6de77af046e0b597b6466ff7",
+    "archiveSha256": "78724ab697b68a281e19f865c6182bae30fe64968b91c4851508481612bfad4a",
     "exit": 3,
-    "code": "unsafe_archive_entry",
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "unsafe_archive_entry",
+      "exit": 3
+    },
     "pin": null
   },
   {
     "id": "unsafe-absolute",
     "archive": "unsafe/absolute.tar",
     "version": "1.0.0",
-    "archiveSha256": "89a9c5e915face92d23f9434f270801e5852339dfd3e01ef317aea77995cb193",
+    "archiveSha256": "038a452e555f4b4730f31dc5d6b3b4c8dc566e89a030cb14979bfcce90b13d33",
     "exit": 3,
-    "code": "unsafe_archive_entry",
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "unsafe_archive_entry",
+      "exit": 3
+    },
+    "pin": null
+  },
+  {
+    "id": "unsafe-backslash",
+    "archive": "unsafe/backslash.tar",
+    "version": "1.0.0",
+    "archiveSha256": "a908a6f1a25be148aad5dbb0790b5a4f18c1ac05b308f84d3ab810f8015f6ef0",
+    "exit": 3,
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "unsafe_archive_entry",
+      "exit": 3
+    },
+    "pin": null
+  },
+  {
+    "id": "unsafe-symlink",
+    "archive": "unsafe/symlink.tar",
+    "version": "1.0.0",
+    "archiveSha256": "2ecb26ef9e7bed36593201658d29560fa56f96861a37553d6257d6e12ab8261d",
+    "exit": 3,
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "unsafe_archive_entry",
+      "exit": 3
+    },
     "pin": null
   },
   {
     "id": "unsafe-symlink-escape",
     "archive": "unsafe/symlink-escape.tar",
     "version": "1.0.0",
-    "archiveSha256": "bbda2f0e7b132890e54f5bd94e66e90a0bd82e89b271a34e5d85e4e8be610b34",
+    "archiveSha256": "e55023f7af626a820c9f24819b5a46614194c9ad49034a249becc799f4851787",
     "exit": 3,
-    "code": "unsafe_archive_entry",
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "unsafe_archive_entry",
+      "exit": 3
+    },
+    "pin": null
+  },
+  {
+    "id": "unsafe-hardlink",
+    "archive": "unsafe/hardlink.tar",
+    "version": "1.0.0",
+    "archiveSha256": "b7ace14585f4eba7a6171c4cb9e71b25ff0c584a671490f5df806d35ae0a800d",
+    "exit": 3,
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "unsafe_archive_entry",
+      "exit": 3
+    },
     "pin": null
   },
   {
     "id": "unsafe-duplicate",
     "archive": "unsafe/duplicate.tar",
     "version": "1.0.0",
-    "archiveSha256": "7d58def75724d56c8ecf462b05beff775a2a6c70895d4b79c471b471a6abec18",
+    "archiveSha256": "0b3227ec58636c3d0cad00bdf8d3b3dd9b6d701cefaa4dd9bec6dca279fa502b",
     "exit": 3,
-    "code": "unsafe_archive_entry",
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "unsafe_archive_entry",
+      "exit": 3
+    },
     "pin": null
   },
   {
     "id": "unsafe-no-manifest",
     "archive": "unsafe/no-manifest.tar",
     "version": "1.0.0",
-    "archiveSha256": "03c3f123f588e1a18a761838ce2d5c388d278c9cb315397938e3649a7298e6db",
+    "archiveSha256": "b87da7b68e98de59ba1c0b148ac6027048625e5258ef7ace817ebe86c8a339c4",
     "exit": 4,
-    "code": "integration_interface_unavailable",
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "integration_interface_unavailable",
+      "exit": 4
+    },
+    "pin": null
+  },
+  {
+    "id": "unsafe-manifest-invalid",
+    "archive": "unsafe/manifest-invalid.tar",
+    "version": "1.0.0",
+    "archiveSha256": "b0c2b925512802687a85957dfbc6ce753ff8010a0460d4b1509cf273e87dbe1a",
+    "exit": 4,
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "integration_manifest_invalid",
+      "exit": 4
+    },
+    "pin": null
+  },
+  {
+    "id": "unsafe-payload-file-missing",
+    "archive": "unsafe/payload-file-missing.tar",
+    "version": "1.0.0",
+    "archiveSha256": "26639d2fcb663111241fb842ceb9811fb53943890e7cc336bf122dbf2e176c28",
+    "exit": 3,
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "payload_file_missing",
+      "exit": 3
+    },
     "pin": null
   },
   {
     "id": "unsafe-file-digest-mismatch",
     "archive": "unsafe/file-digest-mismatch.tar",
     "version": "1.0.0",
-    "archiveSha256": "16c7a83b5e758eb22b05c18677d87672b9c93e0469ec22dc97174efb1e4bc756",
+    "archiveSha256": "5f55c51f30a830ef497e66172d6aa725d165e6574f1f31629d13871b6a8bc294",
     "exit": 3,
-    "code": "payload_digest_mismatch",
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "payload_digest_mismatch",
+      "exit": 3
+    },
     "pin": null
   },
   {
     "id": "unsafe-unlisted-file",
     "archive": "unsafe/unlisted-file.tar",
     "version": "1.0.0",
-    "archiveSha256": "53faf7be6f74a0ca7ddad3e091c08f409daedfa4596d96b6fea6b53730af0610",
+    "archiveSha256": "c7ded1152e7008200fe08866883882ba59f969959ddbe86ca0400dcfb9cdb6f7",
     "exit": 3,
-    "code": "payload_unlisted_file",
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "payload_unlisted_file",
+      "exit": 3
+    },
+    "pin": null
+  },
+  {
+    "id": "unsafe-installer-directory",
+    "archive": "unsafe/installer-directory.tar",
+    "version": "1.0.0",
+    "archiveSha256": "0fadd6b36c55607c6f13431f5796d6654838d5e48aee315ccf5b65ef135d3534",
+    "exit": 4,
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "installer_not_regular_file",
+      "exit": 4
+    },
     "pin": null
   },
   {
     "id": "unsafe-installer-symlink",
     "archive": "unsafe/installer-symlink.tar",
     "version": "1.0.0",
-    "archiveSha256": "3347f794f314734c72b5753cd2ea2a3f861d98ab00501187ec1382877755b0df",
+    "archiveSha256": "aa23ed173eeb10c4de0ef5c1bd48e15a53858a3c5935f4c1b7d1b543d369263c",
     "exit": 3,
-    "code": "unsafe_archive_entry",
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "unsafe_archive_entry",
+      "exit": 3
+    },
     "pin": null
   },
   {
     "id": "tampered-after-pin",
     "archive": "pkfix-1.0.0.tar",
     "version": "1.0.0",
-    "archiveSha256": "16c7a83b5e758eb22b05c18677d87672b9c93e0469ec22dc97174efb1e4bc756",
+    "archiveSha256": "5f55c51f30a830ef497e66172d6aa725d165e6574f1f31629d13871b6a8bc294",
     "exit": 3,
-    "code": "archive_digest_mismatch",
+    "refusal": {
+      "schemaVersion": "aibox.processkit-refusal/v1",
+      "command": "stage",
+      "reason": "archive_digest_mismatch",
+      "exit": 3
+    },
     "pin": null
   }
 ]

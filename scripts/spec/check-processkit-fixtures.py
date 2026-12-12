@@ -44,7 +44,7 @@ def arc(rel):
     return (FIX / "archives" / rel).read_bytes()
 
 
-SEL = {"packages": ["minimal"], "include": [], "exclude": [], "serving": None}
+SEL = {"packages": ["minimal"], "include": [], "exclude": [], "serving": None, "servingArgs": []}
 FULL = {**SEL, "packages": ["full"]}
 SRC2 = "https://fork.example.test/pkfix/pkfix"
 D = json.loads((FIX / "archives/DIGESTS.json").read_text()) if (FIX / "archives/DIGESTS.json").exists() else {}
@@ -84,6 +84,9 @@ def inspect_cases():
         ("package-bad-name", d({**ok, "packages": "Minimal"})),
         ("serving-bad", d({**ok, "serving": "Agg Regate"})),
         ("local-feature", {"name": "pk-demo", "build": {"dockerfile": "Dockerfile"}, "features": {"./features/process/processkit": ok}}),
+        ("empty-version", d({**ok, "version": ""})),
+        ("serving-args", d({**ok, "serving": "aggregate", "servingArgs": "--port=8765,--lazy"})),
+        ("serving-args-bad", d({**ok, "servingArgs": "a b"})),
         ("duplicate-feature", d(ok, {"ghcr.io/projectious-work/aibox-features/process/processkit:1.0": ok})),
     ]
 
@@ -92,17 +95,20 @@ def stage_cases():
     base, want = "pkfix-1.0.0.tar", digest("pkfix-1.0.0.tar")
     rows = [("valid", base, "1.0.0", want), ("wrong-digest", base, "1.0.0", "0" * 64),
             ("version-mismatch", base, "1.0.1", want), ("fork-valid", "pkfix-fork-1.0.0.tar", "1.0.0", digest("pkfix-fork-1.0.0.tar")),
+            ("setuid-cleared", "pkfix-setuid-1.0.0.tar", "1.0.0", digest("pkfix-setuid-1.0.0.tar")),
             ("legacy-no-interface", "legacy-0.28.8.tar", "0.28.8", digest("legacy-0.28.8.tar"))]
-    for u in ("traversal", "absolute", "symlink-escape", "duplicate", "no-manifest", "file-digest-mismatch", "unlisted-file", "installer-symlink"):
+    for u in ("traversal", "absolute", "backslash", "symlink", "symlink-escape", "hardlink", "duplicate", "no-manifest", "manifest-invalid",
+              "payload-file-missing", "file-digest-mismatch", "unlisted-file", "installer-directory", "installer-symlink"):
         rows.append((f"unsafe-{u}", f"unsafe/{u}.tar", "1.0.0", digest(f"unsafe/{u}.tar")))
     rows.append(("tampered-after-pin", base, "1.0.0", digest("unsafe/file-digest-mismatch.tar")))
     out = []
     for cid, a, v, w in rows:
         try:
             pin = R.stage(arc(a), v, w)
-            out.append({"id": cid, "archive": a, "version": v, "archiveSha256": w, "exit": 0, "code": None, "pin": pin})
+            out.append({"id": cid, "archive": a, "version": v, "archiveSha256": w, "exit": 0, "refusal": None, "pin": pin})
         except Refusal as e:
-            out.append({"id": cid, "archive": a, "version": v, "archiveSha256": w, "exit": e.exit_code, "code": e.code, "pin": None})
+            out.append({"id": cid, "archive": a, "version": v, "archiveSha256": w, "exit": e.exit_code,
+                        "refusal": R.refusal("stage", e.code, e.exit_code), "pin": None})
     return out
 
 
@@ -118,21 +124,27 @@ def run_step(project, step):
         p = project / step["path"]; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(step["content"]); return None
     if step["op"] == "delete":
         (project / step["path"]).unlink(); return None
+    if step["op"] == "symlink":
+        target = project.parent / "elsewhere"; target.mkdir(exist_ok=True)
+        (project / step["path"]).symlink_to("../elsewhere"); return None
     a = step["archive"]
     out = {"op": "apply", "archive": a, "version": step["version"], "selection": step["selection"],
            "source": step.get("source", R.SOURCE), "dryRun": step.get("dryRun", False),
            "acceptRepin": step.get("acceptRepin", False), "overwrite": step.get("overwrite", [])}
     if "archiveSha256" in step:
         out["archiveSha256"] = step["archiveSha256"]
+    if "path" in step:
+        out["path"] = step["path"]
     try:
         res, lock = R.apply(project, arc(a), step["version"], step.get("archiveSha256", digest(a)), step["selection"],
-                            source=out["source"], dry_run=out["dryRun"], accept_repin=out["acceptRepin"], overwrite=out["overwrite"])
+                            source=out["source"], dry_run=out["dryRun"], accept_repin=out["acceptRepin"], overwrite=out["overwrite"],
+                            path_env=step.get("path"))
         out["exit"] = EXIT.get(res["reason"], 0) if res["status"] == "blocked" else 0
-        out["result"], out["code"] = res, None
+        out["result"], out["refusal"] = res, None
         lp = project / ".devcontainer/processkit.lock.json"
         out["lockAfter"] = json.loads(lp.read_text()) if lp.exists() else None
     except Refusal as e:
-        out.update(exit=e.exit_code, code=e.code, result=None, lockAfter=None)
+        out.update(exit=e.exit_code, refusal=R.refusal("apply", e.code, e.exit_code), result=None, lockAfter=None)
     out["treeAfter"] = tree(project)
     return out
 
@@ -141,7 +153,7 @@ def scenarios():
     s = []
     def sc(i, desc, steps):
         s.append({"id": i, "description": desc, "projectName": "pk-demo", "steps": steps})
-    ap = lambda a, v, sel=SEL, **kw: {"op": "apply", "archive": a, "version": v, "selection": sel, **kw}
+    ap = lambda a, v, sel=SEL, **kw: {"op": "apply", "archive": a, "version": v, "selection": {"servingArgs": [], **sel}, **kw}
     ed = lambda p, c: {"op": "edit", "path": p, "content": c}
     A1, A2, AF, AM, AL, AN = "pkfix-1.0.0.tar", "pkfix-1.1.0.tar", "pkfix-fork-1.0.0.tar", "pkfix-misbehave-1.0.0.tar", "legacy-0.28.8.tar", "pkfix-noscript-1.0.0.tar"
     sc("fresh-and-idempotent", "fresh install, then the same run again", [ap(A1, "1.0.0"), ap(A1, "1.0.0")])
@@ -149,6 +161,23 @@ def scenarios():
     sc("agents-md-user-owned", "an existing AGENTS.md is never replaced", [ed("AGENTS.md", "# mine\n"), ap(A1, "1.0.0")])
     sc("adopt-existing-files", "files equal to the plan are adopted, a different file is kept (the v0 conversion case)",
        [ed("context/INDEX.md", "# Index (pkfix 1.0.0)\n"), ed("context/schemas/item.yaml", "kind: mine\n"), ap(A1, "1.0.0")])
+    sc("default-packages", "an empty packages selection means the manifest defaultPackages", [ap(A1, "1.0.0", {**SEL, "packages": []})])
+    sc("user-deleted-file-stays-deleted", "a deleted processkit file is kept deleted and recreated only by --overwrite",
+       [ap(A1, "1.0.0"), {"op": "delete", "path": "context/skills/alpha/SKILL.md"}, ap(A1, "1.0.0"), ap(A1, "1.0.0"),
+        ap(A1, "1.0.0", overwrite=["context/skills/alpha/SKILL.md"])])
+    sc("unknown-names", "a package or skill name that the manifest does not list is refused",
+       [ap(A1, "1.0.0", {**SEL, "packages": ["nosuch"]}), ap(A1, "1.0.0", {**SEL, "include": ["nosuch"]})])
+    sc("installer-runtime-missing", "a command required by the manifest is absent", [ap(A1, "1.0.0", path="/nonexistent")])
+    sc("overwrite-refused", "--overwrite of a create-only file or an unplanned path is refused",
+       [ap(A1, "1.0.0"), ap(A1, "1.0.0", overwrite=["AGENTS.md"]), ap(A1, "1.0.0", overwrite=["context/none.md"])])
+    sc("installer-edits-user-file", "an installer that changes a user file outside the plan is blocked",
+       [ed("context/notes.md", "my notes\n"), ap("pkfix-misedit-1.0.0.tar", "1.0.0")])
+    sc("installer-deletes-user-file", "an installer that deletes a user file is blocked",
+       [ed("context/notes.md", "my notes\n"), ap("pkfix-misdelete-1.0.0.tar", "1.0.0")])
+    sc("installer-wrong-mode", "an installer that writes another mode than the plan is blocked", [ap("pkfix-mismode-1.0.0.tar", "1.0.0")])
+    sc("plan-agents-not-create-only", "a plan that does not mark AGENTS.md create-only is blocked", [ap("pkfix-agentsflag-1.0.0.tar", "1.0.0")])
+    sc("installer-ignores-exclude", "a plan that lists an excluded skill is blocked", [ap("pkfix-ignoreexclude-1.0.0.tar", "1.0.0", {**FULL, "exclude": ["beta"]})])
+    sc("project-path-symlink", "a plan path below a symbolic link is blocked", [{"op": "symlink", "path": "context"}, ap(A1, "1.0.0")])
     sc("exclude-wins", "exclude removes a skill that a package lists", [ap(A1, "1.0.0", {**FULL, "exclude": ["beta"]})])
     sc("required-skill-excluded", "excluding a required skill is refused", [ap(A1, "1.0.0", {**SEL, "exclude": ["alpha"]})])
     sc("user-edit-survives-upgrade", "upgrade keeps an edited file, updates unedited ones, keeps files removed upstream",
@@ -176,19 +205,23 @@ def scenarios():
 
 
 def entries_cases():
+    import io, tarfile
     out = []
-    for cid, a, v, sel, serving in (("granular-minimal", "pkfix-1.0.0.tar", "1.0.0", ["alpha", "skill-gate"], None),
-                                     ("granular-full", "pkfix-1.0.0.tar", "1.0.0", ["alpha", "beta", "skill-gate"], None),
-                                     ("aggregate", "pkfix-1.0.0.tar", "1.0.0", ["alpha", "skill-gate"], "aggregate"),
-                                     ("no-hook-skill", "pkfix-1.0.0.tar", "1.0.0", ["alpha"], None),
-                                     ("serving-unknown", "pkfix-1.0.0.tar", "1.0.0", ["alpha"], "daemon"),
-                                     ("required-excluded", "pkfix-1.0.0.tar", "1.0.0", ["beta"], None)):
-        import io, tarfile
+    for cid, a, sel, serving, sargs in (("granular-minimal", "pkfix-1.0.0.tar", ["alpha", "skill-gate"], None, []),
+                                         ("granular-full", "pkfix-1.0.0.tar", ["alpha", "beta", "skill-gate"], None, []),
+                                         ("aggregate", "pkfix-1.0.0.tar", ["alpha", "skill-gate"], "aggregate", []),
+                                         ("aggregate-serving-args", "pkfix-1.0.0.tar", ["alpha", "skill-gate"], "aggregate", ["--port=8765", "--lazy"]),
+                                         ("serving-args-ignored-by-granular", "pkfix-1.0.0.tar", ["alpha", "skill-gate"], None, ["--port=8765"]),
+                                         ("no-hook-skill", "pkfix-1.0.0.tar", ["alpha"], None, []),
+                                         ("serving-unknown", "pkfix-1.0.0.tar", ["alpha"], "daemon", []),
+                                         ("required-excluded", "pkfix-1.0.0.tar", ["beta"], None, [])):
         man = json.loads(tarfile.open(fileobj=io.BytesIO(arc(a))).extractfile("integration.json").read())
         try:
-            out.append({"id": cid, "archive": a, "skills": sel, "serving": serving, "exit": 0, "code": None, "document": R.entries_document(man, sel, serving)})
+            out.append({"id": cid, "archive": a, "skills": sel, "serving": serving, "servingArgs": sargs, "exit": 0, "refusal": None,
+                        "document": R.entries_document(man, sel, serving, sargs)})
         except Refusal as e:
-            out.append({"id": cid, "archive": a, "skills": sel, "serving": serving, "exit": e.exit_code, "code": e.code, "document": None})
+            out.append({"id": cid, "archive": a, "skills": sel, "serving": serving, "servingArgs": sargs, "exit": e.exit_code,
+                        "refusal": R.refusal("entries", e.code, e.exit_code), "document": None})
     return out
 
 
@@ -197,11 +230,11 @@ def verify_cases():
     pin = R.stage(arc("pkfix-1.0.0.tar"), "1.0.0", digest("pkfix-1.0.0.tar"))
     pin2 = R.stage(arc("pkfix-1.1.0.tar"), "1.1.0", digest("pkfix-1.1.0.tar"))
     ok = json.loads(json.dumps({"features": {R.FEATURE_KEY: {"source": R.SOURCE, "version": "1.0.0", "archive": "pkfix-1.0.0.tar", "archiveSha256": digest("pkfix-1.0.0.tar")}}}))
-    def case(cid, definition, pinv, setup):
+    def case(cid, definition, pinv, setup, payload_ok=True):
         project = Path(tempfile.mkdtemp()) / "pk-demo"; project.mkdir(parents=True)
         setup(project)
         state = R.inspect_state(json.dumps(definition))
-        out.append({"id": cid, "definition": definition, "pin": pinv, "setup": setup.__doc__, "expected": R.verify(project, pinv, state)})
+        out.append({"id": cid, "definition": definition, "pin": pinv, "setup": setup.__doc__, "payloadIntact": payload_ok, "expected": R.verify(project, pinv, state, payload_ok)})
         shutil.rmtree(project.parent, ignore_errors=True)
     fresh = lambda p: R.apply(p, arc("pkfix-1.0.0.tar"), "1.0.0", digest("pkfix-1.0.0.tar"), SEL)
     def s_healthy(p):
@@ -214,7 +247,13 @@ def verify_cases():
         "no apply"
     def s_invalid(p):
         "apply pkfix-1.0.0 minimal; truncate the lock to {"; fresh(p); (p / ".devcontainer/processkit.lock.json").write_text("{")
+    def s_deleted(p):
+        "apply pkfix-1.0.0 minimal; delete context/skills/alpha/SKILL.md; apply again"
+        fresh(p); (p / "context/skills/alpha/SKILL.md").unlink()
+        R.apply(p, arc("pkfix-1.0.0.tar"), "1.0.0", digest("pkfix-1.0.0.tar"), SEL)
     case("healthy", ok, pin, s_healthy)
+    case("file-deleted-by-user", ok, pin, s_deleted)
+    case("payload-tampered", ok, pin, s_healthy, payload_ok=False)
     case("files-modified", ok, pin, s_modified)
     case("files-missing", ok, pin, s_missing)
     case("not-applied", ok, pin, s_none)
@@ -315,7 +354,7 @@ def check():
             f = FIX / "source" / name / p
             if not f.is_file() or f.read_bytes() != b or (f.stat().st_mode & 0o777) != mode:
                 problems.append(f"source/{name}/{p}: differs")
-    for rel in ("pkfix-1.0.0.tar", "pkfix-1.1.0.tar", "pkfix-fork-1.0.0.tar", "pkfix-misbehave-1.0.0.tar", "pkfix-noscript-1.0.0.tar"):
+    for rel in [f"{n}.tar" for n in R.SOURCES if n != "legacy-0.28.8"]:
         import io, tarfile
         man = json.loads(tarfile.open(fileobj=io.BytesIO(arc(rel))).extractfile("integration.json").read())
         validate("integration-manifest", man, rel)
@@ -334,10 +373,17 @@ def check():
     for c in json.loads((FIX / "stage/cases.json").read_text()):
         if c["pin"]:
             validate("pin", c["pin"], f"stage/{c['id']}")
+        if c["refusal"]:
+            validate("refusal", c["refusal"], f"stage/{c['id']}.refusal")
+    for c in json.loads((FIX / "entries/cases.json").read_text()):
+        if c["refusal"]:
+            validate("refusal", c["refusal"], f"entries/{c['id']}.refusal")
     for sc in json.loads((FIX / "apply/scenarios.json").read_text()):
         for i, st in enumerate(sc["steps"]):
             if st.get("result"):
                 validate("apply-result", st["result"], f"apply/{sc['id']}#{i}")
+            if st.get("refusal"):
+                validate("refusal", st["refusal"], f"apply/{sc['id']}#{i}.refusal")
             if st.get("lockAfter"):
                 validate("lock", st["lockAfter"], f"apply/{sc['id']}#{i}.lock")
             doc = (st.get("result") or {}).get("entries") or {}

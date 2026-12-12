@@ -9,6 +9,7 @@
         "archive": "pkfix-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -29,10 +30,25 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
           },
           "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "created",
@@ -75,7 +91,7 @@
             }
           ],
           "counts": {
-            "create": 7,
+            "create": 9,
             "created": 1
           },
           "entries": {
@@ -109,15 +125,15 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
-            "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
-            "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
           },
           "selection": {
             "packages": [
@@ -128,6 +144,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -159,6 +183,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -175,6 +201,7 @@
         "archive": "pkfix-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -195,10 +222,25 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
           },
           "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "unchanged",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "unchanged",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "kept_create_only",
@@ -242,7 +284,7 @@
           ],
           "counts": {
             "kept_create_only": 1,
-            "unchanged": 7
+            "unchanged": 9
           },
           "entries": {
             "merge": "not_run",
@@ -275,15 +317,15 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
-            "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
-            "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
           },
           "selection": {
             "packages": [
@@ -294,6 +336,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -325,6 +375,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -348,6 +400,7 @@
         "archive": "pkfix-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -368,10 +421,25 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
           },
           "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "created",
@@ -414,7 +482,7 @@
             }
           ],
           "counts": {
-            "create": 7,
+            "create": 9,
             "created": 1
           },
           "entries": {
@@ -448,7 +516,7 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": null,
         "treeAfter": []
       },
@@ -457,6 +525,7 @@
         "archive": "pkfix-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -477,10 +546,25 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
           },
           "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "created",
@@ -523,7 +607,7 @@
             }
           ],
           "counts": {
-            "create": 7,
+            "create": 9,
             "created": 1
           },
           "entries": {
@@ -557,15 +641,15 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
-            "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
-            "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
           },
           "selection": {
             "packages": [
@@ -576,6 +660,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -607,6 +699,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -635,6 +729,7 @@
         "archive": "pkfix-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -655,10 +750,25 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
           },
           "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "kept_create_only",
@@ -701,7 +811,7 @@
             }
           ],
           "counts": {
-            "create": 7,
+            "create": 9,
             "kept_create_only": 1
           },
           "entries": {
@@ -735,15 +845,15 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
-            "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
-            "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
           },
           "selection": {
             "packages": [
@@ -754,6 +864,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -785,6 +903,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -818,6 +938,7 @@
         "archive": "pkfix-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -838,10 +959,25 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
           },
           "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "created",
@@ -885,7 +1021,7 @@
           ],
           "counts": {
             "adopt": 1,
-            "create": 5,
+            "create": 7,
             "created": 1,
             "kept_user_modified": 1
           },
@@ -920,15 +1056,15 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
-            "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
-            "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
           },
           "selection": {
             "packages": [
@@ -939,6 +1075,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -966,6 +1110,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -980,8 +1126,8 @@
     ]
   },
   {
-    "id": "exclude-wins",
-    "description": "exclude removes a skill that a package lists",
+    "id": "default-packages",
+    "description": "an empty packages selection means the manifest defaultPackages",
     "projectName": "pk-demo",
     "steps": [
       {
@@ -989,13 +1135,10 @@
         "archive": "pkfix-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
-          "packages": [
-            "full"
-          ],
+          "servingArgs": [],
+          "packages": [],
           "include": [],
-          "exclude": [
-            "beta"
-          ],
+          "exclude": [],
           "serving": null
         },
         "source": "https://example.test/pkfix/pkfix",
@@ -1011,10 +1154,25 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
           },
           "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "created",
@@ -1057,7 +1215,7 @@
             }
           ],
           "counts": {
-            "create": 7,
+            "create": 9,
             "created": 1
           },
           "entries": {
@@ -1091,27 +1249,33 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
-            "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
-            "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
           },
           "selection": {
             "packages": [
-              "full"
+              "minimal"
             ],
             "include": [],
-            "exclude": [
-              "beta"
-            ],
+            "exclude": [],
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -1143,6 +1307,1885 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
+          ".devcontainer/processkit.lock.json",
+          "AGENTS.md",
+          "context/INDEX.md",
+          "context/schemas/item.yaml",
+          "context/skills/alpha/SKILL.md",
+          "context/skills/alpha/mcp/aggregate.py",
+          "context/skills/alpha/mcp/server.py",
+          "context/skills/skill-gate/SKILL.md",
+          "context/skills/skill-gate/scripts/gate.py"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "user-deleted-file-stays-deleted",
+    "description": "a deleted processkit file is kept deleted and recreated only by --overwrite",
+    "projectName": "pk-demo",
+    "steps": [
+      {
+        "op": "apply",
+        "archive": "pkfix-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "minimal"
+          ],
+          "include": [],
+          "exclude": [],
+          "serving": null
+        },
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "overwrite": [],
+        "exit": 0,
+        "result": {
+          "schemaVersion": "aibox.processkit-apply/v1",
+          "dryRun": false,
+          "status": "applied",
+          "reason": null,
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
+          },
+          "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "AGENTS.md",
+              "action": "created",
+              "sha256": "cf4f2ee8c3bd03ccf6d31446fa74c52e63fbc5ba68bfe285cc828c371d6823f9"
+            },
+            {
+              "path": "context/INDEX.md",
+              "action": "create",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "action": "create",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "action": "create",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "action": "create",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "action": "create",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ],
+          "counts": {
+            "create": 9,
+            "created": 1
+          },
+          "entries": {
+            "merge": "not_run",
+            "reason": "no_harness_helper",
+            "document": {
+              "schemaVersion": "aibox.managed-entries/v1",
+              "owner": "processkit",
+              "mcpServers": [
+                {
+                  "name": "pkfix-alpha",
+                  "command": "python3",
+                  "args": [
+                    "context/skills/alpha/mcp/server.py"
+                  ]
+                }
+              ],
+              "hooks": [
+                {
+                  "name": "pkfix-gate",
+                  "event": "PreToolUse",
+                  "matcher": "Edit|Write",
+                  "command": "python3 context/skills/skill-gate/scripts/gate.py",
+                  "timeoutSeconds": 10,
+                  "harnesses": [
+                    "claude"
+                  ]
+                }
+              ]
+            },
+            "dropped": []
+          }
+        },
+        "refusal": null,
+        "lockAfter": {
+          "schemaVersion": "aibox.processkit-lock/v1",
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
+          },
+          "selection": {
+            "packages": [
+              "minimal"
+            ],
+            "include": [],
+            "exclude": [],
+            "serving": "granular"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "context/INDEX.md",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ]
+        },
+        "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
+          ".devcontainer/processkit.lock.json",
+          "AGENTS.md",
+          "context/INDEX.md",
+          "context/schemas/item.yaml",
+          "context/skills/alpha/SKILL.md",
+          "context/skills/alpha/mcp/aggregate.py",
+          "context/skills/alpha/mcp/server.py",
+          "context/skills/skill-gate/SKILL.md",
+          "context/skills/skill-gate/scripts/gate.py"
+        ]
+      },
+      {
+        "op": "delete",
+        "path": "context/skills/alpha/SKILL.md"
+      },
+      {
+        "op": "apply",
+        "archive": "pkfix-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "minimal"
+          ],
+          "include": [],
+          "exclude": [],
+          "serving": null
+        },
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "overwrite": [],
+        "exit": 0,
+        "result": {
+          "schemaVersion": "aibox.processkit-apply/v1",
+          "dryRun": false,
+          "status": "applied",
+          "reason": null,
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
+          },
+          "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "unchanged",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "unchanged",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "AGENTS.md",
+              "action": "kept_create_only",
+              "sha256": "cf4f2ee8c3bd03ccf6d31446fa74c52e63fbc5ba68bfe285cc828c371d6823f9"
+            },
+            {
+              "path": "context/INDEX.md",
+              "action": "unchanged",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "action": "unchanged",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "action": "kept_user_deleted",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "action": "unchanged",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "action": "unchanged",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "action": "unchanged",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "action": "unchanged",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ],
+          "counts": {
+            "kept_create_only": 1,
+            "kept_user_deleted": 1,
+            "unchanged": 8
+          },
+          "entries": {
+            "merge": "not_run",
+            "reason": "no_harness_helper",
+            "document": {
+              "schemaVersion": "aibox.managed-entries/v1",
+              "owner": "processkit",
+              "mcpServers": [
+                {
+                  "name": "pkfix-alpha",
+                  "command": "python3",
+                  "args": [
+                    "context/skills/alpha/mcp/server.py"
+                  ]
+                }
+              ],
+              "hooks": [
+                {
+                  "name": "pkfix-gate",
+                  "event": "PreToolUse",
+                  "matcher": "Edit|Write",
+                  "command": "python3 context/skills/skill-gate/scripts/gate.py",
+                  "timeoutSeconds": 10,
+                  "harnesses": [
+                    "claude"
+                  ]
+                }
+              ]
+            },
+            "dropped": []
+          }
+        },
+        "refusal": null,
+        "lockAfter": {
+          "schemaVersion": "aibox.processkit-lock/v1",
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
+          },
+          "selection": {
+            "packages": [
+              "minimal"
+            ],
+            "include": [],
+            "exclude": [],
+            "serving": "granular"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "context/INDEX.md",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7",
+              "deleted": true
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ]
+        },
+        "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
+          ".devcontainer/processkit.lock.json",
+          "AGENTS.md",
+          "context/INDEX.md",
+          "context/schemas/item.yaml",
+          "context/skills/alpha/mcp/aggregate.py",
+          "context/skills/alpha/mcp/server.py",
+          "context/skills/skill-gate/SKILL.md",
+          "context/skills/skill-gate/scripts/gate.py"
+        ]
+      },
+      {
+        "op": "apply",
+        "archive": "pkfix-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "minimal"
+          ],
+          "include": [],
+          "exclude": [],
+          "serving": null
+        },
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "overwrite": [],
+        "exit": 0,
+        "result": {
+          "schemaVersion": "aibox.processkit-apply/v1",
+          "dryRun": false,
+          "status": "unchanged",
+          "reason": null,
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
+          },
+          "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "unchanged",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "unchanged",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "AGENTS.md",
+              "action": "kept_create_only",
+              "sha256": "cf4f2ee8c3bd03ccf6d31446fa74c52e63fbc5ba68bfe285cc828c371d6823f9"
+            },
+            {
+              "path": "context/INDEX.md",
+              "action": "unchanged",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "action": "unchanged",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "action": "kept_user_deleted",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "action": "unchanged",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "action": "unchanged",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "action": "unchanged",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "action": "unchanged",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ],
+          "counts": {
+            "kept_create_only": 1,
+            "kept_user_deleted": 1,
+            "unchanged": 8
+          },
+          "entries": {
+            "merge": "not_run",
+            "reason": "no_harness_helper",
+            "document": {
+              "schemaVersion": "aibox.managed-entries/v1",
+              "owner": "processkit",
+              "mcpServers": [
+                {
+                  "name": "pkfix-alpha",
+                  "command": "python3",
+                  "args": [
+                    "context/skills/alpha/mcp/server.py"
+                  ]
+                }
+              ],
+              "hooks": [
+                {
+                  "name": "pkfix-gate",
+                  "event": "PreToolUse",
+                  "matcher": "Edit|Write",
+                  "command": "python3 context/skills/skill-gate/scripts/gate.py",
+                  "timeoutSeconds": 10,
+                  "harnesses": [
+                    "claude"
+                  ]
+                }
+              ]
+            },
+            "dropped": []
+          }
+        },
+        "refusal": null,
+        "lockAfter": {
+          "schemaVersion": "aibox.processkit-lock/v1",
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
+          },
+          "selection": {
+            "packages": [
+              "minimal"
+            ],
+            "include": [],
+            "exclude": [],
+            "serving": "granular"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "context/INDEX.md",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7",
+              "deleted": true
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ]
+        },
+        "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
+          ".devcontainer/processkit.lock.json",
+          "AGENTS.md",
+          "context/INDEX.md",
+          "context/schemas/item.yaml",
+          "context/skills/alpha/mcp/aggregate.py",
+          "context/skills/alpha/mcp/server.py",
+          "context/skills/skill-gate/SKILL.md",
+          "context/skills/skill-gate/scripts/gate.py"
+        ]
+      },
+      {
+        "op": "apply",
+        "archive": "pkfix-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "minimal"
+          ],
+          "include": [],
+          "exclude": [],
+          "serving": null
+        },
+        "overwrite": [
+          "context/skills/alpha/SKILL.md"
+        ],
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "exit": 0,
+        "result": {
+          "schemaVersion": "aibox.processkit-apply/v1",
+          "dryRun": false,
+          "status": "applied",
+          "reason": null,
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
+          },
+          "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "unchanged",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "unchanged",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "AGENTS.md",
+              "action": "kept_create_only",
+              "sha256": "cf4f2ee8c3bd03ccf6d31446fa74c52e63fbc5ba68bfe285cc828c371d6823f9"
+            },
+            {
+              "path": "context/INDEX.md",
+              "action": "unchanged",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "action": "unchanged",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "action": "recreated",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "action": "unchanged",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "action": "unchanged",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "action": "unchanged",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "action": "unchanged",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ],
+          "counts": {
+            "kept_create_only": 1,
+            "recreated": 1,
+            "unchanged": 8
+          },
+          "entries": {
+            "merge": "not_run",
+            "reason": "no_harness_helper",
+            "document": {
+              "schemaVersion": "aibox.managed-entries/v1",
+              "owner": "processkit",
+              "mcpServers": [
+                {
+                  "name": "pkfix-alpha",
+                  "command": "python3",
+                  "args": [
+                    "context/skills/alpha/mcp/server.py"
+                  ]
+                }
+              ],
+              "hooks": [
+                {
+                  "name": "pkfix-gate",
+                  "event": "PreToolUse",
+                  "matcher": "Edit|Write",
+                  "command": "python3 context/skills/skill-gate/scripts/gate.py",
+                  "timeoutSeconds": 10,
+                  "harnesses": [
+                    "claude"
+                  ]
+                }
+              ]
+            },
+            "dropped": []
+          }
+        },
+        "refusal": null,
+        "lockAfter": {
+          "schemaVersion": "aibox.processkit-lock/v1",
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
+          },
+          "selection": {
+            "packages": [
+              "minimal"
+            ],
+            "include": [],
+            "exclude": [],
+            "serving": "granular"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "context/INDEX.md",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ]
+        },
+        "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
+          ".devcontainer/processkit.lock.json",
+          "AGENTS.md",
+          "context/INDEX.md",
+          "context/schemas/item.yaml",
+          "context/skills/alpha/SKILL.md",
+          "context/skills/alpha/mcp/aggregate.py",
+          "context/skills/alpha/mcp/server.py",
+          "context/skills/skill-gate/SKILL.md",
+          "context/skills/skill-gate/scripts/gate.py"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unknown-names",
+    "description": "a package or skill name that the manifest does not list is refused",
+    "projectName": "pk-demo",
+    "steps": [
+      {
+        "op": "apply",
+        "archive": "pkfix-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "nosuch"
+          ],
+          "include": [],
+          "exclude": [],
+          "serving": null
+        },
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "overwrite": [],
+        "exit": 2,
+        "refusal": {
+          "schemaVersion": "aibox.processkit-refusal/v1",
+          "command": "apply",
+          "reason": "unknown_package",
+          "exit": 2
+        },
+        "result": null,
+        "lockAfter": null,
+        "treeAfter": []
+      },
+      {
+        "op": "apply",
+        "archive": "pkfix-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "minimal"
+          ],
+          "include": [
+            "nosuch"
+          ],
+          "exclude": [],
+          "serving": null
+        },
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "overwrite": [],
+        "exit": 2,
+        "refusal": {
+          "schemaVersion": "aibox.processkit-refusal/v1",
+          "command": "apply",
+          "reason": "unknown_skill",
+          "exit": 2
+        },
+        "result": null,
+        "lockAfter": null,
+        "treeAfter": []
+      }
+    ]
+  },
+  {
+    "id": "installer-runtime-missing",
+    "description": "a command required by the manifest is absent",
+    "projectName": "pk-demo",
+    "steps": [
+      {
+        "op": "apply",
+        "archive": "pkfix-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "minimal"
+          ],
+          "include": [],
+          "exclude": [],
+          "serving": null
+        },
+        "path": "/nonexistent",
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "overwrite": [],
+        "exit": 4,
+        "refusal": {
+          "schemaVersion": "aibox.processkit-refusal/v1",
+          "command": "apply",
+          "reason": "installer_runtime_missing",
+          "exit": 4
+        },
+        "result": null,
+        "lockAfter": null,
+        "treeAfter": []
+      }
+    ]
+  },
+  {
+    "id": "overwrite-refused",
+    "description": "--overwrite of a create-only file or an unplanned path is refused",
+    "projectName": "pk-demo",
+    "steps": [
+      {
+        "op": "apply",
+        "archive": "pkfix-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "minimal"
+          ],
+          "include": [],
+          "exclude": [],
+          "serving": null
+        },
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "overwrite": [],
+        "exit": 0,
+        "result": {
+          "schemaVersion": "aibox.processkit-apply/v1",
+          "dryRun": false,
+          "status": "applied",
+          "reason": null,
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
+          },
+          "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "AGENTS.md",
+              "action": "created",
+              "sha256": "cf4f2ee8c3bd03ccf6d31446fa74c52e63fbc5ba68bfe285cc828c371d6823f9"
+            },
+            {
+              "path": "context/INDEX.md",
+              "action": "create",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "action": "create",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "action": "create",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "action": "create",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "action": "create",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ],
+          "counts": {
+            "create": 9,
+            "created": 1
+          },
+          "entries": {
+            "merge": "not_run",
+            "reason": "no_harness_helper",
+            "document": {
+              "schemaVersion": "aibox.managed-entries/v1",
+              "owner": "processkit",
+              "mcpServers": [
+                {
+                  "name": "pkfix-alpha",
+                  "command": "python3",
+                  "args": [
+                    "context/skills/alpha/mcp/server.py"
+                  ]
+                }
+              ],
+              "hooks": [
+                {
+                  "name": "pkfix-gate",
+                  "event": "PreToolUse",
+                  "matcher": "Edit|Write",
+                  "command": "python3 context/skills/skill-gate/scripts/gate.py",
+                  "timeoutSeconds": 10,
+                  "harnesses": [
+                    "claude"
+                  ]
+                }
+              ]
+            },
+            "dropped": []
+          }
+        },
+        "refusal": null,
+        "lockAfter": {
+          "schemaVersion": "aibox.processkit-lock/v1",
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
+          },
+          "selection": {
+            "packages": [
+              "minimal"
+            ],
+            "include": [],
+            "exclude": [],
+            "serving": "granular"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "context/INDEX.md",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ]
+        },
+        "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
+          ".devcontainer/processkit.lock.json",
+          "AGENTS.md",
+          "context/INDEX.md",
+          "context/schemas/item.yaml",
+          "context/skills/alpha/SKILL.md",
+          "context/skills/alpha/mcp/aggregate.py",
+          "context/skills/alpha/mcp/server.py",
+          "context/skills/skill-gate/SKILL.md",
+          "context/skills/skill-gate/scripts/gate.py"
+        ]
+      },
+      {
+        "op": "apply",
+        "archive": "pkfix-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "minimal"
+          ],
+          "include": [],
+          "exclude": [],
+          "serving": null
+        },
+        "overwrite": [
+          "AGENTS.md"
+        ],
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "exit": 2,
+        "refusal": {
+          "schemaVersion": "aibox.processkit-refusal/v1",
+          "command": "apply",
+          "reason": "invalid_configuration",
+          "exit": 2
+        },
+        "result": null,
+        "lockAfter": null,
+        "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
+          ".devcontainer/processkit.lock.json",
+          "AGENTS.md",
+          "context/INDEX.md",
+          "context/schemas/item.yaml",
+          "context/skills/alpha/SKILL.md",
+          "context/skills/alpha/mcp/aggregate.py",
+          "context/skills/alpha/mcp/server.py",
+          "context/skills/skill-gate/SKILL.md",
+          "context/skills/skill-gate/scripts/gate.py"
+        ]
+      },
+      {
+        "op": "apply",
+        "archive": "pkfix-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "minimal"
+          ],
+          "include": [],
+          "exclude": [],
+          "serving": null
+        },
+        "overwrite": [
+          "context/none.md"
+        ],
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "exit": 2,
+        "refusal": {
+          "schemaVersion": "aibox.processkit-refusal/v1",
+          "command": "apply",
+          "reason": "invalid_configuration",
+          "exit": 2
+        },
+        "result": null,
+        "lockAfter": null,
+        "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
+          ".devcontainer/processkit.lock.json",
+          "AGENTS.md",
+          "context/INDEX.md",
+          "context/schemas/item.yaml",
+          "context/skills/alpha/SKILL.md",
+          "context/skills/alpha/mcp/aggregate.py",
+          "context/skills/alpha/mcp/server.py",
+          "context/skills/skill-gate/SKILL.md",
+          "context/skills/skill-gate/scripts/gate.py"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "installer-edits-user-file",
+    "description": "an installer that changes a user file outside the plan is blocked",
+    "projectName": "pk-demo",
+    "steps": [
+      {
+        "op": "edit",
+        "path": "context/notes.md",
+        "content": "my notes\n"
+      },
+      {
+        "op": "apply",
+        "archive": "pkfix-misedit-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "minimal"
+          ],
+          "include": [],
+          "exclude": [],
+          "serving": null
+        },
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "overwrite": [],
+        "exit": 4,
+        "result": {
+          "schemaVersion": "aibox.processkit-apply/v1",
+          "dryRun": false,
+          "status": "blocked",
+          "reason": "installer_contract_violation",
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "c449abd6a4fa7065a3e220fd713c51e487d48671f9a3b81428e6c3a4bdab28b5"
+          },
+          "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "AGENTS.md",
+              "action": "created",
+              "sha256": "cf4f2ee8c3bd03ccf6d31446fa74c52e63fbc5ba68bfe285cc828c371d6823f9"
+            },
+            {
+              "path": "context/INDEX.md",
+              "action": "create",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "action": "create",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "action": "create",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "action": "create",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "action": "create",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ],
+          "counts": {
+            "create": 9,
+            "created": 1
+          },
+          "entries": null
+        },
+        "refusal": null,
+        "lockAfter": null,
+        "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
+          "AGENTS.md",
+          "context/INDEX.md",
+          "context/notes.md",
+          "context/schemas/item.yaml",
+          "context/skills/alpha/SKILL.md",
+          "context/skills/alpha/mcp/aggregate.py",
+          "context/skills/alpha/mcp/server.py",
+          "context/skills/skill-gate/SKILL.md",
+          "context/skills/skill-gate/scripts/gate.py"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "installer-deletes-user-file",
+    "description": "an installer that deletes a user file is blocked",
+    "projectName": "pk-demo",
+    "steps": [
+      {
+        "op": "edit",
+        "path": "context/notes.md",
+        "content": "my notes\n"
+      },
+      {
+        "op": "apply",
+        "archive": "pkfix-misdelete-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "minimal"
+          ],
+          "include": [],
+          "exclude": [],
+          "serving": null
+        },
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "overwrite": [],
+        "exit": 4,
+        "result": {
+          "schemaVersion": "aibox.processkit-apply/v1",
+          "dryRun": false,
+          "status": "blocked",
+          "reason": "installer_contract_violation",
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "6fa5a99346fa6ce3c8ac37993894f0a23ccf016f3b75c5c4d7a625dfc11ffd65"
+          },
+          "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "AGENTS.md",
+              "action": "created",
+              "sha256": "cf4f2ee8c3bd03ccf6d31446fa74c52e63fbc5ba68bfe285cc828c371d6823f9"
+            },
+            {
+              "path": "context/INDEX.md",
+              "action": "create",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "action": "create",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "action": "create",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "action": "create",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "action": "create",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ],
+          "counts": {
+            "create": 9,
+            "created": 1
+          },
+          "entries": null
+        },
+        "refusal": null,
+        "lockAfter": null,
+        "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
+          "AGENTS.md",
+          "context/INDEX.md",
+          "context/schemas/item.yaml",
+          "context/skills/alpha/SKILL.md",
+          "context/skills/alpha/mcp/aggregate.py",
+          "context/skills/alpha/mcp/server.py",
+          "context/skills/skill-gate/SKILL.md",
+          "context/skills/skill-gate/scripts/gate.py"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "installer-wrong-mode",
+    "description": "an installer that writes another mode than the plan is blocked",
+    "projectName": "pk-demo",
+    "steps": [
+      {
+        "op": "apply",
+        "archive": "pkfix-mismode-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "minimal"
+          ],
+          "include": [],
+          "exclude": [],
+          "serving": null
+        },
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "overwrite": [],
+        "exit": 4,
+        "result": {
+          "schemaVersion": "aibox.processkit-apply/v1",
+          "dryRun": false,
+          "status": "blocked",
+          "reason": "installer_contract_violation",
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "24677189badeb78558fe076b2bd5c005dc5cc2c2fe0232219a39cc52226708d6"
+          },
+          "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "AGENTS.md",
+              "action": "created",
+              "sha256": "cf4f2ee8c3bd03ccf6d31446fa74c52e63fbc5ba68bfe285cc828c371d6823f9"
+            },
+            {
+              "path": "context/INDEX.md",
+              "action": "create",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "action": "create",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "action": "create",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "action": "create",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "action": "create",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ],
+          "counts": {
+            "create": 9,
+            "created": 1
+          },
+          "entries": null
+        },
+        "refusal": null,
+        "lockAfter": null,
+        "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
+          "AGENTS.md",
+          "context/INDEX.md",
+          "context/schemas/item.yaml",
+          "context/skills/alpha/SKILL.md",
+          "context/skills/alpha/mcp/aggregate.py",
+          "context/skills/alpha/mcp/server.py",
+          "context/skills/skill-gate/SKILL.md",
+          "context/skills/skill-gate/scripts/gate.py"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "plan-agents-not-create-only",
+    "description": "a plan that does not mark AGENTS.md create-only is blocked",
+    "projectName": "pk-demo",
+    "steps": [
+      {
+        "op": "apply",
+        "archive": "pkfix-agentsflag-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "minimal"
+          ],
+          "include": [],
+          "exclude": [],
+          "serving": null
+        },
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "overwrite": [],
+        "exit": 4,
+        "result": {
+          "schemaVersion": "aibox.processkit-apply/v1",
+          "dryRun": false,
+          "status": "blocked",
+          "reason": "installer_contract_violation",
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "0e5e1ee9cefdd4d9e23e0282e7421198ebe1477e4db648b6bd7a8bd93901abbd"
+          },
+          "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
+          "files": [],
+          "counts": {},
+          "entries": null
+        },
+        "refusal": null,
+        "lockAfter": null,
+        "treeAfter": []
+      }
+    ]
+  },
+  {
+    "id": "installer-ignores-exclude",
+    "description": "a plan that lists an excluded skill is blocked",
+    "projectName": "pk-demo",
+    "steps": [
+      {
+        "op": "apply",
+        "archive": "pkfix-ignoreexclude-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "full"
+          ],
+          "include": [],
+          "exclude": [
+            "beta"
+          ],
+          "serving": null
+        },
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "overwrite": [],
+        "exit": 4,
+        "result": {
+          "schemaVersion": "aibox.processkit-apply/v1",
+          "dryRun": false,
+          "status": "blocked",
+          "reason": "installer_contract_violation",
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "1ea29bde050c647368f211f34176b9c95976872a72275ea8eec6a5f985f863a8"
+          },
+          "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
+          "files": [],
+          "counts": {},
+          "entries": null
+        },
+        "refusal": null,
+        "lockAfter": null,
+        "treeAfter": []
+      }
+    ]
+  },
+  {
+    "id": "project-path-symlink",
+    "description": "a plan path below a symbolic link is blocked",
+    "projectName": "pk-demo",
+    "steps": [
+      {
+        "op": "symlink",
+        "path": "context"
+      },
+      {
+        "op": "apply",
+        "archive": "pkfix-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "minimal"
+          ],
+          "include": [],
+          "exclude": [],
+          "serving": null
+        },
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "overwrite": [],
+        "exit": 4,
+        "result": {
+          "schemaVersion": "aibox.processkit-apply/v1",
+          "dryRun": false,
+          "status": "blocked",
+          "reason": "installer_contract_violation",
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
+          },
+          "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
+          "files": [],
+          "counts": {},
+          "entries": null
+        },
+        "refusal": null,
+        "lockAfter": null,
+        "treeAfter": []
+      }
+    ]
+  },
+  {
+    "id": "exclude-wins",
+    "description": "exclude removes a skill that a package lists",
+    "projectName": "pk-demo",
+    "steps": [
+      {
+        "op": "apply",
+        "archive": "pkfix-1.0.0.tar",
+        "version": "1.0.0",
+        "selection": {
+          "servingArgs": [],
+          "packages": [
+            "full"
+          ],
+          "include": [],
+          "exclude": [
+            "beta"
+          ],
+          "serving": null
+        },
+        "source": "https://example.test/pkfix/pkfix",
+        "dryRun": false,
+        "acceptRepin": false,
+        "overwrite": [],
+        "exit": 0,
+        "result": {
+          "schemaVersion": "aibox.processkit-apply/v1",
+          "dryRun": false,
+          "status": "applied",
+          "reason": null,
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
+          },
+          "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "AGENTS.md",
+              "action": "created",
+              "sha256": "cf4f2ee8c3bd03ccf6d31446fa74c52e63fbc5ba68bfe285cc828c371d6823f9"
+            },
+            {
+              "path": "context/INDEX.md",
+              "action": "create",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "action": "create",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "action": "create",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "action": "create",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "action": "create",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ],
+          "counts": {
+            "create": 9,
+            "created": 1
+          },
+          "entries": {
+            "merge": "not_run",
+            "reason": "no_harness_helper",
+            "document": {
+              "schemaVersion": "aibox.managed-entries/v1",
+              "owner": "processkit",
+              "mcpServers": [
+                {
+                  "name": "pkfix-alpha",
+                  "command": "python3",
+                  "args": [
+                    "context/skills/alpha/mcp/server.py"
+                  ]
+                }
+              ],
+              "hooks": [
+                {
+                  "name": "pkfix-gate",
+                  "event": "PreToolUse",
+                  "matcher": "Edit|Write",
+                  "command": "python3 context/skills/skill-gate/scripts/gate.py",
+                  "timeoutSeconds": 10,
+                  "harnesses": [
+                    "claude"
+                  ]
+                }
+              ]
+            },
+            "dropped": []
+          }
+        },
+        "refusal": null,
+        "lockAfter": {
+          "schemaVersion": "aibox.processkit-lock/v1",
+          "pin": {
+            "source": "https://example.test/pkfix/pkfix",
+            "version": "1.0.0",
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
+          },
+          "selection": {
+            "packages": [
+              "full"
+            ],
+            "include": [],
+            "exclude": [
+              "beta"
+            ],
+            "serving": "granular"
+          },
+          "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
+            {
+              "path": "context/INDEX.md",
+              "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
+            },
+            {
+              "path": "context/schemas/item.yaml",
+              "sha256": "8635589dea505e3353d3d05a33a137953c44ebf3eb813cd7bf41acd12df9424f"
+            },
+            {
+              "path": "context/skills/alpha/SKILL.md",
+              "sha256": "224695957844c57a000d90cce30bb3310254618fbf285fab312cc27f499edfa7"
+            },
+            {
+              "path": "context/skills/alpha/mcp/aggregate.py",
+              "sha256": "5c56cc790b4c7676c313cd9969a5e9934f41ce64d0d780bba41941b17d1aa04d"
+            },
+            {
+              "path": "context/skills/alpha/mcp/server.py",
+              "sha256": "c912cd43fcb3f0b80ac3d941a92d1007d32a3286f884f7c00d036866c8355a07"
+            },
+            {
+              "path": "context/skills/skill-gate/SKILL.md",
+              "sha256": "bcb7db7fc27f2da9eec3e7193e7dd81f89cafb9da1d1589b0d2e47bbc01f7427"
+            },
+            {
+              "path": "context/skills/skill-gate/scripts/gate.py",
+              "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
+            }
+          ]
+        },
+        "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -1166,6 +3209,7 @@
         "archive": "pkfix-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -1180,7 +3224,12 @@
         "acceptRepin": false,
         "overwrite": [],
         "exit": 2,
-        "code": "required_skill_excluded",
+        "refusal": {
+          "schemaVersion": "aibox.processkit-refusal/v1",
+          "command": "apply",
+          "reason": "required_skill_excluded",
+          "exit": 2
+        },
         "result": null,
         "lockAfter": null,
         "treeAfter": []
@@ -1197,6 +3246,7 @@
         "archive": "pkfix-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "full"
           ],
@@ -1217,10 +3267,30 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
           },
           "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/beta/SKILL.md",
+              "action": "create",
+              "sha256": "ae16141f0f4d8b2a5517dca04121d4751cffdc9e05b1a1fa4945a5f2afe4a71c"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "created",
@@ -1273,7 +3343,7 @@
             }
           ],
           "counts": {
-            "create": 9,
+            "create": 12,
             "created": 1
           },
           "entries": {
@@ -1314,15 +3384,15 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
-            "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
-            "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
           },
           "selection": {
             "packages": [
@@ -1333,6 +3403,18 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/beta/SKILL.md",
+              "sha256": "ae16141f0f4d8b2a5517dca04121d4751cffdc9e05b1a1fa4945a5f2afe4a71c"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -1372,6 +3454,9 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/beta/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -1400,6 +3485,7 @@
         "archive": "pkfix-1.1.0.tar",
         "version": "1.1.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "full"
           ],
@@ -1420,10 +3506,35 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.1.0",
-            "archiveSha256": "5048e079d02b5ab353a070c27e1169af9209179e1dd2ee556bcfa2809b0bfddc"
+            "archiveSha256": "dade58bd68668477877a99b81179e01a6a5876f1e8aad5c50c09154e78f7a801"
           },
           "pinChange": "upgrade",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "unchanged",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/beta/SKILL.md",
+              "action": "removed_upstream_kept",
+              "sha256": "ae16141f0f4d8b2a5517dca04121d4751cffdc9e05b1a1fa4945a5f2afe4a71c"
+            },
+            {
+              "path": ".claude/skills/gamma/SKILL.md",
+              "action": "create",
+              "sha256": "f4a50f54f521fccdb994bc8b5380b9aee18d0bfd05bc545522470a4de77712e3"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "unchanged",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "kept_create_only",
@@ -1486,11 +3597,11 @@
             }
           ],
           "counts": {
-            "create": 2,
+            "create": 3,
             "kept_create_only": 1,
             "kept_user_modified": 1,
-            "removed_upstream_kept": 2,
-            "unchanged": 4,
+            "removed_upstream_kept": 3,
+            "unchanged": 6,
             "update": 2
           },
           "entries": {
@@ -1531,15 +3642,15 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.1.0",
-            "archiveSha256": "5048e079d02b5ab353a070c27e1169af9209179e1dd2ee556bcfa2809b0bfddc",
-            "manifestSha256": "ed81a54156ea0a992560ff40a320b20effcba78e07319ca2d04ea641b16b6ca9",
-            "payloadTreeSha256": "4f1ff26d431b705f4c8f8c3e824dd766a0703bd629c1d00e3c3c94c83473a439"
+            "archiveSha256": "dade58bd68668477877a99b81179e01a6a5876f1e8aad5c50c09154e78f7a801",
+            "manifestSha256": "48f4ffad1d2304a5fc23a3d9cbbfd0a815bd115e287d2ab7b564379bb2289d10",
+            "payloadTreeSha256": "7a41c83df74c2f37c2695797245fe0b75e404a4690926a1195aba6175eab93ec"
           },
           "selection": {
             "packages": [
@@ -1550,6 +3661,18 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/gamma/SKILL.md",
+              "sha256": "f4a50f54f521fccdb994bc8b5380b9aee18d0bfd05bc545522470a4de77712e3"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "cd984ee783d8026e9debd8245f06dac3014f83b1b8c95dfaa13112f777433854"
@@ -1589,6 +3712,10 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/beta/SKILL.md",
+          ".claude/skills/gamma/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -1617,6 +3744,7 @@
         "archive": "pkfix-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -1637,10 +3765,25 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
           },
           "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "created",
@@ -1683,7 +3826,7 @@
             }
           ],
           "counts": {
-            "create": 7,
+            "create": 9,
             "created": 1
           },
           "entries": {
@@ -1717,15 +3860,15 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
-            "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
-            "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
           },
           "selection": {
             "packages": [
@@ -1736,6 +3879,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -1767,6 +3918,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -1788,6 +3941,7 @@
         "archive": "pkfix-1.1.0.tar",
         "version": "1.1.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -1810,10 +3964,25 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.1.0",
-            "archiveSha256": "5048e079d02b5ab353a070c27e1169af9209179e1dd2ee556bcfa2809b0bfddc"
+            "archiveSha256": "dade58bd68668477877a99b81179e01a6a5876f1e8aad5c50c09154e78f7a801"
           },
           "pinChange": "upgrade",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "unchanged",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "unchanged",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "kept_create_only",
@@ -1858,7 +4027,7 @@
           "counts": {
             "kept_create_only": 1,
             "overwritten": 1,
-            "unchanged": 4,
+            "unchanged": 6,
             "update": 2
           },
           "entries": {
@@ -1892,15 +4061,15 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.1.0",
-            "archiveSha256": "5048e079d02b5ab353a070c27e1169af9209179e1dd2ee556bcfa2809b0bfddc",
-            "manifestSha256": "ed81a54156ea0a992560ff40a320b20effcba78e07319ca2d04ea641b16b6ca9",
-            "payloadTreeSha256": "4f1ff26d431b705f4c8f8c3e824dd766a0703bd629c1d00e3c3c94c83473a439"
+            "archiveSha256": "dade58bd68668477877a99b81179e01a6a5876f1e8aad5c50c09154e78f7a801",
+            "manifestSha256": "48f4ffad1d2304a5fc23a3d9cbbfd0a815bd115e287d2ab7b564379bb2289d10",
+            "payloadTreeSha256": "7a41c83df74c2f37c2695797245fe0b75e404a4690926a1195aba6175eab93ec"
           },
           "selection": {
             "packages": [
@@ -1911,6 +4080,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "cd984ee783d8026e9debd8245f06dac3014f83b1b8c95dfaa13112f777433854"
@@ -1942,6 +4119,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -1965,6 +4144,7 @@
         "archive": "pkfix-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -1985,10 +4165,25 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
           },
           "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "created",
@@ -2031,7 +4226,7 @@
             }
           ],
           "counts": {
-            "create": 7,
+            "create": 9,
             "created": 1
           },
           "entries": {
@@ -2065,15 +4260,15 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
-            "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
-            "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
           },
           "selection": {
             "packages": [
@@ -2084,6 +4279,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -2115,6 +4318,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -2131,6 +4336,7 @@
         "archive": "pkfix-fork-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -2151,22 +4357,27 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "c752573224efd7ae8ce7e881b5bf92d576a3f9fea371e68c268661a6efab76d1"
+            "archiveSha256": "3ae827a7e125fbd502749c802decd1532699008a5b8615aeaeec525ab40f23da"
           },
           "pinChange": "same_version_repin",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [],
           "counts": {},
           "entries": null
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
-            "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
-            "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
           },
           "selection": {
             "packages": [
@@ -2177,6 +4388,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -2208,6 +4427,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -2224,6 +4445,7 @@
         "archive": "pkfix-fork-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -2244,10 +4466,25 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "c752573224efd7ae8ce7e881b5bf92d576a3f9fea371e68c268661a6efab76d1"
+            "archiveSha256": "3ae827a7e125fbd502749c802decd1532699008a5b8615aeaeec525ab40f23da"
           },
           "pinChange": "same_version_repin",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "unchanged",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "unchanged",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "kept_create_only",
@@ -2291,7 +4528,7 @@
           ],
           "counts": {
             "kept_create_only": 1,
-            "unchanged": 5,
+            "unchanged": 7,
             "update": 2
           },
           "entries": {
@@ -2325,15 +4562,15 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "c752573224efd7ae8ce7e881b5bf92d576a3f9fea371e68c268661a6efab76d1",
-            "manifestSha256": "7721f312e4e7ea8a06df6b657f955f5d446cd5e764228a5e15e0c8c10049c3f8",
-            "payloadTreeSha256": "2b34516c9aee00e55972c2678922f9eff02e15b3e16586f4e763fc744fd4e094"
+            "archiveSha256": "3ae827a7e125fbd502749c802decd1532699008a5b8615aeaeec525ab40f23da",
+            "manifestSha256": "9b6c5a7a79ee13591c1dda0f705661b6db3d7a8b012fcc3ef410319f53760ec5",
+            "payloadTreeSha256": "2fd9c6d39bbd4bdf7bd86a16055e0bebf50180fe22c43925edabec9cf224cbcd"
           },
           "selection": {
             "packages": [
@@ -2344,6 +4581,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -2375,6 +4620,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -2398,6 +4645,7 @@
         "archive": "pkfix-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -2418,10 +4666,25 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
           },
           "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "created",
@@ -2464,7 +4727,7 @@
             }
           ],
           "counts": {
-            "create": 7,
+            "create": 9,
             "created": 1
           },
           "entries": {
@@ -2498,15 +4761,15 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
-            "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
-            "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
           },
           "selection": {
             "packages": [
@@ -2517,6 +4780,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -2548,6 +4819,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -2564,6 +4837,7 @@
         "archive": "pkfix-fork-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -2584,22 +4858,27 @@
           "pin": {
             "source": "https://fork.example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "c752573224efd7ae8ce7e881b5bf92d576a3f9fea371e68c268661a6efab76d1"
+            "archiveSha256": "3ae827a7e125fbd502749c802decd1532699008a5b8615aeaeec525ab40f23da"
           },
           "pinChange": "source_change",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [],
           "counts": {},
           "entries": null
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
-            "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
-            "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+            "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+            "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427"
           },
           "selection": {
             "packages": [
@@ -2610,6 +4889,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -2641,6 +4928,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -2657,6 +4946,7 @@
         "archive": "pkfix-fork-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -2677,10 +4967,25 @@
           "pin": {
             "source": "https://fork.example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "c752573224efd7ae8ce7e881b5bf92d576a3f9fea371e68c268661a6efab76d1"
+            "archiveSha256": "3ae827a7e125fbd502749c802decd1532699008a5b8615aeaeec525ab40f23da"
           },
           "pinChange": "source_change",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "unchanged",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "unchanged",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "kept_create_only",
@@ -2724,7 +5029,7 @@
           ],
           "counts": {
             "kept_create_only": 1,
-            "unchanged": 5,
+            "unchanged": 7,
             "update": 2
           },
           "entries": {
@@ -2758,15 +5063,15 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://fork.example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "c752573224efd7ae8ce7e881b5bf92d576a3f9fea371e68c268661a6efab76d1",
-            "manifestSha256": "7721f312e4e7ea8a06df6b657f955f5d446cd5e764228a5e15e0c8c10049c3f8",
-            "payloadTreeSha256": "2b34516c9aee00e55972c2678922f9eff02e15b3e16586f4e763fc744fd4e094"
+            "archiveSha256": "3ae827a7e125fbd502749c802decd1532699008a5b8615aeaeec525ab40f23da",
+            "manifestSha256": "9b6c5a7a79ee13591c1dda0f705661b6db3d7a8b012fcc3ef410319f53760ec5",
+            "payloadTreeSha256": "2fd9c6d39bbd4bdf7bd86a16055e0bebf50180fe22c43925edabec9cf224cbcd"
           },
           "selection": {
             "packages": [
@@ -2777,6 +5082,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -2808,6 +5121,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -2831,6 +5146,7 @@
         "archive": "pkfix-1.1.0.tar",
         "version": "1.1.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -2851,10 +5167,25 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.1.0",
-            "archiveSha256": "5048e079d02b5ab353a070c27e1169af9209179e1dd2ee556bcfa2809b0bfddc"
+            "archiveSha256": "dade58bd68668477877a99b81179e01a6a5876f1e8aad5c50c09154e78f7a801"
           },
           "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "created",
@@ -2897,7 +5228,7 @@
             }
           ],
           "counts": {
-            "create": 7,
+            "create": 9,
             "created": 1
           },
           "entries": {
@@ -2931,15 +5262,15 @@
             "dropped": []
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.1.0",
-            "archiveSha256": "5048e079d02b5ab353a070c27e1169af9209179e1dd2ee556bcfa2809b0bfddc",
-            "manifestSha256": "ed81a54156ea0a992560ff40a320b20effcba78e07319ca2d04ea641b16b6ca9",
-            "payloadTreeSha256": "4f1ff26d431b705f4c8f8c3e824dd766a0703bd629c1d00e3c3c94c83473a439"
+            "archiveSha256": "dade58bd68668477877a99b81179e01a6a5876f1e8aad5c50c09154e78f7a801",
+            "manifestSha256": "48f4ffad1d2304a5fc23a3d9cbbfd0a815bd115e287d2ab7b564379bb2289d10",
+            "payloadTreeSha256": "7a41c83df74c2f37c2695797245fe0b75e404a4690926a1195aba6175eab93ec"
           },
           "selection": {
             "packages": [
@@ -2950,6 +5281,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "cd984ee783d8026e9debd8245f06dac3014f83b1b8c95dfaa13112f777433854"
@@ -2981,6 +5320,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -2997,6 +5338,7 @@
         "archive": "pkfix-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -3017,22 +5359,27 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+            "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
           },
           "pinChange": "downgrade",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [],
           "counts": {},
           "entries": null
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.1.0",
-            "archiveSha256": "5048e079d02b5ab353a070c27e1169af9209179e1dd2ee556bcfa2809b0bfddc",
-            "manifestSha256": "ed81a54156ea0a992560ff40a320b20effcba78e07319ca2d04ea641b16b6ca9",
-            "payloadTreeSha256": "4f1ff26d431b705f4c8f8c3e824dd766a0703bd629c1d00e3c3c94c83473a439"
+            "archiveSha256": "dade58bd68668477877a99b81179e01a6a5876f1e8aad5c50c09154e78f7a801",
+            "manifestSha256": "48f4ffad1d2304a5fc23a3d9cbbfd0a815bd115e287d2ab7b564379bb2289d10",
+            "payloadTreeSha256": "7a41c83df74c2f37c2695797245fe0b75e404a4690926a1195aba6175eab93ec"
           },
           "selection": {
             "packages": [
@@ -3043,6 +5390,14 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "cd984ee783d8026e9debd8245f06dac3014f83b1b8c95dfaa13112f777433854"
@@ -3074,6 +5429,8 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -3097,6 +5454,7 @@
         "archive": "pkfix-misbehave-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -3117,10 +5475,25 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "d525c6fc4e45eb50516cd56d5f82c5eb41575739829c029bb98a7de2b4b69ef8"
+            "archiveSha256": "5cd34bdb130a51aba8f5fe47fbf18344c84a1dfe4e94951a418daf458c2808fd"
           },
           "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "created",
@@ -3162,12 +5535,17 @@
               "sha256": "61423f16d6b1cce88d9746979d5ceb34dab487efd0c6bede04d93c3080c21765"
             }
           ],
-          "counts": {},
+          "counts": {
+            "create": 9,
+            "created": 1
+          },
           "entries": null
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": null,
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           "AGENTS.md",
           "context/EXTRA.txt",
           "context/INDEX.md",
@@ -3191,6 +5569,7 @@
         "archive": "pkfix-noscript-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "full"
           ],
@@ -3211,10 +5590,30 @@
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "acaa9aa2b0764cb2f6e5bcfffb251b763f7bed0483fa0a18a6a78b044161160f"
+            "archiveSha256": "950a1ea746facaf95b5e0e1f8db274779b0d378518396cce9af7b1701b9b4da8"
           },
           "pinChange": "none",
+          "installerSandbox": {
+            "network": "denied",
+            "filesystem": "restricted",
+            "home": "private"
+          },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "action": "create",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/beta/SKILL.md",
+              "action": "create",
+              "sha256": "ae16141f0f4d8b2a5517dca04121d4751cffdc9e05b1a1fa4945a5f2afe4a71c"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "action": "create",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "AGENTS.md",
               "action": "created",
@@ -3262,7 +5661,7 @@
             }
           ],
           "counts": {
-            "create": 8,
+            "create": 11,
             "created": 1
           },
           "entries": {
@@ -3301,15 +5700,15 @@
             ]
           }
         },
-        "code": null,
+        "refusal": null,
         "lockAfter": {
           "schemaVersion": "aibox.processkit-lock/v1",
           "pin": {
             "source": "https://example.test/pkfix/pkfix",
             "version": "1.0.0",
-            "archiveSha256": "acaa9aa2b0764cb2f6e5bcfffb251b763f7bed0483fa0a18a6a78b044161160f",
-            "manifestSha256": "cbb051932973a22b15acfd2c9992254823fb7a689e693740b527cbbd007d0a2b",
-            "payloadTreeSha256": "ee391f0817f63fd427a0bd5b1891f5a85a73a5a286eb9074ec4493dab571b385"
+            "archiveSha256": "950a1ea746facaf95b5e0e1f8db274779b0d378518396cce9af7b1701b9b4da8",
+            "manifestSha256": "a1b4fdba9cbe332556d2f22c7eb71ae466a47cd7cf5b8555624990635d8a4f17",
+            "payloadTreeSha256": "1986a3af7eafe6150b386dbe2cd2323972a0b8c142c5f2502702d6089d41563c"
           },
           "selection": {
             "packages": [
@@ -3320,6 +5719,18 @@
             "serving": "granular"
           },
           "files": [
+            {
+              "path": ".claude/skills/alpha/SKILL.md",
+              "sha256": "ce754e49841f5e0661386d474dac0679c35c1100dc31e98c092331882da590bd"
+            },
+            {
+              "path": ".claude/skills/beta/SKILL.md",
+              "sha256": "ae16141f0f4d8b2a5517dca04121d4751cffdc9e05b1a1fa4945a5f2afe4a71c"
+            },
+            {
+              "path": ".claude/skills/skill-gate/SKILL.md",
+              "sha256": "1ddd86d6d8fb7084320a7de0cfbe5bd85e6d17b3b4d8eb69427aab8ea9986c2c"
+            },
             {
               "path": "context/INDEX.md",
               "sha256": "294159a72fdb127bbd8834dc22d295a9965922285e9ed5aeed1ddd71f415f0b2"
@@ -3355,6 +5766,9 @@
           ]
         },
         "treeAfter": [
+          ".claude/skills/alpha/SKILL.md",
+          ".claude/skills/beta/SKILL.md",
+          ".claude/skills/skill-gate/SKILL.md",
           ".devcontainer/processkit.lock.json",
           "AGENTS.md",
           "context/INDEX.md",
@@ -3379,6 +5793,7 @@
         "archive": "legacy-0.28.8.tar",
         "version": "0.28.8",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -3391,7 +5806,12 @@
         "acceptRepin": false,
         "overwrite": [],
         "exit": 4,
-        "code": "integration_interface_unavailable",
+        "refusal": {
+          "schemaVersion": "aibox.processkit-refusal/v1",
+          "command": "apply",
+          "reason": "integration_interface_unavailable",
+          "exit": 4
+        },
         "result": null,
         "lockAfter": null,
         "treeAfter": []
@@ -3408,6 +5828,7 @@
         "archive": "pkfix-1.0.0.tar",
         "version": "1.0.0",
         "selection": {
+          "servingArgs": [],
           "packages": [
             "minimal"
           ],
@@ -3415,13 +5836,18 @@
           "exclude": [],
           "serving": null
         },
-        "archiveSha256": "16c7a83b5e758eb22b05c18677d87672b9c93e0469ec22dc97174efb1e4bc756",
+        "archiveSha256": "5f55c51f30a830ef497e66172d6aa725d165e6574f1f31629d13871b6a8bc294",
         "source": "https://example.test/pkfix/pkfix",
         "dryRun": false,
         "acceptRepin": false,
         "overwrite": [],
         "exit": 3,
-        "code": "archive_digest_mismatch",
+        "refusal": {
+          "schemaVersion": "aibox.processkit-refusal/v1",
+          "command": "apply",
+          "reason": "archive_digest_mismatch",
+          "exit": 3
+        },
         "result": null,
         "lockAfter": null,
         "treeAfter": []

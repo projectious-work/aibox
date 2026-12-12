@@ -7,7 +7,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -15,24 +15,110 @@
       "schemaVersion": "aibox.processkit-pin/v1",
       "source": "https://example.test/pkfix/pkfix",
       "version": "1.0.0",
-      "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+      "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
       "archiveFormat": "tar",
-      "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
+      "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
       "name": "pkfix",
       "contextSchemaVersion": "1.0.0",
-      "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656",
+      "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427",
       "fileCount": 11,
       "vendored": true
     },
     "setup": "apply pkfix-1.0.0 minimal",
+    "payloadIntact": true,
     "expected": {
       "schemaVersion": "aibox.processkit-verify/v1",
       "status": "healthy",
       "findings": [],
       "files": {
-        "match": 7,
+        "match": 9,
         "modified": 0,
-        "missing": 0
+        "missing": 0,
+        "deleted": 0
+      }
+    }
+  },
+  {
+    "id": "file-deleted-by-user",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
+        }
+      }
+    },
+    "pin": {
+      "schemaVersion": "aibox.processkit-pin/v1",
+      "source": "https://example.test/pkfix/pkfix",
+      "version": "1.0.0",
+      "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+      "archiveFormat": "tar",
+      "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+      "name": "pkfix",
+      "contextSchemaVersion": "1.0.0",
+      "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427",
+      "fileCount": 11,
+      "vendored": true
+    },
+    "setup": "apply pkfix-1.0.0 minimal; delete context/skills/alpha/SKILL.md; apply again",
+    "payloadIntact": true,
+    "expected": {
+      "schemaVersion": "aibox.processkit-verify/v1",
+      "status": "healthy",
+      "findings": [
+        {
+          "code": "file_deleted_by_user",
+          "severity": "info",
+          "path": "context/skills/alpha/SKILL.md"
+        }
+      ],
+      "files": {
+        "match": 8,
+        "modified": 0,
+        "missing": 0,
+        "deleted": 1
+      }
+    }
+  },
+  {
+    "id": "payload-tampered",
+    "definition": {
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
+        }
+      }
+    },
+    "pin": {
+      "schemaVersion": "aibox.processkit-pin/v1",
+      "source": "https://example.test/pkfix/pkfix",
+      "version": "1.0.0",
+      "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+      "archiveFormat": "tar",
+      "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
+      "name": "pkfix",
+      "contextSchemaVersion": "1.0.0",
+      "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427",
+      "fileCount": 11,
+      "vendored": true
+    },
+    "setup": "apply pkfix-1.0.0 minimal",
+    "payloadIntact": false,
+    "expected": {
+      "schemaVersion": "aibox.processkit-verify/v1",
+      "status": "payload_tampered",
+      "findings": [],
+      "files": {
+        "match": 0,
+        "modified": 0,
+        "missing": 0,
+        "deleted": 0
       }
     }
   },
@@ -44,7 +130,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -52,16 +138,17 @@
       "schemaVersion": "aibox.processkit-pin/v1",
       "source": "https://example.test/pkfix/pkfix",
       "version": "1.0.0",
-      "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+      "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
       "archiveFormat": "tar",
-      "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
+      "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
       "name": "pkfix",
       "contextSchemaVersion": "1.0.0",
-      "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656",
+      "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427",
       "fileCount": 11,
       "vendored": true
     },
     "setup": "apply pkfix-1.0.0 minimal; edit context/skills/alpha/SKILL.md",
+    "payloadIntact": true,
     "expected": {
       "schemaVersion": "aibox.processkit-verify/v1",
       "status": "healthy",
@@ -73,9 +160,10 @@
         }
       ],
       "files": {
-        "match": 6,
+        "match": 8,
         "modified": 1,
-        "missing": 0
+        "missing": 0,
+        "deleted": 0
       }
     }
   },
@@ -87,7 +175,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -95,16 +183,17 @@
       "schemaVersion": "aibox.processkit-pin/v1",
       "source": "https://example.test/pkfix/pkfix",
       "version": "1.0.0",
-      "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+      "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
       "archiveFormat": "tar",
-      "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
+      "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
       "name": "pkfix",
       "contextSchemaVersion": "1.0.0",
-      "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656",
+      "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427",
       "fileCount": 11,
       "vendored": true
     },
     "setup": "apply pkfix-1.0.0 minimal; delete context/INDEX.md",
+    "payloadIntact": true,
     "expected": {
       "schemaVersion": "aibox.processkit-verify/v1",
       "status": "files_missing",
@@ -116,9 +205,10 @@
         }
       ],
       "files": {
-        "match": 6,
+        "match": 8,
         "modified": 0,
-        "missing": 1
+        "missing": 1,
+        "deleted": 0
       }
     }
   },
@@ -130,7 +220,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -138,16 +228,17 @@
       "schemaVersion": "aibox.processkit-pin/v1",
       "source": "https://example.test/pkfix/pkfix",
       "version": "1.0.0",
-      "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+      "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
       "archiveFormat": "tar",
-      "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
+      "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
       "name": "pkfix",
       "contextSchemaVersion": "1.0.0",
-      "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656",
+      "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427",
       "fileCount": 11,
       "vendored": true
     },
     "setup": "no apply",
+    "payloadIntact": true,
     "expected": {
       "schemaVersion": "aibox.processkit-verify/v1",
       "status": "not_applied",
@@ -155,7 +246,8 @@
       "files": {
         "match": 0,
         "modified": 0,
-        "missing": 0
+        "missing": 0,
+        "deleted": 0
       }
     }
   },
@@ -167,7 +259,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -175,16 +267,17 @@
       "schemaVersion": "aibox.processkit-pin/v1",
       "source": "https://example.test/pkfix/pkfix",
       "version": "1.0.0",
-      "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+      "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
       "archiveFormat": "tar",
-      "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
+      "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
       "name": "pkfix",
       "contextSchemaVersion": "1.0.0",
-      "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656",
+      "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427",
       "fileCount": 11,
       "vendored": true
     },
     "setup": "apply pkfix-1.0.0 minimal; truncate the lock to {",
+    "payloadIntact": true,
     "expected": {
       "schemaVersion": "aibox.processkit-verify/v1",
       "status": "lock_invalid",
@@ -192,7 +285,8 @@
       "files": {
         "match": 0,
         "modified": 0,
-        "missing": 0
+        "missing": 0,
+        "deleted": 0
       }
     }
   },
@@ -204,12 +298,13 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
     "pin": null,
     "setup": "no apply",
+    "payloadIntact": true,
     "expected": {
       "schemaVersion": "aibox.processkit-verify/v1",
       "status": "not_staged",
@@ -217,7 +312,8 @@
       "files": {
         "match": 0,
         "modified": 0,
-        "missing": 0
+        "missing": 0,
+        "deleted": 0
       }
     }
   },
@@ -228,6 +324,7 @@
     },
     "pin": null,
     "setup": "no apply",
+    "payloadIntact": true,
     "expected": {
       "schemaVersion": "aibox.processkit-verify/v1",
       "status": "not_opted_in",
@@ -235,7 +332,8 @@
       "files": {
         "match": 0,
         "modified": 0,
-        "missing": 0
+        "missing": 0,
+        "deleted": 0
       }
     }
   },
@@ -247,7 +345,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -255,16 +353,17 @@
       "schemaVersion": "aibox.processkit-pin/v1",
       "source": "https://example.test/pkfix/pkfix",
       "version": "1.1.0",
-      "archiveSha256": "5048e079d02b5ab353a070c27e1169af9209179e1dd2ee556bcfa2809b0bfddc",
+      "archiveSha256": "dade58bd68668477877a99b81179e01a6a5876f1e8aad5c50c09154e78f7a801",
       "archiveFormat": "tar",
-      "manifestSha256": "ed81a54156ea0a992560ff40a320b20effcba78e07319ca2d04ea641b16b6ca9",
+      "manifestSha256": "48f4ffad1d2304a5fc23a3d9cbbfd0a815bd115e287d2ab7b564379bb2289d10",
       "name": "pkfix",
       "contextSchemaVersion": "1.0.0",
-      "payloadTreeSha256": "4f1ff26d431b705f4c8f8c3e824dd766a0703bd629c1d00e3c3c94c83473a439",
+      "payloadTreeSha256": "7a41c83df74c2f37c2695797245fe0b75e404a4690926a1195aba6175eab93ec",
       "fileCount": 11,
       "vendored": true
     },
     "setup": "apply pkfix-1.0.0 minimal",
+    "payloadIntact": true,
     "expected": {
       "schemaVersion": "aibox.processkit-verify/v1",
       "status": "pin_mismatch",
@@ -272,7 +371,8 @@
       "files": {
         "match": 0,
         "modified": 0,
-        "missing": 0
+        "missing": 0,
+        "deleted": 0
       }
     }
   },
@@ -284,7 +384,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.1.0",
           "archive": "pkfix-1.1.0.tar",
-          "archiveSha256": "5048e079d02b5ab353a070c27e1169af9209179e1dd2ee556bcfa2809b0bfddc"
+          "archiveSha256": "dade58bd68668477877a99b81179e01a6a5876f1e8aad5c50c09154e78f7a801"
         }
       }
     },
@@ -292,24 +392,26 @@
       "schemaVersion": "aibox.processkit-pin/v1",
       "source": "https://example.test/pkfix/pkfix",
       "version": "1.1.0",
-      "archiveSha256": "5048e079d02b5ab353a070c27e1169af9209179e1dd2ee556bcfa2809b0bfddc",
+      "archiveSha256": "dade58bd68668477877a99b81179e01a6a5876f1e8aad5c50c09154e78f7a801",
       "archiveFormat": "tar",
-      "manifestSha256": "ed81a54156ea0a992560ff40a320b20effcba78e07319ca2d04ea641b16b6ca9",
+      "manifestSha256": "48f4ffad1d2304a5fc23a3d9cbbfd0a815bd115e287d2ab7b564379bb2289d10",
       "name": "pkfix",
       "contextSchemaVersion": "1.0.0",
-      "payloadTreeSha256": "4f1ff26d431b705f4c8f8c3e824dd766a0703bd629c1d00e3c3c94c83473a439",
+      "payloadTreeSha256": "7a41c83df74c2f37c2695797245fe0b75e404a4690926a1195aba6175eab93ec",
       "fileCount": 11,
       "vendored": true
     },
     "setup": "apply pkfix-1.0.0 minimal",
+    "payloadIntact": true,
     "expected": {
       "schemaVersion": "aibox.processkit-verify/v1",
       "status": "lock_pin_differs",
       "findings": [],
       "files": {
-        "match": 7,
+        "match": 9,
         "modified": 0,
-        "missing": 0
+        "missing": 0,
+        "deleted": 0
       }
     }
   }

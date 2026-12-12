@@ -42,8 +42,7 @@
             "enum": [
               "file_modified",
               "file_missing",
-              "interface_unavailable",
-              "agents_file_absent"
+              "file_deleted_by_user"
             ]
           },
           "severity": {
@@ -69,7 +68,8 @@
       "required": [
         "match",
         "modified",
-        "missing"
+        "missing",
+        "deleted"
       ],
       "properties": {
         "match": {
@@ -81,6 +81,10 @@
           "minimum": 0
         },
         "missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deleted": {
           "type": "integer",
           "minimum": 0
         }

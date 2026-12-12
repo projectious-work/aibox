@@ -31,7 +31,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -42,12 +42,13 @@
       "configured": {
         "source": "https://example.test/pkfix/pkfix",
         "version": "1.0.0",
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": "vendored",
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": []
     }
@@ -65,7 +66,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archiveUrl": "https://example.test/pkfix/releases/pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -76,12 +77,13 @@
       "configured": {
         "source": "https://example.test/pkfix/pkfix",
         "version": "1.0.0",
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": "url",
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": []
     }
@@ -99,7 +101,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
           "packages": "minimal,full",
           "include": "beta",
           "exclude": "gamma",
@@ -114,7 +116,7 @@
       "configured": {
         "source": "https://example.test/pkfix/pkfix",
         "version": "1.0.0",
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": "vendored",
         "packages": [
           "minimal",
@@ -126,7 +128,8 @@
         "exclude": [
           "gamma"
         ],
-        "serving": "aggregate"
+        "serving": "aggregate",
+        "servingArgs": []
       },
       "findings": []
     }
@@ -143,7 +146,7 @@
         "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -154,12 +157,13 @@
       "configured": {
         "source": "https://github.com/projectious-work/processkit",
         "version": "1.0.0",
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": "vendored",
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": []
     }
@@ -177,7 +181,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "latest",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -188,12 +192,13 @@
       "configured": {
         "source": "https://example.test/pkfix/pkfix",
         "version": null,
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": "vendored",
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": [
         {
@@ -217,7 +222,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "unset",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -228,12 +233,13 @@
       "configured": {
         "source": "https://example.test/pkfix/pkfix",
         "version": null,
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": "vendored",
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": [
         {
@@ -257,7 +263,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "main",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -268,12 +274,13 @@
       "configured": {
         "source": "https://example.test/pkfix/pkfix",
         "version": null,
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": "vendored",
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": [
         {
@@ -312,7 +319,8 @@
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": [
         {
@@ -336,7 +344,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34AD0A20A28B5EF687D82275A80AB124338EC5127D211ACAEB074318D9685FA0"
+          "archiveSha256": "B31047F9C3EF7FD91BACAF42DBA75234649654254B18C74BEFA06FD686EA8E02"
         }
       }
     },
@@ -352,7 +360,8 @@
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": [
         {
@@ -376,7 +385,7 @@
           "source": "https://user:secret@example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -387,12 +396,13 @@
       "configured": {
         "source": null,
         "version": "1.0.0",
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": "vendored",
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": [
         {
@@ -416,7 +426,7 @@
           "source": "git@example.test:pkfix/pkfix.git",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -427,12 +437,13 @@
       "configured": {
         "source": null,
         "version": "1.0.0",
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": "vendored",
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": [
         {
@@ -456,7 +467,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archiveUrl": "http://example.test/pkfix/pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -467,12 +478,13 @@
       "configured": {
         "source": "https://example.test/pkfix/pkfix",
         "version": "1.0.0",
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": null,
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": [
         {
@@ -496,7 +508,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archiveUrl": "https://example.test/pkfix/releases/pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
           "archive": "pkfix-1.0.0.tar"
         }
       }
@@ -508,12 +520,13 @@
       "configured": {
         "source": "https://example.test/pkfix/pkfix",
         "version": "1.0.0",
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": null,
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": [
         {
@@ -536,7 +549,7 @@
         "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -547,12 +560,13 @@
       "configured": {
         "source": "https://example.test/pkfix/pkfix",
         "version": "1.0.0",
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": null,
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": [
         {
@@ -576,7 +590,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "../pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -587,12 +601,13 @@
       "configured": {
         "source": "https://example.test/pkfix/pkfix",
         "version": "1.0.0",
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": null,
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": [
         {
@@ -616,7 +631,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
           "packages": "Minimal"
         }
       }
@@ -628,12 +643,13 @@
       "configured": {
         "source": "https://example.test/pkfix/pkfix",
         "version": "1.0.0",
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": "vendored",
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": [
         {
@@ -657,7 +673,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
           "serving": "Agg Regate"
         }
       }
@@ -669,12 +685,13 @@
       "configured": {
         "source": "https://example.test/pkfix/pkfix",
         "version": "1.0.0",
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": "vendored",
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": [
         {
@@ -697,7 +714,7 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -708,14 +725,138 @@
       "configured": {
         "source": "https://example.test/pkfix/pkfix",
         "version": "1.0.0",
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": "vendored",
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": []
+    }
+  },
+  {
+    "id": "empty-version",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": null,
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null,
+        "servingArgs": []
+      },
+      "findings": [
+        {
+          "code": "processkit_option_missing",
+          "severity": "error",
+          "option": "version"
+        }
+      ]
+    }
+  },
+  {
+    "id": "serving-args",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+          "serving": "aggregate",
+          "servingArgs": "--port=8765,--lazy"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "configured",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": "aggregate",
+        "servingArgs": [
+          "--port=8765",
+          "--lazy"
+        ]
+      },
+      "findings": []
+    }
+  },
+  {
+    "id": "serving-args-bad",
+    "definition": {
+      "name": "pk-demo",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "features": {
+        "ghcr.io/projectious-work/aibox-features/ai/claude:1": {},
+        "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
+          "source": "https://example.test/pkfix/pkfix",
+          "version": "1.0.0",
+          "archive": "pkfix-1.0.0.tar",
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+          "servingArgs": "a b"
+        }
+      }
+    },
+    "expected": {
+      "schemaVersion": "aibox.processkit-state/v1",
+      "optedIn": true,
+      "status": "invalid",
+      "configured": {
+        "source": "https://example.test/pkfix/pkfix",
+        "version": "1.0.0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
+        "archiveSource": "vendored",
+        "packages": [],
+        "include": [],
+        "exclude": [],
+        "serving": null,
+        "servingArgs": []
+      },
+      "findings": [
+        {
+          "code": "processkit_option_invalid",
+          "severity": "error",
+          "option": "servingArgs"
+        }
+      ]
     }
   },
   {
@@ -731,13 +872,13 @@
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         },
         "ghcr.io/projectious-work/aibox-features/process/processkit:1": {
           "source": "https://example.test/pkfix/pkfix",
           "version": "1.0.0",
           "archive": "pkfix-1.0.0.tar",
-          "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0"
+          "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02"
         }
       }
     },
@@ -748,12 +889,13 @@
       "configured": {
         "source": "https://example.test/pkfix/pkfix",
         "version": "1.0.0",
-        "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+        "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
         "archiveSource": "vendored",
         "packages": [],
         "include": [],
         "exclude": [],
-        "serving": null
+        "serving": null,
+        "servingArgs": []
       },
       "findings": [
         {

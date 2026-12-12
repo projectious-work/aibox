@@ -2,12 +2,12 @@
   "schemaVersion": "aibox.processkit-pin/v1",
   "source": "https://example.test/pkfix/pkfix",
   "version": "latest",
-  "archiveSha256": "34ad0a20a28b5ef687d82275a80ab124338ec5127d211acaeb074318d9685fa0",
+  "archiveSha256": "b31047f9c3ef7fd91bacaf42dba75234649654254b18c74befa06fd686ea8e02",
   "archiveFormat": "tar",
-  "manifestSha256": "657028d39171afe0e4fe16dc5009d1f83163f78d9e3404d8283c1a8001ffbabe",
+  "manifestSha256": "04cbab1c049d3c54a5ea9a3cf088d85a3427cd73441b3aba92110e0073e698a2",
   "name": "pkfix",
   "contextSchemaVersion": "1.0.0",
-  "payloadTreeSha256": "5c11aff087d2451e3b1887aa320de33f0117423e7aa4fb35acc61479809e2656",
+  "payloadTreeSha256": "7667c7b08b3fefdd338e4b393a3f191f2221495ce01f34406cf227f430386427",
   "fileCount": 11,
   "vendored": true
 }
