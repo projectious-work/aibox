@@ -224,6 +224,7 @@
       "path": ".devcontainer/processkit.lock.json",
       "schema": "schemas/lock.schema.json",
       "committed": true,
+      "justification": "A content lock of the processkit payload (which files aibox installed and their digests), not a Feature lock: chapter 8 (08-native-artifacts.md, row Processkit source/version/packages) places it outside aibox.lock and the Feature digests",
       "content": "pin (source, version, archiveSha256, manifestSha256, payloadTreeSha256), selection (packages, include, exclude, resolved serving), files (path, sha256) sorted by path code point order",
       "excludes": "no timestamp, host name, user name, path outside the project, environment value or credential (v0 aibox.lock held installed_at and cli_version; both are dropped so that the lock is reproducible)",
       "write": "temporary file in .devcontainer/ and rename; written last, only when its content changes; a run that fails before this step leaves the previous lock byte-identical"
@@ -325,7 +326,7 @@
     "echo": "Only values that match the patterns of feature.options are echoed (source, version, archiveSha256, package names, serving); an invalid value is never echoed and yields a finding with the option name. The archive URL and the vendored file name are not echoed (archiveSource is url or vendored).",
     "findings": {
       "processkit_option_missing": "error: version, archiveSha256 or exactly-one-of archiveUrl/archive missing",
-      "processkit_option_invalid": "error: a value does not match its pattern, a list holds an invalid name, or both archiveUrl and archive are set",
+      "processkit_option_invalid": "error: a value does not match its pattern, a list holds an invalid name, or both archiveUrl and archive are set (the finding then names option archive)",
       "processkit_version_floating": "error: version is latest, unset, main, master or empty (the v0 sentinels and branch tracking)",
       "processkit_source_invalid": "error: source is not an HTTPS URL without credentials, query or fragment",
       "processkit_digest_invalid": "error: archiveSha256 is not 64 lowercase hex digits",

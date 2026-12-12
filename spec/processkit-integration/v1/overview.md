@@ -202,32 +202,40 @@ In short:
 See `interfaces.json` `unverifiedPremises`. The decisive one: that processkit
 upstream publishes `integration.json` and a `processkit.installer/v1`
 installer. If it does not, V1-15 can still be accepted with the blocking result
-and the fixture-based journeys (owner question Q12), which is exactly what
+and the fixture-based journeys (owner questions Q12 and N3), which is exactly what
 AC-PK describes for a missing supported API.
 
 ## Owner questions
 
 Every decision that belongs to the owner. The specification is written with the
-recommended option applied (marked). Full text, with reasons, is in
-`/home/aibox/worktrees/reviews/v115-owner-questions.md`. "Changes" lists what
-the other options would change.
+recommended option applied (marked) and each dependent requirement carries a
+`(Qn)` or `(Nn)` marker. The full text, with plain-language terms and what the
+aibox user would see under each option, is kept by the project owner outside the
+specification. "Changes" lists what the other options would change.
 
 | # | Question | Options | Recommendation and why | Changes per option |
 |---|---|---|---|---|
-| Q1 | Default and scope of processkit in v1. | **A.** Opt-in, off by default; harness-only is absence. **B.** On by default in new starters (v0). **C.** Drop processkit integration from v1. | **A** (applied). Chapters 1 and 11 and AC-PK make it optional and harness-only first-class. | B: PK-001, PK-002, PK-009 and the examples change; C: the specification is withdrawn and V1-20 marks the keys manual. |
-| Q2 | Who defines the integration interface? | **A.** aibox specifies the minimal consumed contract (manifest, installer plan/apply) and proposes it upstream; a release without it is a blocking result. **B.** aibox keeps a built-in mapping of the v0 layout. **C.** Wait: do not freeze until upstream publishes an interface. | **A** (applied). B contradicts chapter 11 (no direct writes, no engine copy); C blocks the roadmap on another product. | B: PK-030 to PK-034, `upstreamInterface`, J-PK-04, J-PK-05 and the fixtures change; C: freeze waits. |
-| Q3 | Form of the pin. | **A.** Exact version plus required archive SHA-256. **B.** Version only, digest recorded after the first install (v0). **C.** Git commit SHA. | **A** (applied). The digest is the only trust anchor independent of the host. | B: PK-012, PK-020, `staging.S1` and the lock pin change; C: add a git client to staging. |
-| Q4 | Forks. | **A.** A fork is another `source`, archive and digest under the same contract; HTTPS only; changing them is a classified re-pin. **B.** Also SSH or git URLs and branch tracking (v0). **C.** A registry of approved forks. | **A** (applied). It preserves forks (chapters 11, 12) without moving pins or ambient credentials. | B: PK-011, PK-014 and `security.dropped`; C: a new registry owner and file. |
-| Q5 | How is the archive located? | **A.** Explicit `archiveUrl` or a vendored `archive`; drop `src_path` and the URL template. **B.** Keep `release_asset_url_template` and derive the URL from `source` and `version`. | **A** (applied). Explicit input is verifiable and works on every host. | B: PK-013, `feature.options`. |
-| Q6 | Upgrade policy. | **A.** Only by editing the options; no update command; `apply` fetches nothing. **B.** A command that resolves the newest release for confirmation. **C.** Automatic on build. | **A** (applied). A moving target contradicts the pin; chapter 13. | B: new helper command with network; C: contradicts PK-041. |
-| Q7 | Conflicts, instruction files and reset. | **A.** Keep edited files, `--overwrite PATH` explicit, `AGENTS.md` create-only, delete nothing, no reset (`detach` only). **B.** v0 behaviour: migration documents written by aibox and `reset` kept. **C.** Overwrite with backup. | **A** (applied). Chapter 11 forbids unasked regeneration; CMD delegates reset context. | B: aibox would write processkit entities (forbidden); C: PK-042 to PK-045 and PK-081. |
-| Q8 | MCP serving modes and permissions. | **A.** stdio entries from manifest profiles only; no daemon, no allow-lists. **B.** Keep daemon management. **C.** Keep allow-list generation. | **A** (applied). The ledger says no gateway implementation in aibox; HS-057 forbids permission writes. | B: aibox starts processes; C: reverses harness-state HS-057. |
-| Q9 | Cursor and hooks. | **A.** Never write processkit entries or hooks to host-run Cursor files. **B.** Allow with an explicit `--harness cursor`. | **A** (applied). Cursor runs with host authority (HS-128). | B: PK-065, PK-114 and a documentation warning. |
-| Q10 | Signatures and attestations. | **A.** Digest only; say so. **B.** Verify a published attestation when present. **C.** Require one. | **A** (applied). No upstream attestation is known; adding verification needs network tools in the build. | B and C: staging gains a verify step and `gh` or `cosign` in the Feature. |
-| Q11 | The V1-15 demo project. | **A.** New `examples/processkit`; the roadmap run changes to it. **B.** Extend `examples/customized`. **C.** No new example. | **A** (applied). `customized` is bound by frozen contracts; harness-only stays `examples/harnesses`. | B: a new native-starters version; C: no demo. |
-| Q12 | Qualification against the real release. | **A.** Record-only host journey J-PK-15 for v0.28.8. **B.** Require a passing real-release install before freeze. **C.** Fixture only. | **A** (applied). Keeps AC-PK evidence (digest verified, interface result recorded) without blocking on upstream. | B: blocked until Q2 is delivered; C: PK-029 is removed. |
-| Q13 | Where does the helper live? | **A.** A separate `aibox-processkit` delivered by the Feature. **B.** Subcommands of `aibox-harness`. **C.** Commands of `aibox`. | **A** (applied). Independence: harness-only images carry no processkit code. | B: reopens harness-state@v2; C: breaks PK-006. |
-| Q14 | Location of the lock. | **A.** `.devcontainer/processkit.lock.json`. **B.** `processkit.lock.json` at the project root. **C.** Inside `context/`. | **A** (applied). Beside the definition it pins, and outside processkit's own tree. | B: the path in PK-050 and the schema; C: aibox would write into `context/`. |
+| Q2 | Who defines the interface between aibox and processkit? (decide first) | **A.** aibox specifies the minimal consumed contract and proposes it upstream. **B.** Built-in mapping of the v0 layout. **C.** Do not freeze until processkit ships one. | **A** (applied). Chapter 11 forbids copying the engine or writing `context/`. Under A no current processkit release installs: every opt-in build fails with `integration_interface_unavailable` until processkit ships the interface. | B: PK-030 to PK-034, `upstreamInterface`, J-PK-04, J-PK-05 and fixtures change; C: the freeze waits. |
+| N3 | Is V1-15 done before processkit ships the interface? | **A.** Freeze now; done only with a release that ships it. **B.** Done at the freeze with an announced gap. **C.** Processkit publishes a wrapper archive. | **A**. Otherwise no real release can use the mechanism; with B the docs and release notes announce the gap and V1-20 maps the keys manual. | B: docs, release notes, V1-20 mapping; C: none (a wrapper is another pinned archive). |
+| Q1 | Default and scope of processkit. | **A.** Opt-in, off by default. **B.** On by default. **C.** Drop it from v1. | **A**. Chapters 1 and 11 and AC-PK. | B: PK-001, PK-002, PK-009, examples; C: withdrawn. |
+| N1 | May the installer write harness skill and command files? | **A.** Namespaced paths in four adapter folders only. **B.** Drop them. **C.** Wait for harness-state v3. | **A**. Keeps AC-PK workflow access without touching merged files. | B/C: `ownedRoots`, PK-145, the v0 mapping row. |
+| N2 | Installer authority. | **A.** No network; writes limited to the project and a private `HOME`; the post-run tree comparison. **B.** Full container-user authority. | **A**. The installer is code from the archive. | B: PK-113, PK-033, `installerSandbox`, `security`. |
+| N4 | May the installer assume Python? | **A.** Yes, declared in manifest `requires`. **B.** Self-contained only. | **A**. processkit is Python-based. | B: PK-143, manifest `requires`, the example. |
+| Q3 | Form of the pin. | **A.** Exact version plus required archive SHA-256. **B.** Version only (v0). **C.** Git commit. | **A**. The only trust anchor independent of the host. | B: PK-012, PK-020, S1; C: git client. |
+| Q4 | Forks. | **A.** Another `source`, archive and digest; classified re-pin. **B.** SSH, git and branches (v0). **C.** Registry of forks. | **A**. Keeps forks without moving pins. | B: PK-011, PK-014; C: registry. |
+| Q5 | How is the archive located? | **A.** `archiveUrl` or vendored `archive`. **B.** URL template (v0). | **A**. Explicit and verifiable. | B: PK-013, options. |
+| Q6 | Upgrade policy. | **A.** Only by editing options and rebuilding. **B.** A resolving command. **C.** Automatic. | **A**. Chapter 13. | B: network command; C: PK-041. |
+| Q7 | Edited files, `AGENTS.md`, `CLAUDE.md` and reset. | **A.** Keep edits; `--overwrite PATH`; `AGENTS.md` and `CLAUDE.md` always create-only; no deletion; `detach` deletes the lock only; no reset. **B.** v0 reset and migration documents. **C.** Overwrite with backup. | **A**. Chapter 11. | B: forbidden writes; C: PK-042 to PK-045, PK-081. |
+| N5 | Files the user deleted. | **A.** Keep deleted; recreate with `--overwrite`. **B.** Recreate. | **A**. The user's deletion survives upgrades. | B: PK-045, PK-148, A6. |
+| N6 | Packages when none is named. | **A.** Manifest `defaultPackages`. **B.** v0 `product`. **C.** None. | **A**. aibox holds no processkit vocabulary. | B: vocabulary in aibox; C: PK-047. |
+| N7 | Dropped `AGENTS.md` variables. | **A.** Keep three. **B.** Keep eleven. | **A**. Reproducible output. | B: request variables, PK-005. |
+| Q8 | MCP modes, gateway arguments and permissions. | **A-prime.** Stdio entries from profiles; gateway arguments through `servingArgs`; no daemon; no permissions. **A.** Same without `servingArgs`. **B.** Daemon management. **C.** Allow-lists. | **A-prime** (applied). Keeps chapter 19 gateway arguments; aibox starts nothing; HS-057. | A: PK-146 removed; B: processes; C: HS-057. |
+| Q9 | Cursor. | **A.** Never write Cursor files. **B.** Explicit opt-in. | **A**. HS-128. | B: PK-065, PK-114. |
+| Q10 | Signatures. | **A.** Digest only. **B.** Verify an attestation if present. **C.** Require one. | **A**. None is known. | B: tools in the Feature; C: blocks. |
+| Q11 | What does the example install? | **A.** The test product `pkfix`, source set explicitly, docs say so. **B.** Real options, blocked. **C.** No example. | **A**. A working example now. | B: PK-130, J-PK-11, J-PK-12; C: demo unmet. |
+| Q12 | Real-release qualification. | **A.** Record-only J-PK-15. **B.** Require a real install. **C.** Fixtures only. | **A**. | B: depends on Q2 and N3; C: PK-029. |
+| Q13 | Where the helper lives. | **A.** Separate `aibox-processkit`. **B.** In `aibox-harness`. **C.** In `aibox`. | **A**. Independence both ways. | B: reopens harness-state; C: PK-006. |
+| Q14 | Location of the lock. | **A.** `.devcontainer/processkit.lock.json`. **B.** Project root. **C.** Inside `context/`. | **A**. | B: PK-050; C: writes in processkit's tree. |
 
 ## Remaining open points
 
