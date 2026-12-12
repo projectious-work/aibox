@@ -104,6 +104,8 @@ def guarantees(t: T, label: str, start: dict[str, str], op: str, before: dict[st
                 f"{label}: no .codex file is created or changed when codex is not included", reqs="PK-172")
     if op == "status":
         t.eq(sorted(changed), [], f"{label}: status writes nothing", reqs="PK-162")
+    if scenario == "register-and-rerun" and step_no == 2:
+        t.eq(sorted(changed), [], f"{label}: the second registration changes no file, byte for byte", reqs="PK-159")
     for p, text in after.items():
         if p.endswith((".json", ".toml")) and p in start:
             try:
