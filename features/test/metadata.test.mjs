@@ -58,7 +58,7 @@ describe('Feature sources', () => {
         assert.equal('enabled' in metadata.options, false);
       });
 
-      it('maps dependsOn to <registry>/<id>:<major> and requires to installsAfter', () => {
+      it('maps dependsOn to <registry>/<id>:<major> and requires (and a soft optionalAfter, workspace/terminal) to installsAfter', () => {
         const expected = Object.fromEntries(feature.dependsOn.map((dep) => {
           const target = byId.get(dep);
           return target.owner === 'upstream'
@@ -66,7 +66,7 @@ describe('Feature sources', () => {
             : [`${catalog.registry}/${dep}:${target.featureVersion.split('.')[0]}`, {}];
         }));
         assert.deepEqual(metadata.dependsOn ?? {}, expected);
-        assert.deepEqual(metadata.installsAfter ?? [], feature.requires.map((dep) => `${catalog.registry}/${dep}`));
+        assert.deepEqual(metadata.installsAfter ?? [], [...feature.requires, ...(feature.optionalAfter ?? [])].map((dep) => `${catalog.registry}/${dep}`));
       });
 
       it('has exactly the catalog containerEnv and no lifecycle, mount or privilege keys', () => {
