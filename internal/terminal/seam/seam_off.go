@@ -28,3 +28,9 @@ func Enabled() bool { return false }
 
 // Trace records nothing in the release build.
 func Trace(string, string, ...string) {}
+
+// Executable is the installed path of a program that refresh observes.
+func Executable(name string) string { return "/usr/local/bin/" + name }
+
+// AssetPath is the identity in the release build.
+func AssetPath(path string) string { return path }

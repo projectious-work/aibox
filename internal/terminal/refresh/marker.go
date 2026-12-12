@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/projectious-work/aibox/internal/terminal/seam"
 	"io"
 	"os"
 	"path/filepath"
@@ -94,7 +95,11 @@ func observeInstalled(ctx context.Context, runner Runner, item MarkerItem, asset
 		if !safeName(item.Name) {
 			return "", errors.New("invalid plugin name")
 		}
-		data, err := os.ReadFile(filepath.Join(assetRoot, "tmux", "plugins", item.Name, ".aibox-pin"))
+		dir := item.Name
+		if dir == "powerkit" { // delivery.items[powerkit].installPath is .../tmux/plugins/tmux-powerkit/
+			dir = "tmux-powerkit"
+		}
+		data, err := os.ReadFile(filepath.Join(seam.AssetPath(assetRoot), "tmux", "plugins", dir, ".aibox-pin"))
 		if err != nil {
 			return "", err
 		}
@@ -107,7 +112,7 @@ func observeInstalled(ctx context.Context, runner Runner, item MarkerItem, asset
 		if item.Name == "lnav" {
 			flag = "-V"
 		}
-		out, err := runner.Run(ctx, []string{filepath.Join("/usr/local/bin", item.Name), flag})
+		out, err := runner.Run(ctx, []string{seam.Executable(item.Name), flag})
 		if err != nil || out.ExitCode != 0 {
 			return "", errors.New("the executable does not report its version")
 		}

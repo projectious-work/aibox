@@ -76,10 +76,10 @@ func (p process) sessionEnv() session.Env {
 	home := p.env("HOME")
 	tm := session.Tmux{Socket: session.Socket(home)}
 	self, _ := os.Executable()
-	_, runtimeErr := os.Stat("/usr/local/bin/aibox-harness")
+	_, runtimeErr := os.Stat(seam.Executable("aibox-harness"))
 	e := session.Env{
 		Home: home, ConfigHome: session.ConfigHome(p.env("XDG_CONFIG_HOME"), home), Cwd: p.cwd, UID: p.uid,
-		Self: self, Aibox: "/usr/local/bin/aibox", HarnessInstalled: runtimeErr == nil,
+		Self: self, Aibox: seam.Executable("aibox"), HarnessInstalled: runtimeErr == nil,
 		Tmux: tm, Stdout: p.stdout, Stderr: p.stderr, Terminal: p.terminal, InsideTmux: p.env("TMUX") != "",
 		Attach: p.attach,
 	}

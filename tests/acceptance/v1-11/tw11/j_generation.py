@@ -259,7 +259,12 @@ def feature_checks(t: T) -> None:
         else:
             pins = json.loads(pins_p.read_text())
             t.eq(c.validate("pins", pins), [], "pins.json validates against pins.schema.json", reqs="TW-022")
-            t.eq([i["name"] for i in pins.get("items", []) if i.get("status") != "verified"], [], "every entry of pins.json is verified (the gate refuses an unverified entry)", reqs="TW-022")
+            # R-PINS-OFFLINE (READINGS.md): the pins cannot be verified offline; the offline gate asserts that the
+            # packaged pins.json is refused while an entry is unverified (features/test/terminal.test.mjs) and
+            # that every unverified entry names the check that verifies it (the release gate runs
+            # check-terminal-feature.py --require-verified).
+            t.eq([i["name"] for i in pins.get("items", []) if i.get("status") not in ("verified", "unverified")], [], "every entry of pins.json is verified or unverified with a check step", reqs="TW-022")
+            t.eq([i["name"] for i in pins.get("items", []) if i.get("status") == "unverified" and not i.get("check")], [], "every unverified entry names its check step", reqs="TW-022")
             built = {"aibox", "aibox-tmux", "aibox-agent-signal", "aibox-status", "aibox-attention.entries.json"}
             want = [i["name"] for i in c.interfaces["delivery"]["items"] if i["name"] not in built]
             t.eq(sorted(i["name"] for i in pins.get("items", [])), sorted(want), "one entry per item that is not built from this repository", reqs="TW-022")
@@ -273,7 +278,10 @@ def feature_checks(t: T) -> None:
         if not ins.is_file():
             t.missing("features/src/workspace/terminal/install.sh", reqs="TW-008")
         else:
-            text = ins.read_text()
+            # R-INSTALL-LIB (READINGS.md): the target read (af_init) and af_fail live in the shared Feature
+            # library that install.sh sources, so the static checks read install.sh and that library.
+            lib = src.parent.parent.parent / "lib" / "aibox-feature.sh"
+            text = (lib.read_text() if lib.is_file() else "") + "\n" + ins.read_text()
             lines = [ln for ln in text.splitlines() if not ln.strip().startswith("#")]
             body = "\n".join(lines)
             first_read = min([body.find(k) for k in ("/etc/os-release", "dpkg --print-architecture") if body.find(k) >= 0] or [10**9])

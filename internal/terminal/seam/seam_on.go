@@ -19,6 +19,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -94,4 +95,21 @@ func Trace(kind, name string, args ...string) {
 	}
 	defer f.Close()
 	_, _ = f.Write(append(line, '\n'))
+}
+
+// Executable is the installed path of a program of the Feature or of an item that refresh observes
+// (the release build: /usr/local/bin/<name>); a twtest build finds it on PATH first.
+func Executable(name string) string {
+	if p, err := exec.LookPath(name); err == nil {
+		return p
+	}
+	return "/usr/local/bin/" + name
+}
+
+// AssetPath maps a path below /usr/local/share/aibox to the directory of AIBOX_TEST_TW_MARKER_ROOT.
+func AssetPath(path string) string {
+	if root := os.Getenv("AIBOX_TEST_TW_MARKER_ROOT"); root != "" && strings.HasPrefix(path, "/usr/local/share/aibox/") {
+		return filepath.Join(root, strings.TrimPrefix(path, "/usr/local/share/aibox/"))
+	}
+	return path
 }
