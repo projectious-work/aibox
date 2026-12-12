@@ -1,6 +1,7 @@
 # Offline gate image for the v1 line: Go, Node with npm (Hugo theme build),
 # uv, and Hugo extended. Build:
 #   podman build -t localhost/aibox-docs-build:go1.27.0 tools/docs-build
+# jq is needed by scripts/build-docs.sh; tools/docs-build/prime.sh fills the offline caches.
 # The v1 verify scripts run inside it; see dev-notes for the run command.
 FROM docker.io/library/golang:1.27.0-trixie
 
@@ -11,7 +12,7 @@ ARG UV_VERSION=0.9.5
 RUN set -eux; \
     arch="$(dpkg --print-architecture)"; \
     case "$arch" in amd64) node_arch=x64; uv_arch=x86_64 ;; arm64) node_arch=arm64; uv_arch=aarch64 ;; *) exit 1 ;; esac; \
-    apt-get update; apt-get install -y --no-install-recommends ca-certificates curl git python3 xz-utils; \
+    apt-get update; apt-get install -y --no-install-recommends ca-certificates curl git jq python3 xz-utils; \
     rm -rf /var/lib/apt/lists/*; \
     cd /tmp; \
     curl -fsSLO "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${node_arch}.tar.xz"; \
