@@ -1,6 +1,6 @@
 # Operator interface: overview (version 1)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version 2 (draft) supersedes version 1, which is frozen (2026-12-06). Version 1 text follows where it is unchanged; the changes are in `CHANGES.md`. Version 1 was frozen (2026-12-06) for roadmap phase V1-09, "Expand guarded MCP and thin CLI", after two independent review rounds (sage) and the integration owner's check of the round-2 fixes. Every owner decision (questions Q1 to Q14, table below) is written into the contract as answered; Q1 is corrected to (D) by integration-owner decision B1 (option (A) is infeasible with the pinned SDK) and Q14 moves the local `inspect_operation` to V1-11.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version 2 is **frozen** (2026-12-12) and supersedes version 1, which is frozen (2026-12-06). Version 1 text follows where it is unchanged; the changes are in `CHANGES.md`. Version 1 was frozen (2026-12-06) for roadmap phase V1-09, "Expand guarded MCP and thin CLI", after two independent review rounds (sage) and the integration owner's check of the round-2 fixes. Every owner decision (questions Q1 to Q14, table below) is written into the contract as answered; Q1 is corrected to (D) by integration-owner decision B1 (option (A) is infeasible with the pinned SDK) and Q14 moves the local `inspect_operation` to V1-11.
 
 ## Goal
 
@@ -104,3 +104,7 @@ Each behaviour below was read in the source of go-sdk v1.8.0 (the pinned module)
 ## Version 2
 
 Version 2 carries out owner question Q14 (A): the local context gains `refresh_workspace`, the local `inspect_operation` over its own record store and the log source `session`, all owned in behaviour by `terminal-workspace@v1` (V1-11), and it folds in the readings that the V1-09 implementation recorded for v2 (policy rejection reasons, child tail, `inspect --request-id`, the JSON-RPC id echo, the outbound bound, the knowledge fallback, request-ID redaction, the read without a store, the composition root, A4 for the knowledge surface, the log-file path rule, the complete store golden and the fixture corrections). `CHANGES.md` lists every changed file and requirement.
+
+## Approval
+
+- Frozen 2026-12-12 for V1-11 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `dc357e93`. Owner answers of 2026-12-12 are recorded in SPEC.toml `decisions`. Frozen together with terminal-workspace@v1 in one commit (owner answer Q14 A).

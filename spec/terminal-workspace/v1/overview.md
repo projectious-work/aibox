@@ -1,6 +1,6 @@
 # Terminal workspace: overview
 
-Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas and the fixtures are the contract.
+Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas and the fixtures are the contract. This version is **frozen** (2026-12-12) for roadmap phase V1-11, together with operator-interface@v2.
 
 ## What this version is
 
@@ -67,3 +67,7 @@ Round 1 (independent review, findings S1 to S31) was applied in the commits afte
 ## How the workspace is entered, compared with v0
 
 In v0 `aibox attach` and `aibox start` ran `aibox-tmux-session` and so opened the tmux session. In v1 `attach` is the recovery entry and starts no tmux (LC-148). The closest equivalent that the frozen rules allow is a Feature-installed login-shell snippet, `/etc/profile.d/aibox-tmux.sh` (TW-021): a login shell on a terminal, outside tmux, runs `aibox-tmux session`; `AIBOX_TMUX_AUTOSTART=0` turns it off; the `bash` that `attach` runs is not a login shell and is not affected. The first render happens in that command (TW-009), because a Feature has no lifecycle hook. This is recorded as `changed` in `v0Mapping` (F18-e).
+
+## Approval
+
+- Frozen 2026-12-12 for V1-11 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `dc357e93`. Owner answers of 2026-12-12 are recorded in SPEC.toml `decisions`. Frozen together with operator-interface@v2 in one commit (owner answer Q14 A).

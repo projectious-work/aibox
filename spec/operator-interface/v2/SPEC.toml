@@ -1,8 +1,10 @@
+# Frozen 2026-12-12 after two independent review rounds (sage, rounds 1 and 2)
+# and the integration owner's check of the round-2 fixes (dc357e93).
 # Draft. Carries V1-11 (the local additions) together with terminal-workspace@v1 and
 # the readings that the V1-09 implementation recorded for operator-interface@v2.
 slug = "operator-interface"
 version = 2
-status = "draft"
+status = "frozen"
 supersedes = "operator-interface@v1"
 roadmap = ["V1-11"]
 issues = []

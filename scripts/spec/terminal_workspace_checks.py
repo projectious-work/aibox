@@ -117,8 +117,15 @@ def run():
         assert rules[c] == {k: d[k] for k in ("category", "retryable", "nextAction")}, c
     # local-store separation and draft state
     spec = (root / "SPEC.toml").read_text()
-    assert 'status = "draft"' in spec and 'slug = "terminal-workspace"' in spec
-    assert not (root / "FREEZE.sha256").exists()
+    assert ('status = "draft"' in spec or 'status = "frozen"' in spec) and 'slug = "terminal-workspace"' in spec
+    fz = root / "FREEZE.sha256"
+    if 'status = "frozen"' in spec:
+        import hashlib
+        got = dict(reversed(ln.split("  ", 1)) for ln in fz.read_text().splitlines())
+        files = sorted(str(x.relative_to(root)) for x in root.rglob("*") if x.is_file() and x.name != "FREEZE.sha256")
+        assert sorted(got) == files and all(hashlib.sha256((root / f).read_bytes()).hexdigest() == h for f, h in got.items()), "FREEZE.sha256"
+    else:
+        assert not fz.exists()
     # goldens equal the reference model
     import terminal_workspace_reference as R, terminal_workspace_cases as C
     with tempfile.TemporaryDirectory() as t:

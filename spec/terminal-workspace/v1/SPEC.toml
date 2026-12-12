@@ -1,7 +1,9 @@
+# Frozen 2026-12-12 after two independent review rounds (sage, rounds 1 and 2)
+# and the integration owner's check of the round-2 fixes (dc357e93).
 # Draft. Not frozen: no FREEZE.sha256, no tag. Frozen together with operator-interface@v2 (owner answer to Q14).
 slug = "terminal-workspace"
 version = 1
-status = "draft"
+status = "frozen"
 roadmap = ["V1-11"]
 issues = []
 decisions = [
