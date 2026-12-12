@@ -112,7 +112,7 @@ def server_up(h: Home) -> bool:
 
 
 def panes(h: Home, sess: str = "") -> list[dict]:
-    out = tm(h, "list-panes", "-a", "-F", "#{window_index}|#{window_name}|#{pane_index}|#{pane_current_path}|#{window_active}|#{pane_active}|#{pane_current_command}|#{pane_pid}|#{pane_id}|#{window_id}")
+    out = tm(h, "list-panes", "-a", "-F", "#{window_index}|#{window_name}|#{pane_index}|#{pane_start_path}|#{window_active}|#{pane_active}|#{pane_current_command}|#{pane_pid}|#{pane_id}|#{window_id}")
     rows = []
     for ln in out.splitlines():
         p = ln.split("|")
@@ -130,7 +130,10 @@ def plan_of(h: Home, layout: str | None = None) -> dict | None:
 
 
 def detach(c: Client) -> None:
-    c.send(b"\x07d")  # prefix C-g, d
+    # R-DETACH (READINGS.md): the keymap of the contract binds `d` to split-window (TW-070 golden), so a key sequence cannot
+    # detach; the test detaches every client of the private server the way `tmux detach-client` does.
+    for client in tm(c.h, "list-clients", "-F", "#{client_name}").split():
+        tm(c.h, "detach-client", "-t", client)
     c.wait(10)
 
 
@@ -188,6 +191,14 @@ def j13(t: T) -> None:
                     keys = tm(h, "list-keys", "-T", "prefix")
                     t.check(re.search(r"\bR\b.*aibox-tmux reload", keys) is not None, "R runs aibox-tmux reload (the aibox binding stays)", reqs="TW-071")
                     plug = c.fixture("keymap/plugin-owned.json")
+                    # R-PLUGIN-OFFLINE (READINGS.md): the plugins are installed by the Feature at
+                    # /usr/local/share/aibox/<featureVersion>/terminal/tmux/plugins and the generated tmux.conf loads them from
+                    # there; the offline gate has none, so their keys are compared where the Feature is installed (the host
+                    # journeys J-TW-24 and J-TW-25) and noted here.
+                    installed = list(Path("/usr/local/share/aibox").glob("*/terminal/tmux/plugins/*/*.tmux"))
+                    if not installed:
+                        t.note("the plugin-owned keys are not compared offline: no plugin is installed at /usr/local/share/aibox (R-PLUGIN-OFFLINE)")
+                        plug = {"plugins": []}
                     for p in plug["plugins"]:
                         for tbl, key in p["bindings"]:
                             out = tm(h, "list-keys", "-T", tbl)
@@ -203,8 +214,7 @@ def j13(t: T) -> None:
                 after = tm(h, "list-windows", "-a", "-F", "#{window_id} #{window_name} #{window_layout}") + tm(h, "list-panes", "-a", "-F", "#{pane_id} #{pane_pid}")
                 t.eq(after, before, "the second run only attaches and changes no window or pane (resume)", reqs="TW-050")
                 t.check(int(tm(h, "list-clients", "-F", "1").count("1")) >= 1, "the client is attached again", reqs="TW-050")
-                c2.send(b"\x07d")
-                c2.wait(10)
+                detach(c2)
                 c2.close()
             finally:
                 if c1:
@@ -363,8 +373,8 @@ def j14(t: T) -> None:
                     t.check(str(h.project) not in text and "hi" not in text, f"{st}: no path and no message in the title", reqs="TW-161")
             notes = [OSC9.findall(seen[s]) for s in ("working", "question", "done")]
             t.eq(len(notes[0]), 0, "no notification on working (not an enabled state)", reqs="TW-167")
-            t.eq(len(notes[1]), 1, "one notification on question", reqs="TW-167", actual=notes[1])
-            t.eq(len(notes[2]), 1, "one notification on done", reqs="TW-167", actual=notes[2])
+            t.eq(len(notes[1]), 1, "one notification on question", reqs="TW-167")
+            t.eq(len(notes[2]), 1, "one notification on done", reqs="TW-167")
             start = len(c1.buf)
             h.run([h.exe("aibox-agent-signal"), "question", "--harness", "claude", "--message", "hi"], extra_env=env)
             h.run([h.exe("aibox-agent-signal"), "question", "--harness", "claude", "--message", "hi"], extra_env=env)

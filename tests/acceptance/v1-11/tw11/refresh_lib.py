@@ -76,6 +76,10 @@ def compare_result(t: T, doc: dict | None, name: str, h: Home, rid: str, *, rest
     elif got.get("data"):
         t.eq((got.get("data") or {}).get("changedFiles"), [], f"{name}: changedFiles is empty", reqs=list(reqs))
     got.pop("schemaVersion", None)
+    # R-NOSERVER (READINGS.md): TW-006 adds reload_skipped_no_server where no tmux server runs; the fixtures that do not
+    # list it describe a run with a server, which these scenarios do not start, so the warning is set aside there.
+    if "reload_skipped_no_server" not in (want.get("warnings") or []):
+        got["warnings"] = [w for w in got.get("warnings", []) if w != "reload_skipped_no_server"]
     t.eq(got, want, f"{name}: the result equals the fixture after normalization", reqs=list(reqs))
     t.eq(t.c.validate("local-operation-result", doc), [], f"{name}: valid against local-operation-result.schema.json", reqs=list(reqs))
 

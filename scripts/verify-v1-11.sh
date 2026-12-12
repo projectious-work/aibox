@@ -194,8 +194,9 @@ git diff --check
 acceptance_status=absent
 if [[ -x tests/acceptance/v1-11/run.sh ]]; then
   acceptance_status=ran
-  seam_dir="$evidence_dir/twtest-bin"
-  mkdir -p "$seam_dir"
+  # World-readable directory: the journeys that run the products as uid 65534 (an unwritable store) need to execute them.
+  seam_dir="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-11-bin.XXXXXX")"
+  chmod 755 "$seam_dir"
   for name in aibox aibox-tmux aibox-agent-signal aibox-status; do
     CGO_ENABLED=0 go build -trimpath -tags twtest -o "$seam_dir/$name" "./cmd/$name"
   done
