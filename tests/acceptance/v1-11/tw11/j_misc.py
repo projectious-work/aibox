@@ -61,7 +61,14 @@ def j20(t: T) -> None:
                     # that of the schema serialization, not of the contract.
                     norm_in = lambda x: {**x, "input": {k: sorted(v) for k, v in x["input"].items()}}
                     t.eq(norm_in(g), norm_in({k: w[k] for k in ("name", "description", "annotations", "input")}), f"{w['name']}: description, annotations and input equal the golden", reqs="TW-231")
-            t.eq(sorted(r["uri"] for r in res), sorted(r["uri"] for r in gold[ctx].get("resources", [])), "the resources equal the golden", reqs="TW-231")
+            # R-RESERVED (READINGS.md): a phase that ships a guide the frozen operator-interface lists as `store.reserved`
+            # (V1-15: processkit) registers it in internal/knowledge/store.source.json; its resource is expected on top of
+            # the golden, as in the V1-09 suite (R-V115-1).
+            reserved = {x for v in t.c.external("operator-interface/v2/interfaces.json")["store"]["reserved"].values() for x in v}
+            shipped = set(t.c.external("operator-interface/v2/interfaces.json")["store"]["shipped"]["guides"])
+            srcm = json.loads((t.tools.repo / "internal" / "knowledge" / "store.source.json").read_text())
+            extra = [f"aibox://guides/v1/{g['id']}" for g in srcm.get("guides", []) if g["id"] in reserved and g["id"] not in shipped]
+            t.eq(sorted(r["uri"] for r in res), sorted([r["uri"] for r in gold[ctx].get("resources", [])] + extra), "the resources equal the golden", reqs="TW-231")
             if ctx != "local":
                 t.check("refresh_workspace" not in [x["name"] for x in tools], "refresh_workspace is in no other context", reqs="TW-231")
             names = [x["name"] for x in tools]

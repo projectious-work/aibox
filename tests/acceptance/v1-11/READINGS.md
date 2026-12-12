@@ -150,3 +150,4 @@ Found when the two tracks were joined. Each is a reading of the suite; the match
 - **R-LOGDIR** The log writer may create `aibox/logs`; "no record" is checked on the records only.
 - **R-VALIDATION-SERVER** The private validation server of TW-195 is another server in the fake and in the kill checks.
 - **R-FAKE-SCRIPT** The fake tmux keeps the lines of a `source-file` script (the product sends reset and load steps as one file that it removes afterwards).
+- **R-RESERVED** A guide that the frozen operator-interface lists as `store.reserved` and that `internal/knowledge/store.source.json` registers (V1-15: `processkit`) is expected as a resource on top of the registry golden, as in the V1-09 suite (R-V115-1).
