@@ -308,7 +308,8 @@ def j11(t: T) -> None:
                         continue
                     (skipped if e["action"] == "skipped" and e["reason"] == "unsupported_event" else added).setdefault(f["harness"], set()).add(hk["event"])
             t.eq({k: sorted(v) for k, v in skipped.items()}, {k: sorted(v) for k, v in unsupported.items()}, "the events outside the merge are reported as skipped, equal to attention.hookWiring", reqs="TW-139")
-            t.check(all(added.get(hn) for hn in ("claude", "codex", "gemini", "cursor")) or True, "supported events are applied per harness", reqs="TW-139")
+            want_added = {hn: sorted(set(v["events"]) - set(unsupported.get(hn, []))) for hn, v in integ.items() if hn != "others" and set(v["events"]) - set(unsupported.get(hn, []))}
+            t.eq({k: sorted(v) for k, v in added.items() if v}, want_added, "the supported events of each harness are applied (attention.integrations minus the unsupported ones)", reqs="TW-139")
             cmds = []
             for p in h.project.rglob("*.json"):
                 if p.parent.name.startswith("."):

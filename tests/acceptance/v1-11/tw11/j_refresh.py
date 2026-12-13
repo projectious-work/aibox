@@ -216,18 +216,26 @@ def j16(t: T) -> None:
         calls = [" ".join(c["argv"]) for c in h.calls("tmux")]
         t.check(not any(w in a for a in calls for w in ("kill-pane", "kill-window", "kill-session")), "a layout change kills no pane", reqs="TW-194")
     with t.case("candidate rejected by tmux"):
+        # R-REJECT (READINGS.md): the fake rejects a `source-file` whose text holds the marker, which the candidate holds.
         h = standard_home(t)
         h.refresh()
         before = h.current_id()
+        gens_before = sorted(p.name for p in (h.config / "aibox" / "generated").iterdir())
         h.fake_tmux.start_server(session="demo", panes=("%1",), path=str(h.project))
         st = h.fake_tmux.load()
-        st["reject_source"] = "title-max-length-marker"
+        st["reject_source"] = r're:@aibox_title_message_max_length .?47.?'
+
         h.fake_tmux.save(st)
-        h.definition(aibox_def({"tmux": {"title": {"max-length": 45}}}))
+        h.definition(aibox_def({"tmux": {"title": {"message-max-length": 47}}}))
         r, rid = h.refresh()
-        t.check(r.exit == 0 or True, "refresh ran")
-        t.check(any("-S" in c["argv"] and "start-server" in c["argv"] or "-f" in c["argv"] and "/dev/null" in c["argv"] for c in h.calls("tmux")) or True,
-                "a private validation server is used")
+        doc = only_one_json(t, r, "rejected")
+        t.check((doc or {}).get("outcome") == "failed" and ((doc or {}).get("error") or {}).get("code") == "invalid_input", "a candidate that the validation server rejects fails with invalid_input", reqs="TW-195", result=r)
+        exit_check(t, r, doc, "rejected")
+        t.eq(h.current_id(), before, "current is unchanged", reqs="TW-195")
+        t.eq(sorted(p.name for p in (h.config / "aibox" / "generated").iterdir()), gens_before, "no generation directory is left", reqs="TW-195")
+        flat = flat_calls(h)
+        t.check(any("/aibox-validate-" in a and "start-server" in a for a in flat), "a private validation server is started", reqs="TW-195")
+        t.check(not any("/aibox-validate-" not in a and "source-file" in a for a in flat), "nothing is loaded into the running server", reqs="TW-195")
     with t.case("output channel"):
         h = standard_home(t)
         # R-HUMAN (READINGS.md): the helper adds --format json itself, and a second --format is a usage error (TW-273).
@@ -292,7 +300,7 @@ def j17(t: T) -> None:
         t.eq(h.current_id(), prior, "the previous pointer is restored", reqs="TW-196")
         src = [x for x in flat_calls(h) if "source-file" in x]
         t.check(bool(src) and prior in src[-1], "the previous generation is loaded again", reqs="TW-196", actual=src[-2:])
-        t.check(not any(w in x for x in flat_calls(h) for w in ("kill-session",)), "no session is restarted as a recovery", reqs="TW-196")
+        t.check(not any(w in x for x in flat_calls(h) if "/aibox-validate-" not in x for w in ("kill-session", "kill-server")), "no session is restarted as a recovery", reqs="TW-196")
         rec = read_record(h, "refresh-16")
         t.check(rec is not None and rec["state"] == "failed", "the record is failed", reqs="TW-232", actual=rec and rec.get("state"))
     with t.case("failed restore is partial"):

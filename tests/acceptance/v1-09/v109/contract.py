@@ -166,4 +166,22 @@ def tw_scenario(name: str) -> dict:
 
 def tw_result(rel: str) -> dict:
     """A result fixture of terminal-workspace@v1 by the path a scenario or case names (`fixtures/results/...`)."""
-    return load(TW_SPEC / rel)
+    return _tw_rebase(load(TW_SPEC / rel))
+
+
+def _tw_rebase(node):
+    """R-V2-FILESBASE (READINGS.md): the paths of results and records are relative to $XDG_CONFIG_HOME with the prefix `file:`
+    (terminal-workspace interfaces.json files.base, which ranks above the fixtures); the fixtures show other bases."""
+    if isinstance(node, dict):
+        out = {}
+        for k, v in node.items():
+            if k == "changedFiles" and isinstance(v, list):
+                out[k] = [f if f.startswith("file:") else "file:" + f for f in v]
+            elif k == "resource" and isinstance(v, str) and v.startswith("file:generated/"):
+                out[k] = "file:aibox/" + v[len("file:"):]
+            else:
+                out[k] = _tw_rebase(v)
+        return out
+    if isinstance(node, list):
+        return [_tw_rebase(x) for x in node]
+    return node

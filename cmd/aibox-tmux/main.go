@@ -46,12 +46,17 @@ type process struct {
 	exec func(path string, argv []string) error
 	// attach overrides the tmux client run (tests).
 	attach func(args ...string) error
+	// execShell replaces the process by the user's shell with the given environment (TW-021 fallback); tests record the call.
+	execShell func(path string, argv, env []string) error
+	environ   func() []string
 }
 
 func main() {
 	cwd, _ := os.Getwd()
 	p := process{args: os.Args[1:], env: os.Getenv, cwd: cwd, uid: os.Getuid(), stdout: os.Stdout, stderr: os.Stderr,
-		exec: func(path string, argv []string) error { return syscall.Exec(path, argv, os.Environ()) }}
+		exec:      func(path string, argv []string) error { return syscall.Exec(path, argv, os.Environ()) },
+		execShell: func(path string, argv, env []string) error { return syscall.Exec(path, argv, env) },
+		environ:   os.Environ}
 	if tty, err := os.OpenFile("/dev/tty", os.O_WRONLY, 0); err == nil {
 		p.terminal = tty
 		defer tty.Close()
@@ -164,9 +169,38 @@ func cmdSession(p process, args []string) int {
 	defer e.Log.Close()
 	if err := e.Start(layout, name); err != nil {
 		fmt.Fprintln(p.stderr, "aibox-tmux: "+err.Error())
-		return 1
+		return p.shellFallback()
 	}
 	return 0
+}
+
+// shellFallback is TW-021: where `aibox-tmux session` cannot start tmux it runs the user's shell with
+// AIBOX_TMUX_AUTOSTART=0, so that the login entry (which exec'd this program) can neither lock the user out nor loop.
+// It returns only where the shell cannot be run (exit 1).
+func (p process) shellFallback() int {
+	shell := p.env("SHELL")
+	if shell == "" || !filepath.IsAbs(shell) {
+		shell = "/bin/sh"
+	}
+	fmt.Fprintf(p.stderr, "aibox-tmux: tmux could not be started; continuing in %s with AIBOX_TMUX_AUTOSTART=0\n", shell)
+	environ := os.Environ
+	if p.environ != nil {
+		environ = p.environ
+	}
+	env := []string{"AIBOX_TMUX_AUTOSTART=0"}
+	for _, kv := range environ() {
+		if !strings.HasPrefix(kv, "AIBOX_TMUX_AUTOSTART=") {
+			env = append(env, kv)
+		}
+	}
+	run := p.execShell
+	if run == nil {
+		run = func(path string, argv, env []string) error { return syscall.Exec(path, argv, env) }
+	}
+	if err := run(shell, []string{"-" + filepath.Base(shell)}, env); err != nil {
+		fmt.Fprintln(p.stderr, "aibox-tmux: the shell could not be run: "+err.Error())
+	}
+	return 1
 }
 
 func orDefault(v, d string) string {

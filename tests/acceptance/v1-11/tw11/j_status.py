@@ -185,13 +185,14 @@ def j09(t: T) -> None:
                 h.fake_tmux.start_server(global_options=ev.options)
                 trace = h.root / "trace.jsonl"
                 h.seam_env = seams.env(proc_root=proc_tree(t.tmp("proc-q"), [(1, "init", 1)]), now=NOW, trace=trace)
-                r, doc = plugin_json(t, h, "modelstatus_anthropic") if False else (None, None)
                 r = h.run([h.exe("aibox-status"), "--plugin-json", "modelstatus_anthropic"], extra_env={"OI_V111_QUOTA_KEY": canary})
                 t.check(canary not in r.out and canary not in r.err, "the credential value never appears in the output", reqs="TW-117", result=r)
                 h.run([h.exe("aibox-status"), "list", "right", "modelstatus_anthropic"], extra_env={"OI_V111_QUOTA_KEY": canary})
                 hits = scan_tree(h.root, [canary])
                 t.eq(hits, [], "the credential value is in no file (generation, cache, log, state)", reqs="TW-117")
-                t.check("unavailable" in r.out.lower() or doc is None or True, "quota is unavailable where the provider gives none", reqs="TW-117")
+                # R-QUOTA-PLUGIN (READINGS.md): quota polling and its `unavailable` display belong to the vendored powerkit plugin; aibox-status
+                # serves the provider status only. That a quota value is displayed as `unavailable` is therefore not observable offline.
+                # What aibox owns is checked above: the credential value is read from the named variable and written nowhere.
         with t.case("no network call by the other collectors"):
             h = Home(t)
             h.seam_env = seams.env(proc_root=proc_tree(t.tmp("proc-n3"), [(1, "init", 1)]), now=NOW, trace=h.root / "t.jsonl")

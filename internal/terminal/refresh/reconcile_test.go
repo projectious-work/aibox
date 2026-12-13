@@ -50,27 +50,27 @@ func TestReconcileMapsEachStateAndNeverResumes(t *testing.T) {
 	e.leave("left-selected-reloaded", func(j *localstore.Journal) {
 		_ = j.Advance("authorized", localstore.StepAuthorized)
 		_ = j.Advance("executing", "")
-		_ = j.Confirm("file:generated/"+gen, "render", localstore.StepStaged)
-		_ = j.Confirm("file:generated/current", "select", localstore.StepSelected)
+		_ = j.Confirm("file:aibox/generated/"+gen, "render", localstore.StepStaged)
+		_ = j.Confirm("file:aibox/generated/current", "select", localstore.StepSelected)
 		_ = j.Confirm("tmux:reload", "reload", localstore.StepReloaded)
 	})
 	e.leave("left-unknown-select", func(j *localstore.Journal) {
 		_ = j.Advance("authorized", localstore.StepAuthorized)
 		_ = j.Advance("executing", "")
-		_ = j.Confirm("file:generated/aaaaaaaaaaaa", "render", localstore.StepStaged)
-		_ = j.Expect("file:generated/current", "select")
+		_ = j.Confirm("file:aibox/generated/aaaaaaaaaaaa", "render", localstore.StepStaged)
+		_ = j.Expect("file:aibox/generated/current", "select")
 	})
 	e.leave("left-unknown-select-done", func(j *localstore.Journal) {
 		_ = j.Advance("authorized", localstore.StepAuthorized)
 		_ = j.Advance("executing", "")
-		_ = j.Confirm("file:generated/"+gen, "render", localstore.StepStaged)
-		_ = j.Expect("file:generated/current", "select")
+		_ = j.Confirm("file:aibox/generated/"+gen, "render", localstore.StepStaged)
+		_ = j.Expect("file:aibox/generated/current", "select")
 	})
 	e.leave("left-unknown-reload", func(j *localstore.Journal) {
 		_ = j.Advance("authorized", localstore.StepAuthorized)
 		_ = j.Advance("executing", "")
-		_ = j.Confirm("file:generated/"+gen, "render", localstore.StepStaged)
-		_ = j.Confirm("file:generated/current", "select", localstore.StepSelected)
+		_ = j.Confirm("file:aibox/generated/"+gen, "render", localstore.StepStaged)
+		_ = j.Confirm("file:aibox/generated/current", "select", localstore.StepSelected)
 		_ = j.Expect("tmux:reload", "reload")
 	})
 	// A record of another project is not this project's to reconcile.
@@ -119,8 +119,8 @@ func TestInspectOperation(t *testing.T) {
 	e.leave("left-1", func(j *localstore.Journal) {
 		_ = j.Advance("authorized", localstore.StepAuthorized)
 		_ = j.Advance("executing", "")
-		_ = j.Confirm("file:generated/aaaaaaaaaaaa", "render", localstore.StepStaged)
-		_ = j.Expect("file:generated/current", "select")
+		_ = j.Confirm("file:aibox/generated/aaaaaaaaaaaa", "render", localstore.StepStaged)
+		_ = j.Expect("file:aibox/generated/current", "select")
 	})
 	ask := func(id string, root string) contract.Result {
 		return e.svc.InspectOperation(context.Background(), e.resolved, InspectRequest{RequestID: "insp-1", Initiator: "mcp", ProjectRoot: root, OperationID: id}, noEvents{})

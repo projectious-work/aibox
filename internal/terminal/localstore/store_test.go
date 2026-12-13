@@ -132,9 +132,9 @@ func TestJournalSuccessPath(t *testing.T) {
 	steps := []func() error{
 		func() error { return j.Advance("authorized", StepAuthorized) },
 		func() error { return j.Advance("executing", "") },
-		func() error { return j.Confirm("file:generated/3f9a1c7e5b20", "render", StepStaged) },
-		func() error { return j.Expect("file:generated/current", "select") },
-		func() error { return j.Confirm("file:generated/current", "select", StepSelected) },
+		func() error { return j.Confirm("file:aibox/generated/3f9a1c7e5b20", "render", StepStaged) },
+		func() error { return j.Expect("file:aibox/generated/current", "select") },
+		func() error { return j.Confirm("file:aibox/generated/current", "select", StepSelected) },
 		func() error { return j.Confirm("tmux:reload", "reload", StepReloaded) },
 	}
 	for i, step := range steps {

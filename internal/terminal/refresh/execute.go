@@ -12,15 +12,15 @@ import (
 	"github.com/projectious-work/aibox/internal/terminal/render"
 )
 
-// Effect resources (relative to $XDG_CONFIG_HOME/aibox for the generation
-// files and the pointer, as fixtures/store shows).
+// Effect resources and changed files are relative to $XDG_CONFIG_HOME with the prefix file: (interfaces.json files.base,
+// TW-190; SD-05 of the dev note: the fixtures that show another base are read as defective).
 const (
-	resCurrent = "file:generated/current"
+	resCurrent = "file:aibox/generated/current"
 	resReload  = "tmux:reload"
 	resReset   = "tmux:reset"
 )
 
-func resGeneration(id string) string { return "file:generated/" + id }
+func resGeneration(id string) string { return "file:aibox/generated/" + id }
 
 // done saves the terminal state and returns the result.
 func (u *run) done(result contract.Result, via bool) contract.Result {
@@ -159,9 +159,9 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 			return u.executionFailed(contract.InvalidInput("the generation cannot be placed"), nil)
 		}
 		for _, f := range gen.Files {
-			changed = append(changed, rel(gen.ID, f.Path))
+			changed = append(changed, "file:"+rel(gen.ID, f.Path))
 		}
-		changed = append(changed, rel(gen.ID, "manifest.json"))
+		changed = append(changed, "file:"+rel(gen.ID, "manifest.json"))
 	} else if srv.running {
 		if err := s.validateCandidate(ctx, filepath.Join(genDir, "tmux", "tmux.conf")); err != nil {
 			return u.executionFailed(contract.InvalidInput(err.Error()), nil)
@@ -177,7 +177,7 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 		active = false
 	}
 	if created {
-		changed = append(changed, "tmux/tmux.conf")
+		changed = append(changed, "file:tmux/tmux.conf")
 	}
 	if !active {
 		warnings = append(warnings, "managed_integration_inactive")
@@ -192,7 +192,7 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 	if err := selectGeneration(u.l, gen.ID); err != nil {
 		return u.selectFailed()
 	}
-	changed = append(changed, "aibox/generated/current")
+	changed = append(changed, "file:aibox/generated/current")
 	if err := u.j.Confirm(resCurrent, "select", localstore.StepSelected); err != nil {
 		return u.saveFailed()
 	}

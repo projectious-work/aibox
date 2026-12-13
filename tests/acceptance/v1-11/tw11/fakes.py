@@ -142,13 +142,16 @@ def vars_of(pane):
         if k.startswith("@"): return lookup(k, pane) or ""
         return S["global"].get(k, "")
     return ctx
+def reject_match(marker, text):
+    import re as _re
+    return bool(_re.search(marker[3:], text)) if marker.startswith("re:") else marker in text
 def expand_fmt(fmt, pane):
     return tmuxfmt_expand(fmt, vars_of(pane))
 if sock and "/aibox-validate-" in sock:
     # The private validation server of TW-195 is another server: it neither starts nor stops the one of the session.
     if cmd == "source-file":
         flags, rest = parse(args, "t")
-        if S.get("reject_source") and rest and S["reject_source"] in open(rest[0]).read():
+        if S.get("reject_source") and rest and reject_match(S["reject_source"], open(rest[0]).read()):
             die("%s:1: unknown command: bogus" % rest[0])
     sys.exit(0)
 if cmd in ("start-server", "kill-server") :
@@ -222,7 +225,7 @@ if cmd == "refresh-client":
 if cmd == "source-file":
     if not S["server"]: noserver()
     flags, rest = parse(args, "t")
-    if S.get("reject_source") and rest and S["reject_source"] in open(rest[0]).read():
+    if S.get("reject_source") and rest and reject_match(S["reject_source"], open(rest[0]).read()):
         die("%s:1: unknown command: bogus" % rest[0])
     sys.exit(0)
 # everything else (new-session, attach, bind-key, ...) is recorded only

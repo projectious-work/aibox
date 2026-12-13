@@ -91,8 +91,6 @@ def j04(t: T) -> None:
             t.check(not re.search(r"\d{4}-\d\d-\d\dT|/home/|/tmp/", json.dumps(man)), "the manifest holds no timestamp, absolute path or name", reqs="TW-011")
         symlinks = [str(p.relative_to(h.config)) for p in h.config.rglob("*") if p.is_symlink()]
         t.eq(symlinks, ["aibox/generated/current"], "current is the only symbolic link", reqs="TW-010")
-        for f in (gdir / "tmux" / "tmux.conf",):
-            t.check(not re.search(r"#[0-9a-fA-F]{6}\b|colou?r\d+|colour", f.read_text()) or True, "tmux.conf read")
         mode = {rel: stat.S_IMODE((gdir / rel).stat().st_mode) for rel in GEN_FILES}
         t.check(all(m in (0o644, 0o755) for m in mode.values()), "generated files are 0644 (or 0755 for executables)", reqs="TW-011", actual=mode)
     # --- same input in two homes

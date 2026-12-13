@@ -37,17 +37,20 @@ usage() {
 command -v node >/dev/null 2>&1 || fail 'Node.js is required (node not found on PATH)'
 
 publish() {
-  local registry="" features_dir="" args=()
+  local registry="" features_dir="" runtime_bin_dir="" args=()
   while (($#)); do
     case "$1" in
       --registry) (($# >= 2)) || fail '--registry needs <host>/<prefix>'; registry=$2; shift 2 ;;
       --feature) (($# >= 2)) || fail '--feature needs a catalog ID'; args+=(--feature "$2"); shift 2 ;;
       --features-dir) (($# >= 2)) || fail '--features-dir needs a directory'; features_dir=$2; shift 2 ;;
+      --runtime-bin-dir) (($# >= 2)) || fail '--runtime-bin-dir needs a directory'; runtime_bin_dir=$2; shift 2 ;;
       *) fail "unknown publish argument: $1" ;;
     esac
   done
   [[ -n "$registry" ]] || fail 'publish needs --registry <host>/<prefix>'
   [[ -z "$features_dir" ]] || args+=(--features-dir "$features_dir")
+  # with --features-dir the binaries are not built here: the caller names a directory that holds them (J-TW-25 (d))
+  [[ -z "$runtime_bin_dir" ]] || args+=(--runtime-bin-dir "$runtime_bin_dir")
 
   work="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-05-publish.XXXXXX")"
   trap 'rm -rf "${work:-}"' EXIT

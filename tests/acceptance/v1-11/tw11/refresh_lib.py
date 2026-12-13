@@ -83,15 +83,16 @@ def compare_result(t: T, doc: dict | None, name: str, h: Home, rid: str, *, rest
     # list it describe a run with a server, which these scenarios do not start, so the warning is set aside there.
     if "reload_skipped_no_server" not in (want.get("warnings") or []):
         got["warnings"] = [w for w in got.get("warnings", []) if w != "reload_skipped_no_server"]
-    # R-EVIDENCE (READINGS.md, SD-12): refresh-reload-failed.json has `evidence: []` although the same journey requires the
+    # R-EVIDENCE (READINGS.md, SD-06): refresh-reload-failed.json has `evidence: []` although the same journey requires the
     # failed record of TW-232, and refresh-partial.json names it; a result names the record it saved, so the evidence of
     # the failed reload is the record and the fixture is read without it.
-    # R-EFFECTS (READINGS.md, SD-13): refresh-partial.json lists the effects that matter to a reader (select, restore, the
+    # R-EFFECTS (READINGS.md, SD-07): refresh-partial.json lists the effects that matter to a reader (select, restore, the
     # unknown restore); the record of TW-232 holds every step, so the fixture is read as a subsequence of the effects.
     for key in ("completedEffects", "unknownEffects"):
         if name == "refresh-partial" and key in want and key in got:
-            have = [e for e in got[key]]
-            if all(any(e == w for w in have) for e in want[key]):
+            # a subsequence: the effects of the fixture appear in the record in the order of the fixture
+            it = iter(got[key])
+            if all(any(e == w for w in it) for e in want[key]):
                 got[key] = list(want[key])
     if name == "refresh-reload-failed" and got.get("evidence") == ["operation-record:<ID>"]:
         got["evidence"] = []

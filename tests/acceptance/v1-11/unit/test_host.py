@@ -189,9 +189,32 @@ class Cleanup(unittest.TestCase):
         ev = host.Evidence()
         led = host.Ledger(w / "l.json", "runA")
         led.add("volumes", "aibox-home-cmine")  # ledger names a volume whose container is not in the ledger
-        host.Host(rec, led, ev, Path("/bin/true"), args(registry_image="x", human_evidence=None)).cleanup()
+        h = host.Host(rec, led, ev, Path("/bin/true"), args(registry_image="x", human_evidence=None))
+        h.before = {"containers": set(), "images": {"sha256:preexisting"}, "volumes": {"preexisting-volume"}}  # H-6: leftovers are computed
+        h.cleanup()
         self.assertEqual(ev.cleanup["volumesRemoved"], 0)
-        self.assertEqual(ev.cleanup["leftover"], 1)
+        self.assertEqual(ev.cleanup["leftover"], 1)  # the container that is not in the ledger (and its volume is not in the fake's inventory)
+
+
+class CleanupInventory(unittest.TestCase):
+    """H-6: leftovers are the inventory after the run minus the inventory before it."""
+
+    def fake(self, st):
+        return Cleanup.fake(self, st)
+
+    def test_a_leftover_image_is_computed_not_asserted(self):
+        st = {"n": 5, "containers": {}, "images": [], "volumes": [], "tags": [], "inner": None, "ts": {},
+              "imgs": {"sha256:preexisting": {"tags": ["preexisting:1"]}, "sha256:pulled": {"tags": ["registry:2", "registry:latest"]}}, "vols": ["preexisting-volume", "anon1"]}
+        rec, w = self.fake(st)
+        ev = host.Evidence()
+        led = host.Ledger(w / "l.json", "runA")
+        h = host.Host(rec, led, ev, Path("/bin/true"), args(registry_image="x", human_evidence=None))
+        h.before = {"containers": set(), "images": {"sha256:preexisting"}, "volumes": {"preexisting-volume"}}
+        h.cleanup()
+        # the pulled image is not in the ledger and is found by the inventory; it carries two tags and goes by both
+        self.assertEqual(ev.cleanup["imagesRemoved"], 1)
+        self.assertEqual(ev.cleanup["leftover"], 1)  # the volume `anon1` is not in the ledger: computed, and reported
+        self.assertIn("volume anon1", h.leftovers)
 
 
 class Analysers(unittest.TestCase):

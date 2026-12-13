@@ -71,6 +71,7 @@ SOCK = "$HOME/.tmux/aibox.sock"
 FEATURE_IDS = ["workspace/runtime", "workspace/terminal", "ai/claude", "ai/codex", "git-ui/lazygit"]
 FEATURE_SRC = REPO / "features/src/workspace/terminal"
 # a call that forces, prunes or removes volumes with the container is never made (and is found in the log)
+REGRESSION = ""  # a defect that the selftest plants in this harness to see that its checks catch it
 FORCING = re.compile(r"(\bprune\b|(?<!-)\b(rm|rmi|stop|kill)\b[^|;&]*\s(-[a-zA-Z]*f[a-zA-Z]*|--force)\b|(?<!-)\brm\b[^|;&]*\s-[a-zA-Z]*v\b)")
 AIBOX_LIFECYCLE = re.compile(r"\baibox (up|start|stop|rebuild|remove|down|enter|emergency|attach)\b")
 RESULT_KEY = re.compile(r"^[a-z][a-zA-Z0-9]{0,63}$")
@@ -474,8 +475,11 @@ def evidence_document(ev: Evidence, jid: str, commit: str, tmux_version: str | N
     results = {c["id"]: c["ok"] for c in j["checks"]} or {"noCheckRan": False}
     terminals = list(ev.terminals.get(jid, []))
     if human:
-        results.update({k: v for k, v in human.get("results", {}).items() if k not in results})
-        terminals += [t for t in human.get("terminals", []) if t.get("id") not in {x["id"] for x in terminals}]
+        # H-7: only the checks that belong to this journey; one human file serves all of them
+        mine = set(HUMAN_REQUIRED.get(jid, [])) | set(HUMAN_OPTIONAL.get(jid, []))
+        results.update({k: v for k, v in human.get("results", {}).items() if k in mine and k not in results})
+        if jid == "J-TW-24":
+            terminals += [t for t in human.get("terminals", []) if t.get("id") not in {x["id"] for x in terminals}]
     doc = {"schemaVersion": "aibox.terminal-workspace-evidence/v1", "journey": jid, "commit": commit,
            "host": {"os": "linux", "arch": "amd64", "engine": "docker", "tmuxVersion": tmux_version or "0.0", "disposable": True},
            "results": results}
@@ -589,6 +593,8 @@ class Host:
         self.project: Path | None = None
         self.base_def = (REPO / "examples/customized/.devcontainer/devcontainer.json").read_text() if (REPO / "examples/customized").exists() else "{}"
         self.published = False
+        self.before: dict[str, set] = {}
+        self.leftovers: list[str] = []
         self.terminal_present = (FEATURE_SRC / "install.sh").is_file() and (FEATURE_SRC / "devcontainer-feature.json").is_file()
         self.feature_version = self.iface["delivery"]["feature"]["featureVersion"]
         self.asset_root = f"/usr/local/share/aibox/{self.feature_version}/terminal"
@@ -612,6 +618,14 @@ class Host:
         cp = self.docker("run", "-d", "--label", f"aibox.verify.run={self.rec.run_id}", "-p", "127.0.0.1:5000:5000", self.args.registry_image, check=True)
         cid = cp.stdout.decode().strip()
         self.ledger.add("containers", cid)
+        try:
+            rinfo = json.loads(self.docker("inspect", cid).stdout)[0]
+            self.ledger.add("images", rinfo.get("Image"))  # H-6: the pulled registry image is this run's (it was absent before)
+            for m in rinfo.get("Mounts", []) or []:
+                if m.get("Type") == "volume":
+                    self.ledger.add("volumes", m["Name"])
+        except (ValueError, IndexError):
+            pass
         if "AIBOX_FAKE_STATE" in self.rec.fixed_env:
             return
         for _ in range(30):
@@ -620,12 +634,25 @@ class Host:
             pause(1)
         raise Infrastructure("the test registry did not start")
 
+    def runtime_bins(self) -> Path:
+        """H-2: the binaries that `publish --features-dir` does not build, from this commit, as the publish step builds them."""
+        d = self.rec.work / "runtime-bin"
+        if not d.is_dir() and "AIBOX_FAKE_STATE" not in self.rec.fixed_env:
+            d.mkdir(parents=True)
+            for arch in ("amd64", "arm64"):
+                for b in ("aibox-harness", "aibox-audio", "aibox", "aibox-tmux", "aibox-agent-signal", "aibox-status"):
+                    cp = self.rec.run(["go", "build", "-trimpath", "-buildvcs=false", "-ldflags", "-s -w -buildid=", "-o", str(d / f"{b}-linux-{arch}"), f"./cmd/{b}"],
+                                      cwd=REPO, timeout=900, extra_env={"CGO_ENABLED": "0", "GOOS": "linux", "GOARCH": arch})
+                    if cp.returncode != 0:
+                        raise Infrastructure(f"building {b} for linux/{arch} failed")
+        return d
+
     def publish_real(self, registry: str, features: list[str], features_dir: Path | None = None) -> bool:
         cmd = ["bash", str(REPO / "scripts/v1-05-features.sh"), "publish", "--registry", registry]
         for f in features:
             cmd += ["--feature", f]
         if features_dir:
-            cmd += ["--features-dir", str(features_dir)]
+            cmd += ["--features-dir", str(features_dir), "--runtime-bin-dir", str(self.runtime_bins())]
         return self.rec.run(cmd, cwd=REPO, timeout=3000).returncode == 0
 
     def project_dir(self, name: str, features: dict, aibox: dict, registry: str | None = None) -> Path:
@@ -732,7 +759,18 @@ class Host:
     def pane_cmd(self) -> str:
         return self.out("drv_cmd", "tmux -L drv display-message -p -t drv '#{pane_current_command}'")
 
-    def signal_in_pane(self, state: str, extra="", stdin_json: str | None = None, pane="1.1"):
+    def shell_pane(self) -> str:
+        """H-5: window 1 pane 1 of the dev and cowork plans is `files` (yazi); keys typed there reach no shell. The target is the
+        first pane that runs a shell (the plan's shell-side), the pane id of tmux; "1.1" where none is found."""
+        rows = self.inner("shell_pane", "list-panes -s -F '#{pane_id}|#{pane_current_command}'").splitlines()
+        for r in rows:
+            pid, _, cmd = r.partition("|")
+            if cmd in ("bash", "sh", "zsh", "dash", "fish") and pid.startswith("%"):
+                return pid
+        return "1.1"
+
+    def signal_in_pane(self, state: str, extra="", stdin_json: str | None = None, pane: str | None = None):
+        pane = pane or self.shell_pane()
         script = (f"printf '%s' '{stdin_json}' | " if stdin_json else "") + f"aibox-agent-signal {state} {extra}"
         self.probe("write_script", "cat > /tmp/sig.sh", stdin=(script + "\n").encode())
         self.inner("signal_send", f"send-keys -t {pane} 'sh /tmp/sig.sh' Enter", state=state)
@@ -794,10 +832,11 @@ class Host:
             print(f"{J}: {pr}", file=sys.stderr)
         ev.check(J, "executablesRootMode0755", modes)
         ev.check(J, "profileEntryRootMode0644", self.out("profile_stat", "stat -c '%a %U' /etc/profile.d/aibox-tmux.sh") == "644 root")
-        ev.check(J, "tmuxFromApt", self.out("tmux_path", "command -v tmux") == "/usr/bin/tmux")
+        ev.check(J, "tmuxFromApt", self.out("tmux_path", "command -v tmux") == "/usr/bin/tmux" and self.out("tmux_owner", "dpkg -S /usr/bin/tmux 2>/dev/null | cut -d: -f1 | head -1") == "tmux")
         ev.check(J, "noTpmResurrectContinuum", self.out("not_installed", "find / -xdev \\( -name tpm -o -name 'tmux-resurrect*' -o -name 'tmux-continuum*' \\) 2>/dev/null | head -1") == "")
         # (c) first, the baseline image without the Feature, to compare the added files
-        pc = self.project_dir("c", {"workspace/runtime": {}, "ai/claude": {}, "ai/codex": {}}, workspace_settings())
+        # H-3: image c is image a without workspace/terminal only (a lazygit file would else count as added by the Feature)
+        pc = self.project_dir("c", {"workspace/runtime": {}, "ai/claude": {}, "ai/codex": {}, "git-ui/lazygit": {}}, workspace_settings())
         bc = self.build(pc, f"aibox-verify/{run}-c:latest")
         ev.check(J, "buildWithoutFeatureOk", bc.returncode == 0)
         if bc.returncode == 0:
@@ -815,7 +854,9 @@ class Host:
         if bc.returncode == 0 and self.up(pc):
             gone = all(self.probe("absent_path", f"test ! -e {pth}", path=pth).returncode == 0 for pth in
                        ("/usr/local/bin/aibox-tmux", "/usr/local/bin/aibox-agent-signal", "/usr/local/bin/aibox-status", "/usr/local/bin/yazi", "/usr/local/bin/lnav",
-                        "/etc/profile.d/aibox-tmux.sh", "/usr/local/share/aibox/terminal/feature.json", "/usr/bin/tmux"))
+                        "/etc/profile.d/aibox-tmux.sh", "/usr/local/share/aibox/terminal/feature.json", self.asset_root))
+            # H-4 (SD-54 of the dev note): examples/customized installs tmux 3.5a and /etc/tmux.conf itself, so /usr/bin/tmux is not a
+            # file that "not selected" removes; the paths above are those that only the Feature owns.
             ev.check(J, "notSelectedLeavesNoFile", gone)
             ev.check(J, "notSelectedHarnessWorks", self.probe("harness_v", "aibox-harness --version").returncode == 0)
             ev.check(J, "notSelectedAttachBash", self.attach_probe() == (True, False))
@@ -852,7 +893,10 @@ class Host:
             except (MissingInput, OSError, ValueError):
                 self.ev.need(J, "a pins.json entry to corrupt", check)
                 continue
-            ok_pub = self.publisher(self.registry_bad, ["workspace/terminal"], root)
+            # H-2: the bad namespace also holds workspace/runtime (project d selects it), unchanged
+            if (FEATURE_SRC.parent / "runtime").is_dir():
+                shutil.copytree(FEATURE_SRC.parent / "runtime", root / "workspace" / "runtime", dirs_exist_ok=True)
+            ok_pub = self.publisher(self.registry_bad, ["workspace/runtime", "workspace/terminal"], root)
             pd = self.project_dir(f"d-{mode}", {"workspace/runtime": {}, "workspace/terminal": {}}, workspace_settings(), registry=self.registry_bad)
             tag = f"aibox-verify/{run}-d-{mode}:latest"
             cb = self.build(pd, tag)
@@ -946,12 +990,12 @@ class Host:
         # switch-layout: No changes nothing, Yes switches; server keeps running
         names_before = [w[1] for w in self.windows()]
         pid_before = self.inner("server_pid", "display-message -p '#{pid}'")
-        self.inner("switch_no", "send-keys -t 1.1 'aibox-tmux switch-layout cowork --confirm' Enter", answer="no")
+        self.inner("switch_no", f"send-keys -t {self.shell_pane()} 'aibox-tmux switch-layout cowork --confirm' Enter", answer="no")
         pause(2)
         self.out("drv_down", "tmux -L drv send-keys -t drv Down Enter")
         pause(2)
         ev.check(J, "switchLayoutNoChangesNothing", [w[1] for w in self.windows()] == names_before and sorted(x[1] for x in self.panes()) == before)
-        self.inner("switch_yes", "send-keys -t 1.1 'aibox-tmux switch-layout cowork --confirm' Enter", answer="yes")
+        self.inner("switch_yes", f"send-keys -t {self.shell_pane()} 'aibox-tmux switch-layout cowork --confirm' Enter", answer="yes")
         pause(2)
         self.out("drv_enter", "tmux -L drv send-keys -t drv Enter")
         pause(4)
@@ -963,6 +1007,8 @@ class Host:
         started = self.enter("optout", None)
         pause(2)
         ev.check(J, "autostartZeroStaysInShell", started and self.pane_cmd() == "bash" and self.out("no_server", f"tmux -S {SOCK} list-sessions >/dev/null 2>&1 && echo yes || echo no") == "no")
+        # H-1: the driver server (tmux -L drv) holds the opt-out shell; it is a tmux process of the container and would be counted
+        self.kill_driver()
         shell_ok, tmux_seen = self.attach_probe()
         ev.check(J, "attachOpensPlainBash", shell_ok and not tmux_seen)
         self.kill_driver()
@@ -1084,7 +1130,7 @@ class Host:
             for e in seq:
                 cmd = written[e][0]
                 self.probe("write_script", "cat > /tmp/hook.sh", stdin=(f"printf '%s' '{{\"model\":\"stub\",\"effort\":\"low\"}}' | {cmd}\n").encode())
-                self.inner("hook_send", f"send-keys -t 1.1 'sh /tmp/hook.sh' Enter", event=e)
+                self.inner("hook_send", f"send-keys -t {self.shell_pane()} 'sh /tmp/hook.sh' Enter", event=e)
                 pause(1.5)
                 seen.append(events[e] == self.inner("window_state", "show-options -wv @aibox_attention_state", event=e))
             want_states = [events[e] for e in seq]
@@ -1105,23 +1151,62 @@ class Host:
                     ev.cleanup["refusedForeign"] += 1
                 continue
             d("stop", c)
+            for m in json.loads(d("inspect", c).stdout or b"[{}]")[0].get("Mounts", []) or []:
+                if m.get("Type") == "volume":
+                    L.add("volumes", m["Name"])
             if d("rm", c).returncode == 0:
                 ev.cleanup["containersRemoved"] += 1
-            else:
-                ev.cleanup["leftover"] += 1
-        for tag in L.tags:  # tags of this run are removed by name; the images by ID below
-            d("rmi", tag)
-        for i in L.images:
-            users = d("ps", "-a", "-q", "--filter", f"ancestor={i}").stdout.split()
-            if not users and d("rmi", i).returncode == 0:
-                ev.cleanup["imagesRemoved"] += 1
-            elif users:
-                ev.cleanup["leftover"] += 1
-        for v in L.volumes:  # the explicit, last step: only a volume that no container uses
+        # H-6 (the class of V1-14 H-2/H-3 and V1-15 R2-1): everything that the engine holds now and did not hold before the run is this
+        # run's (pulled registry image, built images, the vsc- parents, the anonymous registry volume). Images go by every tag, children
+        # first, never with force: `rmi <id>` is refused for an image with several tags, so an ID is used only once no tag is left.
+        before_images = self.before.get("images", set())
+        for i in d("image", "ls", "-q", "--no-trunc").stdout.decode().split():
+            if i not in before_images and i not in L.images:
+                L.add("images", i)
+        pending = [i for i in L.images if i not in before_images]
+        for _ in range(6):
+            for i in list(pending):
+                info = d("image", "inspect", i)
+                if info.returncode != 0:
+                    pending.remove(i)
+                    continue
+                if d("ps", "-a", "-q", "--filter", f"ancestor={i}").stdout.split():
+                    continue
+                try:
+                    tags = [t for t in (json.loads(info.stdout)[0].get("RepoTags") or []) if t and t != "<none>:<none>"]
+                except (ValueError, IndexError):
+                    tags = []
+                for t in ([] if REGRESSION == "rmi-by-id" else tags):  # REGRESSION: planted by the selftest only
+                    d("rmi", t)
+                if d("image", "inspect", i).returncode == 0:
+                    d("rmi", i)
+                if d("image", "inspect", i).returncode != 0:
+                    pending.remove(i)
+                    ev.cleanup["imagesRemoved"] += 1
+            if not pending:
+                break
+        for t in L.tags:  # a tag of this run that is still there is removed by name
+            if d("image", "inspect", t).returncode == 0:
+                d("rmi", t)
+        for v in L.volumes:  # the explicit, last step: only a volume that no container uses and that was absent before
+            if v in self.before.get("volumes", set()):
+                continue
             if d("ps", "-a", "-q", "--filter", f"volume={v}").stdout.split():
-                ev.cleanup["leftover"] += 1
-            elif d("volume", "rm", v).returncode == 0:
+                continue
+            if d("volume", "rm", v).returncode == 0:
                 ev.cleanup["volumesRemoved"] += 1
+        # leftovers are computed: the inventory after the run minus the inventory before it
+        after = self.inventory()
+        left = {k: sorted(after[k] - self.before.get(k, set())) for k in after}
+        self.leftovers = [f"{k[:-1]} {n[:19]}" for k, names in left.items() for n in names]
+        ev.cleanup["leftover"] = len(self.leftovers)
+        for x in self.leftovers:
+            print(f"verify-v1-11-host: left behind: {x}", file=sys.stderr)
+
+    def inventory(self) -> dict[str, set]:
+        return {"containers": set(self.docker("ps", "-a", "-q", "--no-trunc").stdout.decode().split()),
+                "images": set(self.docker("image", "ls", "-q", "--no-trunc").stdout.decode().split()),
+                "volumes": set(self.docker("volume", "ls", "-q").stdout.decode().split())}
 
 
 JOURNEY_METHODS = {"J-TW-24": "j24", "J-TW-25": "j25", "J-TW-26": "j26"}
@@ -1138,6 +1223,7 @@ def run_all(rec: Recorder, args, selected: list[str], out: Path, aibox: Path, *,
         info = json.loads(rec.run(["docker", "info", "--format", "{{json .}}"], timeout=60, check=True).stdout)
         if info.get("OSType") != "linux" or info.get("Architecture") not in ("x86_64", "amd64"):
             raise Refusal("the Docker server is not linux/amd64")
+        host.before = host.inventory()  # H-6: before the registry starts and before anything is pulled or built
         if prepare:
             prepare_cli(rec)
         for jid in ALL_JOURNEYS:
@@ -1164,6 +1250,8 @@ def run_all(rec: Recorder, args, selected: list[str], out: Path, aibox: Path, *,
         except Exception as exc:  # noqa: BLE001
             print(f"cleanup: {exc}", file=sys.stderr)
             ev.cleanup["leftover"] += 1
+        if ev.cleanup["leftover"]:
+            code = max(code, 1)  # H-6: a leftover is a failed run
         calls = rec.calls()
         bad = call_problems(calls)
         if bad:
@@ -1196,6 +1284,9 @@ def fake_main(role: str, argv: list[str]) -> int:
     """A tiny docker / devcontainer for --selftest. State in $AIBOX_FAKE_STATE (JSON); FAKE_MUT names mutations."""
     state_path = Path(os.environ["AIBOX_FAKE_STATE"])
     st = json.loads(state_path.read_text()) if state_path.exists() else {"n": 0, "containers": {}, "images": [], "volumes": [], "tags": [], "inner": None, "ts": {}}
+    # H-6: the engine inventory of the fake. One image, one volume and one container exist before the run and must survive it.
+    st.setdefault("imgs", {"sha256:preexisting": {"tags": ["preexisting:1"]}})
+    st.setdefault("vols", ["preexisting-volume"])
     mut = set(filter(None, os.environ.get("AIBOX_FAKE_MUT", "").split(",")))
 
     def save():
@@ -1226,6 +1317,7 @@ def fake_main(role: str, argv: list[str]) -> int:
                 sys.stderr.write("ERROR AIBOX_FEATURE_VERIFICATION_FAILED: pins\n")
                 return out("", 1)
             st["tags"].append({"tag": tag, "with": "terminal" in feats})
+            st["imgs"][nid("sha256:b")] = {"tags": [tag, "vsc-" + tag.replace("/", "-").replace(":", "-") + "-features"]}  # two tags, as with a parent image
             return out('{"outcome":"success"}')
         if argv[0] == "up":
             cid = nid("c")
@@ -1233,6 +1325,8 @@ def fake_main(role: str, argv: list[str]) -> int:
             st["containers"][cid] = {"labels": {a.split("=")[0]: a.split("=")[1] for a in [argv[i + 1] for i, x in enumerate(argv) if x == "--id-label"]}, "image": img, "terminal": "terminal" in feats, "running": True}
             st["images"].append(img)
             st["volumes"].append(f"aibox-home-{cid}")
+            st["imgs"][img] = {"tags": [f"vsc-{cid}", f"vsc-{cid}-features"]}
+            st["vols"].append(f"aibox-home-{cid}")
             return out(json.dumps({"containerId": cid, "remoteWorkspaceFolder": "/workspaces/" + ws.name, "outcome": "success"}))
         return out("", 0)
 
@@ -1254,7 +1348,9 @@ def fake_main(role: str, argv: list[str]) -> int:
                 return out("/etc/hostname")
             return out("/usr/bin/tmux\n/usr/lib/libevent.so.7")
         cid = nid("r")
-        st["containers"][cid] = {"labels": {a[a.index("--label") + 1].split("=")[0]: a[a.index("--label") + 1].split("=")[1]}, "image": "reg", "running": True}
+        st["containers"][cid] = {"labels": {a[a.index("--label") + 1].split("=")[0]: a[a.index("--label") + 1].split("=")[1]}, "image": "sha256:registry", "running": True}
+        st["imgs"].setdefault("sha256:registry", {"tags": ["registry:2"]})
+        st["vols"].append("registry-anon-" + cid)
         return out(cid)
     if a[0] == "inspect":
         if "-f" in a:
@@ -1266,12 +1362,19 @@ def fake_main(role: str, argv: list[str]) -> int:
         c = st["containers"].get(a[-1])
         if not c:
             return out("", 1)
-        return out(json.dumps([{"Image": c["image"], "Config": {"Labels": c["labels"]}, "Mounts": [{"Type": "volume", "Name": f"aibox-home-{a[-1]}", "Destination": "/home/aibox"}]}]))
+        return out(json.dumps([{"Image": c["image"], "Config": {"Labels": c["labels"]}, "Mounts": [{"Type": "volume", "Name": ("registry-anon-" + a[-1] if c["image"] == "sha256:registry" else f"aibox-home-{a[-1]}"), "Destination": "/home/aibox"}]}]))
     if a[:2] == ["image", "inspect"]:
+        iid = next((k for k, v in st["imgs"].items() if k == a[2] or a[2] in v["tags"]), None)
+        if iid:
+            return out(json.dumps([{"Id": iid, "RepoTags": st["imgs"][iid]["tags"]}]))
         return out("", 0 if any(isinstance(t, dict) and t["tag"] == a[2] for t in st["tags"]) else 1)
+    if a[:3] == ["image", "ls", "-q"]:
+        return out("\n".join(st["imgs"]))
+    if a[:3] == ["volume", "ls", "-q"]:
+        return out("\n".join(st["vols"]))
     if a[0] == "ps":
         flt = a[a.index("--filter") + 1] if "--filter" in a else ""
-        ids = [c for c, v in st["containers"].items() if v["running"] or True]
+        ids = [c for c, v in st["containers"].items() if not v.get("removed")]
         if flt.startswith("ancestor="):
             ids = [c for c in ids if st["containers"][c]["image"] == flt.split("=")[1] and not st["containers"][c].get("removed")]
             ids = [c for c in ids if not st["containers"][c].get("removed")]
@@ -1287,8 +1390,25 @@ def fake_main(role: str, argv: list[str]) -> int:
             return out(a[-1])
         return out("", 1)
     if a[0] == "rmi":
+        if "rmi-fails" in mut:
+            return out("", 1)
+        iid = next((k for k, v in st["imgs"].items() if k == a[-1] or a[-1] in v["tags"]), None)
+        if iid is None:
+            return out("", 1)
+        im = st["imgs"][iid]
+        if a[-1] == iid:
+            if len(im["tags"]) > 1:  # the engine refuses to delete by ID an image that carries several tags without -f
+                sys.stderr.write("Error: conflict: unable to delete (must be forced) - image is referenced in multiple repositories\n")
+                return out("", 1)
+            del st["imgs"][iid]
+        else:
+            im["tags"].remove(a[-1])
+            if not im["tags"]:
+                del st["imgs"][iid]
         return out(a[-1])
     if a[:2] == ["volume", "rm"]:
+        if a[-1] in st["vols"]:
+            st["vols"].remove(a[-1])
         return out(a[-1])
     if a[0] == "exec":
         return fake_exec(a, st, mut, out)
@@ -1323,6 +1443,8 @@ def fake_exec(a, st, mut, out) -> int:
         return out("tmux 3.4" if "tmux-version" in mut else "tmux 3.5a")
     if name == "dpkg_tmux":
         return out("3.5a-3")
+    if name == "tmux_owner":
+        return out("tmux")
     if name == "yazi_v":
         return out("Yazi 25.5.31")
     if name == "lnav_v":
@@ -1501,10 +1623,11 @@ def selftest_scenario(scenario: str, wd: Path) -> dict:
     """One scenario of the fake engine in this process; returns a JSON-able summary."""
     import io
     import contextlib
-    global PAUSE_SCALE, FEATURE_SRC
+    global PAUSE_SCALE, FEATURE_SRC, REGRESSION
     PAUSE_SCALE = 0
+    REGRESSION = scenario if scenario == "rmi-by-id" else ""
     wd.mkdir(parents=True, exist_ok=True)
-    fixed = {"AIBOX_FAKE_STATE": str(wd / "state.json"), "AIBOX_FAKE_MUT": "" if scenario in ("good", "human", "nofeature") else scenario}
+    fixed = {"AIBOX_FAKE_STATE": str(wd / "state.json"), "AIBOX_FAKE_MUT": "" if scenario in ("good", "human", "nofeature", "rmi-by-id") else scenario}
     shim_dir = fake_shims(wd)
     rec = Recorder(wd / "run", "selftest" + re.sub("[^a-z]", "", scenario)[:6], None, real_docker=str(shim_dir / "docker"), fixed_env=fixed)
     (rec.bin / "devcontainer").write_text((shim_dir / "devcontainer").read_text())
@@ -1553,7 +1676,7 @@ def selftest() -> int:
     try:
         if scanner_self_test():
             problems.append("canary scanner self-test failed")
-        names = ["good", "human", "nofeature", "no-title-pop", "pane-killed", "extra-file", "tmux-version", "bad-builds-pass", "attach-tmux"]
+        names = ["good", "human", "nofeature", "no-title-pop", "pane-killed", "extra-file", "tmux-version", "bad-builds-pass", "attach-tmux", "rmi-fails", "rmi-by-id"]
         procs = {n: subprocess.Popen([sys.executable, "-I", str(Path(__file__).resolve()), "--selftest-scenario", n, str(work / n)], stdout=subprocess.PIPE, stderr=subprocess.PIPE) for n in names}
         res = {}
         for n, pr in procs.items():
@@ -1566,6 +1689,11 @@ def selftest() -> int:
         for n, r in res.items():
             if verbose:
                 print(f"--- {n}: exit {r['code']} {json.dumps(r['journeys'])}\n{r['stderr']}", file=sys.stderr)
+        for n in ("rmi-fails", "rmi-by-id"):
+            r = res.get(n)
+            if r:  # H-6: a resource that the engine still holds after the run fails the run, whatever the journeys say
+                expect(r["code"] == 1 and r["cleanup"]["leftover"] > 0 and all(v["result"] == "pass" for v in r["journeys"].values()),
+                       f"{n}: a leftover image fails the run (exit {r['code']}, cleanup {r['cleanup']}, journeys {r['journeys']})")
         g, h = res.get("good"), res.get("human")
         if g:
             j = g["journeys"]
@@ -1578,6 +1706,12 @@ def selftest() -> int:
             for jid, doc in h["evidence"].items():
                 expect(schema_errors(doc, schema) == [], f"evidence of {jid} validates")
             expect(len(h["evidence"]) == 3 and h["evidence"]["J-TW-24"].get("terminals"), "human: three evidence documents, J-TW-24 with terminals")
+            # H-7: the human file serves all journeys, each evidence document holds only the results of its own journey
+            own = {j: set(HUMAN_REQUIRED[j]) | set(HUMAN_OPTIONAL[j]) for j in HUMAN_REQUIRED}
+            expect(not any(k in own["J-TW-26"] for k in h["evidence"]["J-TW-24"]["results"]) and not any(k in own["J-TW-24"] for k in h["evidence"]["J-TW-26"]["results"]),
+                   "human: no result of another journey is merged into an evidence document")
+            expect(not h["evidence"]["J-TW-26"].get("terminals") and not h["evidence"]["J-TW-25"].get("terminals"), "human: terminals only in J-TW-24")
+            expect(h["cleanup"]["imagesRemoved"] >= 3 and h["cleanup"]["volumesRemoved"] >= 3, f"human: the pulled registry image, the built images and the volumes are removed: {h['cleanup']}")
             expect(h["cleanup"]["containersRemoved"] >= 3 and h["cleanup"]["leftover"] == 0 and h["cleanup"]["refusedForeign"] == 0, f"human: cleanup {h['cleanup']}")
         nf = res.get("nofeature")
         if nf:
@@ -1663,7 +1797,7 @@ def main(argv=None) -> int:
         code, ev = run_all(rec, args, selected, Path(args.output), aibox)
         if ev.cleanup["leftover"]:
             print(f"verify-v1-11-host: {ev.cleanup['leftover']} resource(s) left; ledger kept at {work / 'ledger.json'}", file=sys.stderr)
-            return code
+            return max(code, 1)
     finally:
         if not (work / "ledger.json").exists() or json.loads((work / "ledger.json").read_text()).get("run"):
             pass

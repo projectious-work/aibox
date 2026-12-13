@@ -187,7 +187,7 @@ func TestFirstRefreshWithoutServerThenNoChange(t *testing.T) {
 		t.Fatalf("id %q data %+v", id, data)
 	}
 	last := data.ChangedFiles[len(data.ChangedFiles)-1]
-	if !strings.Contains(strings.Join(data.ChangedFiles, " "), "aibox/generated/"+id+"/tmux/tmux.conf") || last != "tmux/tmux.conf" && last != "aibox/generated/current" {
+	if !strings.Contains(strings.Join(data.ChangedFiles, " "), "aibox/generated/"+id+"/tmux/tmux.conf") || last != "file:tmux/tmux.conf" && last != "file:aibox/generated/current" {
 		t.Fatalf("changed %v", data.ChangedFiles)
 	}
 	if !strings.Contains(strings.Join(data.ChangedFiles, " "), "tmux/tmux.conf") {
@@ -206,8 +206,8 @@ func TestFirstRefreshWithoutServerThenNoChange(t *testing.T) {
 	}
 	var render, selectEffect bool
 	for _, eff := range rec.CompletedEffects {
-		render = render || eff.Action == "render" && eff.Resource == "file:generated/"+id
-		selectEffect = selectEffect || eff.Action == "select" && eff.Resource == "file:generated/current"
+		render = render || eff.Action == "render" && eff.Resource == "file:aibox/generated/"+id
+		selectEffect = selectEffect || eff.Action == "select" && eff.Resource == "file:aibox/generated/current"
 	}
 	if !render || !selectEffect || len(rec.UnknownEffects) != 0 {
 		t.Fatalf("effects %+v", rec)

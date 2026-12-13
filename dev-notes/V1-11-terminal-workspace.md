@@ -2,10 +2,10 @@
 
 V1-11 implements the frozen specifications `terminal-workspace@v1` and
 `operator-interface@v2` (`spec/terminal-workspace/v1/`, `spec/operator-interface/v2/`).
-Implementation commits never change `spec/`. Status: implementation track on
-`feat/v1-11-impl`. The acceptance tests (`tests/acceptance/v1-11`), the migration of
-`tests/acceptance/v1-09` to operator-interface@v2, the host run and the roadmap status are
-separate tracks.
+Implementation commits never change `spec/`. Status: merged on `feat/v1-11-terminal-workspace` (implementation, acceptance tests
+`tests/acceptance/v1-11`, the migration of `tests/acceptance/v1-09` to operator-interface@v2);
+verification round 1 fixed (B-1..B-3, W-1..W-6, H-1..H-7). The host run (J-TW-24 to J-TW-26)
+is a human phase and waits for the pins (H-8, "Unverified pins").
 
 ## Plan
 
@@ -209,15 +209,15 @@ separate tracks.
 
 ## Spec defects (reconciled)
 
-Two lists were kept, one per track: the implementation track's (`D-`, `TW-`, `D1..D9` entries of the earlier sections of this note) and the tests track's (`SD-1` to `SD-21` of `tests/acceptance/v1-11/READINGS.md`, `R-V2-*` of `tests/acceptance/v1-09/READINGS.md`). They are merged here: one entry per defect, with the reading both tracks follow. Where requirement text and fixture disagree, the requirement text wins unless the frozen rules of `operation-core@v1` make that impossible; both are recorded. The sources are named as `impl` and `tests`. Entries marked **v2** are listed again under "For terminal-workspace@v2 and operator-interface@v3".
+Two lists were kept, one per track: the implementation track's (`D-`, `TW-`, `D1..D9` entries of the earlier sections of this note) and the tests track's (`SD-1` to `SD-21` of `tests/acceptance/v1-11/READINGS.md`, `R-V2-*` of `tests/acceptance/v1-09/READINGS.md`). They are merged here: one entry per defect, with the reading both tracks follow. The frozen order of precedence (`requirements.md:7`) decides each conflict: schemas, then `interfaces.json`, then requirements, journeys and fixtures. The reading of every entry names the source that ranks higher; where two requirements conflict and no schema or `interfaces.json` entry decides, the reading is stated as a reading and the owner's decision is named. The sources are named as `impl` and `tests`. Entries marked **v2** are listed again under "For terminal-workspace@v2 and operator-interface@v3".
 
 ### Requirement text against fixture
 
-- **SD-01 refresh-theme-scope-refused.json against TW-199** (tests SD-3). The fixture is a refusal result; TW-199 makes `--scope theme` a usage error (CLI exit 2, MCP -32602). Reading: the requirement.
-- **SD-02 refresh-outside-container.json names another marker** (tests SD-4, V1-09 R-V2-TW5; impl). The fixture says `/usr/local/share/aibox/workspace-runtime.json`; TW-019 says `/usr/local/share/aibox/terminal/feature.json`. Reading: TW-019; the checks look at code, exit and envelope, and the message names `feature.json`. **v2** (fix the fixture).
-- **SD-03 inspect-operation-succeeded.json** (tests SD-5, V1-09 R-V2-TW2; impl). It shows `lastConfirmedStep` `inspected`, which the record schema enum excludes, and a tmux effect that a refresh without a server cannot have; it is the answer to an MCP call. Reading: the inspection reports the stored value verbatim (TW-226); the suites compare the fixture except the step, the effects, `operationId` and `actors.initiator`. **v2**.
-- **SD-04 refresh-succeeded.json** (tests SD-6, V1-09 R-V2-TW2 and R-V2-TW3; impl). It shows `sessionRestartRequired` true although TW-194 and TW-006 make it false without a running server, lists two `changedFiles`, and shows no warning where TW-006 requires `reload_skipped_no_server`. Reading: the requirement; `changedFiles` is compared as a sorted list of relative paths that holds the fixture paths (further generation files are allowed).
-- **SD-05 changedFiles and effect resources** (impl). TW-190 says relative to `$XDG_CONFIG_HOME` with the prefix `file:`; the fixtures show `aibox/generated/...` for `changedFiles` and `file:generated/<id>` for effects. Reading: the fixtures.
+- **SD-01 refresh-theme-scope-refused.json against TW-199** (tests TS-3). The fixture is a refusal result; TW-199 makes `--scope theme` a usage error (CLI exit 2, MCP -32602). Reading: the requirement.
+- **SD-02 refresh-outside-container.json names another marker** (tests TS-4, V1-09 R-V2-TW5; impl). The fixture says `/usr/local/share/aibox/workspace-runtime.json`; TW-019 says `/usr/local/share/aibox/terminal/feature.json`. Reading: TW-019; the checks look at code, exit and envelope, and the message names `feature.json`. **v2** (fix the fixture).
+- **SD-03 inspect-operation-succeeded.json** (tests TS-5, V1-09 R-V2-TW2; impl). It shows `lastConfirmedStep` `inspected`, which the record schema enum excludes, and a tmux effect that a refresh without a server cannot have; it is the answer to an MCP call. Reading: the inspection reports the stored value verbatim (TW-226); the suites compare the fixture except the step, the effects, `operationId` and `actors.initiator`. **v2**.
+- **SD-04 refresh-succeeded.json** (tests TS-6, V1-09 R-V2-TW2 and R-V2-TW3; impl). It shows `sessionRestartRequired` true although TW-194 and TW-006 make it false without a running server, lists two `changedFiles`, and shows no warning where TW-006 requires `reload_skipped_no_server`. Reading: the requirement; `changedFiles` is compared as a sorted list of relative paths that holds the fixture paths (further generation files are allowed).
+- **SD-05 changedFiles and effect resources** (impl). TW-190 says relative to `$XDG_CONFIG_HOME` with the prefix `file:`; the fixtures show `aibox/generated/...` for `changedFiles` and `file:generated/<id>` for effects. Reading: `interfaces.json` `files.base` ranks above the fixtures, so `changedFiles` and the effect resources are relative to `$XDG_CONFIG_HOME` with the prefix `file:` (`file:aibox/generated/<id>/...`, `file:tmux/tmux.conf`, effect `file:aibox/generated/current`). The product emits that form (verification round 1, B-3, under the coordinator's delegated approval); the tests read the fixtures in that form (`tw11/core.py` `rebase_paths`, V1-09 R-V2-FILESBASE). **v2** (terminal-workspace@v2 corrects the fixtures).
 - **SD-06 refresh-reload-failed.json carries `evidence: []`** (found at integration). The same journey requires the failed record of TW-232, and `refresh-partial.json` names its record. Reading: a result names the record it saved; the suite reads the fixture without the evidence entry. **v2**.
 - **SD-07 refresh-partial.json lists three effects** (found at integration), the record of TW-232 holds every step (render, select, reset, restore; unknown reload and restore). Reading: the fixture is a subsequence of what the record holds. **v2**.
 - **SD-08 The result fixtures omit `reload_skipped_no_server`** (found at integration) although TW-006 requires it where no tmux server runs. Reading: TW-006; the suite sets the warning aside for fixtures that do not list it. **v2**.
@@ -229,8 +229,8 @@ Two lists were kept, one per track: the implementation track's (`D-`, `TW-`, `D1
 ### Records, locks and results
 
 - **SD-13 `succeeded` is `validated, authorized, executing, succeeded` in `record.outcomes`, but the transitions of operation-core forbid executing to succeeded** (impl, TW-232). Reading: the record goes through `inspected`; `lastConfirmedStep` reports the record value.
-- **SD-14 Reconciliation of a record in `authorized`** (tests SD-15): J-TW-17 says it becomes `inspected` then `failed`, the record schema has no such state for it. Reading: the end state `failed` only (R-RECON). **v2**.
-- **SD-15 The refresh lock** (tests SD-7; impl): interfaces.json says `.refresh.lock`, TW-226 says `.refresh-<sha>.lock`; the key canonical form and the lock kind are not stated. Reading: `.refresh-<sha256(root NUL config NUL local)>.lock`, held as flock; the suite holds both kinds.
+- **SD-14 Reconciliation of a record in `authorized`** (tests TS-15): J-TW-17 says it becomes `inspected` then `failed`; that path is legal in operation-core, TW-197 requires it and the product does it. Only `record.outcomes.reconciled` lacks the `authorized` row. Reading: the end state `failed` (R-RECON). Editorial **v2** item (add the row).
+- **SD-15 The refresh lock** (tests TS-7; impl): interfaces.json says `.refresh.lock`, TW-226 says `.refresh-<sha>.lock`; the key canonical form and the lock kind are not stated. Reading: `.refresh-<sha256(root NUL config NUL local)>.lock`, held as flock; the suite holds both kinds.
 - **SD-16 J-TW-17 refers to `record.sequence`** (impl), which does not exist (`record.steps`, `record.outcomes`). Reading: those two.
 - **SD-17 J-TW-22 expects a symlink at generated/current pointing outside to be refused, TW-014 allows `current` as aibox's own link** (impl). Reading: refused unless it points to a `<12 hex>` entry of `generated/`.
 - **SD-18 TW-195 takes errors "from exit status and standard error"** (impl); tmux 3.5a prints `source-file` errors to standard output. Reading: both streams are read.
@@ -240,66 +240,69 @@ Two lists were kept, one per track: the implementation track's (`D-`, `TW-`, `D1
 
 ### Seams, marker and delivery
 
-- **SD-22 The test seams of the build tag `twtest` are named but not defined** (tests SD-1, V1-09 R-V2-TW1; impl D9 helpers). Reading, as built: environment variables `AIBOX_TEST_TW_MARKER_ROOT` (a root that holds `terminal/feature.json`, the assets below `<root>/<featureVersion>/terminal/`), `_PROC_ROOT` (one root with `proc/` and `sys/fs/cgroup/`), `_NOW`, `_TMUX` (with a PATH fallback), `_FAIL_RELOAD`, `_FAIL_RESTORE`, `_KILL_AFTER` and `_TRACE`; the executable lookup (`seam.Executable`) and the asset path (`seam.AssetPath`) are the functions that apply them. They are read only in a `twtest` build; the settings layer of the release binary refuses every unknown `AIBOX_TEST_` name. **v2** (name them in interfaces.json).
-- **SD-23 TW-004 forbids environment overrides while the seams are environment variables** (tests SD-11). Reading: the build tag decides; the release binary refuses the name (`unknown_environment_name`), which is stronger than ignoring it, and the suite accepts either.
-- **SD-24 No seam for a crash between the temporary write and the rename of the starter** (tests SD-9). Reading: TW-016 atomicity checked by file state only. **v2**.
-- **SD-25 The marker has no schema, and `items` content is not stated** (tests SD-8; impl D3 and D2 of Feature). Reading: `{featureVersion, configPath, assetRoot, items[]}` with item `{name, kind, value}`; `aibox-attention.entries.json` is a built item that `pins.schema.json` has no place for, so the marker holds it. **v2**.
+- **SD-22 The test seams of the build tag `twtest` are named but not defined** (tests TS-1, V1-09 R-V2-TW1; impl D9 helpers). Reading, as built: environment variables `AIBOX_TEST_TW_MARKER_ROOT` (a root that holds `terminal/feature.json`, the assets below `<root>/<featureVersion>/terminal/`), `_PROC_ROOT` (one root with `proc/` and `sys/fs/cgroup/`), `_NOW`, `_TMUX` (with a PATH fallback), `_FAIL_RELOAD`, `_FAIL_RESTORE`, `_KILL_AFTER` and `_TRACE`; the executable lookup (`seam.Executable`) and the asset path (`seam.AssetPath`) are the functions that apply them. They are read only in a `twtest` build; the settings layer of the release binary refuses every unknown `AIBOX_TEST_` name. **v2** (name them in interfaces.json).
+- **SD-23 TW-004 forbids environment overrides while the seams are environment variables** (tests TS-11). Reading: the build tag decides; the release binary refuses the name (`unknown_environment_name`), which is stronger than ignoring it, and the suite accepts either.
+- **SD-24 No seam for a crash between the temporary write and the rename of the starter** (tests TS-9). Reading: TW-016 atomicity checked by file state only. **v2**.
+- **SD-25 The marker has no schema, and `items` content is not stated** (tests TS-8; impl D3 and D2 of Feature). Reading: the members are stated in `interfaces.json` (`featureVersion`, `configPath`, `assetRoot`, `items[]` with `name`, `kind`, `value`, `sha256`); the gap is the missing schema file; `aibox-attention.entries.json` is a built item that `pins.schema.json` has no place for, so the marker holds it. **v2**.
 - **SD-26 TW-009 names `aibox refresh --config-path`; operator-interface@v2 has `--config`** (impl D1 of Feature, integration). Reading: `--config`.
 - **SD-27 `pins.draft.json` source fields say "confirm the repository"; every pin is unverifiable offline** (impl D4 and D5 of Feature). Reading (owner): the offline gate builds with the test pins file and asserts that the release build refuses the real `pins.json` while an entry is unverified (TW-022). **v2** (verified pins).
-- **SD-28 TW-021 names `/etc/profile.d/aibox-tmux.sh` but not the source file** (tests SD-14). Reading: `features/src/workspace/terminal/profile.d/aibox-tmux.sh`, acting in an interactive shell (`$-` has `i`).
+- **SD-28 TW-021 names `/etc/profile.d/aibox-tmux.sh` but not the source file** (tests TS-14). Reading: `features/src/workspace/terminal/profile.d/aibox-tmux.sh`, acting in an interactive shell (`$-` has `i`).
 - **SD-29 The docs examples run as written** (found at integration): the Hugo site needs Go modules and the Tailwind CLI, and `aibox-harness merge` without `--project` failed because the default `.` was not made absolute. Reading: the documented build is `scripts/build-docs.sh`; the product defect (relative root) is fixed in `internal/harnessstate`.
 
 ### Status, helpers and attention
 
-- **SD-30 Third-party Features in the contract** (impl TW-110, TW-112, TW-115, TW-141; tests SD-2). The contract names `aibox_mcp` and `aibox_mig` and the processkit Feature, but gives no way to select it. Reading (owner, PK-150 prevails): the product has no processkit-specific segment or code; the metrics are `aibox_log`, `aibox_oom`, `aibox_proc`, `aibox_ai`; the settings `aibox-metrics.mcp` and `.mig` are accepted and render nothing. **v2** (a generic content-Feature segment).
-- **SD-31 TW-093 against the golden status formats** (impl). `status-format[0]/[1]` of option-cases.json are unconditional, so the narrow-client thresholds cannot be applied by tmux; they exist as the options `@aibox_status_hide_right_below` and `@aibox_status_single_row_below`. Reading: the golden is followed; width handling belongs to `aibox-status`. **v2**.
+- **SD-30 Third-party Features in the contract** (impl TW-110, TW-112, TW-115, TW-141; tests TS-2). The contract names `aibox_mcp` and `aibox_mig` and the processkit Feature, but gives no way to select it. Reading (owner, PK-150 prevails): the product has no processkit-specific segment or code; the metrics are `aibox_log`, `aibox_oom`, `aibox_proc`, `aibox_ai`; the settings `aibox-metrics.mcp` and `.mig` are accepted and render nothing. Unmet and waived: the MUSTs of TW-110 (layout cases `defaults-processkit`, `one-metric-off`) and TW-112 (`aibox_mcp`, `aibox_mig`) are not met; they are waived by the owner's delegated decision of V1-15 (`dev-notes/V1-15-content-features.md`, PK-150), and the evidence of V1-11 lists them as unmet, not as a reading. The status segments and collectors are those of `interfaces.json` `status.segments` and `status.collectors`. **v2** (a generic content-Feature segment).
+- **SD-31 TW-093 against the golden status formats** (impl). `status-format[0]/[1]` of option-cases.json are unconditional, so the narrow-client thresholds cannot be applied by tmux; they exist as the options `@aibox_status_hide_right_below` and `@aibox_status_single_row_below`. Reading (verification round 1, B-2, delegated approval): TW-093 is implemented as tmux format conditionals on `#{client_width}` that read the two options, `#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},,RIGHT}` for the right sections of both rows and the same on `@aibox_status_single_row_below` for the whole second row; a comma inside a branch is written `#,`. `aibox-status list` needs no width. The frozen goldens of `status-format[0]/[1]` show the text without the conditionals; the suites and the Go golden test compare them as the form for a wide client (`wide_form`), and J-TW-05 expands the conditionals in a real tmux at 120, 80 and 50 columns. **v2** (the goldens show the conditionals).
 - **SD-32 PowerKit segments are not contract-specified** (impl D1). `aibox-status list` may run no external program, so it cannot render PowerKit-only segments. Reading: listed in the help text of the segments only. **v2**.
 - **SD-33 TW-112 names a health table that does not exist** (impl D2). Reading: thresholds chosen and documented.
 - **SD-34 Quota and admin options are "read by aibox-status, no tmux option"** (impl D3), but the helpers read no settings. Reading: not implemented; credentials are never read. **v2**.
-- **SD-35 TW-114 "writes nothing" against the cache of TW-116** (tests SD-10; impl D4). Reading: the provider cache is a tmux server option; files below the cache directory only. **v2**.
+- **SD-35 TW-114 "writes nothing" against the cache of TW-116** (tests TS-10; impl D4). Reading: the provider cache is a tmux server option; files below the cache directory only. **v2**.
 - **SD-36 The targets of weather, externalip, ping, github and cloudstatus are not specified** (impl D5). They run inside PowerKit plugins, not `aibox-status`; not testable there. **v2**.
-- **SD-37 Codex question watch** (tests SD-12; impl D6): no signal option carries a transcript path and the "response record" has no format. Reading: any complete line appended after the start; nothing starts `watch-codex-question`, the subcommand exists. **v2**.
-- **SD-38 "families" against processes in `aibox_ai`** (tests SD-13). Reading: one entry per distinct harness.
+- **SD-37 Codex question watch** (tests TS-12; impl D6): no signal option carries a transcript path and the "response record" has no format. Reading: any complete line appended after the start; nothing starts `watch-codex-question`, the subcommand exists. **v2**.
+- **SD-38 "families" against processes in `aibox_ai`** (tests TS-13). Reading: one entry per distinct harness.
 - **SD-39 `title --preview` cannot be given placeholder values** (impl D7). Reading: sample values. **v2**.
 - **SD-40 `AIBOX_LAYOUT_MODE` values and the drop-in calling convention are unspecified** (impl D8, R10). Reading: the server is started with the generation, the script creates the session on `AIBOX_TMUX_SOCKET` (`tmux -S "$AIBOX_TMUX_SOCKET" new-session ...`) and the product keeps `exit-empty` off until the script returns; a script that makes no session leaves none. **v2**.
-- **SD-41 TW-094 line order against the golden status-left** (impl). Reading: status-left follows the order of `line1-left` (`session`, `windows`).
+- **SD-41 (withdrawn; not a defect)**: the golden status-left matches TW-094 (verification round 1).
 - **SD-42 Real tmux wording**: with a UTF-8 locale tmux replaces non-ASCII characters by `_` unless the client is started with `-u`; the golden strings contain such characters. Reading: the helpers and the journeys start tmux with `-u`.
 
 ### operator-interface@v2 adapters and V1-09
 
 - **SD-43 r15 / cut-boundary of the log fixtures** (impl D-F1-1): the stated order (redact, strip, redact, cut) never cuts with the frozen secret shape. Reading: a length test before redaction (R-F1-1).
 - **SD-44 cli.commands lists no `--config` for operation status** (impl D-F1-2) although the flags allow it. Reading: accepted.
-- **SD-45 `parity.record` names `grantId` for the record of a mutating pair**, but the local record schema of terminal-workspace@v1 closes `grantId` (found at integration, V1-09 R-V2-GRANT). Reading: no `grantId` is required for local records. **v3**.
+- **SD-45 (withdrawn; not a defect)**: `parity.record` lists members that may differ and an absent member equals an absent member; no `grantId` is required for local records (V1-09 R-V2-GRANT).
 - **SD-46 The refusal of an unknown environment name ends with the closest known name** (found at integration, V1-09 R-V2-SEAMHINT), so two refusals differ in their hint. Reading: the probe compares without the hint.
-- **SD-47 The version of the product** (found at integration): `aibox --version` equals the Feature version (TW-020) and the committed knowledge store must carry the same product version (`1.0.0`, not `1.0.0-dev`). Reading: both are `1.0.0`; the store is regenerated. **v3** (one place for the product version).
-- **SD-48 `schema-list.json` and the fixture store version checks** (tests SD-16, V1-09 migration): see `tests/acceptance/v1-09/READINGS.md`.
+- **SD-47 (a product defect, not a spec defect)**: `1.0.0-dev` in the committed knowledge store was wrong; `aibox --version` equals the Feature version (TW-020) and the store carries `1.0.0`. Note for release engineering: V1-09 evidence carries `1.0.0-dev`; dev builds now report `1.0.0`.
+- **SD-48 `schema-list.json` and the fixture store version checks** (tests TS-16, V1-09 migration): see `tests/acceptance/v1-09/READINGS.md`.
 
 ### Host journeys
 
-- **SD-49** (tests SD-17, HD-1) No way is named to pass the `twtest` seams on a host; the host-evidence schema has no field for a skipped or needs-human check. Reading: such a check is a failed result. **v2**.
-- **SD-50** (tests SD-18, HD-2) J-TW-25 (e) names "narrow" and "low-colour" without values. Reading: 50 columns and `TERM=xterm`.
-- **SD-51** (tests SD-19, HD-3) "a listing of every file the Feature added" has no baseline. Reading: the image of case (c) without the Feature.
-- **SD-52** (tests SD-20, HD-4) J-TW-26 does not say where each harness's hook files land. Reading: `.claude/settings.json`, `.codex/hooks.json`, `.gemini/settings.json`.
-- **SD-53** (tests SD-21, HD-5) The host-evidence schema has one `host.tmuxVersion` per document, but J-TW-24 also runs outside the container. Reading: the container's value. **v2**.
+- **SD-49** (tests TS-17, HD-1) No way is named to pass the `twtest` seams on a host; the host-evidence schema has no field for a skipped or needs-human check. Reading: such a check is a failed result. **v2**.
+- **SD-50** (tests TS-18, HD-2) J-TW-25 (e) names "narrow" and "low-colour" without values. Reading: 50 columns and `TERM=xterm`.
+- **SD-51** (tests TS-19, HD-3) "a listing of every file the Feature added" has no baseline. Reading: the image of case (c) without the Feature.
+- **SD-52** (tests TS-20, HD-4) J-TW-26 does not say where each harness's hook files land. Reading: `.claude/settings.json`, `.codex/hooks.json`, `.gemini/settings.json`, the targets that harness-state@v2 defines (`spec/harness-state/v2/interfaces.json:60,85,110`).
+- **SD-53** (tests TS-21, HD-5) The host-evidence schema has one `host.tmuxVersion` per document, but J-TW-24 also runs outside the container. Reading: the container's value. **v2**.
+
+- **SD-54 J-TW-25 (c) "none of the files" conflicts with the customized example's own tmux** (H-4, verification round 1). `examples/customized/.devcontainer/Dockerfile` installs `tmux=3.5a-3` and `/etc/tmux.conf` itself, so the image without the Feature holds `/usr/bin/tmux`. Reading: the check lists only the paths that the Feature alone owns (the four executables, yazi, lnav, `/etc/profile.d/aibox-tmux.sh`, the marker and the asset root); `tmuxFromApt` also requires that dpkg owns `/usr/bin/tmux`. **v2** (the journey names the paths).
+- **SD-55 operator-interface v2 journey steps C-2..C-8 and C-11 have seams that are named but not defined** (V1-09 R-V2-NOT, `tests/acceptance/v1-09/READINGS.md`). Reading: the steps are not run as journeys; the cases that the suite can observe are. **v3** (define the seams).
 
 ### For terminal-workspace@v2 and operator-interface@v3
 
-terminal-workspace@v2: SD-02 (fixture marker name), SD-03, SD-04 and SD-06 to SD-09 (result fixtures: step, effects, evidence, warning, sets), SD-12 (the `d` binding), SD-14, SD-22 (name the seams), SD-24, SD-25 (marker schema), SD-27 (verified pins), SD-30 (a generic content-Feature segment instead of `aibox_mcp` and `aibox_mig`), SD-31 (narrow-client thresholds), SD-32, SD-34, SD-35, SD-36, SD-37, SD-39, SD-40 (layout drop-in convention), SD-49 and SD-53 (host evidence).
+terminal-workspace@v2: SD-02 (fixture marker name), SD-03, SD-04 and SD-06 to SD-09 (result fixtures: step, effects, evidence, warning, sets), SD-12 (the `d` binding), SD-05 (fixtures read per `files.base`), SD-14 (editorial), SD-22 (name the seams), SD-24, SD-25 (marker schema), SD-27 (verified pins), SD-30 (a generic content-Feature segment instead of `aibox_mcp` and `aibox_mig`), SD-31 (goldens show the width conditionals), SD-54 (J-TW-25 (c) paths), SD-32, SD-34, SD-35, SD-36, SD-37, SD-39, SD-40 (layout drop-in convention), SD-49 and SD-53 (host evidence).
 
-operator-interface@v3: SD-45 (`grantId` for local records), SD-47 (one place for the product version).
+operator-interface@v3: SD-55 (define the seams of steps C-2..C-8 and C-11).
 
 ## Not done and unverified pins
 
 ### operator-interface@v2 adapters
 
-- tests/acceptance/v1-09 migration (tests track).
+- tests/acceptance/v1-09 migration: done (J-OI-37 compares the fixtures per `files.base`, R-V2-FILESBASE).
 - scripts/spec/*.py and scripts/verify-v1-09.sh still name spec/operator-interface/v1 (not in my scope).
 - Whole-repo go test not run by me (other forks' packages).
 
 ### refresh and local store
 
 - Nothing of the refresh/store scope is open. Not covered by tests: ownership by another user (needs root), local file system check of TW-220, the twtest SIGKILL seam end to end (compiles, vet clean).
-- The `refresh.started`/`refresh.completed` session-log events (TW-250) are not emitted by this package (component aibox-tmux, F4).
+- The `refresh.started`/`refresh.completed` session-log events (TW-250) and the `session` field of a refresh record are not emitted by this package (W-8, open, minor).
 - Reporting of left-over generation entries in the human output (see readings).
 
 ### plan and render
@@ -316,11 +319,13 @@ operator-interface@v3: SD-45 (`grantId` for local records), SD-47 (one place for
 
 ### Feature, docs, gate
 
-- Not run: the full verify-v1-11.sh (worktree not clean, others in flight); only its parts (features tests, docs build + check, render/validate examples, feature static check) were run.
+- The full verify-v1-11.sh runs in the gate image (see the logbook).
 - No real download of third-party archives, no pin verification.
-- host journey script scripts/verify-v1-11-host.py belongs to the tests track.
+- host journey script scripts/verify-v1-11-host.py: written, selftested against a fake engine (H-1..H-7 fixed in round 1); not yet run on a host.
 
 ### Unverified pins
+
+H-8 (open, a prerequisite of the host session): every item of `features/src/workspace/terminal/pins.json` is `unverified` with null values, so every image build with the Feature fails (TW-022, correctly) and J-TW-24 and J-TW-25 cannot run; `corrupt_pins("checksum")` finds nothing to corrupt. A named owner verifies the seven pins (SD-27) and commits them before the host session.
 
 tmux (3.5a-3, apt-cache policy), yazi, lnav, powerkit, vim-tmux-navigator, tmux-sensible, tmux-yank: status unverified, version/commit/sha256 null, check steps as in the draft.
 
@@ -332,3 +337,4 @@ tmux (3.5a-3, apt-cache policy), yazi, lnav, powerkit, vim-tmux-navigator, tmux-
 - Seams aligned: `AIBOX_TEST_TW_MARKER_ROOT`, `_PROC_ROOT`, `_NOW`, `_TMUX`, `_FAIL_RELOAD`, `_FAIL_RESTORE`, `_KILL_AFTER`, `_TRACE` (see SD-22); `aibox --version` prints the Feature version; the V1-09 seam binary is built with `aibox_testseams,twtest`.
 - Failures of the first full run and their class (P product, T test contradicts the text, S spec, I integration): processkit segments in the product (S, SD-30, removed); socket directory missing at the first render (P); tmux `-u` and `;` sequences and `#{E:}` in the fakes (T); detach by key (T, SD-12); `pane_current_path` without a pid namespace (I, `pane_start_path`); plugin scripts missing for the live reload (I, SD-20); pane options read through window inheritance (P, `show-options -p`); a layout drop-in that pre-created a window (P, SD-40); empty `--layout` (P, SD-21); default project root `.` (P, SD-29); fake tmux server shared with the validation server (T); the V1-09 seam binary without `twtest` (I); the committed knowledge store at product version `1.0.0-dev` (P, SD-47); local records and `grantId` (T, SD-45); the closest-name hint of the seam probe (T, SD-46).
 - Gate V1-11 offline: 23 of 23 journeys (20 offline, 3 offline-tmux); V1-09 suite as uid 65534: 28 of 28 (J-OI-37 included).
+- 2026-12-13 verification round 1 (`v111-verify-r1.md`): B-1 `aibox-tmux session` falls back to the user's shell with `AIBOX_TMUX_AUTOSTART=0` and one notice (J-TW-13 runs it against a tmux that cannot start); B-2 TW-093 as `#{client_width}` conditionals (SD-31); B-3 `file:` paths per `files.base` (SD-05); H-1..H-7 in the host harness with planted regressions in `--selftest` (H-6 computes leftovers as after minus before, removes by every tag; a leftover fails the run); W-1..W-6 and all 12 `or True` checks made real or deleted with a READINGS entry (R-QUOTA-PLUGIN); SD list corrected (SD-41, SD-45 withdrawn, SD-47 a product defect; SD-54, SD-55 added).

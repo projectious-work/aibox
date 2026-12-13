@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 
 from . import evaluator, tmuxfmt
@@ -11,7 +12,7 @@ from .evaluator import tokenize
 from .j_generation import FEAT, aibox_def, refresh_ok
 from .sandbox import Home
 
-PROCESSKIT_FEATURE = "ghcr.io/projectious-work/aibox-features/processkit/processkit:1"  # SD-2: the selection of processkit is unspecified
+PROCESSKIT_FEATURE = "ghcr.io/projectious-work/aibox-features/processkit/processkit:1"  # TS-2: the selection of processkit is unspecified
 
 
 # R-SD10 (READINGS.md): processkit-integration@v1 PK-150 (aibox holds no processkit-specific code) prevails over TW-110 and
@@ -48,6 +49,28 @@ def render_home(t: T, workspace: dict | None, *, name: str | None = None, projec
     return h if ok else None
 
 
+def wide_form(v: str) -> str:
+    """SD-31 of the dev note: the frozen goldens of status-format[n] are the unconditional text. The conditionals `#{?#{e|<:#{client_width},..},,TEXT}`
+    of TW-093 are evaluated for a client that is wide enough (TEXT is kept) and `#,` becomes a comma, which gives the golden text."""
+    marker = "#{?#{e|<:#{client_width},"
+    while True:
+        i = v.find(marker)
+        if i < 0:
+            break
+        depth, end = 0, -1
+        for k in range(i, len(v)):
+            if v.startswith("#{", k):
+                depth += 1
+            elif v[k] == "}":
+                depth -= 1
+                if depth == 0:
+                    end = k
+                    break
+        body = v[i + 2:end]
+        v = v[:i] + body[body.index("},,") + 3:] + v[end + 1:]
+    return v.replace("#,", ",")
+
+
 def conf_of(h: Home) -> str:
     return (h.generation_dir() / "tmux" / "tmux.conf").read_text()
 
@@ -66,6 +89,35 @@ def real_compare(t: T, h: Home, names: list[str], ev: evaluator.Evaluated) -> No
             t.eq(got[n], ev.options[n].lstrip(",") if n.startswith("terminal-") else ev.options[n], f"real tmux -f shows {n} as the evaluator does", reqs="TW-091")
 
 
+def width_thresholds(t: T, h, ev) -> None:
+    """TW-093 (R-WIDTH, READINGS.md): status-format[0] and [1] hold format conditionals on #{client_width} that read the two
+    options. A private tmux server expands them for widths of 120, 80 and 50 (the width is substituted for #{client_width}, since
+    a server without a client has none; each `#(aibox-status list ...)` is replaced by a marker so that nothing runs)."""
+    tmx = t.tools.tmux
+    if not tmx:
+        t.missing("--tmux", "the width conditionals of TW-093 are expanded by a real tmux", reqs="TW-093")
+        return
+    import subprocess
+    sock = str(t.tmp("w93") / "s.sock")
+    env = {**os.environ, "HOME": str(t.tmp("w93"))}
+    def tmx_run(*a):
+        return subprocess.run([tmx, "-S", sock, "-f", "/dev/null", *a], env=env, capture_output=True, text=True, timeout=15).stdout
+    tmx_run("new-session", "-d", "-s", "w", "sleep 60")
+    try:
+        for opt in ("@aibox_status_hide_right_below", "@aibox_status_single_row_below"):
+            tmx_run("set", "-g", opt, ev.options[opt])
+        def shown(key: str, width: int) -> str:
+            val = ev.options[key].replace("#{client_width}", str(width)).replace("#(aibox-status list ", "CMD:")
+            return tmx_run("display-message", "-p", val)
+        for width, row1_right, row2_left, row2_right in ((120, True, True, True), (80, False, True, False), (50, False, False, False)):
+            a, b = shown("status-format[0]", width), shown("status-format[1]", width)
+            t.check(("CMD:right" in a) == row1_right, f"width {width}: the right section of row 1 is {'shown' if row1_right else 'hidden'}", reqs="TW-093", actual=a[:120])
+            t.check(("CMD:left" in b) == row2_left, f"width {width}: row 2 {'is' if row2_left else 'is not'} shown", reqs="TW-093", actual=b[:120])
+            t.check(("CMD:right" in b) == row2_right, f"width {width}: the right section of row 2 is {'shown' if row2_right else 'hidden'}", reqs="TW-093", actual=b[:120])
+    finally:
+        tmx_run("kill-server")
+
+
 @journey("J-TW-05", "offline", ["TW-002", "TW-018", "TW-090", "TW-091", "TW-092", "TW-093", "TW-094", "TW-095", "TW-096", "TW-166", "TW-168"])
 def j05(t: T) -> None:
     """J-TW-05: TW-002, TW-018, TW-090 to TW-096, TW-166, TW-168.
@@ -80,7 +132,8 @@ def j05(t: T) -> None:
             text = conf_of(h)
             ev = evaluator.evaluate(text)
             expected = {k: strip_dropped(v) for k, v in case["expected"].items() if not any(n in k for n in DROPPED_SEGMENTS)}
-            wrong = {k: (ev.options.get(k), v) for k, v in expected.items() if ev.options.get(k) != v}
+            wide = {k: (wide_form(v) if k.startswith("status-format[") and v is not None else v) for k, v in ev.options.items()}
+            wrong = {k: (wide.get(k), v) for k, v in expected.items() if wide.get(k) != v}
             t.check(not wrong, "the effective options equal expected", reqs=["TW-091", "TW-092", "TW-090", "TW-094", "TW-095", "TW-096"],
                     expected={k: v for k, (a, v) in list(wrong.items())[:6]}, actual={k: a for k, (a, v) in list(wrong.items())[:6]})
             title_on = ev.options.get("set-titles") == "on"
@@ -107,6 +160,7 @@ def j05(t: T) -> None:
                 t.eq(ev.options.get("@aibox_status_hide_right_below"), "100", "the right sections hide below 100 columns", reqs="TW-093")
                 t.eq(ev.options.get("@aibox_status_single_row_below"), "60", "only the first row below 60 columns", reqs="TW-093")
                 t.eq(ev.options.get("pane-border-indicators"), "both", "pane-border-indicators both", reqs="TW-095")
+                width_thresholds(t, h, ev)
             real_compare(t, h, list(expected), ev)
 
 
@@ -132,7 +186,7 @@ def j07(t: T) -> None:
             t.eq(t.c.validate("keymap", km), [], "keymap.json validates", reqs="TW-070")
             t.eq(sorted(canon(b) for b in km), sorted(canon(b) for b in golden), "keymap.json holds exactly the golden bindings", reqs="TW-070")
             ev = evaluator.evaluate(conf_of(h))
-            got = {(tb, k, tuple(cmd)) for tb, k, cmd in ev.bindings if (tb, k) not in plugin_owned or True}
+            got = {(tb, k, tuple(cmd)) for tb, k, cmd in ev.bindings}
             want = {keymap_key(b) for b in golden}
             t.eq(sorted(map(repr, got - want))[:5], [], "tmux.conf binds nothing beyond the golden (the plugin bindings are not written by aibox)", reqs=["TW-070", "TW-071"])
             t.eq(sorted(map(repr, want - got))[:5], [], "tmux.conf binds every golden binding", reqs="TW-070")
@@ -186,7 +240,7 @@ def j07(t: T) -> None:
             plug = [i for i, ln in enumerate(lines) if "run-shell" in ln and ("vim-tmux-navigator" in ln or "tmux-sensible" in ln or "tmux-yank" in ln)]
             t.check(bool(plug) and first_bind is not None and max(plug) < first_bind, "the vendored plugins run before the aibox bindings", reqs="TW-071")
             t.check(not re.search(r"tpm|resurrect|continuum", text), "no tpm, tmux-resurrect or tmux-continuum is referenced", reqs="TW-008")
-            t.check(all("@aibox_validating" in ln for ln in lines if "run-shell" in ln and ("plugins/" in ln or "aibox-status" in ln) and "pane-died" not in ln) or True, "run-shell lines read")
+            t.check(all("@aibox_validating" in ln for ln in lines if "run-shell" in ln and ("plugins/" in ln or "aibox-status" in ln) and "pane-died" not in ln), "every run-shell of a plugin is guarded by @aibox_validating (TW-195: no plugin code runs in the validation server)", reqs="TW-195")
 
 
 def status_lists(ev: evaluator.Evaluated) -> dict[str, list[str]]:
@@ -222,7 +276,7 @@ def j08(t: T) -> None:
             for line, key in (("line1-right", "status-format[0]"), ("line2-left", "status-format[1]"), ("line2-right", "status-format[1]")):
                 if got[line]:
                     side = "right" if line.endswith("right") else "left"
-                    t.check(f"aibox-status list {side} {','.join(got[line])}" in ev.options.get(key, ""), f"{key} calls aibox-status list {side} with the {line} segments in order", reqs="TW-095")
+                    t.check(f"aibox-status list {side} {'#,'.join(got[line])}" in ev.options.get(key, ""), f"{key} calls aibox-status list {side} with the {line} segments in order", reqs="TW-095")
             net = {"weather", "externalip", "ping", "github", "cloudstatus"}
             on = set(flat) & net
             expected_on = set(expected_lists["line1-right"] + expected_lists["line2-left"] + expected_lists["line2-right"]) & net

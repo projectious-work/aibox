@@ -1,6 +1,6 @@
 """The `twtest` seams of the products under test, in ONE place.
 
-SPEC DEFECT SD-1 (READINGS.md): journeys.md names the seams (a fake /proc root, an injected clock, a failing
+SPEC DEFECT TS-1 (READINGS.md): journeys.md names the seams (a fake /proc root, an injected clock, a failing
 reload, a kill point, a marker root directory) and interfaces.json `delivery.feature.marker.testSeam` says only
 that the marker root is "a directory given by the test". Neither states how a test gives it, and the other
 seams have no names. This suite follows the convention that the merged V1-09 suite already uses for the build
@@ -34,6 +34,8 @@ def env(**kw) -> dict[str, str]:
                       ("trace", TRACE)):
         if kw.get(key) is not None:
             out[name] = str(kw[key])
+    if kw.get("tmux"):
+        out["AIBOX_TEST_TW_TMUX"] = str(kw["tmux"])
     for key, name in (("fail_reload", FAIL_RELOAD), ("fail_restore", FAIL_RESTORE)):
         if kw.get(key):
             out[name] = "1"

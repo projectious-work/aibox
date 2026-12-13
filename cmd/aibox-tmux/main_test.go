@@ -73,3 +73,28 @@ func TestRestoreTitleIgnoresNonDeviceTargets(t *testing.T) {
 		t.Fatal("a file outside /dev must never be written")
 	}
 }
+
+// TW-021: where tmux cannot be started the process becomes the user's shell with AIBOX_TMUX_AUTOSTART=0.
+func TestShellFallbackRunsTheUsersShellWithoutAutostart(t *testing.T) {
+	var gotPath string
+	var gotArgv, gotEnv []string
+	var errb bytes.Buffer
+	p := process{env: func(k string) string { return map[string]string{"SHELL": "/bin/zsh"}[k] }, stderr: &errb,
+		environ:   func() []string { return []string{"HOME=/h", "AIBOX_TMUX_AUTOSTART=1"} },
+		execShell: func(path string, argv, env []string) error { gotPath, gotArgv, gotEnv = path, argv, env; return nil }}
+	p.shellFallback()
+	if gotPath != "/bin/zsh" || len(gotArgv) != 1 || gotArgv[0] != "-zsh" {
+		t.Fatalf("shell %q %q", gotPath, gotArgv)
+	}
+	if strings.Join(gotEnv, " ") != "AIBOX_TMUX_AUTOSTART=0 HOME=/h" {
+		t.Fatalf("env %q", gotEnv)
+	}
+	if strings.Count(errb.String(), "\n") != 1 {
+		t.Fatalf("one notice expected: %q", errb.String())
+	}
+	p.env = func(string) string { return "" }
+	p.shellFallback()
+	if gotPath != "/bin/sh" {
+		t.Fatalf("fallback shell %q", gotPath)
+	}
+}

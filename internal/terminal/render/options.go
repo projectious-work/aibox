@@ -168,9 +168,17 @@ func effectiveOptions(cfg Config, project, layout string) []Option {
 		}
 	}
 	o.set("pane-border-indicators", "both")
-	o.set("status-format[0]", "#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right "+
-		join(lay.Line1Right)+")#[pop-default]#[norange default]")
-	o.set("status-format[1]", "#[align=left]#(aibox-status list left "+join(lay.Line2Left)+")#[align=right]#(aibox-status list right "+join(lay.Line2Right)+")")
+	// TW-093: the narrow-client thresholds are tmux format conditionals on #{client_width} that read the two options of the
+	// generation, so `aibox-status list` needs no width. A comma inside a branch is written `#,` (the commas of the segment
+	// lists), which tmux turns back into a comma before it runs the command.
+	narrowRight := "#{e|<:#{client_width},#{@aibox_status_hide_right_below}}"
+	narrowRow := "#{e|<:#{client_width},#{@aibox_status_single_row_below}}"
+	esc := func(list []string) string { return strings.ReplaceAll(join(list), ",", "#,") }
+	branch := func(cond, text string) string { return "#{?" + cond + ",," + text + "}" }
+	o.set("status-format[0]", "#[align=left]#{T:status-left}"+branch(narrowRight, "#[nolist align=right range=right]#[push-default]#(aibox-status list right "+
+		esc(lay.Line1Right)+")#[pop-default]#[norange default]"))
+	o.set("status-format[1]", branch(narrowRow, "#[align=left]#(aibox-status list left "+esc(lay.Line2Left)+")"+
+		branch(narrowRight, "#[align=right]#(aibox-status list right "+esc(lay.Line2Right)+")")))
 	for _, k := range labelOrder {
 		if c.has("status", "labels", k) {
 			t := labelOption[k]

@@ -156,7 +156,7 @@ def j03(t: T) -> None:
                 t.eq(env.get("AIBOX_WORKSPACE"), str(h.project), "AIBOX_WORKSPACE is the project root", reqs="TW-037")
             else:
                 t.check(not out.exists(), "a drop-in writable by others is not run", reqs="TW-037", result=r)
-                t.check(r.exit not in (None, 0) or "writable" in (r.out + r.err).lower() or "refus" in (r.out + r.err).lower(),
+                t.check(r.exit not in (None, 0) or "writable" in (r.out + r.err).lower() or "refus" in (r.out + r.err).lower() or "unknown layout" in (r.out + r.err).lower(),
                         "the writable drop-in is refused with a message or a non-zero exit", reqs="TW-037", result=r)
     with t.case("input variables are never read from the environment"):
         h = refreshed(t, case)

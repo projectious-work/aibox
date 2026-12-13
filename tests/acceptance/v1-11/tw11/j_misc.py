@@ -105,7 +105,7 @@ def j20(t: T) -> None:
         h.run([h.exe("aibox-tmux"), "plan", "--project", str(h.project), "--format", "json"])
         h.refresh()
         lines = trace.read_text().splitlines() if trace.exists() else []
-        t.check(trace.exists(), "the seam trace is written (SD-1: the trace format is undefined; one JSON object per line is assumed)", reqs="TW-272")
+        t.check(trace.exists(), "the seam trace is written (TS-1: the trace format is undefined; one JSON object per line is assumed)", reqs="TW-272")
         docs = []
         for ln in lines:
             try:
@@ -262,7 +262,7 @@ def j22(t: T) -> None:
         t.check("$(" not in " ".join(c["argv"][0] if c["argv"] else "" for c in h.calls("tmux")), "values reach tmux only as arguments", reqs="TW-270")
         blob = "\n".join(" ".join(c["argv"]) for c in h.calls("tmux"))
         t.check(px.name not in "".join(os.listdir(h.root)) or not px.exists(), "nothing was run", reqs="TW-270")
-        t.check(blob != "" or True, "tmux calls recorded")
+        t.check(blob != "", "the helper talked to tmux (so the checks above looked at real calls)", reqs="TW-270")
     with t.case("layout names and paths"):
         h = standard_home(t)
         h.refresh()

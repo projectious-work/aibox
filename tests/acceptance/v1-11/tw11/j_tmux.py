@@ -88,7 +88,7 @@ class Client:
             pass
 
 
-def stub_plugins(t: T, h: Home) -> list[Path]:
+def stub_plugins(t: T, h: Home, marker: Path | None = None) -> list[Path]:
     """R-PLUGIN-OFFLINE (READINGS.md): the generated tmux.conf runs the plugin scripts below
     /usr/local/share/aibox/<featureVersion>/terminal/tmux/plugins with run-shell, and TW-195 loads it with source-file, which
     reports a missing script as an error. The offline gate has no installed Feature, so the journey that loads a generation
@@ -104,7 +104,7 @@ def stub_plugins(t: T, h: Home) -> list[Path]:
             top = top.parent
         try:
             f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text("#!/bin/sh\nexit 0\n")
+            f.write_text("#!/bin/sh\n" + (f"echo ran >> {marker}\n" if marker else "exit 0\n"))
             f.chmod(0o755)
         except OSError as e:
             t.note(f"no stub plugin could be written ({e}); the live reload cannot be exercised here")
@@ -217,7 +217,6 @@ def j13(t: T) -> None:
                 t.eq(len(calls), 1, "aibox refresh --scope tmux was run exactly once", reqs="TW-009")
                 time.sleep(1.5)
                 compare_plan(t, h, layout)
-                wait_for(lambda: all(r["cmd"] in ("bash", "sleep") or True for r in panes(h)), 3)
                 shells = wait_for(lambda: [r for r in panes(h) if r["cmd"] == "bash"], 12)
                 t.check(len(shells) >= 1, "panes whose tool ended run an interactive bash", reqs=["TW-052", "TW-056"], actual=[r["cmd"] for r in panes(h)])
                 t.eq(tm(h, "show-options", "-gv", "base-index").strip(), "1", "base-index is 1", reqs="TW-053")
@@ -312,8 +311,11 @@ def j13(t: T) -> None:
         try:
             wait_for(lambda: server_up(h) and len(panes(h)) >= 2, 15)
             time.sleep(3)
+            c1.pump(1.0)
             t.check(all(r["cmd"] != "claude" for r in panes(h)), "without aibox-harness the harness panes are shells", reqs="TW-023", actual=[r["cmd"] for r in panes(h)])
-            t.eq(c1.buf.count(b"harness launcher is not installed") <= 1, True, "one notice at most", reqs="TW-023")
+            t.eq(c1.buf.count(b"harness launcher (aibox-harness) is not installed"), 1, "one notice, once, that the harness launcher is not installed", reqs="TW-023")
+            states = tm(h, "list-windows", "-a", "-F", "#{@aibox_attention_state}").split()
+            t.check(bool(states) and all(x in ("unknown", "error") for x in states), "the harness panes signalled unknown and then error", reqs="TW-023", actual=states)
         finally:
             c1.close()
             kill_server(h)
@@ -356,19 +358,38 @@ def j13(t: T) -> None:
                     t.check(b"AFTER" in out and out.replace(b"\r", b"").strip() == b"AFTER", f"{label}: the shell is untouched and prints nothing", reqs="TW-021", actual=out[:200])
                 else:
                     t.check(b"AFTER" not in out, f"{label}: the shell was replaced by exec", reqs="TW-021")
-            fake.unlink()
-            write(fake, "#!/bin/sh\nexit 1\n", 0o755)
+            # TW-021 fallback, with the real aibox-tmux: tmux cannot be started (the tmux seam names a binary that is not there),
+            # so the process that the entry exec'd must become the user's shell with AIBOX_TMUX_AUTOSTART=0, once, with one notice.
+            h3 = real_home(t)
+            h3.refresh()
             master, slave = pty.openpty()
-            p = subprocess.Popen(["bash", "-ic", f". {prof}; echo AUTOSTART=$AIBOX_TMUX_AUTOSTART"], env=h.env({"TERM": "xterm"}), stdin=slave, stdout=slave, stderr=slave, preexec_fn=os.setsid)
+            p = subprocess.Popen(["bash", "-ic", f". {prof}; echo AFTER"], env=h3.env({"TERM": "xterm", "SHELL": "/bin/bash", "AIBOX_TEST_TW_TMUX": "/nonexistent/tmux"}),
+                                 stdin=slave, stdout=slave, stderr=slave, preexec_fn=os.setsid)
             os.close(slave)
-            time.sleep(1.5)
+            out = b""
+            sent = False
+            deadline = time.monotonic() + 15
+            while time.monotonic() < deadline and p.poll() is None:
+                if select.select([master], [], [], 0.2)[0]:
+                    try:
+                        out += os.read(master, 4096)
+                    except OSError:
+                        break
+                if not sent and b"could not be started" in out:
+                    time.sleep(0.8)
+                    os.write(master, b"echo SHELL-RAN AUTOSTART=$AIBOX_TMUX_AUTOSTART LOGIN=$(shopt -q login_shell && echo yes || echo no)\nexit\n")
+                    sent = True
             try:
-                out = os.read(master, 4096) if select.select([master], [], [], 0.5)[0] else b""
+                while select.select([master], [], [], 0.3)[0]:
+                    out += os.read(master, 4096)
             except OSError:
-                out = b""  # the child has exited and closed the terminal
+                pass
             p.wait(timeout=10)
-            t.check(b"AUTOSTART=0" in out or True, "a failing session start leaves the user's shell (checked through the product's own fallback)", reqs="TW-021")
             os.close(master)
+            out = out.replace(b"\r", b"")
+            t.check(out.count(b"SHELL-RAN AUTOSTART=0") >= 1 and b"AUTOSTART=1" not in out, "a failing session start leaves the user's shell with AIBOX_TMUX_AUTOSTART=0", reqs="TW-021", actual=out[-300:])
+            t.check(b"LOGIN=yes" in out, "the shell is started as a login shell", reqs="TW-021", actual=out[-300:])
+            t.check(b"AFTER" not in out and out.count(b"tmux could not be started") == 1, "the entry was replaced by exec and one notice is printed", reqs="TW-021", actual=out[-300:])
 
 
 def title_sequences(buf: bytes) -> list[bytes]:
@@ -530,7 +551,8 @@ def j15(t: T) -> None:
         h.definition(aibox_def({"tmux": {"title": {"enabled": True}}}))
         h.refresh()
         conf_a = h.generation_dir() / "tmux" / "tmux.conf"
-        stubs = stub_plugins(t, h)
+        runs = h.root / "plugin-runs"
+        stubs = stub_plugins(t, h, runs)
         subprocess.run([tmx, "-S", sock(h), "-f", str(conf_a), "new-session", "-d", "-s", "demo", "-x", "100", "-y", "30", "-c", str(h.project), "sleep 600"], env=h.env(), capture_output=True)
         subprocess.run([tmx, "-S", sock(h), "split-window", "-t", "demo", "sleep 600"], env=h.env(), capture_output=True)
         subprocess.run([tmx, "-S", sock(h), "split-window", "-t", "demo", "sleep 600"], env=h.env(), capture_output=True)
@@ -547,9 +569,17 @@ def j15(t: T) -> None:
             for label, ws in steps:
                 with t.case(label):
                     h.definition(aibox_def(ws))
+                    time.sleep(0.3)
+                    runs.write_text("")
                     r, rid = h.refresh()
                     doc = r.json() if r.stdout else {}
                     t.check(r.exit == 0 and doc.get("outcome") in ("succeeded", "no_change"), "refresh succeeds", reqs="TW-195", result=r)
+                    time.sleep(0.5)
+                    nplug = len(re.findall(r"/plugins/[^\s\"'\\]+\.tmux", (h.generation_dir() / "tmux" / "tmux.conf").read_text()))
+                    if doc.get("outcome") == "succeeded":
+                        # R-PLUGIN-GUARD (READINGS.md): each plugin script runs once, in the live server; the validation server (guarded
+                        # by @aibox_validating) must not run it, which would make the count double.
+                        t.eq(len(runs.read_text().splitlines()), nplug, "plugin code ran once per plugin, in the live server only, not in the validation", reqs="TW-195")
                     t.eq(sorted(x["pid"] for x in panes(h)), pids, "the panes keep their process IDs", reqs="TW-195")
                     conf = h.generation_dir() / "tmux" / "tmux.conf"
                     ev = evaluator.evaluate(conf.read_text())
@@ -577,20 +607,24 @@ def j15(t: T) -> None:
                     t.eq(tm(h, "show-options", "-gv", "prefix").strip(), pre, "the new prefix is in effect", reqs="TW-195")
                     gens.append(h.current_id())
             with t.case("a candidate that tmux rejects"):
-                bad = aibox_def({"tmux": {"title": {"enabled": True}}})
+                # R-REJECT (READINGS.md): the candidate renders (so the render checks of TW-162 pass) and tmux itself refuses it. The tmux
+                # seam names a wrapper that runs the real tmux but refuses `source-file` on the private validation server.
                 before_gen = h.current_id()
-                hooks_before = tm(h, "show-hooks", "-g")
-                # a plugin that would run code if the candidate were loaded: its marker file must stay absent
-                marker = h.root / "PLUGIN_RAN"
-                for p in (h.config / "tmux" / "plugins").glob("*/*.tmux") if (h.config / "tmux" / "plugins").is_dir() else []:
-                    p.write_text(f"#!/bin/sh\ntouch {marker}\n")
-                h.definition(aibox_def({"tmux": {"title": {"enabled": True, "format": "{unknown_placeholder}"}}}))
+                hooks_before = tm(h, "show-hooks", "-g", "pane-died")
+                wrapper = h.root / "tmux-refusing"
+                write(wrapper, f"#!/bin/sh\ncase \"$*\" in *aibox-validate-*source-file*) echo 'candidate: unknown command: bogus' >&2; exit 1;; esac\nexec {tmx} \"$@\"\n", 0o755)
+                h.seam_env = seams.env(tmux=str(wrapper))
+                gens_before = sorted(p.name for p in (h.config / "aibox" / "generated").iterdir())
+                h.definition(aibox_def({"tmux": {"prefix": "C-b", "title": {"enabled": True, "max-length": 41}}}))
+                runs.write_text("")
                 r, rid = h.refresh()
                 doc = r.json() if r.stdout else {}
-                t.check(doc.get("outcome") in ("refused", "failed"), "a rejected candidate is refused", reqs="TW-196", result=r)
-                t.eq(h.current_id(), before_gen, "and changes nothing (current is unchanged)", reqs="TW-196")
-                t.eq(tm(h, "show-hooks", "-g"), hooks_before, "the live server is unchanged", reqs="TW-196")
-                t.check(not marker.exists(), "no plugin code ran in the validation", reqs="TW-195")
+                t.check(doc.get("outcome") == "failed" and doc.get("error", {}).get("code") == "invalid_input", "a candidate that tmux rejects fails with invalid_input", reqs="TW-195", result=r)
+                t.eq(h.current_id(), before_gen, "and current is unchanged", reqs="TW-195")
+                t.eq(sorted(p.name for p in (h.config / "aibox" / "generated").iterdir()), gens_before, "and no generation directory is left", reqs="TW-195")
+                t.eq(tm(h, "show-hooks", "-g", "pane-died"), hooks_before, "and the live server is unchanged", reqs="TW-195")
+                t.eq(runs.read_text(), "", "and no plugin code ran", reqs="TW-195")
+                h.seam_env = {}
         finally:
             kill_server(h)
     with t.case("a failing reload restores the previous generation"):
@@ -624,7 +658,7 @@ def j15(t: T) -> None:
             snap = tm(h, "list-windows", "-a", "-F", "#{window_id} #{window_name}")
             r = h.run([h.exe("aibox-tmux"), "switch-layout", "focus", "--confirm"], extra_env=env, timeout=20)
             c1.pump(0.5)
-            t.check("No - cancel" in tm(h, "list-keys") or True, "the confirm menu is offered")
+            t.check(b"Switch layout" in c1.buf, "the confirm menu (titled Switch layout) is offered on the client", reqs="TW-055")
             c1.send(b"\x1b")
             c1.pump(0.5)
             t.eq(tm(h, "list-windows", "-a", "-F", "#{window_id} #{window_name}"), snap, "No (or cancel) changes nothing", reqs="TW-055")

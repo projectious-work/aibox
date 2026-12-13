@@ -46,6 +46,26 @@ class MissingInput(Exception):
 
 # --------------------------------------------------------------------------- contract
 
+def rebase_paths(node: Any) -> Any:
+    """R-FILES-BASE (READINGS.md, SD-05): interfaces.json `files.base` (higher in the order of precedence than the fixtures) says
+    that paths of results and records are relative to $XDG_CONFIG_HOME and carry the prefix `file:`. The fixtures show
+    `aibox/generated/...` and `tmux/tmux.conf` without the prefix in `changedFiles` and `file:generated/...` in the effects; they
+    are read in the form of `files.base`."""
+    if isinstance(node, dict):
+        out = {}
+        for k, v in node.items():
+            if k == "changedFiles" and isinstance(v, list):
+                out[k] = [f if f.startswith("file:") else "file:" + f for f in v]
+            elif k == "resource" and isinstance(v, str) and v.startswith("file:generated/"):
+                out[k] = "file:aibox/" + v[len("file:"):]
+            else:
+                out[k] = rebase_paths(v)
+        return out
+    if isinstance(node, list):
+        return [rebase_paths(x) for x in node]
+    return node
+
+
 class Contract:
     def __init__(self, repo: Path):
         self.repo = Path(repo)
@@ -72,7 +92,10 @@ class Contract:
         return self._cache[key]
 
     def fixture(self, rel: str) -> Any:
-        return self.json(f"fixtures/{rel}")
+        doc = self.json(f"fixtures/{rel}")
+        if rel.startswith(("results/", "store/")):
+            doc = rebase_paths(doc)
+        return doc
 
     @property
     def interfaces(self) -> dict:

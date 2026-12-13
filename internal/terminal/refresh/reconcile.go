@@ -47,8 +47,8 @@ func (s *Service) reconcile(ctx context.Context, store *localstore.Store, l layo
 
 func generationOf(rec operation.OperationRecord) string {
 	for _, effect := range append(append([]contract.Effect{}, rec.CompletedEffects...), rec.UnknownEffects...) {
-		if effect.Action == "render" && strings.HasPrefix(effect.Resource, "file:generated/") {
-			return strings.TrimPrefix(effect.Resource, "file:generated/")
+		if effect.Action == "render" && strings.HasPrefix(effect.Resource, "file:aibox/generated/") {
+			return strings.TrimPrefix(effect.Resource, "file:aibox/generated/")
 		}
 	}
 	return ""
@@ -84,12 +84,12 @@ func (s *Service) reconcileExecuting(ctx context.Context, j *localstore.Journal,
 		result.InputDigest = rec.InputDigest
 		var changed []string
 		if listed, err := verifyManifestOnly(l.generated, genID); err == nil {
-			changed = append(changed, "aibox/generated/"+genID+"/manifest.json")
+			changed = append(changed, "file:aibox/generated/"+genID+"/manifest.json")
 			for _, f := range listed {
-				changed = append(changed, "aibox/generated/"+genID+"/"+filepath.ToSlash(f))
+				changed = append(changed, "file:aibox/generated/"+genID+"/"+filepath.ToSlash(f))
 			}
 		}
-		changed = append(changed, "aibox/generated/current")
+		changed = append(changed, "file:aibox/generated/current")
 		result.Outcome = contract.Succeeded
 		result.Data = Data{ChangedFiles: sortedUnique(changed)}
 		result.AddWarning("")
