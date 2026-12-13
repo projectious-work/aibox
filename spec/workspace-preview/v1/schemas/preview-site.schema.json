@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-preview/v1/schemas/preview-site.schema.json",
+  "title": "LaTeX preview manifest read by aibox-pdf-server (workspace-preview@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "preferred",
+    "documents"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.preview-site/v1"
+    },
+    "preferred": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "documents": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "pdf"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "pdf": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^(?!/)(?!.*\\\\)(?!.*(^|/)\\.\\.(/|$))(?!.*//)[A-Za-z0-9_./-]+\\.pdf$"
+          }
+        }
+      }
+    }
+  }
+}
