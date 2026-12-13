@@ -1,5 +1,5 @@
 {
-  "description": "Preview part, the warning preview_part_skipped and its reason per case (TW-290, TW-292, TW-194, TW-199); the marker alone decides; the reason is named in the human output and the log only, and feature_absent is silent; marker is the state of /usr/local/share/aibox/preview/feature.json and its assets; collision is an asset named yazi/theme.toml",
+  "description": "Preview part, the warning preview_part_skipped and its reason per case (TW-290, TW-292, TW-194, TW-199); the marker alone decides; the reason is named in the human output and the log only, and feature_absent is silent; marker is the state of /usr/local/share/aibox/preview/feature.json and its assets; sums_outside_entries is a SHA256SUMS with entries for files outside yazi/ (ignored); yazi_file_unlisted is a file below yazi/ that SHA256SUMS does not list; yazi_file_missing an entry whose file is absent; collision is an asset named yazi/theme.toml",
   "cases": [
     {
       "id": "compatible",
@@ -16,6 +16,17 @@
       "id": "compatible-with-theme",
       "marker": "compatible",
       "themePartRendered": true,
+      "previewPartRendered": true,
+      "warning": null,
+      "reason": null,
+      "rebuildRequired": false,
+      "sessionRestartRequired": false,
+      "yaziDirectory": true
+    },
+    {
+      "id": "sums-outside-entries",
+      "marker": "sums_outside_entries",
+      "themePartRendered": false,
       "previewPartRendered": true,
       "warning": null,
       "reason": null,
@@ -48,6 +59,28 @@
     {
       "id": "assets-unverified",
       "marker": "assets_unverified",
+      "themePartRendered": false,
+      "previewPartRendered": false,
+      "warning": "preview_part_skipped",
+      "reason": "assets_unverified",
+      "rebuildRequired": false,
+      "sessionRestartRequired": false,
+      "yaziDirectory": false
+    },
+    {
+      "id": "yazi-file-unlisted",
+      "marker": "yazi_file_unlisted",
+      "themePartRendered": false,
+      "previewPartRendered": false,
+      "warning": "preview_part_skipped",
+      "reason": "assets_unverified",
+      "rebuildRequired": false,
+      "sessionRestartRequired": false,
+      "yaziDirectory": false
+    },
+    {
+      "id": "yazi-file-missing",
+      "marker": "yazi_file_missing",
       "themePartRendered": false,
       "previewPartRendered": false,
       "warning": "preview_part_skipped",

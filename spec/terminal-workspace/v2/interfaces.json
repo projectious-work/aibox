@@ -919,7 +919,7 @@
       "the tmux server state of the socket",
       "$XDG_STATE_HOME/aibox/terminal-signals.json (aibox-tmux session only)"
     ],
-    "base": "paths in results and records are relative to $XDG_CONFIG_HOME (default $HOME/.config) with the prefix file: ; the native starter is $XDG_CONFIG_HOME/tmux/tmux.conf",
+    "base": "paths in results and records are relative to $XDG_CONFIG_HOME (default $HOME/.config) with the prefix file: (changedFiles: file:aibox/generated/<generationId>/...; effects: file:aibox/generated/<generationId>); the native starter is $XDG_CONFIG_HOME/tmux/tmux.conf",
     "themePart": [
       "tmux/palette.conf",
       "tmux/powerkit-theme.sh",
@@ -954,7 +954,9 @@
       "cases": "fixtures/refresh/preview-cases.json",
       "manifest": "fixtures/render/manifest-preview.example.json",
       "assets": "<assetRoot>yazi/ (every file), covered by <assetRoot>SHA256SUMS",
-      "schema": "schemas/preview-marker.schema.json"
+      "schema": "schemas/preview-marker.schema.json",
+      "sums": "every file below <assetRoot>yazi/ must be listed and verify; entries for files outside yazi/ are allowed and ignored",
+      "markerValidation": "only featureVersion, assetRoot and yaziPin are validated (schemas/preview-marker.schema.json); items and other members may hold any content"
     },
     "yaziConfigHome": {
       "owner": "/etc/profile.d/aibox-tmux.sh (TW-291); the only exporter",
@@ -1440,6 +1442,7 @@
           "validated",
           "authorized",
           "executing",
+          "inspected",
           "succeeded"
         ],
         "lastConfirmedStep": "reloaded or selected (no server)"
@@ -1486,7 +1489,11 @@
           "partial or failed"
         ],
         "by": "the next refresh",
-        "note": "a record in validated or authorized goes straight to failed"
+        "rows": {
+          "validated": "failed",
+          "authorized": "inspected, then failed",
+          "executing": "inspected, then succeeded, partial or failed (TW-197)"
+        }
       },
       "authorized": "a no-op step: no authorization applies to a local refresh, and the operation-core transitions require it"
     },
@@ -1501,7 +1508,7 @@
       "cap": "100 deletions per call; tombstone creation not counted",
       "eligible": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\\.json$ that parses and validates",
       "locks": [
-        "local-operations/.refresh.lock (per project)",
+        "local-operations/.refresh-<sha256 of canonical project root, NUL, canonical configuration path, NUL and the word local>.lock (per project, held as flock; OPC-060)",
         "local-operations/.store.lock (retention)"
       ],
       "operatorResolution": "a partial record is removed by deleting its file by hand; the documentation says so"
@@ -2275,7 +2282,17 @@
     "conflict": "refresh refuses with unsupported_definition where an observed value differs from the marker (TW-020)",
     "previewPart": {
       "marker": "/usr/local/share/aibox/preview/feature.json",
-      "note": "the Feature that supplies it is delivered by its own phase; this specification names only the marker, <assetRoot>yazi/ and <assetRoot>SHA256SUMS"
+      "note": "the Feature that supplies it is delivered by its own phase; this specification names only the marker, <assetRoot>yazi/ and <assetRoot>SHA256SUMS",
+      "yaziVersion": {
+        "command": "yazi --version",
+        "parse": "the first match of [0-9]+\\.[0-9]+\\.[0-9]+ in standard output",
+        "example": {
+          "output": "Yazi 25.5.31 (a1b2c3d 2025-05-31)",
+          "version": "25.5.31"
+        },
+        "compare": "string equality with marker.yaziPin; a null pin or an output without a match never matches",
+        "cases": "fixtures/refresh/yazi-version-cases.json"
+      }
     }
   }
 }

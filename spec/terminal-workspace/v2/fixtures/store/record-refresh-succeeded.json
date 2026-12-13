@@ -14,12 +14,12 @@
   "resources": [],
   "completedEffects": [
     {
-      "resource": "file:generated/3f9a1c7e5b20",
+      "resource": "file:aibox/generated/3f9a1c7e5b20",
       "action": "render",
       "status": "confirmed"
     },
     {
-      "resource": "file:generated/current",
+      "resource": "file:aibox/generated/current",
       "action": "select",
       "status": "confirmed"
     },
@@ -51,8 +51,8 @@
     "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
     "data": {
       "changedFiles": [
-        "aibox/generated/3f9a1c7e5b20/tmux/tmux.conf",
-        "aibox/generated/current"
+        "file:aibox/generated/3f9a1c7e5b20/tmux/tmux.conf",
+        "file:aibox/generated/current"
       ],
       "rebuildRequired": false,
       "sessionRestartRequired": true

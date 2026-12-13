@@ -1,13 +1,15 @@
 {
   "featureVersion": "1.0.0",
   "assetRoot": "/usr/local/share/aibox/1.0.0/preview/",
-  "yaziPin": "26.1.22",
+  "yaziPin": "25.5.31",
   "items": [
     {
-      "name": "yazi-assets",
-      "kind": "built",
-      "value": "1.0.0",
-      "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+      "name": "anything-the-feature-knows",
+      "kind": "whatever",
+      "value": {
+        "n": 1
+      }
     }
-  ]
+  ],
+  "note": "members and items that terminal-workspace does not read are allowed"
 }

@@ -246,6 +246,13 @@ for c in json.loads((TW2 / "fixtures/refresh/preview-cases.json").read_text())["
     want = ref.preview_part_cases(c["marker"])
     if any(c[k] != want[k] for k in want) or c["yaziDirectory"] != bool(want["previewPartRendered"] or c["themePartRendered"]):
         fail(f"preview-cases: {c['id']}")
+_yv = json.loads((TW2 / "fixtures/refresh/yazi-version-cases.json").read_text())
+for c in _yv["parse"]:
+    if ref.parse_yazi_version(c["output"]) != c["version"]:
+        fail(f"yazi-version-cases parse: {c['output']!r}")
+for c in _yv["compare"]:
+    if ref.yazi_pin_matches(c["pin"], c["output"]) != c["matches"]:
+        fail(f"yazi-version-cases compare: {c['pin']!r}")
 for c in json.loads((TW2 / "fixtures/refresh/yazi-config-home-cases.json").read_text())["cases"]:
     want = ref.yazi_config_home(c["themePartRendered"], c["previewPartRendered"], c["nativeYazi"])
     if any(c[k] != want[k] for k in want) or (c["value"] is not None) != want["exported"]:

@@ -14,12 +14,12 @@
   "resources": [],
   "completedEffects": [
     {
-      "resource": "file:generated/current",
+      "resource": "file:aibox/generated/current",
       "action": "select",
       "status": "confirmed"
     },
     {
-      "resource": "file:generated/current",
+      "resource": "file:aibox/generated/current",
       "action": "restore",
       "status": "confirmed"
     }
@@ -54,12 +54,12 @@
     },
     "completedEffects": [
       {
-        "resource": "file:generated/current",
+        "resource": "file:aibox/generated/current",
         "action": "select",
         "status": "confirmed"
       },
       {
-        "resource": "file:generated/current",
+        "resource": "file:aibox/generated/current",
         "action": "restore",
         "status": "confirmed"
       }

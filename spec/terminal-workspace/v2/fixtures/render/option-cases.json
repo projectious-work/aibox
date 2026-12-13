@@ -68,8 +68,10 @@
       "@powerkit_plugin_cloud_cache_ttl": "120",
       "@powerkit_plugin_forge_cache_ttl": "120",
       "pane-border-indicators": "both",
-      "status-format[0]": "#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log,aibox_oom,aibox_proc,aibox_ai,uptime,datetime)#[pop-default]#[norange default]",
-      "status-format[1]": "#[align=left]#(aibox-status list left forge,git,kubernetes,terraform,cloud)#[align=right]#(aibox-status list right hostname,ssh,netspeed,cpu,loadavg,memory,swap,disk,gpu)",
+      "status-format[0]": "#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},#[align=left]#{T:status-left},#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log#,aibox_oom#,aibox_proc#,aibox_ai#,uptime#,datetime)#[pop-default]#[norange default]}",
+      "status-format[1]": "#{?#{e|<:#{client_width},#{@aibox_status_single_row_below}},,#[align=left]#(aibox-status list left forge#,git#,kubernetes#,terraform#,cloud)#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},,#[align=right]#(aibox-status list right hostname#,ssh#,netspeed#,cpu#,loadavg#,memory#,swap#,disk#,gpu)}}",
+      "@aibox_status_hide_right_below": "100",
+      "@aibox_status_single_row_below": "60",
       "@powerkit_plugin_forge_github_hosts": "github.com"
     }
   },
@@ -270,8 +272,10 @@
       "@powerkit_plugin_cloud_cache_ttl": "120",
       "@powerkit_plugin_forge_cache_ttl": "120",
       "pane-border-indicators": "both",
-      "status-format[0]": "#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log,aibox_oom,aibox_proc,aibox_ai,uptime,datetime)#[pop-default]#[norange default]",
-      "status-format[1]": "#[align=left]#(aibox-status list left forge,git,kubernetes,terraform,cloud)#[align=right]#(aibox-status list right hostname,ssh,netspeed,cpu,loadavg,memory,swap,disk,gpu)",
+      "status-format[0]": "#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},#[align=left]#{T:status-left},#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log#,aibox_oom#,aibox_proc#,aibox_ai#,uptime#,datetime)#[pop-default]#[norange default]}",
+      "status-format[1]": "#{?#{e|<:#{client_width},#{@aibox_status_single_row_below}},,#[align=left]#(aibox-status list left forge#,git#,kubernetes#,terraform#,cloud)#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},,#[align=right]#(aibox-status list right hostname#,ssh#,netspeed#,cpu#,loadavg#,memory#,swap#,disk#,gpu)}}",
+      "@aibox_status_hide_right_below": "100",
+      "@aibox_status_single_row_below": "60",
       "@powerkit_plugin_forge_github_hosts": "github.com"
     }
   },
@@ -354,8 +358,10 @@
       "@powerkit_plugin_cloud_cache_ttl": "120",
       "@powerkit_plugin_forge_cache_ttl": "120",
       "pane-border-indicators": "both",
-      "status-format[0]": "#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log,aibox_oom,aibox_proc,aibox_ai,uptime,datetime)#[pop-default]#[norange default]",
-      "status-format[1]": "#[align=left]#(aibox-status list left forge,git,kubernetes,terraform,cloud)#[align=right]#(aibox-status list right hostname,ssh,netspeed,cpu,loadavg,memory,swap,disk,gpu)",
+      "status-format[0]": "#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},#[align=left]#{T:status-left},#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log#,aibox_oom#,aibox_proc#,aibox_ai#,uptime#,datetime)#[pop-default]#[norange default]}",
+      "status-format[1]": "#{?#{e|<:#{client_width},#{@aibox_status_single_row_below}},,#[align=left]#(aibox-status list left forge#,git#,kubernetes#,terraform#,cloud)#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},,#[align=right]#(aibox-status list right hostname#,ssh#,netspeed#,cpu#,loadavg#,memory#,swap#,disk#,gpu)}}",
+      "@aibox_status_hide_right_below": "100",
+      "@aibox_status_single_row_below": "60",
       "@powerkit_plugin_forge_github_hosts": "github.com"
     }
   },
@@ -441,8 +447,10 @@
       "@powerkit_plugin_cloud_cache_ttl": "120",
       "@powerkit_plugin_forge_cache_ttl": "120",
       "pane-border-indicators": "both",
-      "status-format[0]": "#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log,aibox_oom,aibox_proc,aibox_ai,uptime,datetime)#[pop-default]#[norange default]",
-      "status-format[1]": "#[align=left]#(aibox-status list left forge,git,kubernetes,terraform,cloud)#[align=right]#(aibox-status list right hostname,ssh,netspeed,cpu,loadavg,memory,swap,disk,gpu)",
+      "status-format[0]": "#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},#[align=left]#{T:status-left},#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log#,aibox_oom#,aibox_proc#,aibox_ai#,uptime#,datetime)#[pop-default]#[norange default]}",
+      "status-format[1]": "#{?#{e|<:#{client_width},#{@aibox_status_single_row_below}},,#[align=left]#(aibox-status list left forge#,git#,kubernetes#,terraform#,cloud)#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},,#[align=right]#(aibox-status list right hostname#,ssh#,netspeed#,cpu#,loadavg#,memory#,swap#,disk#,gpu)}}",
+      "@aibox_status_hide_right_below": "100",
+      "@aibox_status_single_row_below": "60",
       "@powerkit_plugin_forge_github_hosts": "github.com"
     }
   },
@@ -520,8 +528,10 @@
       "@powerkit_plugin_cloud_cache_ttl": "120",
       "@powerkit_plugin_forge_cache_ttl": "120",
       "pane-border-indicators": "both",
-      "status-format[0]": "#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log,aibox_oom,aibox_proc,aibox_ai,uptime,datetime)#[pop-default]#[norange default]",
-      "status-format[1]": "#[align=left]#(aibox-status list left forge,git,kubernetes,terraform,cloud)#[align=right]#(aibox-status list right hostname,ssh,netspeed,cpu,loadavg,memory,swap,disk,gpu)",
+      "status-format[0]": "#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},#[align=left]#{T:status-left},#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log#,aibox_oom#,aibox_proc#,aibox_ai#,uptime#,datetime)#[pop-default]#[norange default]}",
+      "status-format[1]": "#{?#{e|<:#{client_width},#{@aibox_status_single_row_below}},,#[align=left]#(aibox-status list left forge#,git#,kubernetes#,terraform#,cloud)#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},,#[align=right]#(aibox-status list right hostname#,ssh#,netspeed#,cpu#,loadavg#,memory#,swap#,disk#,gpu)}}",
+      "@aibox_status_hide_right_below": "100",
+      "@aibox_status_single_row_below": "60",
       "@powerkit_plugin_forge_github_hosts": "github.com"
     }
   },
@@ -609,8 +619,10 @@
       "@powerkit_plugin_cloud_cache_ttl": "120",
       "@powerkit_plugin_forge_cache_ttl": "120",
       "pane-border-indicators": "both",
-      "status-format[0]": "#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log,aibox_oom,aibox_proc,aibox_ai,uptime,datetime)#[pop-default]#[norange default]",
-      "status-format[1]": "#[align=left]#(aibox-status list left forge,git,kubernetes,terraform,cloud)#[align=right]#(aibox-status list right hostname,ssh,netspeed,cpu,loadavg,memory,swap,disk,gpu)",
+      "status-format[0]": "#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},#[align=left]#{T:status-left},#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log#,aibox_oom#,aibox_proc#,aibox_ai#,uptime#,datetime)#[pop-default]#[norange default]}",
+      "status-format[1]": "#{?#{e|<:#{client_width},#{@aibox_status_single_row_below}},,#[align=left]#(aibox-status list left forge#,git#,kubernetes#,terraform#,cloud)#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},,#[align=right]#(aibox-status list right hostname#,ssh#,netspeed#,cpu#,loadavg#,memory#,swap#,disk#,gpu)}}",
+      "@aibox_status_hide_right_below": "100",
+      "@aibox_status_single_row_below": "60",
       "@powerkit_plugin_forge_github_hosts": "github.com"
     }
   },
@@ -697,8 +709,10 @@
       "@powerkit_plugin_cloud_cache_ttl": "120",
       "@powerkit_plugin_forge_cache_ttl": "60",
       "pane-border-indicators": "both",
-      "status-format[0]": "#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log,aibox_oom,aibox_proc,aibox_ai,uptime,datetime)#[pop-default]#[norange default]",
-      "status-format[1]": "#[align=left]#(aibox-status list left forge,git,kubernetes,terraform,cloud)#[align=right]#(aibox-status list right hostname,ssh,netspeed,cpu,loadavg,memory,swap,disk,gpu)",
+      "status-format[0]": "#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},#[align=left]#{T:status-left},#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log#,aibox_oom#,aibox_proc#,aibox_ai#,uptime#,datetime)#[pop-default]#[norange default]}",
+      "status-format[1]": "#{?#{e|<:#{client_width},#{@aibox_status_single_row_below}},,#[align=left]#(aibox-status list left forge#,git#,kubernetes#,terraform#,cloud)#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},,#[align=right]#(aibox-status list right hostname#,ssh#,netspeed#,cpu#,loadavg#,memory#,swap#,disk#,gpu)}}",
+      "@aibox_status_hide_right_below": "100",
+      "@aibox_status_single_row_below": "60",
       "@powerkit_plugin_forge_github_hosts": "github.com ghe.example.org"
     }
   },
@@ -784,8 +798,10 @@
       "@powerkit_plugin_cloud_cache_ttl": "120",
       "@powerkit_plugin_forge_cache_ttl": "120",
       "pane-border-indicators": "both",
-      "status-format[0]": "#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log,aibox_oom,aibox_proc,aibox_ai,uptime,datetime)#[pop-default]#[norange default]",
-      "status-format[1]": "#[align=left]#(aibox-status list left forge,git,kubernetes,terraform,cloud)#[align=right]#(aibox-status list right hostname,ssh,netspeed,cpu,loadavg,memory,swap,disk,gpu)",
+      "status-format[0]": "#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},#[align=left]#{T:status-left},#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log#,aibox_oom#,aibox_proc#,aibox_ai#,uptime#,datetime)#[pop-default]#[norange default]}",
+      "status-format[1]": "#{?#{e|<:#{client_width},#{@aibox_status_single_row_below}},,#[align=left]#(aibox-status list left forge#,git#,kubernetes#,terraform#,cloud)#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},,#[align=right]#(aibox-status list right hostname#,ssh#,netspeed#,cpu#,loadavg#,memory#,swap#,disk#,gpu)}}",
+      "@aibox_status_hide_right_below": "100",
+      "@aibox_status_single_row_below": "60",
       "@powerkit_plugin_aibox_log_label": "L",
       "@powerkit_plugin_kubernetes_icon": "K8S",
       "@powerkit_plugin_cloud_icon_aws": "AWS",
@@ -890,8 +906,10 @@
       "@powerkit_plugin_cloud_cache_ttl": "120",
       "@powerkit_plugin_forge_cache_ttl": "120",
       "pane-border-indicators": "both",
-      "status-format[0]": "#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log,aibox_oom,aibox_proc,aibox_ai,modelstatus_openai,modelstatus_xai,uptime,datetime)#[pop-default]#[norange default]",
-      "status-format[1]": "#[align=left]#(aibox-status list left forge,git,kubernetes,terraform,cloud)#[align=right]#(aibox-status list right hostname,ssh,netspeed,cpu,loadavg,memory,swap,disk,gpu)",
+      "status-format[0]": "#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},#[align=left]#{T:status-left},#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log#,aibox_oom#,aibox_proc#,aibox_ai#,modelstatus_openai#,modelstatus_xai#,uptime#,datetime)#[pop-default]#[norange default]}",
+      "status-format[1]": "#{?#{e|<:#{client_width},#{@aibox_status_single_row_below}},,#[align=left]#(aibox-status list left forge#,git#,kubernetes#,terraform#,cloud)#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},,#[align=right]#(aibox-status list right hostname#,ssh#,netspeed#,cpu#,loadavg#,memory#,swap#,disk#,gpu)}}",
+      "@aibox_status_hide_right_below": "100",
+      "@aibox_status_single_row_below": "60",
       "@powerkit_plugin_modelstatus_openai_cache_ttl": "120",
       "@powerkit_plugin_modelstatus_openai_timeout": "5",
       "@powerkit_plugin_modelstatus_openai_show_ok": "true",
@@ -1016,8 +1034,10 @@
       "@powerkit_plugin_cloud_cache_ttl": "120",
       "@powerkit_plugin_forge_cache_ttl": "120",
       "pane-border-indicators": "both",
-      "status-format[0]": "#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log,aibox_oom,aibox_proc,aibox_ai,modelstatus_anthropic,uptime,datetime)#[pop-default]#[norange default]",
-      "status-format[1]": "#[align=left]#(aibox-status list left forge,git,kubernetes,terraform,cloud)#[align=right]#(aibox-status list right hostname,ssh,netspeed,cpu,loadavg,memory,swap,disk,gpu)",
+      "status-format[0]": "#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},#[align=left]#{T:status-left},#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log#,aibox_oom#,aibox_proc#,aibox_ai#,modelstatus_anthropic#,uptime#,datetime)#[pop-default]#[norange default]}",
+      "status-format[1]": "#{?#{e|<:#{client_width},#{@aibox_status_single_row_below}},,#[align=left]#(aibox-status list left forge#,git#,kubernetes#,terraform#,cloud)#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},,#[align=right]#(aibox-status list right hostname#,ssh#,netspeed#,cpu#,loadavg#,memory#,swap#,disk#,gpu)}}",
+      "@aibox_status_hide_right_below": "100",
+      "@aibox_status_single_row_below": "60",
       "@powerkit_plugin_modelstatus_anthropic_cache_ttl": "300",
       "@powerkit_plugin_modelstatus_anthropic_timeout": "3",
       "@powerkit_plugin_modelstatus_anthropic_show_ok": "false",
@@ -1118,8 +1138,10 @@
       "@powerkit_plugin_forge_cache_ttl": "120",
       "@powerkit_plugin_github_cache_ttl": "120",
       "pane-border-indicators": "both",
-      "status-format[0]": "#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log,aibox_oom,aibox_proc,aibox_ai,uptime,datetime)#[pop-default]#[norange default]",
-      "status-format[1]": "#[align=left]#(aibox-status list left forge,git,github,kubernetes,terraform,cloud)#[align=right]#(aibox-status list right hostname,ssh,netspeed,cpu,loadavg,memory,swap,disk,gpu)",
+      "status-format[0]": "#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},#[align=left]#{T:status-left},#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log#,aibox_oom#,aibox_proc#,aibox_ai#,uptime#,datetime)#[pop-default]#[norange default]}",
+      "status-format[1]": "#{?#{e|<:#{client_width},#{@aibox_status_single_row_below}},,#[align=left]#(aibox-status list left forge#,git#,github#,kubernetes#,terraform#,cloud)#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},,#[align=right]#(aibox-status list right hostname#,ssh#,netspeed#,cpu#,loadavg#,memory#,swap#,disk#,gpu)}}",
+      "@aibox_status_hide_right_below": "100",
+      "@aibox_status_single_row_below": "60",
       "@powerkit_plugin_forge_github_hosts": "github.com"
     }
   },
@@ -1202,8 +1224,10 @@
       "@powerkit_plugin_cloud_cache_ttl": "120",
       "@powerkit_plugin_forge_cache_ttl": "120",
       "pane-border-indicators": "both",
-      "status-format[0]": "#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log,aibox_oom,aibox_proc,aibox_ai,weather,uptime,datetime)#[pop-default]#[norange default]",
-      "status-format[1]": "#[align=left]#(aibox-status list left forge,git,kubernetes,terraform,cloud)#[align=right]#(aibox-status list right hostname,externalip,ssh,netspeed,ping,cpu,loadavg,memory,swap,disk,gpu)",
+      "status-format[0]": "#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},#[align=left]#{T:status-left},#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right aibox_log#,aibox_oom#,aibox_proc#,aibox_ai#,weather#,uptime#,datetime)#[pop-default]#[norange default]}",
+      "status-format[1]": "#{?#{e|<:#{client_width},#{@aibox_status_single_row_below}},,#[align=left]#(aibox-status list left forge#,git#,kubernetes#,terraform#,cloud)#{?#{e|<:#{client_width},#{@aibox_status_hide_right_below}},,#[align=right]#(aibox-status list right hostname#,externalip#,ssh#,netspeed#,ping#,cpu#,loadavg#,memory#,swap#,disk#,gpu)}}",
+      "@aibox_status_hide_right_below": "100",
+      "@aibox_status_single_row_below": "60",
       "@powerkit_plugin_forge_github_hosts": "github.com"
     }
   }

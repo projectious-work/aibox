@@ -1,14 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v2/schemas/preview-marker.schema.json",
-  "title": "aibox preview marker feature.json (terminal-workspace@v2)",
+  "title": "aibox preview marker feature.json, the members that terminal-workspace@v2 reads (TW-290)",
   "type": "object",
-  "additionalProperties": false,
   "required": [
     "featureVersion",
     "assetRoot",
-    "yaziPin",
-    "items"
+    "yaziPin"
   ],
   "properties": {
     "featureVersion": {
@@ -19,49 +17,15 @@
       "type": "string",
       "pattern": "^/usr/local/share/aibox/[0-9]+\\.[0-9]+\\.[0-9]+/preview/$"
     },
-    "items": {
-      "type": "array",
-      "minItems": 1,
-      "maxItems": 32,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "name",
-          "kind",
-          "value"
-        ],
-        "properties": {
-          "name": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
-          },
-          "kind": {
-            "enum": [
-              "debian-package",
-              "release-archive",
-              "git-archive",
-              "built"
-            ]
-          },
-          "value": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "sha256": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$"
-          }
-        }
-      }
-    },
     "yaziPin": {
       "type": [
         "string",
         "null"
       ],
-      "maxLength": 64
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "items": {
+      "type": "array"
     }
   }
 }

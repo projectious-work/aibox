@@ -7,6 +7,8 @@
     "fixtures/delivery/invalid/pins-short-sha256.json",
     "fixtures/delivery/invalid/pins-verified-with-null.json",
     "fixtures/delivery/invalid/preview-marker-asset-root.json",
+    "fixtures/delivery/invalid/preview-marker-no-pin.json",
+    "fixtures/delivery/invalid/preview-marker-pin-format.json",
     "fixtures/delivery/marker.example.json",
     "fixtures/delivery/pins.draft.json",
     "fixtures/delivery/preview-marker.example.json",
@@ -25,7 +27,9 @@
     "fixtures/refresh/preview-cases.json",
     "fixtures/refresh/theme-cases.json",
     "fixtures/refresh/theme-feature-match.json",
+    "fixtures/refresh/theme-scope-usage-error.json",
     "fixtures/refresh/yazi-config-home-cases.json",
+    "fixtures/refresh/yazi-version-cases.json",
     "fixtures/render/invalid/manifest-mode-writable.json",
     "fixtures/render/invalid/manifest-traversal.json",
     "fixtures/render/invalid/manifest-user-owner.json",
@@ -77,7 +81,6 @@
     "fixtures/results/refresh-target-not-owned.json",
     "fixtures/results/refresh-theme-no-change.json",
     "fixtures/results/refresh-theme-rebuild-required.json",
-    "fixtures/results/refresh-theme-scope-refused.json",
     "fixtures/results/refresh-theme-succeeded.json",
     "fixtures/scenarios/refresh-workspace.json",
     "fixtures/scenarios/session-log.json",
@@ -124,7 +127,6 @@
       "fixtures/results/refresh-request-id-reused.json",
       "fixtures/results/refresh-succeeded.json",
       "fixtures/results/refresh-target-not-owned.json",
-      "fixtures/results/refresh-theme-scope-refused.json",
       "fixtures/results/refresh-request-id-reused-tombstone.json",
       "fixtures/results/refresh-theme-succeeded.json",
       "fixtures/results/refresh-theme-rebuild-required.json",
@@ -230,7 +232,9 @@
       "fixtures/delivery/preview-marker.example.json"
     ],
     "invalidPreviewMarkers": [
-      "fixtures/delivery/invalid/preview-marker-asset-root.json"
+      "fixtures/delivery/invalid/preview-marker-asset-root.json",
+      "fixtures/delivery/invalid/preview-marker-pin-format.json",
+      "fixtures/delivery/invalid/preview-marker-no-pin.json"
     ]
   }
 }

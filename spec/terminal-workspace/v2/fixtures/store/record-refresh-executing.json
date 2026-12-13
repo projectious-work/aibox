@@ -14,14 +14,14 @@
   "resources": [],
   "completedEffects": [
     {
-      "resource": "file:generated/3f9a1c7e5b20",
+      "resource": "file:aibox/generated/3f9a1c7e5b20",
       "action": "render",
       "status": "confirmed"
     }
   ],
   "unknownEffects": [
     {
-      "resource": "file:generated/current",
+      "resource": "file:aibox/generated/current",
       "action": "select",
       "status": "unknown"
     }

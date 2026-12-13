@@ -137,9 +137,9 @@ def run(root=ROOT_V1):
     # goldens equal the reference model
     import terminal_workspace_reference as R, terminal_workspace_cases as C
     with tempfile.TemporaryDirectory() as t:
-        old = R.ROOT; R.ROOT = Path(t)
+        old = R.ROOT; R.ROOT = Path(t); R.NARROW_CONDITIONALS = ver == "v2"
         try: C.write_all(R)
-        finally: R.ROOT = old
+        finally: R.ROOT = old; R.NARROW_CONDITIONALS = False
         for p in Path(t).rglob("*"):
             if p.is_file():
                 rel = p.relative_to(t)
