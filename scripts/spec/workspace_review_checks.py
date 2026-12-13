@@ -71,6 +71,12 @@ def yaml_paths(text):
     return paths
 
 
+def redacted_ok(ref):
+    assert ref.redact_urls("fail https://u:p@github.com/o/r?access_token=x#f x") == "fail https://<redacted>@github.com/o/r?<redacted> x"
+    assert not re.search(r"://(?!<redacted>@)[^/@\s]+@", ref.redact_urls("a ssh://git:pw@h/x b https://tok@h/y"))
+    return True
+
+
 def run():
     iface = load("interfaces.json")
     idx = load("fixtures/INDEX.json")
@@ -136,7 +142,7 @@ def run():
     assert st_enum["notEnforced"]["items"]["enum"] == ref.BOUNDARY["notEnforced"]
     stm = iface["boundary"]["statements"]
     assert [s["id"] for s in stm] == ref.BOUNDARY["enforced"] + ref.BOUNDARY["reported"] + ref.BOUNDARY["notEnforced"]
-    assert [s["kind"] for s in stm] == ["enforced"] * 5 + ["reported"] * 4 + ["notEnforced"] * 5
+    assert [s["kind"] for s in stm] == ["enforced"] * 4 + ["reported"] * 6 + ["notEnforced"] * 7
     for c in load("fixtures/doctor/cases.json")["cases"]:
         assert ref.doctor(c["state"]) == c["expect"], c["id"]
         ok("review-status", c["expect"], True, c["id"])
@@ -172,7 +178,7 @@ def run():
             low = text.lower()
             for forbidden in ("push.", "[push", "[credential", "[url", "[remote", "keybinding", "customcommands", "token", "confirmquit", "repopaths", "[include"):
                 assert forbidden not in low, (c["id"], forbidden)
-        assert "autoFetch: false" in files_["lazygit.yml"]
+        assert "autoFetch: false" in files_["lazygit.yml"] and "update:\n  method: never\n" in files_["lazygit.yml"], c["id"]
         colour = re.compile(r"#[0-9A-Fa-f]{6}")
         theme, no_color = c["input"]["theme"], c["input"]["noColor"]
         if theme is None or no_color:
@@ -255,8 +261,20 @@ def run():
             # hostile entry builds and holds one marker per vector
             hostile = get("hostile")
             conf = (hostile / ".git/config").read_text()
-            for key in ("pager", "external", "textconv", "fsmonitor"):
-                assert key in conf and "<MARKER>" in conf
+            for key in ("pager", "external", "textconv", "fsmonitor", "hooksPath"):
+                assert key.lower() in conf.lower() and "<MARKER>" in conf, key
+            assert "<MARKER>" in (hostile / ".githooks/post-index-change").read_text()
+            for name, repo_spec in repos.items():
+                if name.startswith("hostile"):
+                    assert repo_spec["markers"] and "<MARKER>" in json.dumps(repo_spec["ops"]), name
+            # the repository denylist of pr fetch and the filter notice (RV-023, RV-024)
+            for c in load("fixtures/diff/denylist.json")["cases"]:
+                got = ref.repository_config_report(ref.repo_config_entries(get(c["repo"])))
+                assert got == c["expect"], (c["id"], got)
+                cnt += 1
+            assert ref.repository_config_report([("global", "core.sshcommand", "ssh -i k"), ("local", "core.editor", "vim")]) == {"unsafeKeys": [], "filterDrivers": []}
+            assert ref.repository_config_report([("worktree", "credential.helper", "store")]) == {"unsafeKeys": [], "filterDrivers": []}
+            assert ref.repository_config_report([("worktree", "credential.helper", "!x")])["unsafeKeys"] == ["credential.helper"]
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
     else:
@@ -283,9 +301,21 @@ def run():
     for c in keys["collisionsInTools"]:
         assert c["status"] == "unverified" and c["check"] and c["mitigation"]
     assert iface["keys"]["aiboxBindings"] == [] and iface["keys"]["toolBindingsWritten"] == []
+    # pr fetch uses the prefix of every git child (RV-012, RV-019); the profile hook sorts before the tmux one (RV-087); the pages agree
+    gi = iface["tasks"]["gitInvocation"]
+    pf = iface["tasks"]["prFetch"]["argv"]
+    assert pf[: len(gi["argvPrefix"])] == gi["argvPrefix"] and pf[len(gi["argvPrefix"]): len(gi["argvPrefix"]) + 2] == gi["prFetchExtra"], "pr fetch argv"
+    assert "GIT_SSH_COMMAND (decision D6)" in gi["environment"]["notPassed"]
+    assert "/etc/profile.d/aibox-review.sh" < "/etc/profile.d/aibox-tmux.sh"
+    assert iface["delivery"]["feature"]["profileHook"]["file"] == "/etc/profile.d/aibox-review.sh"
+    assert load("fixtures/docs/required.json")["pages"] == iface["docs"]["pages"]
+    assert not any("BROWSER" in x for x in iface["delivery"]["feature"]["profileHook"]["does"])
+    assert "aibox-review open" not in " ".join(iface["executables"]["aibox-review"]["synopsis"])
+    assert "busy" not in iface["errors"]["codes"] and iface["errors"]["codes"]["no_credential"]["nextAction"] == "use_web_fallback"
+    assert redacted_ok(ref)
     # pins draft and delivery
     f = iface["delivery"]["feature"]
-    assert f["id"] == "workspace/review" and f["dependsOn"] == [] and set(f["options"]) == {"version", "githubHosts", "sshAliases"}
+    assert f["id"] == "workspace/review" and f["dependsOn"] == [] and set(f["options"]) == {"version", "sshAliases"}
     assert "/etc/gitconfig" in f["installs"] and "/usr/local/lib/aibox/review/gh-dash" in f["installs"]
     # inventory
     inv = iface["v0Mapping"]["inventory"]

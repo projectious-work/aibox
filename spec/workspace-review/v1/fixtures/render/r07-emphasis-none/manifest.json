@@ -1,6 +1,6 @@
 {
   "schemaVersion": "aibox.review-manifest/v1",
-  "generationId": "a2f35eaebe40",
+  "generationId": "94d3032151e7",
   "inputDigest": "0503f291bb80290c202d487d893e0094c3bb48f4d56ce4a4396830ea95b20838",
   "files": [
     {
@@ -19,7 +19,7 @@
       "path": "lazygit.yml",
       "owner": "aibox",
       "mode": "0644",
-      "sha256": "482b80c085b9857634b2b5d7dae5cf12f3fe2a8df512a82c47e16973ca1eadab"
+      "sha256": "9b0a8815106b036d9591d1faf164f8ea0fa92041deb0bdb7686835cc782af07a"
     }
   ]
 }

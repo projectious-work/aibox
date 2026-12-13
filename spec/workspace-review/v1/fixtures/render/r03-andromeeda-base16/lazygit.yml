@@ -4,6 +4,8 @@ git:
   pagers:
     - pager: delta --paging=never
       colorArg: always
+update:
+  method: never
 gui:
   theme:
     activeBorderColor:

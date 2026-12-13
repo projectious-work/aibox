@@ -1,4 +1,4 @@
-# Draft. Not frozen: no FREEZE.sha256, no tag. Owner questions Q1 to Q12 are open; the requirements follow the recommendation of each and carry the marker (Qn).
+# Draft. Not frozen: no FREEZE.sha256, no tag. Owner questions Q1 to Q7, Q9, Q12, Q13 and Q14 are open (Q8, Q10, Q11 are decisions of the specification, D1 to D3); the requirements follow the recommendation of each and carry the marker (Qn).
 slug = "workspace-review"
 version = 1
 status = "draft"
@@ -6,8 +6,9 @@ roadmap = ["V1-18"]
 issues = []
 decisions = [
   "owner rule (carried from V1-11, V1-14, V1-15): one opt-in Feature per phase (workspace/review); workspace/runtime, workspace/terminal, workspace/theme and git-ui/* stay untouched; aibox stays standalone and generic",
-  "owner rule: frozen specifications are never edited; gaps are recorded in interfaces.json gaps (G1 to G8)",
+  "owner rule: frozen specifications are never edited; gaps are recorded in interfaces.json gaps (G1 to G6)",
   "owner rule: network writes need explicit authorization; this version states where the boundary sits and how it is enforced or reported (boundary), and adds no write capability to aibox",
   "workspace-theme@v1 owner Q4 (V1-12): LazyGit and delta theming belong to V1-18; RV-070 to RV-079 specify how the theme selection is consumed",
-  "owner questions Q1 to Q12 (/home/aibox/worktrees/reviews/v118-owner-questions.md) are open at this commit; each requirement that follows a recommendation carries the marker (Qn)",
+  "owner questions Q1 to Q7, Q9, Q12, Q13 and Q14 (/home/aibox/worktrees/reviews/v118-owner-questions.md) are open at this commit; each requirement that follows a recommendation carries the marker (Qn)",
+  "specification decisions without an owner question (interfaces.json ownerQuestions.decidedBySpec): D1 built-in delta syntax themes, D2 lazygit autoFetch off and update check off reported not enforced, D3 qualification on amd64, D4 GitHub hosts from workspace.tmux.status.forge.github-hosts, D5 no BROWSER and no aibox-review open (V1-13 Q14), D6 GIT_SSH_COMMAND not passed",
 ]

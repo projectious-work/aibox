@@ -311,12 +311,296 @@
         },
         {
           "op": "write",
+          "path": ".githooks/post-index-change",
+          "text": "#!/bin/sh\ntouch <MARKER>\n"
+        },
+        {
+          "op": "chmod",
+          "path": ".githooks/post-index-change",
+          "mode": "755"
+        },
+        {
+          "op": "config",
+          "key": "core.hooksPath",
+          "value": ".githooks"
+        },
+        {
+          "op": "write",
           "path": "x.txt",
           "text": "two\n"
         }
       ],
       "placeholder": "<MARKER>",
-      "note": "the journey replaces <MARKER> by a path outside the repository and asserts that no file appears there (RV-012)"
+      "markers": [
+        "core.pager",
+        "diff.external",
+        "diff.evil.textconv",
+        "core.fsmonitor",
+        "core.hooksPath"
+      ],
+      "note": "one marker per vector: the journey replaces <MARKER> by a path outside the repository and asserts that no file appears there after diff and status (RV-012)"
+    },
+    "hostile-fetch": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "core.sshCommand",
+          "value": "sh -c \"touch <MARKER>\" #"
+        },
+        {
+          "op": "config",
+          "key": "core.gitProxy",
+          "value": "touch <MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "core.askPass",
+          "value": "touch <MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "credential.helper",
+          "value": "!touch <MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "credential.https://example.invalid.helper",
+          "value": "!touch <MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "ssh://example.invalid/o/r.git"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.uploadpack",
+          "value": "touch <MARKER>; git-upload-pack"
+        },
+        {
+          "op": "config",
+          "key": "remote.other.url",
+          "value": "ext::sh -c \"touch <MARKER>\""
+        },
+        {
+          "op": "config",
+          "key": "remote.other.vcs",
+          "value": "evil"
+        },
+        {
+          "op": "config",
+          "key": "protocol.ext.allow",
+          "value": "always"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "core.sshCommand",
+        "core.gitProxy",
+        "core.askPass",
+        "credential.helper",
+        "credential.<url>.helper",
+        "remote.<name>.uploadpack",
+        "remote.<name>.vcs",
+        "protocol.<name>.allow"
+      ],
+      "note": "pr fetch is refused with repository_config_unsafe before any git fetch (RV-023); the journey asserts that no file appears at the marker path, also in a run with the check removed from the test build is not required"
+    },
+    "hostile-include": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "write",
+          "path": ".git/extra.conf",
+          "text": "[core]\n\tsshCommand = touch <MARKER>\n"
+        },
+        {
+          "op": "config",
+          "key": "include.path",
+          "value": "extra.conf"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "ssh://example.invalid/o/r.git"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "include.path"
+      ],
+      "note": "the denied key arrives through an include of the local configuration (RV-023)"
+    },
+    "hostile-filter": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "write",
+          "path": ".gitattributes",
+          "text": "*.txt filter=evil\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "filter.evil.clean",
+          "value": "sh -c \"touch <MARKER>\"; cat"
+        },
+        {
+          "op": "config",
+          "key": "filter.evil.smudge",
+          "value": "cat"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "filter.<name>.clean"
+      ],
+      "note": "the filter driver is a known limit of diff (tasks.knownLimits): diff prints the notice repository_filter_driver; pr fetch is refused (RV-023, RV-024); this repository is not run in the marker assertion of J-RV-04"
+    },
+    "hostile-delta": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "two\n"
+        },
+        {
+          "op": "config",
+          "key": "delta.pager",
+          "value": "sh -c \"touch <MARKER>\"; cat"
+        },
+        {
+          "op": "config",
+          "key": "delta.features",
+          "value": "evil"
+        },
+        {
+          "op": "config",
+          "key": "delta.evil.pager",
+          "value": "sh -c \"touch <MARKER>\"; cat"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "delta.pager"
+      ],
+      "note": "delta is started with --config naming the generated gitconfig, so the [delta] section of the repository is not read (RV-024, premise U8)"
+    },
+    "hostile-lazygit": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "write",
+          "path": ".lazygit.yml",
+          "text": "git:\n  autoFetch: true\ncustomCommands:\n  - key: x\n    command: touch <MARKER>\n    context: files\n"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        ".lazygit.yml"
+      ],
+      "note": "a repository or parent .lazygit.yml can add custom commands and turn autoFetch on; this is a known limit (premise U9, tasks.knownLimits); the journey observes and records it"
     }
   }
 }

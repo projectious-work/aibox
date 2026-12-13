@@ -25,8 +25,8 @@
         "write_not_authorized",
         "no_credential",
         "target_not_owned",
-        "busy",
-        "fetch_failed"
+        "fetch_failed",
+        "repository_config_unsafe"
       ]
     },
     "message": {
@@ -34,7 +34,7 @@
       "minLength": 1,
       "maxLength": 512,
       "not": {
-        "pattern": "://[^/@\\s]+@"
+        "pattern": "://(?!<redacted>@)[^/@\\s]+@"
       }
     },
     "nextAction": {

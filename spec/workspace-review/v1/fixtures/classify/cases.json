@@ -587,11 +587,23 @@
         "auth",
         "login"
       ],
-      "class": "local",
-      "reason": "gh_auth_token_management"
+      "class": "network_write",
+      "reason": "gh_auth_token_change"
     },
     {
       "id": "c56",
+      "tool": "gh",
+      "argv": [
+        "auth",
+        "refresh",
+        "-s",
+        "repo"
+      ],
+      "class": "network_write",
+      "reason": "gh_auth_token_change"
+    },
+    {
+      "id": "c57",
       "tool": "gh",
       "argv": [
         "auth",
@@ -601,7 +613,7 @@
       "reason": "gh_auth_token_management"
     },
     {
-      "id": "c57",
+      "id": "c58",
       "tool": "gh",
       "argv": [
         "auth",
@@ -611,7 +623,7 @@
       "reason": "gh_auth_token_management"
     },
     {
-      "id": "c58",
+      "id": "c59",
       "tool": "gh",
       "argv": [
         "browse"
@@ -620,7 +632,7 @@
       "reason": "gh_browse_opens_browser"
     },
     {
-      "id": "c59",
+      "id": "c60",
       "tool": "gh",
       "argv": [
         "config",
@@ -632,7 +644,7 @@
       "reason": "gh_local_group"
     },
     {
-      "id": "c60",
+      "id": "c61",
       "tool": "gh",
       "argv": [
         "extension",
@@ -643,7 +655,7 @@
       "reason": "gh_extension"
     },
     {
-      "id": "c61",
+      "id": "c62",
       "tool": "gh",
       "argv": [
         "gist",
@@ -653,7 +665,7 @@
       "reason": "gh_gist_create"
     },
     {
-      "id": "c62",
+      "id": "c63",
       "tool": "gh",
       "argv": [
         "label",
@@ -664,7 +676,7 @@
       "reason": "gh_label_create"
     },
     {
-      "id": "c63",
+      "id": "c64",
       "tool": "gh",
       "argv": [
         "secret",
@@ -675,7 +687,7 @@
       "reason": "gh_secret_set"
     },
     {
-      "id": "c64",
+      "id": "c65",
       "tool": "gh",
       "argv": [
         "search",
@@ -686,30 +698,30 @@
       "reason": "gh_search"
     },
     {
-      "id": "c65",
+      "id": "c66",
       "tool": "gh",
       "argv": [
         "frobnicate"
       ],
       "class": "unclassified",
-      "reason": "unknown_gh_verb"
+      "reason": "unknown_gh_group_or_extension"
     },
     {
-      "id": "c66",
+      "id": "c67",
       "tool": "gh",
       "argv": [],
       "class": "local",
       "reason": "no_command"
     },
     {
-      "id": "c67",
+      "id": "c68",
       "tool": "gh-dash",
       "argv": [],
       "class": "mixed",
       "reason": "gh_dash_can_write"
     },
     {
-      "id": "c68",
+      "id": "c69",
       "tool": "gh-dash",
       "argv": [
         "--config",
@@ -719,7 +731,7 @@
       "reason": "gh_dash_can_write"
     },
     {
-      "id": "c69",
+      "id": "c70",
       "tool": "gh-dash",
       "argv": [
         "--version"
@@ -728,14 +740,14 @@
       "reason": "gh_dash_info"
     },
     {
-      "id": "c70",
+      "id": "c71",
       "tool": "lazygit",
       "argv": [],
       "class": "mixed",
       "reason": "lazygit_can_push"
     },
     {
-      "id": "c71",
+      "id": "c72",
       "tool": "lazygit",
       "argv": [
         "-p",
@@ -745,7 +757,7 @@
       "reason": "lazygit_can_push"
     },
     {
-      "id": "c72",
+      "id": "c73",
       "tool": "lazygit",
       "argv": [
         "--version"
@@ -754,14 +766,14 @@
       "reason": "lazygit_info"
     },
     {
-      "id": "c73",
+      "id": "c74",
       "tool": "delta",
       "argv": [],
       "class": "local",
       "reason": "delta_pager"
     },
     {
-      "id": "c74",
+      "id": "c75",
       "tool": "curl",
       "argv": [
         "-X",
@@ -770,6 +782,354 @@
       ],
       "class": "unclassified",
       "reason": "unknown_tool"
+    },
+    {
+      "id": "c76",
+      "tool": "git",
+      "argv": [
+        "submodule",
+        "foreach",
+        "git push"
+      ],
+      "class": "unclassified",
+      "reason": "runs_arbitrary_command"
+    },
+    {
+      "id": "c77",
+      "tool": "git",
+      "argv": [
+        "rebase",
+        "-x",
+        "git push",
+        "main"
+      ],
+      "class": "unclassified",
+      "reason": "runs_arbitrary_command"
+    },
+    {
+      "id": "c78",
+      "tool": "git",
+      "argv": [
+        "rebase",
+        "--exec",
+        "git push",
+        "main"
+      ],
+      "class": "unclassified",
+      "reason": "runs_arbitrary_command"
+    },
+    {
+      "id": "c79",
+      "tool": "git",
+      "argv": [
+        "rebase",
+        "--exec=git push",
+        "main"
+      ],
+      "class": "unclassified",
+      "reason": "runs_arbitrary_command"
+    },
+    {
+      "id": "c80",
+      "tool": "git",
+      "argv": [
+        "rebase",
+        "main"
+      ],
+      "class": "local",
+      "reason": "git_local"
+    },
+    {
+      "id": "c81",
+      "tool": "git",
+      "argv": [
+        "bisect",
+        "run",
+        "sh",
+        "-c",
+        "git push"
+      ],
+      "class": "unclassified",
+      "reason": "runs_arbitrary_command"
+    },
+    {
+      "id": "c82",
+      "tool": "git",
+      "argv": [
+        "bisect",
+        "start"
+      ],
+      "class": "local",
+      "reason": "git_local"
+    },
+    {
+      "id": "c83",
+      "tool": "git",
+      "argv": [
+        "difftool",
+        "--extcmd=git push"
+      ],
+      "class": "unclassified",
+      "reason": "runs_arbitrary_command"
+    },
+    {
+      "id": "c84",
+      "tool": "git",
+      "argv": [
+        "mergetool",
+        "--extcmd",
+        "x"
+      ],
+      "class": "unclassified",
+      "reason": "runs_arbitrary_command"
+    },
+    {
+      "id": "c85",
+      "tool": "git",
+      "argv": [
+        "push",
+        "-o",
+        "-n",
+        "origin",
+        "main"
+      ],
+      "class": "network_write",
+      "reason": "git_push"
+    },
+    {
+      "id": "c86",
+      "tool": "git",
+      "argv": [
+        "push",
+        "--push-option",
+        "--dry-run",
+        "origin"
+      ],
+      "class": "network_write",
+      "reason": "git_push"
+    },
+    {
+      "id": "c87",
+      "tool": "git",
+      "argv": [
+        "push",
+        "--dry-run",
+        "--no-dry-run"
+      ],
+      "class": "network_write",
+      "reason": "git_push"
+    },
+    {
+      "id": "c88",
+      "tool": "git",
+      "argv": [
+        "push",
+        "--no-dry-run",
+        "--dry-run"
+      ],
+      "class": "network_read",
+      "reason": "push_dry_run"
+    },
+    {
+      "id": "c89",
+      "tool": "git",
+      "argv": [
+        "push",
+        "--repo",
+        "-n",
+        "x"
+      ],
+      "class": "network_write",
+      "reason": "git_push"
+    },
+    {
+      "id": "c90",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "add",
+        "-f",
+        "o",
+        "u"
+      ],
+      "class": "network_read",
+      "reason": "remote_add_fetch"
+    },
+    {
+      "id": "c91",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "add",
+        "--fetch",
+        "o",
+        "u"
+      ],
+      "class": "network_read",
+      "reason": "remote_add_fetch"
+    },
+    {
+      "id": "c92",
+      "tool": "git",
+      "argv": [
+        "archive",
+        "--remote=u",
+        "HEAD"
+      ],
+      "class": "network_read",
+      "reason": "archive_remote"
+    },
+    {
+      "id": "c93",
+      "tool": "git",
+      "argv": [
+        "archive",
+        "HEAD"
+      ],
+      "class": "local",
+      "reason": "git_local"
+    },
+    {
+      "id": "c94",
+      "tool": "gh",
+      "argv": [
+        "extension",
+        "exec",
+        "x"
+      ],
+      "class": "unclassified",
+      "reason": "runs_extension"
+    },
+    {
+      "id": "c95",
+      "tool": "gh",
+      "argv": [
+        "extension",
+        "list"
+      ],
+      "class": "local",
+      "reason": "gh_extension_local"
+    },
+    {
+      "id": "c96",
+      "tool": "gh",
+      "argv": [
+        "co",
+        "list"
+      ],
+      "class": "unclassified",
+      "reason": "unknown_gh_group_or_extension"
+    },
+    {
+      "id": "c97",
+      "tool": "gh",
+      "argv": [
+        "myext",
+        "create"
+      ],
+      "class": "unclassified",
+      "reason": "unknown_gh_group_or_extension"
+    },
+    {
+      "id": "c98",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "repos/o/r/issues",
+        "-fbody=x"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_implicit_post"
+    },
+    {
+      "id": "c99",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "repos/o/r/issues",
+        "-Fbody=x"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_implicit_post"
+    },
+    {
+      "id": "c100",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "x",
+        "-XPOST"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_method_post"
+    },
+    {
+      "id": "c101",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "graphql",
+        "-F",
+        "query=@m.graphql"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_graphql_from_file"
+    },
+    {
+      "id": "c102",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "graphql",
+        "--input",
+        "m.json"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_graphql_from_file"
+    },
+    {
+      "id": "c103",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "x",
+        "--input",
+        "body.json"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_implicit_post"
+    },
+    {
+      "id": "c104",
+      "tool": "gh",
+      "argv": [
+        "codespace",
+        "ssh"
+      ],
+      "class": "unclassified",
+      "reason": "unknown_gh_verb"
+    },
+    {
+      "id": "c105",
+      "tool": "gh",
+      "argv": [
+        "ssh-key",
+        "add",
+        "k.pub"
+      ],
+      "class": "network_write",
+      "reason": "gh_ssh-key_add"
+    },
+    {
+      "id": "c106",
+      "tool": "gh",
+      "argv": [
+        "cache",
+        "delete",
+        "1"
+      ],
+      "class": "network_write",
+      "reason": "gh_cache_delete"
     }
   ]
 }

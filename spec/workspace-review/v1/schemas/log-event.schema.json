@@ -18,7 +18,7 @@
         "review.diff",
         "review.pr_fetched",
         "review.web_url",
-        "review.dash_authorized",
+        "review.dash_acknowledged",
         "review.dash_refused",
         "review.doctor"
       ]

@@ -23,12 +23,12 @@
     "relation": {
       "tool-catalog@v1": "unchanged; git-ui/gh (2.103.3) and git-ui/lazygit (0.66.2) are used as they are; delta and gh-dash have no row: recorded as gap G1, delivered by the Feature of this version",
       "credential-transfer@v2": "unchanged; no new credential path, no new recipe mode; the recipes of modes env-var, file-bind, agent-socket, persistent-home and sops-age apply to the credentials of gh and git",
-      "terminal-workspace@v2": "unchanged; no tmux key, window, file or option is added (Q7); the lazygit window and the key g of TW-034 and TW-075 are used as they are; its generation directory and the theme record are read, never written (RV-070)",
-      "workspace-theme@v1": "unchanged; theme/selection.json and the catalog are consumed; its closed list of consumers (TH-038) is not extended (Q12, gap G8)",
+      "terminal-workspace@v2": "unchanged; no tmux key, window, file or option is added (Q7); the lazygit window and the key g of TW-034 and TW-075 are used as they are; its generation directory and the theme record are read, never written (RV-070); the tmux option @powerkit_plugin_forge_github_hosts that it realizes from workspace.tmux.status.forge.github-hosts is read, never written (RV-009)",
+      "workspace-theme@v1": "unchanged; theme/selection.json and the catalog are consumed; its closed list of consumers (TH-038) is not extended (Q12, gap G6)",
       "operator-interface@v3": "unchanged; no tool, command, scope or log source is added (RV-041); the review log is read in the container and is not a registered log source (gap G4)",
       "environment-lifecycle@v2": "unchanged; up and start_environment results carry no review field (gap G3); the demo observes the started workspace",
-      "workspace-customization@v1": "unchanged; no key under customizations.aibox is added; the options of the Feature are the configuration (RV-009)",
-      "settings-and-logging@v1": "the log event schema is reused (RV-052); no settings key is added (gap G5)"
+      "workspace-customization@v1": "unchanged; no key under customizations.aibox is added. The frozen keys workspace.review.enabled and workspace.review.githubTui, which name V1-18 as their interpreter, are accepted by the definition and declared inert in this version (RV-009, Q14, gap G5); workspace.tmux.status.forge.github-hosts is the source of the GitHub host list (RV-009, decision D4)",
+      "settings-and-logging@v1": "the log event schema is reused (RV-052) and its file rotation and retention apply (logs.rotation); no settings key is added"
     }
   },
   "scope": {
@@ -37,11 +37,12 @@
       "repository status and conflict state",
       "local review of a pull request by a read-only fetch",
       "generated configuration of git, delta, lazygit and gh-dash from the theme selection",
-      "optional gh-dash workflow with a launch confirmation",
+      "optional gh-dash workflow with a launch acknowledgement",
       "the network-write boundary: classification, report, statements",
       "web fallback by URL",
       "the opt-in Feature workspace/review and the helper aibox-review",
-      "documentation"
+      "documentation",
+      "the Feature added to examples/customized"
     ],
     "deferred": {
       "check_workspace findings for review": "V1-16",
@@ -56,7 +57,7 @@
       "Q1": {
         "topic": "is gh-dash shipped",
         "recommended": "A",
-        "decision": "optional, qualified, started only through aibox-review dash with a confirmation"
+        "decision": "optional, qualified, started only through aibox-review dash after a typed acknowledgement that a program in the workspace can also give"
       },
       "Q2": {
         "topic": "default diff pager",
@@ -66,12 +67,12 @@
       "Q3": {
         "topic": "pull request writes",
         "recommended": "A",
-        "decision": "aibox adds no write capability and does not try to block native tools; it classifies, reports and confirms the launch of gh-dash"
+        "decision": "accepted: the explicit authorization of network writes is the delivery or the withholding of a credential by the human on the host (tier 1); aibox adds no write capability, does not block native tools, and adds a launch acknowledgement for gh-dash, a classifier and a report"
       },
       "Q4": {
         "topic": "native web fallback",
         "recommended": "A",
-        "decision": "print the URL; no host browser call"
+        "decision": "print the URL with aibox-review web; no browser call, no BROWSER variable, no aibox-review open"
       },
       "Q5": {
         "topic": "v0 git defaults",
@@ -88,30 +89,54 @@
         "recommended": "A",
         "decision": "no new binding; documented user snippets with free keys"
       },
-      "Q8": {
-        "topic": "delta syntax colours",
-        "recommended": "A",
-        "decision": "a table of built-in delta syntax themes"
-      },
       "Q9": {
         "topic": "packaging of delta and gh-dash",
         "recommended": "A",
         "decision": "one Feature workspace/review installs both; git-ui/* stay separate"
       },
-      "Q10": {
-        "topic": "lazygit background fetch",
-        "recommended": "A",
-        "decision": "off"
-      },
-      "Q11": {
-        "topic": "qualification targets",
-        "recommended": "A",
-        "decision": "qualified on linux/amd64 with Docker; arm64 offered and not qualified"
-      },
       "Q12": {
         "topic": "how review consumes the theme",
         "recommended": "A",
-        "decision": "aibox-review renders its own three files from theme/selection.json and the embedded catalog; no change of terminal-workspace"
+        "decision": "aibox-review renders its own three files from theme/selection.json and the embedded catalog; no change of terminal-workspace; an unknown theme id renders neutral and doctor reports theme_unknown"
+      },
+      "Q13": {
+        "topic": "repository configuration that starts a program during pr fetch",
+        "recommended": "A",
+        "decision": "pr fetch is refused with repository_config_unsafe where local or worktree configuration, after includes, sets a key of the closed list tasks.repositoryDenylist; global and system configuration stand"
+      },
+      "Q14": {
+        "topic": "the frozen workspace.review keys of the customization",
+        "recommended": "B",
+        "decision": "workspace.review.enabled and githubTui stay valid in the definition and are declared inert in this version, with a gap; no producer carries them into the container"
+      }
+    },
+    "decidedBySpec": {
+      "D1": {
+        "was": "Q8",
+        "topic": "delta syntax colours",
+        "decision": "a table of built-in delta syntax themes by family and mode, with the fallback base16; no generated TextMate theme, no bat cache (RV-076)"
+      },
+      "D2": {
+        "was": "Q10",
+        "topic": "lazygit background fetch and update check",
+        "decision": "the generated lazygit file sets git.autoFetch false and update.method never; this is reported, not enforced (RV-049, boundary lazygit_background_fetch_off)"
+      },
+      "D3": {
+        "was": "Q11",
+        "topic": "qualification targets",
+        "decision": "qualified on linux/amd64 with Docker; linux/arm64 offered and not qualified (RV-004); the pattern of V1-05, V1-11 and V1-13"
+      },
+      "D4": {
+        "topic": "source of the GitHub host list",
+        "decision": "the host list is the value of workspace.tmux.status.forge.github-hosts, read from the tmux option @powerkit_plugin_forge_github_hosts; the Feature option githubHosts does not exist; sshAliases stays a Feature option because no frozen key carries aliases (RV-009)"
+      },
+      "D5": {
+        "topic": "BROWSER and xdg-open",
+        "decision": "aibox sets and exports no BROWSER variable and provides no aibox-review open; V1-13 Q14 dropped the v0 xdg-open shim on 2026-12-13 because no phase owns it (RV-063)"
+      },
+      "D6": {
+        "topic": "GIT_SSH_COMMAND for pr fetch",
+        "decision": "not passed to the git child; a core.sshCommand of the global configuration stands because global scope is the user's (RV-025)"
       }
     }
   },
@@ -123,7 +148,6 @@
         "aibox-review status [--format text|json]",
         "aibox-review pr fetch NUMBER [--remote NAME]",
         "aibox-review web (--repo | --branch NAME | --pr NUMBER | --compare BASE HEAD | --commit SHA) [--remote NAME] [--format text|json]",
-        "aibox-review open URL",
         "aibox-review dash [-- ARGS...]",
         "aibox-review lazygit [-- ARGS...]",
         "aibox-review render [--if-stale] [--format text|json]",
@@ -135,8 +159,11 @@
         "the repository of the current directory (git, read-only)",
         "$XDG_CONFIG_HOME/aibox/generated/current/theme/selection.json",
         "/usr/local/share/aibox/review/feature.json (the marker)",
+        "the value of the tmux option @powerkit_plugin_forge_github_hosts (tmux show-options -gqv, 1 second limit; absent or unreadable: the default)",
         "stat of the native override paths and of the credential file names of credentials.fileNames (never their content)",
-        "the environment variable names of credentials.tokenVariables (names only)"
+        "the environment variable names of credentials.tokenVariables and credentials.askpassNames (names only)",
+        "the values of credential.*helper and remote.*.url of the git configuration, in memory only, to derive a category and a host (credentials.readInMemoryOnly)",
+        "the setting scopes of the repository configuration (git config --list --show-scope, no program is started) before pr fetch and before diff notices"
       ],
       "writes": [
         "$XDG_CONFIG_HOME/aibox/review/** (render only)",
@@ -147,7 +174,6 @@
         "diff": "none",
         "status": "none",
         "web": "none",
-        "open": "none",
         "render": "none",
         "classify": "none",
         "doctor": "none",
@@ -162,8 +188,9 @@
         "XDG_STATE_HOME",
         "NO_COLOR",
         "GH_CONFIG_DIR (stat only)",
-        "SSH_AUTH_SOCK (stat only)",
-        "GH_TOKEN, GITHUB_TOKEN, GH_ENTERPRISE_TOKEN, GITHUB_ENTERPRISE_TOKEN (presence only)",
+        "SSH_AUTH_SOCK (stat only; passed to the pr fetch child only)",
+        "GH_TOKEN, GITHUB_TOKEN, GH_ENTERPRISE_TOKEN, GITHUB_ENTERPRISE_TOKEN, GIT_ASKPASS, SSH_ASKPASS (presence only)",
+        "LG_CONFIG_FILE (doctor reads the list, never its content)",
         "TERM",
         "LANG",
         "LC_ALL"
@@ -177,7 +204,7 @@
         "0": "success",
         "1": "failure (fetch_failed, internal)",
         "2": "usage_error",
-        "3": "refused (write_not_authorized, no_credential, target_not_owned, unsupported_host, unsupported_remote, invalid_input)",
+        "3": "refused (write_not_authorized, no_credential, target_not_owned, unsupported_host, unsupported_remote, invalid_input, repository_config_unsafe)",
         "4": "not available (tool_missing, not_a_repository)"
       },
       "errorObject": "schemas/review-error.schema.json on stdout when --format json, and the message on stderr otherwise",
@@ -255,8 +282,10 @@
     ],
     "refValidation": "a ref argument must not begin with `-`, must contain no control character, space, `~^:?*[\\` or `..` except as written by the user for --merge-base (aibox writes the three dots itself), and must resolve with `git rev-parse --verify --end-of-options REF^{commit}`; paths follow `--`",
     "knownLimits": [
-      "filter drivers (filter.<name>.clean, smudge, process) of the repository configuration run when git compares a work-tree file; aibox-review does not neutralize them",
-      "aibox-review runs no git alias"
+      "filter drivers (filter.<name>.clean, smudge, process) of the repository configuration run when git compares a work-tree file; aibox-review does not neutralize them and prints the notice repository_filter_driver that names the drivers whenever local or worktree scope defines one",
+      "aibox-review runs no git alias",
+      "lazygit loads <repository>/.git/lazygit.yml and a .lazygit.yml of the repository or of a parent directory (premise U9); such a file can add custom commands and turn the background fetch on; aibox does not prevent it",
+      "a git hook of the repository (commit, checkout) can run any program; aibox classifies arguments, not hooks"
     ],
     "maxBytesDefault": 5242880,
     "maxBytesRange": [
@@ -265,6 +294,7 @@
     ],
     "truncation": "when the diff exceeds maxBytes the content is not shown; the stat summary and the notice diff_truncated are printed, exit 0, and truncated is true in JSON",
     "gitInvocation": {
+      "appliesTo": "every git child of aibox-review, pr fetch and the version probe included",
       "argvPrefix": [
         "git",
         "--no-pager",
@@ -276,7 +306,7 @@
         "-c",
         "diff.external=",
         "-c",
-        "core.pager=<pager>",
+        "core.pager=cat",
         "-c",
         "core.quotepath=off",
         "-c",
@@ -286,23 +316,56 @@
         "--no-ext-diff",
         "--no-textconv",
         "-M",
+        "--color=always",
         "--end-of-options"
       ],
+      "prFetchExtra": [
+        "-c",
+        "transfer.credentialsInUrl=die"
+      ],
       "environment": {
-        "GIT_TERMINAL_PROMPT": "0",
-        "GIT_OPTIONAL_LOCKS": "0",
-        "GIT_EXTERNAL_DIFF": "unset",
-        "GIT_PAGER": "unset",
-        "PAGER": "unset"
+        "rule": "allowlist: the child gets exactly these variables and no other; every other variable of the caller is removed, among them every GIT_*, LESS*, DELTA_*, BAT_*, PAGER and GIT_PAGER",
+        "variables": {
+          "PATH": "the toolSearchPath joined by colons",
+          "HOME": "unchanged",
+          "LANG": "unchanged",
+          "LC_ALL": "unchanged",
+          "TERM": "unchanged",
+          "NO_COLOR": "unchanged where set",
+          "GIT_TERMINAL_PROMPT": "0",
+          "GIT_OPTIONAL_LOCKS": "0"
+        },
+        "prFetchOnly": {
+          "SSH_AUTH_SOCK": "unchanged where set"
+        },
+        "notPassed": [
+          "GIT_SSH_COMMAND (decision D6)",
+          "GIT_ASKPASS",
+          "GIT_CONFIG_*",
+          "GIT_DIR",
+          "GIT_WORK_TREE",
+          "GIT_EXEC_PATH",
+          "GIT_TRACE*",
+          "DELTA_PAGER",
+          "DELTA_FEATURES",
+          "LESS",
+          "LESSOPEN",
+          "PAGER"
+        ]
       },
       "shell": "never; argv only"
     },
     "pager": {
+      "who": "aibox-review runs git with --no-pager and --color=always and writes the output, cut at --max-bytes, into the standard input of the pager argv below, which it starts itself with the allowlisted environment; git never starts a pager (core.pager=cat is set for defence). On truncation the pager receives the stat summary and the notice, not the content",
       "delta": [
-        "delta"
+        "delta",
+        "--config",
+        "<HOME>/.config/aibox/review/current/gitconfig"
       ],
       "deltaSideBySide": [
         "delta",
+        "--config",
+        "<HOME>/.config/aibox/review/current/gitconfig",
         "--features",
         "sbs"
       ],
@@ -310,12 +373,34 @@
         "less",
         "-FRX"
       ],
-      "none": "the output goes to stdout unchanged when stdout is not a terminal, or when neither delta nor less exists"
+      "none": "the output goes to stdout unchanged when stdout is not a terminal, or when neither delta nor less exists",
+      "deltaConfig": "--config names the generated file so that delta reads no [delta] key of the repository, of ~/.gitconfig or of the environment; where the generated file is absent aibox-review runs delta with --no-gitconfig (premise U8)"
     },
     "prFetch": {
       "refspec": "+refs/pull/<N>/head:refs/aibox/review/pr/<N>",
+      "order": [
+        "validate NUMBER and the remote name",
+        "repository denylist (tasks.repositoryDenylist)",
+        "git fetch"
+      ],
       "argv": [
         "git",
+        "--no-pager",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "diff.external=",
+        "-c",
+        "core.pager=cat",
+        "-c",
+        "core.quotepath=off",
+        "-c",
+        "protocol.ext.allow=never",
+        "-c",
+        "transfer.credentialsInUrl=die",
         "fetch",
         "--no-tags",
         "--no-recurse-submodules",
@@ -328,6 +413,35 @@
       "remote": "must be named in the configuration of the repository; a URL is refused",
       "writes": "only that ref",
       "errorsRedacted": true
+    },
+    "repositoryDenylist": {
+      "purpose": "closed list of keys whose local or worktree value can start a program during a fetch; checked by pr fetch before git fetch is started",
+      "read": "git config --list --show-scope --includes -z with the argument prefix and the environment of gitInvocation; includes (include.path, includeIf) are resolved by git, so a key that arrives through an include counts; no program is started by reading",
+      "scopes": [
+        "local",
+        "worktree"
+      ],
+      "userScopes": "global and system values are the user's and stand",
+      "keys": [
+        "core.sshCommand",
+        "core.gitProxy",
+        "core.askPass",
+        "core.fsmonitor",
+        "credential.helper and credential.<url>.helper whose value begins with ! or contains /",
+        "remote.<name>.uploadpack",
+        "remote.<name>.vcs",
+        "protocol.allow",
+        "protocol.<name>.allow",
+        "filter.<name>.clean",
+        "filter.<name>.smudge",
+        "filter.<name>.process",
+        "diff.<name>.command"
+      ],
+      "refusal": "repository_config_unsafe (exit 3); the message names the keys in lower case and never a value; nothing is fetched",
+      "alternative": "overriding the keys with -c for the fetch is refused by decision of Q13 because it would break a legitimate per-repository core.sshCommand without telling the user",
+      "model": "scripts/spec/workspace_review_reference.py repository_config_report()",
+      "cases": "fixtures/diff/denylist.json",
+      "filterNotice": "repository_filter_driver on stderr of diff and status, one line naming the drivers, where local or worktree scope defines filter.<name>.clean, smudge or process"
     }
   },
   "classification": {
@@ -366,12 +480,13 @@
     "cases": "fixtures/classify/cases.json",
     "model": "scripts/spec/workspace_review_reference.py classify()",
     "rules": {
-      "git": "global options with a value (-C, -c, --git-dir, --work-tree, --namespace, --exec-path, --super-prefix, --config-env) are skipped with their value, other leading options alone; push and send-pack are network_write except push --dry-run and -n, which are network_read; fetch, pull, clone and ls-remote are network_read; remote update and remote show are network_read, submodule update is network_read; an unknown subcommand, an alias included, is unclassified",
-      "gh": "options -R, --repo and --hostname are skipped with their value; groups search and status are network_read; browse and the groups config, completion, alias, version and help are local; auth login, logout, refresh, setup-git, switch and token are local, auth status is network_read; pr checkout is network_read; extension install, upgrade, browse and search are network_read; a verb of GH_WRITE_VERBS is network_write; a verb of GH_READ_VERBS is network_read; api is network_read for GET and HEAD without fields, network_write for another method or for fields without an explicit method, and for graphql network_write where a field holds the word mutation; anything else is unclassified",
+      "git": "global options with a value (-C, -c, --git-dir, --work-tree, --namespace, --exec-path, --super-prefix, --config-env) are skipped with their value, other leading options alone; push and send-pack are network_write; push is network_read only where the last of --dry-run, -n and --no-dry-run is a dry-run flag, and the values of -o, --push-option, --repo, --receive-pack and --exec are never read as flags; fetch, pull, clone and ls-remote are network_read; remote update, remote show, remote add with -f or --fetch, archive with --remote and submodule update are network_read; submodule foreach, rebase with -x or --exec, bisect run and difftool or mergetool with --extcmd run another command and are unclassified; an unknown subcommand, an alias included, is unclassified",
+      "gh": "options -R, --repo and --hostname are skipped with their value; only the core groups pr, issue, repo, release, gist, run, workflow, label, secret, variable, cache, ruleset, project, codespace, org, ssh-key, gpg-key and attestation use the verb tables, any other group (an alias, an extension) is unclassified; search and status are network_read; browse, config, completion, alias, version and help are local; auth login and auth refresh are network_write (they create or change a token on the forge), auth logout, setup-git, switch and token are local, auth status is network_read; pr checkout is network_read; extension install, upgrade, browse and search are network_read, extension exec is unclassified, other extension verbs are local; a verb of the write set is network_write, a verb of the read set is network_read; api is network_read for GET and HEAD without fields, network_write for another method (-X, -XPOST, --method) or for fields (-f, -F, -fNAME=VALUE, --field, --raw-field, --input) without an explicit method, and for graphql network_write where a field holds the word mutation or where the query comes from a file (-F query=@FILE) or from --input; anything else is unclassified",
       "gh-dash": "mixed unless every argument is --help, -h, --version or -v (local)",
       "lazygit": "mixed unless every argument is --help, -h, --version, -v, --config, -c or --print-config-dir (local)",
       "delta": "local"
-    }
+    },
+    "limits": "the class describes the arguments of one invocation; it does not see git hooks, aliases, extensions, shell functions or the configuration of the repository (boundary classification_describes_argv)"
   },
   "boundary": {
     "statements": [
@@ -383,17 +498,12 @@
       {
         "id": "no_token_in_aibox_files",
         "kind": "enforced",
-        "text": "aibox writes no token, password or credential value into any file it generates, any log or any output, and never reads a credential file."
+        "text": "aibox writes no token, password or credential value into any file it generates, any log or any output; it reads no credential file and no token value, and reads the values of credential helpers and remote URLs only in memory, to derive a category and a host, and never prints or stores them."
       },
       {
-        "id": "dash_launch_requires_confirmation",
+        "id": "dash_launch_requires_acknowledgement",
         "kind": "enforced",
-        "text": "aibox-review starts gh-dash only after an interactive confirmation on the terminal, given for that launch alone and logged without any credential value."
-      },
-      {
-        "id": "lazygit_background_fetch_off",
-        "kind": "enforced",
-        "text": "The generated lazygit configuration turns off the background fetch, so a started lazygit opens no network connection by itself."
+        "text": "aibox-review starts gh-dash only after the word yes has been typed on a terminal for that launch alone; aibox cannot tell whether a person or a program in the workspace typed it."
       },
       {
         "id": "no_aibox_push_policy",
@@ -403,7 +513,12 @@
       {
         "id": "credential_visibility",
         "kind": "reported",
-        "text": "aibox-review doctor reports which kinds of credential are visible in the workspace, by category and never by value."
+        "text": "aibox-review doctor reports which known kinds of credential are visible in the workspace, by category and never by value; a report without a category means that no known category was found, not that no write is possible."
+      },
+      {
+        "id": "client_forwarding",
+        "kind": "reported",
+        "text": "A Dev Container client can forward a host credential helper or an SSH agent, or copy the git configuration, without any recipe of aibox; doctor reports what it can see of them as categories."
       },
       {
         "id": "scope_unknown",
@@ -413,12 +528,17 @@
       {
         "id": "remote_url_credentials",
         "kind": "reported",
-        "text": "aibox-review doctor reports a remote URL that carries a password or a token, and never prints it."
+        "text": "aibox-review doctor reports a remote URL that carries userinfo, and never prints it."
       },
       {
-        "id": "write_authorization_log",
+        "id": "dash_acknowledgement_log",
         "kind": "reported",
-        "text": "Every confirmation or refusal of a gh-dash launch is recorded in the review log without any credential value."
+        "text": "Every acknowledgement or refusal of a gh-dash launch is recorded in the review log without any credential value."
+      },
+      {
+        "id": "lazygit_background_fetch_off",
+        "kind": "reported",
+        "text": "The generated lazygit configuration turns off the background fetch and the update check; a lazygit started without it, or a native or repository lazygit configuration, can turn them on."
       },
       {
         "id": "native_tools_write_directly",
@@ -426,9 +546,14 @@
         "text": "git push, gh pr create, gh pr comment, gh pr review, gh pr merge and the push of lazygit write to the forge with any credential that the user delivered; aibox does not intercept, confirm or block them."
       },
       {
-        "id": "dash_acts_after_confirmation",
+        "id": "dash_acts_after_acknowledgement",
         "kind": "notEnforced",
-        "text": "After the confirmation gh-dash can approve, comment, merge or close with the credential; aibox cannot see or restrict what it does."
+        "text": "After the acknowledgement gh-dash can approve, comment, merge or close with the credential; aibox cannot see or restrict what it does."
+      },
+      {
+        "id": "terminal_confirmation_not_identity",
+        "kind": "notEnforced",
+        "text": "Typing yes on a terminal does not identify a person: a program that runs as the container user can type it into a terminal or start gh-dash directly."
       },
       {
         "id": "same_user_bypass",
@@ -441,6 +566,11 @@
         "text": "An agent that runs in the workspace has the same ability as the user wherever a credential is visible."
       },
       {
+        "id": "classification_describes_argv",
+        "kind": "notEnforced",
+        "text": "The class that aibox-review classify prints describes the arguments only; it does not see hooks, aliases, extensions or repository configuration, and nothing blocks an invocation whatever its class."
+      },
+      {
         "id": "forge_side_scope_only",
         "kind": "notEnforced",
         "text": "The only barrier beyond the absence of a credential is the scope that the forge itself enforces on the token; deliver a token with read-only scope, or none, when no write is wanted."
@@ -451,14 +581,14 @@
       "1": {
         "name": "delivery of a credential",
         "who": "the human on the host",
-        "how": "a recipe of credential-transfer@v2; aibox adds no path",
-        "enforced_by": "the engine and the host, not aibox"
+        "how": "a recipe of credential-transfer@v2, or a Dev Container client that forwards what it holds; aibox adds no path",
+        "enforced_by": "the engine and the host, not aibox; this tier is the explicit authorization of network writes (Q3)"
       },
       "2": {
-        "name": "launch of gh-dash",
-        "who": "the user at the terminal",
-        "how": "aibox-review dash and its confirmation",
-        "enforced_by": "aibox-review, until the user bypasses it (same_user_bypass)"
+        "name": "acknowledgement at the launch of gh-dash",
+        "who": "whoever types yes on a terminal in the workspace: a person or a program of the container user",
+        "how": "aibox-review dash and its prompt",
+        "enforced_by": "aibox-review, until the user bypasses it (same_user_bypass, terminal_confirmation_not_identity); a speed bump, not an authorization"
       },
       "3": {
         "name": "a write by a native tool",
@@ -470,10 +600,11 @@
     "dash": {
       "preconditions": [
         "the tool gh-dash is present (marker and file)",
-        "a credential category is visible (credentials.categories) or the refusal no_credential names the web fallback",
+        "the arguments hold no --debug (it writes debug.log into the work tree) and no flag that names a configuration file",
+        "a known credential category is visible (credentials.categories) or the refusal no_credential names the web fallback",
         "stdin and stderr are a terminal; otherwise refused with write_not_authorized and reason no_tty"
       ],
-      "prompt": "aibox-review: gh-dash can approve, comment, merge and close pull requests with the credential in this workspace.\nCredential kinds visible: <comma-separated categories>.\nForge host: <host or unknown>.\naibox cannot see or restrict what gh-dash does after this confirmation, and cannot verify the scope of the token.\nType \"yes\" to start gh-dash, anything else to cancel: ",
+      "prompt": "aibox-review: gh-dash can approve, comment, merge and close pull requests with the credential in this workspace.\nCredential kinds visible: <comma-separated categories>.\nForge host: <host or unknown>.\naibox cannot see or restrict what gh-dash does after this acknowledgement, cannot verify the scope of the token and cannot tell who typed the answer.\nType \"yes\" to start gh-dash, anything else to cancel: ",
       "acceptedInput": "exactly the three characters yes followed by a line end, read from the terminal device (/dev/tty), not from stdin",
       "validFor": "this launch only; nothing is stored; there is no flag, option, environment variable or file that skips the prompt in a release build",
       "testSeam": "a binary built with the tag rvtest reads the answer from the file named by AIBOX_TEST_RV_ANSWER_FILE and has no terminal check; the release binary has no seam (the pattern of terminal-workspace TW-004 seams)",
@@ -484,8 +615,8 @@
           "<config>",
           "<args>"
         ],
-        "environment": "inherited unchanged plus GH_PAGER=delta where delta is present, BROWSER as exported, and nothing else",
-        "config": "the native ~/.config/gh-dash/config.yml where it exists, else the generated gh-dash.yml of review/current"
+        "environment": "the allowlist of the caller (PATH, HOME, LANG, LC_ALL, TERM, NO_COLOR, the token variables that are set, XDG_CONFIG_HOME, XDG_STATE_HOME, GH_CONFIG_DIR where set) plus GH_PAGER=delta where delta is present, GH_NO_UPDATE_NOTIFIER=1 and GH_DASH_CONFIG unset; no BROWSER",
+        "config": "the native ~/.config/gh-dash/config.yml where it exists, else the generated gh-dash.yml of review/current, passed with --config; whether gh-dash also reads a repository .gh-dash.yml or GH_DASH_CONFIG then is premise U11"
       },
       "refusalErrors": {
         "write_not_authorized": [
@@ -497,9 +628,10 @@
         "tool_missing": []
       },
       "loggedEvents": [
-        "review.dash_authorized",
+        "review.dash_acknowledged",
         "review.dash_refused"
-      ]
+      ],
+      "definitionKeys": "inert in this version (Q14, gap G5): no refusal reason is defined for workspace.review.githubTui or workspace.review.enabled"
     }
   },
   "credentials": {
@@ -511,14 +643,17 @@
     ],
     "fileNames": {
       "gh_hosts_file": "$GH_CONFIG_DIR/hosts.yml, else $XDG_CONFIG_HOME/gh/hosts.yml, else $HOME/.config/gh/hosts.yml",
+      "ssh_key_file": "a regular file or a link to one named $HOME/.ssh/id_* without the suffix .pub, or named by an IdentityFile line of $HOME/.ssh/config (the pattern is reported, never the path)",
       "netrc_file": "$HOME/.netrc",
-      "git_credentials_file": "$HOME/.git-credentials"
+      "git_credentials_file": "$HOME/.git-credentials or $XDG_CONFIG_HOME/git/credentials (the two files that credential-store reads)"
     },
     "categories": [
       "env_token_variable",
       "gh_hosts_file",
       "ssh_agent_socket",
+      "ssh_key_file",
       "git_credential_helper",
+      "askpass",
       "netrc_file",
       "git_credentials_file",
       "remote_url_userinfo"
@@ -527,15 +662,18 @@
       "env_token_variable": "a variable of tokenVariables is set and not empty; names are reported",
       "gh_hosts_file": "lstat finds a regular file or a link that resolves to one; content never read",
       "ssh_agent_socket": "SSH_AUTH_SOCK is set and stat finds a socket",
-      "git_credential_helper": "git config --get-all of the keys credential.helper and credential.<url>.helper; only the kind is reported: gh where the value begins with `!gh auth git-credential`, store, cache, osxkeychain, manager, libsecret, else other; the value is never printed",
+      "ssh_key_file": "lstat finds a file of fileNames.ssh_key_file; content never read; the category names no path",
+      "git_credential_helper": "git config --get-all of credential.helper and credential.<url>.helper; only the kind is reported: gh where the value begins with `!gh auth git-credential`, store, cache, osxkeychain, manager, libsecret, else other; the value is read in memory and never printed",
+      "askpass": "GIT_ASKPASS or SSH_ASKPASS is set and not empty, or the git configuration sets core.askPass; the names of askpassNames are reported, never a value",
       "netrc_file": "as gh_hosts_file",
-      "git_credentials_file": "as gh_hosts_file",
-      "remote_url_userinfo": "a configured remote URL has userinfo that contains a colon or begins with ghp_, gho_, ghs_, ghu_, ghr_ or github_pat_"
+      "git_credentials_file": "as gh_hosts_file for each of the two paths",
+      "remote_url_userinfo": "a configured remote URL of the scheme http or https has any userinfo (a token, a canary or a password can take any form), or of the scheme ssh or git has userinfo with a colon or a token prefix (ghp_, gho_, ghs_, ghu_, ghr_, github_pat_); the user name git in git@host or ssh://git@host is not a credential"
     },
     "neverRead": [
       "hosts.yml content",
       ".netrc content",
       ".git-credentials content",
+      "SSH key file content",
       "the value of any token variable",
       "the SSH agent socket"
     ],
@@ -544,11 +682,22 @@
       "no-secret": "review works with local tasks only",
       "persistent-home": "gh auth login inside the container; stored in the home volume (stored_in_volume)",
       "file-bind": "a read-only bind of a prepared GH_CONFIG_DIR file set; gh must be able to refresh it, so a read-only bind limits gh",
-      "agent-socket": "SSH push through a forwarded agent",
+      "agent-socket": "SSH push through a forwarded agent; the key files of persistent-home and file-bind are the category ssh_key_file",
       "env-var": "GH_TOKEN through remoteEnv with ${localEnv:GH_TOKEN}",
       "sops-age": "a decrypted file as file-bind"
     },
-    "scopeAdvice": "the documentation recommends a fine-grained token with read-only repository and pull-request permissions, or no token, when no write is wanted; aibox cannot verify it"
+    "scopeAdvice": "the documentation recommends a fine-grained token with read-only repository and pull-request permissions, or no token, when no write is wanted; aibox cannot verify it",
+    "askpassNames": [
+      "GIT_ASKPASS",
+      "SSH_ASKPASS",
+      "core.askPass"
+    ],
+    "readInMemoryOnly": [
+      "the values of credential.helper and credential.<url>.helper",
+      "the values of remote.<name>.url"
+    ],
+    "neverOutput": "a value of any of these, a path of a credential file, a host name taken from a credential file; the report holds category names, variable names of the fixed lists and helper kinds",
+    "falseMeans": "networkWritePossible is yes where a known category is visible and unknown otherwise; it is never reported as no, because aibox cannot know what a client, a tool or a file outside the known categories provides (boundary credential_visibility, client_forwarding)"
   },
   "web": {
     "kinds": [
@@ -562,8 +711,8 @@
       "default": [
         "github.com"
       ],
-      "option": "githubHosts of the Feature (comma-separated host names, at most 8)",
-      "aliasOption": "sshAliases of the Feature (alias=host pairs, comma-separated, at most 8; the host must be in githubHosts)"
+      "source": "the tmux option @powerkit_plugin_forge_github_hosts, the realization of workspace.tmux.status.forge.github-hosts, read with tmux show-options -gqv; absent, empty or unreadable gives the default; at most 8 hosts, each matching the host rule; a value that does not match is ignored and doctor reports nothing (decision D4)",
+      "aliasOption": "sshAliases of the Feature (alias=host pairs, comma-separated, at most 8; the host must be in the list)"
     },
     "remoteGrammar": [
       "scheme://[userinfo@]host[:port]/owner/repo[.git] with scheme https, http, ssh or git (case-insensitive)",
@@ -584,20 +733,14 @@
       "open a browser",
       "call xdg-open",
       "call gh",
-      "make a network connection"
+      "make a network connection",
+      "set or export BROWSER"
     ],
-    "open": {
-      "argv": "aibox-review open URL",
-      "validates": "https URL as above",
-      "stdout": "the URL",
-      "stderr": "a notice that the workspace has no browser and that the URL is to be opened on the host",
-      "exit": 0,
-      "browserVariable": "BROWSER is exported by the profile hook as `aibox-review open %s` when it is unset"
-    },
     "cases": [
       "fixtures/web/remotes.json",
       "fixtures/web/urls.json"
-    ]
+    ],
+    "ghWeb": "gh pr view --web and gh auth login find no browser in the container and say so; the documentation names aibox-review web as the way to get the URL"
   },
   "theme": {
     "consumes": {
@@ -608,11 +751,13 @@
         "family",
         "effectiveMode",
         "emphasis",
+        "emphasisRaised",
         "emphasisOverrides",
         "signals.noColor"
       ],
       "catalog": "workspace-theme@v1 catalog/themes.json, embedded in the executable (compatibleMajor 1)",
-      "otherFiles": "never read"
+      "otherFiles": "never read",
+      "validation": "the whole record is validated against selection-record.schema.json of workspace-theme@v1 before use; a record that does not validate is refused with invalid_input and nothing changes"
     },
     "inputFixture": "fixtures/theme/inputs.json",
     "mapping": [
@@ -796,7 +941,7 @@
     },
     "syntaxNoColor": "none",
     "noColor": "where signals.noColor is true no colour literal is written, delta syntax-theme is none, keep-plus-minus-markers is true, and the bold flags of the roles are kept",
-    "neutral": "where selection.json is absent or its id is not in the catalog (the second case is refused with invalid_input and changes nothing) the files hold no colour literal, delta holds no dark, light or syntax-theme key and lazygit holds no gui key",
+    "neutral": "where selection.json is absent, or its id is not in the embedded catalog (a Feature version skew: doctor reports theme_unknown, exit 0), the files hold no colour literal, delta holds no dark, light or syntax-theme key and lazygit holds no gui key; a record that does not validate against the schema is refused with invalid_input and changes nothing",
     "closedSet": "a value written into a generated file is one of: a catalog colour (^#[0-9A-F]{6}$), an id (^[a-z0-9-]{1,40}$), the words dark and light, a boolean, a built-in syntax theme name of the table; no string of the definition, settings or environment reaches a generated file",
     "liveness": {
       "delta": "the next git command",
@@ -818,10 +963,11 @@
       }
     },
     "goldens": "fixtures/render/<case>/{gitconfig,lazygit.yml,gh-dash.yml,manifest.json}",
-    "invalid": "fixtures/theme/invalid-inputs.json"
+    "invalid": "fixtures/theme/invalid-inputs.json",
+    "boldSource": "the attributes that TH-041 of workspace-theme@v1 gives for the recorded emphasis, emphasisRaised and emphasisOverrides, applied to the embedded catalog"
   },
   "render": {
-    "directory": "$XDG_CONFIG_HOME/aibox/review/<generationId>/",
+    "directory": "$HOME/.config/aibox/review/<generationId>/ (the path of the include in /etc/gitconfig; it does not follow XDG_CONFIG_HOME, doctor reports include_path_mismatch where the two differ)",
     "pointer": "$XDG_CONFIG_HOME/aibox/review/current (symbolic link)",
     "files": [
       "gitconfig",
@@ -906,7 +1052,9 @@
         "gui.theme.cherryPickedCommitFgColor",
         "gui.theme.unstagedChangesColor",
         "gui.theme.defaultFgColor",
-        "gui.theme.searchingActiveBorderColor"
+        "gui.theme.searchingActiveBorderColor",
+        "update",
+        "update.method"
       ],
       "gh-dash": [
         "smartFilteringAtLaunch",
@@ -949,7 +1097,11 @@
       "hosts",
       "repoPaths",
       "confirmQuit"
-    ]
+    ],
+    "lazygitConstants": {
+      "git.autoFetch": "false",
+      "update.method": "never"
+    }
   },
   "delivery": {
     "feature": {
@@ -972,15 +1124,10 @@
           ],
           "default": "1.0.0"
         },
-        "githubHosts": {
-          "type": "string",
-          "default": "github.com",
-          "description": "comma-separated GitHub host names for the web fallback"
-        },
         "sshAliases": {
           "type": "string",
           "default": "",
-          "description": "comma-separated alias=host pairs of SSH host aliases for GitHub hosts"
+          "description": "comma-separated alias=host pairs of SSH host aliases for GitHub hosts (the host list is workspace.tmux.status.forge.github-hosts)"
         }
       },
       "dependsOn": [],
@@ -999,33 +1146,47 @@
       },
       "markerSchemaMembers": [
         "featureVersion",
-        "githubHosts",
         "sshAliases",
         "deltaPinned",
         "ghDashPinned"
       ],
       "profileHook": {
         "file": "/etc/profile.d/aibox-review.sh",
+        "order": "the file name sorts before /etc/profile.d/aibox-tmux.sh, which runs exec aibox-tmux session (TW-021), so that the tmux server and every pane inherit the variables; a test asserts the order of the names",
         "when": "interactive login shells only",
         "does": [
-          "export LG_CONFIG_FILE as the generated lazygit.yml of review/current followed by $XDG_CONFIG_HOME/lazygit/config.yml where that file exists, unless LG_CONFIG_FILE is set",
-          "export BROWSER=`aibox-review open %s` unless BROWSER is set",
+          "export LG_CONFIG_FILE as the generated lazygit.yml of review/current followed by $XDG_CONFIG_HOME/lazygit/config.yml, the native path always listed whether the file exists or not, unless LG_CONFIG_FILE is set (premise U10)",
           "run `aibox-review render --if-stale` in the foreground with a limit of 2 seconds, discarding its output"
+        ],
+        "sets": [
+          "LG_CONFIG_FILE"
+        ],
+        "neverSets": [
+          "BROWSER (decision D5)"
         ],
         "never": [
           "print anything",
           "fail the shell",
           "run in the recovery shell of environment-lifecycle@v2 LC-148"
         ],
+        "doctor": "doctor reports lazygitConfigApplied, true where LG_CONFIG_FILE in its own environment lists the generated file, and the finding lazygit_config_not_applied otherwise",
         "unverified": "whether the shell that starts the tmux server exports these variables to every pane; check step in premises U3"
       },
       "absence": "without the Feature: no aibox-review, no review directory, no include in /etc/gitconfig, no profile hook, no gh-dash and no delta that this Feature installed",
       "withoutLazygitOrGh": "the tasks that need them are reported absent by doctor and fail with tool_missing (exit 4); no other task is affected",
-      "exampleChange": "the implementation adds the Feature to examples/customized (devcontainer.json features) so that the demo of V1-18 has it; the example is not part of this specification",
       "build": {
         "aibox": "CGO_ENABLED=0 GOOS=linux GOARCH=<amd64|arm64> go build -trimpath -buildvcs=false -ldflags \"-s -w -buildid=\" ./cmd/aibox with the toolchain of go.mod; the executable aibox-review is the same build under the name aibox-review",
         "reproducible": "two builds of one commit give one SHA-256 per architecture",
         "thirdParty": "fetched by install.sh at image build, never at run time, from the source of pins.json with its SHA-256"
+      },
+      "example": {
+        "path": "examples/customized",
+        "requirement": "RV-095",
+        "changes": [
+          "features gain workspace/review, git-ui/lazygit and git-ui/gh",
+          "customizations.aibox.workspace.review is set with enabled true and githubTui gh-dash, with a comment that names the page of the documentation and says that the keys are inert in this version (Q14)"
+        ],
+        "unchanged": "the outcomes of TW-277 and of the host journeys of workspace-theme that start the example"
       }
     },
     "pins": {
@@ -1077,7 +1238,7 @@
       "review.diff",
       "review.pr_fetched",
       "review.web_url",
-      "review.dash_authorized",
+      "review.dash_acknowledged",
       "review.dash_refused",
       "review.doctor"
     ],
@@ -1089,7 +1250,8 @@
       "a remote URL with userinfo",
       "a file content",
       "the output of a tool"
-    ]
+    ],
+    "rotation": "the rotation and the retention of settings-and-logging@v1 apply to review.log (logging.fileSink.rotation and logging.retentionFiles, LOG-016 and LOG-017); aibox-review rotates before an append that would pass the size of logging.fileSink.rotation"
   },
   "doctor": {
     "schema": "schemas/review-status.schema.json",
@@ -1110,21 +1272,30 @@
       "render_stale",
       "render_missing",
       "not_a_repository",
-      "remote_unsupported"
+      "remote_unsupported",
+      "lazygit_config_not_applied",
+      "include_path_mismatch",
+      "theme_unknown",
+      "vim_absent"
     ],
-    "versionProbe": "each tool is run once with --version, with no repository, a limit of 2 seconds and the output cut at 256 bytes; the first x.y.z found is the version"
+    "versionProbe": "each tool is run once with --version, with no repository, a limit of 2 seconds, the output cut at 256 bytes and the environment of tasks.gitInvocation plus GH_NO_UPDATE_NOTIFIER=1 and an empty GH_DASH_CONFIG; the first x.y.z found is the version",
+    "reports": {
+      "lazygitConfigApplied": "boolean (decision of S3)",
+      "vim_absent": "diff.tool and merge.tool are vimdiff in the generated gitconfig; where vim is absent from toolSearchPath the finding is info"
+    }
   },
   "docs": {
     "pages": [
-      "docs-site/content/docs/review/_index.md",
-      "docs-site/content/docs/review/local-diff.md",
-      "docs-site/content/docs/review/pr-review.md",
-      "docs-site/content/docs/review/network-writes.md",
-      "docs-site/content/docs/review/web-fallback.md",
-      "docs-site/content/docs/review/credentials.md"
+      "docs-site/content/docs/workspace/review/_index.md",
+      "docs-site/content/docs/workspace/review/local-diff.md",
+      "docs-site/content/docs/workspace/review/pr-review.md",
+      "docs-site/content/docs/workspace/review/network-writes.md",
+      "docs-site/content/docs/workspace/review/web-fallback.md",
+      "docs-site/content/docs/credentials/github.md"
     ],
     "required": "fixtures/docs/required.json",
-    "build": "./scripts/build-docs.sh (the v1 site)"
+    "build": "./scripts/build-docs.sh (the v1 site)",
+    "placement": "the review pages sit with the sibling workspace pages (V1-11, V1-12) under docs/workspace/review/; the GitHub mapping of the credential recipes is one page of the section docs/credentials/ of V1-07"
   },
   "v0Mapping": {
     "ref": "origin/lts/v0",
@@ -1205,6 +1376,22 @@
       {
         "path": ".agents/skills/pk-review/SKILL.md",
         "blob": "deaf60add62e165ebc70f0ca160d3765af9fc3c7"
+      },
+      {
+        "path": "cli/src/templates/aibox-tmux-refresh-theme.sh",
+        "blob": "3215f956de14a17781c1417bfc2c7632c0df0d10"
+      },
+      {
+        "path": "cli/src/tmux/status.rs",
+        "blob": "8ce1aacbd0122d9e15fce15f2b696bb9c4081220"
+      },
+      {
+        "path": "cli/src/runtime_sync.rs",
+        "blob": "898e52a0ce856dde7b05113b09295d81f8117e6b"
+      },
+      {
+        "path": "cli/src/sync_perimeter.rs",
+        "blob": "35d0ac0ce48c06518296399fb2bfde590f19fbfe"
       }
     ],
     "inventory": [
@@ -1367,7 +1554,7 @@
         "v0": "delta syntax-theme = aibox (generated TextMate theme, bat cache)",
         "source": "origin/lts/v0:cli/src/themes.rs:1172-1176,1181",
         "disposition": "changed",
-        "reason": "A built-in syntax theme by a table, no generated theme and no bat cache (Q8).",
+        "reason": "A built-in syntax theme by a table, no generated theme and no bat cache (decision D1).",
         "requirements": [
           "RV-076"
         ]
@@ -1468,7 +1655,7 @@
         "v0": "lazygit default autoFetch (true) and autoRefresh",
         "source": "origin/lts/v0:cli/src/themes.rs:757",
         "disposition": "changed",
-        "reason": "git.autoFetch is false: no background network access (Q10).",
+        "reason": "git.autoFetch is false and update.method is never: no background network access from the generated file; reported, not enforced (decision D2).",
         "requirements": [
           "RV-049"
         ]
@@ -1538,8 +1725,8 @@
         "id": "B01",
         "v0": "xdg-open shim printing the URL for the host browser, exit 0",
         "source": "origin/lts/v0:images/base-debian/config/bin/xdg-open.sh:1-43; images/base-debian/Dockerfile:411-416",
-        "disposition": "changed",
-        "reason": "aibox-review open as the value of BROWSER; xdg-open itself is not replaced (Q4).",
+        "disposition": "dropped",
+        "reason": "No xdg-open shim and no BROWSER variable: workspace-preview@v1 (V0-PV-65, PV-230, owner decision Q14 of V1-13, 2026-12-13) dropped the shim because no phase owns it; the fallback is aibox-review web, which prints the URL (decision D5).",
         "requirements": [
           "RV-063"
         ]
@@ -1585,6 +1772,26 @@
           "RV-003",
           "RV-043"
         ]
+      },
+      {
+        "id": "L10",
+        "v0": "theme refresh tier 2: kill and respawn of lazygit panes (aibox-tmux-refresh-theme --restart-tuis, confirm_restart_tuis)",
+        "source": "origin/lts/v0:cli/src/templates/aibox-tmux-refresh-theme.sh:7-108; cli/src/tmux/status.rs:1037; cli/src/config.rs:3104-3132",
+        "disposition": "changed",
+        "reason": "A theme change reaches lazygit at its next start and no pane is killed or respawned; theme.liveness says so and the documentation states it (RV-077).",
+        "requirements": [
+          "RV-077"
+        ]
+      },
+      {
+        "id": "L11",
+        "v0": "runtime sync category runtime-lazygit and the perimeter entry for .config/lazygit/config.yml",
+        "source": "origin/lts/v0:cli/src/runtime_sync.rs:577-579; cli/src/sync_perimeter.rs:706",
+        "disposition": "dropped",
+        "reason": "V1 has no home sync: the user file stays where the user keeps it and is layered above the generated file (RV-078).",
+        "requirements": [
+          "RV-078"
+        ]
       }
     ]
   },
@@ -1620,19 +1827,19 @@
       },
       "no_credential": {
         "exit": 3,
-        "nextAction": "deliver_credential_by_recipe"
+        "nextAction": "use_web_fallback"
       },
       "target_not_owned": {
         "exit": 3,
         "nextAction": "edit_input"
       },
-      "busy": {
-        "exit": 1,
-        "nextAction": "retry"
-      },
       "fetch_failed": {
         "exit": 1,
         "nextAction": "retry"
+      },
+      "repository_config_unsafe": {
+        "exit": 3,
+        "nextAction": "edit_input"
       }
     }
   },
@@ -1658,7 +1865,7 @@
       "check": "start lazygit with two files that set the same key to two values and read the effective value with lazygit --debug"
     },
     "U3": {
-      "premise": "every tmux pane started by aibox-tmux session inherits LG_CONFIG_FILE and BROWSER from the login shell that started the server",
+      "premise": "every tmux pane started by aibox-tmux session inherits LG_CONFIG_FILE from the login shell that started the server (the hook sorts before aibox-tmux.sh)",
       "status": "unverified",
       "check": "in a pane, print the variables"
     },
@@ -1681,6 +1888,31 @@
       "premise": "refs/pull/<N>/head is served by the GitHub host; GitHub Enterprise Server offers it too",
       "status": "unverified",
       "check": "documented by the producer; the offline fixture uses a local bare repository with that ref"
+    },
+    "U8": {
+      "premise": "delta accepts --config FILE and then reads no [delta] section of the repository, of ~/.gitconfig or of DELTA_* variables other than those of FILE",
+      "status": "unverified",
+      "check": "run delta with a repository whose .git/config sets delta.pager to a marker command and with --config naming the generated file; find no marker; repeat with --no-gitconfig"
+    },
+    "U9": {
+      "premise": "lazygit loads <repository>/.git/lazygit.yml and a .lazygit.yml of the repository or of a parent directory after the files of LG_CONFIG_FILE",
+      "status": "unverified",
+      "check": "J-RV-04 with the entry hostile-lazygit and the pinned lazygit; record whether the custom command is offered and whether autoFetch turns on; the limit stands in the documentation either way"
+    },
+    "U10": {
+      "premise": "lazygit tolerates a missing file in the list of LG_CONFIG_FILE and does not create it",
+      "status": "unverified",
+      "check": "start lazygit with LG_CONFIG_FILE naming the generated file and a missing native path; find no error and no new file"
+    },
+    "U11": {
+      "premise": "gh-dash with --config reads no repository .gh-dash.yml and ignores GH_DASH_CONFIG",
+      "status": "unverified",
+      "check": "J-RV-19 with a .gh-dash.yml in the work tree that differs from the generated file; read the effective sections"
+    },
+    "U12": {
+      "premise": "tmux show-options -gqv @powerkit_plugin_forge_github_hosts prints the realized hosts as a comma-separated list in a pane of the managed generation",
+      "status": "unverified",
+      "check": "J-RV-19 with workspace.tmux.status.forge.github-hosts set to two hosts"
     }
   },
   "gaps": {
@@ -1688,9 +1920,7 @@
     "G2": "terminal-workspace@v2 has no extension point for keys, popups or window plans of another Feature; V1-18 therefore adds none (Q7).",
     "G3": "environment-lifecycle@v2 and operation-core@v1 define closed up and start_environment results; they cannot report review capability, and inspect_workspace has no review member. The demo observes aibox-review doctor in the started container.",
     "G4": "operator-interface@v3 has a closed set of log sources; the review log is not readable through read_logs.",
-    "G5": "settings-and-logging@v1 and workspace-customization@v1 have no key for review preferences; the options of the Feature carry the little configuration there is.",
-    "G6": "workspace-theme@v1 TH-038 says that it generates no LazyGit or delta file and names V1-18 as their owner; its render pipeline (aibox refresh) is not extended, so a theme change reaches review files at the next login shell or at the next aibox-review dash, lazygit or render, not at the refresh itself (Q12).",
-    "G7": "credential-transfer@v2 documents recipes for generic credentials; it has no GitHub-specific recipe page. The page credentials.md of this version maps the modes to gh and git and adds no mode.",
-    "G8": "workspace-theme@v1 TH-038 closes its list of consumers (tmux, Starship, shell, Yazi, lnav) and names V1-18 as the owner of the lazygit and delta files without a hook into its renderer; a single renderer would need workspace-theme@v2 (Q12 option B)."
+    "G5": "workspace-customization@v1 declares customizations.aibox.workspace.review.enabled and githubTui and names V1-18 as their interpreter, but no frozen contract carries them into the container: the generation of terminal-workspace@v2 has a closed render input and the Feature has no access to the definition. This version declares the keys inert (Q14); a terminal-workspace version that carries a review member, or a host-side write of one file, would let enabled false make doctor report the surfaces disabled and githubTui web make dash refuse with write_not_authorized and nextAction use_web_fallback.",
+    "G6": "workspace-theme@v1 TH-038 says that it generates no LazyGit or delta file and names V1-18 as their owner; its render pipeline (aibox refresh) is not extended, so a theme change reaches review files at the next login shell or at the next aibox-review dash, lazygit or render, not at the refresh itself (Q12). workspace-theme@v1 TH-038 also closes its list of consumers (tmux, Starship, shell, Yazi, lnav) and names V1-18 as the owner of the lazygit and delta files without a hook into its renderer; a single renderer would need workspace-theme@v2 (Q12 option B)."
   }
 }

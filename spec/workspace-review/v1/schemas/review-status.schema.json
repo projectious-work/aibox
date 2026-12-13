@@ -13,7 +13,8 @@
     "nativeOverrides",
     "boundary",
     "fallback",
-    "findings"
+    "findings",
+    "lazygitConfigApplied"
   ],
   "properties": {
     "schemaVersion": {
@@ -192,8 +193,7 @@
             "enum": [
               "aibox_adds_no_write_operation",
               "no_token_in_aibox_files",
-              "dash_launch_requires_confirmation",
-              "lazygit_background_fetch_off",
+              "dash_launch_requires_acknowledgement",
               "no_aibox_push_policy"
             ]
           },
@@ -204,9 +204,11 @@
           "items": {
             "enum": [
               "credential_visibility",
+              "client_forwarding",
               "scope_unknown",
               "remote_url_credentials",
-              "write_authorization_log"
+              "dash_acknowledgement_log",
+              "lazygit_background_fetch_off"
             ]
           },
           "uniqueItems": true
@@ -216,16 +218,22 @@
           "items": {
             "enum": [
               "native_tools_write_directly",
-              "dash_acts_after_confirmation",
+              "dash_acts_after_acknowledgement",
+              "terminal_confirmation_not_identity",
               "same_user_bypass",
               "agent_in_container",
+              "classification_describes_argv",
               "forge_side_scope_only"
             ]
           },
           "uniqueItems": true
         },
         "networkWritePossible": {
-          "type": "boolean"
+          "enum": [
+            "yes",
+            "unknown"
+          ],
+          "description": "yes: a known credential category is visible. unknown: no known category was found; this never means that no write is possible (RV-045)."
         },
         "scopeVerified": {
           "const": false
@@ -244,7 +252,9 @@
                   "env_token_variable",
                   "gh_hosts_file",
                   "ssh_agent_socket",
+                  "ssh_key_file",
                   "git_credential_helper",
+                  "askpass",
                   "netrc_file",
                   "git_credentials_file",
                   "remote_url_userinfo"
@@ -257,7 +267,10 @@
                     "GH_TOKEN",
                     "GITHUB_TOKEN",
                     "GH_ENTERPRISE_TOKEN",
-                    "GITHUB_ENTERPRISE_TOKEN"
+                    "GITHUB_ENTERPRISE_TOKEN",
+                    "GIT_ASKPASS",
+                    "SSH_ASKPASS",
+                    "core.askPass"
                   ]
                 },
                 "uniqueItems": true,
@@ -281,7 +294,7 @@
               }
             }
           },
-          "maxItems": 7
+          "maxItems": 9
         }
       }
     },
@@ -335,7 +348,11 @@
               "render_stale",
               "render_missing",
               "not_a_repository",
-              "remote_unsupported"
+              "remote_unsupported",
+              "lazygit_config_not_applied",
+              "include_path_mismatch",
+              "theme_unknown",
+              "vim_absent"
             ]
           },
           "severity": {
@@ -347,6 +364,9 @@
           }
         }
       }
+    },
+    "lazygitConfigApplied": {
+      "type": "boolean"
     }
   }
 }

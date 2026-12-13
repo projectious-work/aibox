@@ -58,7 +58,7 @@
       "schemaVersion": "aibox.log-event/v1",
       "timestamp": "2026-12-13T10:00:00Z",
       "severity": "info",
-      "event": "review.dash_authorized",
+      "event": "review.dash_acknowledged",
       "component": "aibox-review",
       "requestId": "review:4242",
       "sequence": 5,
@@ -68,7 +68,7 @@
         "tool": "gh-dash",
         "version": "4.0.0"
       },
-      "outcome": "authorized"
+      "outcome": "acknowledged"
     },
     {
       "schemaVersion": "aibox.log-event/v1",

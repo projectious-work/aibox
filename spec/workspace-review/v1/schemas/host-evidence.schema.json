@@ -123,7 +123,13 @@
               "no_real_forge_contacted",
               "web_url_printed",
               "pins_match",
-              "absence_without_feature"
+              "absence_without_feature",
+              "delta_config_flag_ignores_repository",
+              "lazygit_config_reaches_tmux_panes",
+              "lazygit_tolerates_missing_listed_file",
+              "gh_dash_config_precedence",
+              "github_hosts_option_read",
+              "lazygit_update_check_off"
             ]
           },
           "passed": {

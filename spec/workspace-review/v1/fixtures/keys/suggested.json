@@ -1,5 +1,5 @@
 {
-  "description": "Keys that the documentation suggests for a user-owned tmux snippet (RV-031, RV-032). aibox binds none of them. A suggested key must not be a key of any keymap fixture of terminal-workspace@v2 (default, variants, plugin-owned), of the theme row, of the layout chooser or a tmux default prefix binding.",
+  "description": "Keys that the documentation suggests for a user-owned tmux snippet (RV-031, RV-032). aibox binds none of them. A suggested key must not be a key of any keymap fixture of terminal-workspace@v1 (default, variants, plugin-owned), of the draft v2 theme row, of the layout chooser or a tmux default prefix binding.",
   "snippets": [
     {
       "id": "diff-popup",
@@ -20,6 +20,53 @@
       "command": "display-popup -E -w 95% -h 95% -d \"#{pane_current_path}\" \"aibox-review dash\""
     }
   ],
+  "themeRowOfDraftV2": {
+    "table": "prefix",
+    "key": "T"
+  },
+  "tmuxDefaultPrefixLetters": [
+    "c",
+    "d",
+    "f",
+    "i",
+    "l",
+    "n",
+    "o",
+    "p",
+    "q",
+    "r",
+    "s",
+    "t",
+    "w",
+    "x",
+    "z",
+    "D",
+    "E",
+    "L",
+    "M",
+    "m",
+    "C",
+    "$",
+    "%",
+    "&",
+    "=",
+    "#",
+    "-",
+    "?",
+    "~",
+    ",",
+    ".",
+    "[",
+    "]",
+    "{",
+    "}",
+    "!",
+    "\"",
+    "'",
+    ";",
+    ":",
+    "0"
+  ],
   "collisionsInTools": [
     {
       "id": "navigator-ctrl-hjkl",
@@ -30,7 +77,7 @@
         "C-Down",
         "C-\\"
       ],
-      "owner": "vim-tmux-navigator via terminal-workspace@v2 plugin-owned.json",
+      "owner": "vim-tmux-navigator via terminal-workspace@v1 plugin-owned.json",
       "effect": "in a pane that does not run vim or nvim these keys select a pane and do not reach lazygit or gh-dash",
       "status": "unverified",
       "check": "in a tmux 3.5a pane running lazygit with the managed tmux.conf, send C-l and observe whether the pane focus moves; record the result in J-RV-19",
@@ -39,12 +86,11 @@
     {
       "id": "prefix-c-g",
       "tmuxPrefix": "C-g",
-      "owner": "terminal-workspace@v2 TW-070 default prefix",
+      "owner": "terminal-workspace@v1 TW-070 default prefix",
       "effect": "C-g is consumed by tmux as the prefix and reaches the tool only through prefix C-g (send-prefix)",
       "status": "unverified",
       "check": "inspect the keybinding lists of the pinned lazygit (`lazygit --config`) and gh-dash for C-g and record whether either binds it",
       "mitigation": "the prefix is a setting of the user (workspace.tmux.prefix)"
     }
-  ],
-  "tmuxDefaults": "fixtures/render/tmux-default-bindings.json of terminal-workspace@v2 (tmux 3.5a list-keys, table prefix)"
+  ]
 }

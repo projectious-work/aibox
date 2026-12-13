@@ -8,6 +8,7 @@
     "delivery/invalid/pins-verified-with-null.json",
     "delivery/pins.draft.json",
     "diff/cases.json",
+    "diff/denylist.json",
     "diff/repos.json",
     "docs/required.json",
     "doctor/cases.json",

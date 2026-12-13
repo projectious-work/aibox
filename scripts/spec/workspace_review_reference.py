@@ -42,6 +42,12 @@ def _verdict(cls, reason):
     return {"class": cls, "reason": reason}
 
 
+GIT_PUSH_VALUE_OPTIONS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
+GH_CORE_GROUPS = {"pr", "issue", "repo", "release", "gist", "run", "workflow", "label", "secret", "variable", "cache", "ruleset", "project",
+                  "codespace", "org", "ssh-key", "gpg-key", "attestation"}
+GH_AUTH_WRITE = {"login", "refresh"}
+
+
 def classify_git(argv):
     i = 0
     while i < len(argv) and argv[i].startswith("-"):
@@ -50,12 +56,33 @@ def classify_git(argv):
         return _verdict("local", "no_subcommand")
     sub, rest = argv[i], argv[i + 1:]
     if sub == "push":
-        if any(a in ("--dry-run", "-n") for a in rest):
-            return _verdict("network_read", "push_dry_run")
-        return _verdict("network_write", "git_push")
+        dry, k = False, 0
+        while k < len(rest):  # the last dry-run flag wins; an option value is never a flag
+            a = rest[k]
+            if a in GIT_PUSH_VALUE_OPTIONS:
+                k += 2
+                continue
+            if a in ("--dry-run", "-n"):
+                dry = True
+            elif a == "--no-dry-run":
+                dry = False
+            k += 1
+        return _verdict("network_read", "push_dry_run") if dry else _verdict("network_write", "git_push")
     if sub in GIT_WRITE:
         return _verdict("network_write", "git_" + sub.replace("-", "_"))
+    if sub == "submodule" and rest[:1] == ["foreach"]:
+        return _verdict("unclassified", "runs_arbitrary_command")
+    if sub == "rebase" and any(a in ("-x", "--exec") or a.startswith("--exec=") or (a.startswith("-x") and len(a) > 2) for a in rest):
+        return _verdict("unclassified", "runs_arbitrary_command")
+    if sub == "bisect" and rest[:1] == ["run"]:
+        return _verdict("unclassified", "runs_arbitrary_command")
+    if sub in ("difftool", "mergetool") and any(a == "--extcmd" or a.startswith("--extcmd=") for a in rest):
+        return _verdict("unclassified", "runs_arbitrary_command")
+    if sub == "archive" and any(a == "--remote" or a.startswith("--remote=") for a in rest):
+        return _verdict("network_read", "archive_remote")
     if sub == "remote":
+        if rest[:1] == ["add"] and any(a in ("-f", "--fetch") for a in rest[1:]):
+            return _verdict("network_read", "remote_add_fetch")
         if rest[:1] in (["update"], ["show"]) and "-n" not in rest:
             return _verdict("network_read", "remote_" + rest[0])
         return _verdict("local", "remote_config")
@@ -94,6 +121,8 @@ def classify_gh(argv):
     if group == "browse":
         return _verdict("local", "gh_browse_opens_browser")
     if group == "auth":
+        if verb in GH_AUTH_WRITE:
+            return _verdict("network_write", "gh_auth_token_change")
         if verb in GH_AUTH_LOCAL:
             return _verdict("local", "gh_auth_token_management")
         if verb == "status":
@@ -101,10 +130,14 @@ def classify_gh(argv):
         return _verdict("unclassified", "unknown_gh_auth_verb")
     if group == "api":
         return classify_gh_api(args)
+    if group == "extension":
+        if verb == "exec":
+            return _verdict("unclassified", "runs_extension")
+        return _verdict("network_read", "gh_extension") if verb in ("install", "upgrade", "browse", "search") else _verdict("local", "gh_extension_local")
+    if group not in GH_CORE_GROUPS:
+        return _verdict("unclassified", "unknown_gh_group_or_extension")
     if group == "pr" and verb == "checkout":
         return _verdict("network_read", "gh_pr_checkout")
-    if group == "extension":
-        return _verdict("network_read", "gh_extension") if verb in ("install", "upgrade", "browse", "search") else _verdict("local", "gh_extension_local")
     if verb in GH_WRITE_VERBS:
         return _verdict("network_write", f"gh_{group}_{verb}")
     if verb in GH_READ_VERBS:
@@ -115,29 +148,42 @@ def classify_gh(argv):
 def classify_gh_api(args):
     method, has_field, i = "GET", False, 0
     graphql = any(a == "graphql" for a in args)
-    query = ""
+    query, from_file, explicit_method = "", False, False
     while i < len(args):
         a = args[i]
         if a in GH_METHOD_FLAGS and i + 1 < len(args):
-            method = args[i + 1].upper()
+            method, explicit_method = args[i + 1].upper(), True
             i += 2
             continue
         if a.startswith("--method="):
-            method = a.split("=", 1)[1].upper()
-        if a.startswith("-X") and len(a) > 2:
-            method = a[2:].upper()
-        if a in GH_FIELD_FLAGS or any(a.startswith(f + "=") for f in ("--field", "--raw-field", "--input")):
-            has_field = True
-            if i + 1 < len(args) and a in ("-f", "-F", "--field", "--raw-field"):
-                query += " " + args[i + 1]
+            method, explicit_method = a.split("=", 1)[1].upper(), True
+        elif a.startswith("-X") and len(a) > 2:
+            method, explicit_method = a[2:].upper(), True
+        elif a == "--input" or a.startswith("--input="):
+            has_field, from_file = True, True
+        else:
+            val = None
+            if a in ("-f", "-F", "--field", "--raw-field") and i + 1 < len(args):
+                val, i = args[i + 1], i + 1
+            elif a.startswith(("--field=", "--raw-field=")):
+                val = a.split("=", 1)[1]
+            elif a[:2] in ("-f", "-F") and len(a) > 2 and not a.startswith("--"):
+                val = a[2:]
+            if val is not None:
+                has_field = True
+                query += " " + val
+                if re.match(r"^query=@", val):
+                    from_file = True
         i += 1
     if graphql:
+        if from_file:
+            return _verdict("network_write", "gh_api_graphql_from_file")
         if re.search(r"\bmutation\b", query):
             return _verdict("network_write", "gh_api_graphql_mutation")
         return _verdict("network_read", "gh_api_graphql_query")
     if method not in ("GET", "HEAD"):
         return _verdict("network_write", "gh_api_method_" + method.lower())
-    if has_field and not any(a in GH_METHOD_FLAGS or a.startswith("--method") for a in args):
+    if has_field and not explicit_method:
         return _verdict("network_write", "gh_api_implicit_post")
     return _verdict("network_read", "gh_api_get")
 
@@ -169,7 +215,11 @@ HOST = re.compile(r"^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$")
 TOKEN_PREFIX = re.compile(r"^(ghp_|gho_|ghs_|ghu_|ghr_|github_pat_)")
 
 
-def userinfo_is_credential(userinfo):
+def userinfo_is_credential(userinfo, scheme="https"):
+    """RV-065: any userinfo of an http or https URL is a credential (a token, a canary or a password can take any form); in an ssh or git URL
+    only a password (a colon) or a token prefix is, so that the user name `git@` is not."""
+    if scheme.lower() in ("http", "https"):
+        return userinfo != ""
     return ":" in userinfo or bool(TOKEN_PREFIX.match(userinfo))
 
 
@@ -180,7 +230,7 @@ def parse_remote(url, hosts, aliases):
     if m:
         scheme, userinfo, host, path = m.groups()
         if userinfo is not None:
-            ui = userinfo_is_credential(userinfo)
+            ui = userinfo_is_credential(userinfo, scheme)
     else:
         m = re.match(r"^(?:([A-Za-z0-9._-]+)@)?([A-Za-z0-9.-]+):(?!//)(.+)$", url)
         if not m or url.startswith("/") or url.startswith("."):
@@ -235,7 +285,9 @@ def web_url(remote, kind, **kw):
 
 
 def redact_urls(text):
-    return re.sub(r"(://)[^/@\s]+@", r"\1<redacted>@", text)
+    """RV-053: userinfo, query and fragment of every URL in a message are replaced."""
+    text = re.sub(r"(://)[^/@\s]+@", r"\1<redacted>@", text)
+    return re.sub(r"(://[^\s?#]+)[?#]\S*", r"\1?<redacted>", text)
 
 
 # --------------------------------------------------------------------------
@@ -243,7 +295,9 @@ def redact_urls(text):
 # --------------------------------------------------------------------------
 
 TOKEN_VARIABLES = ["GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN"]
-CATEGORY_ORDER = ["env_token_variable", "gh_hosts_file", "ssh_agent_socket", "git_credential_helper", "netrc_file", "git_credentials_file", "remote_url_userinfo"]
+ASKPASS_NAMES = ["GIT_ASKPASS", "SSH_ASKPASS", "core.askPass"]
+CATEGORY_ORDER = ["env_token_variable", "gh_hosts_file", "ssh_agent_socket", "ssh_key_file", "git_credential_helper", "askpass", "netrc_file",
+                  "git_credentials_file", "remote_url_userinfo"]
 
 
 def helper_name(value):
@@ -254,7 +308,8 @@ def helper_name(value):
 
 
 def credential_report(state):
-    """state: env (names set), files (set of fixed names that exist), socket (bool), helpers (list of config values), remotes (list of URLs)."""
+    """state: env (names set), files (set of fixed names that exist), socket (bool), helpers (list of config values), askpassConfig (bool),
+    remotes (list of URLs).  A report without a category means that no known category was found; it never means that no write is possible (RV-045)."""
     cats = []
     names = [n for n in TOKEN_VARIABLES if n in state.get("env", [])]
     if names:
@@ -263,20 +318,25 @@ def credential_report(state):
         cats.append({"category": "gh_hosts_file"})
     if state.get("socket"):
         cats.append({"category": "ssh_agent_socket"})
+    if "ssh_key_file" in state.get("files", []):
+        cats.append({"category": "ssh_key_file"})
     hs = sorted({helper_name(h) for h in state.get("helpers", [])})
     if hs:
         cats.append({"category": "git_credential_helper", "helpers": hs})
+    ap = [n for n in ASKPASS_NAMES if n in state.get("env", []) or (n == "core.askPass" and state.get("askpassConfig"))]
+    if ap:
+        cats.append({"category": "askpass", "names": ap})
     if "netrc_file" in state.get("files", []):
         cats.append({"category": "netrc_file"})
     if "git_credentials_file" in state.get("files", []):
         cats.append({"category": "git_credentials_file"})
     for r in state.get("remotes", []):
-        m = re.match(r"^(?:https?|ssh|git)://([^/@]*)@", r)
-        if m and userinfo_is_credential(m.group(1)):
+        m = re.match(r"^(https?|ssh|git)://([^/@]*)@", r, re.I)
+        if m and userinfo_is_credential(m.group(2), m.group(1)):
             cats.append({"category": "remote_url_userinfo"})
             break
     cats.sort(key=lambda c: CATEGORY_ORDER.index(c["category"]))
-    return {"networkWritePossible": bool(cats), "scopeVerified": False, "credentials": cats}
+    return {"networkWritePossible": "yes" if cats else "unknown", "scopeVerified": False, "credentials": cats}
 
 
 # --------------------------------------------------------------------------
@@ -363,6 +423,7 @@ def render(inp):
     l = ["# Generated by aibox (workspace-review). Do not edit; put changes in ~/.config/lazygit/config.yml.", "git:", "  autoFetch: false"]
     if delta:
         l += ["  pagers:", f"    - pager: {pager}", "      colorArg: always"]
+    l += ["update:", "  method: never"]
     if colored:
         c = t["colors"]
         ab = "\n      - bold" if t["bold"]["active_foreground"] else ""
@@ -409,6 +470,51 @@ def manifest(inp, files):
     digest = sha(canonical(inp))
     gid = sha(canonical({"input": digest, "files": [[e["path"], e["sha256"]] for e in entries]}))[:12]
     return {"schemaVersion": "aibox.review-manifest/v1", "generationId": gid, "inputDigest": digest, "files": entries}
+
+
+# --------------------------------------------------------------------------
+# Repository configuration that starts a program (RV-023)
+# --------------------------------------------------------------------------
+
+DENY_EXACT = {"core.sshcommand", "core.gitproxy", "core.askpass", "core.fsmonitor"}
+
+
+def denied_key(key, value):
+    """The closed list of tasks.repositoryDenylist: True where a local or worktree value of `key` can start a program during a fetch."""
+    k = key.lower()
+    parts = k.split(".")
+    if k in DENY_EXACT or k == "protocol.allow":
+        return True
+    if parts[0] == "credential" and parts[-1] == "helper":
+        return value.startswith("!") or "/" in value
+    if parts[0] == "remote" and len(parts) >= 3 and parts[-1] in ("uploadpack", "vcs"):
+        return True
+    if parts[0] == "protocol" and parts[-1] == "allow":
+        return True
+    if parts[0] == "filter" and len(parts) >= 3 and parts[-1] in ("clean", "smudge", "process"):
+        return True
+    if parts[0] == "diff" and len(parts) >= 3 and parts[-1] == "command":
+        return True
+    return False
+
+
+def repo_config_entries(repo):
+    """(scope, key, value) of every value that git reports for the repository after includes, read without running any program."""
+    env = {"PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": str(repo), "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null", "LC_ALL": "C", "GIT_OPTIONAL_LOCKS": "0"}
+    out = subprocess.run(["git", "-C", str(repo), "config", "--list", "--show-scope", "--includes", "-z"], capture_output=True, env=env, check=False).stdout
+    toks = out.split(b"\0")  # scope NUL key LF value NUL, repeated
+    entries = []
+    for scope, kv in zip(toks[0::2], toks[1::2]):
+        key, _, value = kv.decode().partition("\n")
+        entries.append((scope.decode(), key, value))
+    return entries
+
+
+def repository_config_report(entries):
+    """RV-023: the denied keys (names only, never values) of local and worktree scope, and the filter drivers that local scope defines (RV-024)."""
+    unsafe = sorted({k.lower() for s, k, v in entries if s in ("local", "worktree") and denied_key(k, v)})
+    drivers = sorted({k.split(".")[1] for s, k, v in entries if s in ("local", "worktree") and k.lower().startswith("filter.") and k.lower().split(".")[-1] in ("clean", "smudge", "process")})
+    return {"unsafeKeys": unsafe, "filterDrivers": drivers}
 
 
 # --------------------------------------------------------------------------
@@ -543,9 +649,10 @@ def build_repo(root, spec):
 TOOL_ORDER = ["git", "delta", "lazygit", "gh", "gh-dash"]
 TOOL_SOURCE = {"git": "base", "delta": "workspace/review", "lazygit": "git-ui/lazygit", "gh": "git-ui/gh", "gh-dash": "workspace/review"}
 BOUNDARY = {
-    "enforced": ["aibox_adds_no_write_operation", "no_token_in_aibox_files", "dash_launch_requires_confirmation", "lazygit_background_fetch_off", "no_aibox_push_policy"],
-    "reported": ["credential_visibility", "scope_unknown", "remote_url_credentials", "write_authorization_log"],
-    "notEnforced": ["native_tools_write_directly", "dash_acts_after_confirmation", "same_user_bypass", "agent_in_container", "forge_side_scope_only"],
+    "enforced": ["aibox_adds_no_write_operation", "no_token_in_aibox_files", "dash_launch_requires_acknowledgement", "no_aibox_push_policy"],
+    "reported": ["credential_visibility", "client_forwarding", "scope_unknown", "remote_url_credentials", "dash_acknowledgement_log", "lazygit_background_fetch_off"],
+    "notEnforced": ["native_tools_write_directly", "dash_acts_after_acknowledgement", "terminal_confirmation_not_identity", "same_user_bypass", "agent_in_container",
+                    "classification_describes_argv", "forge_side_scope_only"],
 }
 
 
@@ -565,7 +672,7 @@ def doctor(state):
         tools.append({"name": name, "status": status, "version": ver, "expected": exp, "source": TOOL_SOURCE[name]})
     st = {t["name"]: t["status"] for t in tools}
     cred = credential_report(state["credentials"])
-    if cred["networkWritePossible"]:
+    if cred["networkWritePossible"] == "yes":
         add("credential_visible", "info")
     if any(c["category"] == "remote_url_userinfo" for c in cred["credentials"]):
         add("remote_url_has_credentials", "warn")
@@ -575,6 +682,14 @@ def doctor(state):
                  {"consumer": "gh-dash", "state": "replaces" if over.get("gh-dash") else "none"}]
     if any(o["state"] != "none" for o in overrides):
         add("native_override_present", "info")
+    if st["lazygit"] != "absent" and not state.get("lazygitConfigApplied", True):
+        add("lazygit_config_not_applied", "warn")
+    if state.get("includePathMismatch"):
+        add("include_path_mismatch", "warn")
+    if state.get("themeUnknown"):
+        add("theme_unknown", "warn")
+    if not state.get("vimPresent", True):
+        add("vim_absent", "info")
     if not state["renderPresent"]:
         add("render_missing", "warn")
     elif state["stale"]:
@@ -595,8 +710,10 @@ def doctor(state):
         "schemaVersion": "aibox.review-status/v1",
         "tools": tools,
         "localDiff": {"ready": st["git"] != "absent", "pager": "delta" if st["delta"] != "absent" else "less"},
-        "prReview": {"optional": True, "ghDash": st["gh-dash"], "ready": st["gh-dash"] != "absent" and st["gh"] != "absent" and cred["networkWritePossible"]},
-        "theme": {"source": "selection" if state["themeId"] else "neutral", "themeId": state["themeId"], "stale": bool(state["stale"]) and bool(state["renderPresent"])},
+        "prReview": {"optional": True, "ghDash": st["gh-dash"], "ready": st["gh-dash"] != "absent" and st["gh"] != "absent" and cred["networkWritePossible"] == "yes"},
+        "theme": {"source": "selection" if state["themeId"] and not state.get("themeUnknown") else "neutral",
+                  "themeId": None if state.get("themeUnknown") else state["themeId"], "stale": bool(state["stale"]) and bool(state["renderPresent"])},
+        "lazygitConfigApplied": bool(state.get("lazygitConfigApplied", True)),
         "nativeOverrides": overrides,
         "boundary": {**BOUNDARY, **cred},
         "fallback": {"method": "print_url", "available": reason is None, "reason": reason},

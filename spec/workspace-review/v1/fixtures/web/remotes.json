@@ -138,7 +138,7 @@
         "host": "github.com",
         "owner": "o",
         "repo": "r",
-        "userinfoCredential": false
+        "userinfoCredential": true
       }
     },
     {

@@ -4,3 +4,5 @@ git:
   pagers:
     - pager: delta --paging=never
       colorArg: always
+update:
+  method: never
