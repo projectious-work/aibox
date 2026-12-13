@@ -2,9 +2,14 @@
   "description": "Inventory of the fixtures of terminal-workspace@v2; validated by the checks of J-TW-01.",
   "files": [
     "fixtures/attention/cases.json",
+    "fixtures/delivery/invalid/marker-asset-root.json",
+    "fixtures/delivery/invalid/marker-item-extra-member.json",
     "fixtures/delivery/invalid/pins-short-sha256.json",
     "fixtures/delivery/invalid/pins-verified-with-null.json",
+    "fixtures/delivery/invalid/preview-marker-asset-root.json",
+    "fixtures/delivery/marker.example.json",
     "fixtures/delivery/pins.draft.json",
+    "fixtures/delivery/preview-marker.example.json",
     "fixtures/evidence/host-evidence.example.json",
     "fixtures/evidence/invalid/extra-member.json",
     "fixtures/evidence/invalid/free-text-result.json",
@@ -17,11 +22,14 @@
     "fixtures/keymap/variants.json",
     "fixtures/managed/aibox-attention.entries.json",
     "fixtures/plan/cases.json",
+    "fixtures/refresh/preview-cases.json",
     "fixtures/refresh/theme-cases.json",
     "fixtures/refresh/theme-feature-match.json",
+    "fixtures/refresh/yazi-config-home-cases.json",
     "fixtures/render/invalid/manifest-mode-writable.json",
     "fixtures/render/invalid/manifest-traversal.json",
     "fixtures/render/invalid/manifest-user-owner.json",
+    "fixtures/render/manifest-preview.example.json",
     "fixtures/render/manifest.example.json",
     "fixtures/render/option-cases.json",
     "fixtures/render/palette-include.json",
@@ -47,6 +55,8 @@
     "fixtures/results/invalid/refresh-foreign-warning.json",
     "fixtures/results/invalid/refresh-input-changed-retryable.json",
     "fixtures/results/invalid/refresh-operator-scope.json",
+    "fixtures/results/invalid/refresh-preview-data-reason.json",
+    "fixtures/results/invalid/refresh-preview-warning-with-reason.json",
     "fixtures/results/invalid/refresh-theme-data-extra-member.json",
     "fixtures/results/read-logs-session.json",
     "fixtures/results/refresh-all-theme-deferred.json",
@@ -57,6 +67,8 @@
     "fixtures/results/refresh-outside-container.json",
     "fixtures/results/refresh-partial.json",
     "fixtures/results/refresh-plugin-pin-conflict.json",
+    "fixtures/results/refresh-preview-skipped.json",
+    "fixtures/results/refresh-preview-succeeded.json",
     "fixtures/results/refresh-reload-failed.json",
     "fixtures/results/refresh-replayed.json",
     "fixtures/results/refresh-request-id-reused-tombstone.json",
@@ -116,7 +128,9 @@
       "fixtures/results/refresh-request-id-reused-tombstone.json",
       "fixtures/results/refresh-theme-succeeded.json",
       "fixtures/results/refresh-theme-rebuild-required.json",
-      "fixtures/results/refresh-theme-no-change.json"
+      "fixtures/results/refresh-theme-no-change.json",
+      "fixtures/results/refresh-preview-succeeded.json",
+      "fixtures/results/refresh-preview-skipped.json"
     ],
     "invalidResults": [
       "fixtures/results/invalid/inspect-container-effect.json",
@@ -134,7 +148,9 @@
       "fixtures/results/invalid/refresh-foreign-warning.json",
       "fixtures/results/invalid/refresh-input-changed-retryable.json",
       "fixtures/results/invalid/refresh-operator-scope.json",
-      "fixtures/results/invalid/refresh-theme-data-extra-member.json"
+      "fixtures/results/invalid/refresh-theme-data-extra-member.json",
+      "fixtures/results/invalid/refresh-preview-warning-with-reason.json",
+      "fixtures/results/invalid/refresh-preview-data-reason.json"
     ],
     "records": [
       "fixtures/store/record-refresh-executing.json",
@@ -151,7 +167,8 @@
       "fixtures/store/invalid/record-with-policy-digest.json"
     ],
     "manifests": [
-      "fixtures/render/manifest.example.json"
+      "fixtures/render/manifest.example.json",
+      "fixtures/render/manifest-preview.example.json"
     ],
     "invalidManifests": [
       "fixtures/render/invalid/manifest-mode-writable.json",
@@ -201,6 +218,19 @@
     "invalidSignals": [
       "fixtures/signals/invalid/colorfgbg-injection.json",
       "fixtures/signals/invalid/extra-member.json"
+    ],
+    "markers": [
+      "fixtures/delivery/marker.example.json"
+    ],
+    "invalidMarkers": [
+      "fixtures/delivery/invalid/marker-item-extra-member.json",
+      "fixtures/delivery/invalid/marker-asset-root.json"
+    ],
+    "previewMarkers": [
+      "fixtures/delivery/preview-marker.example.json"
+    ],
+    "invalidPreviewMarkers": [
+      "fixtures/delivery/invalid/preview-marker-asset-root.json"
     ]
   }
 }

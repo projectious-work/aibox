@@ -1,0 +1,13 @@
+{
+  "featureVersion": "1.1.0",
+  "configPath": "/c",
+  "assetRoot": "/usr/local/share/aibox/1.1.0/terminal/",
+  "items": [
+    {
+      "name": "tmux",
+      "kind": "debian-package",
+      "value": "3.5a-3",
+      "status": "verified"
+    }
+  ]
+}

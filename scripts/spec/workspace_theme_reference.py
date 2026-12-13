@@ -394,7 +394,7 @@ def render(inputs):
              untracked_attrs=yazi_flags(level, "git_untracked", ov), ignored_attrs=yazi_flags(level, "git_ignored", ov),
              search_attrs=yazi_flags(level, "search_current", ov), error_attrs=yazi_flags(level, "status_error", ov))
     y["active_ink"] = e["status_active_ink"]
-    files["theme/yazi/theme.toml"] = fill((CAT / "consumers/yazi.theme.toml.tmpl").read_text(), y)
+    files["yazi/theme.toml"] = fill((CAT / "consumers/yazi.theme.toml.tmpl").read_text(), y)
     # lnav
     files["theme/lnav/configs/aibox/theme.json"] = lnav_json(e, level, ov)
     # shell: under NO_COLOR the ANSI colour of fzf, eza and less is dropped and only attributes remain (Q14)
@@ -530,3 +530,24 @@ def choice_apply(current, action, target=None):
             raise ThemeError("invalid_input", f"theme family {cur['family']!r} has no {new} variant")
         return {"family": cur["family"], "mode": new, "variant": None}
     raise ThemeError("invalid_input", "unknown action")
+
+
+# ---------------------------------------------------------------- preview part (terminal-workspace@v2 TW-290 to TW-292)
+PREVIEW_SKIP_REASONS = {"assets_unverified": "assets_unverified", "collision": "assets_unverified", "yazi_pin_mismatch": "yazi_version_mismatch", "yazi_pin_null": "yazi_version_mismatch"}
+
+
+def preview_part_cases(marker):
+    """TW-290, TW-292. marker: absent (feature_absent, silent), compatible, assets_unverified, collision (an asset named yazi/theme.toml),
+    yazi_pin_mismatch or yazi_pin_null. The marker alone decides; the definition does not."""
+    rendered = marker == "compatible"
+    skipped = marker not in ("compatible", "absent")
+    return {"previewPartRendered": rendered, "warning": "preview_part_skipped" if skipped else None,
+            "reason": PREVIEW_SKIP_REASONS.get(marker) if skipped else ("feature_absent" if marker == "absent" else None),
+            "rebuildRequired": False, "sessionRestartRequired": False}
+
+
+def yazi_config_home(theme_rendered, preview_rendered, native):
+    """TW-291. native: none, directory, link-to-directory, regular-file, link-to-file or broken-link of $XDG_CONFIG_HOME/yazi."""
+    has_dir = bool(theme_rendered or preview_rendered)
+    native_dir = native in ("directory", "link-to-directory")
+    return {"generationHasYazi": has_dir, "exported": bool(has_dir and not native_dir)}

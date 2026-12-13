@@ -905,7 +905,8 @@
       "tmux/plan.dev.json",
       "tmux/plan.ai.json",
       "tmux/plan.focus.json",
-      "tmux/plan.cowork.json"
+      "tmux/plan.cowork.json",
+      "yazi/"
     ],
     "manifest": "generated/<generationId>/manifest.json",
     "pointer": "generated/current",
@@ -926,7 +927,7 @@
       "theme/starship.toml",
       "theme/env.sh",
       "theme/chooser.tmux",
-      "theme/yazi/theme.toml",
+      "yazi/theme.toml",
       "theme/lnav/configs/aibox/theme.json"
     ],
     "themePartRule": "written, listed in manifest.json (owner aibox, mode 0644) and selected only where TW-281 says the theme part applies",
@@ -937,6 +938,30 @@
       "writer": "aibox-tmux session",
       "reader": "aibox refresh",
       "golden": "fixtures/signals/*.json"
+    },
+    "previewPart": {
+      "applies": "TW-290; the marker alone, not the definition, decides",
+      "marker": "/usr/local/share/aibox/preview/feature.json",
+      "markerMembers": {
+        "featureVersion": "string",
+        "assetRoot": "/usr/local/share/aibox/<featureVersion>/preview/",
+        "yaziPin": "string or null; the Yazi version the assets were built against",
+        "items": "[{name, kind, value, sha256?}]"
+      },
+      "target": "yazi/ of the generation, next to yazi/theme.toml of the theme part",
+      "copy": "byte for byte, mode 0644, relative paths kept, listed in the manifest",
+      "refuses": "yazi/theme.toml among the assets (the part is skipped)",
+      "cases": "fixtures/refresh/preview-cases.json",
+      "manifest": "fixtures/render/manifest-preview.example.json",
+      "assets": "<assetRoot>yazi/ (every file), covered by <assetRoot>SHA256SUMS",
+      "schema": "schemas/preview-marker.schema.json"
+    },
+    "yaziConfigHome": {
+      "owner": "/etc/profile.d/aibox-tmux.sh (TW-291); the only exporter",
+      "value": "$XDG_CONFIG_HOME/aibox/generated/current/yazi",
+      "condition": "interactive shell, that directory exists, and $XDG_CONFIG_HOME/yazi is neither a directory nor a link to one",
+      "otherwise": "neither set nor unset",
+      "cases": "fixtures/refresh/yazi-config-home-cases.json"
     }
   },
   "generation": {
@@ -1341,7 +1366,8 @@
       "reload_skipped_no_server",
       "replayed_result",
       "log_sink_degraded",
-      "symlinked_parent"
+      "symlinked_parent",
+      "preview_part_skipped"
     ],
     "class": "mutating",
     "context": "local",
@@ -1357,6 +1383,20 @@
       "warnings": "theme_deferred on scope all only where the theme part was not rendered",
       "sessionRestartRequired": "never set by the theme part",
       "keymapGolden": "fixtures/keymap/theme.json"
+    },
+    "previewPart": {
+      "applies": "TW-290",
+      "scopes": "tmux and all render it; theme stays refused",
+      "warning": "preview_part_skipped on both scopes, once, where the marker exists and the part is not rendered (TW-292)",
+      "skipReasons": [
+        "assets_unverified",
+        "yazi_version_mismatch"
+      ],
+      "skipReasonsReportedIn": "the human output and the log, not in the result (the result schema is closed)",
+      "sessionRestartRequired": "never set by the preview part",
+      "rebuildRequired": "never set by the preview part",
+      "cases": "fixtures/refresh/preview-cases.json",
+      "silentReason": "feature_absent (no marker): no warning"
     }
   },
   "record": {
@@ -1445,7 +1485,8 @@
           "inspected",
           "partial or failed"
         ],
-        "by": "the next refresh"
+        "by": "the next refresh",
+        "note": "a record in validated or authorized goes straight to failed"
       },
       "authorized": "a no-op step: no authorization applies to a local refresh, and the operation-core transitions require it"
     },
@@ -2044,9 +2085,9 @@
           "featureVersion": "string",
           "configPath": "string",
           "assetRoot": "/usr/local/share/aibox/<featureVersion>/terminal/",
-          "items": "[{name, kind, value, sha256}] copied from pins.json"
+          "items": "[{name, kind, value, sha256?}] copied from pins.json, plus the built item aibox-attention.entries.json (pins.schema.json has no place for it)"
         },
-        "testSeam": "the build tag twtest reads the marker root from a directory given by the test; the release binary reads only the absolute path"
+        "schema": "schemas/feature-marker.schema.json"
       },
       "forbiddenMetadata": "the Feature declares none of tool-catalog@v1 forbiddenMetadata (no mounts, no privileged, no capAdd, no securityOpt, no init, no entrypoint, no lifecycle hook, no containerEnv)",
       "installs": [
@@ -2077,6 +2118,26 @@
         "embeds": "the renderer and the catalog of workspace-theme@v1 are compiled into the executable aibox",
         "marker": "/usr/local/share/aibox/theme/feature.json (written by the Feature workspace/theme, not by this one)",
         "note": "featureVersion rose from 1.0.0 to 1.1.0 because of this embedding (review round 1 S2 of workspace-theme)"
+      },
+      "testSeams": {
+        "buildTag": "twtest",
+        "rule": "read only in a twtest build; the settings layer of the release binary refuses every unknown AIBOX_TEST_ name with unknown_environment_name (TW-004)",
+        "environment": {
+          "AIBOX_TEST_TW_MARKER_ROOT": "a root that holds terminal/feature.json and theme/feature.json; the assets are below <root>/<featureVersion>/terminal/",
+          "AIBOX_TEST_TW_PROC_ROOT": "one root with proc/ and sys/fs/cgroup/ for aibox-status",
+          "AIBOX_TEST_TW_NOW": "the clock",
+          "AIBOX_TEST_TW_TMUX": "the tmux executable (a PATH lookup is the fallback)",
+          "AIBOX_TEST_TW_FAIL_RELOAD": "make the reload fail",
+          "AIBOX_TEST_TW_FAIL_RESTORE": "make the restore fail",
+          "AIBOX_TEST_TW_KILL_AFTER": "end the process after the named record step",
+          "AIBOX_TEST_TW_TRACE": "write the trace of the steps",
+          "AIBOX_TEST_TW_PREVIEW_MARKER_ROOT": "a root that holds preview/feature.json; the assets are below <root>/<featureVersion>/preview/"
+        },
+        "functions": {
+          "seam.Executable": "the executable lookup",
+          "seam.AssetPath": "the asset path"
+        },
+        "noSeamFor": "a crash between the temporary write and the link of the starter (TW-016)"
       }
     },
     "root": "/usr/local/share/aibox/<featureVersion>/terminal/",
@@ -2210,7 +2271,11 @@
       "tmux-continuum"
     ],
     "firstRender": "aibox-tmux session (TW-009)",
-    "entry": "/etc/profile.d/aibox-tmux.sh for a login shell outside tmux (TW-021); the opt-out is AIBOX_TMUX_AUTOSTART=0",
-    "conflict": "refresh refuses with unsupported_definition where an observed value differs from the marker (TW-020)"
+    "entry": "/etc/profile.d/aibox-tmux.sh for a login shell outside tmux (TW-021); it also exports YAZI_CONFIG_HOME in an interactive shell (TW-291); the opt-out of the session start is AIBOX_TMUX_AUTOSTART=0",
+    "conflict": "refresh refuses with unsupported_definition where an observed value differs from the marker (TW-020)",
+    "previewPart": {
+      "marker": "/usr/local/share/aibox/preview/feature.json",
+      "note": "the Feature that supplies it is delivered by its own phase; this specification names only the marker, <assetRoot>yazi/ and <assetRoot>SHA256SUMS"
+    }
   }
 }

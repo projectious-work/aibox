@@ -1,0 +1,86 @@
+{
+  "description": "YAZI_CONFIG_HOME exported by /etc/profile.d/aibox-tmux.sh (TW-291) per case; nativeYazi is the state of $XDG_CONFIG_HOME/yazi; value null means the variable is neither set nor unset",
+  "cases": [
+    {
+      "id": "no-theme-no-preview-native-none",
+      "themePartRendered": false,
+      "previewPartRendered": false,
+      "nativeYazi": "none",
+      "generationHasYazi": false,
+      "exported": false,
+      "value": null
+    },
+    {
+      "id": "theme-no-preview-native-none",
+      "themePartRendered": true,
+      "previewPartRendered": false,
+      "nativeYazi": "none",
+      "generationHasYazi": true,
+      "exported": true,
+      "value": "$XDG_CONFIG_HOME/aibox/generated/current/yazi"
+    },
+    {
+      "id": "no-theme-preview-native-none",
+      "themePartRendered": false,
+      "previewPartRendered": true,
+      "nativeYazi": "none",
+      "generationHasYazi": true,
+      "exported": true,
+      "value": "$XDG_CONFIG_HOME/aibox/generated/current/yazi"
+    },
+    {
+      "id": "theme-preview-native-none",
+      "themePartRendered": true,
+      "previewPartRendered": true,
+      "nativeYazi": "none",
+      "generationHasYazi": true,
+      "exported": true,
+      "value": "$XDG_CONFIG_HOME/aibox/generated/current/yazi"
+    },
+    {
+      "id": "theme-preview-native-directory",
+      "themePartRendered": true,
+      "previewPartRendered": true,
+      "nativeYazi": "directory",
+      "generationHasYazi": true,
+      "exported": false,
+      "value": null
+    },
+    {
+      "id": "no-theme-preview-native-link-to-directory",
+      "themePartRendered": false,
+      "previewPartRendered": true,
+      "nativeYazi": "link-to-directory",
+      "generationHasYazi": true,
+      "exported": false,
+      "value": null
+    },
+    {
+      "id": "theme-no-preview-native-regular-file",
+      "themePartRendered": true,
+      "previewPartRendered": false,
+      "nativeYazi": "regular-file",
+      "generationHasYazi": true,
+      "exported": true,
+      "value": "$XDG_CONFIG_HOME/aibox/generated/current/yazi"
+    },
+    {
+      "id": "no-theme-preview-native-link-to-file",
+      "themePartRendered": false,
+      "previewPartRendered": true,
+      "nativeYazi": "link-to-file",
+      "generationHasYazi": true,
+      "exported": true,
+      "value": "$XDG_CONFIG_HOME/aibox/generated/current/yazi"
+    },
+    {
+      "id": "theme-no-preview-native-broken-link",
+      "themePartRendered": true,
+      "previewPartRendered": false,
+      "nativeYazi": "broken-link",
+      "generationHasYazi": true,
+      "exported": true,
+      "value": "$XDG_CONFIG_HOME/aibox/generated/current/yazi"
+    }
+  ]
+}

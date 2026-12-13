@@ -7,7 +7,11 @@ roadmap = ["V1-12"]
 issues = []
 decisions = [
   "version 2 carries the V1-12 changes of terminal-workspace@v1 (CHANGES.md): the theme part of the generation, the palette include before the plugins, the chooser row of the keymap, the reset of palette state, the rebuildRequired and theme_deferred rules, the recorded terminal signals and featureVersion 1.1.0 of workspace/terminal; it is a complete copy, not a delta; requirement and journey IDs are stable",
-  "owner question Q1 of the V1-12 batch (open): terminal-workspace@v2 is co-frozen with workspace-theme@v1; no operator-interface or operation-core version is needed because the scope theme stays refused",
+  "Q1 of the V1-12 batch (how refresh applies themes): A, owner answer 2026-12-12; terminal-workspace@v2 is co-frozen with workspace-theme@v1; no operator-interface or operation-core version is needed because the scope theme stays refused",
+  "Q3 of the V1-12 batch (the auto mode signal): A, owner answer 2026-12-12; COLORFGBG recorded by aibox-tmux session in terminal-signals.json; refresh reads only that file",
+  "Q9 of the V1-12 batch (the theme chooser): A, owner answer 2026-12-12; a keymap row on the prefix key, its list, and the restart of open tools by consent",
+  "Q12 of the V1-12 batch (Yazi and lnav delivery premises): A, owner answer 2026-12-12; Yazi through YAZI_CONFIG_HOME (exported by terminal-workspace@v2), lnav through -I",
+  "the V1-13 preview part (TW-290 to TW-292) and the corrections of the V1-11 integration (CHANGES.md) are carried by this version so that it has one author; the Feature workspace/preview is delivered by its own phase and is named only by its marker and asset directory",
   "the decisions of terminal-workspace@v1 (owner questions Q1 to Q23 of V1-11) still govern; this version changes none of them",
   "freeze order: terminal-workspace@v2 and workspace-theme@v1 freeze in one squash commit with two tags (spec/terminal-workspace/v2 and spec/workspace-theme/v1); the freeze commit adds specs [terminal-workspace@v2, workspace-theme@v1] to V1-12 in roadmap.yaml",
 ]

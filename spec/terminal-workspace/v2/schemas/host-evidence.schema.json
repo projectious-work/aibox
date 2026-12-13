@@ -55,7 +55,8 @@
         },
         "tmuxVersion": {
           "type": "string",
-          "pattern": "^[0-9]+\\.[0-9]+[a-z]?$"
+          "pattern": "^[0-9]+\\.[0-9]+[a-z]?$",
+          "description": "the version of the tmux of the container, also for a check that runs outside it (V1-11 integration SD-53)"
         },
         "disposable": {
           "const": true

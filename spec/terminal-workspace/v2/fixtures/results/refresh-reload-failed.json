@@ -9,7 +9,9 @@
   "outcome": "failed",
   "changedResources": [],
   "warnings": [],
-  "evidence": [],
+  "evidence": [
+    "operation-record:refresh-16"
+  ],
   "error": {
     "code": "reload_failed",
     "category": "child_failure",

@@ -1,10 +1,10 @@
 {
   "theme/chooser.tmux": "ee43e9a720fed4ea31c7867a8884a446de7217f19462ec72238f6ca0c31ad043",
-  "theme/env.sh": "678e2692b57210a4fd4d7d980bb992c1bb27cbcaca8b55cdc72c7b1cf901b7e6",
+  "theme/env.sh": "35ab3de7aaaa9d4affef5e2d49c620c45a62553f68f2e499c32293498aaacbc5",
   "theme/lnav/configs/aibox/theme.json": "69ef70c73d4019f4a9dc2876250857d693101587c06bee488dd3d8fab475763b",
   "theme/selection.json": "0ae22395fac1f84b77687c1618000e07297ffb37353a43a8a3a6c9401f7dbd55",
   "theme/starship.toml": "092a782eb115769a3e49f93ebc892d27bf083a2fabf908aee7fc721c58f3faaa",
-  "theme/yazi/theme.toml": "e47139a7704aed0a33f03e5f1a6c3cbbd9c4e2b87b9faf5cee7ab5ee86194bbd",
   "tmux/palette.conf": "908a6c9505a600317fd3665b8ad9694e79821a33d01d32dc95026e9ed4c2c1d7",
-  "tmux/powerkit-theme.sh": "8a7fef9aac3126ca9d28f8e31cf24e70d4454dd2941b65a660583abb85d0a03b"
+  "tmux/powerkit-theme.sh": "8a7fef9aac3126ca9d28f8e31cf24e70d4454dd2941b65a660583abb85d0a03b",
+  "yazi/theme.toml": "e47139a7704aed0a33f03e5f1a6c3cbbd9c4e2b87b9faf5cee7ab5ee86194bbd"
 }

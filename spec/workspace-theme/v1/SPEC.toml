@@ -5,7 +5,24 @@ status = "draft"
 roadmap = ["V1-12"]
 issues = []
 decisions = [
-  "owner questions Q1 to Q18 are open (the file v112-owner-questions.md outside the repository lists each with the recommendation first); the requirements mark them (Qn) and are written on the recommendations; at the freeze each answer becomes a decision here and the markers are removed",
+  "Q1 (how refresh applies themes): A, owner answer 2026-12-12; co-freeze terminal-workspace@v2 with workspace-theme@v1; refresh renders the theme part under the existing scopes; the terminal executable embeds the renderer",
+  "Q2 (variants and gallery): A, owner answer 2026-12-12; keep all 82 variants, correct 76 to 82, keep the variant name legacy, a gallery without screenshots",
+  "Q3 (the auto mode signal): A, owner answer 2026-12-12; COLORFGBG recorded by aibox-tmux session in terminal-signals.json; refresh reads only that file",
+  "Q4 (v0 theme consumers delivered): A, owner answer 2026-12-12; tmux, Starship, shell, Yazi and lnav",
+  "Q5 (default family): A, owner answer 2026-12-12; gruvbox with mode auto, and the Starship preset default",
+  "Q6 (default prompt): A, owner answer 2026-12-12; default; pastel and powerline-pastel stay as two names for one prompt",
+  "Q7 (accessibility modes): A, owner answer 2026-12-12; kept and enforced; the stricter pass rule; the eight exceptions",
+  "Q8 (user overrides): A, owner answer 2026-12-12; native files under the user's own configuration paths",
+  "Q9 (the theme chooser): A, owner answer 2026-12-12; a keymap row on the prefix key, its list, and the restart of open tools by consent",
+  "Q10 (delivery): A, owner answer 2026-12-12; the opt-in Feature workspace/theme",
+  "Q11 (flagged v0 palettes): A, owner answer 2026-12-12; as recommended",
+  "Q12 (Yazi and lnav delivery premises): A, owner answer 2026-12-12; Yazi through YAZI_CONFIG_HOME (exported by terminal-workspace@v2), lnav through -I",
+  "Q13 (host-appearance detection of v0): A, owner answer 2026-12-12; dropped",
+  "Q14 (NO_COLOR): A, owner answer 2026-12-12; keeps decoration and removes colour; auto gives standard",
+  "Q15 (symlinked native overrides): A, owner answer 2026-12-12; a link that resolves to the expected kind is native",
+  "Q16 (rank of the chooser's choice): A, owner answer 2026-12-12; above project, user and system settings, below env_file and environment",
+  "Q17 (shell init and recovery shell): A, owner answer 2026-12-12; login shells only; the recovery shell does not load Starship",
+  "Q18 (gallery format): A, owner answer 2026-12-12; 82 HTML specimens generated from data, no screenshots",
   "owner rule (carried from V1-11, V1-14, V1-15): one opt-in Feature per phase (workspace/theme); workspace/runtime and harness-state@v2 stay untouched; aibox stays standalone and generic; the Feature workspace/terminal changes only as terminal-workspace@v2 states",
   "frozen specifications are not edited and not overridden: terminal-workspace@v2 is co-frozen with this version and carries the changes that V1-12 needs (its CHANGES.md); freeze order: one squash commit with two tags (spec/terminal-workspace/v2 and spec/workspace-theme/v1); the freeze commit adds specs [terminal-workspace@v2, workspace-theme@v1] to V1-12 in roadmap.yaml",
 ]

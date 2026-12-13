@@ -25,10 +25,10 @@
       "aibox/generated/3f9a1c7e5b20/theme/lnav/configs/aibox/theme.json",
       "aibox/generated/3f9a1c7e5b20/theme/selection.json",
       "aibox/generated/3f9a1c7e5b20/theme/starship.toml",
-      "aibox/generated/3f9a1c7e5b20/theme/yazi/theme.toml",
       "aibox/generated/3f9a1c7e5b20/tmux/palette.conf",
       "aibox/generated/3f9a1c7e5b20/tmux/powerkit-theme.sh",
-      "aibox/generated/3f9a1c7e5b20/tmux/tmux.conf"
+      "aibox/generated/3f9a1c7e5b20/tmux/tmux.conf",
+      "aibox/generated/3f9a1c7e5b20/yazi/theme.toml"
     ],
     "rebuildRequired": false,
     "sessionRestartRequired": false

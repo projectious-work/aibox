@@ -30,30 +30,30 @@ Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas,
 
 Round 1 of the review moved the changes to the terminal workspace into `terminal-workspace@v2`. `interfaces.json` `gaps` lists six that remain: the refresh scope `theme` and per-surface liveness stay outside operator-interface and operation-core (no new version needed unless the scope is offered), settings-and-logging has no keys for variant, prompt and emphasis, workspace-customization leaves several strings unconstrained, Yazi's configuration home is V1-13's, and the product text said 76 variants (corrected to 82 in this change).
 
-## Owner questions
+## Owner decisions
 
-Eighteen questions are open (file named in `SPEC.toml`); the requirements are written on the recommendations and marked `(Qn)`.
+The owner answered all eighteen questions on 2026-12-12 and chose the first option (A) of each, with Q5 as gruvbox, mode `auto`, Starship preset `default`. The answers are recorded in `SPEC.toml`; the `(Qn)` markers of the requirements stay for traceability.
 
-| Question | Topic | Requirements |
-|---|---|---|
-| Q1 | how refresh applies themes: co-freeze terminal-workspace@v2, and the change of the terminal executable | TH-002, TH-060, TH-062, TH-065 |
-| Q2 | keep all 82 variants; correct 76 to 82; the variant name `legacy`; the gallery without screenshots | TH-011, TH-013, TH-111 |
-| Q3 | the `auto` mode signal and its recorded source | TH-023 |
-| Q4 | which v0 theme consumers V1-12 delivers | TH-038 |
-| Q5 | default family | TH-021 |
-| Q6 | default prompt; `pastel` and `powerline-pastel` as two names | TH-021, TH-050, TH-051 |
-| Q7 | accessibility modes kept and enforced; the stricter pass rule; the eight exceptions | TH-043, TH-045 |
-| Q8 | where user overrides live | TH-080 |
-| Q9 | the theme chooser, its list, and the restart of open tools | TH-090, TH-092 |
-| Q10 | delivery: the Feature `workspace/theme` | TH-002 |
-| Q11 | the flagged v0 palettes | TH-016 |
-| Q12 | Yazi and lnav delivery premises | `consumers` |
-| Q13 | dropping the host-appearance detection of v0 | TH-023 |
-| Q14 | NO_COLOR keeps decoration | TH-044 |
-| Q15 | symlinked native overrides | TH-080 |
-| Q16 | where the chooser's choice ranks | TH-025 |
-| Q17 | the shell init and the recovery shell | TH-103 |
-| Q18 | gallery format | TH-111 |
+| Question | Topic | Decision (A, owner answer 2026-12-12) | Requirements |
+|---|---|---|---|
+| Q1 | how refresh applies themes | co-freeze terminal-workspace@v2 with workspace-theme@v1; refresh renders the theme part under the existing scopes; the terminal executable embeds the renderer | TH-002, TH-060, TH-062, TH-065 |
+| Q2 | variants and gallery | keep all 82 variants, correct 76 to 82, keep the variant name legacy, a gallery without screenshots | TH-011, TH-013, TH-111 |
+| Q3 | the auto mode signal | COLORFGBG recorded by aibox-tmux session in terminal-signals.json; refresh reads only that file | TH-023 |
+| Q4 | v0 theme consumers delivered | tmux, Starship, shell, Yazi and lnav | TH-038 |
+| Q5 | default family | gruvbox with mode auto, and the Starship preset default | TH-021 |
+| Q6 | default prompt | default; pastel and powerline-pastel stay as two names for one prompt | TH-021, TH-050, TH-051 |
+| Q7 | accessibility modes | kept and enforced; the stricter pass rule; the eight exceptions | TH-043, TH-045 |
+| Q8 | user overrides | native files under the user's own configuration paths | TH-080 |
+| Q9 | the theme chooser | a keymap row on the prefix key, its list, and the restart of open tools by consent | TH-090, TH-092 |
+| Q10 | delivery | the opt-in Feature workspace/theme | TH-002 |
+| Q11 | flagged v0 palettes | as recommended | TH-016 |
+| Q12 | Yazi and lnav delivery premises | Yazi through YAZI_CONFIG_HOME (exported by terminal-workspace@v2), lnav through -I | consumers |
+| Q13 | host-appearance detection of v0 | dropped | TH-023 |
+| Q14 | NO_COLOR | keeps decoration and removes colour; auto gives standard | TH-044 |
+| Q15 | symlinked native overrides | a link that resolves to the expected kind is native | TH-080 |
+| Q16 | rank of the chooser's choice | above project, user and system settings, below env_file and environment | TH-025 |
+| Q17 | shell init and recovery shell | login shells only; the recovery shell does not load Starship | TH-103 |
+| Q18 | gallery format | 82 HTML specimens generated from data, no screenshots | TH-111 |
 
 ## Known gaps and unverified premises
 

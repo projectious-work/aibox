@@ -8,7 +8,9 @@
   },
   "outcome": "succeeded",
   "changedResources": [],
-  "warnings": [],
+  "warnings": [
+    "reload_skipped_no_server"
+  ],
   "evidence": [
     "operation-record:refresh-1"
   ],
@@ -23,6 +25,6 @@
       "aibox/generated/current"
     ],
     "rebuildRequired": false,
-    "sessionRestartRequired": true
+    "sessionRestartRequired": false
   }
 }

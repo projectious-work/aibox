@@ -72,6 +72,17 @@ In v0 `aibox attach` and `aibox start` ran `aibox-tmux-session` and so opened th
 
 Version 1 left room for themes (`palette.conf` was reserved) but could neither load a palette, bind a theme chooser, reset palette state on reload, report that a Feature needs a rebuild, nor tell a refresh with a theme part from one without. Version 2 adds exactly that and nothing else: the theme part of the generation (TW-280), the rule that decides when it applies and when a rebuild is needed (TW-281), the chooser row of the keymap (TW-282), the recorded terminal signals (TW-283), the palette include before the plugins (TW-018), the reset of palette state (TW-201) and `featureVersion` 1.1.0 of `workspace/terminal`, whose `aibox` executable carries the renderer. The content of the theme part (catalog, selection, files, accessibility, prompts, overrides) is `workspace-theme@v1`. The scope `theme` stays refused, so operator-interface and operation-core need no new version.
 
+### Owner decisions of the V1-12 batch
+
+The owner accepted the first option (A) of every question on 2026-12-12. Those that this version carries:
+
+| Question | Topic | Decision (A, owner answer 2026-12-12) | Requirements |
+|---|---|---|---|
+| Q1 | how refresh applies themes | co-freeze with `workspace-theme@v1`; the theme part is rendered under the scopes `tmux` and `all` | TW-280, TW-281, TW-194, TW-199 |
+| Q3 | the auto mode signal | recorded by `aibox-tmux session` in `terminal-signals.json` | TW-283 |
+| Q9 | the theme chooser | a keymap row of source `theme` | TW-282 |
+| Q12 | Yazi delivery | `YAZI_CONFIG_HOME` is exported by the profile hook of this Feature (TW-291) and points at the generation | TW-290, TW-291 |
+
 ## Approval
 
-- Version 1 was frozen 2026-12-12 for V1-11 (see its overview). Version 2 is a draft: owner question Q1 of the V1-12 batch (co-freeze with `workspace-theme@v1`, the change of the terminal binary) is open.
+- Version 1 was frozen 2026-12-12 for V1-11 (see its overview). Version 2 is a draft until the freeze: the owner answered Q1 of the V1-12 batch on 2026-12-12 (A, co-freeze with `workspace-theme@v1`, the change of the terminal binary).

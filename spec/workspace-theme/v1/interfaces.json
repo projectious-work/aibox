@@ -29,7 +29,9 @@
         "TW-280",
         "TW-281",
         "TW-282",
-        "TW-283"
+        "TW-283",
+        "TW-290",
+        "TW-291"
       ],
       "changes": "spec/terminal-workspace/v2/CHANGES.md"
     }
@@ -504,7 +506,6 @@
           "GROFF_NO_SGR",
           "AIBOX_ERROR_SGR",
           "STARSHIP_CONFIG (conditional: unset where a native starship.toml exists)",
-          "YAZI_CONFIG_HOME (conditional: unset where a native yazi directory exists)",
           "AIBOX_THEME_LNAV and the function lnav() { command lnav -I \"$AIBOX_THEME_LNAV\" \"$@\"; }"
         ],
         "reads": "the shell init of the Feature (delivery.shellInit), which sources it and again at a prompt when the generation changed",
@@ -517,12 +518,12 @@
       },
       "yazi": {
         "files": [
-          "theme/yazi/theme.toml"
+          "yazi/theme.toml"
         ],
         "templates": [
           "catalog/consumers/yazi.theme.toml.tmpl"
         ],
-        "reads": "YAZI_CONFIG_HOME exported by theme/env.sh only where $XDG_CONFIG_HOME/yazi is not a directory (premise U1); Yazi then reads only theme/yazi/theme.toml, so every other Yazi file that V1-11 or V1-13 delivers lives in the native directory",
+        "reads": "YAZI_CONFIG_HOME, which the login-shell hook of terminal-workspace@v2 exports (TW-291) to the generation's yazi/ directory unless $XDG_CONFIG_HOME/yazi is a directory (premise U1); theme/env.sh does not touch it. Yazi then reads only that directory, so every other Yazi file lives in the generation (the preview part, TW-290) or in the native directory",
         "liveness": "next_start",
         "native": {
           "path": "yazi",
@@ -575,14 +576,14 @@
   "generation": {
     "themePart": {
       "files": [
-        "theme/starship.toml",
-        "theme/env.sh",
         "theme/chooser.tmux",
-        "theme/yazi/theme.toml",
+        "theme/env.sh",
         "theme/lnav/configs/aibox/theme.json",
         "theme/selection.json",
+        "theme/starship.toml",
         "tmux/palette.conf",
-        "tmux/powerkit-theme.sh"
+        "tmux/powerkit-theme.sh",
+        "yazi/theme.toml"
       ],
       "where": "inside the generation directory $XDG_CONFIG_HOME/aibox/generated/<generationId>/ of terminal-workspace@v2 (files.themePart), rendered by the same refresh, covered by its manifest, hashes, atomic pointer switch, retention and recovery",
       "when": "terminal-workspace@v2 TW-281: the definition selects the Feature workspace/theme and its marker is compatible",
@@ -590,7 +591,8 @@
         "files": "0644",
         "executables": "none"
       },
-      "renderer": "the executable aibox of the Feature workspace/terminal (featureVersion 1.1.0, terminal-workspace@v2 TW-008) embeds the renderer and the catalog; the theme Feature supplies the helper, Starship, the shell init and the marker"
+      "renderer": "the executable aibox of the Feature workspace/terminal (featureVersion 1.1.0, terminal-workspace@v2 TW-008) embeds the renderer and the catalog; the theme Feature supplies the helper, Starship, the shell init and the marker",
+      "yaziDirectory": "yazi/ is shared with the preview part of terminal-workspace@v2 (TW-290); the theme part owns only yazi/theme.toml"
     },
     "tmuxInclude": {
       "line": "source-file -q -F \"#{d:current_file}/palette.conf\"",

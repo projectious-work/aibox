@@ -15,7 +15,7 @@ def run(root=ROOT_V1):
     load = lambda p: json.loads((p if isinstance(p, Path) else root / p).read_text())
     iface = load("interfaces.json"); idx = load("fixtures/INDEX.json")
     sch = {p.name: load(p) for p in (root / "schemas").glob("*.schema.json")}
-    expected = {"session-plan", "keymap", "generation-manifest", "local-operation-record", "local-operation-result", "local-tombstone", "pins", "title-case", "attention-case", "host-evidence"} | ({"terminal-signals"} if ver == "v2" else set())
+    expected = {"session-plan", "keymap", "generation-manifest", "local-operation-record", "local-operation-result", "local-tombstone", "pins", "title-case", "attention-case", "host-evidence"} | ({"terminal-signals", "feature-marker", "preview-marker"} if ver == "v2" else set())
     assert set(sch) == {n + ".schema.json" for n in expected}, sorted(sch)
     resources = []
     for d in (OPERATION_CORE / "schemas", OPERATOR_INTERFACE / "schemas", HARNESS_STATE / "schemas", root / "schemas"):
@@ -55,6 +55,10 @@ def run(root=ROOT_V1):
             assert sc["lines"] == [e["text"] for e in load(sc["result"])["data"]["entries"]], rel
     for rel in V.get("signals", []): ok(val["terminal-signals.schema.json"], load(rel), True, rel)
     for rel in V.get("invalidSignals", []): ok(val["terminal-signals.schema.json"], load(rel), False, rel)
+    for rel in V.get("previewMarkers", []): ok(val["preview-marker.schema.json"], load(rel), True, rel)
+    for rel in V.get("invalidPreviewMarkers", []): ok(val["preview-marker.schema.json"], load(rel), False, rel)
+    for rel in V.get("markers", []): ok(val["feature-marker.schema.json"], load(rel), True, rel)
+    for rel in V.get("invalidMarkers", []): ok(val["feature-marker.schema.json"], load(rel), False, rel)
     for rel in V["pins"]: ok(val["pins.schema.json"], load(rel), True, rel)
     for rel in V["invalidPins"]: ok(val["pins.schema.json"], load(rel), False, rel)
     for rel in V["evidence"]: ok(val["host-evidence.schema.json"], load(rel), True, rel)

@@ -19,7 +19,7 @@
     "operationId": "refresh-1",
     "originalOperation": "refresh_workspace",
     "state": "succeeded",
-    "lastConfirmedStep": "inspected",
+    "lastConfirmedStep": "selected",
     "completedEffects": [
       {
         "resource": "file:generated/3f9a1c7e5b20",
@@ -29,11 +29,6 @@
       {
         "resource": "file:generated/current",
         "action": "select",
-        "status": "confirmed"
-      },
-      {
-        "resource": "tmux:reload",
-        "action": "reload",
         "status": "confirmed"
       }
     ],

@@ -171,7 +171,7 @@ for p in prompts["presets"]:
             out = ref.render({"choice": vid, "prompt": p["id"], "emphasis": emph, "signals": {"italic": True}})
             try:
                 _t.loads(out["files"]["theme/starship.toml"])
-                _t.loads(out["files"]["theme/yazi/theme.toml"])
+                _t.loads(out["files"]["yazi/theme.toml"])
                 json.loads(out["files"]["theme/lnav/configs/aibox/theme.json"])
             except Exception as e:  # noqa: BLE001
                 fail(f"{p['id']}/{vid}/{emph}: {e}")
@@ -242,6 +242,16 @@ for c in json.loads((TW2 / "fixtures/refresh/theme-cases.json").read_text())["ca
     want = ref.theme_part_cases(c["selects"], c["marker"])
     if any(c[k] != want[k] for k in want):
         fail(f"theme-cases: {c['id']}")
+for c in json.loads((TW2 / "fixtures/refresh/preview-cases.json").read_text())["cases"]:
+    want = ref.preview_part_cases(c["marker"])
+    if any(c[k] != want[k] for k in want) or c["yaziDirectory"] != bool(want["previewPartRendered"] or c["themePartRendered"]):
+        fail(f"preview-cases: {c['id']}")
+for c in json.loads((TW2 / "fixtures/refresh/yazi-config-home-cases.json").read_text())["cases"]:
+    want = ref.yazi_config_home(c["themePartRendered"], c["previewPartRendered"], c["nativeYazi"])
+    if any(c[k] != want[k] for k in want) or (c["value"] is not None) != want["exported"]:
+        fail(f"yazi-config-home-cases: {c['id']}")
+if "YAZI_CONFIG_HOME" in (REPO / "spec/workspace-theme/v1/catalog/consumers/env.sh.tmpl").read_text().replace("# Yazi: YAZI_CONFIG_HOME is exported by the login-shell hook", ""):
+    fail("env.sh.tmpl must not export or unset YAZI_CONFIG_HOME (TW-291)")
 for c in load("fixtures/liveness/cases.json"):
     st_ = c["state"]
     if c["expected"]["rebuildRequired"] != ref.theme_part_cases(st_["featureSelected"], st_["markerState"])["rebuildRequired"]:

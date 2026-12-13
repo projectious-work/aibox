@@ -89,6 +89,7 @@
               "enum": [
                 "managed_integration_inactive",
                 "theme_deferred",
+                "preview_part_skipped",
                 "reload_skipped_no_server",
                 "replayed_result",
                 "log_sink_degraded",
