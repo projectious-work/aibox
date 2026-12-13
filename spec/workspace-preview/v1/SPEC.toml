@@ -1,9 +1,11 @@
+# Frozen 2026-12-13 after two independent review rounds (sage, rounds 1 and 2)
+# and the integration owner's check of the round-2 fixes (3944b0e1).
 # Draft for roadmap phase V1-13. Not frozen. The owner answered Q1 to Q15 on 2026-12-13
 # (questions and answers: /home/aibox/worktrees/reviews/v113-owner-questions.md).
 # Depends on terminal-workspace@v2 (TW-290 to TW-292), frozen 2026-12-13 (813ac312).
 slug = "workspace-preview"
 version = 1
-status = "draft"
+status = "frozen"
 roadmap = ["V1-13"]
 issues = []
 decisions = [

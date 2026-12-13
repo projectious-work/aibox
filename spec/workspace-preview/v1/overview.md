@@ -1,6 +1,6 @@
 # Workspace preview: overview (version 1)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-13, "Restore previews and LaTeX". The owner answered every question (Q1 to Q15) on 2026-12-13, all as recommended and Q5 with option C (table below); requirements that depend on one carry a `(Qn)` marker.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is **frozen** (2026-12-13) for roadmap phase V1-13, "Restore previews and LaTeX". The owner answered every question (Q1 to Q15) on 2026-12-13, all as recommended and Q5 with option C (table below); requirements that depend on one carry a `(Qn)` marker.
 
 ## Goal
 
@@ -52,3 +52,7 @@ Offline journeys (J-PV-01 to J-PV-23) run in the gate image with fake tools and 
 | Q14 | `xdg-open` shim and `inputrc` bindings dropped as a recorded decision | A |
 | Q15 | tectonic downloads nothing (`--only-cached`) | A |
 | R1 | V1-13 delivers the follow-the-theme part handed over by workspace-theme@v1 TH-038: Vim `background` from `theme/selection.json` (dark fallback) and bat previews with `--theme=ansi`; no colour scheme file (decided under the owner's delegated approval after review round 2, 2026-12-13) | (a) |
+
+## Approval
+
+- Frozen 2026-12-13 for V1-13 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `3944b0e1`. Owner answers of 2026-12-13 are recorded in SPEC.toml `decisions`. Built on the frozen terminal-workspace@v2 preview part (TW-290 to TW-292). Owner answers Q1-Q15 of 2026-12-13 (Q5 option C); integration-owner decision R1 (Vim background and bat --theme=ansi follow the theme).
