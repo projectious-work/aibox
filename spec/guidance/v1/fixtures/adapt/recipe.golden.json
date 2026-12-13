@@ -1,0 +1,40 @@
+{
+  "newId": "k9s-copy",
+  "version": "0.50.0",
+  "digests": {
+    "amd64": "b69480addc5cfa176711a730dc11f8497762ff68dd133b0f46d66fa204906c59",
+    "arm64": "f4519ece024344784fed1c7ffcb2432615bc5bbe9a2faf9440c27f8d4d1e35bf"
+  },
+  "sourceTree": "sha256:9a2bcfd33f27b05b2769ebb00d8531a96d1520f44f58da2791018e21a5e28888",
+  "adaptedTree": "sha256:90d6c703c54bb12e0cecbbd707455510bac26f6bdb9164acd18595c5eca2ca8c",
+  "changedFiles": [
+    "devcontainer-feature.json",
+    "install.sh",
+    "lib/catalog.sh"
+  ],
+  "doctor": {
+    "adapted": [],
+    "catalog-not-edited": [
+      [
+        "feature.adaptation",
+        "catalog_enum_mismatch"
+      ]
+    ],
+    "digests-not-added": [
+      [
+        "feature.adaptation",
+        "digest_missing"
+      ]
+    ],
+    "manifest-not-edited": [
+      [
+        "feature.adaptation",
+        "catalog_enum_mismatch"
+      ],
+      [
+        "feature.options",
+        "value_outside_enum"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "topics": 16,
+  "indexBytes": 10193,
+  "limit": 16384,
+  "ids": [
+    "adapt-feature",
+    "audio",
+    "authority",
+    "doctor",
+    "features",
+    "harnesses",
+    "latex",
+    "lifecycle",
+    "operations",
+    "previews",
+    "processkit",
+    "start",
+    "terminal-title",
+    "themes",
+    "tmux-header",
+    "tools"
+  ]
+}

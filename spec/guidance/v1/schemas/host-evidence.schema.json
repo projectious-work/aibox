@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/guidance/v1/schemas/host-evidence.schema.json",
+  "title": "guidance@v1 host evidence (booleans, counts, digests and the CLI version only)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "candidate", "host", "journeys", "canaryAbsent"],
+  "properties": {
+    "schemaVersion": {"const": "aibox.guidance-host-evidence/v1"},
+    "candidate": {
+      "type": "object", "additionalProperties": false, "required": ["commit", "binarySha256"],
+      "properties": {
+        "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "binarySha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    },
+    "host": {
+      "type": "object", "additionalProperties": false, "required": ["os", "arch", "engine", "disposable", "devcontainerCli"],
+      "properties": {
+        "os": {"const": "linux"}, "arch": {"const": "amd64"}, "engine": {"const": "docker"}, "disposable": {"const": true},
+        "devcontainerCli": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"}
+      }
+    },
+    "journeys": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "passed"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^J-GD-3[0-9]$"},
+          "passed": {"type": "boolean"},
+          "guideCount": {"type": "integer", "minimum": 0},
+          "digestsEqual": {"type": "boolean"},
+          "installedVersionMatches": {"type": "boolean"},
+          "dependsOnLocalKeyResolved": {"type": "boolean"},
+          "treeUnchanged": {"type": "boolean"}
+        }
+      }
+    },
+    "canaryAbsent": {"type": "boolean"}
+  }
+}

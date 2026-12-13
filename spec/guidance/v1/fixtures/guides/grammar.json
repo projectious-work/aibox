@@ -1,0 +1,93 @@
+{
+  "*": [
+    "--format",
+    "--color",
+    "--log-level",
+    "--log-format",
+    "--log-file",
+    "--timeout",
+    "--settings-file",
+    "--env-file",
+    "--project",
+    "--config",
+    "--runtime-context",
+    "--policy",
+    "--request-id",
+    "--no-input",
+    "--context",
+    "--help",
+    "--version"
+  ],
+  "attach": [
+    "--harness",
+    "--resource-id"
+  ],
+  "build": [
+    "--expected-input-digest",
+    "--frozen-lockfile",
+    "--no-cache",
+    "--no-frozen-lockfile",
+    "--yes"
+  ],
+  "doctor": [
+    "--check",
+    "--online",
+    "--expected-input-digest"
+  ],
+  "help": [],
+  "inspect": [
+    "--context",
+    "--effective-config"
+  ],
+  "logs": [
+    "--context",
+    "--expected-input-digest",
+    "--resource-id",
+    "--since",
+    "--source",
+    "--tail"
+  ],
+  "mcp serve": [
+    "--context",
+    "--policy",
+    "--requester"
+  ],
+  "operation status": [
+    "--context"
+  ],
+  "rebuild": [
+    "--expected-input-digest",
+    "--frozen-lockfile",
+    "--no-cache",
+    "--no-frozen-lockfile",
+    "--resource-id",
+    "--yes"
+  ],
+  "refresh": [
+    "--expected-input-digest",
+    "--layout",
+    "--scope"
+  ],
+  "remove": [
+    "--expected-input-digest",
+    "--home-volume",
+    "--purge-home",
+    "--resource-id",
+    "--yes"
+  ],
+  "status": [
+    "--expected-input-digest",
+    "--resource-id"
+  ],
+  "stop": [
+    "--expected-input-digest",
+    "--resource-id"
+  ],
+  "up": [
+    "--expected-input-digest",
+    "--frozen-lockfile",
+    "--no-frozen-lockfile",
+    "--yes"
+  ],
+  "version": []
+}

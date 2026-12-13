@@ -1,0 +1,82 @@
+{
+  "q01": [
+    "adapt-feature",
+    "features",
+    "previews"
+  ],
+  "q02": [
+    "features",
+    "adapt-feature",
+    "processkit"
+  ],
+  "q03": [
+    "themes",
+    "tools",
+    "adapt-feature"
+  ],
+  "q04": [
+    "tmux-header",
+    "terminal-title",
+    "themes"
+  ],
+  "q05": [
+    "terminal-title",
+    "doctor",
+    "previews"
+  ],
+  "q06": [
+    "doctor",
+    "audio",
+    "adapt-feature"
+  ],
+  "q07": [
+    "tools",
+    "adapt-feature",
+    "features"
+  ],
+  "q08": [
+    "previews",
+    "latex",
+    "adapt-feature"
+  ],
+  "q09": [
+    "latex",
+    "lifecycle",
+    "adapt-feature"
+  ],
+  "q10": [
+    "audio",
+    "doctor",
+    "previews"
+  ],
+  "q11": [
+    "harnesses",
+    "adapt-feature",
+    "doctor"
+  ],
+  "q12": [
+    "authority",
+    "doctor",
+    "lifecycle"
+  ],
+  "q13": [
+    "lifecycle",
+    "authority",
+    "latex"
+  ],
+  "q14": [
+    "start",
+    "features",
+    "operations"
+  ],
+  "q15": [
+    "operations",
+    "doctor",
+    "features"
+  ],
+  "q16": [
+    "processkit",
+    "adapt-feature",
+    "features"
+  ]
+}

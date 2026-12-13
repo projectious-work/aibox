@@ -1,0 +1,5 @@
+{
+  "stale": {
+    "textPattern": "(^|\\s)aibox (apply|init|set|get|sync|down|self|create|prune|audit)\\b|aibox\\.toml|\\.aibox-home"
+  }
+}

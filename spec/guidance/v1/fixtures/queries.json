@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "aibox.guidance-queries/v1",
+  "cases": [
+    {
+      "id": "q01",
+      "query": "How do I adapt an aibox Feature to add a tool version?",
+      "expect": "adapt-feature"
+    },
+    {
+      "id": "q02",
+      "query": "create a new Dev Container Feature from a template",
+      "expect": "features"
+    },
+    {
+      "id": "q03",
+      "query": "pick a theme and a dark mode",
+      "expect": "themes"
+    },
+    {
+      "id": "q04",
+      "query": "change the tmux header and layout",
+      "expect": "tmux-header"
+    },
+    {
+      "id": "q05",
+      "query": "set the terminal title",
+      "expect": "terminal-title"
+    },
+    {
+      "id": "q06",
+      "query": "what does a doctor finding mean and how do I fix it",
+      "expect": "doctor"
+    },
+    {
+      "id": "q07",
+      "query": "select optional tools and choose a version",
+      "expect": "tools"
+    },
+    {
+      "id": "q08",
+      "query": "preview a document or image in Yazi",
+      "expect": "previews"
+    },
+    {
+      "id": "q09",
+      "query": "build and watch a LaTeX document",
+      "expect": "latex"
+    },
+    {
+      "id": "q10",
+      "query": "use audio in the workspace",
+      "expect": "audio"
+    },
+    {
+      "id": "q11",
+      "query": "select a harness and keep its home persistent",
+      "expect": "harnesses"
+    },
+    {
+      "id": "q12",
+      "query": "grant operator authority with a policy file",
+      "expect": "authority"
+    },
+    {
+      "id": "q13",
+      "query": "build start stop and remove an environment",
+      "expect": "lifecycle"
+    },
+    {
+      "id": "q14",
+      "query": "start the read-only MCP knowledge server",
+      "expect": "start"
+    },
+    {
+      "id": "q15",
+      "query": "read the exit code and isError of a result",
+      "expect": "operations"
+    },
+    {
+      "id": "q16",
+      "query": "add a content product as a third-party Feature",
+      "expect": "processkit"
+    }
+  ]
+}
