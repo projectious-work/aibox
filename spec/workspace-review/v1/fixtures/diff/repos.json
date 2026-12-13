@@ -1,0 +1,322 @@
+{
+  "description": "Deterministic repositories (RV-010 to RV-018). Ops are applied in order by workspace_review_reference.build_repo with fixed author, date and an isolated configuration.",
+  "repos": {
+    "basic": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "a.txt",
+          "text": "one\ntwo\nthree\n"
+        },
+        {
+          "op": "write",
+          "path": "b.txt",
+          "text": "alpha\nbeta\ngamma\ndelta\nepsilon\n"
+        },
+        {
+          "op": "write_b64",
+          "path": "img.bin",
+          "b64": "iVBORw0KGgoAAAANSUhEUgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4f"
+        },
+        {
+          "op": "write",
+          "path": "run.sh",
+          "text": "#!/bin/sh\necho hi\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "tag",
+            "v1"
+          ]
+        },
+        {
+          "op": "write",
+          "path": "a.txt",
+          "text": "one\nTWO\nthree\nfour\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "mv",
+            "b.txt",
+            "c.txt"
+          ]
+        },
+        {
+          "op": "write_b64",
+          "path": "img.bin",
+          "b64": "iVBORw0KGgoAAAANSUhEUiAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/"
+        },
+        {
+          "op": "chmod",
+          "path": "run.sh",
+          "mode": "755"
+        },
+        {
+          "op": "write",
+          "path": "d.txt",
+          "text": "new file\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "two"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "tag",
+            "v2"
+          ]
+        },
+        {
+          "op": "write",
+          "path": "a.txt",
+          "text": "one\nTWO\nthree\nfour\nfive\n"
+        },
+        {
+          "op": "write",
+          "path": "e.txt",
+          "text": "staged new\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "e.txt"
+          ]
+        },
+        {
+          "op": "write",
+          "path": "untracked.txt",
+          "text": "u\n"
+        }
+      ]
+    },
+    "conflict": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "f.txt",
+          "text": "base\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "base"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "checkout",
+            "-q",
+            "-b",
+            "side"
+          ]
+        },
+        {
+          "op": "write",
+          "path": "f.txt",
+          "text": "side\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-am",
+            "side"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "checkout",
+            "-q",
+            "main"
+          ]
+        },
+        {
+          "op": "write",
+          "path": "f.txt",
+          "text": "main\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-am",
+            "main"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "merge",
+            "side"
+          ],
+          "check": false
+        }
+      ]
+    },
+    "large": {
+      "ops": [
+        {
+          "op": "write_lines",
+          "path": "big.txt",
+          "prefix": "line ",
+          "count": 40
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "small"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "tag",
+            "v1"
+          ]
+        },
+        {
+          "op": "write_lines",
+          "path": "big.txt",
+          "prefix": "changed line with some padding to grow the diff ",
+          "count": 4000
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "big"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "tag",
+            "v2"
+          ]
+        }
+      ]
+    },
+    "hostile": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "write",
+          "path": ".gitattributes",
+          "text": "*.txt diff=evil\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "core.pager",
+          "value": "sh -c \"touch <MARKER>\"; cat"
+        },
+        {
+          "op": "config",
+          "key": "diff.external",
+          "value": "sh -c \"touch <MARKER>\" #"
+        },
+        {
+          "op": "config",
+          "key": "diff.evil.textconv",
+          "value": "sh -c \"touch <MARKER>\" #"
+        },
+        {
+          "op": "config",
+          "key": "core.fsmonitor",
+          "value": "touch <MARKER>"
+        },
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "two\n"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "note": "the journey replaces <MARKER> by a path outside the repository and asserts that no file appears there (RV-012)"
+    }
+  }
+}

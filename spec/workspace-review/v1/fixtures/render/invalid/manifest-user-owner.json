@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "aibox.review-manifest/v1",
+  "generationId": "d0b8c8aeb438",
+  "inputDigest": "bf33fc45ca9143a3430a618fab62478d71363bd4f3a1ff0aacd1e6880be79b6f",
+  "files": [
+    {
+      "path": "gh-dash.yml",
+      "owner": "user",
+      "mode": "0644",
+      "sha256": "d6fc66aaa610112dd183fd49cec076e766cf8eb692dd0365ac949fefed6275fe"
+    },
+    {
+      "path": "gitconfig",
+      "owner": "aibox",
+      "mode": "0644",
+      "sha256": "2dd16634dc82d01c2b23c21675117e0ed34c021ea8a0ca378c01a9a5d08dbaea"
+    },
+    {
+      "path": "lazygit.yml",
+      "owner": "aibox",
+      "mode": "0644",
+      "sha256": "6e8d5acb54b68b22aaacf7587a95e1cd7b57982d6f5ec2e3f02cabc7cd33cf6d"
+    }
+  ]
+}

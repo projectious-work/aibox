@@ -1,0 +1,253 @@
+{
+  "description": "Parsing of a remote URL (RV-061). userinfoCredential is true where the userinfo holds a password or a token prefix; the URL that aibox prints never contains userinfo (RV-062).",
+  "cases": [
+    {
+      "id": "https",
+      "url": "https://github.com/o/r.git",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r",
+        "userinfoCredential": false
+      }
+    },
+    {
+      "id": "https-nogit",
+      "url": "https://github.com/o/r",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r",
+        "userinfoCredential": false
+      }
+    },
+    {
+      "id": "scp",
+      "url": "git@github.com:o/r.git",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r",
+        "userinfoCredential": false
+      }
+    },
+    {
+      "id": "ssh-url",
+      "url": "ssh://git@github.com/o/r.git",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r",
+        "userinfoCredential": false
+      }
+    },
+    {
+      "id": "ssh-port",
+      "url": "ssh://git@github.com:22/o/r.git",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r",
+        "userinfoCredential": false
+      }
+    },
+    {
+      "id": "https-port",
+      "url": "https://github.com:8443/o/r",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r",
+        "userinfoCredential": false
+      }
+    },
+    {
+      "id": "upper",
+      "url": "HTTPS://GitHub.com/O/R",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "host": "github.com",
+        "owner": "O",
+        "repo": "R",
+        "userinfoCredential": false
+      }
+    },
+    {
+      "id": "token-password",
+      "url": "https://x-access-token:ghp_AIBOXCANARY@github.com/o/r.git",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r",
+        "userinfoCredential": true
+      }
+    },
+    {
+      "id": "token-user",
+      "url": "https://ghp_AIBOXCANARY@github.com/o/r",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r",
+        "userinfoCredential": true
+      }
+    },
+    {
+      "id": "plain-user",
+      "url": "https://user@github.com/o/r",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r",
+        "userinfoCredential": false
+      }
+    },
+    {
+      "id": "alias",
+      "url": "git@github-work:o/r.git",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {
+        "github-work": "github.com"
+      },
+      "expect": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r",
+        "userinfoCredential": false
+      }
+    },
+    {
+      "id": "alias-missing",
+      "url": "git@github-work:o/r.git",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "error": "unsupported_host"
+      }
+    },
+    {
+      "id": "enterprise",
+      "url": "git@ghe.example.com:o/r.git",
+      "githubHosts": [
+        "github.com",
+        "ghe.example.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "host": "ghe.example.com",
+        "owner": "o",
+        "repo": "r",
+        "userinfoCredential": false
+      }
+    },
+    {
+      "id": "gitlab",
+      "url": "https://gitlab.com/o/r",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "error": "unsupported_host"
+      }
+    },
+    {
+      "id": "path",
+      "url": "/srv/git/r.git",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "error": "unsupported_remote"
+      }
+    },
+    {
+      "id": "file",
+      "url": "file:///srv/r.git",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "error": "unsupported_remote"
+      }
+    },
+    {
+      "id": "extra-segment",
+      "url": "https://github.com/o/r/extra",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "error": "unsupported_remote"
+      }
+    },
+    {
+      "id": "dotdot",
+      "url": "https://github.com/o/../r",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "error": "unsupported_remote"
+      }
+    },
+    {
+      "id": "bad-char",
+      "url": "https://github.com/o/r$x",
+      "githubHosts": [
+        "github.com"
+      ],
+      "sshAliases": {},
+      "expect": {
+        "error": "unsupported_remote"
+      }
+    }
+  ]
+}

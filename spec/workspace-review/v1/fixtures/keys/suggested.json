@@ -1,0 +1,50 @@
+{
+  "description": "Keys that the documentation suggests for a user-owned tmux snippet (RV-031, RV-032). aibox binds none of them. A suggested key must not be a key of any keymap fixture of terminal-workspace@v2 (default, variants, plugin-owned), of the theme row, of the layout chooser or a tmux default prefix binding.",
+  "snippets": [
+    {
+      "id": "diff-popup",
+      "key": "V",
+      "table": "prefix",
+      "command": "display-popup -E -w 90% -h 90% -d \"#{pane_current_path}\" \"aibox-review diff\""
+    },
+    {
+      "id": "status-popup",
+      "key": "W",
+      "table": "prefix",
+      "command": "display-popup -E -w 70% -h 60% -d \"#{pane_current_path}\" \"aibox-review status\""
+    },
+    {
+      "id": "dash-popup",
+      "key": "B",
+      "table": "prefix",
+      "command": "display-popup -E -w 95% -h 95% -d \"#{pane_current_path}\" \"aibox-review dash\""
+    }
+  ],
+  "collisionsInTools": [
+    {
+      "id": "navigator-ctrl-hjkl",
+      "tmuxRootKeys": [
+        "C-h",
+        "C-k",
+        "C-l",
+        "C-Down",
+        "C-\\"
+      ],
+      "owner": "vim-tmux-navigator via terminal-workspace@v2 plugin-owned.json",
+      "effect": "in a pane that does not run vim or nvim these keys select a pane and do not reach lazygit or gh-dash",
+      "status": "unverified",
+      "check": "in a tmux 3.5a pane running lazygit with the managed tmux.conf, send C-l and observe whether the pane focus moves; record the result in J-RV-19",
+      "mitigation": "use the prefix navigation keys (prefix h j k l) in these panes; the documentation says so; aibox rebinds nothing"
+    },
+    {
+      "id": "prefix-c-g",
+      "tmuxPrefix": "C-g",
+      "owner": "terminal-workspace@v2 TW-070 default prefix",
+      "effect": "C-g is consumed by tmux as the prefix and reaches the tool only through prefix C-g (send-prefix)",
+      "status": "unverified",
+      "check": "inspect the keybinding lists of the pinned lazygit (`lazygit --config`) and gh-dash for C-g and record whether either binds it",
+      "mitigation": "the prefix is a setting of the user (workspace.tmux.prefix)"
+    }
+  ],
+  "tmuxDefaults": "fixtures/render/tmux-default-bindings.json of terminal-workspace@v2 (tmux 3.5a list-keys, table prefix)"
+}

@@ -1,0 +1,22 @@
+{
+  "errors": [
+    {
+      "schemaVersion": "aibox.review-error/v1",
+      "error": "write_not_authorized",
+      "message": "gh-dash was not started: the confirmation was not given",
+      "nextAction": "use_web_fallback"
+    },
+    {
+      "schemaVersion": "aibox.review-error/v1",
+      "error": "no_credential",
+      "message": "no credential is visible; deliver one by a recipe of credential-transfer, or use the web fallback",
+      "nextAction": "deliver_credential_by_recipe"
+    },
+    {
+      "schemaVersion": "aibox.review-error/v1",
+      "error": "unsupported_host",
+      "message": "the host of the remote is not a configured GitHub host",
+      "nextAction": "edit_input"
+    }
+  ]
+}
