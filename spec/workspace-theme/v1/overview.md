@@ -1,6 +1,6 @@
 # Workspace theme: overview
 
-Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas, the catalog and the fixtures are the contract. This version is a **draft** for roadmap phase V1-12, "Restore themes and prompts".
+Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas, the catalog and the fixtures are the contract. This version is **frozen** (2026-12-13) for roadmap phase V1-12, "Restore themes and prompts".
 
 ## What this version is
 
@@ -64,3 +64,7 @@ The owner answered all eighteen questions on 2026-12-12 and chose the first opti
 - The upstream `check-specs` errors of environment-lifecycle@v2 and harness-state@v2 (91) are not under this directory.
 - `roadmap.yaml` gains the `specs` entry `[terminal-workspace@v2, workspace-theme@v1]` for V1-12 in the freeze commit; the figure 76 is already corrected to 82 in the roadmap and the product text.
 - Review round 1 (sage) found 2 Critical, 6 High, 12 Medium and 8 Low issues (S1 to S28); this version applies them.
+
+## Approval
+
+- Frozen 2026-12-13 for V1-12 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `ae09c2f8`. Owner answers of 2026-12-13 are recorded in SPEC.toml `decisions`. Co-frozen with operator-interface@v3, terminal-workspace@v2 and workspace-theme@v1 in one commit (V1-12). Q17 realized as login shells and tmux panes, never the recovery shell.

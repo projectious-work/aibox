@@ -338,8 +338,17 @@ if "supersedes" in json.dumps(I) or "supersede" in req.lower():
     fail("no statement of a frozen version may be superseded from this specification (terminal-workspace@v2 carries the changes)")
 qs = set(re.findall(r"\(Q(\d+)", req)) | set(re.findall(r"\bQ(\d+)\b", json.dumps(I)))
 spec = tomllib.loads((ROOT / "SPEC.toml").read_text())
-if spec["status"] != "draft" or (ROOT / "FREEZE.sha256").exists():
-    fail("a draft has status draft and no FREEZE.sha256")
+if spec["status"] == "draft":
+    if (ROOT / "FREEZE.sha256").exists():
+        fail("a draft has no FREEZE.sha256")
+elif spec["status"] == "frozen":
+    import hashlib
+    _got = dict(reversed(l.split("  ", 1)) for l in (ROOT / "FREEZE.sha256").read_text().splitlines())
+    _files = sorted(str(x.relative_to(ROOT)) for x in ROOT.rglob("*") if x.is_file() and x.name != "FREEZE.sha256")
+    if sorted(_got) != _files or any(hashlib.sha256((ROOT / f).read_bytes()).hexdigest() != h for f, h in _got.items()):
+        fail("FREEZE.sha256 does not match the frozen tree")
+else:
+    fail("status must be draft or frozen")
 if not all(int(q) <= 18 for q in qs):
     fail(f"owner questions beyond Q18: {sorted(qs)}")
 for ex in ("examples/customized/.devcontainer/devcontainer.json",):

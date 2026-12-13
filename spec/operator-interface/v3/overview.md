@@ -111,5 +111,9 @@ Version 2 carries out owner question Q14 (A): the local context gains `refresh_w
 
 ## Approval
 
-- Version 3 is a draft. It is frozen together with terminal-workspace@v2 and workspace-theme@v1 in one commit (V1-12), under the owner's delegated approval; version 2 stays frozen and unchanged.
+- Version 3 is **frozen** (2026-12-13) together with terminal-workspace@v2 and workspace-theme@v1 in one commit (V1-12), under the owner's delegated approval; version 2 stays frozen and unchanged.
 - Frozen 2026-12-12 for V1-11 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `dc357e93`. Owner answers of 2026-12-12 are recorded in SPEC.toml `decisions`. Frozen together with terminal-workspace@v2 in one commit (owner answer Q14 A).
+
+## Approval
+
+- Frozen 2026-12-13 for V1-12 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `ae09c2f8`. Owner answers of 2026-12-13 are recorded in SPEC.toml `decisions`. Co-frozen with operator-interface@v3, terminal-workspace@v2 and workspace-theme@v1 in one commit (V1-12). Q17 realized as login shells and tmux panes, never the recovery shell.

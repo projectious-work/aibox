@@ -1,6 +1,6 @@
 # Terminal workspace: overview
 
-Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas and the fixtures are the contract. This version is a **draft**. It carries the V1-11 contract of `terminal-workspace@v1` (frozen) with the changes that roadmap phase V1-12, "Restore themes and prompts", needs (`CHANGES.md`); it is frozen together with `workspace-theme@v1`.
+Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas and the fixtures are the contract. This version is **frozen** (2026-12-13). It carries the V1-11 contract of `terminal-workspace@v1` (frozen) with the changes that roadmap phase V1-12, "Restore themes and prompts", needs (`CHANGES.md`); it is frozen together with `workspace-theme@v1`.
 
 ## What this version is
 
@@ -86,3 +86,7 @@ The owner accepted the first option (A) of every question on 2026-12-12. Those t
 ## Approval
 
 - Version 1 was frozen 2026-12-12 for V1-11 (see its overview). Version 2 is a draft until the freeze: the owner answered Q1 of the V1-12 batch on 2026-12-12 (A, co-freeze with `workspace-theme@v1`, the change of the terminal binary).
+
+## Approval
+
+- Frozen 2026-12-13 for V1-12 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `ae09c2f8`. Owner answers of 2026-12-13 are recorded in SPEC.toml `decisions`. Co-frozen with operator-interface@v3, terminal-workspace@v2 and workspace-theme@v1 in one commit (V1-12). Q17 realized as login shells and tmux panes, never the recovery shell.
