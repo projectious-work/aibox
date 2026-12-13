@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-review/v1/schemas/host-evidence.schema.json",
+  "title": "host evidence (workspace-review@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "journey",
+    "commit",
+    "host",
+    "results"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.review-evidence/v1"
+    },
+    "journey": {
+      "type": "string",
+      "pattern": "^J-RV-[0-9]{2}$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "arch",
+        "engine",
+        "disposable",
+        "networkDisconnected"
+      ],
+      "properties": {
+        "os": {
+          "enum": [
+            "linux",
+            "darwin"
+          ]
+        },
+        "arch": {
+          "enum": [
+            "amd64",
+            "arm64"
+          ]
+        },
+        "engine": {
+          "enum": [
+            "docker",
+            "podman"
+          ]
+        },
+        "disposable": {
+          "const": true
+        },
+        "networkDisconnected": {
+          "type": "boolean"
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "version",
+          "matchesPin"
+        ],
+        "properties": {
+          "name": {
+            "enum": [
+              "git",
+              "delta",
+              "lazygit",
+              "gh",
+              "gh-dash"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z._+-]{1,32}$"
+          },
+          "matchesPin": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "results": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "check",
+          "passed"
+        ],
+        "properties": {
+          "check": {
+            "enum": [
+              "up_result_unchanged",
+              "mcp_twin_equal",
+              "doctor_ready",
+              "doctor_boundary_listed",
+              "doctor_fallback_available",
+              "delta_renders",
+              "lazygit_starts",
+              "lazygit_uses_generated_config",
+              "gh_dash_starts_without_network",
+              "gh_dash_refuses_without_tty",
+              "gh_dash_quits",
+              "canary_absent_in_image",
+              "canary_absent_in_generated",
+              "canary_absent_in_logs",
+              "canary_absent_in_outputs",
+              "credential_category_reported",
+              "no_real_forge_contacted",
+              "web_url_printed",
+              "pins_match",
+              "absence_without_feature"
+            ]
+          },
+          "passed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "realForgeContacted": {
+      "const": false
+    }
+  }
+}

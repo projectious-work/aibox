@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-review/v1/schemas/review-status.schema.json",
+  "title": "aibox-review doctor report (workspace-review@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "tools",
+    "localDiff",
+    "prReview",
+    "theme",
+    "nativeOverrides",
+    "boundary",
+    "fallback",
+    "findings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.review-status/v1"
+    },
+    "tools": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "status",
+          "version",
+          "expected",
+          "source"
+        ],
+        "properties": {
+          "name": {
+            "enum": [
+              "git",
+              "delta",
+              "lazygit",
+              "gh",
+              "gh-dash"
+            ]
+          },
+          "status": {
+            "enum": [
+              "present",
+              "absent",
+              "version_mismatch"
+            ]
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          },
+          "expected": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          },
+          "source": {
+            "enum": [
+              "base",
+              "workspace/review",
+              "git-ui/lazygit",
+              "git-ui/gh"
+            ]
+          }
+        }
+      }
+    },
+    "localDiff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ready",
+        "pager"
+      ],
+      "properties": {
+        "ready": {
+          "type": "boolean"
+        },
+        "pager": {
+          "enum": [
+            "delta",
+            "less"
+          ]
+        }
+      }
+    },
+    "prReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "optional",
+        "ghDash",
+        "ready"
+      ],
+      "properties": {
+        "optional": {
+          "const": true
+        },
+        "ghDash": {
+          "enum": [
+            "present",
+            "absent",
+            "version_mismatch"
+          ]
+        },
+        "ready": {
+          "type": "boolean"
+        }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "themeId",
+        "stale"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "selection",
+            "neutral"
+          ]
+        },
+        "themeId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9-]{1,40}$"
+        },
+        "stale": {
+          "type": "boolean"
+        }
+      }
+    },
+    "nativeOverrides": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "consumer",
+          "state"
+        ],
+        "properties": {
+          "consumer": {
+            "enum": [
+              "gitconfig",
+              "lazygit",
+              "gh-dash"
+            ]
+          },
+          "state": {
+            "enum": [
+              "none",
+              "layered",
+              "replaces"
+            ]
+          }
+        }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enforced",
+        "reported",
+        "notEnforced",
+        "networkWritePossible",
+        "scopeVerified",
+        "credentials"
+      ],
+      "properties": {
+        "enforced": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "aibox_adds_no_write_operation",
+              "no_token_in_aibox_files",
+              "dash_launch_requires_confirmation",
+              "lazygit_background_fetch_off",
+              "no_aibox_push_policy"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "reported": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "credential_visibility",
+              "scope_unknown",
+              "remote_url_credentials",
+              "write_authorization_log"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "notEnforced": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "native_tools_write_directly",
+              "dash_acts_after_confirmation",
+              "same_user_bypass",
+              "agent_in_container",
+              "forge_side_scope_only"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "networkWritePossible": {
+          "type": "boolean"
+        },
+        "scopeVerified": {
+          "const": false
+        },
+        "credentials": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "category"
+            ],
+            "properties": {
+              "category": {
+                "enum": [
+                  "env_token_variable",
+                  "gh_hosts_file",
+                  "ssh_agent_socket",
+                  "git_credential_helper",
+                  "netrc_file",
+                  "git_credentials_file",
+                  "remote_url_userinfo"
+                ]
+              },
+              "names": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "GH_TOKEN",
+                    "GITHUB_TOKEN",
+                    "GH_ENTERPRISE_TOKEN",
+                    "GITHUB_ENTERPRISE_TOKEN"
+                  ]
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              },
+              "helpers": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "gh",
+                    "store",
+                    "cache",
+                    "osxkeychain",
+                    "manager",
+                    "libsecret",
+                    "other"
+                  ]
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              }
+            }
+          },
+          "maxItems": 7
+        }
+      }
+    },
+    "fallback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "available",
+        "reason"
+      ],
+      "properties": {
+        "method": {
+          "const": "print_url"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "reason": {
+          "enum": [
+            null,
+            "not_a_repository",
+            "no_remote",
+            "remote_unsupported"
+          ]
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "git_absent",
+              "delta_absent",
+              "lazygit_absent",
+              "gh_absent",
+              "gh_dash_absent",
+              "tool_version_mismatch",
+              "credential_visible",
+              "remote_url_has_credentials",
+              "native_override_present",
+              "render_stale",
+              "render_missing",
+              "not_a_repository",
+              "remote_unsupported"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warn",
+              "error"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

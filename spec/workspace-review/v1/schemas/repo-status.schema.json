@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-review/v1/schemas/repo-status.schema.json",
+  "title": "aibox-review status --format json result (workspace-review@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "inProgress",
+    "conflicts",
+    "staged",
+    "unstaged",
+    "untracked"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.review-repo-status/v1"
+    },
+    "inProgress": {
+      "enum": [
+        "none",
+        "merge",
+        "rebase",
+        "cherry-pick",
+        "revert",
+        "bisect"
+      ]
+    },
+    "conflicts": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "code"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "code": {
+            "enum": [
+              "DD",
+              "AU",
+              "UD",
+              "UA",
+              "DU",
+              "AA",
+              "UU"
+            ]
+          }
+        }
+      }
+    },
+    "staged": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unstaged": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "untracked": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

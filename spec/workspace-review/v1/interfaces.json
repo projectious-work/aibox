@@ -1,0 +1,1696 @@
+{
+  "schemaVersion": "aibox.workspace-review-interfaces/v1",
+  "precedence": [
+    "schemas/*.schema.json",
+    "interfaces.json",
+    "requirements.md",
+    "journeys.md",
+    "fixtures"
+  ],
+  "baseline": {
+    "builtOn": [
+      "operation-core@v1",
+      "operator-interface@v3",
+      "environment-lifecycle@v2",
+      "harness-state@v2",
+      "workspace-customization@v1",
+      "settings-and-logging@v1",
+      "tool-catalog@v1",
+      "credential-transfer@v2",
+      "terminal-workspace@v2",
+      "workspace-theme@v1"
+    ],
+    "relation": {
+      "tool-catalog@v1": "unchanged; git-ui/gh (2.103.3) and git-ui/lazygit (0.66.2) are used as they are; delta and gh-dash have no row: recorded as gap G1, delivered by the Feature of this version",
+      "credential-transfer@v2": "unchanged; no new credential path, no new recipe mode; the recipes of modes env-var, file-bind, agent-socket, persistent-home and sops-age apply to the credentials of gh and git",
+      "terminal-workspace@v2": "unchanged; no tmux key, window, file or option is added (Q7); the lazygit window and the key g of TW-034 and TW-075 are used as they are; its generation directory and the theme record are read, never written (RV-070)",
+      "workspace-theme@v1": "unchanged; theme/selection.json and the catalog are consumed; its closed list of consumers (TH-038) is not extended (Q12, gap G8)",
+      "operator-interface@v3": "unchanged; no tool, command, scope or log source is added (RV-041); the review log is read in the container and is not a registered log source (gap G4)",
+      "environment-lifecycle@v2": "unchanged; up and start_environment results carry no review field (gap G3); the demo observes the started workspace",
+      "workspace-customization@v1": "unchanged; no key under customizations.aibox is added; the options of the Feature are the configuration (RV-009)",
+      "settings-and-logging@v1": "the log event schema is reused (RV-052); no settings key is added (gap G5)"
+    }
+  },
+  "scope": {
+    "delivered": [
+      "local diff tasks (git, delta)",
+      "repository status and conflict state",
+      "local review of a pull request by a read-only fetch",
+      "generated configuration of git, delta, lazygit and gh-dash from the theme selection",
+      "optional gh-dash workflow with a launch confirmation",
+      "the network-write boundary: classification, report, statements",
+      "web fallback by URL",
+      "the opt-in Feature workspace/review and the helper aibox-review",
+      "documentation"
+    ],
+    "deferred": {
+      "check_workspace findings for review": "V1-16",
+      "host-side browser opening and in-container denial of host authority": "V1-21",
+      "tmux key bindings for review tasks": "a later terminal-workspace version (Q7)",
+      "status segment for pull requests": "terminal-workspace@v2 status.networkSegments (unchanged)"
+    }
+  },
+  "ownerQuestions": {
+    "file": "/home/aibox/worktrees/reviews/v118-owner-questions.md",
+    "questions": {
+      "Q1": {
+        "topic": "is gh-dash shipped",
+        "recommended": "A",
+        "decision": "optional, qualified, started only through aibox-review dash with a confirmation"
+      },
+      "Q2": {
+        "topic": "default diff pager",
+        "recommended": "A",
+        "decision": "delta where installed, less -FRX otherwise"
+      },
+      "Q3": {
+        "topic": "pull request writes",
+        "recommended": "A",
+        "decision": "aibox adds no write capability and does not try to block native tools; it classifies, reports and confirms the launch of gh-dash"
+      },
+      "Q4": {
+        "topic": "native web fallback",
+        "recommended": "A",
+        "decision": "print the URL; no host browser call"
+      },
+      "Q5": {
+        "topic": "v0 git defaults",
+        "recommended": "A",
+        "decision": "keep the review subset, drop the workflow defaults"
+      },
+      "Q6": {
+        "topic": "GitHub credential helper",
+        "recommended": "A",
+        "decision": "not configured by aibox; documented as a user step"
+      },
+      "Q7": {
+        "topic": "tmux keys and popups",
+        "recommended": "A",
+        "decision": "no new binding; documented user snippets with free keys"
+      },
+      "Q8": {
+        "topic": "delta syntax colours",
+        "recommended": "A",
+        "decision": "a table of built-in delta syntax themes"
+      },
+      "Q9": {
+        "topic": "packaging of delta and gh-dash",
+        "recommended": "A",
+        "decision": "one Feature workspace/review installs both; git-ui/* stay separate"
+      },
+      "Q10": {
+        "topic": "lazygit background fetch",
+        "recommended": "A",
+        "decision": "off"
+      },
+      "Q11": {
+        "topic": "qualification targets",
+        "recommended": "A",
+        "decision": "qualified on linux/amd64 with Docker; arm64 offered and not qualified"
+      },
+      "Q12": {
+        "topic": "how review consumes the theme",
+        "recommended": "A",
+        "decision": "aibox-review renders its own three files from theme/selection.json and the embedded catalog; no change of terminal-workspace"
+      }
+    }
+  },
+  "executables": {
+    "aibox-review": {
+      "context": "container-local, runs as the container user; a build of the aibox executable of the Feature workspace/review",
+      "synopsis": [
+        "aibox-review diff [--staged] [--range A B | --merge-base A B] [--side-by-side] [--stat] [--max-bytes N] [--format text|json] [-- PATH...]",
+        "aibox-review status [--format text|json]",
+        "aibox-review pr fetch NUMBER [--remote NAME]",
+        "aibox-review web (--repo | --branch NAME | --pr NUMBER | --compare BASE HEAD | --commit SHA) [--remote NAME] [--format text|json]",
+        "aibox-review open URL",
+        "aibox-review dash [-- ARGS...]",
+        "aibox-review lazygit [-- ARGS...]",
+        "aibox-review render [--if-stale] [--format text|json]",
+        "aibox-review classify --tool NAME [--format text|json] -- ARGV...",
+        "aibox-review doctor [--format text|json]",
+        "aibox-review --version"
+      ],
+      "reads": [
+        "the repository of the current directory (git, read-only)",
+        "$XDG_CONFIG_HOME/aibox/generated/current/theme/selection.json",
+        "/usr/local/share/aibox/review/feature.json (the marker)",
+        "stat of the native override paths and of the credential file names of credentials.fileNames (never their content)",
+        "the environment variable names of credentials.tokenVariables (names only)"
+      ],
+      "writes": [
+        "$XDG_CONFIG_HOME/aibox/review/** (render only)",
+        "$XDG_STATE_HOME/aibox/logs/review.log",
+        "refs/aibox/review/pr/<N> of the current repository (pr fetch only)"
+      ],
+      "network": {
+        "diff": "none",
+        "status": "none",
+        "web": "none",
+        "open": "none",
+        "render": "none",
+        "classify": "none",
+        "doctor": "none",
+        "pr fetch": "one git fetch of the named remote (network_read)",
+        "dash": "none by aibox; gh-dash is a child process (mixed)",
+        "lazygit": "none by aibox; lazygit is a child process (mixed)"
+      },
+      "runtimeHostMcpCalls": "none",
+      "inputsFromEnvironment": [
+        "HOME",
+        "XDG_CONFIG_HOME",
+        "XDG_STATE_HOME",
+        "NO_COLOR",
+        "GH_CONFIG_DIR (stat only)",
+        "SSH_AUTH_SOCK (stat only)",
+        "GH_TOKEN, GITHUB_TOKEN, GH_ENTERPRISE_TOKEN, GITHUB_ENTERPRISE_TOKEN (presence only)",
+        "TERM",
+        "LANG",
+        "LC_ALL"
+      ],
+      "toolSearchPath": [
+        "/usr/local/bin",
+        "/usr/bin",
+        "/bin"
+      ],
+      "exit": {
+        "0": "success",
+        "1": "failure (fetch_failed, internal)",
+        "2": "usage_error",
+        "3": "refused (write_not_authorized, no_credential, target_not_owned, unsupported_host, unsupported_remote, invalid_input)",
+        "4": "not available (tool_missing, not_a_repository)"
+      },
+      "errorObject": "schemas/review-error.schema.json on stdout when --format json, and the message on stderr otherwise",
+      "refusesFlags": [
+        "any flag that names a git directory, a work tree, a pager, a config file or an external command"
+      ],
+      "version": "a source constant equal to the Feature version"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "name": "unstaged changes",
+      "command": "aibox-review diff",
+      "git": "git diff",
+      "class": "local"
+    },
+    "T2": {
+      "name": "staged changes",
+      "command": "aibox-review diff --staged",
+      "git": "git diff --cached",
+      "class": "local"
+    },
+    "T3": {
+      "name": "two commits",
+      "command": "aibox-review diff --range A B",
+      "git": "git diff A B",
+      "class": "local"
+    },
+    "T4": {
+      "name": "changes since the common ancestor",
+      "command": "aibox-review diff --merge-base A B",
+      "git": "git diff A...B",
+      "class": "local"
+    },
+    "T5": {
+      "name": "repository state and conflicts",
+      "command": "aibox-review status",
+      "git": "git status --porcelain=v1 -z and the marker files of the git directory",
+      "class": "local"
+    },
+    "T6": {
+      "name": "review of a pull request that exists on the remote",
+      "command": "aibox-review pr fetch N, then aibox-review diff --merge-base BASE refs/aibox/review/pr/N",
+      "git": "git fetch REMOTE refs/pull/N/head:refs/aibox/review/pr/N",
+      "class": "network_read (the fetch), local (the diff)"
+    },
+    "T7": {
+      "name": "interactive staging and history",
+      "command": "lazygit (tmux key g, or aibox-review lazygit)",
+      "class": "mixed"
+    },
+    "T8": {
+      "name": "pull request browser (optional)",
+      "command": "aibox-review dash",
+      "class": "mixed"
+    },
+    "T9": {
+      "name": "native web page",
+      "command": "aibox-review web --pr N",
+      "class": "local"
+    },
+    "selectors": {
+      "working": "no selector",
+      "staged": "--staged",
+      "range": "--range A B",
+      "merge-base": "--merge-base A B"
+    },
+    "localOnly": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T9"
+    ],
+    "refValidation": "a ref argument must not begin with `-`, must contain no control character, space, `~^:?*[\\` or `..` except as written by the user for --merge-base (aibox writes the three dots itself), and must resolve with `git rev-parse --verify --end-of-options REF^{commit}`; paths follow `--`",
+    "knownLimits": [
+      "filter drivers (filter.<name>.clean, smudge, process) of the repository configuration run when git compares a work-tree file; aibox-review does not neutralize them",
+      "aibox-review runs no git alias"
+    ],
+    "maxBytesDefault": 5242880,
+    "maxBytesRange": [
+      1024,
+      268435456
+    ],
+    "truncation": "when the diff exceeds maxBytes the content is not shown; the stat summary and the notice diff_truncated are printed, exit 0, and truncated is true in JSON",
+    "gitInvocation": {
+      "argvPrefix": [
+        "git",
+        "--no-pager",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "diff.external=",
+        "-c",
+        "core.pager=<pager>",
+        "-c",
+        "core.quotepath=off",
+        "-c",
+        "protocol.ext.allow=never"
+      ],
+      "diffFlags": [
+        "--no-ext-diff",
+        "--no-textconv",
+        "-M",
+        "--end-of-options"
+      ],
+      "environment": {
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_EXTERNAL_DIFF": "unset",
+        "GIT_PAGER": "unset",
+        "PAGER": "unset"
+      },
+      "shell": "never; argv only"
+    },
+    "pager": {
+      "delta": [
+        "delta"
+      ],
+      "deltaSideBySide": [
+        "delta",
+        "--features",
+        "sbs"
+      ],
+      "less": [
+        "less",
+        "-FRX"
+      ],
+      "none": "the output goes to stdout unchanged when stdout is not a terminal, or when neither delta nor less exists"
+    },
+    "prFetch": {
+      "refspec": "+refs/pull/<N>/head:refs/aibox/review/pr/<N>",
+      "argv": [
+        "git",
+        "fetch",
+        "--no-tags",
+        "--no-recurse-submodules",
+        "--no-write-fetch-head",
+        "--",
+        "<remote>",
+        "+refs/pull/<N>/head:refs/aibox/review/pr/<N>"
+      ],
+      "number": "1 to 999999999",
+      "remote": "must be named in the configuration of the repository; a URL is refused",
+      "writes": "only that ref",
+      "errorsRedacted": true
+    }
+  },
+  "classification": {
+    "classes": {
+      "local": "no network connection",
+      "network_read": "reads from a remote, writes nothing there (the local repository or refs may change)",
+      "network_write": "changes state on the remote or the forge",
+      "mixed": "an interactive tool that offers local, read and write actions; the tool confirms them itself",
+      "unclassified": "unknown; every report treats it as a possible network write"
+    },
+    "tools": [
+      "git",
+      "gh",
+      "gh-dash",
+      "lazygit",
+      "delta"
+    ],
+    "unknownTool": "unclassified",
+    "output": {
+      "schemaVersion": "aibox.review-class/v1",
+      "members": [
+        "schemaVersion",
+        "tool",
+        "class",
+        "reason"
+      ],
+      "class": [
+        "local",
+        "network_read",
+        "network_write",
+        "mixed",
+        "unclassified"
+      ],
+      "text": "one line: CLASS REASON"
+    },
+    "cases": "fixtures/classify/cases.json",
+    "model": "scripts/spec/workspace_review_reference.py classify()",
+    "rules": {
+      "git": "global options with a value (-C, -c, --git-dir, --work-tree, --namespace, --exec-path, --super-prefix, --config-env) are skipped with their value, other leading options alone; push and send-pack are network_write except push --dry-run and -n, which are network_read; fetch, pull, clone and ls-remote are network_read; remote update and remote show are network_read, submodule update is network_read; an unknown subcommand, an alias included, is unclassified",
+      "gh": "options -R, --repo and --hostname are skipped with their value; groups search and status are network_read; browse and the groups config, completion, alias, version and help are local; auth login, logout, refresh, setup-git, switch and token are local, auth status is network_read; pr checkout is network_read; extension install, upgrade, browse and search are network_read; a verb of GH_WRITE_VERBS is network_write; a verb of GH_READ_VERBS is network_read; api is network_read for GET and HEAD without fields, network_write for another method or for fields without an explicit method, and for graphql network_write where a field holds the word mutation; anything else is unclassified",
+      "gh-dash": "mixed unless every argument is --help, -h, --version or -v (local)",
+      "lazygit": "mixed unless every argument is --help, -h, --version, -v, --config, -c or --print-config-dir (local)",
+      "delta": "local"
+    }
+  },
+  "boundary": {
+    "statements": [
+      {
+        "id": "aibox_adds_no_write_operation",
+        "kind": "enforced",
+        "text": "aibox adds no command, MCP tool, helper subcommand, hook, wrapper, alias or configuration key that performs a network write."
+      },
+      {
+        "id": "no_token_in_aibox_files",
+        "kind": "enforced",
+        "text": "aibox writes no token, password or credential value into any file it generates, any log or any output, and never reads a credential file."
+      },
+      {
+        "id": "dash_launch_requires_confirmation",
+        "kind": "enforced",
+        "text": "aibox-review starts gh-dash only after an interactive confirmation on the terminal, given for that launch alone and logged without any credential value."
+      },
+      {
+        "id": "lazygit_background_fetch_off",
+        "kind": "enforced",
+        "text": "The generated lazygit configuration turns off the background fetch, so a started lazygit opens no network connection by itself."
+      },
+      {
+        "id": "no_aibox_push_policy",
+        "kind": "enforced",
+        "text": "The generated git configuration sets no push, credential, remote or URL-rewrite key."
+      },
+      {
+        "id": "credential_visibility",
+        "kind": "reported",
+        "text": "aibox-review doctor reports which kinds of credential are visible in the workspace, by category and never by value."
+      },
+      {
+        "id": "scope_unknown",
+        "kind": "reported",
+        "text": "aibox cannot read the scope of a token, so it reports the scope as not verified."
+      },
+      {
+        "id": "remote_url_credentials",
+        "kind": "reported",
+        "text": "aibox-review doctor reports a remote URL that carries a password or a token, and never prints it."
+      },
+      {
+        "id": "write_authorization_log",
+        "kind": "reported",
+        "text": "Every confirmation or refusal of a gh-dash launch is recorded in the review log without any credential value."
+      },
+      {
+        "id": "native_tools_write_directly",
+        "kind": "notEnforced",
+        "text": "git push, gh pr create, gh pr comment, gh pr review, gh pr merge and the push of lazygit write to the forge with any credential that the user delivered; aibox does not intercept, confirm or block them."
+      },
+      {
+        "id": "dash_acts_after_confirmation",
+        "kind": "notEnforced",
+        "text": "After the confirmation gh-dash can approve, comment, merge or close with the credential; aibox cannot see or restrict what it does."
+      },
+      {
+        "id": "same_user_bypass",
+        "kind": "notEnforced",
+        "text": "Every guard of aibox inside the container runs as the container user and can be bypassed by that user, by running the tool directly or by changing a configuration file."
+      },
+      {
+        "id": "agent_in_container",
+        "kind": "notEnforced",
+        "text": "An agent that runs in the workspace has the same ability as the user wherever a credential is visible."
+      },
+      {
+        "id": "forge_side_scope_only",
+        "kind": "notEnforced",
+        "text": "The only barrier beyond the absence of a credential is the scope that the forge itself enforces on the token; deliver a token with read-only scope, or none, when no write is wanted."
+      }
+    ],
+    "order": "enforced, reported, notEnforced, in the order of the list",
+    "tiers": {
+      "1": {
+        "name": "delivery of a credential",
+        "who": "the human on the host",
+        "how": "a recipe of credential-transfer@v2; aibox adds no path",
+        "enforced_by": "the engine and the host, not aibox"
+      },
+      "2": {
+        "name": "launch of gh-dash",
+        "who": "the user at the terminal",
+        "how": "aibox-review dash and its confirmation",
+        "enforced_by": "aibox-review, until the user bypasses it (same_user_bypass)"
+      },
+      "3": {
+        "name": "a write by a native tool",
+        "who": "the user or an agent",
+        "how": "the confirmation of that tool, if it has one",
+        "enforced_by": "the tool and the forge, not aibox"
+      }
+    },
+    "dash": {
+      "preconditions": [
+        "the tool gh-dash is present (marker and file)",
+        "a credential category is visible (credentials.categories) or the refusal no_credential names the web fallback",
+        "stdin and stderr are a terminal; otherwise refused with write_not_authorized and reason no_tty"
+      ],
+      "prompt": "aibox-review: gh-dash can approve, comment, merge and close pull requests with the credential in this workspace.\nCredential kinds visible: <comma-separated categories>.\nForge host: <host or unknown>.\naibox cannot see or restrict what gh-dash does after this confirmation, and cannot verify the scope of the token.\nType \"yes\" to start gh-dash, anything else to cancel: ",
+      "acceptedInput": "exactly the three characters yes followed by a line end, read from the terminal device (/dev/tty), not from stdin",
+      "validFor": "this launch only; nothing is stored; there is no flag, option, environment variable or file that skips the prompt in a release build",
+      "testSeam": "a binary built with the tag rvtest reads the answer from the file named by AIBOX_TEST_RV_ANSWER_FILE and has no terminal check; the release binary has no seam (the pattern of terminal-workspace TW-004 seams)",
+      "child": {
+        "argv": [
+          "/usr/local/lib/aibox/review/gh-dash",
+          "--config",
+          "<config>",
+          "<args>"
+        ],
+        "environment": "inherited unchanged plus GH_PAGER=delta where delta is present, BROWSER as exported, and nothing else",
+        "config": "the native ~/.config/gh-dash/config.yml where it exists, else the generated gh-dash.yml of review/current"
+      },
+      "refusalErrors": {
+        "write_not_authorized": [
+          "no_tty",
+          "answer_not_yes",
+          "eof"
+        ],
+        "no_credential": [],
+        "tool_missing": []
+      },
+      "loggedEvents": [
+        "review.dash_authorized",
+        "review.dash_refused"
+      ]
+    }
+  },
+  "credentials": {
+    "tokenVariables": [
+      "GH_TOKEN",
+      "GITHUB_TOKEN",
+      "GH_ENTERPRISE_TOKEN",
+      "GITHUB_ENTERPRISE_TOKEN"
+    ],
+    "fileNames": {
+      "gh_hosts_file": "$GH_CONFIG_DIR/hosts.yml, else $XDG_CONFIG_HOME/gh/hosts.yml, else $HOME/.config/gh/hosts.yml",
+      "netrc_file": "$HOME/.netrc",
+      "git_credentials_file": "$HOME/.git-credentials"
+    },
+    "categories": [
+      "env_token_variable",
+      "gh_hosts_file",
+      "ssh_agent_socket",
+      "git_credential_helper",
+      "netrc_file",
+      "git_credentials_file",
+      "remote_url_userinfo"
+    ],
+    "detection": {
+      "env_token_variable": "a variable of tokenVariables is set and not empty; names are reported",
+      "gh_hosts_file": "lstat finds a regular file or a link that resolves to one; content never read",
+      "ssh_agent_socket": "SSH_AUTH_SOCK is set and stat finds a socket",
+      "git_credential_helper": "git config --get-all of the keys credential.helper and credential.<url>.helper; only the kind is reported: gh where the value begins with `!gh auth git-credential`, store, cache, osxkeychain, manager, libsecret, else other; the value is never printed",
+      "netrc_file": "as gh_hosts_file",
+      "git_credentials_file": "as gh_hosts_file",
+      "remote_url_userinfo": "a configured remote URL has userinfo that contains a colon or begins with ghp_, gho_, ghs_, ghu_, ghr_ or github_pat_"
+    },
+    "neverRead": [
+      "hosts.yml content",
+      ".netrc content",
+      ".git-credentials content",
+      "the value of any token variable",
+      "the SSH agent socket"
+    ],
+    "cases": "fixtures/credentials/cases.json",
+    "recipes": {
+      "no-secret": "review works with local tasks only",
+      "persistent-home": "gh auth login inside the container; stored in the home volume (stored_in_volume)",
+      "file-bind": "a read-only bind of a prepared GH_CONFIG_DIR file set; gh must be able to refresh it, so a read-only bind limits gh",
+      "agent-socket": "SSH push through a forwarded agent",
+      "env-var": "GH_TOKEN through remoteEnv with ${localEnv:GH_TOKEN}",
+      "sops-age": "a decrypted file as file-bind"
+    },
+    "scopeAdvice": "the documentation recommends a fine-grained token with read-only repository and pull-request permissions, or no token, when no write is wanted; aibox cannot verify it"
+  },
+  "web": {
+    "kinds": [
+      "repo",
+      "branch",
+      "pr",
+      "compare",
+      "commit"
+    ],
+    "githubHosts": {
+      "default": [
+        "github.com"
+      ],
+      "option": "githubHosts of the Feature (comma-separated host names, at most 8)",
+      "aliasOption": "sshAliases of the Feature (alias=host pairs, comma-separated, at most 8; the host must be in githubHosts)"
+    },
+    "remoteGrammar": [
+      "scheme://[userinfo@]host[:port]/owner/repo[.git] with scheme https, http, ssh or git (case-insensitive)",
+      "[user@]host:owner/repo[.git] (scp-like)"
+    ],
+    "rejected": [
+      "file: URLs and paths (unsupported_remote)",
+      "a host that is not a configured host or alias (unsupported_host)",
+      "a path with a number of segments other than two, a dot segment, or a character outside A-Za-z0-9_.- (unsupported_remote)"
+    ],
+    "urlRules": "https only; host lower-case; no userinfo, port, query or fragment; owner and repo as written; ref segments percent-encoded per segment with / kept; pr number an integer 1 to 999999999; sha 7 to 40 lower-case hex; ref validity as valid_ref of the reference model",
+    "output": {
+      "text": "exactly one line: the URL",
+      "json": "schemas/web-result.schema.json",
+      "stderr": "the warning remote_url_has_credentials where userinfoCredential is true, without the userinfo"
+    },
+    "never": [
+      "open a browser",
+      "call xdg-open",
+      "call gh",
+      "make a network connection"
+    ],
+    "open": {
+      "argv": "aibox-review open URL",
+      "validates": "https URL as above",
+      "stdout": "the URL",
+      "stderr": "a notice that the workspace has no browser and that the URL is to be opened on the host",
+      "exit": 0,
+      "browserVariable": "BROWSER is exported by the profile hook as `aibox-review open %s` when it is unset"
+    },
+    "cases": [
+      "fixtures/web/remotes.json",
+      "fixtures/web/urls.json"
+    ]
+  },
+  "theme": {
+    "consumes": {
+      "record": "$XDG_CONFIG_HOME/aibox/generated/current/theme/selection.json",
+      "schema": "the selection-record schema of workspace-theme@v1 (frozen)",
+      "members": [
+        "id",
+        "family",
+        "effectiveMode",
+        "emphasis",
+        "emphasisOverrides",
+        "signals.noColor"
+      ],
+      "catalog": "workspace-theme@v1 catalog/themes.json, embedded in the executable (compatibleMajor 1)",
+      "otherFiles": "never read"
+    },
+    "inputFixture": "fixtures/theme/inputs.json",
+    "mapping": [
+      {
+        "consumer": "lazygit",
+        "key": "gui.theme.activeBorderColor",
+        "source": "chrome.accent_text",
+        "bold": "role active_foreground"
+      },
+      {
+        "consumer": "lazygit",
+        "key": "gui.theme.inactiveBorderColor",
+        "source": "palette.muted"
+      },
+      {
+        "consumer": "lazygit",
+        "key": "gui.theme.optionsTextColor",
+        "source": "palette.cyan"
+      },
+      {
+        "consumer": "lazygit",
+        "key": "gui.theme.selectedLineBgColor",
+        "source": "chrome.selection_bg"
+      },
+      {
+        "consumer": "lazygit",
+        "key": "gui.theme.cherryPickedCommitBgColor",
+        "source": "palette.muted"
+      },
+      {
+        "consumer": "lazygit",
+        "key": "gui.theme.cherryPickedCommitFgColor",
+        "source": "chrome.accent_text"
+      },
+      {
+        "consumer": "lazygit",
+        "key": "gui.theme.unstagedChangesColor",
+        "source": "palette.red"
+      },
+      {
+        "consumer": "lazygit",
+        "key": "gui.theme.defaultFgColor",
+        "source": "palette.fg"
+      },
+      {
+        "consumer": "lazygit",
+        "key": "gui.theme.searchingActiveBorderColor",
+        "source": "palette.yellow",
+        "bold": "role status_warning"
+      },
+      {
+        "consumer": "delta",
+        "key": "delta.hunk-header-decoration-style",
+        "source": "palette.muted",
+        "bold": "role diff_header"
+      },
+      {
+        "consumer": "delta",
+        "key": "delta.file-decoration-style",
+        "source": "chrome.accent_text",
+        "bold": "role diff_header"
+      },
+      {
+        "consumer": "delta",
+        "key": "delta.minus-style and minus-emph-style",
+        "source": "chrome.diff_del_bg",
+        "bold": "role diff_emphasis (emph only)"
+      },
+      {
+        "consumer": "delta",
+        "key": "delta.plus-style and plus-emph-style",
+        "source": "chrome.diff_add_bg",
+        "bold": "role diff_emphasis (emph only)"
+      },
+      {
+        "consumer": "delta",
+        "key": "delta.zero-style",
+        "source": "chrome.diff_change_bg"
+      },
+      {
+        "consumer": "delta",
+        "key": "delta.dark or delta.light",
+        "source": "effectiveMode"
+      },
+      {
+        "consumer": "delta",
+        "key": "delta.syntax-theme",
+        "source": "syntaxTable by family and effectiveMode"
+      },
+      {
+        "consumer": "gh-dash",
+        "key": "theme.colors.text.primary",
+        "source": "palette.fg"
+      },
+      {
+        "consumer": "gh-dash",
+        "key": "theme.colors.text.secondary",
+        "source": "chrome.accent_text"
+      },
+      {
+        "consumer": "gh-dash",
+        "key": "theme.colors.text.inverted",
+        "source": "chrome.selection_bg"
+      },
+      {
+        "consumer": "gh-dash",
+        "key": "theme.colors.text.faint",
+        "source": "palette.muted"
+      },
+      {
+        "consumer": "gh-dash",
+        "key": "theme.colors.text.warning",
+        "source": "palette.yellow"
+      },
+      {
+        "consumer": "gh-dash",
+        "key": "theme.colors.text.success",
+        "source": "palette.green"
+      },
+      {
+        "consumer": "gh-dash",
+        "key": "theme.colors.text.error",
+        "source": "palette.red"
+      },
+      {
+        "consumer": "gh-dash",
+        "key": "theme.colors.background.selected",
+        "source": "chrome.selection_bg"
+      },
+      {
+        "consumer": "gh-dash",
+        "key": "theme.colors.border.primary",
+        "source": "chrome.border_active"
+      },
+      {
+        "consumer": "gh-dash",
+        "key": "theme.colors.border.secondary and faint",
+        "source": "chrome.border_inactive"
+      }
+    ],
+    "syntaxTable": [
+      {
+        "family": "dracula",
+        "mode": "dark",
+        "syntaxTheme": "Dracula"
+      },
+      {
+        "family": "github",
+        "mode": "light",
+        "syntaxTheme": "GitHub"
+      },
+      {
+        "family": "gruvbox",
+        "mode": "dark",
+        "syntaxTheme": "gruvbox-dark"
+      },
+      {
+        "family": "gruvbox",
+        "mode": "light",
+        "syntaxTheme": "gruvbox-light"
+      },
+      {
+        "family": "nord",
+        "mode": "dark",
+        "syntaxTheme": "Nord"
+      },
+      {
+        "family": "solarized",
+        "mode": "dark",
+        "syntaxTheme": "Solarized (dark)"
+      },
+      {
+        "family": "solarized",
+        "mode": "light",
+        "syntaxTheme": "Solarized (light)"
+      }
+    ],
+    "syntaxFallback": {
+      "dark": "base16",
+      "light": "base16"
+    },
+    "syntaxNoColor": "none",
+    "noColor": "where signals.noColor is true no colour literal is written, delta syntax-theme is none, keep-plus-minus-markers is true, and the bold flags of the roles are kept",
+    "neutral": "where selection.json is absent or its id is not in the catalog (the second case is refused with invalid_input and changes nothing) the files hold no colour literal, delta holds no dark, light or syntax-theme key and lazygit holds no gui key",
+    "closedSet": "a value written into a generated file is one of: a catalog colour (^#[0-9A-F]{6}$), an id (^[a-z0-9-]{1,40}$), the words dark and light, a boolean, a built-in syntax theme name of the table; no string of the definition, settings or environment reaches a generated file",
+    "liveness": {
+      "delta": "the next git command",
+      "lazygit": "the next start of lazygit",
+      "gh-dash": "the next start of gh-dash"
+    },
+    "nativeOverrides": {
+      "gitconfig": {
+        "path": "~/.config/git/config",
+        "rule": "layered (the system include has the lowest precedence)"
+      },
+      "lazygit": {
+        "path": "$XDG_CONFIG_HOME/lazygit/config.yml",
+        "rule": "layered (LG_CONFIG_FILE lists the generated file first and the native file last)"
+      },
+      "gh-dash": {
+        "path": "$XDG_CONFIG_HOME/gh-dash/config.yml",
+        "rule": "replaces (the generated file is not used)"
+      }
+    },
+    "goldens": "fixtures/render/<case>/{gitconfig,lazygit.yml,gh-dash.yml,manifest.json}",
+    "invalid": "fixtures/theme/invalid-inputs.json"
+  },
+  "render": {
+    "directory": "$XDG_CONFIG_HOME/aibox/review/<generationId>/",
+    "pointer": "$XDG_CONFIG_HOME/aibox/review/current (symbolic link)",
+    "files": [
+      "gitconfig",
+      "lazygit.yml",
+      "gh-dash.yml",
+      "manifest.json"
+    ],
+    "manifestSchema": "schemas/generation-manifest.schema.json",
+    "generationId": "the first 12 hexadecimal characters of the SHA-256 of the canonical JSON (sorted keys, no spaces) of {input: SHA-256 of the canonical JSON of the render input, files: [[path, sha256], ...] sorted by path}",
+    "renderInput": {
+      "delta": "boolean: the file /usr/local/bin/delta is a regular file",
+      "theme": "null or the theme object of fixtures/theme/inputs.json",
+      "noColor": "boolean from the selection record"
+    },
+    "result": {
+      "schemaVersion": "aibox.review-render/v1",
+      "members": [
+        "schemaVersion",
+        "generationId",
+        "changed",
+        "themeSource"
+      ],
+      "themeSource": [
+        "selection",
+        "neutral"
+      ],
+      "text": "one line: generationId changed|unchanged"
+    },
+    "determinism": "no timestamp, process ID, host name, user name or absolute path in any file; equal input, equal bytes and equal id",
+    "staleInput": "SHA-256 of the canonical JSON of {selection: SHA-256 of the bytes of selection.json or null, delta: boolean, nativeOverrides: sorted list of consumer names whose native path exists}",
+    "retention": "the new and the previous generation directory stay; others that are real directories, named by 12 hexadecimal characters, owned by the user and whose manifest names owner aibox are removed file by file and then with rmdir",
+    "refusal": "target_not_owned where a path below $XDG_CONFIG_HOME/aibox/review that aibox would write, replace or delete is a symbolic link other than current, is not of the expected kind, is owned by another user or is writable by group or others",
+    "allowedKeys": {
+      "gitconfig": [
+        "alias.aliases",
+        "alias.br",
+        "alias.d",
+        "alias.ds",
+        "alias.last",
+        "alias.lg",
+        "alias.lp",
+        "alias.st",
+        "core.pager",
+        "core.whitespace",
+        "delta.dark",
+        "delta.file-decoration-style",
+        "delta.file-style",
+        "delta.hunk-header-decoration-style",
+        "delta.hunk-header-style",
+        "delta.keep-plus-minus-markers",
+        "delta.light",
+        "delta.line-numbers",
+        "delta.minus-emph-style",
+        "delta.minus-style",
+        "delta.navigate",
+        "delta.plus-emph-style",
+        "delta.plus-style",
+        "delta.sbs.side-by-side",
+        "delta.side-by-side",
+        "delta.syntax-theme",
+        "delta.zero-style",
+        "diff.algorithm",
+        "diff.colorMoved",
+        "diff.tool",
+        "interactive.diffFilter",
+        "merge.conflictstyle",
+        "merge.tool"
+      ],
+      "lazygit": [
+        "git",
+        "git.autoFetch",
+        "git.pagers",
+        "git.pagers[].pager",
+        "git.pagers[].colorArg",
+        "gui",
+        "gui.theme",
+        "gui.theme.activeBorderColor",
+        "gui.theme.inactiveBorderColor",
+        "gui.theme.optionsTextColor",
+        "gui.theme.selectedLineBgColor",
+        "gui.theme.cherryPickedCommitBgColor",
+        "gui.theme.cherryPickedCommitFgColor",
+        "gui.theme.unstagedChangesColor",
+        "gui.theme.defaultFgColor",
+        "gui.theme.searchingActiveBorderColor"
+      ],
+      "gh-dash": [
+        "smartFilteringAtLaunch",
+        "prSections",
+        "prSections[].title",
+        "prSections[].filters",
+        "issuesSections",
+        "pager",
+        "pager.diff",
+        "theme",
+        "theme.ui",
+        "theme.ui.table",
+        "theme.ui.table.showSeparator",
+        "theme.colors",
+        "theme.colors.text",
+        "theme.colors.text.primary",
+        "theme.colors.text.secondary",
+        "theme.colors.text.inverted",
+        "theme.colors.text.faint",
+        "theme.colors.text.warning",
+        "theme.colors.text.success",
+        "theme.colors.text.error",
+        "theme.colors.background",
+        "theme.colors.background.selected",
+        "theme.colors.border",
+        "theme.colors.border.primary",
+        "theme.colors.border.secondary",
+        "theme.colors.border.faint"
+      ]
+    },
+    "forbiddenEverywhere": [
+      "push.*",
+      "credential.*",
+      "url.*",
+      "remote.*",
+      "keybinding",
+      "keybindings",
+      "customCommands",
+      "token",
+      "hosts",
+      "repoPaths",
+      "confirmQuit"
+    ]
+  },
+  "delivery": {
+    "feature": {
+      "id": "workspace/review",
+      "group": "workspace-review",
+      "role": "tool",
+      "owner": "aibox",
+      "featureVersion": "1.0.0",
+      "targets": [
+        "debian-13-amd64",
+        "debian-13-arm64"
+      ],
+      "source": "features/src/workspace/review/ (devcontainer-feature.json, install.sh, pins.json, lib/)",
+      "optIn": "selected in the definition like any Feature; one Feature for this phase (owner rule); workspace/runtime, workspace/terminal, workspace/theme and git-ui/* are not changed",
+      "options": {
+        "version": {
+          "type": "string",
+          "enum": [
+            "1.0.0"
+          ],
+          "default": "1.0.0"
+        },
+        "githubHosts": {
+          "type": "string",
+          "default": "github.com",
+          "description": "comma-separated GitHub host names for the web fallback"
+        },
+        "sshAliases": {
+          "type": "string",
+          "default": "",
+          "description": "comma-separated alias=host pairs of SSH host aliases for GitHub hosts"
+        }
+      },
+      "dependsOn": [],
+      "requires": [],
+      "installsAfter": [
+        "workspace/runtime"
+      ],
+      "installs": {
+        "/usr/local/bin/aibox-review": "the executable",
+        "/usr/local/bin/delta": "delta, pinned",
+        "/usr/local/lib/aibox/review/gh-dash": "gh-dash, pinned, not on PATH",
+        "/usr/local/share/aibox/review/feature.json": "the marker",
+        "/usr/local/share/aibox/review/pins.json": "the pins",
+        "/etc/gitconfig": "one added key include.path = ~/.config/aibox/review/current/gitconfig, added with git config --system --add (idempotent: not added twice)",
+        "/etc/profile.d/aibox-review.sh": "the profile hook"
+      },
+      "markerSchemaMembers": [
+        "featureVersion",
+        "githubHosts",
+        "sshAliases",
+        "deltaPinned",
+        "ghDashPinned"
+      ],
+      "profileHook": {
+        "file": "/etc/profile.d/aibox-review.sh",
+        "when": "interactive login shells only",
+        "does": [
+          "export LG_CONFIG_FILE as the generated lazygit.yml of review/current followed by $XDG_CONFIG_HOME/lazygit/config.yml where that file exists, unless LG_CONFIG_FILE is set",
+          "export BROWSER=`aibox-review open %s` unless BROWSER is set",
+          "run `aibox-review render --if-stale` in the foreground with a limit of 2 seconds, discarding its output"
+        ],
+        "never": [
+          "print anything",
+          "fail the shell",
+          "run in the recovery shell of environment-lifecycle@v2 LC-148"
+        ],
+        "unverified": "whether the shell that starts the tmux server exports these variables to every pane; check step in premises U3"
+      },
+      "absence": "without the Feature: no aibox-review, no review directory, no include in /etc/gitconfig, no profile hook, no gh-dash and no delta that this Feature installed",
+      "withoutLazygitOrGh": "the tasks that need them are reported absent by doctor and fail with tool_missing (exit 4); no other task is affected",
+      "exampleChange": "the implementation adds the Feature to examples/customized (devcontainer.json features) so that the demo of V1-18 has it; the example is not part of this specification",
+      "build": {
+        "aibox": "CGO_ENABLED=0 GOOS=linux GOARCH=<amd64|arm64> go build -trimpath -buildvcs=false -ldflags \"-s -w -buildid=\" ./cmd/aibox with the toolchain of go.mod; the executable aibox-review is the same build under the name aibox-review",
+        "reproducible": "two builds of one commit give one SHA-256 per architecture",
+        "thirdParty": "fetched by install.sh at image build, never at run time, from the source of pins.json with its SHA-256"
+      }
+    },
+    "pins": {
+      "file": "features/src/workspace/review/pins.json",
+      "schema": "schemas/pins.schema.json",
+      "draft": "fixtures/delivery/pins.draft.json",
+      "rule": "read by install.sh; an entry that is unverified, has a null version or a null checksum, or whose artifact differs makes the build fail with AIBOX_FEATURE_VERIFICATION_FAILED before any file is installed; the offline gate builds with a test pins file and asserts the refusal for the real file while it is unverified"
+    },
+    "qualification": {
+      "tools": {
+        "delta": [
+          "binary runs and prints the pinned version",
+          "renders a unified diff of the fixture repository with the generated gitconfig"
+        ],
+        "gh-dash": [
+          "binary runs and prints the pinned version",
+          "starts with the generated configuration, no network and a canary token in the environment, stays alive for 3 seconds and quits on the key q within 5 seconds",
+          "writes no canary into any file"
+        ]
+      },
+      "targets": {
+        "qualified": [
+          "linux/amd64+docker"
+        ],
+        "offeredNotQualified": [
+          "linux/arm64+docker"
+        ]
+      }
+    }
+  },
+  "keys": {
+    "aiboxBindings": [],
+    "toolBindingsWritten": [],
+    "existing": {
+      "g": "terminal-workspace@v2 TW-075: find-window -Z lazygit",
+      "s": "shell window"
+    },
+    "suggested": "fixtures/keys/suggested.json",
+    "collisionRule": "a suggested key is absent from the keymap fixtures default, variants, plugin-owned and theme of terminal-workspace@v2, from the layout chooser key (default L) and from the prefix table of the recorded tmux default bindings of terminal-workspace@v2; a key that the user changes with workspace.tmux.layout_switch.prefix-key or workspace.tmux.prefix is the user's to check",
+    "popups": "documented display-popup -E commands of the user snippet; no popup of aibox"
+  },
+  "logs": {
+    "file": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/logs/review.log",
+    "mode": "0600",
+    "schema": "schemas/log-event.schema.json",
+    "component": "aibox-review",
+    "events": [
+      "review.rendered",
+      "review.diff",
+      "review.pr_fetched",
+      "review.web_url",
+      "review.dash_authorized",
+      "review.dash_refused",
+      "review.doctor"
+    ],
+    "requestId": "review:<pid>",
+    "registered": false,
+    "reading": "in the container with lnav or less; not a log source of read_logs (gap G4)",
+    "fieldsNeverHold": [
+      "a credential value",
+      "a remote URL with userinfo",
+      "a file content",
+      "the output of a tool"
+    ]
+  },
+  "doctor": {
+    "schema": "schemas/review-status.schema.json",
+    "cases": "fixtures/doctor/cases.json",
+    "exit": 0,
+    "readOnly": true,
+    "offline": true,
+    "findingCodes": [
+      "git_absent",
+      "delta_absent",
+      "lazygit_absent",
+      "gh_absent",
+      "gh_dash_absent",
+      "tool_version_mismatch",
+      "credential_visible",
+      "remote_url_has_credentials",
+      "native_override_present",
+      "render_stale",
+      "render_missing",
+      "not_a_repository",
+      "remote_unsupported"
+    ],
+    "versionProbe": "each tool is run once with --version, with no repository, a limit of 2 seconds and the output cut at 256 bytes; the first x.y.z found is the version"
+  },
+  "docs": {
+    "pages": [
+      "docs-site/content/docs/review/_index.md",
+      "docs-site/content/docs/review/local-diff.md",
+      "docs-site/content/docs/review/pr-review.md",
+      "docs-site/content/docs/review/network-writes.md",
+      "docs-site/content/docs/review/web-fallback.md",
+      "docs-site/content/docs/review/credentials.md"
+    ],
+    "required": "fixtures/docs/required.json",
+    "build": "./scripts/build-docs.sh (the v1 site)"
+  },
+  "v0Mapping": {
+    "ref": "origin/lts/v0",
+    "commit": "7d5b9310d4448785498742d53f30759afda61573",
+    "sources": [
+      {
+        "path": "images/base-debian/config/gitconfig",
+        "blob": "499cda62c80fdc1cccaacb6166fefe3c9d4d8ce7"
+      },
+      {
+        "path": "images/base-debian/Dockerfile",
+        "blob": "f4246860828279d088954db92551ba1e67fda1b3"
+      },
+      {
+        "path": "cli/.aibox-home/.config/git/config",
+        "blob": "845abc264ffb5e34d1dd2eedd98d94d62ba787d2"
+      },
+      {
+        "path": "cli/.aibox-home/.config/lazygit/config.yml",
+        "blob": "90b58b12c623828ef01cf363d758f7b3cf8b7f14"
+      },
+      {
+        "path": "cli/src/seed.rs",
+        "blob": "29a7dcaa0cbacd690f331fe220b0fbfdd190c23b"
+      },
+      {
+        "path": "cli/src/themes.rs",
+        "blob": "c8f2933404dcb1cad3e912eeb46d2de896231c41"
+      },
+      {
+        "path": "cli/src/config.rs",
+        "blob": "f88d6a5197e0b7c08ada0182ab53d14356321210"
+      },
+      {
+        "path": "cli/src/doctor.rs",
+        "blob": "984e9b0b8b9e0f6093cce2e1ed5737c4a2cbf95f"
+      },
+      {
+        "path": "cli/src/runtime_home.rs",
+        "blob": "02a2e8962d067c601d7bcd657596ad1d29f0f672"
+      },
+      {
+        "path": "cli/src/generate.rs",
+        "blob": "0b5fce8e14d9ecfbcba12ab16a31859509f8b686"
+      },
+      {
+        "path": "addons/tools/git-ui.yaml",
+        "blob": "72547189cbc5b747e2908d33c768109ef550b2ef"
+      },
+      {
+        "path": "images/base-debian/config/bin/xdg-open.sh",
+        "blob": "587bf62bb3d104e5e919869294ddb4c67cc1f7c5"
+      },
+      {
+        "path": "images/base-debian/config/tmux/powerkit-plugins/forge.sh",
+        "blob": "105b27ddc10b30d6f9829c0d3930e2c78d5c70a6"
+      },
+      {
+        "path": "images/base-debian/config/tmux/powerkit-plugins/github.sh",
+        "blob": "a10346acb467be53e9c331b9d4fc3b79e466a357"
+      },
+      {
+        "path": "cli/assets/aibox-theme-corrections.toml",
+        "blob": "79ec3525beb9768147c92cc32f0c624beee00bcc"
+      },
+      {
+        "path": "cli/.aibox-home/.config/zellij/layouts/dev.kdl",
+        "blob": "9ad0e46ac04fca4a7cd01db797e2c6c4daff5c7a"
+      },
+      {
+        "path": "images/base-debian/config/cheatsheet.txt",
+        "blob": "0eb1f18c48069c9ded4cb99b511b795181ab734a"
+      },
+      {
+        "path": "context/roles/ROLE-pr-manager.md",
+        "blob": "a58f7d018a91eb2988dae6b57f781fdf129e17ed"
+      },
+      {
+        "path": ".agents/skills/pk-review/SKILL.md",
+        "blob": "deaf60add62e165ebc70f0ca160d3765af9fc3c7"
+      }
+    ],
+    "inventory": [
+      {
+        "id": "G01",
+        "v0": "core.editor = vim",
+        "source": "origin/lts/v0:images/base-debian/config/gitconfig:2",
+        "disposition": "dropped",
+        "reason": "The editor is a personal choice and not part of review; EDITOR and the user git configuration decide (Q5).",
+        "requirements": [
+          "RV-047"
+        ]
+      },
+      {
+        "id": "G02",
+        "v0": "core.autocrlf = input",
+        "source": "origin/lts/v0:images/base-debian/config/gitconfig:3",
+        "disposition": "dropped",
+        "reason": "Line-ending policy of a project, not of review (Q5).",
+        "requirements": [
+          "RV-047"
+        ]
+      },
+      {
+        "id": "G03",
+        "v0": "core.whitespace = fix,-indent-with-non-tab,trailing-space,cr-at-eol",
+        "source": "origin/lts/v0:images/base-debian/config/gitconfig:4",
+        "disposition": "preserved",
+        "reason": "Controls which whitespace errors a diff highlights; kept unchanged (Q5).",
+        "requirements": [
+          "RV-081"
+        ]
+      },
+      {
+        "id": "G04",
+        "v0": "core.pager = less -FRX",
+        "source": "origin/lts/v0:images/base-debian/config/gitconfig:5",
+        "disposition": "changed",
+        "reason": "Where delta is installed the pager is delta; otherwise less -FRX is kept as the fallback (Q2).",
+        "requirements": [
+          "RV-013",
+          "RV-081"
+        ]
+      },
+      {
+        "id": "G05",
+        "v0": "core.pager = delta and interactive.diffFilter = delta --color-only (seeded configuration)",
+        "source": "origin/lts/v0:cli/src/themes.rs:1684-1733 (gitconfig_with_delta_and_style); cli/src/seed.rs:246-264",
+        "disposition": "preserved",
+        "reason": "Same wiring, rendered into an aibox-owned file included at system level instead of the user configuration file (RV-083).",
+        "requirements": [
+          "RV-013",
+          "RV-081",
+          "RV-082"
+        ]
+      },
+      {
+        "id": "G06",
+        "v0": "[color], [color \"branch\"], [color \"diff\"], [color \"status\"] blocks",
+        "source": "origin/lts/v0:images/base-debian/config/gitconfig:7-25",
+        "disposition": "dropped",
+        "reason": "Colour comes from the theme palette through delta and lazygit; git colour keys are not part of the theme consumers of workspace-theme@v1 (Q5, Q12).",
+        "requirements": [
+          "RV-081"
+        ]
+      },
+      {
+        "id": "G07",
+        "v0": "diff.tool = vimdiff, merge.tool = vimdiff",
+        "source": "origin/lts/v0:images/base-debian/config/gitconfig:28,33",
+        "disposition": "preserved",
+        "reason": "Kept (Q5).",
+        "requirements": [
+          "RV-081"
+        ]
+      },
+      {
+        "id": "G08",
+        "v0": "diff.algorithm = histogram, diff.colorMoved = default",
+        "source": "origin/lts/v0:images/base-debian/config/gitconfig:29-30",
+        "disposition": "preserved",
+        "reason": "Kept (Q5).",
+        "requirements": [
+          "RV-081"
+        ]
+      },
+      {
+        "id": "G09",
+        "v0": "merge.conflictstyle = zdiff3 (image) / conflictStyle = zdiff3 (seed)",
+        "source": "origin/lts/v0:images/base-debian/config/gitconfig:34; cli/src/themes.rs:1732",
+        "disposition": "preserved",
+        "reason": "Kept; one spelling.",
+        "requirements": [
+          "RV-081"
+        ]
+      },
+      {
+        "id": "G10",
+        "v0": "pull.rebase = false (image) and = true (seeded)",
+        "source": "origin/lts/v0:images/base-debian/config/gitconfig:37; cli/.aibox-home/.config/git/config:6; cli/src/themes.rs:1714-1715",
+        "disposition": "dropped",
+        "reason": "v0 contradicts itself; a pull policy is workflow, not review (Q5).",
+        "requirements": [
+          "RV-047"
+        ]
+      },
+      {
+        "id": "G11",
+        "v0": "push.default = current, push.autoSetupRemote = true",
+        "source": "origin/lts/v0:images/base-debian/config/gitconfig:39-41",
+        "disposition": "dropped",
+        "reason": "aibox sets no push behaviour: push is a network write and its policy belongs to the user (Q3, Q5).",
+        "requirements": [
+          "RV-047"
+        ]
+      },
+      {
+        "id": "G12",
+        "v0": "fetch.prune = true; rebase.autoStash = true; init.defaultBranch = main",
+        "source": "origin/lts/v0:images/base-debian/config/gitconfig:44,46-47,50",
+        "disposition": "dropped",
+        "reason": "Workflow defaults, not review (Q5).",
+        "requirements": [
+          "RV-047"
+        ]
+      },
+      {
+        "id": "G13",
+        "v0": "aliases st, br, lg, lp, d, ds, last, aliases",
+        "source": "origin/lts/v0:images/base-debian/config/gitconfig:53,55,58-61,63-64",
+        "disposition": "preserved",
+        "reason": "Read-only inspection aliases (Q5).",
+        "requirements": [
+          "RV-081"
+        ]
+      },
+      {
+        "id": "G14",
+        "v0": "aliases co, cm, ca, unstage",
+        "source": "origin/lts/v0:images/base-debian/config/gitconfig:54,56-57,62",
+        "disposition": "dropped",
+        "reason": "They change the repository; not review (Q5).",
+        "requirements": [
+          "RV-047"
+        ]
+      },
+      {
+        "id": "G15",
+        "v0": "[delta] navigate, line-numbers, side-by-side = false",
+        "source": "origin/lts/v0:cli/src/themes.rs:1721-1723",
+        "disposition": "preserved",
+        "reason": "Kept; side-by-side stays off by default and is a feature (RV-020) (Q2).",
+        "requirements": [
+          "RV-020",
+          "RV-081"
+        ]
+      },
+      {
+        "id": "G16",
+        "v0": "delta syntax-theme = aibox (generated TextMate theme, bat cache)",
+        "source": "origin/lts/v0:cli/src/themes.rs:1172-1176,1181",
+        "disposition": "changed",
+        "reason": "A built-in syntax theme by a table, no generated theme and no bat cache (Q8).",
+        "requirements": [
+          "RV-076"
+        ]
+      },
+      {
+        "id": "G17",
+        "v0": "delta light flag from the variant background",
+        "source": "origin/lts/v0:cli/src/themes.rs:1720",
+        "disposition": "changed",
+        "reason": "Derived from effectiveMode of the theme selection (RV-071).",
+        "requirements": [
+          "RV-071"
+        ]
+      },
+      {
+        "id": "G18",
+        "v0": "delta hunk-header, file-decoration, minus, plus, zero styles from palette and chrome diff_*_bg",
+        "source": "origin/lts/v0:cli/src/themes.rs:1724-1730",
+        "disposition": "preserved",
+        "reason": "Same slots, same roles; rendered by RV-071.",
+        "requirements": [
+          "RV-071"
+        ]
+      },
+      {
+        "id": "G19",
+        "v0": "delta emphasis: bold from roles diff_header and diff_emphasis",
+        "source": "origin/lts/v0:cli/src/themes.rs:1696-1705; cli/assets/aibox-theme-corrections.toml:2060",
+        "disposition": "preserved",
+        "reason": "delta supports bold, italic, underline only; unchanged.",
+        "requirements": [
+          "RV-075"
+        ]
+      },
+      {
+        "id": "G20",
+        "v0": "[include] path = ~/.config/git/aibox-github.inc with credential helper `!gh auth git-credential` for https://github.com",
+        "source": "origin/lts/v0:cli/src/seed.rs:238-244,253-262,267-273",
+        "disposition": "dropped",
+        "reason": "It turns the token of gh into an automatic push credential; aibox sets no credential helper (Q6). The documentation shows the native `gh auth setup-git`.",
+        "requirements": [
+          "RV-056"
+        ]
+      },
+      {
+        "id": "G21",
+        "v0": "integrations.github.credential_helper = auto | gh | none",
+        "source": "origin/lts/v0:cli/src/config.rs:4007-4037",
+        "disposition": "dropped",
+        "reason": "No aibox setting for it (Q6).",
+        "requirements": [
+          "RV-056"
+        ]
+      },
+      {
+        "id": "G22",
+        "v0": "aibox wrote ~/.config/git/config (a user-owned file) at seed time",
+        "source": "origin/lts/v0:cli/src/seed.rs:246,1118",
+        "disposition": "changed",
+        "reason": "aibox writes no user-owned file; the generated file is included from /etc/gitconfig (RV-082, RV-083).",
+        "requirements": [
+          "RV-082"
+        ]
+      },
+      {
+        "id": "L01",
+        "v0": "lazygit gui.theme: nine keys from palette and chrome",
+        "source": "origin/lts/v0:cli/src/themes.rs:757-800; cli/.aibox-home/.config/lazygit/config.yml:1-21",
+        "disposition": "preserved",
+        "reason": "Same nine keys and slots (RV-071); the static gruvbox seed becomes the rendered theme.",
+        "requirements": [
+          "RV-071"
+        ]
+      },
+      {
+        "id": "L02",
+        "v0": "lazygit gui.theme bold on activeBorderColor and searchingActiveBorderColor from roles active_foreground and status_warning",
+        "source": "origin/lts/v0:cli/src/themes.rs:757-800",
+        "disposition": "preserved",
+        "reason": "Same roles (RV-075).",
+        "requirements": [
+          "RV-075"
+        ]
+      },
+      {
+        "id": "L03",
+        "v0": "lazygit not configured for delta; git paging default",
+        "source": "origin/lts/v0:cli/src/themes.rs:757",
+        "disposition": "changed",
+        "reason": "git.pagers uses delta (Q2).",
+        "requirements": [
+          "RV-013",
+          "RV-049"
+        ]
+      },
+      {
+        "id": "L04",
+        "v0": "lazygit default autoFetch (true) and autoRefresh",
+        "source": "origin/lts/v0:cli/src/themes.rs:757",
+        "disposition": "changed",
+        "reason": "git.autoFetch is false: no background network access (Q10).",
+        "requirements": [
+          "RV-049"
+        ]
+      },
+      {
+        "id": "L05",
+        "v0": "addon git-ui: gh and lazygit installed with apt, default_enabled true, absence contract when lazygit is disabled",
+        "source": "origin/lts/v0:addons/tools/git-ui.yaml:1-43",
+        "disposition": "changed",
+        "reason": "tool-catalog@v1 git-ui/gh (pinned 2.103.3) and git-ui/lazygit (pinned 0.66.2) as separate Features; absence = Feature not selected.",
+        "requirements": [
+          "RV-005"
+        ]
+      },
+      {
+        "id": "L06",
+        "v0": "tmux window lazygit and key prefix g",
+        "source": "origin/lts/v0:cli/src/seed.rs:234-236,1363-1370; images/base-debian/config/cheatsheet.txt:9",
+        "disposition": "preserved",
+        "reason": "Owned by terminal-workspace@v2 TW-034 and TW-075; nothing changes (Q7).",
+        "requirements": [
+          "RV-031"
+        ]
+      },
+      {
+        "id": "L07",
+        "v0": "lazygit state directories .config/lazygit, .local/state/lazygit, .config/state/lazygit",
+        "source": "origin/lts/v0:cli/src/runtime_home.rs:191-195; cli/src/generate.rs:1133-1143",
+        "disposition": "changed",
+        "reason": "The persistent home volume of native-starters@v1 holds them; aibox creates none.",
+        "requirements": [
+          "RV-006"
+        ]
+      },
+      {
+        "id": "L08",
+        "v0": "drift warning for a stale lazygit configuration and a stale aibox-github.inc",
+        "source": "origin/lts/v0:cli/src/doctor.rs:395-415",
+        "disposition": "changed",
+        "reason": "doctor findings render_stale and render_missing (RV-090).",
+        "requirements": [
+          "RV-090"
+        ]
+      },
+      {
+        "id": "L09",
+        "v0": "zellij layouts with a lazygit pane",
+        "source": "origin/lts/v0:cli/.aibox-home/.config/zellij/layouts/dev.kdl:49-50",
+        "disposition": "dropped",
+        "reason": "zellij is not part of v1; layouts are those of terminal-workspace@v2.",
+        "requirements": [
+          "RV-031"
+        ]
+      },
+      {
+        "id": "D01",
+        "v0": "delta 0.20.1 in the base image (x86_64 musl, aarch64 gnu)",
+        "source": "origin/lts/v0:images/base-debian/Dockerfile:131-140,272",
+        "disposition": "changed",
+        "reason": "The Feature workspace/review installs a pinned delta (RV-003, Q9); tool-catalog@v1 has no delta row.",
+        "requirements": [
+          "RV-003",
+          "RV-005"
+        ]
+      },
+      {
+        "id": "B01",
+        "v0": "xdg-open shim printing the URL for the host browser, exit 0",
+        "source": "origin/lts/v0:images/base-debian/config/bin/xdg-open.sh:1-43; images/base-debian/Dockerfile:411-416",
+        "disposition": "changed",
+        "reason": "aibox-review open as the value of BROWSER; xdg-open itself is not replaced (Q4).",
+        "requirements": [
+          "RV-063"
+        ]
+      },
+      {
+        "id": "P01",
+        "v0": "PowerKit plugin github: open issue and PR counts through gh",
+        "source": "origin/lts/v0:images/base-debian/config/tmux/powerkit-plugins/github.sh:1-100",
+        "disposition": "preserved",
+        "reason": "A network read of the status line; owned by terminal-workspace@v2 (status.networkSegments); classified network_read here (RV-040).",
+        "requirements": [
+          "RV-040"
+        ]
+      },
+      {
+        "id": "P02",
+        "v0": "PowerKit plugin forge: multi-provider PR counts through gh api graphql; GitHub hosts list and SSH aliases",
+        "source": "origin/lts/v0:images/base-debian/config/tmux/powerkit-plugins/forge.sh:1-30,160-270; cli/src/config.rs:2642-2656",
+        "disposition": "preserved",
+        "reason": "Owned by terminal-workspace@v2; the host list and alias rule are reused by the web fallback (RV-061).",
+        "requirements": [
+          "RV-040",
+          "RV-061"
+        ]
+      },
+      {
+        "id": "W01",
+        "v0": "PR workflow skills and roles (pk-review, ROLE-pr-manager)",
+        "source": "origin/lts/v0:.agents/skills/pk-review/SKILL.md; context/roles/ROLE-pr-manager.md",
+        "disposition": "dropped",
+        "reason": "Processkit content, a third-party Feature of its publisher; aibox ships no PR role or skill (owner rule: decoupled integrations).",
+        "requirements": [
+          "RV-008"
+        ]
+      },
+      {
+        "id": "W02",
+        "v0": "gh-dash",
+        "source": "origin/lts/v0:not present in v0",
+        "disposition": "new",
+        "reason": "New in v1 (N02): optional and qualified (Q1).",
+        "requirements": [
+          "RV-003",
+          "RV-043"
+        ]
+      }
+    ]
+  },
+  "errors": {
+    "codes": {
+      "invalid_input": {
+        "exit": 3,
+        "nextAction": "edit_input"
+      },
+      "usage_error": {
+        "exit": 2,
+        "nextAction": "edit_input"
+      },
+      "unsupported_remote": {
+        "exit": 3,
+        "nextAction": "edit_input"
+      },
+      "unsupported_host": {
+        "exit": 3,
+        "nextAction": "edit_input"
+      },
+      "not_a_repository": {
+        "exit": 4,
+        "nextAction": "none"
+      },
+      "tool_missing": {
+        "exit": 4,
+        "nextAction": "install_tool"
+      },
+      "write_not_authorized": {
+        "exit": 3,
+        "nextAction": "use_web_fallback"
+      },
+      "no_credential": {
+        "exit": 3,
+        "nextAction": "deliver_credential_by_recipe"
+      },
+      "target_not_owned": {
+        "exit": 3,
+        "nextAction": "edit_input"
+      },
+      "busy": {
+        "exit": 1,
+        "nextAction": "retry"
+      },
+      "fetch_failed": {
+        "exit": 1,
+        "nextAction": "retry"
+      }
+    }
+  },
+  "targets": {
+    "offline": "gate image localhost/aibox-docs-build:go1.27.0, git 2.47 or newer, no container engine, no network; a fake gh and a fake gh-dash that record their argv and environment names",
+    "host": "linux/amd64 with Docker on a disposable host that a human confirmed; the container is disconnected from every network before the tools run",
+    "untested": [
+      "macOS",
+      "linux/arm64",
+      "Podman",
+      "Windows"
+    ]
+  },
+  "premises": {
+    "U1": {
+      "premise": "lazygit 0.66.2 accepts git.pagers with pager and colorArg and git.autoFetch",
+      "status": "unverified",
+      "check": "run `lazygit --config` of the pinned binary and find the keys; start lazygit with the generated file and a debug log and find no unknown-key warning"
+    },
+    "U2": {
+      "premise": "LG_CONFIG_FILE accepts a comma-separated list and a later file overrides an earlier one",
+      "status": "unverified",
+      "check": "start lazygit with two files that set the same key to two values and read the effective value with lazygit --debug"
+    },
+    "U3": {
+      "premise": "every tmux pane started by aibox-tmux session inherits LG_CONFIG_FILE and BROWSER from the login shell that started the server",
+      "status": "unverified",
+      "check": "in a pane, print the variables"
+    },
+    "U4": {
+      "premise": "git includes ~/ paths in include.path and ignores a missing file",
+      "status": "unverified",
+      "check": "git 2.47: `git config --system --add include.path ~/x`, then `git config --list` with and without the file"
+    },
+    "U5": {
+      "premise": "delta 0.20.1 or the pinned version accepts --features sbs, --paging=never, keep-plus-minus-markers and the built-in syntax themes of the table",
+      "status": "unverified",
+      "check": "delta --list-syntax-themes contains each name of theme.syntaxTable; render the fixture diff with the generated gitconfig"
+    },
+    "U6": {
+      "premise": "gh-dash runs as a plain binary with --config, reads the credential through gh configuration or GH_TOKEN, and does not need the gh extension host",
+      "status": "unverified",
+      "check": "J-RV-19"
+    },
+    "U7": {
+      "premise": "refs/pull/<N>/head is served by the GitHub host; GitHub Enterprise Server offers it too",
+      "status": "unverified",
+      "check": "documented by the producer; the offline fixture uses a local bare repository with that ref"
+    }
+  },
+  "gaps": {
+    "G1": "tool-catalog@v1 has no row for delta or gh-dash (V1-05 froze 98 v0 rows; delta was part of the v0 base image, gh-dash is new); this version delivers them in workspace/review. A later tool-catalog version may add rows.",
+    "G2": "terminal-workspace@v2 has no extension point for keys, popups or window plans of another Feature; V1-18 therefore adds none (Q7).",
+    "G3": "environment-lifecycle@v2 and operation-core@v1 define closed up and start_environment results; they cannot report review capability, and inspect_workspace has no review member. The demo observes aibox-review doctor in the started container.",
+    "G4": "operator-interface@v3 has a closed set of log sources; the review log is not readable through read_logs.",
+    "G5": "settings-and-logging@v1 and workspace-customization@v1 have no key for review preferences; the options of the Feature carry the little configuration there is.",
+    "G6": "workspace-theme@v1 TH-038 says that it generates no LazyGit or delta file and names V1-18 as their owner; its render pipeline (aibox refresh) is not extended, so a theme change reaches review files at the next login shell or at the next aibox-review dash, lazygit or render, not at the refresh itself (Q12).",
+    "G7": "credential-transfer@v2 documents recipes for generic credentials; it has no GitHub-specific recipe page. The page credentials.md of this version maps the modes to gh and git and adds no mode.",
+    "G8": "workspace-theme@v1 TH-038 closes its list of consumers (tmux, Starship, shell, Yazi, lnav) and names V1-18 as the owner of the lazygit and delta files without a hook into its renderer; a single renderer would need workspace-theme@v2 (Q12 option B)."
+  }
+}
