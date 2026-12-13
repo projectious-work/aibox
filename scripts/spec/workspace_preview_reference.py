@@ -329,6 +329,22 @@ def norm_path(p):
     return "/".join(parts) or "."
 
 
+def opt_norm(o):
+    return "-" + o[2:] if o.startswith("--") else o
+
+
+def opt_name(o):
+    return re.match(r"[^= ]*", opt_norm(o)).group(0)
+
+
+def opt_forbidden(v, o):
+    """Exact name match after turning a leading `--` into `-`; the names of `forbiddenWithValue` only with a value."""
+    n = opt_name(o)
+    if n in {opt_norm(f) for f in v["forbiddenOptions"]}:
+        return True
+    return n in v["forbiddenWithValue"] and ("=" in o or " " in o)
+
+
 def latex_validate(I, cfg):
     L = I["latex"]
     v = L["validation"]
@@ -350,7 +366,7 @@ def latex_validate(I, cfg):
     for o in opts:
         if not isinstance(o, str) or not o or len(o) > v["limits"]["optionLength"] or re.search(r"[\x00\r\n]", o):
             errs.add("option_invalid")
-        elif any(o == f or (o.startswith(f) and o[len(f):len(f) + 1] in ("=", " ")) for f in v["forbiddenOptions"]):
+        elif opt_forbidden(v, o):
             errs.add("option_forbidden")
     docs_in = cfg.get("documents", [])
     if len(docs_in) > v["limits"]["documents"]:
@@ -397,7 +413,14 @@ def latex_validate(I, cfg):
 
 
 def latex_findings(opts):
-    return ["shell_escape_enabled"] if any(o in ("-shell-escape", "-shell-restricted") or o.startswith("-shell-escape") for o in opts) else []
+    norm = [opt_norm(o) for o in opts]
+    hit = any(opt_name(o) in ("-shell-escape", "-shell-restricted") for o in opts)
+    for i, o in enumerate(norm):
+        if o.startswith("-Z") and o[2:].strip().startswith("shell-escape"):
+            hit = True
+        if o == "-Z" and i + 1 < len(norm) and norm[i + 1].startswith("shell-escape"):
+            hit = True
+    return ["shell_escape_enabled"] if hit else []
 
 
 def latex_plan(I, cfg, name, workspace="/ws"):
@@ -580,7 +603,7 @@ def server_decide(I, case):
         hostpart = hv[: hv.index("]") + 1]
     if hostpart not in allowed:
         return err(403, "host_not_allowed")
-    if any(h[0].lower() == "sec-fetch-site" and h[1].strip().lower() == "cross-site" for h in req.get("headers", [])):
+    if any(h[0].lower() == "sec-fetch-site" and h[1].strip().lower() not in ("same-origin", "none") for h in req.get("headers", [])):
         return err(403, "cross_site_refused")
     method = req["method"]
     if method not in S["methods"]:
@@ -770,3 +793,33 @@ def to_yaml(obj, indent=0):
 
 def tex_exit(case):
     return build_result(load(), case)["exit"]
+
+
+# ----------------------------------------------------------------------------- seccomp policy and Vim background
+
+def filter_decide(I, case):
+    """case: arch (x86_64|aarch64|other), nr (symbolic name), x32 (bool, x86_64 only), domain (AF_* name or null)."""
+    P = I["sandbox"]["network"]["filterPolicy"]
+    if case["arch"] not in P["architectures"]:
+        return "KILL"
+    if case.get("x32") and case["arch"] == "x86_64":
+        return "EPERM"
+    nr = case["nr"]
+    if nr in P["denySyscalls"]:
+        return "EPERM"
+    if nr in P["socketCalls"] and case.get("domain") != "AF_UNIX":
+        return "EPERM"
+    return "ALLOW"
+
+
+def vim_background(I, text):
+    """text: content of theme/selection.json or None where the file is absent; returns the value of 'background'."""
+    B = I["vim"]["background"]
+    if text is None:
+        return B["fallback"]
+    try:
+        doc = json.loads(text)
+        m = doc.get("effectiveMode") if isinstance(doc, dict) else None
+    except ValueError:
+        m = None
+    return m if m in ("light", "dark") else B["fallback"]

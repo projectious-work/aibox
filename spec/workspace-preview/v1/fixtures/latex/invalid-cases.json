@@ -726,6 +726,290 @@
       "expected": []
     },
     {
+      "id": "i40-double-hyphen-e",
+      "config": {
+        "options": [
+          "--e"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i41-double-hyphen-pdflatex-eq",
+      "config": {
+        "options": [
+          "--pdflatex=x"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i42-double-hyphen-norc",
+      "config": {
+        "options": [
+          "--norc"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i43-double-hyphen-outdir",
+      "config": {
+        "options": [
+          "--outdir=x"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i44-dvipdf-eq",
+      "config": {
+        "options": [
+          "-dvipdf=x"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i45-ps2pdf-eq",
+      "config": {
+        "options": [
+          "-ps2pdf=x"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i46-makeindex-eq",
+      "config": {
+        "options": [
+          "-makeindex=x"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i47-bibtex-eq",
+      "config": {
+        "options": [
+          "-bibtex=x"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i48-biber-space",
+      "config": {
+        "options": [
+          "-biber x"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i49-web-bundle",
+      "config": {
+        "engine": "tectonic",
+        "options": [
+          "--web-bundle=https://example.invalid/b"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i50-bundle",
+      "config": {
+        "engine": "tectonic",
+        "options": [
+          "--bundle",
+          "x"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i51-w",
+      "config": {
+        "engine": "tectonic",
+        "options": [
+          "-w"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i52-emulate-aux-dir-ok",
+      "config": {
+        "options": [
+          "-emulate-aux-dir"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "id": "i53-rules-ok",
+      "config": {
+        "options": [
+          "-rules"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "id": "i54-bibtex-switch-ok",
+      "config": {
+        "options": [
+          "-bibtex"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "id": "i55-double-hyphen-shell-escape-ok",
+      "config": {
+        "options": [
+          "--shell-escape"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "id": "i56-tectonic-z-ok",
+      "config": {
+        "engine": "tectonic",
+        "options": [
+          "-Z shell-escape"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
       "id": "i39-option-shell-escape-ok",
       "config": {
         "options": [

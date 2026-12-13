@@ -13,6 +13,16 @@
       }
     ]
   },
+  "lualatex-double-hyphen-escape.json": {
+    "schemaVersion": "aibox.preview-site/v1",
+    "preferred": "code",
+    "documents": [
+      {
+        "name": "code",
+        "pdf": "code/code.pdf"
+      }
+    ]
+  },
   "lualatex-shell-escape.json": {
     "schemaVersion": "aibox.preview-site/v1",
     "preferred": "code",
@@ -30,6 +40,16 @@
       {
         "name": "paper",
         "pdf": "paper/paper.pdf"
+      }
+    ]
+  },
+  "tectonic-shell-escape.json": {
+    "schemaVersion": "aibox.preview-site/v1",
+    "preferred": "t",
+    "documents": [
+      {
+        "name": "t",
+        "pdf": "t/t.pdf"
       }
     ]
   },

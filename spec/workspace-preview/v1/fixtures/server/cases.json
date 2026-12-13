@@ -755,6 +755,57 @@
       }
     },
     {
+      "id": "v61-same-site",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ],
+          [
+            "Sec-Fetch-Site",
+            "same-site"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v62-unknown-value",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ],
+          [
+            "Sec-Fetch-Site",
+            "foo"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v63-same-site-events",
+      "request": {
+        "method": "GET",
+        "target": "/events",
+        "headers": [
+          [
+            "Host",
+            "localhost:3000"
+          ],
+          [
+            "Sec-Fetch-Site",
+            "same-site"
+          ]
+        ]
+      }
+    },
+    {
       "id": "v53-cross-site",
       "request": {
         "method": "GET",

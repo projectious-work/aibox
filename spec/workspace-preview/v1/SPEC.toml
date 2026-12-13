@@ -1,6 +1,6 @@
 # Draft for roadmap phase V1-13. Not frozen. The owner answered Q1 to Q15 on 2026-12-13
 # (questions and answers: /home/aibox/worktrees/reviews/v113-owner-questions.md).
-# Depends on terminal-workspace@v2 (TW-290 to TW-292), which must be co-frozen with or before this version.
+# Depends on terminal-workspace@v2 (TW-290 to TW-292), frozen 2026-12-13 (813ac312).
 slug = "workspace-preview"
 version = 1
 status = "draft"
@@ -22,4 +22,5 @@ decisions = [
   "Q13 (A), owner answer 2026-12-13: published host port chosen per project, default 8765",
   "Q14 (A), owner answer 2026-12-13: xdg-open shim and inputrc bindings dropped as a recorded decision",
   "Q15 (A), owner answer 2026-12-13: tectonic downloads nothing (--only-cached)",
+  "R1 (a), delegated approval 2026-12-13 after review round 2: Vim background follows theme/selection.json and bat previews use --theme=ansi; no colour scheme file",
 ]

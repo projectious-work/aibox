@@ -30,6 +30,23 @@
     ],
     "preview_document": "b"
   },
+  "lualatex-double-hyphen-escape.json": {
+    "ok": true,
+    "errors": [],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "--shell-escape"
+    ],
+    "documents": [
+      {
+        "name": "code",
+        "source": "code.tex",
+        "output_dir": ".latex-cache/code"
+      }
+    ],
+    "preview_document": null
+  },
   "lualatex-shell-escape.json": {
     "ok": true,
     "errors": [],
@@ -58,6 +75,24 @@
         "name": "paper",
         "source": "paper/main.tex",
         "output_dir": ".latex-cache/paper"
+      }
+    ],
+    "preview_document": null
+  },
+  "tectonic-shell-escape.json": {
+    "ok": true,
+    "errors": [],
+    "engine": "tectonic",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-Z",
+      "shell-escape"
+    ],
+    "documents": [
+      {
+        "name": "t",
+        "source": "t.tex",
+        "output_dir": ".latex-cache/t"
       }
     ],
     "preview_document": null

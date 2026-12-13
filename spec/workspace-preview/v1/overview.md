@@ -15,7 +15,7 @@ Four facts shape the design.
 
 ## Frozen contracts
 
-Built on, not changed: operator-interface@v2, tool-catalog@v1, workspace-customization@v1, environment-lifecycle@v2 and, as the dependency that replaces terminal-workspace@v1, terminal-workspace@v2 (co-frozen with V1-12). The Yazi files of this phase are verified Feature assets that the preview part of terminal-workspace@v2 copies into the managed generation through `refresh`; nothing here writes below `~/.config/yazi`, as TW-290 to TW-292 of terminal-workspace@v2 define it (`interfaces.json` `terminalWorkspaceV2`); that version must be co-frozen with or before this one. `interfaces.json` `gaps` lists what they leave open (the preview part, the unverified Yazi pin, looser latex schema, missing catalog entries, unclassified port publication).
+Built on, not changed: operator-interface@v3, workspace-theme@v1, tool-catalog@v1, workspace-customization@v1, environment-lifecycle@v2 and, as the dependency that replaces terminal-workspace@v1, terminal-workspace@v2 (frozen). The Yazi files of this phase are verified Feature assets that the preview part of terminal-workspace@v2 copies into the managed generation through `refresh`; nothing here writes below `~/.config/yazi`, as TW-290 to TW-292 of terminal-workspace@v2 define it (`interfaces.json` `terminalWorkspaceV2`). `interfaces.json` `gaps` lists what they leave open (the preview part, the unverified Yazi pin, looser latex schema, missing catalog entries, unclassified port publication).
 
 ## v0 inventory and disposition
 
@@ -51,3 +51,4 @@ Offline journeys (J-PV-01 to J-PV-23) run in the gate image with fake tools and 
 | Q13 | published host port chosen per project, default 8765 | A |
 | Q14 | `xdg-open` shim and `inputrc` bindings dropped as a recorded decision | A |
 | Q15 | tectonic downloads nothing (`--only-cached`) | A |
+| R1 | V1-13 delivers the follow-the-theme part handed over by workspace-theme@v1 TH-038: Vim `background` from `theme/selection.json` (dark fallback) and bat previews with `--theme=ansi`; no colour scheme file (decided under the owner's delegated approval after review round 2, 2026-12-13) | (a) |

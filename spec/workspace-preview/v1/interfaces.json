@@ -11,14 +11,13 @@
       "workspace-customization@v1",
       "environment-lifecycle@v2",
       "harness-state@v2",
-      "operator-interface@v2",
       "audio-bridge@v1",
       "processkit-integration@v1",
-      "terminal-workspace@v1"
+      "operator-interface@v3",
+      "terminal-workspace@v2",
+      "workspace-theme@v1"
     ],
     "relation": {
-      "terminal-workspace@v1": "Superseded as the dependency by terminal-workspace@v2 (this entry only records the tmux facts used: set-clipboard external, allow-passthrough on, tmux 3.5a, the Feature marker and pins pattern of TW-008 and TW-022).",
-      "operator-interface@v2": "Used unchanged: no tool, resource, operation, command or help line is added. The local registry stays equal to its fixture; `refresh_workspace` is the demo twin and is not extended (PV-221).",
       "tool-catalog@v1": "Used unchanged. The Features of the groups latex, data-preview, preview-archive and preview-enhanced supply every tool; this version only names them in chains and remediation. `workspace/preview` is a new aibox-owned Feature specified here (`feature`), as audio-bridge@v1 did for `audio/diagnostics`; the next catalog version takes the row over.",
       "workspace-customization@v1": "Used unchanged: `customizations.aibox.latex` (engine, cache_dir, documents, options, preview.document) is the only configuration of this phase; the stricter run-time rules of `latex.validation` never loosen the frozen schema (gap G3).",
       "audio-bridge@v1": "Pattern only: a helper executable with a check command, recipes as native declarations and a Feature per phase.",
@@ -28,10 +27,12 @@
       "environment-lifecycle@v2": "Used unchanged and obeyed: Compose is in scope (OD-5, LC-330 to LC-352). A service with `cap_add`, `security_opt` or `devices` is classified `privileged` and refused by LC-074 with no approval possible, so the recipes carry none of them; a relative bind source such as the cache directory is a sensitive `bind_mount` that needs the host approval of LC-082 for every build, up and rebuild (LC-076); `ports` is an ordinary key and `runServices` is reporting-only (gaps G8, G9). No lifecycle command starts, waits for or checks a preview or a build; the sidecar is started by the Dev Container tooling through the definition.",
       "native-starters@v1": "Used unchanged: no starter or template selects this Feature (PV-223).",
       "harness-state@v2": "Not touched.",
-      "terminal-workspace@v2": "Required, not changed. Yazi and lnav stay delivered by `workspace/terminal` (TW-008). The Yazi files of this phase are not written by a V1-13 command: the Feature ships them as verified assets under `feature.assets` and refresh of terminal-workspace@v2 copies them into the managed generation as its preview part (TW-290 to TW-292), so `refresh_workspace` stays the only activation path (chapter 11) and `YAZI_CONFIG_HOME` has one owner. No refresh scope, tool or operator-interface member is added. set-clipboard external, allow-passthrough on and the tmux-yank plugin remain the tmux side of the clipboard path. See gaps G1 and G2."
+      "terminal-workspace@v2": "Required, not changed. Yazi and lnav stay delivered by `workspace/terminal` (TW-008). The Yazi files of this phase are not written by a V1-13 command: the Feature ships them as verified assets under `feature.assets` and refresh of terminal-workspace@v2 copies them into the managed generation as its preview part (TW-290 to TW-292), so `refresh_workspace` stays the only activation path (chapter 11) and `YAZI_CONFIG_HOME` has one owner. No refresh scope, tool or operator-interface member is added. set-clipboard external, allow-passthrough on and the tmux-yank plugin remain the tmux side of the clipboard path. See gaps G1 and G2. The tmux facts used (set-clipboard external, allow-passthrough on, tmux 3.5a, the marker and pins pattern of TW-008 and TW-022) are those of its generation and Feature.",
+      "operator-interface@v3": "Used unchanged: no tool, resource, operation, command or help line is added. The local registry stays equal to its fixture; `refresh_workspace` (bound to terminal-workspace@v2 by operator-interface@v3) is the demo twin and is not extended (PV-221).",
+      "workspace-theme@v1": "Used unchanged. It owns the single Yazi home with terminal-workspace@v2 (TW-291, yazi/theme.toml) and, in TH-038 and `scope.deferred`, hands the Vim colour scheme and the bat preview theme to this phase; this version delivers only the follow-the-theme part of that hand-over (PV-097, PV-098): Vim's `background` follows `theme/selection.json` and bat previews use `--theme=ansi`; it applies no Vim colour scheme and no delta or LazyGit theme (V1-18)."
     },
-    "dependsOnDraft": {
-      "terminal-workspace@v2": "Required, and it must be co-frozen with or before this version; its preview part (TW-290 to TW-292) is the only way the Yazi files of this phase reach the workspace."
+    "dependsOn": {
+      "terminal-workspace@v2": "Frozen 2026-12-13 (813ac312). Its preview part (TW-290 to TW-292) is the only way the Yazi files of this phase reach the workspace."
     }
   },
   "scope": {
@@ -43,18 +44,18 @@
       "the standalone viewers (view, watch, tree, edit) and their v0 aliases",
       "multi-document LaTeX build, watch, clean, check, list and logs",
       "the read-only browser preview: server, manifest, Compose recipes, exposure analysis",
-      "the documentation pages and the v0 mapping"
+      "the documentation pages and the v0 mapping",
+      "follow-the-theme behaviour handed over by workspace-theme@v1 TH-038: Vim background from theme/selection.json and bat previews with --theme=ansi"
     ],
     "deferred": {
-      "theme and colour for Yazi, Vim and previews": "V1-12",
       "doctor findings and guide topics for previews and LaTeX": "V1-16",
       "migration of [latex] and preview files of v0 projects": "V1-20",
       "host and runtime qualification beyond linux/amd64 with Docker": "V1-22",
       "release asset and signing of the sidecar image": "V1-23",
       "authentication of the browser preview": "not delivered (Q3)",
-      "a Yazi or Vim theme and colours": "V1-12",
       "port-publication review by the lifecycle": "a later environment-lifecycle version (gap G9)",
-      "xdg-open shim and inputrc bindings of v0": "dropped by owner decision Q14 (2026-12-13)"
+      "xdg-open shim and inputrc bindings of v0": "dropped by owner decision Q14 (2026-12-13)",
+      "a Vim colour scheme file, delta and LazyGit themes": "V1-18 (delta and LazyGit) or a later phase; this version only follows the theme (PV-097, PV-098)"
     }
   },
   "feature": {
@@ -96,7 +97,7 @@
       "schema": "schemas/pins.schema.json",
       "draft": "fixtures/delivery/pins.draft.json",
       "rule": "read by install.sh at build time; an entry with status unverified, a null value or checksum, or whose artifact differs, makes the build fail with AIBOX_FEATURE_VERIFICATION_FAILED before any change; the acceptance gate refuses a file with an unverified entry except preview-sidecar-image-release (PV-007)",
-      "yaziPin": "the item yazi-assets of pins.json carries the member yaziPin; it is non-null for status verified and the acceptance gate refuses a null one"
+      "yaziPin": "the item yazi-assets of pins.json carries the member yaziPin, a bare x.y.z; it is non-null for status verified, and the acceptance gate refuses a null or non-x.y.z one"
     },
     "shipping": "The Feature package holds bin/<name>-linux-<arch> for the four executables, the data files below share/, pins.json and SHA256SUMS over all of them; install.sh selects by dpkg --print-architecture, verifies each SHA-256 against SHA256SUMS and fails with AIBOX_FEATURE_VERIFICATION_FAILED on a mismatch",
     "installs": [
@@ -133,15 +134,15 @@
         "SHA256SUMS",
         "image/Containerfile"
       ],
-      "yaziRules": "the yazi/ tree holds regular files only (no symbolic link, no executable bit), at most 64 files and 1048576 bytes, UTF-8, relative paths without `..`; every file is listed in SHA256SUMS; plugin directories are named <name>.yazi; no file is yazi/theme.toml; every yazi/ file is mode 0644"
+      "yaziRules": "the yazi/ tree holds regular files owned by root, mode 0644, none a symbolic link or executable and none named yazi/theme.toml; at most 64 files (stricter than the 256 of TW-290), each at most 1048576 bytes (the total is not bounded separately); UTF-8; relative paths without `..`; plugin directories are named <name>.yazi; every yazi/ file is listed in <assetRoot>SHA256SUMS (entries for files outside yazi/ are allowed)"
     },
     "marker": {
       "path": "/usr/local/share/aibox/preview/feature.json",
       "members": {
         "featureVersion": "string",
         "assetRoot": "/usr/local/share/aibox/<featureVersion>/preview/",
-        "items": "[{name, kind, value, sha256}] copied from pins.json",
-        "yaziPin": "required, never null: the Yazi version the plugins were written and tested against, read at install time from the item yazi-assets of pins.json (member yaziPin); the part is skipped by TW-290 and TW-292 where it differs from the Yazi that terminal-workspace observes"
+        "items": "[{name, kind, value, sha256}] copied from pins.json; informational, terminal-workspace does not read it",
+        "yaziPin": "required, never null, a bare x.y.z such as 25.5.31 (the pattern of the marker schema of terminal-workspace@v2): the Yazi version the plugins were written and tested against, read at install time from the member yaziPin of the item yazi-assets of pins.json; the part is skipped (TW-292) where it differs from the x.y.z token of `yazi --version`"
       },
       "contract": "the preview part of terminal-workspace@v2 (TW-290 to TW-292)"
     },
@@ -187,7 +188,7 @@
       }
     ],
     "gateImage": {
-      "change": "tools/docs-build/Containerfile gains the Debian packages vim and lua5.4 (explicit implementation work; the image tag stays localhost/aibox-docs-build:go1.27.0 and is rebuilt)",
+      "change": "tools/docs-build/Containerfile gains the Debian packages vim and lua5.4 (explicit implementation work); the tag stays localhost/aibox-docs-build:go1.27.0, so the rebuild is recorded in the dev note of this phase with the new image ID, and evidence of other phases keeps naming the image ID it ran on",
       "reason": "the offline journeys run real vim -es and the Lua plugin harness (yazi.pluginHarness)"
     }
   },
@@ -389,6 +390,7 @@
           "feature": "preview/enhanced/bat",
           "argv": [
             "bat",
+            "--theme=ansi",
             "--color=always",
             "--style=plain",
             "--paging=never",
@@ -429,6 +431,7 @@
           "feature": "preview/enhanced/bat",
           "argv": [
             "bat",
+            "--theme=ansi",
             "--color=always",
             "--style=plain",
             "--paging=never",
@@ -507,6 +510,7 @@
           "feature": "preview/enhanced/bat",
           "argv": [
             "bat",
+            "--theme=ansi",
             "--color=always",
             "--style=plain",
             "--paging=never",
@@ -547,6 +551,7 @@
           "feature": "preview/enhanced/bat",
           "argv": [
             "bat",
+            "--theme=ansi",
             "--color=always",
             "--style=plain",
             "--paging=never",
@@ -587,6 +592,7 @@
           "feature": "preview/enhanced/bat",
           "argv": [
             "bat",
+            "--theme=ansi",
             "--color=always",
             "--style=plain",
             "--paging=never",
@@ -627,6 +633,7 @@
           "feature": "preview/enhanced/bat",
           "argv": [
             "bat",
+            "--theme=ansi",
             "--color=always",
             "--style=plain",
             "--paging=never",
@@ -1403,7 +1410,7 @@
     ],
     "shell_escape_enabled": [
       "warning",
-      "the project options enable TeX shell escape"
+      "the project options enable TeX shell escape (latexmk -shell-escape or -shell-restricted, tectonic -Z shell-escape)"
     ],
     "latex_config_invalid": [
       "error",
@@ -1500,15 +1507,34 @@
       "columns": 1000
     },
     "network": {
-      "rule": "A renderer shall not be able to create a socket of any family other than AF_UNIX where the seccomp filter below is installed; where it is not, the render still runs and the finding sandbox_network_filter_unavailable says so. The environment and protocol restrictions are defence in depth, not the guarantee.",
+      "rule": "Where the seccomp filter below is installed, a renderer shall be unable to create a socket of any family other than AF_UNIX by socket(2), socketpair(2), the x32 ABI or io_uring; where it is not, the render still runs and the finding sandbox_network_filter_unavailable says so. The environment and protocol restrictions are defence in depth, not the guarantee.",
       "layers": [
         "scrubbed environment (no proxy variables)",
         "protocol restriction in the argument vector where the tool has network protocols (ffmpeg and ffprobe: -protocol_whitelist file)",
-        "a seccomp-bpf filter (the guarantee): aibox-preview re-executes itself as `aibox-preview sandbox-exec -- <argv>`, which sets PR_SET_NO_NEW_PRIVS, installs a filter that answers socket(2) for every domain other than AF_UNIX (and every socketpair of another domain) with EPERM, checks the architecture (x86-64 and AArch64; any other kills the process), and then execve's the renderer; filters nest under Docker's default profile, so no privilege and no namespace is needed",
+        "a seccomp-bpf filter (the guarantee): aibox-preview re-executes itself as `aibox-preview sandbox-exec -- <argv>`, which sets PR_SET_NO_NEW_PRIVS, installs the filter of `filterPolicy` and then execve's the renderer: socket(2) and socketpair(2) of any domain other than AF_UNIX, every x32-ABI call number on x86-64 and io_uring_setup, io_uring_enter and io_uring_register (IORING_OP_SOCKET would create a socket without socket(2)) fail with EPERM; any other architecture is killed; filters nest under Docker's default profile, so no privilege and no namespace is needed",
         "optional extras where the kernel allows them and that add no finding when absent: Landlock confining writes to the cache root, and an unprivileged network namespace"
       ],
       "unavailable": "where the filter cannot be installed (an old kernel, a profile that forbids seccomp(2), or PV_TEST_SECCOMP=fail) the render runs without it, `aibox-preview check` reports sandbox_network_filter_unavailable once, and the result of every render carries the same finding",
-      "noSocketForAibox": "aibox-preview itself makes no socket call other than AF_UNIX (checked by strace in the gate and by PV_TEST_CONNECT_LOG)"
+      "noSocketForAibox": "aibox-preview itself makes no socket call other than AF_UNIX (checked by strace in the gate and by PV_TEST_CONNECT_LOG)",
+      "filterPolicy": {
+        "architectures": [
+          "x86_64",
+          "aarch64"
+        ],
+        "socketCalls": [
+          "socket",
+          "socketpair"
+        ],
+        "allowedDomain": "AF_UNIX",
+        "denySyscalls": [
+          "io_uring_setup",
+          "io_uring_enter",
+          "io_uring_register"
+        ],
+        "x32": "every system call number with bit 0x40000000 set under the x86-64 architecture is refused with EPERM (the x32 ABI would otherwise reach socket through a different number)",
+        "otherArchitecture": "the process is killed",
+        "decision": "KILL | EPERM | ALLOW; goldens fixtures/sandbox/filter-cases.golden.json"
+      }
     },
     "cache": {
       "root": "${XDG_CACHE_HOME:-$HOME/.cache}/aibox/preview",
@@ -1842,7 +1868,7 @@
     },
     "plugins": {
       "aibox-preview": "peek calls `aibox-preview render FILE --width <cols> --height <rows> --page <skip+1 for pdf> --format json` as an argument vector (no shell, no string composition), then shows the text with ui.Text.parse or the image with Image; a non-zero exit, unparseable output or a crash of the helper shows a one-line card `preview failed` and never an error in the Yazi UI",
-      "preview-options": "text previews through bat with --style=numbers or plain and --wrap=never (wrapping applied by Yazi when the wrap flag is on), falling back to Yazi's code previewer",
+      "preview-options": "text previews through bat with --theme=ansi and --style=numbers or plain and --wrap=never (wrapping applied by Yazi when the wrap flag is on), falling back to Yazi's code previewer",
       "toggle-pane": "min-<pane> and max-<pane> toggles that preserve the base ratio of settings.mgr.ratio",
       "dir-preview": "directory listing rows: git status sign, icon, name, size or child count, mtime, owner, permissions; read-only",
       "git": "git status signs in the file list; runs `git status` read-only with GIT_OPTIONAL_LOCKS=0",
@@ -2038,10 +2064,16 @@
       "yankToHostClipboard": "visual y, normal yy and Y copy the unnamed or given register with aibox-copy after the yank; <leader>y and <leader>Y do the same; paste uses the terminal's paste"
     },
     "excluded": {
-      "background": "the vim background and colorscheme lines of v0 (AIBOX_VIM_BG, AIBOX_VIM_COLORSCHEME) belong to the theme work of V1-12",
+      "colorscheme": "no colorscheme line (the v0 AIBOX_VIM_COLORSCHEME); the Vim colour scheme file stays with the user or a later phase",
       "root undodir": "the v0 path /root/.vim/undo of the repository home file is not used"
     },
-    "inputrc": "the v0 readline bindings (images/base-debian/config/inputrc, seeded .inputrc) are shell input, not preview or editor behaviour, and are outside this phase"
+    "inputrc": "the v0 readline bindings (images/base-debian/config/inputrc, seeded .inputrc) are shell input, not preview or editor behaviour, and are outside this phase",
+    "background": {
+      "source": "$XDG_CONFIG_HOME/aibox/generated/current/theme/selection.json (default $HOME/.config), member effectiveMode of schemas/selection-record.schema.json of workspace-theme@v1",
+      "rule": "aibox.vim reads the file with readfile and json_decode and sets `background` to effectiveMode where it is light or dark; where the file is absent, unreadable, not JSON or has another value, `background` is the fallback dark; the line is evaluated at each Vim start, applies no colour scheme and is read before the user's ~/.vimrc, which wins",
+      "fallback": "dark",
+      "cases": "fixtures/vim/background-cases.json"
+    }
   },
   "clipboard": {
     "tool": "aibox-copy",
@@ -2063,7 +2095,7 @@
     ],
     "sequence": {
       "direct": "ESC ] 52 ; c ; <base64 of the payload, standard alphabet with padding, no line breaks> BEL",
-      "tmux": "ESC P tmux ; <the direct sequence with every ESC byte doubled> ESC \\ (DCS passthrough; terminal-workspace@v1 sets allow-passthrough on)"
+      "tmux": "ESC P tmux ; <the direct sequence with every ESC byte doubled> ESC \\ (DCS passthrough; terminal-workspace@v2 sets allow-passthrough on)"
     },
     "rules": [
       "the query form of OSC 52 (payload `?`) is never sent: the clipboard is write-only",
@@ -2090,8 +2122,8 @@
         "image": "also img"
       },
       "pager": "${PAGER:-less}; when it is less, with -R and, if `less --help` lists --mouse, with --mouse --wheel-lines=3",
-      "markdown": "glow -s dark -w <COLUMNS or 100> FILE, then bat --paging=never --style=full --color=always --language=md, then the plain file",
-      "code": "bat --paging=never --style=full --color=always FILE, then the plain file",
+      "markdown": "glow -s dark -w <COLUMNS or 100> FILE, then bat --theme=ansi --paging=never --style=full --color=always --language=md, then the plain file",
+      "code": "bat --theme=ansi --paging=never --style=full --color=always FILE, then the plain file",
       "image": "chafa --animate=off --colors=truecolor --size=<COLUMNS or 100>x<LINES or 30> FILE, then a two-line metadata text",
       "pdf": "the watch of this table",
       "errors": "no file argument: exit 2; file absent or not regular: exit 4",
@@ -2240,7 +2272,7 @@
         },
         {
           "id": "option_forbidden",
-          "when": "an option equals one of forbiddenOptions or starts with one of them followed by `=` or a space: options that redirect output, name an engine command line (-latex=, -pdflatex=, -lualatex=, -xelatex=), run Perl or read an rc file (-e, -r, -norc) or inject TeX (-usepretex, -pretex=) would defeat the staging, the publish rule and the shell-escape reporting"
+          "when": "an option, after the normalization of optionNormalization, has a name in forbiddenOptions, or a name in forbiddenWithValue together with a value: options that redirect output, set an engine or tool command line, run Perl or read an rc file, inject TeX or choose a tectonic bundle (including its web bundle) would defeat the staging, the publish rule and the shell-escape reporting"
         },
         {
           "id": "preview_document_unknown",
@@ -2270,11 +2302,27 @@
         "-norc",
         "-usepretex",
         "-pretex",
-        "--outdir",
-        "--outfmt"
+        "-outfmt",
+        "-web-bundle",
+        "-bundle",
+        "-w"
       ],
       "schemaRelation": "workspace-customization@v1 requires none of name, source or output_dir and gives no default; these rules are checked at run time by aibox-tex and are stricter, never looser, than the frozen schema",
-      "order": "the findings of one validation are the sorted distinct rule ids; latex_config_invalid is the single error of the result"
+      "order": "the findings of one validation are the sorted distinct rule ids; latex_config_invalid is the single error of the result",
+      "forbiddenWithValue": [
+        "-dvilualatex",
+        "-dvipdf",
+        "-ps2pdf",
+        "-makeindex",
+        "-bibtex",
+        "-biber",
+        "-xdvipdfmx",
+        "-dvips",
+        "-lpr",
+        "-lpr_dvi",
+        "-lpr_pdf"
+      ],
+      "optionNormalization": "a leading `--` is read as `-` (latexmk accepts both); the option name is the text up to the first `=` or space; a name of forbiddenOptions is refused with or without a value, a name of forbiddenWithValue only where a value follows (`-bibtex` as a switch stays valid, `-bibtex=cmd` sets a command); matching is exact, never by prefix, so `-emulate-aux-dir` and `-rules` are valid"
     },
     "commandLine": {
       "latexmk": [
@@ -2297,7 +2345,7 @@
         "<options...>",
         "<source>"
       ],
-      "shellEscape": "TeX Live's own default is restricted shell escape (shell_escape=p: a whitelist of programs may run), so without a flag a document could start those programs. aibox therefore adds -no-shell-escape to every latexmk build unless the project's options contain -shell-escape or -shell-restricted (Q6); in that case aibox adds nothing and build, watch and check report shell_escape_enabled. tectonic has no such switch and is not given one.",
+      "shellEscape": "TeX Live's own default is restricted shell escape (shell_escape=p: a whitelist of programs may run), so without a flag a document could start those programs. aibox therefore adds -no-shell-escape to every latexmk build unless the project's options contain -shell-escape or -shell-restricted (with one or two hyphens); in that case aibox adds nothing and build, watch and check report shell_escape_enabled. tectonic's own switch is `-Z shell-escape` (also `-Z shell-escape-cwd`): it is accepted as an option, reported as shell_escape_enabled, and never added by aibox; tectonic is given no switch that disables it.",
       "stage": "<output_dir>/.stage",
       "cwd": "the workspace root (the directory that holds the definition's workspace folder), so that \\input paths are relative to it as in v0",
       "environment": {
@@ -2437,7 +2485,7 @@
       "contents": "FROM scratch with the single static executable /usr/local/bin/aibox-pdf-server as entrypoint; no shell, no package manager, no TeX, no certificate bundle; user 65532:65532; built from features/src/workspace/preview/image/Containerfile",
       "test": {
         "reference": "localhost:5000/aibox-preview@sha256:<digest>",
-        "use": "the gate, the example and the host journeys: the gate builds the image twice with SOURCE_DATE_EPOCH=0 and `rewrite-timestamp` (premise U15), pushes it to the test registry of tool-catalog@v1 (localhost:5000), and writes the repository digest into the pins item preview-sidecar-image and into the generated Compose file of the example; the recipe therefore always refers to an image by digest (exposure rule preview_image_unpinned holds)"
+        "use": "the gate, the example and the host journeys: the committed pins item preview-sidecar-image holds the digest of the reproducible build (two builds with SOURCE_DATE_EPOCH=0 and rewrite-timestamp, premise U15); the gate rebuilds, pushes to the test registry of tool-catalog@v1 (localhost:5000) and checks that the pushed repository digest equals the committed one; where the two builds differ (U15 false) the item is recorded as unverified with the reason and the gate uses the digest of the single pushed image without changing the committed file; the recipe always refers to an image by digest (exposure rule preview_image_unpinned holds)"
       },
       "release": {
         "reference": "ghcr.io/projectious-work/aibox-preview@sha256:<digest>",
@@ -2745,8 +2793,8 @@
       "authentication": "none (Q3): there is no login, token or cookie. The protections are the loopback publication, the Host check, the cross-site refusal, the read-only PDF-only surface and the absence of any state-changing route. Every local user of the engine host can read the PDFs through the loopback port; a non-loopback publication exposes them to that network and is reported by aibox-tex check as an error.",
       "network": "the server makes no outbound connection and loads no external resource: the viewer page and script are embedded; the browser fetches nothing from another origin (CSP connect-src, frame-src and script-src are 'self')",
       "crossSite": {
-        "rule": "a request that carries `Sec-Fetch-Site: cross-site` is answered 403 cross_site_refused after the Host check and before the method check; any other value or no such header is accepted (fetch-metadata resource isolation: a page of another site in the user's browser can neither hold the event streams nor probe which documents exist)",
-        "purpose": "cross-site requests from a browser"
+        "rule": "a request is accepted only where `Sec-Fetch-Site` is absent, `same-origin` or `none`; any other value (`cross-site`, `same-site`, anything else) is answered 403 cross_site_refused after the Host check and before the method check (fetch-metadata resource isolation: a page of another site, or of another port of the same host, can neither hold the event streams nor probe which documents exist)",
+        "purpose": "cross-site and same-site requests from a browser"
       }
     },
     "lifecycle": {
@@ -2848,7 +2896,8 @@
         "states that rar and office documents are cards"
       ],
       "vim-clipboard.md": [
-        "states that clipboard writes use OSC 52 and need terminal support, that nothing reads the clipboard, and that headless targets get no desktop clipboard"
+        "states that clipboard writes use OSC 52 and need terminal support, that nothing reads the clipboard, and that headless targets get no desktop clipboard",
+        "states that Vim's background follows the theme selection (dark fallback), that no colour scheme is applied, and that bat previews use the terminal palette (--theme=ansi)"
       ],
       "latex.md": [
         "states that builds run project code inside the container, that -no-shell-escape is added unless the project enables shell escape, and that a latexmkrc can change anything",
@@ -2870,7 +2919,7 @@
     "cli": "aibox refresh --project examples/preview --format json",
     "mcp": {
       "tool": "refresh_workspace",
-      "equivalence": "terminal-workspace@v1 TW-200"
+      "equivalence": "terminal-workspace@v2 TW-200 (operator-interface@v3)"
     },
     "roadmapBefore": "aibox refresh --project examples/customized --format json",
     "roadmapEdit": "the run path of V1-13 changes to examples/preview and `specs` gains workspace-preview@v1 (Q10); no other roadmap field changes",
@@ -2959,7 +3008,7 @@
     {
       "id": "U3",
       "premise": "The Yazi at the pin accepts case-class globs in url previewers, exposes the plugin API used by the plugins (Command, ya.preview_widget, Image) and lets the plugin learn whether an image adapter is active.",
-      "check": "J-PV-31; the pin of terminal-workspace@v1 is unverified (gap G2)."
+      "check": "J-PV-31; the pin of terminal-workspace@v2 is unverified (gap G2)."
     },
     {
       "id": "U4",
@@ -3036,13 +3085,13 @@
     {
       "id": "G1",
       "spec": "terminal-workspace@v2",
-      "gap": "The preview part (TW-290 to TW-292) that this version relies on is defined only in the draft of terminal-workspace@v2; terminal-workspace@v1 and operator-interface@v2 close the refresh scopes to tmux and all.",
-      "handling": "terminal-workspace@v2 must be co-frozen with or before this version; this version adds no scope or operator-interface member."
+      "gap": "Resolved: the preview part (TW-290 to TW-292) is frozen in terminal-workspace@v2 (813ac312). terminal-workspace@v1 and operator-interface@v2 closed the refresh scopes to tmux and all and wrote only the tmux generation.",
+      "handling": "This version relies on TW-290 to TW-292 and adds no scope or operator-interface member."
     },
     {
       "id": "G2",
-      "spec": "terminal-workspace@v1",
-      "gap": "The Yazi version in pins.json is unverified (null) and the contract names no Yazi API level; plugin code depends on it.",
+      "spec": "terminal-workspace@v2",
+      "gap": "The Yazi version in pins.json of workspace/terminal is unverified (null) and the contract names no Yazi API level; plugin code depends on it.",
       "handling": "The Feature records marker.yaziPin (required, non-null) and the preview part of terminal-workspace@v2 is skipped on a mismatch (TW-292); TW-022 forces a verified pin in the V1-11 implementation; premise U3."
     },
     {
@@ -3059,7 +3108,7 @@
     },
     {
       "id": "G5",
-      "spec": "operator-interface@v2 and operation-core@v1",
+      "spec": "operator-interface@v3 and operation-core@v1",
       "gap": "No doctor or inspect entry reports preview or LaTeX readiness (audio-bridge@v1 added devcontainer.audio through the open configuration array).",
       "handling": "aibox-preview check and aibox-tex check serve as the read-only findings; a devcontainer.preview inspection entry and doctor checks are V1-16 or a later version."
     },
@@ -3071,7 +3120,7 @@
     },
     {
       "id": "G7",
-      "spec": "settings-and-logging@v1 and terminal-workspace@v1",
+      "spec": "settings-and-logging@v1 and terminal-workspace@v2",
       "gap": "read_logs has the sources aibox and session; builds and previews have no source.",
       "handling": "aibox-tex logs and the files of latex.files; no change to read_logs."
     },
@@ -3698,7 +3747,7 @@
       "v0": "tmux set-clipboard external, allow-passthrough on, terminal-features clipboard",
       "source": "images/base-debian/config/tmux/tmux.conf",
       "disposition": "preserved",
-      "reason": "Rendered by terminal-workspace@v1 (option-cases); aibox-copy relies on them.",
+      "reason": "Rendered by terminal-workspace@v2 (option-cases); aibox-copy relies on them.",
       "requirements": [
         "PV-092"
       ]
@@ -3757,10 +3806,10 @@
       "id": "V0-PV-84",
       "v0": "set background and colorscheme from the theme placeholders",
       "source": "cli/src/seed.rs",
-      "disposition": "dropped",
-      "reason": "Theme work belongs to V1-12.",
+      "disposition": "changed",
+      "reason": "v0 set background and colorscheme from the theme placeholders; v1 follows the theme only for the background (Vim reads effectiveMode of theme/selection.json, dark fallback) and sets no colour scheme (workspace-theme@v1 TH-038 hands this over to V1-13).",
       "requirements": [
-        "PV-091"
+        "PV-097"
       ]
     },
     {
@@ -4204,22 +4253,24 @@
   ],
   "formatsNote": "--mode text never yields image output for any format: image-producing steps carry modes [auto,image], so in text mode pdf ends in pdftotext, svg and eps in the text head, video in ffprobe and image in chafa",
   "terminalWorkspaceV2": {
-    "spec": "terminal-workspace@v2 (co-frozen with workspace-theme@v1, roadmap V1-12)",
+    "spec": "terminal-workspace@v2 (frozen 2026-12-13, 813ac312; co-frozen with workspace-theme@v1 and operator-interface@v3)",
     "requirements": {
       "TW-010": "the generation holds the directory yazi/ (theme.toml of the theme part and the files of the preview part)",
       "TW-020": "the yaziPin of the preview marker is compared with the observed Yazi version; a difference only skips the part",
       "TW-021": "the profile.d file of terminal-workspace is the interactive entry",
-      "TW-194": "a rendered preview part never sets sessionRestartRequired",
+      "TW-194": "rebuildRequired is true if and only if the definition selects workspace/theme and its marker is absent or incompatible, or selects workspace/preview and its marker is absent (and false otherwise); a rendered part never sets sessionRestartRequired",
       "TW-199": "the scopes tmux and all render the preview part where it applies; no new scope",
-      "TW-290": "the part applies if and only if the marker exists, every file below <assetRoot>yazi/ is listed in <assetRoot>SHA256SUMS and verifies, none is yazi/theme.toml, and yaziPin equals the observed Yazi version; refresh then copies the files byte for byte with mode 0644",
+      "TW-290": "the part applies if and only if the marker exists and its featureVersion, assetRoot and yaziPin are valid against schemas/preview-marker.schema.json (yaziPin matches ^[0-9]+\\.[0-9]+\\.[0-9]+$; other members and items are not read), assetRoot equals /usr/local/share/aibox/<featureVersion>/preview/, every file below <assetRoot>yazi/ is listed in <assetRoot>SHA256SUMS and verifies (entries outside yazi/ are ignored), none is yazi/theme.toml, every one is a regular file owned by root, there are at most 256 of them and each is at most 1 MiB, and yaziPin equals the first <digits>.<digits>.<digits> token of `yazi --version`; refresh then copies the files byte for byte with mode 0644",
       "TW-291": "only /etc/profile.d/aibox-tmux.sh of terminal-workspace exports YAZI_CONFIG_HOME (generated/current/yazi unless a native ~/.config/yazi exists); nothing of this phase exports or unsets it",
-      "TW-292": "a part that does not verify or whose yaziPin is null or differs is skipped with the warning preview_part_skipped (assets_unverified, yazi_version_mismatch); an absent marker is skipped silently"
+      "TW-292": "a marker whose part is not rendered because assets do not verify, are not regular files, exceed the bounds, would replace yazi/theme.toml or name a different assetRoot (assets_unverified), or yaziPin is null or differs (yazi_version_mismatch), gives the warning preview_part_skipped once and no file; an absent marker is silent (feature_absent); rebuildRequired is true only where the definition selects workspace/preview and its marker is absent"
     },
     "marker": {
       "path": "/usr/local/share/aibox/preview/feature.json",
-      "members": "featureVersion, assetRoot, yaziPin, items (feature.marker.members); yaziPin is required and never null (a null pin never matches in TW-290)"
+      "members": "featureVersion, assetRoot, yaziPin, items (feature.marker.members); yaziPin is required, never null and a bare x.y.z (TW-020 compares it with the first x.y.z token of `yazi --version`; a null or non-matching pin never matches); items is not read by terminal-workspace"
     },
     "testSeam": "AIBOX_TEST_TW_PREVIEW_MARKER_ROOT (the seam of terminal-workspace@v2 for the marker root; aibox-preview, aibox-tex, aibox-copy and aibox-pdf-server read no marker and have no such seam)",
-    "assetRules": "no asset is yazi/theme.toml; assets are regular files of mode 0644 (feature.assets.yaziRules)"
-  }
+    "assetRules": "no asset is yazi/theme.toml; assets are regular files of mode 0644 (feature.assets.yaziRules)",
+    "fixtures": "terminal-workspace@v2 fixtures/refresh/preview-cases.json and fixtures/refresh/yazi-version-cases.json hold the refresh cases that J-PV-23 runs"
+  },
+  "batTheme": "every bat step of the chains and of viewers.view passes --theme=ansi, so the preview takes the terminal palette that the theme of workspace-theme@v1 sets; an explicit flag wins over BAT_THEME (PV-098)"
 }

@@ -91,6 +91,8 @@ def compute():
         case["fs"] = sc["fs"]
         res[c["id"]] = ref.server_decide(I, case)
     g["server/cases.golden.json"] = dump(res)
+    g["sandbox/filter-cases.golden.json"] = dump({c["id"]: ref.filter_decide(I, c) for c in load("fixtures/sandbox/filter-cases.json")["cases"]})
+    g["vim/background-cases.golden.json"] = dump({c["id"]: ref.vim_background(I, c["selectionJson"]) for c in load("fixtures/vim/background-cases.json")["cases"]})
     ec = load("fixtures/recipes/exposure-cases.json")
     g["recipes/exposure.golden.json"] = dump({c["id"]: ref.exposure_findings(I, {"compose": c["compose"], "composeDir": ec["composeDir"], "cacheDir": ec["cacheDir"]}) for c in ec["cases"]})
     for name in ("compose-loopback", "compose-forward-port"):
@@ -170,7 +172,7 @@ def check():
     # latex invalid cases: expected ids are reported
     for c in load("fixtures/latex/invalid-cases.json")["cases"]:
         got = set(ref.latex_validate(I, c["config"])["errors"])
-        if not set(c["expected"]) <= got:
+        if set(c["expected"]) != got:
             fail(f"latex invalid case {c['id']}: expected {c['expected']} got {sorted(got)}")
     ec = load("fixtures/recipes/exposure-cases.json")
     for c in ec["cases"]:

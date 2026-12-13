@@ -67,6 +67,42 @@
       "findings": []
     }
   },
+  "lualatex-double-hyphen-escape.json": {
+    "code": {
+      "name": "code",
+      "engine": "lualatex",
+      "cwd": "/ws",
+      "argv": [
+        "latexmk",
+        "-lualatex",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-file-line-error",
+        "-recorder",
+        "-outdir=.latex-cache/code/.stage",
+        "--shell-escape",
+        "code.tex"
+      ],
+      "env": {
+        "HOME": "<inherited>",
+        "PATH": "<inherited>",
+        "LANG": "C.UTF-8",
+        "TERM": "dumb",
+        "TEXMFVAR": "/ws/.latex-cache/texmf-var",
+        "TEXMFCONFIG": "/ws/.latex-cache/texmf-config",
+        "openout_any": "p"
+      },
+      "stage": ".latex-cache/code/.stage",
+      "stagePdf": ".latex-cache/code/.stage/code.pdf",
+      "publishedPdf": ".latex-cache/code/code.pdf",
+      "buildLog": ".latex-cache/logs/code.build.log",
+      "texLog": ".latex-cache/logs/code.tex.log",
+      "state": ".latex-cache/state/code.json",
+      "findings": [
+        "shell_escape_enabled"
+      ]
+    }
+  },
   "lualatex-shell-escape.json": {
     "code": {
       "name": "code",
@@ -135,6 +171,40 @@
       "texLog": ".latex-cache/logs/paper.tex.log",
       "state": ".latex-cache/state/paper.json",
       "findings": []
+    }
+  },
+  "tectonic-shell-escape.json": {
+    "t": {
+      "name": "t",
+      "engine": "tectonic",
+      "cwd": "/ws",
+      "argv": [
+        "tectonic",
+        "--only-cached",
+        "--outdir",
+        ".latex-cache/t/.stage",
+        "-Z",
+        "shell-escape",
+        "t.tex"
+      ],
+      "env": {
+        "HOME": "<inherited>",
+        "PATH": "<inherited>",
+        "LANG": "C.UTF-8",
+        "TERM": "dumb",
+        "TEXMFVAR": "/ws/.latex-cache/texmf-var",
+        "TEXMFCONFIG": "/ws/.latex-cache/texmf-config",
+        "openout_any": "p"
+      },
+      "stage": ".latex-cache/t/.stage",
+      "stagePdf": ".latex-cache/t/.stage/t.pdf",
+      "publishedPdf": ".latex-cache/t/t.pdf",
+      "buildLog": ".latex-cache/logs/t.build.log",
+      "texLog": ".latex-cache/logs/t.tex.log",
+      "state": ".latex-cache/state/t.json",
+      "findings": [
+        "shell_escape_enabled"
+      ]
     }
   },
   "tectonic.json": {
