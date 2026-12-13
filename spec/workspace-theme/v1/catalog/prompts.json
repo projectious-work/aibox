@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "aibox.prompt-presets/v1",
+  "source": "origin/lts/v0:cli/src/themes.rs starship_config (the Rust format! string of each arm) and docs-site/content/docs/customization/prompts.md",
+  "default": "default",
+  "placeholders": ["bg", "fg", "accent", "accent_fill", "green", "red", "yellow", "orange", "cyan", "muted"],
+  "presets": [
+    {"id": "default", "v0Name": "Default", "template": "presets/default.toml.tmpl", "lines": 2, "modules": ["directory", "git_branch", "git_status", "python", "rust", "nodejs", "golang", "cmd_duration", "character"], "usesStarshipDefaultSymbols": true, "summary": "Two-line prompt: directory, git branch and status, language versions, command duration."},
+    {"id": "plain", "v0Name": "Plain", "template": "presets/plain.toml.tmpl", "lines": 2, "modules": ["directory", "git_branch", "git_status", "cmd_duration", "character"], "usesStarshipDefaultSymbols": false, "summary": "The same information with ASCII symbols only."},
+    {"id": "minimal", "v0Name": "Minimal", "template": "presets/minimal.toml.tmpl", "lines": 2, "modules": ["directory", "git_branch", "character"], "usesStarshipDefaultSymbols": false, "summary": "Directory and Git branch only."},
+    {"id": "nerd-font", "v0Name": "NerdFont", "template": "presets/nerd-font.toml.tmpl", "lines": 2, "modules": ["os", "directory", "git_branch", "git_status", "python", "rust", "nodejs", "golang", "docker_context", "cmd_duration", "character"], "usesStarshipDefaultSymbols": false, "summary": "Nerd Font icons for operating system, languages, Git and Docker context."},
+    {"id": "pastel", "v0Name": "Pastel", "template": "presets/pastel.toml.tmpl", "lines": 1, "modules": ["directory", "git_branch", "git_status", "python", "rust", "nodejs", "golang", "cmd_duration", "character"], "usesStarshipDefaultSymbols": false, "summary": "One-line pastel powerline prompt; byte-identical to powerline-pastel in v0."},
+    {"id": "powerline-pastel", "v0Name": "PastelPowerline", "template": "presets/powerline-pastel.toml.tmpl", "lines": 1, "aliases": ["pastel-powerline"], "aliasesAcceptedBy": "the v0 converter only (WC-016)", "modules": ["directory", "git_branch", "git_status", "python", "rust", "nodejs", "golang", "cmd_duration", "character"], "usesStarshipDefaultSymbols": false, "summary": "The explicit name of the one-line pastel powerline prompt."},
+    {"id": "bracketed", "v0Name": "Bracketed", "template": "presets/bracketed.toml.tmpl", "lines": 2, "modules": ["directory", "git_branch", "git_status", "python", "rust", "nodejs", "golang", "cmd_duration", "character"], "usesStarshipDefaultSymbols": true, "summary": "Every segment in square brackets."},
+    {"id": "arrow", "v0Name": "Arrow", "template": "presets/arrow.toml.tmpl", "lines": 2, "modules": ["directory", "git_branch", "git_status", "cmd_duration", "line_break", "character", "python", "rust", "nodejs", "golang"], "usesStarshipDefaultSymbols": false, "summary": "Airline-style hard chevron separators."}
+  ],
+  "fontClasses": {
+    "ascii": "every code point of the rendered file is below U+0080",
+    "unicode": "contains code points of U+0080 and above, none in the private use areas",
+    "powerline": "contains private use code points only in U+E0A0 to U+E0D4",
+    "nerd-font": "contains private use code points outside U+E0A0 to U+E0D4"
+  }
+}

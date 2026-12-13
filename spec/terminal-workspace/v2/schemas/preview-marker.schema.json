@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v2/schemas/preview-marker.schema.json",
+  "title": "aibox preview marker feature.json, the members that terminal-workspace@v2 reads (TW-290)",
+  "type": "object",
+  "required": [
+    "featureVersion",
+    "assetRoot",
+    "yaziPin"
+  ],
+  "properties": {
+    "featureVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "assetRoot": {
+      "type": "string",
+      "pattern": "^/usr/local/share/aibox/[0-9]+\\.[0-9]+\\.[0-9]+/preview/$"
+    },
+    "yaziPin": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "items": {
+      "type": "array"
+    }
+  }
+}

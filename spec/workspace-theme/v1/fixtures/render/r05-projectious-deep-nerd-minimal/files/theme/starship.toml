@@ -1,0 +1,43 @@
+# aibox starship config — nerd-font preset
+palette = "aibox"
+
+format = "$os$directory$git_branch$git_status$python$rust$nodejs$golang$docker_context$cmd_duration$line_break$character"
+
+[os]
+disabled = false
+style = "fg:#C5DAF0"
+
+[directory]
+style = "bold fg:#EA7558"
+read_only = " 󰌾"
+
+[git_branch]
+symbol = " "
+style = "fg:#6CC090"
+
+[git_status]
+style = "fg:#EA7558"
+
+[python]
+symbol = " "
+[rust]
+symbol = " "
+[nodejs]
+symbol = " "
+[golang]
+symbol = " "
+[docker_context]
+symbol = " "
+
+[cmd_duration]
+style = "fg:#97A8B8"
+
+[character]
+success_symbol = "[❯](bold fg:#6CC090)"
+error_symbol = "[❯](bold fg:#F08B80)"
+
+[palettes.aibox]
+bg = "#0E1720"
+fg = "#C5DAF0"
+accent = "#EA7558"
+accent_fill = "#E05232"

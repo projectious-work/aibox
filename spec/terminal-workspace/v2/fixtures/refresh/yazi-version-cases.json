@@ -1,0 +1,68 @@
+{
+  "description": "The observed Yazi version of TW-290: the first token <digits>.<digits>.<digits> of the standard output of yazi --version; and the comparison with yaziPin (string equality; a null pin or no token never matches)",
+  "parse": [
+    {
+      "output": "Yazi 25.5.31 (a1b2c3d 2025-05-31)",
+      "version": "25.5.31"
+    },
+    {
+      "output": "Yazi 26.1.22 (Homebrew 2026-01-22)",
+      "version": "26.1.22"
+    },
+    {
+      "output": "yazi 0.4.2",
+      "version": "0.4.2"
+    },
+    {
+      "output": "Yazi 25.5.31",
+      "version": "25.5.31"
+    },
+    {
+      "output": "Yazi 25.5 (abc)",
+      "version": null
+    },
+    {
+      "output": "Yazi 1.2.3.4",
+      "version": null
+    },
+    {
+      "output": "",
+      "version": null
+    },
+    {
+      "output": "v25.5.31",
+      "version": "25.5.31"
+    },
+    {
+      "output": "Yazi nightly 25.5.31-dev",
+      "version": "25.5.31"
+    }
+  ],
+  "compare": [
+    {
+      "pin": "25.5.31",
+      "output": "Yazi 25.5.31 (a1b2c3d 2025-05-31)",
+      "matches": true
+    },
+    {
+      "pin": "25.5.30",
+      "output": "Yazi 25.5.31 (a1b2c3d 2025-05-31)",
+      "matches": false
+    },
+    {
+      "pin": null,
+      "output": "Yazi 25.5.31 (a1b2c3d 2025-05-31)",
+      "matches": false
+    },
+    {
+      "pin": "25.5.31",
+      "output": "Yazi 25.5 (abc)",
+      "matches": false
+    },
+    {
+      "pin": "25.5",
+      "output": "Yazi 25.5.31 (a1b2c3d 2025-05-31)",
+      "matches": false
+    }
+  ]
+}

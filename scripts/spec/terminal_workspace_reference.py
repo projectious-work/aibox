@@ -16,6 +16,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
+NARROW_CONDITIONALS = False
 ROOT = Path(__file__).resolve().parents[2] / "spec/terminal-workspace/v1"
 DEFAULT_BINDINGS = Path(__file__).resolve().parents[2] / "spec/terminal-workspace/v1/fixtures/render/tmux-default-bindings.json"
 
@@ -330,6 +331,16 @@ def effective_options(ws, project, session, processkit=False):
         o["status-format[0]"] = ("#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right %s)#[pop-default]#[norange default]"
                                  % ",".join(lay["line1-right"]))
         o["status-format[1]"] = "#[align=left]#(aibox-status list left %s)#[align=right]#(aibox-status list right %s)" % (",".join(lay["line2-left"]), ",".join(lay["line2-right"]))
+        if NARROW_CONDITIONALS:  # terminal-workspace@v2 TW-093 (V1-11 SD-31): the thresholds are applied by tmux; a comma inside a branch is written #,
+            o["@aibox_status_hide_right_below"] = "100"
+            o["@aibox_status_single_row_below"] = "60"
+            esc = lambda xs: "#,".join(xs)
+            hide = "#{e|<:#{client_width},#{@aibox_status_hide_right_below}}"
+            single = "#{e|<:#{client_width},#{@aibox_status_single_row_below}}"
+            o["status-format[0]"] = ("#{?%s,#[align=left]#{T:status-left},#[align=left]#{T:status-left}#[nolist align=right range=right]#[push-default]#(aibox-status list right %s)#[pop-default]#[norange default]}"
+                                     % (hide, esc(lay["line1-right"])))
+            o["status-format[1]"] = ("#{?%s,,#[align=left]#(aibox-status list left %s)#{?%s,,#[align=right]#(aibox-status list right %s)}}"
+                                     % (single, esc(lay["line2-left"]), hide, esc(lay["line2-right"])))
         labels = st.get("labels", {})
         LABEL_OPT = {"aibox-log": ("aibox_log", "label"), "aibox-oom": ("aibox_oom", "label"), "aibox-proc": ("aibox_proc", "label"),
                      "aibox-ai": ("aibox_ai", "label"), "aibox-mcp": ("aibox_mcp", "label"), "aibox-mig": ("aibox_mig", "label"),
@@ -502,7 +513,7 @@ def retention(files, cap=100):
 
 
 # ---------------------------------------------------------------- reload reset (TW-201)
-def reload_commands(prev_bindings, prev_option_names, default_lines, candidate="<candidate>/tmux.conf"):
+def reload_commands(prev_bindings, prev_option_names, default_lines, candidate="<candidate>/tmux.conf", prev_environment=()):
     """The commands sent to the running server before `source-file` of the new generation, from the previous generation."""
     import re as _re
     defaults = {}
@@ -520,6 +531,8 @@ def reload_commands(prev_bindings, prev_option_names, default_lines, candidate="
     cmds.append("unbind-key -a -T aibox_layouts")
     for n in sorted(prev_option_names):
         cmds.append("set-option -gu %s" % n)
+    for n in sorted(prev_environment):
+        cmds.append("set-environment -gu %s" % n)
     cmds.append("set-hook -gu pane-died[90]")
     cmds.append("source-file " + candidate)
     return cmds

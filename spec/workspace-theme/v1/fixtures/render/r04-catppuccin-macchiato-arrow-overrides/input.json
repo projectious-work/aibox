@@ -1,0 +1,10 @@
+{
+  "theme": "catppuccin",
+  "mode": "dark",
+  "variant": "macchiato",
+  "prompt": "arrow",
+  "overrides": {
+    "code_comment": "italic dim",
+    "status_error": "bold underline"
+  }
+}

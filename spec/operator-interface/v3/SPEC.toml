@@ -1,0 +1,15 @@
+# Frozen 2026-12-13 after two independent review rounds (sage, rounds 1 and 2)
+# and the integration owner's check of the round-2 fixes (ae09c2f8).
+# Draft. Not frozen: no FREEZE.sha256, no tag. Co-frozen with terminal-workspace@v2 and workspace-theme@v1 (roadmap V1-12).
+slug = "operator-interface"
+version = 3
+status = "frozen"
+supersedes = "operator-interface@v2"
+roadmap = ["V1-12"]
+issues = []
+decisions = [
+  "operator-interface@v2 (frozen) pins terminal-workspace@v1 in OI-330 to OI-332 and OI-345 and in its tw: parity scenarios; terminal-workspace@v2 changes the behaviour that those requirements bind (rebuildRequired, theme_deferred, file: paths), so a minimal operator-interface@v3 is co-frozen with it (decision of the coordinator under the owner's delegated approval, review round 2 finding R4)",
+  "operator-interface@v3 is a full copy of v2 whose only deltas cite terminal-workspace@v2 instead of v1; the other candidates (SD-09, SD-43, SD-44, R-V2-NOT) stay out and are listed in CHANGES.md",
+  "the owner decisions of operator-interface@v1 and v2 still govern; this version changes none of them",
+  "freeze order: operator-interface@v3, terminal-workspace@v2 and workspace-theme@v1 freeze in one squash commit with three tags (spec/operator-interface/v3, spec/terminal-workspace/v2 and spec/workspace-theme/v1); the freeze commit adds specs [operator-interface@v3, terminal-workspace@v2, workspace-theme@v1] to V1-12 in roadmap.yaml",
+]

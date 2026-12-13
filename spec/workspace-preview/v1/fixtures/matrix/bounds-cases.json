@@ -1,0 +1,49 @@
+{
+  "cases": [
+    {
+      "id": "b01-lines",
+      "gen": {
+        "lines": 5000,
+        "cols": 10
+      },
+      "maxLines": 2000,
+      "maxBytes": 262144
+    },
+    {
+      "id": "b02-cols",
+      "gen": {
+        "lines": 3,
+        "cols": 3000
+      },
+      "maxLines": 2000,
+      "maxBytes": 262144
+    },
+    {
+      "id": "b03-bytes",
+      "gen": {
+        "lines": 2000,
+        "cols": 400
+      },
+      "maxLines": 2000,
+      "maxBytes": 262144
+    },
+    {
+      "id": "b04-fits",
+      "gen": {
+        "lines": 100,
+        "cols": 50
+      },
+      "maxLines": 2000,
+      "maxBytes": 262144
+    },
+    {
+      "id": "b05-archive-lines",
+      "gen": {
+        "lines": 900,
+        "cols": 20
+      },
+      "maxLines": 500,
+      "maxBytes": 262144
+    }
+  ]
+}
