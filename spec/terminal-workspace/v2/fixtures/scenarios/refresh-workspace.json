@@ -1,0 +1,23 @@
+{
+  "id": "tw-refresh-workspace",
+  "journeys": [
+    "J-TW-16",
+    "J-TW-20",
+    "J-OI-37"
+  ],
+  "kind": "refresh",
+  "description": "A temporary home and a copy of examples/customized, a fake tmux with no server, the marker root seam holding a feature.json at the running version; the first refresh saves one record in the local store; the second uses a stale expectedInputDigest",
+  "steps": [
+    {
+      "id": "first",
+      "run": "refresh --scope tmux",
+      "result": "fixtures/results/refresh-succeeded.json"
+    },
+    {
+      "id": "stale",
+      "run": "refresh --scope tmux --expected-input-digest <STALE>",
+      "result": "fixtures/results/refresh-input-changed.json"
+    }
+  ],
+  "records": "the step first saves the record that <PRIOR_ID> names; the local inspect_operation reads it (fixtures/results/inspect-operation-succeeded.json)"
+}

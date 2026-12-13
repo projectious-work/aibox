@@ -5,7 +5,7 @@ from spec_paths import OPERATOR_INTERFACE as root, ENVIRONMENT_LIFECYCLE as LC, 
 import operator_interface_reader as oi_reader
 
 def run(root=root, v2=False):
-    ver = 'v2' if v2 else 'v1'
+    ver = root.name if v2 else 'v1'  # v2 or v3; the V1-12 operator-interface@v3 is the minimal companion of terminal-workspace@v2
     load = lambda p: json.loads((p if hasattr(p, 'read_text') else root / p).read_text())
     text = lambda p: (root / p).read_text()
     iface = load("interfaces.json"); idx = load("fixtures/INDEX.json")
@@ -267,7 +267,7 @@ def run(root=root, v2=False):
             else:
                 for f in sc["files"]: assert (root / f).is_file(), f
         if s.startswith("tw:"):
-            sc = load(REPO / "spec/terminal-workspace/v1/fixtures/scenarios" / f"{s[3:]}.json"); assert sc["id"] == "tw-" + s[3:], s
+            sc = load(REPO / ("spec/terminal-workspace/v2" if ver == "v3" else "spec/terminal-workspace/v1") / "fixtures/scenarios" / f"{s[3:]}.json"); assert sc["id"] == "tw-" + s[3:], s
         assert s == "none" or s.split(":")[0] in ("oi", "lc", "tw"), ("unknown scenario prefix", c["id"], s)
         if s.startswith("lc:"):
             sc = load(lcdir / f"{s[3:]}.json")
@@ -323,7 +323,7 @@ def run(root=root, v2=False):
     # words that must not survive the review
     allmd = reqs + jr + text("overview.md") + json.dumps(iface)
     assert "2026-07-28" not in json.dumps(iface["protocol"]["claimed"])
-    import tomllib; meta = tomllib.loads(text("SPEC.toml")); assert meta["decisions"] and meta["roadmap"] == (["V1-11"] if v2 else ["V1-09"]), "decisions recorded"
+    import tomllib; meta = tomllib.loads(text("SPEC.toml")); assert meta["decisions"] and meta["roadmap"] == ({"v3": ["V1-12"]}.get(ver) or (["V1-11"] if v2 else ["V1-09"])), "decisions recorded"
     fz = root / "FREEZE.sha256"
     if meta["status"] == "frozen":
         got = {}
@@ -336,8 +336,9 @@ def run(root=root, v2=False):
     rm = (REPO / "roadmap.yaml").read_text()
     assert '"specs":["operator-interface@v1"]' in rm, "V1-09 keeps naming v1"
     if v2:
-        assert meta["supersedes"] == "operator-interface@v1" and meta["version"] == 2
-        v1root = REPO / "spec/operator-interface/v1"
+        prev = "v2" if ver == "v3" else "v1"
+        assert meta["supersedes"] == "operator-interface@" + prev and meta["version"] == int(ver[1:])
+        v1root = REPO / "spec/operator-interface" / prev
         names = lambda r: {str(p.relative_to(r)) for p in r.rglob("*") if p.is_file() and p.name != "FREEZE.sha256"}
         changed = {n for n in names(root) | names(v1root) if n != "CHANGES.md" and (not (root / n).exists() or not (v1root / n).exists() or (root / n).read_bytes() != (v1root / n).read_bytes())}
         listed = text("CHANGES.md")

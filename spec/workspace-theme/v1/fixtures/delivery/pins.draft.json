@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "aibox.theme-pins/v1",
+  "items": [
+    {
+      "name": "starship",
+      "kind": "release-archive",
+      "source": "producer release archive, linux amd64 and arm64 (musl builds): confirm the repository and the asset names",
+      "version": null,
+      "status": "unverified",
+      "check": "at the Feature build: download the archive for amd64 and arm64, compare each SHA-256 with the checksum the producer publishes, record version and both digests; set status verified",
+      "sha256": {
+        "amd64": null,
+        "arm64": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "aibox.workspace-theme-evidence/v1",
+  "journey": "J-TH-30",
+  "commit": "0000000000000000000000000000000000000000",
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "tmuxVersion": "3.5a",
+    "disposable": true
+  },
+  "terminal": {
+    "id": "ghostty",
+    "version": "1.2.0"
+  },
+  "results": {
+    "note": "looked fine"
+  },
+  "counts": {
+    "surfacesChecked": 5
+  }
+}

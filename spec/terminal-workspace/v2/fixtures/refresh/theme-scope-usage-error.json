@@ -1,0 +1,20 @@
+{
+  "description": "The scope theme is not offered (TW-199): a usage error, not an operation result; the CLI exits with 2 and the MCP server answers -32602",
+  "cli": {
+    "argv": [
+      "refresh",
+      "--scope",
+      "theme"
+    ],
+    "exitCode": 2,
+    "errorClass": "usage_error",
+    "writesResult": false
+  },
+  "mcp": {
+    "tool": "refresh_workspace",
+    "arguments": {
+      "scope": "theme"
+    },
+    "jsonRpcCode": -32602
+  }
+}

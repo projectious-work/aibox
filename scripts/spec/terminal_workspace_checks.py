@@ -1,19 +1,22 @@
-"""Contract checks of terminal-workspace@v1 (V1-11): schemas, fixtures, goldens against the reference model, traceability, draft state."""
+"""Contract checks of terminal-workspace@v1 and @v2 (V1-11, V1-12): schemas, fixtures, goldens against the reference model, traceability, draft state."""
 import json, re, tempfile
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import REPO, OPERATION_CORE, OPERATOR_INTERFACE_V2 as OPERATOR_INTERFACE, HARNESS_STATE
+from spec_paths import REPO, OPERATION_CORE, OPERATOR_INTERFACE_V2, OPERATOR_INTERFACE_V3, HARNESS_STATE
 
-root = REPO / "spec/terminal-workspace/v1"
-BASE = "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v1/schemas/"
+ROOT_V1 = REPO / "spec/terminal-workspace/v1"
+ROOT_V2 = REPO / "spec/terminal-workspace/v2"
 
 
-def run():
+def run(root=ROOT_V1):
+    ver = root.name
+    OPERATOR_INTERFACE = OPERATOR_INTERFACE_V3 if ver == "v2" else OPERATOR_INTERFACE_V2
+    BASE = f"https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/{ver}/schemas/"
     load = lambda p: json.loads((p if isinstance(p, Path) else root / p).read_text())
     iface = load("interfaces.json"); idx = load("fixtures/INDEX.json")
     sch = {p.name: load(p) for p in (root / "schemas").glob("*.schema.json")}
-    expected = {"session-plan", "keymap", "generation-manifest", "local-operation-record", "local-operation-result", "local-tombstone", "pins", "title-case", "attention-case", "host-evidence"}
+    expected = {"session-plan", "keymap", "generation-manifest", "local-operation-record", "local-operation-result", "local-tombstone", "pins", "title-case", "attention-case", "host-evidence"} | ({"terminal-signals", "feature-marker", "preview-marker"} if ver == "v2" else set())
     assert set(sch) == {n + ".schema.json" for n in expected}, sorted(sch)
     resources = []
     for d in (OPERATION_CORE / "schemas", OPERATOR_INTERFACE / "schemas", HARNESS_STATE / "schemas", root / "schemas"):
@@ -51,6 +54,12 @@ def run():
         for st in sc.get("steps", []): assert (root / st["result"]).is_file(), st["result"]
         if sc["kind"] == "session-log":
             assert sc["lines"] == [e["text"] for e in load(sc["result"])["data"]["entries"]], rel
+    for rel in V.get("signals", []): ok(val["terminal-signals.schema.json"], load(rel), True, rel)
+    for rel in V.get("invalidSignals", []): ok(val["terminal-signals.schema.json"], load(rel), False, rel)
+    for rel in V.get("previewMarkers", []): ok(val["preview-marker.schema.json"], load(rel), True, rel)
+    for rel in V.get("invalidPreviewMarkers", []): ok(val["preview-marker.schema.json"], load(rel), False, rel)
+    for rel in V.get("markers", []): ok(val["feature-marker.schema.json"], load(rel), True, rel)
+    for rel in V.get("invalidMarkers", []): ok(val["feature-marker.schema.json"], load(rel), False, rel)
     for rel in V["pins"]: ok(val["pins.schema.json"], load(rel), True, rel)
     for rel in V["invalidPins"]: ok(val["pins.schema.json"], load(rel), False, rel)
     for rel in V["evidence"]: ok(val["host-evidence.schema.json"], load(rel), True, rel)
@@ -129,9 +138,9 @@ def run():
     # goldens equal the reference model
     import terminal_workspace_reference as R, terminal_workspace_cases as C
     with tempfile.TemporaryDirectory() as t:
-        old = R.ROOT; R.ROOT = Path(t)
+        old = R.ROOT; R.ROOT = Path(t); R.NARROW_CONDITIONALS = ver == "v2"
         try: C.write_all(R)
-        finally: R.ROOT = old
+        finally: R.ROOT = old; R.NARROW_CONDITIONALS = False
         for p in Path(t).rglob("*"):
             if p.is_file():
                 rel = p.relative_to(t)
@@ -158,4 +167,4 @@ def run():
     assert all(cov.values()), [j for j, v in cov.items() if not v]
     assert set(re.findall(r"TW-\d{3}", jr)) <= set(ids)
     kinds = re.findall(r"^- \*\*Kind:\*\* (\S+)\.$", jr, re.M)
-    print(f"Terminal-workspace@v1 contracts passed: {len(ids)} requirements, {len(jids)} journeys ({kinds.count('offline')} offline, {kinds.count('offline-tmux')} offline-tmux, {kinds.count('host')} host), {len(sch)} schemas, {cnt} fixture checks.")
+    print(f"Terminal-workspace@{ver} contracts passed: {len(ids)} requirements, {len(jids)} journeys ({kinds.count('offline')} offline, {kinds.count('offline-tmux')} offline-tmux, {kinds.count('host')} host), {len(sch)} schemas, {cnt} fixture checks.")
