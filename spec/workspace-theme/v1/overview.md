@@ -46,7 +46,7 @@ The owner answered all eighteen questions on 2026-12-12 and chose the first opti
 | Q8 | user overrides | native files under the user's own configuration paths | TH-080 |
 | Q9 | the theme chooser | a keymap row on the prefix key, its list, and the restart of open tools by consent | TH-090, TH-092 |
 | Q10 | delivery | the opt-in Feature workspace/theme | TH-002 |
-| Q11 | flagged v0 palettes | as recommended | TH-016 |
+| Q11 | flagged v0 palettes | keep the flagged variants with their flag text; the gallery shows it | TH-016 |
 | Q12 | Yazi and lnav delivery premises | Yazi through YAZI_CONFIG_HOME (exported by terminal-workspace@v2), lnav through -I | consumers |
 | Q13 | host-appearance detection of v0 | dropped | TH-023 |
 | Q14 | NO_COLOR | keeps decoration and removes colour; auto gives standard | TH-044 |

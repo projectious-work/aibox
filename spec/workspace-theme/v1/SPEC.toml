@@ -15,7 +15,7 @@ decisions = [
   "Q8 (user overrides): A, owner answer 2026-12-12; native files under the user's own configuration paths",
   "Q9 (the theme chooser): A, owner answer 2026-12-12; a keymap row on the prefix key, its list, and the restart of open tools by consent",
   "Q10 (delivery): A, owner answer 2026-12-12; the opt-in Feature workspace/theme",
-  "Q11 (flagged v0 palettes): A, owner answer 2026-12-12; as recommended",
+  "Q11 (flagged v0 palettes): A, owner answer 2026-12-12; keep the flagged variants with their flag text and show the flag in the gallery",
   "Q12 (Yazi and lnav delivery premises): A, owner answer 2026-12-12; Yazi through YAZI_CONFIG_HOME (exported by terminal-workspace@v2), lnav through -I",
   "Q13 (host-appearance detection of v0): A, owner answer 2026-12-12; dropped",
   "Q14 (NO_COLOR): A, owner answer 2026-12-12; keeps decoration and removes colour; auto gives standard",
