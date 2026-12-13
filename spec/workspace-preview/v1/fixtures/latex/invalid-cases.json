@@ -520,6 +520,225 @@
       "expected": [
         "unknown_member"
       ]
+    },
+    {
+      "id": "i27-option-e",
+      "config": {
+        "options": [
+          "-e"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i28-option-e-code",
+      "config": {
+        "options": [
+          "-e $out_dir='x'"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i29-option-r",
+      "config": {
+        "options": [
+          "-r",
+          "rc"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i30-option-pdflatex-eq",
+      "config": {
+        "options": [
+          "-pdflatex=pdflatex -shell-escape %O %S"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i31-option-latex-eq",
+      "config": {
+        "options": [
+          "-latex=xelatex"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i32-option-lualatex-eq",
+      "config": {
+        "options": [
+          "-lualatex=x"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i33-option-xelatex-eq",
+      "config": {
+        "options": [
+          "-xelatex=x"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i34-option-norc",
+      "config": {
+        "options": [
+          "-norc"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i35-option-usepretex",
+      "config": {
+        "options": [
+          "-usepretex"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i36-option-latexoption",
+      "config": {
+        "options": [
+          "-latexoption=-shell-escape"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i37-option-pretex",
+      "config": {
+        "options": [
+          "-pretex=\\relax"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": [
+        "option_forbidden"
+      ]
+    },
+    {
+      "id": "i38-option-recorder-ok",
+      "config": {
+        "options": [
+          "-recorder",
+          "-bibtex"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "id": "i39-option-shell-escape-ok",
+      "config": {
+        "options": [
+          "-shell-escape"
+        ],
+        "documents": [
+          {
+            "name": "a",
+            "source": "a.tex"
+          }
+        ]
+      },
+      "expected": []
     }
   ]
 }

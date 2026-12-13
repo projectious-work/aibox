@@ -295,5 +295,184 @@
     "options": [],
     "documents": [],
     "preview_document": null
+  },
+  "i27-option-e": {
+    "ok": false,
+    "errors": [
+      "option_forbidden"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-e"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i28-option-e-code": {
+    "ok": false,
+    "errors": [
+      "option_forbidden"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-e $out_dir='x'"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i29-option-r": {
+    "ok": false,
+    "errors": [
+      "option_forbidden"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-r",
+      "rc"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i30-option-pdflatex-eq": {
+    "ok": false,
+    "errors": [
+      "option_forbidden"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-pdflatex=pdflatex -shell-escape %O %S"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i31-option-latex-eq": {
+    "ok": false,
+    "errors": [
+      "option_forbidden"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-latex=xelatex"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i32-option-lualatex-eq": {
+    "ok": false,
+    "errors": [
+      "option_forbidden"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-lualatex=x"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i33-option-xelatex-eq": {
+    "ok": false,
+    "errors": [
+      "option_forbidden"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-xelatex=x"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i34-option-norc": {
+    "ok": false,
+    "errors": [
+      "option_forbidden"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-norc"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i35-option-usepretex": {
+    "ok": false,
+    "errors": [
+      "option_forbidden"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-usepretex"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i36-option-latexoption": {
+    "ok": false,
+    "errors": [
+      "option_forbidden"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-latexoption=-shell-escape"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i37-option-pretex": {
+    "ok": false,
+    "errors": [
+      "option_forbidden"
+    ],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-pretex=\\relax"
+    ],
+    "documents": [],
+    "preview_document": null
+  },
+  "i38-option-recorder-ok": {
+    "ok": true,
+    "errors": [],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-recorder",
+      "-bibtex"
+    ],
+    "documents": [
+      {
+        "name": "a",
+        "source": "a.tex",
+        "output_dir": ".latex-cache/a"
+      }
+    ],
+    "preview_document": null
+  },
+  "i39-option-shell-escape-ok": {
+    "ok": true,
+    "errors": [],
+    "engine": "lualatex",
+    "cache_dir": ".latex-cache",
+    "options": [
+      "-shell-escape"
+    ],
+    "documents": [
+      {
+        "name": "a",
+        "source": "a.tex",
+        "output_dir": ".latex-cache/a"
+      }
+    ],
+    "preview_document": null
   }
 }

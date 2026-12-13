@@ -70,12 +70,23 @@
     {
       "name": "preview-sidecar-image",
       "kind": "container-image",
-      "source": "ghcr.io/projectious-work/aibox-preview",
+      "source": "localhost:5000/aibox-preview (test registry of tool-catalog@v1)",
       "version": "3:9.1.1230-2",
       "status": "verified",
-      "check": "digest of the image published by the release (owner question Q5); record it in the recipes and here",
+      "check": "digest of the image that the gate builds (twice, SOURCE_DATE_EPOCH=0) and pushes; verified before the gate passes",
       "sha256": {
         "any": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "name": "preview-sidecar-image-release",
+      "kind": "container-image",
+      "source": "ghcr.io/projectious-work/aibox-preview",
+      "version": null,
+      "status": "unverified",
+      "check": "digest of the image published by the V1-23 release (owner question Q5); the only item that may stay unverified",
+      "sha256": {
+        "any": null
       }
     }
   ]

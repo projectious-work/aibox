@@ -188,10 +188,10 @@
     "schemaVersion": "aibox.preview-result/v1",
     "path": "/w/p.png",
     "format": "image",
-    "status": "fallback",
+    "status": "rendered",
     "previewer": "aibox-preview",
     "tool": "chafa",
-    "fallbackLevel": 1,
+    "fallbackLevel": 0,
     "output": {
       "kind": "text",
       "mediaType": "text/plain"
@@ -213,7 +213,7 @@
     "status": "card",
     "previewer": "aibox-preview",
     "tool": null,
-    "fallbackLevel": 2,
+    "fallbackLevel": 1,
     "output": {
       "kind": "card",
       "mediaType": "text/plain"
@@ -1053,6 +1053,107 @@
       "--max-columns",
       "40",
       "/w/SHEET.CSV"
+    ],
+    "findings": []
+  },
+  "r46-pdf-text-mode": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/p.pdf",
+    "format": "pdf",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "pdftotext",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "pdftotext",
+      "-f",
+      "1",
+      "-l",
+      "1",
+      "-layout",
+      "/w/p.pdf",
+      "-"
+    ],
+    "findings": []
+  },
+  "r47-pdf-text-mode-no-pdftotext": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/p.pdf",
+    "format": "pdf",
+    "status": "card",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 1,
+    "output": {
+      "kind": "card",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": [
+      {
+        "id": "tool_missing",
+        "tool": "pdftotext",
+        "feature": "preview/archive/poppler"
+      }
+    ]
+  },
+  "r48-svg-text-mode": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/d.svg",
+    "format": "svg",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": []
+  },
+  "r49-eps-text-mode": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/p.eps",
+    "format": "eps",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": null,
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": null,
+    "findings": []
+  },
+  "r50-video-text-mode": {
+    "schemaVersion": "aibox.preview-result/v1",
+    "path": "/w/v.mp4",
+    "format": "video",
+    "status": "rendered",
+    "previewer": "aibox-preview",
+    "tool": "ffprobe",
+    "fallbackLevel": 0,
+    "output": {
+      "kind": "text",
+      "mediaType": "text/plain"
+    },
+    "argv": [
+      "ffprobe",
+      "-v",
+      "error",
+      "-protocol_whitelist",
+      "file",
+      "-show_format",
+      "-show_streams",
+      "-of",
+      "default=noprint_wrappers=1",
+      "/w/v.mp4"
     ],
     "findings": []
   }

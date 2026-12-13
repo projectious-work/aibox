@@ -937,6 +937,125 @@
         "sqlite3",
         "timg"
       ]
+    },
+    {
+      "id": "r46-pdf-text-mode",
+      "path": "/w/p.pdf",
+      "headHex": "255044462d312e370a",
+      "installed": [
+        "glow",
+        "bat",
+        "chafa",
+        "resvg",
+        "rsvg-convert",
+        "gs",
+        "pdftoppm",
+        "pdftotext",
+        "mutool",
+        "ffmpeg",
+        "ffprobe",
+        "7z",
+        "csvlook",
+        "in2csv",
+        "sqlite3",
+        "timg"
+      ],
+      "mode": "text"
+    },
+    {
+      "id": "r47-pdf-text-mode-no-pdftotext",
+      "path": "/w/p.pdf",
+      "headHex": "255044462d312e370a",
+      "installed": [
+        "glow",
+        "bat",
+        "chafa",
+        "resvg",
+        "rsvg-convert",
+        "gs",
+        "pdftoppm",
+        "mutool",
+        "ffmpeg",
+        "ffprobe",
+        "7z",
+        "csvlook",
+        "in2csv",
+        "sqlite3",
+        "timg"
+      ],
+      "mode": "text"
+    },
+    {
+      "id": "r48-svg-text-mode",
+      "path": "/w/d.svg",
+      "headHex": "3c737667",
+      "installed": [
+        "glow",
+        "bat",
+        "chafa",
+        "resvg",
+        "rsvg-convert",
+        "gs",
+        "pdftoppm",
+        "pdftotext",
+        "mutool",
+        "ffmpeg",
+        "ffprobe",
+        "7z",
+        "csvlook",
+        "in2csv",
+        "sqlite3",
+        "timg"
+      ],
+      "mode": "text"
+    },
+    {
+      "id": "r49-eps-text-mode",
+      "path": "/w/p.eps",
+      "headHex": "252150532d41646f62652d332e30",
+      "installed": [
+        "glow",
+        "bat",
+        "chafa",
+        "resvg",
+        "rsvg-convert",
+        "gs",
+        "pdftoppm",
+        "pdftotext",
+        "mutool",
+        "ffmpeg",
+        "ffprobe",
+        "7z",
+        "csvlook",
+        "in2csv",
+        "sqlite3",
+        "timg"
+      ],
+      "mode": "text"
+    },
+    {
+      "id": "r50-video-text-mode",
+      "path": "/w/v.mp4",
+      "headHex": "000000186674797069736f6d",
+      "installed": [
+        "glow",
+        "bat",
+        "chafa",
+        "resvg",
+        "rsvg-convert",
+        "gs",
+        "pdftoppm",
+        "pdftotext",
+        "mutool",
+        "ffmpeg",
+        "ffprobe",
+        "7z",
+        "csvlook",
+        "in2csv",
+        "sqlite3",
+        "timg"
+      ],
+      "mode": "text"
     }
   ]
 }

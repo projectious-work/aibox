@@ -140,6 +140,7 @@ def plan_render(I, case):
     key = cache_key(path, size, case.get("mtimeNs", 0), fmt["id"], mode, page, cols, rows)
     ctx = {"path": path, "cols": cols, "rows": rows, "page": page, "key": key}
     chain = [s for s in fmt["chain"] if not ("modes" in s and mode not in s["modes"])]
+    assert mode != "text" or all(s.get("output") != "png-file" and s.get("builtin") != "image-native" for s in chain)
     too_large = bool(fmt["bounds"]["maxInputBytes"]) and size > fmt["bounds"]["maxInputBytes"]
     if too_large:
         add("input_too_large")
@@ -295,23 +296,26 @@ def copy_plan(I, case):
     payload = bytes.fromhex(case["payloadHex"]) if "payloadHex" in case else b"x" * case["payloadLen"]
     limit = case.get("maxBytes", c["maxBytes"])
     env = case.get("env", {})
+    if limit > c["maxBytes"] or limit < 1:
+        return {"exit": 2, "actions": [], "stderr": "usage"}
     if not payload:
         return {"exit": 0, "actions": [], "stderr": None}
     if len(payload) > limit:
         return {"exit": 3, "actions": [], "stderr": "payload_too_large"}
     b64 = base64.b64encode(payload).decode()
     direct = "\x1b]52;c;" + b64 + "\x07"
-    actions, ok = [], False
+    actions = []
+    attempted = False
     if env.get("tmux") and env.get("tmuxBinary"):
+        attempted = True
         actions.append({"dest": "tmux-buffer", "argv": ["tmux", "load-buffer", "-w", "-"], "stdinBytes": len(payload)})
-        ok = ok or bool(env.get("tmuxOk", True))
+        if env.get("tmuxOk", True):
+            return {"exit": 0, "actions": actions, "stderr": None}
     if env.get("tty"):
         seq = ("\x1bPtmux;" + direct.replace("\x1b", "\x1b\x1b") + "\x1b\\") if env.get("tmux") else direct
         actions.append({"dest": "tty-osc52", "sequence": seq})
-        ok = True
-    if ok:
         return {"exit": 0, "actions": actions, "stderr": None}
-    return {"exit": 4, "actions": actions, "stderr": "no_destination"}
+    return {"exit": 4, "actions": actions, "stderr": "destination_failed" if attempted else "no_destination"}
 
 
 # ----------------------------------------------------------------------------- LaTeX
@@ -346,7 +350,7 @@ def latex_validate(I, cfg):
     for o in opts:
         if not isinstance(o, str) or not o or len(o) > v["limits"]["optionLength"] or re.search(r"[\x00\r\n]", o):
             errs.add("option_invalid")
-        elif any(o == f or o.startswith(f + "=") or (o.startswith(f) and f.startswith("-") and o[len(f):len(f) + 1] in ("=", "")) for f in v["forbiddenOptions"]):
+        elif any(o == f or (o.startswith(f) and o[len(f):len(f) + 1] in ("=", " ")) for f in v["forbiddenOptions"]):
             errs.add("option_forbidden")
     docs_in = cfg.get("documents", [])
     if len(docs_in) > v["limits"]["documents"]:
@@ -404,10 +408,10 @@ def latex_plan(I, cfg, name, workspace="/ws"):
     stage = doc["output_dir"] + "/.stage"
     eng = L["engines"][v["engine"]]
     if v["engine"] == "tectonic":
-        argv = ["tectonic", "--outdir", stage] + v["options"] + [doc["source"]]
+        argv = ["tectonic", "--only-cached", "--outdir", stage] + v["options"] + [doc["source"]]
     else:
         argv = ["latexmk", eng["flag"], "-interaction=nonstopmode", "-halt-on-error", "-file-line-error", "-recorder",
-                f"-outdir={stage}"] + v["options"] + [doc["source"]]
+                ] + ([] if latex_findings(v["options"]) else ["-no-shell-escape"]) + [f"-outdir={stage}"] + v["options"] + [doc["source"]]
     env = {"HOME": "<inherited>", "PATH": "<inherited>", "LANG": "C.UTF-8", "TERM": "dumb",
            "TEXMFVAR": f"{workspace}/{v['cache_dir']}/texmf-var", "TEXMFCONFIG": f"{workspace}/{v['cache_dir']}/texmf-config",
            "openout_any": "p"}
@@ -576,6 +580,8 @@ def server_decide(I, case):
         hostpart = hv[: hv.index("]") + 1]
     if hostpart not in allowed:
         return err(403, "host_not_allowed")
+    if any(h[0].lower() == "sec-fetch-site" and h[1].strip().lower() == "cross-site" for h in req.get("headers", [])):
+        return err(403, "cross_site_refused")
     method = req["method"]
     if method not in S["methods"]:
         return err(405, "method_not_allowed", "GET, HEAD")
@@ -694,7 +700,7 @@ def exposure_findings(I, case):
                 f.add("preview_mounts_workspace")
             if m["source"] in ("/var/run/docker.sock", "/run/docker.sock"):
                 f.add("preview_privileged")
-    if svc.get("privileged") or svc.get("cap_add") or svc.get("devices") or any(k in svc for k in ("network_mode", "pid", "ipc", "volumes_from")):
+    if svc.get("privileged") or svc.get("cap_add") or svc.get("devices") or any(k in svc for k in ("network_mode", "pid", "ipc", "volumes_from", "security_opt")):
         f.add("preview_privileged")
     if "@sha256:" not in str(svc.get("image", "")):
         f.add("preview_image_unpinned")

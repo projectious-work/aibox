@@ -778,5 +778,124 @@
       "Referrer-Policy": "no-referrer",
       "X-Content-Type-Options": "nosniff"
     }
+  },
+  "v53-cross-site": {
+    "status": 403,
+    "type": "application/json",
+    "body": {
+      "error": "cross_site_refused"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff"
+    }
+  },
+  "v54-same-origin": {
+    "status": 200,
+    "type": "application/json",
+    "body": {
+      "status": "ok"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff"
+    }
+  },
+  "v55-same-site": {
+    "status": 200,
+    "type": "application/json",
+    "body": {
+      "status": "ok"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff"
+    }
+  },
+  "v56-fetch-none": {
+    "status": 200,
+    "type": "text/html; charset=utf-8",
+    "view": "index",
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff"
+    }
+  },
+  "v57-cross-site-pdf": {
+    "status": 403,
+    "type": "application/json",
+    "body": {
+      "error": "cross_site_refused"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff"
+    }
+  },
+  "v58-cross-site-events": {
+    "status": 403,
+    "type": "application/json",
+    "body": {
+      "error": "cross_site_refused"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff"
+    }
+  },
+  "v59-cross-site-evil-host": {
+    "status": 403,
+    "type": "application/json",
+    "body": {
+      "error": "host_not_allowed"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff"
+    }
+  },
+  "v60-cross-site-post": {
+    "status": 403,
+    "type": "application/json",
+    "body": {
+      "error": "cross_site_refused"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff"
+    }
   }
 }

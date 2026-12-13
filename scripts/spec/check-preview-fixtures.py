@@ -101,7 +101,7 @@ def compute():
 
 VALIDATE = [  # schema, member glob / files, expectation
     ("preview-site", ["latex/manifests.golden.json"], [], "map"),
-    ("preview-recipe", ["recipes/compose-loopback.json", "recipes/compose-forward-port.json"], sorted(str(p.relative_to(FX)) for p in (FX / "recipes/invalid").glob("*.json")), None),
+    ("preview-recipe", ["recipes/compose-loopback.json", "recipes/compose-forward-port.json", "recipes/compose-loopback-port-18765.json", "recipes/compose-loopback-test-registry.json"], sorted(str(p.relative_to(FX)) for p in (FX / "recipes/invalid").glob("*.json")), None),
     ("pins", ["delivery/pins.draft.json", "delivery/pins.verified-example.json"], sorted(str(p.relative_to(FX)) for p in (FX / "delivery/invalid").glob("*.json")), None),
     ("host-evidence", ["evidence/host-evidence.example.json"], sorted(str(p.relative_to(FX)) for p in (FX / "evidence/invalid").glob("*.json")), None),
     ("latex-config", sorted(str(p.relative_to(FX)) for p in (FX / "latex/valid").glob("*.json")), sorted(str(p.relative_to(FX)) for p in (FX / "latex/invalid").glob("*.json")), None),
@@ -155,7 +155,7 @@ def check():
         fail("tex-state example invalid")
     if not list(schemas["tex-state"].iter_errors({**st, "name": "a b"})):
         fail("tex-state accepts a bad name")
-    pc = {"schemaVersion": "aibox.preview-check/v1", "sandbox": {"networkIsolation": False},
+    pc = {"schemaVersion": "aibox.preview-check/v1", "sandbox": {"networkFilter": False},
           "formats": [{"id": "pdf", "availability": "full", "missingTools": []}], "findings": [{"id": "tool_missing", "tool": "glow", "feature": None}]}
     if list(schemas["preview-check"].iter_errors(pc)):
         fail("preview-check example invalid")

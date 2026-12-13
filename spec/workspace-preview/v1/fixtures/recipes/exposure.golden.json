@@ -66,6 +66,11 @@
   "e26-port-target-mismatch": [
     "preview_publishes_extra_port"
   ],
+  "e28-security-opt": [
+    "preview_privileged"
+  ],
+  "e29-published-other-port": [],
+  "e30-test-registry-digest": [],
   "e27-worst": [
     "preview_image_unpinned",
     "preview_mounts_workspace",

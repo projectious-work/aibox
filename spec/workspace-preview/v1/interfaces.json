@@ -12,29 +12,33 @@
       "environment-lifecycle@v2",
       "harness-state@v2",
       "operator-interface@v2",
-      "terminal-workspace@v1",
       "audio-bridge@v1",
-      "processkit-integration@v1"
+      "processkit-integration@v1",
+      "terminal-workspace@v1"
     ],
     "relation": {
-      "terminal-workspace@v1": "Used unchanged. Yazi and lnav are delivered by `workspace/terminal` (TW-008) and the marker records the Yazi pin; this version adds Yazi's configuration and plugins through `workspace/preview`, never through `refresh_workspace` (closed scopes tmux and all, TW-199; `files.writes` TW-015). set-clipboard external, allow-passthrough on and the tmux-yank plugin are the tmux side of the clipboard path. See gaps G1 and G2.",
+      "terminal-workspace@v1": "Superseded as the dependency by terminal-workspace@v2 (this entry only records the tmux facts used: set-clipboard external, allow-passthrough on, tmux 3.5a, the Feature marker and pins pattern of TW-008 and TW-022).",
       "operator-interface@v2": "Used unchanged: no tool, resource, operation, command or help line is added. The local registry stays equal to its fixture; `refresh_workspace` is the demo twin and is not extended (PV-221).",
       "tool-catalog@v1": "Used unchanged. The Features of the groups latex, data-preview, preview-archive and preview-enhanced supply every tool; this version only names them in chains and remediation. `workspace/preview` is a new aibox-owned Feature specified here (`feature`), as audio-bridge@v1 did for `audio/diagnostics`; the next catalog version takes the row over.",
       "workspace-customization@v1": "Used unchanged: `customizations.aibox.latex` (engine, cache_dir, documents, options, preview.document) is the only configuration of this phase; the stricter run-time rules of `latex.validation` never loosen the frozen schema (gap G3).",
       "audio-bridge@v1": "Pattern only: a helper executable with a check command, recipes as native declarations and a Feature per phase.",
       "processkit-integration@v1": "Pattern only: nothing here depends on or names a content product (PV-225).",
       "operation-core@v1": "Used unchanged: no result of this phase is an operation-core result; helper results have their own schemas.",
-      "settings-and-logging@v1": "Used unchanged: helpers write diagnostics to standard error only and have no log source in `read_logs` (gap G9).",
-      "environment-lifecycle@v2": "Used unchanged: no lifecycle command starts, waits for or checks a preview or a build; the sidecar is started by the Dev Container tooling through `runServices`.",
+      "settings-and-logging@v1": "Used unchanged: helpers write diagnostics to standard error only and have no log source in `read_logs` (gap G7).",
+      "environment-lifecycle@v2": "Used unchanged and obeyed: Compose is in scope (OD-5, LC-330 to LC-352). A service with `cap_add`, `security_opt` or `devices` is classified `privileged` and refused by LC-074 with no approval possible, so the recipes carry none of them; a relative bind source such as the cache directory is a sensitive `bind_mount` that needs the host approval of LC-082 for every build, up and rebuild (LC-076); `ports` is an ordinary key and `runServices` is reporting-only (gaps G8, G9). No lifecycle command starts, waits for or checks a preview or a build; the sidecar is started by the Dev Container tooling through the definition.",
       "native-starters@v1": "Used unchanged: no starter or template selects this Feature (PV-223).",
-      "harness-state@v2": "Not touched."
+      "harness-state@v2": "Not touched.",
+      "terminal-workspace@v2": "Required, not changed. Yazi and lnav stay delivered by `workspace/terminal` (TW-008). The Yazi files of this phase are not written by a V1-13 command: the Feature ships them as verified assets under `feature.assets` and refresh of terminal-workspace@v2 copies them into the managed generation as its preview part (`twV2Needs`), so `refresh_workspace` stays the only activation path (chapter 11) and `YAZI_CONFIG_HOME` has one owner. No refresh scope, tool or operator-interface member is added. set-clipboard external, allow-passthrough on and the tmux-yank plugin remain the tmux side of the clipboard path. See gaps G1 and G2."
+    },
+    "dependsOnDraft": {
+      "terminal-workspace@v2": "Co-frozen with workspace-theme@v1 (roadmap V1-12). This version builds on its generated-generation model and on the preview part that `twV2Needs` lists; until that part is frozen there, `twV2Needs` is the exact interface this version requires of it."
     }
   },
   "scope": {
     "delivered": [
       "Feature workspace/preview with the executables aibox-preview, aibox-tex, aibox-copy and aibox-pdf-server",
       "the format matrix and the sandboxed helper renderer behind the Yazi plugin aibox-preview",
-      "Yazi settings, previewer rows, keymap and plugins, written by sync without overwriting user files",
+      "Yazi settings, previewer rows, keymap and plugins as verified Feature assets that the preview part of terminal-workspace@v2 renders through refresh",
       "the Vim defaults and the clipboard workflow (aibox-copy, OSC 52 through tmux)",
       "the standalone viewers (view, watch, tree, edit) and their v0 aliases",
       "multi-document LaTeX build, watch, clean, check, list and logs",
@@ -42,13 +46,15 @@
       "the documentation pages and the v0 mapping"
     ],
     "deferred": {
-      "refresh scope for previews and Yazi or Vim files": "a later version of terminal-workspace and operator-interface (owner question Q11)",
       "theme and colour for Yazi, Vim and previews": "V1-12",
       "doctor findings and guide topics for previews and LaTeX": "V1-16",
       "migration of [latex] and preview files of v0 projects": "V1-20",
       "host and runtime qualification beyond linux/amd64 with Docker": "V1-22",
       "release asset and signing of the sidecar image": "V1-23",
-      "authentication of the browser preview": "not delivered (owner question Q3)"
+      "authentication of the browser preview": "not delivered (owner question Q3)",
+      "a Yazi or Vim theme and colours": "V1-12",
+      "port-publication review by the lifecycle": "a later environment-lifecycle version (gap G9)",
+      "xdg-open shim and inputrc bindings of v0": "owner question Q14 (recommended: dropped)"
     }
   },
   "feature": {
@@ -89,7 +95,7 @@
       "file": "features/src/workspace/preview/pins.json",
       "schema": "schemas/pins.schema.json",
       "draft": "fixtures/delivery/pins.draft.json",
-      "rule": "read by install.sh at build time; an entry with status unverified, a null value or checksum, or whose artifact differs, makes the build fail with AIBOX_FEATURE_VERIFICATION_FAILED before any change; the acceptance gate refuses a file with an unverified entry"
+      "rule": "read by install.sh at build time; an entry with status unverified, a null value or checksum, or whose artifact differs, makes the build fail with AIBOX_FEATURE_VERIFICATION_FAILED before any change; the acceptance gate refuses a file with an unverified entry except preview-sidecar-image-release (PV-007)"
     },
     "shipping": "The Feature package holds bin/<name>-linux-<arch> for the four executables, the data files below share/, pins.json and SHA256SUMS over all of them; install.sh selects by dpkg --print-architecture, verifies each SHA-256 against SHA256SUMS and fails with AIBOX_FEATURE_VERIFICATION_FAILED on a mismatch",
     "installs": [
@@ -104,7 +110,6 @@
       "/usr/local/bin/aibox-latex-watch",
       "/usr/bin/vim (apt)",
       "/etc/vim/vimrc.local (managed block)",
-      "/etc/profile.d/aibox-preview.sh",
       "/usr/local/share/aibox/preview/feature.json",
       "/usr/local/share/aibox/<featureVersion>/preview/**"
     ],
@@ -124,8 +129,10 @@
         "vim/aibox.vim",
         "compose/latex-preview.compose.json",
         "compose/latex-preview-forward.compose.json",
-        "SHA256SUMS"
-      ]
+        "SHA256SUMS",
+        "image/Containerfile"
+      ],
+      "yaziRules": "the yazi/ tree holds regular files only (no symbolic link, no executable bit), at most 64 files and 1048576 bytes, UTF-8, relative paths without `..`; every file is listed in SHA256SUMS; plugin directories are named <name>.yazi"
     },
     "marker": {
       "path": "/usr/local/share/aibox/preview/feature.json",
@@ -133,10 +140,11 @@
         "featureVersion": "string",
         "assetRoot": "/usr/local/share/aibox/<featureVersion>/preview/",
         "items": "[{name, kind, value, sha256}] copied from pins.json",
-        "yaziPin": "the version of the item yazi of the marker of workspace/terminal at install time, or null where that Feature is absent"
-      }
+        "yaziPin": "the Yazi version the plugins were written and tested against: the value of the item yazi of the marker of workspace/terminal at install time, or null where that Feature is absent (the preview part is then skipped, `twV2Needs`)"
+      },
+      "contract": "the preview part of terminal-workspace@v2 (twV2Needs)"
     },
-    "installer": "install.sh, as root: reads /etc/os-release and dpkg --print-architecture first (TOOL-040), installs with mode 0755 (executables) or 0644 (data), owner root; installs vim with apt-get install --no-install-recommends; adds the managed block to /etc/vim/vimrc.local; writes /etc/profile.d/aibox-preview.sh and the marker; runs no command at container start",
+    "installer": "install.sh, as root: reads /etc/os-release and dpkg --print-architecture first (TOOL-040), installs with mode 0755 (executables) or 0644 (data), owner root; installs vim with apt-get install --no-install-recommends; adds the managed block to /etc/vim/vimrc.local; writes the marker; writes nothing under any home directory and no /etc/profile.d file; runs no command at container start",
     "forbiddenMetadata": "none of tool-catalog@v1 forbiddenMetadata: no mounts, no privileged, no capAdd, no securityOpt, no init, no entrypoint, no lifecycle hook, no containerEnv, no ports",
     "disable": "Not selecting the Feature leaves none of these files, no vim configuration and no profile hook; workspace/terminal, harness-state and the tool Features are unaffected",
     "networkAtRuntime": false,
@@ -168,9 +176,19 @@
       },
       {
         "name": "preview-sidecar-image",
-        "kind": "container-image"
+        "kind": "container-image",
+        "note": "repository localhost:5000/aibox-preview, digest of the image that the gate builds and pushes (previewSite.image.test); must be verified for the gate"
+      },
+      {
+        "name": "preview-sidecar-image-release",
+        "kind": "container-image",
+        "note": "ghcr.io/projectious-work/aibox-preview, published by V1-23; the only item whose status may be unverified at the freeze of this version"
       }
-    ]
+    ],
+    "gateImage": {
+      "change": "tools/docs-build/Containerfile gains the Debian packages vim and lua5.4 (explicit implementation work; the image tag stays localhost/aibox-docs-build:go1.27.0 and is rebuilt)",
+      "reason": "the offline journeys run real vim -es and the Lua plugin harness (yazi.pluginHarness)"
+    }
   },
   "executables": {
     "feature": "workspace/preview",
@@ -194,13 +212,13 @@
         "render": "render FILE [--width N] [--height N] [--page N] [--mode auto|image|text] [--format text|json]",
         "formats": "formats [--format text|json]",
         "check": "check [--format text|json]",
-        "sync": "sync [--check] [--quiet] [--format text|json]",
         "view": "view [MODE] FILE",
         "watch": "watch FILE [--page N] [--once]",
         "edit": "edit FILE",
         "tree": "tree PATH...",
         "cache": "cache status|prune|clear [--format text|json]",
-        "version": "--version"
+        "version": "--version",
+        "sandbox-exec": "sandbox-exec -- ARGV...   (internal: installs the socket filter of sandbox.network, then execve; never called by users)"
       },
       "aibox-tex": {
         "list": "list [--project DIR] [--format text|json]",
@@ -210,9 +228,9 @@
         "check": "check [--project DIR] [--format text|json]",
         "logs": "logs NAME [--tail N] [--project DIR]",
         "version": "--version",
-        "preview": "preview [--port N] [--project DIR]"
+        "preview": "preview [--port N] [--allowed-host HOST]... [--project DIR]"
       },
-      "aibox-copy": "aibox-copy [--max-bytes N]   (reads standard input)",
+      "aibox-copy": "aibox-copy [--max-bytes N]   (reads standard input; N from 1 to 75000)",
       "aibox-pdf-server": {
         "serve": "serve --root DIR [--bind ADDR] [--port N] [--allowed-host HOST]...",
         "healthcheck": "healthcheck [--port N]",
@@ -229,16 +247,16 @@
       },
       "aibox-tex": {
         "0": "success (or watch stopped by a signal)",
-        "1": "at least one document failed to build, timed out or could not be published",
+        "1": "at least one document failed to build, timed out, has a missing source or could not be published",
         "2": "usage error",
         "3": "toolchain missing (bounded fallback, nothing attempted)",
-        "4": "configuration invalid, no documents, unknown document or missing source"
+        "4": "configuration invalid, no documents, unknown document, project not found or clean outside the cache"
       },
       "aibox-copy": {
-        "0": "copied",
-        "2": "usage error",
+        "0": "sent: at least one destination accepted the payload (this is not a guarantee that the clipboard changed; terminals may ignore OSC 52)",
+        "2": "usage error, including --max-bytes above 75000",
         "3": "payload larger than the limit; nothing sent",
-        "4": "no destination available (no terminal and no tmux)"
+        "4": "no destination exists (no terminal and no tmux), or every destination that exists failed (destination_failed)"
       },
       "aibox-pdf-server": {
         "0": "stopped by a signal or healthy",
@@ -266,8 +284,7 @@
         "AIBOX_WORKSPACE"
       ],
       "aibox-copy": [
-        "TMUX",
-        "TMPDIR"
+        "TMUX"
       ],
       "aibox-pdf-server": []
     },
@@ -277,9 +294,16 @@
       "PV_TEST_CLOCK",
       "PV_TEST_TTY",
       "PV_TEST_CACHE_ROOT",
-      "PV_TEST_NETNS"
+      "PV_TEST_SECCOMP",
+      "PV_TEST_MARKER_ROOT",
+      "PV_TEST_CONNECT_LOG"
     ],
-    "noNetwork": "aibox-preview, aibox-tex and aibox-copy open no network connection of any kind; aibox-pdf-server only accepts connections on its listening address and opens none"
+    "noNetwork": "aibox-preview, aibox-tex and aibox-copy open no network connection of any kind (no socket of any family other than AF_UNIX, and none to a network address); aibox-pdf-server only accepts connections on its listening address and opens none",
+    "testSeamNotes": {
+      "PV_TEST_SECCOMP": "forces the install of the socket filter to succeed or to fail",
+      "PV_TEST_MARKER_ROOT": "directory used in place of /usr/local/share/aibox for the marker and assets",
+      "PV_TEST_CONNECT_LOG": "file that records every connect and socket call that the executable itself makes (the other check next to strace of the gate image)"
+    }
   },
   "toolFeatures": {
     "glow": "preview/enhanced/glow",
@@ -700,7 +724,11 @@
       "textLike": false,
       "chain": [
         {
-          "builtin": "image-native"
+          "builtin": "image-native",
+          "modes": [
+            "auto",
+            "image"
+          ]
         },
         {
           "tool": "chafa",
@@ -757,7 +785,11 @@
             "{out}"
           ],
           "output": "png-file",
-          "sanitize": "none"
+          "sanitize": "none",
+          "modes": [
+            "auto",
+            "image"
+          ]
         },
         {
           "tool": "rsvg-convert",
@@ -774,7 +806,11 @@
             "{file}"
           ],
           "output": "png-file",
-          "sanitize": "none"
+          "sanitize": "none",
+          "modes": [
+            "auto",
+            "image"
+          ]
         },
         {
           "builtin": "text-head"
@@ -828,7 +864,11 @@
             "{file}"
           ],
           "output": "png-file",
-          "sanitize": "none"
+          "sanitize": "none",
+          "modes": [
+            "auto",
+            "image"
+          ]
         },
         {
           "builtin": "text-head"
@@ -881,7 +921,11 @@
             "{outBase}"
           ],
           "output": "png-file",
-          "sanitize": "none"
+          "sanitize": "none",
+          "modes": [
+            "auto",
+            "image"
+          ]
         },
         {
           "tool": "mutool",
@@ -898,7 +942,11 @@
             "{page}"
           ],
           "output": "png-file",
-          "sanitize": "none"
+          "sanitize": "none",
+          "modes": [
+            "auto",
+            "image"
+          ]
         },
         {
           "tool": "pdftotext",
@@ -964,7 +1012,11 @@
             "{out}"
           ],
           "output": "png-file",
-          "sanitize": "none"
+          "sanitize": "none",
+          "modes": [
+            "auto",
+            "image"
+          ]
         },
         {
           "tool": "ffprobe",
@@ -1329,25 +1381,13 @@
       "warning",
       "the cache root is missing, not owned by the user or a symbolic link; image output is unavailable"
     ],
-    "sandbox_network_isolation_unavailable": [
-      "notice",
-      "the kernel refused an unprivileged network namespace; renderers run with the environment and argument restrictions only"
-    ],
     "pixel_limit": [
       "notice",
       "the image has more pixels than the bound"
     ],
-    "user_file_kept": [
-      "notice",
-      "sync left a user-owned or modified file untouched"
-    ],
     "yazi_absent": [
       "notice",
-      "Yazi is not installed; no Yazi file was written"
-    ],
-    "yazi_version_unsupported": [
-      "warning",
-      "the installed Yazi differs from the verified pin; no plugin file was written"
+      "Yazi is not installed (reported by check; the Yazi preview part is skipped by terminal-workspace)"
     ],
     "vim_absent": [
       "warning",
@@ -1387,7 +1427,7 @@
     ],
     "preview_privileged": [
       "error",
-      "the preview service is privileged, adds capabilities or devices, shares a host namespace or mounts the container socket"
+      "the preview service is privileged, adds capabilities, devices or security options, shares a host namespace or mounts the container socket"
     ],
     "preview_image_unpinned": [
       "warning",
@@ -1412,6 +1452,14 @@
     "preview_cache_dir_missing": [
       "notice",
       "the cache directory does not exist yet; nothing to preview"
+    ],
+    "sandbox_network_filter_unavailable": [
+      "notice",
+      "the socket filter of sandbox.network could not be installed; renderers run with the environment and argument restrictions only"
+    ],
+    "preview_lifecycle_approval": [
+      "notice",
+      "the preview service has a relative bind mount: aibox lifecycle operations on this definition need the host approval of environment-lifecycle@v2 LC-076 and LC-082 for every build, up and rebuild"
     ]
   },
   "sandbox": {
@@ -1452,13 +1500,15 @@
       "columns": 1000
     },
     "network": {
-      "rule": "A renderer shall not be able to open a network connection.",
+      "rule": "A renderer shall not be able to create a socket of any family other than AF_UNIX where the seccomp filter below is installed; where it is not, the render still runs and the finding sandbox_network_filter_unavailable says so. The environment and protocol restrictions are defence in depth, not the guarantee.",
       "layers": [
         "scrubbed environment (no proxy variables)",
         "protocol restriction in the argument vector where the tool has network protocols (ffmpeg and ffprobe: -protocol_whitelist file)",
-        "an unprivileged network namespace (unshare --net --user --map-root-user, or equivalent syscalls) around each renderer where the kernel allows it"
+        "a seccomp-bpf filter (the guarantee): aibox-preview re-executes itself as `aibox-preview sandbox-exec -- <argv>`, which sets PR_SET_NO_NEW_PRIVS, installs a filter that answers socket(2) for every domain other than AF_UNIX (and every socketpair of another domain) with EPERM, checks the architecture (x86-64 and AArch64; any other kills the process), and then execve's the renderer; filters nest under Docker's default profile, so no privilege and no namespace is needed",
+        "optional extras where the kernel allows them and that add no finding when absent: Landlock confining writes to the cache root, and an unprivileged network namespace"
       ],
-      "unavailable": "where the namespace cannot be created the render still runs with the first two layers, `aibox-preview check` reports sandbox_network_isolation_unavailable, and the result carries the same finding"
+      "unavailable": "where the filter cannot be installed (an old kernel, a profile that forbids seccomp(2), or PV_TEST_SECCOMP=fail) the render runs without it, `aibox-preview check` reports sandbox_network_filter_unavailable once, and the result of every render carries the same finding",
+      "noSocketForAibox": "aibox-preview itself makes no socket call other than AF_UNIX (checked by strace in the gate and by PV_TEST_CONNECT_LOG)"
     },
     "cache": {
       "root": "${XDG_CACHE_HOME:-$HOME/.cache}/aibox/preview",
@@ -1481,11 +1531,11 @@
         "prune": "at the start of every render: delete least recently modified entries first until both bounds hold; delete tmp/<renderId> directories at the end of every render and any older than one hour at the start"
       },
       "atomic": "an entry is written to a temporary name in <root>/e and renamed",
-      "writeScope": "aibox-preview render writes only below the cache root, plus standard output; the option flags of the Yazi plugin are the only other file (yaziOptionFlags)"
+      "writeScope": "aibox-preview render writes only below the cache root, plus standard output"
     },
     "sanitizer": {
       "classes": {
-        "data": "text derived from file content (csvlook, sqlite3, 7z, ffprobe, pdftotext, text-head, card): every byte below 0x20 except LF and TAB, 0x7f, and every code point 0x80 to 0x9f (C1) is replaced by U+FFFD; CR is dropped; invalid UTF-8 is replaced by U+FFFD",
+        "data": "text derived from file content (csvlook, sqlite3, 7z, ffprobe, pdftotext, text-head, card): CR is dropped; every other byte below 0x20 except LF and TAB, 0x7f, and every code point 0x80 to 0x9f (C1) is replaced by U+FFFD; invalid UTF-8 is replaced by U+FFFD",
         "sgr": "text from a styling tool (glow, bat, chafa): the only escape sequences kept are SGR sequences ESC [ <digits and semicolons and colons> m; ESC followed by anything else, every other CSI, OSC, DCS, APC, PM, SOS and every C1 control is dropped; remaining controls as in data",
         "none": "image output is not text and is not sanitized"
       },
@@ -1495,24 +1545,16 @@
   },
   "yazi": {
     "configFiles": {
-      "yazi.toml": "~/.config/yazi/yazi.toml",
-      "keymap.toml": "~/.config/yazi/keymap.toml",
-      "init.lua": "~/.config/yazi/init.lua",
-      "plugins": "~/.config/yazi/plugins/<name>.yazi/main.lua"
+      "yazi.toml": "<assetRoot>yazi/yazi.toml",
+      "keymap.toml": "<assetRoot>yazi/keymap.toml",
+      "init.lua": "<assetRoot>yazi/init.lua",
+      "plugins": "<assetRoot>yazi/plugins/<name>.yazi/<file>.lua"
     },
-    "managedMarker": "first line of every written file: `-- aibox-managed: preview <featureVersion> sha256=<hex of the body below the marker>` (`# aibox-managed: ...` in TOML files)",
     "sync": {
-      "trigger": "aibox-preview sync, run by /etc/profile.d/aibox-preview.sh for an interactive shell on a terminal, once per shell, with --quiet",
-      "rules": [
-        "writes a file only if it is absent, or has a marker whose recorded hash equals the hash of its current body (pristine) and whose version differs from the installed one",
-        "keeps every other existing file (no marker, edited body) and reports user_file_kept",
-        "never deletes a file",
-        "writes nothing unless the installed yazi equals the pin recorded in the marker (yazi_version_unsupported otherwise)",
-        "writes nothing if yazi is absent (yazi_absent)",
-        "second run changes nothing",
-        "creates directories with mode 0755 and files with mode 0644 owned by the user"
-      ],
-      "timeBound": "2 seconds"
+      "owner": "terminal-workspace@v2 (the preview part of refresh, `twV2Needs`)",
+      "rule": "nothing of this phase writes under ~/.config/yazi or any home directory; there is no sync command and no profile hook; a user's own ~/.config/yazi directory is the native override of terminal-workspace@v2 and wins",
+      "assetDirectory": "<assetRoot>yazi/",
+      "yaziPin": "feature.marker.members.yaziPin"
     },
     "settings": {
       "mgr": {
@@ -1770,7 +1812,7 @@
           "g",
           "s"
         ],
-        "run": "shell 'git -c color.status=always status --short --branch --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block",
+        "run": "shell 'GIT_OPTIONAL_LOCKS=0 git -c color.status=always status --short --branch --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block",
         "desc": "Git summary"
       },
       {
@@ -1778,7 +1820,7 @@
           "g",
           "c"
         ],
-        "run": "shell 'git -c color.status=always status --short --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block",
+        "run": "shell 'GIT_OPTIONAL_LOCKS=0 git -c color.status=always status --short --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block",
         "desc": "Show git changes"
       },
       {
@@ -1815,8 +1857,15 @@
     ],
     "scrolling": "J and K seek the preview by 5 lines; lowercase j and k keep moving the selection",
     "pagerFlags": "less -R -S: -R keeps SGR colour, -S disables wrapping so long lines scroll horizontally",
-    "editorPopup": "open-in-editor FILE (alias of aibox-preview edit): resolves FILE to its real path, then inside tmux (TMUX set and tmux installed) runs `tmux display-popup -E -w 100% -h 100% -d <directory of FILE> \"${EDITOR:-vim} <FILE quoted>\"`, otherwise executes ${EDITOR:-vim} FILE; there is no persistent editor pane",
-    "treeFormat": "aibox-preview tree PATH...: for each PATH a table with the header `TREE  MODE  LINKS  OWNER  GROUP  MODIFIED  SIZE`, one row per entry (directories first, then names case-folded, branch glyphs ├── └── │), SIZE as disk usage in K/M/G with directory totals including children; symbolic links are not followed; at most 20000 rows, then a final line `... truncated`; unreadable entries print `aibox-preview: PATH: ERROR` on standard error and are skipped"
+    "editorPopup": "open-in-editor FILE (alias of aibox-preview edit): resolves FILE to its real path, then inside tmux (TMUX set and tmux installed) runs the argument-vector form `tmux display-popup -E -w 100% -h 100% -d <directory of FILE> <editor> <FILE>` in which the editor ($EDITOR split on whitespace, default vim) and FILE are separate arguments and no shell string is composed, otherwise executes ${EDITOR:-vim} FILE; there is no persistent editor pane",
+    "treeFormat": "aibox-preview tree PATH...: for each PATH a table with the header `TREE  MODE  LINKS  OWNER  GROUP  MODIFIED  SIZE`, one row per entry (directories first, then names case-folded, branch glyphs ├── └── │), SIZE as disk usage in K/M/G with directory totals including children; symbolic links are not followed; at most 20000 rows, then a final line `... truncated`; unreadable entries print `aibox-preview: PATH: ERROR` on standard error and are skipped",
+    "pluginHarness": {
+      "purpose": "lets the offline journeys run the Lua of the plugins without Yazi",
+      "interpreter": "lua5.4 (Debian package, added to the gate image, feature.gateImage); a test executes `lua5.4 fixtures/yazi/harness/run.lua <plugin> <case.json>`",
+      "stub": "fixtures/yazi/harness/yazi-stub.lua defines exactly the Yazi API names that the plugins use: Command (new, arg, env, stdout, stderr, spawn, wait_with_output), ya.preview_widget, ya.notify, ui.Text.parse, ui.Text, Image, fs.cha, cx.active.preview.skip, th, and a recorder; a name outside the stub fails the case",
+      "cases": "fixtures/yazi/harness/cases.json: for each plugin entry, the stubbed helper result (exit code, stdout, crash, timeout) and the expected recorded calls",
+      "premise": "U3: the stub is a model of the Yazi API at the pin and is checked against real Yazi in J-PV-31"
+    }
   },
   "vim": {
     "package": "vim (Debian package, debian-package method, TOOL-024)",
@@ -2003,12 +2052,12 @@
       {
         "id": "tmux-buffer",
         "when": "TMUX is set and `tmux` is executable",
-        "action": "tmux load-buffer -w - with the payload on standard input; failure is ignored",
-        "note": "-w asks tmux to pass the buffer to the clipboard of the attached terminals according to set-clipboard (terminal-workspace@v1 renders external)"
+        "action": "tmux load-buffer -w - with the payload on standard input",
+        "note": "-w makes tmux pass the buffer to the clipboard of the attached terminals according to set-clipboard (external, terminal-workspace); on success this is the only destination used, so a terminal that asks for permission per write is asked once"
       },
       {
         "id": "tty-osc52",
-        "when": "the controlling terminal /dev/tty can be opened for writing",
+        "when": "the tmux buffer was not loaded (no tmux, or load-buffer failed) and the controlling terminal /dev/tty can be opened for writing",
         "action": "write the sequence below to /dev/tty, never to standard output or standard error"
       }
     ],
@@ -2019,8 +2068,9 @@
     "rules": [
       "the query form of OSC 52 (payload `?`) is never sent: the clipboard is write-only",
       "an empty payload sends nothing and exits 0, because an empty OSC 52 clears the clipboard in some terminals",
-      "a payload longer than maxBytes sends nothing to any destination and exits 3 with `payload_too_large` on standard error",
-      "exit 0 if at least one destination accepted the payload, exit 4 with `no_destination` if none exists",
+      "a payload longer than the limit (maxBytes, or a smaller --max-bytes; a larger one is usage error exit 2) sends nothing to any destination and exits 3 with `payload_too_large` on standard error",
+      "exit 0 if a destination accepted the payload: the tmux buffer when it loaded, otherwise the terminal write; exit 0 means sent, not that the clipboard changed",
+      "exit 4 with `no_destination` if neither destination exists and with `destination_failed` if one existed and failed",
       "the payload is never written to standard output, standard error, a file or a log, and no network connection is opened",
       "no X11, Wayland, pbcopy, xclip, xsel or wl-copy program is ever started and no display variable is read; a headless target is not an error and receives no desktop clipboard",
       "the program reads only the inputs of executables.inputsFromEnvironment"
@@ -2124,7 +2174,7 @@
           "tectonic"
         ],
         "watch": false,
-        "note": "one-shot builds only; user-supplied, because no Feature of tool-catalog@v1 installs tectonic (v0 did not either)"
+        "note": "one-shot builds only; user-supplied, because no Feature of tool-catalog@v1 installs tectonic (v0 did not either). aibox passes --only-cached so that tectonic never downloads a bundle or a package at build time; the user warms the cache beforehand (Q15); a cold cache is an ordinary build failure"
       }
     },
     "validation": {
@@ -2190,7 +2240,7 @@
         },
         {
           "id": "option_forbidden",
-          "when": "an option equals or starts with one of forbiddenOptions"
+          "when": "an option equals one of forbiddenOptions or starts with one of them followed by `=` or a space: options that redirect output, name an engine command line (-latex=, -pdflatex=, -lualatex=, -xelatex=), run Perl or read an rc file (-e, -r, -norc) or inject TeX (-usepretex, -pretex=) would defeat the staging, the publish rule and the shell-escape reporting"
         },
         {
           "id": "preview_document_unknown",
@@ -2212,11 +2262,19 @@
         "-xelatex",
         "-pdf",
         "-pdflatex",
+        "-latex",
+        "-latexoption",
+        "-e",
+        "-r",
+        "-rc",
+        "-norc",
+        "-usepretex",
+        "-pretex",
         "--outdir",
         "--outfmt"
       ],
       "schemaRelation": "workspace-customization@v1 requires none of name, source or output_dir and gives no default; these rules are checked at run time by aibox-tex and are stricter, never looser, than the frozen schema",
-      "order": "the findings of one validation are the sorted distinct rule ids; configuration_invalid is the single error of the result"
+      "order": "the findings of one validation are the sorted distinct rule ids; latex_config_invalid is the single error of the result"
     },
     "commandLine": {
       "latexmk": [
@@ -2226,18 +2284,20 @@
         "-halt-on-error",
         "-file-line-error",
         "-recorder",
+        "-no-shell-escape (unless the options contain -shell-escape or -shell-restricted)",
         "-outdir=<stage>",
         "<options...>",
         "<source>"
       ],
       "tectonic": [
         "tectonic",
+        "--only-cached",
         "--outdir",
         "<stage>",
         "<options...>",
         "<source>"
       ],
-      "shellEscape": "the argument -shell-escape or -shell-restricted is never added by aibox; where it appears in options, the finding shell_escape_enabled is reported by build, watch and check; TeX Live's default restricted mode applies otherwise",
+      "shellEscape": "TeX Live's own default is restricted shell escape (shell_escape=p: a whitelist of programs may run), so without a flag a document could start those programs. aibox therefore adds -no-shell-escape to every latexmk build unless the project's options contain -shell-escape or -shell-restricted (Q6); in that case aibox adds nothing and build, watch and check report shell_escape_enabled. tectonic has no such switch and is not given one.",
       "stage": "<output_dir>/.stage",
       "cwd": "the workspace root (the directory that holds the definition's workspace folder), so that \\input paths are relative to it as in v0",
       "environment": {
@@ -2250,10 +2310,10 @@
           "TEXMFCONFIG": "<workspace>/<cache_dir>/texmf-config",
           "openout_any": "p"
         },
-        "unsetAll": "every other variable, in particular all proxy variables and every AIBOX_, GH_, GITHUB_, ANTHROPIC_, OPENAI_ and AWS_ variable"
+        "unsetAll": "every other variable, in particular all proxy variables and every AIBOX_, GH_, GITHUB_, ANTHROPIC_, OPENAI_ and AWS_ variable; the variables TEXINPUTS, BIBINPUTS, BSTINPUTS, TEXMFHOME and every other variable whose name starts with TEX, BIB or BST, and SOURCE_DATE_EPOCH, are kept as inherited (users set them through containerEnv); TEXMFVAR and TEXMFCONFIG are set as above"
       },
       "networkAndPrivilege": "aibox-tex opens no network connection and starts no process other than the engine commands, latexmk's children and kill; it does not use sudo",
-      "projectCode": "a build runs project-controlled code by design (latexmkrc, shell escape if enabled, macros that call \\directlua); the boundary is the workspace container, not aibox-tex; documentation says so (PV-129)"
+      "projectCode": "a build runs project-controlled code by design (a latexmkrc, shell escape if enabled, macros that call \\directlua); a project latexmkrc can change any command line and is outside the guarantees of aibox-tex; the boundary is the workspace container, not aibox-tex; documentation says so (PV-129)"
     },
     "publish": {
       "success": "the engine exited 0, <stage>/<stem>.pdf exists, begins with `%PDF-` and contains `%%EOF` in its last 1024 bytes",
@@ -2301,7 +2361,7 @@
         "not_attempted"
       ],
       "exit": "priority 4, 3, 1, 0: 4 if the configuration is invalid, there are no documents, a name is unknown or the project is not found; else 3 if the toolchain check failed; else 1 if any selected document is failed, timeout or missing_source; else 0",
-      "missingSource": "a document whose source file does not exist gets status missing_source and no build; it counts as a failure (exit 1) but does not stop the others"
+      "missingSource": "a document whose source file does not exist gets status missing_source and no build; it counts as a failure (exit 1, not 4) and does not stop the others; there is no error id for it"
     },
     "watch": {
       "rule": "one foreground process per document; without NAME it is allowed only if exactly one document is configured (otherwise exit 2); tectonic is refused with exit 2 and the message `watch requires a latexmk engine`",
@@ -2361,19 +2421,29 @@
       {
         "condition": "cache directory not writable",
         "result": "exit 1, status failed for every document, finding cache_unavailable; no file elsewhere"
+      },
+      {
+        "condition": "tectonic with a cold cache",
+        "result": "status failed, exit 1, the engine message in the log; nothing is downloaded (--only-cached)"
       }
     ],
-    "preview": "preview [--port N] [--project DIR]: runs `aibox-pdf-server serve --root <workspace>/<cache_dir> --bind 127.0.0.1 --port N` in the foreground (the variant in-container); it is the only command of aibox-tex that starts a listener, and it ends on SIGINT or SIGTERM"
+    "preview": "preview [--port N] [--allowed-host HOST]... [--project DIR]: runs `aibox-pdf-server serve --root <workspace>/<cache_dir> --bind 127.0.0.1 --port N` in the foreground (the variant in-container); it is the only command of aibox-tex that starts a listener, and it ends on SIGINT or SIGTERM. From the host a CLI user reaches it with `docker exec` of this command and a port forward (SSH -L or `docker exec`/socat of the user's choice); the Dev Container CLI forwards nothing (premise U14)"
   },
   "previewSite": {
     "serviceName": "latex-preview",
     "component": "aibox-pdf-server",
     "purpose": "read-only browser preview of completed PDFs; it cannot compile, never reads a source file, and has no route that starts a build",
     "image": {
-      "reference": "ghcr.io/projectious-work/aibox-preview@sha256:<digest>",
-      "contents": "FROM scratch with the single static executable /usr/local/bin/aibox-pdf-server as entrypoint; no shell, no package manager, no TeX, no certificate bundle; user 65532:65532",
-      "publication": "built and published by the V1-23 release for linux/amd64 and linux/arm64 with provenance (owner question Q5); until then the test run builds localhost/aibox-preview:test from the same Containerfile of the Feature source",
-      "digestPlaceholder": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      "contents": "FROM scratch with the single static executable /usr/local/bin/aibox-pdf-server as entrypoint; no shell, no package manager, no TeX, no certificate bundle; user 65532:65532; built from features/src/workspace/preview/image/Containerfile",
+      "test": {
+        "reference": "localhost:5000/aibox-preview@sha256:<digest>",
+        "use": "the gate, the example and the host journeys: the gate builds the image twice with SOURCE_DATE_EPOCH=0 and `rewrite-timestamp` (premise U15), pushes it to the test registry of tool-catalog@v1 (localhost:5000), and writes the repository digest into the pins item preview-sidecar-image and into the generated Compose file of the example; the recipe therefore always refers to an image by digest (exposure rule preview_image_unpinned holds)"
+      },
+      "release": {
+        "reference": "ghcr.io/projectious-work/aibox-preview@sha256:<digest>",
+        "use": "built, signed and published by the V1-23 release for linux/amd64 and linux/arm64 with provenance (Q5); the digest is recorded in the pins item preview-sidecar-image-release, which is the only item allowed to be unverified until then"
+      },
+      "digestPlaceholder": "sha256:0000000000000000000000000000000000000000000000000000000000000000 (recipe fixtures only)"
     },
     "port": {
       "target": 8765,
@@ -2382,13 +2452,15 @@
         1024,
         65535
       ],
-      "owner": "native Compose (ports long syntax); aibox-tex never edits a Compose file"
+      "published": "chosen per project in the `published` member of the ports entry (default 8765); the target and the --port of the command and of the health check stay 8765 (Q13)",
+      "owner": "native Compose (ports long syntax); aibox-tex never edits a Compose file",
+      "collision": "a published port that is already in use on the engine host makes `compose up` fail and so the whole workspace start; this is not detectable from the files; the documentation says how to pick another port"
     },
     "variants": {
       "compose-loopback": {
         "default": true,
         "when": "the definition uses dockerComposeFile",
-        "exposure": "published by the container engine on 127.0.0.1 of the engine host only; reachable from that host's browser, from no other machine; on a remote engine host the operator forwards the port (SSH tunnel)",
+        "exposure": "published by the container engine on 127.0.0.1 of the engine host only: reachable from that host's browser and by every local user of the engine host, from no other machine; on a remote engine host the operator forwards the port (SSH tunnel)",
         "devcontainer": {
           "dockerComposeFile": "[\"docker-compose.yml\"]",
           "service": "workspace",
@@ -2406,8 +2478,8 @@
       },
       "forward-port": {
         "default": false,
-        "when": "the definition uses dockerComposeFile and the engine host is remote (SSH, Codespaces, Dev Container CLI over a tunnel)",
-        "exposure": "no host publish; the Dev Container tooling forwards latex-preview:8765 to the client's loopback",
+        "when": "the definition uses dockerComposeFile and a client that implements forwardPorts (VS Code, Codespaces, another Dev Container client) is used; the Dev Container CLI of native-starters@v1 does not forward ports (premise U14)",
+        "exposure": "no host publish; the client forwards latex-preview:8765 to its own loopback. Codespaces sends a Host header that the server refuses unless `--allowed-host <name>` is added to the service command; the recipe does not add it",
         "devcontainer": {
           "dockerComposeFile": "[\"docker-compose.yml\"]",
           "service": "workspace",
@@ -2429,7 +2501,7 @@
       "in-container": {
         "default": false,
         "when": "the definition has no Compose file (image or build)",
-        "exposure": "`aibox-tex preview` runs aibox-pdf-server in the workspace container on 127.0.0.1:8765 and the definition has forwardPorts [8765]; weaker isolation (it shares the container with the compiler, but is read-only and PDF-only); documented as the fallback",
+        "exposure": "`aibox-tex preview` runs aibox-pdf-server in the workspace container on 127.0.0.1:8765 and the definition has forwardPorts [8765] for clients that forward; with the Dev Container CLI the port is reached through `docker exec` and a user-made forward (premise U14); weaker isolation (it shares the container with the compiler, but is read-only and PDF-only); documented as the fallback",
         "devcontainer": {
           "forwardPorts": [
             8765
@@ -2453,9 +2525,6 @@
       "cap_drop": [
         "ALL"
       ],
-      "security_opt": [
-        "no-new-privileges:true"
-      ],
       "mem_limit": "128m",
       "pids_limit": 64,
       "volumes": "exactly one: a bind of the cache directory, read_only true, target /preview",
@@ -2468,7 +2537,7 @@
         "--port",
         "8765"
       ],
-      "ports": "compose-loopback: exactly one long-syntax entry with host_ip 127.0.0.1 (or ::1), target equal to the --port of the command; forward-port: none (expose only)",
+      "ports": "compose-loopback: exactly one long-syntax entry with host_ip 127.0.0.1 (or ::1), a published port of the project's choice (default 8765) and target equal to the --port of the command; forward-port: none (expose only)",
       "forbidden": [
         "privileged",
         "cap_add",
@@ -2481,8 +2550,11 @@
         "environment",
         "secrets",
         "extra_hosts",
-        "dns"
-      ]
+        "dns",
+        "security_opt",
+        "sysctls"
+      ],
+      "lifecycle": "no member that environment-lifecycle@v2 classifies as privileged (cap_add, security_opt, devices, privileged, host namespaces: LC-074 refuses the operation and no approval exists); the one bind mount is a sensitive bind_mount (LC-076) and needs the host approval of LC-082 for every build, up and rebuild; this cannot be removed, because the read-only cache mount is the safety property"
     },
     "exposure": {
       "analysis": "aibox-tex check reads the Compose files that dockerComposeFile names (YAML, `extends` and `include` not followed), takes the service latex-preview and reports the findings of `rules`; it never starts anything",
@@ -2505,7 +2577,7 @@
         },
         {
           "id": "preview_privileged",
-          "when": "privileged true, cap_add, devices, network_mode, pid or ipc set, volumes_from, or a mount of /var/run/docker.sock or /run/docker.sock"
+          "when": "privileged true, cap_add, security_opt, devices, network_mode, pid or ipc set, volumes_from, or a mount of /var/run/docker.sock or /run/docker.sock"
         },
         {
           "id": "preview_image_unpinned",
@@ -2528,8 +2600,8 @@
           "when": "more than one ports entry, or a target different from the --port of command"
         }
       ],
-      "classes": "findings of class error make `check` print the line `preview exposure: not read-only loopback`; with none of them the line is `preview exposure: loopback, read-only`",
-      "publicBind": "a non-loopback host address is an operator-reviewed request (document 19); aibox documents it, never generates it, and always reports it as preview_public_bind"
+      "classes": "findings of class error make `check` print the line `preview exposure: not read-only loopback`; with none of them the line is `preview exposure: loopback, read-only`; `check` also reports preview_lifecycle_approval (notice) for the relative bind mount",
+      "publicBind": "chapter 19 asks for an operator-reviewed public-bind request. environment-lifecycle@v2 classifies `ports` as an ordinary key, so the operator's lifecycle command never reviews a non-loopback publication that was written into the Compose file; the only review is the static `aibox-tex check` inside the container (gap G9). aibox documents a public bind, never generates it, and always reports it as preview_public_bind (error)"
     },
     "server": {
       "methods": [
@@ -2602,7 +2674,7 @@
         "rule": "the Host header must be present and its host part (without port) must be localhost, 127.0.0.1, [::1] or one of the values of --allowed-host; otherwise 403 host_not_allowed; the port is not compared because the published port may differ from the container port",
         "purpose": "DNS rebinding"
       },
-      "errorBody": "{\"error\":\"<id>\"} as application/json, with the same security headers; ids: not_found, not_built, not_a_pdf, too_large, bad_request, method_not_allowed, host_not_allowed, too_many_streams",
+      "errorBody": "{\"error\":\"<id>\"} as application/json, with the same security headers; ids: not_found, not_built, not_a_pdf, too_large, bad_request, method_not_allowed, host_not_allowed, cross_site_refused, too_many_streams",
       "headers": {
         "all": {
           "Cache-Control": "no-store",
@@ -2670,8 +2742,15 @@
         ],
         "noHostProcess": "no process runs on the host and none outlives its container; v0's legacy host process clean-up is dropped"
       },
-      "authentication": "none (Q3): there is no login, token or cookie. The protections are the loopback publication, the Host check, the read-only PDF-only surface and the absence of any state-changing route. A non-loopback publication exposes the PDFs to that network and is reported by aibox-tex check as an error.",
-      "network": "the server makes no outbound connection and loads no external resource: the viewer page and script are embedded; the browser fetches nothing from another origin (CSP connect-src, frame-src and script-src are 'self')"
+      "authentication": "none (Q3): there is no login, token or cookie. The protections are the loopback publication, the Host check, the cross-site refusal, the read-only PDF-only surface and the absence of any state-changing route. Every local user of the engine host can read the PDFs through the loopback port; a non-loopback publication exposes them to that network and is reported by aibox-tex check as an error.",
+      "network": "the server makes no outbound connection and loads no external resource: the viewer page and script are embedded; the browser fetches nothing from another origin (CSP connect-src, frame-src and script-src are 'self')",
+      "crossSite": {
+        "rule": "a request that carries `Sec-Fetch-Site: cross-site` is answered 403 cross_site_refused after the Host check and before the method check; any other value or no such header is accepted (fetch-metadata resource isolation: a page of another site in the user's browser can neither hold the event streams nor probe which documents exist)",
+        "purpose": "cross-site requests from a browser"
+      }
+    },
+    "lifecycle": {
+      "approvals": "Starting `examples/preview` through aibox needs the approval of environment-lifecycle@v2 LC-082 for `latex-preview/bind_mount:sensitive` (LC-076) at every build, up and rebuild; the host journeys run with that approval and the documentation names it. A recipe with security_opt, cap_add or devices would be refused outright by LC-074."
     }
   },
   "docs": {
@@ -2694,7 +2773,7 @@
           "Keys",
           "Preview controls",
           "Opening files",
-          "Configuration files and upgrades"
+          "Configuration part and upgrades"
         ]
       },
       {
@@ -2734,7 +2813,9 @@
         "title": "LaTeX browser preview",
         "sections": [
           "Enable the preview",
+          "Choose the port",
           "Exposure and access",
+          "Approvals",
           "Remote hosts",
           "What the preview serves",
           "Stopping",
@@ -2770,11 +2851,16 @@
         "states that clipboard writes use OSC 52 and need terminal support, that nothing reads the clipboard, and that headless targets get no desktop clipboard"
       ],
       "latex.md": [
-        "states that builds run project code inside the container and that shell escape is the project's choice",
-        "documents exit codes 0 to 4"
+        "states that builds run project code inside the container, that -no-shell-escape is added unless the project enables shell escape, and that a latexmkrc can change anything",
+        "documents exit codes 0 to 4",
+        "states that tectonic needs a warm cache"
       ],
       "latex-preview.md": [
-        "states that there is no authentication, that the default is loopback only, that a public bind is an operator decision, and how the preview stops"
+        "states that there is no authentication, that the default is loopback only and reachable by every local user of the engine host, that a public bind is an operator decision that the lifecycle does not review, that the cache bind needs a host approval for every build, up and rebuild, how to choose another port, and how the preview stops",
+        "states that the Dev Container CLI forwards no port and how a CLI user reaches the in-container variant"
+      ],
+      "yazi.md": [
+        "states that the Yazi files reach the workspace only through refresh of terminal-workspace@v2 and that a user's own ~/.config/yazi wins"
       ]
     },
     "build": "hugo build of the v1 site with the pinned module, no warning for the six pages (scripts/spec/check-preview-docs.py is part of the implementation track)",
@@ -2788,7 +2874,7 @@
     },
     "roadmapBefore": "aibox refresh --project examples/customized --format json",
     "roadmapEdit": "the run path of V1-13 changes to examples/preview and `specs` gains workspace-preview@v1 (owner question Q10); no other roadmap field changes",
-    "refreshUnchanged": "V1-13 adds no scope, member, warning or error to refresh_workspace (frozen by terminal-workspace@v1 and operator-interface@v2): the result of the demo command has the shape of fixtures/results/refresh-succeeded.json of terminal-workspace@v1",
+    "refreshUnchanged": "V1-13 adds no refresh scope, tool or operator-interface member. The refresh result gains only what terminal-workspace@v2 defines for its preview part: the part is rendered into the generation yazi/ directory (generationId then covers it) and preview_part_skipped appears only where the part is skipped for a reason other than feature_absent (PV-221)",
     "workspaceSteps": [
       "aibox-preview render docs/diagram.svg --format json",
       "aibox-tex build --format json",
@@ -2807,12 +2893,15 @@
       "files": [
         ".devcontainer/devcontainer.json",
         ".devcontainer/docker-compose.yml",
+        ".devcontainer/Containerfile",
         "docs/diagram.svg",
         "docs/overview.tex",
         "docs/appendix.tex"
       ],
       "customization": "two documents (overview, appendix), engine pdflatex",
-      "note": "the example is implementation work; the specification fixes its observable properties in PV-223"
+      "note": "the example is implementation work; the specification fixes its observable properties in PV-223",
+      "image": "the compose file refers to the sidecar by digest from the test registry (previewSite.image.test); the digest is written by the gate script that publishes the image",
+      "approvals": "building or starting the example through aibox needs the host approval of PV-189"
     },
     "boundedFallbackStatement": "with latex/recommended absent the same `aibox-tex build` exits 3 with status toolchain_missing and the workspace keeps running"
   },
@@ -2822,7 +2911,6 @@
       "toolchain_missing",
       "unknown_document",
       "no_documents",
-      "source_missing",
       "clean_outside_cache",
       "cache_unavailable",
       "project_not_found",
@@ -2837,11 +2925,14 @@
     ],
     "aibox-copy": [
       "payload_too_large",
-      "no_destination"
+      "no_destination",
+      "destination_failed",
+      "usage"
     ],
     "aibox-pdf-server": [
       "bad_request",
       "host_not_allowed",
+      "cross_site_refused",
       "method_not_allowed",
       "not_found",
       "not_built",
@@ -2872,7 +2963,7 @@
     },
     {
       "id": "U4",
-      "premise": "An unprivileged network namespace is often not creatable inside a Docker container under the default seccomp profile; layer 3 of sandbox.network is then unavailable and the environment and protocol restrictions plus the tools' own behaviour are the controls.",
+      "premise": "An unprivileged network namespace is often not creatable inside a Docker container under the default seccomp profile; it is only an optional extra layer of sandbox.network and the guarantee does not depend on it.",
       "check": "J-PV-33 on a default Docker host and on a host that allows user namespaces; the result is reported, not assumed."
     },
     {
@@ -2912,22 +3003,47 @@
     },
     {
       "id": "U12",
-      "premise": "Docker Compose accepts the recipe members read_only, user, cap_drop, security_opt, mem_limit, pids_limit, long-syntax ports and a health check that runs the image's own executable.",
+      "premise": "Docker Compose accepts the recipe members read_only, user, cap_drop, mem_limit, pids_limit, long-syntax ports and a health check that runs the image's own executable.",
       "check": "J-PV-36 with the pinned engine."
+    },
+    {
+      "id": "U13",
+      "premise": "A seccomp-bpf filter that fails socket(2) for every domain other than AF_UNIX installs under PR_SET_NO_NEW_PRIVS inside a container with Docker's default seccomp profile (filters nest), and glow, bat, chafa, resvg, rsvg-convert, gs, pdftoppm, mutool, pdftotext, ffmpeg, ffprobe, 7z, csvlook, in2csv and sqlite3 still render without a non-AF_UNIX socket.",
+      "check": "J-PV-33 with the real tools."
+    },
+    {
+      "id": "U14",
+      "premise": "forwardPorts and portsAttributes are implemented by Dev Container clients (VS Code, Codespaces), not by the @devcontainers/cli that native-starters@v1 pins, which forwards nothing.",
+      "check": "J-PV-37 verifies the generated members statically and records a human-confirmed client check; automated forwarding is unverified until V1-22."
+    },
+    {
+      "id": "U15",
+      "premise": "Two builds of the sidecar image from one commit give one image digest (BuildKit rewrite-timestamp with SOURCE_DATE_EPOCH=0 and a scratch base); where they do not, the gate substitutes the digest of the single build it pushed and records the difference.",
+      "check": "J-PV-02 (build twice) and J-PV-36."
+    },
+    {
+      "id": "U16",
+      "premise": "latexmk of the TeX Live of tool-catalog@v1 accepts -no-shell-escape and passes it to the engine, and tectonic accepts --only-cached.",
+      "check": "J-PV-35."
+    },
+    {
+      "id": "U17",
+      "premise": "Compose accepts a bind source relative to the Compose file's directory and a long-syntax ports entry whose published port differs from its target.",
+      "check": "J-PV-36."
     }
   ],
   "gaps": [
     {
       "id": "G1",
-      "spec": "terminal-workspace@v1 and operator-interface@v2",
-      "gap": "refresh_workspace has the closed scopes tmux and all and writes only the tmux generation (TW-015, TW-199); the roadmap demo is a refresh. A preview or Yazi scope cannot be added without a new version of both specifications.",
-      "handling": "Yazi and Vim files are written by `aibox-preview sync` (PV-073, PV-074); the demo's refresh result is unchanged (PV-221); owner question Q11."
+      "spec": "terminal-workspace@v2 (draft of V1-12)",
+      "gap": "The preview part that this version requires (twV2Needs) is not yet in that draft; terminal-workspace@v1 and operator-interface@v2 close the refresh scopes to tmux and all and write only the tmux generation (TW-015, TW-199).",
+      "handling": "This version requires the preview part of terminal-workspace@v2 as listed in twV2Needs and adds no scope or operator-interface member; if that part is not frozen, this version cannot freeze."
     },
     {
       "id": "G2",
       "spec": "terminal-workspace@v1",
       "gap": "The Yazi version in pins.json is unverified (null) and the contract names no Yazi API level; plugin code depends on it.",
-      "handling": "The plugins are written only when the installed Yazi equals the pin that the terminal marker records (PV-073); premise U3."
+      "handling": "The Feature records marker.yaziPin and the preview part of terminal-workspace@v2 is skipped on a mismatch (preview_part_skipped); TW-022 forces a verified pin in the V1-11 implementation; premise U3."
     },
     {
       "id": "G3",
@@ -2962,11 +3078,23 @@
     {
       "id": "G8",
       "spec": "environment-lifecycle@v2",
-      "gap": "No requirement states that `up` starts every service named in runServices of a Compose-based definition.",
-      "handling": "Premise U12 and J-PV-36 check it on the host; no lifecycle code is added here."
+      "gap": "Compose is in scope (OD-5, LC-330 to LC-352) but the specification has hidden constraints for this phase: LC-074 refuses any service with cap_add, security_opt or devices; LC-076 and LC-082 require host approval for every build, up and rebuild of a definition with a relative bind mount; `ports` is an ordinary key; `runServices` is reporting-only and nothing states that `up` starts every listed service.",
+      "handling": "The recipes avoid LC-074 members (PV-172), PV-189 states the approval, and the host journey runs with it; premise U12."
+    },
+    {
+      "id": "G9",
+      "spec": "environment-lifecycle@v2",
+      "gap": "Port publication is not classified: a local agent can write a 0.0.0.0 publication into the Compose file and the operator's lifecycle command never reviews it, so the operator-reviewed public-bind request of chapter 19 has no counterpart.",
+      "handling": "Only the static `aibox-tex check` inside the container reports preview_public_bind (PV-173, PV-187); a later environment-lifecycle version should classify port publication."
+    },
+    {
+      "id": "G10",
+      "spec": "workspace-customization@v1",
+      "gap": "The preview port and bind are native Compose input; there is no aibox key for them (chapter 19 names allow_public and bind).",
+      "handling": "The recipe's ports entry is the single place; aibox-tex check reports a non-loopback publication."
     }
   ],
-  "ownerQuestions": "/home/aibox/worktrees/reviews/v113-owner-questions.md (Q1 to Q12)",
+  "ownerQuestions": "/home/aibox/worktrees/reviews/v113-owner-questions.md (Q1 to Q15)",
   "v0Inventory": {
     "ref": "origin/lts/v0",
     "sources": [
@@ -2982,22 +3110,30 @@
       "docs-site/content/docs/addons/latex-workflow.md",
       "docs-site/content/docs/container/file-preview.md",
       "images/base-debian/config/bin/aibox-latex-preview.py",
+      "images/base-debian/config/bin/aibox-log-viewer-vim.sh",
       "images/base-debian/config/bin/aibox-preview.sh",
       "images/base-debian/config/bin/aibox-size-tree.py",
       "images/base-debian/config/bin/open-in-editor.sh",
       "images/base-debian/config/bin/pdf-watch.sh",
+      "images/base-debian/config/bin/vim-loop.sh",
       "images/base-debian/config/bin/xdg-open.sh",
       "images/base-debian/config/inputrc",
       "images/base-debian/config/tmux/tmux.conf",
       "images/base-debian/config/vimrc",
       "images/base-debian/config/yazi/init.lua",
+      "images/base-debian/config/yazi/keymap.toml",
+      "images/base-debian/config/yazi/plugins/eps.yazi/init.lua",
       "images/base-debian/config/yazi/plugins/git.yazi/main.lua",
+      "images/base-debian/config/yazi/plugins/git.yazi/types.lua",
       "images/base-debian/config/yazi/plugins/preview-options.yazi/main.lua",
       "images/base-debian/config/yazi/plugins/rich-preview.yazi/main.lua",
       "images/base-debian/config/yazi/plugins/sqlite-preview.yazi/main.lua",
+      "images/base-debian/config/yazi/plugins/status-git.yazi/main.lua",
+      "images/base-debian/config/yazi/plugins/svg.yazi/init.lua",
       "images/base-debian/config/yazi/plugins/tabular-preview.yazi/main.lua",
       "images/base-debian/config/yazi/plugins/toggle-pane.yazi/main.lua",
-      "images/base-debian/config/yazi/theme.toml"
+      "images/base-debian/config/yazi/theme.toml",
+      "images/base-debian/config/yazi/yazi.toml"
     ]
   },
   "v0Disposition": [
@@ -3309,7 +3445,7 @@
       "v0": "yazi.toml [mgr] ratio 3,5,18, natural sort, directories first, hidden and symlinks shown; [preview] sizes and image delay and filter",
       "source": "cli/src/seed.rs",
       "disposition": "preserved",
-      "reason": "Same values in settings.mgr and settings.preview.",
+      "reason": "Same values in settings.mgr and settings.preview, shipped as the asset yazi/yazi.toml that terminal-workspace@v2 copies into the generation.",
       "requirements": [
         "PV-070"
       ]
@@ -3319,7 +3455,7 @@
       "v0": "Section rename [manager] to [mgr] and the migrate_yazi_section rewrite",
       "source": "cli/src/seed.rs",
       "disposition": "changed",
-      "reason": "Only [mgr] is written; existing user files are never rewritten (sync keeps them).",
+      "reason": "Only [mgr] is written; the assets are copied by the preview part of terminal-workspace@v2 and no existing user file is touched (a user's ~/.config/yazi is the native override).",
       "requirements": [
         "PV-070",
         "PV-073"
@@ -3363,10 +3499,12 @@
       "v0": "Files seeded into .aibox-home on aibox init and refreshed by runtime sync (executable helpers handled specially)",
       "source": "cli/src/runtime_sync.rs",
       "disposition": "changed",
-      "reason": "sync writes only absent or pristine managed files with markers and never overwrites a user's edit; helpers are Feature-installed executables.",
+      "reason": "v0 seeded files into .aibox-home and refreshed them by runtime sync; v1 ships them as verified Feature assets and refresh of terminal-workspace@v2 renders them into the generation; nothing is written to the user's home.",
       "requirements": [
+        "PV-003",
+        "PV-072",
         "PV-073",
-        "PV-003"
+        "PV-074"
       ]
     },
     {
@@ -3384,7 +3522,7 @@
       "v0": "yazi init.lua registering git and status-git setups and extra setups hook",
       "source": "images/base-debian/config/yazi/init.lua",
       "disposition": "changed",
-      "reason": "init.lua registers git and status-git only; the extra-setup placeholder of v0 is not needed.",
+      "reason": "init.lua registers git and status-git only (asset yazi/init.lua); the extra-setup placeholder of v0 is not needed.",
       "requirements": [
         "PV-072"
       ]
@@ -3538,9 +3676,10 @@
       "v0": "xdg-open shim that prints the URL for headless containers",
       "source": "images/base-debian/config/bin/xdg-open.sh",
       "disposition": "dropped",
-      "reason": "Not a preview, editor or LaTeX behaviour; it belongs to the credential and harness work (V1-08, V1-10); recorded as not part of this phase.",
+      "reason": "Owner question Q14: no phase owns the shim and no v1 specification mentions it; recommended: dropped, because v1 forwards ports natively and the preview is reached through port forwarding. Recorded here so that it is not lost silently.",
       "requirements": [
-        "PV-001"
+        "PV-001",
+        "PV-230"
       ]
     },
     {
@@ -3640,9 +3779,10 @@
       "v0": "inputrc readline bindings seeded with the vimrc",
       "source": "images/base-debian/config/inputrc",
       "disposition": "dropped",
-      "reason": "Shell input behaviour, not preview or editor behaviour; outside this phase.",
+      "reason": "Owner question Q14: no phase owns the readline bindings and no v1 specification mentions them; recommended: dropped (shell input is outside preview, editor and LaTeX behaviour). Recorded here so that it is not lost silently.",
       "requirements": [
-        "PV-001"
+        "PV-001",
+        "PV-230"
       ]
     },
     {
@@ -3768,7 +3908,7 @@
       "v0": "Build flags latexmk -lualatex|-pdf|-xelatex, -interaction=nonstopmode, -halt-on-error, -file-line-error, -outdir=<output_dir>; tectonic --outdir",
       "source": "cli/src/latex.rs",
       "disposition": "changed",
-      "reason": "Same flags; -recorder added and the outdir is a staging directory so a failed build keeps the last good PDF.",
+      "reason": "Same flags; -recorder and -no-shell-escape (unless the project enables escape) added and the outdir is a staging directory so a failed build keeps the last good PDF.",
       "requirements": [
         "PV-123",
         "PV-124"
@@ -3974,6 +4114,117 @@
       "requirements": [
         "PV-226"
       ]
+    },
+    {
+      "id": "V0-PV-130",
+      "v0": "images/base-debian/config/yazi/yazi.toml and keymap.toml (the image copies of the Yazi defaults)",
+      "source": "images/base-debian/config/yazi/yazi.toml",
+      "disposition": "preserved",
+      "reason": "Same content as the seed.rs defaults (V0-PV-40, V0-PV-50 to V0-PV-57); shipped as the assets yazi/yazi.toml and yazi/keymap.toml.",
+      "requirements": [
+        "PV-070",
+        "PV-071"
+      ]
+    },
+    {
+      "id": "V0-PV-131",
+      "v0": "images/base-debian/config/yazi/keymap.toml",
+      "source": "images/base-debian/config/yazi/keymap.toml",
+      "disposition": "preserved",
+      "reason": "The 25 bindings of seed.rs (checked equal).",
+      "requirements": [
+        "PV-071"
+      ]
+    },
+    {
+      "id": "V0-PV-132",
+      "v0": "svg.yazi plugin (init.lua) of the image",
+      "source": "images/base-debian/config/yazi/plugins/svg.yazi/init.lua",
+      "disposition": "changed",
+      "reason": "Replaced by the helper's svg chain (V0-PV-21).",
+      "requirements": [
+        "PV-042",
+        "PV-072"
+      ]
+    },
+    {
+      "id": "V0-PV-133",
+      "v0": "eps.yazi plugin (init.lua) of the image",
+      "source": "images/base-debian/config/yazi/plugins/eps.yazi/init.lua",
+      "disposition": "changed",
+      "reason": "Replaced by the helper's eps chain (V0-PV-22).",
+      "requirements": [
+        "PV-048",
+        "PV-072"
+      ]
+    },
+    {
+      "id": "V0-PV-134",
+      "v0": "status-git.yazi plugin",
+      "source": "images/base-debian/config/yazi/plugins/status-git.yazi/main.lua",
+      "disposition": "preserved",
+      "reason": "Same plugin, read-only.",
+      "requirements": [
+        "PV-072",
+        "PV-079"
+      ]
+    },
+    {
+      "id": "V0-PV-135",
+      "v0": "git.yazi types.lua",
+      "source": "images/base-debian/config/yazi/plugins/git.yazi/types.lua",
+      "disposition": "preserved",
+      "reason": "Same file, part of the git plugin.",
+      "requirements": [
+        "PV-072",
+        "PV-079"
+      ]
+    },
+    {
+      "id": "V0-PV-136",
+      "v0": "aibox-log-viewer-vim.sh: Vim with terminal-query hardening and y and Y mapped to aibox-copy",
+      "source": "images/base-debian/config/bin/aibox-log-viewer-vim.sh",
+      "disposition": "changed",
+      "reason": "The y and Y mappings live in vim/aibox.vim (V0-PV-83); the log viewer itself is replaced by the log popup of terminal-workspace (TW-075).",
+      "requirements": [
+        "PV-091",
+        "PV-095"
+      ]
+    },
+    {
+      "id": "V0-PV-137",
+      "v0": "vim-loop.sh: historical wrapper that runs Vim and then a shell",
+      "source": "images/base-debian/config/bin/vim-loop.sh",
+      "disposition": "dropped",
+      "reason": "A compatibility wrapper for historical calls; the terminal-query workarounds it carried (t_u7, t_RV) are in vim/aibox.vim.",
+      "requirements": [
+        "PV-091"
+      ]
     }
-  ]
+  ],
+  "twV2Needs": {
+    "status": "interface this version requires of terminal-workspace@v2; absent from the draft of that version at the time of writing and requested from its author",
+    "marker": {
+      "path": "/usr/local/share/aibox/preview/feature.json",
+      "members": {
+        "featureVersion": "string",
+        "assetRoot": "/usr/local/share/aibox/<featureVersion>/preview/",
+        "yaziPin": "string or null",
+        "items": "[{name, kind, value, sha256}] copied from pins.json"
+      },
+      "pattern": "identical in shape to the marker of workspace/terminal (TW-008) and of workspace/theme"
+    },
+    "assets": "<assetRoot>yazi/: yazi.toml, keymap.toml, init.lua and plugins/<name>.yazi/<file>.lua, as `feature.assets.files` lists; every file is covered by <assetRoot>SHA256SUMS",
+    "items": [
+      "TW-010: the generation gains one directory yazi/; the theme part writes yazi/theme.toml and the preview part the files above",
+      "new preview-part requirement: the part applies where the marker exists, every yazi/ file verifies against SHA256SUMS and marker.yaziPin equals the Yazi version that TW-020 observed; refresh then copies the files byte-identically and contains no preview-specific logic",
+      "the part is otherwise skipped with the warning preview_part_skipped (reason feature_absent is silent; assets_unverified and yazi_version_mismatch are reported)",
+      "TW-199: the scopes tmux and all also render the part; no new scope value",
+      "TW-021: YAZI_CONFIG_HOME is exported by terminal-workspace as <generation>/yazi when the theme part or the preview part applies and no native ~/.config/yazi directory exists",
+      "TW-020: marker.yaziPin is compared; a mismatch skips the part and does not refuse the refresh",
+      "TW-194: a preview-part change sets no sessionRestartRequired"
+    ],
+    "writesNothingElse": "TW-015 and files.writes of terminal-workspace stay as they are: nothing of this phase writes to ~/.config/yazi"
+  },
+  "formatsNote": "--mode text never yields image output for any format: image-producing steps carry modes [auto,image], so in text mode pdf ends in pdftotext, svg and eps in the text head, video in ffprobe and image in chafa"
 }

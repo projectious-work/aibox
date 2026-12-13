@@ -14,8 +14,8 @@
     },
     "items": {
       "type": "array",
-      "minItems": 7,
-      "maxItems": 7,
+      "minItems": 8,
+      "maxItems": 8,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -35,7 +35,8 @@
               "aibox-pdf-server",
               "yazi-assets",
               "vim",
-              "preview-sidecar-image"
+              "preview-sidecar-image",
+              "preview-sidecar-image-release"
             ]
           },
           "kind": {

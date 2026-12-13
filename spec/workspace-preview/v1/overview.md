@@ -1,6 +1,6 @@
 # Workspace preview: overview (version 1)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-13, "Restore previews and LaTeX". It is written on the recommended answer of each owner question (Q1 to Q12, `/home/aibox/worktrees/reviews/v113-owner-questions.md`); requirements that depend on one carry a `(Qn)` marker.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-13, "Restore previews and LaTeX". It is written on the recommended answer of each owner question (Q1 to Q15, `/home/aibox/worktrees/reviews/v113-owner-questions.md`); requirements that depend on one carry a `(Qn)` marker.
 
 ## Goal
 
@@ -15,7 +15,7 @@ Four facts shape the design.
 
 ## Frozen contracts
 
-Built on, not changed: terminal-workspace@v1, operator-interface@v2, tool-catalog@v1, workspace-customization@v1. `interfaces.json` `gaps` lists what they leave open (closed refresh scopes, unverified Yazi pin, looser latex schema, missing catalog entries).
+Built on, not changed: operator-interface@v2, tool-catalog@v1, workspace-customization@v1, environment-lifecycle@v2 and, as the dependency that replaces terminal-workspace@v1, terminal-workspace@v2 (co-frozen with V1-12). The Yazi files of this phase are verified Feature assets that the preview part of terminal-workspace@v2 copies into the managed generation through `refresh`; nothing here writes below `~/.config/yazi`, and `interfaces.json` `twV2Needs` lists exactly what this version requires of that part. `interfaces.json` `gaps` lists what they leave open (the preview part, the unverified Yazi pin, looser latex schema, missing catalog entries, unclassified port publication).
 
 ## v0 inventory and disposition
 
@@ -24,3 +24,10 @@ Built on, not changed: terminal-workspace@v1, operator-interface@v2, tool-catalo
 ## Offline and host verification
 
 Offline journeys (J-PV-01 to J-PV-23) run in the gate image with fake tools and need no engine, network or TeX. Host journeys (J-PV-30 to J-PV-38) run on a disposable linux/amd64 Docker host and record booleans, digests and counts only.
+
+## Trade-offs worth knowing
+
+- **No `security_opt` on the sidecar.** environment-lifecycle@v2 classifies `cap_add`, `security_opt` and `devices` as privileged and refuses the operation outright (LC-074), so the recipe omits `no-new-privileges`. The scratch image has no setuid binary and runs as user 65532 with all capabilities dropped, so little is lost. The cache bind mount still needs one host approval per build, up or rebuild (LC-076, LC-082).
+- **Network isolation is a socket filter.** Renderers are started through a re-exec that installs a seccomp filter refusing every socket family but AF_UNIX; it works unprivileged under Docker's default profile. Where it cannot be installed the render still runs and says so.
+- **The sidecar image.** The gate builds it and pushes it to the test registry; the recipe always refers to it by digest. Signing and the published `ghcr.io` image arrive with V1-23 (Q5).
+- **Port publication is not reviewed by the lifecycle.** Only `aibox-tex check` reports a non-loopback publication (gap G9), and loopback is reachable by every local user of the engine host.

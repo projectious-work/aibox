@@ -174,7 +174,7 @@
       "g",
       "s"
     ],
-    "run": "shell 'git -c color.status=always status --short --branch --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block",
+    "run": "shell 'GIT_OPTIONAL_LOCKS=0 git -c color.status=always status --short --branch --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block",
     "desc": "Git summary"
   },
   {
@@ -182,7 +182,7 @@
       "g",
       "c"
     ],
-    "run": "shell 'git -c color.status=always status --short --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block",
+    "run": "shell 'GIT_OPTIONAL_LOCKS=0 git -c color.status=always status --short --ignored=matching --untracked-files=all | ${PAGER:-less} -R' --block",
     "desc": "Show git changes"
   },
   {

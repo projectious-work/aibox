@@ -10,7 +10,6 @@
     "read_only",
     "user",
     "cap_drop",
-    "security_opt",
     "mem_limit",
     "pids_limit",
     "volumes",
@@ -20,7 +19,7 @@
   "properties": {
     "image": {
       "type": "string",
-      "pattern": "^ghcr\\.io/projectious-work/aibox-preview@sha256:[0-9a-f]{64}$"
+      "pattern": "^(ghcr\\.io/projectious-work|localhost:5000)/aibox-preview@sha256:[0-9a-f]{64}$"
     },
     "command": {
       "type": "array",
@@ -60,11 +59,6 @@
     "cap_drop": {
       "const": [
         "ALL"
-      ]
-    },
-    "security_opt": {
-      "const": [
-        "no-new-privileges:true"
       ]
     },
     "mem_limit": {

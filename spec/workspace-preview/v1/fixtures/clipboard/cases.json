@@ -112,6 +112,40 @@
         "tty": true
       },
       "payloadHex": "610a620a"
+    },
+    {
+      "id": "k15-max-bytes-too-large",
+      "env": {
+        "tty": true
+      },
+      "payloadHex": "78",
+      "maxBytes": 80000
+    },
+    {
+      "id": "k16-tmux-fails-direct-tty",
+      "env": {
+        "tmux": true,
+        "tmuxBinary": true,
+        "tmuxOk": false,
+        "tty": true
+      },
+      "payloadHex": "68656c6c6f"
+    },
+    {
+      "id": "k17-max-bytes-zero",
+      "env": {
+        "tty": true
+      },
+      "payloadHex": "78",
+      "maxBytes": 0
+    },
+    {
+      "id": "k18-max-bytes-at-limit",
+      "env": {
+        "tty": true
+      },
+      "payloadLen": 75000,
+      "maxBytes": 75000
     }
   ]
 }

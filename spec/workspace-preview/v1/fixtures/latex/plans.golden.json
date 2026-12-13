@@ -11,6 +11,7 @@
         "-halt-on-error",
         "-file-line-error",
         "-recorder",
+        "-no-shell-escape",
         "-outdir=build/tex/out-a/.stage",
         "-bibtex",
         "a.tex"
@@ -43,6 +44,7 @@
         "-halt-on-error",
         "-file-line-error",
         "-recorder",
+        "-no-shell-escape",
         "-outdir=build/tex/b/.stage",
         "-bibtex",
         "sub/b.tex"
@@ -113,6 +115,7 @@
         "-halt-on-error",
         "-file-line-error",
         "-recorder",
+        "-no-shell-escape",
         "-outdir=.latex-cache/paper/.stage",
         "paper/main.tex"
       ],
@@ -141,6 +144,7 @@
       "cwd": "/ws",
       "argv": [
         "tectonic",
+        "--only-cached",
         "--outdir",
         ".latex-cache/note/.stage",
         "note.tex"
@@ -175,6 +179,7 @@
         "-halt-on-error",
         "-file-line-error",
         "-recorder",
+        "-no-shell-escape",
         "-outdir=.latex-cache/overview/.stage",
         "docs/overview.tex"
       ],
@@ -206,6 +211,7 @@
         "-halt-on-error",
         "-file-line-error",
         "-recorder",
+        "-no-shell-escape",
         "-outdir=.latex-cache/appendix/.stage",
         "docs/appendix.tex"
       ],

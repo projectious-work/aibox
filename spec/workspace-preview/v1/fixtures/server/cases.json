@@ -753,6 +753,142 @@
           ]
         ]
       }
+    },
+    {
+      "id": "v53-cross-site",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ],
+          [
+            "Sec-Fetch-Site",
+            "cross-site"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v54-same-origin",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ],
+          [
+            "Sec-Fetch-Site",
+            "same-origin"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v55-same-site",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ],
+          [
+            "Sec-Fetch-Site",
+            "same-site"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v56-fetch-none",
+      "request": {
+        "method": "GET",
+        "target": "/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ],
+          [
+            "Sec-Fetch-Site",
+            "none"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v57-cross-site-pdf",
+      "request": {
+        "method": "GET",
+        "target": "/documents/overview/document.pdf",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ],
+          [
+            "Sec-Fetch-Site",
+            "cross-site"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v58-cross-site-events",
+      "request": {
+        "method": "GET",
+        "target": "/events",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ],
+          [
+            "sec-fetch-site",
+            "Cross-Site"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v59-cross-site-evil-host",
+      "request": {
+        "method": "GET",
+        "target": "/health",
+        "headers": [
+          [
+            "Host",
+            "evil.example"
+          ],
+          [
+            "Sec-Fetch-Site",
+            "cross-site"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "v60-cross-site-post",
+      "request": {
+        "method": "POST",
+        "target": "/",
+        "headers": [
+          [
+            "Host",
+            "localhost:8765"
+          ],
+          [
+            "Sec-Fetch-Site",
+            "cross-site"
+          ]
+        ]
+      }
     }
   ]
 }
