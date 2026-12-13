@@ -1,10 +1,25 @@
-# Draft for roadmap phase V1-13. Not frozen. Owner questions Q1 to Q15 in
-# /home/aibox/worktrees/reviews/v113-owner-questions.md are open; the contract is written on their
-# recommendations and marks each dependent requirement (Qn). Depends on terminal-workspace@v2 (draft, V1-12).
-# `decisions` stays empty until the owner answers; the freeze commit records the answers and their dates.
+# Draft for roadmap phase V1-13. Not frozen. The owner answered Q1 to Q15 on 2026-12-13
+# (questions and answers: /home/aibox/worktrees/reviews/v113-owner-questions.md).
+# Depends on terminal-workspace@v2 (TW-290 to TW-292), which must be co-frozen with or before this version.
 slug = "workspace-preview"
 version = 1
 status = "draft"
 roadmap = ["V1-13"]
 issues = []
-decisions = []
+decisions = [
+  "Q1 (A), owner answer 2026-12-13: one Feature workspace/preview, no separate tex/latex Feature",
+  "Q2 (A), owner answer 2026-12-13: the browser preview is published on host loopback only by default",
+  "Q3 (A), owner answer 2026-12-13: no authentication; loopback, Host and cross-site checks, read-only cache mount",
+  "Q4 (A), owner answer 2026-12-13: the viewer page frames the browser's own PDF viewer",
+  "Q5 (C), owner answer 2026-12-13: a test-registry digest in V1-13; ghcr.io publication and signing in V1-23",
+  "Q6 (A), owner answer 2026-12-13: -no-shell-escape unless the project enables escape; bypass options forbidden",
+  "Q7 (A), owner answer 2026-12-13: host journeys on a disposable linux/amd64 Docker host only",
+  "Q8 (A), owner answer 2026-12-13: no TeX Live beyond the tool-catalog@v1 latex Features",
+  "Q9 (A), owner answer 2026-12-13: tmux buffer, else one OSC 52 write; no desktop clipboard program",
+  "Q10 (A), owner answer 2026-12-13: new example examples/preview; the roadmap demo path changes to it",
+  "Q11 (A), owner answer 2026-12-13: the Yazi files are the preview part of terminal-workspace@v2",
+  "Q12 (A), owner answer 2026-12-13: examples/preview is the first Compose example",
+  "Q13 (A), owner answer 2026-12-13: published host port chosen per project, default 8765",
+  "Q14 (A), owner answer 2026-12-13: xdg-open shim and inputrc bindings dropped as a recorded decision",
+  "Q15 (A), owner answer 2026-12-13: tectonic downloads nothing (--only-cached)",
+]

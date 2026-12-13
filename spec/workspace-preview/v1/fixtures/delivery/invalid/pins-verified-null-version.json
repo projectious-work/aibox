@@ -58,7 +58,8 @@
       "check": "sha256 over the sorted file hashes of the yazi directory",
       "sha256": {
         "any": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-      }
+      },
+      "yaziPin": "25.5.31"
     },
     {
       "name": "vim",

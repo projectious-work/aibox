@@ -1,6 +1,6 @@
 # Workspace preview: overview (version 1)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-13, "Restore previews and LaTeX". It is written on the recommended answer of each owner question (Q1 to Q15, `/home/aibox/worktrees/reviews/v113-owner-questions.md`); requirements that depend on one carry a `(Qn)` marker.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-13, "Restore previews and LaTeX". The owner answered every question (Q1 to Q15) on 2026-12-13, all as recommended and Q5 with option C (table below); requirements that depend on one carry a `(Qn)` marker.
 
 ## Goal
 
@@ -15,7 +15,7 @@ Four facts shape the design.
 
 ## Frozen contracts
 
-Built on, not changed: operator-interface@v2, tool-catalog@v1, workspace-customization@v1, environment-lifecycle@v2 and, as the dependency that replaces terminal-workspace@v1, terminal-workspace@v2 (co-frozen with V1-12). The Yazi files of this phase are verified Feature assets that the preview part of terminal-workspace@v2 copies into the managed generation through `refresh`; nothing here writes below `~/.config/yazi`, and `interfaces.json` `twV2Needs` lists exactly what this version requires of that part. `interfaces.json` `gaps` lists what they leave open (the preview part, the unverified Yazi pin, looser latex schema, missing catalog entries, unclassified port publication).
+Built on, not changed: operator-interface@v2, tool-catalog@v1, workspace-customization@v1, environment-lifecycle@v2 and, as the dependency that replaces terminal-workspace@v1, terminal-workspace@v2 (co-frozen with V1-12). The Yazi files of this phase are verified Feature assets that the preview part of terminal-workspace@v2 copies into the managed generation through `refresh`; nothing here writes below `~/.config/yazi`, as TW-290 to TW-292 of terminal-workspace@v2 define it (`interfaces.json` `terminalWorkspaceV2`); that version must be co-frozen with or before this one. `interfaces.json` `gaps` lists what they leave open (the preview part, the unverified Yazi pin, looser latex schema, missing catalog entries, unclassified port publication).
 
 ## v0 inventory and disposition
 
@@ -31,3 +31,23 @@ Offline journeys (J-PV-01 to J-PV-23) run in the gate image with fake tools and 
 - **Network isolation is a socket filter.** Renderers are started through a re-exec that installs a seccomp filter refusing every socket family but AF_UNIX; it works unprivileged under Docker's default profile. Where it cannot be installed the render still runs and says so.
 - **The sidecar image.** The gate builds it and pushes it to the test registry; the recipe always refers to it by digest. Signing and the published `ghcr.io` image arrive with V1-23 (Q5).
 - **Port publication is not reviewed by the lifecycle.** Only `aibox-tex check` reports a non-loopback publication (gap G9), and loopback is reachable by every local user of the engine host.
+
+## Owner decisions (2026-12-13)
+
+| Q | Decision | Answer |
+|---|---|---|
+| Q1 | one Feature `workspace/preview` for the whole phase | A |
+| Q2 | browser preview published on host loopback only by default | A |
+| Q3 | no authentication (loopback, Host and cross-site checks) | A |
+| Q4 | the browser's own PDF viewer in an iframe | A |
+| Q5 | test-registry digest built in V1-13; `ghcr.io` publication and signing in V1-23 | C |
+| Q6 | `-no-shell-escape` unless the project enables escape; bypass options forbidden | A |
+| Q7 | host journeys on a disposable linux/amd64 Docker host only | A |
+| Q8 | no TeX Live beyond the catalog Features | A |
+| Q9 | tmux buffer, else one OSC 52 write; no desktop clipboard program | A |
+| Q10 | new `examples/preview` and the demo path changes to it | A |
+| Q11 | Yazi files are the preview part of terminal-workspace@v2 | A |
+| Q12 | `examples/preview` is the first Compose example (no `security_opt`, one approval per build, up or rebuild) | A |
+| Q13 | published host port chosen per project, default 8765 | A |
+| Q14 | `xdg-open` shim and `inputrc` bindings dropped as a recorded decision | A |
+| Q15 | tectonic downloads nothing (`--only-cached`) | A |

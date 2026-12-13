@@ -99,9 +99,50 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 1024
+          },
+          "yaziPin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
           }
         },
         "allOf": [
+          {
+            "if": {
+              "properties": {
+                "name": {
+                  "const": "yazi-assets"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "yaziPin"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "name": {
+                  "const": "yazi-assets"
+                },
+                "status": {
+                  "const": "verified"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "yaziPin": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
           {
             "if": {
               "properties": {

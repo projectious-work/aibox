@@ -28,10 +28,10 @@
       "environment-lifecycle@v2": "Used unchanged and obeyed: Compose is in scope (OD-5, LC-330 to LC-352). A service with `cap_add`, `security_opt` or `devices` is classified `privileged` and refused by LC-074 with no approval possible, so the recipes carry none of them; a relative bind source such as the cache directory is a sensitive `bind_mount` that needs the host approval of LC-082 for every build, up and rebuild (LC-076); `ports` is an ordinary key and `runServices` is reporting-only (gaps G8, G9). No lifecycle command starts, waits for or checks a preview or a build; the sidecar is started by the Dev Container tooling through the definition.",
       "native-starters@v1": "Used unchanged: no starter or template selects this Feature (PV-223).",
       "harness-state@v2": "Not touched.",
-      "terminal-workspace@v2": "Required, not changed. Yazi and lnav stay delivered by `workspace/terminal` (TW-008). The Yazi files of this phase are not written by a V1-13 command: the Feature ships them as verified assets under `feature.assets` and refresh of terminal-workspace@v2 copies them into the managed generation as its preview part (`twV2Needs`), so `refresh_workspace` stays the only activation path (chapter 11) and `YAZI_CONFIG_HOME` has one owner. No refresh scope, tool or operator-interface member is added. set-clipboard external, allow-passthrough on and the tmux-yank plugin remain the tmux side of the clipboard path. See gaps G1 and G2."
+      "terminal-workspace@v2": "Required, not changed. Yazi and lnav stay delivered by `workspace/terminal` (TW-008). The Yazi files of this phase are not written by a V1-13 command: the Feature ships them as verified assets under `feature.assets` and refresh of terminal-workspace@v2 copies them into the managed generation as its preview part (TW-290 to TW-292), so `refresh_workspace` stays the only activation path (chapter 11) and `YAZI_CONFIG_HOME` has one owner. No refresh scope, tool or operator-interface member is added. set-clipboard external, allow-passthrough on and the tmux-yank plugin remain the tmux side of the clipboard path. See gaps G1 and G2."
     },
     "dependsOnDraft": {
-      "terminal-workspace@v2": "Co-frozen with workspace-theme@v1 (roadmap V1-12). This version builds on its generated-generation model and on the preview part that `twV2Needs` lists; until that part is frozen there, `twV2Needs` is the exact interface this version requires of it."
+      "terminal-workspace@v2": "Required, and it must be co-frozen with or before this version; its preview part (TW-290 to TW-292) is the only way the Yazi files of this phase reach the workspace."
     }
   },
   "scope": {
@@ -51,10 +51,10 @@
       "migration of [latex] and preview files of v0 projects": "V1-20",
       "host and runtime qualification beyond linux/amd64 with Docker": "V1-22",
       "release asset and signing of the sidecar image": "V1-23",
-      "authentication of the browser preview": "not delivered (owner question Q3)",
+      "authentication of the browser preview": "not delivered (Q3)",
       "a Yazi or Vim theme and colours": "V1-12",
       "port-publication review by the lifecycle": "a later environment-lifecycle version (gap G9)",
-      "xdg-open shim and inputrc bindings of v0": "owner question Q14 (recommended: dropped)"
+      "xdg-open shim and inputrc bindings of v0": "dropped by owner decision Q14 (2026-12-13)"
     }
   },
   "feature": {
@@ -70,7 +70,7 @@
       "debian-13-arm64"
     ],
     "source": "features/src/workspace/preview/ (devcontainer-feature.json, install.sh, pins.json, lib/)",
-    "optIn": "selected in the definition like any other Feature; one Feature for the phase (owner preference), Q1 asks whether the LaTeX tasks become their own Feature",
+    "optIn": "selected in the definition like any other Feature; one Feature for the phase, LaTeX tasks included (Q1)",
     "options": {
       "version": {
         "type": "string",
@@ -95,7 +95,8 @@
       "file": "features/src/workspace/preview/pins.json",
       "schema": "schemas/pins.schema.json",
       "draft": "fixtures/delivery/pins.draft.json",
-      "rule": "read by install.sh at build time; an entry with status unverified, a null value or checksum, or whose artifact differs, makes the build fail with AIBOX_FEATURE_VERIFICATION_FAILED before any change; the acceptance gate refuses a file with an unverified entry except preview-sidecar-image-release (PV-007)"
+      "rule": "read by install.sh at build time; an entry with status unverified, a null value or checksum, or whose artifact differs, makes the build fail with AIBOX_FEATURE_VERIFICATION_FAILED before any change; the acceptance gate refuses a file with an unverified entry except preview-sidecar-image-release (PV-007)",
+      "yaziPin": "the item yazi-assets of pins.json carries the member yaziPin; it is non-null for status verified and the acceptance gate refuses a null one"
     },
     "shipping": "The Feature package holds bin/<name>-linux-<arch> for the four executables, the data files below share/, pins.json and SHA256SUMS over all of them; install.sh selects by dpkg --print-architecture, verifies each SHA-256 against SHA256SUMS and fails with AIBOX_FEATURE_VERIFICATION_FAILED on a mismatch",
     "installs": [
@@ -132,7 +133,7 @@
         "SHA256SUMS",
         "image/Containerfile"
       ],
-      "yaziRules": "the yazi/ tree holds regular files only (no symbolic link, no executable bit), at most 64 files and 1048576 bytes, UTF-8, relative paths without `..`; every file is listed in SHA256SUMS; plugin directories are named <name>.yazi"
+      "yaziRules": "the yazi/ tree holds regular files only (no symbolic link, no executable bit), at most 64 files and 1048576 bytes, UTF-8, relative paths without `..`; every file is listed in SHA256SUMS; plugin directories are named <name>.yazi; no file is yazi/theme.toml; every yazi/ file is mode 0644"
     },
     "marker": {
       "path": "/usr/local/share/aibox/preview/feature.json",
@@ -140,9 +141,9 @@
         "featureVersion": "string",
         "assetRoot": "/usr/local/share/aibox/<featureVersion>/preview/",
         "items": "[{name, kind, value, sha256}] copied from pins.json",
-        "yaziPin": "the Yazi version the plugins were written and tested against: the value of the item yazi of the marker of workspace/terminal at install time, or null where that Feature is absent (the preview part is then skipped, `twV2Needs`)"
+        "yaziPin": "required, never null: the Yazi version the plugins were written and tested against, read at install time from the item yazi-assets of pins.json (member yaziPin); the part is skipped by TW-290 and TW-292 where it differs from the Yazi that terminal-workspace observes"
       },
-      "contract": "the preview part of terminal-workspace@v2 (twV2Needs)"
+      "contract": "the preview part of terminal-workspace@v2 (TW-290 to TW-292)"
     },
     "installer": "install.sh, as root: reads /etc/os-release and dpkg --print-architecture first (TOOL-040), installs with mode 0755 (executables) or 0644 (data), owner root; installs vim with apt-get install --no-install-recommends; adds the managed block to /etc/vim/vimrc.local; writes the marker; writes nothing under any home directory and no /etc/profile.d file; runs no command at container start",
     "forbiddenMetadata": "none of tool-catalog@v1 forbiddenMetadata: no mounts, no privileged, no capAdd, no securityOpt, no init, no entrypoint, no lifecycle hook, no containerEnv, no ports",
@@ -295,14 +296,13 @@
       "PV_TEST_TTY",
       "PV_TEST_CACHE_ROOT",
       "PV_TEST_SECCOMP",
-      "PV_TEST_MARKER_ROOT",
       "PV_TEST_CONNECT_LOG"
     ],
     "noNetwork": "aibox-preview, aibox-tex and aibox-copy open no network connection of any kind (no socket of any family other than AF_UNIX, and none to a network address); aibox-pdf-server only accepts connections on its listening address and opens none",
     "testSeamNotes": {
       "PV_TEST_SECCOMP": "forces the install of the socket filter to succeed or to fail",
-      "PV_TEST_MARKER_ROOT": "directory used in place of /usr/local/share/aibox for the marker and assets",
-      "PV_TEST_CONNECT_LOG": "file that records every connect and socket call that the executable itself makes (the other check next to strace of the gate image)"
+      "PV_TEST_CONNECT_LOG": "file that records every connect and socket call that the executable itself makes (the other check next to strace of the gate image)",
+      "marker root": "the marker root seam belongs to terminal-workspace@v2 (AIBOX_TEST_TW_PREVIEW_MARKER_ROOT); the executables of this phase read no marker"
     }
   },
   "toolFeatures": {
@@ -1551,8 +1551,8 @@
       "plugins": "<assetRoot>yazi/plugins/<name>.yazi/<file>.lua"
     },
     "sync": {
-      "owner": "terminal-workspace@v2 (the preview part of refresh, `twV2Needs`)",
-      "rule": "nothing of this phase writes under ~/.config/yazi or any home directory; there is no sync command and no profile hook; a user's own ~/.config/yazi directory is the native override of terminal-workspace@v2 and wins",
+      "owner": "terminal-workspace@v2 (TW-290 to TW-292)",
+      "rule": "nothing of this phase writes under ~/.config/yazi or any home directory, and nothing of this phase exports or unsets YAZI_CONFIG_HOME (TW-291); there is no sync command and no profile hook; a user's own ~/.config/yazi directory is the native override of terminal-workspace@v2 and wins",
       "assetDirectory": "<assetRoot>yazi/",
       "yaziPin": "feature.marker.members.yaziPin"
     },
@@ -2873,7 +2873,7 @@
       "equivalence": "terminal-workspace@v1 TW-200"
     },
     "roadmapBefore": "aibox refresh --project examples/customized --format json",
-    "roadmapEdit": "the run path of V1-13 changes to examples/preview and `specs` gains workspace-preview@v1 (owner question Q10); no other roadmap field changes",
+    "roadmapEdit": "the run path of V1-13 changes to examples/preview and `specs` gains workspace-preview@v1 (Q10); no other roadmap field changes",
     "refreshUnchanged": "V1-13 adds no refresh scope, tool or operator-interface member. The refresh result gains only what terminal-workspace@v2 defines for its preview part: the part is rendered into the generation yazi/ directory (generationId then covers it) and preview_part_skipped appears only where the part is skipped for a reason other than feature_absent (PV-221)",
     "workspaceSteps": [
       "aibox-preview render docs/diagram.svg --format json",
@@ -3035,15 +3035,15 @@
   "gaps": [
     {
       "id": "G1",
-      "spec": "terminal-workspace@v2 (draft of V1-12)",
-      "gap": "The preview part that this version requires (twV2Needs) is not yet in that draft; terminal-workspace@v1 and operator-interface@v2 close the refresh scopes to tmux and all and write only the tmux generation (TW-015, TW-199).",
-      "handling": "This version requires the preview part of terminal-workspace@v2 as listed in twV2Needs and adds no scope or operator-interface member; if that part is not frozen, this version cannot freeze."
+      "spec": "terminal-workspace@v2",
+      "gap": "The preview part (TW-290 to TW-292) that this version relies on is defined only in the draft of terminal-workspace@v2; terminal-workspace@v1 and operator-interface@v2 close the refresh scopes to tmux and all.",
+      "handling": "terminal-workspace@v2 must be co-frozen with or before this version; this version adds no scope or operator-interface member."
     },
     {
       "id": "G2",
       "spec": "terminal-workspace@v1",
       "gap": "The Yazi version in pins.json is unverified (null) and the contract names no Yazi API level; plugin code depends on it.",
-      "handling": "The Feature records marker.yaziPin and the preview part of terminal-workspace@v2 is skipped on a mismatch (preview_part_skipped); TW-022 forces a verified pin in the V1-11 implementation; premise U3."
+      "handling": "The Feature records marker.yaziPin (required, non-null) and the preview part of terminal-workspace@v2 is skipped on a mismatch (TW-292); TW-022 forces a verified pin in the V1-11 implementation; premise U3."
     },
     {
       "id": "G3",
@@ -3094,7 +3094,7 @@
       "handling": "The recipe's ports entry is the single place; aibox-tex check reports a non-loopback publication."
     }
   ],
-  "ownerQuestions": "/home/aibox/worktrees/reviews/v113-owner-questions.md (Q1 to Q15)",
+  "ownerQuestions": "/home/aibox/worktrees/reviews/v113-owner-questions.md (Q1 to Q15, answered 2026-12-13, all as recommended; Q5 option C)",
   "v0Inventory": {
     "ref": "origin/lts/v0",
     "sources": [
@@ -3287,7 +3287,7 @@
       "v0": "latex addon: eleven tools (texlive-core, recommended, fonts, biber, code, diagrams, math, music, chemistry, linguistics, svg-inkscape), TeX Live 2025 scheme-basic plus tlmgr packages, builder weight heavy",
       "source": "addons/languages/latex.yaml",
       "disposition": "preserved",
-      "reason": "Delivered by the Features latex/* of tool-catalog@v1; this phase installs no TeX and only maps engine commands to those Features (Q1 asks whether the LaTeX tasks become their own Feature).",
+      "reason": "Delivered by the Features latex/* of tool-catalog@v1; this phase installs no TeX and only maps engine commands to those Features (Q1: the LaTeX tasks stay in this Feature).",
       "requirements": [
         "PV-006",
         "PV-130"
@@ -3676,7 +3676,7 @@
       "v0": "xdg-open shim that prints the URL for headless containers",
       "source": "images/base-debian/config/bin/xdg-open.sh",
       "disposition": "dropped",
-      "reason": "Owner question Q14: no phase owns the shim and no v1 specification mentions it; recommended: dropped, because v1 forwards ports natively and the preview is reached through port forwarding. Recorded here so that it is not lost silently.",
+      "reason": "Owner decision Q14 (2026-12-13): no phase owns the shim and no v1 specification mentions it; dropped, because v1 forwards ports natively and the preview is reached through port forwarding. Recorded so that it is not lost silently.",
       "requirements": [
         "PV-001",
         "PV-230"
@@ -3779,7 +3779,7 @@
       "v0": "inputrc readline bindings seeded with the vimrc",
       "source": "images/base-debian/config/inputrc",
       "disposition": "dropped",
-      "reason": "Owner question Q14: no phase owns the readline bindings and no v1 specification mentions them; recommended: dropped (shell input is outside preview, editor and LaTeX behaviour). Recorded here so that it is not lost silently.",
+      "reason": "Owner decision Q14 (2026-12-13): no phase owns the readline bindings and no v1 specification mentions them; dropped (shell input is outside preview, editor and LaTeX behaviour). Recorded so that it is not lost silently.",
       "requirements": [
         "PV-001",
         "PV-230"
@@ -4202,29 +4202,24 @@
       ]
     }
   ],
-  "twV2Needs": {
-    "status": "interface this version requires of terminal-workspace@v2; absent from the draft of that version at the time of writing and requested from its author",
+  "formatsNote": "--mode text never yields image output for any format: image-producing steps carry modes [auto,image], so in text mode pdf ends in pdftotext, svg and eps in the text head, video in ffprobe and image in chafa",
+  "terminalWorkspaceV2": {
+    "spec": "terminal-workspace@v2 (co-frozen with workspace-theme@v1, roadmap V1-12)",
+    "requirements": {
+      "TW-010": "the generation holds the directory yazi/ (theme.toml of the theme part and the files of the preview part)",
+      "TW-020": "the yaziPin of the preview marker is compared with the observed Yazi version; a difference only skips the part",
+      "TW-021": "the profile.d file of terminal-workspace is the interactive entry",
+      "TW-194": "a rendered preview part never sets sessionRestartRequired",
+      "TW-199": "the scopes tmux and all render the preview part where it applies; no new scope",
+      "TW-290": "the part applies if and only if the marker exists, every file below <assetRoot>yazi/ is listed in <assetRoot>SHA256SUMS and verifies, none is yazi/theme.toml, and yaziPin equals the observed Yazi version; refresh then copies the files byte for byte with mode 0644",
+      "TW-291": "only /etc/profile.d/aibox-tmux.sh of terminal-workspace exports YAZI_CONFIG_HOME (generated/current/yazi unless a native ~/.config/yazi exists); nothing of this phase exports or unsets it",
+      "TW-292": "a part that does not verify or whose yaziPin is null or differs is skipped with the warning preview_part_skipped (assets_unverified, yazi_version_mismatch); an absent marker is skipped silently"
+    },
     "marker": {
       "path": "/usr/local/share/aibox/preview/feature.json",
-      "members": {
-        "featureVersion": "string",
-        "assetRoot": "/usr/local/share/aibox/<featureVersion>/preview/",
-        "yaziPin": "string or null",
-        "items": "[{name, kind, value, sha256}] copied from pins.json"
-      },
-      "pattern": "identical in shape to the marker of workspace/terminal (TW-008) and of workspace/theme"
+      "members": "featureVersion, assetRoot, yaziPin, items (feature.marker.members); yaziPin is required and never null (a null pin never matches in TW-290)"
     },
-    "assets": "<assetRoot>yazi/: yazi.toml, keymap.toml, init.lua and plugins/<name>.yazi/<file>.lua, as `feature.assets.files` lists; every file is covered by <assetRoot>SHA256SUMS",
-    "items": [
-      "TW-010: the generation gains one directory yazi/; the theme part writes yazi/theme.toml and the preview part the files above",
-      "new preview-part requirement: the part applies where the marker exists, every yazi/ file verifies against SHA256SUMS and marker.yaziPin equals the Yazi version that TW-020 observed; refresh then copies the files byte-identically and contains no preview-specific logic",
-      "the part is otherwise skipped with the warning preview_part_skipped (reason feature_absent is silent; assets_unverified and yazi_version_mismatch are reported)",
-      "TW-199: the scopes tmux and all also render the part; no new scope value",
-      "TW-021: YAZI_CONFIG_HOME is exported by terminal-workspace as <generation>/yazi when the theme part or the preview part applies and no native ~/.config/yazi directory exists",
-      "TW-020: marker.yaziPin is compared; a mismatch skips the part and does not refuse the refresh",
-      "TW-194: a preview-part change sets no sessionRestartRequired"
-    ],
-    "writesNothingElse": "TW-015 and files.writes of terminal-workspace stay as they are: nothing of this phase writes to ~/.config/yazi"
-  },
-  "formatsNote": "--mode text never yields image output for any format: image-producing steps carry modes [auto,image], so in text mode pdf ends in pdftotext, svg and eps in the text head, video in ffprobe and image in chafa"
+    "testSeam": "AIBOX_TEST_TW_PREVIEW_MARKER_ROOT (the seam of terminal-workspace@v2 for the marker root; aibox-preview, aibox-tex, aibox-copy and aibox-pdf-server read no marker and have no such seam)",
+    "assetRules": "no asset is yazi/theme.toml; assets are regular files of mode 0644 (feature.assets.yaziRules)"
+  }
 }

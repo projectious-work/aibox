@@ -11,6 +11,8 @@
     "delivery/invalid/pins-unknown-name.json",
     "delivery/invalid/pins-verified-null-sha.json",
     "delivery/invalid/pins-verified-null-version.json",
+    "delivery/invalid/pins-yazi-assets-no-yazipin.json",
+    "delivery/invalid/pins-yazi-assets-verified-null-yazipin.json",
     "delivery/pins.draft.json",
     "delivery/pins.verified-example.json",
     "evidence/host-evidence.example.json",
