@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c09-lock-inconsistent",
+  "description": "A lock file with a missing and a stale entry.",
+  "context": "local",
+  "project": "projects/lock-bad",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false
+  }
+}

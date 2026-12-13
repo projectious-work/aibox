@@ -1,0 +1,10 @@
+{
+  "code": "feature.options",
+  "severity": "error",
+  "status": "missing",
+  "message": "[value_outside_enum] An option of ./features/x is outside its enum.",
+  "source": "layer:project",
+  "path": ".devcontainer/devcontainer.json#features",
+  "observedAt": "2026-12-13T12:00:00Z",
+  "remediation": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/features for the steps."
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c14-settings-provenance",
+  "description": "Effective values set in several layers; the finding names the winning layer.",
+  "context": "local",
+  "project": "projects/ok",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false,
+    "settings": {
+      "effectiveConfig": [
+        {
+          "key": "output.format",
+          "value": "json",
+          "redacted": false,
+          "layer": "invocation",
+          "source": "--format",
+          "domain": "process",
+          "invocationOnly": true
+        },
+        {
+          "key": "workspace.theme",
+          "value": "gruvbox",
+          "redacted": false,
+          "layer": "environment",
+          "source": "AIBOX_WORKSPACE__THEME",
+          "domain": "workspace",
+          "invocationOnly": false,
+          "overridden": [
+            {
+              "layer": "project",
+              "source": ".devcontainer/devcontainer.json",
+              "value": "nord",
+              "redacted": false
+            },
+            {
+              "layer": "user",
+              "source": "~/.config/aibox/settings.json",
+              "value": "dracula",
+              "redacted": false
+            }
+          ]
+        },
+        {
+          "key": "diagnostics.offline",
+          "value": true,
+          "redacted": false,
+          "layer": "built_in",
+          "source": "built-in",
+          "domain": "process",
+          "invocationOnly": false
+        }
+      ],
+      "failure": null
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "x01-clean": 0,
+  "x02-failed-info": 0,
+  "x03-failed-warning": 6,
+  "x04-error-class-2": 2,
+  "x05-settings-denied": 3,
+  "x06-class-4": 4,
+  "x07-precedence-3-over-2": 3,
+  "x08-precedence-2-over-4": 2,
+  "x09-error-over-warning": 3,
+  "x10-incomplete-default": 0,
+  "x11-incomplete-explicit": 6,
+  "x12-complete-explicit": 0
+}

@@ -1,0 +1,14 @@
+# Draft for roadmap phase V1-16. Not frozen: no FREEZE.sha256, no tag.
+# Owner questions: /home/aibox/worktrees/reviews/v116-owner-questions.md (Q1, Q2, Q6, Q7 concern this version).
+# Companion of guidance@v1. Needs a successor of operator-interface@v3 for the registration of the new tools (interfaces.json baseline.gaps G1).
+slug = "doctor"
+version = 1
+status = "draft"
+roadmap = ["V1-16"]
+issues = []
+decisions = [
+  "Q1 (recommended A, open): a doctor run that reached its end has the outcome succeeded whatever the findings; the exit code of the CLI is derived from the findings (chapter 18) and MCP isError is false",
+  "Q2 (recommended A, open): a new example examples/doctor-fault carries the demo fault and the roadmap demo path changes to it in the freeze commit",
+  "Q6 (recommended A, open): one explicit online check, feature.lock-current, in the operator context only",
+  "Q7 (recommended A, open): credential.source examines host credential sources by stat only, in the operator context",
+]

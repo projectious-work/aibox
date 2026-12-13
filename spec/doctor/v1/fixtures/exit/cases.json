@@ -1,0 +1,169 @@
+{
+  "cases": [
+    {
+      "id": "x01-clean",
+      "findings": [],
+      "complete": true,
+      "explicit": false,
+      "expect": 0
+    },
+    {
+      "id": "x02-failed-info",
+      "findings": [
+        {
+          "code": "project.legacy-v0",
+          "status": "failed",
+          "reason": "present"
+        }
+      ],
+      "complete": true,
+      "explicit": false,
+      "expect": 0
+    },
+    {
+      "id": "x03-failed-warning",
+      "findings": [
+        {
+          "code": "feature.lock",
+          "status": "failed",
+          "reason": "lock_missing"
+        }
+      ],
+      "complete": true,
+      "explicit": false,
+      "expect": 6
+    },
+    {
+      "id": "x04-error-class-2",
+      "findings": [
+        {
+          "code": "project.definition",
+          "status": "failed",
+          "reason": "missing"
+        }
+      ],
+      "complete": true,
+      "explicit": false,
+      "expect": 2
+    },
+    {
+      "id": "x05-settings-denied",
+      "findings": [
+        {
+          "code": "settings.resolve",
+          "status": "failed",
+          "reason": "unauthorized_source"
+        }
+      ],
+      "complete": true,
+      "explicit": false,
+      "expect": 3
+    },
+    {
+      "id": "x06-class-4",
+      "findings": [
+        {
+          "code": "runtime.engine",
+          "status": "failed",
+          "reason": "engine_unreachable"
+        }
+      ],
+      "complete": true,
+      "explicit": false,
+      "expect": 4
+    },
+    {
+      "id": "x07-precedence-3-over-2",
+      "findings": [
+        {
+          "code": "project.definition",
+          "status": "failed",
+          "reason": "missing"
+        },
+        {
+          "code": "settings.resolve",
+          "status": "failed",
+          "reason": "unauthorized_source"
+        }
+      ],
+      "complete": true,
+      "explicit": false,
+      "expect": 3
+    },
+    {
+      "id": "x08-precedence-2-over-4",
+      "findings": [
+        {
+          "code": "project.definition",
+          "status": "failed",
+          "reason": "malformed"
+        },
+        {
+          "code": "runtime.engine",
+          "status": "failed",
+          "reason": "engine_unreachable"
+        }
+      ],
+      "complete": true,
+      "explicit": false,
+      "expect": 2
+    },
+    {
+      "id": "x09-error-over-warning",
+      "findings": [
+        {
+          "code": "feature.lock",
+          "status": "failed",
+          "reason": "entry_missing"
+        },
+        {
+          "code": "runtime.endpoint",
+          "status": "failed",
+          "reason": "fingerprint_changed"
+        }
+      ],
+      "complete": true,
+      "explicit": false,
+      "expect": 3
+    },
+    {
+      "id": "x10-incomplete-default",
+      "findings": [
+        {
+          "code": "workspace.markers",
+          "status": "unavailable",
+          "reason": "not_in_container"
+        }
+      ],
+      "complete": false,
+      "explicit": false,
+      "expect": 0
+    },
+    {
+      "id": "x11-incomplete-explicit",
+      "findings": [
+        {
+          "code": "workspace.markers",
+          "status": "unavailable",
+          "reason": "not_in_container"
+        }
+      ],
+      "complete": false,
+      "explicit": true,
+      "expect": 6
+    },
+    {
+      "id": "x12-complete-explicit",
+      "findings": [
+        {
+          "code": "project.definition",
+          "status": "passed",
+          "reason": "ok"
+        }
+      ],
+      "complete": true,
+      "explicit": true,
+      "expect": 0
+    }
+  ]
+}

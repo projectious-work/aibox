@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c13-settings-unauthorized-source",
+  "description": "A setting from a layer that the key does not allow.",
+  "context": "local",
+  "project": "projects/ok",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false,
+    "settings": {
+      "effectiveConfig": [],
+      "failure": {
+        "reason": "unauthorized_source",
+        "layer": "project",
+        "key": "logging.file",
+        "source": ".devcontainer/devcontainer.json"
+      }
+    }
+  }
+}

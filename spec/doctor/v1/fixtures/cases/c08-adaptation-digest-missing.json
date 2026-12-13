@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c08-adaptation-digest-missing",
+  "description": "An adapted Feature with a version that has no digest for one architecture.",
+  "context": "local",
+  "project": "projects/adapt-digest",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false
+  }
+}

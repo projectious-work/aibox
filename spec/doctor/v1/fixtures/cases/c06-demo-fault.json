@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c06-demo-fault",
+  "description": "The reproducible fault of the demo example: an option value outside the Feature enum.",
+  "context": "local",
+  "project": "projects/fault",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false
+  }
+}

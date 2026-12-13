@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c19-online-in-local-context",
+  "description": "The online check is not authorized in the local context.",
+  "context": "local",
+  "project": "projects/ok",
+  "request": {
+    "offline": false
+  },
+  "facts": {
+    "inContainer": false
+  }
+}
