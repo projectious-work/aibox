@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v2/schemas/local-operation-result.schema.json",
   "title": "aibox local operation result (terminal-workspace@v2): refresh_workspace, local inspect_operation, read_logs source session",
-  "description": "For refresh_workspace and inspect_operation the envelope and payload of operation-core@v1 operation-result.schema.json apply with the local constraints below. A read_logs with source session is valid against operator-interface@v2 schemas/operation-result.schema.json (its source enum lists session).",
+  "description": "For refresh_workspace and inspect_operation the envelope and payload of operation-core@v1 operation-result.schema.json apply with the local constraints below. A read_logs with source session is valid against operator-interface@v3 schemas/operation-result.schema.json (its source enum lists session).",
   "type": "object",
   "required": [
     "operation"
@@ -244,7 +244,7 @@
       "then": {
         "allOf": [
           {
-            "$ref": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v2/schemas/operation-result.schema.json"
+            "$ref": "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v3/schemas/operation-result.schema.json"
           },
           {
             "properties": {

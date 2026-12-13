@@ -533,7 +533,7 @@ def choice_apply(current, action, target=None):
 
 
 # ---------------------------------------------------------------- preview part (terminal-workspace@v2 TW-290 to TW-292)
-PREVIEW_SKIP_REASONS = {"assets_unverified": "assets_unverified", "collision": "assets_unverified", "yazi_file_unlisted": "assets_unverified",
+PREVIEW_SKIP_REASONS = {"assets_unverified": "assets_unverified", "asset_symlink": "assets_unverified", "asset_too_large": "assets_unverified", "asset_too_many": "assets_unverified", "asset_root_mismatch": "assets_unverified", "marker_invalid": "assets_unverified", "collision": "assets_unverified", "yazi_file_unlisted": "assets_unverified",
                         "yazi_file_missing": "assets_unverified", "yazi_pin_mismatch": "yazi_version_mismatch", "yazi_pin_null": "yazi_version_mismatch"}
 
 
@@ -548,7 +548,7 @@ def yazi_pin_matches(pin, output):
     return bool(pin is not None and v is not None and pin == v)
 
 
-def preview_part_cases(marker):
+def preview_part_cases(marker, selects=False):
     """TW-290, TW-292. marker: absent (feature_absent, silent), compatible, sums_outside_entries (SHA256SUMS lists files outside yazi/; ignored),
     assets_unverified, yazi_file_unlisted, yazi_file_missing, collision (an asset named yazi/theme.toml), yazi_pin_mismatch or yazi_pin_null.
     The marker alone decides; the definition does not."""
@@ -556,11 +556,11 @@ def preview_part_cases(marker):
     skipped = marker != "absent" and not rendered
     return {"previewPartRendered": rendered, "warning": "preview_part_skipped" if skipped else None,
             "reason": PREVIEW_SKIP_REASONS.get(marker) if skipped else ("feature_absent" if marker == "absent" else None),
-            "rebuildRequired": False, "sessionRestartRequired": False}
+            "rebuildRequired": bool(selects and marker == "absent"), "sessionRestartRequired": False}
 
 
 def yazi_config_home(theme_rendered, preview_rendered, native):
     """TW-291. native: none, directory, link-to-directory, regular-file, link-to-file or broken-link of $XDG_CONFIG_HOME/yazi."""
     has_dir = bool(theme_rendered or preview_rendered)
     native_dir = native in ("directory", "link-to-directory")
-    return {"generationHasYazi": has_dir, "exported": bool(has_dir and not native_dir)}
+    return {"generationHasYazi": has_dir, "exported": not native_dir}

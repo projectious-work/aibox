@@ -4,7 +4,7 @@
   "baseline": {
     "builtOn": [
       "operation-core@v1",
-      "operator-interface@v2",
+      "operator-interface@v3",
       "environment-lifecycle@v2",
       "harness-state@v2",
       "workspace-customization@v1",
@@ -15,7 +15,7 @@
       "harness-state@v2": "unchanged (the Feature workspace/runtime and HS-118 stay as they are); the attention hooks are one more managed-entries source; the tools are delivered by the own Feature workspace/terminal (delivery); the merge event gap is recorded per harness (attention.hookWiring)",
       "workspace-customization@v1": "unchanged; every workspace.tmux field is realized, none is added",
       "operation-core@v1": "the record and result schemas are reused by allOf; no error code is added to the free-string set beyond errors.codes",
-      "operator-interface@v2": "the registration of refresh_workspace and of the local inspect_operation, the CLI commands refresh and operation status --context local, the log source session and the registry golden of the local context are owned by operator-interface@v2 (OI-330 to OI-334, owner answer to Q14); this version owns their behaviour and payload",
+      "operator-interface@v3": "the registration of refresh_workspace and of the local inspect_operation, the CLI commands refresh and operation status --context local, the log source session and the registry golden of the local context are owned by operator-interface@v3 (OI-330 to OI-334, owner answer to Q14); this version owns their behaviour and payload",
       "workspace-theme@v1": "owns the catalog, the selection, the files of the theme part and the helper aibox-theme; this version owns how aibox refresh renders and carries them (TW-280 to TW-283) and the chooser row of the keymap",
       "version": "version 2 is a complete copy of terminal-workspace@v1 with the changes of CHANGES.md; requirement and journey IDs are stable; new requirements are TW-280 to TW-283 and new journeys J-TW-27 and J-TW-28"
     }
@@ -945,8 +945,7 @@
       "markerMembers": {
         "featureVersion": "string",
         "assetRoot": "/usr/local/share/aibox/<featureVersion>/preview/",
-        "yaziPin": "string or null; the Yazi version the assets were built against",
-        "items": "[{name, kind, value, sha256?}]"
+        "yaziPin": "string or null; the Yazi version the assets were built against"
       },
       "target": "yazi/ of the generation, next to yazi/theme.toml of the theme part",
       "copy": "byte for byte, mode 0644, relative paths kept, listed in the manifest",
@@ -956,13 +955,13 @@
       "assets": "<assetRoot>yazi/ (every file), covered by <assetRoot>SHA256SUMS",
       "schema": "schemas/preview-marker.schema.json",
       "sums": "every file below <assetRoot>yazi/ must be listed and verify; entries for files outside yazi/ are allowed and ignored",
-      "markerValidation": "only featureVersion, assetRoot and yaziPin are validated (schemas/preview-marker.schema.json); items and other members may hold any content"
+      "markerValidation": "only featureVersion, assetRoot and yaziPin are validated and read (schemas/preview-marker.schema.json); assetRoot must also equal the path built from featureVersion; items and other members may hold any content"
     },
     "yaziConfigHome": {
       "owner": "/etc/profile.d/aibox-tmux.sh (TW-291); the only exporter",
       "value": "$XDG_CONFIG_HOME/aibox/generated/current/yazi",
-      "condition": "interactive shell, that directory exists, and $XDG_CONFIG_HOME/yazi is neither a directory nor a link to one",
-      "otherwise": "neither set nor unset",
+      "condition": "interactive shell and $XDG_CONFIG_HOME/yazi is neither a directory nor a link to one; the generation directory need not exist yet",
+      "otherwise": "neither set nor unset (a native yazi directory)",
       "cases": "fixtures/refresh/yazi-config-home-cases.json"
     }
   },
@@ -1346,7 +1345,7 @@
     },
     "data": {
       "changedFiles": "sorted relative paths",
-      "rebuildRequired": "true iff the definition selects the Feature workspace/theme and its marker is absent or incompatible (TW-281, TW-194); false otherwise",
+      "rebuildRequired": "true iff the definition selects the Feature workspace/theme and its marker is absent or incompatible (TW-281), or the definition selects the Feature workspace/preview and its marker is absent (TW-194); false otherwise",
       "sessionRestartRequired": "see TW-194"
     },
     "newSessionItems": [
@@ -1396,9 +1395,15 @@
       ],
       "skipReasonsReportedIn": "the human output and the log, not in the result (the result schema is closed)",
       "sessionRestartRequired": "never set by the preview part",
-      "rebuildRequired": "never set by the preview part",
+      "rebuildRequired": "true only where the definition selects workspace/preview and its marker is absent; never set otherwise by the preview part",
       "cases": "fixtures/refresh/preview-cases.json",
-      "silentReason": "feature_absent (no marker): no warning"
+      "silentReason": "feature_absent (no marker): no warning",
+      "bounds": {
+        "files": 256,
+        "bytesPerFile": 1048576,
+        "kind": "regular files owned by root; a symbolic link or any other kind skips the part",
+        "assetRoot": "must equal /usr/local/share/aibox/<featureVersion>/preview/ built from the marker's featureVersion"
+      }
     }
   },
   "record": {
@@ -1539,7 +1544,7 @@
     "record": "CLI and MCP records of one logical request differ only in requestId, operationId, createdAt, updatedAt and result.actors.initiator"
   },
   "registry": {
-    "local": "operator-interface@v2 fixtures/registry/local.json",
+    "local": "operator-interface@v3 fixtures/registry/local.json",
     "tools": [
       "get_guide",
       "get_template",
@@ -1548,7 +1553,7 @@
       "read_logs",
       "refresh_workspace"
     ],
-    "note": "descriptions and annotations of the added tools are in operator-interface@v2 fixtures/registry/local.json"
+    "note": "descriptions and annotations of the added tools are in operator-interface@v3 fixtures/registry/local.json"
   },
   "logs": {
     "sessionFile": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/logs/session.log",

@@ -8,7 +8,8 @@
         "prefix-key": "T"
       },
       "layoutSwitchPrefixKey": "L",
-      "result": "bound"
+      "result": "bound",
+      "layoutSwitchEnabled": true
     },
     {
       "id": "key-of-keymap",
@@ -18,7 +19,8 @@
       },
       "layoutSwitchPrefixKey": "L",
       "result": "invalid_input",
-      "collidesWith": "prefix R (Reload tmux config)"
+      "collidesWith": "prefix R (Reload tmux config)",
+      "layoutSwitchEnabled": true
     },
     {
       "id": "key-of-layout-chooser",
@@ -28,7 +30,8 @@
       },
       "layoutSwitchPrefixKey": "L",
       "result": "invalid_input",
-      "collidesWith": "workspace.tmux.layout_switch.prefix-key"
+      "collidesWith": "workspace.tmux.layout_switch.prefix-key",
+      "layoutSwitchEnabled": true
     },
     {
       "id": "disabled",
@@ -37,7 +40,18 @@
         "prefix-key": "R"
       },
       "layoutSwitchPrefixKey": "L",
-      "result": "not_bound"
+      "result": "not_bound",
+      "layoutSwitchEnabled": true
+    },
+    {
+      "id": "key-of-disabled-layout-chooser",
+      "themeSwitch": {
+        "enabled": true,
+        "prefix-key": "L"
+      },
+      "layoutSwitchPrefixKey": "L",
+      "layoutSwitchEnabled": false,
+      "result": "bound"
     }
   ]
 }

@@ -62,7 +62,7 @@ Round 1 (independent review, findings S1 to S31) was applied in the commits afte
 - The pins of Yazi, lnav, PowerKit and the plugins (and the tmux package version for the starter snapshot) are `unverified` in `fixtures/delivery/pins.draft.json`, each with an explicit check step; the Feature build and the acceptance gate refuse an unverified entry (TW-022). The tmux-sensible bindings that collide with aibox keys are unverified at the pin (`fixtures/keymap/plugin-owned.json`).
 - The v0 keymap and title behaviour were read from `origin/lts/v0` sources, not run.
 - The upstream `check-specs` errors of environment-lifecycle@v2 and harness-state@v2 (91) are not under this directory.
-- The `roadmap.yaml` `specs` entry for this phase (`operator-interface@v2` and `terminal-workspace@v2`) is added in the freeze commit.
+- The `roadmap.yaml` `specs` entry for this phase (`operator-interface@v3`, `terminal-workspace@v2` and `workspace-theme@v1`) is added in the freeze commit.
 
 ## How the workspace is entered, compared with v0
 

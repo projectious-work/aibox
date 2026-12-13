@@ -1,9 +1,10 @@
 {
-  "description": "Preview part, the warning preview_part_skipped and its reason per case (TW-290, TW-292, TW-194, TW-199); the marker alone decides; the reason is named in the human output and the log only, and feature_absent is silent; marker is the state of /usr/local/share/aibox/preview/feature.json and its assets; sums_outside_entries is a SHA256SUMS with entries for files outside yazi/ (ignored); yazi_file_unlisted is a file below yazi/ that SHA256SUMS does not list; yazi_file_missing an entry whose file is absent; collision is an asset named yazi/theme.toml",
+  "description": "Preview part, the warning preview_part_skipped, its reason and rebuildRequired per case (TW-290, TW-292, TW-194, TW-199); the marker alone decides whether the part applies, the definition only sets rebuildRequired where the Feature is selected and the marker is absent; the reason is named in the human output and the log only, and feature_absent is silent; marker is the state of /usr/local/share/aibox/preview/feature.json and its assets (sums_outside_entries: entries for files outside yazi/ are ignored; yazi_file_unlisted, yazi_file_missing; asset_symlink: a non-regular file; asset_too_large: more than 1 MiB; asset_too_many: more than 256 files; asset_root_mismatch: assetRoot differs from the path built from featureVersion; collision: an asset named yazi/theme.toml)",
   "cases": [
     {
-      "id": "compatible",
+      "id": "compatible-selected",
       "marker": "compatible",
+      "selects": true,
       "themePartRendered": false,
       "previewPartRendered": true,
       "warning": null,
@@ -13,8 +14,21 @@
       "yaziDirectory": true
     },
     {
-      "id": "compatible-with-theme",
+      "id": "compatible-not-selected",
       "marker": "compatible",
+      "selects": false,
+      "themePartRendered": false,
+      "previewPartRendered": true,
+      "warning": null,
+      "reason": null,
+      "rebuildRequired": false,
+      "sessionRestartRequired": false,
+      "yaziDirectory": true
+    },
+    {
+      "id": "compatible-selected-with-theme",
+      "marker": "compatible",
+      "selects": true,
       "themePartRendered": true,
       "previewPartRendered": true,
       "warning": null,
@@ -24,8 +38,9 @@
       "yaziDirectory": true
     },
     {
-      "id": "sums-outside-entries",
+      "id": "sums-outside-entries-selected",
       "marker": "sums_outside_entries",
+      "selects": true,
       "themePartRendered": false,
       "previewPartRendered": true,
       "warning": null,
@@ -35,8 +50,21 @@
       "yaziDirectory": true
     },
     {
-      "id": "absent",
+      "id": "absent-selected",
       "marker": "absent",
+      "selects": true,
+      "themePartRendered": false,
+      "previewPartRendered": false,
+      "warning": null,
+      "reason": "feature_absent",
+      "rebuildRequired": true,
+      "sessionRestartRequired": false,
+      "yaziDirectory": false
+    },
+    {
+      "id": "absent-not-selected",
+      "marker": "absent",
+      "selects": false,
       "themePartRendered": false,
       "previewPartRendered": false,
       "warning": null,
@@ -46,19 +74,21 @@
       "yaziDirectory": false
     },
     {
-      "id": "absent-with-theme",
+      "id": "absent-selected-with-theme",
       "marker": "absent",
+      "selects": true,
       "themePartRendered": true,
       "previewPartRendered": false,
       "warning": null,
       "reason": "feature_absent",
-      "rebuildRequired": false,
+      "rebuildRequired": true,
       "sessionRestartRequired": false,
       "yaziDirectory": true
     },
     {
-      "id": "assets-unverified",
+      "id": "assets-unverified-selected",
       "marker": "assets_unverified",
+      "selects": true,
       "themePartRendered": false,
       "previewPartRendered": false,
       "warning": "preview_part_skipped",
@@ -68,8 +98,9 @@
       "yaziDirectory": false
     },
     {
-      "id": "yazi-file-unlisted",
+      "id": "yazi-file-unlisted-selected",
       "marker": "yazi_file_unlisted",
+      "selects": true,
       "themePartRendered": false,
       "previewPartRendered": false,
       "warning": "preview_part_skipped",
@@ -79,8 +110,9 @@
       "yaziDirectory": false
     },
     {
-      "id": "yazi-file-missing",
+      "id": "yazi-file-missing-selected",
       "marker": "yazi_file_missing",
+      "selects": true,
       "themePartRendered": false,
       "previewPartRendered": false,
       "warning": "preview_part_skipped",
@@ -90,8 +122,57 @@
       "yaziDirectory": false
     },
     {
-      "id": "collision-with-theme",
+      "id": "asset-symlink-selected",
+      "marker": "asset_symlink",
+      "selects": true,
+      "themePartRendered": false,
+      "previewPartRendered": false,
+      "warning": "preview_part_skipped",
+      "reason": "assets_unverified",
+      "rebuildRequired": false,
+      "sessionRestartRequired": false,
+      "yaziDirectory": false
+    },
+    {
+      "id": "asset-too-large-selected",
+      "marker": "asset_too_large",
+      "selects": true,
+      "themePartRendered": false,
+      "previewPartRendered": false,
+      "warning": "preview_part_skipped",
+      "reason": "assets_unverified",
+      "rebuildRequired": false,
+      "sessionRestartRequired": false,
+      "yaziDirectory": false
+    },
+    {
+      "id": "asset-too-many-selected",
+      "marker": "asset_too_many",
+      "selects": true,
+      "themePartRendered": false,
+      "previewPartRendered": false,
+      "warning": "preview_part_skipped",
+      "reason": "assets_unverified",
+      "rebuildRequired": false,
+      "sessionRestartRequired": false,
+      "yaziDirectory": false
+    },
+    {
+      "id": "asset-root-mismatch-selected",
+      "marker": "asset_root_mismatch",
+      "selects": true,
+      "themePartRendered": false,
+      "previewPartRendered": false,
+      "warning": "preview_part_skipped",
+      "reason": "assets_unverified",
+      "rebuildRequired": false,
+      "sessionRestartRequired": false,
+      "yaziDirectory": false
+    },
+    {
+      "id": "collision-selected-with-theme",
       "marker": "collision",
+      "selects": true,
       "themePartRendered": true,
       "previewPartRendered": false,
       "warning": "preview_part_skipped",
@@ -101,8 +182,9 @@
       "yaziDirectory": true
     },
     {
-      "id": "yazi-pin-mismatch",
+      "id": "yazi-pin-mismatch-selected",
       "marker": "yazi_pin_mismatch",
+      "selects": true,
       "themePartRendered": false,
       "previewPartRendered": false,
       "warning": "preview_part_skipped",
@@ -112,8 +194,9 @@
       "yaziDirectory": false
     },
     {
-      "id": "yazi-pin-null",
+      "id": "yazi-pin-null-selected",
       "marker": "yazi_pin_null",
+      "selects": true,
       "themePartRendered": false,
       "previewPartRendered": false,
       "warning": "preview_part_skipped",

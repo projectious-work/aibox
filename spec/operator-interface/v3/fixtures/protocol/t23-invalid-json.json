@@ -1,0 +1,58 @@
+{
+  "id": "t23-invalid-json",
+  "journeys": [
+    "J-OI-21"
+  ],
+  "description": "A line that is not JSON is -32700 with id null and the session continues.",
+  "context": "knowledge",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "sendRaw": "{not json"
+    },
+    {
+      "expect": {
+        "id": null,
+        "errorCode": -32700
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "ping"
+      }
+    },
+    {
+      "expect": {
+        "id": 3,
+        "result": {}
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import json, re, tempfile
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
-from spec_paths import REPO, OPERATION_CORE, OPERATOR_INTERFACE_V2 as OPERATOR_INTERFACE, HARNESS_STATE
+from spec_paths import REPO, OPERATION_CORE, OPERATOR_INTERFACE_V2, OPERATOR_INTERFACE_V3, HARNESS_STATE
 
 ROOT_V1 = REPO / "spec/terminal-workspace/v1"
 ROOT_V2 = REPO / "spec/terminal-workspace/v2"
@@ -11,6 +11,7 @@ ROOT_V2 = REPO / "spec/terminal-workspace/v2"
 
 def run(root=ROOT_V1):
     ver = root.name
+    OPERATOR_INTERFACE = OPERATOR_INTERFACE_V3 if ver == "v2" else OPERATOR_INTERFACE_V2
     BASE = f"https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/{ver}/schemas/"
     load = lambda p: json.loads((p if isinstance(p, Path) else root / p).read_text())
     iface = load("interfaces.json"); idx = load("fixtures/INDEX.json")

@@ -641,6 +641,7 @@ def harness_state_checks():
 harness_state_checks()
 import operator_interface_checks; operator_interface_checks.run()
 from spec_paths import OPERATOR_INTERFACE_V2 as _oi2; operator_interface_checks.run(_oi2, True)
+from spec_paths import OPERATOR_INTERFACE_V3 as _oi3; operator_interface_checks.run(_oi3, True)
 import terminal_workspace_checks; terminal_workspace_checks.run()
 from spec_paths import TERMINAL_WORKSPACE_V2 as _tw2; terminal_workspace_checks.run(_tw2)
 print(f"Draft 2020-12 validation passed: {len(schemas)} schemas, {count} contract fixtures.")

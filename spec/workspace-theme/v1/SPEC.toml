@@ -21,8 +21,8 @@ decisions = [
   "Q14 (NO_COLOR): A, owner answer 2026-12-12; keeps decoration and removes colour; auto gives standard",
   "Q15 (symlinked native overrides): A, owner answer 2026-12-12; a link that resolves to the expected kind is native",
   "Q16 (rank of the chooser's choice): A, owner answer 2026-12-12; above project, user and system settings, below env_file and environment",
-  "Q17 (shell init and recovery shell): A, owner answer 2026-12-12; login shells only; the recovery shell does not load Starship",
+  "Q17 (shell init and recovery shell): A, owner answer 2026-12-12; realized as login shells and the panes of the aibox tmux server (the panes are non-login shells, so a bashrc block that runs only where TMUX is set is needed); never the recovery shell of aibox attach, which runs outside tmux and loads nothing (the owner is told that the answered option said login shells only)",
   "Q18 (gallery format): A, owner answer 2026-12-12; 82 HTML specimens generated from data, no screenshots",
   "owner rule (carried from V1-11, V1-14, V1-15): one opt-in Feature per phase (workspace/theme); workspace/runtime and harness-state@v2 stay untouched; aibox stays standalone and generic; the Feature workspace/terminal changes only as terminal-workspace@v2 states",
-  "frozen specifications are not edited and not overridden: terminal-workspace@v2 is co-frozen with this version and carries the changes that V1-12 needs (its CHANGES.md); freeze order: one squash commit with two tags (spec/terminal-workspace/v2 and spec/workspace-theme/v1); the freeze commit adds specs [terminal-workspace@v2, workspace-theme@v1] to V1-12 in roadmap.yaml",
+  "frozen specifications are not edited and not overridden: terminal-workspace@v2 is co-frozen with this version and carries the changes that V1-12 needs (its CHANGES.md); freeze order: one squash commit with three tags (spec/operator-interface/v3, spec/terminal-workspace/v2 and spec/workspace-theme/v1); the freeze commit adds specs [operator-interface@v3, terminal-workspace@v2, workspace-theme@v1] to V1-12 in roadmap.yaml",
 ]

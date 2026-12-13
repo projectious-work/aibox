@@ -52,7 +52,7 @@ The owner answered all eighteen questions on 2026-12-12 and chose the first opti
 | Q14 | NO_COLOR | keeps decoration and removes colour; auto gives standard | TH-044 |
 | Q15 | symlinked native overrides | a link that resolves to the expected kind is native | TH-080 |
 | Q16 | rank of the chooser's choice | above project, user and system settings, below env_file and environment | TH-025 |
-| Q17 | shell init and recovery shell | login shells only; the recovery shell does not load Starship | TH-103 |
+| Q17 | shell init and recovery shell | login shells and tmux panes; never the recovery shell | TH-103 |
 | Q18 | gallery format | 82 HTML specimens generated from data, no screenshots | TH-111 |
 
 ## Known gaps and unverified premises

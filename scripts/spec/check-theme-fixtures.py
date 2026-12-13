@@ -243,7 +243,7 @@ for c in json.loads((TW2 / "fixtures/refresh/theme-cases.json").read_text())["ca
     if any(c[k] != want[k] for k in want):
         fail(f"theme-cases: {c['id']}")
 for c in json.loads((TW2 / "fixtures/refresh/preview-cases.json").read_text())["cases"]:
-    want = ref.preview_part_cases(c["marker"])
+    want = ref.preview_part_cases(c["marker"], c["selects"])
     if any(c[k] != want[k] for k in want) or c["yaziDirectory"] != bool(want["previewPartRendered"] or c["themePartRendered"]):
         fail(f"preview-cases: {c['id']}")
 _yv = json.loads((TW2 / "fixtures/refresh/yazi-version-cases.json").read_text())
@@ -259,6 +259,14 @@ for c in json.loads((TW2 / "fixtures/refresh/yazi-config-home-cases.json").read_
         fail(f"yazi-config-home-cases: {c['id']}")
 if "YAZI_CONFIG_HOME" in (REPO / "spec/workspace-theme/v1/catalog/consumers/env.sh.tmpl").read_text().replace("# Yazi: YAZI_CONFIG_HOME is exported by the login-shell hook", ""):
     fail("env.sh.tmpl must not export or unset YAZI_CONFIG_HOME (TW-291)")
+# every fixture path that interfaces.json or journeys.md names must exist (review round 2 R15)
+_txt = (ROOT / "interfaces.json").read_text() + (ROOT / "journeys.md").read_text() + (ROOT / "requirements.md").read_text()
+for m in re.finditer(r"(?<![A-Za-z0-9_/.-])((?:spec/terminal-workspace/v2/)?fixtures/[A-Za-z0-9_./-]+\.(?:json|md|toml|sh|conf))", _txt):
+    rel = m.group(1)
+    if "<" in rel or "*" in rel:
+        continue
+    if not ((REPO / rel).is_file() if rel.startswith("spec/") else (ROOT / rel).is_file()):
+        fail(f"named fixture does not exist: {rel}")
 for c in load("fixtures/liveness/cases.json"):
     st_ = c["state"]
     if c["expected"]["rebuildRequired"] != ref.theme_part_cases(st_["featureSelected"], st_["markerState"])["rebuildRequired"]:

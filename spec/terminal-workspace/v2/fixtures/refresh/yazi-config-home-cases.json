@@ -1,5 +1,5 @@
 {
-  "description": "YAZI_CONFIG_HOME exported by /etc/profile.d/aibox-tmux.sh (TW-291) per case; nativeYazi is the state of $XDG_CONFIG_HOME/yazi; value null means the variable is neither set nor unset",
+  "description": "YAZI_CONFIG_HOME exported by /etc/profile.d/aibox-tmux.sh (TW-291) per case, whether or not the generation exists yet; nativeYazi is the state of $XDG_CONFIG_HOME/yazi; value null means the variable is neither set nor unset",
   "cases": [
     {
       "id": "no-theme-no-preview-native-none",
@@ -7,8 +7,8 @@
       "previewPartRendered": false,
       "nativeYazi": "none",
       "generationHasYazi": false,
-      "exported": false,
-      "value": null
+      "exported": true,
+      "value": "$XDG_CONFIG_HOME/aibox/generated/current/yazi"
     },
     {
       "id": "theme-no-preview-native-none",
@@ -81,6 +81,15 @@
       "generationHasYazi": true,
       "exported": true,
       "value": "$XDG_CONFIG_HOME/aibox/generated/current/yazi"
+    },
+    {
+      "id": "no-theme-no-preview-native-directory",
+      "themePartRendered": false,
+      "previewPartRendered": false,
+      "nativeYazi": "directory",
+      "generationHasYazi": false,
+      "exported": false,
+      "value": null
     }
   ]
 }

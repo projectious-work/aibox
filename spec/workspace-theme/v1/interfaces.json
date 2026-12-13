@@ -7,7 +7,7 @@
       "settings-and-logging@v1",
       "operation-core@v1",
       "terminal-workspace@v2 (co-frozen)",
-      "operator-interface@v2",
+      "operator-interface@v3",
       "tool-catalog@v1",
       "native-starters@v1",
       "harness-state@v2"
@@ -474,7 +474,7 @@
           "path": "tmux/user.conf",
           "rule": "layered"
         },
-        "chooser": "theme/chooser.tmux holds the display-menu; terminal-workspace@v2 TW-282 binds the key in the keymap with `run-shell -b \"aibox-theme menu\"`"
+        "chooser": "theme/chooser.tmux holds the display-menu; terminal-workspace@v2 TW-282 binds the key in the keymap with `run-shell -b \"aibox-theme menu --client '#{client_name}'\"`"
       },
       "starship": {
         "files": [
@@ -569,6 +569,16 @@
       "U5": {
         "statement": "the pinned PowerKit reads @powerkit_theme custom and @powerkit_custom_theme_path at initialization and accepts every key of powerkit-theme.sh",
         "check": "offline-tmux journey J-TH-21: a fresh private server with the pinned PowerKit, #{E:status-format[0]} contains the palette colours of the case",
+        "status": "unverified"
+      },
+      "U1b": {
+        "statement": "Yazi with a YAZI_CONFIG_HOME that names a directory that does not exist yet starts with its defaults and does not fail",
+        "check": "with the pinned Yazi of workspace/terminal start Yazi with YAZI_CONFIG_HOME set to a missing directory (terminal-workspace J-TW-29 step 4)",
+        "status": "unverified"
+      },
+      "U6": {
+        "statement": "a display-menu and a display-message that a command client started under run-shell -b sends with -c NAME appear on the client that pressed the key, also with a second client attached",
+        "check": "offline-tmux journey J-TH-23 with the real aibox-theme menu --client through the pseudo-terminal",
         "status": "unverified"
       }
     }
@@ -686,7 +696,7 @@
         "aibox-theme list [--family ID] [--format json|text]",
         "aibox-theme show CONSUMER [--format text]",
         "aibox-theme choose (--theme VARIANT_ID | --toggle-mode | --clear)",
-        "aibox-theme menu",
+        "aibox-theme menu --client NAME",
         "aibox-theme restart-tools [--confirm true|false]",
         "aibox-theme --version"
       ],
@@ -703,14 +713,14 @@
       ],
       "network": "none",
       "runs": [
-        "aibox refresh --scope tmux --config-path <configPath> (choose only; configPath is the member of the terminal marker, else the TW-009 rule)",
+        "aibox refresh --scope tmux --config <configPath> (choose only; configPath is the member of the terminal marker, else the TW-009 rule)",
         "tmux commands on the socket of terminal-workspace TW-004: source-file of theme/chooser.tmux (menu), display-message (choose, restart-tools), respawn-pane (restart-tools)"
       ],
       "inputsFromEnvironment": [
         "HOME",
         "XDG_CONFIG_HOME",
         "XDG_STATE_HOME",
-        "TMUX_PANE (restart-tools: the pane of the caller is never respawned)"
+        "TMUX_PANE (restart-tools: the pane of the caller is never respawned where it is set)"
       ],
       "exit": {
         "0": "success",
@@ -718,7 +728,7 @@
         "1": "failure"
       },
       "statusIsReadOnly": "status, list and show change no file, record or tmux state",
-      "menu": "runs source-file of generated/current/theme/chooser.tmux on the TW-004 socket; it is the command of the keymap row of terminal-workspace@v2 TW-282",
+      "menu": "runs source-file of generated/current/theme/chooser.tmux on the TW-004 socket for the client NAME, whose menus use display-menu -c NAME; it is the command of the keymap row of terminal-workspace@v2 TW-282, which passes #{client_name}",
       "choose": "runs under run-shell -b of the chooser; it reports the outcome with display-message and exits 0 or 1"
     },
     "testSeams": {
@@ -797,9 +807,9 @@
       "confirm-restart-tuis": true
     },
     "themesItems": "variant ids of the catalog, by design the v0 concrete names (projectious, synthwave-84, vscode-dark-plus), not family ids and not the values of `theme` (owner Q9)",
-    "menu": "theme/chooser.tmux holds one display-menu command; terminal-workspace@v2 TW-282 binds the key `prefix-key` to `run-shell -b \"aibox-theme menu\"`; shortcuts: the reserved keys q (Cancel) and R (Restart open tools) are taken first, then the first unused ASCII letter of the item label, lower case, then upper case, then `?`; the toggle label is light_dark_toggle (key l with the default list)",
+    "menu": "theme/chooser.tmux holds one display-menu command; terminal-workspace@v2 TW-282 binds the key `prefix-key` to `run-shell -b \"aibox-theme menu --client '#{client_name}'\"`; shortcuts: the reserved keys q (Cancel) and R (Restart open tools) are taken first, then the first unused ASCII letter of the item label, lower case, then upper case, then `?`; the toggle label is light_dark_toggle (key l with the default list)",
     "actions": {
-      "choose --theme ID": "writes the choice file (family, mode, variant of the id), then runs aibox refresh --scope tmux --config-path <configPath>",
+      "choose --theme ID": "writes the choice file (family, mode, variant of the id), then runs aibox refresh --scope tmux --config <configPath>",
       "choose --toggle-mode": "flips the effective mode of the current selection, keeps the family, drops the variant, refuses where the family has no such mode",
       "choose --clear": "removes the choice file, then refreshes",
       "restart-tools": "see TH-092"
@@ -810,15 +820,15 @@
         "yazi",
         "lnav"
       ],
-      "allowlist": "a pane is respawned only if the basename of argv[0] of #{pane_start_command} is exactly yazi or lnav and the process name of #{pane_pid} equals it",
+      "allowlist": "a pane is respawned only if (a) its option @aibox_role is files and #{pane_current_command} is yazi, or (b) the basename of argv[0] of #{pane_start_command} is exactly yazi or lnav and the process name of #{pane_pid} equals it",
       "never": [
-        "a pane whose start command is not on the allowlist, including a shell in which the user typed yazi",
-        "a harness pane (a pane that the session plan starts with aibox-harness, terminal-workspace TW-023, TW-050)",
-        "the pane in $TMUX_PANE",
+        "a pane that is on neither allowlist, including a shell in which the user typed yazi",
+        "a pane whose @aibox_role is harness",
+        "the pane in $TMUX_PANE where that variable is set (under run-shell -b it is not set; the eligibility rule alone protects the panes)",
         "any pane of another socket than TW-004"
       ],
       "consent": "a display-menu Yes/No unless --confirm false",
-      "method": "respawn-pane -k -t <pane> with no new command, so that tmux reuses the pane's start command; no send-keys",
+      "method": "respawn-pane -k -t <pane> with no new command, so that tmux reuses the pane's start command (for the plan's files pane the aibox wrapper, which restarts Yazi at once because a client is attached); no send-keys",
       "lazygit": "not respawned: its theme is V1-18",
       "decision": "owner Q9"
     },
@@ -865,7 +875,8 @@
         "/usr/local/bin/starship",
         "/etc/profile.d/aibox-theme.sh",
         "/usr/local/share/aibox/theme/feature.json",
-        "/usr/local/share/aibox/<featureVersion>/theme/init.sh"
+        "/usr/local/share/aibox/<featureVersion>/theme/init.sh",
+        "/etc/bash.bashrc (one marked block, TH-103)"
       ],
       "marker": {
         "path": "/usr/local/share/aibox/theme/feature.json",
@@ -889,17 +900,18 @@
     },
     "shellInit": {
       "files": {
-        "/etc/profile.d/aibox-theme.sh": "mode 0644, owner root: sources init.sh"
+        "/etc/profile.d/aibox-theme.sh": "mode 0644, owner root: sources init.sh",
+        "/etc/bash.bashrc": "one marked block, appended once by install.sh: in an interactive shell where TMUX is set, source the init; the rest of the file is untouched"
       },
       "behaviour": [
-        "acts only in an interactive login shell (profile.d) with a terminal on standard input and output, once (guard variable AIBOX_THEME_INIT_DONE); prints nothing; sets nothing else",
+        "acts only in an interactive shell with a terminal on standard input and output, which is a login shell (profile.d) or a bash inside the aibox tmux server (the bashrc block, TMUX set), once per shell (a guard shell variable AIBOX_THEME_INIT_DONE that is not exported, so children and panes do not inherit it); prints nothing; sets nothing else",
         "sources theme/env.sh of generated/current when it is a readable regular file, ignoring every error",
         "defines __aibox_theme_sync and prepends it to PROMPT_COMMAND once",
         "runs `eval \"$(starship init bash)\"` once per shell when starship is executable and STARSHIP_CONFIG is set or the native starship.toml exists",
         "AIBOX_THEME_AUTOLOAD=0 turns it off",
         "never starts tmux, never reads the network, never blocks"
       ],
-      "recovery": "the bash of `aibox attach` (LC-147) is interactive but not a login shell and reads no profile.d: it never loads the init, so STARSHIP_CONFIG stays unset and no starship runs there (terminal-workspace TW-007, TW-021, owner Q17); tmux panes are login shells by default"
+      "recovery": "the bash of `aibox attach` (LC-147) is interactive, not a login shell and runs outside tmux (TMUX unset): it reads no profile.d and the bashrc block does nothing, so STARSHIP_CONFIG stays unset and no starship runs there (terminal-workspace TW-007, TW-021, owner Q17: login shells and tmux panes, never the recovery shell). The panes of the aibox tmux server are non-login shells (default-command /bin/bash), which is why the block exists"
     },
     "example": {
       "path": "examples/customized",
@@ -946,8 +958,8 @@
       "aibox-theme status --format json"
     ],
     "responseExamples": {
-      "live-versus-rebuild.md#refresh": "fixtures/results/refresh-theme-succeeded.json",
-      "live-versus-rebuild.md#rebuild": "fixtures/results/refresh-theme-rebuild-required.json",
+      "live-versus-rebuild.md#refresh": "spec/terminal-workspace/v2/fixtures/results/refresh-theme-succeeded.json",
+      "live-versus-rebuild.md#rebuild": "spec/terminal-workspace/v2/fixtures/results/refresh-theme-rebuild-required.json",
       "live-versus-rebuild.md#status": "fixtures/status/live.json"
     },
     "build": "the v1 site builds with the local Hugo build of V1-02; every page is in the navigation of the workspace section"
@@ -1306,7 +1318,7 @@
   "gaps": [
     {
       "id": "G1",
-      "against": "operator-interface@v2 and operation-core@v1 (scope theme)",
+      "against": "operator-interface@v3 and operation-core@v1 (scope theme)",
       "text": "The scope `theme` and the invocation values `theme` and `mode` stay refused; the theme part is rendered under tmux and all (terminal-workspace@v2 TW-199, TW-280). If the scope is offered later, operator-interface@v3 and operation-core@v2 become necessary.",
       "successor": "none needed for V1-12",
       "question": "Q1"
@@ -1334,8 +1346,8 @@
     },
     {
       "id": "G5",
-      "against": "V1-13 (not yet specified)",
-      "text": "Yazi's configuration home is owned by V1-13; this version delivers theme.toml only where no native yazi directory exists (premise U1).",
+      "against": "V1-13 (specified)",
+      "text": "YAZI_CONFIG_HOME is owned by terminal-workspace@v2 (TW-291); the preview content of V1-13 joins the generation's yazi/ directory through TW-290; this version delivers yazi/theme.toml only where no native yazi directory exists (premise U1).",
       "successor": "V1-13",
       "question": "Q12"
     },

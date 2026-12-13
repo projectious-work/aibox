@@ -71,6 +71,7 @@
     "fixtures/results/refresh-outside-container.json",
     "fixtures/results/refresh-partial.json",
     "fixtures/results/refresh-plugin-pin-conflict.json",
+    "fixtures/results/refresh-preview-rebuild-required.json",
     "fixtures/results/refresh-preview-skipped.json",
     "fixtures/results/refresh-preview-succeeded.json",
     "fixtures/results/refresh-reload-failed.json",
@@ -87,7 +88,9 @@
     "fixtures/signals/absent-defaults.json",
     "fixtures/signals/invalid/colorfgbg-injection.json",
     "fixtures/signals/invalid/extra-member.json",
+    "fixtures/signals/no-color-empty.json",
     "fixtures/signals/recorded.json",
+    "fixtures/signals/rxvt-default.json",
     "fixtures/status/layout-cases.json",
     "fixtures/status/provider-urls.json",
     "fixtures/store/invalid/record-effect-container.json",
@@ -132,7 +135,8 @@
       "fixtures/results/refresh-theme-rebuild-required.json",
       "fixtures/results/refresh-theme-no-change.json",
       "fixtures/results/refresh-preview-succeeded.json",
-      "fixtures/results/refresh-preview-skipped.json"
+      "fixtures/results/refresh-preview-skipped.json",
+      "fixtures/results/refresh-preview-rebuild-required.json"
     ],
     "invalidResults": [
       "fixtures/results/invalid/inspect-container-effect.json",
@@ -215,7 +219,9 @@
     ],
     "signals": [
       "fixtures/signals/recorded.json",
-      "fixtures/signals/absent-defaults.json"
+      "fixtures/signals/absent-defaults.json",
+      "fixtures/signals/rxvt-default.json",
+      "fixtures/signals/no-color-empty.json"
     ],
     "invalidSignals": [
       "fixtures/signals/invalid/colorfgbg-injection.json",
