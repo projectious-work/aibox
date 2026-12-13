@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "aibox.theme-status/v1",
+  "installed": true,
+  "featureVersion": "1.0.0",
+  "generation": "3f9a1c7e5b20",
+  "selection": {
+    "schemaVersion": "aibox.theme-selection/v1",
+    "id": "gruvbox-dark",
+    "family": "gruvbox",
+    "mode": "auto",
+    "effectiveMode": "dark",
+    "modeSource": "fallback",
+    "variant": null,
+    "variantApplied": true,
+    "from": "settings",
+    "prompt": "default",
+    "promptFontClass": "unicode",
+    "emphasis": "standard",
+    "emphasisRaised": false,
+    "emphasisOverrides": {},
+    "signals": {
+      "colorfgbg": null,
+      "noColor": false,
+      "italic": true
+    }
+  },
+  "rebuildRequired": false,
+  "sessionRestartRequired": false,
+  "surfaces": {
+    "tmux": {
+      "state": "live",
+      "source": "generated",
+      "rule": null,
+      "path": "tmux/user.conf",
+      "symlink": false
+    },
+    "starship": {
+      "state": "native_override",
+      "source": "native",
+      "rule": "replaces",
+      "path": "starship.toml",
+      "symlink": false
+    },
+    "shell": {
+      "state": "next_prompt",
+      "source": "generated",
+      "rule": null,
+      "path": null,
+      "symlink": false
+    },
+    "yazi": {
+      "state": "next_start",
+      "source": "generated",
+      "rule": null,
+      "path": "yazi",
+      "symlink": false
+    },
+    "lnav": {
+      "state": "next_start",
+      "source": "generated",
+      "rule": null,
+      "path": "lnav/config.json",
+      "symlink": false
+    }
+  }
+}

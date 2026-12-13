@@ -1,0 +1,62 @@
+{
+  "id": "t09-unknown-method",
+  "journeys": [
+    "J-OI-21"
+  ],
+  "description": "An unknown method is -32601 and the session continues.",
+  "context": "knowledge",
+  "steps": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "transcript",
+            "version": "0"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": 1
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "prompts/list"
+      }
+    },
+    {
+      "expect": {
+        "id": 2,
+        "errorCode": -32601
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "ping"
+      }
+    },
+    {
+      "expect": {
+        "id": 3,
+        "result": {}
+      }
+    }
+  ]
+}

@@ -57,7 +57,7 @@ When title forwarding is unsupported it degrades to internal tmux header
 only. Refresh reloads tmux configuration without killing existing panes and
 reports settings requiring a new session.
 
-Preserve all 37 theme families, 76 variants, eight Starship presets,
+Preserve all 37 theme families, 82 variants, eight Starship presets,
 semantic-color mappings, icons, font/powerline fallbacks and accessibility
 modes enumerated in the v0 ledger. The renderer maps one aibox theme intent
 to native tmux, PowerKit, Yazi, Starship and editor settings; exact native

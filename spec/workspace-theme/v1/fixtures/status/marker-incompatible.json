@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "aibox.theme-status/v1",
+  "installed": true,
+  "featureVersion": "1.0.0",
+  "generation": null,
+  "selection": null,
+  "rebuildRequired": true,
+  "sessionRestartRequired": false,
+  "surfaces": {
+    "tmux": {
+      "state": "rebuild",
+      "source": "generated",
+      "rule": null,
+      "path": "tmux/user.conf",
+      "symlink": false
+    },
+    "starship": {
+      "state": "rebuild",
+      "source": "generated",
+      "rule": null,
+      "path": "starship.toml",
+      "symlink": false
+    },
+    "shell": {
+      "state": "rebuild",
+      "source": "generated",
+      "rule": null,
+      "path": null,
+      "symlink": false
+    },
+    "yazi": {
+      "state": "rebuild",
+      "source": "generated",
+      "rule": null,
+      "path": "yazi",
+      "symlink": false
+    },
+    "lnav": {
+      "state": "rebuild",
+      "source": "generated",
+      "rule": null,
+      "path": "lnav/config.json",
+      "symlink": false
+    }
+  }
+}

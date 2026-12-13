@@ -1,0 +1,204 @@
+[
+  {
+    "name": "theme-edit-live",
+    "change": "workspace.theme",
+    "state": {
+      "featureSelected": true,
+      "markerState": "compatible",
+      "tmuxServer": true,
+      "nativeOverrides": []
+    },
+    "expected": {
+      "rebuildRequired": false,
+      "sessionRestartRequired": false,
+      "renders": true,
+      "statusAvailable": true,
+      "surfaces": {
+        "tmux": {
+          "state": "live"
+        },
+        "starship": {
+          "state": "next_prompt"
+        },
+        "shell": {
+          "state": "next_prompt"
+        },
+        "yazi": {
+          "state": "next_start"
+        },
+        "lnav": {
+          "state": "next_start"
+        }
+      }
+    }
+  },
+  {
+    "name": "prompt-edit-no-server",
+    "change": "workspace.prompt",
+    "state": {
+      "featureSelected": true,
+      "markerState": "compatible",
+      "tmuxServer": false,
+      "nativeOverrides": []
+    },
+    "expected": {
+      "rebuildRequired": false,
+      "sessionRestartRequired": false,
+      "renders": true,
+      "statusAvailable": true,
+      "surfaces": {
+        "tmux": {
+          "state": "next_session"
+        },
+        "starship": {
+          "state": "next_prompt"
+        },
+        "shell": {
+          "state": "next_prompt"
+        },
+        "yazi": {
+          "state": "next_start"
+        },
+        "lnav": {
+          "state": "next_start"
+        }
+      }
+    }
+  },
+  {
+    "name": "native-starship-and-yazi",
+    "change": "workspace.prompt",
+    "state": {
+      "featureSelected": true,
+      "markerState": "compatible",
+      "tmuxServer": true,
+      "nativeOverrides": [
+        "starship",
+        "yazi"
+      ]
+    },
+    "expected": {
+      "rebuildRequired": false,
+      "sessionRestartRequired": false,
+      "renders": true,
+      "statusAvailable": true,
+      "surfaces": {
+        "tmux": {
+          "state": "live"
+        },
+        "starship": {
+          "state": "native_override"
+        },
+        "shell": {
+          "state": "next_prompt"
+        },
+        "yazi": {
+          "state": "native_override"
+        },
+        "lnav": {
+          "state": "next_start"
+        }
+      }
+    }
+  },
+  {
+    "name": "feature-selected-not-installed",
+    "change": "features",
+    "state": {
+      "featureSelected": true,
+      "markerState": "absent",
+      "tmuxServer": true,
+      "nativeOverrides": []
+    },
+    "expected": {
+      "rebuildRequired": true,
+      "sessionRestartRequired": false,
+      "renders": false,
+      "statusAvailable": false,
+      "surfaces": null
+    }
+  },
+  {
+    "name": "feature-selected-marker-incompatible",
+    "change": "features",
+    "state": {
+      "featureSelected": true,
+      "markerState": "incompatible",
+      "tmuxServer": true,
+      "nativeOverrides": []
+    },
+    "expected": {
+      "rebuildRequired": true,
+      "sessionRestartRequired": false,
+      "renders": false,
+      "statusAvailable": true,
+      "surfaces": {
+        "tmux": {
+          "state": "rebuild"
+        },
+        "starship": {
+          "state": "rebuild"
+        },
+        "shell": {
+          "state": "rebuild"
+        },
+        "yazi": {
+          "state": "rebuild"
+        },
+        "lnav": {
+          "state": "rebuild"
+        }
+      }
+    }
+  },
+  {
+    "name": "feature-deselected-still-installed",
+    "change": "features",
+    "state": {
+      "featureSelected": false,
+      "markerState": "compatible",
+      "tmuxServer": true,
+      "nativeOverrides": []
+    },
+    "expected": {
+      "rebuildRequired": false,
+      "sessionRestartRequired": false,
+      "renders": false,
+      "statusAvailable": true,
+      "surfaces": {
+        "tmux": {
+          "state": "unavailable"
+        },
+        "starship": {
+          "state": "unavailable"
+        },
+        "shell": {
+          "state": "unavailable"
+        },
+        "yazi": {
+          "state": "unavailable"
+        },
+        "lnav": {
+          "state": "unavailable"
+        }
+      }
+    }
+  },
+  {
+    "name": "feature-not-selected-not-installed",
+    "change": "workspace.theme",
+    "state": {
+      "featureSelected": false,
+      "markerState": "absent",
+      "tmuxServer": true,
+      "nativeOverrides": []
+    },
+    "expected": {
+      "rebuildRequired": false,
+      "sessionRestartRequired": false,
+      "renders": false,
+      "statusAvailable": false,
+      "surfaces": null
+    }
+  }
+]

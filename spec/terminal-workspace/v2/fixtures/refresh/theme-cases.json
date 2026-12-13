@@ -1,0 +1,45 @@
+{
+  "description": "Theme part, rebuildRequired and theme_deferred per case (TW-280, TW-281, TW-194, TW-199); the result of a case with rebuildRequired true is a succeeded refresh of the tmux part",
+  "cases": [
+    {
+      "id": "selected-installed",
+      "selects": true,
+      "marker": "compatible",
+      "themePartRendered": true,
+      "rebuildRequired": false,
+      "themeDeferredOnAll": false
+    },
+    {
+      "id": "selected-marker-absent",
+      "selects": true,
+      "marker": "absent",
+      "themePartRendered": false,
+      "rebuildRequired": true,
+      "themeDeferredOnAll": true
+    },
+    {
+      "id": "selected-marker-major-2",
+      "selects": true,
+      "marker": "incompatible",
+      "themePartRendered": false,
+      "rebuildRequired": true,
+      "themeDeferredOnAll": true
+    },
+    {
+      "id": "not-selected-marker-present",
+      "selects": false,
+      "marker": "compatible",
+      "themePartRendered": false,
+      "rebuildRequired": false,
+      "themeDeferredOnAll": true
+    },
+    {
+      "id": "not-selected-marker-absent",
+      "selects": false,
+      "marker": "absent",
+      "themePartRendered": false,
+      "rebuildRequired": false,
+      "themeDeferredOnAll": true
+    }
+  ]
+}

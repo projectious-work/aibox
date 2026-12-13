@@ -1,0 +1,12 @@
+{
+  "theme": "gruvbox",
+  "themeSwitch": {
+    "themes": [
+      "red",
+      "rose-pine",
+      "rose-pine-moon",
+      "rose-pine-dawn"
+    ],
+    "prefix-key": "7"
+  }
+}

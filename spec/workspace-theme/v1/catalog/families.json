@@ -1,0 +1,508 @@
+{
+  "schemaVersion": "aibox.theme-families/v1",
+  "families": [
+    {
+      "id": "andromeeda",
+      "v0Id": "andromeeda",
+      "modes": {
+        "dark": {
+          "default": "andromeeda",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "aurora-x",
+      "v0Id": "aurora-x",
+      "modes": {
+        "dark": {
+          "default": "aurora-x",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "ayu",
+      "v0Id": "ayu",
+      "modes": {
+        "dark": {
+          "default": "ayu-dark",
+          "variants": {
+            "mirage": "ayu-mirage"
+          }
+        },
+        "light": {
+          "default": "ayu-light",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "borland",
+      "v0Id": "borland",
+      "modes": {
+        "dark": {
+          "default": "borland-optimized",
+          "variants": {
+            "classic": "borland-classic",
+            "optimized": "borland-optimized"
+          }
+        }
+      }
+    },
+    {
+      "id": "catppuccin",
+      "v0Id": "catppuccin",
+      "modes": {
+        "dark": {
+          "default": "catppuccin-mocha",
+          "variants": {
+            "frappe": "catppuccin-frappe",
+            "macchiato": "catppuccin-macchiato"
+          }
+        },
+        "light": {
+          "default": "catppuccin-latte",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "contrast",
+      "v0Id": "contrast",
+      "modes": {
+        "dark": {
+          "default": "contrast-dark",
+          "variants": {
+            "high": "contrast-dark",
+            "max": "contrast-dark-max"
+          }
+        },
+        "light": {
+          "default": "contrast-light",
+          "variants": {
+            "high": "contrast-light",
+            "max": "contrast-light-max"
+          }
+        }
+      }
+    },
+    {
+      "id": "contrast-mono",
+      "v0Id": "contrast-mono",
+      "modes": {
+        "dark": {
+          "default": "contrast-mono-dark",
+          "variants": {
+            "high": "contrast-mono-dark",
+            "max": "contrast-mono-dark-max"
+          }
+        },
+        "light": {
+          "default": "contrast-mono-light",
+          "variants": {
+            "high": "contrast-mono-light",
+            "max": "contrast-mono-light-max"
+          }
+        }
+      }
+    },
+    {
+      "id": "dracula",
+      "v0Id": "dracula",
+      "modes": {
+        "dark": {
+          "default": "dracula",
+          "variants": {
+            "soft": "dracula-soft"
+          }
+        }
+      }
+    },
+    {
+      "id": "everforest",
+      "v0Id": "everforest",
+      "modes": {
+        "dark": {
+          "default": "everforest-dark",
+          "variants": {}
+        },
+        "light": {
+          "default": "everforest-light",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "github",
+      "v0Id": "github",
+      "modes": {
+        "dark": {
+          "default": "github-dark",
+          "variants": {
+            "dimmed": "github-dark-dimmed",
+            "high-contrast-dark": "github-dark-high-contrast"
+          }
+        },
+        "light": {
+          "default": "github-light",
+          "variants": {
+            "high-contrast-light": "github-light-high-contrast"
+          }
+        }
+      }
+    },
+    {
+      "id": "gruvbox",
+      "v0Id": "gruvbox",
+      "modes": {
+        "dark": {
+          "default": "gruvbox-dark",
+          "variants": {}
+        },
+        "light": {
+          "default": "gruvbox-light",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "houston",
+      "v0Id": "houston",
+      "modes": {
+        "dark": {
+          "default": "houston",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "kanagawa",
+      "v0Id": "kanagawa",
+      "modes": {
+        "dark": {
+          "default": "kanagawa-wave",
+          "variants": {
+            "dragon": "kanagawa-dragon"
+          }
+        },
+        "light": {
+          "default": "kanagawa-lotus",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "laserwave",
+      "v0Id": "laserwave",
+      "modes": {
+        "dark": {
+          "default": "laserwave",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "material",
+      "v0Id": "material",
+      "modes": {
+        "dark": {
+          "default": "material",
+          "variants": {
+            "darker": "material-darker",
+            "ocean": "material-ocean",
+            "palenight": "material-palenight"
+          }
+        },
+        "light": {
+          "default": "material-lighter",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "min",
+      "v0Id": "min",
+      "modes": {
+        "dark": {
+          "default": "min-dark",
+          "variants": {}
+        },
+        "light": {
+          "default": "min-light",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "mono",
+      "v0Id": "mono",
+      "modes": {
+        "dark": {
+          "default": "mono-dark",
+          "variants": {}
+        },
+        "light": {
+          "default": "mono-light",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "monokai",
+      "v0Id": "monokai",
+      "modes": {
+        "dark": {
+          "default": "monokai",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "moonlight",
+      "v0Id": "moonlight",
+      "modes": {
+        "dark": {
+          "default": "moonlight",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "night-owl",
+      "v0Id": "night-owl",
+      "modes": {
+        "dark": {
+          "default": "night-owl",
+          "variants": {}
+        },
+        "light": {
+          "default": "night-owl-light",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "nord",
+      "v0Id": "nord",
+      "modes": {
+        "dark": {
+          "default": "nord",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "norton",
+      "v0Id": "norton",
+      "modes": {
+        "dark": {
+          "default": "norton-optimized",
+          "variants": {
+            "classic": "norton-classic",
+            "optimized": "norton-optimized"
+          }
+        }
+      }
+    },
+    {
+      "id": "one-dark",
+      "v0Id": "one-dark",
+      "modes": {
+        "dark": {
+          "default": "one-dark-pro",
+          "variants": {}
+        },
+        "light": {
+          "default": "one-light",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "phosphor",
+      "v0Id": "phosphor",
+      "modes": {
+        "dark": {
+          "default": "phosphor-optimized",
+          "variants": {
+            "classic": "phosphor-classic",
+            "optimized": "phosphor-optimized"
+          }
+        }
+      }
+    },
+    {
+      "id": "plastic",
+      "v0Id": "plastic",
+      "modes": {
+        "dark": {
+          "default": "plastic",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "poimandres",
+      "v0Id": "poimandres",
+      "modes": {
+        "dark": {
+          "default": "poimandres",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "projectious",
+      "v0Id": "projectious",
+      "modes": {
+        "dark": {
+          "default": "projectious-navy",
+          "variants": {
+            "deep": "projectious-deep",
+            "high-contrast-dark": "projectious-hc-dark",
+            "legacy": "projectious"
+          }
+        },
+        "light": {
+          "default": "projectious-light",
+          "variants": {
+            "high-contrast-light": "projectious-hc-light"
+          }
+        }
+      }
+    },
+    {
+      "id": "red",
+      "v0Id": "red",
+      "modes": {
+        "dark": {
+          "default": "red",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "rose-pine",
+      "v0Id": "rose-pine",
+      "modes": {
+        "dark": {
+          "default": "rose-pine",
+          "variants": {
+            "moon": "rose-pine-moon"
+          }
+        },
+        "light": {
+          "default": "rose-pine-dawn",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "slack",
+      "v0Id": "slack",
+      "modes": {
+        "dark": {
+          "default": "slack-dark",
+          "variants": {}
+        },
+        "light": {
+          "default": "slack-ochin",
+          "variants": {
+            "ochin": "slack-ochin"
+          }
+        }
+      }
+    },
+    {
+      "id": "snazzy",
+      "v0Id": "snazzy",
+      "modes": {
+        "light": {
+          "default": "snazzy-light",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "solarized",
+      "v0Id": "solarized",
+      "modes": {
+        "dark": {
+          "default": "solarized-dark",
+          "variants": {}
+        },
+        "light": {
+          "default": "solarized-light",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "synthwave84",
+      "v0Id": "synthwave-84",
+      "modes": {
+        "dark": {
+          "default": "synthwave-84",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "tokyo-night",
+      "v0Id": "tokyo-night",
+      "modes": {
+        "dark": {
+          "default": "tokyo-night",
+          "variants": {
+            "storm": "tokyo-night-storm"
+          }
+        },
+        "light": {
+          "default": "tokyo-night-day",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "vesper",
+      "v0Id": "vesper",
+      "modes": {
+        "dark": {
+          "default": "vesper",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "vitesse",
+      "v0Id": "vitesse",
+      "modes": {
+        "dark": {
+          "default": "vitesse-dark",
+          "variants": {
+            "black": "vitesse-black"
+          }
+        },
+        "light": {
+          "default": "vitesse-light",
+          "variants": {}
+        }
+      }
+    },
+    {
+      "id": "vs-code",
+      "v0Id": "vscode",
+      "modes": {
+        "dark": {
+          "default": "vscode-dark-plus",
+          "variants": {}
+        },
+        "light": {
+          "default": "vscode-light-plus",
+          "variants": {}
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,417 @@
+[
+  {
+    "id": "with-palette-to-without",
+    "note": "A is the default generation with the theme part, B the same definition without the Feature selected; the commands run before source-file of B and also cover the palette options, the environment variable and the chooser key",
+    "previousBindings": [
+      [
+        "prefix",
+        "C-g"
+      ],
+      [
+        "prefix",
+        "?"
+      ],
+      [
+        "prefix",
+        "h"
+      ],
+      [
+        "prefix",
+        "j"
+      ],
+      [
+        "prefix",
+        "k"
+      ],
+      [
+        "prefix",
+        "l"
+      ],
+      [
+        "prefix",
+        "r"
+      ],
+      [
+        "prefix",
+        "d"
+      ],
+      [
+        "prefix",
+        "x"
+      ],
+      [
+        "prefix",
+        "f"
+      ],
+      [
+        "prefix",
+        "z"
+      ],
+      [
+        "prefix",
+        "q"
+      ],
+      [
+        "prefix",
+        "R"
+      ],
+      [
+        "prefix",
+        "o"
+      ],
+      [
+        "prefix",
+        "g"
+      ],
+      [
+        "prefix",
+        "s"
+      ],
+      [
+        "prefix",
+        "L"
+      ],
+      [
+        "prefix",
+        "T"
+      ]
+    ],
+    "previousOptions": [
+      "@aibox_done_ttl_seconds",
+      "@aibox_notification_states",
+      "@aibox_notifications_enabled",
+      "@aibox_notifications_include_message",
+      "@aibox_notifications_protocol",
+      "@aibox_title_agent_style",
+      "@aibox_title_message_max_length",
+      "@aibox_title_project",
+      "@aibox_title_repository_style",
+      "@aibox_title_state_done",
+      "@aibox_title_state_error",
+      "@aibox_title_state_idle",
+      "@aibox_title_state_question",
+      "@aibox_title_state_unknown",
+      "@aibox_title_state_working",
+      "@powerkit_bar_layout",
+      "@powerkit_custom_theme_path",
+      "@powerkit_edge_separator_style",
+      "@powerkit_elements_spacing",
+      "@powerkit_line1_right",
+      "@powerkit_line2_left",
+      "@powerkit_line2_right",
+      "@powerkit_plugin_aibox_ai_cache_ttl",
+      "@powerkit_plugin_aibox_log_cache_ttl",
+      "@powerkit_plugin_aibox_oom_cache_ttl",
+      "@powerkit_plugin_aibox_proc_cache_ttl",
+      "@powerkit_plugin_cloud_cache_ttl",
+      "@powerkit_plugin_forge_cache_ttl",
+      "@powerkit_plugin_forge_github_hosts",
+      "@powerkit_plugin_kubernetes_cache_ttl",
+      "@powerkit_plugin_netspeed_cache_ttl",
+      "@powerkit_plugin_netspeed_speed_width",
+      "@powerkit_plugins",
+      "@powerkit_separator_style",
+      "@powerkit_status_interval",
+      "@powerkit_status_order",
+      "@powerkit_theme",
+      "allow-passthrough",
+      "base-index",
+      "default-command",
+      "default-shell",
+      "default-terminal",
+      "escape-time",
+      "extended-keys",
+      "focus-events",
+      "history-limit",
+      "menu-border-style",
+      "menu-selected-style",
+      "menu-style",
+      "message-command-style",
+      "message-style",
+      "mode-keys",
+      "mode-style",
+      "mouse",
+      "pane-active-border-style",
+      "pane-base-index",
+      "pane-border-indicators",
+      "pane-border-style",
+      "pane-died[90]",
+      "popup-border-style",
+      "popup-style",
+      "prefix",
+      "renumber-windows",
+      "set-clipboard",
+      "set-titles",
+      "set-titles-string",
+      "status",
+      "status-format[0]",
+      "status-format[1]",
+      "status-interval",
+      "status-left",
+      "status-left-length",
+      "status-right",
+      "status-style",
+      "terminal-features",
+      "terminal-overrides",
+      "update-environment",
+      "window-active-style",
+      "window-style",
+      "xterm-keys"
+    ],
+    "previousEnvironment": [
+      "AIBOX_THEME_ID"
+    ],
+    "nextBindings": [
+      [
+        "prefix",
+        "C-g"
+      ],
+      [
+        "prefix",
+        "?"
+      ],
+      [
+        "prefix",
+        "h"
+      ],
+      [
+        "prefix",
+        "j"
+      ],
+      [
+        "prefix",
+        "k"
+      ],
+      [
+        "prefix",
+        "l"
+      ],
+      [
+        "prefix",
+        "r"
+      ],
+      [
+        "prefix",
+        "d"
+      ],
+      [
+        "prefix",
+        "x"
+      ],
+      [
+        "prefix",
+        "f"
+      ],
+      [
+        "prefix",
+        "z"
+      ],
+      [
+        "prefix",
+        "q"
+      ],
+      [
+        "prefix",
+        "R"
+      ],
+      [
+        "prefix",
+        "o"
+      ],
+      [
+        "prefix",
+        "g"
+      ],
+      [
+        "prefix",
+        "s"
+      ],
+      [
+        "prefix",
+        "L"
+      ]
+    ],
+    "nextOptions": [
+      "@aibox_done_ttl_seconds",
+      "@aibox_notification_states",
+      "@aibox_notifications_enabled",
+      "@aibox_notifications_include_message",
+      "@aibox_notifications_protocol",
+      "@aibox_title_agent_style",
+      "@aibox_title_message_max_length",
+      "@aibox_title_project",
+      "@aibox_title_repository_style",
+      "@aibox_title_state_done",
+      "@aibox_title_state_error",
+      "@aibox_title_state_idle",
+      "@aibox_title_state_question",
+      "@aibox_title_state_unknown",
+      "@aibox_title_state_working",
+      "@powerkit_bar_layout",
+      "@powerkit_edge_separator_style",
+      "@powerkit_elements_spacing",
+      "@powerkit_line1_right",
+      "@powerkit_line2_left",
+      "@powerkit_line2_right",
+      "@powerkit_plugin_aibox_ai_cache_ttl",
+      "@powerkit_plugin_aibox_log_cache_ttl",
+      "@powerkit_plugin_aibox_oom_cache_ttl",
+      "@powerkit_plugin_aibox_proc_cache_ttl",
+      "@powerkit_plugin_cloud_cache_ttl",
+      "@powerkit_plugin_forge_cache_ttl",
+      "@powerkit_plugin_forge_github_hosts",
+      "@powerkit_plugin_kubernetes_cache_ttl",
+      "@powerkit_plugin_netspeed_cache_ttl",
+      "@powerkit_plugin_netspeed_speed_width",
+      "@powerkit_plugins",
+      "@powerkit_separator_style",
+      "@powerkit_status_interval",
+      "@powerkit_status_order",
+      "allow-passthrough",
+      "base-index",
+      "default-command",
+      "default-shell",
+      "default-terminal",
+      "escape-time",
+      "extended-keys",
+      "focus-events",
+      "history-limit",
+      "mode-keys",
+      "mouse",
+      "pane-base-index",
+      "pane-border-indicators",
+      "pane-died[90]",
+      "prefix",
+      "renumber-windows",
+      "set-clipboard",
+      "set-titles",
+      "set-titles-string",
+      "status",
+      "status-format[0]",
+      "status-format[1]",
+      "status-interval",
+      "status-left",
+      "status-left-length",
+      "status-right",
+      "terminal-features",
+      "terminal-overrides",
+      "update-environment",
+      "xterm-keys"
+    ],
+    "expectedCommands": [
+      "unbind-key -T prefix C-g",
+      "unbind-key -T prefix ?",
+      "bind-key    -T prefix       ?                      list-keys -N",
+      "unbind-key -T prefix h",
+      "unbind-key -T prefix j",
+      "unbind-key -T prefix k",
+      "unbind-key -T prefix l",
+      "bind-key    -T prefix       l                      last-window",
+      "unbind-key -T prefix r",
+      "bind-key    -T prefix       r                      refresh-client",
+      "unbind-key -T prefix d",
+      "bind-key    -T prefix       d                      detach-client",
+      "unbind-key -T prefix x",
+      "bind-key    -T prefix       x                      confirm-before -p \"kill-pane #P? (y/n)\" kill-pane",
+      "unbind-key -T prefix f",
+      "bind-key    -T prefix       f                      command-prompt { find-window -Z \"%%\" }",
+      "unbind-key -T prefix z",
+      "bind-key    -T prefix       z                      resize-pane -Z",
+      "unbind-key -T prefix q",
+      "bind-key    -T prefix       q                      display-panes",
+      "unbind-key -T prefix R",
+      "unbind-key -T prefix o",
+      "bind-key    -T prefix       o                      select-pane -t :.+",
+      "unbind-key -T prefix g",
+      "unbind-key -T prefix s",
+      "bind-key    -T prefix       s                      choose-tree -Zs",
+      "unbind-key -T prefix L",
+      "bind-key    -T prefix       L                      switch-client -l",
+      "unbind-key -T prefix T",
+      "unbind-key -a -T aibox_layouts",
+      "set-option -gu @aibox_done_ttl_seconds",
+      "set-option -gu @aibox_notification_states",
+      "set-option -gu @aibox_notifications_enabled",
+      "set-option -gu @aibox_notifications_include_message",
+      "set-option -gu @aibox_notifications_protocol",
+      "set-option -gu @aibox_title_agent_style",
+      "set-option -gu @aibox_title_message_max_length",
+      "set-option -gu @aibox_title_project",
+      "set-option -gu @aibox_title_repository_style",
+      "set-option -gu @aibox_title_state_done",
+      "set-option -gu @aibox_title_state_error",
+      "set-option -gu @aibox_title_state_idle",
+      "set-option -gu @aibox_title_state_question",
+      "set-option -gu @aibox_title_state_unknown",
+      "set-option -gu @aibox_title_state_working",
+      "set-option -gu @powerkit_bar_layout",
+      "set-option -gu @powerkit_custom_theme_path",
+      "set-option -gu @powerkit_edge_separator_style",
+      "set-option -gu @powerkit_elements_spacing",
+      "set-option -gu @powerkit_line1_right",
+      "set-option -gu @powerkit_line2_left",
+      "set-option -gu @powerkit_line2_right",
+      "set-option -gu @powerkit_plugin_aibox_ai_cache_ttl",
+      "set-option -gu @powerkit_plugin_aibox_log_cache_ttl",
+      "set-option -gu @powerkit_plugin_aibox_oom_cache_ttl",
+      "set-option -gu @powerkit_plugin_aibox_proc_cache_ttl",
+      "set-option -gu @powerkit_plugin_cloud_cache_ttl",
+      "set-option -gu @powerkit_plugin_forge_cache_ttl",
+      "set-option -gu @powerkit_plugin_forge_github_hosts",
+      "set-option -gu @powerkit_plugin_kubernetes_cache_ttl",
+      "set-option -gu @powerkit_plugin_netspeed_cache_ttl",
+      "set-option -gu @powerkit_plugin_netspeed_speed_width",
+      "set-option -gu @powerkit_plugins",
+      "set-option -gu @powerkit_separator_style",
+      "set-option -gu @powerkit_status_interval",
+      "set-option -gu @powerkit_status_order",
+      "set-option -gu @powerkit_theme",
+      "set-option -gu allow-passthrough",
+      "set-option -gu base-index",
+      "set-option -gu default-command",
+      "set-option -gu default-shell",
+      "set-option -gu default-terminal",
+      "set-option -gu escape-time",
+      "set-option -gu extended-keys",
+      "set-option -gu focus-events",
+      "set-option -gu history-limit",
+      "set-option -gu menu-border-style",
+      "set-option -gu menu-selected-style",
+      "set-option -gu menu-style",
+      "set-option -gu message-command-style",
+      "set-option -gu message-style",
+      "set-option -gu mode-keys",
+      "set-option -gu mode-style",
+      "set-option -gu mouse",
+      "set-option -gu pane-active-border-style",
+      "set-option -gu pane-base-index",
+      "set-option -gu pane-border-indicators",
+      "set-option -gu pane-border-style",
+      "set-option -gu pane-died[90]",
+      "set-option -gu popup-border-style",
+      "set-option -gu popup-style",
+      "set-option -gu prefix",
+      "set-option -gu renumber-windows",
+      "set-option -gu set-clipboard",
+      "set-option -gu set-titles",
+      "set-option -gu set-titles-string",
+      "set-option -gu status",
+      "set-option -gu status-format[0]",
+      "set-option -gu status-format[1]",
+      "set-option -gu status-interval",
+      "set-option -gu status-left",
+      "set-option -gu status-left-length",
+      "set-option -gu status-right",
+      "set-option -gu status-style",
+      "set-option -gu terminal-features",
+      "set-option -gu terminal-overrides",
+      "set-option -gu update-environment",
+      "set-option -gu window-active-style",
+      "set-option -gu window-style",
+      "set-option -gu xterm-keys",
+      "set-environment -gu AIBOX_THEME_ID",
+      "set-hook -gu pane-died[90]",
+      "source-file <candidate>/tmux.conf"
+    ]
+  }
+]

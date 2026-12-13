@@ -1,0 +1,6 @@
+{
+  "theme": "gruvbox",
+  "signals": {
+    "italic": true
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "theme": "phosphor",
+  "variant": "classic",
+  "prompt": "bracketed",
+  "themeSwitch": {
+    "enabled": false
+  }
+}

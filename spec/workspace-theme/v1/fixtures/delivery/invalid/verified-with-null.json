@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "aibox.theme-pins/v1",
+  "items": [
+    {
+      "name": "starship",
+      "kind": "release-archive",
+      "source": "x",
+      "version": null,
+      "status": "verified",
+      "check": "x",
+      "sha256": {
+        "amd64": null,
+        "arm64": null
+      }
+    }
+  ]
+}
