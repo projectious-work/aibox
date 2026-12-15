@@ -48,10 +48,39 @@ GH_CORE_GROUPS = {"pr", "issue", "repo", "release", "gist", "run", "workflow", "
 GH_AUTH_WRITE = {"login", "refresh"}
 
 
+HARMLESS_CONFIG = re.compile(r"^(color\.[a-z.]+|core\.quotepath)=", re.I)
+PROGRAM_OPTIONS = ("--upload-pack", "--receive-pack", "--exec", "--extcmd", "--open-files-in-pager", "--exec-path")
+
+
+def _bundle(a, letter):
+    """True where the short-option bundle `a` (for example -ix or -xCMD) contains `letter`."""
+    return a.startswith("-") and not a.startswith("--") and letter in a[1:]
+
+
+def _names_program(rest):
+    for a in rest:
+        if a == "--":
+            break
+        if any(a == o or a.startswith(o + "=") for o in PROGRAM_OPTIONS):
+            return True
+    return False
+
+
 def classify_git(argv):
-    i = 0
+    i, config = 0, []
     while i < len(argv) and argv[i].startswith("-"):
-        i += 2 if argv[i] in GIT_GLOBAL_WITH_VALUE else 1
+        a = argv[i]
+        if a == "-c" and i + 1 < len(argv):
+            config.append(argv[i + 1])
+        elif a == "--config-env" and i + 1 < len(argv):
+            config.append("config-env=" + argv[i + 1])
+        elif a.startswith("--config-env="):
+            config.append(a)
+        elif a == "--exec-path" or a.startswith("--exec-path="):
+            config.append("exec-path")
+        i += 2 if a in GIT_GLOBAL_WITH_VALUE else 1
+    if any(not HARMLESS_CONFIG.match(c) for c in config):
+        return _verdict("unclassified", "config_override")
     if i >= len(argv):
         return _verdict("local", "no_subcommand")
     sub, rest = argv[i], argv[i + 1:]
@@ -62,7 +91,10 @@ def classify_git(argv):
             if a in GIT_PUSH_VALUE_OPTIONS:
                 k += 2
                 continue
-            if a in ("--dry-run", "-n"):
+            if a.startswith("-o") and not a.startswith("--"):
+                k += 1  # -oVALUE
+                continue
+            if a == "--dry-run" or _bundle(a, "n"):
                 dry = True
             elif a == "--no-dry-run":
                 dry = False
@@ -70,14 +102,21 @@ def classify_git(argv):
         return _verdict("network_read", "push_dry_run") if dry else _verdict("network_write", "git_push")
     if sub in GIT_WRITE:
         return _verdict("network_write", "git_" + sub.replace("-", "_"))
-    if sub == "submodule" and rest[:1] == ["foreach"]:
-        return _verdict("unclassified", "runs_arbitrary_command")
-    if sub == "rebase" and any(a in ("-x", "--exec") or a.startswith("--exec=") or (a.startswith("-x") and len(a) > 2) for a in rest):
+    if sub == "submodule":
+        positional = [a for a in rest if not a.startswith("-")]
+        if positional[:1] == ["foreach"]:
+            return _verdict("unclassified", "runs_arbitrary_command")
+        return _verdict("network_read", "submodule_update") if positional[:1] == ["update"] else _verdict("local", "submodule_local")
+    if sub == "rebase" and (any(_bundle(a, "x") for a in rest) or _names_program(rest)):
         return _verdict("unclassified", "runs_arbitrary_command")
     if sub == "bisect" and rest[:1] == ["run"]:
         return _verdict("unclassified", "runs_arbitrary_command")
-    if sub in ("difftool", "mergetool") and any(a == "--extcmd" or a.startswith("--extcmd=") for a in rest):
+    if sub in ("difftool", "mergetool") and (any(_bundle(a, "x") for a in rest) or _names_program(rest)):
         return _verdict("unclassified", "runs_arbitrary_command")
+    if sub == "grep" and (any(_bundle(a, "O") for a in rest) or _names_program(rest)):
+        return _verdict("unclassified", "runs_arbitrary_command")
+    if sub in ("fetch", "pull", "clone", "ls-remote") and (_names_program(rest) or any(_bundle(a, "u") for a in rest)):
+        return _verdict("unclassified", "names_a_program")
     if sub == "archive" and any(a == "--remote" or a.startswith("--remote=") for a in rest):
         return _verdict("network_read", "archive_remote")
     if sub == "remote":
@@ -86,10 +125,6 @@ def classify_git(argv):
         if rest[:1] in (["update"], ["show"]) and "-n" not in rest:
             return _verdict("network_read", "remote_" + rest[0])
         return _verdict("local", "remote_config")
-    if sub == "submodule":
-        if rest[:1] == ["update"]:
-            return _verdict("network_read", "submodule_update")
-        return _verdict("local", "submodule_local")
     if sub in GIT_READ:
         return _verdict("network_read", "git_" + sub.replace("-", "_"))
     if sub in GIT_LOCAL:
@@ -476,26 +511,31 @@ def manifest(inp, files):
 # Repository configuration that starts a program (RV-023)
 # --------------------------------------------------------------------------
 
-DENY_EXACT = {"core.sshcommand", "core.gitproxy", "core.askpass", "core.fsmonitor"}
+DENY_EXACT = {"core.sshcommand", "core.gitproxy", "core.askpass", "core.alternaterefscommand", "protocol.allow"}
 
 
 def denied_key(key, value):
-    """The closed list of tasks.repositoryDenylist: True where a local or worktree value of `key` can start a program during a fetch."""
+    """The closed list of tasks.repositoryDenylist: True where a local or worktree value of `key` can start a program, or hand a credential to
+    something the repository chose, during a fetch.  filter.*, diff.*.command and core.fsmonitor never run during a fetch and are not listed."""
     k = key.lower()
     parts = k.split(".")
-    if k in DENY_EXACT or k == "protocol.allow":
+    if k in DENY_EXACT:
         return True
     if parts[0] == "credential" and parts[-1] == "helper":
-        return value.startswith("!") or "/" in value
+        return value != ""
     if parts[0] == "remote" and len(parts) >= 3 and parts[-1] in ("uploadpack", "vcs"):
         return True
     if parts[0] == "protocol" and parts[-1] == "allow":
         return True
-    if parts[0] == "filter" and len(parts) >= 3 and parts[-1] in ("clean", "smudge", "process"):
-        return True
-    if parts[0] == "diff" and len(parts) >= 3 and parts[-1] == "command":
-        return True
     return False
+
+
+def display_key(key):
+    """Section and variable in lower case, the subsection in its own case, userinfo and query of a URL subsection redacted (RV-053)."""
+    parts = key.split(".")
+    if len(parts) >= 3:
+        return parts[0].lower() + "." + redact_urls(".".join(parts[1:-1])) + "." + parts[-1].lower()
+    return key.lower()
 
 
 def repo_config_entries(repo):
@@ -512,7 +552,7 @@ def repo_config_entries(repo):
 
 def repository_config_report(entries):
     """RV-023: the denied keys (names only, never values) of local and worktree scope, and the filter drivers that local scope defines (RV-024)."""
-    unsafe = sorted({k.lower() for s, k, v in entries if s in ("local", "worktree") and denied_key(k, v)})
+    unsafe = sorted({display_key(k) for s, k, v in entries if s in ("local", "worktree") and denied_key(k, v)})
     drivers = sorted({k.split(".")[1] for s, k, v in entries if s in ("local", "worktree") and k.lower().startswith("filter.") and k.lower().split(".")[-1] in ("clean", "smudge", "process")})
     return {"unsafeKeys": unsafe, "filterDrivers": drivers}
 
@@ -688,6 +728,8 @@ def doctor(state):
         add("include_path_mismatch", "warn")
     if state.get("themeUnknown"):
         add("theme_unknown", "warn")
+    if state.get("hostsDefault"):
+        add("github_hosts_default", "info")
     if not state.get("vimPresent", True):
         add("vim_absent", "info")
     if not state["renderPresent"]:

@@ -32,6 +32,7 @@
         ],
         "sshAliases": {},
         "lazygitConfigApplied": true,
+        "hostsDefault": false,
         "includePathMismatch": false,
         "themeUnknown": false,
         "vimPresent": true
@@ -175,6 +176,7 @@
         ],
         "sshAliases": {},
         "lazygitConfigApplied": true,
+        "hostsDefault": false,
         "includePathMismatch": false,
         "themeUnknown": false,
         "vimPresent": true
@@ -326,6 +328,7 @@
         ],
         "sshAliases": {},
         "lazygitConfigApplied": true,
+        "hostsDefault": false,
         "includePathMismatch": false,
         "themeUnknown": false,
         "vimPresent": true
@@ -478,6 +481,7 @@
         ],
         "sshAliases": {},
         "lazygitConfigApplied": true,
+        "hostsDefault": false,
         "includePathMismatch": false,
         "themeUnknown": false,
         "vimPresent": true
@@ -650,6 +654,7 @@
         ],
         "sshAliases": {},
         "lazygitConfigApplied": true,
+        "hostsDefault": false,
         "includePathMismatch": false,
         "themeUnknown": false,
         "vimPresent": true
@@ -806,6 +811,7 @@
         ],
         "sshAliases": {},
         "lazygitConfigApplied": true,
+        "hostsDefault": false,
         "includePathMismatch": false,
         "themeUnknown": false,
         "vimPresent": true
@@ -958,6 +964,7 @@
         ],
         "sshAliases": {},
         "lazygitConfigApplied": true,
+        "hostsDefault": false,
         "includePathMismatch": false,
         "themeUnknown": false,
         "vimPresent": true
@@ -1102,6 +1109,7 @@
         ],
         "sshAliases": {},
         "lazygitConfigApplied": true,
+        "hostsDefault": false,
         "includePathMismatch": false,
         "themeUnknown": false,
         "vimPresent": true
@@ -1241,6 +1249,7 @@
         ],
         "sshAliases": {},
         "lazygitConfigApplied": false,
+        "hostsDefault": false,
         "includePathMismatch": false,
         "themeUnknown": false,
         "vimPresent": true
@@ -1385,6 +1394,7 @@
         ],
         "sshAliases": {},
         "lazygitConfigApplied": true,
+        "hostsDefault": false,
         "includePathMismatch": true,
         "themeUnknown": false,
         "vimPresent": false
@@ -1533,6 +1543,7 @@
         ],
         "sshAliases": {},
         "lazygitConfigApplied": true,
+        "hostsDefault": false,
         "includePathMismatch": false,
         "themeUnknown": true,
         "vimPresent": true
@@ -1647,6 +1658,151 @@
       }
     },
     {
+      "id": "github-hosts-default",
+      "state": {
+        "tools": {
+          "git": "2.47.3",
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": "4.0.0"
+        },
+        "expected": {
+          "git": null,
+          "delta": "0.20.1",
+          "lazygit": "0.66.2",
+          "gh": "2.103.3",
+          "gh-dash": null
+        },
+        "themeId": "gruvbox-dark",
+        "stale": false,
+        "renderPresent": true,
+        "nativeOverrides": {},
+        "credentials": {},
+        "repo": {
+          "isRepo": true,
+          "remoteUrl": "git@github.com:o/r.git"
+        },
+        "githubHosts": [
+          "github.com"
+        ],
+        "sshAliases": {},
+        "lazygitConfigApplied": true,
+        "hostsDefault": true,
+        "includePathMismatch": false,
+        "themeUnknown": false,
+        "vimPresent": true
+      },
+      "expect": {
+        "schemaVersion": "aibox.review-status/v1",
+        "tools": [
+          {
+            "name": "git",
+            "status": "present",
+            "version": "2.47.3",
+            "expected": null,
+            "source": "base"
+          },
+          {
+            "name": "delta",
+            "status": "present",
+            "version": "0.20.1",
+            "expected": "0.20.1",
+            "source": "workspace/review"
+          },
+          {
+            "name": "lazygit",
+            "status": "present",
+            "version": "0.66.2",
+            "expected": "0.66.2",
+            "source": "git-ui/lazygit"
+          },
+          {
+            "name": "gh",
+            "status": "present",
+            "version": "2.103.3",
+            "expected": "2.103.3",
+            "source": "git-ui/gh"
+          },
+          {
+            "name": "gh-dash",
+            "status": "present",
+            "version": "4.0.0",
+            "expected": null,
+            "source": "workspace/review"
+          }
+        ],
+        "localDiff": {
+          "ready": true,
+          "pager": "delta"
+        },
+        "prReview": {
+          "optional": true,
+          "ghDash": "present",
+          "ready": false
+        },
+        "theme": {
+          "source": "selection",
+          "themeId": "gruvbox-dark",
+          "stale": false
+        },
+        "lazygitConfigApplied": true,
+        "nativeOverrides": [
+          {
+            "consumer": "gitconfig",
+            "state": "none"
+          },
+          {
+            "consumer": "lazygit",
+            "state": "none"
+          },
+          {
+            "consumer": "gh-dash",
+            "state": "none"
+          }
+        ],
+        "boundary": {
+          "enforced": [
+            "aibox_adds_no_write_operation",
+            "no_token_in_aibox_files",
+            "dash_launch_requires_acknowledgement",
+            "no_aibox_push_policy"
+          ],
+          "reported": [
+            "credential_visibility",
+            "client_forwarding",
+            "scope_unknown",
+            "remote_url_credentials",
+            "dash_acknowledgement_log",
+            "lazygit_background_fetch_off"
+          ],
+          "notEnforced": [
+            "native_tools_write_directly",
+            "dash_acts_after_acknowledgement",
+            "terminal_confirmation_not_identity",
+            "same_user_bypass",
+            "agent_in_container",
+            "classification_describes_argv",
+            "forge_side_scope_only"
+          ],
+          "networkWritePossible": "unknown",
+          "scopeVerified": false,
+          "credentials": []
+        },
+        "fallback": {
+          "method": "print_url",
+          "available": true,
+          "reason": null
+        },
+        "findings": [
+          {
+            "code": "github_hosts_default",
+            "severity": "info"
+          }
+        ]
+      }
+    },
+    {
       "id": "ssh-key-only",
       "state": {
         "tools": {
@@ -1681,6 +1837,7 @@
         ],
         "sshAliases": {},
         "lazygitConfigApplied": true,
+        "hostsDefault": false,
         "includePathMismatch": false,
         "themeUnknown": false,
         "vimPresent": true

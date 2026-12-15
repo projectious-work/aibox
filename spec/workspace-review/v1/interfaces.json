@@ -170,14 +170,14 @@
         "the repository of the current directory (git, read-only)",
         "$XDG_CONFIG_HOME/aibox/generated/current/theme/selection.json",
         "/usr/local/share/aibox/review/feature.json (the marker)",
-        "the value of the tmux option @powerkit_plugin_forge_github_hosts (tmux show-options -gqv, 1 second limit; absent or unreadable: the default)",
+        "the value of the tmux option @powerkit_plugin_forge_github_hosts, read with the argv `tmux -S $HOME/.tmux/aibox.sock show-options -gqv @powerkit_plugin_forge_github_hosts` (socket of TW-004), a limit of 1 second, the environment of the first group of tasks.gitInvocation.environment.variables and no TMUX variable; a nonzero exit, a timeout or an empty value means the default and the doctor finding github_hosts_default",
         "stat of the native override paths and of the credential file names of credentials.fileNames (never their content)",
         "the environment variable names of credentials.tokenVariables and credentials.askpassNames (names only)",
         "the values of credential.*helper and remote.*.url of the git configuration, in memory only, to derive a category and a host (credentials.readInMemoryOnly)",
         "the setting scopes of the repository configuration (git config --list --show-scope, no program is started) before pr fetch and before diff notices"
       ],
       "writes": [
-        "$XDG_CONFIG_HOME/aibox/review/** (render only)",
+        "$HOME/.config/aibox/review/** (render only)",
         "$XDG_STATE_HOME/aibox/logs/review.log",
         "refs/aibox/review/pr/<N> of the current repository (pr fetch only)"
       ],
@@ -222,7 +222,11 @@
       "refusesFlags": [
         "any flag that names a git directory, a work tree, a pager, a config file or an external command"
       ],
-      "version": "a source constant equal to the Feature version"
+      "version": "a source constant equal to the Feature version",
+      "lazygitChild": {
+        "environment": "the environment of the caller unchanged, plus LG_CONFIG_FILE as the profile hook sets it (RV-055)",
+        "why": "lazygit pushes, pulls and starts the commit editor with the credentials and variables of the user"
+      }
     }
   },
   "tasks": {
@@ -296,7 +300,8 @@
       "filter drivers (filter.<name>.clean, smudge, process) of the repository configuration run when git compares a work-tree file; aibox-review does not neutralize them and prints the notice repository_filter_driver that names the drivers whenever local or worktree scope defines one",
       "aibox-review runs no git alias",
       "lazygit loads <repository>/.git/lazygit.yml and a .lazygit.yml of the repository or of a parent directory (premise U9); such a file can add custom commands and turn the background fetch on; aibox does not prevent it",
-      "a git hook of the repository (commit, checkout) can run any program; aibox classifies arguments, not hooks"
+      "a git hook of the repository (commit, checkout) can run any program; aibox classifies arguments, not hooks",
+      "http.proxy, http.<url>.proxy and remote.<name>.proxy of the repository can send the credential of an http remote through a proxy that the repository chose; they start no program and are not on the denylist"
     ],
     "maxBytesDefault": 5242880,
     "maxBytesRange": [
@@ -335,10 +340,11 @@
         "transfer.credentialsInUrl=die"
       ],
       "environment": {
-        "rule": "allowlist: the child gets exactly these variables and no other; every other variable of the caller is removed, among them every GIT_*, LESS*, DELTA_*, BAT_*, PAGER and GIT_PAGER",
+        "rule": "allowlist: the child gets exactly the variables of this object that apply to it and no other; the tmux child of the host list gets the variables of the first group and no TMUX variable",
         "variables": {
           "PATH": "the toolSearchPath joined by colons",
           "HOME": "unchanged",
+          "XDG_CONFIG_HOME": "unchanged where set (git then reads the user's $XDG_CONFIG_HOME/git/config)",
           "LANG": "unchanged",
           "LC_ALL": "unchanged",
           "TERM": "unchanged",
@@ -347,7 +353,9 @@
           "GIT_OPTIONAL_LOCKS": "0"
         },
         "prFetchOnly": {
-          "SSH_AUTH_SOCK": "unchanged where set"
+          "SSH_AUTH_SOCK": "unchanged where set",
+          "credential helper": "GH_TOKEN, GITHUB_TOKEN, GH_ENTERPRISE_TOKEN, GITHUB_ENTERPRISE_TOKEN, GH_CONFIG_DIR, GH_HOST: passed unchanged where set so that the helper of the user (!gh auth git-credential) works with the env-var and file-bind recipes; aibox-review never reads their values and never logs them",
+          "proxy and certificates": "HTTP_PROXY, HTTPS_PROXY, NO_PROXY, http_proxy, https_proxy, no_proxy, SSL_CERT_FILE, SSL_CERT_DIR, GIT_SSL_CAINFO: unchanged where set (GIT_SSL_CAINFO is the one named exception to the removal of GIT_* variables)"
         },
         "notPassed": [
           "GIT_SSH_COMMAND (decision D6)",
@@ -361,8 +369,12 @@
           "DELTA_FEATURES",
           "LESS",
           "LESSOPEN",
-          "PAGER"
-        ]
+          "PAGER",
+          "every other variable"
+        ],
+        "delta and less only": {
+          "COLORTERM": "unchanged where set"
+        }
       },
       "shell": "never; argv only"
     },
@@ -437,22 +449,20 @@
         "core.sshCommand",
         "core.gitProxy",
         "core.askPass",
-        "core.fsmonitor",
-        "credential.helper and credential.<url>.helper whose value begins with ! or contains /",
+        "core.alternateRefsCommand",
+        "credential.helper and credential.<url>.helper with any non-empty value (store --file and cache --socket write the credential where the repository says)",
         "remote.<name>.uploadpack",
         "remote.<name>.vcs",
         "protocol.allow",
-        "protocol.<name>.allow",
-        "filter.<name>.clean",
-        "filter.<name>.smudge",
-        "filter.<name>.process",
-        "diff.<name>.command"
+        "protocol.<name>.allow"
       ],
-      "refusal": "repository_config_unsafe (exit 3); the message names the keys in lower case and never a value; nothing is fetched",
+      "refusal": "repository_config_unsafe (exit 3); the message names the keys with section and variable in lower case and the subsection in its own case with RV-053 redaction applied, and never a value; nothing is fetched",
       "alternative": "overriding the keys with -c for the fetch is refused by decision of Q13 because it would break a legitimate per-repository core.sshCommand without telling the user",
       "model": "scripts/spec/workspace_review_reference.py repository_config_report()",
       "cases": "fixtures/diff/denylist.json",
-      "filterNotice": "repository_filter_driver on stderr of diff and status, one line naming the drivers, where local or worktree scope defines filter.<name>.clean, smudge or process"
+      "filterNotice": "repository_filter_driver on stderr of diff and status, one line naming the drivers, where local or worktree scope defines filter.<name>.clean, smudge or process",
+      "notListed": "filter.<name>.clean, smudge and process, diff.<name>.command and core.fsmonitor never run during a fetch (core.fsmonitor and core.hooksPath are also overridden by -c); listing them would refuse every repository set up with git lfs install --local; filter drivers are covered by the notice repository_filter_driver",
+      "includes": "include.path and includeIf (gitdir, onbranch, hasconfig:remote.*.url) are resolved by git in the context of the repository; the cases of fixtures/diff/denylist.json cover include.path, includeIf gitdir and includeIf hasconfig"
     }
   },
   "classification": {
@@ -626,7 +636,7 @@
           "<config>",
           "<args>"
         ],
-        "environment": "the allowlist of the caller (PATH, HOME, LANG, LC_ALL, TERM, NO_COLOR, the token variables that are set, XDG_CONFIG_HOME, XDG_STATE_HOME, GH_CONFIG_DIR where set) plus GH_PAGER=delta where delta is present, GH_NO_UPDATE_NOTIFIER=1 and GH_DASH_CONFIG unset; no BROWSER",
+        "environment": "the environment of the caller minus BROWSER and GH_DASH_CONFIG, plus GH_PAGER=delta where delta is present and GH_NO_UPDATE_NOTIFIER=1; gh-dash is a mixed tool of its own and an allowlist would protect nothing (it needs SSH_AUTH_SOCK, EDITOR, VISUAL, COLORTERM, GH_HOST, the proxy variables and the token variables)",
         "config": "the native ~/.config/gh-dash/config.yml where it exists, else the generated gh-dash.yml of review/current, passed with --config; whether gh-dash also reads a repository .gh-dash.yml or GH_DASH_CONFIG then is premise U11"
       },
       "refusalErrors": {
@@ -654,7 +664,7 @@
     ],
     "fileNames": {
       "gh_hosts_file": "$GH_CONFIG_DIR/hosts.yml, else $XDG_CONFIG_HOME/gh/hosts.yml, else $HOME/.config/gh/hosts.yml",
-      "ssh_key_file": "a regular file or a link to one named $HOME/.ssh/id_* without the suffix .pub, or named by an IdentityFile line of $HOME/.ssh/config (the pattern is reported, never the path)",
+      "ssh_key_file": "a regular file or a link to one named $HOME/.ssh/id_* without the suffix .pub, or named by an IdentityFile line of $HOME/.ssh/config (the value is read in memory, ~ is expanded, %-tokens and Include lines are ignored; the pattern is reported, never the path)",
       "netrc_file": "$HOME/.netrc",
       "git_credentials_file": "$HOME/.git-credentials or $XDG_CONFIG_HOME/git/credentials (the two files that credential-store reads)"
     },
@@ -705,7 +715,8 @@
     ],
     "readInMemoryOnly": [
       "the values of credential.helper and credential.<url>.helper",
-      "the values of remote.<name>.url"
+      "the values of remote.<name>.url",
+      "the IdentityFile values of $HOME/.ssh/config"
     ],
     "neverOutput": "a value of any of these, a path of a credential file, a host name taken from a credential file; the report holds category names, variable names of the fixed lists and helper kinds",
     "falseMeans": "networkWritePossible is yes where a known category is visible and unknown otherwise; it is never reported as no, because aibox cannot know what a client, a tool or a file outside the known categories provides (boundary credential_visibility, client_forwarding)"
@@ -722,7 +733,7 @@
       "default": [
         "github.com"
       ],
-      "source": "the tmux option @powerkit_plugin_forge_github_hosts, the realization of workspace.tmux.status.forge.github-hosts, read with tmux show-options -gqv; absent, empty or unreadable gives the default; at most 8 hosts, each matching the host rule; a value that does not match is ignored and doctor reports nothing (decision D4)",
+      "source": "the tmux option @powerkit_plugin_forge_github_hosts, the realization of workspace.tmux.status.forge.github-hosts, a space-separated list as in the frozen golden of terminal-workspace@v2 (option-cases.json), read as executables.aibox-review.reads states; split on ASCII whitespace (commas are accepted too); at most 8 hosts, each matching the host rule, others ignored; absent, empty or unreadable gives the default github.com (decision D4)",
       "aliasOption": "sshAliases of the Feature (alias=host pairs, comma-separated, at most 8; the host must be in the list)"
     },
     "remoteGrammar": [
@@ -978,8 +989,8 @@
     "boldSource": "the attributes that TH-041 of workspace-theme@v1 gives for the recorded emphasis, emphasisRaised and emphasisOverrides, applied to the embedded catalog"
   },
   "render": {
-    "directory": "$HOME/.config/aibox/review/<generationId>/ (the path of the include in /etc/gitconfig; it does not follow XDG_CONFIG_HOME, doctor reports include_path_mismatch where the two differ)",
-    "pointer": "$XDG_CONFIG_HOME/aibox/review/current (symbolic link)",
+    "directory": "$HOME/.config/aibox/review/<generationId>/ (the path of the include in /etc/gitconfig; it does not follow XDG_CONFIG_HOME)",
+    "pointer": "$HOME/.config/aibox/review/current (symbolic link)",
     "files": [
       "gitconfig",
       "lazygit.yml",
@@ -1010,7 +1021,7 @@
     "determinism": "no timestamp, process ID, host name, user name or absolute path in any file; equal input, equal bytes and equal id",
     "staleInput": "SHA-256 of the canonical JSON of {selection: SHA-256 of the bytes of selection.json or null, delta: boolean, nativeOverrides: sorted list of consumer names whose native path exists}",
     "retention": "the new and the previous generation directory stay; others that are real directories, named by 12 hexadecimal characters, owned by the user and whose manifest names owner aibox are removed file by file and then with rmdir",
-    "refusal": "target_not_owned where a path below $XDG_CONFIG_HOME/aibox/review that aibox would write, replace or delete is a symbolic link other than current, is not of the expected kind, is owned by another user or is writable by group or others",
+    "refusal": "target_not_owned where a path below $HOME/.config/aibox/review that aibox would write, replace or delete is a symbolic link other than current, is not of the expected kind, is owned by another user or is writable by group or others",
     "allowedKeys": {
       "gitconfig": [
         "alias.aliases",
@@ -1166,7 +1177,7 @@
         "order": "the file name sorts before /etc/profile.d/aibox-tmux.sh, which runs exec aibox-tmux session (TW-021), so that the tmux server and every pane inherit the variables; a test asserts the order of the names",
         "when": "interactive login shells only",
         "does": [
-          "export LG_CONFIG_FILE as the generated lazygit.yml of review/current followed by $XDG_CONFIG_HOME/lazygit/config.yml, the native path always listed whether the file exists or not, unless LG_CONFIG_FILE is set (premise U10)",
+          "export LG_CONFIG_FILE as the generated lazygit.yml of $HOME/.config/aibox/review/current followed by $XDG_CONFIG_HOME/lazygit/config.yml, the native path always listed whether the file exists or not, unless LG_CONFIG_FILE is set (premise U10)",
           "run `aibox-review render --if-stale` in the foreground with a limit of 2 seconds, discarding its output"
         ],
         "sets": [
@@ -1287,13 +1298,15 @@
       "lazygit_config_not_applied",
       "include_path_mismatch",
       "theme_unknown",
-      "vim_absent"
+      "vim_absent",
+      "github_hosts_default"
     ],
     "versionProbe": "each tool is run once with --version, with no repository, a limit of 2 seconds, the output cut at 256 bytes and the environment of tasks.gitInvocation plus GH_NO_UPDATE_NOTIFIER=1 and an empty GH_DASH_CONFIG; the first x.y.z found is the version",
     "reports": {
       "lazygitConfigApplied": "boolean (decision of S3)",
       "vim_absent": "diff.tool and merge.tool are vimdiff in the generated gitconfig; where vim is absent from toolSearchPath the finding is info"
-    }
+    },
+    "includePathMismatch": "include_path_mismatch is a diagnostic for a changed HOME only: the include of /etc/gitconfig names ~/.config/aibox/review/current, which differs from the render directory where HOME differs between the install and the user"
   },
   "docs": {
     "pages": [
@@ -1903,7 +1916,8 @@
     "U8": {
       "premise": "delta accepts --config FILE and then reads no [delta] section of the repository, of ~/.gitconfig or of DELTA_* variables other than those of FILE",
       "status": "unverified",
-      "check": "run delta with a repository whose .git/config sets delta.pager to a marker command and with --config naming the generated file; find no marker; repeat with --no-gitconfig"
+      "check": "run delta with a repository whose .git/config sets delta.pager to a marker command and with --config naming the generated file; find no marker; repeat with --no-gitconfig",
+      "ifFalse": "delta runs with --no-gitconfig and with the style and feature flags that the generated gitconfig holds, passed explicitly; the contract of RV-024 stands"
     },
     "U9": {
       "premise": "lazygit loads <repository>/.git/lazygit.yml and a .lazygit.yml of the repository or of a parent directory after the files of LG_CONFIG_FILE",
@@ -1913,7 +1927,8 @@
     "U10": {
       "premise": "lazygit tolerates a missing file in the list of LG_CONFIG_FILE and does not create it",
       "status": "unverified",
-      "check": "start lazygit with LG_CONFIG_FILE naming the generated file and a missing native path; find no error and no new file"
+      "check": "start lazygit with LG_CONFIG_FILE naming the generated file and a missing native path; find no error and no new file",
+      "ifFalse": "lazygit (the child, not aibox) creates an empty native file; RV-083 allows it as a write of the child, and the documentation says so"
     },
     "U11": {
       "premise": "gh-dash with --config reads no repository .gh-dash.yml and ignores GH_DASH_CONFIG",
@@ -1921,9 +1936,9 @@
       "check": "J-RV-19 with a .gh-dash.yml in the work tree that differs from the generated file; read the effective sections"
     },
     "U12": {
-      "premise": "tmux show-options -gqv @powerkit_plugin_forge_github_hosts prints the realized hosts as a comma-separated list in a pane of the managed generation",
+      "premise": "tmux -S $HOME/.tmux/aibox.sock show-options -gqv @powerkit_plugin_forge_github_hosts prints the realized hosts as a space-separated list",
       "status": "unverified",
-      "check": "J-RV-19 with workspace.tmux.status.forge.github-hosts set to two hosts"
+      "check": "J-RV-19 with workspace.tmux.status.forge.github-hosts set to two hosts, run through docker exec outside tmux"
     }
   },
   "gaps": {

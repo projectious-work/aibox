@@ -5,9 +5,7 @@
       "id": "deny-hostile",
       "repo": "hostile",
       "expect": {
-        "unsafeKeys": [
-          "core.fsmonitor"
-        ],
+        "unsafeKeys": [],
         "filterDrivers": []
       }
     },
@@ -39,13 +37,61 @@
       }
     },
     {
+      "id": "deny-alternate-refs",
+      "repo": "hostile-alternate",
+      "expect": {
+        "unsafeKeys": [
+          "core.alternaterefscommand"
+        ],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "deny-store-relative",
+      "repo": "hostile-store",
+      "expect": {
+        "unsafeKeys": [
+          "credential.helper",
+          "credential.https://<redacted>@Example.invalid.helper"
+        ],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "deny-includeif-gitdir",
+      "repo": "hostile-includeif-gitdir",
+      "expect": {
+        "unsafeKeys": [
+          "core.gitproxy"
+        ],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "deny-includeif-hasconfig",
+      "repo": "hostile-includeif-hasconfig",
+      "expect": {
+        "unsafeKeys": [
+          "core.askpass"
+        ],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "allow-lfs-local",
+      "repo": "benign-lfs",
+      "expect": {
+        "unsafeKeys": [],
+        "filterDrivers": [
+          "lfs"
+        ]
+      }
+    },
+    {
       "id": "deny-hostile-filter",
       "repo": "hostile-filter",
       "expect": {
-        "unsafeKeys": [
-          "filter.evil.clean",
-          "filter.evil.smudge"
-        ],
+        "unsafeKeys": [],
         "filterDrivers": [
           "evil"
         ]

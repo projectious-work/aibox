@@ -273,7 +273,6 @@ def run():
                 assert got == c["expect"], (c["id"], got)
                 cnt += 1
             assert ref.repository_config_report([("global", "core.sshcommand", "ssh -i k"), ("local", "core.editor", "vim")]) == {"unsafeKeys": [], "filterDrivers": []}
-            assert ref.repository_config_report([("worktree", "credential.helper", "store")]) == {"unsafeKeys": [], "filterDrivers": []}
             assert ref.repository_config_report([("worktree", "credential.helper", "!x")])["unsafeKeys"] == ["credential.helper"]
         finally:
             shutil.rmtree(tmp, ignore_errors=True)

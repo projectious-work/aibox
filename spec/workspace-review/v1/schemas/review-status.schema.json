@@ -352,7 +352,8 @@
               "lazygit_config_not_applied",
               "include_path_mismatch",
               "theme_unknown",
-              "vim_absent"
+              "vim_absent",
+              "github_hosts_default"
             ]
           },
           "severity": {

@@ -427,6 +427,228 @@
       ],
       "note": "pr fetch is refused with repository_config_unsafe before any git fetch (RV-023); the journey asserts that no file appears at the marker path, also in a run with the check removed from the test build is not required"
     },
+    "hostile-alternate": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "write",
+          "path": ".git/objects/info/alternates",
+          "text": "/nonexistent/objects\n"
+        },
+        {
+          "op": "config",
+          "key": "core.alternateRefsCommand",
+          "value": "sh -c \"touch <MARKER>\" #"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "ssh://example.invalid/o/r.git"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "core.alternateRefsCommand"
+      ],
+      "note": "git runs the command through the shell during fetch negotiation where objects/info/alternates exists (RV-023)"
+    },
+    "hostile-store": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "credential.helper",
+          "value": "store --file <MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "credential.https://u:pw@Example.invalid.helper",
+          "value": "cache --socket <MARKER>"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "credential.helper",
+        "credential.<url>.helper"
+      ],
+      "note": "a helper that is neither a ! command nor a path still writes the credential into a file the repository chose (store --file) (RV-023); the URL subsection holds userinfo and is printed redacted and in its own case"
+    },
+    "hostile-includeif-gitdir": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "write",
+          "path": ".git/extra.conf",
+          "text": "[core]\n\tgitProxy = touch <MARKER>\n"
+        },
+        {
+          "op": "config",
+          "key": "includeIf.gitdir:/.path",
+          "value": "extra.conf"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "includeIf.gitdir"
+      ],
+      "note": "the denied key arrives through an includeIf of the local configuration that matches the git directory (RV-023)"
+    },
+    "hostile-includeif-hasconfig": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "write",
+          "path": ".git/extra.conf",
+          "text": "[core]\n\taskPass = touch <MARKER>\n"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "ssh://example.invalid/o/r.git"
+        },
+        {
+          "op": "config",
+          "key": "includeIf.hasconfig:remote.*.url:ssh://example.invalid/**.path",
+          "value": "extra.conf"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "includeIf.hasconfig"
+      ],
+      "note": "the denied key arrives through an includeIf hasconfig of the local configuration (RV-023)"
+    },
+    "benign-lfs": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "filter.lfs.clean",
+          "value": "git-lfs clean -- %f"
+        },
+        {
+          "op": "config",
+          "key": "filter.lfs.smudge",
+          "value": "git-lfs smudge -- %f"
+        },
+        {
+          "op": "config",
+          "key": "filter.lfs.process",
+          "value": "git-lfs filter-process"
+        },
+        {
+          "op": "config",
+          "key": "filter.lfs.required",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "https://github.com/o/r.git"
+        }
+      ],
+      "note": "git lfs install --local: filter drivers never run during a fetch, so pr fetch is not refused; diff prints the notice repository_filter_driver (RV-023, RV-024)"
+    },
     "hostile-include": {
       "ops": [
         {
