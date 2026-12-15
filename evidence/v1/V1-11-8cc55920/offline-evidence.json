@@ -1,0 +1,143 @@
+{
+  "phase": "V1-11",
+  "verification": "offline",
+  "specs": [
+    "terminal-workspace@v1",
+    "operator-interface@v2"
+  ],
+  "contractCommit": "46e8e584b728b24f8cccb94b130c30565a10b0f1",
+  "operatorInterfaceCommit": "46e8e584b728b24f8cccb94b130c30565a10b0f1",
+  "sourceCommit": "8cc55920740cb4f04654918f5778c1431e0eb06a",
+  "startedAt": "2026-12-15T18:54:39Z",
+  "finishedAt": "2026-12-15T19:01:30Z",
+  "actor": "claude-opus-5-5",
+  "host": {
+    "platform": "linux",
+    "arch": "arm64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068"
+  },
+  "go": {
+    "binary": "aibox",
+    "static": true,
+    "binaryDigest": "sha256:6b87752dceaf785e65b24b5c473ea9109c01c7a68a27a043c3665958e9e2a408",
+    "darwinArm64Digest": "sha256:93c8e56dbede411ca223770dcc82bfcc1be58fc0c90067c4ab62334a78a71d50"
+  },
+  "executables": {
+    "aibox": {
+      "reproducible": true,
+      "builds": 2,
+      "amd64Digest": "sha256:27d0a2db950ed3a1884bb63843c980e4d9376ce8700c4b52e2bcecb3be56ec2b",
+      "arm64Digest": "sha256:8c21286062266dfe38ed2ef7af377e3480a0d4414504340ea087eec89168d0a5"
+    },
+    "aibox-tmux": {
+      "reproducible": true,
+      "builds": 2,
+      "amd64Digest": "sha256:c3414696b80ac7f99bd78c94e67889ab8539b1441a3c61835469fb962f344154",
+      "arm64Digest": "sha256:8bebb669f50aef39fdff578f068cd76c539f6d3650a2e03c71a77023e5f7c790"
+    },
+    "aibox-agent-signal": {
+      "reproducible": true,
+      "builds": 2,
+      "amd64Digest": "sha256:a5a3509b05beb76fa6b359991487a8cef9932c53830cd3cc7f1a1dcfe14ba27d",
+      "arm64Digest": "sha256:6445cdba3e0ea905b8c3dad4cc2d65b2b8689ae9fb5238ac227ed6060cc1640c"
+    },
+    "aibox-status": {
+      "reproducible": true,
+      "builds": 2,
+      "amd64Digest": "sha256:05cd21f6209b831bf576c5dee07b1e37d74beda892629a646fdd66d595d41b7a",
+      "arm64Digest": "sha256:ae5500c8a66bb41fd324044afbe510e09b74b83570c55c9f6aca7ec60a544e6b"
+    }
+  },
+  "feature": {
+    "id": "workspace/terminal",
+    "componentTests": "features/test/terminal.test.mjs",
+    "testPinsFile": true,
+    "packageSums": "verified",
+    "unverifiedPins": [
+      "tmux",
+      "yazi",
+      "lnav",
+      "powerkit",
+      "vim-tmux-navigator",
+      "tmux-sensible",
+      "tmux-yank"
+    ],
+    "note": "third-party pins are verified at the Feature build (TW-022); the offline gate builds with a test pins file"
+  },
+  "demo": {
+    "command": "aibox refresh --project examples/customized --format json",
+    "outsideContainer": true,
+    "outcome": "refused",
+    "error": "unsupported_definition",
+    "result": "refresh-customized.json",
+    "resultDigest": "sha256:e5e0383b42f093e24b4fa0cc90094fca732e277abf93dae678ebd16b3d845b4b"
+  },
+  "tmux": {
+    "required": "3.5a",
+    "status": "present"
+  },
+  "documentation": {
+    "command": "./scripts/build-docs.sh",
+    "pages": 165,
+    "result": "passed",
+    "check": "scripts/spec/check-terminal-docs.py"
+  },
+  "acceptance": {
+    "runner": "tests/acceptance/v1-11/run.sh",
+    "status": "ran",
+    "summary": null
+  },
+  "checks": [
+    "FREEZE.sha256 and no change to spec/terminal-workspace/v1 and spec/operator-interface/v2 since their tags",
+    "gofmt -l",
+    "go vet ./...",
+    "go test ./...",
+    "go test -race ./...",
+    "go mod verify",
+    "dependency families of the helpers",
+    "static Linux build and macOS arm64 cross build",
+    "reproducible builds of the four executables for amd64 and arm64",
+    "no test seam in the shipped helpers",
+    "specification, example and contract checks",
+    "Feature sources, component tests with a test pins file, SHA256SUMS of workspace/terminal",
+    "roadmap demo outside a container",
+    "v1 Hugo build and terminal documentation check",
+    "V1-10 gate (with V1-06 and V1-07)",
+    "git diff --check",
+    "no v0 source change"
+  ],
+  "notRun": [
+    "host journeys J-TW-24 to J-TW-26 (Ghostty, a generic terminal, a real harness; scripts/verify-v1-11-host.py)"
+  ],
+  "failed": [],
+  "skipped": [],
+  "artifacts": [
+    "acceptance",
+    "acceptance.txt",
+    "aibox",
+    "aibox-agent-signal-deps.txt",
+    "aibox-agent-signal-linux-amd64",
+    "aibox-agent-signal-linux-arm64",
+    "aibox-agent-signal.native",
+    "aibox-darwin-arm64",
+    "aibox-harness-linux-amd64",
+    "aibox-harness-linux-arm64",
+    "aibox-linux-amd64",
+    "aibox-linux-arm64",
+    "aibox-status-deps.txt",
+    "aibox-status-linux-amd64",
+    "aibox-status-linux-arm64",
+    "aibox-status.native",
+    "aibox-tmux-deps.txt",
+    "aibox-tmux-linux-amd64",
+    "aibox-tmux-linux-arm64",
+    "aibox-tmux.native",
+    "aibox.native",
+    "feature-tests.txt",
+    "hugo-build.txt",
+    "refresh-customized.json",
+    "refresh-customized.stderr",
+    "terminal-feature-check.txt",
+    "verify-v1-10.txt"
+  ]
+}
