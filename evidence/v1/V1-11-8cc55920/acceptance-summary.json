@@ -1,0 +1,430 @@
+{
+  "spec": "terminal-workspace@v1",
+  "commit": "8cc55920740cb4f04654918f5778c1431e0eb06a",
+  "started": "2026-12-15T18:55:37Z",
+  "journeys": [
+    {
+      "journey": "J-TW-01",
+      "covers": [
+        "TW-001",
+        "TW-005",
+        "TW-139"
+      ],
+      "outcome": "passed",
+      "checksPassed": 544,
+      "checksFailed": 0,
+      "durationSeconds": 1.851
+    },
+    {
+      "journey": "J-TW-02",
+      "covers": [
+        "TW-030",
+        "TW-031",
+        "TW-033",
+        "TW-034",
+        "TW-036"
+      ],
+      "outcome": "passed",
+      "checksPassed": 276,
+      "checksFailed": 0,
+      "durationSeconds": 4.5
+    },
+    {
+      "journey": "J-TW-03",
+      "covers": [
+        "TW-032",
+        "TW-033",
+        "TW-034",
+        "TW-035",
+        "TW-037"
+      ],
+      "outcome": "passed",
+      "checksPassed": 97,
+      "checksFailed": 0,
+      "durationSeconds": 5.359
+    },
+    {
+      "journey": "J-TW-04",
+      "covers": [
+        "TW-008",
+        "TW-009",
+        "TW-010",
+        "TW-011",
+        "TW-012",
+        "TW-013",
+        "TW-015",
+        "TW-016",
+        "TW-017",
+        "TW-022"
+      ],
+      "outcome": "passed",
+      "checksPassed": 91,
+      "checksFailed": 0,
+      "durationSeconds": 45.773
+    },
+    {
+      "journey": "J-TW-05",
+      "covers": [
+        "TW-002",
+        "TW-018",
+        "TW-090",
+        "TW-091",
+        "TW-092",
+        "TW-093",
+        "TW-094",
+        "TW-095",
+        "TW-096",
+        "TW-166",
+        "TW-168"
+      ],
+      "outcome": "passed",
+      "checksPassed": 1133,
+      "checksFailed": 0,
+      "durationSeconds": 7.08
+    },
+    {
+      "journey": "J-TW-06",
+      "covers": [
+        "TW-002",
+        "TW-111",
+        "TW-162"
+      ],
+      "outcome": "passed",
+      "checksPassed": 165,
+      "checksFailed": 0,
+      "durationSeconds": 2.986
+    },
+    {
+      "journey": "J-TW-07",
+      "covers": [
+        "TW-057",
+        "TW-070",
+        "TW-071",
+        "TW-072",
+        "TW-073",
+        "TW-074",
+        "TW-075"
+      ],
+      "outcome": "passed",
+      "checksPassed": 206,
+      "checksFailed": 0,
+      "durationSeconds": 1.039
+    },
+    {
+      "journey": "J-TW-08",
+      "covers": [
+        "TW-094",
+        "TW-095",
+        "TW-096",
+        "TW-110",
+        "TW-115",
+        "TW-119"
+      ],
+      "outcome": "passed",
+      "checksPassed": 104,
+      "checksFailed": 0,
+      "durationSeconds": 1.549
+    },
+    {
+      "journey": "J-TW-09",
+      "covers": [
+        "TW-112",
+        "TW-113",
+        "TW-114",
+        "TW-116",
+        "TW-117",
+        "TW-118",
+        "TW-119"
+      ],
+      "outcome": "passed",
+      "checksPassed": 65,
+      "checksFailed": 0,
+      "durationSeconds": 4.776
+    },
+    {
+      "journey": "J-TW-10",
+      "covers": [
+        "TW-130",
+        "TW-131",
+        "TW-132",
+        "TW-133",
+        "TW-134",
+        "TW-135",
+        "TW-136",
+        "TW-140",
+        "TW-141",
+        "TW-163",
+        "TW-167"
+      ],
+      "outcome": "passed",
+      "checksPassed": 190,
+      "checksFailed": 0,
+      "durationSeconds": 61.405
+    },
+    {
+      "journey": "J-TW-11",
+      "covers": [
+        "TW-056",
+        "TW-132",
+        "TW-137",
+        "TW-138",
+        "TW-139",
+        "TW-141"
+      ],
+      "outcome": "passed",
+      "checksPassed": 32,
+      "checksFailed": 0,
+      "durationSeconds": 0.573
+    },
+    {
+      "journey": "J-TW-12",
+      "covers": [
+        "TW-136",
+        "TW-161",
+        "TW-163",
+        "TW-164"
+      ],
+      "outcome": "passed",
+      "checksPassed": 130,
+      "checksFailed": 0,
+      "durationSeconds": 3.276
+    },
+    {
+      "journey": "J-TW-13",
+      "covers": [
+        "TW-007",
+        "TW-009",
+        "TW-021",
+        "TW-023",
+        "TW-036",
+        "TW-037",
+        "TW-050",
+        "TW-051",
+        "TW-052",
+        "TW-053",
+        "TW-056",
+        "TW-071",
+        "TW-202"
+      ],
+      "outcome": "passed",
+      "checksPassed": 120,
+      "checksFailed": 0,
+      "durationSeconds": 90.923
+    },
+    {
+      "journey": "J-TW-14",
+      "covers": [
+        "TW-054",
+        "TW-133",
+        "TW-134",
+        "TW-160",
+        "TW-161",
+        "TW-165",
+        "TW-167",
+        "TW-168",
+        "TW-202"
+      ],
+      "outcome": "passed",
+      "checksPassed": 30,
+      "checksFailed": 0,
+      "durationSeconds": 12.101
+    },
+    {
+      "journey": "J-TW-15",
+      "covers": [
+        "TW-055",
+        "TW-075",
+        "TW-194",
+        "TW-195",
+        "TW-196",
+        "TW-201",
+        "TW-202"
+      ],
+      "outcome": "passed",
+      "checksPassed": 49,
+      "checksFailed": 0,
+      "durationSeconds": 16.139
+    },
+    {
+      "journey": "J-TW-16",
+      "covers": [
+        "TW-006",
+        "TW-014",
+        "TW-015",
+        "TW-016",
+        "TW-019",
+        "TW-020",
+        "TW-032",
+        "TW-190",
+        "TW-191",
+        "TW-192",
+        "TW-193",
+        "TW-194",
+        "TW-195",
+        "TW-198",
+        "TW-199",
+        "TW-200",
+        "TW-222",
+        "TW-229",
+        "TW-271",
+        "TW-273"
+      ],
+      "outcome": "passed",
+      "checksPassed": 103,
+      "checksFailed": 0,
+      "durationSeconds": 33.137
+    },
+    {
+      "journey": "J-TW-17",
+      "covers": [
+        "TW-013",
+        "TW-017",
+        "TW-192",
+        "TW-196",
+        "TW-197",
+        "TW-198",
+        "TW-201",
+        "TW-226",
+        "TW-232"
+      ],
+      "outcome": "passed",
+      "checksPassed": 85,
+      "checksFailed": 0,
+      "durationSeconds": 4.577
+    },
+    {
+      "journey": "J-TW-18",
+      "covers": [
+        "TW-220",
+        "TW-221",
+        "TW-222",
+        "TW-228",
+        "TW-229",
+        "TW-230",
+        "TW-232",
+        "TW-233"
+      ],
+      "outcome": "passed",
+      "checksPassed": 56,
+      "checksFailed": 0,
+      "durationSeconds": 2.789
+    },
+    {
+      "journey": "J-TW-19",
+      "covers": [
+        "TW-220",
+        "TW-223",
+        "TW-224",
+        "TW-225",
+        "TW-226",
+        "TW-227",
+        "TW-230",
+        "TW-273"
+      ],
+      "outcome": "passed",
+      "checksPassed": 99,
+      "checksFailed": 0,
+      "durationSeconds": 1.245
+    },
+    {
+      "journey": "J-TW-20",
+      "covers": [
+        "TW-001",
+        "TW-003",
+        "TW-004",
+        "TW-007",
+        "TW-190",
+        "TW-199",
+        "TW-200",
+        "TW-224",
+        "TW-231",
+        "TW-251",
+        "TW-272"
+      ],
+      "outcome": "passed",
+      "checksPassed": 36,
+      "checksFailed": 0,
+      "durationSeconds": 1.375
+    },
+    {
+      "journey": "J-TW-21",
+      "covers": [
+        "TW-250",
+        "TW-251",
+        "TW-273"
+      ],
+      "outcome": "passed",
+      "checksPassed": 30,
+      "checksFailed": 0,
+      "durationSeconds": 4.379
+    },
+    {
+      "journey": "J-TW-22",
+      "covers": [
+        "TW-003",
+        "TW-004",
+        "TW-014",
+        "TW-117",
+        "TW-118",
+        "TW-135",
+        "TW-165",
+        "TW-250",
+        "TW-270",
+        "TW-271",
+        "TW-272"
+      ],
+      "outcome": "passed",
+      "checksPassed": 35,
+      "checksFailed": 0,
+      "durationSeconds": 7.917
+    },
+    {
+      "journey": "J-TW-23",
+      "covers": [
+        "TW-023",
+        "TW-137",
+        "TW-164",
+        "TW-274"
+      ],
+      "outcome": "passed",
+      "checksPassed": 28,
+      "checksFailed": 0,
+      "durationSeconds": 1.949
+    }
+  ],
+  "partial": false,
+  "products": {
+    "aibox": {
+      "name": "aibox",
+      "sha256": "b947b74fb5f0d955ab787e7ceeb25006297fdf68f2710e1a64fcd5c2c2779805"
+    },
+    "aibox_tmux": {
+      "name": "aibox-tmux",
+      "sha256": "c71c11e301ccfdf97624e5bda88aca84a828e5232537fc27eab557fa27f15171"
+    },
+    "aibox_agent_signal": {
+      "name": "aibox-agent-signal",
+      "sha256": "df5a17ce5518fedb366b0fb571b35c8b67f9622583084464ad12f5c4b88f225f"
+    },
+    "aibox_status": {
+      "name": "aibox-status",
+      "sha256": "cf880d478e0a4887c1c3dae819308faf5c4d30ffab1635d9cb396fedc37cd50c"
+    },
+    "aibox_harness": {
+      "name": "aibox-harness",
+      "sha256": "61de6a02b0bf0ba46deddee819f101188793963329c96649736c055e81b14115"
+    }
+  },
+  "tmux": "tmux 3.5a",
+  "frozenInputs": {
+    "missing": [],
+    "changed": []
+  },
+  "counts": {
+    "passed": 23,
+    "failed": 0,
+    "not_run": 0,
+    "total": 23
+  },
+  "finished": "2026-12-15T19:00:54Z"
+}
