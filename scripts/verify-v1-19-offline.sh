@@ -10,9 +10,17 @@ image="${GATE_IMAGE:-localhost/aibox-docs-build:go1.27.0}"
 digest="$(podman image inspect "$image" --format '{{.Id}}')"
 evidence="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-19-offline-run.XXXXXX")"
 chmod 1777 "$evidence"
-podman run --rm --network none -v "$repo_root:$repo_root" -v /workspace/.git:/workspace/.git -w "$repo_root" \
-  -v "$cache/hugo:/cache/hugo" -v "$cache/npm:/cache/npm" -v "$cache/go:/cache/go" -v "$evidence:/tmp" \
-  -e HOME=/root -e PYTHONDONTWRITEBYTECODE=1 -e GOTOOLCHAIN=local -e GOFLAGS=-buildvcs=false \
-  -e DOCS_BUILD_OFFLINE=1 -e HUGO_CACHEDIR=/cache/hugo -e npm_config_cache=/cache/npm -e NPM_CONFIG_CACHE=/cache/npm -e GOMODCACHE=/cache/go \
-  -e "AIBOX_GATE_IMAGE_DIGEST=$digest" "$image" \
-  bash -c "git config --global --add safe.directory '*' && scripts/verify-v1-19.sh"
+# Prefer podman's own --network none. Where the host sandbox refuses it (crun cannot write ping_group_range), run on the host
+# network but inside a new network namespace (unshare -rn): the process then has no interface but lo, and /sys/class/net is
+# covered by a tmpfs that shows only lo, because the journeys read it to detect the gate (R-1).
+common=(--rm -v "$repo_root:$repo_root" -v /workspace/.git:/workspace/.git -w "$repo_root"
+  -v "$cache/hugo:/cache/hugo" -v "$cache/npm:/cache/npm" -v "$cache/go:/cache/go" -v "$evidence:/tmp"
+  -e HOME=/root -e PYTHONDONTWRITEBYTECODE=1 -e GOTOOLCHAIN=local -e GOFLAGS=-buildvcs=false
+  -e DOCS_BUILD_OFFLINE=1 -e HUGO_CACHEDIR=/cache/hugo -e npm_config_cache=/cache/npm -e NPM_CONFIG_CACHE=/cache/npm -e GOMODCACHE=/cache/go
+  -e "AIBOX_GATE_IMAGE_DIGEST=$digest")
+inner="git config --global --add safe.directory '*' && scripts/verify-v1-19.sh"
+if podman run --rm --network none "$image" true >/dev/null 2>&1; then
+  exec podman run "${common[@]}" --network none "$image" bash -c "$inner"
+fi
+exec podman run "${common[@]}" --network host "$image" \
+  unshare -rnm bash -c "mount -t tmpfs tmpfs /sys/class/net && mkdir /sys/class/net/lo && $inner"
