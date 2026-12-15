@@ -1,6 +1,7 @@
 package session
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"github.com/projectious-work/aibox/internal/terminal/seam"
@@ -100,11 +101,20 @@ func ReloadCurrent(tm Runner, g Generation) error {
 
 // FirstRender runs `aibox refresh --scope tmux --config <path>` (TW-009).
 func FirstRender(aibox, project, configPath string, stderr *os.File) error {
+	_, err := runFirstRender(aibox, project, configPath, stderr)
+	return err
+}
+
+// runFirstRender returns what the refresh wrote to its standard output, which it also forwards to stderr as before.
+func runFirstRender(aibox, project, configPath string, stderr *os.File) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	seam.Trace("exec", aibox, "refresh")
 	cmd := exec.CommandContext(ctx, aibox, "refresh", "--scope", "tmux", "--config", configPath, "--project", project)
 	cmd.Dir = project
-	cmd.Stdout, cmd.Stderr = stderr, stderr
-	return cmd.Run()
+	var out bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &out, stderr
+	err := cmd.Run()
+	_, _ = stderr.Write(out.Bytes())
+	return out.Bytes(), err
 }

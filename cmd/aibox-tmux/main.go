@@ -6,6 +6,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -169,6 +170,10 @@ func cmdSession(p process, args []string) int {
 	defer e.Log.Close()
 	if err := e.Start(layout, name); err != nil {
 		fmt.Fprintln(p.stderr, "aibox-tmux: "+err.Error())
+		var usage *session.LayoutError
+		if errors.As(err, &usage) { // TW-037: a refused argument is a usage error; only a failure to start tmux ends in the shell (TW-021)
+			return 2
+		}
 		return p.shellFallback()
 	}
 	return 0

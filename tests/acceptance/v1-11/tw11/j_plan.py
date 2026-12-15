@@ -137,6 +137,11 @@ def j03(t: T) -> None:
         t.check(doc is not None and doc.get("outcome") in ("refused", "failed") and doc.get("error", {}).get("code") == "invalid_input",
                 "an unknown --layout is refused with invalid_input", reqs="TW-037", result=r)
         t.check(all(n in r.out for n in ("dev", "ai", "focus", "cowork")), "the refusal lists the four layout names", reqs="TW-037", result=r)
+    with t.case("unknown layout for session"):
+        h = refreshed(t, case)
+        r = h.run([h.exe("aibox-tmux"), "session", "nosuch"])
+        t.eq(r.exit, 2, "an unknown layout given to aibox-tmux session exits 2 (TW-037)", reqs="TW-037", result=r)
+        t.check(all(n in (r.out + r.err) for n in ("dev", "ai", "focus", "cowork")) and "continuing in" not in r.err, "it lists the four layouts and starts no shell", reqs="TW-037", result=r)
     # user drop-in layouts
     for mode, label in ((0o755, "owned 0755"), (0o777, "writable 0777")):
         with t.case(f"drop-in {label}"):
@@ -156,8 +161,8 @@ def j03(t: T) -> None:
                 t.eq(env.get("AIBOX_WORKSPACE"), str(h.project), "AIBOX_WORKSPACE is the project root", reqs="TW-037")
             else:
                 t.check(not out.exists(), "a drop-in writable by others is not run", reqs="TW-037", result=r)
-                t.check(r.exit not in (None, 0) or "writable" in (r.out + r.err).lower() or "refus" in (r.out + r.err).lower() or "unknown layout" in (r.out + r.err).lower(),
-                        "the writable drop-in is refused with a message or a non-zero exit", reqs="TW-037", result=r)
+                t.eq(r.exit, 2, "the writable drop-in is refused with exit 2 (usage error, no shell fallback; TW-037)", reqs="TW-037", result=r)
+                t.check(all(n in (r.out + r.err) for n in ("dev", "ai", "focus", "cowork")), "and the refusal lists the four layouts", reqs="TW-037", result=r)
     with t.case("input variables are never read from the environment"):
         h = refreshed(t, case)
         script = h.config / "tmux" / "layouts" / "mine.sh"

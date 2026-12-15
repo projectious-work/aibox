@@ -1,6 +1,7 @@
 package session
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"github.com/projectious-work/aibox/internal/terminal/seam"
@@ -11,6 +12,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"syscall"
 
@@ -70,6 +72,32 @@ func (e Env) definitionPath() string {
 	return ""
 }
 
+// LayoutError is a refusal of the arguments of `aibox-tmux session`: an unknown layout, a drop-in that is not safe to run (TW-037) or a
+// session name that is not valid. It is a usage error (exit 2), never a reason to start the user's shell (TW-021).
+type LayoutError struct{ Msg string }
+
+func (e *LayoutError) Error() string { return e.Msg }
+
+// firstRender runs the first render and logs `refresh.started` and `refresh.completed` around it (TW-250).
+func (e Env) firstRender(path string, f *os.File) error {
+	e.log("refresh.started", map[string]string{"scope": "tmux"})
+	out, err := runFirstRender(e.Aibox, e.Cwd, path, f)
+	outcome, changed := "succeeded", "0"
+	var doc struct {
+		Outcome string `json:"outcome"`
+		Data    struct {
+			ChangedFiles []string `json:"changedFiles"`
+		} `json:"data"`
+	}
+	if json.Unmarshal(out, &doc) == nil && doc.Outcome != "" {
+		outcome, changed = doc.Outcome, strconv.Itoa(len(doc.Data.ChangedFiles))
+	} else if err != nil {
+		outcome = "failed"
+	}
+	e.log("refresh.completed", map[string]string{"outcome": outcome, "changed": changed})
+	return err
+}
+
 // Start is `aibox-tmux session [LAYOUT] [SESSION]` (TW-050 to TW-054).
 func (e Env) Start(layout, sessionArg string) error {
 	// tmux does not create the directory of the socket $HOME/.tmux/aibox.sock (TW-004).
@@ -83,10 +111,10 @@ func (e Env) Start(layout, sessionArg string) error {
 		if path := e.definitionPath(); path == "" {
 			fmt.Fprintln(stderr, "aibox: no Dev Container definition found for the first render; run `aibox refresh` in the project. Starting tmux with its defaults.")
 		} else if f, ok := stderr.(*os.File); ok {
-			if err := FirstRender(e.Aibox, e.Cwd, path, f); err != nil {
+			if err := e.firstRender(path, f); err != nil {
 				fmt.Fprintf(stderr, "aibox: the first render failed (%v); run `aibox refresh`. Starting tmux with its defaults.\n", err)
 			}
-		} else if err := FirstRender(e.Aibox, e.Cwd, path, os.Stderr); err != nil {
+		} else if err := e.firstRender(path, os.Stderr); err != nil {
 			fmt.Fprintf(stderr, "aibox: the first render failed (%v); run `aibox refresh`. Starting tmux with its defaults.\n", err)
 		}
 	}
@@ -110,12 +138,12 @@ func (e Env) Start(layout, sessionArg string) error {
 			return err
 		}
 	} else {
-		return fmt.Errorf("unknown layout %q: use one of %s", layout, strings.Join(plan.Layouts, ", "))
+		return &LayoutError{Msg: fmt.Sprintf("unknown layout %q: use one of %s", layout, strings.Join(plan.Layouts, ", "))}
 	}
 	name := p.Session
 	if sessionArg != "" {
 		if !ValidSessionName(sessionArg) {
-			return fmt.Errorf("invalid session name %q", sessionArg)
+			return &LayoutError{Msg: fmt.Sprintf("invalid session name %q", sessionArg)}
 		}
 		name = sessionArg
 	}
@@ -230,7 +258,7 @@ func (e Env) attach(name string) error {
 			if errors.As(err, &exit) {
 				err = nil
 			}
-			e.log("session.killed", nil)
+			e.log("session.killed", map[string]string{"session": name})
 			_ = err
 			return err
 		case s := <-sigs:

@@ -98,3 +98,29 @@ func TestShellFallbackRunsTheUsersShellWithoutAutostart(t *testing.T) {
 		t.Fatalf("fallback shell %q", gotPath)
 	}
 }
+
+// TW-037: an unknown layout (or an unsafe drop-in, the same path) is a usage error with exit 2 that lists the four layouts; it
+// never starts the user's shell, which is the answer to a failure to start tmux only (TW-021).
+func TestAnUnknownLayoutIsRefusedWithExitTwoAndNoShell(t *testing.T) {
+	home := t.TempDir()
+	cur := filepath.Join(home, ".config", "aibox", "generated", "current", "tmux")
+	if err := os.MkdirAll(cur, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cur, "tmux.conf"), []byte("# generated\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out, errb bytes.Buffer
+	execd := false
+	code := run(process{args: []string{"session", "nosuch"}, env: func(k string) string { return map[string]string{"HOME": home, "SHELL": "/bin/sh"}[k] },
+		stdout: &out, stderr: &errb, exec: func(string, []string) error { return nil },
+		execShell: func(string, []string, []string) error { execd = true; return nil }})
+	if code != 2 || execd {
+		t.Fatalf("exit %d, shell started %v, stderr %q", code, execd, errb.String())
+	}
+	for _, l := range []string{"dev", "ai", "focus", "cowork"} {
+		if !strings.Contains(errb.String(), l) {
+			t.Fatalf("the four layouts are listed: %q", errb.String())
+		}
+	}
+}

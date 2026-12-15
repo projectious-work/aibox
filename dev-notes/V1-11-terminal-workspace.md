@@ -302,7 +302,7 @@ operator-interface@v3: SD-55 (define the seams of steps C-2..C-8 and C-11).
 ### refresh and local store
 
 - Nothing of the refresh/store scope is open. Not covered by tests: ownership by another user (needs root), local file system check of TW-220, the twtest SIGKILL seam end to end (compiles, vet clean).
-- The `refresh.started`/`refresh.completed` session-log events (TW-250) and the `session` field of a refresh record are not emitted by this package (W-8, open, minor).
+- The `refresh.started`/`refresh.completed` events are written by `aibox-tmux session` around the first render it runs (TW-250, round 2 F-2); `aibox-tmux reload` runs no refresh and writes none. `status.collector_failed` has no writer in TW-250 (see "Deviations and open items").
 - Reporting of left-over generation entries in the human output (see readings).
 
 ### plan and render
@@ -338,3 +338,12 @@ tmux (3.5a-3, apt-cache policy), yazi, lnav, powerkit, vim-tmux-navigator, tmux-
 - Failures of the first full run and their class (P product, T test contradicts the text, S spec, I integration): processkit segments in the product (S, SD-30, removed); socket directory missing at the first render (P); tmux `-u` and `;` sequences and `#{E:}` in the fakes (T); detach by key (T, SD-12); `pane_current_path` without a pid namespace (I, `pane_start_path`); plugin scripts missing for the live reload (I, SD-20); pane options read through window inheritance (P, `show-options -p`); a layout drop-in that pre-created a window (P, SD-40); empty `--layout` (P, SD-21); default project root `.` (P, SD-29); fake tmux server shared with the validation server (T); the V1-09 seam binary without `twtest` (I); the committed knowledge store at product version `1.0.0-dev` (P, SD-47); local records and `grantId` (T, SD-45); the closest-name hint of the seam probe (T, SD-46).
 - Gate V1-11 offline: 23 of 23 journeys (20 offline, 3 offline-tmux); V1-09 suite as uid 65534: 28 of 28 (J-OI-37 included).
 - 2026-12-13 verification round 1 (`v111-verify-r1.md`): B-1 `aibox-tmux session` falls back to the user's shell with `AIBOX_TMUX_AUTOSTART=0` and one notice (J-TW-13 runs it against a tmux that cannot start); B-2 TW-093 as `#{client_width}` conditionals (SD-31); B-3 `file:` paths per `files.base` (SD-05); H-1..H-7 in the host harness with planted regressions in `--selftest` (H-6 computes leftovers as after minus before, removes by every tag; a leftover fails the run); W-1..W-6 and all 12 `or True` checks made real or deleted with a READINGS entry (R-QUOTA-PLUGIN); SD list corrected (SD-41, SD-45 withdrawn, SD-47 a product defect; SD-54, SD-55 added).
+
+## Deviations and open items (verification round 2)
+
+- F-1 fixed: `aibox-tmux session` with an unknown layout, an unsafe drop-in or an invalid session name exits 2 (`session.LayoutError`), lists the four layouts and starts no shell; only a failure to start tmux falls back to the shell (TW-021).
+- F-2 fixed: `session.killed` carries `session`; `refresh.started {scope}` and `refresh.completed {outcome, changed}` are logged around the refresh that the helper runs itself.
+- Deviation for the spec owner (terminal-workspace v3 or the V1-12 notes): `status.collector_failed` is in `logs.sessionEvents`, but TW-250 names only `aibox-tmux` and `aibox-agent-signal` as writers, and the collectors run in `aibox-status`. No writer exists; the product emits none.
+- Open, before the host session: W-9 (human evidence not tied to the run, no pause, terminals not validated), W-10 (checks asserted, not observed: `refreshDoesNotMerge`, `codexStaysWorkingWithoutStop`, the `titleFollowsState` tautology, `recorderNoForcingCall`), W-11 (`pkill -f`, the `res["data"]` TypeError, the a/c image comparison, `volume rm` against harness-state@v2 `hostIsolation`). Owner: tests.
+- Open, before the host session and before any release: H-8 (the seven pins are unverified; `verify-v1-11.sh --require-verified-pins`).
+- N-7: `status-format[0]` has a different shape from the v2 golden (the right block is one conditional); V1-12 reshapes it to the v2 golden.

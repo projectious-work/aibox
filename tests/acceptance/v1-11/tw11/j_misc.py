@@ -172,6 +172,23 @@ def j21(t: T) -> None:
         t.eq(len(attn), 3, "attention.changed once per changed state, not per signal", reqs="TW-250")
         h.run([h.exe("aibox-agent-signal"), "done", "--harness", "claude"], extra_env=tmux_env(h, "%1"))
         t.eq(len([e for e in (json.loads(x) for x in h.session_log.read_text().splitlines()) if e.get("event") == "attention.changed"]), 3, "a repeated state adds no attention.changed", reqs="TW-250")
+    with t.case("refresh and session events of aibox-tmux session"):
+        h = Home(t)
+        h.definition(aibox_def())
+        r = h.run([h.exe("aibox-tmux"), "session"])
+        # TW-250: the helper that runs the refresh itself writes refresh.started and refresh.completed around it, and
+        # session.killed carries its session field (logs.events)
+        evs = [json.loads(x) for x in h.session_log.read_text().splitlines() if x.strip()] if h.session_log.exists() else []
+        names = [e.get("event") for e in evs]
+        t.check("refresh.started" in names and "refresh.completed" in names and names.index("refresh.started") < names.index("refresh.completed"),
+                "refresh.started and then refresh.completed are logged around the first render", reqs="TW-250", actual=names)
+        st = next((e for e in evs if e.get("event") == "refresh.started"), {})
+        t.eq(st.get("fields"), {"scope": "tmux"}, "refresh.started carries the scope", reqs="TW-250")
+        co = next((e for e in evs if e.get("event") == "refresh.completed"), {})
+        t.check(set((co.get("fields") or {})) == {"outcome", "changed"} and co["fields"]["outcome"] in ("succeeded", "no_change") and co["fields"]["changed"].isdigit(),
+                "refresh.completed carries outcome and changed", reqs="TW-250", actual=co.get("fields"))
+        kl = next((e for e in evs if e.get("event") == "session.killed"), None)
+        t.check(kl is not None and (kl.get("fields") or {}).get("session"), "session.killed carries its session field", reqs="TW-250", actual=kl)
     with t.case("rotation by size"):
         h = standard_home(t)
         write_log(h, ["x" * 1000] * 10000)
