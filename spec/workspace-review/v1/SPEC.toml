@@ -1,7 +1,9 @@
+# Frozen 2026-12-15 after two independent review rounds (sage, rounds 1 and 2)
+# and the integration owner's check of the round-2 fixes (23ecbbe4).
 # Draft. Not frozen: no FREEZE.sha256, no tag. Owner questions answered 2026-12-15 (Q8, Q10, Q11 are decisions of the specification, D1 to D3).
 slug = "workspace-review"
 version = 1
-status = "draft"
+status = "frozen"
 roadmap = ["V1-18"]
 issues = []
 decisions = [

@@ -1,6 +1,6 @@
 # Workspace review: overview
 
-Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas and the fixtures are the contract. This version is a **draft** for roadmap phase V1-18, "Add local diff and PR review".
+Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas and the fixtures are the contract. This version is **frozen** (2026-12-15) for roadmap phase V1-18, "Add local diff and PR review".
 
 ## What this version is
 
@@ -66,3 +66,7 @@ Decided by the specification, without an owner question (`interfaces.json` `owne
 - `premises` U1 to U12 (lazygit keys and `LG_CONFIG_FILE` semantics, pane inheritance of the variable, git `include.path` with `~`, delta features, theme names and `--config`, gh-dash as a plain binary and its configuration precedence, `refs/pull/N/head`, a repository `.lazygit.yml`, a missing listed lazygit file, the tmux option that carries the hosts) are `unverified` with a check step; the pins of delta and gh-dash are `unverified` and null. The v0 behaviour was read from `origin/lts/v0` sources, not run.
 - The contract was written without network access, so no producer page was read for delta, lazygit or gh-dash.
 - `check-specs` reports errors of other specifications at the base of this branch; none is under this directory, and their number is not part of the contract.
+
+## Approval
+
+- Frozen 2026-12-15 for V1-18 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `23ecbbe4`. Owner answers of 2026-12-15 are recorded in SPEC.toml `decisions`. Owner answers of 2026-12-15 (Q14 B); credential delivery is the explicit authorization for network writes.

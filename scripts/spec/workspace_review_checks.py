@@ -81,7 +81,13 @@ def run():
     iface = load("interfaces.json")
     idx = load("fixtures/INDEX.json")
     toml = (root / "SPEC.toml").read_text()
-    assert 'status = "draft"' in toml and not (root / "FREEZE.sha256").exists(), "draft state"
+    if 'status = "frozen"' in toml:
+        import hashlib
+        _got = dict(reversed(l.split("  ", 1)) for l in (root / "FREEZE.sha256").read_text().splitlines())
+        _files = sorted(str(x.relative_to(root)) for x in root.rglob("*") if x.is_file() and x.name != "FREEZE.sha256")
+        assert sorted(_got) == _files and all(hashlib.sha256((root / f).read_bytes()).hexdigest() == h for f, h in _got.items()), "FREEZE.sha256 matches the frozen tree"
+    else:
+        assert 'status = "draft"' in toml and not (root / "FREEZE.sha256").exists(), "draft state"
     assert 'slug = "workspace-review"' in toml and 'roadmap = ["V1-18"]' in toml
 
     sch = {p.name[: -len(".schema.json")]: load(p) for p in (root / "schemas").glob("*.schema.json")}
