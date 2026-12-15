@@ -2,6 +2,7 @@
 # Run the whole V1-19 gate with no network: the acceptance journeys J-DM-10 to J-DM-13 need that (R-1 of
 # tests/acceptance/v1-19/READINGS.md). Run it on a host with podman, from a clean worktree of the candidate.
 #   CACHE_DIR=DIR scripts/verify-v1-19-offline.sh
+# GATE_COMMAND replaces the command run in the gate (default scripts/verify-v1-19.sh), for example to run only the journeys.
 # CACHE_DIR holds hugo/, npm/, go/ and uv/, filled once with network by tools/docs-build/prime.sh in the gate image.
 set -euo pipefail
 repo_root="$(git rev-parse --show-toplevel)"
@@ -18,7 +19,7 @@ common=(--rm -v "$repo_root:$repo_root" -v /workspace/.git:/workspace/.git -w "$
   -e HOME=/root -e PYTHONDONTWRITEBYTECODE=1 -e GOTOOLCHAIN=local -e GOFLAGS=-buildvcs=false
   -e DOCS_BUILD_OFFLINE=1 -e HUGO_CACHEDIR=/cache/hugo -e npm_config_cache=/cache/npm -e NPM_CONFIG_CACHE=/cache/npm -e GOMODCACHE=/cache/go -e UV_CACHE_DIR=/cache/uv -e UV_OFFLINE=1
   -e "AIBOX_GATE_IMAGE_DIGEST=$digest")
-inner="git config --global --add safe.directory '*' && scripts/verify-v1-19.sh"
+inner="git config --global --add safe.directory '*' && ${GATE_COMMAND:-scripts/verify-v1-19.sh}"
 # loopback starts down in a new namespace; the tests that serve on 127.0.0.1 need it up.
 lo_up="python3 -c \"import fcntl,socket,struct; s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); fcntl.ioctl(s,0x8914,struct.pack('16sH14s',b'lo',0x1|0x40|0x8,b''))\""
 if podman run --rm --network none "$image" true >/dev/null 2>&1; then

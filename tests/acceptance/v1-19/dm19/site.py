@@ -226,15 +226,39 @@ def notes_text(version: str) -> str:
     return f"# aibox {version}\n\nRelease notes of the test candidate {version}.\n"
 
 
+def notes_page_name(version: str) -> str:
+    return f"changelog/release-{version.replace('.', '-')}/index.html"
+
+
 def prepare_source(src: Path, versions: list[str]) -> str:
-    """Write release-notes/<version>.md for every version in one commit; returns the new HEAD tree id."""
+    """Write release-notes/<version>.md and its release-notes page (docs-site/content/changelog/release-<v>.md, the content
+    root of interfaces.json editLinks) for every version in one commit; returns the new HEAD tree id (READINGS R-9)."""
     for v in versions:
         p = src / "release-notes" / f"{v}.md"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(notes_text(v))
-    git_out(["add", "-f", "release-notes"], src)
+        page = src / "docs-site/content/changelog" / f"release-{v.replace('.', '-')}.md"
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(f'---\ntitle: "aibox {v}"\ndescription: "Release notes of {v}."\n---\n\n{notes_text(v)}')
+    git_out(["add", "-f", "release-notes", "docs-site/content/changelog"], src)
     git_out(["commit", "-q", "-m", "test: release notes of the test candidates"], src)
     return git_out(["rev-parse", "HEAD^{tree}"], src)
+
+
+JOURNEY = ["aibox", "inspect", "--context", "local", "--project", "examples/minimal", "--format", "json"]
+
+
+def journey_page(src: Path) -> str:
+    """The built page of the checkout that documents the journey command (R-9); the fixture page when none does."""
+    text = " ".join(JOURNEY)
+    content = src / "docs-site/content"
+    for md in sorted(content.rglob("*.md")) if content.is_dir() else []:
+        if text in md.read_text(errors="replace"):
+            rel = md.relative_to(content).with_suffix("")
+            if rel.name == "_index":
+                rel = rel.parent
+            return (rel / "index.html").as_posix()
+    return "docs/getting-started/index.html"
 
 
 def make_record(src: Path, outdir: Path, version: str, line: str, variant: str = "a", tree: str | None = None) -> Path:
@@ -250,10 +274,10 @@ def make_record(src: Path, outdir: Path, version: str, line: str, variant: str =
     rec = {"schema": "docs-matrix.candidate-record/v1", "version": version, "line": line,
            "sourceTree": tree or git_out(["rev-parse", "HEAD^{tree}"], src), "sourceCommit": git_out(["rev-parse", "HEAD"], src),
            "binaries": binaries,
-           "journeys": [{"id": "inspect-minimal", "project": "examples/minimal", "page": "docs/getting-started/index.html",
-                         "command": ["aibox", "inspect", "--context", "local", "--project", "examples/minimal", "--format", "json"]}],
+           "journeys": [{"id": "inspect-minimal", "project": "examples/minimal", "page": journey_page(src),
+                         "command": JOURNEY}],
            "releaseNotes": {"file": f"release-notes/{version}.md", "sha256": M.sha256_file(notes),
-                            "page": f"changelog/release-{version.replace('.', '-')}/index.html"}}
+                            "page": notes_page_name(version)}}
     p = outdir / f"{version}.{variant}.record.json"
     p.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
     return p
