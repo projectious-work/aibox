@@ -15,11 +15,11 @@ Four facts shape the design.
 
 ## What is built on
 
-`operation-core@v1`, `operator-interface@v3`, `environment-lifecycle@v2` (read-only probes and policy), `settings-and-logging@v1` (layers and rejection reasons), `workspace-customization@v1` (the `diagnostics` section), `harness-state@v2` (its findings are mirrored, not recomputed), `terminal-workspace@v2` (markers), `credential-transfer@v2` (doctor never reads a secret), `tool-catalog@v1`, `docs-matrix@v1` and `processkit-integration@v1` (no finding about a third-party product).
+`operation-core@v1`, `operator-interface@v4` (co-frozen; v3 is its frozen base), `environment-lifecycle@v2` (read-only probes and policy), `settings-and-logging@v1` (layers and rejection reasons), `workspace-customization@v1` (the `diagnostics` section), `harness-state@v2` (its findings are mirrored, not recomputed), `terminal-workspace@v2` (markers), `credential-transfer@v2` (doctor never reads a secret), `tool-catalog@v1`, `docs-matrix@v1` and `processkit-integration@v1` (no finding about a third-party product).
 
 ## Gaps against frozen specifications
 
-`interfaces.json` `baseline.gaps` lists them. The one that blocks implementation is G1: `operator-interface@v3` forbids registering `check_workspace`, `check_environment` and the command `doctor` (OI-006, OI-003, OI-333, `registry.absent`, `notIncluded`) and fixes the guide and template set. A minimal `operator-interface@v4` is proposed there; it is not drafted here.
+`interfaces.json` `baseline.gaps` lists them. The one that blocks implementation is G1: `operator-interface@v3` forbids registering `check_workspace`, `check_environment` and the command `doctor` (OI-006, OI-003, OI-333, `registry.absent`, `notIncluded`) and fixes the guide and template set. A minimal `operator-interface@v4` is drafted on this branch (`spec/operator-interface/v4`, `CHANGES.md`) and co-frozen with this version and `guidance@v1`; G8 and G9 record the two supersessions it states for doctor only.
 
 ## v0 inventory and disposition
 
@@ -38,4 +38,45 @@ Offline journeys (J-DR-01 to J-DR-17) use fixture projects (`fixtures/projects`)
 
 ## Owner questions
 
-Q1, Q2, Q6 and Q7 concern this version; Q3 to Q5 concern `guidance@v1`. The file `/home/aibox/worktrees/reviews/v116-owner-questions.md` holds each question in plain language with options and the recommended one first. The contract is written on the recommended options.
+The contract is written on the recommended option of each question; an answer that differs changes only the requirements that carry the marker. Recommendation first.
+
+### Q1. When doctor finds a problem, is the tool call an error?
+
+Doctor always finishes its diagnosis. Two frozen rules disagree about what to report when a finding fails:
+
+- `operation-core@v1` says that a finished operation has the outcome `succeeded` and exits 0.
+- Chapter 18 says that doctor exits 2, 3, 4 or 6 by the worst failed finding, and that MCP marks domain failures with `isError` true.
+
+Options:
+
+- **A (recommended).** The run is `succeeded`. The findings are data, so MCP `isError` is false. The command-line exit code is derived from the findings by the rule of chapter 18. `operator-interface@v4` records that this replaces the first exit rule of `operation-core@v1` for the two doctor tools only (`doctor@v1` gap G8). Reason: an agent does not treat a correct diagnosis of a broken project as a broken tool, and scripts still get the exit code.
+- B. As A, but MCP sets `isError` true whenever the exit code is not 0, so MCP and command line signal alike. Cost: the outcome `succeeded` and `isError` true together; the frozen rule that `isError` follows the outcome is broken for one tool and a client cannot tell a broken tool from a broken project.
+- C. The outcome is `failed` with a new error code `findings_failed`. Cost: a new error code, a change to a frozen schema, and a failed outcome that still carries complete data.
+
+Decision in the specification: A, marker `(Q1)` in DR-041.
+
+### Q2. Which example shows the demo fault?
+
+The roadmap demo runs doctor on `examples/minimal`, which is healthy, so it cannot show "a reproducible fault and a bounded recovery action".
+
+- **A (recommended).** Add a new example `examples/doctor-fault`: a project that selects one catalog Feature (zig) with an option value outside its list. The demo run changes to this example in the freeze commit, as V1-13 did for its demo. The fix is one edit that the guide `tools` describes, and the MCP half of the demo calls `check_workspace` on the same example. Reason: the demo then proves a fault, one edit and a clean run, with no Feature copy in `examples/`.
+- B. Keep `examples/minimal` and create the fault with a flag. Cost: a test-only flag in a product command.
+- C. Keep the demo as written and show the fault only in the fixtures. Cost: the demo proves nothing.
+
+Decision in the specification: A, marker `(Q2)` in DR-090.
+
+### Q6. May doctor read a registry?
+
+Doctor is offline by default. One check could compare the lock file with the registry to find a stale lock.
+
+- **A (recommended).** Only the check `feature.lock-current`, only in the operator context, only with `--online`. It sends anonymous HTTPS requests to the registry host of each Feature reference: no credential is ever opened or sent, no redirect to another host, at most 5 seconds and 64 KiB per reference, proxy variables honoured. A private registry answers "needs authentication" and is reported as not examined. In the local context the check says "not authorized". Reason: it finds a stale lock without opening a credential, and the local context never opens a network connection.
+- B. No online check in V1. Cost: a stale lock is found only at build time. The online code and its tests are dropped from this phase.
+- C. Online by default. Cost: breaks the offline rule of chapter 16.
+
+Decision in the specification: A, marker `(Q6)` in DR-012 and DR-015.
+
+### Decisions taken without a question
+
+- **D-credential.** `credential.source` is part of the operator doctor: chapter 17 requires it. It examines the host sources of credential mounts by stat and access only, never opens them, and reports a source that exists but cannot be read as a fault (`failed`, exit 6). (`doctor@v1` DR-076.)
+- **D-generic.** The Adapt a Feature recipe is generic; `kubernetes/k9s` is only the worked example and the acceptance exemplar. aibox stays standalone. (`guidance@v1` GD-050, GD-051.)
+- **D-oi4 (was Q9, information only).** `operator-interface@v4` is co-frozen with `doctor@v1` and `guidance@v1`. Its only changes register the command `doctor` and its two tools, adopt the new guide set and state two supersessions for doctor only (the first exit rule of `operation-core@v1` and the fail-fast settings rule CFG-006). Decided by the coordinator under the owner's delegated approval; see `spec/operator-interface/v4/CHANGES.md`.

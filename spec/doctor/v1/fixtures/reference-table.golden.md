@@ -8,7 +8,7 @@
 | `customization.schema` | error | local, operator | 2 | `doctor` |
 | `feature.reference` | error | local, operator | 2 | `features` |
 | `feature.manifest` | error | local, operator | 2 | `features` |
-| `feature.options` | error | local, operator | 2 | `features` |
+| `feature.options` | error | local, operator | 2 | `tools` |
 | `feature.dependencies` | error | local, operator | 2 | `adapt-feature` |
 | `feature.adaptation` | error | local, operator | 2 | `adapt-feature` |
 | `feature.ownership` | info | local, operator | none | `adapt-feature` |

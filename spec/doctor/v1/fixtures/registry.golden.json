@@ -157,12 +157,7 @@
     "needs": "process",
     "exit": null,
     "guide": "doctor",
-    "reasons": {
-      "shadowed": {
-        "status": "failed",
-        "message": "[shadowed] The key {d} is set in more than one layer."
-      }
-    },
+    "reasons": {},
     "remediation": "No action is needed; remove the lower-layer value if it misleads you. Read the guide aibox://guides/v1/doctor for the steps."
   },
   {
@@ -248,7 +243,7 @@
     ],
     "needs": "project",
     "exit": 2,
-    "guide": "features",
+    "guide": "tools",
     "reasons": {
       "unknown_option": {
         "status": "failed",
@@ -263,7 +258,7 @@
         "message": "[value_outside_enum] An option of {d} is outside its enum."
       }
     },
-    "remediation": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/features for the steps."
+    "remediation": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/tools for the steps."
   },
   {
     "code": "feature.dependencies",
@@ -387,6 +382,14 @@
       "digest_changed": {
         "status": "failed",
         "message": "[digest_changed] The registry digest of {d} differs from the lock file."
+      },
+      "registry_unreachable": {
+        "status": "unavailable",
+        "message": "[registry_unreachable] The registry of {d} did not answer."
+      },
+      "registry_auth_required": {
+        "status": "unavailable",
+        "message": "[registry_auth_required] The registry of {d} needs authentication, which doctor never uses."
       }
     },
     "remediation": "Review the changed registry digest and refresh the Feature lock file if you accept it. Read the guide aibox://guides/v1/features for the steps."
@@ -939,8 +942,8 @@
         "message": "[missing] The credential source {d} does not exist."
       },
       "unreadable": {
-        "status": "not_authorized",
-        "message": "[unreadable] The credential source {d} cannot be read by this user."
+        "status": "failed",
+        "message": "[unreadable] The credential source {d} exists but this user cannot read it."
       },
       "unknown": {
         "status": "unavailable",

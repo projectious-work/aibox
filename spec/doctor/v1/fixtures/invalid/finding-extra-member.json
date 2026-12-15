@@ -6,6 +6,6 @@
   "source": "layer:project",
   "path": ".devcontainer/devcontainer.json#features",
   "observedAt": "2026-12-13T12:00:00Z",
-  "remediation": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/features for the steps.",
+  "remediation": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/tools for the steps.",
   "evidence": "value"
 }

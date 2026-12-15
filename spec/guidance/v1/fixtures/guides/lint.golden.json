@@ -1,5 +1,9 @@
 {
   "good/doctor-sample.md": [],
+  "good/processkit-sample.md": [],
+  "good/processkit-sample.md (as an ordinary guide)": [
+    "missing_section"
+  ],
   "bad/hidden-content.md": [
     "hidden_content"
   ],

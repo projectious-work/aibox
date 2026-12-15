@@ -26,7 +26,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
-from spec_paths import DOCTOR as ROOT, OPERATION_CORE, REPO, GUIDANCE
+from spec_paths import OPERATOR_INTERFACE_V4, DOCTOR as ROOT, OPERATION_CORE, REPO, GUIDANCE
 import doctor_reference as R
 import spec_check_common as C
 
@@ -84,6 +84,8 @@ EXIT_CASES = [
     ("x10-incomplete-default", [("workspace.markers", "unavailable", "not_in_container")], False, False, 0),
     ("x11-incomplete-explicit", [("workspace.markers", "unavailable", "not_in_container")], False, True, 6),
     ("x12-complete-explicit", [("project.definition", "passed", "ok")], True, True, 0),
+    ("x13-credential-unreadable", [("credential.source", "failed", "unreadable")], True, False, 6),
+    ("x14-truncated-default", [("feature.lock", "unavailable", "truncated")], False, False, 0),
 ]
 
 
@@ -120,17 +122,17 @@ def schema_text(registry):
         all_of.append({"if": {"properties": {"code": {"const": r["code"]}}, "required": ["code"]},
                        "then": {"properties": {"severity": {"const": r["severity"]}, "remediation": {"const": r["remediation"]},
                                                "message": {"pattern": "^\\[(ok|%s)\\] " % "|".join(sorted(set(r["reasons"]) | set(R.GENERIC["skipped"]) | set(R.GENERIC["unavailable"]) | set(R.GENERIC["not_authorized"])))}}}})
-    all_of.append({"if": {"properties": {"status": {"const": "passed"}}, "required": ["status"]}, "then": {"properties": {"message": {"const": "[ok] The check found no problem."}}}})
+    all_of.append({"if": {"properties": {"status": {"const": "passed"}}, "required": ["status"]}, "then": {"properties": {"message": {"pattern": "^\\[ok\\] The check found no problem\\.( Key: [^ ]+\\. Winner: [a-z_]+; shadowed: [a-z_, ]+\\.)?$"}}}})
     all_of.append({"if": {"properties": {"status": {"enum": ["failed", "skipped", "unavailable", "not_authorized"]}}, "required": ["status"]}, "then": {"properties": {"message": {"pattern": "^\\[[a-z_]+\\] "}}}})
     s = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://github.com/projectious-work/aibox/blob/main/spec/doctor/v1/schemas/check-result.schema.json",
          "title": "doctor@v1 data of check_workspace and check_environment", "type": "object", "additionalProperties": False, "required": ["findings", "complete"],
-         "properties": {"findings": {"type": "array", "maxItems": 4096, "items": {"$ref": "#/$defs/finding"}}, "complete": {"type": "boolean"}},
+         "properties": {"findings": {"type": "array", "maxItems": 765, "items": {"$ref": "#/$defs/finding"}}, "complete": {"type": "boolean"}},
          "$defs": {"finding": {"type": "object", "additionalProperties": False, "required": ["code", "severity", "status", "message", "source", "observedAt", "remediation"],
                                "properties": {"code": {"enum": codes}, "severity": {"enum": ["error", "warning", "info"]}, "status": {"enum": ["passed", "failed", "skipped", "unavailable", "not_authorized"]},
-                                              "message": {"type": "string", "minLength": 1, "maxLength": 4096},
+                                              "message": {"type": "string", "minLength": 1, "maxLength": 512},
                                               "source": {"type": "string", "pattern": "^(layer:(built_in|system|user|project|env_file|environment|invocation|native_override)|probe:(fs|lock|registry|marker|engine|records))$"},
-                                              "path": {"type": "string", "minLength": 1, "maxLength": 4096}, "observedAt": {"type": "string", "format": "date-time"},
-                                              "remediation": {"type": "string", "pattern": "^.+ Read the guide aibox://guides/v1/[a-z][a-z0-9]*(-[a-z0-9]+)* for the steps\\.$", "maxLength": 4096}},
+                                              "path": {"type": "string", "minLength": 1, "maxLength": 512}, "observedAt": {"type": "string", "format": "date-time"},
+                                              "remediation": {"type": "string", "pattern": "^.+ Read the guide aibox://guides/v1/[a-z][a-z0-9]*(-[a-z0-9]+)* for the steps\\.$", "maxLength": 512}},
                                "allOf": all_of}}}
     del sev
     return C.dump(s)
@@ -248,6 +250,13 @@ def check():
             fail(f"v0Disposition {item['id']}: disposition")
         if item["source"] not in reg["v0Inventory"]["sources"]:
             fail(f"v0Disposition {item['id']}: source not in v0Inventory")
+    C.check_v0_counts(reg["v0Inventory"], fail)
+    for tname, ctxname in (("check_workspace", "local"), ("check_environment", "operator")):
+        golden = {t["name"]: t for t in json.loads((OPERATOR_INTERFACE_V4 / f"fixtures/registry/{ctxname}.json").read_text())["tools"]}[tname]
+        if reg["mcp"]["tools"][tname]["description"] != golden["description"] or len(golden["description"]) > 300:
+            fail(f"{tname}: description differs from the registry golden of operator-interface@v4")
+        if sorted(golden["input"]["required"] + golden["input"]["optional"]) != sorted(set(golden["input"]["required"]) | set(golden["input"]["optional"])):
+            fail(f"{tname}: input members")
     covered = {i["id"] for i in reg["v0Disposition"]}
     for it in reg["v0Inventory"]["checks"]:
         if it["id"] not in covered:

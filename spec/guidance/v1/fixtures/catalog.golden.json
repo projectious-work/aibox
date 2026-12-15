@@ -41,7 +41,7 @@
     {
       "id": "doctor",
       "title": "Diagnose a workspace with doctor",
-      "summary": "Run doctor in the local or operator context, read a finding and its remediation, understand the exit code and the layer that set a value, and fix one fault safely.",
+      "summary": "Run doctor in the local or operator context, read a warning or error finding and its remediation, understand the exit code and the layer that set a value, and fix one fault safely.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "source": "docs-site/content/docs/guides/doctor.md",
       "publicPath": "/docs/guides/doctor/",
@@ -54,7 +54,7 @@
     {
       "id": "features",
       "title": "Create a Feature from the template",
-      "summary": "Create a project-local Dev Container Feature from the read-only feature template, give it a version option and a pinned digest, select it in devcontainer.json and check it.",
+      "summary": "Create a project-local Dev Container Feature from the read-only feature template, give it a version option and a pinned digest, select it in devcontainer.json, check it and fix a stale lock file.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "source": "docs-site/content/docs/guides/features.md",
       "publicPath": "/docs/guides/features/",
@@ -67,25 +67,13 @@
     {
       "id": "harnesses",
       "title": "Select and launch AI harnesses",
-      "summary": "Select harness Features, request their launch, keep the private home persistent and read the harness findings of doctor.",
+      "summary": "Select harness Features, request their launch, keep the private home persistent, find out why an agent does not start after a rebuild and read the harness findings of doctor.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "source": "docs-site/content/docs/guides/harnesses.md",
       "publicPath": "/docs/guides/harnesses/",
       "related": [
         "authority",
         "doctor",
-        "tools"
-      ]
-    },
-    {
-      "id": "latex",
-      "title": "Build and watch LaTeX documents",
-      "summary": "Declare LaTeX documents, build and watch them with the preview Feature, and read what happens when TeX Live is missing.",
-      "appliesTo": ">=1.0.0-0 <2.0.0",
-      "source": "docs-site/content/docs/guides/latex.md",
-      "publicPath": "/docs/guides/latex/",
-      "related": [
-        "previews",
         "tools"
       ]
     },
@@ -112,18 +100,6 @@
         "authority",
         "lifecycle",
         "start"
-      ]
-    },
-    {
-      "id": "previews",
-      "title": "Preview files in the terminal workspace",
-      "summary": "Select the preview Feature, preview documents, images and data in Yazi, and use the fallbacks when a previewer tool is missing.",
-      "appliesTo": ">=1.0.0-0 <2.0.0",
-      "source": "docs-site/content/docs/guides/previews.md",
-      "publicPath": "/docs/guides/previews/",
-      "related": [
-        "latex",
-        "tools"
       ]
     },
     {
@@ -166,7 +142,7 @@
     {
       "id": "themes",
       "title": "Choose a theme and mode",
-      "summary": "Pick a project default theme and mode, set a personal override that wins, and see which layer set the value and when the change is live.",
+      "summary": "Make the prompt and terminal darker or lighter: pick a project default theme and mode, set a personal override that wins, and see which setting won, which layer set it and when the change is live.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "source": "docs-site/content/docs/guides/themes.md",
       "publicPath": "/docs/guides/themes/",
@@ -191,7 +167,7 @@
     {
       "id": "tools",
       "title": "Select, version and disable optional tools",
-      "summary": "Select optional tool Features, pick a catalog version, remove a tool and check that the selected tool is installed.",
+      "summary": "Select optional tool Features, pick a catalog version, fix a tool version that is not allowed in devcontainer.json, remove a tool and check that the selected tool is installed.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "source": "docs-site/content/docs/guides/tools.md",
       "publicPath": "/docs/guides/tools/",

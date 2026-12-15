@@ -1,6 +1,6 @@
 {
-  "topics": 16,
-  "indexBytes": 10193,
+  "topics": 14,
+  "indexBytes": 9203,
   "limit": 16384,
   "ids": [
     "adapt-feature",
@@ -9,10 +9,8 @@
     "doctor",
     "features",
     "harnesses",
-    "latex",
     "lifecycle",
     "operations",
-    "previews",
     "processkit",
     "start",
     "terminal-title",

@@ -51,7 +51,7 @@ _CORE = [
     ("customization.schema", "error", "project", 2, "doctor", "Edit customizations.aibox so that it matches the published schema; remove the named member or fix its value."),
     ("feature.reference", "error", "project", 2, "features", "Write each Feature reference as a registry reference or as a ./ path below the .devcontainer directory, and create the named directory."),
     ("feature.manifest", "error", "project", 2, "features", "Give the project-local Feature a valid devcontainer-feature.json whose id equals its directory name and whose option defaults are in their enums."),
-    ("feature.options", "error", "project", 2, "features", "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values."),
+    ("feature.options", "error", "project", 2, "tools", "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values."),
     ("feature.dependencies", "error", "project", 2, "adapt-feature", "Point each dependsOn entry at a registry reference or at a ./ Feature that exists, and remove cycles."),
     ("feature.adaptation", "error", "project", 2, "adapt-feature", "Make the version list in lib/catalog.sh, the enum in devcontainer-feature.json and the pinned digests in install.sh agree for every version and architecture."),
     ("feature.ownership", "info", "project", None, "adapt-feature", "Replace the generated-file header of your copy with a note that you own the file now."),
@@ -99,7 +99,7 @@ REASONS = {
     "settings.resolve": {r: ("failed", "The settings cannot be resolved: " + r + " at {d}.") for r in
                          ["malformed", "unreadable", "missing_selected_file", "not_regular_file", "duplicate_key", "unknown_key", "unsupported_version", "null_value",
                           "invalid_value", "unauthorized_source", "unknown_environment_name", "relative_env_file", "path_escape", "no_home", "usage_error"]},
-    "settings.shadowed": {"shadowed": ("failed", "The key {d} is set in more than one layer.")},
+    "settings.shadowed": {},
     "customization.schema": {"invalid": ("failed", "customizations.aibox does not match the schema at {d}.")},
     "feature.reference": {"invalid_reference": ("failed", "The Feature reference {d} is not valid."), "local_missing": ("failed", "The local Feature {d} does not exist."),
                           "local_escape": ("failed", "The local Feature {d} leaves the .devcontainer directory.")},
@@ -115,7 +115,8 @@ REASONS = {
     "feature.lock": {"lock_missing": ("failed", "There is no lock file for the registry Features."), "lock_malformed": ("failed", "The lock file {d} is not valid."),
                      "entry_missing": ("failed", "The lock file has no entry for {d}."), "entry_stale": ("failed", "The lock file has an entry for {d} that no Feature selects."),
                      "digest_mismatch": ("failed", "The lock entry of {d} differs from the pinned digest.")},
-    "feature.lock-current": {"digest_changed": ("failed", "The registry digest of {d} differs from the lock file.")},
+    "feature.lock-current": {"digest_changed": ("failed", "The registry digest of {d} differs from the lock file."), "registry_unreachable": ("unavailable", "The registry of {d} did not answer."),
+                             "registry_auth_required": ("unavailable", "The registry of {d} needs authentication, which doctor never uses.")},
     "assets.mount-sources": {"source_missing": ("failed", "The mount source {d} does not exist.")},
     "audio.delegated": {"delegated": ("failed", "The audio Feature {d} is selected; audio checks belong to the audio helper.")},
     "workspace.markers": {"marker_missing": ("failed", "The marker of the Feature {d} is missing."), "marker_incompatible": ("failed", "The marker of the Feature {d} names an incompatible version.")},
@@ -128,7 +129,7 @@ REASONS = {
     "environment.state": {"ambiguous": ("failed", "More than one environment matches the project.")},
     "environment.drift": {"input_changed": ("failed", "The environment was built from other inputs than the current definition.")},
     "operation.records": {"interrupted": ("failed", "An interrupted operation {d} is recorded.")},
-    "credential.source": {"missing": ("failed", "The credential source {d} does not exist."), "unreadable": ("not_authorized", "The credential source {d} cannot be read by this user."),
+    "credential.source": {"missing": ("failed", "The credential source {d} does not exist."), "unreadable": ("failed", "The credential source {d} exists but this user cannot read it."),
                           "unknown": ("unavailable", "The credential source {d} cannot be seen from here.")},
 }
 for _c, _s, _n, _e, _t, _a in _harness_rows():
@@ -137,7 +138,7 @@ GENERIC = {
     "passed": "[ok] The check found no problem.",
     "skipped": {"not_applicable": "This check does not apply to the project.", "not_configured": "No threshold is configured.", "offline": "The online check is off.",
                 "prerequisite_failed": "A prerequisite check failed.", "delegated": "The audio helper owns this check."},
-    "unavailable": {"not_in_container": "The check needs the workspace container.", "probe_failed": "The probe failed.", "not_visible": "The host path is not visible from here."},
+    "unavailable": {"not_in_container": "The check needs the workspace container.", "probe_failed": "The probe failed.", "not_visible": "The host path is not visible from here.", "truncated": "More subjects failed than the result keeps."},
     "not_authorized": {"network_not_allowed": "The context does not allow network reads."},
 }
 SEVERITY = {r[0]: r[1] for r in ROWS}
@@ -287,6 +288,13 @@ def check_legacy(r):
         r.add(finding("project.legacy-v0", "failed", "present", n, "probe:fs", n))
 
 
+def src_path(layer, source):
+    """Project-layer sources are written relative to the project root; every other source as settings-and-logging@v1 gives it."""
+    if layer == "project" and source.startswith("<PROJECT>/"):
+        return source[len("<PROJECT>/"):]
+    return source
+
+
 def check_settings(r):
     s = r.facts.get("settings", {"effectiveConfig": [], "failure": None})
     fail = s.get("failure")
@@ -301,8 +309,8 @@ def check_settings(r):
     if not rows:
         r.passed("settings.shadowed", "layer:built_in")
     for e in sorted(rows, key=lambda e: e["key"]):
-        f = finding("settings.shadowed", "failed", "shadowed", e["key"], "layer:" + e["layer"], e["source"] + "#" + e["key"])
-        f["message"] += " Winner: %s; shadowed: %s." % (e["layer"], ", ".join(o["layer"] for o in e["overridden"]))
+        f = finding("settings.shadowed", "passed", "ok", e["key"], "layer:" + e["layer"], src_path(e["layer"], e["source"]) + "#" + e["key"])
+        f["message"] += " Key: %s. Winner: %s; shadowed: %s." % (subject(e["key"]), e["layer"], ", ".join(o["layer"] for o in e["overridden"]))
         r.add(f)
 
 
@@ -575,11 +583,14 @@ def check_lock_current(r):
     if r.ctx == "local":
         r.add(finding("feature.lock-current", "not_authorized", "network_not_allowed"))
         return
-    changed = sorted(r.facts.get("registryChanged", []))
-    if not changed:
+    states = {ref: "changed" for ref in r.facts.get("registryChanged", [])}
+    states.update(r.facts.get("registry", {}))
+    bad = sorted((ref, st) for ref, st in states.items() if st != "same")
+    if not bad:
         r.passed("feature.lock-current", "probe:registry")
-    for ref in changed:
-        r.add(finding("feature.lock-current", "failed", "digest_changed", ref, "probe:registry", ".devcontainer/devcontainer-lock.json"))
+    for ref, st in bad:
+        status, reason = {"changed": ("failed", "digest_changed"), "unreachable": ("unavailable", "registry_unreachable"), "auth_required": ("unavailable", "registry_auth_required")}[st]
+        r.add(finding("feature.lock-current", status, reason, ref, "probe:registry", ".devcontainer/devcontainer-lock.json"))
 
 
 def check_mounts(r):
@@ -726,10 +737,10 @@ def check_operator(r):
         ok = True
         for s in sorted(cs, key=lambda s: s["path"]):
             st = s["state"]
-            if st == "present":
+            if st in ("present", "present_fifo"):
                 continue
             ok = False
-            r.add(finding("credential.source", {"missing": "failed", "unreadable": "not_authorized", "unknown": "unavailable"}[st], st, s["path"], "probe:fs", s["path"]))
+            r.add(finding("credential.source", {"missing": "failed", "unreadable": "failed", "unknown": "unavailable"}[st], st, s["path"], "probe:fs", s["path"]))
         if ok:
             r.passed("credential.source", "probe:fs")
 
@@ -774,8 +785,29 @@ def run(case, root):
     if explicit:
         findings = [f for f in findings if f["code"] in explicit]
     findings.sort(key=lambda f: (CODES.index(f["code"]), f.get("path", ""), f["message"]))
+    findings = cap_per_code(findings)
     complete = not any(f["status"] in ("unavailable", "not_authorized") for f in findings)
     return {"findings": findings, "complete": complete, "exit": exit_class(findings, complete, bool(explicit)), "outcome": "succeeded"}
+
+
+PER_CODE_MAX = 16
+
+
+def cap_per_code(findings):
+    """At most 16 failed findings per code; the rest collapse into one unavailable finding of that code with reason truncated."""
+    out, seen = [], {}
+    for f in findings:
+        if f["status"] == "failed":
+            n = seen.get(f["code"], 0) + 1
+            seen[f["code"]] = n
+            if n > PER_CODE_MAX:
+                continue
+        out.append(f)
+    for code, n in seen.items():
+        if n > PER_CODE_MAX:
+            i = max(k for k, f in enumerate(out) if f["code"] == code)
+            out.insert(i + 1, finding(code, "unavailable", "truncated", "", "probe:fs"))
+    return out
 
 
 def exit_class(findings, complete, explicit):

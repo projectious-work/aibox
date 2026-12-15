@@ -44,8 +44,8 @@
       {
         "code": "settings.shadowed",
         "severity": "info",
-        "status": "failed",
-        "message": "[shadowed] The key workspace.theme is set in more than one layer. Winner: environment; shadowed: project, user.",
+        "status": "passed",
+        "message": "[ok] The check found no problem. Key: workspace.theme. Winner: environment; shadowed: project, user.",
         "source": "layer:environment",
         "path": "AIBOX_WORKSPACE__THEME#workspace.theme",
         "observedAt": "2026-12-13T12:00:00Z",
@@ -89,7 +89,7 @@
         "source": "layer:project",
         "path": ".devcontainer/devcontainer.json",
         "observedAt": "2026-12-13T12:00:00Z",
-        "remediation": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/features for the steps."
+        "remediation": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/tools for the steps."
       },
       {
         "code": "feature.dependencies",

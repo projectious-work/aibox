@@ -17,7 +17,7 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 
 - **Kind:** offline.
 - **Covers:** DR-001, DR-020, DR-092, DR-093.
-- **Steps:** Run `uv run --script scripts/spec/check-doctor-fixtures.py check`, `python3 .standards/standards.py check`, `python3 .standards/standards.py check-specs --base origin/main` and `node scripts/spec/validate.mjs`. Search the specification, fixtures and reference model for product-specific names.
+- **Steps:** Run `scripts/verify-v1-16.sh`, which runs `uv run --script scripts/spec/check-doctor-fixtures.py check` (uv and the pinned package jsonschema 4.23.0 are a prerequisite: `interfaces.json` `verification`), `python3 .standards/standards.py check`, `python3 .standards/standards.py check-specs --base origin/main`, `node scripts/spec/validate.mjs` and `uv run --script scripts/spec/validate-contracts.py`. Search the specification, fixtures and reference model for product-specific names.
 - **Expected:** Every schema is a valid Draft 2020-12 schema with `$id` of the form `https://github.com/projectious-work/aibox/blob/main/spec/doctor/v1/schemas/<name>`. Every golden equals the output of `scripts/spec/doctor_reference.py`, the registry of `interfaces.json` equals the reference registry, every code of the registry is produced by a case, and every v0 check has a disposition. No product-specific name appears outside the v0 quotations.
 
 ### J-DR-02: Registration and grammar
@@ -30,8 +30,8 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 ### J-DR-03: Finding catalog
 
 - **Kind:** offline.
-- **Covers:** DR-020, DR-021, DR-022, DR-023, DR-025, DR-030, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-079, DR-093.
-- **Steps:** Run every case `c01` to `c24` of `fixtures/cases` through the CLI with `--format json` and compare `data` with `fixtures/results/<case>.golden.json`; validate `data` against `schemas/check-result.schema.json` and the envelope against operation-core@v1.
+- **Covers:** DR-006, DR-020, DR-021, DR-022, DR-023, DR-025, DR-030, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-079, DR-093.
+- **Steps:** Build the binary with the tag `drtest`, realize the facts of every case `c01` to `c27` of `fixtures/cases` with the artifacts of `testSeams.realize` (a root directory, fake executables and real files), run the CLI with `--format json` and, with a build without the tag, check that every `AIBOX_TEST_` name is refused. Compare `data` with `fixtures/results/<case>.golden.json`; validate `data` against `schemas/check-result.schema.json` and the envelope against operation-core@v1.
 - **Expected:** Every finding equals its golden in code, severity, status, message, source, path, observedAt and remediation. Every code of the registry occurs in at least one golden (as failed, or as the status of its only reasons). The remediation of each code equals `fixtures/remediation.golden.json`, ends with the guide URI of its topic, and the topic is a guide of guidance@v1. No finding concerns a third-party product.
 
 ### J-DR-04: Healthy projects
@@ -45,8 +45,8 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 
 - **Kind:** offline.
 - **Covers:** DR-010, DR-011, DR-012, DR-013, DR-076.
-- **Steps:** Run every case twice with the hashing of the common setup and the fakes with `calls.log` and `unexpected.log`; run the operator cases with a credential source that holds the canary; run a case with a project that has a `postCreateCommand`, an `initializeCommand` and a script that would write a marker file; run with `offline` true and a registry fake that records contacts.
-- **Expected:** The project, home and state hashes are equal before and after every run. The local runs start no child. The operator runs start only the argument vectors of `readOnly.probes.operator.children`, in order, once each. No hook ran and no marker file exists; the registry fake saw no contact; the credential source was examined by stat only and its content is in no output. No operation record exists.
+- **Steps:** Run every case twice with the hashing of the common setup and the fakes with `calls.log` and `unexpected.log`; run the operator cases with a credential source that holds the canary and with one that is a FIFO without a writer; run one case with `logging.file` set inside the home; run a case with a project that has a `postCreateCommand`, an `initializeCommand` and a script that would write a marker file; run with `offline` true and a registry fake that records contacts.
+- **Expected:** The project, home and state hashes (the log file excluded) are equal before and after every run, the record store has no lock file, the FIFO case finishes in under one second. The local runs start no child. The operator runs start only the argument vectors of `readOnly.probes.operator.children`, in order, once each. No hook ran and no marker file exists; the registry fake saw no contact (and, in the online case of J-DR-11, no Authorization header and no other host); the credential source was examined by stat only and its content is in no output. No operation record exists.
 
 ### J-DR-06: Exit codes and outcomes
 
@@ -65,7 +65,7 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 ### J-DR-08: MCP twin and parity
 
 - **Kind:** offline.
-- **Covers:** DR-003, DR-004, DR-005, DR-041, DR-052.
+- **Covers:** DR-003, DR-004, DR-005, DR-006, DR-041, DR-052.
 - **Steps:** With a protocol-level SDK client, call `check_workspace` and `check_environment` for the cases of `parity.cases` and run the matching CLI commands with the same fakes, policy and request ID rule; compare `parity.compare`; read the architecture rule with `go list -deps`.
 - **Expected:** Every member of `parity.compare` is equal, `data.findings` are equal in order, `inputDigest` equals that of `inspect_workspace` for the same request, the effects logs are equal and `isError` is false for a run with failed findings and true for the refused and failed cases. The adapters import each other nowhere and only the MCP adapter imports the SDK.
 
@@ -73,29 +73,29 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 
 - **Kind:** offline.
 - **Covers:** DR-060, DR-061, DR-063.
-- **Steps:** Run case `c14` through `aibox inspect --effective-config` and `aibox doctor` with the same environment and project; compare the layer of every key.
-- **Expected:** The `source` of every settings finding is `layer:` followed by the layer of the entry of the same key in the inspect result, the `path` key is that key, `settings.shadowed` lists the winner and the shadowed layers from highest to lowest and shows no value, and a key set only by the built-in default is `layer:built_in`. For case `c06` the thresholds report `layer:project`.
+- **Steps:** Build the real layers of cases `c14` and `c27` (a user settings file, an environment variable, a flag, the project definition) in a temporary home; run `aibox inspect --effective-config` and `aibox doctor` with them; compare the layer and the key of every finding with the inspect entries and with the oracle of the case.
+- **Expected:** The `source` of every settings finding is `layer:` followed by the layer of the entry of the same key in the inspect result, the `path` key is that key, `settings.shadowed` gives one passed finding per shadowed key that names the winner and the shadowed layers from highest to lowest and shows no value, the project-layer path is relative to the project root, and a key set only by the built-in default is `layer:built_in`. For case `c06` the thresholds report `layer:project`.
 
 ### J-DR-10: Settings failure
 
 - **Kind:** offline.
 - **Covers:** DR-025, DR-042, DR-062.
-- **Steps:** Run case `c13` and a variant for each reason of `rejectionReasons` that the fixtures can produce with the failure order of settings-and-logging@v1.
-- **Expected:** `settings.resolve` is failed with the layer, the key and the reason in the order of `failureOrder`; `settings.shadowed` is skipped `prerequisite_failed`; every other check ran with defaults; the exit is 3 for `unauthorized_source` and 2 otherwise.
+- **Steps:** Run case `c13` (the environment variable `AIBOX_LOGGING__ROTATION_MIB=5`) and a variant for each reason of `rejectionReasons` that real inputs can produce, with the failure order of settings-and-logging@v1; then give a flag that is a usage error.
+- **Expected:** `settings.resolve` is failed with the layer, the key and the reason in the order of `failureOrder`; `settings.shadowed` is skipped `prerequisite_failed`; every other check ran with defaults; the exit is 3 for `unauthorized_source` and 2 otherwise; the usage error is not a finding and fails the command with exit 2 before doctor runs.
 
 ### J-DR-11: Contexts, completeness and thresholds
 
 - **Kind:** offline.
-- **Covers:** DR-012, DR-027, DR-028, DR-063, DR-074, DR-077, DR-078.
-- **Steps:** Run cases `c15`, `c16`, `c17`, `c19` and `c21` to `c24`.
-- **Expected:** `c15` fails markers, refresh, install and pressure with exit 6 and `complete` true; the thresholds are read from `layer:project`; `c17` returns two findings, one `unavailable`, `complete` false and exit 6; `c19` reports `feature.lock-current` `not_authorized` with reason `network_not_allowed`; the operator cases skip the dependent checks of a failed engine and report drift, interrupted records and the three credential states; container-only checks are absent from the operator result and operator-only checks from the local result.
+- **Covers:** DR-012, DR-015, DR-027, DR-028, DR-063, DR-074, DR-077, DR-078.
+- **Steps:** Run cases `c15`, `c16`, `c17`, `c19` and `c21` to `c26`, the online cases against the registry fake over HTTPS with the test certificate authority.
+- **Expected:** `c15` fails markers, refresh, install and pressure with exit 6 and `complete` true; the thresholds are read from `layer:project`; `c17` returns two findings, one `unavailable`, `complete` false and exit 6; `c19` reports `feature.lock-current` `not_authorized` with reason `network_not_allowed` and a note that `--online` is for the operator context; `c25` reports the changed digest (failed), the unreachable and the authentication-required registries (unavailable) and the unchanged one (passed), and the fake sees no Authorization header, no redirect target and no Docker credential file open; the operator cases skip the dependent checks of a failed engine and report drift, interrupted records and the three credential states; container-only checks are absent from the operator result and operator-only checks from the local result.
 
 ### J-DR-12: Determinism, limits and cancellation
 
 - **Kind:** offline.
 - **Covers:** DR-023, DR-024, DR-044, DR-053.
-- **Steps:** Run each case 30 times; run a project with 5000 failing mount sources, with a 2 MiB definition and with 100 Feature references; cancel a run; time out a run with a stalled fake probe.
-- **Expected:** All 30 results of a case are byte-equal; `observedAt` is equal in a run; the bounds of `limits` hold and a hit bound is `unavailable` `probe_failed`; 124 and 130 come with no finding and an unchanged tree; p95 of a local run at most 500 ms on the recorded 2-core 4 GiB VM for the healthy project.
+- **Steps:** Run each case 30 times; run a project with 5000 failing mount sources, with a 2 MiB definition and with 100 Feature references and a definition with 70 credential mounts; cancel a run; time out a run with a stalled fake probe.
+- **Expected:** All 30 results of a case are byte-equal; `observedAt` is equal in a run; the bounds of `limits` hold: at most 16 failed findings per code and one `truncated` finding, at most 765 findings, a hit file or reference bound is `unavailable` `probe_failed`; 124 and 130 come with no finding and an unchanged tree; p95 of a local run at most 500 ms on the recorded 2-core 4 GiB VM for the healthy project.
 
 ### J-DR-13: Selection and invalid input
 
@@ -122,8 +122,8 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 
 - **Kind:** offline.
 - **Covers:** DR-031, DR-073, DR-090.
-- **Steps:** Copy `examples/doctor-fault`; run the demo command; follow the remediation by reading `aibox://guides/v1/features`; make the one edit; run the command again; repeat the first run through `check_workspace`.
-- **Expected:** The example equals `fixtures/projects/fault`. The first run exits 2 with the single failed finding `feature.options`, reason `value_outside_enum`, `layer:project`. The remediation names the guide `features`. After the one edit the second run exits 0 with no failed finding. The tool result equals the CLI result. A project with a broken adapted Feature (`c07`, `c08`) gives `feature.adaptation` with the reasons of its goldens.
+- **Steps:** Copy `examples/doctor-fault`; run the demo command; follow the remediation by reading `aibox://guides/v1/tools`; make the one edit; run the command again; repeat the first run through `check_workspace`.
+- **Expected:** The example equals `fixtures/projects/fault`. The first run exits 2 with the single failed finding `feature.options`, reason `value_outside_enum`, `layer:project`. The remediation names the guide `tools`. After the one edit (the option `version` of the catalog Feature set to a listed version) the second run exits 0 with no failed finding. The tool result equals the CLI result. A project with a broken adapted Feature (`c07`, `c08`) gives `feature.adaptation` with the reasons of its goldens.
 
 ### J-DR-17: Documentation and reference table
 

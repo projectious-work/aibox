@@ -2,7 +2,7 @@
   "q01": [
     "adapt-feature",
     "features",
-    "previews"
+    "processkit"
   ],
   "q02": [
     "features",
@@ -21,33 +21,23 @@
   ],
   "q05": [
     "terminal-title",
-    "doctor",
-    "previews"
+    "themes",
+    "doctor"
   ],
   "q06": [
     "doctor",
     "audio",
-    "adapt-feature"
+    "harnesses"
   ],
   "q07": [
     "tools",
     "adapt-feature",
     "features"
   ],
-  "q08": [
-    "previews",
-    "latex",
-    "adapt-feature"
-  ],
-  "q09": [
-    "latex",
-    "lifecycle",
-    "adapt-feature"
-  ],
   "q10": [
     "audio",
     "doctor",
-    "previews"
+    "adapt-feature"
   ],
   "q11": [
     "harnesses",
@@ -57,17 +47,17 @@
   "q12": [
     "authority",
     "doctor",
-    "lifecycle"
+    "features"
   ],
   "q13": [
     "lifecycle",
     "authority",
-    "latex"
+    "harnesses"
   ],
   "q14": [
     "start",
     "features",
-    "operations"
+    "harnesses"
   ],
   "q15": [
     "operations",
@@ -78,5 +68,45 @@
     "processkit",
     "adapt-feature",
     "features"
+  ],
+  "h01": [
+    "themes",
+    "adapt-feature",
+    "audio"
+  ],
+  "h02": [
+    "tools",
+    "features",
+    "adapt-feature"
+  ],
+  "h03": [
+    "features",
+    "authority",
+    "lifecycle"
+  ],
+  "h04": [
+    "themes",
+    "adapt-feature",
+    "features"
+  ],
+  "h05": [
+    "harnesses",
+    "audio",
+    "lifecycle"
+  ],
+  "h06": [
+    "doctor",
+    "adapt-feature",
+    "audio"
+  ],
+  "h07": [
+    "adapt-feature",
+    "tools",
+    "features"
+  ],
+  "h08": [
+    "audio",
+    "harnesses",
+    "adapt-feature"
   ]
 }

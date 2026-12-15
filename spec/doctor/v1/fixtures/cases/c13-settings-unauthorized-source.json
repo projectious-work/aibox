@@ -1,7 +1,7 @@
 {
   "schemaVersion": "aibox.doctor-case/v1",
   "id": "c13-settings-unauthorized-source",
-  "description": "A setting from a layer that the key does not allow.",
+  "description": "A variable of the environment sets a key that only the system and user layers may set.",
   "context": "local",
   "project": "projects/ok",
   "request": {
@@ -13,9 +13,14 @@
       "effectiveConfig": [],
       "failure": {
         "reason": "unauthorized_source",
-        "layer": "project",
-        "key": "logging.file",
-        "source": ".devcontainer/devcontainer.json"
+        "layer": "environment",
+        "key": "logging.rotationMiB",
+        "source": "AIBOX_LOGGING__ROTATION_MIB"
+      },
+      "inputs": {
+        "environment": {
+          "AIBOX_LOGGING__ROTATION_MIB": "5"
+        }
       }
     }
   }

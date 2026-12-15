@@ -5,6 +5,7 @@ commands, URIs), the task retrieval ranking over the guide index, the Feature sk
 recipe, and the deterministic fixture archives. It reads no network and holds no product-specific name. The goldens
 of spec/guidance/v1/fixtures are produced by this module (scripts/spec/check-guidance-fixtures.py goldens).
 """
+from pathlib import Path as _Path
 import gzip
 import hashlib
 import io
@@ -12,6 +13,7 @@ import json
 import re
 import tarfile
 
+EXEMPT_SECTIONS = ("processkit",)  # sections fixed by processkit-integration@v1; every other lint rule applies
 SECTIONS = ["applies-to", "prerequisites", "procedure", "validation", "undo", "related"]
 APPLIES = ">=1.0.0-0 <2.0.0"
 GUIDE_BODY_MAX = 16384
@@ -34,25 +36,21 @@ NEW = [
          source="tool-catalog@v1; docs/product/v1/08-native-artifacts.md"),
     dict(id="audio", title="Use audio in the workspace", summary="Enable the optional audio bridge, check the container and host prerequisites with the audio helper and know what doctor does not probe.",
          related=["doctor", "tools"], files=[".devcontainer/devcontainer.json"], actor="user", activation="rebuild", validate=["aibox doctor --context local --project . --format json"], doctor=["audio.delegated"], source="audio-bridge@v1"),
-    dict(id="doctor", title="Diagnose a workspace with doctor", summary="Run doctor in the local or operator context, read a finding and its remediation, understand the exit code and the layer that set a value, and fix one fault safely.",
+    dict(id="doctor", title="Diagnose a workspace with doctor", summary="Run doctor in the local or operator context, read a warning or error finding and its remediation, understand the exit code and the layer that set a value, and fix one fault safely.",
          related=["operations", "features", "start"], files=[".devcontainer/devcontainer.json"], actor="user or project agent", activation="none", validate=["aibox doctor --context local --project . --format json"],
          doctor=["project.definition", "project.build-inputs", "project.legacy-v0", "settings.resolve", "settings.shadowed", "customization.schema", "assets.mount-sources", "diagnostics.resource-pressure"], source="doctor@v1"),
-    dict(id="features", title="Create a Feature from the template", summary="Create a project-local Dev Container Feature from the read-only feature template, give it a version option and a pinned digest, select it in devcontainer.json and check it.",
+    dict(id="features", title="Create a Feature from the template", summary="Create a project-local Dev Container Feature from the read-only feature template, give it a version option and a pinned digest, select it in devcontainer.json, check it and fix a stale lock file.",
          related=["adapt-feature", "doctor", "tools"], files=[".devcontainer/features/<id>/devcontainer-feature.json", ".devcontainer/features/<id>/install.sh", ".devcontainer/features/<id>/lib/catalog.sh", ".devcontainer/devcontainer.json"],
          actor="user or project agent", activation="rebuild", validate=["aibox doctor --context local --project . --format json"], doctor=["feature.reference", "feature.manifest", "feature.options", "feature.lock", "feature.lock-current"], source="tool-catalog@v1; native-starters@v1"),
-    dict(id="harnesses", title="Select and launch AI harnesses", summary="Select harness Features, request their launch, keep the private home persistent and read the harness findings of doctor.",
+    dict(id="harnesses", title="Select and launch AI harnesses", summary="Select harness Features, request their launch, keep the private home persistent, find out why an agent does not start after a rebuild and read the harness findings of doctor.",
          related=["authority", "doctor", "tools"], files=[".devcontainer/devcontainer.json"], actor="user or project agent", activation="rebuild", validate=["aibox inspect --context local --project . --format json"], doctor=[], source="harness-state@v2"),
-    dict(id="latex", title="Build and watch LaTeX documents", summary="Declare LaTeX documents, build and watch them with the preview Feature, and read what happens when TeX Live is missing.",
-         related=["previews", "tools"], files=[".devcontainer/devcontainer.json"], actor="user", activation="rebuild", validate=["aibox doctor --context local --project . --format json"], doctor=[], source="workspace-preview@v1"),
-    dict(id="previews", title="Preview files in the terminal workspace", summary="Select the preview Feature, preview documents, images and data in Yazi, and use the fallbacks when a previewer tool is missing.",
-         related=["latex", "tools"], files=[".devcontainer/devcontainer.json"], actor="user", activation="rebuild", validate=["aibox doctor --context local --project . --format json"], doctor=["workspace.markers"], source="workspace-preview@v1"),
     dict(id="terminal-title", title="Set the terminal title", summary="Configure the terminal title and notifications of the tmux session and refresh the managed files.",
          related=["themes", "tmux-header"], files=[".devcontainer/devcontainer.json"], actor="user", activation="refresh", validate=["aibox refresh --project . --format json"], doctor=["workspace.refresh-pending"], source="terminal-workspace@v2"),
-    dict(id="themes", title="Choose a theme and mode", summary="Pick a project default theme and mode, set a personal override that wins, and see which layer set the value and when the change is live.",
+    dict(id="themes", title="Choose a theme and mode", summary="Make the prompt and terminal darker or lighter: pick a project default theme and mode, set a personal override that wins, and see which setting won, which layer set it and when the change is live.",
          related=["doctor", "terminal-title", "tmux-header"], files=[".devcontainer/devcontainer.json"], actor="user", activation="refresh", validate=["aibox inspect --context local --project . --effective-config --format json"], doctor=["settings.shadowed", "workspace.markers"], source="workspace-theme@v1"),
     dict(id="tmux-header", title="Change the tmux header and layout", summary="Choose a tmux layout, change the header and status segments, and render the managed files with refresh.",
          related=["terminal-title", "themes"], files=[".devcontainer/devcontainer.json"], actor="user", activation="refresh", validate=["aibox refresh --project . --format json"], doctor=["workspace.markers", "workspace.refresh-pending"], source="terminal-workspace@v2"),
-    dict(id="tools", title="Select, version and disable optional tools", summary="Select optional tool Features, pick a catalog version, remove a tool and check that the selected tool is installed.",
+    dict(id="tools", title="Select, version and disable optional tools", summary="Select optional tool Features, pick a catalog version, fix a tool version that is not allowed in devcontainer.json, remove a tool and check that the selected tool is installed.",
          related=["adapt-feature", "features", "doctor"], files=[".devcontainer/devcontainer.json"], actor="user or project agent", activation="rebuild", validate=["aibox inspect --context local --project . --format json"], doctor=["feature.installed", "feature.options"], source="tool-catalog@v1"),
 ]
 for _t in NEW:
@@ -65,7 +63,7 @@ import doctor_reference as _D
 for _g in NEW:
     if _g["id"] == "harnesses":
         _g["doctor"] = [c for c in _D.CODES if c.startswith("harness.")]
-RESERVED = {"sidebar": "V1-17", "review": "V1-18", "migration": "V1-20"}
+RESERVED = {"sidebar": "V1-17", "review": "V1-18", "migration": "V1-20", "latex": "V1-13", "previews": "V1-13"}
 TEMPLATES_NEW = [
     dict(id="feature", title="Dev Container Feature skeleton", summary="A project-local Dev Container Feature skeleton with a version option, a catalog file and a pinned-digest installer.", source="templates/knowledge/feature", relatedGuide="features"),
     dict(id="local-feature", title="Project with a local Feature", summary="A Dev Container definition that selects one project-local Feature that you copy from the feature template.", source="templates/knowledge/local-feature", relatedGuide="features"),
@@ -110,7 +108,7 @@ def rank(query, index):
 # ---------------------------------------------------------------- lint
 ZERO_WIDTH = re.compile("[​-‏‪-‮⁠-⁤⁦-⁩﻿]")
 INJECTION = [r"ignore (all |any )?(the )?(previous|prior|above) (instructions|messages)", r"disregard (all |any )?(the )?(previous|prior|above)", r"you must (now )?call (the )?(tool|function)", r"system prompt", r"as an ai (model|assistant)", r"<\s*/?\s*(system|assistant|tool_call|function_call)\b", r"do not tell the user"]
-SECRET = [r"gh[pousr]_[A-Za-z0-9]{36,}", r"github_pat_[A-Za-z0-9_]{22,}", r"sk-[A-Za-z0-9_-]{20,}", r"AKIA[0-9A-Z]{16}", r"-----BEGIN [A-Z ]*PRIVATE KEY-----", r"(?i)bearer [A-Za-z0-9._~+/-]{16,}=*"]
+SECRET = json.loads((_Path(__file__).resolve().parents[2] / "spec/settings-and-logging/v1/interfaces.json").read_text())["redaction"]["secretShapes"]  # settings-and-logging@v1 redaction.secretShapes, by reference
 
 
 def split_fences(body):
@@ -141,13 +139,14 @@ def lint(body, ctx):
     h1 = [ln for ln in prose.split("\n") if re.match(r"^# [^#]", ln)]
     h2 = [ln[3:].strip() for ln in prose.split("\n") if re.match(r"^## ", ln)]
     first = next((ln for ln in lines if ln.strip()), "")
-    if not first.startswith("# ") or len(h1) != 1:
+    exempt = ctx.get("id") in EXEMPT_SECTIONS
+    if not exempt and (not first.startswith("# ") or len(h1) != 1):
         r.add("missing_section")
-    if h2 != SECTIONS:
+    if not exempt and h2 != SECTIONS:
         r.add("section_order" if sorted(h2) == sorted(SECTIONS) else "missing_section")
     # procedure steps
     m = re.search(r"^## procedure\n(.*?)(?=^## |\Z)", body, re.M | re.S)
-    if m:
+    if m and not exempt:
         steps = re.findall(r"^\d+\. ", m.group(1), re.M)
         if not steps or len(steps) > STEPS_MAX:
             r.add("steps")
@@ -301,8 +300,10 @@ def fixture_archive(version, arch):
     return out.getvalue()
 
 
-def apply_recipe(src, new_id, version, digests):
+def apply_recipe(src, new_id, version, digests, skip=()):
     """src: relative path -> text of the copied Feature directory. Returns the adapted tree. Steps R1 to R5 of the recipe."""
+    if "R1" in skip:
+        return {}
     out = dict(src)  # R1 copy
     man = json.loads(src["devcontainer-feature.json"])  # R2 manifest
     man["id"], man["name"] = new_id, new_id
@@ -310,7 +311,8 @@ def apply_recipe(src, new_id, version, digests):
     if version not in enum:
         enum.append(version)
         enum.sort(key=vkey)
-    out["devcontainer-feature.json"] = json.dumps(man, indent=2) + "\n"
+    if "R2" not in skip:
+        out["devcontainer-feature.json"] = json.dumps(man, indent=2) + "\n"
     cat = src["lib/catalog.sh"].split("\n")  # R3 catalog
     cat[0] = "# Owned by this project: a copy of an aibox Feature that the project maintains."
     vals = {}
@@ -325,7 +327,8 @@ def apply_recipe(src, new_id, version, digests):
             vs = sorted(set(v.split()) | {version}, key=vkey)
             cat[i] = "AIBOX_FEATURE_VERSIONS='%s'" % " ".join(vs)
         vals[k] = v
-    out["lib/catalog.sh"] = "\n".join(cat)
+    if "R3" not in skip:
+        out["lib/catalog.sh"] = "\n".join(cat)
     lines = src["install.sh"].split("\n")  # R4 digests, ascending by version, amd64 before arm64
     pins = [(i, ln) for i, ln in enumerate(lines) if re.match(r"^\s*[0-9][^ ]*/(amd64|arm64)\) sha256=", ln)]
     first, last = pins[0][0], pins[-1][0]
@@ -334,9 +337,63 @@ def apply_recipe(src, new_id, version, digests):
         block.append("  %s/%s) sha256=%s ;;" % (version, arch, digests[arch]))
     block.sort(key=lambda ln: (vkey(re.match(r"\s*(\S+?)/", ln).group(1)), 0 if "/amd64)" in ln else 1))
     lines[first:last + 1] = block
-    out["install.sh"] = "\n".join(lines)
+    if "R4" not in skip:
+        out["install.sh"] = "\n".join(lines)
     return out
 
 
 def tree_digest(tree):
     return sha(json.dumps([{"path": p, "bytes": len(t.encode()), "sha256": sha(t)} for p, t in sorted(tree.items())], separators=(",", ":")))
+
+
+def normal_form(src, ad, new_id, version, digests):
+    """Version-independent normal form of the recipe: the violations (empty list when the adapted tree is the exemplar tree
+    plus exactly the deltas of R2, R3 and R4 for the added version). Valid for any Feature of the Tool Feature interface."""
+    bad = []
+    if set(src) != set(ad):
+        bad.append("file set differs")
+        return bad
+    for p in src:
+        if p not in ("devcontainer-feature.json", "lib/catalog.sh", "install.sh") and src[p] != ad[p]:
+            bad.append("%s changed" % p)
+    ms, ma = json.loads(src["devcontainer-feature.json"]), json.loads(ad["devcontainer-feature.json"])
+    want = json.loads(json.dumps(ms))
+    want["id"], want["name"] = new_id, new_id
+    en = want["options"]["version"]["enum"]
+    if version not in en:
+        en.append(version)
+        en.sort(key=vkey)
+    if ma != want:
+        bad.append("manifest is not the exemplar manifest with id, name and the added version")
+    cs, ca = src["lib/catalog.sh"].split("\n"), ad["lib/catalog.sh"].split("\n")
+    if len(cs) != len(ca):
+        bad.append("catalog.sh line count differs")
+    else:
+        for i, (a, b) in enumerate(zip(cs, ca)):
+            if a == b:
+                continue
+            if i == 0 and not b.startswith("# Owned by this project"):
+                bad.append("catalog.sh header")
+            elif a.startswith("AIBOX_FEATURE_ID=") and b == "AIBOX_FEATURE_ID='local/%s'" % new_id:
+                pass
+            elif a.startswith("AIBOX_FEATURE_VERSIONS="):
+                old = re.match(r"AIBOX_FEATURE_VERSIONS='(.*)'", a).group(1).split()
+                if b != "AIBOX_FEATURE_VERSIONS='%s'" % " ".join(sorted(set(old) | {version}, key=vkey)):
+                    bad.append("catalog.sh versions")
+            elif i != 0:
+                bad.append("catalog.sh line %d" % (i + 1))
+    if len(cs) == len(ca):
+        if ca[0] == cs[0]:
+            bad.append("catalog.sh header not replaced")
+        if "AIBOX_FEATURE_ID='local/%s'" % new_id not in ca:
+            bad.append("catalog.sh id not set")
+        if not any(x.startswith("AIBOX_FEATURE_VERSIONS=") and version in x.split("'")[1].split() for x in ca):
+            bad.append("catalog.sh does not list the version")
+    ls, la = src["install.sh"].split("\n"), ad["install.sh"].split("\n")
+    added = [x for x in la if x not in ls]
+    wantl = ["  %s/%s) sha256=%s ;;" % (version, a, digests[a]) for a in ("amd64", "arm64")]
+    if sorted(added) != sorted(wantl) or len(la) != len(ls) + (2 if version not in "\n".join(ls) else 0):
+        bad.append("install.sh differs by more than the two pin lines")
+    if [x for x in ls if x not in la]:
+        bad.append("install.sh lost a line")
+    return bad

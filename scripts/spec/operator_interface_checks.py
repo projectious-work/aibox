@@ -202,7 +202,12 @@ def run(root=root, v2=False):
     assert [d["expectFailure"] for d in drift if d["id"] < "d99"] and len({d["id"] for d in drift}) == len(drift)
     # shipped sets
     sh = iface["store"]["shipped"]
-    assert set(sh["guides"]) == {"start", "operations", "authority", "lifecycle"} and set(sh["templates"]) == {"minimal", "curated"}
+    if ver == "v4":
+        gc = load(REPO / "spec/guidance/v1/fixtures/catalog.golden.json")
+        assert sh["guides"] == {g["id"]: g["source"] for g in gc["guides"]} and sh["templates"] == {t["id"]: t["source"] for t in gc["templates"]}, "store.shipped is the catalog of guidance@v1"
+        assert iface["store"]["guideSectionExempt"] == ["processkit"]
+    else:
+        assert set(sh["guides"]) == {"start", "operations", "authority", "lifecycle"} and set(sh["templates"]) == {"minimal", "curated"}
     assert all(p.startswith("docs-site/content/docs/guides/") for p in sh["guides"].values())
     for n, p in sh["schemas"].items():
         f = REPO / p; assert f.is_file(), p
@@ -236,7 +241,11 @@ def run(root=root, v2=False):
         assert o["useCase"]
     cmds = {c["name"]: c for c in iface["cli"]["commands"]}
     for o in iface["operations"]:
-        c = cmds[o["cli"]]; assert c["operation"] == o["operation"] and c["contexts"] == o["contexts"], o["operation"]
+        c = cmds[o["cli"]]
+        if "operations" in c:
+            assert all(c["operations"][x] == o["operation"] for x in o["contexts"]) and set(o["contexts"]) <= set(c["contexts"]), o["operation"]
+        else:
+            assert c["operation"] == o["operation"] and c["contexts"] == o["contexts"], o["operation"]
     # ---- parity cases: coverage (no vacuous clause), scenario resolution
     cases = load("fixtures/parity/cases.json")
     assert len({c["id"] for c in cases}) == len(cases)
@@ -267,7 +276,7 @@ def run(root=root, v2=False):
             else:
                 for f in sc["files"]: assert (root / f).is_file(), f
         if s.startswith("tw:"):
-            sc = load(REPO / ("spec/terminal-workspace/v2" if ver == "v3" else "spec/terminal-workspace/v1") / "fixtures/scenarios" / f"{s[3:]}.json"); assert sc["id"] == "tw-" + s[3:], s
+            sc = load(REPO / ("spec/terminal-workspace/v2" if ver in ("v3", "v4") else "spec/terminal-workspace/v1") / "fixtures/scenarios" / f"{s[3:]}.json"); assert sc["id"] == "tw-" + s[3:], s
         assert s == "none" or s.split(":")[0] in ("oi", "lc", "tw"), ("unknown scenario prefix", c["id"], s)
         if s.startswith("lc:"):
             sc = load(lcdir / f"{s[3:]}.json")
@@ -323,7 +332,7 @@ def run(root=root, v2=False):
     # words that must not survive the review
     allmd = reqs + jr + text("overview.md") + json.dumps(iface)
     assert "2026-07-28" not in json.dumps(iface["protocol"]["claimed"])
-    import tomllib; meta = tomllib.loads(text("SPEC.toml")); assert meta["decisions"] and meta["roadmap"] == ({"v3": ["V1-12"]}.get(ver) or (["V1-11"] if v2 else ["V1-09"])), "decisions recorded"
+    import tomllib; meta = tomllib.loads(text("SPEC.toml")); assert meta["decisions"] and meta["roadmap"] == ({"v3": ["V1-12"], "v4": ["V1-16"]}.get(ver) or (["V1-11"] if v2 else ["V1-09"])), "decisions recorded"
     fz = root / "FREEZE.sha256"
     if meta["status"] == "frozen":
         got = {}
@@ -336,7 +345,7 @@ def run(root=root, v2=False):
     rm = (REPO / "roadmap.yaml").read_text()
     assert '"specs":["operator-interface@v1"]' in rm, "V1-09 keeps naming v1"
     if v2:
-        prev = "v2" if ver == "v3" else "v1"
+        prev = {"v4": "v3", "v3": "v2"}.get(ver, "v1")
         assert meta["supersedes"] == "operator-interface@" + prev and meta["version"] == int(ver[1:])
         v1root = REPO / "spec/operator-interface" / prev
         names = lambda r: {str(p.relative_to(r)) for p in r.rglob("*") if p.is_file() and p.name != "FREEZE.sha256"}

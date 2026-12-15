@@ -10,5 +10,7 @@
   "x09-error-over-warning": 3,
   "x10-incomplete-default": 0,
   "x11-incomplete-explicit": 6,
-  "x12-complete-explicit": 0
+  "x12-complete-explicit": 0,
+  "x13-credential-unreadable": 6,
+  "x14-truncated-default": 0
 }

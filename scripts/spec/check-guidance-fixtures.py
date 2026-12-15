@@ -24,7 +24,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from spec_paths import GUIDANCE as ROOT, OPERATOR_INTERFACE_V3, REPO
+from spec_paths import GUIDANCE as ROOT, OPERATOR_INTERFACE_V4, REPO
 import guidance_reference as G
 import doctor_reference as D
 import spec_check_common as C
@@ -45,8 +45,17 @@ def read_tree(base):
     return {str(p.relative_to(base)): p.read_text() for p in sorted(base.rglob("*")) if p.is_file()}
 
 
-def lint_ctx():
-    return {"grammar": load("guides/grammar.json"), "uris": set(load("guides/uris.json")), "pages": set(load("guides/pages.json")), "profile": load("guides/profile.json")}
+def grammar():
+    """Per-command flags, generated from operator-interface@v4 cli (S18): the common flags apply to every command, the selectors and flags only to the commands that list them."""
+    oi = json.loads((OPERATOR_INTERFACE_V4 / "interfaces.json").read_text())
+    out = {"*": sorted([f["flag"] for f in oi["cli"]["commonFlags"]] + ["--help", "--version"])}
+    for c in oi["cli"]["commands"]:
+        out[c["name"]] = sorted({f.split()[0] for f in c["flags"] if f.startswith("--")} | {x.split()[0] for x in c.get("selectors", [])})
+    return dict(sorted(out.items()))
+
+
+def lint_ctx(gid=None):
+    return {"grammar": grammar(), "uris": set(load("guides/uris.json")), "pages": {g["id"] + ".md" for g in G.guides()} | {"start.md", "operations.md", "authority.md", "lifecycle.md"}, "profile": load("guides/profile.json"), "id": gid}
 
 
 def project_for(tree, versions_note=""):
@@ -80,6 +89,7 @@ def broken_variants(src, ok_tree, prm):
     t = dict(ok_tree)
     t["install.sh"] = src["install.sh"]
     v["digests-not-added"] = t
+    v["copy-missing"] = {}
     t = dict(ok_tree)
     t["devcontainer-feature.json"] = src["devcontainer-feature.json"].replace('"id": "k9s"', '"id": "k9s-copy"')
     v["manifest-not-edited"] = t
@@ -91,6 +101,7 @@ def compute():
     src, ad, dig, prm = adapted()
     cat = {"guides": G.guides(), "templates": G.templates()}
     g["catalog.golden.json"] = C.dump(cat)
+    g["guides/grammar.json"] = C.dump(grammar())
     index = {"schemaVersion": "aibox.guide-index/v1", "storeVersion": "v1", "product": {"name": "aibox", "version": "1.0.0-fixture"},
              "topics": [{"id": t["id"], "title": t["title"], "summary": t["summary"], "uri": "aibox://guides/v1/" + t["id"], "appliesTo": t["appliesTo"], "sourcePath": t["source"],
                          "sourceDigest": "sha256:" + "0" * 64, "bytes": 16384, "publicPath": t["publicPath"], "related": t["related"]} for t in G.guides()]}
@@ -99,6 +110,9 @@ def compute():
     g["queries.golden.json"] = C.dump({q["id"]: G.rank(q["query"], idx)[:3] for q in load("queries.json")["cases"]})
     ctx = lint_ctx()
     out = {"good/doctor-sample.md": G.lint((FX / "guides/good/doctor-sample.md").read_text(), ctx)}
+    pk = (FX / "guides/good/processkit-sample.md").read_text()
+    out["good/processkit-sample.md"] = G.lint(pk, lint_ctx("processkit"))
+    out["good/processkit-sample.md (as an ordinary guide)"] = G.lint(pk, ctx)
     for p in sorted((FX / "guides/bad").glob("*.md")):
         out["bad/" + p.name] = G.lint(p.read_text(), ctx)
     g["guides/lint.golden.json"] = C.dump(out)
@@ -129,7 +143,7 @@ def write_goldens():
 def check():
     schemas = C.load_schemas(ROOT, "guidance", 1, fail)
     C.check_index(FX, fail)
-    store = json.loads((OPERATOR_INTERFACE_V3 / "schemas/store-source.schema.json").read_text())
+    store = json.loads((OPERATOR_INTERFACE_V4 / "schemas/store-source.schema.json").read_text())
     cat = load("catalog.golden.json")
     errs = [e.message for e in Draft202012Validator(store, format_checker=FormatChecker()).iter_errors({"schemaVersion": "aibox.store-source/v1", **cat, "schemas": []})]
     if errs:
@@ -178,6 +192,29 @@ def check():
     for c in load("queries.json")["cases"]:
         if q[c["id"]][0] != c["expect"]:
             fail(f"query {c['id']}: top result {q[c['id']][0]} not {c['expect']}")
+    # S19: the guide pattern covers the docs-matrix pattern
+    import re as _re
+    dm = json.loads((REPO / "spec/docs-matrix/v1/fixtures/profiles/aibox.json").read_text())["stale"]["textPattern"]
+    gp = load("guides/profile.json")["stale"]["textPattern"]
+    for sample in ("aibox.toml", "aibox sync", "aibox apply", "run aibox sync now", "x:aibox apply", "(aibox sync)", "$aibox apply --yes", "cat aibox.toml"):
+        if not _re.search(dm, sample) or not _re.search(gp, sample):
+            fail(f"stale sample {sample!r} is not matched by both patterns")
+    # S8: the recipe in normal form on the snapshot and on the live exemplar; every omission is detected
+    src0, ad0, dig0, prm0 = adapted()
+    nf = G.normal_form(src0, ad0, prm0["newId"], prm0["version"], dig0)
+    if nf:
+        fail(f"snapshot adaptation is not in normal form: {nf}")
+    live_src = read_tree(REPO / "features/src/kubernetes/k9s")
+    if "lib/aibox-feature.sh" not in live_src or "lib/aibox-feature.sh" not in src0:
+        fail("the exemplar and its snapshot must hold lib/aibox-feature.sh")
+    live_ver = "99.0.0"
+    live_dig = {a: G.sha(G.fixture_archive(live_ver, a))[7:] for a in ("amd64", "arm64")}
+    nfl = G.normal_form(live_src, G.apply_recipe(live_src, prm0["newId"], live_ver, live_dig), prm0["newId"], live_ver, live_dig)
+    if nfl:
+        fail(f"live exemplar adaptation is not in normal form: {nfl}")
+    for omitted in ("R1", "R2", "R3", "R4"):
+        if not G.normal_form(src0, G.apply_recipe(src0, prm0["newId"], prm0["version"], dig0, skip=(omitted,)), prm0["newId"], prm0["version"], dig0):
+            fail(f"omitting {omitted} is not detected by the normal form")
     rec = load("adapt/recipe.golden.json")
     if rec["doctor"]["adapted"]:
         fail(f"the adapted Feature has doctor errors: {rec['doctor']['adapted']}")
@@ -185,6 +222,8 @@ def check():
         fail("manifest-not-edited does not give feature.options value_outside_enum")
     if ("feature.adaptation", "catalog_enum_mismatch") not in [tuple(x) for x in rec["doctor"]["catalog-not-edited"]]:
         fail("catalog-not-edited does not give feature.adaptation catalog_enum_mismatch")
+    if ("feature.reference", "local_missing") not in [tuple(x) for x in rec["doctor"]["copy-missing"]]:
+        fail("copy-missing does not give feature.reference local_missing")
     if ("feature.adaptation", "digest_missing") not in [tuple(x) for x in rec["doctor"]["digests-not-added"]]:
         fail("digests-not-added does not give feature.adaptation digest_missing")
     # original untouched: the recipe does not modify the source snapshot; the live source exists
@@ -205,6 +244,10 @@ def check():
     # traceability
     req_ids, journeys = C.traceability(ROOT, "GD", "J-GD", fail)
     iface = json.loads((ROOT / "interfaces.json").read_text())
+    if iface["lint"]["injectionPatterns"] != G.INJECTION or iface["lint"]["secretShapes"]["patterns"] != G.SECRET:
+        fail("interfaces.json lint patterns differ from the reference model")
+    if [c["id"] for c in load("queries.json")["cases"] if c.get("heldOut")] == []:
+        fail("no held-out queries")
     for m in set(re.findall(r"(?<![0-9A-Za-z-])GD-\d{3}", json.dumps(iface))):
         if m not in req_ids:
             fail(f"interfaces.json cites unknown {m}")
@@ -221,8 +264,38 @@ def check():
     return len(req_ids), len(journeys), len(C.fixture_files(FX))
 
 
+def emit_live(out):
+    """Write the adapted copy of the live exemplar and its fixture archives for the install check of the harness."""
+    prm = load("adapt/params.json")
+    ver = "99.0.0"
+    live_src = read_tree(REPO / "features/src/kubernetes/k9s")
+    dig = {a: G.sha(G.fixture_archive(ver, a))[7:] for a in ("amd64", "arm64")}
+    ad = G.apply_recipe(live_src, prm["newId"], ver, dig)
+    out = Path(out)
+    for p, t in ad.items():
+        q = out / "tree" / p
+        q.parent.mkdir(parents=True, exist_ok=True)
+        q.write_text(t)
+        if p == "install.sh":
+            q.chmod(0o755)
+    for omitted in ("R3", "R4"):
+        for p, t in G.apply_recipe(live_src, prm["newId"], ver, dig, skip=(omitted,)).items():
+            q = out / "omit-" + omitted / p if False else out / ("omit-" + omitted) / p
+            q.parent.mkdir(parents=True, exist_ok=True)
+            q.write_text(t)
+            if p == "install.sh":
+                q.chmod(0o755)
+    (out / "archives").mkdir(parents=True, exist_ok=True)
+    for a in ("amd64", "arm64"):
+        (out / "archives" / f"k9s_{ver}_{a}.tar.gz").write_bytes(G.fixture_archive(ver, a))
+    (out / "params.json").write_text(json.dumps({"version": ver, "id": prm["newId"]}))
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "check"
+    if mode == "emit-live":
+        emit_live(sys.argv[2])
+        sys.exit(0)
     if mode == "goldens":
         write_goldens()
         print("goldens written")

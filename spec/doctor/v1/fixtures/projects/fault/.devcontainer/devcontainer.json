@@ -3,11 +3,8 @@
   "name": "fault",
   "image": "mcr.microsoft.com/devcontainers/base:debian",
   "features": {
-    "./features/k9s-copy": {
-      "version": "0.49.0"
-    },
     "ghcr.io/projectious-work/aibox-features/zig/zig:1": {
-      "version": "0.17.0"
+      "version": "0.16.0"
     },
     "ghcr.io/devcontainers/features/hugo@sha256:0478721f1106c2a631a90181bac7efc77767a3903eb9220687bff8a14e940fa7": {}
   },

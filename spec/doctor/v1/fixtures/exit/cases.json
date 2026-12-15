@@ -164,6 +164,32 @@
       "complete": true,
       "explicit": true,
       "expect": 0
+    },
+    {
+      "id": "x13-credential-unreadable",
+      "findings": [
+        {
+          "code": "credential.source",
+          "status": "failed",
+          "reason": "unreadable"
+        }
+      ],
+      "complete": true,
+      "explicit": false,
+      "expect": 6
+    },
+    {
+      "id": "x14-truncated-default",
+      "findings": [
+        {
+          "code": "feature.lock",
+          "status": "unavailable",
+          "reason": "truncated"
+        }
+      ],
+      "complete": false,
+      "explicit": false,
+      "expect": 0
     }
   ]
 }

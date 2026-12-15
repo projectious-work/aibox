@@ -26,5 +26,6 @@ export const harnessState = path.join(repo, 'spec/harness-state/v2');
 export const operatorInterface = path.join(repo, 'spec/operator-interface/v1');
 export const operatorInterfaceV2 = path.join(repo, 'spec/operator-interface/v2');
 export const operatorInterfaceV3 = path.join(repo, 'spec/operator-interface/v3');
+export const operatorInterfaceV4 = path.join(repo, 'spec/operator-interface/v4');
 export const processkitIntegration = path.join(repo, 'spec/processkit-integration/v1');
 export const templates = path.join(repo, 'templates/src');

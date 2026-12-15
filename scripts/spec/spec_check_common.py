@@ -80,6 +80,45 @@ def check_v0_sources(sources, fail):
             fail(f"v0 source missing on origin/lts/v0: {src}")
 
 
+def v0_output_calls(commit, path):
+    """(line, function, level) of every output:: call outside the test module of a v0 Rust file at the pinned commit."""
+    r = subprocess.run(["git", "-C", str(REPO), "show", f"{commit}:{path}"], capture_output=True, text=True)
+    if r.returncode:
+        return None
+    src = r.stdout.split("\n")
+    end = next((i for i, ln in enumerate(src) if ln.startswith("mod tests")), len(src))
+    fn, out = None, []
+    for i in range(end):
+        m = re.match(r"\s*(?:pub(?:\(crate\))? )?(?:async )?fn (\w+)", src[i])
+        if m:
+            fn = m.group(1)
+        m = re.search(r"output::(\w+)\(", src[i])
+        if m:
+            out.append((i + 1, fn, m.group(1)))
+    return out
+
+
+def check_v0_counts(inv, fail):
+    commit = inv["pinnedCommit"]
+    per_src = {}
+    for c in inv["checks"]:
+        per_src.setdefault(c["source"], []).extend((m["line"], c["id"], m["level"]) for m in c["messages"])
+    for key, path in (("doctor", "cli/src/doctor.rs"), ("audio", "cli/src/audio.rs"), ("audit", "cli/src/audit.rs"), ("integrity", "cli/src/integrity.rs")):
+        calls = v0_output_calls(commit, path)
+        if calls is None:
+            fail(f"v0 file {path} not found at {commit}")
+            continue
+        if len(calls) != inv["counts"][key]:
+            fail(f"v0 {path}: {len(calls)} output calls, counts say {inv['counts'][key]}")
+        if sorted(per_src.get(path, [])) != sorted(calls):
+            fail(f"v0 {path}: the inventory messages differ from the output calls of the pinned commit")
+    r = subprocess.run(["git", "-C", str(REPO), "show", f"{commit}:cli/src/doctor.rs"], capture_output=True, text=True)
+    ids = {c["id"] for c in inv["checks"]}
+    for fn in re.findall(r"^fn (check_\w+)", r.stdout, re.M):
+        if fn not in ids:
+            fail(f"v0 function {fn} has no inventory entry")
+
+
 def check_no_product_names(root, extra_files, fail, allowed=("SPEC.toml",), bad=("processkit", "claude", "codex"), skip_keys=("v0Inventory", "v0Disposition"), tokens=("processkit_mcp_python_warn",)):
     """No product-specific name in the specification, the fixtures and the reference model, except in the quotations
     of the v0 inventory and its disposition (the keys skip_keys of an interfaces.json) and the frozen key names of tokens."""

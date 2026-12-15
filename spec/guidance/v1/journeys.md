@@ -16,29 +16,29 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 
 - **Kind:** offline.
 - **Covers:** GD-001, GD-064.
-- **Steps:** Run `uv run --script scripts/spec/check-guidance-fixtures.py check`, `python3 .standards/standards.py check`, `python3 .standards/standards.py check-specs --base origin/main` and `node scripts/spec/validate.mjs`; search the specification, fixtures and reference model for product-specific names.
+- **Steps:** Run `scripts/verify-v1-16.sh`, which runs `uv run --script scripts/spec/check-guidance-fixtures.py check` (uv and the pinned package jsonschema 4.23.0 are a prerequisite: `interfaces.json` `verification`), `node scripts/spec/check-adaptation-install.mjs`, `python3 .standards/standards.py check`, `python3 .standards/standards.py check-specs --base origin/main`, `node scripts/spec/validate.mjs` and `uv run --script scripts/spec/validate-contracts.py`; search the specification, fixtures and reference model for product-specific names.
 - **Expected:** Every schema is a valid Draft 2020-12 schema with the `$id` of the form `https://github.com/projectious-work/aibox/blob/main/spec/guidance/v1/schemas/<name>`, every golden equals the reference model, the catalog equals the golden, every requirement and journey is cited both ways and every v0 page has a disposition. No product-specific name appears except the retained guide identifier.
 
 ### J-GD-02: Catalog and reservations
 
 - **Kind:** offline.
 - **Covers:** GD-002, GD-003, GD-004, GD-027.
-- **Steps:** Start `aibox mcp serve` in the context `knowledge`; list resources; read every guide and template; request `sidebar`, `review`, `migration` and an invented identifier; read with a product version outside a range in a variant build.
-- **Expected:** Exactly the 16 guides and 4 templates of `catalog` are listed, with the titles, summaries, related topics and `appliesTo` of `interfaces.json`; the five retained guides keep their base-commit texts of title, summary and related; the four reserved or invented identifiers give the undeclared-identifier results; a topic outside its range is not served; `_meta` carries product version, store version and source digest; every guide has a public page at its `publicPath`.
+- **Steps:** Start `aibox mcp serve` in the context `knowledge`; list resources; read every guide and template; request `sidebar`, `review`, `migration`, `latex`, `previews` and an invented identifier; read with a product version outside a range in a variant build.
+- **Expected:** Exactly the 14 guides and 4 templates of `catalog` are listed, with the titles, summaries, related topics and `appliesTo` of `interfaces.json`; the five retained guides (`authority`, `lifecycle`, `operations`, `processkit`, `start`) keep their base-commit texts of title, summary and related; the six reserved or invented identifiers give the undeclared-identifier results; a topic outside its range is not served; `_meta` carries product version, store version and source digest; every guide has a public page at its `publicPath`.
 
 ### J-GD-03: Guide structure and content
 
 - **Kind:** offline.
 - **Covers:** GD-010, GD-011, GD-012, GD-050, GD-051, GD-057, GD-062.
-- **Steps:** Lint every guide page; count bytes and steps; check the facts of `taskFacts` against the page text.
-- **Expected:** Every guide has the title and the six sections in order, at most 16384 bytes and 1 to 12 steps; each page contains its files and validate commands as written, states actor, activation, expected result and undo; `themes` separates the project default from the personal override; `adapt-feature` holds the recipe R1 to R8 and the required statements; `features` names the template `feature` and the guide `adapt-feature`.
+- **Steps:** Lint every guide page (the guide `processkit` with its own sections); count bytes and steps; check the facts of `taskFacts` against the page text; extract the step markers of `adapt-feature`.
+- **Expected:** Every guide has the title and the six sections in order, at most 16384 bytes and 1 to 12 steps; each page contains its files and validate commands as written, states actor, activation, expected result and undo; `themes` separates the project default from the personal override; `adapt-feature` holds the recipe as the steps `(R1)` to `(R8)`, in order and once each, and the required statements; `features` names the template `feature` and the guide `adapt-feature`.
 
 ### J-GD-04: Doctor linkage and retrieval
 
 - **Kind:** offline.
 - **Covers:** GD-011, GD-013, GD-014.
-- **Steps:** Compare the doctor registry with the guide facts; run the 16 queries of `fixtures/queries.json` against the generated index with the ranker; measure the index.
-- **Expected:** Every doctor remediation topic is a guide; every code that a guide names exists and the guide that a code names lists it; each query ranks its expected guide first; the index is at most 16384 bytes and 64 topics.
+- **Steps:** Compare the doctor registry with the guide facts; run the 22 queries of `fixtures/queries.json` (14 written with the titles in view and 8 held-out phrasings) against the generated index with the ranker; measure the index.
+- **Expected:** Every doctor remediation topic is a guide; every code that a guide names exists and the guide that a code names lists it; each query ranks its expected guide first, the held-out ones included; the index is at most 16384 bytes and 64 topics.
 
 ### J-GD-05: Generation and drift
 
@@ -51,8 +51,8 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 
 - **Kind:** offline.
 - **Covers:** GD-022, GD-023, GD-025, GD-026.
-- **Steps:** Run the lint on every file of `fixtures/guides/good` and `fixtures/guides/bad`, and on a stale-pattern change of `docs-site/guide-lint.json`.
-- **Expected:** The results equal `fixtures/guides/lint.golden.json`: no reason for the good sample, exactly one reason for each bad sample; a changed pattern changes the stale result without a code change.
+- **Steps:** Run the lint on every file of `fixtures/guides/good` and `fixtures/guides/bad` (the `processkit` sample as the exempt guide and as an ordinary one), on a stale-pattern change of `docs-site/guide-lint.json`, and the stale samples against the docs-matrix pattern.
+- **Expected:** The results equal `fixtures/guides/lint.golden.json`: no reason for the good sample, exactly one reason for each bad sample; the `processkit` sample is clean as that guide and gives `missing_section` as an ordinary one; a changed pattern changes the stale result without a code change; every string that the docs-matrix pattern matches is matched by the guide pattern.
 
 ### J-GD-07: Executable examples
 
@@ -86,15 +86,15 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 
 - **Kind:** offline.
 - **Covers:** GD-050, GD-051, GD-052.
-- **Steps:** Apply R1 to R5 to `fixtures/adapt/source` with `fixtures/adapt/params.json`; compare with `fixtures/adapt/adapted`; run doctor on the adapted tree and on the three broken variants.
-- **Expected:** The result is byte-equal to the golden; only `devcontainer-feature.json`, `install.sh` and `lib/catalog.sh` changed; doctor shows no failed error for the adapted tree and shows the reasons of `recipe.golden.json` for the variants; the guide steps are R1 to R8 in order.
+- **Steps:** Apply R1 to R5 to `fixtures/adapt/source` (which holds `lib/aibox-feature.sh`) with `fixtures/adapt/params.json`; compare with `fixtures/adapt/adapted`; apply the recipe to the live exemplar with the version 99.0.0 and check the normal form of `adaptation.normalForm`; omit each of R1 to R4 in turn; run doctor on the adapted tree and on the three broken variants.
+- **Expected:** The snapshot result is byte-equal to the golden; only `devcontainer-feature.json`, `install.sh` and `lib/catalog.sh` changed; the live result is in normal form although its version list differs; every omission is detected; doctor shows no failed error for the adapted tree and shows the reasons of `recipe.golden.json` for the variants; the guide steps are R1 to R8 in order.
 
 ### J-GD-21: Acceptance test of the adaptation
 
 - **Kind:** offline.
 - **Covers:** GD-042, GD-053, GD-054, GD-056.
-- **Steps:** In the gate image apply the recipe to the live source `features/src/kubernetes/k9s` and run the copy in the Feature harness with the fake downloader of `fixtures/adapt/archives` for each added version and architecture, an unlisted version and a corrupted archive; run `aibox inspect` and `aibox doctor` on the project; remove each step in turn.
-- **Expected:** The added version installs (exit 0, executable, marker); the unlisted version fails with `AIBOX_FEATURE_UNSUPPORTED_VERSION` before change; the corrupted archive fails with `AIBOX_FEATURE_VERIFICATION_FAILED`; the exemplar source is byte-unchanged; inspect lists the copy; doctor shows no failed error; the test fails when any of R1 to R5 is removed.
+- **Steps:** In the gate image run `check-guidance-fixtures.py emit-live <dir>` (the recipe applied to the live source `features/src/kubernetes/k9s` with the version 99.0.0, the copies without R3 and without R4, and the fixture archives) and `node scripts/spec/check-adaptation-install.mjs <dir>` (the Feature harness with the fake downloader: each architecture, an unlisted version, a corrupted archive); run `aibox inspect` and `aibox doctor` on the project that selects the copy; extract the step markers of the guide.
+- **Expected:** The added version installs (exit 0, executable, marker); the unlisted version fails with `AIBOX_FEATURE_UNSUPPORTED_VERSION` before change; the corrupted archive fails with `AIBOX_FEATURE_VERIFICATION_FAILED`; the exemplar source is byte-unchanged; inspect lists the copy; doctor shows no failed error; the markers of the guide are R1 to R8 in order, so a guide without a step fails the test; the variants without R3 and R4 fail the install, those without R1 and R2 fail doctor and the project that does not select the copy (R5) is not listed by inspect.
 
 ### J-GD-30: Adapted Feature on a real build
 
@@ -115,4 +115,4 @@ Normative. `interfaces.json` and the schemas prevail over this file. Journeys co
 - **Kind:** host.
 - **Covers:** GD-070.
 - **Steps:** With a protocol-level MCP client against `aibox mcp serve`, list the guides, read `adapt-feature` and the template `feature`.
-- **Expected:** The 16 guides are listed; texts and digests equal the pages and sources of the candidate commit; the evidence holds counts, booleans and digests only.
+- **Expected:** The 14 guides are listed; texts and digests equal the pages and sources of the candidate commit; the evidence holds counts, booleans and digests only.

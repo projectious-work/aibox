@@ -7,7 +7,7 @@
   "customization.schema": "Edit customizations.aibox so that it matches the published schema; remove the named member or fix its value. Read the guide aibox://guides/v1/doctor for the steps.",
   "feature.reference": "Write each Feature reference as a registry reference or as a ./ path below the .devcontainer directory, and create the named directory. Read the guide aibox://guides/v1/features for the steps.",
   "feature.manifest": "Give the project-local Feature a valid devcontainer-feature.json whose id equals its directory name and whose option defaults are in their enums. Read the guide aibox://guides/v1/features for the steps.",
-  "feature.options": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/features for the steps.",
+  "feature.options": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/tools for the steps.",
   "feature.dependencies": "Point each dependsOn entry at a registry reference or at a ./ Feature that exists, and remove cycles. Read the guide aibox://guides/v1/adapt-feature for the steps.",
   "feature.adaptation": "Make the version list in lib/catalog.sh, the enum in devcontainer-feature.json and the pinned digests in install.sh agree for every version and architecture. Read the guide aibox://guides/v1/adapt-feature for the steps.",
   "feature.ownership": "Replace the generated-file header of your copy with a note that you own the file now. Read the guide aibox://guides/v1/adapt-feature for the steps.",

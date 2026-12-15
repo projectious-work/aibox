@@ -36,9 +36,9 @@
         "code": "settings.resolve",
         "severity": "error",
         "status": "failed",
-        "message": "[unauthorized_source] The settings cannot be resolved: unauthorized_source at logging.file.",
-        "source": "layer:project",
-        "path": ".devcontainer/devcontainer.json#logging.file",
+        "message": "[unauthorized_source] The settings cannot be resolved: unauthorized_source at logging.rotationMiB.",
+        "source": "layer:environment",
+        "path": "AIBOX_LOGGING__ROTATION_MIB#logging.rotationMiB",
         "observedAt": "2026-12-13T12:00:00Z",
         "remediation": "Correct the named setting in the layer that the finding names, then run doctor again. Read the guide aibox://guides/v1/doctor for the steps."
       },
@@ -89,7 +89,7 @@
         "source": "layer:project",
         "path": ".devcontainer/devcontainer.json",
         "observedAt": "2026-12-13T12:00:00Z",
-        "remediation": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/features for the steps."
+        "remediation": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/tools for the steps."
       },
       {
         "code": "feature.dependencies",

@@ -26,6 +26,9 @@
     "cases/c22-operator-denied-precedence.json",
     "cases/c23-operator-drift-records-credentials.json",
     "cases/c24-operator-online-lock-current.json",
+    "cases/c25-registry-online-states.json",
+    "cases/c26-credential-fifo.json",
+    "cases/c27-settings-project-wins.json",
     "evidence/host-evidence.example.json",
     "exit/cases.golden.json",
     "exit/cases.json",
@@ -68,10 +71,13 @@
     "projects/deps-bad/data/.keep",
     "projects/fault/.devcontainer/devcontainer-lock.json",
     "projects/fault/.devcontainer/devcontainer.json",
-    "projects/fault/.devcontainer/features/k9s-copy/devcontainer-feature.json",
-    "projects/fault/.devcontainer/features/k9s-copy/install.sh",
-    "projects/fault/.devcontainer/features/k9s-copy/lib/catalog.sh",
     "projects/fault/data/.keep",
+    "projects/layers/.devcontainer/devcontainer-lock.json",
+    "projects/layers/.devcontainer/devcontainer.json",
+    "projects/layers/.devcontainer/features/k9s-copy/devcontainer-feature.json",
+    "projects/layers/.devcontainer/features/k9s-copy/install.sh",
+    "projects/layers/.devcontainer/features/k9s-copy/lib/catalog.sh",
+    "projects/layers/data/.keep",
     "projects/legacy/.devcontainer/devcontainer-lock.json",
     "projects/legacy/.devcontainer/devcontainer.json",
     "projects/legacy/.devcontainer/features/k9s-copy/devcontainer-feature.json",
@@ -129,6 +135,9 @@
     "results/c21-operator-engine-down.golden.json",
     "results/c22-operator-denied-precedence.golden.json",
     "results/c23-operator-drift-records-credentials.golden.json",
-    "results/c24-operator-online-lock-current.golden.json"
+    "results/c24-operator-online-lock-current.golden.json",
+    "results/c25-registry-online-states.golden.json",
+    "results/c26-credential-fifo.golden.json",
+    "results/c27-settings-project-wins.golden.json"
   ]
 }

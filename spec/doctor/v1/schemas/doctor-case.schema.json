@@ -196,6 +196,36 @@
                   "type": "string"
                 }
               }
+            },
+            "inputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "userSettings": {
+                  "type": "object"
+                },
+                "systemSettings": {
+                  "type": "object"
+                },
+                "environment": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "envFile": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "flags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
             }
           }
         },
@@ -251,6 +281,7 @@
                   "state": {
                     "enum": [
                       "present",
+                      "present_fifo",
                       "missing",
                       "unreadable",
                       "unknown"
@@ -259,6 +290,17 @@
                 }
               }
             }
+          }
+        },
+        "registry": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "same",
+              "changed",
+              "unreachable",
+              "auth_required"
+            ]
           }
         }
       }

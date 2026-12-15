@@ -1,21 +1,14 @@
 {
   "*": [
-    "--format",
     "--color",
-    "--log-level",
-    "--log-format",
-    "--log-file",
-    "--timeout",
-    "--settings-file",
     "--env-file",
-    "--project",
-    "--config",
-    "--runtime-context",
-    "--policy",
-    "--request-id",
-    "--no-input",
-    "--context",
+    "--format",
     "--help",
+    "--log-file",
+    "--log-format",
+    "--log-level",
+    "--settings-file",
+    "--timeout",
     "--version"
   ],
   "attach": [
@@ -31,18 +24,31 @@
   ],
   "doctor": [
     "--check",
+    "--config",
+    "--context",
+    "--expected-input-digest",
     "--online",
-    "--expected-input-digest"
+    "--policy",
+    "--project",
+    "--request-id",
+    "--runtime-context"
   ],
   "help": [],
   "inspect": [
     "--context",
-    "--effective-config"
+    "--effective-config",
+    "--project",
+    "--request-id"
   ],
   "logs": [
+    "--config",
     "--context",
     "--expected-input-digest",
+    "--policy",
+    "--project",
+    "--request-id",
     "--resource-id",
+    "--runtime-context",
     "--since",
     "--source",
     "--tail"
@@ -53,7 +59,10 @@
     "--requester"
   ],
   "operation status": [
-    "--context"
+    "--context",
+    "--policy",
+    "--project",
+    "--request-id"
   ],
   "rebuild": [
     "--expected-input-digest",
@@ -64,8 +73,11 @@
     "--yes"
   ],
   "refresh": [
+    "--config",
     "--expected-input-digest",
     "--layout",
+    "--project",
+    "--request-id",
     "--scope"
   ],
   "remove": [

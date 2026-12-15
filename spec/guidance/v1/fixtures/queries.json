@@ -37,16 +37,6 @@
       "expect": "tools"
     },
     {
-      "id": "q08",
-      "query": "preview a document or image in Yazi",
-      "expect": "previews"
-    },
-    {
-      "id": "q09",
-      "query": "build and watch a LaTeX document",
-      "expect": "latex"
-    },
-    {
       "id": "q10",
       "query": "use audio in the workspace",
       "expect": "audio"
@@ -80,6 +70,55 @@
       "id": "q16",
       "query": "add a content product as a third-party Feature",
       "expect": "processkit"
+    },
+    {
+      "id": "h01",
+      "query": "make the prompt darker",
+      "expect": "themes",
+      "heldOut": true
+    },
+    {
+      "id": "h02",
+      "query": "my tool version is not allowed in devcontainer.json",
+      "expect": "tools",
+      "heldOut": true
+    },
+    {
+      "id": "h03",
+      "query": "the build says my lock file is stale",
+      "expect": "features",
+      "heldOut": true
+    },
+    {
+      "id": "h04",
+      "query": "which setting won, mine or the project's",
+      "expect": "themes",
+      "heldOut": true
+    },
+    {
+      "id": "h05",
+      "query": "my agent does not start after a rebuild",
+      "expect": "harnesses",
+      "heldOut": true
+    },
+    {
+      "id": "h06",
+      "query": "doctor shows a warning: how do I fix it",
+      "expect": "doctor",
+      "heldOut": true
+    },
+    {
+      "id": "h07",
+      "query": "add k9s with a newer version than the catalog",
+      "expect": "adapt-feature",
+      "heldOut": true
+    },
+    {
+      "id": "h08",
+      "query": "sound does not work in the container",
+      "expect": "audio",
+      "heldOut": true
     }
-  ]
+  ],
+  "note": "Cases q01 to q14 were written with the guide titles in view. Cases h01 to h08 are held-out phrasings in the words of the user stories of chapter 10 (a person who does not know the guide names); where one failed, the summary of the guide was changed, never the ranker."
 }

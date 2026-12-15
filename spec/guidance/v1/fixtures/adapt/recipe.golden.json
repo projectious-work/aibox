@@ -5,8 +5,8 @@
     "amd64": "b69480addc5cfa176711a730dc11f8497762ff68dd133b0f46d66fa204906c59",
     "arm64": "f4519ece024344784fed1c7ffcb2432615bc5bbe9a2faf9440c27f8d4d1e35bf"
   },
-  "sourceTree": "sha256:9a2bcfd33f27b05b2769ebb00d8531a96d1520f44f58da2791018e21a5e28888",
-  "adaptedTree": "sha256:90d6c703c54bb12e0cecbbd707455510bac26f6bdb9164acd18595c5eca2ca8c",
+  "sourceTree": "sha256:976f1dc3c0fcf5f69c21afdc379f63a33352a5dac903c3ff2cb9d2e784c4a942",
+  "adaptedTree": "sha256:0a0c3dd1301d66eec4c293c3c46f76a3927c3d9e2d3b7a5674dd614eea36ed23",
   "changedFiles": [
     "devcontainer-feature.json",
     "install.sh",
@@ -18,6 +18,12 @@
       [
         "feature.adaptation",
         "catalog_enum_mismatch"
+      ]
+    ],
+    "copy-missing": [
+      [
+        "feature.reference",
+        "local_missing"
       ]
     ],
     "digests-not-added": [

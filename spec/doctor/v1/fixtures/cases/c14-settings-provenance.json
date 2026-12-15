@@ -1,9 +1,9 @@
 {
   "schemaVersion": "aibox.doctor-case/v1",
   "id": "c14-settings-provenance",
-  "description": "Effective values set in several layers; the finding names the winning layer.",
+  "description": "Effective values set in several real layers; the finding names the winning layer. The oracle entries are those of inspect --effective-config for the same inputs.",
   "context": "local",
-  "project": "projects/ok",
+  "project": "projects/layers",
   "request": {
     "offline": true
   },
@@ -31,13 +31,13 @@
           "overridden": [
             {
               "layer": "project",
-              "source": ".devcontainer/devcontainer.json",
+              "source": "<PROJECT>/.devcontainer/devcontainer.json",
               "value": "nord",
               "redacted": false
             },
             {
               "layer": "user",
-              "source": "~/.config/aibox/settings.json",
+              "source": "<HOME>/.config/aibox/settings.json",
               "value": "dracula",
               "redacted": false
             }
@@ -53,7 +53,22 @@
           "invocationOnly": false
         }
       ],
-      "failure": null
+      "failure": null,
+      "inputs": {
+        "userSettings": {
+          "schemaVersion": "1",
+          "workspace": {
+            "theme": "dracula"
+          }
+        },
+        "environment": {
+          "AIBOX_WORKSPACE__THEME": "gruvbox"
+        },
+        "flags": [
+          "--format",
+          "json"
+        ]
+      }
     }
   }
 }
