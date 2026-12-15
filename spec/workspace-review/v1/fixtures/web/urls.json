@@ -1,0 +1,214 @@
+{
+  "description": "Web fallback URLs (RV-062); an invalid argument is refused with invalid_input and prints nothing on stdout.",
+  "cases": [
+    {
+      "id": "repo",
+      "remote": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r"
+      },
+      "kind": "repo",
+      "args": {},
+      "expect": {
+        "url": "https://github.com/o/r"
+      }
+    },
+    {
+      "id": "branch",
+      "remote": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r"
+      },
+      "kind": "branch",
+      "args": {
+        "branch": "main"
+      },
+      "expect": {
+        "url": "https://github.com/o/r/tree/main"
+      }
+    },
+    {
+      "id": "branch-slash",
+      "remote": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r"
+      },
+      "kind": "branch",
+      "args": {
+        "branch": "feature/login"
+      },
+      "expect": {
+        "url": "https://github.com/o/r/tree/feature/login"
+      }
+    },
+    {
+      "id": "branch-unicode",
+      "remote": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r"
+      },
+      "kind": "branch",
+      "args": {
+        "branch": "feat/ü"
+      },
+      "expect": {
+        "url": "https://github.com/o/r/tree/feat/%C3%BC"
+      }
+    },
+    {
+      "id": "pr",
+      "remote": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r"
+      },
+      "kind": "pr",
+      "args": {
+        "number": 7
+      },
+      "expect": {
+        "url": "https://github.com/o/r/pull/7"
+      }
+    },
+    {
+      "id": "compare",
+      "remote": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r"
+      },
+      "kind": "compare",
+      "args": {
+        "base": "main",
+        "head": "feat/a#b"
+      },
+      "expect": {
+        "url": "https://github.com/o/r/compare/main...feat/a%23b"
+      }
+    },
+    {
+      "id": "commit",
+      "remote": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r"
+      },
+      "kind": "commit",
+      "args": {
+        "sha": "abcdef1234567"
+      },
+      "expect": {
+        "url": "https://github.com/o/r/commit/abcdef1234567"
+      }
+    },
+    {
+      "id": "pr-zero",
+      "remote": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r"
+      },
+      "kind": "pr",
+      "args": {
+        "number": 0
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "id": "pr-text",
+      "remote": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r"
+      },
+      "kind": "pr",
+      "args": {
+        "number": "7"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "id": "branch-space",
+      "remote": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r"
+      },
+      "kind": "branch",
+      "args": {
+        "branch": "a b"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "id": "branch-dash",
+      "remote": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r"
+      },
+      "kind": "branch",
+      "args": {
+        "branch": "--upload-pack=x"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "id": "branch-dotdot",
+      "remote": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r"
+      },
+      "kind": "branch",
+      "args": {
+        "branch": "a..b"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "id": "commit-short",
+      "remote": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r"
+      },
+      "kind": "commit",
+      "args": {
+        "sha": "abc"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "id": "branch-query",
+      "remote": {
+        "host": "github.com",
+        "owner": "o",
+        "repo": "r"
+      },
+      "kind": "branch",
+      "args": {
+        "branch": "a?b"
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}

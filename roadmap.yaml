@@ -63,7 +63,7 @@
       "note": "Explicit additions beyond v0 parity, without taking ownership of another product",
       "phases": [
         {"id":"V1-17","title":"Add the optional harness-status sidebar","summary":"Show current-session harness state, source freshness and only reliable session/context/account quota metrics in a collapsible left tmux pane.","docs":"Publish sidebar controls, metric meanings, freshness and unavailable-data behavior; build the v1 site.","status":"planned","dependencies":["V1-10","V1-11"],"spec":["docs/product/v1/11-workspace-experience.md"]},
-        {"id":"V1-18","title":"Add local diff and PR review","summary":"Integrate Git/delta/LazyGit and a qualified optional gh-dash workflow with explicit authorization for network writes and native-web fallback.","docs":"Publish local diff/PR review tasks, network-write boundaries and fallback paths; build the v1 site.","status":"planned","dependencies":["V1-05","V1-11"],"spec":["docs/product/v1/11-workspace-experience.md"]}
+        {"id":"V1-18","title":"Add local diff and PR review","summary":"Integrate Git/delta/LazyGit and a qualified optional gh-dash workflow with explicit authorization for network writes and native-web fallback.","docs":"Publish local diff/PR review tasks, network-write boundaries and fallback paths; build the v1 site.","status":"planned","specs":["workspace-review@v1"],"dependencies":["V1-05","V1-11"],"spec":["docs/product/v1/11-workspace-experience.md"]}
       ]
     },
     {

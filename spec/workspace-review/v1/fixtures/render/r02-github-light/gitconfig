@@ -1,0 +1,36 @@
+[core]
+	pager = delta
+	whitespace = fix,-indent-with-non-tab,trailing-space,cr-at-eol
+[interactive]
+	diffFilter = delta --color-only
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	tool = vimdiff
+[merge]
+	tool = vimdiff
+	conflictstyle = zdiff3
+[alias]
+	st = status -sb
+	br = branch -vv
+	lg = log --oneline --graph --decorate --all
+	lp = log --pretty=format:'%C(yellow)%h%Creset %ad | %s%d [%an]' --date=short
+	d = diff
+	ds = diff --staged
+	last = log -1 HEAD --stat
+	aliases = config --get-regexp alias
+[delta]
+	navigate = true
+	line-numbers = true
+	side-by-side = false
+	light = true
+	syntax-theme = GitHub
+	hunk-header-decoration-style = "#6E7781" box bold
+	file-decoration-style = "#0969DA" ul bold
+	minus-style = syntax "#F7DCDE"
+	minus-emph-style = syntax "#F7DCDE" bold
+	plus-style = syntax "#DAEBDF"
+	plus-emph-style = syntax "#DAEBDF" bold
+	zero-style = syntax "#EFE7D6"
+[delta "sbs"]
+	side-by-side = true

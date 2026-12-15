@@ -1,0 +1,28 @@
+{
+  "errors": [
+    {
+      "schemaVersion": "aibox.review-error/v1",
+      "error": "write_not_authorized",
+      "message": "gh-dash was not started: the acknowledgement was not given",
+      "nextAction": "use_web_fallback"
+    },
+    {
+      "schemaVersion": "aibox.review-error/v1",
+      "error": "no_credential",
+      "message": "no known credential category is visible; use the web fallback, or deliver a credential by a recipe of credential-transfer",
+      "nextAction": "use_web_fallback"
+    },
+    {
+      "schemaVersion": "aibox.review-error/v1",
+      "error": "repository_config_unsafe",
+      "message": "the repository configuration sets core.sshcommand; pr fetch was not run",
+      "nextAction": "edit_input"
+    },
+    {
+      "schemaVersion": "aibox.review-error/v1",
+      "error": "unsupported_host",
+      "message": "the host of the remote is not a configured GitHub host",
+      "nextAction": "edit_input"
+    }
+  ]
+}
