@@ -71,9 +71,10 @@ step "maintainer documentation obligations (J-DM-13)"
 for page in docs-site/content/docs/maintainers/_index.md docs-site/content/docs/maintainers/docs-matrix.md docs-site/content/docs/maintainers/deploy.md; do
   [[ -f "$page" ]]
 done
+maintainer_pages="$(cat docs-site/content/docs/maintainers/*.md)"   # a variable, not a pipe: grep -q closing early would fail the pipeline (pipefail)
 for word in manifest candidate profile stamp immutab guard "dry run" withdraw migrat recover; do
   grep -qi -- "$word" docs-site/README.md || { printf 'docs-site/README.md does not cover: %s\n' "$word" >&2; exit 1; }
-  cat docs-site/content/docs/maintainers/*.md | grep -qi -- "$word" || { printf 'the maintainer pages do not cover: %s\n' "$word" >&2; exit 1; }
+  grep -qi -- "$word" <<<"$maintainer_pages" || { printf 'the maintainer pages do not cover: %s\n' "$word" >&2; exit 1; }
 done
 grep -q 'docs-deploy' CONTRIBUTING.md
 grep -q '\bjq\b' tools/docs-build/Containerfile
