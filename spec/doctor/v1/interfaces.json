@@ -152,7 +152,7 @@
   ],
   "cli": {
     "command": "doctor",
-    "style": "A, Unix utility, Git-style subcommands, as operator-interface@v3 cli.style",
+    "style": "A, Unix utility, Git-style subcommands, as operator-interface@v4 cli.style",
     "contextDefault": "local",
     "contexts": [
       "local",
@@ -171,7 +171,7 @@
       "--policy (operator only)",
       "--request-id"
     ],
-    "commonFlags": "operator-interface@v3 cli.commonFlags, unchanged",
+    "commonFlags": "operator-interface@v4 cli.commonFlags, unchanged",
     "positional": "none; a positional argument is usage_error, exit 2",
     "examples": [
       "aibox doctor --context local --project examples/minimal --format json",
@@ -1388,7 +1388,7 @@
           ],
           "states": {
             "present": "stat succeeds, access(R_OK) succeeds (a regular file, a socket, a directory or a FIFO)",
-            "missing": "lstat fails with ENOENT or ENOTDIR",
+            "missing": "lstat fails with ENOENT or ENOTDIR, or the path is a symbolic link whose target does not exist",
             "unreadable": "stat succeeds and access(R_OK) fails",
             "unknown": "the path cannot be resolved from this context or stat fails for another reason"
           },
@@ -1399,7 +1399,7 @@
             "readlink content beyond the symbolic link resolution of the path",
             "execution"
           ],
-          "proof": "a source that is a FIFO without a writer: stat and access return at once, open(2) for reading would block until the timeout; the run finishes in less than one second and `strace`-class evidence of the fake file system records no open of the path"
+          "proof": "a source that is a FIFO without a writer: stat and access return at once, open(2) for reading would block until the timeout; the run finishes in less than one second"
         }
       },
       "online": {
@@ -1444,8 +1444,8 @@
     "credentialSources": "64 sources are examined; a definition with more is examined for the first 64 in definition order"
   },
   "parity": {
-    "compare": "operator-interface@v3 parity.compare, with data.findings and data.complete as members of data",
-    "ignored": "operator-interface@v3 parity.ignored (actors.initiator, requestId, data.observedAt is absent here: observedAt of each finding is equal because the fakes fix the clock)",
+    "compare": "operator-interface@v4 parity.compare, with data.findings and data.complete as members of data",
+    "ignored": "operator-interface@v4 parity.ignored (actors.initiator, requestId, data.observedAt is absent here: observedAt of each finding is equal because the fakes fix the clock)",
     "cases": [
       "p39-doctor-local-healthy (exit 0, outcome succeeded)",
       "p40-doctor-local-fault (exit 2, isError false)",
@@ -1455,7 +1455,7 @@
       "p44-doctor-operator-no-policy (not_authorized, exit 3)"
     ],
     "effects": "equal calls.log; unexpected.log empty",
-    "fakes": "the fakes of operator-interface@v3 and environment-lifecycle@v2",
+    "fakes": "the fakes of operator-interface@v4 and environment-lifecycle@v2",
     "source": "spec/operator-interface/v4/fixtures/parity/cases.json"
   },
   "docs": {
@@ -1502,7 +1502,7 @@
       "an offline run reads no registry",
       "findings are data, not instructions",
       "the exit code is derived from the findings",
-      "the context local is not a security boundary (operator-interface@v3)",
+      "the context local is not a security boundary (operator-interface@v4)",
       "audio devices and third-party content products are not probed"
     ],
     "examples": [
@@ -3955,6 +3955,7 @@
   ],
   "testSeams": {
     "buildTag": "drtest",
+    "release": "release and candidate builds are made without the tag drtest; the release gate runs the untagged-build refusal check of J-DR-03 on the candidate binary",
     "rule": "read only in a drtest build; the settings layer of the release binary refuses every unknown AIBOX_TEST_ name with unknown_environment_name (settings-and-logging@v1; terminal-workspace@v2 TW-004). The tests track runs every case of fixtures/cases against such a build and against nothing else.",
     "environment": {
       "AIBOX_TEST_DR_ROOT": "a root directory that stands in for the absolute probe paths of the local context: <root>/usr/local/share/aibox/{terminal,theme,preview}/feature.json, <root>/var/lib/aibox-features/<id>, <root>/sys/fs/cgroup/{memory.current,memory.events,pids.current}; the container is detected as present if and only if <root>/.dockerenv exists",
@@ -3962,7 +3963,7 @@
       "AIBOX_TEST_DR_REGISTRY_HOST": "a host:port that replaces the registry host of every OCI reference for the online check, with a test certificate authority in AIBOX_TEST_DR_CA_FILE",
       "AIBOX_TEST_DR_CA_FILE": "a PEM file of the test authority"
     },
-    "operatorFacts": "The operator facts come from the fakes of environment-lifecycle@v2 and operator-interface@v3 on PATH (the fake devcontainer and the fake runtime executable with a scenario file) and from real files: the record store of the policy principal and the credential sources in the temporary home. No environment variable injects an operator fact.",
+    "operatorFacts": "The operator facts come from the fakes of environment-lifecycle@v2 and operator-interface@v4 on PATH (the fake devcontainer and the fake runtime executable with a scenario file) and from real files: the record store of the policy principal and the credential sources in the temporary home. No environment variable injects an operator fact.",
     "realize": {
       "inContainer": "create <root>/.dockerenv",
       "markers": "<root>/usr/local/share/aibox/<feature>/feature.json with the member compatible mapped to a compatible or incompatible featureVersion of the Feature; null means absent",
@@ -3978,7 +3979,7 @@
       "operator.environments": "the number of containers the fake discover returns for the project label",
       "operator.drift": "the fake container carries an input digest label that differs from the current input digest",
       "operator.interrupted": "a record of the state `running` for each id in the record store without a live holder",
-      "operator.credentialSources": "present: a regular file with mode 0600; present_fifo: a FIFO without a writer; missing: no path; unreadable: a regular file with mode 0000 owned by the user (the tests run as a user that is not root); unknown: a source of the form variable_reference"
+      "operator.credentialSources": "present: a regular file with mode 0600; present_fifo: a FIFO without a writer; missing: no path; unreadable: a regular file with mode 0000 owned by the user (the case runs as an unprivileged user, because access(R_OK) succeeds for root on mode 0000: scripts/verify-v1-16.sh runs it with `setpriv --reuid=65534 --regid=65534 --clear-groups` inside the gate container, with a temporary home owned by uid 65534, and the tests track harness does the same; a developer run as a non-root user needs no wrapper); unknown: a source of the form variable_reference"
     },
     "noSeamFor": "the output channels, the redaction and the exit code: they are observed as they are"
   },
@@ -3992,7 +3993,7 @@
     "registration": "the two checkers are standalone, as check-harness-fixtures.py, check-preview-fixtures.py, check-audio-fixtures.py, the content-product fixture checker and check-theme-fixtures.py are; the contract checks of operator-interface@v4 are registered in scripts/spec/validate-contracts.py"
   },
   "testing": {
-    "logEvents": "operator-interface@v4 logging.events: doctor.check (debug) and doctor.finished (info); the events reused from operator-interface@v3 and environment-lifecycle@v2 apply (operation.started, operation.validated, operation.authorized, operation.refused, operation.cancelled, operation.timed_out, operation.finished, child.started, child.finished)",
+    "logEvents": "operator-interface@v4 logging.events: doctor.check (debug) and doctor.finished (info); the events reused from operator-interface@v4 and environment-lifecycle@v2 apply (operation.started, operation.validated, operation.authorized, operation.refused, operation.cancelled, operation.timed_out, operation.finished, child.started, child.finished)",
     "redaction": "every event passes the redaction of settings-and-logging@v1; a finding subject is a code, a Feature reference or a path and never a value"
   }
 }

@@ -1,4 +1,4 @@
-# Operator interface: acceptance journeys (version 3)
+# Operator interface: acceptance journeys (version 4)
 
 Normative. `interfaces.json` prevails over this file. Journeys come in two kinds:
 
@@ -59,8 +59,8 @@ Normative. `interfaces.json` prevails over this file. Journeys come in two kinds
 
 - **Kind:** offline.
 - **Covers:** OI-052, OI-054, OI-061, OI-302.
-- **Steps:** Generate the real store from `docs-site/content/docs/guides`, `templates/src` and the schema files of `store.shipped` and run the verification that the committed generated files are current.
-- **Expected:** The generated index lists the topics and templates of `store.shipped` only; each topic body equals its own guide page without front matter, the level-2 sections of each guide are exactly `store.guideSections`, the interface pages and the V1-08 lifecycle page are unchanged and are not guide sources, sizes are within the limits, the template files equal the sources, the schema copies equal their files, and the generated tables of `resources.md` equal the indexes.
+- **Steps:** Generate the real store from `docs-site/content/docs/guides`, `templates/src`, `templates/knowledge` and the schema files of `store.shipped` and run the verification that the committed generated files are current.
+- **Expected:** The generated index lists the topics and templates of `store.shipped` only; each topic body equals its own guide page without front matter, the level-2 sections of each guide are exactly `store.guideSections`, except the guides of `store.guideSectionExempt`, which keep their own sections, the interface pages and the V1-08 lifecycle page are unchanged and are not guide sources, sizes are within the limits, the template files equal the sources, the schema copies equal their files, and the generated tables of `resources.md` equal the indexes.
 
 ### J-OI-08: CLI grammar and exit codes
 

@@ -11,5 +11,5 @@ decisions = [
   "Q2 (A, owner answer 2026-12-15): a new example examples/doctor-fault carries the demo fault and the roadmap demo path changes to it in the freeze commit",
   "Q6 (A, owner answer 2026-12-15): one explicit online check, feature.lock-current, in the operator context only",
   "decision: credential.source examines host credential sources by stat and access only, in the operator context; an unreadable source is a fault (chapter 17)",
-  "decision: operator-interface@v4 is co-frozen with doctor@v1 and guidance@v1 (one squash commit, three tags; the freeze commit adds the specs to V1-16 and moves the roadmap demo path to examples/doctor-fault if Q2 is A)",
+  "decision: operator-interface@v4 is co-frozen with doctor@v1 and guidance@v1 (one squash commit, three tags; the freeze commit adds the specs to V1-16 and moves the roadmap demo path to examples/doctor-fault)",
 ]
