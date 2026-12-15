@@ -40,10 +40,16 @@ p = Path("docs-site/hugo.yaml"); s = p.read_text()
 s = s.replace("enableGitInfo: true", "# No alias redirect pages and no git dates: every page of a tree belongs to the documentation and the same tree builds to the same bytes (docs-matrix@v1).\ndisableAliases: true\nenableGitInfo: false")
 s = s.replace("section: [HTML, RSS, Print, Markdown]", "section: [HTML, RSS, Markdown]")
 s = s.replace("  Print:\n    mediaType: text/html\n    baseName: print\n    isHTML: true\n    notAlternative: true\n    permalinkable: true\n", "")
-s = s.replace("pagination:\n  pagerSize: 8", "pagination:\n  pagerSize: 8\n  disableAliases: true")
+s = s.replace("pagination:\n  pagerSize: 8", "pagination:\n  pagerSize: 1000   # one page per list: the canonical link of a paginated page names the first page, and every page of a tree must name itself\n  disableAliases: true")
 s = s.replace("      target: assets/tabler-icons/outline", "      target: assets/tabler-icons/outline\n    - source: static\n      target: static")
 s = s.replace('  github: "https://github.com/projectious-work/aibox"', '  github: "https://github.com/projectious-work/aibox/"')
 p.write_text(s)
+
+# Page references the theme resolves through its link hook (a relref output would receive the base path twice).
+for rel, old, new in (("docs-site/content/docs/customization/themes.md", '({{< relref "/themes" >}})', "(/themes/)"),
+                      ("docs-site/content/themes/_index.md", '({{< relref "chooser" >}})', "(chooser.md)"),
+                      ("docs-site/content/themes/_index.md", '({{< relref "tool-support" >}})', "(tool-support.md)")):
+    p = Path(rel); t = p.read_text(); assert old in t, rel; p.write_text(t.replace(old, new))
 
 b = (root / "scripts/build-docs.sh").read_text()
 b = b.replace('DOCS_BASE_URL="${DOCS_BASE_URL:-https://projectious-work.github.io/aibox/v1.x/}"', 'DOCS_BASE_URL="${DOCS_BASE_URL:-https://projectious-work.github.io/aibox/}"')

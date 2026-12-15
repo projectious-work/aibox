@@ -1,3 +1,16 @@
+diff --git a/docs-site/content/docs/customization/themes.md b/docs-site/content/docs/customization/themes.md
+index 7d7c2a6..000d9c4 100644
+--- a/docs-site/content/docs/customization/themes.md
++++ b/docs-site/content/docs/customization/themes.md
+@@ -7,7 +7,7 @@ description: Configure audited color palettes and font decoration across the aib
+ 
+ aibox themes are coordinated semantic systems, not a terminal-background setting. One selection controls terminal chrome, syntax, diffs, status states, prompts, file managers, Git tools, pagers, and supported AI TUIs.
+ 
+-[Open the complete 76-variant screenshot gallery]({{< relref "/themes" >}}).
++[Open the complete 76-variant screenshot gallery](/themes/).
+ 
+ ## Configure a theme
+ 
 diff --git a/docs-site/content/search.md b/docs-site/content/search.md
 new file mode 100644
 index 0000000..5735dc1
@@ -9,6 +22,21 @@ index 0000000..5735dc1
 +description: "Search the documentation of this release."
 +layout: search
 +---
+diff --git a/docs-site/content/themes/_index.md b/docs-site/content/themes/_index.md
+index 3a3328c..9928c14 100644
+--- a/docs-site/content/themes/_index.md
++++ b/docs-site/content/themes/_index.md
+@@ -10,8 +10,8 @@ the managed tmux, Vim, Yazi, shell-tool, and supported coding-agent themes.
+ The terminal examples are HTML: the colors are exact, the text remains
+ selectable, and no host-terminal screenshot or recording is involved.
+ 
+-Use the [theme chooser]({{< relref "chooser" >}}) to narrow the catalogue by
+-overall appearance and contrast, or review [tool support]({{< relref "tool-support" >}})
++Use the [theme chooser](chooser.md) to narrow the catalogue by
++overall appearance and contrast, or review [tool support](tool-support.md)
+ to see how the semantic roles map into each generated integration.
+ 
+ The label after the mode is the configurable variant. “Default variant” means
 diff --git a/docs-site/docs-matrix.json b/docs-site/docs-matrix.json
 new file mode 100644
 index 0000000..473b12a
@@ -41,7 +69,7 @@ index 0000000..473b12a
 +  }
 +}
 diff --git a/docs-site/hugo.yaml b/docs-site/hugo.yaml
-index ba95885..aa7c245 100644
+index ba95885..d611d12 100644
 --- a/docs-site/hugo.yaml
 +++ b/docs-site/hugo.yaml
 @@ -3,7 +3,9 @@ title: aibox
@@ -85,10 +113,12 @@ index ba95885..aa7c245 100644
    LLMS:
      mediaType: text/plain
      baseName: llms
-@@ -57,6 +55,7 @@ outputFormats:
+@@ -56,7 +54,8 @@ outputFormats:
+     isPlainText: true
      permalinkable: true
  pagination:
-   pagerSize: 8
+-  pagerSize: 8
++  pagerSize: 1000   # one page per list: the canonical link of a paginated page names the first page, and every page of a tree must name itself
 +  disableAliases: true
  taxonomies:
    tag: tags

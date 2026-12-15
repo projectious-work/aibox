@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -248,23 +249,31 @@ def prepare_source(src: Path, versions: list[str]) -> str:
 JOURNEY = ["aibox", "inspect", "--context", "local", "--project", "examples/minimal", "--format", "json"]
 
 
-def journey_page(src: Path) -> str:
-    """The built page of the checkout that documents the journey command (R-9); the fixture page when none does."""
-    text = " ".join(JOURNEY)
+def journey_of(src: Path, line: str) -> tuple[list[str], str]:
+    """The documented journey (command, built page) of a checkout (READINGS R-9): the v1 journey of the fixtures on the page that
+    documents it; where no page of the checkout does (the v0 line has no `inspect`), the first command `aibox <word>` written in
+    inline code on the getting-started index page; the fixture page when nothing is found."""
     content = src / "docs-site/content"
+    text = " ".join(JOURNEY)
     for md in sorted(content.rglob("*.md")) if content.is_dir() else []:
         if text in md.read_text(errors="replace"):
             rel = md.relative_to(content).with_suffix("")
             if rel.name == "_index":
                 rel = rel.parent
-            return (rel / "index.html").as_posix()
-    return "docs/getting-started/index.html"
+            return list(JOURNEY), (rel / "index.html").as_posix()
+    start = content / "docs/getting-started/_index.md"
+    if start.is_file():
+        m = re.search(r"`(aibox [a-z][a-z-]*)`", start.read_text(errors="replace"))
+        if m:
+            return m.group(1).split(), "docs/getting-started/index.html"
+    return list(JOURNEY), "docs/getting-started/index.html"
 
 
 def make_record(src: Path, outdir: Path, version: str, line: str, variant: str = "a", tree: str | None = None) -> Path:
     """A candidate record for `version` whose sourceTree is the tree of HEAD of `src` (the fixture conventions for pages)."""
     outdir.mkdir(parents=True, exist_ok=True)
     notes = src / "release-notes" / f"{version}.md"
+    command, page = journey_of(src, line)
     binaries = []
     for target in ("linux/amd64", "linux/arm64"):
         fname = f"aibox_{version}_{target.replace('/', '_')}"
@@ -274,8 +283,8 @@ def make_record(src: Path, outdir: Path, version: str, line: str, variant: str =
     rec = {"schema": "docs-matrix.candidate-record/v1", "version": version, "line": line,
            "sourceTree": tree or git_out(["rev-parse", "HEAD^{tree}"], src), "sourceCommit": git_out(["rev-parse", "HEAD"], src),
            "binaries": binaries,
-           "journeys": [{"id": "inspect-minimal", "project": "examples/minimal", "page": journey_page(src),
-                         "command": JOURNEY}],
+           "journeys": [{"id": "inspect-minimal", "project": "examples/minimal", "page": page,
+                         "command": command}],
            "releaseNotes": {"file": f"release-notes/{version}.md", "sha256": M.sha256_file(notes),
                             "page": notes_page_name(version)}}
     p = outdir / f"{version}.{variant}.record.json"
