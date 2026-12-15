@@ -9,7 +9,7 @@
 #     -e DOCS_BUILD_OFFLINE=1 -e HUGO_CACHEDIR=/cache/hugo -e npm_config_cache=/cache/npm -e GOMODCACHE=/cache/go \
 #     localhost/aibox-docs-build:go1.27.0 scripts/build-docs.sh ...
 #
-# Directories can be overridden with HUGO_CACHEDIR, npm_config_cache and GOMODCACHE.
+# Directories can be overridden with HUGO_CACHEDIR, npm_config_cache, GOMODCACHE and UV_CACHE_DIR (offline runs set UV_OFFLINE=1).
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -17,8 +17,9 @@ SITE="${ROOT_DIR}/docs-site"
 export HUGO_CACHEDIR="${HUGO_CACHEDIR:-/cache/hugo}"
 export npm_config_cache="${npm_config_cache:-/cache/npm}"
 export GOMODCACHE="${GOMODCACHE:-/cache/go}"
+export UV_CACHE_DIR="${UV_CACHE_DIR:-/cache/uv}"
 export GOFLAGS="${GOFLAGS:--mod=mod}"
-mkdir -p "${HUGO_CACHEDIR}" "${npm_config_cache}" "${GOMODCACHE}"
+mkdir -p "${UV_CACHE_DIR}" "${HUGO_CACHEDIR}" "${npm_config_cache}" "${GOMODCACHE}"
 
 echo "prime: npm ci (fills ${npm_config_cache})" >&2
 (cd "${SITE}" && npm ci --no-audit --no-fund)
@@ -27,6 +28,9 @@ echo "prime: verifying the offline install works" >&2
 
 echo "prime: Go modules of the theme (fills ${GOMODCACHE})" >&2
 (cd "${SITE}" && go mod download)
+
+echo "prime: the Python dependencies of the contract checker (fills ${UV_CACHE_DIR})" >&2
+(cd "${ROOT_DIR}" && uv run --script scripts/spec/check-docs-matrix-fixtures.py >/dev/null)
 
 echo "prime: one Hugo build fills ${HUGO_CACHEDIR}" >&2
 out="$(mktemp -d)"
