@@ -33,7 +33,7 @@ A real upstream release publishes per-architecture checksums, and the pinned Dev
 
 ## Owner questions
 
-The contract is written on the recommended option of each question; an answer that differs changes only the requirements that carry the marker. Recommendation first.
+All questions were answered A by the owner on 2026-12-15; the contract is written on that option. The text below records the questions and options.
 
 ### Q3. One Feature guide or two?
 
@@ -42,7 +42,7 @@ Chapter 10 lists one guide `features`. Creating a Feature from the template and 
 - **A (recommended).** Two guides: `features` (create) and `adapt-feature` (adapt a copy). Reason: one guide answers one task, and the retrieval test finds each.
 - B. One guide with both tasks. Cost: longer, harder to retrieve, and it exceeds the task size more easily.
 
-Decision in the specification: A, marker `(Q3)` in GD-002.
+Owner answer 2026-12-15: A (accepted as recommended). Marker `(Q3)` in GD-002.
 
 ### Q4. Guides for features that are built later
 
@@ -52,7 +52,7 @@ Five guides describe features that other roadmap phases build: `sidebar` (V1-17)
 - B. Make V1-13 a prerequisite of V1-16 and ship `previews` and `latex` now. Cost: V1-16 waits for V1-13; this is a roadmap change.
 - C. Ship placeholder guides. Cost: untrue or empty content in the store.
 
-Decision in the specification: A, marker `(Q4)` in GD-003.
+Owner answer 2026-12-15: A (accepted as recommended). Marker `(Q4)` in GD-003.
 
 ### Q8. How big may a guide be?
 
@@ -62,7 +62,7 @@ The store allows 64 KiB per guide, which is not a task. All existing guides fit 
 - B. Keep only the store limits. Cost: the lint cannot keep guides task-sized.
 - C. Other numbers. Please give them.
 
-Decision in the specification: A, marker `(Q8)` in GD-011.
+Owner answer 2026-12-15: A (accepted as recommended). Marker `(Q8)` in GD-011.
 
 ### Decisions taken without a question
 

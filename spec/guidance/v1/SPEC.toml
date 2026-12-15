@@ -1,5 +1,5 @@
 # Draft for roadmap phase V1-16. Not frozen: no FREEZE.sha256, no tag.
-# Owner questions: overview.md#owner-questions (Q3, Q4, Q8 concern this version).
+# Owner questions: overview.md#owner-questions (Q3, Q4, Q8 concern this version; all answered A on 2026-12-15).
 # Companion of doctor@v1. Co-frozen with operator-interface@v4 (spec/operator-interface/v4), which adopts the store content.
 slug = "guidance"
 version = 1
@@ -7,9 +7,9 @@ status = "draft"
 roadmap = ["V1-16"]
 issues = []
 decisions = [
-  "Q3 (recommended A, open): two Feature guides, features (create) and adapt-feature (adapt a copy), instead of the single guide of chapter 10",
-  "Q4 (recommended A, open): sidebar, review, migration, latex and previews stay reserved and absent in this version; V1-17, V1-18, V1-20 and V1-13 add them",
+  "Q3 (A, owner answer 2026-12-15): two Feature guides, features (create) and adapt-feature (adapt a copy), instead of the single guide of chapter 10",
+  "Q4 (A, owner answer 2026-12-15): sidebar, review, migration, latex and previews stay reserved and absent in this version; V1-17, V1-18, V1-20 and V1-13 add them",
   "decision: the recipe is generic and names kubernetes/k9s only as the worked example",
-  "Q8 (recommended A, open): task-sized limits of 16384 bytes and 12 procedure steps per guide",
+  "Q8 (A, owner answer 2026-12-15): task-sized limits of 16384 bytes and 12 procedure steps per guide",
   "decision: operator-interface@v4 is co-frozen with this version and doctor@v1",
 ]

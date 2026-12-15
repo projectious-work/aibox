@@ -38,7 +38,7 @@ Offline journeys (J-DR-01 to J-DR-17) use fixture projects (`fixtures/projects`)
 
 ## Owner questions
 
-The contract is written on the recommended option of each question; an answer that differs changes only the requirements that carry the marker. Recommendation first.
+All questions were answered A by the owner on 2026-12-15; the contract is written on that option. The text below records the questions and options.
 
 ### Q1. When doctor finds a problem, is the tool call an error?
 
@@ -53,7 +53,7 @@ Options:
 - B. As A, but MCP sets `isError` true whenever the exit code is not 0, so MCP and command line signal alike. Cost: the outcome `succeeded` and `isError` true together; the frozen rule that `isError` follows the outcome is broken for one tool and a client cannot tell a broken tool from a broken project.
 - C. The outcome is `failed` with a new error code `findings_failed`. Cost: a new error code, a change to a frozen schema, and a failed outcome that still carries complete data.
 
-Decision in the specification: A, marker `(Q1)` in DR-041.
+Owner answer 2026-12-15: A (accepted as recommended). Marker `(Q1)` in DR-041.
 
 ### Q2. Which example shows the demo fault?
 
@@ -63,7 +63,7 @@ The roadmap demo runs doctor on `examples/minimal`, which is healthy, so it cann
 - B. Keep `examples/minimal` and create the fault with a flag. Cost: a test-only flag in a product command.
 - C. Keep the demo as written and show the fault only in the fixtures. Cost: the demo proves nothing.
 
-Decision in the specification: A, marker `(Q2)` in DR-090.
+Owner answer 2026-12-15: A (accepted as recommended). Marker `(Q2)` in DR-090.
 
 ### Q6. May doctor read a registry?
 
@@ -73,7 +73,7 @@ Doctor is offline by default. One check could compare the lock file with the reg
 - B. No online check in V1. Cost: a stale lock is found only at build time. The online code and its tests are dropped from this phase.
 - C. Online by default. Cost: breaks the offline rule of chapter 16.
 
-Decision in the specification: A, marker `(Q6)` in DR-012 and DR-015.
+Owner answer 2026-12-15: A (accepted as recommended). Marker `(Q6)` in DR-012 and DR-015.
 
 ### Decisions taken without a question
 

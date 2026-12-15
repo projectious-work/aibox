@@ -1529,7 +1529,17 @@
     ],
     "fixtureProject": "fixtures/projects/fault",
     "example": "examples/doctor-fault",
-    "evidence": "fixtures/cases/c06-demo-fault.json and its golden"
+    "evidence": "fixtures/cases/c06-demo-fault.json and its golden",
+    "freezeCommitRoadmapEntry": {
+      "phase": "V1-16",
+      "run": "aibox doctor --context local --project examples/doctor-fault --format json",
+      "expect": "Read-only findings and versioned task guidance identify a reproducible fault and a bounded recovery action.",
+      "mcp": {
+        "tool": "check_workspace",
+        "expect": "The same logical request through the MCP client yields equivalent structured results, errors, effects and safety boundaries as the CLI demo."
+      },
+      "note": "The freeze commit replaces the roadmap.yaml demo entry of V1-16 with this one and adds the specs [operator-interface@v4, doctor@v1, guidance@v1]; roadmap.yaml is not changed before then. Owner answer to Q2: A, 2026-12-15."
+    }
   },
   "targets": {
     "offline": "gate image localhost/aibox-docs-build:go1.27.0 (linux), no container engine, no network",
