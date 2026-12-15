@@ -1,0 +1,80 @@
+{
+  "description": "Events of the sidebar log (SB-095).",
+  "events": [
+    {
+      "schemaVersion": "aibox.log-event/v1",
+      "timestamp": "2026-11-30T00:53:20Z",
+      "severity": "info",
+      "event": "sidebar.opened",
+      "component": "aibox-sidebar",
+      "requestId": "sidebar:4242",
+      "sequence": 1,
+      "fields": {
+        "window": "@1",
+        "state": "expanded"
+      }
+    },
+    {
+      "schemaVersion": "aibox.log-event/v1",
+      "timestamp": "2026-11-30T00:53:20Z",
+      "severity": "info",
+      "event": "sidebar.folded",
+      "component": "aibox-sidebar",
+      "requestId": "sidebar:4242",
+      "sequence": 2,
+      "fields": {
+        "window": "@1",
+        "state": "collapsed"
+      }
+    },
+    {
+      "schemaVersion": "aibox.log-event/v1",
+      "timestamp": "2026-11-30T00:53:20Z",
+      "severity": "info",
+      "event": "sidebar.closed",
+      "component": "aibox-sidebar",
+      "requestId": "sidebar:4242",
+      "sequence": 3,
+      "fields": {
+        "window": "@1"
+      }
+    },
+    {
+      "schemaVersion": "aibox.log-event/v1",
+      "timestamp": "2026-11-30T00:53:20Z",
+      "severity": "info",
+      "event": "sidebar.refused",
+      "component": "aibox-sidebar",
+      "requestId": "sidebar:4242",
+      "sequence": 4,
+      "fields": {
+        "code": "sidebar_disabled"
+      }
+    },
+    {
+      "schemaVersion": "aibox.log-event/v1",
+      "timestamp": "2026-11-30T00:53:20Z",
+      "severity": "info",
+      "event": "sidebar.source_failed",
+      "component": "aibox-sidebar",
+      "requestId": "sidebar:4242",
+      "sequence": 5,
+      "fields": {
+        "source": "claude-statusline",
+        "reason": "invalid_json"
+      }
+    },
+    {
+      "schemaVersion": "aibox.log-event/v1",
+      "timestamp": "2026-11-30T00:53:20Z",
+      "severity": "info",
+      "event": "sidebar.collection_failed",
+      "component": "aibox-sidebar",
+      "requestId": "sidebar:4242",
+      "sequence": 6,
+      "fields": {
+        "reason": "tmux_unavailable"
+      }
+    }
+  ]
+}

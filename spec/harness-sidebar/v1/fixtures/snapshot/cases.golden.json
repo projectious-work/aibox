@@ -1,0 +1,1757 @@
+{
+  "three-harnesses": {
+    "schemaVersion": "aibox.sidebar-snapshot/v1",
+    "generatedAt": "2026-11-30T00:53:20Z",
+    "collection": {
+      "ok": true,
+      "ageSeconds": 0,
+      "stale": false
+    },
+    "harnesses": [
+      {
+        "paneId": "%1",
+        "harness": "claude",
+        "label": "claude",
+        "integration": "partial",
+        "state": "working",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:15Z",
+        "ageSeconds": 5,
+        "stale": false,
+        "agent": "opus-4",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "available",
+            "value": {
+              "usedTokens": 12345,
+              "windowTokens": 200000,
+              "usedPercent": 6
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:53:00Z",
+            "ageSeconds": 20,
+            "stale": false,
+            "reason": null
+          },
+          "usage": {
+            "status": "available",
+            "value": {
+              "totalTokens": 45100
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:53:00Z",
+            "ageSeconds": 20,
+            "stale": false,
+            "reason": null
+          }
+        }
+      },
+      {
+        "paneId": "%2",
+        "harness": "claude",
+        "label": "claude 2",
+        "integration": "partial",
+        "state": "waiting_for_user",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:52:40Z",
+        "ageSeconds": 40,
+        "stale": false,
+        "agent": "",
+        "message": "Allow Bash?",
+        "metrics": {
+          "context": {
+            "status": "available",
+            "value": {
+              "usedTokens": 150000,
+              "windowTokens": 200000,
+              "usedPercent": 75
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:46:40Z",
+            "ageSeconds": 400,
+            "stale": true,
+            "reason": null
+          },
+          "usage": {
+            "status": "available",
+            "value": {
+              "totalTokens": 4200000
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:46:40Z",
+            "ageSeconds": 400,
+            "stale": true,
+            "reason": null
+          }
+        }
+      },
+      {
+        "paneId": "%3",
+        "harness": "codex",
+        "label": "codex",
+        "integration": "partial",
+        "state": "working",
+        "reason": "stale_working",
+        "observedAt": "2026-11-30T00:41:40Z",
+        "ageSeconds": 700,
+        "stale": true,
+        "agent": "gpt-5",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%4",
+        "harness": "aider",
+        "label": "aider",
+        "integration": "manual",
+        "state": "unknown",
+        "reason": "no_signal",
+        "observedAt": null,
+        "ageSeconds": null,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      }
+    ],
+    "accounts": [
+      {
+        "harness": "claude",
+        "fiveHour": {
+          "status": "available",
+          "value": {
+            "usedPercent": 42,
+            "resetsAt": "2026-11-30T03:03:20Z",
+            "resetsInSeconds": 7800
+          },
+          "source": "claude-statusline",
+          "observedAt": "2026-11-30T00:53:00Z",
+          "ageSeconds": 20,
+          "stale": false,
+          "reason": null
+        },
+        "weekly": {
+          "status": "available",
+          "value": {
+            "usedPercent": 7,
+            "resetsAt": "2026-12-04T16:00:00Z",
+            "resetsInSeconds": 400000
+          },
+          "source": "claude-statusline",
+          "observedAt": "2026-11-30T00:53:00Z",
+          "ageSeconds": 20,
+          "stale": false,
+          "reason": null
+        }
+      },
+      {
+        "harness": "codex",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      },
+      {
+        "harness": "aider",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      }
+    ],
+    "hiddenUnknown": 0,
+    "omittedRows": 0
+  },
+  "no-panes": {
+    "schemaVersion": "aibox.sidebar-snapshot/v1",
+    "generatedAt": "2026-11-30T00:53:20Z",
+    "collection": {
+      "ok": true,
+      "ageSeconds": 0,
+      "stale": false
+    },
+    "harnesses": [],
+    "accounts": [],
+    "hiddenUnknown": 0,
+    "omittedRows": 0
+  },
+  "shared-account": {
+    "schemaVersion": "aibox.sidebar-snapshot/v1",
+    "generatedAt": "2026-11-30T00:53:20Z",
+    "collection": {
+      "ok": true,
+      "ageSeconds": 0,
+      "stale": false
+    },
+    "harnesses": [
+      {
+        "paneId": "%1",
+        "harness": "claude",
+        "label": "claude",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:51:40Z",
+        "ageSeconds": 100,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "available",
+            "value": {
+              "usedTokens": 12345,
+              "windowTokens": 200000,
+              "usedPercent": 6
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:53:00Z",
+            "ageSeconds": 20,
+            "stale": false,
+            "reason": null
+          },
+          "usage": {
+            "status": "available",
+            "value": {
+              "totalTokens": 45100
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:53:00Z",
+            "ageSeconds": 20,
+            "stale": false,
+            "reason": null
+          }
+        }
+      },
+      {
+        "paneId": "%2",
+        "harness": "claude",
+        "label": "claude 2",
+        "integration": "partial",
+        "state": "done",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:17Z",
+        "ageSeconds": 3,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "available",
+            "value": {
+              "usedTokens": 12345,
+              "windowTokens": 200000,
+              "usedPercent": 6
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:53:00Z",
+            "ageSeconds": 20,
+            "stale": false,
+            "reason": null
+          },
+          "usage": {
+            "status": "available",
+            "value": {
+              "totalTokens": 45100
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:53:00Z",
+            "ageSeconds": 20,
+            "stale": false,
+            "reason": null
+          }
+        }
+      }
+    ],
+    "accounts": [
+      {
+        "harness": "claude",
+        "fiveHour": {
+          "status": "available",
+          "value": {
+            "usedPercent": 42,
+            "resetsAt": "2026-11-30T03:03:20Z",
+            "resetsInSeconds": 7800
+          },
+          "source": "claude-statusline",
+          "observedAt": "2026-11-30T00:53:00Z",
+          "ageSeconds": 20,
+          "stale": false,
+          "reason": null
+        },
+        "weekly": {
+          "status": "available",
+          "value": {
+            "usedPercent": 7,
+            "resetsAt": "2026-12-04T16:00:00Z",
+            "resetsInSeconds": 400000
+          },
+          "source": "claude-statusline",
+          "observedAt": "2026-11-30T00:53:00Z",
+          "ageSeconds": 20,
+          "stale": false,
+          "reason": null
+        }
+      }
+    ],
+    "hiddenUnknown": 0,
+    "omittedRows": 0
+  },
+  "unqualified-source": {
+    "schemaVersion": "aibox.sidebar-snapshot/v1",
+    "generatedAt": "2026-11-30T00:53:20Z",
+    "collection": {
+      "ok": true,
+      "ageSeconds": 0,
+      "stale": false
+    },
+    "harnesses": [
+      {
+        "paneId": "%1",
+        "harness": "claude",
+        "label": "claude",
+        "integration": "partial",
+        "state": "working",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:15Z",
+        "ageSeconds": 5,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "source_not_qualified",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "source_not_qualified",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      }
+    ],
+    "accounts": [
+      {
+        "harness": "claude",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "source_not_qualified",
+          "source": "claude-statusline",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "source_not_qualified",
+          "source": "claude-statusline",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      }
+    ],
+    "hiddenUnknown": 0,
+    "omittedRows": 0
+  },
+  "stale-and-expired": {
+    "schemaVersion": "aibox.sidebar-snapshot/v1",
+    "generatedAt": "2026-11-30T00:53:20Z",
+    "collection": {
+      "ok": true,
+      "ageSeconds": 11,
+      "stale": true
+    },
+    "harnesses": [
+      {
+        "paneId": "%1",
+        "harness": "claude",
+        "label": "claude",
+        "integration": "partial",
+        "state": "working",
+        "reason": "stale_working",
+        "observedAt": "2026-11-30T00:43:19Z",
+        "ageSeconds": 601,
+        "stale": true,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "available",
+            "value": {
+              "usedTokens": 12345,
+              "windowTokens": 200000,
+              "usedPercent": 6
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:48:19Z",
+            "ageSeconds": 301,
+            "stale": true,
+            "reason": null
+          },
+          "usage": {
+            "status": "available",
+            "value": {
+              "totalTokens": 45100
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:48:19Z",
+            "ageSeconds": 301,
+            "stale": true,
+            "reason": null
+          }
+        }
+      }
+    ],
+    "accounts": [
+      {
+        "harness": "claude",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "expired",
+          "source": "claude-statusline",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "expired",
+          "source": "claude-statusline",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      }
+    ],
+    "hiddenUnknown": 0,
+    "omittedRows": 0
+  },
+  "hide-unknown": {
+    "schemaVersion": "aibox.sidebar-snapshot/v1",
+    "generatedAt": "2026-11-30T00:53:20Z",
+    "collection": {
+      "ok": true,
+      "ageSeconds": 0,
+      "stale": false
+    },
+    "harnesses": [
+      {
+        "paneId": "%1",
+        "harness": "claude",
+        "label": "claude",
+        "integration": "partial",
+        "state": "working",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:15Z",
+        "ageSeconds": 5,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      }
+    ],
+    "accounts": [
+      {
+        "harness": "claude",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "not_configured",
+          "source": "claude-statusline",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "not_configured",
+          "source": "claude-statusline",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      }
+    ],
+    "hiddenUnknown": 2,
+    "omittedRows": 0
+  },
+  "stopped-and-error": {
+    "schemaVersion": "aibox.sidebar-snapshot/v1",
+    "generatedAt": "2026-11-30T00:53:20Z",
+    "collection": {
+      "ok": true,
+      "ageSeconds": 0,
+      "stale": false
+    },
+    "harnesses": [
+      {
+        "paneId": "%1",
+        "harness": "codex",
+        "label": "codex",
+        "integration": "partial",
+        "state": "stopped",
+        "reason": "process_exited",
+        "observedAt": null,
+        "ageSeconds": null,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%2",
+        "harness": "gemini",
+        "label": "gemini",
+        "integration": "partial",
+        "state": "error",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:12Z",
+        "ageSeconds": 8,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%3",
+        "harness": "opencode",
+        "label": "opencode",
+        "integration": "manual",
+        "state": "stopped",
+        "reason": "pane_dead",
+        "observedAt": null,
+        "ageSeconds": null,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      }
+    ],
+    "accounts": [
+      {
+        "harness": "codex",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      },
+      {
+        "harness": "gemini",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      },
+      {
+        "harness": "opencode",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      }
+    ],
+    "hiddenUnknown": 0,
+    "omittedRows": 0
+  },
+  "text-hostile-and-wide": {
+    "schemaVersion": "aibox.sidebar-snapshot/v1",
+    "generatedAt": "2026-11-30T00:53:20Z",
+    "collection": {
+      "ok": true,
+      "ageSeconds": 0,
+      "stale": false
+    },
+    "harnesses": [
+      {
+        "paneId": "%1",
+        "harness": "claude",
+        "label": "claude",
+        "integration": "partial",
+        "state": "waiting_for_user",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:15Z",
+        "ageSeconds": 5,
+        "stale": false,
+        "agent": "op[31mus-4",
+        "message": "许可运行命令？ rm -rf # $(x) %s",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      }
+    ],
+    "accounts": [
+      {
+        "harness": "claude",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "not_configured",
+          "source": "claude-statusline",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "not_configured",
+          "source": "claude-statusline",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      }
+    ],
+    "hiddenUnknown": 0,
+    "omittedRows": 0
+  },
+  "host-only-and-unknown-id": {
+    "schemaVersion": "aibox.sidebar-snapshot/v1",
+    "generatedAt": "2026-11-30T00:53:20Z",
+    "collection": {
+      "ok": true,
+      "ageSeconds": 0,
+      "stale": false
+    },
+    "harnesses": [
+      {
+        "paneId": "%3",
+        "harness": "continue",
+        "label": "continue",
+        "integration": "manual",
+        "state": "working",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:15Z",
+        "ageSeconds": 5,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      }
+    ],
+    "accounts": [
+      {
+        "harness": "continue",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      }
+    ],
+    "hiddenUnknown": 0,
+    "omittedRows": 0
+  },
+  "row-cap": {
+    "schemaVersion": "aibox.sidebar-snapshot/v1",
+    "generatedAt": "2026-11-30T00:53:20Z",
+    "collection": {
+      "ok": true,
+      "ageSeconds": 0,
+      "stale": false
+    },
+    "harnesses": [
+      {
+        "paneId": "%1",
+        "harness": "codex",
+        "label": "codex",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%2",
+        "harness": "gemini",
+        "label": "gemini",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%3",
+        "harness": "aider",
+        "label": "aider",
+        "integration": "manual",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%4",
+        "harness": "claude",
+        "label": "claude",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%5",
+        "harness": "codex",
+        "label": "codex 2",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%6",
+        "harness": "gemini",
+        "label": "gemini 2",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%7",
+        "harness": "aider",
+        "label": "aider 2",
+        "integration": "manual",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%8",
+        "harness": "claude",
+        "label": "claude 2",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%9",
+        "harness": "codex",
+        "label": "codex 3",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%10",
+        "harness": "gemini",
+        "label": "gemini 3",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%11",
+        "harness": "aider",
+        "label": "aider 3",
+        "integration": "manual",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%12",
+        "harness": "claude",
+        "label": "claude 3",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%13",
+        "harness": "codex",
+        "label": "codex 4",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%14",
+        "harness": "gemini",
+        "label": "gemini 4",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%15",
+        "harness": "aider",
+        "label": "aider 4",
+        "integration": "manual",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%16",
+        "harness": "claude",
+        "label": "claude 4",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%17",
+        "harness": "codex",
+        "label": "codex 5",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%18",
+        "harness": "gemini",
+        "label": "gemini 5",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%19",
+        "harness": "aider",
+        "label": "aider 5",
+        "integration": "manual",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%20",
+        "harness": "claude",
+        "label": "claude 5",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%21",
+        "harness": "codex",
+        "label": "codex 6",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%22",
+        "harness": "gemini",
+        "label": "gemini 6",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%23",
+        "harness": "aider",
+        "label": "aider 6",
+        "integration": "manual",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      },
+      {
+        "paneId": "%24",
+        "harness": "claude",
+        "label": "claude 6",
+        "integration": "partial",
+        "state": "idle",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:19Z",
+        "ageSeconds": 1,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      }
+    ],
+    "accounts": [
+      {
+        "harness": "codex",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      },
+      {
+        "harness": "gemini",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      },
+      {
+        "harness": "aider",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "no_source",
+          "source": null,
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      },
+      {
+        "harness": "claude",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "not_configured",
+          "source": "claude-statusline",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "not_configured",
+          "source": "claude-statusline",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      }
+    ],
+    "hiddenUnknown": 0,
+    "omittedRows": 2
+  },
+  "old-server-record": {
+    "schemaVersion": "aibox.sidebar-snapshot/v1",
+    "generatedAt": "2026-11-30T00:53:20Z",
+    "collection": {
+      "ok": true,
+      "ageSeconds": 0,
+      "stale": false
+    },
+    "harnesses": [
+      {
+        "paneId": "%1",
+        "harness": "claude",
+        "label": "claude",
+        "integration": "partial",
+        "state": "working",
+        "reason": "signalled",
+        "observedAt": "2026-11-30T00:53:15Z",
+        "ageSeconds": 5,
+        "stale": false,
+        "agent": "",
+        "message": "",
+        "metrics": {
+          "context": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "usage": {
+            "status": "unavailable",
+            "reason": "not_configured",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      }
+    ],
+    "accounts": [
+      {
+        "harness": "claude",
+        "fiveHour": {
+          "status": "unavailable",
+          "reason": "not_configured",
+          "source": "claude-statusline",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        },
+        "weekly": {
+          "status": "unavailable",
+          "reason": "not_configured",
+          "source": "claude-statusline",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false
+        }
+      }
+    ],
+    "hiddenUnknown": 0,
+    "omittedRows": 0
+  }
+}

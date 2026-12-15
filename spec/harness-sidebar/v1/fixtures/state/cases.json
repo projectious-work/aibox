@@ -1,0 +1,465 @@
+{
+  "description": "State derivation of one listed pane (SB-020 to SB-029). The golden holds null where the pane is not listed.",
+  "cases": [
+    {
+      "id": "working-fresh",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%1",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "working",
+        "updated": "1795999995",
+        "agent": "",
+        "message": ""
+      },
+      "note": ""
+    },
+    {
+      "id": "working-at-threshold",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%1",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "working",
+        "updated": "1795999400",
+        "agent": "",
+        "message": ""
+      },
+      "note": "age 600 is not stale (stale is greater than)"
+    },
+    {
+      "id": "working-stale",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%1",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "working",
+        "updated": "1795999399",
+        "agent": "",
+        "message": ""
+      },
+      "note": ""
+    },
+    {
+      "id": "question",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%2",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "question",
+        "updated": "1795999970",
+        "agent": "",
+        "message": "Allow Bash?"
+      },
+      "note": ""
+    },
+    {
+      "id": "question-very-old",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%2",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "question",
+        "updated": "1795992800",
+        "agent": "",
+        "message": ""
+      },
+      "note": "a waiting state is never stale by age"
+    },
+    {
+      "id": "done",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%3",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "done",
+        "updated": "1795999998",
+        "agent": "",
+        "message": ""
+      },
+      "note": ""
+    },
+    {
+      "id": "idle",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%3",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "idle",
+        "updated": "1795996000",
+        "agent": "",
+        "message": ""
+      },
+      "note": ""
+    },
+    {
+      "id": "error",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%4",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "error",
+        "updated": "1795999991",
+        "agent": "",
+        "message": ""
+      },
+      "note": ""
+    },
+    {
+      "id": "unknown-signalled",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%5",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "aibox-tmux",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "unknown",
+        "updated": "1795999991",
+        "agent": "",
+        "message": ""
+      },
+      "note": ""
+    },
+    {
+      "id": "no-signal-never-idle",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%6",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "aibox-tmux",
+        "role": "harness",
+        "harness": "aider",
+        "attentionState": "",
+        "updated": "",
+        "agent": "",
+        "message": ""
+      },
+      "note": "SB-022: no signal is unknown, never idle"
+    },
+    {
+      "id": "stopped-shell",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%7",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "bash",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "working",
+        "updated": "1795999940",
+        "agent": "",
+        "message": ""
+      },
+      "note": "SB-023"
+    },
+    {
+      "id": "shell-within-grace",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%7",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "sh",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "unknown",
+        "updated": "1795999999",
+        "agent": "",
+        "message": ""
+      },
+      "note": "a signal younger than 3 seconds defers stopped"
+    },
+    {
+      "id": "shell-at-grace",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%7",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "sh",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "unknown",
+        "updated": "1795999997",
+        "agent": "",
+        "message": ""
+      },
+      "note": "age 3 is not within the grace"
+    },
+    {
+      "id": "pane-dead",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%8",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 1,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "working",
+        "updated": "1795999995",
+        "agent": "",
+        "message": ""
+      },
+      "note": ""
+    },
+    {
+      "id": "signal-invalid-state",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%9",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "bogus",
+        "updated": "1795999999",
+        "agent": "",
+        "message": ""
+      },
+      "note": ""
+    },
+    {
+      "id": "signal-invalid-time",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%9",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "working",
+        "updated": "12x",
+        "agent": "",
+        "message": ""
+      },
+      "note": ""
+    },
+    {
+      "id": "clock-skew",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%9",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "working",
+        "updated": "1796000006",
+        "agent": "",
+        "message": ""
+      },
+      "note": ""
+    },
+    {
+      "id": "future-within-skew",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%9",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "working",
+        "updated": "1796000005",
+        "agent": "",
+        "message": ""
+      },
+      "note": "5 seconds ahead is accepted, age 0"
+    },
+    {
+      "id": "no-time",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%9",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "claude",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "working",
+        "updated": "",
+        "agent": "",
+        "message": ""
+      },
+      "note": ""
+    },
+    {
+      "id": "sidebar-pane-not-listed",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%10",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "aibox-sidebar",
+        "role": "sidebar",
+        "harness": "",
+        "attentionState": "",
+        "updated": "",
+        "agent": "",
+        "message": ""
+      },
+      "note": ""
+    },
+    {
+      "id": "plain-shell-not-listed",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%11",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "bash",
+        "role": "shell",
+        "harness": "",
+        "attentionState": "",
+        "updated": "",
+        "agent": "",
+        "message": ""
+      },
+      "note": ""
+    },
+    {
+      "id": "hook-harness-in-shell-pane",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%12",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "gemini",
+        "role": "shell",
+        "harness": "gemini",
+        "attentionState": "working",
+        "updated": "1795999998",
+        "agent": "",
+        "message": ""
+      },
+      "note": "a pane that a hook marked with a harness is listed"
+    },
+    {
+      "id": "host-only-id",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%13",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "cursor",
+        "role": "harness",
+        "harness": "cursor",
+        "attentionState": "working",
+        "updated": "1795999998",
+        "agent": "",
+        "message": ""
+      },
+      "note": "state is derived; the snapshot drops host-only identities"
+    }
+  ]
+}

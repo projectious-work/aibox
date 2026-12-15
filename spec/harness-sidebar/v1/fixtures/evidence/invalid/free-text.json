@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "aibox.sidebar-evidence/v1",
+  "journey": "J-SB-18",
+  "commit": "0000000000000000000000000000000000000000",
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "disposable": true,
+    "tmuxVersion": "3.5a"
+  },
+  "measurements": {
+    "collectionWallMillisecondsP95": 30,
+    "rssMiB": 12,
+    "tmuxCallsPerSecondMax": 1
+  },
+  "results": [
+    {
+      "check": "the payload was {\"model\":\"x\"}",
+      "passed": true
+    },
+    {
+      "check": "absence_without_feature",
+      "passed": true
+    },
+    {
+      "check": "demo_once_json",
+      "passed": true
+    },
+    {
+      "check": "sidebar_opens_on_attach",
+      "passed": true
+    },
+    {
+      "check": "keys_bound_after_snippet",
+      "passed": true
+    },
+    {
+      "check": "shell_unblocked_with_sidebar_stopped",
+      "passed": true
+    },
+    {
+      "check": "hidden_stops_polling",
+      "passed": true
+    },
+    {
+      "check": "no_network_socket",
+      "passed": true
+    }
+  ],
+  "canaryFound": false
+}

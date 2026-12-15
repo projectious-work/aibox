@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "aibox.sidebar-pins/v1",
+  "sources": [
+    {
+      "name": "codex-rollout",
+      "kind": "provider-source",
+      "harness": "claude",
+      "version": null,
+      "status": "unverified",
+      "check": "run the pinned Claude Code with a status-line command that writes only the names of the pointers of sources.claude-statusline.fields that exist and their JSON types; compare with the table; record the version here and set verified"
+    }
+  ]
+}

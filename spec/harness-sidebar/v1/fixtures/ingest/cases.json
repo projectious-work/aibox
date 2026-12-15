@@ -1,0 +1,456 @@
+{
+  "description": "Mapping of a provider status-line payload to records (SB-040 to SB-049). The payload shapes are synthetic and follow the premise U3 (unverified); the canary must be in no record.",
+  "source": "claude-statusline",
+  "now": 1796000000,
+  "canary": "sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c",
+  "cases": [
+    {
+      "id": "full-payload",
+      "payload": {
+        "session_id": "abcd-1234",
+        "transcript_path": "/home/u/.claude/projects/x.jsonl",
+        "cwd": "/work/secret-project",
+        "model": {
+          "id": "m",
+          "display_name": "Model sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c"
+        },
+        "workspace": {
+          "current_dir": "/work/secret-project"
+        },
+        "version": "9.9.9",
+        "cost": {
+          "total_cost_usd": 1.5
+        },
+        "apiKey": "sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c",
+        "context_window": {
+          "total_input_tokens": 30000,
+          "total_output_tokens": 15100,
+          "context_window_size": 200000,
+          "current_usage": {
+            "input_tokens": 1000,
+            "cache_creation_input_tokens": 2000,
+            "cache_read_input_tokens": 9345
+          }
+        },
+        "rate_limits": {
+          "five_hour": {
+            "used_percentage": 42.4,
+            "resets_at": 1796007800
+          },
+          "seven_day": {
+            "used_percentage": 7,
+            "resets_at": 1796400000
+          }
+        }
+      },
+      "env": {
+        "paneId": "%1",
+        "tmuxServerPid": 4242
+      }
+    },
+    {
+      "id": "no-pane-env",
+      "payload": {
+        "session_id": "abcd-1234",
+        "transcript_path": "/home/u/.claude/projects/x.jsonl",
+        "cwd": "/work/secret-project",
+        "model": {
+          "id": "m",
+          "display_name": "Model sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c"
+        },
+        "workspace": {
+          "current_dir": "/work/secret-project"
+        },
+        "version": "9.9.9",
+        "cost": {
+          "total_cost_usd": 1.5
+        },
+        "apiKey": "sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c",
+        "context_window": {
+          "total_input_tokens": 30000,
+          "total_output_tokens": 15100,
+          "context_window_size": 200000,
+          "current_usage": {
+            "input_tokens": 1000,
+            "cache_creation_input_tokens": 2000,
+            "cache_read_input_tokens": 9345
+          }
+        },
+        "rate_limits": {
+          "five_hour": {
+            "used_percentage": 42.4,
+            "resets_at": 1796007800
+          },
+          "seven_day": {
+            "used_percentage": 7,
+            "resets_at": 1796400000
+          }
+        }
+      },
+      "env": {
+        "paneId": null,
+        "tmuxServerPid": null
+      }
+    },
+    {
+      "id": "no-rate-limits",
+      "payload": {
+        "session_id": "abcd-1234",
+        "transcript_path": "/home/u/.claude/projects/x.jsonl",
+        "cwd": "/work/secret-project",
+        "model": {
+          "id": "m",
+          "display_name": "Model sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c"
+        },
+        "workspace": {
+          "current_dir": "/work/secret-project"
+        },
+        "version": "9.9.9",
+        "cost": {
+          "total_cost_usd": 1.5
+        },
+        "apiKey": "sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c",
+        "context_window": {
+          "total_input_tokens": 30000,
+          "total_output_tokens": 15100,
+          "context_window_size": 200000,
+          "current_usage": {
+            "input_tokens": 1000,
+            "cache_creation_input_tokens": 2000,
+            "cache_read_input_tokens": 9345
+          }
+        }
+      },
+      "env": {
+        "paneId": "%1",
+        "tmuxServerPid": 4242
+      }
+    },
+    {
+      "id": "no-context-window",
+      "payload": {
+        "session_id": "abcd-1234",
+        "transcript_path": "/home/u/.claude/projects/x.jsonl",
+        "cwd": "/work/secret-project",
+        "model": {
+          "id": "m",
+          "display_name": "Model sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c"
+        },
+        "workspace": {
+          "current_dir": "/work/secret-project"
+        },
+        "version": "9.9.9",
+        "cost": {
+          "total_cost_usd": 1.5
+        },
+        "apiKey": "sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c",
+        "rate_limits": {
+          "five_hour": {
+            "used_percentage": 42.4,
+            "resets_at": 1796007800
+          },
+          "seven_day": {
+            "used_percentage": 7,
+            "resets_at": 1796400000
+          }
+        }
+      },
+      "env": {
+        "paneId": "%1",
+        "tmuxServerPid": 4242
+      }
+    },
+    {
+      "id": "partial-current-usage",
+      "payload": {
+        "session_id": "abcd-1234",
+        "transcript_path": "/home/u/.claude/projects/x.jsonl",
+        "cwd": "/work/secret-project",
+        "model": {
+          "id": "m",
+          "display_name": "Model sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c"
+        },
+        "workspace": {
+          "current_dir": "/work/secret-project"
+        },
+        "version": "9.9.9",
+        "cost": {
+          "total_cost_usd": 1.5
+        },
+        "apiKey": "sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c",
+        "context_window": {
+          "total_input_tokens": 30000,
+          "total_output_tokens": 15100,
+          "context_window_size": 200000,
+          "current_usage": {
+            "input_tokens": 1000,
+            "cache_creation_input_tokens": 2000
+          }
+        },
+        "rate_limits": {
+          "five_hour": {
+            "used_percentage": 42.4,
+            "resets_at": 1796007800
+          },
+          "seven_day": {
+            "used_percentage": 7,
+            "resets_at": 1796400000
+          }
+        }
+      },
+      "env": {
+        "paneId": "%1",
+        "tmuxServerPid": 4242
+      }
+    },
+    {
+      "id": "string-numbers",
+      "payload": {
+        "session_id": "abcd-1234",
+        "transcript_path": "/home/u/.claude/projects/x.jsonl",
+        "cwd": "/work/secret-project",
+        "model": {
+          "id": "m",
+          "display_name": "Model sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c"
+        },
+        "workspace": {
+          "current_dir": "/work/secret-project"
+        },
+        "version": "9.9.9",
+        "cost": {
+          "total_cost_usd": 1.5
+        },
+        "apiKey": "sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c",
+        "context_window": {
+          "total_input_tokens": 30000,
+          "total_output_tokens": 15100,
+          "context_window_size": 200000,
+          "current_usage": {
+            "input_tokens": 1000,
+            "cache_creation_input_tokens": 2000,
+            "cache_read_input_tokens": 9345
+          }
+        },
+        "rate_limits": {
+          "five_hour": {
+            "used_percentage": "42",
+            "resets_at": 1796007800
+          },
+          "seven_day": {
+            "used_percentage": 7,
+            "resets_at": 1796400000
+          }
+        }
+      },
+      "env": {
+        "paneId": "%1",
+        "tmuxServerPid": 4242
+      }
+    },
+    {
+      "id": "percent-over-100",
+      "payload": {
+        "session_id": "abcd-1234",
+        "transcript_path": "/home/u/.claude/projects/x.jsonl",
+        "cwd": "/work/secret-project",
+        "model": {
+          "id": "m",
+          "display_name": "Model sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c"
+        },
+        "workspace": {
+          "current_dir": "/work/secret-project"
+        },
+        "version": "9.9.9",
+        "cost": {
+          "total_cost_usd": 1.5
+        },
+        "apiKey": "sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c",
+        "context_window": {
+          "total_input_tokens": 30000,
+          "total_output_tokens": 15100,
+          "context_window_size": 200000,
+          "current_usage": {
+            "input_tokens": 1000,
+            "cache_creation_input_tokens": 2000,
+            "cache_read_input_tokens": 9345
+          }
+        },
+        "rate_limits": {
+          "five_hour": {
+            "used_percentage": 101,
+            "resets_at": 1796007800
+          },
+          "seven_day": {
+            "used_percentage": 7,
+            "resets_at": 1796400000
+          }
+        }
+      },
+      "env": {
+        "paneId": "%1",
+        "tmuxServerPid": 4242
+      }
+    },
+    {
+      "id": "float-tokens",
+      "payload": {
+        "session_id": "abcd-1234",
+        "transcript_path": "/home/u/.claude/projects/x.jsonl",
+        "cwd": "/work/secret-project",
+        "model": {
+          "id": "m",
+          "display_name": "Model sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c"
+        },
+        "workspace": {
+          "current_dir": "/work/secret-project"
+        },
+        "version": "9.9.9",
+        "cost": {
+          "total_cost_usd": 1.5
+        },
+        "apiKey": "sk-ant-CANARY-0f9a8b7c6d5e4f3a2b1c",
+        "context_window": {
+          "total_input_tokens": 1.5,
+          "total_output_tokens": 15100,
+          "context_window_size": 200000,
+          "current_usage": {
+            "input_tokens": 1000,
+            "cache_creation_input_tokens": 2000,
+            "cache_read_input_tokens": 9345
+          }
+        },
+        "rate_limits": {
+          "five_hour": {
+            "used_percentage": 42.4,
+            "resets_at": 1796007800
+          },
+          "seven_day": {
+            "used_percentage": 7,
+            "resets_at": 1796400000
+          }
+        }
+      },
+      "env": {
+        "paneId": "%1",
+        "tmuxServerPid": 4242
+      }
+    },
+    {
+      "id": "only-unmapped",
+      "payload": {
+        "session_id": "a",
+        "model": {
+          "id": "m"
+        }
+      },
+      "env": {
+        "paneId": "%1",
+        "tmuxServerPid": 4242
+      }
+    },
+    {
+      "id": "not-an-object",
+      "payload": [
+        1,
+        2
+      ],
+      "env": {
+        "paneId": "%1",
+        "tmuxServerPid": 4242
+      }
+    }
+  ],
+  "accountMerge": [
+    {
+      "id": "newer-wins",
+      "existing": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:10Z",
+        "metrics": {
+          "fiveHour": {
+            "usedPercent": 42.4,
+            "resetsAt": "2026-11-30T03:03:20Z"
+          },
+          "weekly": {
+            "usedPercent": 7,
+            "resetsAt": "2026-12-04T16:00:00Z"
+          }
+        }
+      },
+      "new": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:00Z",
+        "metrics": {
+          "fiveHour": {
+            "usedPercent": 42.4,
+            "resetsAt": "2026-11-30T03:03:20Z"
+          },
+          "weekly": {
+            "usedPercent": 7,
+            "resetsAt": "2026-12-04T16:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "equal-replaces",
+      "existing": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:10Z",
+        "metrics": {
+          "fiveHour": {
+            "usedPercent": 42.4,
+            "resetsAt": "2026-11-30T03:03:20Z"
+          },
+          "weekly": {
+            "usedPercent": 7,
+            "resetsAt": "2026-12-04T16:00:00Z"
+          }
+        }
+      },
+      "new": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:10Z",
+        "metrics": {
+          "weekly": {
+            "usedPercent": 9,
+            "resetsAt": "2026-12-04T16:00:00Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "none-existing",
+      "existing": null,
+      "new": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:00Z",
+        "metrics": {
+          "fiveHour": {
+            "usedPercent": 42.4,
+            "resetsAt": "2026-11-30T03:03:20Z"
+          },
+          "weekly": {
+            "usedPercent": 7,
+            "resetsAt": "2026-12-04T16:00:00Z"
+          }
+        }
+      }
+    }
+  ]
+}

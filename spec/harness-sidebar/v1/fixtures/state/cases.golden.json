@@ -1,0 +1,151 @@
+{
+  "working-fresh": {
+    "state": "working",
+    "reason": "signalled",
+    "observedAt": "2026-11-30T00:53:15Z",
+    "ageSeconds": 5,
+    "stale": false
+  },
+  "working-at-threshold": {
+    "state": "working",
+    "reason": "signalled",
+    "observedAt": "2026-11-30T00:43:20Z",
+    "ageSeconds": 600,
+    "stale": false
+  },
+  "working-stale": {
+    "state": "working",
+    "reason": "stale_working",
+    "observedAt": "2026-11-30T00:43:19Z",
+    "ageSeconds": 601,
+    "stale": true
+  },
+  "question": {
+    "state": "waiting_for_user",
+    "reason": "signalled",
+    "observedAt": "2026-11-30T00:52:50Z",
+    "ageSeconds": 30,
+    "stale": false
+  },
+  "question-very-old": {
+    "state": "waiting_for_user",
+    "reason": "signalled",
+    "observedAt": "2026-11-29T22:53:20Z",
+    "ageSeconds": 7200,
+    "stale": false
+  },
+  "done": {
+    "state": "done",
+    "reason": "signalled",
+    "observedAt": "2026-11-30T00:53:18Z",
+    "ageSeconds": 2,
+    "stale": false
+  },
+  "idle": {
+    "state": "idle",
+    "reason": "signalled",
+    "observedAt": "2026-11-29T23:46:40Z",
+    "ageSeconds": 4000,
+    "stale": false
+  },
+  "error": {
+    "state": "error",
+    "reason": "signalled",
+    "observedAt": "2026-11-30T00:53:11Z",
+    "ageSeconds": 9,
+    "stale": false
+  },
+  "unknown-signalled": {
+    "state": "unknown",
+    "reason": "signalled_unknown",
+    "observedAt": "2026-11-30T00:53:11Z",
+    "ageSeconds": 9,
+    "stale": false
+  },
+  "no-signal-never-idle": {
+    "state": "unknown",
+    "reason": "no_signal",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "stopped-shell": {
+    "state": "stopped",
+    "reason": "process_exited",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "shell-within-grace": {
+    "state": "unknown",
+    "reason": "signalled_unknown",
+    "observedAt": "2026-11-30T00:53:19Z",
+    "ageSeconds": 1,
+    "stale": false
+  },
+  "shell-at-grace": {
+    "state": "stopped",
+    "reason": "process_exited",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "pane-dead": {
+    "state": "stopped",
+    "reason": "pane_dead",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "signal-invalid-state": {
+    "state": "unknown",
+    "reason": "signal_invalid",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "signal-invalid-time": {
+    "state": "unknown",
+    "reason": "signal_invalid",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "clock-skew": {
+    "state": "unknown",
+    "reason": "clock_skew",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "future-within-skew": {
+    "state": "working",
+    "reason": "signalled",
+    "observedAt": "2026-11-30T00:53:25Z",
+    "ageSeconds": 0,
+    "stale": false
+  },
+  "no-time": {
+    "state": "working",
+    "reason": "no_time",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "sidebar-pane-not-listed": null,
+  "plain-shell-not-listed": null,
+  "hook-harness-in-shell-pane": {
+    "state": "working",
+    "reason": "signalled",
+    "observedAt": "2026-11-30T00:53:18Z",
+    "ageSeconds": 2,
+    "stale": false
+  },
+  "host-only-id": {
+    "state": "working",
+    "reason": "signalled",
+    "observedAt": "2026-11-30T00:53:18Z",
+    "ageSeconds": 2,
+    "stale": false
+  }
+}
