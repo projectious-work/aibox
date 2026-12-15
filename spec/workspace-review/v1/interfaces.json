@@ -56,58 +56,69 @@
     "questions": {
       "Q1": {
         "topic": "is gh-dash shipped",
-        "recommended": "A",
-        "decision": "optional, qualified, started only through aibox-review dash after a typed acknowledgement that a program in the workspace can also give"
+        "decision": "optional, qualified, started only through aibox-review dash after a typed acknowledgement that a program in the workspace can also give",
+        "answer": "A",
+        "answeredBy": "owner answer 2026-12-15"
       },
       "Q2": {
         "topic": "default diff pager",
-        "recommended": "A",
-        "decision": "delta where installed, less -FRX otherwise"
+        "decision": "delta where installed, less -FRX otherwise",
+        "answer": "A",
+        "answeredBy": "owner answer 2026-12-15"
       },
       "Q3": {
         "topic": "pull request writes",
-        "recommended": "A",
-        "decision": "accepted: the explicit authorization of network writes is the delivery or the withholding of a credential by the human on the host (tier 1); aibox adds no write capability, does not block native tools, and adds a launch acknowledgement for gh-dash, a classifier and a report"
+        "decision": "accepted: the explicit authorization of network writes is the delivery or the withholding of a credential by the human on the host (tier 1); aibox adds no write capability, does not block native tools, and adds a launch acknowledgement for gh-dash, a classifier and a report",
+        "answer": "A",
+        "answeredBy": "owner answer 2026-12-15"
       },
       "Q4": {
         "topic": "native web fallback",
-        "recommended": "A",
-        "decision": "print the URL with aibox-review web; no browser call, no BROWSER variable, no aibox-review open"
+        "decision": "print the URL with aibox-review web; no browser call, no BROWSER variable, no aibox-review open",
+        "answer": "A",
+        "answeredBy": "owner answer 2026-12-15"
       },
       "Q5": {
         "topic": "v0 git defaults",
-        "recommended": "A",
-        "decision": "keep the review subset, drop the workflow defaults"
+        "decision": "keep the review subset, drop the workflow defaults",
+        "answer": "A",
+        "answeredBy": "owner answer 2026-12-15"
       },
       "Q6": {
         "topic": "GitHub credential helper",
-        "recommended": "A",
-        "decision": "not configured by aibox; documented as a user step"
+        "decision": "not configured by aibox; documented as a user step",
+        "answer": "A",
+        "answeredBy": "owner answer 2026-12-15"
       },
       "Q7": {
         "topic": "tmux keys and popups",
-        "recommended": "A",
-        "decision": "no new binding; documented user snippets with free keys"
+        "decision": "no new binding; documented user snippets with free keys",
+        "answer": "A",
+        "answeredBy": "owner answer 2026-12-15"
       },
       "Q9": {
         "topic": "packaging of delta and gh-dash",
-        "recommended": "A",
-        "decision": "one Feature workspace/review installs both; git-ui/* stay separate"
+        "decision": "one Feature workspace/review installs both; git-ui/* stay separate",
+        "answer": "A",
+        "answeredBy": "owner answer 2026-12-15"
       },
       "Q12": {
         "topic": "how review consumes the theme",
-        "recommended": "A",
-        "decision": "aibox-review renders its own three files from theme/selection.json and the embedded catalog; no change of terminal-workspace; an unknown theme id renders neutral and doctor reports theme_unknown"
+        "decision": "aibox-review renders its own three files from theme/selection.json and the embedded catalog; no change of terminal-workspace; an unknown theme id renders neutral and doctor reports theme_unknown",
+        "answer": "A",
+        "answeredBy": "owner answer 2026-12-15"
       },
       "Q13": {
         "topic": "repository configuration that starts a program during pr fetch",
-        "recommended": "A",
-        "decision": "pr fetch is refused with repository_config_unsafe where local or worktree configuration, after includes, sets a key of the closed list tasks.repositoryDenylist; global and system configuration stand"
+        "decision": "pr fetch is refused with repository_config_unsafe where local or worktree configuration, after includes, sets a key of the closed list tasks.repositoryDenylist; global and system configuration stand",
+        "answer": "A",
+        "answeredBy": "owner answer 2026-12-15"
       },
       "Q14": {
         "topic": "the frozen workspace.review keys of the customization",
-        "recommended": "B",
-        "decision": "workspace.review.enabled and githubTui stay valid in the definition and are declared inert in this version, with a gap; no producer carries them into the container"
+        "decision": "workspace.review.enabled and githubTui stay valid in the definition and are declared inert in this version, with a gap; no producer carries them into the container",
+        "answer": "B",
+        "answeredBy": "owner answer 2026-12-15"
       }
     },
     "decidedBySpec": {

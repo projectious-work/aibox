@@ -1,4 +1,4 @@
-# Draft. Not frozen: no FREEZE.sha256, no tag. Owner questions Q1 to Q7, Q9, Q12, Q13 and Q14 are open (Q8, Q10, Q11 are decisions of the specification, D1 to D3); the requirements follow the recommendation of each and carry the marker (Qn).
+# Draft. Not frozen: no FREEZE.sha256, no tag. Owner questions answered 2026-12-15 (Q8, Q10, Q11 are decisions of the specification, D1 to D3).
 slug = "workspace-review"
 version = 1
 status = "draft"
@@ -9,6 +9,16 @@ decisions = [
   "owner rule: frozen specifications are never edited; gaps are recorded in interfaces.json gaps (G1 to G6)",
   "owner rule: network writes need explicit authorization; this version states where the boundary sits and how it is enforced or reported (boundary), and adds no write capability to aibox",
   "workspace-theme@v1 owner Q4 (V1-12): LazyGit and delta theming belong to V1-18; RV-070 to RV-079 specify how the theme selection is consumed",
-  "owner questions Q1 to Q7, Q9, Q12, Q13 and Q14 (/home/aibox/worktrees/reviews/v118-owner-questions.md) are open at this commit; each requirement that follows a recommendation carries the marker (Qn)",
+  "Q1: A, owner answer 2026-12-15 (/home/aibox/worktrees/reviews/v118-owner-questions.md); requirements that depend on it carry the marker (Q1)",
+  "Q2: A, owner answer 2026-12-15 (/home/aibox/worktrees/reviews/v118-owner-questions.md); requirements that depend on it carry the marker (Q2)",
+  "Q3: A, owner answer 2026-12-15 (/home/aibox/worktrees/reviews/v118-owner-questions.md); requirements that depend on it carry the marker (Q3)",
+  "Q4: A, owner answer 2026-12-15 (/home/aibox/worktrees/reviews/v118-owner-questions.md); requirements that depend on it carry the marker (Q4)",
+  "Q5: A, owner answer 2026-12-15 (/home/aibox/worktrees/reviews/v118-owner-questions.md); requirements that depend on it carry the marker (Q5)",
+  "Q6: A, owner answer 2026-12-15 (/home/aibox/worktrees/reviews/v118-owner-questions.md); requirements that depend on it carry the marker (Q6)",
+  "Q7: A, owner answer 2026-12-15 (/home/aibox/worktrees/reviews/v118-owner-questions.md); requirements that depend on it carry the marker (Q7)",
+  "Q9: A, owner answer 2026-12-15 (/home/aibox/worktrees/reviews/v118-owner-questions.md); requirements that depend on it carry the marker (Q9)",
+  "Q12: A, owner answer 2026-12-15 (/home/aibox/worktrees/reviews/v118-owner-questions.md); requirements that depend on it carry the marker (Q12)",
+  "Q13: A, owner answer 2026-12-15 (/home/aibox/worktrees/reviews/v118-owner-questions.md); requirements that depend on it carry the marker (Q13)",
+  "Q14: B, owner answer 2026-12-15 (/home/aibox/worktrees/reviews/v118-owner-questions.md); requirements that depend on it carry the marker (Q14)",
   "specification decisions without an owner question (interfaces.json ownerQuestions.decidedBySpec): D1 built-in delta syntax themes, D2 lazygit autoFetch off and update check off reported not enforced, D3 qualification on amd64, D4 GitHub hosts from workspace.tmux.status.forge.github-hosts, D5 no BROWSER and no aibox-review open (V1-13 Q14), D6 GIT_SSH_COMMAND not passed",
 ]

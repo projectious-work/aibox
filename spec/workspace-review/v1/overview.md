@@ -40,23 +40,23 @@ What aibox adds is therefore small and checkable: no write operation of its own,
 - The v0 `xdg-open` shim is dropped: V1-13 Q14 (2026-12-13) removed it because no phase owns it. There is no `BROWSER` variable and no `aibox-review open`; `aibox-review web` prints the URL.
 - A repository's own configuration can start programs during a fetch (`core.sshCommand`, a `!` credential helper, `remote.<name>.uploadpack`, an include of these). `pr fetch` therefore refuses a closed list of such keys (Q13), starts delta with its own `--config`, and passes git an allowlisted environment.
 
-## Owner decisions (open)
+## Owner decisions
 
-The recommendation is first in each question; the requirements follow it. The full text is in `/home/aibox/worktrees/reviews/v118-owner-questions.md`.
+Answered by the owner on 2026-12-15. The full text is in `/home/aibox/worktrees/reviews/v118-owner-questions.md`.
 
-| Question | Topic | Recommendation | Requirements |
+| Question | Topic | Answer | Requirements |
 |---|---|---|---|
-| Q1 | is gh-dash shipped | yes, optional, with the typed launch acknowledgement | RV-003, RV-043, RV-044 |
-| Q2 | default diff pager | delta where installed, `less -FRX` otherwise | RV-013, RV-020, RV-081 |
-| Q3 | pull-request writes | the human's delivery of a credential is the authorization; aibox adds no write capability and does not block native tools | RV-041, RV-042, RV-043 |
-| Q4 | native web fallback | print the URL; no host browser call | RV-060 to RV-065 |
-| Q5 | v0 git defaults | keep the review subset, drop workflow defaults | RV-047, RV-081 |
-| Q6 | GitHub credential helper | not configured by aibox | RV-056 |
-| Q7 | tmux keys and popups | no new binding; documented user snippets | RV-030 to RV-033 |
-| Q9 | packaging | one Feature installs delta and gh-dash | RV-002, RV-003 |
-| Q12 | theme coupling | own renderer reading the selection record; an unknown id renders neutral | RV-070 |
-| Q13 | repository configuration during `pr fetch` | refuse a closed list of program-starting keys | RV-023 |
-| Q14 | the frozen `workspace.review` keys | valid and inert in this version, with a gap | RV-009 |
+| Q1 | is gh-dash shipped | A: optional, pinned, behind the typed acknowledgement | RV-003, RV-043, RV-044 |
+| Q2 | default diff pager | A: delta where installed, `less -FRX` otherwise | RV-013, RV-020, RV-081 |
+| Q3 | pull-request writes | A: credential delivery is the explicit authorization; aibox adds no write capability and does not block native tools | RV-041, RV-042, RV-043 |
+| Q4 | native web fallback | A: print the URL; no browser call | RV-060 to RV-065 |
+| Q5 | v0 git defaults | A: keep the review subset, drop workflow defaults | RV-047, RV-081 |
+| Q6 | GitHub credential helper | A: not configured by aibox | RV-056 |
+| Q7 | tmux keys and popups | A: no new binding; documented user snippets | RV-030 to RV-033 |
+| Q9 | packaging | A: one Feature installs delta and gh-dash | RV-002, RV-003 |
+| Q12 | theme coupling | A: own renderer reading the selection record | RV-070 |
+| Q13 | repository configuration during `pr fetch` | A: refuse on the closed key list with `repository_config_unsafe` | RV-023 |
+| Q14 | the frozen `workspace.review` keys | B: valid and inert, with gap G5 | RV-009 |
 
 Decided by the specification, without an owner question (`interfaces.json` `ownerQuestions.decidedBySpec`): D1 built-in delta syntax themes (was Q8), D2 lazygit background fetch and update check off, reported (was Q10), D3 amd64 qualified and arm64 offered (was Q11), D4 GitHub hosts from `workspace.tmux.status.forge.github-hosts`, D5 no `BROWSER` and no `aibox-review open`, D6 `GIT_SSH_COMMAND` is not passed to git.
 
