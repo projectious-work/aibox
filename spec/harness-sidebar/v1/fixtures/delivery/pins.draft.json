@@ -5,9 +5,13 @@
       "name": "claude-statusline",
       "kind": "provider-source",
       "harness": "claude",
-      "version": null,
-      "status": "unverified",
-      "check": "run the pinned Claude Code with a status-line command that writes only the names of the pointers of sources.claude-statusline.fields that exist and their JSON types; compare with the table; record the version here and set verified"
+      "verifiedVersion": null,
+      "metrics": {
+        "context": "unverified",
+        "fiveHour": "unverified",
+        "weekly": "unverified"
+      },
+      "check": "run the pinned Claude Code with a status-line command that records, for each pointer of sources.claude-statusline.units, only whether it exists, its JSON type, whether the value-free relations of sources.claude-statusline.relations hold and the version; set each metric verified or unverified and record the major.minor"
     }
   ]
 }

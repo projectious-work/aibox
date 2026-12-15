@@ -290,6 +290,86 @@
       "selected": 0
     },
     {
+      "id": "collection-failed-4",
+      "snapshot": "collection-failed",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "collection-failed-30",
+      "snapshot": "collection-failed",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "shell-handoff-and-exit-error-4",
+      "snapshot": "shell-handoff-and-exit-error",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "shell-handoff-and-exit-error-30",
+      "snapshot": "shell-handoff-and-exit-error",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "per-metric-pins-4",
+      "snapshot": "per-metric-pins",
+      "width": 4,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "per-metric-pins-30",
+      "snapshot": "per-metric-pins",
+      "width": 30,
+      "height": 60,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "collection-failed-30-short-selected-last",
+      "snapshot": "collection-failed",
+      "width": 30,
+      "height": 8,
+      "color": false,
+      "selected": 1
+    },
+    {
+      "id": "collection-failed-4-short",
+      "snapshot": "collection-failed",
+      "width": 4,
+      "height": 2,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "three-harnesses-4-height-1",
+      "snapshot": "three-harnesses",
+      "width": 4,
+      "height": 1,
+      "color": false,
+      "selected": 0
+    },
+    {
+      "id": "three-harnesses-30-height-2",
+      "snapshot": "three-harnesses",
+      "width": 30,
+      "height": 2,
+      "color": false,
+      "selected": 0
+    },
+    {
       "id": "three-harnesses-30-short",
       "snapshot": "three-harnesses",
       "width": 30,

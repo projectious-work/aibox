@@ -55,6 +55,13 @@ def snapshots():
     return out
 
 
+def ingest_case(ing, c):
+    text = c.get("text")
+    if "pad" in c:
+        text = '{"pad":"' + "a" * c["pad"] + '"}'
+    return ref.ingest(I, ing["source"], c.get("payload"), c["env"], ing["now"], c.get("existing"), text)
+
+
 def compute():
     g = {}
     g["state/cases.golden.json"] = dump({c["id"]: ref.derive_state(I, c["row"], c["now"]) for c in load("fixtures/state/cases.json")["cases"]})
@@ -62,13 +69,19 @@ def compute():
     pins = lambda p: {"claude-statusline": p}
     g["metrics/cases.golden.json"] = dump({c["id"]: ref.evaluate_metric(I, c["metric"], c["harness"], c["record"], pins(c["pin"]), c["now"], c["pane"]) for c in load("fixtures/metrics/cases.json")["cases"]})
     ing = load("fixtures/ingest/cases.json")
-    g["ingest/cases.golden.json"] = dump({"cases": {c["id"]: ref.ingest(I, ing["source"], c["payload"], c["env"], ing["now"]) for c in ing["cases"]},
+    g["ingest/cases.golden.json"] = dump({"cases": {c["id"]: ingest_case(ing, c) for c in ing["cases"]},
                                           "accountMerge": {c["id"]: ref.merge_account(c["existing"], c["new"]) for c in ing["accountMerge"]}})
     g["settings/cases.golden.json"] = dump({c["id"]: ref.resolve_settings(I, c["definition"]) for c in load("fixtures/settings/cases.json")["cases"]})
     g["layout/cases.golden.json"] = dump({c["id"]: ref.resolve_layout(I, c["desired"], c["configured"], c["windowWidth"], c["windowHeight"]) for c in load("fixtures/layout/cases.json")["cases"]})
     snaps = snapshots()
     g["snapshot/cases.golden.json"] = dump(snaps)
     g["render/cases.golden.json"] = dump({c["id"]: ref.render(I, snaps[c["snapshot"]], c["width"], c["height"], c["color"], c["selected"]) for c in load("fixtures/render/cases.json")["cases"]})
+    snaps2 = snaps
+    red = {}
+    for c in load("fixtures/redraw/cases.json")["cases"]:
+        r = ref.redraw(I, snaps2[c["snapshot"]], c["now"])
+        red[c["id"]] = {"snapshot": r, "lines": ref.render(I, r, c["width"], c["height"], False, 0)}
+    g["redraw/cases.golden.json"] = dump(red)
     used = ref.used_keys(TW)
     kc = load("fixtures/keys/cases.json")
     g["keys/cases.golden.json"] = dump({"bound": [{**k, "collides": (k["table"], k["key"]) in used} for k in kc["bound"]],
@@ -161,6 +174,8 @@ def check():
     bad = json.loads(json.dumps(snaps["three-harnesses"]))
     bad["harnesses"][0]["metrics"]["context"] = {"status": "available", "value": {"usedTokens": 1, "windowTokens": 2, "usedPercent": 50}, "source": "claude-statusline", "observedAt": "2026-01-01T00:00:00Z", "ageSeconds": 1, "stale": False, "reason": "no_source"}
     invalid("sidebar-snapshot", bad, "available metric with a reason")
+    for k, v in json.loads(gold["redraw/cases.golden.json"]).items():
+        valid("sidebar-snapshot", v["snapshot"], "redraw " + k)
     ing = json.loads(gold["ingest/cases.golden.json"])
     for cid, r in ing["cases"].items():
         for rec in r["records"]:
@@ -183,21 +198,26 @@ def check():
 
     # rendering: widths, escapes, controls
     rend = json.loads(gold["render/cases.golden.json"])
-    for c in load("fixtures/render/cases.json")["cases"]:
-        for line in rend[c["id"]]:
+    rcases = [(c["id"], c["width"], c["height"], c["color"], rend[c["id"]]) for c in load("fixtures/render/cases.json")["cases"]]
+    rcases += [("redraw " + k, c["width"], c["height"], False, json.loads(gold["redraw/cases.golden.json"])[k]["lines"])
+               for c in load("fixtures/redraw/cases.json")["cases"] for k in [c["id"]]]
+    for cid, cwid, chei, ccol, lines in rcases:
+        for line in lines:
             plain = line
             for m in re.findall(r"\x1b\[[0-9;]*m", line):
                 if m not in ALLOWED_SGR:
-                    fail(f"render {c['id']}: escape {m!r} not allowed")
+                    fail(f"render {cid}: escape {m!r} not allowed")
                 plain = plain.replace(m, "")
-            if not c["color"] and plain != line:
-                fail(f"render {c['id']}: escape sequence without colour")
-            if re.search(r"[\x00-\x1f\x7f-\x9f‪-‮⁦-⁩]", plain):
-                fail(f"render {c['id']}: control or bidi character in {plain!r}")
-            if ref.width(plain) > c["width"]:
-                fail(f"render {c['id']}: line wider than {c['width']}: {plain!r}")
-        if len(rend[c["id"]]) > c["height"]:
-            fail(f"render {c['id']}: more lines than the height")
+            if not ccol and plain != line:
+                fail(f"render {cid}: escape sequence without colour")
+            if re.search(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]", plain):
+                fail(f"render {cid}: control or bidi character in {plain!r}")
+            if ref.width(plain) > cwid:
+                fail(f"render {cid}: line wider than {cwid}: {plain!r}")
+        if len(lines) > chei:
+            fail(f"render {cid}: more lines than the height")
+        if lines and not re.match(r"(\x1b\[1m)?(HS|Harnesses)", lines[0]) :
+            fail(f"render {cid}: the first line is not the header")
 
     # keys
     kg = json.loads(gold["keys/cases.golden.json"])

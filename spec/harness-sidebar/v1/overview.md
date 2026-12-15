@@ -4,11 +4,11 @@ Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas 
 
 ## What this version is
 
-`harness-sidebar@v1` adds one optional pane to the tmux workspace of `terminal-workspace@v2`: a narrow column at the left of a window that lists the harness panes of the current tmux session, each with its state, how old that state is and where it came from, and, where a qualified local source provides them, the context-window use, the session usage and the account allowances (five-hour and weekly). Everything else says `unavailable` and why.
+`harness-sidebar@v1` adds one optional pane to the tmux workspace of `terminal-workspace@v2`: a narrow column at the left of a window that lists the harness panes of the current tmux session, each with its state, how old that state is and where it came from, and, where a qualified local source provides them, the context-window use and the account allowances (five-hour and weekly); a session usage figure is offered but has no source in this version. Everything else says `unavailable` and why.
 
 - **State from what already exists.** The state of a pane is the attention state that `aibox-agent-signal` already records in the pane options (`terminal-workspace@v2` TW-134). The sidebar adds no hook and no signal. It never infers a question from a quiet process; a pane with no signal is `unknown`, never `idle`.
-- **Metrics only from a source that says so.** A metric is shown only if a documented local source supplied it, the source is qualified, the record is valid, fresh and of this pane or this account. The one source of this version is the JSON that Claude Code passes to its status-line command; a user-configured command hands it to `aibox-sidebar ingest`, which keeps a few integers, two percentages, two reset times and a timestamp and nothing else. The other eleven harnesses show `unavailable (no_source)`.
-- **Freshness is visible.** Every state and metric shows its age. A working state is marked stale after 600 seconds, a pushed metric after 300 and it expires after 3600; the collection itself is marked stale after 10 seconds of no success (Q4).
+- **Metrics only from a source that says so.** A metric is shown only if a documented local source supplied it, the source is qualified, the record is valid, fresh and of this pane or this account. The one source of this version is the JSON that Claude Code passes to its status-line command; a user-configured command hands it to `aibox-sidebar ingest`, which keeps a few integers, two percentages, two reset times, the provider version and a timestamp and nothing else. Each metric is qualified on its own against the provider version that is running, and the timestamp is the time of the last change of the values, so that a status line that is run again with the same numbers never makes them look fresh. The other eleven harnesses show `unavailable (no_source)`.
+- **Freshness is visible.** Every state and metric shows its age. A working state with no signal for 600 seconds reads `no signal <age>`, a pushed metric after 300 and it expires after 3600; the collection itself is marked stale after 10 seconds of no success, in the header of the expanded pane and of the four-column strip alike (Q4).
 - **Account-wide means once.** The allowances belong to the account of a harness, not to a pane: they appear once per harness in a section called `Accounts (all panes)`, however many panes run that harness.
 - **No network, no secrets.** The helper opens no socket, runs no program but tmux and reads no credential, transcript, prompt or provider file. v0's opt-in quota polling (a billable request with an API key) is not carried over.
 - **Small and bounded.** One tmux call per second while the pane is visible, none while it is hidden; at most 64 small record reads; the helper never blocks another pane.
@@ -19,14 +19,14 @@ Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas 
 
 ## What it does not do
 
-- It does not change `terminal-workspace@v2`, `harness-state@v2` or any other frozen specification. Seven gaps are recorded; two next versions are proposed (terminal-workspace@v3 with a marker-driven sidebar part, harness-state@v3 with a status-line entry kind) and one for the guide (operator-interface@v4).
+- It does not change `terminal-workspace@v2`, `harness-state@v2` or any other frozen specification. Seven gaps are recorded; two next versions are proposed (terminal-workspace@v3 with a marker-driven sidebar part, harness-state@v3 with a status-line entry kind) and, only if the owner wants the guide before the review guide of V1-18, operator-interface@v5 with guidance@v2 (Q12).
 - It does not wire the provider: the status-line command is a documented user step (Q8).
-- It takes no theme colour (Q6), offers no setting for thresholds (G4) and has no guide or log source in the operator interface (G5).
+- It takes no theme colour (Q6), offers no setting for thresholds (G4) and has no guide, doctor finding or log source in the operator interface: operator-interface@v4 keeps the guide reserved, so V1-17 ships public pages only (G5, Q12).
 - It does not adopt `tmux-agent-status` (Q2): that tool keeps its own hooks and state files and shows sessions rather than the harness panes aibox already tracks.
 
 ## Roadmap demo
 
-The roadmap entry names `aibox status --context local ...`, which is the operator operation `inspect_environment` and refuses the local context. The draft proposes `aibox up` of `examples/customized` followed by `aibox-sidebar once --format json` in the started workspace (Q7, gap G5).
+The roadmap entry names `aibox status --context local ...`, which is the operator operation `inspect_environment` and refuses the local context. The draft proposes `aibox up` of `examples/customized` followed by `aibox-sidebar once --format json` in the started workspace (Q7, gap G5); the MCP half of the demo only shows that the environment starts.
 
 ## Evidence model
 

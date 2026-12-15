@@ -202,7 +202,7 @@
       "note": "SB-022: no signal is unknown, never idle"
     },
     {
-      "id": "stopped-shell",
+      "id": "shell-while-working-not-stopped",
       "now": 1796000000,
       "row": {
         "paneId": "%7",
@@ -219,7 +219,107 @@
         "agent": "",
         "message": ""
       },
+      "note": "SB-023: a shell in the foreground does not stop a pane that recorded work (the harness may have handed the terminal to a subprocess)"
+    },
+    {
+      "id": "shell-while-question-not-stopped",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%7",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "zsh",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "question",
+        "updated": "1795999940",
+        "agent": "",
+        "message": ""
+      },
       "note": "SB-023"
+    },
+    {
+      "id": "stopped-shell-done",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%7",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "bash",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "done",
+        "updated": "1795999940",
+        "agent": "",
+        "message": ""
+      },
+      "note": "SB-023: process_exited"
+    },
+    {
+      "id": "stopped-shell-no-signal",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%7",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "fish",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "",
+        "updated": "",
+        "agent": "",
+        "message": ""
+      },
+      "note": "SB-023: no recorded work, a shell in the foreground"
+    },
+    {
+      "id": "stopped-shell-error",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%7",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "bash",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "error",
+        "updated": "1795999940",
+        "agent": "",
+        "message": ""
+      },
+      "note": "SB-023: the recorded error is kept as the reason exited_with_error"
+    },
+    {
+      "id": "shell-error-within-grace",
+      "now": 1796000000,
+      "row": {
+        "paneId": "%7",
+        "windowId": "@1",
+        "windowWidth": 120,
+        "windowHeight": 40,
+        "serverPid": 4242,
+        "dead": 0,
+        "command": "bash",
+        "role": "harness",
+        "harness": "claude",
+        "attentionState": "error",
+        "updated": "1795999999",
+        "agent": "",
+        "message": ""
+      },
+      "note": "the error signal is shown first"
     },
     {
       "id": "shell-within-grace",

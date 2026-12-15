@@ -186,10 +186,57 @@
     "ageSeconds": null,
     "stale": false
   },
-  "use-available": {
+  "use-no-source-claude": {
+    "status": "unavailable",
+    "reason": "no_source",
+    "source": null,
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-version-other-minor": {
+    "status": "unavailable",
+    "reason": "version_not_qualified",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-version-other-patch-ok": {
     "status": "available",
     "value": {
-      "totalTokens": 45100
+      "usedTokens": 12345,
+      "windowTokens": 200000,
+      "usedPercent": 6
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:53:00Z",
+    "ageSeconds": 20,
+    "stale": false,
+    "reason": null
+  },
+  "ctx-version-null": {
+    "status": "unavailable",
+    "reason": "version_not_qualified",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-unverified-metric-only": {
+    "status": "unavailable",
+    "reason": "source_not_qualified",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "5h-verified-while-ctx-unverified": {
+    "status": "available",
+    "value": {
+      "usedPercent": 42,
+      "resetsAt": "2026-11-30T03:03:20Z",
+      "resetsInSeconds": 7800
     },
     "source": "claude-statusline",
     "observedAt": "2026-11-30T00:53:00Z",
@@ -218,10 +265,23 @@
     "stale": false,
     "reason": null
   },
-  "5h-rounding-half-up": {
+  "5h-rounds-down": {
     "status": "available",
     "value": {
-      "usedPercent": 42,
+      "usedPercent": 99,
+      "resetsAt": "2026-11-30T00:55:00Z",
+      "resetsInSeconds": 100
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:53:00Z",
+    "ageSeconds": 20,
+    "stale": false,
+    "reason": null
+  },
+  "5h-full": {
+    "status": "available",
+    "value": {
+      "usedPercent": 100,
       "resetsAt": "2026-11-30T00:55:00Z",
       "resetsInSeconds": 100
     },
@@ -255,6 +315,14 @@
   "5h-over-100": {
     "status": "unavailable",
     "reason": "invalid_record",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "5h-only-weekly-present": {
+    "status": "unavailable",
+    "reason": "not_provided",
     "source": "claude-statusline",
     "observedAt": null,
     "ageSeconds": null,

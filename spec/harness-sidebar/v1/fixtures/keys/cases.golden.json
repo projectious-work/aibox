@@ -14,6 +14,21 @@
   "negatives": [
     {
       "table": "prefix",
+      "key": "Up",
+      "collides": true
+    },
+    {
+      "table": "prefix",
+      "key": "Down",
+      "collides": true
+    },
+    {
+      "table": "prefix",
+      "key": "C-Up",
+      "collides": true
+    },
+    {
+      "table": "prefix",
       "key": "s",
       "collides": true
     },

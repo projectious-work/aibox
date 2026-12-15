@@ -5,8 +5,12 @@
       "name": "claude-statusline",
       "kind": "provider-source",
       "harness": "claude",
-      "version": null,
-      "status": "unverified"
+      "verifiedVersion": null,
+      "metrics": {
+        "context": "unverified",
+        "fiveHour": "unverified",
+        "weekly": "unverified"
+      }
     }
   ]
 }

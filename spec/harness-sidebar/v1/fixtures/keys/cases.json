@@ -13,6 +13,18 @@
   "negatives": [
     {
       "table": "prefix",
+      "key": "Up"
+    },
+    {
+      "table": "prefix",
+      "key": "Down"
+    },
+    {
+      "table": "prefix",
+      "key": "C-Up"
+    },
+    {
+      "table": "prefix",
       "key": "s"
     },
     {

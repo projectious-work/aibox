@@ -99,7 +99,29 @@ def fmt_reset(sec):
 
 
 def pct(x):
+    """Half up: the context ratio."""
     return int(math.floor(x + 0.5))
+
+
+def pct_down(x):
+    """Round down: an allowance never shows as fuller than the provider reports (a value of 99.5 shows 99)."""
+    return int(math.floor(x))
+
+
+VERIFIED_DEFAULT = "2.1"
+
+
+def pin_status(pins, src, name):
+    """pins[src] is a status string for every metric, or {"verifiedVersion": "x.y", "metrics": {name: status}}."""
+    p = pins.get(src)
+    if isinstance(p, str):
+        return p
+    return ((p or {}).get("metrics") or {}).get(name, "unverified")
+
+
+def pin_version(pins, src):
+    p = pins.get(src)
+    return VERIFIED_DEFAULT if isinstance(p, str) else (p or {}).get("verifiedVersion")
 
 
 def parse_ts(s):
@@ -124,8 +146,9 @@ def derive_state(I, row, now):
         ts = int(upd)
     if row.get("dead") in (1, "1", True):
         return {**base, "state": "stopped", "reason": "pane_dead"}
-    if row.get("command") in S["shellCommands"] and not (ts is not None and 0 <= now - ts < S["stoppedGraceSeconds"]):
-        return {**base, "state": "stopped", "reason": "process_exited"}
+    if row.get("command") in S["shellCommands"] and att not in ("working", "question") and not (ts is not None and 0 <= now - ts < S["stoppedGraceSeconds"]):
+        # SB-023: a shell in the foreground is the exit of the harness only where it did not record work or a question
+        return {**base, "state": "stopped", "reason": "exited_with_error" if att == "error" else "process_exited"}
     if att == "":
         return base
     if att not in S["fromAttention"]:
@@ -149,7 +172,65 @@ def _num(v, lo, hi):
 
 
 def _int(v):
-    return isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 10**12
+    """SB-041: a JSON integer without sign, fraction or exponent, at most 12 digits."""
+    if not isinstance(v, int) or isinstance(v, bool):
+        return False
+    t = getattr(v, "text", None)
+    if t is not None:
+        return re.fullmatch(r"0|[1-9][0-9]{0,11}", t) is not None
+    return 0 <= v < 10**12
+
+
+class JInt(int):
+    """An integer that keeps the text it was written with."""
+
+
+def _mk_int(t):
+    o = JInt(t)
+    o.text = t
+    return o
+
+
+def _no_dup(pairs):
+    d = {}
+    for k, v in pairs:
+        if k in d:
+            raise ValueError("duplicate member name")
+        d[k] = v
+    return d
+
+
+def _depth(v, n=1):
+    if n > 64:
+        return False
+    if isinstance(v, dict):
+        return all(_depth(x, n + 1) for x in v.values())
+    if isinstance(v, list):
+        return all(_depth(x, n + 1) for x in v)
+    return True
+
+
+def parse_payload(raw, limit=1048576):
+    """SB-041 grammar: at most `limit` bytes, depth 64, no duplicate member name, no NaN or Infinity. Returns (doc, reason)."""
+    if len(raw.encode("utf-8", "replace")) > limit:
+        return None, "too_large"
+    def bad(_c):
+        raise ValueError("constant")
+    try:
+        doc = json.loads(raw, object_pairs_hook=_no_dup, parse_int=_mk_int, parse_constant=bad)
+    except (ValueError, RecursionError):
+        return None, "invalid_json"
+    if not _depth(doc):
+        return None, "invalid_json"
+    return doc, None
+
+
+VERSION_RE = r"[0-9]+\.[0-9]+\.[0-9]+"
+
+
+def provider_version(doc):
+    v = _ptr(doc, "/version")
+    return v if isinstance(v, str) and len(v.encode()) <= 32 and re.fullmatch(VERSION_RE, v) else None
 
 
 def evaluate_metric(I, name, harness, record, pins, now, pane=None):
@@ -160,12 +241,13 @@ def evaluate_metric(I, name, harness, record, pins, now, pane=None):
     un = lambda reason: {"status": "unavailable", "reason": reason, "source": src, "observedAt": None, "ageSeconds": None, "stale": False}
     if row is None or name not in row["provides"]:
         return {**un("no_source"), "source": None}
-    if pins.get(src) != "verified":
+    if pin_status(pins, src, name) != "verified":
         return un("source_not_qualified")
     if record is None:
         return un("not_configured")
     ok = (isinstance(record, dict) and record.get("schemaVersion") == "aibox.sidebar-metrics/v1" and record.get("source") == src
           and record.get("harness") == harness and record.get("scope") == M["scope"] and isinstance(record.get("metrics"), dict)
+          and "providerVersion" in record
           and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", str(record.get("observedAt", ""))))
     if ok and M["scope"] == "session":
         ok = pane is not None and record.get("paneId") == pane["paneId"] and record.get("tmuxServerPid") == pane["serverPid"]
@@ -173,6 +255,9 @@ def evaluate_metric(I, name, harness, record, pins, now, pane=None):
             return un("not_configured")
     if not ok:
         return un("invalid_record")
+    pv = record.get("providerVersion")
+    if not (isinstance(pv, str) and re.fullmatch(VERSION_RE, pv) and ".".join(pv.split(".")[:2]) == pin_version(pins, src)):
+        return un("version_not_qualified")
     obs = parse_ts(record["observedAt"])
     if obs > now + I["freshness"]["skewSeconds"]:
         return un("clock_skew")
@@ -187,10 +272,6 @@ def evaluate_metric(I, name, harness, record, pins, now, pane=None):
         if not (isinstance(v, dict) and _int(v.get("usedTokens")) and _int(v.get("windowTokens")) and v["windowTokens"] > 0):
             return un("invalid_record")
         value = {"usedTokens": v["usedTokens"], "windowTokens": v["windowTokens"], "usedPercent": min(100, pct(100 * v["usedTokens"] / v["windowTokens"]))}
-    elif name == "usage":
-        if not (isinstance(v, dict) and _int(v.get("totalTokens"))):
-            return un("invalid_record")
-        value = {"totalTokens": v["totalTokens"]}
     else:
         if not (isinstance(v, dict) and _num(v.get("usedPercent"), 0, 100)
                 and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", str(v.get("resetsAt", "")))):
@@ -198,7 +279,7 @@ def evaluate_metric(I, name, harness, record, pins, now, pane=None):
         rs = parse_ts(v["resetsAt"])
         if rs <= now:
             return un("window_reset")
-        value = {"usedPercent": min(100, pct(v["usedPercent"])), "resetsAt": v["resetsAt"], "resetsInSeconds": rs - now}
+        value = {"usedPercent": min(100, pct_down(v["usedPercent"])), "resetsAt": v["resetsAt"], "resetsInSeconds": rs - now}
     return {"status": "available", "value": value, "source": src, "observedAt": record["observedAt"], "ageSeconds": age,
             "stale": age > I["freshness"]["metricStaleSeconds"], "reason": None}
 
@@ -213,9 +294,16 @@ def _ptr(doc, path):
     return cur
 
 
-def ingest(I, source, payload, env, now):
-    """env: paneId, tmuxServerPid (parsed from TMUX_PANE and TMUX). Returns {"records": [...], "outcome", "reason"}."""
+def ingest(I, source, payload, env, now, existing=None, text=None):
+    """env: paneId, tmuxServerPid (parsed from TMUX_PANE and TMUX). existing: {"session": record, "account": record} of the
+    files already on disk. text, where given, is the raw document and is parsed by the SB-041 grammar.
+    Returns {"records": [...], "outcome", "reason"}."""
     row = I["sources"][source]
+    skew = I["freshness"]["skewSeconds"]
+    if text is not None:
+        payload, why = parse_payload(text, row["grammar"]["maxBytes"])
+        if why:
+            return {"outcome": "refused", "reason": why, "records": []}
     if not isinstance(payload, dict):
         return {"outcome": "refused", "reason": "invalid_json", "records": []}
     mets = {"session": {}, "account": {}}
@@ -225,28 +313,28 @@ def ingest(I, source, payload, env, now):
         if spec["op"] == "sum_and_copy":
             parts = [_ptr(payload, p) for p in spec["sum"]]
             win = _ptr(payload, spec["copy"])
-            if all(_int(x) for x in parts) and _int(win):
-                v = {spec["members"][0]: sum(parts), spec["members"][1]: win}
-        elif spec["op"] == "sum":
-            parts = [_ptr(payload, p) for p in spec["paths"]]
-            if all(_int(x) for x in parts):
-                v = {spec["member"]: sum(parts)}
+            if all(_int(x) for x in parts) and _int(win) and sum(parts) > 0 and win >= 1:
+                v = {spec["members"][0]: int(sum(parts)), spec["members"][1]: int(win)}
         elif spec["op"] == "percent_reset":
             pc, rs = _ptr(payload, spec["percent"]), _ptr(payload, spec["reset"])
-            if _num(pc, 0, 100) and _int(rs):
-                v = {"usedPercent": pc, "resetsAt": iso(rs)}
+            if _num(pc, 0, 100) and _int(rs) and now < rs <= now + spec["window"] + skew:
+                v = {"usedPercent": pc, "resetsAt": iso(int(rs))}
         if v is not None:
             mets[scope][name] = v
+    pv = provider_version(payload)
     recs = []
     for scope, m in mets.items():
         if not m:
             continue
         rec = {"schemaVersion": "aibox.sidebar-metrics/v1", "source": source, "harness": row["harness"], "scope": scope,
-               "observedAt": iso(now), "metrics": m}
+               "observedAt": iso(now), "providerVersion": pv, "metrics": m}
         if scope == "session":
             if not env.get("paneId") or env.get("tmuxServerPid") is None:
                 continue
             rec["paneId"], rec["tmuxServerPid"] = env["paneId"], env["tmuxServerPid"]
+        old = (existing or {}).get(scope)
+        if old and old.get("metrics") == m and old.get("providerVersion") == pv and old.get("paneId") == rec.get("paneId"):
+            rec["observedAt"] = old["observedAt"]  # SB-033: observedAt is the last change, never the last receipt
         recs.append(rec)
     if not recs:
         return {"outcome": "nothing", "reason": "no_mapped_field", "records": []}
@@ -330,8 +418,44 @@ def build_snapshot(I, case):
         accounts.append({"harness": h["harness"], **{n: evaluate_metric(I, n, h["harness"], rec, pins, now) for n in ("fiveHour", "weekly")}})
     cage = case.get("collectionAgeSeconds", 0)
     return {"schemaVersion": "aibox.sidebar-snapshot/v1", "generatedAt": iso(now),
-            "collection": {"ok": True, "ageSeconds": cage, "stale": cage > I["freshness"]["collectionStaleSeconds"]},
+            "collection": {"ok": case.get("collectionOk", True), "ageSeconds": cage, "stale": cage > I["freshness"]["collectionStaleSeconds"]},
             "harnesses": harnesses, "accounts": accounts, "hiddenUnknown": hidden, "omittedRows": omitted}
+
+
+def redraw(I, snap, now):
+    """SB-068: the last snapshot drawn again at `now` after a failed collection. Every age grows by the time since the snapshot,
+    the stale flags and expiries follow the same thresholds, and a reset time that has passed ends the allowance."""
+    F = I["freshness"]
+    delta = max(0, now - parse_ts(snap["generatedAt"]))
+    out = json.loads(json.dumps(snap))
+    out["generatedAt"] = iso(now)
+    c = out["collection"]
+    c["ageSeconds"] += delta
+    c["stale"] = c["ageSeconds"] > F["collectionStaleSeconds"]
+    def metric(m):
+        if m["status"] != "available":
+            return m
+        age = m["ageSeconds"] + delta
+        if age > F["metricExpireSeconds"]:
+            return {"status": "unavailable", "reason": "expired", "source": m["source"], "observedAt": None, "ageSeconds": None, "stale": False}
+        m = {**m, "ageSeconds": age, "stale": age > F["metricStaleSeconds"]}
+        if "resetsInSeconds" in m["value"]:
+            left = m["value"]["resetsInSeconds"] - delta
+            if left <= 0:
+                return {"status": "unavailable", "reason": "window_reset", "source": m["source"], "observedAt": None, "ageSeconds": None, "stale": False}
+            m["value"] = {**m["value"], "resetsInSeconds": left}
+        return m
+    for h in out["harnesses"]:
+        if h["ageSeconds"] is not None:
+            h["ageSeconds"] += delta
+            h["stale"] = h["state"] == "working" and h["ageSeconds"] > F["workingStaleSeconds"]
+            if h["stale"]:
+                h["reason"] = "stale_working"
+        h["metrics"] = {k: metric(v) for k, v in h["metrics"].items()}
+    for a in out["accounts"]:
+        for k in ("fiveHour", "weekly"):
+            a[k] = metric(a[k])
+    return out
 
 
 # ------------------------------------------------------------------ render (SB-080 to SB-089)
@@ -349,8 +473,6 @@ def _metric_text(I, name, m):
     v = m["value"]
     if name == "context":
         t = f"{fmt_tokens(v['usedTokens'])}/{fmt_tokens(v['windowTokens'])} {v['usedPercent']}%"
-    elif name == "usage":
-        t = f"{fmt_tokens(v['totalTokens'])} tok"
     else:
         t = f"{v['usedPercent']}% resets in {fmt_reset(v['resetsInSeconds'])}"
     return f"{lab} {t}" + (f" stale {fmt_age(m['ageSeconds'])}" if m["stale"] else "")
@@ -368,49 +490,68 @@ def _metric_lines(I, names, ms, w):
     return out
 
 
+def _fit(header, body, h, starts, selected):
+    """The header never scrolls (SB-084). Where the body does not fit, it shows h-2 lines from the offset that keeps the
+    selected row visible, and the last line counts the lines not shown."""
+    if len(body) + 1 <= h:
+        return [header] + body
+    avail = max(0, h - 2)
+    off = starts[selected] if starts and starts[selected] >= avail else 0
+    hidden = len(body) - avail
+    return [header] + body[off: off + avail] + ([("…", hidden)] if h >= 2 else [])
+
+
 def render(I, snap, w, h, color=False, selected=0):
     """Returns the list of lines (SB-080 to SB-089); `plain` text where color is false."""
     S = I["state"]["states"]
     hs = snap["harnesses"]
+    coll = snap["collection"]
     if w == I["layout"]["collapsedWidth"]:
-        lines = [f"{S[x['state']]['glyph']} {I['harnesses'][x['harness']]['abbr']}" for x in hs]
-        lines = [_paint(l, SGR[x["state"]], color) for l, x in zip(lines, hs)]
-        if len(lines) > h:
-            lines = lines[: h - 1] + [cut(f"+{len(lines) - (h - 1)}", w)]
-        return lines
-    out, starts = [], []
-    head = "Harnesses" + (" stale" if snap["collection"]["stale"] else "")
-    out.append(_paint(cut(head, w), "1", color))
+        head = _paint("HS!" if coll["stale"] else "HS", "1", color)
+        rows = []
+        for x in hs:
+            t = S[x["state"]]["glyph"] + I["harnesses"][x["harness"]]["abbr"] + ("!" if x["stale"] else "")
+            rows.append(_paint(t, SGR[x["state"]], color))
+        if not hs:
+            rows = ["--"]
+        if h <= 1:
+            return [head][:h]
+        if len(rows) > h - 1:
+            keep = max(0, h - 2)
+            rows = rows[:keep] + [cut(f"+{len(rows) - keep}", w)]
+        return [head] + rows
+    body, starts = [], []
+    head = "Harnesses" + (f" stale {fmt_age(coll['ageSeconds'])}" if coll["stale"] else "")
+    head = _paint(cut(head, w), "1", color)
     if not hs:
-        out += wrap("no harness panes", w, "", "")
+        body += wrap("no harness panes", w, "", "")
     for i, x in enumerate(hs):
-        starts.append(len(out))
+        starts.append(len(body))
         sel = ">" if i == selected else " "
         st = S[x["state"]]
-        l1 = f"{sel}{st['glyph']} {x['label']} {st['label']}"
-        l1 = cut(l1, w)
-        out.append(_paint(l1, "2" if x["stale"] else SGR[x["state"]], color))
-        age = f"{fmt_age(x['ageSeconds'])} ago" if x["ageSeconds"] is not None else I["state"]["reasonText"][x["reason"]]
-        l2 = ("stale " if x["stale"] else "") + age + (f", {x['agent']}" if x["agent"] else "")
-        out += wrap(l2, w, "  ", "    ")
+        l1 = cut(f"{sel}{st['glyph']} {x['label']} {st['label']}", w)
+        body.append(_paint(l1, "2" if x["stale"] else SGR[x["state"]], color))
+        if x["stale"]:
+            age = f"no signal {fmt_age(x['ageSeconds'])}"
+        else:
+            age = f"{fmt_age(x['ageSeconds'])} ago" if x["ageSeconds"] is not None else I["state"]["reasonText"][x["reason"]]
+        l2 = age + (f", {x['agent']}" if x["agent"] else "")
+        body += wrap(l2, w, "  ", "    ")
         if x["state"] == "waiting_for_user" and x["message"]:
-            out += wrap('"' + x["message"] + '"', w, "  ", "    ")
-        out += _metric_lines(I, ("context", "usage"), x["metrics"], w)
+            body += wrap('"' + x["message"] + '"', w, "  ", "    ")
+        body += _metric_lines(I, ("context", "usage"), x["metrics"], w)
     if snap["hiddenUnknown"]:
-        out += wrap(f"+{snap['hiddenUnknown']} unknown hidden", w, "", "")
+        body += wrap(f"+{snap['hiddenUnknown']} unknown hidden", w, "", "")
     if snap["omittedRows"]:
-        out += wrap(f"+{snap['omittedRows']} panes not listed", w, "", "")
+        body += wrap(f"+{snap['omittedRows']} panes not listed", w, "", "")
     if snap["accounts"]:
-        out.append("")
-        out.append(_paint(cut("Accounts (all panes)", w), "1", color))
+        body.append("")
+        body.append(_paint(cut("Accounts (all panes)", w), "1", color))
         for a in snap["accounts"]:
-            out.append(cut(a["harness"], w))
-            out += _metric_lines(I, ("fiveHour", "weekly"), a, w)
-    if len(out) > h:
-        off = starts[selected] if hs and starts and starts[selected] >= h - 1 else 0
-        rest = len(out) - off - (h - 1)
-        out = out[off: off + h - 1] + ([cut(f"… +{rest} more", w)] if rest > 0 else [])
-    return out
+            body.append(cut(a["harness"], w))
+            body += _metric_lines(I, ("fiveHour", "weekly"), a, w)
+    out = _fit(head, body, h, starts, selected if hs else 0)
+    return [cut(f"… +{l[1]} more", w) if isinstance(l, tuple) else l for l in out]
 
 
 # ------------------------------------------------------------------ keys (SB-054)
@@ -424,8 +565,17 @@ def used_keys(tw_root):
             used.add((t, k))
     for line in json.loads((tw_root / "fixtures/render/tmux-default-bindings.json").read_text())["lines"]:
         f = line.split()
-        if len(f) > 3:
-            used.add((f[2], f[3]))
+        if not f or f[0] != "bind-key":
+            continue
+        table, i = "prefix", 1
+        while i < len(f) and f[i].startswith("-"):
+            if f[i] == "-T" and i + 1 < len(f):
+                table, i = f[i + 1], i + 1
+            elif f[i] == "-n":
+                table = "root"
+            i += 1
+        if i < len(f):
+            used.add((table, f[i]))
     used.add(("prefix", "L"))  # the layout chooser key of TW-073 (default)
     return used
 

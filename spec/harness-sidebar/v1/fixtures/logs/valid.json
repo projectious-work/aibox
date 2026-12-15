@@ -68,6 +68,19 @@
       "schemaVersion": "aibox.log-event/v1",
       "timestamp": "2026-11-30T00:53:20Z",
       "severity": "info",
+      "event": "sidebar.source_failed",
+      "component": "aibox-sidebar",
+      "requestId": "sidebar:4242",
+      "sequence": 7,
+      "fields": {
+        "source": "claude-statusline",
+        "reason": "no_mapped_field"
+      }
+    },
+    {
+      "schemaVersion": "aibox.log-event/v1",
+      "timestamp": "2026-11-30T00:53:20Z",
+      "severity": "info",
       "event": "sidebar.collection_failed",
       "component": "aibox-sidebar",
       "requestId": "sidebar:4242",

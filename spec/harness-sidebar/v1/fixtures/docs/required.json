@@ -10,7 +10,8 @@
       "sends no prompt"
     ],
     "controls.md": [
-      "aibox-sidebar toggle",
+      "source-file -q /usr/local/share/aibox/sidebar/sidebar.tmux.conf",
+      "aibox-sidebar toggle --window",
       "aibox-sidebar fold",
       "prefix S",
       "prefix e",
@@ -51,6 +52,14 @@
     "sources.md": [
       "claude-statusline",
       "aibox-sidebar ingest --source claude-statusline",
+      "status line is empty",
+      "wrapper",
+      "used_percentage",
+      "auto-compact",
+      "session usage",
+      "no_source",
+      "last change",
+      "version_not_qualified",
       "partial",
       "manual",
       "no network",
@@ -58,7 +67,9 @@
       "aibox writes no provider file",
       "terminal-workspace@v3",
       "harness-state@v3",
-      "unverified"
+      "unverified",
+      "show-quota",
+      "select-layout"
     ]
   }
 }

@@ -16,13 +16,11 @@
           "paneId": "%1",
           "tmuxServerPid": 4242,
           "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
           "metrics": {
             "context": {
               "usedTokens": 12345,
               "windowTokens": 200000
-            },
-            "usage": {
-              "totalTokens": 45100
             }
           }
         },
@@ -34,6 +32,7 @@
           "paneId": "%2",
           "tmuxServerPid": 4242,
           "observedAt": "2026-11-30T00:46:40Z",
+          "providerVersion": "2.1.5",
           "metrics": {
             "context": {
               "usedTokens": 150000,
@@ -50,6 +49,7 @@
           "harness": "claude",
           "scope": "account",
           "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
           "metrics": {
             "fiveHour": {
               "usedPercent": 42.4,
@@ -195,13 +195,11 @@
           "paneId": "%1",
           "tmuxServerPid": 4242,
           "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
           "metrics": {
             "context": {
               "usedTokens": 12345,
               "windowTokens": 200000
-            },
-            "usage": {
-              "totalTokens": 45100
             }
           }
         },
@@ -213,13 +211,11 @@
           "paneId": "%2",
           "tmuxServerPid": 4242,
           "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
           "metrics": {
             "context": {
               "usedTokens": 12345,
               "windowTokens": 200000
-            },
-            "usage": {
-              "totalTokens": 45100
             }
           }
         },
@@ -229,6 +225,7 @@
           "harness": "claude",
           "scope": "account",
           "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
           "metrics": {
             "fiveHour": {
               "usedPercent": 42.4,
@@ -289,13 +286,11 @@
           "paneId": "%1",
           "tmuxServerPid": 4242,
           "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
           "metrics": {
             "context": {
               "usedTokens": 12345,
               "windowTokens": 200000
-            },
-            "usage": {
-              "totalTokens": 45100
             }
           }
         },
@@ -307,6 +302,7 @@
           "paneId": "%2",
           "tmuxServerPid": 4242,
           "observedAt": "2026-11-30T00:46:40Z",
+          "providerVersion": "2.1.5",
           "metrics": {
             "context": {
               "usedTokens": 150000,
@@ -323,6 +319,7 @@
           "harness": "claude",
           "scope": "account",
           "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
           "metrics": {
             "fiveHour": {
               "usedPercent": 42.4,
@@ -369,13 +366,11 @@
           "paneId": "%1",
           "tmuxServerPid": 4242,
           "observedAt": "2026-11-30T00:48:19Z",
+          "providerVersion": "2.1.5",
           "metrics": {
             "context": {
               "usedTokens": 12345,
               "windowTokens": 200000
-            },
-            "usage": {
-              "totalTokens": 45100
             }
           }
         },
@@ -385,6 +380,7 @@
           "harness": "claude",
           "scope": "account",
           "observedAt": "2026-11-29T23:46:40Z",
+          "providerVersion": "2.1.5",
           "metrics": {
             "fiveHour": {
               "usedPercent": 42.4,
@@ -493,7 +489,7 @@
           "command": "bash",
           "role": "harness",
           "harness": "codex",
-          "attentionState": "working",
+          "attentionState": "done",
           "updated": "1795999940",
           "agent": "",
           "message": ""
@@ -1011,6 +1007,228 @@
       ]
     },
     {
+      "id": "collection-failed",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "verified"
+      },
+      "collectionAgeSeconds": 40,
+      "collectionOk": false,
+      "records": {
+        "session/%1": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%1",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          }
+        },
+        "session/%2": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%2",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:46:40Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 150000,
+              "windowTokens": 200000
+            },
+            "usage": {
+              "totalTokens": 4200000
+            }
+          }
+        },
+        "account/claude": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      },
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "working",
+          "updated": "1795999995",
+          "agent": "opus-4",
+          "message": ""
+        },
+        {
+          "paneId": "%2",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "question",
+          "updated": "1795999960",
+          "agent": "",
+          "message": "Allow Bash?"
+        }
+      ]
+    },
+    {
+      "id": "shell-handoff-and-exit-error",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": "verified"
+      },
+      "records": {},
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "bash",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "working",
+          "updated": "1795999940",
+          "agent": "",
+          "message": ""
+        },
+        {
+          "paneId": "%2",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "bash",
+          "role": "harness",
+          "harness": "codex",
+          "attentionState": "error",
+          "updated": "1795999940",
+          "agent": "",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "id": "per-metric-pins",
+      "now": 1796000000,
+      "pins": {
+        "claude-statusline": {
+          "verifiedVersion": "2.1",
+          "metrics": {
+            "context": "unverified",
+            "fiveHour": "verified",
+            "weekly": "verified"
+          }
+        }
+      },
+      "records": {
+        "session/%1": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%1",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          }
+        },
+        "session/%2": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "paneId": "%2",
+          "tmuxServerPid": 4242,
+          "observedAt": "2026-11-30T00:46:40Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 150000,
+              "windowTokens": 200000
+            },
+            "usage": {
+              "totalTokens": 4200000
+            }
+          }
+        },
+        "account/claude": {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      },
+      "panes": [
+        {
+          "paneId": "%1",
+          "windowId": "@1",
+          "windowWidth": 120,
+          "windowHeight": 40,
+          "serverPid": 4242,
+          "dead": 0,
+          "command": "claude",
+          "role": "harness",
+          "harness": "claude",
+          "attentionState": "working",
+          "updated": "1795999995",
+          "agent": "",
+          "message": ""
+        }
+      ]
+    },
+    {
       "id": "old-server-record",
       "now": 1796000000,
       "pins": {
@@ -1025,13 +1243,11 @@
           "paneId": "%1",
           "tmuxServerPid": 7,
           "observedAt": "2026-11-30T00:53:00Z",
+          "providerVersion": "2.1.5",
           "metrics": {
             "context": {
               "usedTokens": 12345,
               "windowTokens": 200000
-            },
-            "usage": {
-              "totalTokens": 45100
             }
           }
         }

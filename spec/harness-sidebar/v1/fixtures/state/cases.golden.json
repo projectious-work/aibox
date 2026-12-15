@@ -69,11 +69,46 @@
     "ageSeconds": null,
     "stale": false
   },
-  "stopped-shell": {
+  "shell-while-working-not-stopped": {
+    "state": "working",
+    "reason": "signalled",
+    "observedAt": "2026-11-30T00:52:20Z",
+    "ageSeconds": 60,
+    "stale": false
+  },
+  "shell-while-question-not-stopped": {
+    "state": "waiting_for_user",
+    "reason": "signalled",
+    "observedAt": "2026-11-30T00:52:20Z",
+    "ageSeconds": 60,
+    "stale": false
+  },
+  "stopped-shell-done": {
     "state": "stopped",
     "reason": "process_exited",
     "observedAt": null,
     "ageSeconds": null,
+    "stale": false
+  },
+  "stopped-shell-no-signal": {
+    "state": "stopped",
+    "reason": "process_exited",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "stopped-shell-error": {
+    "state": "stopped",
+    "reason": "exited_with_error",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "shell-error-within-grace": {
+    "state": "error",
+    "reason": "signalled",
+    "observedAt": "2026-11-30T00:53:19Z",
+    "ageSeconds": 1,
     "stale": false
   },
   "shell-within-grace": {

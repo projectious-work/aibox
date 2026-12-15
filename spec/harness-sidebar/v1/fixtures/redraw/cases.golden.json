@@ -1,0 +1,1183 @@
+{
+  "redraw-plus-40": {
+    "snapshot": {
+      "schemaVersion": "aibox.sidebar-snapshot/v1",
+      "generatedAt": "2026-11-30T00:54:00Z",
+      "collection": {
+        "ok": true,
+        "ageSeconds": 40,
+        "stale": true
+      },
+      "harnesses": [
+        {
+          "paneId": "%1",
+          "harness": "claude",
+          "label": "claude",
+          "integration": "partial",
+          "state": "working",
+          "reason": "signalled",
+          "observedAt": "2026-11-30T00:53:15Z",
+          "ageSeconds": 45,
+          "stale": false,
+          "agent": "opus-4",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "available",
+              "value": {
+                "usedTokens": 12345,
+                "windowTokens": 200000,
+                "usedPercent": 6
+              },
+              "source": "claude-statusline",
+              "observedAt": "2026-11-30T00:53:00Z",
+              "ageSeconds": 60,
+              "stale": false,
+              "reason": null
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%2",
+          "harness": "claude",
+          "label": "claude 2",
+          "integration": "partial",
+          "state": "waiting_for_user",
+          "reason": "signalled",
+          "observedAt": "2026-11-30T00:52:40Z",
+          "ageSeconds": 80,
+          "stale": false,
+          "agent": "",
+          "message": "Allow Bash?",
+          "metrics": {
+            "context": {
+              "status": "available",
+              "value": {
+                "usedTokens": 150000,
+                "windowTokens": 200000,
+                "usedPercent": 75
+              },
+              "source": "claude-statusline",
+              "observedAt": "2026-11-30T00:46:40Z",
+              "ageSeconds": 440,
+              "stale": true,
+              "reason": null
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%3",
+          "harness": "codex",
+          "label": "codex",
+          "integration": "partial",
+          "state": "working",
+          "reason": "stale_working",
+          "observedAt": "2026-11-30T00:41:40Z",
+          "ageSeconds": 740,
+          "stale": true,
+          "agent": "gpt-5",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%4",
+          "harness": "aider",
+          "label": "aider",
+          "integration": "manual",
+          "state": "unknown",
+          "reason": "no_signal",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false,
+          "agent": "",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "harness": "claude",
+          "fiveHour": {
+            "status": "available",
+            "value": {
+              "usedPercent": 42,
+              "resetsAt": "2026-11-30T03:03:20Z",
+              "resetsInSeconds": 7760
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:53:00Z",
+            "ageSeconds": 60,
+            "stale": false,
+            "reason": null
+          },
+          "weekly": {
+            "status": "available",
+            "value": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z",
+              "resetsInSeconds": 399960
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:53:00Z",
+            "ageSeconds": 60,
+            "stale": false,
+            "reason": null
+          }
+        },
+        {
+          "harness": "codex",
+          "fiveHour": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "weekly": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        },
+        {
+          "harness": "aider",
+          "fiveHour": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "weekly": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      ],
+      "hiddenUnknown": 0,
+      "omittedRows": 0
+    },
+    "lines": [
+      "Harnesses stale 40s",
+      ">* claude working",
+      "  45s ago, opus-4",
+      "  ctx 12.3k/200k 6%",
+      "  use unavailable (no_source)",
+      " ? claude 2 waiting for you",
+      "  1m ago",
+      "  \"Allow Bash?\"",
+      "  ctx 150k/200k 75% stale 7m",
+      "  use unavailable (no_source)",
+      " * codex working",
+      "  no signal 12m, gpt-5",
+      "  ctx, use unavailable",
+      "    (no_source)",
+      " ~ aider unknown",
+      "  no signal yet",
+      "  ctx, use unavailable",
+      "    (no_source)",
+      "",
+      "Accounts (all panes)",
+      "claude",
+      "  5h 42% resets in 2h09m",
+      "  wk 7% resets in 4d15h",
+      "codex",
+      "  5h, wk unavailable",
+      "    (no_source)",
+      "aider",
+      "  5h, wk unavailable",
+      "    (no_source)"
+    ]
+  },
+  "redraw-plus-700": {
+    "snapshot": {
+      "schemaVersion": "aibox.sidebar-snapshot/v1",
+      "generatedAt": "2026-11-30T01:05:00Z",
+      "collection": {
+        "ok": true,
+        "ageSeconds": 700,
+        "stale": true
+      },
+      "harnesses": [
+        {
+          "paneId": "%1",
+          "harness": "claude",
+          "label": "claude",
+          "integration": "partial",
+          "state": "working",
+          "reason": "stale_working",
+          "observedAt": "2026-11-30T00:53:15Z",
+          "ageSeconds": 705,
+          "stale": true,
+          "agent": "opus-4",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "available",
+              "value": {
+                "usedTokens": 12345,
+                "windowTokens": 200000,
+                "usedPercent": 6
+              },
+              "source": "claude-statusline",
+              "observedAt": "2026-11-30T00:53:00Z",
+              "ageSeconds": 720,
+              "stale": true,
+              "reason": null
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%2",
+          "harness": "claude",
+          "label": "claude 2",
+          "integration": "partial",
+          "state": "waiting_for_user",
+          "reason": "signalled",
+          "observedAt": "2026-11-30T00:52:40Z",
+          "ageSeconds": 740,
+          "stale": false,
+          "agent": "",
+          "message": "Allow Bash?",
+          "metrics": {
+            "context": {
+              "status": "available",
+              "value": {
+                "usedTokens": 150000,
+                "windowTokens": 200000,
+                "usedPercent": 75
+              },
+              "source": "claude-statusline",
+              "observedAt": "2026-11-30T00:46:40Z",
+              "ageSeconds": 1100,
+              "stale": true,
+              "reason": null
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%3",
+          "harness": "codex",
+          "label": "codex",
+          "integration": "partial",
+          "state": "working",
+          "reason": "stale_working",
+          "observedAt": "2026-11-30T00:41:40Z",
+          "ageSeconds": 1400,
+          "stale": true,
+          "agent": "gpt-5",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%4",
+          "harness": "aider",
+          "label": "aider",
+          "integration": "manual",
+          "state": "unknown",
+          "reason": "no_signal",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false,
+          "agent": "",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "harness": "claude",
+          "fiveHour": {
+            "status": "available",
+            "value": {
+              "usedPercent": 42,
+              "resetsAt": "2026-11-30T03:03:20Z",
+              "resetsInSeconds": 7100
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:53:00Z",
+            "ageSeconds": 720,
+            "stale": true,
+            "reason": null
+          },
+          "weekly": {
+            "status": "available",
+            "value": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z",
+              "resetsInSeconds": 399300
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:53:00Z",
+            "ageSeconds": 720,
+            "stale": true,
+            "reason": null
+          }
+        },
+        {
+          "harness": "codex",
+          "fiveHour": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "weekly": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        },
+        {
+          "harness": "aider",
+          "fiveHour": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "weekly": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      ],
+      "hiddenUnknown": 0,
+      "omittedRows": 0
+    },
+    "lines": [
+      "Harnesses stale 11m",
+      ">* claude working",
+      "  no signal 11m, opus-4",
+      "  ctx 12.3k/200k 6% stale 12m",
+      "  use unavailable (no_source)",
+      " ? claude 2 waiting for you",
+      "  12m ago",
+      "  \"Allow Bash?\"",
+      "  ctx 150k/200k 75% stale 18m",
+      "  use unavailable (no_source)",
+      " * codex working",
+      "  no signal 23m, gpt-5",
+      "  ctx, use unavailable",
+      "    (no_source)",
+      " ~ aider unknown",
+      "  no signal yet",
+      "  ctx, use unavailable",
+      "    (no_source)",
+      "",
+      "Accounts (all panes)",
+      "claude",
+      "  5h 42% resets in 1h58m stale",
+      "    12m",
+      "  wk 7% resets in 4d14h stale",
+      "    12m",
+      "codex",
+      "  5h, wk unavailable",
+      "    (no_source)",
+      "aider",
+      "  5h, wk unavailable",
+      "    (no_source)"
+    ]
+  },
+  "redraw-plus-3700": {
+    "snapshot": {
+      "schemaVersion": "aibox.sidebar-snapshot/v1",
+      "generatedAt": "2026-11-30T01:55:00Z",
+      "collection": {
+        "ok": true,
+        "ageSeconds": 3700,
+        "stale": true
+      },
+      "harnesses": [
+        {
+          "paneId": "%1",
+          "harness": "claude",
+          "label": "claude",
+          "integration": "partial",
+          "state": "working",
+          "reason": "stale_working",
+          "observedAt": "2026-11-30T00:53:15Z",
+          "ageSeconds": 3705,
+          "stale": true,
+          "agent": "opus-4",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "unavailable",
+              "reason": "expired",
+              "source": "claude-statusline",
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%2",
+          "harness": "claude",
+          "label": "claude 2",
+          "integration": "partial",
+          "state": "waiting_for_user",
+          "reason": "signalled",
+          "observedAt": "2026-11-30T00:52:40Z",
+          "ageSeconds": 3740,
+          "stale": false,
+          "agent": "",
+          "message": "Allow Bash?",
+          "metrics": {
+            "context": {
+              "status": "unavailable",
+              "reason": "expired",
+              "source": "claude-statusline",
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%3",
+          "harness": "codex",
+          "label": "codex",
+          "integration": "partial",
+          "state": "working",
+          "reason": "stale_working",
+          "observedAt": "2026-11-30T00:41:40Z",
+          "ageSeconds": 4400,
+          "stale": true,
+          "agent": "gpt-5",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%4",
+          "harness": "aider",
+          "label": "aider",
+          "integration": "manual",
+          "state": "unknown",
+          "reason": "no_signal",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false,
+          "agent": "",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "harness": "claude",
+          "fiveHour": {
+            "status": "unavailable",
+            "reason": "expired",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "weekly": {
+            "status": "unavailable",
+            "reason": "expired",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        },
+        {
+          "harness": "codex",
+          "fiveHour": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "weekly": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        },
+        {
+          "harness": "aider",
+          "fiveHour": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "weekly": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      ],
+      "hiddenUnknown": 0,
+      "omittedRows": 0
+    },
+    "lines": [
+      "Harnesses stale 1h",
+      ">* claude working",
+      "  no signal 1h, opus-4",
+      "  ctx unavailable (expired)",
+      "  use unavailable (no_source)",
+      " ? claude 2 waiting for you",
+      "  1h ago",
+      "  \"Allow Bash?\"",
+      "  ctx unavailable (expired)",
+      "  use unavailable (no_source)",
+      " * codex working",
+      "  no signal 1h, gpt-5",
+      "  ctx, use unavailable",
+      "    (no_source)",
+      " ~ aider unknown",
+      "  no signal yet",
+      "  ctx, use unavailable",
+      "    (no_source)",
+      "",
+      "Accounts (all panes)",
+      "claude",
+      "  5h, wk unavailable (expired)",
+      "codex",
+      "  5h, wk unavailable",
+      "    (no_source)",
+      "aider",
+      "  5h, wk unavailable",
+      "    (no_source)"
+    ]
+  },
+  "redraw-collapsed-plus-700": {
+    "snapshot": {
+      "schemaVersion": "aibox.sidebar-snapshot/v1",
+      "generatedAt": "2026-11-30T01:05:00Z",
+      "collection": {
+        "ok": true,
+        "ageSeconds": 700,
+        "stale": true
+      },
+      "harnesses": [
+        {
+          "paneId": "%1",
+          "harness": "claude",
+          "label": "claude",
+          "integration": "partial",
+          "state": "working",
+          "reason": "stale_working",
+          "observedAt": "2026-11-30T00:53:15Z",
+          "ageSeconds": 705,
+          "stale": true,
+          "agent": "opus-4",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "available",
+              "value": {
+                "usedTokens": 12345,
+                "windowTokens": 200000,
+                "usedPercent": 6
+              },
+              "source": "claude-statusline",
+              "observedAt": "2026-11-30T00:53:00Z",
+              "ageSeconds": 720,
+              "stale": true,
+              "reason": null
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%2",
+          "harness": "claude",
+          "label": "claude 2",
+          "integration": "partial",
+          "state": "waiting_for_user",
+          "reason": "signalled",
+          "observedAt": "2026-11-30T00:52:40Z",
+          "ageSeconds": 740,
+          "stale": false,
+          "agent": "",
+          "message": "Allow Bash?",
+          "metrics": {
+            "context": {
+              "status": "available",
+              "value": {
+                "usedTokens": 150000,
+                "windowTokens": 200000,
+                "usedPercent": 75
+              },
+              "source": "claude-statusline",
+              "observedAt": "2026-11-30T00:46:40Z",
+              "ageSeconds": 1100,
+              "stale": true,
+              "reason": null
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%3",
+          "harness": "codex",
+          "label": "codex",
+          "integration": "partial",
+          "state": "working",
+          "reason": "stale_working",
+          "observedAt": "2026-11-30T00:41:40Z",
+          "ageSeconds": 1400,
+          "stale": true,
+          "agent": "gpt-5",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%4",
+          "harness": "aider",
+          "label": "aider",
+          "integration": "manual",
+          "state": "unknown",
+          "reason": "no_signal",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false,
+          "agent": "",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "harness": "claude",
+          "fiveHour": {
+            "status": "available",
+            "value": {
+              "usedPercent": 42,
+              "resetsAt": "2026-11-30T03:03:20Z",
+              "resetsInSeconds": 7100
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:53:00Z",
+            "ageSeconds": 720,
+            "stale": true,
+            "reason": null
+          },
+          "weekly": {
+            "status": "available",
+            "value": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z",
+              "resetsInSeconds": 399300
+            },
+            "source": "claude-statusline",
+            "observedAt": "2026-11-30T00:53:00Z",
+            "ageSeconds": 720,
+            "stale": true,
+            "reason": null
+          }
+        },
+        {
+          "harness": "codex",
+          "fiveHour": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "weekly": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        },
+        {
+          "harness": "aider",
+          "fiveHour": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "weekly": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      ],
+      "hiddenUnknown": 0,
+      "omittedRows": 0
+    },
+    "lines": [
+      "HS!",
+      "*cl!",
+      "?cl",
+      "*cx!",
+      "~ai"
+    ]
+  },
+  "redraw-plus-7900-expired": {
+    "snapshot": {
+      "schemaVersion": "aibox.sidebar-snapshot/v1",
+      "generatedAt": "2026-11-30T03:05:00Z",
+      "collection": {
+        "ok": true,
+        "ageSeconds": 7900,
+        "stale": true
+      },
+      "harnesses": [
+        {
+          "paneId": "%1",
+          "harness": "claude",
+          "label": "claude",
+          "integration": "partial",
+          "state": "working",
+          "reason": "stale_working",
+          "observedAt": "2026-11-30T00:53:15Z",
+          "ageSeconds": 7905,
+          "stale": true,
+          "agent": "opus-4",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "unavailable",
+              "reason": "expired",
+              "source": "claude-statusline",
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%2",
+          "harness": "claude",
+          "label": "claude 2",
+          "integration": "partial",
+          "state": "waiting_for_user",
+          "reason": "signalled",
+          "observedAt": "2026-11-30T00:52:40Z",
+          "ageSeconds": 7940,
+          "stale": false,
+          "agent": "",
+          "message": "Allow Bash?",
+          "metrics": {
+            "context": {
+              "status": "unavailable",
+              "reason": "expired",
+              "source": "claude-statusline",
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%3",
+          "harness": "codex",
+          "label": "codex",
+          "integration": "partial",
+          "state": "working",
+          "reason": "stale_working",
+          "observedAt": "2026-11-30T00:41:40Z",
+          "ageSeconds": 8600,
+          "stale": true,
+          "agent": "gpt-5",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        },
+        {
+          "paneId": "%4",
+          "harness": "aider",
+          "label": "aider",
+          "integration": "manual",
+          "state": "unknown",
+          "reason": "no_signal",
+          "observedAt": null,
+          "ageSeconds": null,
+          "stale": false,
+          "agent": "",
+          "message": "",
+          "metrics": {
+            "context": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            },
+            "usage": {
+              "status": "unavailable",
+              "reason": "no_source",
+              "source": null,
+              "observedAt": null,
+              "ageSeconds": null,
+              "stale": false
+            }
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "harness": "claude",
+          "fiveHour": {
+            "status": "unavailable",
+            "reason": "expired",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "weekly": {
+            "status": "unavailable",
+            "reason": "expired",
+            "source": "claude-statusline",
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        },
+        {
+          "harness": "codex",
+          "fiveHour": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "weekly": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        },
+        {
+          "harness": "aider",
+          "fiveHour": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          },
+          "weekly": {
+            "status": "unavailable",
+            "reason": "no_source",
+            "source": null,
+            "observedAt": null,
+            "ageSeconds": null,
+            "stale": false
+          }
+        }
+      ],
+      "hiddenUnknown": 0,
+      "omittedRows": 0
+    },
+    "lines": [
+      "Harnesses stale 2h",
+      ">* claude working",
+      "  no signal 2h, opus-4",
+      "  ctx unavailable (expired)",
+      "  use unavailable (no_source)",
+      " ? claude 2 waiting for you",
+      "  2h ago",
+      "  \"Allow Bash?\"",
+      "  ctx unavailable (expired)",
+      "  use unavailable (no_source)",
+      " * codex working",
+      "  no signal 2h, gpt-5",
+      "  ctx, use unavailable",
+      "    (no_source)",
+      " ~ aider unknown",
+      "  no signal yet",
+      "  ctx, use unavailable",
+      "    (no_source)",
+      "",
+      "Accounts (all panes)",
+      "claude",
+      "  5h, wk unavailable (expired)",
+      "codex",
+      "  5h, wk unavailable",
+      "    (no_source)",
+      "aider",
+      "  5h, wk unavailable",
+      "    (no_source)"
+    ]
+  }
+}

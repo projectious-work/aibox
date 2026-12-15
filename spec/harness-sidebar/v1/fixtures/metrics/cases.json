@@ -13,13 +13,11 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 12345,
             "windowTokens": 200000
-          },
-          "usage": {
-            "totalTokens": 45100
           }
         }
       },
@@ -43,6 +41,7 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 999,
@@ -70,6 +69,7 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 250000,
@@ -97,6 +97,7 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 1,
@@ -124,6 +125,7 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": -1,
@@ -151,13 +153,11 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:48:19Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 12345,
             "windowTokens": 200000
-          },
-          "usage": {
-            "totalTokens": 45100
           }
         }
       },
@@ -181,13 +181,11 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:48:20Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 12345,
             "windowTokens": 200000
-          },
-          "usage": {
-            "totalTokens": 45100
           }
         }
       },
@@ -211,13 +209,11 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-29T23:53:20Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 12345,
             "windowTokens": 200000
-          },
-          "usage": {
-            "totalTokens": 45100
           }
         }
       },
@@ -241,13 +237,11 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-29T23:53:19Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 12345,
             "windowTokens": 200000
-          },
-          "usage": {
-            "totalTokens": 45100
           }
         }
       },
@@ -271,13 +265,11 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:53:26Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 12345,
             "windowTokens": 200000
-          },
-          "usage": {
-            "totalTokens": 45100
           }
         }
       },
@@ -301,13 +293,11 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:53:25Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 12345,
             "windowTokens": 200000
-          },
-          "usage": {
-            "totalTokens": 45100
           }
         }
       },
@@ -331,13 +321,11 @@
         "paneId": "%9",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 12345,
             "windowTokens": 200000
-          },
-          "usage": {
-            "totalTokens": 45100
           }
         }
       },
@@ -361,13 +349,11 @@
         "paneId": "%1",
         "tmuxServerPid": 1,
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 12345,
             "windowTokens": 200000
-          },
-          "usage": {
-            "totalTokens": 45100
           }
         }
       },
@@ -404,11 +390,8 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:53:00Z",
-        "metrics": {
-          "usage": {
-            "totalTokens": 5
-          }
-        }
+        "providerVersion": "2.1.5",
+        "metrics": {}
       },
       "pin": "verified",
       "pane": {
@@ -416,7 +399,7 @@
         "serverPid": 4242
       },
       "now": 1796000000,
-      "note": ""
+      "note": "a record without the metric"
     },
     {
       "id": "ctx-invalid-schema",
@@ -430,13 +413,11 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 12345,
             "windowTokens": 200000
-          },
-          "usage": {
-            "totalTokens": 45100
           }
         }
       },
@@ -460,13 +441,11 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 12345,
             "windowTokens": 200000
-          },
-          "usage": {
-            "totalTokens": 45100
           }
         }
       },
@@ -490,13 +469,11 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 12345,
             "windowTokens": 200000
-          },
-          "usage": {
-            "totalTokens": 45100
           }
         }
       },
@@ -520,13 +497,11 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 12345,
             "windowTokens": 200000
-          },
-          "usage": {
-            "totalTokens": 45100
           }
         }
       },
@@ -539,7 +514,7 @@
       "note": ""
     },
     {
-      "id": "use-available",
+      "id": "use-no-source-claude",
       "metric": "usage",
       "harness": "claude",
       "record": {
@@ -550,13 +525,11 @@
         "paneId": "%1",
         "tmuxServerPid": 4242,
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "context": {
             "usedTokens": 12345,
             "windowTokens": 200000
-          },
-          "usage": {
-            "totalTokens": 45100
           }
         }
       },
@@ -565,6 +538,159 @@
         "paneId": "%1",
         "serverPid": 4242
       },
+      "now": 1796000000,
+      "note": "S1: no source of this version provides usage, not even for claude"
+    },
+    {
+      "id": "ctx-version-other-minor",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.2.0",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": "the verified minor is 2.1"
+    },
+    {
+      "id": "ctx-version-other-patch-ok",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.99",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-version-null",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": null,
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": ""
+    },
+    {
+      "id": "ctx-unverified-metric-only",
+      "metric": "context",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "session",
+        "paneId": "%1",
+        "tmuxServerPid": 4242,
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "context": {
+            "usedTokens": 12345,
+            "windowTokens": 200000
+          }
+        }
+      },
+      "pin": {
+        "verifiedVersion": "2.1",
+        "metrics": {
+          "context": "unverified",
+          "fiveHour": "verified",
+          "weekly": "verified"
+        }
+      },
+      "pane": {
+        "paneId": "%1",
+        "serverPid": 4242
+      },
+      "now": 1796000000,
+      "note": "qualification is per metric"
+    },
+    {
+      "id": "5h-verified-while-ctx-unverified",
+      "metric": "fiveHour",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "fiveHour": {
+            "usedPercent": 42.4,
+            "resetsAt": "2026-11-30T03:03:20Z"
+          },
+          "weekly": {
+            "usedPercent": 7,
+            "resetsAt": "2026-12-04T16:00:00Z"
+          }
+        }
+      },
+      "pin": {
+        "verifiedVersion": "2.1",
+        "metrics": {
+          "context": "unverified",
+          "fiveHour": "verified",
+          "weekly": "verified"
+        }
+      },
+      "pane": null,
       "now": 1796000000,
       "note": ""
     },
@@ -591,6 +717,7 @@
         "harness": "claude",
         "scope": "account",
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "fiveHour": {
             "usedPercent": 42.4,
@@ -608,7 +735,7 @@
       "note": ""
     },
     {
-      "id": "5h-rounding-half-up",
+      "id": "5h-rounds-down",
       "metric": "fiveHour",
       "harness": "claude",
       "record": {
@@ -617,9 +744,10 @@
         "harness": "claude",
         "scope": "account",
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "fiveHour": {
-            "usedPercent": 41.5,
+            "usedPercent": 99.5,
             "resetsAt": "2026-11-30T00:55:00Z"
           }
         }
@@ -627,7 +755,30 @@
       "pin": "verified",
       "pane": null,
       "now": 1796000000,
-      "note": ""
+      "note": "S20: 99.5 shows 99, never 100"
+    },
+    {
+      "id": "5h-full",
+      "metric": "fiveHour",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "fiveHour": {
+            "usedPercent": 100,
+            "resetsAt": "2026-11-30T00:55:00Z"
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": null,
+      "now": 1796000000,
+      "note": "rate limiting: 100 percent with its reset time"
     },
     {
       "id": "5h-window-reset",
@@ -639,6 +790,7 @@
         "harness": "claude",
         "scope": "account",
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "fiveHour": {
             "usedPercent": 99,
@@ -661,6 +813,7 @@
         "harness": "claude",
         "scope": "account",
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "fiveHour": {
             "usedPercent": 99,
@@ -683,6 +836,7 @@
         "harness": "claude",
         "scope": "account",
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "fiveHour": {
             "usedPercent": 100.5,
@@ -696,6 +850,29 @@
       "note": ""
     },
     {
+      "id": "5h-only-weekly-present",
+      "metric": "fiveHour",
+      "harness": "claude",
+      "record": {
+        "schemaVersion": "aibox.sidebar-metrics/v1",
+        "source": "claude-statusline",
+        "harness": "claude",
+        "scope": "account",
+        "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
+        "metrics": {
+          "weekly": {
+            "usedPercent": 7,
+            "resetsAt": "2026-12-04T16:00:00Z"
+          }
+        }
+      },
+      "pin": "verified",
+      "pane": null,
+      "now": 1796000000,
+      "note": "a record with only seven_day: fiveHour is not_provided"
+    },
+    {
       "id": "5h-not-provided",
       "metric": "fiveHour",
       "harness": "claude",
@@ -705,6 +882,7 @@
         "harness": "claude",
         "scope": "account",
         "observedAt": "2026-11-30T00:53:00Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "weekly": {
             "usedPercent": 7,
@@ -727,6 +905,7 @@
         "harness": "claude",
         "scope": "account",
         "observedAt": "2026-11-30T00:38:20Z",
+        "providerVersion": "2.1.5",
         "metrics": {
           "fiveHour": {
             "usedPercent": 42.4,
