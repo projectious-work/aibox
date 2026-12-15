@@ -5,7 +5,8 @@
 # beta, preview root and the lts/v0 current site with the port patch applied), the lts/v0 port patch itself, the maintainer
 # documentation obligations (J-DM-13), then the V1-10 gate (which chains V1-06 and V1-07), and, when present,
 # tests/acceptance/v1-19/run.sh. It runs in localhost/aibox-docs-build:go1.27.0 (with jq: see tools/docs-build/Containerfile)
-# as the gate user. The host journeys J-DM-30 to J-DM-33 run separately (scripts/verify-v1-19-host.py).
+# as the gate user. The full run, with the network-free journeys J-DM-10 to J-DM-13, is scripts/verify-v1-19-offline.sh.
+# The host journeys J-DM-30 to J-DM-33 run separately (scripts/verify-v1-19-host.py).
 set -euo pipefail
 
 if [[ $# -ne 0 ]]; then
@@ -96,9 +97,25 @@ step "chained V1-10 gate"
 ./scripts/verify-v1-10.sh > "$evidence_dir/verify-v1-10.txt"
 tail -3 "$evidence_dir/verify-v1-10.txt"
 
-if [[ -x tests/acceptance/v1-19/run.sh ]]; then
-  step "V1-19 acceptance suite"
-  tests/acceptance/v1-19/run.sh
+step "V1-19 acceptance suite (tests/acceptance/v1-19)"
+# The suite's journeys J-DM-10 to J-DM-13 need the offline gate: no network interface, primed Hugo, npm and Go caches and the
+# gate image digest (R-1 in tests/acceptance/v1-19/READINGS.md). When this run has all of them (scripts/verify-v1-19-offline.sh
+# provides them) every journey runs; otherwise only J-DM-01 to J-DM-09 and J-DM-14 run here and the four gate journeys are not
+# claimed as passed: they run through scripts/verify-v1-19-offline.sh.
+suite_aibox="$evidence_dir/aibox"
+CGO_ENABLED=0 go build -trimpath -o "$suite_aibox" ./cmd/aibox
+suite_args=(--docs-matrix scripts/docs-matrix --aibox "$suite_aibox" --evidence "$evidence_dir/acceptance" --lts0-commit "$v0_base"
+  --node "$(command -v node)" --hugo "$(command -v hugo)" --go "$(command -v go)" --npm "$(command -v npm)")
+if [[ -n "${AIBOX_GATE_IMAGE_DIGEST:-}" ]]; then
+  suite_args+=(--gate-image-digest "$AIBOX_GATE_IMAGE_DIGEST")
+fi
+if [[ -n "${AIBOX_GATE_IMAGE_DIGEST:-}" && -z "$(ls /sys/class/net | grep -v '^lo$' || true)" ]]; then
+  tests/acceptance/v1-19/run.sh "${suite_args[@]}"
+else
+  printf 'not an offline gate run (no AIBOX_GATE_IMAGE_DIGEST or a network interface): J-DM-10 to J-DM-13 are not run here\n'
+  journeys=()
+  for j in 01 02 03 04 05 06 07 08 09 14; do journeys+=(--journey "J-DM-$j"); done
+  tests/acceptance/v1-19/run.sh "${suite_args[@]}" "${journeys[@]}"
 fi
 
 printf '\nV1-19 offline candidate SHA: %s\n' "$candidate_sha"

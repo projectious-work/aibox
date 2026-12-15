@@ -26,7 +26,7 @@ echo "prime: verifying the offline install works" >&2
 (cd "${SITE}" && rm -rf node_modules && npm ci --offline --no-audit --no-fund)
 
 echo "prime: Go modules of the theme (fills ${GOMODCACHE})" >&2
-(cd "${SITE}" && go mod download && hugo mod get >/dev/null 2>&1 || true)
+(cd "${SITE}" && go mod download)
 
 echo "prime: one Hugo build fills ${HUGO_CACHEDIR}" >&2
 out="$(mktemp -d)"

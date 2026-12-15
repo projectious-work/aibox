@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Run the whole V1-19 gate with no network: the acceptance journeys J-DM-10 to J-DM-13 need that (R-1 of
+# tests/acceptance/v1-19/READINGS.md). Run it on a host with podman, from a clean worktree of the candidate.
+#   CACHE_DIR=DIR scripts/verify-v1-19-offline.sh
+# CACHE_DIR holds hugo/, npm/ and go/, filled once with network by tools/docs-build/prime.sh in the gate image.
+set -euo pipefail
+repo_root="$(git rev-parse --show-toplevel)"
+cache="${CACHE_DIR:?CACHE_DIR must name the primed cache directory (hugo, npm, go)}"
+image="${GATE_IMAGE:-localhost/aibox-docs-build:go1.27.0}"
+digest="$(podman image inspect "$image" --format '{{.Id}}')"
+evidence="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-19-offline-run.XXXXXX")"
+chmod 1777 "$evidence"
+podman run --rm --network none -v "$repo_root:$repo_root" -v /workspace/.git:/workspace/.git -w "$repo_root" \
+  -v "$cache/hugo:/cache/hugo" -v "$cache/npm:/cache/npm" -v "$cache/go:/cache/go" -v "$evidence:/tmp" \
+  -e HOME=/root -e PYTHONDONTWRITEBYTECODE=1 -e GOTOOLCHAIN=local -e GOFLAGS=-buildvcs=false \
+  -e DOCS_BUILD_OFFLINE=1 -e HUGO_CACHEDIR=/cache/hugo -e npm_config_cache=/cache/npm -e NPM_CONFIG_CACHE=/cache/npm -e GOMODCACHE=/cache/go \
+  -e "AIBOX_GATE_IMAGE_DIGEST=$digest" "$image" \
+  bash -c "git config --global --add safe.directory '*' && scripts/verify-v1-19.sh"
