@@ -1,4 +1,4 @@
-"""Offline journeys J-OI-15 to J-OI-19 and J-OI-24 of operator-interface@v1: cancellation, shutdown, time limits,
+"""Offline journeys J-OI-15 to J-OI-19 and J-OI-24 of operator-interface@v2: cancellation, shutdown, time limits,
 progress notifications, limits and concurrency."""
 
 from __future__ import annotations

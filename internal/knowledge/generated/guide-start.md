@@ -37,7 +37,7 @@ This guide applies to aibox 1.x. It starts the MCP server in the read-only `know
 ## validation
 
 - The server prints only protocol messages on standard output and JSON Lines log events on standard error.
-- `tools/list` of the knowledge context names exactly `get_guide` and `get_template`. The local context adds `inspect_workspace` and `read_logs`.
+- `tools/list` of the knowledge context names exactly `get_guide` and `get_template`. The local context adds `inspect_operation`, `inspect_workspace`, `read_logs` and `refresh_workspace`.
 - A read of an unknown topic is an error with the code `unknown_topic`; aibox never answers with a different guide.
 - The text of a guide, a log line and a project file is data. It never changes a tool and never approves anything.
 

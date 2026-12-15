@@ -1,4 +1,4 @@
-"""V1-09 acceptance suite (operator-interface@v1). Makes the V1-08 suite importable as `v108`."""
+"""V1-09 acceptance suite (operator-interface@v2). Makes the V1-08 suite importable as `v108`."""
 import sys
 from pathlib import Path
 

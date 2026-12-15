@@ -112,7 +112,7 @@ func TestPreviewBinaryMCPParity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(listed.Tools) != 4 || listed.Tools[2].Name != "inspect_workspace" || listed.Tools[2].Annotations == nil || !listed.Tools[2].Annotations.ReadOnlyHint {
+	if len(listed.Tools) != 6 || listed.Tools[3].Name != "inspect_workspace" || listed.Tools[3].Annotations == nil || !listed.Tools[3].Annotations.ReadOnlyHint {
 		t.Fatalf("unexpected V1-03 MCP registry: %+v", listed.Tools)
 	}
 	root := t.TempDir()
@@ -192,7 +192,7 @@ func TestV104StarterCLIMCPParity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(listed.Tools) != 4 || listed.Tools[2].Name != "inspect_workspace" {
+	if len(listed.Tools) != 6 || listed.Tools[3].Name != "inspect_workspace" {
 		t.Fatalf("unexpected V1-04 MCP registry: %+v", listed.Tools)
 	}
 	working, err := os.Getwd()
@@ -244,7 +244,8 @@ func TestV104StarterCLIMCPParity(t *testing.T) {
 			want := map[string]any{
 				"key": "devcontainer.features", "redacted": false, "layer": "project",
 				"source": ".devcontainer/devcontainer.json", "domain": "native", "invocationOnly": false,
-				"value": []any{"ghcr.io/devcontainers/features/hugo@sha256:15465c956810aa164c9644b6df5ca36f6cac3e7a86b7dcc474a1fb830b21c509"},
+				"value": []any{"ghcr.io/devcontainers/features/hugo@sha256:15465c956810aa164c9644b6df5ca36f6cac3e7a86b7dcc474a1fb830b21c509",
+					"ghcr.io/projectious-work/aibox-features/workspace/runtime:1", "ghcr.io/projectious-work/aibox-features/workspace/terminal:1"},
 			}
 			if len(features) != 1 || !reflect.DeepEqual(features[0], want) {
 				t.Fatalf("customized Feature selection is not reported as specified: %s", cliData)

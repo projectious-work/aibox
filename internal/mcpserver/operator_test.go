@@ -153,7 +153,7 @@ func TestLocalContextTools(t *testing.T) {
 	for _, tool := range listed.Tools {
 		got = append(got, tool.Name)
 	}
-	if err != nil || !slices.Equal(got, []string{"get_guide", "get_template", "inspect_workspace", "read_logs"}) {
+	if err != nil || !slices.Equal(got, []string{"get_guide", "get_template", "inspect_operation", "inspect_workspace", "read_logs", "refresh_workspace"}) {
 		t.Fatalf("%v %v", err, got)
 	}
 }

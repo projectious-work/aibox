@@ -1,4 +1,4 @@
-"""Offline journeys J-OI-12 and J-OI-13 of operator-interface@v1: read_logs, the `aibox` and `runtime` sources."""
+"""Offline journeys J-OI-12 and J-OI-13 of operator-interface@v2: read_logs, the `aibox` and `runtime` sources."""
 
 from __future__ import annotations
 
@@ -161,6 +161,8 @@ def j12(ctx: Ctx):
                   "cut: the canary across the 4096 cut is replaced and no ghp_ prefix is left")
         ctx.eq(d.get("skippedLines"), cb["skippedLines"], "cut: skippedLines")
         ctx.check("line_length" in (d.get("truncatedBy") or []), "cut: truncatedBy holds line_length (OI-108)", d.get("truncatedBy"))
+        ctx.eq(d.get("truncated"), cb["expectTruncated"], "cut: truncated is true (v2 expectTruncated)")
+        ctx.eq(d.get("truncatedBy"), cb["expectTruncatedBy"], "cut: truncatedBy is exactly line_length (v2 expectTruncatedBy)")
         s3 = init_session(ctx, sb3, "local", env=env3)
         resp, menv, _ = mcp_call(s3, "read_logs", logs_args(sb3, cb["currentRequestId"], "aibox", cb["tailLines"]))
         ctx.eq(P.compare_envelopes(o.env, menv, cb["currentRequestId"], cb["currentRequestId"]), [], "cut: CLI and MCP agree")
@@ -225,8 +227,9 @@ def j12(ctx: Ctx):
         sbr = ctx.sandbox("rej", scenario="oi:logs-runtime")
         sbr.use_policy("logs")
         for label, kw in (("runtime in local (p05, g14)", dict(source="runtime", context="local", resource_id=C.C1)),
-                          ("source session (g10)", dict(source="session")),
-                          ("aibox in operator (g15)", dict(source="aibox", context="operator", policy=True, runtime_context=True))):
+                          ("aibox in operator (g15)", dict(source="aibox", context="operator", policy=True, runtime_context=True)),
+                          # operator-interface@v2 (C-1, g10, OI-332): `session` is valid in the local context; it is refused in the operator one (p38, r16)
+                          ("session in operator (p38, r16)", dict(source="session", context="operator", policy=True, runtime_context=True))):
             o = cli_logs(sbr, tail=5, rid=sbr.rid("rj"), **kw)
             ctx.check(o.exit == 2 and (o.env or {}).get("operation") == "invalid_request" and o.code == "invalid_input",
                       f"cli {label}: invalid_request, invalid_input, exit 2", o.brief())
@@ -235,7 +238,6 @@ def j12(ctx: Ctx):
         ctx.eq(norm_for_fixture(o.env or {}, sbr.root), fixture_norm("r10"), "p05: the CLI result equals r10")
         ss = init_session(ctx, sbr, "local")
         for label, args in (("source runtime", {"source": "runtime", "tailLines": 5}),
-                            ("source session", {"source": "session", "tailLines": 5}),
                             ("runtimeContext member", {"source": "aibox", "tailLines": 5, "runtimeContext": "fake"}),
                             ("tailLines 0", {"source": "aibox", "tailLines": 0}),
                             ("tailLines 1001", {"source": "aibox", "tailLines": 1001}),
@@ -246,6 +248,10 @@ def j12(ctx: Ctx):
         so = init_session(ctx, sbr, "operator")
         resp = so.call_tool("read_logs", logs_args(sbr, "mj-op1", "aibox", 5))
         ctx.check(is_invalid_input_reply(resp), "mcp operator source aibox: -32602 invalid_input", resp)
+        resp = so.call_tool("read_logs", logs_args(sbr, "mj-op3", "session", 5))
+        ctx.check(is_invalid_input_reply(resp), "mcp operator source session (p38): -32602 invalid_input (v2, OI-332)", resp)
+        o = cli_logs(sbr, source="session", context="operator", tail=5, rid="oi-r16", policy=True, runtime_context=True)
+        ctx.eq(norm_for_fixture(o.env or {}, sbr.root), fixture_norm("r16"), "p38: the CLI result equals r16 (v2)")
         resp = so.call_tool("read_logs", logs_args(sbr, "mj-op2", "runtime", 5, runtimeContext="fake"))
         ctx.check(is_invalid_input_reply(resp), "mcp operator without resourceId (p32): -32602 invalid_input", resp)
         so.close()
@@ -485,11 +491,8 @@ def j13(ctx: Ctx):
         env = canary_env(sb)
         o = cli_logs(sb, source="runtime", context="operator", tail=5, rid="split-1", policy=True, runtime_context=True, resource_id=C.C1, log_flags=False, env=env)
         got, want = norm_for_fixture(o.env or {}, sb.root), fixture_norm("r15")
-        for dd in (got, want):
-            (dd.get("data") or {}).pop("truncated", None)
-            (dd.get("data") or {}).pop("truncatedBy", None)
-        ctx.eq(got, want, "r15: the result equals the fixture (truncated and truncatedBy are checked apart, R-LG1)")
-        ctx.check("line_length" in (((o.env or {}).get("data") or {}).get("truncatedBy") or []), "r15: truncatedBy holds line_length (OI-108; the fixture's empty list contradicts it)")
+        # operator-interface@v2 (C-12): the fixture now shows truncated true and truncatedBy ["line_length"]; the whole result is compared
+        ctx.eq(got, want, "r15: the result equals the fixture, truncated true and truncatedBy line_length included (v2)")
         t = (((o.env or {}).get("data") or {}).get("entries") or [{}])[0].get("text", "")
         ctx.check("ghp_" not in t and "\x1b" not in t and len(t) <= 4096, "r15: the canary that an escape sequence split and the cut crosses is redacted")
 

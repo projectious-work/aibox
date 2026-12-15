@@ -73,7 +73,7 @@ class Placeholders(unittest.TestCase):
                 self.assertIn("requestId", args)
 
     def test_journeys_run_every_case_except_cancel_and_timeout(self):
-        src = (SUITE / "v109" / "journeys_parity.py").read_text()
+        src = (SUITE / "v109" / "journeys_parity.py").read_text() + (SUITE / "v109" / "journeys_tw.py").read_text()   # v2: p33-p38 run in J-OI-37
         used = set(re.findall(r'"(p\d\d)"', src))
         every = {c["id"].split("-")[0] for c in C.parity_cases()}
         self.assertEqual(every - used, {"p22", "p23", "p24", "p25", "p26"})

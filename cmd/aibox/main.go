@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/projectious-work/aibox/internal/terminal/featureversion"
 	"io"
 	"os"
 	"os/signal"
@@ -25,11 +26,13 @@ import (
 	"github.com/projectious-work/aibox/internal/output"
 	"github.com/projectious-work/aibox/internal/redact"
 	"github.com/projectious-work/aibox/internal/settings"
+	"github.com/projectious-work/aibox/internal/terminal/refresh"
 	"github.com/projectious-work/aibox/internal/usecase"
 )
 
-// version may be set at build time; the default identifies a development CLI.
-var version = "v1.0.0-dev"
+// version is the Feature version of workspace/terminal: `aibox --version` equals featureVersion
+// (terminal-workspace@v1 TW-020; the delivery build command sets no linker variable).
+var version = featureversion.Version
 
 const usageText = `aibox v1
 Usage: aibox inspect [--context local] [--project PATH] [--effective-config]
@@ -37,7 +40,7 @@ Usage: aibox inspect [--context local] [--project PATH] [--effective-config]
                      [--log-level trace|debug|info|warn|error|off]
                      [--log-format plain|jsonl] [--log-file PATH] [--timeout SECONDS]
                      [--settings-file PATH] [--env-file PATH]...
-       aibox logs    --source aibox|runtime [--context local|operator] [--tail N] [--since RFC3339]
+       aibox logs    --source aibox|session|runtime [--context local|operator] [--tail N] [--since RFC3339]
                      [--resource-id ID] [--expected-input-digest DIGEST] [SELECTORS]
        aibox mcp serve [--context knowledge|local] [--log-level LEVEL] [--log-format jsonl]
                      [--timeout SECONDS] [--log-file PATH] [--settings-file PATH] [--env-file PATH]...
@@ -51,7 +54,9 @@ Usage: aibox inspect [--context local] [--project PATH] [--effective-config]
        aibox rebuild [--resource-id ID] [--expected-input-digest DIGEST] [--no-frozen-lockfile]
                      [--no-cache] [--yes] [SELECTORS]
        aibox status  [--resource-id ID] [--expected-input-digest DIGEST] [SELECTORS]
-       aibox operation status OPERATION_ID [SELECTORS]
+       aibox operation status OPERATION_ID [--context local|operator] [SELECTORS]
+       aibox refresh [--scope tmux|all] [--layout NAME] [--expected-input-digest DIGEST] [--project PATH]
+                     [--config PATH] [--request-id ID] [--format human|json|yaml] [--timeout SECONDS]
        aibox attach  [--resource-id ID] [--harness NAME] [SELECTORS]
          SELECTORS: [--project PATH] [--config PATH] [--runtime-context NAME] [--policy ABSOLUTE_PATH]
                     [--request-id ID] [--no-input] [--format human|json|yaml] [--timeout SECONDS]
@@ -81,6 +86,9 @@ type host struct {
 	// which is offered only where stdin and stderr are both terminals (LC-082).
 	stdin                         io.Reader
 	stdinTerminal, stderrTerminal bool
+	// refresh is the terminal workspace use case (RefreshWorkspace and the
+	// local InspectOperation); nil selects the service of this build.
+	refresh refresh.Port
 	// seams lets tests replace the runner, the executable resolution, the
 	// clock and the record store of the lifecycle configuration.
 	seams func(*lifecycle.Config)
@@ -100,6 +108,7 @@ func main() {
 		stdout: os.Stdout, stderr: os.Stderr, stdoutTerminal: output.IsTerminal(os.Stdout.Fd()),
 		stdin: os.Stdin, stdinTerminal: output.IsTerminal(os.Stdin.Fd()), stderrTerminal: output.IsTerminal(os.Stderr.Fd()),
 		files: recordFiles(settings.OSFileSystem{}, os.Environ()), now: time.Now, goos: runtime.GOOS, serveMCP: mcpserver.Serve,
+		refresh: refresh.NewService(refresh.Deps{}),
 	}))
 }
 
@@ -150,6 +159,12 @@ func run(h host) int {
 	})
 	if line.command == commandMCPServe {
 		return h.serve(line, requestID, loaded, redactor)
+	}
+	switch {
+	case line.command == commandRefresh:
+		return h.runRefresh(line, requestID, loaded, redactor)
+	case line.command == commandOperationStatus && line.opContext == "local":
+		return h.runLocalOperationStatus(line, requestID, loaded, redactor)
 	}
 	if line.command == commandLogs && line.logs.context == "local" {
 		return h.runLogsLocal(line, requestID, loaded, redactor)
@@ -283,6 +298,7 @@ func (h host) serve(line commandLine, requestID string, loaded *settings.Loaded,
 		Version: version, Settings: loaded, Logger: logger,
 		Workspace: usecase.Workspace{Inspect: h.inspect, Health: logger, Redactor: redactor},
 	}
+	deps.Refresh = h.refresh
 	deps.Context = line.operator.context
 	if deps.Context == "" {
 		deps.Context = mcpserver.ContextKnowledge

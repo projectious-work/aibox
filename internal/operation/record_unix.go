@@ -183,6 +183,19 @@ func (s *OperationRecordStore) List() ([]OperationRecord, error) {
 	return records, nil
 }
 
+// Delete removes the file of one record by exact operation ID. Only the
+// retention of the local store calls it, under the store lock; a missing
+// file is not an error.
+func (s *OperationRecordStore) Delete(id string) error {
+	if !recordIDPattern.MatchString(id) {
+		return errors.New("invalid operation ID")
+	}
+	if err := s.root.Remove(id + ".json"); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("delete record: %w", err)
+	}
+	return nil
+}
+
 func verifyPrivateOperationRecordFile(file *os.File, directory bool) error {
 	info, err := file.Stat()
 	if err != nil {

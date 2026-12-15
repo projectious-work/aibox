@@ -8,7 +8,8 @@
 #
 # PHASE is a roadmap phase such as V1-05. The phase provides
 # tests/acceptance/<phase>/run-host.sh TARGET --output ABS_DIR [runner options]
-# (V1-05's is the reference). The script creates a disposable amd64 Debian 13
+# (V1-05's is the reference; V1-10's and V1-11's follow it. V1-11 needs no terminal: it drives every pty
+# itself, and J-TW-24/26 take `-- --human-evidence FILE` for the Ghostty and real-harness checks). The script creates a disposable amd64 Debian 13
 # OrbStack machine (x86_64 under OrbStack's Rosetta or QEMU translation),
 # installs Debian's Docker in it, clones this repository into it at the
 # candidate commit (default: this checkout's HEAD), runs the phase's

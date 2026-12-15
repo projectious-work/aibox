@@ -147,7 +147,7 @@ func TestReadSuccesses(t *testing.T) {
 	}
 	// the product resource equals the fixture
 	product := read(ProductURI)
-	want, _ := os.ReadFile("../../spec/operator-interface/v1/fixtures/knowledge/product.knowledge.json")
+	want, _ := os.ReadFile("../../spec/operator-interface/v2/fixtures/knowledge/product.knowledge.json")
 	var a, b map[string]any
 	_ = json.Unmarshal(want, &a)
 	_ = json.Unmarshal([]byte(product[0].Text), &b)
@@ -164,7 +164,7 @@ func TestReadSuccesses(t *testing.T) {
 
 func TestToolResultsEqualTheKnowledgeFixtures(t *testing.T) {
 	s := fixtureStoreInMemory(t)
-	dir := "../../spec/operator-interface/v1/fixtures/knowledge"
+	dir := "../../spec/operator-interface/v2/fixtures/knowledge"
 	cases := map[string]Result{
 		"get-guide-ok.json":              s.GetGuide("alpha", ""),
 		"get-guide-unknown-topic.json":   s.GetGuide("zeta", "v1"),
