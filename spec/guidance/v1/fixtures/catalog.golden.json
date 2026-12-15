@@ -1,0 +1,215 @@
+{
+  "guides": [
+    {
+      "id": "adapt-feature",
+      "title": "Adapt a Feature",
+      "summary": "Copy an aibox Feature into your project, add a tool version with its pinned digests, select the copy as a local Feature and check it with doctor and the Dev Container CLI.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/adapt-feature.md",
+      "publicPath": "/docs/guides/adapt-feature/",
+      "related": [
+        "doctor",
+        "features",
+        "tools"
+      ]
+    },
+    {
+      "id": "audio",
+      "title": "Use audio in the workspace",
+      "summary": "Enable the optional audio bridge, check the container and host prerequisites with the audio helper and know what doctor does not probe.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/audio.md",
+      "publicPath": "/docs/guides/audio/",
+      "related": [
+        "doctor",
+        "tools"
+      ]
+    },
+    {
+      "id": "authority",
+      "title": "Grant operator authority",
+      "summary": "Write the operator policy file, start the operator context, and learn what is never an approval.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/authority.md",
+      "publicPath": "/docs/guides/authority/",
+      "related": [
+        "lifecycle",
+        "operations",
+        "start"
+      ]
+    },
+    {
+      "id": "doctor",
+      "title": "Diagnose a workspace with doctor",
+      "summary": "Run doctor in the local or operator context, read a warning or error finding and its remediation, understand the exit code and the layer that set a value, and fix one fault safely.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/doctor.md",
+      "publicPath": "/docs/guides/doctor/",
+      "related": [
+        "features",
+        "operations",
+        "start"
+      ]
+    },
+    {
+      "id": "features",
+      "title": "Create a Feature from the template",
+      "summary": "Create a project-local Dev Container Feature from the read-only feature template, give it a version option and a pinned digest, select it in devcontainer.json, check it and fix a stale lock file.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/features.md",
+      "publicPath": "/docs/guides/features/",
+      "related": [
+        "adapt-feature",
+        "doctor",
+        "tools"
+      ]
+    },
+    {
+      "id": "harnesses",
+      "title": "Select and launch AI harnesses",
+      "summary": "Select harness Features, request their launch, keep the private home persistent, find out why an agent does not start after a rebuild and read the harness findings of doctor.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/harnesses.md",
+      "publicPath": "/docs/guides/harnesses/",
+      "related": [
+        "authority",
+        "doctor",
+        "tools"
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "title": "Run the environment lifecycle",
+      "summary": "Build, start, stop and remove an environment through the guarded operator tools and recover after an interruption.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/lifecycle.md",
+      "publicPath": "/docs/guides/lifecycle/",
+      "related": [
+        "authority",
+        "operations"
+      ]
+    },
+    {
+      "id": "operations",
+      "title": "Choose an operation and read its result",
+      "summary": "Which operation each context offers, how CLI and MCP results agree, and how to read isError, exit codes and read_logs.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/operations.md",
+      "publicPath": "/docs/guides/operations/",
+      "related": [
+        "authority",
+        "lifecycle",
+        "start"
+      ]
+    },
+    {
+      "id": "processkit",
+      "title": "Add processkit (or another content product) as a Dev Container Feature",
+      "summary": "Add a content product such as processkit as a third-party Dev Container Feature: the snippet, the pin, the owner name, the first run, detach and status.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/processkit.md",
+      "publicPath": "/docs/guides/processkit/",
+      "related": [
+        "authority",
+        "start"
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Start with the aibox MCP server",
+      "summary": "Start the read-only knowledge server, read a guide and a template, and move on to the local context.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/start.md",
+      "publicPath": "/docs/guides/start/",
+      "related": [
+        "authority",
+        "lifecycle",
+        "operations"
+      ]
+    },
+    {
+      "id": "terminal-title",
+      "title": "Set the terminal title",
+      "summary": "Configure the terminal title and notifications of the tmux session and refresh the managed files.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/terminal-title.md",
+      "publicPath": "/docs/guides/terminal-title/",
+      "related": [
+        "themes",
+        "tmux-header"
+      ]
+    },
+    {
+      "id": "themes",
+      "title": "Choose a theme and mode",
+      "summary": "Make the prompt and terminal darker or lighter: pick a project default theme and mode, set a personal override that wins, and see which setting won, which layer set it and when the change is live.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/themes.md",
+      "publicPath": "/docs/guides/themes/",
+      "related": [
+        "doctor",
+        "terminal-title",
+        "tmux-header"
+      ]
+    },
+    {
+      "id": "tmux-header",
+      "title": "Change the tmux header and layout",
+      "summary": "Choose a tmux layout, change the header and status segments, and render the managed files with refresh.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/tmux-header.md",
+      "publicPath": "/docs/guides/tmux-header/",
+      "related": [
+        "terminal-title",
+        "themes"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Select, version and disable optional tools",
+      "summary": "Select optional tool Features, pick a catalog version, fix a tool version that is not allowed in devcontainer.json, remove a tool and check that the selected tool is installed.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/tools.md",
+      "publicPath": "/docs/guides/tools/",
+      "related": [
+        "adapt-feature",
+        "doctor",
+        "features"
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "curated",
+      "title": "Curated Dev Container template",
+      "summary": "A Dev Container template with the curated aibox tool set and a tmux configuration.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "templates/src/curated",
+      "relatedGuide": "start"
+    },
+    {
+      "id": "feature",
+      "title": "Dev Container Feature skeleton",
+      "summary": "A project-local Dev Container Feature skeleton with a version option, a catalog file and a pinned-digest installer.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "templates/knowledge/feature",
+      "relatedGuide": "features"
+    },
+    {
+      "id": "local-feature",
+      "title": "Project with a local Feature",
+      "summary": "A Dev Container definition that selects one project-local Feature that you copy from the feature template.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "templates/knowledge/local-feature",
+      "relatedGuide": "features"
+    },
+    {
+      "id": "minimal",
+      "title": "Minimal Dev Container template",
+      "summary": "A minimal Dev Container template with a Dockerfile and an install script.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "templates/src/minimal",
+      "relatedGuide": "start"
+    }
+  ]
+}

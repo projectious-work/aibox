@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c20-operator-healthy",
+  "description": "Operator context, healthy engine, one environment, no drift.",
+  "context": "operator",
+  "project": "projects/ok",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false,
+    "operator": {
+      "devcontainerCli": "pinned",
+      "engine": "up",
+      "endpoint": "same",
+      "environments": 1,
+      "drift": false,
+      "interrupted": [],
+      "credentialSources": [
+        {
+          "path": "~/.config/example/token",
+          "state": "present"
+        }
+      ]
+    }
+  }
+}

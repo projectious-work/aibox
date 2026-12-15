@@ -1,0 +1,5 @@
+{
+  "stale": {
+    "textPattern": "aibox\\.toml|\\baibox (sync|apply|init|set|get|down|self|create|prune|audit)\\b|\\.aibox-home"
+  }
+}

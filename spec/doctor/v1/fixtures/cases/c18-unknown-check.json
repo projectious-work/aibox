@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c18-unknown-check",
+  "description": "An unknown check code is invalid input.",
+  "context": "local",
+  "project": "projects/ok",
+  "request": {
+    "offline": true,
+    "checks": [
+      "project.definition",
+      "no.such-check"
+    ]
+  },
+  "facts": {
+    "inContainer": false
+  }
+}

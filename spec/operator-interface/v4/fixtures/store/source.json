@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "aibox.store-source/v1",
+  "guides": [
+    {
+      "id": "alpha",
+      "title": "Alpha",
+      "summary": "Fixture guide alpha.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/alpha.md",
+      "publicPath": "/docs/alpha/",
+      "related": [
+        "beta"
+      ]
+    },
+    {
+      "id": "beta",
+      "title": "Beta",
+      "summary": "Fixture guide beta.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/beta.md",
+      "publicPath": "/docs/beta/",
+      "related": [
+        "alpha"
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "gamma",
+      "title": "Gamma",
+      "summary": "Fixture template.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "templates/src/gamma",
+      "relatedGuide": "alpha"
+    }
+  ],
+  "schemas": [
+    {
+      "id": "sample",
+      "title": "Sample schema",
+      "summary": "Fixture schema.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "schemas/sample.json"
+    }
+  ]
+}

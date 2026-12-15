@@ -1,0 +1,49 @@
+{
+  "good/doctor-sample.md": [],
+  "good/processkit-sample.md": [],
+  "good/processkit-sample.md (as an ordinary guide)": [
+    "missing_section"
+  ],
+  "bad/hidden-content.md": [
+    "hidden_content"
+  ],
+  "bad/injection.md": [
+    "injection_phrase"
+  ],
+  "bad/link-broken.md": [
+    "link_broken"
+  ],
+  "bad/missing-section.md": [
+    "missing_section"
+  ],
+  "bad/oversize.md": [
+    "oversize"
+  ],
+  "bad/raw-html.md": [
+    "raw_html"
+  ],
+  "bad/secret.md": [
+    "secret_shape"
+  ],
+  "bad/section-order.md": [
+    "section_order"
+  ],
+  "bad/stale-claim.md": [
+    "stale_claim"
+  ],
+  "bad/steps.md": [
+    "steps"
+  ],
+  "bad/unknown-command.md": [
+    "unknown_command"
+  ],
+  "bad/unknown-flag.md": [
+    "unknown_flag"
+  ],
+  "bad/unknown-uri.md": [
+    "unknown_uri"
+  ],
+  "bad/zero-width.md": [
+    "hidden_content"
+  ]
+}

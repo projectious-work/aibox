@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/doctor/v1/schemas/finding-registry.schema.json",
+  "title": "doctor@v1 closed finding registry (interfaces.json registry.checks)",
+  "type": "array",
+  "minItems": 1,
+  "maxItems": 128,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "code",
+      "severity",
+      "scopes",
+      "needs",
+      "exit",
+      "guide",
+      "reasons",
+      "remediation"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9_-]*)+$",
+        "maxLength": 128
+      },
+      "severity": {
+        "enum": [
+          "error",
+          "warning",
+          "info"
+        ]
+      },
+      "scopes": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "enum": [
+            "local",
+            "operator"
+          ]
+        }
+      },
+      "needs": {
+        "enum": [
+          "project",
+          "process",
+          "container",
+          "network",
+          "host"
+        ]
+      },
+      "exit": {
+        "enum": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          null
+        ]
+      },
+      "guide": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      },
+      "reasons": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "message"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "failed",
+                "unavailable",
+                "not_authorized"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "pattern": "^\\[[a-z_]+\\] .+"
+            }
+          }
+        }
+      },
+      "remediation": {
+        "type": "string",
+        "pattern": "^.+ Read the guide aibox://guides/v1/[a-z][a-z0-9]*(-[a-z0-9]+)* for the steps\\.$"
+      }
+    }
+  }
+}

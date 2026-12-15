@@ -1,0 +1,17 @@
+# Frozen 2026-12-15 after two independent review rounds (sage, rounds 1 and 2)
+# and the integration owner's check of the round-2 fixes (a58c46a3).
+# Draft for roadmap phase V1-16. Not frozen: no FREEZE.sha256, no tag.
+# Owner questions: overview.md#owner-questions (Q1, Q2, Q6 concern this version; all answered A on 2026-12-15).
+# Companion of guidance@v1. Co-frozen with operator-interface@v4 (spec/operator-interface/v4), which registers the new tools.
+slug = "doctor"
+version = 1
+status = "frozen"
+roadmap = ["V1-16"]
+issues = []
+decisions = [
+  "Q1 (A, owner answer 2026-12-15): a doctor run that reached its end has the outcome succeeded whatever the findings; the exit code of the CLI is derived from the findings (chapter 18) and MCP isError is false",
+  "Q2 (A, owner answer 2026-12-15): a new example examples/doctor-fault carries the demo fault and the roadmap demo path changes to it in the freeze commit",
+  "Q6 (A, owner answer 2026-12-15): one explicit online check, feature.lock-current, in the operator context only",
+  "decision: credential.source examines host credential sources by stat and access only, in the operator context; an unreadable source is a fault (chapter 17)",
+  "decision: operator-interface@v4 is co-frozen with doctor@v1 and guidance@v1 (one squash commit, three tags; the freeze commit adds the specs to V1-16 and moves the roadmap demo path to examples/doctor-fault)",
+]
