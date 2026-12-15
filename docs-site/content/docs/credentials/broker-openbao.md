@@ -61,7 +61,7 @@ workload role:    <ROLE_NAME>   (workload identity, least privilege)
 rendered file:    <ABSOLUTE_CONTAINER_PATH>   (rendered by the broker agent, for the lease)
 ```
 
-Documentation: the OpenBao documentation (see the OpenBao project).
+Documentation: the OpenBao documentation (openbao.org/docs).
 
 Not tested by aibox: any broker, any agent or sidecar, lease renewal, outage and expiry behavior, workload identity setup, and the permissions of the rendered file.
 
