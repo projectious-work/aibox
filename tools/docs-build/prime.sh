@@ -29,11 +29,23 @@ echo "prime: verifying the offline install works" >&2
 echo "prime: Go modules of the theme (fills ${GOMODCACHE})" >&2
 (cd "${SITE}" && go mod download)
 
+# The lts/v0 current site (the port patch applied to the recorded lts/v0 commit) has its own npm lock file (J-DM-11).
+v0_base="$(sed -n 's/^v0_base=\([0-9a-f]*\).*/\1/p' "${ROOT_DIR}/scripts/verify-v1-19.sh")"
+if [[ -n "${v0_base}" ]] && git -C "${ROOT_DIR}" cat-file -e "${v0_base}^{commit}" 2>/dev/null; then
+  echo "prime: npm of the lts/v0 site at ${v0_base} with the port patch (fills ${npm_config_cache})" >&2
+  v0_dir="$(mktemp -d)"
+  trap 'rm -rf "${v0_dir:-}" "${out:-}"' EXIT
+  git clone -q --no-hardlinks "${ROOT_DIR}" "${v0_dir}/v0"
+  git -C "${v0_dir}/v0" checkout -q "${v0_base}"
+  git -C "${v0_dir}/v0" apply "${ROOT_DIR}/dev-notes/V1-19-lts-v0-port.patch"
+  (cd "${v0_dir}/v0/docs-site" && npm ci --no-audit --no-fund >/dev/null)
+fi
+
 echo "prime: the Python dependencies of the contract checker (fills ${UV_CACHE_DIR})" >&2
 (cd "${ROOT_DIR}" && uv run --script scripts/spec/check-docs-matrix-fixtures.py >/dev/null)
 
 echo "prime: one Hugo build fills ${HUGO_CACHEDIR}" >&2
 out="$(mktemp -d)"
-trap 'rm -rf "${out}"' EXIT
+trap 'rm -rf "${v0_dir:-}" "${out:-}"' EXIT
 (cd "${SITE}" && hugo --minify --destination "${out}" >/dev/null)
 echo "prime: done" >&2
