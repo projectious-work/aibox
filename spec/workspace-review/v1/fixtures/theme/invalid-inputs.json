@@ -1,0 +1,221 @@
+{
+  "description": "Inputs the renderer refuses with invalid_input before any change (RV-073).",
+  "cases": [
+    {
+      "id": "colour-name",
+      "input": {
+        "delta": true,
+        "theme": {
+          "id": "gruvbox-dark",
+          "family": "gruvbox",
+          "effectiveMode": "dark",
+          "colors": {
+            "fg": "#EBDBB2",
+            "muted": "red",
+            "cyan": "#8EC07C",
+            "red": "#FB5440",
+            "green": "#B8BB26",
+            "yellow": "#FABD2F",
+            "accent_text": "#FABD2F",
+            "selection_bg": "#5F4F2A",
+            "diff_add_bg": "#484828",
+            "diff_del_bg": "#56322D",
+            "diff_change_bg": "#56492A",
+            "border_active": "#FABD2F",
+            "border_inactive": "#A89984"
+          },
+          "bold": {
+            "active_foreground": true,
+            "status_warning": true,
+            "diff_header": true,
+            "diff_emphasis": true
+          }
+        },
+        "noColor": false
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "id": "colour-lowercase",
+      "input": {
+        "delta": true,
+        "theme": {
+          "id": "gruvbox-dark",
+          "family": "gruvbox",
+          "effectiveMode": "dark",
+          "colors": {
+            "fg": "#EBDBB2",
+            "muted": "#a89984",
+            "cyan": "#8EC07C",
+            "red": "#FB5440",
+            "green": "#B8BB26",
+            "yellow": "#FABD2F",
+            "accent_text": "#FABD2F",
+            "selection_bg": "#5F4F2A",
+            "diff_add_bg": "#484828",
+            "diff_del_bg": "#56322D",
+            "diff_change_bg": "#56492A",
+            "border_active": "#FABD2F",
+            "border_inactive": "#A89984"
+          },
+          "bold": {
+            "active_foreground": true,
+            "status_warning": true,
+            "diff_header": true,
+            "diff_emphasis": true
+          }
+        },
+        "noColor": false
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "id": "colour-injection",
+      "input": {
+        "delta": true,
+        "theme": {
+          "id": "gruvbox-dark",
+          "family": "gruvbox",
+          "effectiveMode": "dark",
+          "colors": {
+            "fg": "#EBDBB2",
+            "muted": "#A89984\" box\n[core]\n\tpager = x",
+            "cyan": "#8EC07C",
+            "red": "#FB5440",
+            "green": "#B8BB26",
+            "yellow": "#FABD2F",
+            "accent_text": "#FABD2F",
+            "selection_bg": "#5F4F2A",
+            "diff_add_bg": "#484828",
+            "diff_del_bg": "#56322D",
+            "diff_change_bg": "#56492A",
+            "border_active": "#FABD2F",
+            "border_inactive": "#A89984"
+          },
+          "bold": {
+            "active_foreground": true,
+            "status_warning": true,
+            "diff_header": true,
+            "diff_emphasis": true
+          }
+        },
+        "noColor": false
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "id": "id-injection",
+      "input": {
+        "delta": true,
+        "theme": {
+          "id": "x\n[alias]\n\tp = push",
+          "family": "gruvbox",
+          "effectiveMode": "dark",
+          "colors": {
+            "fg": "#EBDBB2",
+            "muted": "#A89984",
+            "cyan": "#8EC07C",
+            "red": "#FB5440",
+            "green": "#B8BB26",
+            "yellow": "#FABD2F",
+            "accent_text": "#FABD2F",
+            "selection_bg": "#5F4F2A",
+            "diff_add_bg": "#484828",
+            "diff_del_bg": "#56322D",
+            "diff_change_bg": "#56492A",
+            "border_active": "#FABD2F",
+            "border_inactive": "#A89984"
+          },
+          "bold": {
+            "active_foreground": true,
+            "status_warning": true,
+            "diff_header": true,
+            "diff_emphasis": true
+          }
+        },
+        "noColor": false
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "id": "mode-auto",
+      "input": {
+        "delta": true,
+        "theme": {
+          "id": "gruvbox-dark",
+          "family": "gruvbox",
+          "effectiveMode": "auto",
+          "colors": {
+            "fg": "#EBDBB2",
+            "muted": "#A89984",
+            "cyan": "#8EC07C",
+            "red": "#FB5440",
+            "green": "#B8BB26",
+            "yellow": "#FABD2F",
+            "accent_text": "#FABD2F",
+            "selection_bg": "#5F4F2A",
+            "diff_add_bg": "#484828",
+            "diff_del_bg": "#56322D",
+            "diff_change_bg": "#56492A",
+            "border_active": "#FABD2F",
+            "border_inactive": "#A89984"
+          },
+          "bold": {
+            "active_foreground": true,
+            "status_warning": true,
+            "diff_header": true,
+            "diff_emphasis": true
+          }
+        },
+        "noColor": false
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    },
+    {
+      "id": "bold-not-boolean",
+      "input": {
+        "delta": true,
+        "theme": {
+          "id": "gruvbox-dark",
+          "family": "gruvbox",
+          "effectiveMode": "dark",
+          "colors": {
+            "fg": "#EBDBB2",
+            "muted": "#A89984",
+            "cyan": "#8EC07C",
+            "red": "#FB5440",
+            "green": "#B8BB26",
+            "yellow": "#FABD2F",
+            "accent_text": "#FABD2F",
+            "selection_bg": "#5F4F2A",
+            "diff_add_bg": "#484828",
+            "diff_del_bg": "#56322D",
+            "diff_change_bg": "#56492A",
+            "border_active": "#FABD2F",
+            "border_inactive": "#A89984"
+          },
+          "bold": {
+            "active_foreground": true,
+            "status_warning": true,
+            "diff_header": "yes",
+            "diff_emphasis": true
+          }
+        },
+        "noColor": false
+      },
+      "expect": {
+        "error": "invalid_input"
+      }
+    }
+  ]
+}
