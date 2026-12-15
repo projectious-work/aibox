@@ -1,0 +1,13 @@
+{
+  "engine": "tectonic",
+  "options": [
+    "-Z",
+    "shell-escape"
+  ],
+  "documents": [
+    {
+      "name": "t",
+      "source": "t.tex"
+    }
+  ]
+}

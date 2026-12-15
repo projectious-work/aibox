@@ -37,17 +37,20 @@ usage() {
 command -v node >/dev/null 2>&1 || fail 'Node.js is required (node not found on PATH)'
 
 publish() {
-  local registry="" features_dir="" args=()
+  local registry="" features_dir="" runtime_bin_dir="" args=()
   while (($#)); do
     case "$1" in
       --registry) (($# >= 2)) || fail '--registry needs <host>/<prefix>'; registry=$2; shift 2 ;;
       --feature) (($# >= 2)) || fail '--feature needs a catalog ID'; args+=(--feature "$2"); shift 2 ;;
       --features-dir) (($# >= 2)) || fail '--features-dir needs a directory'; features_dir=$2; shift 2 ;;
+      --runtime-bin-dir) (($# >= 2)) || fail '--runtime-bin-dir needs a directory'; runtime_bin_dir=$2; shift 2 ;;
       *) fail "unknown publish argument: $1" ;;
     esac
   done
   [[ -n "$registry" ]] || fail 'publish needs --registry <host>/<prefix>'
   [[ -z "$features_dir" ]] || args+=(--features-dir "$features_dir")
+  # with --features-dir the binaries are not built here: the caller names a directory that holds them (J-TW-25 (d))
+  [[ -z "$runtime_bin_dir" ]] || args+=(--runtime-bin-dir "$runtime_bin_dir")
 
   work="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-05-publish.XXXXXX")"
   trap 'rm -rf "${work:-}"' EXIT
@@ -59,21 +62,27 @@ publish() {
   version="$("${cli[@]}" --version 2>/dev/null)" || fail 'the Dev Container CLI does not run'
   [[ "$version" == "$cli_version" ]] || fail "Dev Container CLI $cli_version is required, found ${version:-nothing}"
 
-  # workspace/runtime ships aibox-harness built from this commit (harness-state@v2):
-  # one reproducible static binary per architecture, with a SHA256SUMS file.
-  local selects_runtime=1 arg
+  # workspace/runtime ships aibox-harness, audio/diagnostics ships aibox-audio and workspace/terminal
+  # ships aibox, aibox-tmux, aibox-agent-signal and aibox-status, each built from this commit
+  # (harness-state@v2, audio-bridge@v1, terminal-workspace@v1): one reproducible static binary per
+  # architecture, with a SHA256SUMS file.
+  local selects_binaries=1 arg
   if ((${#args[@]})); then
-    selects_runtime=0
-    for arg in "${args[@]}"; do [[ "$arg" == workspace/runtime ]] && selects_runtime=1; done
+    selects_binaries=0
+    for arg in "${args[@]}"; do
+      [[ "$arg" == workspace/runtime || "$arg" == audio/diagnostics || "$arg" == workspace/terminal ]] && selects_binaries=1
+    done
   fi
-  if ((selects_runtime)) && [[ -z "$features_dir" ]]; then
-    command -v go >/dev/null 2>&1 || fail 'the Go toolchain is required to build workspace/runtime (go not found on PATH)'
-    local arch
+  if ((selects_binaries)) && [[ -z "$features_dir" ]]; then
+    command -v go >/dev/null 2>&1 || fail 'the Go toolchain is required to build workspace/runtime, audio/diagnostics and workspace/terminal (go not found on PATH)'
+    local arch binary
     mkdir -p "$work/runtime-bin"
     for arch in amd64 arm64; do
-      (cd "$repo_root" && CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -buildvcs=false \
-        -ldflags "-s -w -buildid=" -o "$work/runtime-bin/aibox-harness-linux-$arch" ./cmd/aibox-harness) \
-        || fail "building aibox-harness for linux/$arch failed"
+      for binary in aibox-harness aibox-audio aibox aibox-tmux aibox-agent-signal aibox-status; do
+        (cd "$repo_root" && CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath -buildvcs=false \
+          -ldflags "-s -w -buildid=" -o "$work/runtime-bin/$binary-linux-$arch" "./cmd/$binary") \
+          || fail "building $binary for linux/$arch failed"
+      done
     done
     args+=(--runtime-bin-dir "$work/runtime-bin")
   fi

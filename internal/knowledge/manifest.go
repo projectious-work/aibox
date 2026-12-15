@@ -38,6 +38,10 @@ type GuideSource struct {
 	Source     string   `json:"source"`
 	PublicPath string   `json:"publicPath"`
 	Related    []string `json:"related"`
+	// Sections, when present, replaces GuideSections as the exact level-2
+	// headings of this guide. The shipped guides leave it out; a guide with a
+	// recipe of its own shape (processkit-integration@v1 docs.guideTopic) lists it.
+	Sections []string `json:"sections,omitempty"`
 }
 
 // TemplateSource is one template of the source manifest.
@@ -86,8 +90,12 @@ func ParseManifest(data []byte) (Manifest, error) {
 var reservedGuides = map[string]bool{
 	"index": true, "tools": true, "features": true, "themes": true, "tmux-header": true, "terminal-title": true,
 	"sidebar": true, "audio": true, "previews": true, "review": true, "doctor": true,
-	"latex": true, "processkit": true, "migration": true,
+	"latex": true, "migration": true,
 }
+
+// shippedGuides are the four guides of store.shipped.guides; they keep the six sections of GuideSections and may not
+// declare a list of their own.
+var shippedGuides = map[string]bool{"start": true, "operations": true, "authority": true, "lifecycle": true}
 
 var reservedTemplates = map[string]bool{"index": true, "feature": true}
 

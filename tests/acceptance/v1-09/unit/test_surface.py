@@ -54,11 +54,30 @@ class Grammar(unittest.TestCase):
 
     def test_text_and_contains(self):
         c = case("g03-help")
-        good = "Examples:\n aibox logs\n aibox mcp serve\n aibox operation status\n aibox inspect\n"
+        good = "Examples:\n aibox logs\n aibox mcp serve\n aibox operation status\n aibox inspect\n aibox refresh\n"  # v2 g03 lists aibox refresh
         self.assertEqual(L.evaluate_grammar(c, 0, good, ""), [])
         self.assertTrue(L.evaluate_grammar(c, 0, good + "aibox doctor\n", ""))
         self.assertTrue(L.evaluate_grammar(c, 0, "Examples:\n", ""))
+        # v2 (g03): a help text without `aibox refresh` fails
+        self.assertTrue(L.evaluate_grammar(c, 0, good.replace(" aibox refresh\n", ""), ""))
         self.assertTrue(L.evaluate_grammar(c, 0, good, "noise"))
+
+    def test_v2_flipped_grammar_cases(self):
+        g10 = case("g10-logs-source-session-local")
+        env = ENV.replace("invalid_request", "read_logs").replace("invalid_input", "source_unavailable")
+        self.assertEqual(L.evaluate_grammar(g10, 4, env, EVENT), [])
+        self.assertTrue(L.evaluate_grammar(g10, 2, ENV, EVENT), "v1 expectation (exit 2, invalid_request) must now fail")
+        g27 = case("g27-refresh-outside-container")
+        e27 = ENV.replace("invalid_request", "refresh_workspace").replace("invalid_input", "unsupported_definition")
+        self.assertEqual(L.evaluate_grammar(g27, 4, e27, EVENT), [])
+        self.assertTrue(L.evaluate_grammar(g27, 2, "", "aibox: invalid_input: usage_error: x\n"), "v1 expectation must now fail")
+        g31 = case("g31-operation-status-local")
+        e31 = ENV.replace("invalid_request", "inspect_operation").replace("invalid_input", "unknown_operation")
+        self.assertEqual(L.evaluate_grammar(g31, 2, e31, EVENT), [])
+        self.assertTrue(L.evaluate_grammar(g31, 2, "", "aibox: invalid_input: usage_error: x\n"))
+        for gid in ("g33-refresh-scope-theme", "g34-operation-status-local-policy"):
+            self.assertEqual(L.evaluate_grammar(case(gid), 2, "", "aibox: invalid_input: usage_error: x\n"), [])
+            self.assertTrue(L.evaluate_grammar(case(gid), 2, ENV, EVENT))
 
     def test_plain_event_lines(self):
         c = case("g09-logs-no-source")

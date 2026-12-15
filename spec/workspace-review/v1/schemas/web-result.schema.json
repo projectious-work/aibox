@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-review/v1/schemas/web-result.schema.json",
+  "title": "aibox-review web --format json result (workspace-review@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "url",
+    "host",
+    "owner",
+    "repo",
+    "remoteHadCredentials"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.review-web/v1"
+    },
+    "kind": {
+      "enum": [
+        "repo",
+        "branch",
+        "pr",
+        "compare",
+        "commit"
+      ]
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https://[a-z0-9.-]+/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[^\\s?#@]*)?$",
+      "maxLength": 2048
+    },
+    "host": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+$"
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+$"
+    },
+    "repo": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+$"
+    },
+    "remoteHadCredentials": {
+      "type": "boolean"
+    }
+  }
+}

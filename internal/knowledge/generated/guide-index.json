@@ -3,7 +3,7 @@
   "storeVersion": "v1",
   "product": {
     "name": "aibox",
-    "version": "1.0.0-dev"
+    "version": "1.0.0"
   },
   "topics": [
     {
@@ -44,12 +44,27 @@
       "uri": "aibox://guides/v1/operations",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "docs-site/content/docs/guides/operations.md",
-      "sourceDigest": "sha256:01506dbd6191b146890207aa5d98070130fef68c073f32e889780b5bf2b58102",
-      "bytes": 3318,
+      "sourceDigest": "sha256:5b5d5a693aaa2e1a5473b171957bcf46d6ce9cb0de222087af8d183216bce03c",
+      "bytes": 3469,
       "publicPath": "/docs/guides/operations/",
       "related": [
         "authority",
         "lifecycle",
+        "start"
+      ]
+    },
+    {
+      "id": "processkit",
+      "title": "Add processkit (or another content product) as a Dev Container Feature",
+      "summary": "Add a content product such as processkit as a third-party Dev Container Feature: the snippet, the pin, the owner name, the first run, detach and status.",
+      "uri": "aibox://guides/v1/processkit",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "sourcePath": "docs-site/content/docs/guides/processkit.md",
+      "sourceDigest": "sha256:5bd031368bf2352d96d2765c5e0d0a4ae74c483386f0d30aecf71ee324fe055b",
+      "bytes": 5056,
+      "publicPath": "/docs/guides/processkit/",
+      "related": [
+        "authority",
         "start"
       ]
     },
@@ -60,8 +75,8 @@
       "uri": "aibox://guides/v1/start",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "docs-site/content/docs/guides/start.md",
-      "sourceDigest": "sha256:440d9dceb22d5c1081d657b35d7e540bfc24adb21589dc0321a9d387ccd6edbe",
-      "bytes": 2910,
+      "sourceDigest": "sha256:148d21d31801c395bbc0c89e88bec26048fd562a207a3d5af65b8a9b72f7ddbf",
+      "bytes": 2952,
       "publicPath": "/docs/guides/start/",
       "related": [
         "authority",

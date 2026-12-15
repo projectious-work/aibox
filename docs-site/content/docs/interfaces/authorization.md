@@ -8,7 +8,7 @@ weight: 20
 
 ## default-off
 
-By default aibox acts on nothing. The knowledge context reads only the release. The local context reads one project and the aibox log. Every change to an environment needs the operator context and the operator policy file, which you write outside the project.
+By default aibox acts on nothing. The knowledge context reads only the release. The local context reads one project, the aibox and session logs and the local operation records, and refreshes only the managed terminal workspace files of the user in the container, with no policy and no grant. Every change to an environment needs the operator context and the operator policy file, which you write outside the project.
 
 ## cli-approval
 
@@ -24,7 +24,7 @@ This is never approval: a tool annotation, a client's confirmation dialog, a pro
 
 ## read-only-reads
 
-The reads are authorized by their context. The local context is not a security boundary until V1-21: a host that starts it can read what the user that started it can read, including the aibox log of every project. The operator reads are bound by the policy file like every operator call.
+The reads are authorized by their context. The local context is not a security boundary until V1-21: a host that starts it can read what the user that started it can read, including the aibox and session logs of every project. The operator reads are bound by the policy file like every operator call.
 
 ## policy-rejected
 

@@ -463,7 +463,7 @@ var ErrNoStore = errors.New("knowledge store is not loaded")
 
 // SourceVersion is the product version of the committed generated store. The
 // binary applies its own version when it loads the store.
-const SourceVersion = "1.0.0-dev"
+const SourceVersion = "1.0.0"
 
 // SchemaText returns the bytes of a shipped schema, or nil.
 func (s *Store) SchemaText(name string) []byte {

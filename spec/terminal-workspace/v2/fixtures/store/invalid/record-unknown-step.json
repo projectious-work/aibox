@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "aibox.operation-record/v1",
+  "operationId": "refresh-7",
+  "requestFingerprint": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "operation": "refresh_workspace",
+  "projectRoot": "/ROOT",
+  "configPath": "/ROOT/.devcontainer/devcontainer.json",
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:02Z",
+  "executor": "aibox",
+  "state": "executing",
+  "lastConfirmedStep": "build_confirmed",
+  "resources": [],
+  "completedEffects": [],
+  "unknownEffects": [
+    {
+      "resource": "tmux:reload",
+      "action": "reload",
+      "status": "unknown"
+    }
+  ]
+}

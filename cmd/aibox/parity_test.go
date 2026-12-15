@@ -14,7 +14,7 @@ import (
 // the operator cases need the lifecycle scenario fakes and are covered by the
 // lifecycle goldens.
 func TestParityLocalCasesOnTheCLI(t *testing.T) {
-	raw, err := os.ReadFile("../../spec/operator-interface/v1/fixtures/parity/cases.json")
+	raw, err := os.ReadFile("../../spec/operator-interface/v2/fixtures/parity/cases.json")
 	if err != nil {
 		t.Fatal(err)
 	}

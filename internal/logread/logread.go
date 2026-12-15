@@ -1,4 +1,4 @@
-// Package logread implements the read_logs data of operator-interface@v1:
+// Package logread implements the read_logs data of operator-interface@v2:
 // the entry processing order of readLogs.entry, the reader of the aibox log
 // rotation set and the bound of the result envelope. Log text is untrusted
 // data; this package never interprets it.
@@ -81,11 +81,17 @@ func StripControls(s string) string {
 func Process(r *redact.Redactor, raw string) (text string, cut bool) {
 	t := r.Secrets(raw)
 	t = StripControls(t)
+	// The line is cut where the text without controls exceeds the bound, even
+	// where the second redaction shortens it to the bound (r15: the greedy
+	// secret shape consumes the tail of the line); the entry then does not
+	// hold the whole line (OI-344, reading R-OI-r15-cut).
+	long := utf8.RuneCountInString(t) > TextMaxChars
 	t = r.Secrets(t)
-	if utf8.RuneCountInString(t) > TextMaxChars {
+	if long || utf8.RuneCountInString(t) > TextMaxChars {
 		cut = true
-		runes := []rune(t)
-		t = string(runes[:TextMaxChars])
+		if runes := []rune(t); len(runes) > TextMaxChars {
+			t = string(runes[:TextMaxChars])
+		}
 	}
 	return r.Secrets(t), cut
 }
@@ -226,6 +232,16 @@ type kept struct {
 // window, oldest first (readLogs.sources.aibox). The caller has already
 // confined file to the permitted root.
 func ReadAibox(r *redact.Redactor, file string, w Window, now time.Time) (Data, []string, error) {
+	return readSet(r, "aibox", file, w, now)
+}
+
+// ReadSession reads the rotation set of session.log, written by the helpers
+// of terminal-workspace@v1 (TW-251); it processes entries exactly as ReadAibox.
+func ReadSession(r *redact.Redactor, file string, w Window, now time.Time) (Data, []string, error) {
+	return readSet(r, "session", file, w, now)
+}
+
+func readSet(r *redact.Redactor, source, file string, w Window, now time.Time) (Data, []string, error) {
 	if w.Tail < 1 {
 		w.Tail = 1
 	}
@@ -275,7 +291,7 @@ func ReadAibox(r *redact.Redactor, file string, w Window, now time.Time) (Data, 
 		}
 		skipped += n
 	}
-	data := Data{Source: "aibox", Entries: []Entry{}, TruncatedBy: []string{}, SkippedLines: skipped, Untrusted: true,
+	data := Data{Source: source, Entries: []Entry{}, TruncatedBy: []string{}, SkippedLines: skipped, Untrusted: true,
 		ObservedAt: now.UTC().Format(time.RFC3339)}
 	if matching > w.Tail {
 		data.Truncated = true

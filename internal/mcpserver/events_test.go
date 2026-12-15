@@ -245,13 +245,17 @@ func TestOutputSchemasAreTheFrozenContractFiles(t *testing.T) {
 	for name, path := range map[string]string{
 		"workspace": "../../spec/harness-state/v2/schemas/operation-result.schema.json",
 		"lifecycle": "../../spec/environment-lifecycle/v2/schemas/operation-result.schema.json",
-		"logs":      "../../spec/operator-interface/v1/schemas/operation-result.schema.json",
+		"logs":      "../../spec/operator-interface/v2/schemas/operation-result.schema.json",
+		"local":     "../../spec/terminal-workspace/v1/schemas/local-operation-result.schema.json",
 	} {
 		b, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
 		}
 		frozen[name] = b
+	}
+	if !bytes.Equal(localResultSchema, frozen["local"]) {
+		t.Fatal("the embedded local result schema differs from the frozen contract file")
 	}
 	if !bytes.Equal(workspaceResultSchema, frozen["workspace"]) || !bytes.Equal(lifecycleResultSchema, frozen["lifecycle"]) {
 		t.Fatal("an embedded result schema differs from the frozen contract file")
@@ -269,7 +273,11 @@ func TestOutputSchemasAreTheFrozenContractFiles(t *testing.T) {
 			if name == "get_guide" || name == "get_template" {
 				continue
 			}
-			if !bytes.Equal(def.output, want[name]) {
+			expected := want[name]
+			if ctx == ContextLocal && (name == "inspect_operation" || name == "refresh_workspace") {
+				expected = frozen["local"]
+			}
+			if !bytes.Equal(def.output, expected) {
 				t.Errorf("%s (%s): outputSchema differs from the frozen file", name, ctx)
 			}
 		}

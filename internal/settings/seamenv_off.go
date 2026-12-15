@@ -1,4 +1,4 @@
-//go:build !aibox_testseams
+//go:build !aibox_testseams && !twtest
 
 package settings
 

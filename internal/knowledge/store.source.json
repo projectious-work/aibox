@@ -40,6 +40,28 @@
       ]
     },
     {
+      "id": "processkit",
+      "title": "Add processkit (or another content product) as a Dev Container Feature",
+      "summary": "Add a content product such as processkit as a third-party Dev Container Feature: the snippet, the pin, the owner name, the first run, detach and status.",
+      "appliesTo": ">=1.0.0-0 <2.0.0",
+      "source": "docs-site/content/docs/guides/processkit.md",
+      "publicPath": "/docs/guides/processkit/",
+      "sections": [
+        "snippet",
+        "pin",
+        "forks",
+        "owner-and-merge",
+        "first-run",
+        "detach-first",
+        "status",
+        "trust"
+      ],
+      "related": [
+        "authority",
+        "start"
+      ]
+    },
+    {
       "id": "start",
       "title": "Start with the aibox MCP server",
       "summary": "Start the read-only knowledge server, read a guide and a template, and move on to the local context.",
@@ -77,14 +99,14 @@
       "title": "Guide index",
       "summary": "Schema of aibox://guides/v1/index.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
-      "source": "spec/operator-interface/v1/schemas/guide-index.schema.json"
+      "source": "spec/operator-interface/v2/schemas/guide-index.schema.json"
     },
     {
       "id": "knowledge-result",
       "title": "Knowledge result",
       "summary": "Schema of the get_guide and get_template results.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
-      "source": "spec/operator-interface/v1/schemas/knowledge-result.schema.json"
+      "source": "spec/operator-interface/v2/schemas/knowledge-result.schema.json"
     },
     {
       "id": "operator-policy",
@@ -98,21 +120,21 @@
       "title": "Product resource",
       "summary": "Schema of aibox://product/v1.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
-      "source": "spec/operator-interface/v1/schemas/product-resource.schema.json"
+      "source": "spec/operator-interface/v2/schemas/product-resource.schema.json"
     },
     {
       "id": "read-logs-result",
       "title": "Result envelope of read_logs",
       "summary": "Schema of the operation result of read_logs.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
-      "source": "spec/operator-interface/v1/schemas/operation-result.schema.json"
+      "source": "spec/operator-interface/v2/schemas/operation-result.schema.json"
     },
     {
       "id": "template-index",
       "title": "Template index",
       "summary": "Schema of aibox://templates/v1/index.",
       "appliesTo": ">=1.0.0-0 <2.0.0",
-      "source": "spec/operator-interface/v1/schemas/template-index.schema.json"
+      "source": "spec/operator-interface/v2/schemas/template-index.schema.json"
     }
   ]
 }

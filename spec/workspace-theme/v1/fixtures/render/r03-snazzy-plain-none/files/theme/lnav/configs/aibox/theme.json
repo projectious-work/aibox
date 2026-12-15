@@ -1,0 +1,104 @@
+{
+  "$schema": "https://lnav.org/schemas/config-v1.schema.json",
+  "ui": {
+    "theme": "aibox",
+    "theme-defs": {
+      "aibox": {
+        "status-styles": {
+          "active": {
+            "background-color": "#E6E6E7",
+            "color": "#2F804A"
+          },
+          "alert": {
+            "background-color": "#E6E6E7",
+            "bold": false,
+            "color": "#C74844"
+          },
+          "inactive": {
+            "background-color": "#E6E6E7",
+            "color": "#727272"
+          },
+          "info": {
+            "background-color": "#E6E6E7",
+            "color": "#367B9E"
+          },
+          "text": {
+            "background-color": "#E6E6E7",
+            "color": "#2D2D2D"
+          },
+          "title": {
+            "background-color": "#367B9E",
+            "bold": false,
+            "color": "#FFFFFF"
+          },
+          "warn": {
+            "background-color": "#E6E6E7",
+            "bold": false,
+            "color": "#A3662B"
+          }
+        },
+        "styles": {
+          "alt-text": {
+            "color": "#727272",
+            "italic": false
+          },
+          "disabled-focused": {
+            "background-color": "#E6E6E7",
+            "color": "#727272"
+          },
+          "error": {
+            "bold": false,
+            "color": "#C74844"
+          },
+          "focused": {
+            "background-color": "#C3D7E2",
+            "color": "#000000"
+          },
+          "identifier": {
+            "color": "#367B9E"
+          },
+          "info": {
+            "color": "#367B9E"
+          },
+          "invalid-msg": {
+            "bold": false,
+            "color": "#C74844",
+            "underline": false
+          },
+          "ok": {
+            "color": "#2F804A"
+          },
+          "popup": {
+            "background-color": "#E6E6E7",
+            "color": "#2D2D2D"
+          },
+          "selected-text": {
+            "background-color": "#C3D7E2",
+            "color": "#000000"
+          },
+          "table-border": {
+            "color": "#367B9E"
+          },
+          "text": {
+            "background-color": "#FAFBFC",
+            "color": "#2D2D2D"
+          },
+          "warning": {
+            "bold": false,
+            "color": "#A3662B"
+          }
+        },
+        "vars": {
+          "black": "#FAFBFC",
+          "blue": "#367B9E",
+          "cyan": "#367B9E",
+          "green": "#2F804A",
+          "magenta": "#B84C8B",
+          "red": "#C74844",
+          "white": "#2D2D2D",
+          "yellow": "#A3662B"
+        }
+      }
+    }
+  }
+}

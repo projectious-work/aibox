@@ -1,0 +1,242 @@
+{
+  "commit": "9cac3c3692a0bd6f4d0283a4ae10107d7caa9809",
+  "counts": {
+    "failed": 0,
+    "passed": 15,
+    "total": 15
+  },
+  "finished": "2026-12-12T14:56:24Z",
+  "frozenInputs": {
+    "changed": [],
+    "missing": []
+  },
+  "inputs": {
+    "aibox": "9d9e424950296b3d6fdd5b453c62cc5efbdccae6f9b5a73441a48169692cfd21",
+    "aiboxAudio": "f7f17af00a69263477edbbe54810bdd14e600d6196df7164625f1ca80b176187",
+    "aiboxAudioTest": "973919b665b37c3595fe947197810ed0c2e8560c72b28917c798cdce41b80219"
+  },
+  "journeys": [
+    {
+      "checks": 238,
+      "checksFailed": 0,
+      "covers": [
+        "AU-140"
+      ],
+      "failures": [],
+      "journey": "J-AU-01",
+      "outcome": "passed"
+    },
+    {
+      "checks": 49,
+      "checksFailed": 0,
+      "covers": [
+        "AU-001",
+        "AU-003"
+      ],
+      "failures": [],
+      "journey": "J-AU-02",
+      "outcome": "passed"
+    },
+    {
+      "checks": 56,
+      "checksFailed": 0,
+      "covers": [
+        "AU-010",
+        "AU-011",
+        "AU-012",
+        "AU-013",
+        "AU-014",
+        "AU-015",
+        "AU-016",
+        "AU-017",
+        "AU-082",
+        "AU-091"
+      ],
+      "failures": [],
+      "journey": "J-AU-03",
+      "outcome": "passed"
+    },
+    {
+      "checks": 214,
+      "checksFailed": 0,
+      "covers": [
+        "AU-001",
+        "AU-002",
+        "AU-017",
+        "AU-030",
+        "AU-031",
+        "AU-032",
+        "AU-033",
+        "AU-034",
+        "AU-035",
+        "AU-036",
+        "AU-051"
+      ],
+      "failures": [],
+      "journey": "J-AU-04",
+      "outcome": "passed"
+    },
+    {
+      "checks": 25,
+      "checksFailed": 0,
+      "covers": [
+        "AU-004",
+        "AU-005",
+        "AU-006",
+        "AU-051",
+        "AU-059"
+      ],
+      "failures": [],
+      "journey": "J-AU-05",
+      "outcome": "passed"
+    },
+    {
+      "checks": 298,
+      "checksFailed": 0,
+      "covers": [
+        "AU-052",
+        "AU-053",
+        "AU-054",
+        "AU-055",
+        "AU-056",
+        "AU-057",
+        "AU-058"
+      ],
+      "failures": [],
+      "journey": "J-AU-06",
+      "outcome": "passed"
+    },
+    {
+      "checks": 179,
+      "checksFailed": 0,
+      "covers": [
+        "AU-060",
+        "AU-061",
+        "AU-062",
+        "AU-064",
+        "AU-092"
+      ],
+      "failures": [],
+      "journey": "J-AU-07",
+      "outcome": "passed"
+    },
+    {
+      "checks": 371,
+      "checksFailed": 0,
+      "covers": [
+        "AU-057",
+        "AU-070",
+        "AU-072",
+        "AU-073",
+        "AU-074",
+        "AU-075",
+        "AU-076",
+        "AU-077",
+        "AU-078"
+      ],
+      "failures": [],
+      "journey": "J-AU-08",
+      "outcome": "passed"
+    },
+    {
+      "checks": 364,
+      "checksFailed": 0,
+      "covers": [
+        "AU-063",
+        "AU-071",
+        "AU-079",
+        "AU-090"
+      ],
+      "failures": [],
+      "journey": "J-AU-09",
+      "outcome": "passed"
+    },
+    {
+      "checks": 107,
+      "checksFailed": 0,
+      "covers": [
+        "AU-080",
+        "AU-081",
+        "AU-082",
+        "AU-083",
+        "AU-090"
+      ],
+      "failures": [],
+      "journey": "J-AU-10",
+      "outcome": "passed"
+    },
+    {
+      "checks": 43,
+      "checksFailed": 0,
+      "covers": [
+        "AU-002",
+        "AU-016",
+        "AU-035",
+        "AU-063",
+        "AU-084",
+        "AU-090",
+        "AU-091"
+      ],
+      "failures": [],
+      "journey": "J-AU-11",
+      "outcome": "passed"
+    },
+    {
+      "checks": 30,
+      "checksFailed": 0,
+      "covers": [
+        "AU-050",
+        "AU-051",
+        "AU-052",
+        "AU-056",
+        "AU-058",
+        "AU-059",
+        "AU-063",
+        "AU-064"
+      ],
+      "failures": [],
+      "journey": "J-AU-12",
+      "outcome": "passed"
+    },
+    {
+      "checks": 164,
+      "checksFailed": 0,
+      "covers": [
+        "AU-018",
+        "AU-083",
+        "AU-093",
+        "AU-100",
+        "AU-101",
+        "AU-102"
+      ],
+      "failures": [],
+      "journey": "J-AU-13",
+      "outcome": "passed"
+    },
+    {
+      "checks": 60,
+      "checksFailed": 0,
+      "covers": [
+        "AU-110",
+        "AU-111"
+      ],
+      "failures": [],
+      "journey": "J-AU-14",
+      "outcome": "passed"
+    },
+    {
+      "checks": 9,
+      "checksFailed": 0,
+      "covers": [
+        "AU-070",
+        "AU-094"
+      ],
+      "failures": [],
+      "journey": "J-AU-15",
+      "outcome": "passed"
+    }
+  ],
+  "partial": false,
+  "spec": "audio-bridge@v1",
+  "started": "2026-12-12T14:55:03Z"
+}

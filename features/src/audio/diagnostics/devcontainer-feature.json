@@ -1,0 +1,16 @@
+{
+  "id": "diagnostics",
+  "version": "1.0.0",
+  "name": "aibox-audio",
+  "description": "Installs the aibox-audio diagnostics helper (aibox catalog ID audio/diagnostics).",
+  "documentationURL": "docs-site/content/docs/audio/diagnostics.md",
+  "options": {
+    "version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ],
+      "default": "1.0.0"
+    }
+  }
+}

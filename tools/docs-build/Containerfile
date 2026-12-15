@@ -3,6 +3,7 @@
 #   podman build -t localhost/aibox-docs-build:go1.27.0 tools/docs-build
 # jq is needed by scripts/build-docs.sh; tools/docs-build/prime.sh fills the offline caches.
 # The v1 verify scripts run inside it; see dev-notes for the run command.
+# tmux comes from Debian trixie (3.5a); the build fails if that version changes (V1-11 offline-tmux journeys).
 FROM docker.io/library/golang:1.27.0-trixie
 
 ARG NODE_VERSION=26.13.0
@@ -12,7 +13,7 @@ ARG UV_VERSION=0.9.5
 RUN set -eux; \
     arch="$(dpkg --print-architecture)"; \
     case "$arch" in amd64) node_arch=x64; uv_arch=x86_64 ;; arm64) node_arch=arm64; uv_arch=aarch64 ;; *) exit 1 ;; esac; \
-    apt-get update; apt-get install -y --no-install-recommends ca-certificates curl git jq python3 xz-utils; \
+    apt-get update; apt-get install -y --no-install-recommends ca-certificates curl git jq python3 strace tmux xz-utils; \
     rm -rf /var/lib/apt/lists/*; \
     cd /tmp; \
     curl -fsSLO "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${node_arch}.tar.xz"; \
@@ -27,4 +28,4 @@ RUN set -eux; \
     curl -fsSL "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/${uv_tgz}.sha256" | sed "s#  .*#  ${uv_tgz}#" | sha256sum -c -; \
     tar -xzf "$uv_tgz" --strip-components=1 -C /usr/local/bin; \
     rm -rf /tmp/*; \
-    go version; node --version; npm --version; hugo version; uv --version
+    tmux -V | grep -qx "tmux 3.5a"; go version; tmux -V; node --version; npm --version; hugo version; uv --version

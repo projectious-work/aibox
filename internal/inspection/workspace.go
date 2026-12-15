@@ -12,6 +12,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/projectious-work/aibox/internal/audiobridge"
 	"github.com/projectious-work/aibox/internal/contract"
 	"github.com/projectious-work/aibox/internal/credentialdelivery"
 	"github.com/projectious-work/aibox/internal/harnessstate"
@@ -65,6 +66,12 @@ func Workspace(ctx context.Context, root string) (string, string, WorkspaceData,
 	if err != nil {
 		return "", "", WorkspaceData{}, err
 	}
+	// audio-bridge@v1: the entry devcontainer.audio comes from the same text
+	// and runs nothing (AU-030, AU-035).
+	audio, err := audiobridge.FromDeclaration(contents)
+	if err != nil {
+		return "", "", WorkspaceData{}, err
+	}
 	data := WorkspaceData{
 		State:     "unknown",
 		Resources: []any{},
@@ -79,6 +86,13 @@ func Workspace(ctx context.Context, root string) (string, string, WorkspaceData,
 	if len(features) > 0 {
 		data.Configuration = append(data.Configuration, Configuration{
 			Key: "devcontainer.features", Value: features,
+			Redacted: false, Layer: "project", Source: ".devcontainer/devcontainer.json",
+			Domain: "native", InvocationOnly: false,
+		})
+	}
+	if audio != nil {
+		data.Configuration = append(data.Configuration, Configuration{
+			Key: audiobridge.Key, Value: audio,
 			Redacted: false, Layer: "project", Source: ".devcontainer/devcontainer.json",
 			Domain: "native", InvocationOnly: false,
 		})

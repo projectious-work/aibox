@@ -1,0 +1,55 @@
+[
+  {
+    "field": "max-length",
+    "value": 0
+  },
+  {
+    "field": "max-length",
+    "value": 241
+  },
+  {
+    "field": "message-max-length",
+    "value": 0
+  },
+  {
+    "field": "message-max-length",
+    "value": 257
+  },
+  {
+    "field": "done-ttl-seconds",
+    "value": 86401
+  },
+  {
+    "field": "directory-style",
+    "value": "short"
+  },
+  {
+    "field": "repository-style",
+    "value": "abbreviated"
+  },
+  {
+    "field": "agent-style",
+    "value": "abbreviated"
+  },
+  {
+    "field": "states.working",
+    "value": "a\nb"
+  },
+  {
+    "field": "notifications.protocol",
+    "value": "osc-777"
+  },
+  {
+    "field": "notifications.states",
+    "value": [
+      "question",
+      "question"
+    ]
+  },
+  {
+    "field": "notifications.states",
+    "value": [
+      "waiting"
+    ]
+  }
+]

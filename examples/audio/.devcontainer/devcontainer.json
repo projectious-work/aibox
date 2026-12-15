@@ -1,0 +1,45 @@
+// aibox v1 example: optional audio (audio-bridge@v1), standard Dev Container JSON with Comments (JSONC).
+// Audio is off unless a definition selects the Features and declares the bridge; this example does both.
+// The Feature references below are not published yet: a host run publishes them to a test registry and
+// replaces the registry prefix in a copy of this file.
+//
+// What is installed: audio/voice (sox, libsox-fmt-pulse, pulseaudio-utils, libasound2-plugins) and
+// audio/diagnostics (the aibox-audio helper). Neither starts a service or asks the host for anything.
+//
+// What is declared: the recipe tcp-host-docker, native members only: containerEnv, a read-only mount of
+// the project file .devcontainer/audio/asound.conf and portsAttributes. On Docker Engine for Linux use
+// the recipe tcp-linux-engine (it adds runArgs) or socket-linux; see docs-site/content/docs/audio.
+//
+// What it does not do: nothing here sets up the host's sound server. The bridge gives every process in
+// the container, an AI agent included, playback and recording access to the host server. The host
+// operator controls the server, its ACL and the operating system's microphone permission.
+// Run `aibox-audio host plan --target T01` on the host to print the steps; aibox never runs them.
+//
+// No lifecycle command waits for the server: a stopped server degrades audio only.
+{
+  "name": "Native Dev Container with Optional Audio",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  // The socket recipe assumes user id 1000; the Dockerfile creates the user with that id.
+  "containerUser": "aibox",
+  "remoteUser": "aibox",
+  // The audio members below equal the recipe tcp-host-docker; the example keeps no other mount.
+  "mounts": [
+    "source=${localWorkspaceFolder}/.devcontainer/audio/asound.conf,target=/etc/asound.conf,type=bind,readonly"
+  ],
+  "features": {
+    "ghcr.io/projectious-work/aibox-features/audio/voice:1": {},
+    "ghcr.io/projectious-work/aibox-features/audio/diagnostics:1": {}
+  },
+  "containerEnv": {
+    "PULSE_SERVER": "tcp:host.docker.internal:4714",
+    "AUDIODRIVER": "pulseaudio"
+  },
+  "portsAttributes": {
+    "4714": {
+      "onAutoForward": "ignore"
+    }
+  }
+}

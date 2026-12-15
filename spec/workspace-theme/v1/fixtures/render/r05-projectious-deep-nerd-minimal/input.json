@@ -1,0 +1,10 @@
+{
+  "theme": "projectious",
+  "variant": "deep",
+  "mode": "dark",
+  "prompt": "nerd-font",
+  "emphasis": "auto",
+  "signals": {
+    "italic": false
+  }
+}

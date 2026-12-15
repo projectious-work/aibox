@@ -112,7 +112,7 @@ func TestPreviewBinaryMCPParity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(listed.Tools) != 4 || listed.Tools[2].Name != "inspect_workspace" || listed.Tools[2].Annotations == nil || !listed.Tools[2].Annotations.ReadOnlyHint {
+	if len(listed.Tools) != 6 || listed.Tools[3].Name != "inspect_workspace" || listed.Tools[3].Annotations == nil || !listed.Tools[3].Annotations.ReadOnlyHint {
 		t.Fatalf("unexpected V1-03 MCP registry: %+v", listed.Tools)
 	}
 	root := t.TempDir()
@@ -192,7 +192,7 @@ func TestV104StarterCLIMCPParity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(listed.Tools) != 4 || listed.Tools[2].Name != "inspect_workspace" {
+	if len(listed.Tools) != 6 || listed.Tools[3].Name != "inspect_workspace" {
 		t.Fatalf("unexpected V1-04 MCP registry: %+v", listed.Tools)
 	}
 	working, err := os.Getwd()
@@ -244,7 +244,8 @@ func TestV104StarterCLIMCPParity(t *testing.T) {
 			want := map[string]any{
 				"key": "devcontainer.features", "redacted": false, "layer": "project",
 				"source": ".devcontainer/devcontainer.json", "domain": "native", "invocationOnly": false,
-				"value": []any{"ghcr.io/devcontainers/features/hugo@sha256:15465c956810aa164c9644b6df5ca36f6cac3e7a86b7dcc474a1fb830b21c509"},
+				"value": []any{"ghcr.io/devcontainers/features/hugo@sha256:15465c956810aa164c9644b6df5ca36f6cac3e7a86b7dcc474a1fb830b21c509",
+					"ghcr.io/projectious-work/aibox-features/workspace/runtime:1", "ghcr.io/projectious-work/aibox-features/workspace/terminal:1"},
 			}
 			if len(features) != 1 || !reflect.DeepEqual(features[0], want) {
 				t.Fatalf("customized Feature selection is not reported as specified: %s", cliData)
@@ -276,5 +277,25 @@ func TestPreviewBinaryMissingProject(t *testing.T) {
 	}
 	if result.Outcome != contract.Failed || result.Error.Code != "invalid_input" || result.Target != nil {
 		t.Fatalf("invalid project leaked success or target: %s", stdout.String())
+	}
+}
+
+// AU-084 (audio-bridge@v1): aibox has no audio command; the help names none and
+// `apply audio`, `doctor audio` and `audio` are usage errors that run nothing.
+func TestNoAudioCommand(t *testing.T) {
+	binary := buildPreview(t)
+	help, err := cleanCommand(t, binary, "--help").CombinedOutput()
+	if err != nil {
+		t.Fatalf("help: %v %s", err, help)
+	}
+	if strings.Contains(strings.ToLower(string(help)), "audio") {
+		t.Errorf("the help mentions audio:\n%s", help)
+	}
+	for _, args := range [][]string{{"apply", "audio"}, {"doctor", "audio"}, {"audio"}, {"audio", "check"}} {
+		out, err := cleanCommand(t, binary, args...).CombinedOutput()
+		exit, ok := err.(*exec.ExitError)
+		if !ok || exit.ExitCode() != 2 {
+			t.Errorf("%v: %v %s", args, err, out)
+		}
 	}
 }

@@ -1,0 +1,10 @@
+#!/bin/sh
+# a fake strace for the unit tests of this suite: runs the command and writes an execve line, then the lines of
+# strace-extra.log next to this file (a planted write or connect, with its pid prefix)
+log=""
+while [ $# -gt 0 ]; do case "$1" in -o) log=$2; shift 2 ;; --) shift; break ;; *) shift ;; esac; done
+[ -n "$log" ] && printf 'execve("%s", [], []) = 0\n' "$1" > "$log"
+if [ -n "$log" ] && [ -f "${0%/*}/strace-extra.log" ]; then
+  while IFS= read -r line; do printf '%s\n' "$line" >> "$log"; done < "${0%/*}/strace-extra.log"
+fi
+exec "$@"

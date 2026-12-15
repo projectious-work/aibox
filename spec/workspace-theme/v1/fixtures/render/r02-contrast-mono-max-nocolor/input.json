@@ -1,0 +1,9 @@
+{
+  "theme": "contrast-mono",
+  "mode": "light",
+  "variant": "max",
+  "signals": {
+    "noColor": true,
+    "italic": true
+  }
+}

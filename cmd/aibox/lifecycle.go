@@ -275,7 +275,7 @@ func (h host) runLogsLocal(line commandLine, requestID string, loaded *settings.
 	logs := usecase.Logs{Health: logger, Redactor: redactor, Paths: loaded.Paths(), Now: h.now}
 	result := logs.ReadAibox(ctx, resolved, usecase.ReadLogsRequest{
 		RequestID: requestID, Initiator: "cli", ProjectRoot: project, Tail: line.logs.tail, Since: line.logs.since,
-		ExpectedInputDigest: line.life.digest}, scope)
+		ExpectedInputDigest: line.life.digest, Source: line.logs.source}, scope)
 	stop()
 	logger.Close(scope)
 	if logger.FileSinkFailed() || resolved.Flag(settings.LoggingRequired) && !logger.FileSinkOpen() {

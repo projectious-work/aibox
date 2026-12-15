@@ -1,0 +1,28 @@
+{
+  "line": "source-file -q -F \"#{d:current_file}/palette.conf\"",
+  "rule": "in tmux/tmux.conf of a generation that contains tmux/palette.conf the line stands before the first line that runs `run-shell` on a plugin file under <assetRoot>/tmux/plugins/; in a generation without palette.conf the line does not occur",
+  "paletteOptions": [
+    "@powerkit_custom_theme_path",
+    "@powerkit_theme",
+    "menu-border-style",
+    "menu-selected-style",
+    "menu-style",
+    "message-command-style",
+    "message-style",
+    "mode-style",
+    "pane-active-border-style",
+    "pane-border-style",
+    "popup-border-style",
+    "popup-style",
+    "status-style",
+    "window-active-style",
+    "window-style"
+  ],
+  "paletteEnvironment": [
+    "AIBOX_THEME_ID"
+  ],
+  "premises": {
+    "U3": "tmux 3.5a expands #{d:current_file} in source-file -F",
+    "U5": "the pinned PowerKit reads @powerkit_theme and @powerkit_custom_theme_path at initialization"
+  }
+}

@@ -1,0 +1,377 @@
+{
+  "description": "Summary of a local diff (RV-017) and of the repository state (RV-016) for the repositories of repos.json. Content of the diff is not compared; the summary is. A status code is the first letter of git raw status.",
+  "diff": [
+    {
+      "id": "working",
+      "repo": "basic",
+      "selector": {
+        "kind": "working"
+      },
+      "expect": {
+        "files": [
+          {
+            "path": "a.txt",
+            "oldPath": null,
+            "status": "M",
+            "modeChanged": false,
+            "binary": false,
+            "additions": 1,
+            "deletions": 0
+          }
+        ],
+        "totals": {
+          "files": 1,
+          "additions": 1,
+          "deletions": 0,
+          "binary": 0
+        }
+      }
+    },
+    {
+      "id": "staged",
+      "repo": "basic",
+      "selector": {
+        "kind": "staged"
+      },
+      "expect": {
+        "files": [
+          {
+            "path": "e.txt",
+            "oldPath": null,
+            "status": "A",
+            "modeChanged": false,
+            "binary": false,
+            "additions": 1,
+            "deletions": 0
+          }
+        ],
+        "totals": {
+          "files": 1,
+          "additions": 1,
+          "deletions": 0,
+          "binary": 0
+        }
+      }
+    },
+    {
+      "id": "two-commits",
+      "repo": "basic",
+      "selector": {
+        "kind": "range",
+        "a": "v1",
+        "b": "v2"
+      },
+      "expect": {
+        "files": [
+          {
+            "path": "a.txt",
+            "oldPath": null,
+            "status": "M",
+            "modeChanged": false,
+            "binary": false,
+            "additions": 2,
+            "deletions": 1
+          },
+          {
+            "path": "c.txt",
+            "oldPath": "b.txt",
+            "status": "R",
+            "modeChanged": false,
+            "binary": false,
+            "additions": 0,
+            "deletions": 0
+          },
+          {
+            "path": "d.txt",
+            "oldPath": null,
+            "status": "A",
+            "modeChanged": false,
+            "binary": false,
+            "additions": 1,
+            "deletions": 0
+          },
+          {
+            "path": "img.bin",
+            "oldPath": null,
+            "status": "M",
+            "modeChanged": false,
+            "binary": true,
+            "additions": 0,
+            "deletions": 0
+          },
+          {
+            "path": "run.sh",
+            "oldPath": null,
+            "status": "M",
+            "modeChanged": true,
+            "binary": false,
+            "additions": 0,
+            "deletions": 0
+          }
+        ],
+        "totals": {
+          "files": 5,
+          "additions": 3,
+          "deletions": 1,
+          "binary": 1
+        }
+      }
+    },
+    {
+      "id": "two-commits-reverse",
+      "repo": "basic",
+      "selector": {
+        "kind": "range",
+        "a": "v2",
+        "b": "v1"
+      },
+      "expect": {
+        "files": [
+          {
+            "path": "a.txt",
+            "oldPath": null,
+            "status": "M",
+            "modeChanged": false,
+            "binary": false,
+            "additions": 1,
+            "deletions": 2
+          },
+          {
+            "path": "b.txt",
+            "oldPath": "c.txt",
+            "status": "R",
+            "modeChanged": false,
+            "binary": false,
+            "additions": 0,
+            "deletions": 0
+          },
+          {
+            "path": "d.txt",
+            "oldPath": null,
+            "status": "D",
+            "modeChanged": false,
+            "binary": false,
+            "additions": 0,
+            "deletions": 1
+          },
+          {
+            "path": "img.bin",
+            "oldPath": null,
+            "status": "M",
+            "modeChanged": false,
+            "binary": true,
+            "additions": 0,
+            "deletions": 0
+          },
+          {
+            "path": "run.sh",
+            "oldPath": null,
+            "status": "M",
+            "modeChanged": true,
+            "binary": false,
+            "additions": 0,
+            "deletions": 0
+          }
+        ],
+        "totals": {
+          "files": 5,
+          "additions": 1,
+          "deletions": 3,
+          "binary": 1
+        }
+      }
+    },
+    {
+      "id": "merge-base",
+      "repo": "basic",
+      "selector": {
+        "kind": "merge-base",
+        "a": "v1",
+        "b": "v2"
+      },
+      "expect": {
+        "files": [
+          {
+            "path": "a.txt",
+            "oldPath": null,
+            "status": "M",
+            "modeChanged": false,
+            "binary": false,
+            "additions": 2,
+            "deletions": 1
+          },
+          {
+            "path": "c.txt",
+            "oldPath": "b.txt",
+            "status": "R",
+            "modeChanged": false,
+            "binary": false,
+            "additions": 0,
+            "deletions": 0
+          },
+          {
+            "path": "d.txt",
+            "oldPath": null,
+            "status": "A",
+            "modeChanged": false,
+            "binary": false,
+            "additions": 1,
+            "deletions": 0
+          },
+          {
+            "path": "img.bin",
+            "oldPath": null,
+            "status": "M",
+            "modeChanged": false,
+            "binary": true,
+            "additions": 0,
+            "deletions": 0
+          },
+          {
+            "path": "run.sh",
+            "oldPath": null,
+            "status": "M",
+            "modeChanged": true,
+            "binary": false,
+            "additions": 0,
+            "deletions": 0
+          }
+        ],
+        "totals": {
+          "files": 5,
+          "additions": 3,
+          "deletions": 1,
+          "binary": 1
+        }
+      }
+    },
+    {
+      "id": "conflict-working",
+      "repo": "conflict",
+      "selector": {
+        "kind": "working"
+      },
+      "expect": {
+        "files": [
+          {
+            "path": "f.txt",
+            "oldPath": null,
+            "status": "U",
+            "modeChanged": false,
+            "binary": false,
+            "additions": 0,
+            "deletions": 0
+          }
+        ],
+        "totals": {
+          "files": 1,
+          "additions": 0,
+          "deletions": 0,
+          "binary": 0
+        }
+      }
+    },
+    {
+      "id": "large-range",
+      "repo": "large",
+      "selector": {
+        "kind": "range",
+        "a": "v1",
+        "b": "v2"
+      },
+      "maxBytes": 100000,
+      "expectTruncated": true,
+      "expect": {
+        "files": [
+          {
+            "path": "big.txt",
+            "oldPath": null,
+            "status": "M",
+            "modeChanged": false,
+            "binary": false,
+            "additions": 4000,
+            "deletions": 40
+          }
+        ],
+        "totals": {
+          "files": 1,
+          "additions": 4000,
+          "deletions": 40,
+          "binary": 0
+        }
+      },
+      "rawDiffBytes": 215349
+    },
+    {
+      "id": "large-range-limit-ok",
+      "repo": "large",
+      "selector": {
+        "kind": "range",
+        "a": "v1",
+        "b": "v2"
+      },
+      "maxBytes": 10000000,
+      "expectTruncated": false,
+      "expect": {
+        "files": [
+          {
+            "path": "big.txt",
+            "oldPath": null,
+            "status": "M",
+            "modeChanged": false,
+            "binary": false,
+            "additions": 4000,
+            "deletions": 40
+          }
+        ],
+        "totals": {
+          "files": 1,
+          "additions": 4000,
+          "deletions": 40,
+          "binary": 0
+        }
+      },
+      "rawDiffBytes": 215349
+    }
+  ],
+  "status": [
+    {
+      "id": "status-basic",
+      "repo": "basic",
+      "expect": {
+        "inProgress": "none",
+        "conflicts": [],
+        "staged": 1,
+        "unstaged": 1,
+        "untracked": 1
+      }
+    },
+    {
+      "id": "status-conflict",
+      "repo": "conflict",
+      "expect": {
+        "inProgress": "merge",
+        "conflicts": [
+          {
+            "path": "f.txt",
+            "code": "UU"
+          }
+        ],
+        "staged": 0,
+        "unstaged": 0,
+        "untracked": 0
+      }
+    },
+    {
+      "id": "status-large",
+      "repo": "large",
+      "expect": {
+        "inProgress": "none",
+        "conflicts": [],
+        "staged": 0,
+        "unstaged": 0,
+        "untracked": 0
+      }
+    }
+  ]
+}

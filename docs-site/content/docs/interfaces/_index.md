@@ -13,7 +13,7 @@ aibox v1 has two thin adapters over the same use cases: a command-line interface
 The MCP server starts in one of three contexts, fixed when it starts.
 
 - **knowledge** is the default. It is read-only: it reads no project, no runtime and no policy, and offers `get_guide` and `get_template` and the `aibox://` resources.
-- **local** adds `inspect_workspace` and `read_logs` with the source `aibox`. It is container-local and not a security boundary until V1-21: a host that starts it can read the aibox log of its user.
+- **local** adds `inspect_workspace`, `inspect_operation` (the local record store), `read_logs` with the sources `aibox` and `session`, and `refresh_workspace` (scopes `tmux` and `all`; V1-11, `terminal-workspace@v1`). It is container-local and not a security boundary until V1-21: a host that starts it can read the aibox and session logs of its user.
 - **operator** needs `--policy` and adds the lifecycle tools and `read_logs` with the source `runtime`. It acts only under the operator policy file.
 
 ## quick-start

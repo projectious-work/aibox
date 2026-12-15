@@ -1,4 +1,4 @@
-"""Offline journeys J-OI-04, J-OI-05, J-OI-06, J-OI-07 and J-OI-27 of operator-interface@v1:
+"""Offline journeys J-OI-04, J-OI-05, J-OI-06, J-OI-07 and J-OI-27 of operator-interface@v2:
 the knowledge store, its generator, the resources and the compatibility tools."""
 
 from __future__ import annotations
@@ -119,8 +119,12 @@ def j04(ctx: Ctx):
         outs.append(tree(out))
     ctx.check(bool(outs[0]) and outs[0] == outs[1], "two runs on one input are byte-identical (OI-056)",
               sorted(set(outs[0]) ^ set(outs[1])))
-    for name in ("guide-index.json", "template-index.json", "guide-alpha.md", "schema-sample.meta.json"):
+    # operator-interface@v2 C-10 (D28): the golden is the complete output, nine files; every one is compared byte for byte
+    golden_files = sorted(str(p.relative_to(GOLDEN)) for p in GOLDEN.rglob("*") if p.is_file())
+    ctx.eq(len(golden_files), 9, "fixtures/store/golden holds the nine files of the complete generator output (C-10)")
+    for name in golden_files:
         ctx.check(outs[0].get(name) == (GOLDEN / name).read_bytes(), f"{name} equals fixtures/store/golden byte for byte (OI-056)")
+    ctx.eq(sorted(outs[0]), golden_files, "the generator output is exactly the files of the golden (C-10)")
     missing = [n for n in ref if n not in outs[0]]
     ctx.check(not missing, "the output holds every file of the reference generation (guides, template files, schema copies)", missing)
     wrong = [n for n in ref if n in outs[0] and outs[0][n] != ref[n]]
@@ -151,11 +155,8 @@ def j04(ctx: Ctx):
         if m["mode"] == "generate":
             ctx.eq(sorted(tree(out)), [], f"{case}: no output is written (a guide, template or index that breaks a rule is never embedded)")
     # a source set that is sound leaves every digest equal to its recomputation by the stated rule
-    # D28: fixtures/store/golden holds 4 of the generated files; "exactly the files of golden" is read as: each golden file is
-    # byte-equal (checked above) AND the complete output list is the layout the spec states (the reference, 8 files). The
-    # committed set that verification is run on is therefore the generator's complete output, not the 4 golden files.
-    ctx.eq(sorted(set(outs[0]) - {"schema-list.json"}), sorted(ref), "the generator output holds exactly the files of the stated layout (D28)")
-    ctx.eq(len(outs[0]), 9, "the generator output is 9 files: the reference's 8 and the schema list (D28; the list's content is not specified)")
+    # C-10: the committed set that verification is run on is the complete generator output, which equals the golden
+    ctx.eq(sorted(outs[0]), sorted(ref), "the generator output holds exactly the files of the reference generation (the golden's nine files)")
     d = K.copy_store(tmp / "sound")
     for name, data in outs[0].items():
         (d / "committed" / name).parent.mkdir(parents=True, exist_ok=True)
@@ -400,12 +401,12 @@ def j07(ctx: Ctx):
     ti = one_text(ctx, rd(s, "aibox://templates/v1/index"), "template index")
     gdoc = json.loads(gi["text"]) if gi else {"topics": []}
     tdoc = json.loads(ti["text"]) if ti else {"templates": []}
-    ctx.eq([t["id"] for t in gdoc["topics"]], sorted(SHIPPED["guides"]), "the guide index lists the topics of store.shipped only, sorted")
+    ctx.eq([t["id"] for t in gdoc["topics"]], sorted(C.ALL_GUIDES), "the guide index lists the topics of store.shipped (and the V1-15 guide) only, sorted")
     ctx.eq([t["id"] for t in tdoc["templates"]], sorted(SHIPPED["templates"]), "the template index lists the templates of store.shipped only, sorted")
     ctx.check(len(gdoc["topics"]) <= LIMIT("topics") and len(tdoc["templates"]) <= LIMIT("templates"), "topic and template counts are within the limits")
     for t in gdoc["topics"]:
         page = guide_page(t["id"]) if t["id"] in SHIPPED["guides"] else None
-        ctx.eq(t.get("sourcePath"), SHIPPED["guides"].get(t["id"]), f"{t['id']}: sourcePath is its own guide page, not an interface page")
+        ctx.eq(t.get("sourcePath"), C.ALL_GUIDES.get(t["id"]), f"{t['id']}: sourcePath is its own guide page, not an interface page")
         if page and page.exists():
             raw = page.read_bytes()
             ctx.eq(t["sourceDigest"], K.sha(raw), f"{t['id']}: sourceDigest is the digest of the page")

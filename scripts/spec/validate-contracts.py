@@ -139,7 +139,11 @@ for example_name in ("minimal", "customized"):
     if example_name == "minimal":
         assert "features" not in example, "minimal: optional Feature selected"
     else:
-        assert example.get("features") == native_features["selected"], "customized: native Feature selection drift"
+        # V1-11 adds the workspace Features that the demo `aibox refresh --project examples/customized` needs.
+        features = example.get("features", {})
+        assert all(features.get(key) == value for key, value in native_features["selected"].items()), "customized: native Feature selection drift"
+        extra = set(features) - set(native_features["selected"])
+        assert all(("aibox-features/workspace/runtime:" in k or "aibox-features/workspace/terminal:" in k) for k in extra), "customized: unexpected extra Feature"
     assert "aibox" not in example, f"{example_name}: misplaced aibox configuration"
     extension = example.get("customizations", {}).get("aibox")
     if example_name == "minimal":
@@ -641,6 +645,9 @@ def harness_state_checks():
 harness_state_checks()
 import operator_interface_checks; operator_interface_checks.run()
 from spec_paths import OPERATOR_INTERFACE_V2 as _oi2; operator_interface_checks.run(_oi2, True)
+from spec_paths import OPERATOR_INTERFACE_V3 as _oi3; operator_interface_checks.run(_oi3, True)
 import terminal_workspace_checks; terminal_workspace_checks.run()
+from spec_paths import TERMINAL_WORKSPACE_V2 as _tw2; terminal_workspace_checks.run(_tw2)
+import workspace_review_checks; workspace_review_checks.run()
 print(f"Draft 2020-12 validation passed: {len(schemas)} schemas, {count} contract fixtures.")
 print(f"Native starter contracts passed: {template_checks} Template metadata and rendered example fixtures.")

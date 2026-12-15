@@ -1,4 +1,4 @@
-"""Independent reference of the knowledge store rules of operator-interface@v1 (`store`, OI-050 to OI-068).
+"""Independent reference of the knowledge store rules of operator-interface@v2 (`store`, OI-050 to OI-068).
 
 It computes what the generator must produce from a store source and sources on disk, and which drift
 reason a broken store must report. It is the test's own reading of `store.serialization`, `store.body`
@@ -95,6 +95,9 @@ def generate(root: Path, source: dict, product_version: str) -> dict[str, bytes]
         out[f"schema-{s['id']}.meta.json"] = dumps({"uri": f"aibox://schemas/v1/{s['id']}", "mimeType": "application/schema+json",
                                                   "bytes": len(raw), "sourceDigest": sha(raw),
                                                   "productVersion": product_version, "storeVersion": "v1"})
+    # operator-interface@v2 (D28, C-10; interfaces.json store.schemaList): schema-list.json lists the schemas of the store
+    out["schema-list.json"] = dumps([{"id": s["id"], "title": s["title"], "summary": s["summary"]}
+                                     for s in sorted(source.get("schemas", []), key=lambda x: x["id"])])
     return out
 
 

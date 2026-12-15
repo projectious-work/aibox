@@ -166,12 +166,22 @@ class Replay:
                     return -1, None
                 s._cv.wait(min(left, 0.2))
 
+    def _received(self) -> str:
+        """The lines received so far with their arrival times, after a bounded grace period: a late reply (the
+        environment) and a missing one (the product) are told apart in the failure text."""
+        s = self.s
+        time.sleep(2.0)
+        with s._cv:
+            t0 = s.arrived[0] if s.arrived else 0.0
+            seen = [f"+{t - t0:.1f}s {ln[:160]!r}" for t, ln in zip(s.arrived, s.raw_lines)]
+        return f"received after a 2 s grace ({len(seen)}): " + "; ".join(seen[-8:])
+
     def _expect(self, exp, label):
         if "id" in exp:
             rid = exp["id"]
             i, m = self._wait_match(lambda x: is_reply(x) and x.get("id") == rid and type(x.get("id")) is type(rid), self.timeout)
             if m is None:
-                self.check(False, label, f"no reply with id {rid!r}; exit {self.s.proc.poll()}")
+                self.check(False, label, f"no reply with id {rid!r}; exit {self.s.proc.poll()}; {self._received()}")
                 return
             self.cursor = i + 1
             self.matched_replies[json.dumps(rid)] = m

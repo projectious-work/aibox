@@ -1,0 +1,13 @@
+{
+  "id": "tw-session-log",
+  "journeys": [
+    "J-TW-21",
+    "J-OI-37"
+  ],
+  "kind": "session-log",
+  "description": "session.log below the state directory of the temporary home holds these lines, oldest first; logging.level off",
+  "lines": [
+    "{\"schemaVersion\":\"aibox.log-event/v1\",\"timestamp\":\"2026-01-01T00:00:01Z\",\"severity\":\"info\",\"event\":\"session.created\",\"component\":\"aibox-tmux\",\"requestId\":\"sess-1\",\"sequence\":0}"
+  ],
+  "result": "fixtures/results/read-logs-session.json"
+}
