@@ -13,8 +13,8 @@ import (
 	"github.com/projectious-work/aibox/internal/contract"
 )
 
-const oiResults = "../../spec/operator-interface/v1/fixtures/results"
-const oiScenarios = "../../spec/operator-interface/v1/fixtures/scenarios"
+const oiResults = "../../spec/operator-interface/v2/fixtures/results"
+const oiScenarios = "../../spec/operator-interface/v2/fixtures/scenarios"
 
 type logsCall struct {
 	LogsCall struct {

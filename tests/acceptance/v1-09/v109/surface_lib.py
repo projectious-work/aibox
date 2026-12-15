@@ -126,7 +126,7 @@ def help_problems(text: str) -> list[str]:
         two = f"{name} {m.group(2)}" if m.group(2) else None
         if name not in known and two not in known:
             p.append(f"help names the unknown command {name!r}")
-    for a in C.INTERFACES["registry"]["absent"] + ["doctor", "refresh", "migrate", "completion", "config"]:
+    for a in C.INTERFACES["registry"]["absent"] + ["doctor", "migrate", "completion", "config"]:
         if re.search(rf"\baibox {re.escape(a)}\b", text):
             p.append(f"help names the absent command {a!r}")
     return p

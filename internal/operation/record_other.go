@@ -30,3 +30,8 @@ func (*OperationRecordStore) Read(string) (OperationRecord, error) {
 func (*OperationRecordStore) List() ([]OperationRecord, error) {
 	return nil, errors.New("durable operation records are unsupported on this platform")
 }
+
+// Delete fails closed on unsupported platforms.
+func (*OperationRecordStore) Delete(string) error {
+	return errors.New("durable operation records are unsupported on this platform")
+}

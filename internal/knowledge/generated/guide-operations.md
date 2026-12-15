@@ -11,7 +11,7 @@ This guide applies to aibox 1.x. Every operation is offered by the CLI and by an
 
 ## procedure
 
-1. Pick the operation. In every context `get_guide` and `get_template` are available. The `local` context adds `inspect_workspace` and `read_logs` with the source `aibox`. The `operator` context adds `inspect_environment`, `inspect_operation`, `read_logs` with the source `runtime`, and the five lifecycle tools. `doctor`, `refresh`, `migrate`, shell completion and search are not available in this version.
+1. Pick the operation. In every context `get_guide` and `get_template` are available. The `local` context adds `inspect_workspace`, `inspect_operation` (over the local record store), `read_logs` with the sources `aibox` and `session`, and `refresh_workspace` (scopes `tmux` and `all`). The `operator` context adds `inspect_environment`, `inspect_operation`, `read_logs` with the source `runtime`, and the five lifecycle tools. `doctor`, `migrate`, shell completion and search are not available in this version, and `refresh` does not offer the scope `theme`.
 2. Call the tool with a closed input: an unknown member is rejected as the protocol error -32602 with the code `invalid_input`, and the CLI reports the same input as an `invalid_request` result with exit code 2.
 3. Read the envelope. `outcome` tells what happened and `error.code`, `error.retryable` and `error.nextAction` tell what to do next. A tool result has `isError` true exactly where the CLI exit code is not 0.
 4. To read your own log, call `read_logs` with the source `aibox` and a tail of at most 1000 lines, or run the command from the shell:

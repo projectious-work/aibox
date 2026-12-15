@@ -300,10 +300,10 @@ class SchemaTests(unittest.TestCase):
 
 class ContractTests(unittest.TestCase):
     def test_journeys_and_requirements_are_read_from_the_spec(self):
-        self.assertEqual(len(C.journeys()), 34)
-        self.assertEqual(C.offline_journeys(), [f"J-OI-{n:02d}" for n in range(1, 28)])
+        self.assertEqual(len(C.journeys()), 35)   # v2: J-OI-37 is new
+        self.assertEqual(C.offline_journeys(), [f"J-OI-{n:02d}" for n in range(1, 28)] + ["J-OI-37"])
         self.assertEqual(C.host_journeys(), [f"J-OI-{n}" for n in range(30, 37)])
-        self.assertEqual(len(C.requirement_ids()), 113)
+        self.assertEqual(len(C.requirement_ids()), 129)   # v2: OI-330 to OI-345 are new
         covered = {r for rs in C.journey_requirements().values() for r in rs}
         self.assertEqual(sorted(set(C.requirement_ids()) - covered), [])
 
@@ -366,8 +366,8 @@ class RunnerTests(unittest.TestCase):
         r = self.run_runner("--list")
         self.assertEqual(r.returncode, 0, r.stderr)
         lines = r.stdout.splitlines()
-        self.assertEqual(len(lines), 34)
-        self.assertEqual(sum(1 for l in lines if " offline " in l), 27)
+        self.assertEqual(len(lines), 35)
+        self.assertEqual(sum(1 for l in lines if " offline " in l), 28)
         self.assertEqual(sum(1 for l in lines if " host " in l), 7)
 
     def test_missing_binary_is_an_infrastructure_error_with_a_summary(self):
@@ -409,7 +409,7 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
             s = json.loads((ev / "summary.json").read_text())
             self.assertEqual(s["failed"], 1)
-            self.assertEqual(s["notRun"], 26)
+            self.assertEqual(s["notRun"], 27)
             rec = json.loads((ev / "journeys" / "J-OI-26.json").read_text())
             self.assertEqual(rec["covers"], C.journey_requirements()["J-OI-26"])
             self.assertGreater(rec["checksFailed"], 0)

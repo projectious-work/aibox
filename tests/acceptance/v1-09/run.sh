@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# V1-09 offline acceptance suite (operator-interface@v1, J-OI-01 to J-OI-27).
+# V1-09 offline acceptance suite (operator-interface@v2, J-OI-01 to J-OI-27 and J-OI-37).
 #   run.sh --aibox PATH [--aibox-seams PATH] --evidence DIR [--journey ID ...] [--list]
 # Exit 0: every journey passed; 1: a journey failed or was not run;
 # 2: usage or infrastructure error. See runner.py for details.

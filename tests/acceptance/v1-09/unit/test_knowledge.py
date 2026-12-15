@@ -41,7 +41,10 @@ class Reference(unittest.TestCase):
     def test_generation_equals_goldens(self):
         src = json.loads((STORE / "source.json").read_text())
         out = K.generate(STORE, src, "1.0.0-fixture")
-        for name in ("guide-index.json", "template-index.json", "guide-alpha.md", "schema-sample.meta.json"):
+        golden = sorted(str(p.relative_to(STORE / "golden")) for p in (STORE / "golden").rglob("*") if p.is_file())
+        self.assertEqual(len(golden), 9)
+        self.assertEqual(sorted(out), golden)
+        for name in golden:
             self.assertEqual(out[name], (STORE / "golden" / name).read_bytes(), name)
 
     def test_body_removes_front_matter_and_blank_lines(self):

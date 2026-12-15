@@ -25,15 +25,21 @@ import {fileURLToPath} from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const catalogPath = join(repoRoot, 'spec/tool-catalog/v1/catalog/v1-05-features.json');
-// tool-catalog@v1 is frozen and has no ai/pi, no workspace/runtime and no audio/diagnostics.
-// harness-state@v2 owns the first two (interfaces.json ownedFeatures) and audio-bridge@v1 the
-// third (interfaces.json ownedFeature) until the next tool-catalog version takes the rows
-// over; they are appended to the catalog as extensions.
+// tool-catalog@v1 is frozen and has no ai/pi, no workspace/runtime, no audio/diagnostics and no
+// workspace/terminal. harness-state@v2 owns the first two (interfaces.json ownedFeatures),
+// audio-bridge@v1 the third (interfaces.json ownedFeature) and terminal-workspace@v1 the fourth
+// (interfaces.json delivery.feature) until the next tool-catalog version takes the rows over; they
+// are appended to the catalog as extensions.
+// The tool of workspace/terminal: the Feature installs several programs (delivery.items); the
+// catalog row names the entry program and the documentation page.
+const terminalTool = {name: 'aibox-tmux', docsUrl: 'docs-site/content/docs/workspace/_index.md'};
 const ownedFeatureSources = [
   {path: join(repoRoot, 'spec/harness-state/v2/interfaces.json'), extension: 'harness-state@v2',
     rows: (json) => Object.keys(json.ownedFeatures).filter((name) => name !== 'note').map((key) => json.ownedFeatures[key])},
   {path: join(repoRoot, 'spec/audio-bridge/v1/interfaces.json'), extension: 'audio-bridge@v1',
     rows: (json) => [json.ownedFeature]},
+  {path: join(repoRoot, 'spec/terminal-workspace/v1/interfaces.json'), extension: 'terminal-workspace@v1',
+    rows: (json) => [{...json.delivery.feature, tool: terminalTool, optionalAfter: json.delivery.feature.installsAfter}]},
 ];
 const repositoryBlob = 'https://github.com/projectious-work/aibox/blob/main/';
 const libraryPath = join(repoRoot, 'features/lib/aibox-feature.sh');
@@ -50,6 +56,7 @@ export function ownedFeatureRow(entry, extension = 'harness-state@v2') {
     id: entry.id, group: entry.group, role: entry.role, owner: entry.owner, featureVersion: entry.featureVersion,
     targets: entry.targets, options: entry.options, dependsOn: entry.dependsOn ?? [], requires: entry.requires ?? [],
     tools: [tool], extension, ...(entry.metadata ? {metadata: entry.metadata} : {}),
+    ...(entry.optionalAfter ? {optionalAfter: entry.optionalAfter} : {}),
   };
 }
 
@@ -112,8 +119,9 @@ export function renderMetadata(feature, catalog) {
   if (feature.dependsOn.length > 0) {
     metadata.dependsOn = Object.fromEntries(feature.dependsOn.map((id) => dependencyReference(catalog, id)));
   }
-  if (feature.requires.length > 0) {
-    metadata.installsAfter = feature.requires.map((id) => `${catalog.registry}/${id}`);
+  const after = [...feature.requires, ...(feature.optionalAfter ?? [])];
+  if (after.length > 0) {
+    metadata.installsAfter = after.map((id) => `${catalog.registry}/${id}`);
   }
   if (feature.containerEnv) metadata.containerEnv = {...feature.containerEnv};
   return `${JSON.stringify(metadata, null, 2)}\n`;
@@ -421,27 +429,45 @@ export function rewriteMetadata(metadata, catalog, registry) {
   return result;
 }
 
-// Features that ship a binary built from this repository, and the binary each ships.
-export const shippedBinaries = new Map([['workspace/runtime', 'aibox-harness'], ['audio/diagnostics', 'aibox-audio']]);
+// Features that ship executables built from this repository: the executables of each and the
+// other package files that its SHA256SUMS covers (paths relative to the Feature directory).
+export const shippedFeatures = new Map([
+  ['workspace/runtime', {binaries: ['aibox-harness'], covered: []}],
+  ['audio/diagnostics', {binaries: ['aibox-audio'], covered: []}],
+  ['workspace/terminal', {binaries: ['aibox', 'aibox-tmux', 'aibox-agent-signal', 'aibox-status'],
+    covered: ['harness', 'profile.d', 'tmux/powerkit-plugins', 'pins.json']}],
+]);
 const runtimeArchitectures = ['amd64', 'arm64'];
 
-// workspace/runtime and audio/diagnostics ship the binaries that the publish step built from the
-// commit under publication, and a SHA256SUMS file over them that install.sh verifies
-// (harness-state@v2 ownedFeatures[workspace/runtime].tool.shipping, audio-bridge@v1
-// ownedFeature.tool.shipping).
+function filesUnder(root, path) {
+  const full = join(root, path);
+  if (!existsSync(full)) throw new Error(`${full} is missing`);
+  if (!statSync(full).isDirectory()) return [path];
+  return readdirSync(full).sort().flatMap((name) => filesUnder(root, `${path}/${name}`));
+}
+
+// workspace/runtime, audio/diagnostics and workspace/terminal ship the binaries that the publish step built from the
+// commit under publication, and a SHA256SUMS file over them (and, for workspace/terminal, over the
+// other package files) that install.sh verifies (harness-state@v2 ownedFeatures[workspace/runtime]
+// .tool.shipping, audio-bridge@v1 ownedFeature.tool.shipping, terminal-workspace@v1 delivery.feature.shipping).
 function addRuntimeBinaries(target, runtimeBinDir, featureId) {
   if (!runtimeBinDir) throw new Error(`${featureId} needs --runtime-bin-dir with the binaries built from this commit`);
-  const binary = shippedBinaries.get(featureId);
+  const {binaries, covered} = shippedFeatures.get(featureId);
   mkdirSync(join(target, 'bin'), {recursive: true});
   const lines = [];
-  for (const architecture of runtimeArchitectures) {
-    const name = `${binary}-linux-${architecture}`;
-    const source = join(runtimeBinDir, name);
-    if (!existsSync(source)) throw new Error(`${source} is missing`);
-    const content = readFileSync(source);
-    writeFileSync(join(target, 'bin', name), content, {mode: 0o755});
-    chmodSync(join(target, 'bin', name), 0o755);
-    lines.push(`${createHash('sha256').update(content).digest('hex')}  bin/${name}\n`);
+  for (const binary of binaries) {
+    for (const architecture of runtimeArchitectures) {
+      const name = `${binary}-linux-${architecture}`;
+      const source = join(runtimeBinDir, name);
+      if (!existsSync(source)) throw new Error(`${source} is missing`);
+      const content = readFileSync(source);
+      writeFileSync(join(target, 'bin', name), content, {mode: 0o755});
+      chmodSync(join(target, 'bin', name), 0o755);
+      lines.push(`${createHash('sha256').update(content).digest('hex')}  bin/${name}\n`);
+    }
+  }
+  for (const path of covered.flatMap((entry) => filesUnder(target, entry))) {
+    lines.push(`${createHash('sha256').update(readFileSync(join(target, path))).digest('hex')}  ${path}\n`);
   }
   writeFileSync(join(target, 'SHA256SUMS'), lines.join(''));
 }
@@ -468,7 +494,7 @@ export function stageFeatures(catalog, {registry, out, only = [], featuresDir = 
     const entry = namespaces.get(namespace);
     const target = join(entry.dir, featureName(id));
     cpSync(join(featuresDir, id), target, {recursive: true});
-    if (shippedBinaries.has(id)) addRuntimeBinaries(target, runtimeBinDir, id);
+    if (shippedFeatures.has(id)) addRuntimeBinaries(target, runtimeBinDir, id);
     const metadataFile = join(target, 'devcontainer-feature.json');
     const metadata = JSON.parse(readFileSync(metadataFile, 'utf8'));
     writeFileSync(metadataFile, `${JSON.stringify(rewriteMetadata(metadata, catalog, `${host}/${prefix}`), null, 2)}\n`);

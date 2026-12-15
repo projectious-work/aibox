@@ -8,7 +8,7 @@
 
 The company standard for application engineering asks a CLI to record which
 grammar style it follows. aibox v1 has one binary with an operation set that
-the MCP server shares: inspect, logs, the five lifecycle commands, status,
+the MCP server shares: inspect, logs, refresh (V1-11), the five lifecycle commands, status,
 operation status, attach, mcp serve, version and help. The CLI and the MCP
 tools must return the same result for the same request.
 
@@ -28,7 +28,7 @@ tools must return the same result for the same request.
   bootstrap line on standard error. A command line that is well formed but
   carries a value the operation refuses (for example a bad `--tail`) is an
   `invalid_request` result with exit 2.
-- Commands that are not available (doctor, refresh, migrate, completion, exec,
+- Commands that are not available (doctor, migrate, completion, exec,
   config set) are usage errors, not stubs.
 - A flag that holds a secret does not exist; secrets arrive only through
   settings files and the environment.
@@ -42,13 +42,14 @@ tools must return the same result for the same request.
 | `version`, `help` | none | none | none |
 | `inspect` | `inspect_workspace` | read | local |
 | `logs` | `read_logs` | read | local or operator (local) |
+| `refresh` | `refresh_workspace` | mutating | local (local; scopes `tmux` and `all`, V1-11) |
 | `build` | `build_environment` | mutating | operator |
 | `up` | `start_environment` | mutating | operator |
 | `stop` | `stop_environment` | mutating | operator |
 | `remove` | `remove_environment` | mutating | operator |
 | `rebuild` | `rebuild_environment` | mutating | operator |
 | `status` | `inspect_environment` | read | operator |
-| `operation status` | `inspect_operation` | read | operator |
+| `operation status` | `inspect_operation` | read | operator or local (operator; the local variant reads the local record store and refuses `--policy`, V1-11) |
 | `attach` | none (human only) | none | operator |
 | `mcp serve` | none | none | knowledge, local or operator (knowledge) |
 

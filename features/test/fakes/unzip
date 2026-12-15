@@ -1,0 +1,13 @@
+#!/bin/sh
+# Test double (Fake) for unzip -q -o ARCHIVE -d DIRECTORY. The archives that the component tests
+# serve are gzip tar files; the fake unpacks them where unzip would unpack a zip archive.
+archive=""; dir=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -d) dir=$2; shift 2 ;;
+    -q|-o) shift ;;
+    *) archive=$1; shift ;;
+  esac
+done
+mkdir -p "$dir"
+tar -xzf "$archive" -C "$dir"

@@ -24,7 +24,7 @@ type grammarCase struct {
 
 // TestCLIGrammarGoldens runs every case of fixtures/cli/grammar.json.
 func TestCLIGrammarGoldens(t *testing.T) {
-	raw, err := os.ReadFile("../../spec/operator-interface/v1/fixtures/cli/grammar.json")
+	raw, err := os.ReadFile("../../spec/operator-interface/v2/fixtures/cli/grammar.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +91,7 @@ func TestCLIGrammarGoldens(t *testing.T) {
 
 func TestContextMustBelongToTheCommand(t *testing.T) {
 	for _, argv := range [][]string{
-		{"status", "--context", "local"}, {"build", "--context", "local"}, {"operation", "status", "op-1", "--context", "local"},
+		{"status", "--context", "local"}, {"build", "--context", "local"}, {"refresh", "--context", "local"}, {"operation", "status", "op-1", "--context", "knowledge"},
 		{"inspect", "--context", "operator"}, {"logs", "--source", "aibox", "--context", "knowledge"},
 	} {
 		h := newHarness(t)

@@ -18,7 +18,7 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[4]
 SCRIPT = REPO / "scripts" / "verify-v1-09-host.py"
-FIX = REPO / "spec" / "operator-interface" / "v1" / "fixtures" / "evidence"
+FIX = REPO / "spec" / "operator-interface" / "v2" / "fixtures" / "evidence"
 
 spec = importlib.util.spec_from_file_location("verify_v1_09_host", SCRIPT)
 V = importlib.util.module_from_spec(spec)
@@ -390,7 +390,7 @@ class NotVacuous(unittest.TestCase):
             self.assertIsNone(re.search("|".join(bad), text), f"a vacuous construct in {p.name}")
 
     def test_all_seven_host_journeys_are_known_to_the_spec(self):
-        spec_ids = set(re.findall(r"^### (J-OI-3\d):", (REPO / "spec/operator-interface/v1/journeys.md").read_text(), re.M))
+        spec_ids = set(re.findall(r"^### (J-OI-3[0-6]):", (REPO / "spec/operator-interface/v2/journeys.md").read_text(), re.M))
         self.assertEqual(set(V.JOURNEYS), spec_ids)
 
 
