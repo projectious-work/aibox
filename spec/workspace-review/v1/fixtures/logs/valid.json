@@ -1,0 +1,100 @@
+{
+  "description": "Events of the review log (RV-052); one per element.",
+  "events": [
+    {
+      "schemaVersion": "aibox.log-event/v1",
+      "timestamp": "2026-12-13T10:00:00Z",
+      "severity": "info",
+      "event": "review.rendered",
+      "component": "aibox-review",
+      "requestId": "review:4242",
+      "sequence": 1,
+      "fields": {
+        "generation": "d0b8c8aeb438",
+        "files": "3"
+      }
+    },
+    {
+      "schemaVersion": "aibox.log-event/v1",
+      "timestamp": "2026-12-13T10:00:00Z",
+      "severity": "info",
+      "event": "review.diff",
+      "component": "aibox-review",
+      "requestId": "review:4242",
+      "sequence": 2,
+      "fields": {
+        "kind": "range",
+        "files": "5",
+        "truncated": "false"
+      }
+    },
+    {
+      "schemaVersion": "aibox.log-event/v1",
+      "timestamp": "2026-12-13T10:00:00Z",
+      "severity": "info",
+      "event": "review.pr_fetched",
+      "component": "aibox-review",
+      "requestId": "review:4242",
+      "sequence": 3,
+      "fields": {
+        "host": "github.com",
+        "outcome": "ok"
+      }
+    },
+    {
+      "schemaVersion": "aibox.log-event/v1",
+      "timestamp": "2026-12-13T10:00:00Z",
+      "severity": "info",
+      "event": "review.web_url",
+      "component": "aibox-review",
+      "requestId": "review:4242",
+      "sequence": 4,
+      "fields": {
+        "kind": "pr",
+        "host": "github.com"
+      }
+    },
+    {
+      "schemaVersion": "aibox.log-event/v1",
+      "timestamp": "2026-12-13T10:00:00Z",
+      "severity": "info",
+      "event": "review.dash_acknowledged",
+      "component": "aibox-review",
+      "requestId": "review:4242",
+      "sequence": 5,
+      "fields": {
+        "host": "github.com",
+        "categories": "env_token_variable,gh_hosts_file",
+        "tool": "gh-dash",
+        "version": "4.0.0"
+      },
+      "outcome": "acknowledged"
+    },
+    {
+      "schemaVersion": "aibox.log-event/v1",
+      "timestamp": "2026-12-13T10:00:00Z",
+      "severity": "warn",
+      "event": "review.dash_refused",
+      "component": "aibox-review",
+      "requestId": "review:4242",
+      "sequence": 6,
+      "fields": {
+        "reason": "no_tty",
+        "tool": "gh-dash"
+      },
+      "outcome": "refused"
+    },
+    {
+      "schemaVersion": "aibox.log-event/v1",
+      "timestamp": "2026-12-13T10:00:00Z",
+      "severity": "info",
+      "event": "review.doctor",
+      "component": "aibox-review",
+      "requestId": "review:4242",
+      "sequence": 7,
+      "fields": {
+        "categories": "none"
+      }
+    }
+  ]
+}
