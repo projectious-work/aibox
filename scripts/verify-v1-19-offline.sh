@@ -19,8 +19,10 @@ common=(--rm -v "$repo_root:$repo_root" -v /workspace/.git:/workspace/.git -w "$
   -e DOCS_BUILD_OFFLINE=1 -e HUGO_CACHEDIR=/cache/hugo -e npm_config_cache=/cache/npm -e NPM_CONFIG_CACHE=/cache/npm -e GOMODCACHE=/cache/go -e UV_CACHE_DIR=/cache/uv -e UV_OFFLINE=1
   -e "AIBOX_GATE_IMAGE_DIGEST=$digest")
 inner="git config --global --add safe.directory '*' && scripts/verify-v1-19.sh"
+# loopback starts down in a new namespace; the tests that serve on 127.0.0.1 need it up.
+lo_up="python3 -c \"import fcntl,socket,struct; s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); fcntl.ioctl(s,0x8914,struct.pack('16sH14s',b'lo',0x1|0x40|0x8,b''))\""
 if podman run --rm --network none "$image" true >/dev/null 2>&1; then
   exec podman run "${common[@]}" --network none "$image" bash -c "$inner"
 fi
 exec podman run "${common[@]}" --network host "$image" \
-  unshare -rnm bash -c "mount -t tmpfs tmpfs /sys/class/net && mkdir /sys/class/net/lo && $inner"
+  unshare -rnm bash -c "mount -t tmpfs tmpfs /sys/class/net && mkdir /sys/class/net/lo && $lo_up && $inner"
