@@ -250,22 +250,19 @@ JOURNEY = ["aibox", "inspect", "--context", "local", "--project", "examples/mini
 
 
 def journey_of(src: Path, line: str) -> tuple[list[str], str]:
-    """The documented journey (command, built page) of a checkout (READINGS R-9): the v1 journey of the fixtures on the page that
-    documents it; where no page of the checkout does (the v0 line has no `inspect`), the first command `aibox <word>` written in
-    inline code on the getting-started index page; the fixture page when nothing is found."""
+    """The documented journey (command, built page) of a checkout (READINGS R-9): the first of the fixtures' v1 journey and
+    `aibox init` (the v0 line has no `inspect`) that a content page of the checkout documents, with the page that does;
+    the fixture's page when none does (the build then refuses it, as it should)."""
     content = src / "docs-site/content"
-    text = " ".join(JOURNEY)
-    for md in sorted(content.rglob("*.md")) if content.is_dir() else []:
-        if text in md.read_text(errors="replace"):
-            rel = md.relative_to(content).with_suffix("")
-            if rel.name == "_index":
-                rel = rel.parent
-            return list(JOURNEY), (rel / "index.html").as_posix()
-    start = content / "docs/getting-started/_index.md"
-    if start.is_file():
-        m = re.search(r"`(aibox [a-z][a-z-]*)`", start.read_text(errors="replace"))
-        if m:
-            return m.group(1).split(), "docs/getting-started/index.html"
+    pages = sorted(content.rglob("*.md")) if content.is_dir() else []
+    for command in (JOURNEY, ["aibox", "init"]):
+        text = " ".join(command)
+        for md in pages:
+            if text in md.read_text(errors="replace"):
+                rel = md.relative_to(content).with_suffix("")
+                if rel.name == "_index":
+                    rel = rel.parent
+                return list(command), (rel / "index.html").as_posix()
     return list(JOURNEY), "docs/getting-started/index.html"
 
 
