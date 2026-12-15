@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Verify the specification of V1-16 (draft): doctor@v1, guidance@v1 and operator-interface@v4.
-# The mode-0000 credential case of doctor@v1 runs as uid 65534 (setpriv) when this runner is root; see doctor interfaces.json testSeams.
+# The mode-0000 credential case of doctor@v1 needs a non-root user for the binary journeys (uid 65534 via setpriv); see doctor interfaces.json testSeams.
 # Standalone runner of the checkers (as the checkers of V1-10 to V1-15). Prerequisites: uv with the pinned package
 # jsonschema 4.23.0 (the uv script headers; a warm uv cache for an offline run), node, python3, git.
 set -euo pipefail

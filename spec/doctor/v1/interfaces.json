@@ -3979,7 +3979,7 @@
       "operator.environments": "the number of containers the fake discover returns for the project label",
       "operator.drift": "the fake container carries an input digest label that differs from the current input digest",
       "operator.interrupted": "a record of the state `running` for each id in the record store without a live holder",
-      "operator.credentialSources": "present: a regular file with mode 0600; present_fifo: a FIFO without a writer; missing: no path; unreadable: a regular file with mode 0000 owned by the user (the case runs as an unprivileged user, because access(R_OK) succeeds for root on mode 0000: scripts/verify-v1-16.sh runs it with `setpriv --reuid=65534 --regid=65534 --clear-groups` inside the gate container, with a temporary home owned by uid 65534, and the tests track harness does the same; a developer run as a non-root user needs no wrapper); unknown: a source of the form variable_reference"
+      "operator.credentialSources": "present: a regular file with mode 0600; present_fifo: a FIFO without a writer; missing: no path; unreadable: a regular file with mode 0000 owned by the user (the case runs as an unprivileged user, because access(R_OK) succeeds for root on mode 0000: the binary journeys are run by the tests track harness, which the gate invokes as `setpriv --reuid=65534 --regid=65534 --clear-groups` inside the gate container with a temporary home owned by uid 65534 (the offline fixture checkers of verify-v1-16.sh do not run the binary and need no wrapper); a developer run as a non-root user needs no wrapper); unknown: a source of the form variable_reference"
     },
     "noSeamFor": "the output channels, the redaction and the exit code: they are observed as they are"
   },
