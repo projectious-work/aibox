@@ -1,0 +1,21 @@
+# V1-19 acceptance suite: readings and spec defects
+
+Source of truth: `spec/docs-matrix/v1/` (tag `spec/docs-matrix/v1`). Where requirement text and a fixture disagree, the requirement wins.
+
+## Spec defects
+
+- **SD-1** (`fixtures/preservation/legacy.listing.json`): a site listing holds file digests only, so a site cannot be rebuilt from it. The suite expands it with a fixture file of the same digest where one exists and with deterministic synthetic content otherwise; `releases.json` is the schema version 1 fixture manifest. Digests of synthetic archives are recomputed by the suite for the expanded base site (J-DM-10).
+- **SD-2** (`schemas/host-evidence.schema.json`): `run.browser`, `run.candidateId` and all ten `facts` are required in every evidence document, although J-DM-31 to J-DM-33 use no browser and a run of one journey cannot establish the facts of the others. The harness writes `host-run.json` only when the document validates (all four journeys ran); otherwise it writes `host-run.partial.json`, exits 1 and never reports a pass.
+- **SD-3** (`interfaces.json`, `preserve check`): a schema version 1 `--before-manifest` is read only with `--lines`, but `--lines` is documented as part of `--migrate`. J-DM-08 passes `--lines` for the migration member even when it does not pass `--migrate`; without it the checker answers `manifest_invalid` where the case expects `migration_required`.
+- **SD-4** (`interfaces.json`, `deploy`): the command line of `scripts/build-docs.sh` is not in the contract. The suite builds the matrix only through the documented entry point `scripts/maintain.sh docs-deploy` into local bare remotes, and observes Hugo through a shim named `hugo` on PATH.
+
+## Readings
+
+- **R-1 Gate detection.** J-DM-10 and J-DM-11 need Hugo, primed caches, jq, git and no network. The suite reads `HUGO_CACHEDIR`, `NPM_CONFIG_CACHE`, `GOMODCACHE`, `/sys/class/net` (only `lo`), `--gate-image-digest` and `--lts0-commit`. Anything missing is reported as `missing input: ...` and the journey fails; it never passes. `--gate-mode selftest` exists for the unit tests only, prints a banner and is recorded in `summary.json`.
+- **R-2 Real publication branch.** No journey touches `gh-pages` of any real remote. Every deploy goes to a local bare repository with a pre-receive hook (update log, race and kill simulation), `denyNonFastForwards` and `denyDeletes`. Race and kill use the hook because `git push --dry-run` also runs pre-push hooks.
+- **R-3 Independent arithmetic.** `dm19/model.py` recomputes versions, precedence, `candidateId`, canonical text, `treeSha256` and the menu model from the requirements, not from the oracle `scripts/spec/docs_matrix_reference.py`. The oracle is used only to build the fake checker of the unit tests.
+- **R-4 Same-manifest rebuild.** The "v0 and v1 show the same manifest" check (J-DM-12) rebuilds the v1 root with `--line v1.x --candidate <record of the newest release>` after the v0 deployment, so both lines are built from one manifest.
+- **R-5 Browser facts.** The mechanical facts of J-DM-30 (`archiveTreeSha256Matches`, `menuCandidateMatches`) are computed from `--site-dir`; the facts only a browser can establish come from `--observations` or an interactive answer and are never inferred. A missing answer is `missing input`. The harness consumes a prebuilt `--site-dir` (the matrix built with `SITE_BASE_URL=http://127.0.0.1:<port>/aibox/`); the build itself is J-DM-11's.
+- **R-6 Publication guard of the host harness.** A Pages deploy (J-DM-32) needs `--confirm-publish`, a fork remote that is not `projectious-work/aibox`, a fork base URL that is not the real site, and runs every step as a dry run first against the unchanged head; pushes follow only if all dry runs passed.
+- **R-7 Legacy clients.** The two published `release-menu.js` blobs are run with node and `legacy-client/harness.mjs`; the checkout script is exercised with `js/probe.mjs`, a permissive DOM. A schema version the script does not know must render nothing (DM-048); the current `docs-site/static/js/release-menu.js` renders for an unknown version, so J-DM-14 fails on it until the product script changes. That is a product finding, not a suite defect.
+- **R-8 Journeys that run no check fail.** A journey with zero checks is a failure, so a registry stub cannot pass.
