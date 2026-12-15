@@ -1,6 +1,6 @@
 # Doctor: overview (version 1)
 
-This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is a **draft** for roadmap phase V1-16, "Deliver doctor and task-sized guidance". Its companion is `guidance@v1`, which owns the how-to guides, the templates and the Adapt a Feature recipe.
+This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version is **frozen** (2026-12-15) for roadmap phase V1-16, "Deliver doctor and task-sized guidance". Its companion is `guidance@v1`, which owns the how-to guides, the templates and the Adapt a Feature recipe.
 
 ## Goal
 
@@ -80,3 +80,7 @@ Owner answer 2026-12-15: A (accepted as recommended). Marker `(Q6)` in DR-012 an
 - **D-credential.** `credential.source` is part of the operator doctor: chapter 17 requires it. It examines the host sources of credential mounts by stat and access only, never opens them, and reports a source that exists but cannot be read as a fault (`failed`, exit 6). (`doctor@v1` DR-076.)
 - **D-generic.** The Adapt a Feature recipe is generic; `kubernetes/k9s` is only the worked example and the acceptance exemplar. aibox stays standalone. (`guidance@v1` GD-050, GD-051.)
 - **D-oi4 (was Q9, information only).** `operator-interface@v4` is co-frozen with `doctor@v1` and `guidance@v1`. Its only changes register the command `doctor` and its two tools, adopt the new guide set and state two supersessions for doctor only (the first exit rule of `operation-core@v1` and the fail-fast settings rule CFG-006). Decided by the coordinator under the owner's delegated approval; see `spec/operator-interface/v4/CHANGES.md`.
+
+## Approval
+
+- Frozen 2026-12-15 for V1-16 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `a58c46a3`. Owner answers of 2026-12-15 are recorded in SPEC.toml `decisions`. Co-frozen with operator-interface@v4, doctor@v1 and guidance@v1 in one commit (V1-16). Owner answers of 2026-12-15, all A.

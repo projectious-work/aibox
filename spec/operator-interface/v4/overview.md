@@ -1,6 +1,6 @@
 # Operator interface: overview (version 4)
 
-Version 4 is a draft, the minimal companion of `doctor@v1` and `guidance@v1` (roadmap V1-16); see `CHANGES.md` for its deltas against version 3. The text below is that of earlier versions and is kept for the parts that did not change.
+Version 4 is **frozen** (2026-12-15), the minimal companion of `doctor@v1` and `guidance@v1` (roadmap V1-16); see `CHANGES.md` for its deltas against version 3. The text below is that of earlier versions and is kept for the parts that did not change.
 
 This file is not normative. The contract is `requirements.md`, `interfaces.json`, `journeys.md`, `schemas/` and `fixtures/`. This version 2 is **frozen** (2026-12-12) and supersedes version 1, which is frozen (2026-12-06). Version 1 text follows where it is unchanged; the changes are in `CHANGES.md`. Version 1 was frozen (2026-12-06) for roadmap phase V1-09, "Expand guarded MCP and thin CLI", after two independent review rounds (sage) and the integration owner's check of the round-2 fixes. Every owner decision (questions Q1 to Q14, table below) is written into the contract as answered; Q1 is corrected to (D) by integration-owner decision B1 (option (A) is infeasible with the pinned SDK) and Q14 moves the local `inspect_operation` to V1-11.
 
@@ -119,3 +119,7 @@ Version 2 carries out owner question Q14 (A): the local context gains `refresh_w
 ## Approval
 
 - Frozen 2026-12-13 for V1-12 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `ae09c2f8`. Owner answers of 2026-12-13 are recorded in SPEC.toml `decisions`. Co-frozen with operator-interface@v3, terminal-workspace@v2 and workspace-theme@v1 in one commit (V1-12). Q17 realized as login shells and tmux panes, never the recovery shell.
+
+## Approval
+
+- Frozen 2026-12-15 for V1-16 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `a58c46a3`. Owner answers of 2026-12-15 are recorded in SPEC.toml `decisions`. Co-frozen with operator-interface@v4, doctor@v1 and guidance@v1 in one commit (V1-16). Owner answers of 2026-12-15, all A.
