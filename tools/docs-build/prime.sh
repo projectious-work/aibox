@@ -41,6 +41,9 @@ if [[ -n "${v0_base}" ]] && git -C "${ROOT_DIR}" cat-file -e "${v0_base}^{commit
   (cd "${v0_dir}/v0/docs-site" && npm ci --no-audit --no-fund >/dev/null)
 fi
 
+echo "prime: Go modules of the product (the chained gates build it; fills ${GOMODCACHE})" >&2
+(cd "${ROOT_DIR}" && GOFLAGS=-mod=readonly go mod download)
+
 echo "prime: the Python dependencies of the contract checker (fills ${UV_CACHE_DIR})" >&2
 (cd "${ROOT_DIR}" && uv run --script scripts/spec/check-docs-matrix-fixtures.py >/dev/null)
 
