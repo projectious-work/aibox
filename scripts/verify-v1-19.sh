@@ -105,7 +105,13 @@ step "V1-19 acceptance suite (tests/acceptance/v1-19)"
 # claimed as passed: they run through scripts/verify-v1-19-offline.sh.
 suite_aibox="$evidence_dir/aibox"
 CGO_ENABLED=0 go build -trimpath -o "$suite_aibox" ./cmd/aibox
-suite_args=(--docs-matrix scripts/docs-matrix --aibox "$suite_aibox" --evidence "$evidence_dir/acceptance" --lts0-commit "$v0_base"
+# The journeys deploy "the recorded lts/v0 commit", which has the port of DM-074. The port is not merged to lts/v0 yet, so the
+# commit is the base with the port patch applied (made above); it goes into a copy of the repository the suite is given.
+v0_port_commit="$(git -C "$v0_dir" rev-parse HEAD)"
+suite_repo="$evidence_dir/suite-repo"
+git clone -q --no-hardlinks . "$suite_repo"
+git -C "$suite_repo" fetch -q "$v0_dir" "$v0_port_commit:refs/heads/v0-port"
+suite_args=(--docs-matrix scripts/docs-matrix --aibox "$suite_aibox" --evidence "$evidence_dir/acceptance" --repo "$suite_repo" --lts0-commit "$v0_port_commit"
   --node "$(command -v node)" --hugo "$(command -v hugo)" --go "$(command -v go)" --npm "$(command -v npm)")
 if [[ -n "${AIBOX_GATE_IMAGE_DIGEST:-}" ]]; then
   suite_args+=(--gate-image-digest "$AIBOX_GATE_IMAGE_DIGEST")
