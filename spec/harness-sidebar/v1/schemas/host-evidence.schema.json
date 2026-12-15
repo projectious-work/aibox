@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/harness-sidebar/v1/schemas/host-evidence.schema.json",
+  "title": "host evidence (harness-sidebar@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "journey", "commit", "host", "results"],
+  "properties": {
+    "schemaVersion": {"const": "aibox.sidebar-evidence/v1"},
+    "journey": {"type": "string", "pattern": "^J-SB-(18|19|20)$"},
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "arch", "engine", "disposable", "tmuxVersion"],
+      "properties": {
+        "os": {"const": "linux"},
+        "arch": {"const": "amd64"},
+        "engine": {"const": "docker"},
+        "disposable": {"const": true},
+        "tmuxVersion": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+[a-z]?$"}
+      }
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "harnessVersion", "pointersMatch", "typesMatch"],
+        "properties": {
+          "name": {"enum": ["claude-statusline"]},
+          "harnessVersion": {"type": "string", "pattern": "^[0-9][0-9A-Za-z.+-]{0,31}$"},
+          "pointersMatch": {"type": "boolean"},
+          "typesMatch": {"type": "boolean"}
+        }
+      }
+    },
+    "measurements": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "collectionWallMillisecondsP95": {"type": "integer", "minimum": 0, "maximum": 100000},
+        "rssMiB": {"type": "integer", "minimum": 0, "maximum": 100000},
+        "tmuxCallsPerSecondMax": {"type": "integer", "minimum": 0, "maximum": 1000}
+      }
+    },
+    "results": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check", "passed"],
+        "properties": {
+          "check": {
+            "enum": [
+              "feature_installs",
+              "absence_without_feature",
+              "demo_once_json",
+              "sidebar_opens_on_attach",
+              "keys_bound_after_snippet",
+              "state_follows_signals",
+              "shell_unblocked_with_sidebar_stopped",
+              "hidden_stops_polling",
+              "source_pointers_match",
+              "record_has_no_payload_member",
+              "canary_absent",
+              "no_network_socket",
+              "examples_customized_valid",
+              "terminal_journeys_unchanged"
+            ]
+          },
+          "passed": {"type": "boolean"}
+        }
+      }
+    },
+    "canaryFound": {"type": "boolean"}
+  }
+}

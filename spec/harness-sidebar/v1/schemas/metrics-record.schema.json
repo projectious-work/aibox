@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/harness-sidebar/v1/schemas/metrics-record.schema.json",
+  "title": "aibox sidebar metrics record (harness-sidebar@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "source",
+    "harness",
+    "scope",
+    "observedAt",
+    "metrics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.sidebar-metrics/v1"
+    },
+    "source": {
+      "enum": [
+        "claude-statusline"
+      ]
+    },
+    "harness": {
+      "enum": [
+        "claude",
+        "codex",
+        "gemini",
+        "aider",
+        "continue",
+        "cursor",
+        "copilot",
+        "opencode",
+        "hermes",
+        "tau",
+        "vibe",
+        "pi"
+      ]
+    },
+    "scope": {
+      "enum": [
+        "session",
+        "account"
+      ]
+    },
+    "paneId": {
+      "type": "string",
+      "pattern": "^%[0-9]+$"
+    },
+    "tmuxServerPid": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4194304
+    },
+    "observedAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "usedTokens",
+            "windowTokens"
+          ],
+          "properties": {
+            "usedTokens": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            },
+            "windowTokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000000000
+            }
+          }
+        },
+        "usage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "totalTokens"
+          ],
+          "properties": {
+            "totalTokens": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            }
+          }
+        },
+        "fiveHour": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "usedPercent",
+            "resetsAt"
+          ],
+          "properties": {
+            "usedPercent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "resetsAt": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+            }
+          }
+        },
+        "weekly": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "usedPercent",
+            "resetsAt"
+          ],
+          "properties": {
+            "usedPercent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "resetsAt": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "session"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "paneId",
+          "tmuxServerPid"
+        ],
+        "properties": {
+          "metrics": {
+            "propertyNames": {
+              "enum": [
+                "context",
+                "usage"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "account"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "paneId"
+              ]
+            },
+            {
+              "required": [
+                "tmuxServerPid"
+              ]
+            }
+          ]
+        },
+        "properties": {
+          "metrics": {
+            "propertyNames": {
+              "enum": [
+                "fiveHour",
+                "weekly"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

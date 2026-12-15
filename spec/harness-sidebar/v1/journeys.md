@@ -1,0 +1,157 @@
+# Harness sidebar: acceptance journeys
+
+Normative. `interfaces.json` prevails over this file. Journeys come in three kinds:
+
+- **offline** journeys run in the gate image (`localhost/aibox-docs-build:go1.27.0`) from a clean checkout with the built `aibox-sidebar`, a stub `tmux` that answers the listing of a case and records its argv (`AIBOX_TEST_SB_TMUX`), the clock seam, the records directory of a test home and the reference model. They need no container engine, no tmux server and no network (premise U6 for `strace`).
+- **offline-tmux** journeys run in the gate image with tmux 3.5a, a pseudo-terminal and the Feature `workspace/terminal` built from the same commit. They need no container engine and no network.
+- **host** journeys run on a disposable `linux/amd64` Docker host that a human confirmed to be disposable; the only credentials are per-run canaries; no real provider account is used except by a human in J-SB-19, whose evidence holds no value. They write evidence that holds only booleans, versions, fixed identifiers and integer measurements (`schemas/host-evidence.schema.json`).
+
+Test seams (the clock, the tmux executable, the marker root, the trace) exist only in binaries built with the tag `sbtest`; the release binary has none (SB-111).
+
+## Common setup
+
+- `H` is a new temporary home with `HOME`, `XDG_CONFIG_HOME` and `XDG_STATE_HOME` set below it. No developer settings, credentials or network are used.
+- The clock is `1796000000` (2026-11-30T00:53:20Z) unless a journey says otherwise, the records directory is `H/.local/state/aibox/sidebar`, and `pins` are the files of `fixtures/delivery/`.
+- Outputs are compared as canonical JSON (sorted keys); text outputs are compared line by line after replacing the temporary root.
+
+## Journeys
+
+### J-SB-01: Contract coherence
+
+- **Kind:** offline.
+- **Covers:** SB-001, SB-006, SB-027, SB-037, SB-079, SB-090, SB-095, SB-110, SB-113, SB-114, SB-120, SB-121.
+- **Steps:** Run `uv run --script scripts/spec/check-sidebar-fixtures.py`, `uv run --script scripts/spec/validate-contracts.py`, `node scripts/spec/validate.mjs`, `python3 .standards/standards.py check` and `python3 .standards/standards.py check-specs --base origin/main`.
+- **Expected:** Every schema is a valid Draft 2020-12 schema with the `$id` `https://github.com/projectious-work/aibox/blob/main/spec/harness-sidebar/v1/schemas/<name>`; every valid fixture validates and every invalid fixture is rejected; every golden equals what the reference model computes; `fixtures/INDEX.json` lists exactly the files that exist; the catalog agrees with the frozen terminal-workspace@v2 (attention states, integration levels, pane options), harness-state@v2 (twelve identities) and workspace-customization@v1 (the section `workspace.sidebar`); the keys of the snippet collide with no key of terminal-workspace@v2; requirements and journeys cite each other; the inventory has a disposition and a reason for every row and each blob identifier equals `git rev-parse origin/lts/v0:<path>`; the specification is a draft without `FREEZE.sha256`; `check-specs` reports no error under `spec/harness-sidebar/` (the 91 known errors are under other specifications).
+
+### J-SB-02: State derivation and listing
+
+- **Kind:** offline.
+- **Covers:** SB-020, SB-021, SB-022, SB-023, SB-024, SB-025, SB-026.
+- **Steps:** Run the helper with the test seam of its tmux (an executable that prints the listing of a case) for every case of `fixtures/listing/cases.json` and `fixtures/state/cases.json` with the clock of the case (`AIBOX_TEST_SB_NOW`), and ask `once --format json` for the resulting state.
+- **Expected:** The parsed rows, the dropped-line counts and every state, reason, age and stale flag equal the goldens `fixtures/listing/cases.golden.json` and `fixtures/state/cases.golden.json`; a pane without a signal is `unknown` and never `idle`; a pane whose foreground command is a shell is `stopped` unless its signal is younger than 3 seconds; `waiting_for_user` appears only for a recorded `question`; a listed pane never has the role `sidebar`.
+
+### J-SB-03: Metric reliability and freshness
+
+- **Kind:** offline.
+- **Covers:** SB-030, SB-031, SB-032, SB-033, SB-035, SB-036, SB-037, SB-038, SB-077.
+- **Steps:** For every case of `fixtures/metrics/cases.json` give the helper the record (as a file of the records directory under the test root), the pins file (`verified` or `unverified`) and the clock, and read the metric in `once --format json`.
+- **Expected:** Every metric equals `fixtures/metrics/cases.golden.json`: availability, reason, value, age and stale flag; the boundaries hold (age 300 is fresh and 301 stale, 3600 stale and 3601 expired, 5 seconds ahead accepted and 6 rejected, a reset time equal to the clock has reset); a harness without a source, an unqualified source and a missing record are each `unavailable` with their own reason; no `unavailable` metric holds a value, a time or an age.
+
+### J-SB-04: Ingest, records and secrets
+
+- **Kind:** offline.
+- **Covers:** SB-032, SB-040, SB-041, SB-042, SB-043, SB-044, SB-045, SB-046, SB-047, SB-048, SB-049, SB-095, SB-116.
+- **Steps:** For every case of `fixtures/ingest/cases.json` run `aibox-sidebar ingest --source claude-statusline` with the payload on standard input and `TMUX_PANE` and `TMUX` set as the case says, capturing standard output, standard error, the exit status, the records directory and the log; then run the account-merge cases; then run it with an oversized input, with input that never ends, and with a payload that carries the canaries of `fixtures/secrets/canaries.json` in members, in the environment and in a provider file of the test home; scan everything produced for the canaries and for `transcript_path`, `session_id` and the working directory.
+- **Expected:** The records equal `fixtures/ingest/cases.golden.json` and validate against `schemas/metrics-record.schema.json`; the exit status is 0 and standard output and standard error are empty in every case; the directory has mode 0700 and each record 0600; an older account record never replaces a newer one; the oversized input and the input that never ends end within 2 seconds with the log reason `too_large` or `timeout` and no record; the log holds no payload member; no canary and none of the listed members is in any record, log, output or file; the provider file of the test home is unchanged.
+
+### J-SB-05: Settings and layout resolution
+
+- **Kind:** offline.
+- **Covers:** SB-008, SB-029, SB-056, SB-060, SB-061, SB-062, SB-063.
+- **Steps:** Run `once --format json --config <definition>` for every case of `fixtures/settings/cases.json`, run `open` and `toggle` for a disabled and an enabled definition against a stub tmux, and resolve every case of `fixtures/layout/cases.json` through the stub (window size given by the listing).
+- **Expected:** The effective settings, the clamp flag and the errors equal `fixtures/settings/cases.golden.json` (validated against `schemas/sidebar-settings.schema.json`); a disabled sidebar refuses `open` and `toggle` with `sidebar_disabled` (exit 3) and `open --auto` does nothing with exit 0; an invalid section is `definition_invalid`; the layout results equal `fixtures/layout/cases.golden.json`, including the refusal below 40 columns and 8 rows and the automatic collapse below 80 columns.
+
+### J-SB-06: Snapshot and the once command
+
+- **Kind:** offline.
+- **Covers:** SB-004, SB-007, SB-021, SB-026, SB-027, SB-028, SB-029, SB-034, SB-052, SB-075, SB-076, SB-077, SB-090.
+- **Steps:** For every case of `fixtures/snapshot/cases.json` run `aibox-sidebar once --format json` (listing, records, pins and clock given through the seams) and `once --format text --width 40`; run it without the terminal marker; run it with an unknown option and with `--format xml`.
+- **Expected:** Every snapshot equals `fixtures/snapshot/cases.golden.json` and validates against `schemas/sidebar-snapshot.schema.json` with the member `setup`; host-only identities, unknown ids, sidebar panes and plain shells are not listed; a second pane of one harness is labelled with its ordinal and its account is shown once; the row cap is 24 with the rest counted; unknown rows are counted in `hiddenUnknown` where `showUnknown` is false; hostile text is cleaned; the run without the marker works and reports `terminalFeature` false; the unknown option and the format give exit 2 with the error object of `schemas/sidebar-error.schema.json`; the command writes no file.
+
+### J-SB-07: Rendering
+
+- **Kind:** offline.
+- **Covers:** SB-028, SB-033, SB-034, SB-036, SB-052, SB-080, SB-081, SB-082, SB-083, SB-084.
+- **Steps:** Render every case of `fixtures/render/cases.json` with `once --format text --width N` and, for the colour cases, through the frame of `run` captured from a pseudo-terminal with `TERM` set; repeat the colour cases with `NO_COLOR=1`, with `NO_COLOR` empty and with `TERM=dumb`.
+- **Expected:** The lines equal `fixtures/render/cases.golden.json` at the widths 4, 20, 30 and 60 and at the short heights (the overflow line and the visible selected row); no line is wider than the pane in display columns (wide characters count 2); the escape sequences are only those of `render.sgr` and `render.frame`; with `NO_COLOR` set and not empty or `TERM` dumb or unset no escape sequence of colour is written, and the glyph and label of every state stay; an `unavailable` metric always shows the word and its reason; no control or format character of the input reaches the output.
+
+### J-SB-08: Feature delivery (static)
+
+- **Kind:** offline.
+- **Covers:** SB-001, SB-003, SB-004, SB-005, SB-006, SB-007, SB-038, SB-106, SB-111.
+- **Steps:** Statically check `features/src/workspace/sidebar/` (`devcontainer-feature.json`, `install.sh`, `pins.json`, `lib/`): the options, `installsAfter`, the installed paths, the marker, the metadata that must be absent; run the install in a test root for amd64 and arm64 with the draft pins file, with the verified example, with a malformed file, with a missing and an extra entry and with a changed package byte; build the release binary twice and with the tag `sbtest`; run the release binary with an `AIBOX_TEST_` name; validate `examples/customized` with the Feature and the key; run the terminal journeys on the changed example.
+- **Expected:** The Feature declares only `version`, depends on nothing and installs after the runtime and the terminal Feature; the install writes exactly the listed paths and the marker valid against `schemas/feature-marker.schema.json`; an unverified entry installs and leaves the source unqualified; a malformed file, a missing or an extra entry and a changed byte fail the build with `AIBOX_FEATURE_VERIFICATION_FAILED` before any change; two builds give one SHA-256 per architecture; the release binary has none of the seams and refuses every `AIBOX_TEST_` name with `usage_error`; the root without the Feature holds none of the installed paths; without the terminal marker the subcommands refuse with `terminal_feature_missing` except `ingest`, `once` and `--version`; `examples/customized` validates and the terminal and theme journeys give their earlier outcomes.
+
+### J-SB-09: No network, confinement and bounds
+
+- **Kind:** offline.
+- **Covers:** SB-002, SB-009, SB-010, SB-024, SB-032, SB-042, SB-044, SB-111, SB-116.
+- **Steps:** Run `go list -deps ./cmd/aibox-sidebar` and a search of the sources for `os/exec`; run every subcommand of the helper (against the stub tmux) under `strace -f -e trace=network` and in a network namespace without an interface; take the SHA-256, mode and owner of every file of `files.neverWrites` and of the provider and credential paths of the test home before and after; run `once` and `ingest` with the canaries in the environment and the provider files; read the tmux trace of every run.
+- **Expected:** None of `imports.forbiddenPackages` is a dependency and the only program started is the tmux executable; no `socket` call with `AF_INET` or `AF_INET6` is made and every command still succeeds in the empty network namespace; no file of `files.neverWrites` and no provider or credential file changed or was opened for reading (the trace of file opens); the tmux trace holds only `tmux.allowedCommands`; no canary is in any output; `once` finishes within 2 seconds.
+
+### J-SB-10: Keys, snippet and collisions
+
+- **Kind:** offline.
+- **Covers:** SB-054, SB-055.
+- **Steps:** Compare `fixtures/snippet/sidebar.tmux.conf` with `keys.prefixTable` and `tmux.hook`; compute the used key set from the fixtures `default`, `theme` and `plugin-owned` of terminal-workspace@v2, from its `tmux-default-bindings.json` and from the chooser key `L`, and check each bound key and each negative key of `fixtures/keys/cases.json` against it; compare the generation of terminal-workspace (its `keymap.json` and every file) with and without the Feature.
+- **Expected:** The snippet binds exactly `S` and `e` in the table `prefix` and the hook `client-attached[91]`, sends no key and is read-only; neither key is in the used set and every negative key is; the hook index differs from `pane-died[90]`; the generation of terminal-workspace is byte-equal with and without the Feature.
+
+### J-SB-11: Documentation
+
+- **Kind:** offline.
+- **Covers:** SB-027, SB-030, SB-048, SB-049, SB-063, SB-085, SB-091, SB-100, SB-101, SB-102, SB-121.
+- **Steps:** Build the v1 site with `./scripts/build-docs.sh`; compare the pages of `docs.pages` with `fixtures/docs/required.json`; run every command that the pages show and that needs no tmux against the fixtures.
+- **Expected:** The site builds without a broken link; the four pages exist, name `harness-sidebar@v1` and the Feature version and contain every required string on the named page; the pages say what is not delivered, list the premises with their status, state per harness the integration level, the signals and the metric source or its absence, say that a changed setting applies at the next open, say that v0 had no harness sidebar and that quota polling is not carried over; the shown commands behave as written.
+
+### J-SB-12: Open, close and fold on the four layouts
+
+- **Kind:** offline-tmux.
+- **Covers:** SB-008, SB-050, SB-051, SB-055, SB-056, SB-057, SB-058, SB-078, SB-110.
+- **Steps:** For each layout `dev`, `ai`, `focus` and `cowork` start a session with `aibox-tmux session` (stub harness launchers) on a pseudo-terminal of 160x50 with the sidebar enabled; record the panes (ids, commands, sizes); run `aibox-sidebar open`, `fold`, `fold`, `close`, `toggle`, `toggle`, `open --auto` with the session option `hidden` and with it unset, and `open` twice; repeat after `aibox-tmux switch-layout`.
+- **Expected:** The sidebar pane is created at the left of every other pane of the window, over the full height, with the role `sidebar`, without taking focus (premise U2), once per window; `fold` gives a strip of 4 columns and back to the configured width; `close` removes the pane and a second `close` changes nothing; every other pane keeps its id, command and process, and the session shows no extra window; `toggle` opens and closes; `open --auto` opens where the option is unset and does nothing where it is `hidden`; after the layout switch the pane is gone and `open` brings it back in the state of the option; the plans and window names equal those without the Feature; the process of the pane exits within 1 second of the close.
+
+### J-SB-13: Live state and session scoping
+
+- **Kind:** offline-tmux.
+- **Covers:** SB-020, SB-021, SB-022, SB-023, SB-052.
+- **Steps:** In a session with three harness panes (claude twice, codex once; stub launchers that stay in the foreground) and a second session on the same server with its own harness pane, open the sidebar and send signals with `aibox-agent-signal` (`working`, `question` with a message, `done`, `error`, `idle`), end one stub so that its pane runs a shell, kill one pane, and watch the pane through `capture-pane`; advance the test clock beyond 600 seconds for a `working` pane.
+- **Expected:** The sidebar lists exactly the harness panes of its own session and none of the other session; each signal appears within 2 seconds as its state with the age; a pane without a signal shows `unknown` and `no signal yet`; the ended stub shows `stopped` (premise U5) and the killed pane disappears; a `working` pane past 600 seconds shows `stale` and no other state does; the second pane of claude is labelled `claude 2`; a `question` shows its cleaned message; no state is shown that no signal, shell or dead pane supports.
+
+### J-SB-14: Cadence, cost, hidden and event storm
+
+- **Kind:** offline-tmux.
+- **Covers:** SB-040, SB-058, SB-066, SB-067, SB-068, SB-069, SB-070.
+- **Steps:** With the trace seam run the sidebar for 30 seconds with 12 harness panes; then send 100 signals per second and 100 ingests per second for 10 seconds; stop the sidebar process with `SIGSTOP` and type into a shell pane and a harness pane; kill the tmux server connection (an unreachable tmux) for 5 seconds; close the sidebar and observe for 3 seconds; measure the collection time and the resident memory of the process.
+- **Expected:** There is at most one `list-panes` per second and no other tmux call per collection, at most 64 record reads of at most 4096 bytes and no other process; the 95th percentile of 30 collections is at most 50 ms and the memory at most 64 MiB; the signal and ingest storms do not raise the call rate of the sidebar and an ingest finishes within 2 seconds; the stopped sidebar does not block any other pane; the unreachable tmux gives `collection.ok` false, the word `stale` in the first line and the log event `sidebar.collection_failed`, and the next period recovers; after `close` no tmux call and no record read occurs for 3 seconds; opening and closing 50 times leaves no extra process or pane.
+
+### J-SB-15: Narrow terminals and resize
+
+- **Kind:** offline-tmux.
+- **Covers:** SB-056, SB-059, SB-084.
+- **Steps:** Open the sidebar in clients of 200, 100, 80, 79, 60, 40 and 39 columns and of 8 and 7 rows, in that order resize the client of one session between them, and fold at each size.
+- **Expected:** The effective state and width equal `fixtures/layout/cases.golden.json` at every size; below 80 columns an expanded sidebar collapses by itself and expands again when the window is wide enough and its desired state is `expanded`; below 40 columns or 8 rows `open` refuses and creates no pane; the other panes keep at least 36 columns at 80 columns; no rendered line exceeds the pane width.
+
+### J-SB-16: Keys and tmux commands in a live session
+
+- **Kind:** offline-tmux.
+- **Covers:** SB-001, SB-002, SB-010, SB-051, SB-053, SB-054, SB-055, SB-076, SB-078, SB-079, SB-082, SB-085.
+- **Steps:** Include the snippet from a `user.conf` of the test home, attach, list the keys of the table `prefix` before and after, press `prefix S`, `prefix e`, `prefix S`, run `aibox-tmux reload`, press the keys in the pane (`j`, `k`, `Enter`, `c`, `r`, `?`, `x`, `q`) and other keys, and attach a second client; read the trace of every tmux call and the log; compare the files of `files.neverWrites`.
+- **Expected:** Only `S` and `e` are bound or changed in the table `prefix` and the keys of terminal-workspace are unchanged (premises U4, U8); the keys open, close and fold the sidebar; the hook opens the sidebar at the first attach and not again at the second client; the keys survive the reload; `Enter` selects the window and pane of the selected row and sends nothing to it; `c` folds, `q` closes, `r` collects at most once per second, `?` shows the key list for one period and any other key does nothing; the trace holds only `tmux.allowedCommands` and no `send-keys`; `once --format json` reports `snippetIncluded` and `keysBound` truthfully; the log holds the events of `logs.events` and no value of `logs.fieldsNeverHold`; no file of `files.neverWrites` changed; the sidebar process leaves the terminal modes as it found them.
+
+### J-SB-17: Metrics end to end
+
+- **Kind:** offline-tmux.
+- **Covers:** SB-034, SB-043, SB-045, SB-047.
+- **Steps:** In a session with two claude panes and one codex pane run `aibox-sidebar ingest --source claude-statusline` in each claude pane (real `TMUX` and `TMUX_PANE`) with payloads of `fixtures/ingest/cases.json`, with the verified example pins and with the draft pins; advance the clock past 300, 3600 and a reset time; delete a pane and wait for the retention.
+- **Expected:** Each claude pane shows its own context and usage; the account allowances are shown once for claude and `unavailable (no_source)` for codex; the later observation wins for the account; with the draft pins every metric shows `source_not_qualified`; the metrics turn `stale` after 300 seconds and `expired` after 3600 seconds, and the allowance turns `window_reset` at its reset time; a record of a deleted pane older than 3600 seconds is removed and no other file is; the server pid of the record equals `#{pid}` (premise U7).
+
+### J-SB-18: Demo on Docker (host)
+
+- **Kind:** host.
+- **Covers:** SB-003, SB-044, SB-075, SB-106, SB-107, SB-110, SB-112, SB-116.
+- **Steps:** On the disposable host start `examples/customized` (with the Feature `workspace/sidebar` selected and `workspace.sidebar.enabled` true) with `aibox up --project examples/customized --format json` and with the MCP tool `start_environment` for the same request; attach a terminal with tmux 3.5a, include the snippet, let the sidebar open, send signals from a harness stub, run `aibox-sidebar once --format json` and `aibox-sidebar ingest` with canaries in `docker exec`, remove the Feature in a second definition and rebuild; scan the container, the image layers and the outputs for the canaries; check for sockets with `strace`.
+- **Expected:** The two `up` results are equal as environment-lifecycle@v2 says and equal to the results without the Feature; the sidebar opens on attach (premise U4), shows the signalled states, and `once --format json` shows fresh states and metrics that are `available` or explicitly `unavailable` with a reason; the second definition has none of the installed paths; no canary is anywhere and no network socket is opened; the evidence validates against `schemas/host-evidence.schema.json` and has `canaryFound` false.
+
+### J-SB-19: Source qualification (host)
+
+- **Kind:** host.
+- **Covers:** SB-038, SB-112.
+- **Steps:** With the pinned Claude Code on the disposable host and a status-line command that writes only the names of the pointers of `sources.claude-statusline.fields` that exist and the JSON type of each (no value), run one session of a few prompts with a disposable account that a human provides, and compare with the table; repeat after a version change.
+- **Expected:** The pointers and types equal the table (premise U3) or the differences are recorded; the version is recorded; only then may the entry of `pins.json` be set `verified`; where a pointer is absent the source stays `unverified` and the metrics stay `source_not_qualified`; the evidence holds names, types and versions and no value, no prompt and no account data.
+
+### J-SB-20: Usability under load (host)
+
+- **Kind:** host.
+- **Covers:** SB-067, SB-069, SB-112.
+- **Steps:** In the container of J-SB-18 run a harness stub that prints 100 000 lines, open the sidebar with 12 harness panes, stop the sidebar process, and type in a shell pane; measure the collection time and the memory of the sidebar; leave it running for 10 minutes.
+- **Expected:** The shell and the stub stay usable with the sidebar stopped and running; the 95th percentile of the collection time is at most 50 ms and the memory at most 64 MiB; no growth of the memory over 10 minutes beyond 8 MiB; the evidence holds the integer measurements only.

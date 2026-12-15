@@ -1,0 +1,17 @@
+# Draft for roadmap phase V1-17, "Add the optional harness-status sidebar". Not frozen: no FREEZE.sha256, no tag.
+# Owner questions Q1 to Q11 are open (/home/aibox/worktrees/reviews/v117-owner-questions.md); the requirements that
+# depend on a question carry its marker (Qn) and follow the recommendation (the first option).
+# Builds on terminal-workspace@v2 (frozen 2026-12-13), harness-state@v2, workspace-customization@v1 and the other frozen
+# specifications of interfaces.json baseline.builtOn; gaps G1 to G7 name the minimal next version where one is needed.
+slug = "harness-sidebar"
+version = 1
+status = "draft"
+roadmap = ["V1-17"]
+issues = []
+decisions = [
+  "owner rule (carried from V1-11, V1-14, V1-15, V1-18): one opt-in Feature per phase (workspace/sidebar); workspace/runtime, workspace/terminal, workspace/theme and ai/* stay untouched; aibox stays standalone and generic",
+  "owner rule: frozen specifications are never edited; gaps are recorded in interfaces.json gaps (G1 to G7)",
+  "chapter 11 N01 and AC-SIDEBAR: observational only, no invented number, unavailable with a reason, polling bounded and stopped when hidden",
+  "Q1 to Q11: open, recommendation first (interfaces.json ownerQuestions)",
+  "specification decisions without an owner question (interfaces.json ownerQuestions.decidedBySpec): D1 state ids, D2 a shell in the foreground is stopped, D3 account metrics keyed by harness, D4 ASCII glyphs with labels, D5 no network and no credential, D6 own command for checkable imports, D7 NO_COLOR, D8 records keyed by pane and server pid",
+]

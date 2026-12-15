@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/harness-sidebar/v1/schemas/sidebar-settings.schema.json",
+  "title": "resolved sidebar settings (harness-sidebar@v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok",
+    "settings",
+    "error"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "error": {
+      "enum": [
+        null,
+        "definition_invalid"
+      ]
+    },
+    "settings": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "width",
+            "showUnknown",
+            "widthClamped"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 60
+            },
+            "showUnknown": {
+              "type": "boolean"
+            },
+            "widthClamped": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
