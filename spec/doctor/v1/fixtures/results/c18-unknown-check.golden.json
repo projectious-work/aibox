@@ -1,0 +1,8 @@
+{
+  "exit": 2,
+  "outcome": "failed",
+  "error": "invalid_input",
+  "unknown": [
+    "no.such-check"
+  ]
+}

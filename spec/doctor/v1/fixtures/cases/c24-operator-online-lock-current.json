@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c24-operator-online-lock-current",
+  "description": "Operator context, online run: the registry digest changed.",
+  "context": "operator",
+  "project": "projects/ok",
+  "request": {
+    "offline": false
+  },
+  "facts": {
+    "inContainer": false,
+    "registryChanged": [
+      "ghcr.io/projectious-work/aibox-features/zig/zig:1"
+    ],
+    "operator": {
+      "devcontainerCli": "pinned",
+      "engine": "up",
+      "endpoint": "same",
+      "environments": 1,
+      "drift": false,
+      "interrupted": []
+    }
+  }
+}

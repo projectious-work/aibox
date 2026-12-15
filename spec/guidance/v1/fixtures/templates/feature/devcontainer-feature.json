@@ -1,0 +1,17 @@
+{
+  "id": "example",
+  "version": "1.0.0",
+  "name": "example",
+  "description": "Installs example, a tool that you own (project-local Feature).",
+  "documentationURL": "https://example.invalid/example",
+  "options": {
+    "version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ],
+      "default": "1.0.0",
+      "description": "Version of example to install."
+    }
+  }
+}
