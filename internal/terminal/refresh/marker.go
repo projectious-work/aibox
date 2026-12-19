@@ -73,7 +73,7 @@ func itemMatches(item MarkerItem, observed string) bool {
 	if observed == want {
 		return true
 	}
-	if item.Kind == "executable" && !strings.HasPrefix(item.Name, "aibox") && item.Name != "tmux" {
+	if isProgram(item.Kind) && !strings.HasPrefix(item.Name, "aibox") && item.Name != "tmux" {
 		for _, token := range strings.Fields(observed) {
 			if token == want || token == "v"+want || "v"+token == want {
 				return true
@@ -91,7 +91,7 @@ func observeInstalled(ctx context.Context, runner Runner, item MarkerItem, asset
 			return "", errors.New("tmux is not installed by dpkg")
 		}
 		return out.Stdout, nil
-	case item.Kind == "plugin":
+	case item.Kind == "plugin" || item.Kind == "git-archive":
 		if !safeName(item.Name) {
 			return "", errors.New("invalid plugin name")
 		}
@@ -104,7 +104,7 @@ func observeInstalled(ctx context.Context, runner Runner, item MarkerItem, asset
 			return "", err
 		}
 		return string(data), nil
-	case item.Kind == "executable":
+	case isProgram(item.Kind):
 		if !safeName(item.Name) {
 			return "", errors.New("invalid executable name")
 		}
@@ -117,8 +117,23 @@ func observeInstalled(ctx context.Context, runner Runner, item MarkerItem, asset
 			return "", errors.New("the executable does not report its version")
 		}
 		return strings.TrimSpace(strings.SplitN(out.Stdout, "\n", 2)[0]), nil
+	case item.Kind == "data" || item.Kind == "built":
+		// A file of the package that install.sh checked against SHA256SUMS (aibox-attention.entries.json); TW-020 compares no value for it.
+		if !safeName(item.Name) {
+			return "", errors.New("invalid data item name")
+		}
+		if info, err := os.Stat(filepath.Join(seam.AssetPath(assetRoot), "harness", item.Name)); err != nil || !info.Mode().IsRegular() {
+			return "", errors.New("the data file is not installed")
+		}
+		return item.Value, nil
 	}
 	return "", errors.New("unknown item kind")
+}
+
+// isProgram reports the kinds of a marker item that are a program whose `--version` is read: the aibox executables are `executable`, and
+// Yazi and lnav are `release-archive` in the marker that install.sh writes (the tests of V1-11 name them `executable`).
+func isProgram(kind string) bool {
+	return kind == "executable" || kind == "release-archive"
 }
 
 func safeName(name string) bool {
