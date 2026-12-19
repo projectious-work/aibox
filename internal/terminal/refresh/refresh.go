@@ -228,7 +228,11 @@ func (s *Service) refresh(ctx context.Context, resolved *settings.Resolved, req 
 func notOwnedError(err error) *contract.Error {
 	var n *notOwned
 	if errors.As(err, &n) {
-		return errNotOwned(n.msg)
+		e := errNotOwned(n.msg)
+		if n.removable != "" {
+			e.NextAction = "manual_recovery" // the damage is the link `current`; editing the configuration does not repair it
+		}
+		return e
 	}
 	return errNotOwned("a managed path is not owned by aibox")
 }
