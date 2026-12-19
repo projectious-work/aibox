@@ -51,7 +51,7 @@ def run_suite(td: Path, journeys, defect="", release_is_testbuild=False, extra=(
 
 class Correct(unittest.TestCase):
     def test_every_offline_journey_passes_with_the_correct_stand_in(self):
-        with tempfile.TemporaryDirectory(prefix="sb17-st-") as d:
+        with tempfile.TemporaryDirectory(prefix="sb17-st-", ignore_cleanup_errors=True) as d:
             cp, summ, recs = run_suite(Path(d), [])
             fails = {j: [f["check"][:120] for f in r["failures"][:3]] for j, r in recs.items() if r["outcome"] != "passed"}
             # J-SB-01 needs `uv` with the packages of the checker and J-SB-10 the real aibox: those two sub-checks are reported, not hidden
@@ -66,11 +66,11 @@ class Defects(unittest.TestCase):
 
 def make(defect, journeys):
     def t(self):
-        with tempfile.TemporaryDirectory(prefix="sb17-st-") as d:
+        with tempfile.TemporaryDirectory(prefix="sb17-st-", ignore_cleanup_errors=True) as d:
             cp, summ, recs = run_suite(Path(d), journeys, defect)
             for j in journeys:
                 self.assertEqual(recs[j]["outcome"], "failed", f"{defect} must fail {j}")
-                self.assertFalse(recs[j].get("harnessError"), f"{defect}/{j}: a harness exception instead of a failed check: {recs[j]['failures'][:1]}")
+                self.assertFalse(any(f["check"] == "harness exception" for f in recs[j]["failures"]), f"{defect}/{j}: a harness exception instead of a failed check: {recs[j]['failures'][:1]}")
             self.assertEqual(cp.returncode, 1)
     return t
 
@@ -81,7 +81,7 @@ for _d, _js in BREAKS.items():
 
 class Runner(unittest.TestCase):
     def go(self, *a):
-        with tempfile.TemporaryDirectory(prefix="sb17-st-") as d:
+        with tempfile.TemporaryDirectory(prefix="sb17-st-", ignore_cleanup_errors=True) as d:
             return subprocess.run([str(SUITE / "run.sh"), "--evidence", str(Path(d) / "ev"), *a], capture_output=True, text=True, timeout=600)
 
     def test_unknown_journey_is_exit_2(self):
@@ -91,7 +91,7 @@ class Runner(unittest.TestCase):
         self.assertEqual(self.go("--journey", "J-SB-18").returncode, 2)
 
     def test_missing_binary_fails_with_a_message_and_is_not_a_pass(self):
-        with tempfile.TemporaryDirectory(prefix="sb17-st-") as d:
+        with tempfile.TemporaryDirectory(prefix="sb17-st-", ignore_cleanup_errors=True) as d:
             ev = Path(d) / "ev"
             cp = subprocess.run([str(SUITE / "run.sh"), "--evidence", str(ev), "--journey", "J-SB-02"], capture_output=True, text=True)
             self.assertEqual(cp.returncode, 1)
@@ -104,7 +104,7 @@ class Runner(unittest.TestCase):
             self.assertEqual(sorted(s["not_run"]).count("J-SB-18"), 1)
 
     def test_release_build_that_reads_the_seams_fails_j08(self):
-        with tempfile.TemporaryDirectory(prefix="sb17-st-") as d:
+        with tempfile.TemporaryDirectory(prefix="sb17-st-", ignore_cleanup_errors=True) as d:
             cp, summ, recs = run_suite(Path(d), ["J-SB-08"], release_is_testbuild=True)
             self.assertEqual(recs["J-SB-08"]["outcome"], "failed")
 

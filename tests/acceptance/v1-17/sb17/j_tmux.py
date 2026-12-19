@@ -312,7 +312,8 @@ def j13(t: T):
         t.check(bool(wait_for(lambda: got() == {a: "working", b_: "waiting_for_user", c: "done"})), "each signal appears as its state", reqs="SB-022", actual=got())
         t.check(bool(wait_for(lambda: "waiting for you" in "\n".join(sidebar_text(s)))), "the pane shows waiting for you", reqs="SB-022")
         t.check(not (s.box.root / "PWNED").exists(), "a tmux format string in a message is never executed", reqs="SB-052")
-        for lc in ({"LC_ALL": "C"}, {"LC_ALL": None, "LANG": None}):
+        t.check(not any("#(touch" in " ".join(c) for c in tmux_trace(s.box)), "no tmux call carries the text of a message (nothing a format could expand)", reqs=["SB-052", "SB-065"])
+        for lc in ({"LC_ALL": "C"}, {"LC_ALL": None, "LANG": None}, {"LC_ALL": None, "LANG": None, "TERM": None}):  # the last: no locale and no terminal at all (a hook or a plain `docker exec`)
             r, d2 = snap(lc)
             t.check(d2 is not None and [h["state"] for h in d2["harnesses"]] == ["working", "waiting_for_user", "done"], f"the rows are the same with {lc}", reqs="SB-020", result=r)
             msg = next((h["message"] for h in (d2 or {}).get("harnesses", []) if h["state"] == "waiting_for_user"), "")
@@ -403,9 +404,16 @@ def j14(t: T):
         slow = 0.0
         while time.monotonic() < end:
             for _ in range(4):
-                procs.append(subprocess.Popen([t.tools.aibox_agent_signal, "working", "--harness", "claude"], env=s.tenv(pane), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-                procs.append(subprocess.Popen([t.tools.sidebar, "ingest", "--source", SRC], env=s.tenv(pane), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE))
-                procs[-1].stdin.write(b'{"version":"2.1.5"}'); procs[-1].stdin.close()
+                if len(procs) >= 24:  # at most 24 in flight: the storm must not exhaust the process table of a shared machine
+                    break
+                try:
+                    procs.append(subprocess.Popen([t.tools.aibox_agent_signal, "working", "--harness", "claude"], env=s.tenv(pane), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+                    q = subprocess.Popen([t.tools.sidebar, "ingest", "--source", SRC], env=s.tenv(pane), stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    procs.append(q)
+                    q.stdin.write(b'{"version":"2.1.5"}')
+                    q.stdin.close()
+                except OSError:  # no process available right now: try again at the next round
+                    time.sleep(0.5)
             procs = [p for p in procs if p.poll() is None]
             time.sleep(0.1)
         for p in procs:

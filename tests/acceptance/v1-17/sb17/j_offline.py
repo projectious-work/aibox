@@ -497,6 +497,13 @@ def j06(t: T):
 
 
 # ============================================================================================================ J-SB-07
+def norm_frame(f: str, height: int) -> str:
+    """R-FRAME (SD-5): a frame as high as the pane may leave out the LF of its last row, otherwise the header scrolls away."""
+    if f.count("\n") >= height and f.endswith("\n\x1b[J"):
+        return f[:-len("\n\x1b[J")] + "\x1b[J"
+    return f
+
+
 def frame_problems(lines, width, height, color):
     out = []
     for ln in lines:
@@ -559,7 +566,7 @@ def j07(t: T):
             try:
                 fr = p.frames()
                 t.check(bool(fr), "the pane process draws a frame", reqs="SB-078")
-                t.eq(fr[-1] if fr else None, want, "the frame of run equals the golden (frame format ESC[H, line ESC[K LF, ESC[J)", reqs=["SB-081", "SB-084", "SB-082"])
+                t.eq(norm_frame(fr[-1], c["height"]) if fr else None, norm_frame(want, c["height"]), "the frame of run equals the golden (frame format ESC[H, line ESC[K LF, ESC[J)", reqs=["SB-081", "SB-084", "SB-082"])
                 t.eq(frame_problems(fr[-1] if fr else [], c["width"], c["height"], c["color"]), [], "no escape outside render.sgr, nothing wider than the pane", reqs=["SB-052", "SB-082", "SB-084"])
             finally:
                 p.close()

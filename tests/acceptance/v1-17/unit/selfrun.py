@@ -13,4 +13,4 @@ with tempfile.TemporaryDirectory(prefix="sb17-sr-") as d:
     for j, r in sorted(recs.items()):
         print(j, r["outcome"], r["checksPassed"], r["checksFailed"])
         for f in r["failures"][:6]:
-            print("   -", f["case"], "|", f["check"][:140], "|", json.dumps(f.get("actual", ""))[:160])
+            print("   -", f["case"], "|", f["check"][:140], "|", json.dumps(f.get("actual", ""))[:(2500 if f["check"] == "harness exception" else 160)])

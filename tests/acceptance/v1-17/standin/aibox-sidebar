@@ -64,7 +64,7 @@ def sock():
 
 def tmux(*args):
     argv = [TMUXBIN] + ([] if "no-u" in BRK else ["-u"]) + ["-S", sock()] + list(args)
-    trace({"tmux": True, "argv": list(args)})
+    trace({"tmux": True, "argv": argv[1:]})
     try:
         p = subprocess.run(argv, capture_output=True, timeout=2, env=E, stdin=subprocess.DEVNULL)
     except (subprocess.TimeoutExpired, OSError):
@@ -127,8 +127,8 @@ def settings(cfg, fmt="text"):
     if not r["ok"]:
         fail("definition_invalid", "customizations.aibox.workspace.sidebar is invalid", fmt)
     s = r["settings"]
-    if "layout-no-clamp" in BRK and s["widthClamped"]:
-        s["width"] = 80
+    if "layout-no-clamp" in BRK and s["widthClamped"]:  # a defect: the configured width is used as written
+        s["width"] = d["customizations"]["aibox"]["workspace"]["sidebar"]["width"]
     return s, path
 
 
@@ -165,8 +165,8 @@ def read_records(rows):
 
 
 def snapshot(rows, now_, st, ok=True, cage=0):
-    if "list-sidebar" in BRK:
-        rows = [dict(r, role="harness") if r.get("role") == "sidebar" else r for r in rows]
+    if "list-sidebar" in BRK:  # a defect: the sidebar pane is listed as a harness pane
+        rows = [dict(r, role="", harness="claude") if r.get("role") == "sidebar" else r for r in rows]
     if "idle-default" in BRK:
         rows = [dict(r, attentionState="idle", updated=str(now_)) if r.get("harness") and not r.get("attentionState") else r for r in rows]
     snap = ref.build_snapshot(I, {"now": now_, "pins": pins(), "settings": st, "panes": rows, "records": read_records(rows), "collectionAgeSeconds": cage, "collectionOk": ok})
@@ -319,6 +319,8 @@ def cmd_control(cmd, argv):
     desired = {"open": "collapsed" if opt == "collapsed" else "expanded", "expand": "expanded", "collapse": "collapsed"}[cmd]
     ww, wh = (wrows[0]["windowWidth"], wrows[0]["windowHeight"]) if wrows else (0, 0)
     lay = ref.resolve_layout(I, desired, st["width"], ww, wh)
+    if "layout-no-clamp" in BRK and lay["state"] == "expanded":  # a defect: the configured width is used as written
+        lay["width"] = st["width"]
     if lay["state"] == "refused":
         fail(lay["reason"], f"window {ww}x{wh}")
     if cmd in ("collapse", "expand") and sb:
