@@ -196,3 +196,23 @@ func TestWatchSchedulesAndSetsEqualTheGolden(t *testing.T) {
 		}
 	}
 }
+
+func TestExposureEqualsTheGolden(t *testing.T) {
+	var in struct {
+		ComposeDir string `json:"composeDir"`
+		CacheDir   string `json:"cacheDir"`
+		Cases      []struct {
+			ID      string         `json:"id"`
+			Compose map[string]any `json:"compose"`
+		} `json:"cases"`
+	}
+	read(t, "fixtures/recipes/exposure-cases.json", &in)
+	var golden map[string]any
+	read(t, "fixtures/recipes/exposure.golden.json", &golden)
+	for _, tc := range in.Cases {
+		got := norm(t, Exposure(tc.Compose, in.ComposeDir, in.CacheDir))
+		if !reflect.DeepEqual(got, golden[tc.ID]) {
+			t.Errorf("%s: %v want %v", tc.ID, got, golden[tc.ID])
+		}
+	}
+}
