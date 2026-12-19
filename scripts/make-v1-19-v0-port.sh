@@ -36,6 +36,24 @@ Path("docs-site/layouts/partials/hooks/scripts-end.html").write_text(
     '{{- /* The enhancement script of the Releases dropdown loads whenever the build has release data (DM-033). */ -}}\n'
     '{{- if or hugo.Data.releases site.Params.versions -}}\n  <script src="{{ "js/release-menu.js" | relURL }}" defer></script>\n{{- end -}}\n')
 
+# A tree links nothing outside itself except the repository (DM-026): the v0 content has ordinary external links and a CDN player,
+# so the link hook names such a destination as text without a scheme and the recording shortcode renders its caption only.
+Path("docs-site/layouts/_default/_markup").mkdir(parents=True, exist_ok=True)
+Path("docs-site/layouts/_default/_markup/render-link.html").write_text(
+    '{{- /* docs-matrix@v1 DM-026: a link outside the tree and below the repository URL is named as text without a scheme. */ -}}\n'
+    '{{- $dest := partial "url.html" (dict "url" .Destination "page" .Page) -}}\n'
+    '{{- $parsed := urls.Parse $dest -}}\n'
+    '{{- $repo := printf "%s/" (strings.TrimSuffix "/" site.Params.github) -}}\n'
+    '{{- if and $parsed.IsAbs (ne $parsed.Scheme "mailto") (not (strings.HasPrefix $dest $repo)) (ne $parsed.Host (urls.Parse site.BaseURL).Host) -}}\n'
+    '{{ .Text | safeHTML }} ({{ printf "%s%s" $parsed.Host (strings.TrimSuffix "/" $parsed.Path) }})\n'
+    '{{- else -}}\n'
+    '<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>\n'
+    '{{- end -}}\n')
+Path("docs-site/layouts/shortcodes").mkdir(parents=True, exist_ok=True)
+Path("docs-site/layouts/shortcodes/asciinema.html").write_text(
+    '{{- /* docs-matrix@v1: the player is loaded from a CDN, and a tree may load nothing from another host; the caption stays. */ -}}\n'
+    '<p class="cast-note"><em>Terminal recording{{ with .Get "title" }}: {{ . }}{{ end }} (not part of an archived page).</em></p>\n')
+
 p = Path("docs-site/hugo.yaml"); s = p.read_text()
 s = s.replace("enableGitInfo: true", "# No alias redirect pages and no git dates: every page of a tree belongs to the documentation and the same tree builds to the same bytes (docs-matrix@v1).\ndisableAliases: true\nenableGitInfo: false")
 s = s.replace("section: [HTML, RSS, Print, Markdown]", "section: [HTML, RSS, Markdown]")

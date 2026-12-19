@@ -132,6 +132,21 @@ index ba95885..d611d12 100644
    version: "v0.35.1"
    versionMenuLabel: "Releases"
    codeTheme: adaptive
+diff --git a/docs-site/layouts/_default/_markup/render-link.html b/docs-site/layouts/_default/_markup/render-link.html
+new file mode 100644
+index 0000000..b48f1da
+--- /dev/null
++++ b/docs-site/layouts/_default/_markup/render-link.html
+@@ -0,0 +1,9 @@
++{{- /* docs-matrix@v1 DM-026: a link outside the tree and below the repository URL is named as text without a scheme. */ -}}
++{{- $dest := partial "url.html" (dict "url" .Destination "page" .Page) -}}
++{{- $parsed := urls.Parse $dest -}}
++{{- $repo := printf "%s/" (strings.TrimSuffix "/" site.Params.github) -}}
++{{- if and $parsed.IsAbs (ne $parsed.Scheme "mailto") (not (strings.HasPrefix $dest $repo)) (ne $parsed.Host (urls.Parse site.BaseURL).Host) -}}
++{{ .Text | safeHTML }} ({{ printf "%s%s" $parsed.Host (strings.TrimSuffix "/" $parsed.Path) }})
++{{- else -}}
++<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
++{{- end -}}
 diff --git a/docs-site/layouts/_default/rss.xml b/docs-site/layouts/_default/rss.xml
 new file mode 100644
 index 0000000..1da501d
@@ -328,6 +343,14 @@ index 854519a..6931b4d 100644
      </ul>
    </nav>
  </details>
+diff --git a/docs-site/layouts/shortcodes/asciinema.html b/docs-site/layouts/shortcodes/asciinema.html
+new file mode 100644
+index 0000000..f65df54
+--- /dev/null
++++ b/docs-site/layouts/shortcodes/asciinema.html
+@@ -0,0 +1,2 @@
++{{- /* docs-matrix@v1: the player is loaded from a CDN, and a tree may load nothing from another host; the caption stays. */ -}}
++<p class="cast-note"><em>Terminal recording{{ with .Get "title" }}: {{ . }}{{ end }} (not part of an archived page).</em></p>
 diff --git a/docs-site/layouts/sitemap.xml b/docs-site/layouts/sitemap.xml
 new file mode 100644
 index 0000000..ee19cb5
