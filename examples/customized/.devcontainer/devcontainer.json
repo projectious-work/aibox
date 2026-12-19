@@ -8,7 +8,7 @@
 // Feature-specific options come from each selected Feature manifest, not this file.
 // Themes and prompts (Feature workspace/theme, workspace-theme@v1): the theme, mode, variant and prompt below are the choice that the
 // documentation page docs/workspace/themes explains; a change needs `aibox refresh` (docs/workspace/live-versus-rebuild).
-// Review (Feature workspace/review, workspace-review@v1): docs/workspace/review/ explains the local diff, lazygit and the optional
+// Review (Feature workspace/review, workspace-review@v2): docs/workspace/review/ explains the local diff, lazygit and the optional
 // pull-request browser. The keys workspace.review.enabled and workspace.review.githubTui are inert in this version: they change no behaviour.
 {
 

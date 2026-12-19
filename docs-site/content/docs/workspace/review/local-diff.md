@@ -6,7 +6,7 @@ weight: 10
 
 # Local diff and status
 
-*Specification: `workspace-review@v1`; Feature `workspace/review` version 1.0.0.*
+*Specification: `workspace-review@v2`; Feature `workspace/review` version 1.0.0.*
 
 These tasks work offline and without a credential. `aibox-review` runs git itself, with arguments and an environment it chooses, and prints the result. It never runs a shell, a git alias or a program that the repository configures.
 
@@ -41,7 +41,7 @@ A ref must not begin with `-`, must contain no control character, space, `~^:?*[
 
 ### `lazygit`
 
-`aibox-review lazygit [-- ARGS...]` renders the generation where it is stale and starts lazygit with `LG_CONFIG_FILE` listing the generated file and your native file. The environment of the caller is passed unchanged, because lazygit pushes, pulls and starts your commit editor with your credentials. The tmux window `lazygit` and the key `g` come from the terminal workspace.
+`aibox-review lazygit [-- ARGS...]` renders the generation where it is stale, then starts lazygit with `LG_CONFIG_FILE` listing the generated file and your native file (`$XDG_CONFIG_HOME/lazygit/config.yml`), each only where it is a regular file or a link to one when the command starts; where neither is, the variable stays unset and a `LG_CONFIG_FILE` of your own is kept. The login shell does the same: its profile hook renders first and lists the files that exist then, because lazygit 0.66.2 exits with status 1 for a listed file that is missing, a directory or a dangling link. The environment of the caller is passed unchanged, because lazygit pushes, pulls and starts your commit editor with your credentials. The tmux window `lazygit` and the key `g` come from the terminal workspace.
 
 ### `render`
 
@@ -64,6 +64,8 @@ and the flags `--no-ext-diff --no-textconv`. The child gets an allowlisted envir
 - **Hooks.** A git hook of the repository (commit, checkout) can run any program when you commit or check out with git; aibox classifies arguments, not hooks.
 - **lazygit configuration of the repository.** lazygit loads `<repository>/.git/lazygit.yml` and a `.lazygit.yml` of the repository or of a parent directory (premise U9 is unverified); such a file can add custom commands and turn the background fetch on, and aibox cannot prevent it.
 - **Proxies.** `http.proxy`, `http.<url>.proxy` and `remote.<name>.proxy` of the repository can send the credential of an http remote through a proxy that the repository chose. They start no program and are not on the denylist.
+- **A native lazygit file created later.** A native lazygit file that is created after the login shell started is not in `LG_CONFIG_FILE` of that shell and of the tmux panes started from it, so a plain `lazygit` there does not read it. It applies from the next login shell or through `aibox-review lazygit`, which lists it where it exists when it starts.
+- **A native lazygit file deleted later.** If you delete a listed native lazygit file while the shell runs, a plain `lazygit` of that shell exits with status 1 until the next login shell; `aibox-review lazygit` starts, because it lists only files that exist.
 - **The generated lazygit configuration** turns off the background fetch and the update check; a lazygit started without it, or a native or repository lazygit configuration, can turn them on.
 
 ## Keys: tmux popups of your own

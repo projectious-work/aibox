@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the documentation of workspace-review@v1 (RV-100 to RV-104).
+"""Check the documentation of workspace-review@v2 (RV-100 to RV-104).
 
 Usage: check-review-docs.py [<built-site-dir>]
 
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SPEC = REPO / "spec/workspace-review/v1"
+SPEC = REPO / "spec/workspace-review/v2"
 spec = json.loads((SPEC / "interfaces.json").read_text())
 required = json.loads((SPEC / "fixtures/docs/required.json").read_text())
 site = Path(sys.argv[1]) if len(sys.argv) > 1 else None
@@ -69,11 +69,13 @@ phrases = {
     "classify": ["describes the arguments only"],
     "gh --web": ["gh --web", "aibox-review web"],
     "lazygit background fetch": ["background fetch", "update check"],
+    "native lazygit file created later": ["created after the login shell started", "next login shell", "aibox-review lazygit"],
+    "native lazygit file deleted later": ["deleted", "exits with status 1", "until the next login shell"],
 }
 for key, needles in phrases.items():
     if not all(n.lower() in flat.lower() for n in needles):
         problems.append(f"limitation '{key}' is not stated")
-if len(required["limitations"]) != 6:
+if len(required["limitations"]) != 7:
     problems.append("required.json limitations changed: update this check")
 for recipe in required["credentialRecipes"]:
     if f"({recipe}.md)" not in pages.get("github.md", ""):
@@ -83,7 +85,7 @@ for needle in ("fine-grained token", "gh auth setup-git", "read-only"):
         problems.append(f"github.md: '{needle}' missing")
 index = pages.get("_index.md", "")
 for premise in spec["premises"]:
-    if not re.search(rf"^\| {premise} \| (unverified|verified) \|", index, flags=re.M):
+    if not re.search(rf"^\| {premise} \| (unverified|verified|observed) \|", index, flags=re.M):
         problems.append(f"_index.md: premise {premise} with status missing")
 for needle in ("`linux/amd64`", "qualified", "offered, not qualified", "arm64"):
     if needle not in index:

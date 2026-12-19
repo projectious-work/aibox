@@ -6,7 +6,7 @@ weight: 66
 
 # Diff and pull-request review
 
-*Specification: `workspace-review@v1`; Feature `workspace/review` version 1.0.0.*
+*Specification: `workspace-review@v2`; Feature `workspace/review` version 1.0.0.*
 
 The opt-in Feature `workspace/review` gives the terminal workspace a way to **review changes without writing to a forge**. It installs the helper `aibox-review`, the pager `delta` and the pull-request browser `gh-dash`, adds one `include.path` value to `/etc/gitconfig` and one profile hook, and nothing else. Without the Feature nothing changes: no helper, no review directory, no include, no hook.
 
@@ -76,12 +76,12 @@ A pin of `delta` or `gh-dash` is `unverified` until the release host run has set
 
 ## Premises and their status
 
-These premises of the contract are **unverified** until the check of each has run on the pinned tools. Where a development observation exists it is noted, and it is not the check.
+These premises of the contract are **unverified** until the check of each has run on the pinned tools; U1, U2 and U10 are **observed** with lazygit 0.66.2 on linux/arm64 (2026-12-19, development integration run) and are re-checked by the host journey J-RV-19. Where another development observation exists it is noted, and it is not the check.
 
 | Premise | Status | What it says |
 |---|---|---|
-| U1 | unverified | lazygit 0.66.2 accepts `git.pagers` with `pager` and `colorArg` and `git.autoFetch` (the container of the development has lazygit 0.50.0, not the pinned version) |
-| U2 | unverified | `LG_CONFIG_FILE` accepts a comma-separated list and a later file overrides an earlier one |
+| U1 | observed | lazygit 0.66.2 accepts `git.diffRenderers` with `command` and `colorArg` and `git.autoFetch`, and leaves the bytes of the generated file unchanged at its start (the names `git.pagers` and `pager` of the first version are renamed and rewritten by lazygit 0.66.2, which made the next `render` refuse the generation) |
+| U2 | observed | `LG_CONFIG_FILE` accepts a comma-separated list and a later file overrides an earlier one (lazygit 0.66.2) |
 | U3 | unverified | every tmux pane started by `aibox-tmux session` inherits `LG_CONFIG_FILE` from the login shell that started the server |
 | U4 | unverified | git includes `~/` paths in `include.path` and ignores a missing file (observed with git 2.47.3: both held; the check names the host journey) |
 | U5 | unverified | delta accepts `--features sbs`, `--paging=never`, `keep-plus-minus-markers` and the built-in syntax themes of the table (observed with delta 0.23.0: every name of the table is listed by `--list-syntax-themes`) |
@@ -89,7 +89,7 @@ These premises of the contract are **unverified** until the check of each has ru
 | U7 | unverified | `refs/pull/<N>/head` is served by the GitHub host and by GitHub Enterprise Server (documented by the producer; the offline fixture uses a local bare repository with that ref) |
 | U8 | unverified | delta with `--config FILE` reads no `[delta]` section of the repository (observed with delta 0.23.0: a `delta.file-style` of the repository had no effect; if this fails delta runs with `--no-gitconfig` and the flags passed explicitly) |
 | U9 | unverified | lazygit loads `<repository>/.git/lazygit.yml` and a `.lazygit.yml` of the repository or of a parent directory after the files of `LG_CONFIG_FILE` |
-| U10 | unverified | lazygit tolerates a missing file in the list of `LG_CONFIG_FILE` and does not create it (if not, lazygit, not aibox, creates an empty native file) |
+| U10 | observed | lazygit 0.66.2 exits with status 1 and creates nothing when a file of the list of `LG_CONFIG_FILE` is missing, is a directory or is a dangling link; aibox therefore lists only files that exist when the shell or `aibox-review lazygit` starts |
 | U11 | unverified | gh-dash with `--config` reads no repository `.gh-dash.yml` and ignores `GH_DASH_CONFIG` (journey J-RV-19) |
 | U12 | unverified | `tmux -S $HOME/.tmux/aibox.sock show-options -gqv @powerkit_plugin_forge_github_hosts` prints the realized hosts as a space-separated list (journey J-RV-19) |
 
