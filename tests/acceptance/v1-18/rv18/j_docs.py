@@ -95,8 +95,9 @@ def j17(t: T) -> None:
     all_text = norm(" ".join(texts.values()))
     nw = next((v for k, v in texts.items() if k.endswith("network-writes.md")), "")
     with t.case("names"):
-        t.check(SPEC_NAME.search(all_text) is not None, "the pages name workspace-review@v1", reqs="RV-100")
-        t.check(feat_version in all_text, f"the pages name the Feature version {feat_version}", reqs="RV-100")
+        for rel, body in texts.items():   # RV-100: each page names the specification and the Feature version
+            t.check(SPEC_NAME.search(norm(body)) is not None, f"{rel} names workspace-review@v1", reqs="RV-100")
+            t.check(feat_version in norm(body), f"{rel} names the Feature version {feat_version}", reqs="RV-100")
     with t.case("network-writes.md: the statements verbatim and in order"):
         nwn = norm(nw)
         pos = -1
@@ -105,10 +106,10 @@ def j17(t: T) -> None:
             t.check(at > pos, f"the statement {s['id']} is on the page verbatim, after the previous one", reqs=["RV-046", "RV-101"], actual=at)
             pos = max(pos, at)
         low = nwn.lower()
-        for tier in c.interfaces["boundary"]["tiers"] if "tiers" in c.interfaces["boundary"] else []:
-            tid = tier.get("id") if isinstance(tier, dict) else str(tier)
-            t.check(tid.lower().replace("_", " ") in low or tid.lower() in low, f"the tier {tid} is described", reqs="RV-042")
-        t.check(all(w in low for w in ("credential delivery", "acknowledgement", "native")), "the three tiers are described", reqs="RV-042", actual=[w for w in ("credential delivery", "acknowledgement", "native") if w not in low])
+        tiers = c.interfaces["boundary"]["tiers"]   # an object keyed 1 to 3 (RV-042): the page names each tier by its name
+        for key, tier in tiers.items():
+            t.check(norm(tier["name"]).lower() in low, f"tier {key} ({tier['name']}) is on the page", reqs="RV-042", actual=tier["name"])
+        t.eq(sorted(tiers), ["1", "2", "3"], "the contract has exactly three tiers", reqs="RV-042")
         t.check("classif" in low and all(k in low for k in ("read", "write")), "the classification table is present", reqs=["RV-042", "RV-056"])
         t.check("not enforced" in low or "notenforced" in low or "not_enforced" in low, "the kinds enforced, reported and not enforced are named", reqs="RV-046")
     with t.case("commands on the pages"):

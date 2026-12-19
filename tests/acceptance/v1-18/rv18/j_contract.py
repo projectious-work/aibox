@@ -42,7 +42,7 @@ def j01(t: T) -> None:
                 continue
             r = sh(t, argv)
             if name == "check-specs":
-                if r.exit != 0 and re.search(r"origin/main|unknown revision|bad revision|ambiguous", r.out + r.err):
+                if r.exit != 0 and re.search(r"unknown revision|bad revision|ambiguous argument|not a valid (ref|object)|Needed a single revision", r.out + r.err):
                     t.missing("origin/main", "check-specs --base origin/main needs the remote branch main in this checkout", reqs="RV-124")
                     continue
                 mine = [ln for ln in (r.out + r.err).splitlines() if ln.startswith("error:") and "spec/workspace-review/" in ln]

@@ -402,10 +402,15 @@ def j14(t: T) -> None:
                 (w.root / "usr/local/bin/delta").unlink(missing_ok=True)
                 w.run(["render"])
             change()
+            # RV-R19: a native file leaves the generated files as they were, so `changed` is false there (RV-088: false where the generation
+            # equals the selected one); that --if-stale rendered is read from doctor, whose render_stale finding goes away.
+            stale_codes = lambda: [f["code"] for f in (json_out(t, w.run(["doctor", "--format", "json"]), "RV-087") or {}).get("findings", [])]
+            t.check("render_stale" in stale_codes(), f"{label}: doctor reports render_stale before --if-stale", reqs="RV-087")
             res = w.run(["render", "--if-stale", "--format", "json"])
             doc = json_out(t, res, "RV-087")
             if doc:
-                t.eq(doc.get("changed"), True, f"{label}: --if-stale renders", reqs="RV-087")
+                t.eq(doc.get("changed"), label != "a native file appeared", f"{label}: --if-stale renders (changed follows RV-088)", reqs=["RV-087", "RV-088"])
+            t.check("render_stale" not in stale_codes(), f"{label}: doctor no longer reports render_stale after --if-stale", reqs="RV-087")
             res = w.run(["render", "--if-stale", "--format", "json"])
             doc = json_out(t, res, "RV-087")
             if doc:
@@ -490,7 +495,7 @@ def j14(t: T) -> None:
         t.check("LG=/custom.yml" in res.out, "an LG_CONFIG_FILE that is set is kept", reqs="RV-087", result=res)
         res = run(["bash", "--noprofile", "--norc", "-l", "-i", "-c", f'env -0 > /tmp/rv-a.$$; . "{hook}"; env -0 > /tmp/rv-b.$$; cat /tmp/rv-a.$$ | tr "\\0" "\\n" | sort > /tmp/rv-a2.$$; cat /tmp/rv-b.$$ | tr "\\0" "\\n" | sort > /tmp/rv-b2.$$; diff /tmp/rv-a2.$$ /tmp/rv-b2.$$ | grep "^[<>]" | cut -d= -f1 | sort -u; rm -f /tmp/rv-*.$$'],
                   env=env, cwd=w.work, timeout=30)
-        changed = {x[2:] for x in res.out.split() if x[:1] in "<>"}
+        changed = {ln[2:] for ln in res.out.splitlines() if ln[:1] in "<>"}
         t.check(changed <= {"LG_CONFIG_FILE", "_"}, "the hook exports nothing but LG_CONFIG_FILE", reqs="RV-087", actual=sorted(changed))
         t.check("BROWSER" not in res.out, "the hook sets no BROWSER", reqs=["RV-063", "RV-087"])
         # a render that hangs: the hook stops after 2 seconds
@@ -507,14 +512,15 @@ def j14(t: T) -> None:
 
 
 def _swap_gen_for_link(w: Rv) -> None:
-    ids = gens(w)
+    # The generation that the next render writes is the one of the selection now on disk: a twin world with the same selection and
+    # the same delta learns its id (determinism, RV-080), and a link takes its place in this world before the next render.
+    twin = Rv(w.t, delta=True, label="j14twin")
+    twin.write_selection(theme_id="nord", family="nord")
+    twin.run(["render"])
+    gen_id = os.readlink(twin.current())
     target = w.base / "elsewhere"
     target.mkdir(exist_ok=True)
-    # the generation that the next render writes is not known in advance: replace every real generation by a link
-    for g in ids:
-        d = w.review_dir() / g
-        shutil.rmtree(d)
-        d.symlink_to(target)
+    (w.review_dir() / gen_id).symlink_to(target)
 
 
 def _corrupt_gen(w: Rv) -> None:

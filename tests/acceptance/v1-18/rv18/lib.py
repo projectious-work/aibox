@@ -6,6 +6,8 @@ the check of what a child process was given (RV-025), and the readers of the log
 
 from __future__ import annotations
 
+import contextlib
+
 import importlib.util
 import json
 import os
@@ -502,3 +504,57 @@ def json_out(t: T, res: Result, reqs, label: str = ""):
 
 def which(name: str) -> str | None:
     return shutil.which(name)
+
+
+@contextlib.contextmanager
+def system_file_installed(src: Path, dest: str):
+    """RV-R23: the release binary has no seam, so it looks for gh-dash only at its real path. The one proof that needs a file there
+    (the release binary refuses without a terminal and asks the terminal, not the answer file, RV-123) copies a fake program to the
+    real path for the duration of the case and removes it, and every directory it created, afterwards. It runs only where the harness
+    may write the path (the gate image runs as root in a throw-away container) and never over a file that exists. A lock serialises
+    the journeys that depend on the path being empty or full (J-RV-09, J-RV-15). Raises MissingInput where the path cannot be used."""
+    import fcntl
+    lock = open("/var/tmp/aibox-rv-system.lock", "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    made_dirs: list[str] = []
+    placed = False
+    try:
+        if os.path.lexists(dest):
+            raise MissingInput(dest, "the path exists: the harness will not replace a file of the machine")
+        parent = Path(dest).parent
+        missing = [p for p in [parent, *parent.parents] if not p.exists()]
+        try:
+            for d in reversed(missing):
+                d.mkdir()
+                made_dirs.append(str(d))
+            shutil.copy2(src, dest)
+            placed = True
+        except OSError as exc:
+            raise MissingInput(dest, f"the harness cannot write it ({exc.__class__.__name__}); run the suite in the gate image") from exc
+        yield
+    finally:
+        if placed:
+            try:
+                os.unlink(dest)
+            except OSError:
+                pass
+        for d in reversed(made_dirs):
+            try:
+                os.rmdir(d)
+            except OSError:
+                pass
+        fcntl.flock(lock, fcntl.LOCK_UN)
+        lock.close()
+
+
+@contextlib.contextmanager
+def system_paths_exclusive():
+    """Hold the lock of system_file_installed while a check needs the real path to be empty."""
+    import fcntl
+    lock = open("/var/tmp/aibox-rv-system.lock", "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    try:
+        yield
+    finally:
+        fcntl.flock(lock, fcntl.LOCK_UN)
+        lock.close()

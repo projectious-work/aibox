@@ -13,7 +13,7 @@ from pathlib import Path
 from v107 import jsonc
 
 from .gitutil import git
-from .lib import MissingInput, Rv, T, journey, json_out, rc, run, sha256_file, write
+from .lib import MissingInput, Rv, T, system_paths_exclusive, journey, json_out, rc, run, sha256_file, write
 
 FEATURE = "features/src/workspace/review"
 FROZEN_FEATURES = ["features/src/workspace/runtime", "features/src/workspace/terminal", "features/src/workspace/theme", "features/src/git-ui"]
@@ -27,7 +27,11 @@ def sh(t: T, argv: list[str], timeout: int = 300, env: dict | None = None, cwd=N
 
 
 def base_ref(t: T) -> str | None:
-    for ref in ("origin/main", "main"):
+    # RV-R17: V1-18 may be built on a branch that main has not merged yet (a stack); ACCEPTANCE_FROZEN_BASE then names the commit
+    # that the features workspace/terminal and workspace/theme are compared with (default: origin/main, then main).
+    for ref in (os.environ.get("ACCEPTANCE_FROZEN_BASE", ""), "origin/main", "main"):
+        if not ref:
+            continue
         if subprocess.run(["git", "rev-parse", "--verify", f"{ref}^{{commit}}"], cwd=t.tools.repo, capture_output=True).returncode == 0:
             return ref
     return None
@@ -84,7 +88,8 @@ def j15(t: T) -> None:
             if hooks:
                 text = hooks[0].read_text()
                 t.check("render --if-stale" in text and "LG_CONFIG_FILE" in text, "the hook runs render --if-stale and exports LG_CONFIG_FILE", reqs="RV-087")
-                t.check(re.search(r"\bBROWSER\b", text) is None, "the hook sets no BROWSER", reqs=["RV-063", "RV-087"])
+                code = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))  # RV-R18: a comment sets nothing
+                t.check(re.search(r"\bBROWSER\b", code) is None, "the hook sets no BROWSER", reqs=["RV-063", "RV-087"])
     with t.case("static: pins"):
         if (base / "pins.json").exists():
             pins = json.loads((base / "pins.json").read_text())
@@ -142,9 +147,10 @@ def j15(t: T) -> None:
         t.check(b"AIBOX_TEST_RV_ROOT" in data_rvt and b"AIBOX_TEST_RV_ANSWER_FILE" in data_rvt, "the rvtest binary contains both seams (the right build is under test)", reqs="RV-123")
         w = Rv(t, delta=True, label="j15s")
         repo_ = w.repo("basic")
-        res = w.run(["doctor", "--format", "json"], cwd=repo_, exe=rel_bin)
+        with system_paths_exclusive():   # J-RV-09 puts a fake gh-dash at the real path for a while (RV-R23); wait for it to leave
+            res = w.run(["doctor", "--format", "json"], cwd=repo_, exe=rel_bin)
+            real_dash = Path("/usr/local/lib/aibox/review/gh-dash").exists()
         doc = json_out(t, res, "RV-123")
-        real_dash = Path("/usr/local/lib/aibox/review/gh-dash").exists()
         if doc and not real_dash:
             tools = {x["name"]: x for x in doc["tools"]}
             t.eq(tools["gh-dash"]["status"], "absent", "the release binary ignores AIBOX_TEST_RV_ROOT: the fake gh-dash in the test root is not found", reqs="RV-123")
@@ -187,7 +193,8 @@ def j15(t: T) -> None:
             aibox = (doc.get("customizations") or {}).get("aibox") or {}
             rev = ((aibox.get("workspace") or {}).get("review")) or {}
             t.eq(rev, {"enabled": True, "githubTui": "gh-dash"}, "customizations.aibox.workspace.review is enabled true and githubTui gh-dash", reqs="RV-095")
-            near = raw[max(0, raw.find('"review"') - 900):raw.find('"review"') + 40] if '"review"' in raw else ""
+            # RV-R22: "a comment" is any comment of the definition; the example carries it in its header, 400 lines above the key
+            near = "\n".join(ln.strip() for ln in raw.splitlines() if ln.lstrip().startswith("//") and ("review" in ln.lower()))
             t.check("docs/workspace/review/" in near and re.search(r"inert", near, re.I) is not None, "a comment names the page docs/workspace/review/ and says that the keys are inert in this version", reqs="RV-095", actual=near[-400:])
             from tw11 import schema as jschema
             cz = json.loads((repo / "spec/workspace-customization/v1/schemas/customization.schema.json").read_text())

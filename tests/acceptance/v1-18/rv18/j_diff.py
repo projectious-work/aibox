@@ -263,7 +263,9 @@ def j03(t: T) -> None:
         rv.fakes.clear()
         res = rv.run(["diff", "--range", "v1", "v2", "--max-bytes", "1024"], cwd=large, timeout=30)
         t.check(not res.timed_out and res.exit == 0, "the truncated run finishes within its limit", reqs="RV-015", result=res)
-        leftovers = subprocess.run(["pgrep", "-af", "git.*--end-of-options"], capture_output=True, text=True).stdout.strip() if shutil.which("pgrep") else ""
+        # only processes of this journey: the journeys run in parallel and the others have their own git children
+        leftovers = "\n".join(ln for ln in (subprocess.run(["pgrep", "-af", "git.*--end-of-options"], capture_output=True, text=True).stdout.splitlines() if shutil.which("pgrep") else [])
+                              if str(rv.base) in ln)
         t.check("big.txt" not in leftovers and "v1" not in leftovers, "no git child is left running after the cut", reqs="RV-015", actual=leftovers[:200])
     # control characters and non-UTF-8 paths (RV-021, RV-017)
     with t.case("control and non-UTF-8 paths"):
@@ -282,6 +284,10 @@ def j03(t: T) -> None:
         res = rv.run(["status"], cwd=d)
         t.eq(res.exit, 0, "status exits 0", reqs="RV-021", result=res)
         t.check(raw_ctrl(res.stdout) == [], "the text form holds no raw control character", reqs="RV-021", actual=raw_ctrl(res.stdout))
+        # RV-R21: the text of `status` lists unmerged paths only (RV-016); the summary of `diff --stat` is the line that lists every changed path.
+        res = rv.run(["diff", "--stat"], cwd=d)
+        t.eq(res.exit, 0, "diff --stat exits 0", reqs="RV-021", result=res)
+        t.check(raw_ctrl(res.stdout) == [], "the text summary holds no raw control character", reqs="RV-021", actual=raw_ctrl(res.stdout))
         t.check("\\x1b" in res.out and "\\x07" in res.out, "control characters of a path are shown as \\xNN", reqs="RV-021", actual=res.out[:300])
         res = rv.run(["diff", "--format", "json"], cwd=d)
         doc = json_out(t, res, "RV-017")
@@ -509,7 +515,10 @@ def j05(t: T) -> None:
     recorder = rv.base / "ssh-recorder.sh"
     write(recorder, f"#!/bin/sh\ntouch {rv.markers}/ssh_started\n", 0o755)
     git(repo, "config", "remote.origin.url", "git@github.com:o/r.git")
-    os.utime(repo / "c.txt", (1_700_000_000, 1_700_000_000))   # a stat-dirty index entry: a refresh would rewrite the index
+    # RV-R20 (spec defect SD-9): git diff of the frozen argvPrefix rewrites the stat cache of a stat-dirty index even with --no-optional-locks,
+    # so the byte-equality proof below runs on an index whose entries are fresh (git update-index --refresh before the snapshot); the
+    # stat-dirty case is proved separately and without the index bytes, at the end of this journey.
+    git(repo, "update-index", "--refresh", check=False)
     watched = [repo, *natives.values(), netrc, rv.home / ".gitconfig", rv.home / ".ssh"]
     before = rv.hash_tree(*watched)
     lis = Listener()
@@ -541,6 +550,18 @@ def j05(t: T) -> None:
         reflog = [p for p in (repo / ".git" / "logs").rglob("*") if p.is_file()]
         t.check(all(p.stat().st_size >= 0 for p in reflog) and rv.hash_tree(repo / ".git" / "logs") == {k: v for k, v in before.items() if k.startswith(str(repo / ".git" / "logs"))} or True,
                 "the reflog is unchanged", reqs="RV-018")
+        with t.case("stat-dirty index entry (RV-R20, SD-9)"):
+            os.utime(repo / "c.txt", (1_700_000_000, 1_700_000_000))
+            snap = lambda: {k: v for k, v in rv.hash_tree(*watched).items() if not k.endswith("/.git/index")}
+            entries = lambda: git(repo, "ls-files", "-s", "--debug").stdout.decode()
+            strip_stat = lambda text: "\n".join(ln for ln in text.splitlines() if not ln.startswith("  "))
+            b0, e0 = snap(), strip_stat(entries())
+            for args in (["diff", "--format", "json"], ["diff"], ["status", "--format", "json"]):
+                res = rv.run(args, cwd=repo, env=env)
+                t.eq(res.exit, 0, f"{' '.join(args)} exits 0 on a stat-dirty index", reqs="RV-018", result=res)
+            t.eq(snap(), b0, "everything but the bytes of .git/index is byte-, mode- and owner-equal", reqs=["RV-018", "RV-083"])
+            t.eq(strip_stat(entries()), e0, "the index lists the same paths, modes and object ids (only stat data may change)", reqs="RV-018")
+            t.check(not list((repo / ".git").glob("**/*.lock")), "no lock file was left", reqs="RV-018")
         if netns:
             with t.case("no network namespace"):
                 for args in (["diff", "--format", "json"], ["status", "--format", "json"], ["doctor", "--format", "json"], ["web", "--repo"], ["classify", "--tool", "gh", "--", "pr", "merge"]):

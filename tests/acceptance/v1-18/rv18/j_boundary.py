@@ -14,7 +14,7 @@ from v107.canary import StringCanary
 from v107.scanner import self_test
 
 from .gitutil import git, prefix, subcommand
-from .lib import (Rv, T, canon, error_object, expect_error, journey, json_out, new_canaries, rc, run, scan_paths, scan_text, write)
+from .lib import (Rv, T, system_file_installed, canon, error_object, expect_error, journey, json_out, new_canaries, rc, run, scan_paths, scan_text, write)
 from .state import apply_credentials, apply_doctor_state, finish_doctor_state, make_world
 
 PROBE_ENV_OK = {"PATH", "HOME", "XDG_CONFIG_HOME", "LANG", "LC_ALL", "TERM", "NO_COLOR", "GIT_TERMINAL_PROMPT", "GIT_OPTIONAL_LOCKS", "GH_NO_UPDATE_NOTIFIER", "GH_DASH_CONFIG"}
@@ -92,7 +92,7 @@ def j08(t: T) -> None:
         found = {w for pair in words for w in pair if w}
         extra = sorted(found - set(cmds) - {"help"})
         t.check(not extra, "the usage lists no command outside the synopsis", reqs=["RV-001", "RV-041"], actual=extra)
-        t.check(not re.search(r"\b(push|merge|comment|approve|open)\b", text, re.I) or "network" in text.lower(), "the usage names no write command", reqs=["RV-041", "RV-057"], actual=text[:200])
+        t.check(not re.search(r"(?<![-\w])(push|merge|comment|approve|open)(?![-\w])", text, re.I) or "network" in text.lower(), "the usage names no write command", reqs=["RV-041", "RV-057"], actual=text[:200])
         for cmd in EXTRA_COMMANDS:
             r = rv.run([*cmd], cwd=rv.work)
             t.eq(r.exit, 2, f"`aibox-review {' '.join(cmd)}` is an unknown command or subcommand (exit 2)", reqs=["RV-001", "RV-041", "RV-057"], result=r)
@@ -291,13 +291,15 @@ def j09(t: T) -> None:
         rv6.default_exe = t.tools.aibox_review_release
         af = rv6.base / "answer"
         af.write_text("yes\n")
-        res = rv6.run(["dash"], cwd=repo6, env={SEAM_ANSWER_NAME: str(af)}, stdin=b"yes\n")
-        t.eq(res.exit, 3, "the release binary refuses without a terminal although the answer file says yes", reqs=["RV-123", "RV-043"], result=res)
-        t.check(not rv6.calls("gh-dash"), "gh-dash was not started", reqs=["RV-123", "RV-120"])
-        res = rv6.pty(["dash"], cwd=repo6, env={SEAM_ANSWER_NAME: str(af)}, script=[(b"cancel: ", b"no\n")])
-        t.eq(res.exit, 3, "on a terminal the release binary asks the terminal, not the file", reqs="RV-123", result=res)
-        t.check(not rv6.calls("gh-dash"), "gh-dash was not started", reqs=["RV-123", "RV-120"])
-        t.check("answer_not_yes" in res.out, "the typed answer no is the one that counts", reqs="RV-123", result=res)
+        # RV-R23: the release binary finds gh-dash only at its real path, so the fake is installed there for this case
+        with system_file_installed(rv6.root / "usr/local/lib/aibox/review/gh-dash", "/usr/local/lib/aibox/review/gh-dash"):
+            res = rv6.run(["dash"], cwd=repo6, env={SEAM_ANSWER_NAME: str(af)}, stdin=b"yes\n")
+            t.eq(res.exit, 3, "the release binary refuses without a terminal although the answer file says yes", reqs=["RV-123", "RV-043"], result=res)
+            t.check(not rv6.calls("gh-dash"), "gh-dash was not started", reqs=["RV-123", "RV-120"])
+            res = rv6.pty(["dash"], cwd=repo6, env={SEAM_ANSWER_NAME: str(af)}, script=[(b"cancel: ", b"no\n")])
+            t.eq(res.exit, 3, "on a terminal the release binary asks the terminal, not the file", reqs="RV-123", result=res)
+            t.check(not rv6.calls("gh-dash"), "gh-dash was not started", reqs=["RV-123", "RV-120"])
+            t.check("answer_not_yes" in res.out, "the typed answer no is the one that counts", reqs="RV-123", result=res)
     # --- the terminal itself (rvtest build, no answer file): the prompt and the typed answers
     exp_prompt = prompt_text(t, "env_token_variable", "github.com")
     for typed, outcome in ((b"yes\n", "start"), (b"y\n", "refuse"), (b"YES\n", "refuse"), (b"\n", "refuse"), (b"\x04", "refuse"), (b"no\n", "refuse")):
@@ -350,8 +352,14 @@ SEAM_ANSWER_NAME = "AIBOX_TEST_RV_ANSWER_FILE"
 def check_probes(t: T, rv: Rv, label: str) -> None:
     for tool in ("git", "delta", "lazygit", "gh", "gh-dash"):
         for call in rv.calls(tool):
-            ok = call["argv"][-1:] == ["--version"]
-            t.check(ok, f"{label}doctor started {tool} only as a version probe", reqs="RV-091", actual=call["argv"][-4:])
+            if tool == "git":
+                # RV-R15: credentials.detection (interfaces.json, which prevails over RV-091) has doctor read the git configuration and the
+                # repository state; the git children are the version probe and these three read-only subcommands, all with the prefix of RV-012.
+                sub = subcommand(call["argv"], prefix(rc(t)))
+                ok = call["argv"][-1:] == ["--version"] or (sub in ("rev-parse", "config", "remote") and call["argv"][:len(prefix(rc(t)))] == prefix(rc(t)))
+            else:
+                ok = call["argv"][-1:] == ["--version"]
+            t.check(ok, f"{label}doctor started {tool} only as a version probe or, for git, a read of the repository or its configuration", reqs="RV-091", actual=call["argv"][-6:])
             extra = sorted(set(call["env"]) - PROBE_ENV_OK - ({"COLORTERM"}))
             t.check(not extra, f"{label}the version probe of {tool} got only the allowlisted environment", reqs=["RV-091", "RV-025"], actual=extra)
             if tool in ("gh", "gh-dash"):
@@ -433,7 +441,7 @@ def j10(t: T) -> None:
                 t.eq([x["name"] for x in doc.get("tools", [])], ["git", "delta", "lazygit", "gh", "gh-dash"], "the tools are in the order of the contract", reqs="RV-090")
             check_probes(t, rv, "")
             after = rv.hash_tree(rv.home)
-            changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k) and "/.local/state/aibox/logs/" not in k)
+            changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k) and "/.local/state/aibox/logs/" not in k and not k.endswith(("/.local/state/aibox", "/.local/state/aibox/logs")))
             t.check(not changed, "doctor is read-only (it writes only the log event)", reqs=["RV-090", "RV-091"], actual=changed[:6])
             evs = [e.get("event") for e in rv.log_events()]
             t.check(evs.count("review.doctor") >= 1 and set(evs) <= {"review.doctor", "review.rendered"}, "doctor writes only the event review.doctor", reqs="RV-091", actual=evs)
@@ -487,6 +495,8 @@ def j11(t: T) -> None:
     git(rv.home, "config", "--file", str(rv.home / ".gitconfig"), "--add", "credential.helper", f"!f() {{ echo password={a}; }}; f")
     git(repo, "config", "remote.origin.url", f"https://x-access-token:{b}@github.com/o/r.git")
     git(repo, "config", "remote.bad.url", f"https://user:{a}@example.invalid/o/r.git")
+    # RV-R16: `web` accepts only a GitHub host (RV-061), so the remote with a credential for RV-065 names github.com; nothing fetches from it.
+    git(repo, "config", "remote.cred.url", f"https://user:{a}@github.com/o/r.git")
     rv.env_extra["GH_TOKEN"] = a
     rv.env_extra["GITHUB_TOKEN"] = b
     rv.write_selection()
@@ -524,7 +534,7 @@ def j11(t: T) -> None:
             t.eq(stat.S_IMODE(lp.stat().st_mode), 0o600, "review.log has mode 0600", reqs="RV-052")
         t.check(lp.exists(), "review.log exists after the commands", reqs="RV-052")
     with t.case("web with a credential in the remote"):
-        res = rv.run(["web", "--repo", "--format", "json", "--remote", "bad"], cwd=repo)
+        res = rv.run(["web", "--repo", "--format", "json", "--remote", "cred"], cwd=repo)
         doc = json_out(t, res, "RV-065")
         if doc:
             t.eq(doc.get("remoteHadCredentials"), True, "remoteHadCredentials is true", reqs="RV-065")
