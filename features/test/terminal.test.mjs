@@ -221,6 +221,24 @@ describe('/etc/profile.d/aibox-tmux.sh', () => {
       assert.match(result.stdout, new RegExp(want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), c.id);
     }
   });
+  it('exports YAZI_CONFIG_HOME in every interactive shell: with the opt-out, inside tmux and without aibox-tmux (TW-291, TW-021)', () => {
+    const cfg = tempDir('xdg');
+    const bin = tempDir('profile-bin');
+    writeFile(join(bin, 'aibox-tmux'), '#!/bin/sh\necho started\n', 0o755);
+    const want = `${cfg}/aibox/generated/current/yazi`;
+    const probe = `. ${script}; echo "YCH=\${YAZI_CONFIG_HOME-unset}"`;
+    for (const [label, env, withBin] of [['opt-out', {AIBOX_TMUX_AUTOSTART: '0'}, true], ['inside tmux', {TMUX: '/tmp/x,1,0'}, true], ['no aibox-tmux', {}, false]]) {
+      const result = spawnSync('bash', ['--noprofile', '--norc', '-i', '-c', probe], {
+        encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+        env: {PATH: withBin ? `${bin}:/usr/bin:/bin` : '/usr/bin:/bin', XDG_CONFIG_HOME: cfg, HOME: cfg, ...env},
+      });
+      assert.match(result.stdout, new RegExp(`YCH=${want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), label);
+    }
+    // A native directory still wins, also with the opt-out.
+    spawnSync('mkdir', ['-p', join(cfg, 'yazi')]);
+    const native = spawnSync('bash', ['--noprofile', '--norc', '-i', '-c', probe], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: {PATH: `${bin}:/usr/bin:/bin`, XDG_CONFIG_HOME: cfg, HOME: cfg, AIBOX_TMUX_AUTOSTART: '0'}});
+    assert.match(native.stdout, /YCH=unset/);
+  });
   it('is valid POSIX shell and mentions exec aibox-tmux session once', () => {
     const text = readFileSync(script, 'utf8');
     assert.equal((text.match(/exec aibox-tmux session/g) ?? []).length, 1);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""V1-06 black-box acceptance suite for settings-and-logging@v1.
+"""V1-06 black-box acceptance suite for settings-and-logging@v2.
 
-Runs every journey of spec/settings-and-logging/v1/journeys.md against a built
+Runs every journey of spec/settings-and-logging/v2/journeys.md against a built
 aibox executable, through the CLI, MCP over stdio and files only.
 
 Usage:
@@ -46,7 +46,7 @@ from v106.proc import InfrastructureError  # noqa: E402
 from v106.sandbox import DEBIAN_IMAGE, RootContainer  # noqa: E402
 from v106.wheel import WheelError, verify  # noqa: E402
 
-SPEC_ID = "settings-and-logging@v1"
+SPEC_ID = "settings-and-logging@v2"
 
 
 def now() -> str:

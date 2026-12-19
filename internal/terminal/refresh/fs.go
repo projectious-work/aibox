@@ -22,11 +22,21 @@ var generationName = regexp.MustCompile(`^[0-9a-f]{12}$`)
 const maxFileBytes = 1 << 20
 
 // notOwned is a refusal of TW-014 (error target_not_owned).
-type notOwned struct{ msg string }
+// removable is true where the managed link `current` itself is what is wrong (it is not a link to a generation): removing it lets the next
+// refresh select a new generation, which editing the configuration does not.
+type notOwned struct {
+	msg       string
+	removable string
+}
 
 func (e *notOwned) Error() string { return e.msg }
 
 func refuse(format string, args ...any) error { return &notOwned{msg: fmt.Sprintf(format, args...)} }
+
+// refuseCurrent refuses because the path of `current` is not the link that aibox owns; the message names the way out.
+func refuseCurrent(current, format string, args ...any) error {
+	return &notOwned{msg: fmt.Sprintf(format, args...) + "; remove " + current + " and run refresh again, which selects a new generation", removable: current}
+}
 
 func randomSuffix() string {
 	b := make([]byte, 6)
@@ -162,7 +172,7 @@ func currentID(generated, current string) (string, error) {
 		return "", refuse("%s cannot be inspected", current)
 	}
 	if info.Mode()&os.ModeSymlink == 0 {
-		return "", refuse("%s is not the symbolic link that aibox owns", current)
+		return "", refuseCurrent(current, "%s is not the symbolic link that aibox owns", current)
 	}
 	target, err := os.Readlink(current)
 	if err != nil {
@@ -170,12 +180,12 @@ func currentID(generated, current string) (string, error) {
 	}
 	if filepath.IsAbs(target) {
 		if filepath.Dir(target) != generated {
-			return "", refuse("%s points outside the generated directory", current)
+			return "", refuseCurrent(current, "%s points outside the generated directory", current)
 		}
 		target = filepath.Base(target)
 	}
 	if !generationName.MatchString(target) {
-		return "", refuse("%s points to something that is not a generation of aibox", current)
+		return "", refuseCurrent(current, "%s points to something that is not a generation of aibox", current)
 	}
 	return target, nil
 }

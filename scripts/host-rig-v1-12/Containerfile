@@ -1,0 +1,20 @@
+# The container of the real-product rig (scripts/verify-v1-12-host-rig.sh): Debian 13, the user `aibox` (no sudo, as the
+# example image), the real release binaries, the real workspace/theme Feature (its install.sh, with the pinned Starship),
+# and the workspace/terminal Feature installed by install-terminal.sh (its pins are not verified yet, so its own install.sh
+# cannot run; the rig installs the same files from the same package and writes the same marker).
+# Stand-ins: yazi, lnav, claude, codex, lazygit and the tmux plugins (empty directories).
+FROM docker.io/library/debian:trixie-slim
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends tmux bash util-linux procps curl ca-certificates git unzip xz-utils \
+    && rm -rf /var/lib/apt/lists/*
+RUN useradd -m -s /bin/bash -u 1000 aibox && mkdir -p /workspaces && chown aibox:aibox /workspaces
+COPY stage/namespace-1/terminal /opt/features/terminal
+COPY stage/namespace-1/theme /opt/features/theme
+COPY standins/ /opt/standins/
+RUN sh /opt/standins/install-terminal.sh /opt/features/terminal \
+    && cd /opt/features/theme && AIBOX_FEATURE_ID=workspace/theme VERSION=1.0.0 sh ./install.sh \
+    && install -m 0755 /opt/standins/yazi /usr/local/bin/yazi && install -m 0755 /opt/standins/lnav /usr/local/bin/lnav && for t in claude codex lazygit; do install -m 0755 /opt/standins/tool /usr/local/bin/$t; done \
+    && rm -rf /opt/features
+USER aibox
+WORKDIR /home/aibox
+CMD ["sleep", "infinity"]

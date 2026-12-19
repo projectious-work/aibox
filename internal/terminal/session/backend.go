@@ -23,6 +23,16 @@ func ValidPane(s string) bool { return paneIDPattern.MatchString(s) }
 // ValidWindow reports whether s is a tmux window ID.
 func ValidWindow(s string) bool { return windowIDPattern.MatchString(s) }
 
+// Arg makes a value safe as a tmux command argument: tmux reads an argument that ends in a semicolon as the end of the
+// command (cmd_parse_from_arguments), so a trailing `;` is written `\;`, which tmux reads back as the literal `;`.
+// A value that already ends in a backslash and a semicolon is written with the backslash doubled, which tmux reads back unchanged.
+func Arg(value string) string {
+	if strings.HasSuffix(value, ";") {
+		return value[:len(value)-1] + `\;`
+	}
+	return value
+}
+
 // AttentionBackend implements attention.Backend on a tmux server.
 type AttentionBackend struct{ Tmux Tmux }
 
@@ -43,7 +53,8 @@ func paneFormat() string {
 }
 
 func parsePane(line string) (attention.PaneState, bool) {
-	f := strings.Split(line, sep)
+	// The path comes last and may hold the separator itself; the IDs before it cannot.
+	f := strings.SplitN(line, sep, len(paneFields))
 	if len(f) != len(paneFields) {
 		return attention.PaneState{}, false
 	}
@@ -171,7 +182,7 @@ func (b AttentionBackend) WindowPanes(window string) ([]attention.PaneState, err
 // SetPane stores the pane options of TW-134.
 func (b AttentionBackend) SetPane(id string, p attention.Pane) error {
 	set := func(name, value string) []string {
-		return []string{"set-option", "-p", "-t", id, "@aibox_attention_" + name, value}
+		return []string{"set-option", "-p", "-t", id, "@aibox_attention_" + name, Arg(value)}
 	}
 	updated := ""
 	if p.HasUpdated {
@@ -186,6 +197,19 @@ func (b AttentionBackend) SetPane(id string, p attention.Pane) error {
 	return err
 }
 
+// ExpirePane ends the done state of a pane (TW-133): the pane becomes idle with an empty message, but only where it still
+// holds the state done and the time of the signal that was read. tmux evaluates the condition and runs the commands
+// without another client in between, so a signal that arrived since the read is not overwritten (attention.PaneExpirer).
+func (b AttentionBackend) ExpirePane(id string, was attention.Pane) error {
+	if !ValidPane(id) || !was.HasUpdated {
+		return nil
+	}
+	cond := "#{&&:#{==:#{@aibox_attention_state},done},#{==:#{@aibox_attention_updated}," + strconv.FormatInt(was.Updated, 10) + "}}"
+	_, err := b.Tmux.Run("if-shell", "-F", "-t", id, cond,
+		"set-option -p -t "+id+" @aibox_attention_state idle ; set-option -p -t "+id+" @aibox_attention_message ''")
+	return err
+}
+
 // WindowState reads the stored window state.
 func (b AttentionBackend) WindowState(window string) (string, error) {
 	out, err := b.Tmux.Run("show-options", "-w", "-q", "-v", "-t", window, "@aibox_attention_state")
@@ -195,7 +219,7 @@ func (b AttentionBackend) WindowState(window string) (string, error) {
 // SetWindow stores the window options of TW-134.
 func (b AttentionBackend) SetWindow(window string, w attention.WindowOptions) error {
 	set := func(name, value string) []string {
-		return []string{"set-option", "-w", "-t", window, "@aibox_attention_" + name, value}
+		return []string{"set-option", "-w", "-t", window, "@aibox_attention_" + name, Arg(value)}
 	}
 	_, err := b.Tmux.Run(Chain(set("state", w.Window.State), set("symbol", w.Window.Symbol), set("harness", w.Window.Harness),
 		set("agent", w.Window.Agent), set("task", w.Window.Task), set("message", w.Window.Message), set("repository", w.Repository),

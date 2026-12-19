@@ -41,7 +41,7 @@ The level of a harness is what the pinned `aibox-harness merge` can wire for it.
 | `pi` | manual | pane lifecycle only | none |
 
 - **native** means that every event of the harness is wired by the pinned `aibox-harness merge`. With the pinned harness-state contract no harness reaches this level, so the table lists none.
-- **partial** means the hook events above that are not skipped set the state, and the pane lifecycle supplies the rest: a pane reaches `error` when its harness exits with a failure and `done` when it exits with status 0. A Claude pane reaches `question` through `Notification` only and reaches `error` only through the pane exit. A Codex pane stays `working` until its pane ends or a later signal arrives, because its `Stop` event is not wired. A later version of the harness-state contract closes these gaps.
+- **partial** means the hook events above that are not skipped set the state, and the pane lifecycle supplies the rest: a pane reaches `error` when its harness exits with a failure and `done` when it exits with status 0. A Claude pane reaches `question` through `Notification` only and reaches `error` only through the pane exit. A Codex pane stays `working` until a later signal arrives (a pane that ends clears nothing until the next signal in its window, see [background work](#background)), because its `Stop` event is not wired. A later version of the harness-state contract closes these gaps.
 - **manual** means the pane lifecycle of `aibox-tmux pane` only, plus any hook or script of your own that calls `aibox-agent-signal`.
 
 ## Wire the hooks {#wire-the-hooks}
@@ -64,7 +64,9 @@ A Claude pane stays `working` while a background shell, a subagent or a workflow
 
 - Monitors do not count as background work, and a member of another type or with another status counts as absent.
 - A background shell that never ends, such as a development server, keeps the pane `working` and suppresses the idle reminder.
-- Stopping the last background task by hand sends no signal: the pane stays `working` until the next prompt, the end of the pane or `aibox-agent-signal clear`.
+- Stopping the last background task by hand sends no signal: the pane stays `working` until the next prompt, a later signal of the pane or `aibox-agent-signal clear`.
+- Closing the marked pane does not clear the mark. tmux runs the hook `pane-died`, which recomputes the window, only for a pane that is kept after its process has ended (`remain-on-exit`), and aibox does not set that option. Where the window holds other panes, it keeps the state `working` and the dot until the next signal in that window; `aibox-agent-signal refresh --window WINDOW_ID` recomputes it by hand. A window that holds only that pane closes with it. The hooks `pane-exited` and `after-kill-pane` are candidates for terminal-workspace@v4; the contract of v3 (TW-168) names `pane-died` and aibox follows it as written.
+- A context compaction of Claude can clear the mark: the `SessionStart` hook that Claude sends then reports `idle` like any other session start, and the pane stays unmarked until the next prompt or `Stop`. Whether Claude sends that event in the middle of a turn has not been observed; the contract (terminal-workspace@v3) has no rule for it, so aibox follows it as written. Ignoring a `SessionStart` whose `source` is `compact` is a candidate for terminal-workspace@v4.
 - The other harnesses report no background work to aibox; their panes follow their own hooks only.
 
 ## Notifications {#notifications}

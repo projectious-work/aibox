@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stand-in for an external program (yazi, lnav, claude, codex, lazygit): it stays open like the real one.
+exec sleep 100000

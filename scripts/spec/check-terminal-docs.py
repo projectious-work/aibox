@@ -126,6 +126,19 @@ statements = [
     "unknown",
     "`source_unavailable`",
 ]
+# V1-12 round 2 (M5): the limit of the background mark is documented on the attention page, in the section #background.
+background = words(pages.get("attention.md", "")).split("{#background}")[-1]
+for statement in ("context compaction", "SessionStart", "has not been observed", "terminal-workspace@v4"):
+    if statement not in background:
+        problems.append(f"attention.md#background: missing statement: {statement}")
+# V1-12 round 2 (F3): closing the marked pane does not clear the mark (TW-168 hooks pane-died, which needs remain-on-exit); the page says so
+# and does not claim that the end of a pane clears it.
+for statement in ("Closing the marked pane does not clear the mark", "remain-on-exit", "until the next signal in that window", "`pane-exited`", "`after-kill-pane`", "TW-168"):
+    if statement not in background:
+        problems.append(f"attention.md#background: missing statement: {statement}")
+for claim in ("the end of the pane or", "until its pane ends"):
+    if claim in words(pages.get("attention.md", "")):
+        problems.append(f"attention.md: claims that the end of a pane clears the state: {claim}")
 for statement in statements:
     if statement not in everything:
         problems.append(f"missing statement: {statement}")

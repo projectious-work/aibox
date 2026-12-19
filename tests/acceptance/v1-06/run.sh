@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# V1-06 acceptance suite (settings-and-logging@v1).
+# V1-06 acceptance suite (settings-and-logging@v2).
 #   run.sh --aibox PATH --evidence DIR
 # Exit 0: every journey passed; 1: a journey failed or was not run;
 # 2: usage or infrastructure error. See runner.py for details.

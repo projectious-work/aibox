@@ -1,0 +1,12 @@
+# Frozen 2026-12-19 on the small-change path under the owner's delegated approval of
+# 2026-12-04; no independent review round took place. The owner may veto.
+slug = "settings-and-logging"
+version = 2
+status = "frozen"
+supersedes = "settings-and-logging@v1"
+roadmap = ["V1-12"]
+issues = []
+decisions = [
+  "DEC-20261026_1412-FastForge",
+  "integration owner, delegated 2026-12-19: register AIBOX_THEME_ and AIBOX_FZF_BASE, because workspace-theme@v1 TH-032 and TH-036 export them and CFG-040 refused them"
+]
