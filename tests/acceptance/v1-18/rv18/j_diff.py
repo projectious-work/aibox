@@ -573,6 +573,19 @@ def j05(t: T) -> None:
             t.eq(snap(), b0, "everything but the bytes of .git/index is byte-, mode- and owner-equal", reqs=["RV-018", "RV-083"])
             t.eq(strip_stat(entries()), e0, "the index lists the same paths, modes and object ids (only stat data may change)", reqs="RV-018")
             t.check(not list((repo / ".git").glob("**/*.lock")), "no lock file was left", reqs="RV-018")
+        with t.case("origin is the listener: no task of T1 to T5 connects (RV-018)"):
+            repo2 = rv.repo("basic", dest="basic-listener")
+            git(repo2, "config", "remote.origin.url", f"http://127.0.0.1:{lis.port}/o/r.git")
+            git(repo2, "update-index", "--refresh", check=False)
+            before_hits = lis.hits
+            rv.fakes.clear()
+            for args in (["diff", "--format", "json"], ["diff"], ["diff", "--staged", "--format", "json"], ["status"], ["status", "--format", "json"], ["doctor", "--format", "json"]):
+                res = rv.run(args, cwd=repo2, env=env)
+                t.eq(res.exit, 0, f"{' '.join(args)} exits 0 in a repository whose origin is the listener", reqs="RV-018", result=res)
+            t.eq(lis.hits, before_hits, "the listener that is the origin and the proxy received no connection", reqs="RV-018", actual=lis.hits - before_hits)
+            net_subcommands = {"fetch", "ls-remote", "pull", "push", "clone", "remote-http", "remote-https", "send-pack", "fetch-pack", "archive", "submodule"}
+            used = sorted({sub for x in rv.calls("git") for sub in [subcommand(x["argv"], prefix(rc(t)))] if sub})
+            t.check(not (set(used) & net_subcommands), "no git child of a task runs a subcommand that can reach a network", reqs="RV-018", actual=used)
         if netns:
             with t.case("no network namespace"):
                 for args in (["diff", "--format", "json"], ["status", "--format", "json"], ["doctor", "--format", "json"], ["web", "--repo"], ["classify", "--tool", "gh", "--", "pr", "merge"]):
