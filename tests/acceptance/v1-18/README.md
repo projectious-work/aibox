@@ -51,6 +51,14 @@ and writes `host-run.json`, one evidence document per journey (valid against `sc
 check, `tool-versions.txt` and `summary.txt`. Run it only on a disposable linux/amd64 Docker host. A check that did not run is a failed check; a
 journey without a check fails; a premise (U3, U8 to U12) is recorded as observed, true or false, and an unobserved one fails.
 
+## Tools (not part of the gate)
+
+* `tools/mutate.py`: breaks a scratch clone of the product at the security boundary and runs the suite on each mutant (edit the two path constants at its top; clone the branch there first).
+* `tools/crosscheck-log.py REPO BIN`: validates real `review.log` lines with `jsonschema` and `referencing` (`uv run --with jsonschema --with referencing`; needs the network once).
+* `tools/premises-lazygit.py`: checks premises U1, U2 and U10 with a pinned lazygit at `/opt/lazygit/lazygit` (the private image tag `v118`).
+
+`ACCEPTANCE_FROZEN_BASE=<commit>` sets the commit with which J-RV-15 compares the frozen Features (default `origin/main`); a stack of branches needs it. The gate image needs `zstd` (J-RV-11).
+
 ## Unit tests of the harness
 
 ```
