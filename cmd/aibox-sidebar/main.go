@@ -308,8 +308,11 @@ func tmuxRefusal(err error) *refusal {
 // ------------------------------------------------------------------------------------------------ once
 
 func cmdOnce(p process, args []string) int {
+	jsonForm := false
+	for i := 0; i+1 < len(args); i++ {
+		jsonForm = jsonForm || (args[i] == "--format" && args[i+1] == "json")
+	}
 	f, err := parseFlags(args, []string{"--format", "--width", "--config"}, nil)
-	jsonForm := f["--format"] == "json"
 	if err != nil {
 		return usageFail(p, err.Error(), jsonForm)
 	}
@@ -357,11 +360,11 @@ func cmdOnce(p process, args []string) int {
 		}
 	}
 	snap.Setup = setup
-	doc, err := json.Marshal(snap)
-	if err != nil {
+	enc := json.NewEncoder(p.stdout)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(snap); err != nil {
 		return fail(p, refuse("tmux_unavailable", "the snapshot cannot be encoded"), true)
 	}
-	fmt.Fprintf(p.stdout, "%s\n", doc)
 	return 0
 }
 
