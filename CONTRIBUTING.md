@@ -139,6 +139,20 @@ metadata, validates the root README and contributor guidance, and completes a
 production Hugo/Docsy build before it permits tag or GitHub-release
 publication.
 
+The documentation of a release is published from its candidate record. After
+the build step and before the tag, write the record from the clean HEAD of the
+release branch (it names HEAD's tree, the binaries with their SHA-256 and the
+committed release notes; it never tags, publishes or deploys):
+
+```sh
+scripts/docs-matrix candidate record --version vX.Y.Z \
+  --binary linux/amd64=dist/<amd64 file> --binary linux/arm64=dist/<arm64 file>
+```
+
+The release command then demands `dist/candidate-vX.Y.Z.json` and a passing
+documentation dry run before it creates the tag (see `docs-site/README.md`,
+"The candidate record"). An unattended release passes `--yes`.
+
 Release validation and publication run locally. Do not introduce GitHub Actions
 or another hosted CI release path. The local release tooling runs independent
 gates concurrently, records exact-commit evidence under `dist/release-evidence/`,

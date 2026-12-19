@@ -1370,17 +1370,30 @@ cmd_docs_deploy() {
 }
 
 # release_docs_preflight VERSION TAG: the documentation of a release is deployed after the tag and the GitHub release, so the candidate
-# record must exist and the deployment must pass as a dry run BEFORE either is created; a release then cannot stop half-way on the docs
-# step (docs-matrix@v1 DM-005, DM-090). The record is made from the release branch before the tag (docs-site/README.md).
+# record must exist, the deployment must pass as a dry run and the push must be confirmed BEFORE either is created; a release then cannot
+# stop half-way on the docs step (docs-matrix@v1 DM-005, DM-090). The confirmation is given by `release --yes`, by DOCS_DEPLOY_YES=1 or at
+# a terminal; with none of them (an unattended run) the preflight refuses, so nothing is tagged. The docs step then deploys with --yes.
+# The record is made from the release branch before the tag: `scripts/docs-matrix candidate record` (docs-site/README.md).
+RELEASE_ASSUME_YES="${RELEASE_ASSUME_YES:-false}"
+RELEASE_DOCS_CONFIRMED=""
 release_docs_preflight() {
-  local version="$1" tag="$2" record
+  local version="$1" tag="$2" record answer
   record="${DOCS_CANDIDATE:-${DIST_DIR}/candidate-${tag}.json}"     # a separate assignment: one `local` line expands its words before any is set
   [[ -f "${record}" ]] \
-    || die "Missing candidate record ${record}: create it from the release branch before the tag (docs-site/README.md, 'The candidate record'), or set DOCS_CANDIDATE."
+    || die "Missing candidate record ${record}: write it from the release branch before the tag with 'scripts/docs-matrix candidate record --version v${version} --binary TARGET=FILE ...' (docs-site/README.md, 'The candidate record'), or set DOCS_CANDIDATE."
   info "Checking the documentation of ${tag} with a dry run before the tag is created..."
   cmd_docs_deploy --line "v${version%%.*}.x" --version "v${version}" --candidate "${record}" --dry-run \
     || die "The documentation of ${tag} cannot be deployed (dry run failed); nothing was tagged or released."
   ok "The documentation of ${tag} passes its dry run"
+  if [[ "${RELEASE_ASSUME_YES}" == true || "${DOCS_DEPLOY_YES:-}" == 1 ]]; then
+    RELEASE_DOCS_CONFIRMED=1
+  elif [[ -t 0 ]]; then
+    read -r -p "Deploy the documentation of ${tag} to the publication branch after the release? [y/N] " answer
+    [[ "${answer}" == y || "${answer}" == yes ]] || die "Documentation deployment not confirmed; nothing was tagged or released."
+    RELEASE_DOCS_CONFIRMED=1
+  else
+    die "The documentation of ${tag} is deployed after the tag, and there is no terminal to confirm it: pass 'release --yes' (or set DOCS_DEPLOY_YES=1). Nothing was tagged or released."
+  fi
 }
 
 # =============================================================================
@@ -1644,7 +1657,7 @@ cmd_release_doctors() {
 }
 
 release_usage() {
-  die "Usage: ./scripts/maintain.sh release <version> [--steps list] [--skip list] [--list-steps]"
+  die "Usage: ./scripts/maintain.sh release <version> [--steps list] [--skip list] [--yes] [--list-steps]"
 }
 
 release_list_steps() {
@@ -2344,6 +2357,9 @@ cmd_release() {
       --skip=*)
         skip_spec="${1#--skip=}"
         ;;
+      --yes)
+        RELEASE_ASSUME_YES=true
+        ;;
       *)
         release_usage
         ;;
@@ -2573,7 +2589,8 @@ cmd_release() {
     local docs_line="v${version%%.*}.x"
     local docs_candidate="${DOCS_CANDIDATE:-${DIST_DIR}/candidate-${tag}.json}"
     [[ -f "${docs_candidate}" ]] || die "Missing candidate record ${docs_candidate}; set DOCS_CANDIDATE to the record of ${tag}."
-    cmd_docs_deploy --line "${docs_line}" --version "v${version}" --candidate "${docs_candidate}"
+    # --yes only when the preflight of this run confirmed the deployment (before the tag); a docs-only run asks at the deployment itself
+    cmd_docs_deploy --line "${docs_line}" --version "v${version}" --candidate "${docs_candidate}" ${RELEASE_DOCS_CONFIRMED:+--yes}
     ok "Documentation deployed"
   fi
 

@@ -69,6 +69,23 @@ Release notes live in `release-notes/<version>.md` and the changelog page in
 `docs-site/content/changelog/release-<version with dashes>.md`; both are in the
 candidate's source tree.
 
+### The candidate record
+
+A release is published from `dist/candidate-<tag>.json`. Write it from the clean HEAD of the release branch, after the binaries are built
+and before the tag, with the checker (it only reads the repository and the files you name, and never tags, publishes or deploys):
+
+```sh
+scripts/docs-matrix candidate record --version v1.1.0-alpha.1 \
+  --binary linux/amd64=dist/aibox-linux-amd64 --binary linux/arm64=dist/aibox-linux-arm64 \
+  [--targets linux/amd64,linux/arm64] [--journeys FILE] [--release-notes FILE] [--notes-page PAGE] [--output FILE]
+```
+
+The record holds the version and line, the git tree id and commit of HEAD, one binary per `--binary` (target, file name, SHA-256) sorted
+by target, the documented journeys (default `docs-site/candidate-journeys.json`) and the release-notes file (default
+`release-notes/<version>.md`, which must be committed) with its digest. It is validated against the record schema. The command refuses a
+dirty working tree, a missing binary or notes file, a target named in `--targets` without a binary, and an existing record that differs
+(an identical one is kept). Then `scripts/maintain.sh release X.Y.Z` demands the record and a documentation dry run before it tags.
+
 ### Deploy
 
 ```sh

@@ -230,6 +230,11 @@ def cmd_build_check(a) -> int:
     return 1 if bad else 0
 
 
+def cmd_candidate_record(a) -> int:
+    from . import record
+    return record.run(a)
+
+
 def cmd_deploy(a) -> int:
     from . import deploy
     return deploy.run(a)
@@ -307,6 +312,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out", required=True); s.set_defaults(run=cmd_build_config)
     s = bld.add_parser("check"); s.add_argument("dir"); s.add_argument("--manifest", required=True)
     s.add_argument("--base-url", required=True); s.set_defaults(run=cmd_build_check)
+
+    cand = top.add_parser("candidate").add_subparsers(dest="cmd", required=True, parser_class=Parser)
+    s = cand.add_parser("record", help="write dist/candidate-<version>.json from the clean HEAD (never tags, publishes or deploys)")
+    s.add_argument("--version", required=True); s.add_argument("--repo", default=".")
+    s.add_argument("--binary", action="append", help="TARGET=FILE, for example linux/amd64=dist/aibox-v1.1.0-alpha.1-linux-amd64.tar.gz; repeat per target")
+    s.add_argument("--targets", help="comma-separated targets the release publishes: each needs a --binary")
+    s.add_argument("--journeys"); s.add_argument("--release-notes"); s.add_argument("--notes-page"); s.add_argument("--output")
+    s.set_defaults(run=cmd_candidate_record)
 
     s = top.add_parser("deploy", help="publish one line to the publication branch (scripts/deploy-docs.sh)")
     s.add_argument("--line"); s.add_argument("--version"); s.add_argument("--candidate"); s.add_argument("--withdraw")
