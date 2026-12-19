@@ -252,9 +252,12 @@ Seven events of `review.log` (rendered, diff, pr_fetched, web_url, dash_acknowle
 | premises | U1 false, U2 true, U10 false with lazygit 0.66.2 (section Premise observations); the others unchanged |
 | pins | `pins.json` stays `unverified` for delta and gh-dash (RV-003: the release host run sets `verified`) |
 | workspace-review@v2 move (2026-12-19) | `scripts/verify-v1-18.sh --no-chain` exit 0 on the clean committed tree `6af61b17` (gate image `localhost/aibox-docs-build:v118`, `ACCEPTANCE_FROZEN_BASE=6ee29690`): J-RV-01 to J-RV-17 pass, 17 of 17, 0 failed checks, with the real lazygit 0.66.2 in J-RV-13; the chained V1-12 gate was not run (V1-12 is being changed); J-RV-18 to J-RV-20 still need the host; the host selftest passes; the flaky truncation of a diff at the bound (`gitx.Run`) was repaired on the way |
+| verification round 1 (2026-12-19) | `scripts/verify-v1-18.sh --no-chain` on the clean committed tree `d0dc8db0` (`ACCEPTANCE_FROZEN_BASE=6ee29690`, gate image `localhost/aibox-docs-build:v118`): J-RV-01 to J-RV-17 pass (17 of 17, 0 failed checks); Go tests, `-tags rvtest` and `-race` pass; `mutate-rv3.py`: 21 of 21 caught; host selftest and `unit/test_host.py` pass. The chained V1-12 gate was not run. |
 | chained V1-12 gate | `scripts/verify-v1-12.sh` on `ded94546`: exit 1; journeys J-TH-01, J-TH-08 and J-TH-23 of V1-12 fail (the stack tip is not finished by its own integrator); not repaired here; the chain stays in `verify-v1-18.sh` |
 
 ## Open work
+
+0. (round 1) The host journeys J-RV-18 to J-RV-20 were changed (stdout-only login form, `docker exec -e`, delta in a pane, candidate pins, registry comparison) and have not run against Docker: only their selftest with the stand-in `docker exec` ran. `ReviewHost.qualify_pins` downloads the pinned artifacts and `candidate_features` builds the copy; neither has been exercised. The integration owner sets the packaged pins `verified` by hand from the evidence (`pins_candidate_qualified`, `pins_match`).
 
 1. Run `./scripts/verify-v1-18.sh` with the chain once the V1-12 branch is finished (the chained gate is not green on this stack; see the logbook).
 2. Host journeys J-RV-18 to J-RV-20 on a disposable linux/amd64 host: set both pins `verified` only there (RV-003), verify U1 to U12, run the qualification of gh-dash, re-confirm the newest delta and gh-dash release (delta 0.24.0 and 0.25.0 and gh-dash 4.28.0 were new on 2026-12-19), set `deltaPinned` and `ghDashPinned` as they result, run J-TW-25 and the host journeys of workspace-theme on the changed example.
