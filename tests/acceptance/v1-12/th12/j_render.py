@@ -186,8 +186,8 @@ def j08(t: T) -> None:
                 repo.mkdir()
                 subprocess.run(["git", "init", "-q", str(repo)], capture_output=True)
                 env = {"PATH": "/usr/bin:/bin", "HOME": str(work), "STARSHIP_CONFIG": str(cfg), "STARSHIP_LOG": "warn", "TERM": "xterm-256color"}
-                r = run([sp, "config"], env=env, cwd=repo, timeout=30)
-                t.check(r.exit == 0 and not re.search(r"Unknown config key|unknown|WARN|ERROR", r.err, re.I), "starship config reports no unknown key or warning", reqs=["TH-051", "TH-120"], result=r)
+                r = run([sp, "print-config"], env=env, cwd=repo, timeout=30)
+                t.check(r.exit == 0 and not re.search(r"Unknown config key|unknown|WARN|ERROR", r.err, re.I), "starship print-config reports no unknown key or warning", reqs=["TH-051", "TH-120"], result=r)
                 r = run([sp, "explain"], env=env, cwd=repo, timeout=30)
                 t.check(r.exit == 0 and not re.search(r"WARN|ERROR", r.err), "starship explain runs without a warning", reqs=["TH-051", "TH-120"], result=r)
 
