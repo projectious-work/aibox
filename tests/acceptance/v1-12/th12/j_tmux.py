@@ -19,6 +19,10 @@ from .lib import BIN_DIR, ThemeHome, journey, th
 from .j_status import parse_menu
 
 
+class SetupFailed(FileNotFoundError):
+    """A setup step of the product failed (the refresh): the case records a failed check, never a harness exception."""
+
+
 def real_theme_home(t: T, inp: dict, **kw) -> ThemeHome:
     need_tmux(t)
     h = ThemeHome(t, tmux="real", **kw)
@@ -26,7 +30,7 @@ def real_theme_home(t: T, inp: dict, **kw) -> ThemeHome:
     h.apply_input(inp)
     r, doc, _ = h.refresh_json("--scope", "tmux")
     if r.exit != 0:
-        raise AssertionError(f"the refresh failed: {r.err[:300]}")
+        raise SetupFailed(f"the refresh failed: exit {r.exit}: {r.err[:300]}")
     return h
 
 
@@ -79,7 +83,7 @@ def start_server(t: T, h: ThemeHome, windows: int = 1) -> None:
     gen = h.generation_dir() / "tmux" / "tmux.conf"
     r = subprocess.run([h.tools.tmux, "-S", sock(h), "-f", str(gen), "new-session", "-d", "-s", "t", "-x", "120", "-y", "40", "sleep 3600"], env=h.env({BIN_DIR: str(h.theme_bin)}), capture_output=True, text=True, timeout=30)
     if r.returncode != 0:
-        raise AssertionError(f"tmux did not start: {r.stderr[:300]}")
+        raise SetupFailed(f"tmux did not start: {r.stderr[:300]}")
     for i in range(windows - 1):
         subprocess.run([h.tools.tmux, "-S", sock(h), "new-window", "-t", "t", "sleep 3600"], env=h.env(), capture_output=True, timeout=10)
 
@@ -103,7 +107,7 @@ def j21(t: T) -> None:
         with t.case(case.name):
             try:
                 h = real_theme_home(t, inp)
-            except AssertionError as e:
+            except SetupFailed as e:
                 t.check(False, "the refresh succeeds", reqs="TH-032", actual=str(e))
                 continue
             try:
@@ -147,7 +151,11 @@ def j21(t: T) -> None:
 def j22(t: T) -> None:
     c = th(t)
     tmx = need_tmux(t)
-    h = real_theme_home(t, {"theme": "nord", "mode": "dark", "signals": {"italic": True}})
+    try:
+        h = real_theme_home(t, {"theme": "nord", "mode": "dark", "signals": {"italic": True}})
+    except SetupFailed as e:
+        t.check(False, "the refresh with the Feature succeeds", reqs="TH-063", actual=str(e))
+        return
     try:
         start_server(t, h, windows=2)
         tm(h, "set-option", "-g", "@user_opt", "mine")

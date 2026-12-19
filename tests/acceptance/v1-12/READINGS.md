@@ -40,4 +40,25 @@ for the owner of the spec to close; the suite follows the reading until then.
 
 ## Open work
 
-See the end of this file for what the suite does not yet cover.
+State at the last commit: every offline and offline-tmux journey of workspace-theme@v1 is written (J-TH-01 to J-TH-19, J-TH-21 to J-TH-23) and the host
+script covers J-TH-30 to J-TH-36. **No implementation existed for the tests track**, so the suite was never run against a product that has the theme part:
+only J-TH-06 (contract only) and J-TH-19 (the Feature absent) pass on `main`; every other journey fails on its checks (no harness exception), which shows
+that the checks can fail but not that they can pass. The first run against the implementation will find harness defects; expect to fix them in
+`th12/` and `tw11/j_theme.py`, `tw11/j_preview.py`, never to weaken a check.
+
+1. **J-TH-13, not done:** the installer is not run against fakes of `dpkg`, `curl` and the archive (installs exactly the items, marked bashrc block
+   appended once and the rest byte-equal, the corrupted binary gives `AIBOX_FEATURE_VERIFICATION_FAILED`, version `0.0.1` refused, marker items from
+   `pins.json`); the package builds for both architectures and `SHA256SUMS` are not compared; the "unverified pin refused by the gate" step is only
+   the schema check. The static checks, the terminal 1.1.0 manifest and the reproducible `aibox-theme` build are done.
+2. **J-TH-17:** the v0 site build comparison is left to the V1-02 suite (a note is recorded).
+3. **J-TH-21:** premise U5 needs `--powerkit` (a note otherwise); the pinned PowerKit is not in the gate image.
+4. **V1-11 migration, not done:** J-TW-04 (starter atomicity by file state SD-24, the marker validated against `feature-marker.schema.json` SD-25, the pins
+   gate with a test pins file SD-27); J-TW-07 (the `d` key splits, no detach key SD-12; the keymap `source` pattern admits `theme` is covered by J-TW-27);
+   J-TW-13 profile-hook cases other than the `YAZI_CONFIG_HOME` ones of J-TW-29; J-TW-16 and J-TW-20 read the v3 fixtures through the existing data-driven
+   comparisons (message names `terminal/feature.json`, `reload_skipped_no_server`, `file:` paths) but no step was added for SD-02 to SD-08 beyond them;
+   the reload commands of `reload-cases.json` are compared only for the theme case (J-TW-28), not for the plain cases of J-TW-15; J-TW-05 reads the
+   changed `option-cases.json` data-driven. Done: J-TW-27, J-TW-28, J-TW-29, TW-300 and TW-301 (hook-input replay in J-TW-10), `@aibox_role` (J-TW-13),
+   status widths (J-TW-15), TW-302 (J-TW-23), the covers of J-TW-07/10/15/16/20/23, the host script (J-TW-26 results, 1.1.0).
+5. **Seam names:** `AIBOX_TEST_TH_BIN_DIR` is a guess (TH-R1). If the implementation chooses another name, change `BIN_DIR` in `th12/lib.py` only.
+6. **Run both suites as an ordinary user for the earlier phases** (V1-09 requires it): `setpriv --reuid=65534 --regid=65534 --clear-groups`. Two V1-09 unit
+   tests (`test_j07_fails_cleanly_without_the_inputs`, `test_socket_and_self_exec_helpers`) fail in the gate image on the unchanged baseline too.
