@@ -503,12 +503,28 @@ func (p process) tmuxArgs(args ...string) []string {
 	return append([]string{p.bin("tmux"), "-u", "-S", p.dirs().socket()}, args...)
 }
 
+// tell shows a message on the client that pressed the key (TH-091). display-message expands formats, so `#` is doubled:
+// a path or a line of output that holds `#(...)` is shown, never run.
 func (p process) tell(client, message string) {
 	args := []string{"display-message"}
 	if client != "" {
 		args = append(args, "-c", client)
 	}
-	_, _ = p.run(p.tmuxArgs(append(args, message)...), "")
+	_, _ = p.run(p.tmuxArgs(append(args, strings.ReplaceAll(message, "#", "##"))...), "")
+}
+
+// reasonOf is the text of an error of the aibox child that the client sees: the line that starts with `aibox: ` (the reason
+// the CLI prints), not the log lines in front of it. Where there is none, a fixed text says only that the refresh failed.
+func reasonOf(err error) string {
+	for _, line := range strings.Split(err.Error(), "\n") {
+		if reason, ok := strings.CutPrefix(strings.TrimSpace(line), "aibox: "); ok && reason != "" {
+			if len(reason) > 200 {
+				reason = reason[:200]
+			}
+			return reason
+		}
+	}
+	return "see the log"
 }
 
 func writeChoice(d dirs, c theme.Choice) error {
@@ -615,7 +631,7 @@ func cmdChoose(p process, rest []string) int {
 		outcome = "theme " + id
 	}
 	if err := p.refresh(); err != nil {
-		p.tell(client, "aibox-theme: refresh failed: "+err.Error())
+		p.tell(client, "aibox-theme: refresh failed: "+reasonOf(err))
 		return failure(p, "refresh failed: %v", err)
 	}
 	p.tell(client, "aibox-theme: "+outcome)

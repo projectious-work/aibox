@@ -100,13 +100,14 @@ type Note struct {
 	Text     string
 }
 
-// Clean removes every Unicode category Cc character and cuts at limit
+// Clean removes every Unicode category Cc character and U+241F (the separator of the readback) and cuts at limit
 // characters (TW-135).
 func Clean(value string, limit int) string {
 	var b strings.Builder
 	n := 0
 	for _, r := range value {
-		if unicode.Is(unicode.Cc, r) {
+		// U+241F separates the options that the helpers read back from tmux; a value never holds it.
+		if unicode.Is(unicode.Cc, r) || r == '\u241f' {
 			continue
 		}
 		if n >= limit {

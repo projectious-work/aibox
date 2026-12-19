@@ -374,3 +374,95 @@ func sortedJoin(l []string) string {
 	sort.Strings(c)
 	return strings.Join(c, ",")
 }
+
+// Minor 2 of the V1-12 verification (TW-135, TW-165): a value that ends in a semicolon, or is the separator of the
+// readback, is stored and read back unchanged in effect; it neither ends the command chain nor splits the record.
+func TestHostileValuesRoundTripThroughRealTmux(t *testing.T) {
+	tm := realTmux(t)
+	if _, err := tm.Run("-f", "/dev/null", "new-session", "-d", "-s", "demo", "-c", "/tmp", "sleep 600", ";", "set-option", "-g", "@aibox_title_project", "demo"); err != nil {
+		t.Fatal(err)
+	}
+	pane, _ := tm.Run("display-message", "-p", "#{pane_id}")
+	pane = strings.TrimSpace(pane)
+	env := attention.Env{Backend: AttentionBackend{Tmux: tm}, Now: func() time.Time { return time.Unix(1000, 0) }, Git: Git{}}
+	for _, msg := range []string{";", "wait;", `back\;`, "a;b;", "\u241f"} {
+		if err := attention.HandleSignal(env, pane, attention.Signal{State: "working", Harness: "claude", HarnessSet: true, Message: msg, Agent: "\u241f", Task: "t;"}); err != nil {
+			t.Fatalf("%q: %v", msg, err)
+		}
+		get := func(args ...string) string {
+			out, err := tm.Run(args...)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return strings.TrimSpace(out)
+		}
+		if got := get("show-options", "-w", "-v", "-t", "demo:", "@aibox_attention_state"); got != "working" {
+			t.Errorf("message %q: the window is %q, want working", msg, got)
+		}
+		if got := get("show-options", "-p", "-v", "-t", pane, "@aibox_attention_state"); got != "working" {
+			t.Errorf("message %q: the pane is %q, want working", msg, got)
+		}
+		want := strings.ReplaceAll(msg, "\u241f", "")
+		if got := get("show-options", "-p", "-v", "-t", pane, "@aibox_attention_message"); got != want {
+			t.Errorf("message %q stored as %q, want %q", msg, got, want)
+		}
+		if got := get("show-options", "-p", "-v", "-t", pane, "@aibox_attention_task"); got != "t;" {
+			t.Errorf("task stored as %q, want %q", got, "t;")
+		}
+	}
+}
+
+func TestArgEscapesATrailingSemicolon(t *testing.T) {
+	for in, want := range map[string]string{"": "", "x": "x", ";": `\;`, "x;": `x\;`, `x\;`: `x\\;`, "a;b": "a;b"} {
+		if got := Arg(in); got != want {
+			t.Errorf("Arg(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestPaneWithSeparatorInItsPathIsStillRead(t *testing.T) {
+	p, ok := parsePane("%1" + sep + "@2" + sep + "/tmp/a" + sep + "b")
+	if !ok || p.ID != "%1" || p.WindowID != "@2" || p.Path != "/tmp/a"+sep+"b" {
+		t.Fatalf("%+v %v", p, ok)
+	}
+}
+
+// Minor 1: ExpirePane ends a done pane only while it still holds the signal that was read.
+func TestExpirePaneIsConditionalInRealTmux(t *testing.T) {
+	tm := realTmux(t)
+	if _, err := tm.Run("-f", "/dev/null", "new-session", "-d", "-s", "demo", "-c", "/tmp", "sleep 600"); err != nil {
+		t.Fatal(err)
+	}
+	pane, _ := tm.Run("display-message", "-p", "#{pane_id}")
+	pane = strings.TrimSpace(pane)
+	b := AttentionBackend{Tmux: tm}
+	read := func(name string) string {
+		out, _ := tm.Run("show-options", "-p", "-q", "-v", "-t", pane, "@aibox_attention_"+name)
+		return strings.TrimSpace(out)
+	}
+	done := attention.Pane{State: "done", Message: "m", Updated: 100, HasUpdated: true}
+	if err := b.SetPane(pane, done); err != nil {
+		t.Fatal(err)
+	}
+	// a signal arrives after the read: working at 105
+	if err := b.SetPane(pane, attention.Pane{State: "working", Updated: 105, HasUpdated: true}); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.ExpirePane(pane, done); err != nil {
+		t.Fatal(err)
+	}
+	if read("state") != "working" {
+		t.Fatalf("the stale expiry overwrote the newer signal: %q", read("state"))
+	}
+	// the pane still holds the signal that was read: it expires and loses its message
+	done2 := attention.Pane{State: "done", Message: "m", Updated: 110, HasUpdated: true}
+	if err := b.SetPane(pane, done2); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.ExpirePane(pane, done2); err != nil {
+		t.Fatal(err)
+	}
+	if read("state") != "idle" || read("message") != "" {
+		t.Fatalf("state %q message %q", read("state"), read("message"))
+	}
+}

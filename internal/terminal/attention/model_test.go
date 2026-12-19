@@ -88,6 +88,14 @@ func (f *fakeBackend) WindowPanes(string) ([]PaneState, error) {
 	}
 	return out, nil
 }
+func (f *fakeBackend) ExpirePane(id string, was Pane) error {
+	for _, p := range f.panes {
+		if p.ID == id && p.State == "done" && p.Updated == was.Updated {
+			p.State, p.Message = "idle", ""
+		}
+	}
+	return nil
+}
 func (f *fakeBackend) SetPane(id string, s Pane) error {
 	for _, p := range f.panes {
 		if p.ID == id {
@@ -198,5 +206,46 @@ func TestExpireLeavesBackgroundWorkingAlone(t *testing.T) {
 	w := Aggregate([]*Pane{p}, cfg, 100+int64(cfg.DoneTTL)*100)
 	if w.State != "working" {
 		t.Fatalf("window %+v", w)
+	}
+}
+
+// racingBackend lets another process signal a pane between the read of the panes and the write of the expiry.
+type racingBackend struct {
+	fakeBackend
+	reads  int
+	onRead func(f *fakeBackend, reads int)
+}
+
+func (r *racingBackend) WindowPanes(w string) ([]PaneState, error) {
+	out, err := r.fakeBackend.WindowPanes(w)
+	r.reads++
+	if r.onRead != nil {
+		r.onRead(&r.fakeBackend, r.reads)
+	}
+	return out, err
+}
+
+// Minor 1 (TW-133, TW-134): a done-TTL refresh that overlaps a new signal must not leave the window idle.
+func TestRefreshOverlappingASignalKeepsWorking(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.DoneTTL = 10
+	a := &PaneState{Pane: Pane{ID: "%1", State: "done", Updated: 100, HasUpdated: true}, WindowID: "@1"}
+	b := &PaneState{Pane: Pane{ID: "%2", State: "idle"}, WindowID: "@1"}
+	f := &racingBackend{fakeBackend: fakeBackend{cfg: cfg, panes: []*PaneState{a, b}, state: "done"}}
+	f.onRead = func(fb *fakeBackend, reads int) {
+		if reads == 2 { // the signal lands right after evaluate read the panes (the first read is the one of HandleRefresh)
+			fb.panes[0].Pane = Pane{ID: "%1", State: "working", Updated: 111, HasUpdated: true}
+			fb.state = "working"
+		}
+	}
+	e := Env{Backend: f, Now: func() time.Time { return time.Unix(111, 0) }}
+	if err := HandleRefresh(e, "@1"); err != nil {
+		t.Fatal(err)
+	}
+	if a.State != "working" {
+		t.Fatalf("the refresh wrote the stale pane back: %+v", a.Pane)
+	}
+	if f.state != "working" {
+		t.Fatalf("the window is %q, want working", f.state)
 	}
 }

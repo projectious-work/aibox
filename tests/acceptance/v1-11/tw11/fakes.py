@@ -44,14 +44,21 @@ if not os.environ.get("FAKE_TMUX_SEGMENT"):
             except OSError:
                 pass
         fh.write(json.dumps(rec) + "\n")
-    # R-FAKE-SEMICOLON: a real tmux client runs `cmd ; cmd` (arguments that are a lone ";") as a sequence of commands.
-    if ";" in argv:
+    # R-FAKE-SEMICOLON: a real tmux client splits its arguments into commands (cmd_parse_from_arguments): an argument that ends in ";"
+    # ends the command (what stands before the ";" is still an argument), and `\;` at the end is a literal ";" of the argument.
+    if any(a.endswith(";") for a in argv):
         k = 0
         while k < len(argv) and argv[k].startswith("-") and argv[k] != "-V":
             k += 2 if argv[k] in ("-S", "-f", "-L", "-c", "-T") else 1
         glob, rest, segs, cur = argv[:k], argv[k:], [], []
         for a in rest:
-            if a == ";":
+            if a.endswith(";"):
+                a = a[:-1]
+                if a.endswith("\\"):
+                    cur.append(a[:-1] + ";")
+                    continue
+                if a:
+                    cur.append(a)
                 segs.append(cur); cur = []
             else:
                 cur.append(a)
@@ -199,6 +206,25 @@ if cmd in ("set-option", "set", "set-window-option", "setw", "set-hook"):
     elif flags.get("a"): dst[name] = dst.get(name, "") + val
     else: dst[name] = val
     save(); sys.exit(0)
+if cmd == "if-shell":
+    # `if-shell -F -t TARGET COND THEN [ELSE]`: the condition is a format; the branch is a tmux command string (R-FAKE-IFSHELL).
+    if not S["server"]: noserver()
+    flags, rest = parse(args, "t")
+    if not flags.get("F") or len(rest) < 2: die("usage: if-shell -F")
+    truthy = expand_fmt(rest[0], target_pane(flags.get("t"))) not in ("", "0")
+    branch = rest[1] if truthy else (rest[2] if len(rest) > 2 else "")
+    import shlex, subprocess
+    toks = shlex.split(branch.replace(";", " ; "))
+    segs, cur = [], []
+    for tk in toks:
+        if tk == ";": segs.append(cur); cur = []
+        else: cur.append(tk)
+    segs.append(cur)
+    for seg in segs:
+        if seg:
+            r = subprocess.run([sys.argv[0], *(["-S", sock] if sock else []), *seg], env=dict(os.environ, FAKE_TMUX_SEGMENT="1"))
+            if r.returncode: sys.exit(r.returncode)
+    sys.exit(0)
 if cmd == "display-message":
     if not S["server"]: noserver()
     flags, rest = parse(args, "tFc")

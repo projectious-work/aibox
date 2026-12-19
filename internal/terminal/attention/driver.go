@@ -115,44 +115,79 @@ func HandleRefresh(e Env, window string) error {
 	return evaluate(e, cfg, panes[0], false)
 }
 
+// PaneExpirer is implemented by a backend that can end a done pane conditionally: the pane becomes idle with an empty
+// message only where it still holds the state done that was read and the time of that signal. A signal that arrives
+// between the read and the write then wins (TW-133, TW-134); without it the whole pane would be written back.
+type PaneExpirer interface {
+	ExpirePane(id string, was Pane) error
+}
+
+// maxSettle bounds the passes of one evaluation: after each write the panes are read again, and a window that a
+// signal of another process changed in the meantime is written again.
+const maxSettle = 3
+
 func evaluate(e Env, cfg Config, trigger PaneState, fromSignal bool) error {
-	panes, err := e.Backend.WindowPanes(trigger.WindowID)
-	if err != nil {
-		return err
-	}
-	now := e.Now().Unix()
-	list := make([]*Pane, len(panes))
-	was := make([]string, len(panes))
-	for i := range panes {
-		list[i] = &panes[i].Pane
-		was[i] = panes[i].State
-	}
-	agg := Aggregate(list, cfg, now)
-	for i := range panes {
-		if was[i] != panes[i].State {
-			if err := e.Backend.SetPane(panes[i].ID, panes[i].Pane); err != nil {
-				return err
+	var (
+		prev    string
+		agg     Window
+		list    []*Pane
+		now     int64
+		started bool
+	)
+	for pass := 0; pass < maxSettle; pass++ {
+		panes, err := e.Backend.WindowPanes(trigger.WindowID)
+		if err != nil {
+			return err
+		}
+		now = e.Now().Unix()
+		list = make([]*Pane, len(panes))
+		was := make([]Pane, len(panes))
+		for i := range panes {
+			list[i] = &panes[i].Pane
+			was[i] = panes[i].Pane
+		}
+		agg = Aggregate(list, cfg, now)
+		for i := range panes {
+			if was[i].State != panes[i].State {
+				if err := e.expire(panes[i].ID, was[i], panes[i].Pane); err != nil {
+					return err
+				}
 			}
 		}
-	}
-	prev, err := e.Backend.WindowState(trigger.WindowID)
-	if err != nil {
-		return err
-	}
-	path := trigger.Path
-	if len(panes) > 0 && path == "" {
-		path = panes[0].Path
-	}
-	opts := WindowOptions{Window: agg, Updated: strconv.FormatInt(now, 10)}
-	if e.Git != nil {
-		opts.Repository = Clean(e.Git.Repository(path, cfg.RepositoryStyle, cfg.Project), MaxRepository)
-		opts.Branch = Clean(e.Git.Branch(path), MaxBranch)
-	} else {
-		opts.Repository = Clean(cfg.Project, MaxRepository)
-	}
-	opts.Elapsed = elapsed(list, agg.State, now)
-	if err := e.Backend.SetWindow(trigger.WindowID, opts); err != nil {
-		return err
+		if !started {
+			if prev, err = e.Backend.WindowState(trigger.WindowID); err != nil {
+				return err
+			}
+			started = true
+		}
+		path := trigger.Path
+		if len(panes) > 0 && path == "" {
+			path = panes[0].Path
+		}
+		opts := WindowOptions{Window: agg, Updated: strconv.FormatInt(now, 10)}
+		if e.Git != nil {
+			opts.Repository = Clean(e.Git.Repository(path, cfg.RepositoryStyle, cfg.Project), MaxRepository)
+			opts.Branch = Clean(e.Git.Branch(path), MaxBranch)
+		} else {
+			opts.Repository = Clean(cfg.Project, MaxRepository)
+		}
+		opts.Elapsed = elapsed(list, agg.State, now)
+		if err := e.Backend.SetWindow(trigger.WindowID, opts); err != nil {
+			return err
+		}
+		// A signal of another process may have written a pane after it was read here: read again, and write again
+		// where the window no longer follows the panes.
+		check, err := e.Backend.WindowPanes(trigger.WindowID)
+		if err != nil {
+			return err
+		}
+		again := make([]*Pane, len(check))
+		for i := range check {
+			again[i] = &check[i].Pane
+		}
+		if Aggregate(again, cfg, e.Now().Unix()).State == agg.State {
+			break
+		}
 	}
 	if prev != agg.State {
 		e.emit("attention.changed", map[string]string{"state": agg.State})
@@ -163,6 +198,14 @@ func evaluate(e Env, cfg Config, trigger PaneState, fromSignal bool) error {
 		}
 	}
 	return e.Backend.RefreshClients()
+}
+
+// expire stores the end of the done time-to-live of a pane, conditionally where the backend can.
+func (e Env) expire(id string, was, now Pane) error {
+	if x, ok := e.Backend.(PaneExpirer); ok {
+		return x.ExpirePane(id, was)
+	}
+	return e.Backend.SetPane(id, now)
 }
 
 func (e Env) sendNote(n Note, state string) {
