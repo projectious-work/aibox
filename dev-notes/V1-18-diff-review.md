@@ -188,7 +188,7 @@ Seven events of `review.log` (rendered, diff, pr_fetched, web_url, dash_acknowle
 | log events | 7 events, 0 invalid, base schema resolved (section Log events) |
 | premises | U1 false, U2 true, U10 false with lazygit 0.66.2 (section Premise observations); the others unchanged |
 | pins | `pins.json` stays `unverified` for delta and gh-dash (RV-003: the release host run sets `verified`) |
-| chained V1-12 gate | see the next line |
+| chained V1-12 gate | `scripts/verify-v1-12.sh` on `ded94546`: exit 1; journeys J-TH-01, J-TH-08 and J-TH-23 of V1-12 fail (the stack tip is not finished by its own integrator); not repaired here; the chain stays in `verify-v1-18.sh` |
 
 ## Open work
 
