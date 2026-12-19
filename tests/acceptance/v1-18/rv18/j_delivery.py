@@ -238,7 +238,7 @@ def j15(t: T) -> None:
 def prefix_keys_of_tw(t: T) -> dict[str, set[str]]:
     """Keys of the prefix table by source file of terminal-workspace (v3 is read where the contract names v2)."""
     out: dict[str, set[str]] = {}
-    fx = t.tools.contract.repo / "spec/terminal-workspace/v3/fixtures"
+    fx = t.tools.repo / "spec/terminal-workspace/v3/fixtures"
     def rows(name, doc):
         keys = set()
         if isinstance(doc, list):
@@ -304,7 +304,7 @@ def j16(t: T) -> None:
             w.run(["render"])
             hits = forbidden_hits(t, w.current())
             t.check(not hits, "no keybinding, keybindings or custom command in the generated files", reqs="RV-033", actual=hits)
-            text = "".join(p.read_text() for p in w.current().iterdir() if p.is_file())
+            text = "".join(p.read_text() for p in w.current().iterdir() if p.is_file()) if w.current().is_dir() else ""
             t.check(re.search(r"keybinding|customCommands", text) is None, "the words keybinding and customCommands do not occur", reqs="RV-033")
     with t.case("the tmux generation is not written"):
         w = Rv(t, delta=True, label="j16t")

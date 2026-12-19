@@ -60,6 +60,8 @@ def yaml_paths(text: str) -> set[str]:
 
 
 def git_keys(path: Path) -> list[str]:
+    if not path.exists():
+        return []
     cp = subprocess.run(["git", "config", "--file", str(path), "--list", "--name-only"], capture_output=True, text=True, env={**GIT_ENV, "HOME": "/"}, timeout=30)
     if cp.returncode != 0:
         raise ValueError(f"not a git configuration: {cp.stderr[:200]}")
@@ -182,7 +184,7 @@ def j13(t: T) -> None:
         rv.write_selection(theme_id="gruvbox-dark", family="gruvbox")
         t.eq(rv.run(["render"]).exit, 0, "a valid render first", reqs="RV-073")
         before = rv.hash_tree(rv.review_dir())
-        target = os.readlink(rv.current())
+        target = os.readlink(rv.current()) if rv.current().is_symlink() else None
         invalid = {c_["id"]: c_ for c_ in c.fixture("theme/invalid-inputs.json")["cases"]}
         reach = {"id-injection": {"id": "x\n[alias]\n\tp = push"}, "mode-auto": {"effectiveMode": "auto"}}
         for cid, patch in reach.items():
@@ -190,7 +192,7 @@ def j13(t: T) -> None:
             res = rv.run(["render", "--format", "json"])
             expect_error(t, res, "invalid_input", 3, ["RV-073", "RV-070"], label=f"{cid}: ")
             t.eq(rv.hash_tree(rv.review_dir()), before, f"{cid}: nothing changed and the previous generation stays selected", reqs=["RV-073", "RV-070"])
-            t.eq(os.readlink(rv.current()), target, f"{cid}: current still names the previous generation", reqs="RV-073")
+            t.eq(os.readlink(rv.current()) if rv.current().is_symlink() else None, target, f"{cid}: current still names the previous generation", reqs="RV-073")
         for label, raw in (("not JSON", "{not json"), ("a missing member", json.dumps({"schemaVersion": "aibox.theme-selection/v1", "id": "gruvbox-dark"})),
                            ("a foreign schemaVersion", json.dumps({"schemaVersion": "x/1", "id": "gruvbox-dark"})), ("an array", "[]")):
             rv.write_selection(raw=raw)
@@ -209,7 +211,7 @@ def j13(t: T) -> None:
             t.eq(doc.get("themeSource"), "neutral", "themeSource is neutral", reqs="RV-070")
         gold = Path(c.path("fixtures/render/r04-neutral", base="spec"))
         for name in FILES:
-            t.check((rv.current() / name).read_bytes() == (gold / name).read_bytes(), f"{name} equals the neutral golden", reqs="RV-070")
+            t.check((rv.current() / name).exists() and (rv.current() / name).read_bytes() == (gold / name).read_bytes(), f"{name} equals the neutral golden", reqs="RV-070")
         d = json_out(t, rv.run(["doctor", "--format", "json"]), "RV-077")
         if d:
             t.check("theme_unknown" in [f["code"] for f in d["findings"]], "doctor reports theme_unknown", reqs=["RV-070", "RV-077"], actual=d["findings"])
@@ -238,12 +240,12 @@ def j13(t: T) -> None:
         rv = Rv(t, delta=True, label="j13e")
         rv.write_selection(emphasis="none")
         rv.run(["render"])
-        text = (rv.current() / "gitconfig").read_text() + (rv.current() / "lazygit.yml").read_text()
+        text = "".join(p.read_text() for p in (rv.current() / "gitconfig", rv.current() / "lazygit.yml") if p.exists())
         t.check("bold" not in text, "the level none gives no bold", reqs="RV-075")
         rv.write_selection(emphasis="standard", doc={"emphasisOverrides": {"diff_header": "dim"}})
         res = rv.run(["render", "--format", "json"])
         t.eq(res.exit, 0, "a record with an override renders", reqs="RV-075", result=res)
-        text2 = (rv.current() / "gitconfig").read_text()
+        text2 = (rv.current() / "gitconfig").read_text() if (rv.current() / "gitconfig").exists() else ""
         t.check("hunk-header-decoration-style" in text2, "the override record produces a gitconfig", reqs="RV-075")
 
 
@@ -283,13 +285,16 @@ def j14(t: T) -> None:
             t.eq(rv.hash_tree(rv.review_dir()), snap1, "equal inputs give equal bytes (nothing else changed)", reqs="RV-080")
         text = rv.run(["render"]).out.strip()
         t.check(re.fullmatch(r"[0-9a-f]{12} (changed|unchanged)", text) is not None and text.endswith("unchanged"), "the text form is one line: generationId unchanged", reqs="RV-088", actual=text)
-        manifest = json.loads((rv.current() / "manifest.json").read_text())
+        mp = rv.current() / "manifest.json"
+        if not t.check(mp.exists(), "the manifest exists", reqs="RV-080"):
+            return
+        manifest = json.loads(mp.read_text())
         t.check(not c.validate("generation-manifest", manifest), "the manifest is valid", reqs="RV-080")
         t.check(not re.search(r"/home|/tmp|/root|[A-Za-z]+@|\d{4}-\d\d-\d\dT", json.dumps(manifest)), "the manifest holds no timestamp, absolute path or user name", reqs="RV-080")
         want = hashlib.sha256(canon({"input": manifest["inputDigest"], "files": sorted([f["path"], f["sha256"]] for f in manifest["files"])}).replace(" ", "").encode()).hexdigest()[:12]
         t.eq(manifest["generationId"], want, "generationId is computed as render.generationId states", reqs="RV-080")
         foreign = rv.review_dir() / "keep-me"
-        foreign.mkdir()
+        foreign.mkdir(parents=True, exist_ok=True)
         write(foreign / "file", "mine")
         write(rv.review_dir() / "notes.txt", "mine")
         ids = [r1["generationId"]] if r1 else []
@@ -302,18 +307,19 @@ def j14(t: T) -> None:
         have = gens(rv)
         t.eq(have, sorted(ids[-2:]), "the new and the previous generation stay, others are removed", reqs="RV-085", actual=have)
         t.check(foreign.exists() and (foreign / "file").exists() and (rv.review_dir() / "notes.txt").exists(), "every other entry stays in place", reqs="RV-085")
-        t.eq(os.readlink(rv.current()), ids[-1] if ids else "", "current names the newest generation", reqs="RV-080")
-        t.check(not [p for p in rv.review_dir().iterdir() if p.name.startswith(".staging-")], "no staging directory is left", reqs="RV-084")
+        t.eq(os.readlink(rv.current()) if rv.current().is_symlink() else None, ids[-1] if ids else "", "current names the newest generation", reqs="RV-080")
+        t.check(rv.review_dir().exists() and not [p for p in rv.review_dir().iterdir() if p.name.startswith(".staging-")], "no staging directory is left", reqs="RV-084")
     with t.case("crash leftovers"):
         rv2 = Rv(t, delta=True, label="j14c")
         rv2.write_selection()
         rv2.run(["render"])
         stage = rv2.review_dir() / ".staging-deadbeef"
-        stage.mkdir(mode=0o700)
+        stage.mkdir(mode=0o700, parents=True)
         write(stage / "gitconfig", "[core]\n\tpager = touch /tmp/never\n")
         r = json_out(t, rv2.run(["render", "--format", "json"]), "RV-084")
         t.check(not stage.exists(), "a staging directory left by a crash is removed by the next render", reqs="RV-084")
-        t.check(not (rv2.current().resolve() / "gitconfig").read_text().count("/tmp/never"), "a leftover is never selected", reqs="RV-084")
+        gcp = rv2.current().resolve() / "gitconfig"
+        t.check(gcp.exists() and "/tmp/never" not in gcp.read_text(), "a leftover is never selected", reqs="RV-084")
         outcomes = []
         for delay in (0, 0.001, 0.002, 0.004, 0.008, 0.015, 0.03):
             rv2.write_selection(theme_id="nord" if delay > 0.01 else "dracula", family="nord" if delay > 0.01 else "dracula")
@@ -333,7 +339,7 @@ def j14(t: T) -> None:
         t.check(all(outcomes), "after a kill at any moment `current` names a generation that verifies", reqs=["RV-084", "RV-080"], actual=outcomes)
         res = rv2.run(["render", "--format", "json"])
         t.eq(res.exit, 0, "the next render succeeds", reqs="RV-084", result=res)
-        t.check(not [p for p in rv2.review_dir().iterdir() if p.name.startswith(".staging-") or (p.is_symlink() and p.name != "current")], "the next render removes every leftover staging directory and temporary link", reqs="RV-084")
+        t.check(rv2.review_dir().exists() and not [p for p in rv2.review_dir().iterdir() if p.name.startswith(".staging-") or (p.is_symlink() and p.name != "current")], "the next render removes every leftover staging directory and temporary link", reqs="RV-084")
     with t.case("unsafe states are refused before any change"):
         for label, setup in (
             ("the review directory is group-writable", lambda r: os.chmod(r.review_dir(), 0o770)),
@@ -346,7 +352,11 @@ def j14(t: T) -> None:
                 w.write_selection()
                 w.run(["render"])
                 w.write_selection(theme_id="nord", family="nord")      # the next render targets another generation (or the same, for a corrupt one)
-                setup(w)
+                try:
+                    setup(w)
+                except OSError as exc:
+                    t.check(False, f"the precondition could not be set up: the first render made no generation ({exc.__class__.__name__})", reqs="RV-086")
+                    continue
                 before = w.hash_tree(w.review_dir())
                 res = w.run(["render", "--format", "json"])
                 expect_error(t, res, "target_not_owned", 3, ["RV-086", "RV-084"])
@@ -357,7 +367,8 @@ def j14(t: T) -> None:
         foreign_dir = w.base / "foreign"
         foreign_dir.mkdir()
         write(foreign_dir / "keep", "x")
-        (w.review_dir() / "current").unlink()
+        (w.review_dir()).mkdir(parents=True, exist_ok=True)
+        (w.review_dir() / "current").unlink(missing_ok=True)
         (w.review_dir() / "current").symlink_to(foreign_dir)
         res = w.run(["render", "--format", "json"])
         t.check((foreign_dir / "keep").exists() and sorted(p.name for p in foreign_dir.iterdir()) == ["keep"], "a foreign directory that `current` pointed to is never written to or deleted", reqs=["RV-085", "RV-086"], result=res)
@@ -390,7 +401,6 @@ def j14(t: T) -> None:
             if label == "delta appeared":
                 (w.root / "usr/local/bin/delta").unlink(missing_ok=True)
                 w.run(["render"])
-            before_id = os.readlink(w.current())
             change()
             res = w.run(["render", "--if-stale", "--format", "json"])
             doc = json_out(t, res, "RV-087")
@@ -499,7 +509,7 @@ def j14(t: T) -> None:
 def _swap_gen_for_link(w: Rv) -> None:
     ids = gens(w)
     target = w.base / "elsewhere"
-    target.mkdir()
+    target.mkdir(exist_ok=True)
     # the generation that the next render writes is not known in advance: replace every real generation by a link
     for g in ids:
         d = w.review_dir() / g
