@@ -102,12 +102,12 @@ if mode in ("inet", "io_uring", "x32", "net"):
         rec["io_uring"] = 0 if r >= 0 else ctypes.get_errno()
     if mode in ("x32", "net"):
         rec["x32"] = syscall_sock(0x40000000 | 41, 2)
-if NAME in ("tmux", "less") and stdin_target is not None and not stdin_target.startswith("/dev/null") and not os.isatty(0):
+if NAME in ("tmux", "less", "aibox-copy") and stdin_target is not None and not stdin_target.startswith("/dev/null") and not os.isatty(0):
     data = sys.stdin.buffer.read()
     rec["stdinBytes"] = len(data)
     rec["stdinText"] = data[:200000].decode("utf-8", "replace")
 append(".log.jsonl", rec)
-if NAME == "tmux" and b.get("rc"):
+if b.get("rc"):
     sys.exit(b["rc"])
 
 
