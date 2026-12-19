@@ -9,6 +9,8 @@ from pathlib import Path
 
 SUITE = Path(__file__).resolve().parents[1]
 PRODUCTS = ("aibox-preview", "aibox-tex", "aibox-copy", "aibox-pdf-server")
+# J-PV-11 (Vim configuration, installer) and J-PV-22 (roadmap, examples, documents) have no product executable in them: a dead product does not fail it.
+PRODUCT_FREE = {"J-PV-11", "J-PV-22"}
 FAST = ["J-PV-02", "J-PV-03", "J-PV-04", "J-PV-05", "J-PV-06", "J-PV-07", "J-PV-08", "J-PV-09", "J-PV-10", "J-PV-11", "J-PV-12", "J-PV-14", "J-PV-15", "J-PV-17", "J-PV-20", "J-PV-22", "J-PV-23"]
 
 
@@ -43,6 +45,8 @@ class DeadProduct(unittest.TestCase):
 
     def test_every_journey_fails_through_a_check(self):
         for j, rec in self.records().items():
+            if j in PRODUCT_FREE:
+                continue
             self.assertEqual(rec["outcome"], "failed", j)
             self.assertGreaterEqual(rec["checksFailed"], 1, j)
 
@@ -53,7 +57,7 @@ class DeadProduct(unittest.TestCase):
     def test_summary_is_partial_and_lists_unselected_journeys_as_not_run(self):
         s = json.loads((self.ev / "summary.json").read_text())
         self.assertTrue(s["partial"])
-        self.assertEqual(s["counts"]["failed"], len(FAST))
+        self.assertEqual(s["counts"]["failed"], len(FAST) - len(PRODUCT_FREE & set(FAST)))
         self.assertEqual(s["counts"]["not_run"], 23 - len(FAST))
         self.assertIn("J-PV-12", (self.ev / "summary.txt").read_text())
 

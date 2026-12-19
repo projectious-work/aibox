@@ -47,7 +47,7 @@ not read here).
 - **R-8 `aibox-tex watch` without a name** needs exactly one document (the interface says so); the preview document is not used.
 - **R-9 Compose analysis.** The analysis reads Compose YAML with a standard parser; `extends` and `include` are not followed (as specified). `preview_cache_dir_missing` and `optional_tool_missing` (biber) are reported by `check` as plain findings.
 - **R-10 sidecar Containerfile.** The specification says `features/src/workspace/preview/image/Containerfile`; the Feature ships it as `share/image/Containerfile` (so that the package carries it with the assets and `SHA256SUMS` covers it). The sidecar image itself is not built or published by this branch (no registry or image publication is allowed here).
-- **R-11 gate image.** `tools/docs-build/Containerfile` gains `vim` and `lua5.4` as `feature.gateImage` requires. The shared tag `go1.27.0` was not rebuilt or re-tagged here; the integrator rebuilds it. The tests that need `vim` or `lua5.4` skip when absent and ran in a private image (`localhost/aibox-docs-build:v113`).
+- **R-11 gate image.** `tools/docs-build/Containerfile` gains `vim` and `lua5.4` as `feature.gateImage` requires. The shared tag `go1.27.0` was not rebuilt or re-tagged here; the integrator rebuilds it. The integrator built it locally as `localhost/aibox-docs-build:v113` (this Containerfile: vim, lua5.4, less, p7zip-full, sqlite3, unzip and the pinned Yazi 26.9.1 whose archive is checked against the producer's SHA-256 before it is installed); the shared `go1.27.0` tag was not touched. Run it with `/home/aibox/worktrees/gorun-v113.sh`, which adds `--pid=host --cgroups=enabled` (without them `/proc/<pid>` of the container's processes does not resolve on the rootless podman of this host).
 
 ## Spec defects
 
@@ -58,7 +58,7 @@ not read here).
 
 ## Third-party pins
 
-- **Yazi 26.9.1** (`yazi-assets.yaziPin`): the assets were written against and tested with stubs for this version. `yazi-aarch64-unknown-linux-musl.zip` of the GitHub release was downloaded and its SHA-256 `dd569dae…24f2e` equals the digest that the GitHub release API lists; `yazi --version` prints `26.9.1`. The x86_64 digest from the API (`9b9c39de…f5d`) was not downloaded. The Yazi pin of `workspace/terminal` is not mine (PV-002) and stays `unverified`; `yaziPin` must equal what terminal-workspace observes.
+- **Yazi 26.9.1** (`yazi-assets.yaziPin`): the assets were written against stubs; the integration run installs the real program in the gate image (see the logbook). Both gnu archives (`yazi-aarch64-unknown-linux-gnu.zip` `02807f08…0b3a`, `yazi-x86_64-unknown-linux-gnu.zip` `a02fe91d…6ad2`) were downloaded and their SHA-256 equals the digest of the release API; the image build checks it. Earlier note: `yazi-aarch64-unknown-linux-musl.zip` of the GitHub release was downloaded and its SHA-256 `dd569dae…24f2e` equals the digest that the GitHub release API lists; `yazi --version` prints `26.9.1`. The x86_64 digest from the API (`9b9c39de…f5d`) was not downloaded. The Yazi pin of `workspace/terminal` is not mine (PV-002) and stays `unverified`; `yaziPin` must equal what terminal-workspace observes.
 - **vim `2:9.1.1230-2+deb13u2`**: read from the Debian trixie `Packages` indexes; the apt Release signature is verified by apt at the image build, not by this note. amd64 `.deb` `6ac5ca33…3b88`, arm64 `548ef412…cc57`.
 - **yazi-assets digest** is computed from the shipped files by `scripts/preview-pins.py` and verified by `install.sh` against `SHA256SUMS`.
 - **Built executables** (`aibox-preview`, `aibox-tex`, `aibox-copy`, `aibox-pdf-server`) stay `unverified` in the tree (their digests exist only after the reproducible build); the component tests use a test pins file. **preview-sidecar-image** and **preview-sidecar-image-release** are `unverified`: no image was built or pushed.
@@ -77,11 +77,51 @@ not read here).
 | `aibox refresh --project examples/preview` outside a container | refused, exit 4, `unsupported_definition` |
 | `aibox-tex build` on the example without TeX | exit 3, `toolchain_missing`, both documents `not_attempted` |
 
+### Integration run 1 (INTEGRATOR, branch `feat/v1-13-previews-latex`, aarch64, gate image `localhost/aibox-docs-build:v113`)
+
+The suite ran against the real products for the first time. Evidence: `/home/aibox/worktrees/ev/v113-r5` (every journey in its own process, `ev/run13.sh`).
+Triage of every cause: `/home/aibox/worktrees/reviews/v113-int1-triage.md`.
+
+| Step | Result |
+|---|---|
+| first run (code of the product track) | 23 offline journeys: 2 passed |
+| `ev/run13.sh r5` after the fixes (commit `e233df84` plus working tree) | 20 of 23 pass; J-PV-02 (digests, see below), J-PV-09 (my harness call, fixed), J-PV-23 (V1-12 seam) fail |
+| J-PV-09 rerun, then the whole set again on the final commit | see the final report of the integration (head commit) |
+| hostile proofs, `tests/acceptance/v1-13/mutants/run_mutants.py` (`ev/mut1.log`, `ev/mut2.log`) | control passes; **17 of 17 mutants caught** (socket filter, no_new_privs, rlimits, environment scrub, sanitizer, cache symlink, `-no-shell-escape`, forbidden TeX options, `..` in paths, clean through a link, TeX environment, Host check, cross-site check, manifest root confinement, method rule, header budget, read-only server) |
+| plugin against the real Yazi 26.9.1 in a tmux pane (J-PV-09) | passes; a plugin with a wrong API name fails three checks of the case |
+| managed block of `/etc/vim/vimrc.local`, `install.sh` negative cases, tree columns as uid 65534 (J-PV-10, J-PV-11) | covered offline now (7 vimrc cases, 4 installer cases, owner/group/unreadable) |
+| `go vet`, `gofmt -l`, `go test` (also `-tags pvtest`) of the V1-13 packages | clean / pass |
+| unit tests of the suite (24), `node --test features/test` (1671) | pass |
+
+Causes fixed in the product (details in the triage): the renderer inherited `PV_TEST_SECCOMP`; `cache clear` left `.lock` and the following open re-created the directories;
+`aibox-tex list` omitted `shell_escape_enabled`; `watch` without a toolchain listed all documents and absorbed changes made during a build; deep clean re-created the texmf
+directories; `check` counted warnings as errors; `aibox-tex preview --help` failed; the PDF server rejected the whole manifest for one bad path (the interface says
+`not_built` for that document); the tree never printed `... truncated` and indented the size column; the documentation named no Feature id for several tools; the Yazi
+plugin used `Image.show`, which real Yazi 26.9.1 does not have (it has `ya.image_show(url, area)`), found only by running the real program (the stub of the specification
+models the other name: spec defect SD-5).
+
+**Sidecar image and pins.** The sidecar image was not published anywhere and no registry exists. `preview-sidecar-image` keeps the placeholder digest and stays
+`unverified` in `pins.json`, as does `preview-sidecar-image-release`; the example compose file keeps the placeholder digest of the recipe fixtures until a registry exists.
+The four built executables stay `unverified` too: their digest exists per commit after the reproducible build (the gate builds each twice and compares).
+Hence J-PV-02 (`every item is verified except preview-sidecar-image-release`, `a copy with another unverified item is refused by the gate rule`) is red on purpose
+in this branch: spec defect SD-6 below, reading PV-R24. The offline gate script lists the unverified items in its evidence.
+
+Spec defects found: **SD-5** the plugin stub models `Image.show`, real Yazi has `ya.image_show` (the contract says "with Image"); **SD-6** the pins gate of J-PV-02
+expects the executables and the sidecar image verified in an offline run, while PV-007 and `feature.pinnedItems` say the built items are verified at the Feature build;
+**SD-7** `text-head` against `output_truncated` for an oversize file (golden vs `sanitizer.linesAndColumns`; reading PV-R22); **SD-8** J-PV-29 asks `aibox-tex list` for
+`shell_escape_enabled` while `interfaces.json` lists the findings under build, watch and check only (the product reports it in `list` as well); **SD-9** "image kinds as the card"
+of J-PV-07 does not say which kinds (reading PV-R16).
+
+**V1-12 chain.** J-PV-23 needs the V1-12 commit `32c652e2` (`AIBOX_TEST_TW_PREVIEW_MARKER_ROOT` in the settings seam list); without it `aibox` exits 2 `unknown_environment_name`.
+It is not fixed here. `scripts/verify-v1-13.sh` ends with `verify-v1-12.sh`, which cannot be green before that branch is merged into this one. The script also passed
+`--aibox-release`, which the runner does not know; it now passes the workspace binaries built with the tags `twtest thtest`.
+
+
 ## Open work
 
-- Run `scripts/verify-v1-13.sh` on a machine with the rebuilt `localhost/aibox-docs-build:go1.27.0` (vim, lua5.4) and a test registry: it was not run end to end here (it chains V1-12, V1-10, V1-06 and V1-07, which need tmux 3.5a and more of the gate image).
-- Build the sidecar image twice with `SOURCE_DATE_EPOCH=0`, push it to the test registry, write the digest into `pins.json` (`preview-sidecar-image`) and into the example compose file (the placeholder digest of the recipe fixtures is there now).
-- Fill the built-executable digests of `pins.json` at the Feature build; verify the Yazi x86_64 archive and the other Debian pins there too.
-- Real Yazi 26.9.1: the plugin's use of `Image.show` and its keys are checked only against the stub (host journey J-PV-31). Host journeys J-PV-30 to J-PV-38 (real terminal clipboard, browser, Docker, the example in a running workspace) were not run.
-- `aibox-tex` text output of `check` and `list` is a plain listing; the acceptance suite may pin more of its wording.
-- The sidecar `Containerfile` location (R-10) may need to move to `features/src/workspace/preview/image/` if the acceptance suite looks there.
+- Merge `feat/v1-12-themes-prompts` when it is green, rerun J-PV-23 and `scripts/verify-v1-13.sh` (the chained V1-12 gate).
+- A registry: build the sidecar image twice with `SOURCE_DATE_EPOCH=0`, push to the test registry, write the digest into `pins.json` (`preview-sidecar-image`) and the example compose file; fill the digests of the built executables from the gate build (J-PV-02 then goes green except `-release`). Decide SD-6 with the specification owner.
+- Host journeys J-PV-30 to J-PV-38 (real terminal clipboard, browser, Docker, the example in a running workspace, x86_64 filter cases): not run; the host script never ran on a host.
+- The Yazi x86_64 archive was verified by digest only (not run: this host is aarch64). `ya.image_show` is exercised by J-PV-31 on a host with an image-capable terminal.
+- `aibox-tex` text output of `check` and `list` is a plain listing; the suite may pin more of its wording.
+- The sidecar `Containerfile` location (R-10) may need to move to `features/src/workspace/preview/image/` if the suite looks there.

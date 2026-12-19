@@ -300,7 +300,7 @@ def j10(t: T) -> None:
         names = [re.sub(r"^[│ ]*[├└]── ", "", ln.split("  ")[0]).strip().rstrip("/") for ln in lines[1:]]     # PV-R17: a trailing / on a directory name is not specified
         t.check("link-to-sub" in names and not any(n == "big.bin" for n in names[names.index("link-to-sub") + 1: names.index("link-to-sub") + 2]) if "link-to-sub" in names else False, "a symbolic link is shown and not followed", reqs="PV-077", actual=names)
         first_dirs = [n for n in names if n in ("locked", "sub", "Zed")]
-        t.check(names.index("alpha.txt") > max(names.index(n) for n in first_dirs if n in names), "directories come first", reqs="PV-077", actual=names)
+        t.check("alpha.txt" in names and names.index("alpha.txt") > max([names.index(n) for n in first_dirs if n in names] or [-1]), "directories come first", reqs="PV-077", actual=names)
         sizes = {}
         for ln in lines[1:]:
             m = re.search(r"(\S+)$", ln)
@@ -329,7 +329,11 @@ def j10(t: T) -> None:
                 os.chmod(d, 0o755)
             try:
                 env = {"PATH": "/usr/bin:/bin", "HOME": str(base), "LANG": "C.UTF-8"}
-                r = subprocess.run([t.tools.aibox_preview, "tree", str(w)], user=65534, group=65534, extra_groups=[], env=env, capture_output=True, timeout=60, text=True)
+                try:
+                    r = subprocess.run([t.tools.aibox_preview, "tree", str(w)], user=65534, group=65534, extra_groups=[], env=env, capture_output=True, timeout=60, text=True)
+                except OSError as e:      # the executable cannot be started by the unprivileged user: a failed check, not a harness error
+                    t.check(False, "aibox-preview tree starts as an unprivileged user", reqs="PV-077", actual=str(e))
+                    r = subprocess.CompletedProcess([], 126, "", str(e))
                 rows = {}
                 for ln in r.stdout.splitlines()[1:]:
                     m = re.match(r"^(?:[│ ]*[├└]── )?(\S+)\s+(.*)$", ln)
