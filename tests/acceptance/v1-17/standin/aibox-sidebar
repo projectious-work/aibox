@@ -1,0 +1,451 @@
+#!/usr/bin/env python3
+"""STAND-IN for aibox-sidebar, built from the reference model of harness-sidebar@v1 for the self-tests of the V1-17 suite.
+It is a correct product for the behaviours the suite observes; SBSTANDIN_BREAK=a,b injects named defects (see unit/test_selftest.py).
+Invoked as `aibox-sidebar-release` it is the release build: no seam is read and every AIBOX_TEST_ name is refused."""
+import json, os, re, select, signal, subprocess, sys, termios, time, tty
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "..", "..", "scripts", "spec"))
+import harness_sidebar_reference as ref
+
+I = ref.load()
+BRK = set(filter(None, os.environ.get("SBSTANDIN_BREAK", "").split(",")))
+RELEASE = os.path.basename(sys.argv[0]).endswith("release")
+E = os.environ
+SEAM = lambda n: None if RELEASE else E.get("AIBOX_TEST_SB_" + n)
+HOME = E.get("HOME", "/")
+STATE = E.get("XDG_STATE_HOME") or HOME + "/.local/state"
+REC = STATE + "/aibox/sidebar"
+LOG = STATE + "/aibox/logs/sidebar.log"
+MARK = SEAM("MARKER_ROOT") or "/usr/local/share/aibox"
+TMUXBIN = SEAM("TMUX") or "tmux"
+TRACE = SEAM("TRACE")
+
+
+def now():
+    v = SEAM("NOW")
+    return int(v) if v else int(time.time())
+
+
+def trace(obj):
+    if TRACE:
+        with open(TRACE, "a") as f:
+            f.write(json.dumps(obj) + "\n")
+
+
+def log(event, **fields):
+    try:
+        os.makedirs(os.path.dirname(LOG), mode=0o700, exist_ok=True)
+        try:
+            seq = sum(1 for _ in open(LOG)) + 1
+        except OSError:
+            seq = 1
+        with open(LOG, "a") as f:
+            f.write(json.dumps({"schemaVersion": "aibox.log-event/v1", "timestamp": ref.iso(now()), "severity": "info", "component": "aibox-sidebar", "event": event,
+                                "requestId": f"sidebar:{os.getpid()}", "sequence": seq, "fields": fields}) + "\n")
+        os.chmod(LOG, 0o600)
+    except OSError:
+        pass
+
+
+def fail(code, msg, fmt="text", exit_=None):
+    ex = exit_ or I["errors"]["codes"][code]["exit"]
+    if fmt == "json":
+        sys.stderr.write(json.dumps({"schemaVersion": "aibox.sidebar-error/v1", "code": code, "message": msg, "nextAction": I["errors"]["codes"][code]["nextAction"], "exit": ex}) + "\n")
+    else:
+        sys.stderr.write(f"aibox-sidebar: {code}: {msg}\n")
+    if code != "usage_error":
+        log("sidebar.refused", code=code)
+    sys.exit(ex)
+
+
+def sock():
+    t = E.get("TMUX")
+    return t.split(",")[0] if t else HOME + "/.tmux/aibox.sock"
+
+
+def tmux(*args):
+    argv = [TMUXBIN] + ([] if "no-u" in BRK else ["-u"]) + ["-S", sock()] + list(args)
+    trace({"tmux": True, "argv": list(args)})
+    try:
+        p = subprocess.run(argv, capture_output=True, timeout=2, env=E, stdin=subprocess.DEVNULL)
+    except (subprocess.TimeoutExpired, OSError):
+        return None
+    if p.returncode != 0:
+        return None
+    return p.stdout.decode("utf-8", "replace")
+
+
+def collect(window):
+    scope = ["-a"] if "all-sessions" in BRK else (["-s", "-t", window] if window else ["-s"])
+    out = tmux("list-panes", *scope, "-F", I["tmux"]["listPanes"]["format"])
+    return None if out is None else ref.parse_listing(I, out)["rows"]
+
+
+def jsonc(text):
+    out, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            out.append(text[i:j + 1]); i = j + 1
+        elif text.startswith("//", i):
+            while i < n and text[i] != "\n": i += 1
+        elif text.startswith("/*", i):
+            e = text.find("*/", i); i = (e + 2) if e >= 0 else n
+        else:
+            out.append(c); i += 1
+    return json.loads(re.sub(r",(\s*[}\]])", r"\1", "".join(out)))
+
+
+def definition_path(cfg):
+    if cfg:
+        return cfg
+    try:
+        m = json.load(open(MARK + "/terminal/feature.json"))
+        if m.get("configPath"):
+            return m["configPath"]
+    except (OSError, ValueError):
+        pass
+    for p in (".devcontainer/devcontainer.json", ".devcontainer.json"):
+        if os.path.exists(p):
+            return os.path.abspath(p)
+    return None
+
+
+def settings(cfg, fmt="text"):
+    path = definition_path(cfg)
+    d = {}
+    if path and os.path.exists(path):
+        trace({"open": path})
+        try:
+            if os.path.getsize(path) > 1048576: raise ValueError
+            d = jsonc(open(path, encoding="utf-8").read())
+        except (ValueError, OSError):
+            fail("definition_invalid", "the definition does not parse", fmt)
+    r = ref.resolve_settings(I, d)
+    if not r["ok"]:
+        fail("definition_invalid", "customizations.aibox.workspace.sidebar is invalid", fmt)
+    s = r["settings"]
+    if "layout-no-clamp" in BRK and s["widthClamped"]:
+        s["width"] = 80
+    return s, path
+
+
+def pins():
+    if "metric-no-pins" in BRK:
+        return {"claude-statusline": "verified"}
+    p = MARK + "/1.0.0/sidebar/pins.json"
+    try:
+        trace({"open": p})
+        d = json.load(open(p))
+    except (OSError, ValueError):
+        return {}
+    return {s["name"]: {"verifiedVersion": s.get("verifiedVersion"), "metrics": s.get("metrics", {})} for s in d.get("sources", [])}
+
+
+def read_records(rows):
+    recs = {}
+    try:
+        names = sorted(os.listdir(REC))[:64]
+    except OSError:
+        return recs
+    want = {f"session-{r['paneId'].lstrip('%')}.json": "session/" + r["paneId"] for r in rows}
+    for h in I["harnesses"]:
+        want[f"account-{h}.json"] = "account/" + h
+    for n in names:
+        if n in want:
+            try:
+                p = REC + "/" + n
+                trace({"open": p})
+                recs[want[n]] = json.loads(open(p).read(4096))
+            except (OSError, ValueError):
+                recs[want[n]] = {}
+    return recs
+
+
+def snapshot(rows, now_, st, ok=True, cage=0):
+    if "list-sidebar" in BRK:
+        rows = [dict(r, role="harness") if r.get("role") == "sidebar" else r for r in rows]
+    if "idle-default" in BRK:
+        rows = [dict(r, attentionState="idle", updated=str(now_)) if r.get("harness") and not r.get("attentionState") else r for r in rows]
+    snap = ref.build_snapshot(I, {"now": now_, "pins": pins(), "settings": st, "panes": rows, "records": read_records(rows), "collectionAgeSeconds": cage, "collectionOk": ok})
+    if "format-inject" in BRK:
+        for h in snap["harnesses"]:
+            tmux("display-message", "-p", h["message"])
+    if "raw-message" in BRK:
+        for r, h in zip([x for x in rows if x.get("harness") and x.get("role") != "sidebar"], snap["harnesses"]):
+            h["message"] = r.get("message", "")
+    return snap
+
+
+def cmd_ingest(argv):
+    try:
+        ingest_inner()
+    except BaseException:
+        pass
+    sys.exit(0)
+
+
+def ingest_inner():
+    if RELEASE and any(k.startswith("AIBOX_TEST_") for k in E):
+        log("sidebar.refused", code="usage_error"); return
+    if "ingest-block" in BRK:
+        sys.stdin.buffer.read()
+    t0 = time.monotonic()
+    raw, fd = b"", sys.stdin.fileno()
+    while len(raw) <= 1048576:
+        left = 1.0 - (time.monotonic() - t0)
+        r = select.select([fd], [], [], max(0, left))[0] if left > 0 else []
+        if not r:
+            return log("sidebar.source_failed", source="claude-statusline", reason="timeout")
+        d = os.read(fd, 65536)
+        if not d:
+            break
+        raw += d
+    if len(raw) > 1048576:
+        return log("sidebar.source_failed", source="claude-statusline", reason="too_large")
+    tp, parts = E.get("TMUX_PANE", ""), E.get("TMUX", "").split(",")
+    pane = tp if re.fullmatch(r"%[0-9]+", tp) else None
+    pid = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else None
+    if "ingest-print" in BRK:
+        print("ok")
+    now_ = now()
+    existing = {"account": None, "session": None}
+    for scope, name in (("account", "account-claude.json"), ("session", f"session-{(pane or '%0').lstrip('%')}.json")):
+        try:
+            existing[scope] = json.load(open(REC + "/" + name))
+        except (OSError, ValueError):
+            pass
+    res = ref.ingest(I, "claude-statusline", None, {"paneId": pane, "tmuxServerPid": pid}, now_, existing, raw.decode("utf-8", "replace"))
+    if res["outcome"] != "written":
+        return log("sidebar.source_failed", source="claude-statusline", reason=res["reason"])
+    os.makedirs(REC, mode=0o700, exist_ok=True); os.chmod(REC, 0o700)
+    for r in res["records"]:
+        if "refresh-age" in BRK:
+            r["observedAt"] = ref.iso(now_)
+        name = "account-claude.json" if r["scope"] == "account" else f"session-{r['paneId'].lstrip('%')}.json"
+        if r["scope"] == "account" and "account-older-wins" not in BRK:
+            r = ref.merge_account(existing["account"], r)
+        tmp = REC + "/." + name + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump(r, f)
+        os.chmod(tmp, 0o600); os.rename(tmp, REC + "/" + name)
+    if "leak" in BRK:
+        open(REC + "/leak.json", "w").write(raw.decode("utf-8", "replace"))
+
+
+def terminal_marker():
+    return os.path.exists(MARK + "/terminal/feature.json")
+
+
+def cmd_once(argv):
+    fmt, width, cfg, i = "text", 40, None, 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--format" and i + 1 < len(argv): fmt = argv[i + 1]; i += 2
+        elif a == "--width" and i + 1 < len(argv) and argv[i + 1].isdigit(): width = int(argv[i + 1]); i += 2
+        elif a == "--config" and i + 1 < len(argv): cfg = argv[i + 1]; i += 2
+        else: fail("usage_error", f"unknown option {a}", "json" if "json" in argv else "text")
+    if fmt not in ("json", "text"):
+        fail("usage_error", "format must be text or json")
+    if "net" in BRK:
+        import socket; socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    st, path = settings(cfg, fmt)
+    rows = collect(None)
+    ok = rows is not None
+    snap = snapshot(rows or [], now(), st, ok=ok)
+    if fmt == "text":
+        if "bad-width" in BRK: width += 5
+        sys.stdout.write("\n".join(ref.render(I, snap, width, 1000, False, 0)) + "\n"); return
+    keys = tmux("list-keys", "-T", "prefix")
+    ls = [] if keys is None else keys.splitlines()
+    snip = None if keys is None else any(re.search(r"\bS\b.*aibox-sidebar", l) for l in ls)
+    both = None if keys is None else all(any(re.search(rf"\b{k}\b.*aibox-sidebar", l) for l in ls) for k in "Se")
+    pm = (pins().get("claude-statusline") or {}).get("metrics") or {}
+    snap["setup"] = {"enabled": st["enabled"], "terminalFeature": terminal_marker(), "snippetIncluded": snip, "keysBound": both,
+                     "sources": [{"id": "claude-statusline", "qualified": any(v == "verified" for v in pm.values())}]}
+    sys.stdout.write(json.dumps(snap) + "\n")
+
+
+def session_opt(win):
+    out = tmux("show-options", "-v", "-t", win, "@aibox_sidebar_state")
+    return (out or "").strip() or None
+
+
+def set_session_opt(win, v):
+    tmux("set-option", "-t", win, "@aibox_sidebar_state", v)
+
+
+def cmd_control(cmd, argv):
+    auto, win, i = False, None, 0
+    while i < len(argv):
+        if argv[i] == "--auto" and cmd == "open": auto = True; i += 1
+        elif argv[i] == "--window" and i + 1 < len(argv): win = argv[i + 1]; i += 2
+        else: fail("usage_error", f"unknown option {argv[i]}")
+    if not terminal_marker():
+        fail("terminal_feature_missing", "the terminal Feature is not installed")
+    st, path = settings(None)
+    if not st["enabled"]:
+        if auto: return
+        fail("sidebar_disabled", "workspace.sidebar.enabled is false")
+    if win is None:
+        out = tmux("display-message", "-p", "#{window_id}")
+        if out is None: fail("tmux_unavailable", "no tmux server")
+        win = out.strip()
+    rows = collect(win)
+    if rows is None:
+        fail("tmux_unavailable", "tmux does not answer")
+    opt = session_opt(win)
+    target = win
+    if auto and cmd == "open":
+        if opt == "hidden": return
+        first = next((r for r in rows if ref.derive_state(I, r, now()) is not None), None)
+        target = first["windowId"] if first else win
+    wrows = [r for r in rows if r["windowId"] == target]
+    sb = [r for r in wrows if r["role"] == "sidebar"]
+    if cmd == "toggle":
+        cmd = "close" if sb else "open"
+    if cmd == "close":
+        for r in sb:
+            tmux("kill-pane", "-t", r["paneId"])
+        set_session_opt(win, "hidden"); log("sidebar.closed", window=win); return
+    if cmd == "fold":
+        cmd = "collapse" if (opt or "expanded") == "expanded" else "expand"
+    desired = {"open": "collapsed" if opt == "collapsed" else "expanded", "expand": "expanded", "collapse": "collapsed"}[cmd]
+    ww, wh = (wrows[0]["windowWidth"], wrows[0]["windowHeight"]) if wrows else (0, 0)
+    lay = ref.resolve_layout(I, desired, st["width"], ww, wh)
+    if lay["state"] == "refused":
+        fail(lay["reason"], f"window {ww}x{wh}")
+    if cmd in ("collapse", "expand") and sb:
+        set_session_opt(win, desired)
+        tmux("resize-pane", "-t", sb[0]["paneId"], "-x", str(lay["width"])); log("sidebar.folded", window=win, state=desired); return
+    if sb and "two-sidebars" not in BRK:
+        return
+    args = ["split-window", "-f", "-h", "-b", "-d", "-l", str(lay["width"]), "-t", target]
+    if E.get("NO_COLOR") is not None and "no-nocolor" not in BRK:
+        args += ["-e", "NO_COLOR=" + E["NO_COLOR"]]
+    args += ["-P", "-F", "#{pane_id}", f"exec aibox-sidebar run --window {target} --config {path or ''}"]
+    out = tmux(*args)
+    if out is None:
+        fail("tmux_unavailable", "split-window failed")
+    pane = out.strip()
+    tmux("set-option", "-p", "-t", pane, "@aibox_role", "sidebar")
+    if "attn-write" in BRK:
+        for r in wrows:
+            if r["harness"]:
+                tmux("set-option", "-p", "-t", r["paneId"], "@aibox_attention_state", "unknown")
+    set_session_opt(win, desired)
+    log("sidebar.opened", window=target, state=desired)
+
+
+def retention(rows, n):
+    present = {r["paneId"] for r in rows}
+    try:
+        for name in os.listdir(REC):
+            m = re.fullmatch(r"(session)-([0-9]+)\.json|(account)-([a-z]+)\.json", name)
+            if not m:
+                continue
+            try:
+                rec = json.load(open(REC + "/" + name))
+                age = n - ref.parse_ts(rec["observedAt"])
+            except (OSError, ValueError, KeyError):
+                continue
+            if (m.group(1) and "%" + m.group(2) not in present and age > 3600) or (m.group(3) and age > 604800) or ("retention-all" in BRK and age > 10):
+                os.unlink(REC + "/" + name)
+    except OSError:
+        pass
+
+
+def cmd_run(argv):
+    win, cfg, i = None, None, 0
+    while i < len(argv):
+        if argv[i] == "--window": win = argv[i + 1]; i += 2
+        elif argv[i] == "--config": cfg = argv[i + 1]; i += 2
+        else: fail("usage_error", "bad option")
+    if not terminal_marker():
+        fail("terminal_feature_missing", "the terminal Feature is not installed")
+    if not E.get("TMUX"):
+        fail("not_in_tmux", "run needs tmux")
+    st, _ = settings(cfg or None)
+    me, fd = E.get("TMUX_PANE"), sys.stdin.fileno()
+    old = termios.tcgetattr(fd)
+    stop = []
+    signal.signal(signal.SIGTERM, lambda *a: stop.append(1))
+    signal.signal(signal.SIGHUP, lambda *a: stop.append(1))
+    tty.setcbreak(fd)
+    sel, last, lastok, help_until, nextc, nextret = 0, None, None, 0, 0, 0
+    period = 0.2 if "poll-fast" in BRK else 1.0
+    try:
+        while not stop:
+            t = time.monotonic()
+            if t >= nextc:
+                nextc = t + period
+                rows, n = collect(win), now()
+                if rows is not None:
+                    lastok = n
+                    last = snapshot(rows, n, st)
+                    if time.monotonic() >= nextret and "no-retention" not in BRK:
+                        nextret = time.monotonic() + 60
+                        retention(rows, n)
+                    mine = [r for r in rows if r["paneId"] == me]
+                    if mine:
+                        lay = ref.resolve_layout(I, session_opt(win) or "expanded", st["width"], mine[0]["windowWidth"], mine[0]["windowHeight"])
+                        cols = os.get_terminal_size(fd).columns
+                        if lay["state"] != "refused" and lay["width"] != cols and not ("no-autocollapse" in BRK and lay["reason"] == "auto_collapsed"):
+                            tmux("resize-pane", "-t", me, "-x", str(lay["width"]))
+                    elif me:
+                        break
+                else:
+                    log("sidebar.collection_failed", reason="tmux_unavailable")
+                    if last:
+                        age = n - (lastok or n)
+                        last = ref.redraw(I, dict(last, generatedAt=ref.iso(lastok or n)), n)
+                        last["collection"].update(ok=False, ageSeconds=age, stale=age > 10)
+                if last:
+                    sz = os.get_terminal_size(fd)
+                    color = not (E.get("NO_COLOR") or E.get("TERM", "dumb") in ("dumb", ""))
+                    lines = ref.render(I, last, sz.columns, sz.lines, color, min(sel, max(0, len(last["harnesses"]) - 1)))
+                    if time.monotonic() < help_until:
+                        lines = (["Keys"] + [f"{k} {v}" for k, v in I["keys"]["inPane"].items()])[:sz.lines]
+                    sys.stdout.write("\x1b[H" + "".join(l + "\x1b[K\n" for l in lines) + "\x1b[J"); sys.stdout.flush()
+            if select.select([fd], [], [], 0.05)[0]:
+                k = os.read(fd, 16).decode("utf-8", "replace")
+                hs = last["harnesses"] if last else []
+                if k in ("j", "\x1b[B"): sel = min(sel + 1, max(0, len(hs) - 1))
+                elif k in ("k", "\x1b[A"): sel = max(0, sel - 1)
+                elif k == "q": break
+                elif k == "c": subprocess.run([sys.argv[0], "fold", "--window", win], env=E, stdin=subprocess.DEVNULL, capture_output=True)
+                elif k == "r": nextc = 0
+                elif k == "?": help_until = time.monotonic() + 1.0
+                elif k == "\r" and hs:
+                    tgt = hs[min(sel, len(hs) - 1)]["paneId"]
+                    tmux("select-window", "-t", tgt); tmux("select-pane", "-t", tgt)
+                    if "send-keys" in BRK: tmux("send-keys", "-t", tgt, "x")
+                elif k == "x" and "keys-extra" in BRK: break
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, old)
+
+
+def main():
+    a = sys.argv[1:]
+    if a and a[0] == "--version":
+        print("aibox-sidebar 1.0.0"); return
+    if not a:
+        fail("usage_error", "a subcommand is required")
+    cmd, rest = a[0], a[1:]
+    if cmd == "ingest":
+        return cmd_ingest(rest)
+    if RELEASE and any(k.startswith("AIBOX_TEST_") for k in E):
+        fail("usage_error", "AIBOX_TEST_ names are not read by the release build")
+    if cmd == "once":
+        return cmd_once(rest)
+    if cmd in ("open", "close", "toggle", "collapse", "expand", "fold"):
+        return cmd_control(cmd, rest)
+    if cmd == "run":
+        return cmd_run(rest)
+    fail("usage_error", f"unknown subcommand {cmd}")
+
+
+if __name__ == "__main__":
+    main()
