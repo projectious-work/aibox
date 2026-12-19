@@ -3,6 +3,8 @@
 # Build (reproducible; the gate builds it twice with SOURCE_DATE_EPOCH=0):
 #   CGO_ENABLED=0 GOOS=linux GOARCH=<arch> go build -trimpath -buildvcs=false -ldflags "-s -w -buildid=" -o aibox-pdf-server ./cmd/aibox-pdf-server
 #   podman build --timestamp 0 -f features/src/workspace/preview/share/image/Containerfile -t aibox-preview <dir holding aibox-pdf-server>
+# The gate image holds no container engine: scripts/preview-image.py reads this file and builds the same image (an OCI index
+# of linux/amd64 and linux/arm64) with SOURCE_DATE_EPOCH=0; the digest of the pins file is the digest that script pushes.
 FROM scratch
 COPY --chmod=0555 aibox-pdf-server /usr/local/bin/aibox-pdf-server
 USER 65532:65532

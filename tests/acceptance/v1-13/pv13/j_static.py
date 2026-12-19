@@ -110,7 +110,10 @@ def j02(t: T) -> None:
     F = c.interfaces["feature"]
     fd = feature_dir(t)
     with t.case("pins.json"):
-        pins = json.loads((fd / "pins.json").read_text())
+        # The gate fills a copy of pins.json with the digests that it has just built and pushed and names it here (PV-007); without
+        # the variable the committed file is read.
+        pins_file = Path(os.environ["AIBOX_V113_PINS_FILE"]) if os.environ.get("AIBOX_V113_PINS_FILE") else fd / "pins.json"
+        pins = json.loads(pins_file.read_text())
         t.eq(c.validate("pins", pins), [], "pins.json validates against pins.schema.json", reqs="PV-007")
         items = pins.get("items", pins if isinstance(pins, list) else [])
         t.eq(sorted(i["name"] for i in items), sorted(x["name"] for x in F["pinnedItems"]), "one entry per item of feature.pinnedItems (eight)", reqs="PV-007")

@@ -4,6 +4,7 @@
 # The v1 verify scripts run inside it; see dev-notes for the run command.
 # tmux comes from Debian trixie (3.5a); the build fails if that version changes (V1-11 offline-tmux journeys).
 # vim, lua5.4, less, p7zip-full and sqlite3 (Debian trixie) run the Vim configuration, the Yazi plugin harness and the preview renderers of the V1-13 offline journeys.
+# docker-registry (Debian trixie) is the throwaway registry on loopback in which the V1-13 gate pushes the preview sidecar image (PV-007).
 FROM docker.io/library/golang:1.27.0-trixie
 
 ARG NODE_VERSION=26.13.0
@@ -23,7 +24,7 @@ ARG STARSHIP_SHA256_ARM64=d29296faadd11db877086492dca0a3e8bb042ddaf9c3501323102a
 RUN set -eux; \
     arch="$(dpkg --print-architecture)"; \
     case "$arch" in amd64) node_arch=x64; uv_arch=x86_64 ;; arm64) node_arch=arm64; uv_arch=aarch64 ;; *) exit 1 ;; esac; \
-    apt-get update; apt-get install -y --no-install-recommends ca-certificates curl git less lua5.4 p7zip-full python3 sqlite3 strace tmux unzip vim xz-utils; \
+    apt-get update; apt-get install -y --no-install-recommends ca-certificates curl docker-registry git less lua5.4 p7zip-full python3 sqlite3 strace tmux unzip vim xz-utils; \
     rm -rf /var/lib/apt/lists/*; \
     cd /tmp; \
     curl -fsSLO "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${node_arch}.tar.xz"; \

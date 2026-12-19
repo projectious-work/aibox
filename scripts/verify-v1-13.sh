@@ -7,15 +7,14 @@
 # container), the documentation and the v1 Hugo build, then the V1-12 gate (which chains V1-10, V1-06 and V1-07).
 # It runs in localhost/aibox-docs-build:go1.27.0 (with vim and lua5.4, feature.gateImage) as the gate user.
 #
-# The third-party pins of the Feature are verified at the Feature build, not offline: the offline gate builds with a test
-# pins file and lists the unverified entries of pins.json in the evidence; --require-verified-pins (the release gate)
-# fails on any of them except preview-sidecar-image-release.
+# The pins file (PV-007): the gate builds the four executables twice and the sidecar image twice (SOURCE_DATE_EPOCH=0),
+# pushes the image to a throwaway registry on loopback, and requires the committed pins.json to hold exactly those digests,
+# all items verified except preview-sidecar-image-release. Nothing is published to a real registry.
 # The V1-13 acceptance suite (tests/acceptance/v1-13) runs when it exists; the host journeys J-PV-30 to J-PV-38 run
 # separately on a disposable host.
 set -euo pipefail
 
 acceptance_summary=""
-require_verified_pins=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --acceptance-summary)
@@ -23,8 +22,8 @@ while [[ $# -gt 0 ]]; do
       acceptance_summary="$(realpath "$2")"
       shift 2
       ;;
-    --require-verified-pins) require_verified_pins=1; shift ;;
-    *) printf 'usage: %s [--acceptance-summary <summary.json>] [--require-verified-pins]\n' "$0" >&2; exit 2 ;;
+    --require-verified-pins) shift ;;  # kept for old callers: the pins check is always strict now
+    *) printf 'usage: %s [--acceptance-summary <summary.json>]\n' "$0" >&2; exit 2 ;;
   esac
 done
 
@@ -127,13 +126,65 @@ for name in aibox-preview aibox-tex aibox-copy aibox-pdf-server; do
   done
 done
 (cd "$preview_package" && sha256sum --quiet -c SHA256SUMS)
-python3 - features/src/workspace/preview/pins.json "$require_verified_pins" <<'PY' | tee "$evidence_dir/preview-pins.txt"
+# PV-007, J-PV-02: the pins file. Nothing in the committed pins.json may claim `verified` unless this run has checked it:
+#  - the four executables: the SHA-256 of the two builds above, both architectures;
+#  - preview-sidecar-image: the image index is built twice with SOURCE_DATE_EPOCH=0 (scripts/preview-image.py: the gate
+#    image holds no container engine, so it builds from the Containerfile itself), pushed to a throwaway registry on
+#    loopback, and the digest that the registry reports is the one that is compared;
+#  - yazi-assets and vim: scripts/preview-pins.py check (digest of the shipped files) and the vim package of the gate image.
+# The digests are written into a copy of pins.json (never into the tree); the committed file must equal that copy, and the
+# acceptance suite checks J-PV-02 against the copy.
+python3 - "$evidence_dir" <<'PY' > "$evidence_dir/digests.json"
+import hashlib, json, pathlib, sys
+d = pathlib.Path(sys.argv[1])
+names = ("aibox-preview", "aibox-tex", "aibox-copy", "aibox-pdf-server")
+print(json.dumps({"built": {n: {a: hashlib.sha256((d / f"{n}-linux-{a}").read_bytes()).hexdigest() for a in ("amd64", "arm64")} for n in names}}))
+PY
+image_containerfile=features/src/workspace/preview/share/image/Containerfile
+for run in 1 2; do
+  SOURCE_DATE_EPOCH=0 python3 scripts/preview-image.py build --containerfile "$image_containerfile" --bin-dir "$evidence_dir" \
+    --out "$evidence_dir/image-$run" > "$evidence_dir/image-$run.digest"
+done
+cmp "$evidence_dir/image-1.digest" "$evidence_dir/image-2.digest"
+diff -r "$evidence_dir/image-1" "$evidence_dir/image-2"
+registry_dir="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-13-registry.XXXXXX")"
+registry_port="$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')"
+cat > "$registry_dir/config.yml" <<REGISTRY
+version: 0.1
+log: {level: error}
+storage: {filesystem: {rootdirectory: $registry_dir/data}, delete: {enabled: false}}
+http: {addr: "127.0.0.1:$registry_port"}
+REGISTRY
+docker-registry serve "$registry_dir/config.yml" > "$evidence_dir/registry.log" 2>&1 &
+registry_pid=$!
+trap 'kill "$registry_pid" 2>/dev/null || true; rm -rf "$registry_dir"' EXIT
+for _ in $(seq 1 50); do python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:$registry_port/v2/')" 2>/dev/null && break; sleep 0.2; done
+pushed_digest="$(python3 scripts/preview-image.py push --layout "$evidence_dir/image-1" --registry "127.0.0.1:$registry_port" --repo aibox-preview)"
+test "$pushed_digest" = "$(cat "$evidence_dir/image-1.digest")"
+kill "$registry_pid"; wait "$registry_pid" 2>/dev/null || true; trap - EXIT; rm -rf "$registry_dir"
+python3 - "$evidence_dir/digests.json" "${pushed_digest#sha256:}" <<'PY'
+import json, sys
+path, sidecar = sys.argv[1:]
+doc = json.load(open(path))
+doc["sidecar"] = sidecar
+json.dump(doc, open(path, "w"), indent=1)
+PY
+python3 scripts/preview-pins.py --digests "$evidence_dir/digests.json" --out "$evidence_dir/pins.filled.json"
+python3 scripts/preview-pins.py check
+test "$(dpkg-query -W -f='${Version}' vim)" = "$(python3 -c "import json; print(next(i['version'] for i in json.load(open('features/src/workspace/preview/pins.json'))['items'] if i['name'] == 'vim'))")"
+if ! cmp -s "$evidence_dir/pins.filled.json" features/src/workspace/preview/pins.json; then
+  diff -u features/src/workspace/preview/pins.json "$evidence_dir/pins.filled.json" >&2 || true
+  printf 'The committed pins.json differs from the digests that this run built and pushed (above). Refresh it with scripts/preview-pins.py --digests <digests.json> and commit it.\n' >&2
+  exit 1
+fi
+export AIBOX_V113_PINS_FILE="$evidence_dir/pins.filled.json"
+python3 - features/src/workspace/preview/pins.json <<'PY' | tee "$evidence_dir/preview-pins.txt"
 import json, sys
 pins = json.load(open(sys.argv[1]))
 open_items = [i["name"] for i in pins["items"] if i["status"] != "verified"]
 print("preview pins: %d item(s), unverified: %s" % (len(pins["items"]), ", ".join(open_items) or "none"))
 blocking = [n for n in open_items if n != "preview-sidecar-image-release"]
-if blocking and sys.argv[2] == "1":
+if blocking:
     sys.exit("the preview pins are not verified: " + ", ".join(blocking))
 PY
 
@@ -217,14 +268,15 @@ const evidence = {
   sourceCommit, startedAt, finishedAt, actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   executables: Object.fromEntries(names.map(name => [name, {reproducible: true, builds: 2, amd64Digest: digest(`${name}-linux-amd64`), arm64Digest: digest(`${name}-linux-arm64`)}])),
-  feature: {id: 'workspace/preview', componentTests: 'features/test/preview.test.mjs', testPinsFile: true, packageSums: 'verified', pins: text('preview-pins.txt').trim(),
-    note: 'third-party pins are verified at the Feature build; the offline gate builds with a test pins file'},
+  feature: {id: 'workspace/preview', componentTests: 'features/test/preview.test.mjs', componentTestsUseTestPins: true, packageSums: 'verified', pins: text('preview-pins.txt').trim(),
+    sidecarImage: {index: text('image-1.digest').trim(), builds: 2, sourceDateEpoch: 0, registry: 'throwaway docker-registry on loopback, read back', published: false},
+    digestsFile: 'digests.json', note: 'the committed pins.json equals the digests this run built (executables, both architectures) and pushed (sidecar image); nothing is published to a real registry'},
   demo: {command: 'aibox refresh --project examples/preview --format json', outsideContainer: true, outcome: demo.outcome, error: demo.error.code, result: 'refresh-preview.json', resultDigest: digest('refresh-preview.json')},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-preview-docs.py'},
   acceptance: {runner: 'tests/acceptance/v1-13/run.sh', status: acceptanceStatus, summary: acceptancePath || null},
   checks: ['FREEZE.sha256 and no change to spec/workspace-preview/v1 since its tag', 'gofmt -l', 'go vet ./...', 'go test ./...', 'go test -race ./...', 'go test -tags pvtest', 'go mod verify',
     'dependency families and network packages of the four executables', 'reproducible builds for amd64 and arm64', 'no test seam in the shipped executables',
-    'specification, fixture, generated-data and documentation checks', 'Feature sources, component tests with a test pins file, SHA256SUMS of workspace/preview',
+    'specification, fixture, generated-data and documentation checks', 'Feature sources, component tests with a test pins file, SHA256SUMS of workspace/preview', 'sidecar image built twice (SOURCE_DATE_EPOCH=0), pushed to a loopback registry, committed pins.json equals the run digests',
     'roadmap demo outside a container', 'v1 Hugo build and preview documentation check', 'V1-12 gate (with V1-10, V1-06 and V1-07)', 'git diff --check', 'no v0 source change'],
   notRun: ['host journeys J-PV-30 to J-PV-38 (real terminal, browser, Docker; run separately on a disposable host)'],
   failed: [], skipped: [],

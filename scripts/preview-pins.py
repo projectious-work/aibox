@@ -3,10 +3,15 @@
 
 Starts from the draft of fixtures/delivery/pins.draft.json and fills what is decided by the repository itself or was
 checked against the publisher: the yazi-assets digest (from the files of share/yazi), the Yazi pin that the assets were
-written for, and the Debian version of vim. The built executables and the sidecar image stay unverified here: their
-digests exist only after the reproducible build of the gate.
+written for, and the Debian version of vim.
 
-Usage: preview-pins.py [write|check]
+The digests of the four built executables and of the sidecar image exist only after the reproducible build of the gate
+(scripts/verify-v1-13.sh builds them and writes a digests file). With --digests FILE they are written as `verified`; without
+it the entries already in pins.json are kept (a draft entry stays unverified). The gate refuses a committed pins.json whose
+digests differ from the ones it has just built and pushed, so a `verified` here is always one that the last gate run checked.
+
+Usage: preview-pins.py [write|check] [--digests FILE] [--out FILE]   (--out writes a copy and leaves pins.json alone)
+  digests FILE: {"built": {"aibox-preview": {"amd64": hex, "arm64": hex}, ...}, "sidecar": hex}
 """
 import hashlib
 import json
@@ -32,9 +37,32 @@ def assets_digest():
     return hashlib.sha256(("\n".join(hashes) + "\n").encode()).hexdigest()
 
 
-def build():
+BUILT = ("aibox-preview", "aibox-tex", "aibox-copy", "aibox-pdf-server")
+BUILT_CHECK = "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run"
+SIDECAR_CHECK = (
+    "digest of the image index (linux/amd64 and linux/arm64) that the gate builds twice with SOURCE_DATE_EPOCH=0 "
+    "(scripts/preview-image.py), pushes to a throwaway registry on loopback and reads back; the gate compares with this entry at every run"
+)
+
+
+def build(digests=None):
     pins = json.loads(DRAFT.read_text())
+    target = FEATURE / "pins.json"
+    kept = {i["name"]: i for i in json.loads(target.read_text())["items"]} if target.exists() else {}
     for item in pins["items"]:
+        name = item["name"]
+        if digests is not None and name in BUILT:
+            item.update(status="verified", check=BUILT_CHECK)
+            item["sha256"] = {"amd64": digests["built"][name]["amd64"], "arm64": digests["built"][name]["arm64"]}
+            continue
+        if digests is not None and name == "preview-sidecar-image":
+            item.update(status="verified", version=item.get("version") or "1.0.0", check=SIDECAR_CHECK)
+            item["sha256"] = {"any": digests["sidecar"]}
+            continue
+        if digests is None and name in kept and (name in BUILT or name == "preview-sidecar-image"):
+            item.clear()
+            item.update(kept[name])
+            continue
         if item["name"] == "yazi-assets":
             item.update(status="verified", yaziPin=YAZI_PIN)
             item["sha256"] = {"any": assets_digest()}
@@ -44,9 +72,23 @@ def build():
 
 
 if __name__ == "__main__":
-    mode = sys.argv[1] if len(sys.argv) > 1 else "write"
-    text = build()
+    args = sys.argv[1:]
+    digests = None
+    if "--digests" in args:
+        at = args.index("--digests")
+        digests = json.loads(pathlib.Path(args[at + 1]).read_text())
+        del args[at : at + 2]
+    out = None
+    if "--out" in args:
+        at = args.index("--out")
+        out = pathlib.Path(args[at + 1])
+        del args[at : at + 2]
+    mode = args[0] if args else "write"
+    text = build(digests)
     target = FEATURE / "pins.json"
+    if out is not None:
+        out.write_text(text)
+        sys.exit(0)
     if mode == "check":
         sys.exit(0 if target.exists() and target.read_text() == text else "pins.json is not current: run scripts/preview-pins.py")
     target.write_text(text)
