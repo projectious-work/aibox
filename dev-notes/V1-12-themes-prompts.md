@@ -72,12 +72,14 @@ Starship 1.28.0 (`features/src/workspace/theme/pins.json`, status `verified`): b
 5. `aibox-theme`.
 6. Feature `workspace/theme` with the verified Starship pin; example; documentation and its generators; gate script.
 
+7. Integration round 1 (commit b6fbbdc2, image `localhost/aibox-docs-build:v112` id cbca10035916, gates run with `--pid=host --cgroups=enabled`, no Starship variable): `scripts/verify-v1-12.sh` exit 0 (48 of 48 journeys: J-TH-01..23 and J-TW-01..23, 27..29, journeys in parallel, 900 s limit each); `scripts/verify-v1-11.sh` exit 0 (26 of 26, at terminal-workspace@v3 and operator-interface@v3); `scripts/verify-v1-09.sh` exit 0 (operator-interface@v3). Harness unit tests: v1-11 47 OK, v1-12 34 OK, v1-09 186 with 1 failure (`test_j07_fails_cleanly_without_the_inputs`, also on the baseline) when run as uid 65534. Triage: `reviews/v112-int1-triage.md`. The gate image carries the pinned Starship at `/opt/aibox/pinned/starship` (Containerfile; `scripts/check-starship-pin.py` compares it with `pins.json`).
+
 ## Open work
 
 - The host journeys J-TH-30 to J-TH-36, J-TW-24 to J-TW-26 and the premises U1 to U6 and P1 need a disposable host (human phase). Premise U5 (PowerKit reads the custom theme at its first start) needs `--powerkit`; the pinned PowerKit is not in the gate image.
 - `aibox-theme status` omits `openTools` (optional member of the schema; owner decision: omission is allowed).
 - J-TH-17: the v0 site build comparison stays with the V1-02 suite (a note is recorded).
-- The gate needs the pinned Starship binary for J-TH-08: extract it from the verified archive of `pins.json` and pass it as `AIBOX_ACCEPTANCE_STARSHIP=/path/to/starship`; without it J-TH-08 fails with `missing input: starship`.
+- J-TH-08 uses the pinned Starship of the gate image (`/opt/aibox/pinned/starship`, image `aibox-docs-build:v112` or later); `AIBOX_ACCEPTANCE_STARSHIP` overrides it. Without either it fails with `missing input: starship`.
 - J-TH-23 reads `/proc/<pane pid>/comm` as TH-092 requires; a sandbox whose `/proc` does not show the pids tmux reports (a nested rootless container) fails the three restart-tools cases with `missing input: a /proc that shows the pids tmux reports`. Run the gate with a container that has its own `/proc` (`--pid=host --cgroups=enabled` where rootless podman needs them).
 - The third-party pins of `workspace/terminal` stay unverified (see above).
 - V1-11 workarounds that the v3 fixtures still need (checked against `fixtures/results`): R-NOSERVER (only `refresh-succeeded` and `refresh-managed-integration-inactive` list `reload_skipped_no_server`), R-EFFECTS (`refresh-partial` lists two of the effects) and R-DETACH (SD-12). The workarounds for SD-03, SD-04, SD-05 and SD-06 are closed in v3 and were removed or are no-ops.
