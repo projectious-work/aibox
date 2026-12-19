@@ -168,7 +168,7 @@ def keymap_key(b: dict) -> tuple:
     return (b["table"], b["key"], tuple(tokenize(b["command"])))
 
 
-@journey("J-TW-07", "offline", ["TW-057", "TW-070", "TW-071", "TW-072", "TW-073", "TW-074", "TW-075"])
+@journey("J-TW-07", "offline", ["TW-057", "TW-070", "TW-071", "TW-072", "TW-073", "TW-074", "TW-075", "TW-282"])
 def j07(t: T) -> None:
     """J-TW-07: TW-057, TW-070 to TW-075.
 

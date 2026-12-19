@@ -16,7 +16,7 @@ SCHEMA_OF = {"results": "local-operation-result", "invalidResults": "local-opera
              "invalidRecords": "local-operation-record", "tombstones": "local-tombstone", "invalidTombstones": "local-tombstone",
              "manifests": "generation-manifest", "invalidManifests": "generation-manifest", "pins": "pins",
              "invalidPins": "pins", "evidence": "host-evidence", "invalidEvidence": "host-evidence", "keymaps": "keymap"}
-ID_BASE = "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v1/schemas/"
+ID_BASE = "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v3/schemas/"
 CLEAN_ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C"}
 
 
@@ -140,7 +140,7 @@ def code_blocks(text: str) -> list[str]:
     return re.findall(r"```[a-z]*\n(.*?)```", text, re.S)
 
 
-@journey("J-TW-23", "offline", ["TW-023", "TW-137", "TW-164", "TW-274"])
+@journey("J-TW-23", "offline", ["TW-023", "TW-137", "TW-164", "TW-274", "TW-302"])
 def j23(t: T) -> None:
     """J-TW-23: TW-023, TW-137, TW-164, TW-274.
 
@@ -185,6 +185,15 @@ def j23(t: T) -> None:
     t.check("project" in blob and "hook" in blob and re.search(r"project[- ]scope|project files?", blob) is not None,
             "the pages say that the attention hooks live in project files", reqs="TW-274")
     t.check("enable_runtime" in blob or "workspace/runtime" in blob, "the pages say that harness panes need the Feature workspace/runtime", reqs="TW-023")
+    # TW-302: the statements about background work
+    bg = [m for m in re.split(r"\n\s*\n", blob) if "background" in m]
+    bgtext = "\n".join(bg)
+    t.check(bool(re.search(r"stays? `?working`?|remains? `?working`?|keeps? .{0,30}`?working`?", bgtext)) and all(w in bgtext for w in ("shell", "subagent", "workflow")),
+            "the pages say that a Claude pane stays working while a background shell, subagent or workflow runs", reqs="TW-302", actual=bgtext[:200])
+    t.check("monitor" in bgtext and re.search(r"monitors? (do(es)? not|don't|are not|is not) count|not count", bgtext) is not None, "the pages say that monitors do not count", reqs="TW-302")
+    t.check(re.search(r"development server|dev server|never ends", bgtext) is not None and "idle reminder" in bgtext, "the pages say that a shell that never ends keeps the pane working and suppresses the idle reminder", reqs="TW-302")
+    t.check("no signal" in bgtext and "aibox-agent-signal clear" in bgtext and "next prompt" in bgtext, "the pages say that stopping the last task by hand sends no signal (until the next prompt, the end of the pane or `aibox-agent-signal clear`)", reqs="TW-302")
+    t.check(re.search(r"(other|codex|gemini)[^\n]{0,80}(no|not)[^\n]{0,40}background", bgtext) is not None, "the pages say that the other harnesses report no background work", reqs="TW-302")
     # response examples
     for anchor, fixture in docs["responseExamples"].items():
         page, _, frag = anchor.partition("#")
@@ -225,7 +234,7 @@ def j23(t: T) -> None:
                 if not t.tools.aibox_harness:
                     t.missing("--aibox-harness", "the merge example runs the shipped aibox-harness", reqs="TW-274")
                     continue
-                src = repo / "spec/terminal-workspace/v1/fixtures/managed/aibox-attention.entries.json"
+                src = repo / "spec/terminal-workspace/v3/fixtures/managed/aibox-attention.entries.json"
                 argv = [home.exe("aibox-harness"), *argv[1:]]
                 argv = [src.as_posix() if a.startswith("/usr/local/share/aibox/") else a for a in argv]
                 argv = [a.replace("<featureVersion>", home.exe_version()) for a in argv]

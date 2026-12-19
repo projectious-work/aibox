@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# V1-11 offline acceptance suite (terminal-workspace@v1 and operator-interface@v2, journeys J-TW-01 to J-TW-23).
+# V1-11 offline acceptance suite (terminal-workspace@v3 and operator-interface@v3, journeys J-TW-01 to J-TW-23).
 #   run.sh --aibox PATH --aibox-tmux PATH --aibox-agent-signal PATH --aibox-status PATH --aibox-harness PATH
 #          --evidence DIR [--journey ID ...] [--list]
 # Exit 0: every selected journey passed; 1: a journey failed (a missing input fails the

@@ -1,4 +1,4 @@
-"""Offline journeys J-OI-12 and J-OI-13 of operator-interface@v2: read_logs, the `aibox` and `runtime` sources."""
+"""Offline journeys J-OI-12 and J-OI-13 of operator-interface@v3: read_logs, the `aibox` and `runtime` sources."""
 
 from __future__ import annotations
 
@@ -228,7 +228,7 @@ def j12(ctx: Ctx):
         sbr.use_policy("logs")
         for label, kw in (("runtime in local (p05, g14)", dict(source="runtime", context="local", resource_id=C.C1)),
                           ("aibox in operator (g15)", dict(source="aibox", context="operator", policy=True, runtime_context=True)),
-                          # operator-interface@v2 (C-1, g10, OI-332): `session` is valid in the local context; it is refused in the operator one (p38, r16)
+                          # operator-interface@v3 (C-1, g10, OI-332): `session` is valid in the local context; it is refused in the operator one (p38, r16)
                           ("session in operator (p38, r16)", dict(source="session", context="operator", policy=True, runtime_context=True))):
             o = cli_logs(sbr, tail=5, rid=sbr.rid("rj"), **kw)
             ctx.check(o.exit == 2 and (o.env or {}).get("operation") == "invalid_request" and o.code == "invalid_input",
@@ -491,7 +491,7 @@ def j13(ctx: Ctx):
         env = canary_env(sb)
         o = cli_logs(sb, source="runtime", context="operator", tail=5, rid="split-1", policy=True, runtime_context=True, resource_id=C.C1, log_flags=False, env=env)
         got, want = norm_for_fixture(o.env or {}, sb.root), fixture_norm("r15")
-        # operator-interface@v2 (C-12): the fixture now shows truncated true and truncatedBy ["line_length"]; the whole result is compared
+        # operator-interface@v3 (C-12): the fixture now shows truncated true and truncatedBy ["line_length"]; the whole result is compared
         ctx.eq(got, want, "r15: the result equals the fixture, truncated true and truncatedBy line_length included (v2)")
         t = (((o.env or {}).get("data") or {}).get("entries") or [{}])[0].get("text", "")
         ctx.check("ghp_" not in t and "\x1b" not in t and len(t) <= 4096, "r15: the canary that an escape sequence split and the cut crosses is redacted")
