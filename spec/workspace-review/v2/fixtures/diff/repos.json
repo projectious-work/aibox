@@ -999,6 +999,250 @@
         "http.savecookies"
       ],
       "note": "curl reads the cookie file that the repository names and writes cookies to it during a fetch of an http remote (RV-019, RV-023)"
+    },
+    "hostile-credential-settings": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "https://example.invalid/o/r.git"
+        },
+        {
+          "op": "config",
+          "key": "http.sslVerify",
+          "value": "false"
+        },
+        {
+          "op": "config",
+          "key": "http.sslCAInfo",
+          "value": "<MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "http.sslCAPath",
+          "value": "<MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "http.sslCert",
+          "value": "<MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "http.sslKey",
+          "value": "<MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "http.sslBackend",
+          "value": "openssl"
+        },
+        {
+          "op": "config",
+          "key": "http.sslVersion",
+          "value": "tlsv1.0"
+        },
+        {
+          "op": "config",
+          "key": "http.sslCipherList",
+          "value": "NULL"
+        },
+        {
+          "op": "config",
+          "key": "http.curloptResolve",
+          "value": "example.invalid:443:127.0.0.1"
+        },
+        {
+          "op": "config",
+          "key": "http.proxy",
+          "value": "http://127.0.0.1:1"
+        },
+        {
+          "op": "config",
+          "key": "http.proxyAuthMethod",
+          "value": "basic"
+        },
+        {
+          "op": "config",
+          "key": "http.proxySSLVerify",
+          "value": "false"
+        },
+        {
+          "op": "config",
+          "key": "http.proxySSLCAInfo",
+          "value": "<MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.proxy",
+          "value": "http://127.0.0.1:1"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.proxyAuthMethod",
+          "value": "basic"
+        },
+        {
+          "op": "config",
+          "key": "core.gitProxy",
+          "value": "none"
+        },
+        {
+          "op": "config",
+          "key": "credential.username",
+          "value": "u"
+        },
+        {
+          "op": "config",
+          "key": "credential.useHttpPath",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "credential.https://example.invalid.username",
+          "value": "u"
+        },
+        {
+          "op": "config",
+          "key": "credential.helper",
+          "value": ""
+        },
+        {
+          "op": "config",
+          "key": "http.https://example.invalid/.sslVerify",
+          "value": "false"
+        },
+        {
+          "op": "config",
+          "key": "http.https://example.invalid/.curloptResolve",
+          "value": "example.invalid:443:127.0.0.1"
+        },
+        {
+          "op": "config",
+          "key": "http.https://example.invalid/.proxy",
+          "value": "http://127.0.0.1:1"
+        },
+        {
+          "op": "config",
+          "key": "http.delegation",
+          "value": "always"
+        },
+        {
+          "op": "config",
+          "key": "http.proactiveAuth",
+          "value": "basic"
+        },
+        {
+          "op": "config",
+          "key": "http.emptyAuth",
+          "value": "true"
+        }
+      ],
+      "markers": [
+        "http.sslverify",
+        "http.curloptresolve",
+        "http.proxy"
+      ],
+      "note": "settings by which a repository can receive or weaken the protection of the credential of the user during a fetch of an https remote (RV-023, round 2 M5): every key is refused, a credential.* key with an empty value included",
+      "placeholder": "<MARKER>"
+    },
+    "benign-http-settings": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "https://example.invalid/o/r.git"
+        },
+        {
+          "op": "config",
+          "key": "http.sslVerify",
+          "value": "true"
+        },
+        {
+          "op": "config_add",
+          "key": "http.extraHeader",
+          "value": "X-Aibox: 1"
+        },
+        {
+          "op": "config_add",
+          "key": "http.https://example.invalid/.extraHeader",
+          "value": "X-Aibox: 1"
+        },
+        {
+          "op": "config_add",
+          "key": "url.https://mirror.invalid/.insteadOf",
+          "value": "https://example.invalid/"
+        },
+        {
+          "op": "config_add",
+          "key": "url.ssh://git@example.invalid/.pushInsteadOf",
+          "value": "https://example.invalid/"
+        },
+        {
+          "op": "config_add",
+          "key": "http.followRedirects",
+          "value": "initial"
+        },
+        {
+          "op": "config_add",
+          "key": "http.userAgent",
+          "value": "x"
+        },
+        {
+          "op": "config_add",
+          "key": "http.postBuffer",
+          "value": "1048576"
+        },
+        {
+          "op": "config_add",
+          "key": "http.sslVerify",
+          "value": "1"
+        }
+      ],
+      "markers": [],
+      "note": "settings that stand during a fetch because the request goes to the host that the remote names and the credential stays under the control of the helper of the user: http.sslVerify true, http.extraHeader, url.<base>.insteadOf and pushInsteadOf, http.followRedirects and the sizes (RV-023, round 2 M5; tasks.prFetch.otherSettings.credentialSettings)"
     }
   }
 }

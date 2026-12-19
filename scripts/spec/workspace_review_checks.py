@@ -329,6 +329,12 @@ def run(root_=ROOT_V1):
             if "error" in h["expect"]:
                 assert h["expect"]["error"] in iface["errors"]["codes"], h["id"]
         assert {"B1", "B2", "B3", "B4", "B5", "M1", "M4", "M5", "m1", "m2", "m3", "m4", "m5", "m6", "m7"} <= {f for h in hz for f in h["findings"]}, "every finding has a hazard"
+        assert {"R2-B1", "R2-B2", "R2-M2", "R2-M3", "R2-M4", "R2-M5", "R2-m2", "R2-m3", "R2-m4", "R2-m5", "R2-m6"} <= {f for h in hz for f in h["findings"]}, "every finding of round 2 has a hazard"
+        assert "unsafe_ref_path" in iface["errors"]["codes"] and "--ignore-submodules=dirty" in gi["diffFlags"] and gi["statusFlags"] == ["--ignore-submodules=dirty"], "round 2"
+        assert gi["argvPrefix"][-2:] == ["-c", "core.splitIndex=false"] and gi["environment"]["variables"]["GIT_NO_REPLACE_OBJECTS"], "round 2 prefix"
+        for item in ("user.name=aibox-review", "user.email=aibox-review@localhost", "committer.name=aibox-review", "committer.email=aibox-review@localhost"):
+            assert item in gi["prFetchExtra"], item
+        assert iface["tasks"]["prFetch"]["order"][-1] == "git fetch" and "tasks.prFetch.pathChecks" in " ".join(iface["tasks"]["prFetch"]["order"]), "pr fetch order"
         cnt += len(hz)
     assert "GIT_SSH_COMMAND (decision D6)" in gi["environment"]["notPassed"]
     assert "/etc/profile.d/aibox-review.sh" < "/etc/profile.d/aibox-tmux.sh"

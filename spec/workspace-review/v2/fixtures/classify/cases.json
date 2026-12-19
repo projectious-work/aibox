@@ -1802,6 +1802,528 @@
       ],
       "class": "network_write",
       "reason": "gh_api_graphql_from_file"
+    },
+    {
+      "id": "c167",
+      "tool": "git",
+      "argv": [
+        "push",
+        "-uon",
+        "origin",
+        "X"
+      ],
+      "class": "network_write",
+      "reason": "git_push"
+    },
+    {
+      "id": "c168",
+      "tool": "git",
+      "argv": [
+        "push",
+        "-uo",
+        "n",
+        "origin",
+        "X"
+      ],
+      "class": "network_write",
+      "reason": "git_push"
+    },
+    {
+      "id": "c169",
+      "tool": "git",
+      "argv": [
+        "push",
+        "-un",
+        "origin",
+        "X"
+      ],
+      "class": "network_read",
+      "reason": "push_dry_run"
+    },
+    {
+      "id": "c170",
+      "tool": "git",
+      "argv": [
+        "push",
+        "-nuo",
+        "x",
+        "origin",
+        "X"
+      ],
+      "class": "network_read",
+      "reason": "push_dry_run"
+    },
+    {
+      "id": "c171",
+      "tool": "git",
+      "argv": [
+        "push",
+        "--push-opt",
+        "-n",
+        "origin",
+        "X"
+      ],
+      "class": "network_write",
+      "reason": "git_push"
+    },
+    {
+      "id": "c172",
+      "tool": "git",
+      "argv": [
+        "push",
+        "--push-option=-n",
+        "origin",
+        "X"
+      ],
+      "class": "network_write",
+      "reason": "git_push"
+    },
+    {
+      "id": "c173",
+      "tool": "git",
+      "argv": [
+        "push",
+        "--push-option",
+        "-n",
+        "--dry-run",
+        "origin",
+        "X"
+      ],
+      "class": "network_read",
+      "reason": "push_dry_run"
+    },
+    {
+      "id": "c174",
+      "tool": "git",
+      "argv": [
+        "push",
+        "-o",
+        "-n",
+        "origin",
+        "X"
+      ],
+      "class": "network_write",
+      "reason": "git_push"
+    },
+    {
+      "id": "c175",
+      "tool": "git",
+      "argv": [
+        "--shallow-file",
+        "status",
+        "push",
+        "origin",
+        "X"
+      ],
+      "class": "network_write",
+      "reason": "git_push"
+    },
+    {
+      "id": "c176",
+      "tool": "git",
+      "argv": [
+        "--attr-source",
+        "status",
+        "push",
+        "origin",
+        "X"
+      ],
+      "class": "network_write",
+      "reason": "git_push"
+    },
+    {
+      "id": "c177",
+      "tool": "git",
+      "argv": [
+        "--shallow-file=x",
+        "push",
+        "-n",
+        "origin",
+        "X"
+      ],
+      "class": "network_read",
+      "reason": "push_dry_run"
+    },
+    {
+      "id": "c178",
+      "tool": "git",
+      "argv": [
+        "--no-optional-locks",
+        "push",
+        "-n",
+        "origin",
+        "X"
+      ],
+      "class": "network_read",
+      "reason": "push_dry_run"
+    },
+    {
+      "id": "c179",
+      "tool": "git",
+      "argv": [
+        "--frobnicate",
+        "push",
+        "-n",
+        "origin",
+        "X"
+      ],
+      "class": "unclassified",
+      "reason": "unknown_global_option"
+    },
+    {
+      "id": "c180",
+      "tool": "git",
+      "argv": [
+        "push",
+        "--dry-run",
+        "--receive-pack=prog",
+        "origin",
+        "X"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c181",
+      "tool": "git",
+      "argv": [
+        "push",
+        "--dry-run",
+        "--exec=prog",
+        "origin",
+        "X"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c182",
+      "tool": "git",
+      "argv": [
+        "push",
+        "-n",
+        "--rec=prog",
+        "origin",
+        "X"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c183",
+      "tool": "git",
+      "argv": [
+        "push",
+        "--receive-pack",
+        "prog",
+        "origin",
+        "X"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c184",
+      "tool": "git",
+      "argv": [
+        "send-pack",
+        "--exec=prog",
+        "origin",
+        "X"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c185",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "-v",
+        "update"
+      ],
+      "class": "network_read",
+      "reason": "remote_update"
+    },
+    {
+      "id": "c186",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "--verbose",
+        "prune",
+        "origin"
+      ],
+      "class": "network_read",
+      "reason": "remote_prune"
+    },
+    {
+      "id": "c187",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "--verb",
+        "update"
+      ],
+      "class": "network_read",
+      "reason": "remote_update"
+    },
+    {
+      "id": "c188",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "-v"
+      ],
+      "class": "local",
+      "reason": "remote_config"
+    },
+    {
+      "id": "c189",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "-x"
+      ],
+      "class": "unclassified",
+      "reason": "unknown_remote_option"
+    },
+    {
+      "id": "c190",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "frobnicate"
+      ],
+      "class": "unclassified",
+      "reason": "unknown_remote_verb"
+    },
+    {
+      "id": "c191",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "add",
+        "-ft",
+        "main",
+        "n",
+        "u"
+      ],
+      "class": "network_read",
+      "reason": "remote_add_fetch"
+    },
+    {
+      "id": "c192",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "add",
+        "--fet",
+        "n",
+        "u"
+      ],
+      "class": "network_read",
+      "reason": "remote_add_fetch"
+    },
+    {
+      "id": "c193",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "add",
+        "-tf",
+        "n",
+        "u"
+      ],
+      "class": "local",
+      "reason": "remote_config"
+    },
+    {
+      "id": "c194",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "add",
+        "-t",
+        "main",
+        "n",
+        "u"
+      ],
+      "class": "local",
+      "reason": "remote_config"
+    },
+    {
+      "id": "c195",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "add",
+        "n",
+        "u"
+      ],
+      "class": "local",
+      "reason": "remote_config"
+    },
+    {
+      "id": "c196",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "-v",
+        "add",
+        "-f",
+        "n",
+        "u"
+      ],
+      "class": "network_read",
+      "reason": "remote_add_fetch"
+    },
+    {
+      "id": "c197",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "update",
+        "-p"
+      ],
+      "class": "network_read",
+      "reason": "remote_update"
+    },
+    {
+      "id": "c198",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "show",
+        "-n",
+        "origin"
+      ],
+      "class": "local",
+      "reason": "remote_config"
+    },
+    {
+      "id": "c199",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "-v",
+        "show",
+        "origin"
+      ],
+      "class": "network_read",
+      "reason": "remote_show"
+    },
+    {
+      "id": "c200",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "set-head",
+        "origin",
+        "-a"
+      ],
+      "class": "network_read",
+      "reason": "remote_set_head_auto"
+    },
+    {
+      "id": "c201",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "set-head",
+        "origin",
+        "-d"
+      ],
+      "class": "local",
+      "reason": "remote_config"
+    },
+    {
+      "id": "c202",
+      "tool": "git",
+      "argv": [
+        "archive",
+        "--rem=origin",
+        "HEAD"
+      ],
+      "class": "network_read",
+      "reason": "archive_remote"
+    },
+    {
+      "id": "c203",
+      "tool": "git",
+      "argv": [
+        "archive",
+        "--remote=origin",
+        "--exec=prog",
+        "HEAD"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c204",
+      "tool": "git",
+      "argv": [
+        "archive",
+        "HEAD"
+      ],
+      "class": "local",
+      "reason": "git_local"
+    },
+    {
+      "id": "c205",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "graphql",
+        "-F=query=@q.graphql"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_graphql_from_file"
+    },
+    {
+      "id": "c206",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "graphql",
+        "-f=query=@q.graphql"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_graphql_from_file"
+    },
+    {
+      "id": "c207",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "-X=POST",
+        "x"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_method_post"
+    },
+    {
+      "id": "c208",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "graphql",
+        "-F=query={viewer{login}}"
+      ],
+      "class": "network_read",
+      "reason": "gh_api_graphql_query"
+    },
+    {
+      "id": "c209",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "-iF=a=b",
+        "x"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_implicit_post"
     }
   ]
 }
