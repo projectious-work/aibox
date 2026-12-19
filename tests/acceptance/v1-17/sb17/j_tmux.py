@@ -281,6 +281,13 @@ def j12(t: T):
             t.eq(now_fp.get(k), v, f"pane {k}: options, title and window name are unchanged (no write to another pane's options)", reqs=["SB-002", "SB-057"])
         t.check(not any("@aibox_attention" in " ".join(a) and tmux_cmd(a) == "set-option" for a in tmux_trace(b)), "the product never sets an attention option", reqs="SB-002")
         check_confined(t, b, "SB-002")
+    from .j_real import background_mark_case, real_session_cases
+    real_session_cases(t)
+    background_mark_case(t)
+    from .j_real import environment_case
+    environment_case(t)
+    from .j_extra import terminal_modes_case
+    terminal_modes_case(t)
 
 
 # ============================================================================================================ J-SB-13
@@ -365,6 +372,8 @@ def j13(t: T):
         screen = "\n".join(sidebar_text(s))
         t.check("\x1b" not in screen and "PWN" not in screen.replace("PWNED", "") or "PWN" in m, "the screen holds no escape of the data", reqs="SB-052")
     check_confined(t, s.box, "SB-002")
+    from .j_extra import hostile_real_case
+    hostile_real_case(t)
 
 
 # ============================================================================================================ J-SB-14
@@ -466,6 +475,8 @@ def j14(t: T):
             s.sb("close", "--window", wid)
         t.check(len(s.panes()) == base_panes, "no extra pane", reqs="SB-058", actual=len(s.panes()))
         t.check(bool(wait_for(lambda: len(s.pids_named("aibox-sidebar")) <= base_procs, 10)), "no extra process", reqs="SB-058")
+    from .j_extra import forced_refresh_case
+    forced_refresh_case(t)
 
 
 # ============================================================================================================ J-SB-15

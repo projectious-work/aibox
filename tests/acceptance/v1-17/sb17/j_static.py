@@ -114,6 +114,8 @@ def j08(t: T):
                     want = sorted(["usr/local/bin/aibox-sidebar", "usr/local/share/aibox/sidebar/feature.json", f"usr/local/share/aibox/{ver}/sidebar/pins.json",
                                    f"usr/local/share/aibox/{ver}/sidebar/sidebar.tmux.conf", "usr/local/share/aibox/sidebar/sidebar.tmux.conf"])
                     t.eq(new, want, "the install writes exactly the paths of delivery.feature.installs", reqs=["SB-003", "SB-005"])
+                    from .j_extra import ownership_case
+                    ownership_case(t, root.root)
                     t.check(after.get("usr/local/bin/aibox-sidebar", ("",) * 4)[1] == 0o755, "the executable has mode 0755", reqs="SB-005")
                     for rel in want[1:]:
                         if rel in after:
@@ -313,6 +315,8 @@ def j10(t: T):
             t.check(bool(gens[0]) and gens[0] == gens[1], "every generated file, with its keymap.json, is byte-equal", reqs=["SB-054", "SB-055"],
                     actual=sorted(set(gens[0]) ^ set(gens[1]))[:5] or [(k, [(a, b) for a, b in zip(gens[0][k].decode(errors="replace").splitlines(), gens[1][k].decode(errors="replace").splitlines()) if a != b][:2])
                                                                    for k in gens[0] if gens[0][k] != gens[1].get(k)][:3])
+    from .j_extra import installed_marker_case
+    installed_marker_case(t)
 
 
 # ============================================================================================================ J-SB-11

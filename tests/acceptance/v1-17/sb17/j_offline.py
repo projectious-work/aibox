@@ -345,6 +345,8 @@ def j04(t: T):
         t.check(p.returncode == 0 and p.stdout == b"MYLINE\n", "the composing command keeps the user's own command and its output", reqs=["SB-048", "SB-049"], actual=p.stdout[:80])
     with t.case("retention is done by run only and is covered by J-SB-17"):
         t.note("SB-047 is observed in J-SB-17 (it needs a pane process)")
+    from .j_extra import retention_timing_case
+    retention_timing_case(t)
 
 
 # ============================================================================================================ J-SB-05
@@ -496,6 +498,8 @@ def j06(t: T):
         r, d = b.snapshot()
         t.check(r.exit == 0 and d and len(d["harnesses"]) == 24 and d["omittedRows"] == 6, "24 rows listed and 6 counted", reqs="SB-028", result=r)
         t.check(all(len(h["agent"]) <= 160 and len(h["message"]) <= 64 and "\x1b" not in h["message"] + h["agent"] for h in (d or {}).get("harnesses", [])), "agent cut at 160, message at 64, no control", reqs="SB-052")
+    from .j_extra import env_inputs_case
+    env_inputs_case(t)
 
 
 # ============================================================================================================ J-SB-07
