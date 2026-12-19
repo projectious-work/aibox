@@ -32,7 +32,7 @@ for relative in required["pages"]:
     if not re.search(r'^title: ".+"$', pages[file.name], flags=re.M):
         problems.append(f"{relative}: no title")
     if site is not None:
-        parts = Path(relative).parts[3:]  # docs-site/content/docs/...
+        parts = Path(relative).parts[2:]  # docs/... below docs-site/content
         built = site / Path(*parts[:-1]) / ("" if file.name == "_index.md" else file.stem) / "index.html"
         if not built.exists():
             problems.append(f"{relative}: not in the built site ({built})")
