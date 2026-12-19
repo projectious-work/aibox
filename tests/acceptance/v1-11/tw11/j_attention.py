@@ -337,6 +337,10 @@ def replay_hook_cases(t: T) -> None:
                         t.check("@aibox_done_deadline" not in json.dumps(h.fake_tmux.window_opts("@1")) and not [c for c in h.calls("tmux") if "run-shell" in " ".join(c["argv"]) and "refresh" in " ".join(c["argv"])],
                                 f"step {n}: no done timer is started for a done turned into working", reqs=["TW-300", "TW-133"])
                 leaked = json.dumps(h.fake_tmux.load()) + json.dumps(h.calls("tmux")) + json.dumps([c for c in h.calls()])
+                # the session log is read as well (TW-300: no log line holds the canary); it must exist, or this reads nothing
+                log = h.session_log.read_text(errors="replace") if h.session_log.exists() else None
+                t.check(log is not None and "attention.changed" in log, "the session log exists and holds the attention events", reqs=["TW-300", "TW-250"], actual=log)
+                leaked += log or ""
                 t.check("CANARY-TASK" not in leaked, "no content of a background entry is stored, logged or passed to tmux", reqs=["TW-300"])
             finally:
                 tty.close()

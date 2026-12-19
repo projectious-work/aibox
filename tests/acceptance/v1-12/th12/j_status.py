@@ -186,6 +186,7 @@ def j11(t: T) -> None:
                 continue
             before = tree_files(h.root / "home")
             ncalls = len(h.calls())
+            naibox = len(h.calls("aibox"))  # the wrapper of the bin directory of aibox-theme records every start of aibox
             r2 = status(h, "--format", "json")
             t.check(r2.exit == 0, "aibox-theme status exits 0", reqs="TH-071", result=r2)
             try:
@@ -199,7 +200,7 @@ def j11(t: T) -> None:
             t.eq(tree_files(h.root / "home"), before, "status changes no file", reqs="TH-071")
             writes = [x for x in h.calls("tmux")[ncalls:] if x["argv"] and x["argv"][0] not in ("list-panes", "list-windows", "show-options", "display-message", "has-session", "-V", "list-clients", "show-environment")]
             t.eq(writes, [], "status issues no tmux command that changes state", reqs="TH-071")
-            t.check(not [x for x in h.calls("aibox")[0:0]], "status starts no aibox", reqs="TH-071")
+            t.check(not h.calls("aibox")[naibox:], "status starts no aibox", reqs="TH-071")
             if case["name"] == "theme-edit-live":
                 want = c.fixture("status/live.json")
                 got = dict(doc2)

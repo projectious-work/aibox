@@ -15,7 +15,7 @@
 # offline gate builds with a test pins file and lists the unverified entries of pins.json in the
 # evidence; --require-verified-pins (the release gate) fails on any of them.
 # The V1-12 acceptance suite (tests/acceptance/v1-12) runs when it exists; the host journeys
-# J-TW-24 to J-TW-26 (scripts/verify-v1-12-host.py) and J-TH-30 to J-TH-36 run separately on a disposable host.
+# J-TW-24 to J-TW-26 (scripts/verify-v1-11-host.py) and J-TH-30 to J-TH-36 (scripts/verify-v1-12-host.py) run separately on a disposable host.
 set -euo pipefail
 
 acceptance_summary=""
@@ -129,6 +129,13 @@ uv run --script scripts/spec/validate-contracts.py
 uv run --script scripts/spec/check-theme-fixtures.py
 python3 scripts/spec/build-theme-docs.py --check
 node scripts/spec/render-devcontainer-examples.mjs --check
+
+# The acceptance harnesses and the host gates test themselves before they judge a product (minor 8 of the V1-12 verification):
+# the unit tests of both suites and the --selftest of both host scripts (no Docker: fake engine, a correct and a broken stand-in).
+(cd tests/acceptance/v1-11 && python3 -I -m unittest discover -s unit -t .) > "$evidence_dir/harness-unit-v1-11.txt" 2>&1 || { cat "$evidence_dir/harness-unit-v1-11.txt" >&2; exit 1; }
+(cd tests/acceptance/v1-12 && python3 -I -m unittest discover -s unit -t .) > "$evidence_dir/harness-unit-v1-12.txt" 2>&1 || { cat "$evidence_dir/harness-unit-v1-12.txt" >&2; exit 1; }
+python3 -I scripts/verify-v1-11-host.py --selftest > "$evidence_dir/host-selftest-v1-11.txt" 2>&1 || { cat "$evidence_dir/host-selftest-v1-11.txt" >&2; exit 1; }
+python3 -I scripts/verify-v1-12-host.py --selftest > "$evidence_dir/host-selftest-v1-12.txt" 2>&1 || { cat "$evidence_dir/host-selftest-v1-12.txt" >&2; exit 1; }
 
 # Features: sources match the catalog, the component tests (the publish test builds the binaries), the
 # static checks of workspace/terminal and its staged package with the digests of the reproducible build.
@@ -281,8 +288,9 @@ const evidence = {
     'go test ./...', 'go test -race ./...', 'go mod verify', 'dependency families of the helpers', 'static Linux build and macOS arm64 cross build',
     'reproducible builds of the five executables for amd64 and arm64', 'no test seam in the shipped helpers',
     'specification, example and contract checks', 'Feature sources, component tests with a test pins file, SHA256SUMS of workspace/terminal',
-    'roadmap demo outside a container', 'v1 Hugo build and terminal documentation check', 'V1-10 gate (with V1-06 and V1-07)', 'git diff --check', 'no v0 source change'],
-  notRun: ['host journeys J-TW-24 to J-TW-26 (Ghostty, a generic terminal, a real harness; scripts/verify-v1-12-host.py)',
+    'roadmap demo outside a container', 'harness unit tests of the V1-11 and V1-12 suites and the --selftest of both host scripts', 'v1 Hugo build and terminal documentation check', 'V1-10 gate (with V1-06 and V1-07)', 'git diff --check', 'no v0 source change'],
+  notRun: ['host journeys J-TW-24 to J-TW-26 (Ghostty, a generic terminal, a real harness; scripts/verify-v1-11-host.py)',
+    'host journeys J-TH-30 to J-TH-36 (Docker, real terminals, a human; scripts/verify-v1-12-host.py)',
     ...(tmuxBlocked === '1' ? ['offline-tmux journeys J-TW-13 to J-TW-15 and J-TH-21 to J-TH-23 (tmux 3.5a is missing in the gate image)'] : [])],
   failed: [], skipped: tmuxBlocked === '1' ? ['J-TW-13', 'J-TW-14', 'J-TW-15', 'J-TH-21', 'J-TH-22', 'J-TH-23'] : [],
   artifacts: readdirSync(directory).filter(name => !['evidence.json', 'hugo', 'stage'].includes(name)),

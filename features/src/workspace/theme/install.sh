@@ -122,21 +122,29 @@ install -d -m 0755 "$AF_ROOT/etc/profile.d"
 sed "s|@INIT@|$init_path|g" "$feature_dir/profile.d/aibox-theme.sh" > "$AF_TMP/aibox-theme.sh"
 install -m 0644 "$AF_TMP/aibox-theme.sh" "$AF_ROOT/etc/profile.d/aibox-theme.sh"
 
-# One marked block in /etc/bash.bashrc, appended once (TH-103): the panes of the aibox tmux server run a non-login
+# One marked block in /etc/bash.bashrc (TH-103): the panes of the aibox tmux server run a non-login
 # bash, so the init is sourced there too; the block does nothing where TMUX is unset (the recovery shell of
-# `aibox attach`). The rest of the file is untouched.
+# `aibox attach`). The rest of the file is untouched. A block of an earlier version of this Feature is replaced, so a layer
+# installed over an older one names the init of this version and not a path that no longer exists.
 bashrc="$AF_ROOT/etc/bash.bashrc"
 begin='# >>> aibox workspace/theme >>>'
 end='# <<< aibox workspace/theme <<<'
 install -d -m 0755 "$AF_ROOT/etc"
 [ -f "$bashrc" ] || : > "$bashrc"
-if ! grep -qF "$begin" "$bashrc"; then
-  {
-    printf '\n%s\n' "$begin"
-    printf 'if [ -n "${TMUX-}" ] && [ -r "%s" ]; then\n  . "%s"\nfi\n' "$init_path" "$init_path"
-    printf '%s\n' "$end"
-  } >> "$bashrc"
+if grep -qF "$begin" "$bashrc"; then
+  # drop the old block and the one blank line in front of it
+  awk -v b="$begin" -v e="$end" '
+    skip { if ($0 == e) skip = 0; next }
+    $0 == b { held = 0; skip = 1; next }
+    { if (held) print ""; if ($0 == "") { held = 1; next } held = 0; print }
+    END { if (held) print "" }' "$bashrc" > "$AF_TMP/bash.bashrc"
+  cat "$AF_TMP/bash.bashrc" > "$bashrc"
 fi
+{
+  printf '\n%s\n' "$begin"
+  printf 'if [ -n "${TMUX-}" ] && [ -r "%s" ]; then\n  . "%s"\nfi\n' "$init_path" "$init_path"
+  printf '%s\n' "$end"
+} >> "$bashrc"
 
 # The marker (TH-104): the items are copied from pins.json, the built item from SHA256SUMS.
 install -d -m 0755 "$marker_dir"

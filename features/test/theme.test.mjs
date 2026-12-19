@@ -110,6 +110,20 @@ describe('workspace/theme', () => {
     assert.equal(readFileSync(at(s, 'etc/bash.bashrc'), 'utf8'), before);
   });
 
+  it('replaces the bashrc block of an earlier version and keeps the rest of the file (minor 9)', () => {
+    const s = scenario();
+    const old = '# >>> aibox workspace/theme >>>\nif [ -n "${TMUX-}" ] && [ -r "/usr/local/share/aibox/0.9.9/theme/init.sh" ]; then\n  . "/usr/local/share/aibox/0.9.9/theme/init.sh"\nfi\n# <<< aibox workspace/theme <<<\n';
+    writeFile(join(s.container.root, 'etc/bash.bashrc'), `# Debian bashrc\n[ -z "$PS1" ] && return\n\n${old}# after\n`);
+    assert.equal(run(s).status, 0);
+    const bashrc = readFileSync(at(s, 'etc/bash.bashrc'), 'utf8');
+    assert.equal((bashrc.match(/>>> aibox workspace\/theme >>>/g) ?? []).length, 1);
+    assert.doesNotMatch(bashrc, /0\.9\.9/);
+    assert.match(bashrc, /\/usr\/local\/share\/aibox\/[0-9.]+\/theme\/init\.sh/);
+    assert.ok(bashrc.startsWith('# Debian bashrc\n[ -z "$PS1" ] && return\n'), 'what stood before is kept');
+    assert.ok(bashrc.includes('# after\n'), 'what stood after is kept');
+    assert.doesNotMatch(bashrc, /\n\n\n/, 'no blank line accumulates');
+  });
+
   it('reads the test pins seam only under a test root', () => {
     const text = readFileSync(join(sourceDir, 'install.sh'), 'utf8');
     assert.match(text, /if \[ -n "\$AF_ROOT" \] && \[ -n "\$\{AIBOX_THEME_PINS_FILE:-\}" \]/);
