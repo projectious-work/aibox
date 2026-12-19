@@ -191,8 +191,8 @@ def j29(t: T) -> None:
             if case["generationHasYazi"]:
                 write(cfg / "aibox" / "generated" / "abc123abc123" / "yazi" / "theme.toml", "x")
                 (cfg / "aibox" / "generated" / "current").symlink_to("abc123abc123")
-            # R-YAZI-HOOK (READINGS.md): the hook acts in an interactive shell on a terminal, outside tmux, where aibox-tmux is found, and it exports
-            # the variable before the exec (TW-291, TW-021): a pty, and an aibox-tmux that prints what the exec would hand to the session.
+            # R-YAZI-HOOK (READINGS.md): the hook exports the variable in every interactive shell, before the exec (TW-291, TW-021); the exec needs a terminal,
+            # no tmux, no opt-out and aibox-tmux: a pty here, and an aibox-tmux that prints what the exec would hand to the session.
             fake = h.root / "fake-bin"
             write(fake / "aibox-tmux", '#!/bin/sh\necho "YCH=${YAZI_CONFIG_HOME-UNSET}"\n', 0o755)
             env = h.env({"TERM": "xterm", "YAZI_CONFIG_HOME": None, "TMUX": None, "AIBOX_TMUX_AUTOSTART": None, "PATH": f"{fake}:{os.environ.get('PATH', '/usr/bin:/bin')}"})
@@ -200,7 +200,14 @@ def j29(t: T) -> None:
             got = next((ln[4:].split(" (the hook")[0].strip() for ln in out.splitlines() if ln.strip().startswith("YCH=")), None)
             want = case["value"].replace("$XDG_CONFIG_HOME", str(cfg)) if case["exported"] else "UNSET"
             t.eq(got, want, "YAZI_CONFIG_HOME equals the golden of the case", reqs=["TW-291", "TW-021"], actual=out[-300:])
-            # an existing value is neither set nor unset where the native directory counts
+            # TW-291 and TW-021 (R-YAZI-HOOK): the export belongs to every interactive shell; the exec is the only part with conditions. The golden
+            # holds with the opt-out, inside tmux and where aibox-tmux is missing; an existing value is neither set nor unset where the native directory counts.
+            for label, extra, with_fake in (("with AIBOX_TMUX_AUTOSTART=0", {"AIBOX_TMUX_AUTOSTART": "0"}, True), ("inside tmux", {"TMUX": "/tmp/x,1,0"}, True),
+                                            ("without aibox-tmux", {}, False)):
+                bare = h.env({"TERM": "xterm", "YAZI_CONFIG_HOME": None, "TMUX": None, "AIBOX_TMUX_AUTOSTART": None, **extra,
+                              "PATH": f"{fake}:{os.environ.get('PATH', '/usr/bin:/bin')}" if with_fake else "/usr/bin:/bin"})
+                cp3 = subprocess.run(["bash", "--noprofile", "--norc", "-i", "-c", f". {prof}; echo \"YCH=${{YAZI_CONFIG_HOME-UNSET}}\""], env=bare, capture_output=True, text=True, timeout=20, stdin=subprocess.DEVNULL)
+                t.eq(next((ln[4:].strip() for ln in cp3.stdout.splitlines() if ln.startswith("YCH=")), None), want, f"YAZI_CONFIG_HOME equals the golden {label}", reqs=["TW-291", "TW-021"], actual=cp3.stdout[-200:] + cp3.stderr[-200:])
             if not case["exported"]:
                 env2 = h.env({"AIBOX_TMUX_AUTOSTART": "0", "TERM": "xterm", "YAZI_CONFIG_HOME": "/keep"})
                 cp2 = subprocess.run(["bash", "-ic", f". {prof}; echo \"YCH=${{YAZI_CONFIG_HOME-UNSET}}\""], env=env2, capture_output=True, text=True, timeout=20, stdin=subprocess.DEVNULL)
