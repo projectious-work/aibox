@@ -64,6 +64,8 @@ type process struct {
 	logs *logCache
 	// openTTY opens the terminal device for the acknowledgement of gh-dash.
 	openTTY func() (io.ReadWriteCloser, error)
+	// sig holds the signal handling of RV-127; nil in the tests that call run directly.
+	sig *sigState
 }
 
 func main() {
@@ -73,8 +75,13 @@ func main() {
 		openTTY: func() (io.ReadWriteCloser, error) { return os.OpenFile("/dev/tty", os.O_RDWR, 0) }}
 	p.seams = newSeams(p.getenv)
 	p.logs = &logCache{}
+	p.sig = startSignals()
 	code := run(p)
 	p.closeLog()
+	p.sig.stop()
+	if sg := p.sig.received(); sg != 0 {
+		code = 128 + int(sg) // RV-127
+	}
 	os.Exit(code)
 }
 
@@ -158,8 +165,8 @@ func (p process) printJSON(v any) {
 func (p process) fail(f format, err error) int {
 	e, ok := err.(*review.Error)
 	if !ok {
-		fmt.Fprintf(p.stderr, "aibox-review: %s\n", review.StripControl(review.RedactURLs(err.Error())))
-		return 1
+		// RV-022: any other failure is the error internal_error, an object on stdout in the JSON form too
+		e = review.NewError("internal_error", err.Error())
 	}
 	if f == jsonFormat {
 		p.printJSON(e.Object())
@@ -167,6 +174,14 @@ func (p process) fail(f format, err error) int {
 		fmt.Fprintf(p.stderr, "aibox-review: %s\n", e.Message)
 	}
 	return e.Exit
+}
+
+// gitFailure keeps the errors that carry a code and names a plain failure of a git child.
+func gitFailure(what string, err error) error {
+	if _, ok := err.(*review.Error); ok {
+		return err
+	}
+	return fmt.Errorf("%s failed: %v", what, err)
 }
 
 func usageErr(format string, a ...any) *review.Error {
@@ -218,6 +233,13 @@ func run(p process) int {
 	case "-h", "--help", "help":
 		fmt.Fprint(p.stdout, usage)
 		return 0
+	}
+	// m3: below $HOME the commands read the git configuration of the user and write the generated files and the log; an unset,
+	// empty or relative HOME would put them into the work tree
+	if args[0] != "classify" && !filepath.IsAbs(p.home()) {
+		return p.fail(formatOfArgs(rest), review.NewError("invalid_input", "HOME is not set to an absolute path; aibox-review creates no file relative to the work tree"))
+	}
+	switch args[0] {
 	case "diff":
 		return cmdDiff(p, rest)
 	case "status":
@@ -326,7 +348,7 @@ func truncate(s string) string {
 // ---- helpers shared by the commands -----------------------------------------
 
 func (p process) ctx() (context.Context, context.CancelFunc) {
-	return context.WithTimeout(context.Background(), 10*time.Minute)
+	return context.WithTimeout(p.sig.context(), 10*time.Minute)
 }
 
 // repo returns the repository of the current directory (tool_missing where git is absent, not_a_repository outside one).
@@ -343,14 +365,24 @@ func (p process) repo(ctx context.Context, kind gitx.Kind) (gitx.Repo, error) {
 }
 
 // filterNotice prints repository_filter_driver where local or worktree scope defines a filter driver (RV-024).
-func (p process) filterNotice(ctx context.Context, r gitx.Repo) {
+func (p process) filterNotice(ctx context.Context, r gitx.Repo) error {
 	entries, err := r.Config(ctx)
 	if err != nil {
-		return
+		if mustReport(err) {
+			return err
+		}
+		return nil
 	}
-	if d := review.ReportRepositoryConfig(entries).FilterDrivers; len(d) > 0 {
-		p.notice("repository_filter_driver", "the repository configuration defines the filter drivers "+strings.Join(d, ", ")+"; git runs them when it compares a work-tree file")
+	d := review.ReportRepositoryConfig(entries).FilterDrivers
+	sd, err := r.SubmoduleFilterDrivers(ctx)
+	if err != nil {
+		return err
 	}
+	d = append(d, sd...)
+	if len(d) > 0 {
+		p.notice("repository_filter_driver", "the repository configuration defines the filter drivers "+strings.Join(d, ", ")+"; git runs them when it compares a work-tree file (a driver marked @submodule: where it inspects the work tree of a submodule)")
+	}
+	return nil
 }
 
 // object is a JSON object whose members keep the order of the contract (interfaces.json members lists); a Go map would sort

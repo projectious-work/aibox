@@ -44,9 +44,13 @@ var (
 
 	harmlessConfig = regexp.MustCompile(`(?i)^(color\.[a-z.]+|core\.quotepath)=`)
 	programOptions = []string{"--upload-pack", "--receive-pack", "--exec", "--extcmd", "--open-files-in-pager", "--exec-path"}
-	mutationRe     = regexp.MustCompile(`\bmutation\b`)
-	queryFileRe    = regexp.MustCompile(`^query=@`)
-	ghAuthHelperRe = regexp.MustCompile(`^!\s*gh\s+auth\s+git-credential`)
+	// cloneProgramOptions: clone -c/--config writes configuration (a program key) into the new repository, --template copies hooks.
+	cloneProgramOptions = []string{"--config", "--template"}
+	// ghAPIValueShort are the short options of gh api that take a value; a bundle ends at the first of them.
+	ghAPIValueShort = "XfFHqtp"
+	mutationRe      = regexp.MustCompile(`\bmutation\b`)
+	queryFileRe     = regexp.MustCompile(`^query=@`)
+	ghAuthHelperRe  = regexp.MustCompile(`^!\s*gh\s+auth\s+git-credential`)
 )
 
 // bundle reports whether the short-option bundle a (for example -ix or -xCMD) contains letter.
@@ -54,15 +58,32 @@ func bundle(a string, letter byte) bool {
 	return strings.HasPrefix(a, "-") && !strings.HasPrefix(a, "--") && strings.IndexByte(a[1:], letter) >= 0
 }
 
+// abbrev is true where the long option a (with or without =VALUE) is an exact name or an abbreviation that git's option parser
+// accepts for one of longs: its name is at least `--` and one letter and a prefix of a long name. An ambiguous abbreviation is
+// also true (git refuses it, and a class is never lower than the real effect, RV-040).
+func abbrev(a string, longs ...string) bool {
+	if !strings.HasPrefix(a, "--") || a == "--" {
+		return false
+	}
+	name, _, _ := strings.Cut(a, "=")
+	if len(name) < 3 {
+		return false
+	}
+	for _, l := range longs {
+		if strings.HasPrefix(l, name) {
+			return true
+		}
+	}
+	return false
+}
+
 func namesProgram(rest []string) bool {
 	for _, a := range rest {
 		if a == "--" {
 			break
 		}
-		for _, o := range programOptions {
-			if a == o || strings.HasPrefix(a, o+"=") {
-				return true
-			}
+		if abbrev(a, programOptions...) {
+			return true
 		}
 	}
 	return false
@@ -122,6 +143,9 @@ func classifyGit(argv []string) Verdict {
 		dry := false
 		for k := 0; k < len(rest); {
 			a := rest[k]
+			if a == "--" {
+				break
+			}
 			if gitPushValueOpt[a] {
 				k += 2
 				continue
@@ -130,10 +154,10 @@ func classifyGit(argv []string) Verdict {
 				k++
 				continue
 			}
-			if a == "--dry-run" || bundle(a, 'n') {
+			if abbrev(a, "--no-dry-run") {
+				dry = false // --no-dry-run and every abbreviation of it; an abbreviation of --dry-run alone sets no dry run
+			} else if a == "--dry-run" || bundle(a, 'n') {
 				dry = true
-			} else if a == "--no-dry-run" {
-				dry = false
 			}
 			k++
 		}
@@ -155,6 +179,9 @@ func classifyGit(argv []string) Verdict {
 		if len(positional) > 0 && positional[0] == "foreach" {
 			return verdict("unclassified", "runs_arbitrary_command")
 		}
+		if len(positional) > 0 && positional[0] == "add" {
+			return verdict("network_read", "submodule_add")
+		}
 		if len(positional) > 0 && positional[0] == "update" {
 			return verdict("network_read", "submodule_update")
 		}
@@ -175,6 +202,13 @@ func classifyGit(argv []string) Verdict {
 	if gitRead[sub] && (namesProgram(rest) || anyBundle(rest, 'u')) {
 		return verdict("unclassified", "names_a_program")
 	}
+	if sub == "clone" {
+		for _, a := range rest {
+			if a != "--" && (bundle(a, 'c') || abbrev(a, cloneProgramOptions...)) {
+				return verdict("unclassified", "names_a_program")
+			}
+		}
+	}
 	if sub == "archive" {
 		for _, a := range rest {
 			if a == "--remote" || strings.HasPrefix(a, "--remote=") {
@@ -188,6 +222,16 @@ func classifyGit(argv []string) Verdict {
 		}
 		if len(rest) > 0 && (rest[0] == "update" || rest[0] == "show") && !has(rest, "-n") {
 			return verdict("network_read", "remote_"+rest[0])
+		}
+		if len(rest) > 0 && rest[0] == "prune" {
+			return verdict("network_read", "remote_prune") // also with -n: git still contacts the remote
+		}
+		if len(rest) > 0 && rest[0] == "set-head" {
+			for _, a := range rest[1:] {
+				if a == "-a" || abbrev(a, "--auto") {
+					return verdict("network_read", "remote_set_head_auto")
+				}
+			}
 		}
 		return verdict("local", "remote_config")
 	}
@@ -296,37 +340,49 @@ func classifyGhAPI(args []string) Verdict {
 		}
 	}
 	query := ""
+	field := func(val string) {
+		hasField = true
+		query += " " + val
+		if queryFileRe.MatchString(val) {
+			fromFile = true
+		}
+	}
 	for i := 0; i < len(args); i++ {
 		a := args[i]
-		if ghMethodFlags[a] && i+1 < len(args) {
+		switch {
+		case a == "--":
+			i = len(args)
+		case a == "--method" && i+1 < len(args):
 			method, explicit = strings.ToUpper(args[i+1]), true
 			i++
-			continue
-		}
-		switch {
 		case strings.HasPrefix(a, "--method="):
 			method, explicit = strings.ToUpper(strings.SplitN(a, "=", 2)[1]), true
-		case strings.HasPrefix(a, "-X") && len(a) > 2:
-			method, explicit = strings.ToUpper(a[2:]), true
 		case a == "--input" || strings.HasPrefix(a, "--input="):
 			hasField, fromFile = true, true
-		default:
-			val, got := "", false
-			switch {
-			case (a == "-f" || a == "-F" || a == "--field" || a == "--raw-field") && i+1 < len(args):
-				val, got = args[i+1], true
-				i++
-			case strings.HasPrefix(a, "--field=") || strings.HasPrefix(a, "--raw-field="):
-				val, got = strings.SplitN(a, "=", 2)[1], true
-			case len(a) > 2 && !strings.HasPrefix(a, "--") && (a[:2] == "-f" || a[:2] == "-F"):
-				val, got = a[2:], true
-			}
-			if got {
-				hasField = true
-				query += " " + val
-				if queryFileRe.MatchString(val) {
-					fromFile = true
+		case (a == "--field" || a == "--raw-field") && i+1 < len(args):
+			field(args[i+1])
+			i++
+		case strings.HasPrefix(a, "--field=") || strings.HasPrefix(a, "--raw-field="):
+			field(strings.SplitN(a, "=", 2)[1])
+		case strings.HasPrefix(a, "-") && !strings.HasPrefix(a, "--") && len(a) > 1:
+			// a bundle of short options: -iXPOST, -if a=b, -XPOST, -fname=value; the first value-taking letter takes the rest of
+			// the token, or the next argument
+			for pos := 1; pos < len(a); pos++ {
+				if strings.IndexByte(ghAPIValueShort, a[pos]) < 0 {
+					continue
 				}
+				val := a[pos+1:]
+				if val == "" && i+1 < len(args) {
+					val = args[i+1]
+					i++
+				}
+				switch a[pos] {
+				case 'X':
+					method, explicit = strings.ToUpper(val), true
+				case 'f', 'F':
+					field(val)
+				}
+				break
 			}
 		}
 	}

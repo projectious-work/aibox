@@ -28,6 +28,9 @@ func DeniedKey(key, value string) bool {
 	if parts[0] == "protocol" && last == "allow" {
 		return true
 	}
+	if parts[0] == "http" && (last == "cookiefile" || last == "savecookies") {
+		return true // curl reads the file the repository names and writes cookies to it
+	}
 	return false
 }
 

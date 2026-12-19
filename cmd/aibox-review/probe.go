@@ -77,7 +77,7 @@ func sysFileKind(path string) (exists, regular bool) {
 
 // credentialState finds the categories of credentials.categories by lstat, stat and the presence of variable names
 // (RV-051); the values of credential helpers and remote URLs are read in memory only. repo may be nil.
-func (p process) credentialState(ctx context.Context, repo *gitx.Repo) review.CredentialState {
+func (p process) credentialState(ctx context.Context, repo *gitx.Repo) (review.CredentialState, error) {
 	var s review.CredentialState
 	for _, n := range append(append([]string{}, review.TokenVariables...), "GIT_ASKPASS", "SSH_ASKPASS") {
 		if p.getenv(n) != "" {
@@ -113,17 +113,31 @@ func (p process) credentialState(ctx context.Context, repo *gitx.Repo) review.Cr
 		}
 	}
 	if repo != nil {
-		s.Helpers = repo.ConfigValues(ctx, `^credential\.(.*\.)?helper$`)
-		if v := repo.ConfigValues(ctx, `^core\.askpass$`); len(v) > 0 {
-			for _, x := range v {
-				if x != "" {
-					s.AskpassCfg = true
-				}
+		var err error
+		if s.Helpers, err = repo.ConfigValues(ctx, `^credential\.(.*\.)?helper$`); mustReport(err) {
+			return s, err
+		}
+		v, err := repo.ConfigValues(ctx, `^core\.askpass$`)
+		if mustReport(err) {
+			return s, err
+		}
+		for _, x := range v {
+			if x != "" {
+				s.AskpassCfg = true
 			}
 		}
-		s.Remotes = repo.RemoteURLs(ctx)
+		if s.Remotes, err = repo.RemoteURLs(ctx); mustReport(err) {
+			return s, err
+		}
 	}
-	return s
+	return s, nil
+}
+
+// mustReport is true for the failure of a read that must not be hidden: a result cut at its bound (RV-129) or a partial clone
+// (RV-128). Any other failure of a read of the repository leaves the value empty, as before.
+func mustReport(err error) bool {
+	e, ok := err.(*review.Error)
+	return ok && (e.Code == "bound_exceeded" || e.Code == "objects_missing")
 }
 
 // sshKeyPresent is credentials.fileNames.ssh_key_file: $HOME/.ssh/id_* without the suffix .pub, or an IdentityFile of

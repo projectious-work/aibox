@@ -20,7 +20,10 @@ func cmdDoctor(p process, args []string) int {
 	}
 	ctx, cancel := p.ctx()
 	defer cancel()
-	state, cats := p.doctorState(ctx)
+	state, cats, err := p.doctorState(ctx)
+	if err != nil {
+		return p.fail(pa.fmt, err)
+	}
 	rep := review.BuildReport(state)
 	p.emit("review.doctor", map[string]string{"categories": categoriesField(cats)})
 	if pa.fmt == jsonFormat {
@@ -40,7 +43,7 @@ func categoriesField(cats []string) string {
 
 // doctorState probes the workspace: read-only and offline; it starts only the version probes, the git reads and the
 // tmux read of the host list (RV-091).
-func (p process) doctorState(ctx context.Context) (review.DoctorState, []string) {
+func (p process) doctorState(ctx context.Context) (review.DoctorState, []string, error) {
 	ctx, cancel := context_with(ctx, 4*time.Second)
 	defer cancel()
 	paths := p.toolPaths()
@@ -80,15 +83,26 @@ func (p process) doctorState(ctx context.Context) (review.DoctorState, []string)
 		if r.IsRepo(ctx) {
 			repo = &r
 			s.Repo.IsRepo = true
-			for _, name := range append([]string{"origin"}, r.RemoteNames(ctx)...) {
-				if u := r.RemoteURL(ctx, name); u != "" {
+			names, nerr := r.RemoteNames(ctx)
+			if mustReport(nerr) {
+				return s, nil, nerr
+			}
+			for _, name := range append([]string{"origin"}, names...) {
+				u, uerr := r.RemoteURL(ctx, name)
+				if mustReport(uerr) {
+					return s, nil, uerr
+				}
+				if u != "" {
 					s.Repo.RemoteURL = u
 					break
 				}
 			}
 		}
 	}
-	s.Credentials = p.credentialState(ctx, repo)
+	var cerr error
+	if s.Credentials, cerr = p.credentialState(ctx, repo); cerr != nil {
+		return s, nil, cerr
+	}
 	hosts, ok := p.githubHosts(ctx)
 	s.HostsDefault = !ok
 	s.GithubHosts = append([]string{"github.com"}, removeString(hosts, "github.com")...)
@@ -97,7 +111,7 @@ func (p process) doctorState(ctx context.Context) (review.DoctorState, []string)
 	s.IncludePathMismatch = p.includePathMismatch()
 	_, vim := gitx.Lookup("vim", p.toolPath())
 	s.VimPresent = &vim
-	return s, review.BuildCredentialReport(s.Credentials).CategoryNames()
+	return s, review.BuildCredentialReport(s.Credentials).CategoryNames(), nil
 }
 
 // doctorText is RV-094: the tools, the pager, the credential categories, the statements and the fallback command.

@@ -30,6 +30,9 @@ var errorTable = map[string]struct {
 	"target_not_owned":         {3, "edit_input"},
 	"fetch_failed":             {1, "retry"},
 	"repository_config_unsafe": {3, "edit_input"},
+	"objects_missing":          {4, "none"},
+	"bound_exceeded":           {1, "none"},
+	"internal_error":           {1, "none"},
 }
 
 // NewError builds the error of a code; the message is redacted and shortened to the 512 characters of the schema.

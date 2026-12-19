@@ -39,8 +39,12 @@ func cmdPR(p process, args []string) int {
 	if err != nil {
 		return p.fail(text, err)
 	}
+	names, nerr := r.RemoteNames(ctx)
+	if nerr != nil && mustReport(nerr) {
+		return p.fail(text, nerr)
+	}
 	known := false
-	for _, n := range r.RemoteNames(ctx) {
+	for _, n := range names {
 		known = known || n == remote
 	}
 	if !known {
@@ -49,20 +53,34 @@ func cmdPR(p process, args []string) int {
 	// The repository denylist is read before git fetch is started (RV-023); reading starts no program.
 	entries, err := r.Config(ctx)
 	if err != nil {
-		return p.fail(text, fmt.Errorf("the repository configuration could not be read"))
+		// RV-023, RV-129: a configuration that is cut at its bound is not known, so the fetch is refused
+		if e, ok := err.(*review.Error); ok && e.Code == "bound_exceeded" {
+			return p.fail(text, review.NewError("repository_config_unsafe",
+				fmt.Sprintf("the repository configuration is longer than %d bytes and cannot be checked; pr fetch was not run", gitx.ConfigBound)))
+		}
+		return p.fail(text, review.NewError("repository_config_unsafe", "the repository configuration could not be read; pr fetch was not run"))
 	}
 	if keys := review.ReportRepositoryConfig(entries).UnsafeKeys; len(keys) > 0 {
 		return p.fail(text, review.NewError("repository_config_unsafe",
 			"the repository configuration sets "+strings.Join(keys, ", ")+"; pr fetch was not run"))
 	}
-	host := hostOfRemote(r.RemoteURL(ctx, remote))
+	rurl, uerr := r.RemoteURL(ctx, remote)
+	if mustReport(uerr) {
+		return p.fail(text, uerr)
+	}
+	host := hostOfRemote(rurl)
 	ref := "refs/aibox/review/pr/" + number
-	argv := gitx.GitArgs(gitx.PrFetchExtra, "fetch", "--no-tags", "--no-recurse-submodules", "--no-write-fetch-head", "--", remote, "+refs/pull/"+number+"/head:"+ref)
+	sub := append([]string{"fetch"}, gitx.PrFetchFlags...)
+	argv := gitx.GitArgs(gitx.PrFetchExtra(remote), append(sub, "--", remote, "+refs/pull/"+number+"/head:"+ref)...)
 	// RV-019: the logical command is a network read.
 	if v := review.Classify("git", append([]string{"fetch"}, "--", remote)); v.Class != "network_read" {
 		return p.fail(text, fmt.Errorf("internal: the fetch is not classified as a network read"))
 	}
-	res, err := gitx.Run(ctx, gitx.Command{Path: r.Git, Args: argv, Env: r.Env, Dir: r.Dir, Limit: 1 << 20})
+	// the fetch is the one git child that may contact the remote: it carries no GIT_NO_LAZY_FETCH (RV-025)
+	res, err := gitx.Run(ctx, gitx.Command{Path: r.Git, Args: argv, Env: gitx.Environment(p.getenv, gitx.FetchRun, p.toolPath()), Dir: r.Dir, Limit: 1 << 20})
+	if err == nil && res.Truncated {
+		err = fmt.Errorf("the output of git fetch was cut")
+	}
 	if err != nil {
 		msg := strings.TrimSpace(res.Stderr)
 		if msg == "" {

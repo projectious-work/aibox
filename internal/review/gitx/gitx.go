@@ -21,10 +21,20 @@ var ArgvPrefix = []string{"--no-pager", "--no-optional-locks", "-c", "core.fsmon
 	"-c", "core.pager=cat", "-c", "core.quotepath=off", "-c", "protocol.ext.allow=never"}
 
 // DiffFlags are tasks.gitInvocation.diffFlags that apply to every diff child, without the colour flag and --end-of-options.
-var DiffFlags = []string{"--no-ext-diff", "--no-textconv", "-M"}
+// --submodule=short keeps git from starting an inner diff in a submodule that carries no --no-ext-diff (B2).
+var DiffFlags = []string{"--no-ext-diff", "--no-textconv", "--submodule=short", "-M"}
 
-// PrFetchExtra is tasks.gitInvocation.prFetchExtra.
-var PrFetchExtra = []string{"-c", "transfer.credentialsInUrl=die"}
+// PrFetchExtra is tasks.gitInvocation.prFetchExtra for the named remote: the -c pairs that keep the fetch to one ref and no
+// program (transfer.credentialsInUrl, the bundle URI keys, the commit-graph, prune and followRemoteHEAD settings).
+func PrFetchExtra(remote string) []string {
+	return []string{"-c", "transfer.credentialsInUrl=die", "-c", "transfer.bundleURI=false", "-c", "fetch.bundleURI=",
+		"-c", "fetch.writeCommitGraph=false", "-c", "fetch.prune=false", "-c", "fetch.pruneTags=false",
+		"-c", "remote." + remote + ".followRemoteHEAD=never"}
+}
+
+// PrFetchFlags are the flags of tasks.prFetch.argv between fetch and the remote: one ref, no maintenance, no prune.
+var PrFetchFlags = []string{"--no-tags", "--no-recurse-submodules", "--no-write-fetch-head", "--no-auto-maintenance",
+	"--no-write-commit-graph", "--no-prune", "--no-prune-tags", "--refmap="}
 
 // firstGroup are the variables of tasks.gitInvocation.environment.variables that are passed unchanged where set.
 var firstGroup = []string{"HOME", "XDG_CONFIG_HOME", "LANG", "LC_ALL", "TERM", "NO_COLOR"}
@@ -40,8 +50,10 @@ type Kind int
 const (
 	// Git is a git child of diff, status and the doctor probes.
 	Git Kind = iota
-	// Fetch is the git child of pr fetch.
+	// Fetch is a git child of pr fetch that precedes the fetch (reads of the repository).
 	Fetch
+	// FetchRun is the git fetch of pr fetch itself, the one git child that may contact the remote (no GIT_NO_LAZY_FETCH).
+	FetchRun
 	// Pager is a delta or less child.
 	Pager
 	// Tmux is the child that reads the host list.
@@ -57,8 +69,11 @@ func Environment(getenv func(string) string, kind Kind, toolPath []string) []str
 		}
 	}
 	env = append(env, "GIT_TERMINAL_PROMPT=0", "GIT_OPTIONAL_LOCKS=0")
+	if kind == Git || kind == Fetch {
+		env = append(env, "GIT_NO_LAZY_FETCH=1") // B1: no connection for a missing object of a partial clone
+	}
 	switch kind {
-	case Fetch:
+	case Fetch, FetchRun:
 		for _, k := range fetchGroup {
 			if v := getenv(k); v != "" {
 				env = append(env, k+"="+v)
@@ -111,7 +126,13 @@ type Command struct {
 // MaxOutput bounds the output that is held in memory for the commands that are not streamed.
 const MaxOutput = 256 << 20
 
-// Run starts the child and collects its output up to the limit; at the limit the child is terminated and Truncated is set.
+// GraceTerm is the time between SIGTERM and SIGKILL of a group that ends because the caller was signalled (RV-127).
+var GraceTerm = 2 * time.Second
+
+// Run starts the child in its own process group and collects its output up to the limit; at the limit the child is
+// terminated and Truncated is set. Where the parent context is cancelled (aibox-review received SIGINT, SIGTERM or SIGHUP)
+// the group gets SIGTERM, and SIGKILL after GraceTerm; at the limit and at the time limit it gets SIGKILL. Whatever runs in
+// the group when the child has ended is killed, so that no child outlives the run (RV-127).
 func Run(parent context.Context, c Command) (Result, error) {
 	timeout := c.Timeout
 	if timeout == 0 {
@@ -119,18 +140,12 @@ func Run(parent context.Context, c Command) (Result, error) {
 	}
 	ctx, cancel := context.WithTimeout(parent, timeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, c.Path, c.Args...)
+	cmd := exec.Command(c.Path, c.Args...)
 	cmd.Env = c.Env
 	cmd.Dir = c.Dir
 	cmd.Stdin = c.Stdin
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-	cmd.Cancel = func() error {
-		// the group may be gone already (the child finished while the reader hit the bound): that is not a failure of the run
-		if err := syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL); err != nil && !errors.Is(err, syscall.ESRCH) {
-			return err
-		}
-		return nil
-	}
+	cmd.WaitDelay = 3 * time.Second
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		return Result{}, err
@@ -141,6 +156,25 @@ func Run(parent context.Context, c Command) (Result, error) {
 	if err := cmd.Start(); err != nil {
 		return Result{}, err
 	}
+	pgid := cmd.Process.Pid
+	killGroup := func(sig syscall.Signal) { _ = syscall.Kill(-pgid, sig) } // ESRCH: the group is gone, which is the goal
+	done := make(chan struct{})
+	watched := make(chan struct{})
+	go func() {
+		defer close(watched)
+		select {
+		case <-done:
+		case <-ctx.Done():
+			if parent.Err() != nil {
+				killGroup(syscall.SIGTERM)
+				select {
+				case <-done:
+				case <-time.After(GraceTerm):
+				}
+			}
+			killGroup(syscall.SIGKILL)
+		}
+	}()
 	limit := c.Limit
 	if limit <= 0 || limit > MaxOutput {
 		limit = MaxOutput
@@ -151,12 +185,18 @@ func Run(parent context.Context, c Command) (Result, error) {
 	if n > limit {
 		res.Truncated = true
 		buf.Truncate(int(limit))
-		cancel()
+		killGroup(syscall.SIGKILL)
 		_, _ = io.Copy(io.Discard, stdout)
 	}
 	werr := cmd.Wait()
+	close(done)
+	<-watched
+	killGroup(syscall.SIGKILL) // nothing that the child started outlives the run
 	res.Stdout = buf.Bytes()
 	res.Stderr = errb.String()
+	if parent.Err() != nil {
+		return res, parent.Err() // the caller was signalled: the result is not a result
+	}
 	if werr != nil {
 		var ee *exec.ExitError
 		if errors.As(werr, &ee) {
@@ -167,7 +207,6 @@ func Run(parent context.Context, c Command) (Result, error) {
 			return res, werr
 		}
 		if res.Truncated {
-			// the child ended before the kill took effect and Wait reports the cancelled context: the output is cut at the bound, which is the result
 			return res, nil
 		}
 		return res, werr

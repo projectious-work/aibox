@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -42,6 +43,10 @@ func (p process) themeState() (in review.RenderInput, known bool, selSHA string,
 			return in, true, "", "", nil
 		}
 		in, _ = review.RenderInputFor(nil, delta)
+		if errors.Is(rerr, errNotRegular) {
+			// m7: a FIFO, a device, a directory or a socket is an invalid selection, never opened for reading
+			return in, true, "", "", review.NewError("invalid_input", "selection.json is not a regular file")
+		}
 		return in, true, "", "", nil
 	}
 	sel, perr := review.ParseSelection(data)
@@ -52,18 +57,31 @@ func (p process) themeState() (in review.RenderInput, known bool, selSHA string,
 	return in, known, review.SHA256Hex(data), sel.ID, nil
 }
 
+var errNotRegular = errors.New("not a regular file")
+
+// readBounded reads a regular file of at most 1 MiB. The file is opened without blocking and its type is read from the open
+// descriptor, so that a FIFO with no writer never blocks the command (RV-091).
 func readBounded(path string) ([]byte, error) {
-	f, err := os.Open(path)
+	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return nil, err
 	}
 	defer f.Close()
-	buf := make([]byte, 1<<20+1)
-	n, _ := f.Read(buf)
-	if n > 1<<20 {
+	fi, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !fi.Mode().IsRegular() {
+		return nil, fmt.Errorf("%s: %w", path, errNotRegular)
+	}
+	data, err := io.ReadAll(io.LimitReader(f, 1<<20+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(data) > 1<<20 {
 		return nil, fmt.Errorf("%s is larger than 1 MiB", path)
 	}
-	return buf[:n], nil
+	return data, nil
 }
 
 // staleInput is render.staleInput.

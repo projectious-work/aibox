@@ -7,10 +7,8 @@ import (
 	"io"
 	"os"
 	"os/exec"
-	"os/signal"
 	"path/filepath"
 	"strings"
-	"syscall"
 
 	"github.com/projectious-work/aibox/internal/review"
 	"github.com/projectious-work/aibox/internal/review/gitx"
@@ -21,10 +19,11 @@ import (
 func refusedDashArg(a string) bool {
 	name, _, _ := strings.Cut(a, "=")
 	switch name {
-	case "--debug", "-d", "--config", "-c", "--cfg", "--configfile":
+	case "--debug", "--config", "--cfg", "--configfile":
 		return true
 	}
-	return false
+	// m1: any argument that begins with -c or -d (a single dash) is refused, so -c/tmp/x and -dfoo never reach gh-dash
+	return strings.HasPrefix(a, "-c") && !strings.HasPrefix(a, "--") || strings.HasPrefix(a, "-d") && !strings.HasPrefix(a, "--")
 }
 
 func splitPassthrough(args []string) ([]string, error) {
@@ -65,18 +64,24 @@ func cmdDash(p process, args []string) int {
 		r := gitx.Repo{Git: git, Env: gitx.Environment(p.getenv, gitx.Git, p.toolPath()), Dir: p.cwd}
 		if r.IsRepo(ctx) {
 			repo = &r
-			if u := r.RemoteURL(ctx, "origin"); u != "" {
+			if u, _ := r.RemoteURL(ctx, "origin"); u != "" {
 				host = hostOfRemote(u)
 			}
 		}
 	}
-	report := review.BuildCredentialReport(p.credentialState(ctx, repo))
+	credState, cerr := p.credentialState(ctx, repo)
+	if cerr != nil {
+		return p.fail(text, cerr)
+	}
+	report := review.BuildCredentialReport(credState)
 	cats := report.CategoryNames()
 	if len(cats) == 0 {
 		return p.dashRefusal("no_credential", cats, review.NewError("no_credential",
 			"no known credential category is visible; use the web fallback (aibox-review web --pr NUMBER), or deliver a credential by a recipe of credential-transfer"))
 	}
+	p.sig.setImmediate(true) // RV-127: a signal at the prompt ends the process at once, no child runs
 	answer, reason := p.askAcknowledgement(review.DashPromptText(cats, host))
+	p.sig.setImmediate(false)
 	if reason != "" {
 		return p.dashRefusal(reason, cats, review.NewError("write_not_authorized",
 			"gh-dash was not started: the acknowledgement was not given ("+reason+"); use the web fallback: aibox-review web --pr NUMBER"))
@@ -174,25 +179,13 @@ func (p process) runChild(path string, args, env []string) int {
 	cmd.Env = env
 	cmd.Dir = p.cwd
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = p.stdin, p.stdout, p.stderr
-	signals := make(chan os.Signal, 4)
-	signal.Notify(signals, syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP)
-	defer signal.Stop(signals)
 	if err := cmd.Start(); err != nil {
 		return p.fail(text, review.NewError("tool_missing", "the tool could not be started"))
 	}
-	done := make(chan struct{})
-	go func() {
-		for {
-			select {
-			case s := <-signals:
-				_ = cmd.Process.Signal(s)
-			case <-done:
-				return
-			}
-		}
-	}()
+	// RV-127: the child shares the terminal and gets SIGINT from it; SIGTERM and SIGHUP are forwarded by the signal state
+	p.sig.setForeground(cmd.Process)
 	err := cmd.Wait()
-	close(done)
+	p.sig.setForeground(nil)
 	if err == nil {
 		return 0
 	}
@@ -213,10 +206,18 @@ func cmdLazygit(p process, args []string) int {
 	}
 	_, _ = p.render(true)
 	env := p.environ()
+	// M1: the list is rebuilt where the inherited value is unset or names the generated file (the value that the profile hook
+	// exported, which can be stale); a value that does not name the generated file is the user's own and stays.
+	generated := filepath.Join(p.home(), ".config", "aibox", "review", "current", "lazygit.yml")
 	set := false
 	for _, e := range env {
-		if strings.HasPrefix(e, "LG_CONFIG_FILE=") && len(e) > len("LG_CONFIG_FILE=") {
+		if v, ok := strings.CutPrefix(e, "LG_CONFIG_FILE="); ok && v != "" {
 			set = true
+			for _, f := range strings.Split(v, ",") {
+				if f == generated {
+					set = false
+				}
+			}
 		}
 	}
 	if !set {

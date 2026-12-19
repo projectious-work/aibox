@@ -1,5 +1,5 @@
 # aibox workspace/review: profile hook of workspace-review@v2 (RV-087, RV-126).
-# Interactive login shells only. It renders a stale generation with a limit of 2 seconds first, then exports
+# Interactive login shells only. It renders a stale generation with a limit of 2 seconds (timeout -k 0.5 2) first, then exports
 # LG_CONFIG_FILE unless the variable is set: the generated lazygit file, then the native path, each listed only where it is a
 # regular file or a link to one now (lazygit 0.66.2 exits 1 for a listed file that is missing, a directory or a dangling
 # link); the variable stays unset where neither qualifies. A native file created later applies from the next login shell or
@@ -14,7 +14,7 @@ case "$-" in
       :
     elif [ -n "${HOME-}" ] && command -v aibox-review >/dev/null 2>&1; then
       if command -v timeout >/dev/null 2>&1; then
-        timeout 2 aibox-review render --if-stale </dev/null >/dev/null 2>&1 || :
+        timeout -k 0.5 2 aibox-review render --if-stale </dev/null >/dev/null 2>&1 || :
       fi
       if [ -z "${LG_CONFIG_FILE-}" ]; then
         _aibox_lg=""

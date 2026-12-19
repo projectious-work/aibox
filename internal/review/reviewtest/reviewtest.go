@@ -146,6 +146,8 @@ func BuildRepo(t testing.TB, root string, spec RepoSpec, marker string) string {
 			run(op.Check == nil || *op.Check, args...)
 		case "config":
 			run(true, "config", op.Key, sub(op.Value))
+		case "config_add":
+			run(true, "config", "--add", op.Key, sub(op.Value))
 		default:
 			t.Fatalf("unknown op %q", op.Op)
 		}

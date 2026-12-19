@@ -134,7 +134,10 @@ func cmdWeb(p process, args []string) int {
 	if err != nil {
 		return p.fail(f, err)
 	}
-	url := r.RemoteURL(ctx, remote)
+	url, uerr := r.RemoteURL(ctx, remote)
+	if mustReport(uerr) {
+		return p.fail(f, uerr)
+	}
 	if url == "" {
 		return p.fail(f, review.NewError("invalid_input", "the remote "+remote+" is not configured in this repository"))
 	}

@@ -19,7 +19,7 @@ M = [
  ('M4a-hook-lists-a-directory', HOOK, sub('if [ -f "$_aibox_f" ]; then', 'if [ -e "$_aibox_f" ]; then')),
  ('M4b-lazygit-lists-a-directory', 'cmd/aibox-review/dash.go', sub('err == nil && fi.Mode().IsRegular()', 'err == nil && (fi.Mode().IsRegular() || fi.IsDir())')),
  ('M2b-lazygit-always-lists-native', 'cmd/aibox-review/dash.go', sub('err == nil && fi.Mode().IsRegular()', 'true || (err == nil && fi.Mode().IsRegular())')),
- ('M5-hook-fails-with-render', HOOK, sub("timeout 2 aibox-review render --if-stale </dev/null >/dev/null 2>&1 || :", "timeout 2 aibox-review render --if-stale </dev/null >/dev/null 2>&1 || return 1")),
+ ('M5-hook-fails-with-render', HOOK, sub("timeout -k 0.5 2 aibox-review render --if-stale </dev/null >/dev/null 2>&1 || :", "timeout 2 aibox-review render --if-stale </dev/null >/dev/null 2>&1 || return 1")),
 ]
 only = sys.argv[1:]
 res = []

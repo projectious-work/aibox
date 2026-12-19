@@ -77,7 +77,9 @@ func cmdDiff(p process, args []string) int {
 			return p.fail(f, review.NewError("invalid_input", "a ref does not resolve to a commit"))
 		}
 	}
-	p.filterNotice(ctx, r)
+	if err := p.filterNotice(ctx, r); err != nil {
+		return p.fail(f, err)
+	}
 
 	paths := pa.after
 	pager := "none"
@@ -95,13 +97,13 @@ func cmdDiff(p process, args []string) int {
 	}
 	summary, err := r.Summary(ctx, sel, paths)
 	if err != nil {
-		return p.fail(f, fmt.Errorf("git diff failed: %v", err))
+		return p.fail(f, gitFailure("git diff", err))
 	}
 	tty := p.isTTY(1)
 	color := tty && f == text && !pa.bare["--stat"]
 	content, err := r.Content(ctx, sel, paths, color, maxBytes)
 	if err != nil {
-		return p.fail(f, fmt.Errorf("git diff failed: %v", err))
+		return p.fail(f, gitFailure("git diff", err))
 	}
 	p.emit("review.diff", map[string]string{"kind": sel.Kind, "files": strconv.Itoa(summary.Totals.Files), "truncated": strconv.FormatBool(content.Truncated)})
 	if f == jsonFormat {
@@ -145,7 +147,15 @@ func (p process) runPager(path string, args []string, body []byte) int {
 	cmd.Env = gitx.Environment(p.getenv, gitx.Pager, p.toolPath())
 	cmd.Stdin = bytes.NewReader(body)
 	cmd.Stdout, cmd.Stderr = p.stdout, p.stderr
-	if err := cmd.Run(); err != nil {
+	// RV-127: the pager shares the terminal; Ctrl-C reaches it from the terminal, so aibox-review ignores SIGINT and waits
+	if err := cmd.Start(); err != nil {
+		_, _ = p.stdout.Write(body)
+		return 0
+	}
+	p.sig.setForeground(cmd.Process)
+	err := cmd.Wait()
+	p.sig.setForeground(nil)
+	if err != nil {
 		if _, ok := err.(*exec.ExitError); ok {
 			return 0 // the user left the pager; the diff was shown
 		}
@@ -180,10 +190,12 @@ func cmdStatus(p process, args []string) int {
 	if err != nil {
 		return p.fail(pa.fmt, err)
 	}
-	p.filterNotice(ctx, r)
+	if err := p.filterNotice(ctx, r); err != nil {
+		return p.fail(pa.fmt, err)
+	}
 	st, err := r.Status(ctx)
 	if err != nil {
-		return p.fail(pa.fmt, fmt.Errorf("git status failed: %v", err))
+		return p.fail(pa.fmt, gitFailure("git status", err))
 	}
 	if pa.fmt == jsonFormat {
 		p.printJSON(st)
