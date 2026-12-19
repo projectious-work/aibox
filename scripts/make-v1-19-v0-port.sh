@@ -54,6 +54,52 @@ Path("docs-site/layouts/shortcodes/asciinema.html").write_text(
     '{{- /* docs-matrix@v1: the player is loaded from a CDN, and a tree may load nothing from another host; the caption stays. */ -}}\n'
     '<p class="cast-note"><em>Terminal recording{{ with .Get "title" }}: {{ . }}{{ end }} (not part of an archived page).</em></p>\n')
 
+# The Markdown projections carry the source text, so an external URL in it is named without its scheme as well (DM-025); and an
+# image destination that starts with a slash resolves against the base path like a link (the theme emits it verbatim, DM-026).
+Path("docs-site/layouts/partials/docs-matrix-md.html").write_text(
+    '{{- /* docs-matrix@v1 DM-025: an absolute URL of a Markdown projection starts with the base URL or the repository URL; any other loses its scheme. */ -}}\n'
+    '{{- $s := replaceRE `https?://` "@@SCHEME@@" . -}}\n'
+    '{{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.BaseURL)) site.BaseURL -}}\n'
+    '{{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.Params.github)) site.Params.github -}}\n'
+    '{{- return (replace $s "@@SCHEME@@" "") -}}\n')
+Path("docs-site/layouts/_default/single.md").write_text(
+    '# {{ .Title }}\n{{ with .Description }}\n> {{ . }}\n{{ end }}\n{{ partial "docs-matrix-md.html" .RawContent }}\n\n---\n{{ i18n "source" }}: {{ .Permalink }}\n')
+Path("docs-site/layouts/_default/list.md").write_text(
+    '# {{ .Title }}\n{{ with .Description }}\n> {{ . }}\n{{ end }}\n{{ partial "docs-matrix-md.html" .RawContent }}\n'
+    '{{ range .Pages.ByWeight }}\n- [{{ .LinkTitle }}]({{ .Permalink }}){{ with .Description }} \u2014 {{ . }}{{ end }}\n{{- end }}\n')
+Path("docs-site/layouts/_default/_markup/render-image.html").write_text(
+    '{{- /* The theme render hook with one change (DM-026): a destination that is no page resource resolves through url.html. */ -}}\n'
+    '{{- $src := .Destination -}}\n{{- $url := $src -}}\n{{- $dark := "" }}{{ $w := 0 }}{{ $h := 0 -}}\n'
+    '{{- if not (urls.Parse $src).IsAbs -}}\n'
+    '  {{- $url = partial "url.html" (dict "url" $src "page" .Page) -}}\n'
+    '  {{- $res := or (.Page.Resources.GetMatch $src) (resources.Get $src) -}}\n'
+    '  {{- with $res -}}\n    {{- $url = .RelPermalink -}}\n    {{- if reflect.IsImageResourceWithMeta . }}{{ $w = .Width }}{{ $h = .Height }}{{ end -}}\n  {{- end -}}\n'
+    '  {{- $ext := path.Ext $src -}}\n  {{- $darkPath := printf "%s-dark%s" (strings.TrimSuffix $ext $src) $ext -}}\n'
+    '  {{- $dark = or (.Page.Resources.GetMatch $darkPath) (resources.Get $darkPath) -}}\n{{- end -}}\n'
+    '<figure class="figure">\n'
+    '  {{- if $dark -}}\n  <span class="imgswap">\n'
+    '    <img class="imgswap__light" src="{{ $url }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">\n'
+    '    <img class="imgswap__dark" src="{{ $dark.RelPermalink }}" alt="{{ .Text }}"{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">\n  </span>\n'
+    '  {{- else -}}\n'
+    '  <img src="{{ $url }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">\n'
+    '  {{- end -}}\n  {{ with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}\n</figure>\n')
+
+Path("docs-site/layouts/index.searchindex.json").write_text(
+    '{{- /* The theme search index with one change (DM-025): the page text goes through docs-matrix-md.html. */ -}}\n'
+    '{{- $out := slice -}}\n{{- $pages := where site.RegularPages "Params.private" "!=" true -}}\n'
+    '{{- range $i, $p := $pages -}}\n'
+    '  {{- $crumb := slice -}}\n'
+    '  {{- range $p.Ancestors.Reverse -}}{{- if not .IsHome -}}{{- $crumb = $crumb | append .LinkTitle -}}{{- end -}}{{- end -}}\n'
+    '  {{- $headings := partial "headings-flat.html" (dict "headings" $p.Fragments.Headings) -}}\n'
+    '  {{- $out = $out | append (dict\n      "id" $i\n      "title" $p.LinkTitle\n      "href" $p.RelPermalink\n      "crumb" (delimit $crumb " \u00b7 ")\n'
+    '      "section" $p.Section\n      "description" (or $p.Description "")\n      "tags" (or $p.Params.tags slice)\n      "headings" $headings\n'
+    '      "content" (partial "docs-matrix-md.html" ($p.Plain | truncate 2000 ""))) -}}\n'
+    '{{- end -}}\n{{- $out | jsonify -}}\n')
+p = Path("docs-site/layouts/_default/rss.xml"); t = p.read_text()
+old = "{{ or .Description .Summary | plainify | truncate 400 }}"
+assert old in t
+p.write_text(t.replace(old, '{{ partial "docs-matrix-md.html" (or .Description .Summary | plainify | truncate 400) }}'))
+
 p = Path("docs-site/hugo.yaml"); s = p.read_text()
 s = s.replace("enableGitInfo: true", "# No alias redirect pages and no git dates: every page of a tree belongs to the documentation and the same tree builds to the same bytes (docs-matrix@v1).\ndisableAliases: true\nenableGitInfo: false")
 s = s.replace("section: [HTML, RSS, Print, Markdown]", "section: [HTML, RSS, Markdown]")

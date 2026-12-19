@@ -132,6 +132,38 @@ index ba95885..d611d12 100644
    version: "v0.35.1"
    versionMenuLabel: "Releases"
    codeTheme: adaptive
+diff --git a/docs-site/layouts/_default/_markup/render-image.html b/docs-site/layouts/_default/_markup/render-image.html
+new file mode 100644
+index 0000000..00e070a
+--- /dev/null
++++ b/docs-site/layouts/_default/_markup/render-image.html
+@@ -0,0 +1,26 @@
++{{- /* The theme render hook with one change (DM-026): a destination that is no page resource resolves through url.html. */ -}}
++{{- $src := .Destination -}}
++{{- $url := $src -}}
++{{- $dark := "" }}{{ $w := 0 }}{{ $h := 0 -}}
++{{- if not (urls.Parse $src).IsAbs -}}
++  {{- $url = partial "url.html" (dict "url" $src "page" .Page) -}}
++  {{- $res := or (.Page.Resources.GetMatch $src) (resources.Get $src) -}}
++  {{- with $res -}}
++    {{- $url = .RelPermalink -}}
++    {{- if reflect.IsImageResourceWithMeta . }}{{ $w = .Width }}{{ $h = .Height }}{{ end -}}
++  {{- end -}}
++  {{- $ext := path.Ext $src -}}
++  {{- $darkPath := printf "%s-dark%s" (strings.TrimSuffix $ext $src) $ext -}}
++  {{- $dark = or (.Page.Resources.GetMatch $darkPath) (resources.Get $darkPath) -}}
++{{- end -}}
++<figure class="figure">
++  {{- if $dark -}}
++  <span class="imgswap">
++    <img class="imgswap__light" src="{{ $url }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
++    <img class="imgswap__dark" src="{{ $dark.RelPermalink }}" alt="{{ .Text }}"{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
++  </span>
++  {{- else -}}
++  <img src="{{ $url }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
++  {{- end -}}
++  {{ with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}
++</figure>
 diff --git a/docs-site/layouts/_default/_markup/render-link.html b/docs-site/layouts/_default/_markup/render-link.html
 new file mode 100644
 index 0000000..b48f1da
@@ -147,9 +179,23 @@ index 0000000..b48f1da
 +{{- else -}}
 +<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
 +{{- end -}}
+diff --git a/docs-site/layouts/_default/list.md b/docs-site/layouts/_default/list.md
+new file mode 100644
+index 0000000..a16d693
+--- /dev/null
++++ b/docs-site/layouts/_default/list.md
+@@ -0,0 +1,8 @@
++# {{ .Title }}
++{{ with .Description }}
++> {{ . }}
++{{ end }}
++{{ partial "docs-matrix-md.html" .RawContent }}
++{{ range .Pages.ByWeight }}
++- [{{ .LinkTitle }}]({{ .Permalink }}){{ with .Description }} — {{ . }}{{ end }}
++{{- end }}
 diff --git a/docs-site/layouts/_default/rss.xml b/docs-site/layouts/_default/rss.xml
 new file mode 100644
-index 0000000..1da501d
+index 0000000..b0ea30b
 --- /dev/null
 +++ b/docs-site/layouts/_default/rss.xml
 @@ -0,0 +1,22 @@
@@ -169,12 +215,51 @@ index 0000000..1da501d
 +      <title>{{ .Title }}</title>
 +      <link>{{ .Permalink }}</link>
 +      <guid>{{ .Permalink }}</guid>
-+      <description>{{ or .Description .Summary | plainify | truncate 400 }}</description>
++      <description>{{ partial "docs-matrix-md.html" (or .Description .Summary | plainify | truncate 400) }}</description>
 +      {{ range .Params.tags }}<category>{{ . }}</category>{{ end }}
 +    </item>
 +    {{ end }}
 +  </channel>
 +</rss>
+diff --git a/docs-site/layouts/_default/single.md b/docs-site/layouts/_default/single.md
+new file mode 100644
+index 0000000..12f2bdd
+--- /dev/null
++++ b/docs-site/layouts/_default/single.md
+@@ -0,0 +1,8 @@
++# {{ .Title }}
++{{ with .Description }}
++> {{ . }}
++{{ end }}
++{{ partial "docs-matrix-md.html" .RawContent }}
++
++---
++{{ i18n "source" }}: {{ .Permalink }}
+diff --git a/docs-site/layouts/index.searchindex.json b/docs-site/layouts/index.searchindex.json
+new file mode 100644
+index 0000000..13ed255
+--- /dev/null
++++ b/docs-site/layouts/index.searchindex.json
+@@ -0,0 +1,19 @@
++{{- /* The theme search index with one change (DM-025): the page text goes through docs-matrix-md.html. */ -}}
++{{- $out := slice -}}
++{{- $pages := where site.RegularPages "Params.private" "!=" true -}}
++{{- range $i, $p := $pages -}}
++  {{- $crumb := slice -}}
++  {{- range $p.Ancestors.Reverse -}}{{- if not .IsHome -}}{{- $crumb = $crumb | append .LinkTitle -}}{{- end -}}{{- end -}}
++  {{- $headings := partial "headings-flat.html" (dict "headings" $p.Fragments.Headings) -}}
++  {{- $out = $out | append (dict
++      "id" $i
++      "title" $p.LinkTitle
++      "href" $p.RelPermalink
++      "crumb" (delimit $crumb " · ")
++      "section" $p.Section
++      "description" (or $p.Description "")
++      "tags" (or $p.Params.tags slice)
++      "headings" $headings
++      "content" (partial "docs-matrix-md.html" ($p.Plain | truncate 2000 ""))) -}}
++{{- end -}}
++{{- $out | jsonify -}}
 diff --git a/docs-site/layouts/partials/announcement.html b/docs-site/layouts/partials/announcement.html
 new file mode 100644
 index 0000000..b9217e3
@@ -196,6 +281,17 @@ index 0000000..b9217e3
 +  </button>
 +</div>
 +{{ end }}
+diff --git a/docs-site/layouts/partials/docs-matrix-md.html b/docs-site/layouts/partials/docs-matrix-md.html
+new file mode 100644
+index 0000000..82a082c
+--- /dev/null
++++ b/docs-site/layouts/partials/docs-matrix-md.html
+@@ -0,0 +1,5 @@
++{{- /* docs-matrix@v1 DM-025: an absolute URL of a Markdown projection starts with the base URL or the repository URL; any other loses its scheme. */ -}}
++{{- $s := replaceRE `https?://` "@@SCHEME@@" . -}}
++{{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.BaseURL)) site.BaseURL -}}
++{{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.Params.github)) site.Params.github -}}
++{{- return (replace $s "@@SCHEME@@" "") -}}
 diff --git a/docs-site/layouts/partials/docs-matrix-meta.html b/docs-site/layouts/partials/docs-matrix-meta.html
 new file mode 100644
 index 0000000..27c0ea5
