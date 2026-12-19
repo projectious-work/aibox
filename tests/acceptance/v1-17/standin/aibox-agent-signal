@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""STAND-IN for aibox-agent-signal (terminal-workspace@v3 TW-134 subset): records the attention state in the pane options."""
+import os, re, subprocess, sys, time
+a = sys.argv[1:]
+if not a or "TMUX" not in os.environ:
+    sys.exit(0)
+state, opts, i = a[0], {}, 1
+while i < len(a):
+    if a[i] in ("--harness", "--agent", "--message", "--effort", "--task") and i + 1 < len(a):
+        opts[a[i][2:]] = a[i + 1]; i += 2
+    else:
+        i += 1
+clean = lambda s, n: re.sub(r"[\x00-\x1f\x7f-\x9f]", "", s)[:n]
+pane = os.environ.get("TMUX_PANE", "")
+sock = os.environ["TMUX"].split(",")[0]
+def setp(k, v):
+    subprocess.run(["tmux", "-S", sock, "set-option", "-p", "-t", pane, "@aibox_attention_" + k, v], capture_output=True)
+setp("state", state)
+if "harness" in opts: setp("harness", clean(opts["harness"], 160))
+if "agent" in opts: setp("agent", clean(opts["agent"], 160))
+setp("message", clean(opts.get("message", ""), 32))
+setp("updated", os.environ.get("AIBOX_TEST_TW_NOW") or str(int(time.time())))
