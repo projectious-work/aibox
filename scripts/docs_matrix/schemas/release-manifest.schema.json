@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/docs-matrix/v1/schemas/release-manifest.schema.json",
+  "title": "Documentation release manifest (releases.json), schema version 2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "siteBase",
+    "lines"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "siteBase": {
+      "type": "string",
+      "pattern": "^https?://[^/\\s]+(/[^\\s]*)?/$"
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/line"
+      }
+    }
+  },
+  "$defs": {
+    "binary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "file",
+        "sha256"
+      ],
+      "properties": {
+        "target": {
+          "type": "string",
+          "pattern": "^(linux|darwin)/(amd64|arm64)$"
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateId",
+        "sourceTree",
+        "binaries"
+      ],
+      "properties": {
+        "candidateId": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "sourceTree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "binaries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/binary"
+          }
+        }
+      }
+    },
+    "shownRelease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "channel",
+        "url",
+        "status",
+        "identity",
+        "docsTreeSha256"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(alpha|beta)\\.[1-9][0-9]*)?$"
+        },
+        "channel": {
+          "enum": [
+            "alpha",
+            "beta",
+            "stable"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://[^/\\s]+(/[^\\s]*)?/$"
+        },
+        "status": {
+          "enum": [
+            "published",
+            "withdrawn"
+          ]
+        },
+        "identity": {
+          "enum": [
+            "candidate",
+            "legacy"
+          ]
+        },
+        "docsTreeSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "candidate": {
+          "$ref": "#/$defs/candidate"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "identity": {
+                "const": "candidate"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "candidate"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "candidate"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "hiddenRelease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "channel",
+        "url",
+        "status",
+        "identity",
+        "docsTreeSha256"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(alpha|beta)\\.[1-9][0-9]*)?$"
+        },
+        "channel": {
+          "enum": [
+            "alpha",
+            "beta",
+            "stable"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://[^/\\s]+(/[^\\s]*)?/$"
+        },
+        "status": {
+          "enum": [
+            "published",
+            "withdrawn"
+          ]
+        },
+        "identity": {
+          "enum": [
+            "candidate",
+            "legacy"
+          ]
+        },
+        "docsTreeSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "candidate": {
+          "$ref": "#/$defs/candidate"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "identity": {
+                "const": "candidate"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "candidate"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "candidate"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line",
+        "role",
+        "currentPath",
+        "archivePath",
+        "channels",
+        "current",
+        "releases",
+        "hidden"
+      ],
+      "properties": {
+        "line": {
+          "type": "string",
+          "pattern": "^v(0|[1-9][0-9]*)\\.x$"
+        },
+        "role": {
+          "enum": [
+            "stable",
+            "preview"
+          ]
+        },
+        "currentPath": {
+          "type": "string",
+          "pattern": "^([A-Za-z0-9._-]+/)*$"
+        },
+        "archivePath": {
+          "type": "string",
+          "pattern": "^([A-Za-z0-9._-]+/)+$"
+        },
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "alpha",
+              "beta",
+              "stable"
+            ]
+          }
+        },
+        "current": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "url",
+            "version",
+            "release"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https?://[^/\\s]+(/[^\\s]*)?/$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(alpha|beta)\\.[1-9][0-9]*)?$|^preview$"
+            },
+            "release": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(alpha|beta)\\.[1-9][0-9]*)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "releases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/shownRelease"
+          }
+        },
+        "hidden": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hiddenRelease"
+          }
+        }
+      }
+    }
+  }
+}

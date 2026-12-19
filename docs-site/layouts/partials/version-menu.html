@@ -1,29 +1,54 @@
+{{- /* The Releases dropdown (docs-matrix@v1, interfaces.json menu.structure), rendered by Hugo from the release manifest
+       (DOCS_RELEASES_MANIFEST, site data "releases"). The labels, the accessible names, the latest flag, the candidate id and
+       the active item are the model of `scripts/docs-matrix menu render`; this partial and that model are compared on every
+       build (J-DM-12). A deployment build has a manifest and no fallback to hand-written menu configuration (DM-010);
+       the params.versions list serves only a local preview without a manifest. The summary class comes from the profile. */ -}}
 {{- $releases := hugo.Data.releases -}}
+{{- $profile := hugo.Data.docsmatrix -}}
 {{- $versions := site.Params.versions -}}
-{{- if or $releases $versions -}}
+{{- $summaryClass := "chipbtn target" -}}
+{{- with $profile }}{{ with .menu }}{{ $summaryClass = .summaryClass }}{{ end }}{{ end -}}
+{{- $active := strings.TrimSuffix "/" site.BaseURL -}}
+{{- if $releases -}}
 <details class="release-menu">
-  <summary class="chipbtn target">{{ site.Params.versionMenuLabel | default "Releases" }}</summary>
+  <summary class="{{ $summaryClass }}">Releases</summary>
   <nav aria-label="Documentation releases">
-    <p class="release-menu__note">Each link opens that release line's documentation home.</p>
-    <ul class="release-menu__list"{{ if $releases }} data-release-manifest="{{ printf "%sreleases.json" (replaceRE "v[01]\\.x(/[^/]+)?/$" "" site.BaseURL) }}"{{ end }}>
-      {{- if $releases -}}
-        {{- range $releases.lines -}}
-          {{- $line := . -}}
-          {{- $currentLabel := cond (eq $line.line "v0.x") "Current: v0.x" "v1.x preview" -}}
-          <li><h2>{{ $line.line }}</h2></li>
-          {{- $currentActive := eq (strings.TrimSuffix "/" $line.current.url) (strings.TrimSuffix "/" site.BaseURL) -}}
-          <li><a href="{{ $line.current.url }}"{{ if $currentActive }} aria-current="page"{{ end }}>{{ $currentLabel }}</a></li>
-          {{- range $line.releases -}}
-            {{- $active := eq (strings.TrimSuffix "/" .url) (strings.TrimSuffix "/" site.BaseURL) -}}
-            <li><a href="{{ .url }}"{{ if $active }} aria-current="page"{{ end }}>{{ .version }}</a></li>
-          {{- end -}}
+    <p class="release-menu__note">Each link opens that release line's documentation home. This list was complete when this page was built; All releases is always current.</p>
+    <ul class="release-menu__list" data-release-manifest="{{ $releases.siteBase }}releases.json">
+      {{- range $releases.lines -}}
+        {{- $line := . -}}
+        {{- $latest := "" -}}
+        {{- if and (eq $line.role "preview") $line.releases }}{{ $latest = (index $line.releases 0).version }}{{ end -}}
+        <li class="release-menu__heading"><h2>{{ $line.line }}</h2></li>
+        {{- $name := "" -}}
+        {{- if eq $line.role "stable" }}{{ $name = printf "Current stable release %s, version %s" $line.line $line.current.release -}}
+        {{- else if $latest }}{{ $name = printf "Preview line %s, latest prerelease %s" $line.line $latest -}}
+        {{- else }}{{ $name = printf "Preview line %s, no prerelease published" $line.line }}{{ end -}}
+        <li><a href="{{ $line.current.url }}" data-kind="current" aria-label="{{ $name }}"{{ if eq (strings.TrimSuffix "/" $line.current.url) $active }} aria-current="page"{{ end }}>{{ $line.current.label }}</a></li>
+        {{- range $line.releases -}}
+          {{- $isLatest := eq .version $latest -}}
+          {{- $channelName := printf "%s%s" (upper (substr .channel 0 1)) (substr .channel 1) -}}
+          {{- $rname := printf "Archived release %s" .version -}}
+          {{- if ne .channel "stable" }}{{ $rname = printf "%s prerelease %s" $channelName .version }}{{ end -}}
+          {{- if $isLatest }}{{ $rname = printf "%s, latest prerelease" $rname }}{{ end -}}
+          <li><a href="{{ .url }}" data-kind="release" aria-label="{{ $rname }}"{{ with .candidate }} data-candidate-id="{{ .candidateId }}"{{ end }}{{ if $isLatest }} data-latest="true"{{ end }}{{ if eq (strings.TrimSuffix "/" .url) $active }} aria-current="page"{{ end }}>{{ .version }}{{ if ne .channel "stable" }} <span class="release-menu__badge">{{ .channel }}</span>{{ end }}</a></li>
         {{- end -}}
-      {{- else -}}
-        {{- range $versions -}}
-          {{- $label := .label | default (.name | default .version) -}}
-          {{- $active := or (eq .url site.BaseURL) (eq $label site.Params.version) -}}
-          <li><a href="{{ .url }}"{{ if $active }} aria-current="page"{{ end }}>{{ $label }}</a></li>
-        {{- end -}}
+      {{- end -}}
+      <li class="release-menu__all"><a href="{{ $releases.siteBase }}releases/" data-kind="all">All releases</a></li>
+    </ul>
+  </nav>
+</details>
+{{- else if $versions -}}
+{{- if os.Getenv "HUGO_DOCS_DEPLOYMENT" }}{{ errorf "a deployment build needs DOCS_RELEASES_MANIFEST: there is no fallback to the configured menu" }}{{ end -}}
+<details class="release-menu">
+  <summary class="{{ $summaryClass }}">{{ site.Params.versionMenuLabel | default "Releases" }}</summary>
+  <nav aria-label="Documentation releases">
+    <p class="release-menu__note">Local preview without a release manifest: the list is configured by hand.</p>
+    <ul class="release-menu__list">
+      {{- range $versions -}}
+        {{- $label := .label | default (.name | default .version) -}}
+        {{- $isActive := or (eq .url site.BaseURL) (eq $label site.Params.version) -}}
+        <li><a href="{{ .url }}"{{ if $isActive }} aria-current="page"{{ end }}>{{ $label }}</a></li>
       {{- end -}}
     </ul>
   </nav>
