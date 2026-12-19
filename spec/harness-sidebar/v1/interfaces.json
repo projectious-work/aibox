@@ -1,7 +1,7 @@
 {
   "schemaVersion": "aibox.interfaces/v1",
   "catalogVersion": "harness-sidebar@v1",
-  "status": "draft",
+  "status": "frozen",
   "precedence": "The schemas prevail over this file; both prevail over requirements.md, journeys.md and the fixtures; overview.md is not normative. A difference is a specification defect fixed in harness-sidebar@v2.",
   "baseline": {
     "builtOn": [
@@ -337,7 +337,11 @@
       "note": "the hook passes the window: run-shell expands #{window_id} in the context of the hook"
     },
     "autoTarget": "open --auto targets the window of the first listed harness pane (listing order) of the session of --window and falls back to --window where there is none",
-    "layoutNote": "full height and left position hold at open; a later select-layout of the user may move the pane and nothing re-places it (move-pane is forbidden); the documentation says so"
+    "layoutNote": "full height and left position hold at open; a later select-layout of the user may move the pane and nothing re-places it (move-pane is forbidden); the documentation says so",
+    "clientFlags": [
+      "-u"
+    ],
+    "clientFlagsReason": "without -u a tmux 3.5a client in a locale that is not UTF-8 replaces each TAB and each character outside ASCII of its output by _, so that no line of the listing would parse (observed 2026-12-19 in the gate image)"
   },
   "harnesses": {
     "claude": {
@@ -1006,8 +1010,8 @@
     },
     "U2": {
       "premise": "tmux 3.5a split-window -f -h -b -d -l N gives a full-height pane at the left of the window, and list-panes -s accepts #{window_width}, #{window_height}, #{pid} and user options in one format",
-      "status": "unverified",
-      "check": "J-SB-12 against tmux 3.5a"
+      "status": "verified by observation",
+      "check": "observed against tmux 3.5a in the gate image on 2026-12-19; J-SB-12 against tmux 3.5a observes it in the product"
     },
     "U3": {
       "premise": "the pinned Claude Code passes a status-line document with the pointers, types, units and relations of sources.claude-statusline (units, relations), and a /version member",
@@ -1016,8 +1020,8 @@
     },
     "U4": {
       "premise": "set-hook -g client-attached[91] is free and fires for a client that attaches to an existing session",
-      "status": "unverified",
-      "check": "J-SB-16 and J-SB-18 against tmux 3.5a with the generation of terminal-workspace@v3"
+      "status": "partly verified",
+      "check": "observed against tmux 3.5a in the gate image on 2026-12-19; the hook fired with the window id for a client that attached to an existing session under an empty configuration; J-SB-16 and J-SB-18 against tmux 3.5a with the generation of terminal-workspace@v3"
     },
     "U5": {
       "premise": "while a harness runs, pane_current_command of its pane is not one of state.shellCommands",
@@ -1031,8 +1035,8 @@
     },
     "U7": {
       "premise": "the second comma-separated field of the TMUX variable is the pid of the tmux server, equal to #{pid}",
-      "status": "unverified",
-      "check": "J-SB-17"
+      "status": "verified by observation",
+      "check": "observed against tmux 3.5a in the gate image on 2026-12-19; J-SB-17 observes it in the product"
     },
     "U8": {
       "premise": "an aibox-tmux reload keeps the keys and the hook that a user snippet set after the generation",

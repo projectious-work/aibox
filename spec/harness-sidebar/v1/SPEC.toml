@@ -1,11 +1,12 @@
-# Draft for roadmap phase V1-17, "Add the optional harness-status sidebar". Not frozen: no FREEZE.sha256, no tag.
+# Frozen 2026-12-19 for roadmap phase V1-17, "Add the optional harness-status sidebar", after one independent review
+# round and a second review by the integration owner.
 # Owner questions Q1 to Q10 and Q12 were decided as recommended by the integration owner on 2026-12-19 (delegated approval,
 # the owner may veto); the requirements that depend on a question carry its marker (Qn).
 # Builds on terminal-workspace@v3 (frozen 2026-12-19), harness-state@v2, workspace-customization@v1 and the other frozen
 # specifications of interfaces.json baseline.builtOn; gaps G1 to G7 name the minimal next version where one is needed.
 slug = "harness-sidebar"
 version = 1
-status = "draft"
+status = "frozen"
 roadmap = ["V1-17"]
 issues = []
 decisions = [

@@ -1,6 +1,6 @@
 # Harness sidebar: overview
 
-Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas and the fixtures are the contract. This version is a **draft** for roadmap phase V1-17, "Add the optional harness-status sidebar". Eleven owner questions were decided as recommended by the integration owner on 2026-12-19 under the owner's delegated approval; the owner did not answer them and may veto. The requirements that depend on one are marked `(Qn)`.
+Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas and the fixtures are the contract. This version is **frozen** (2026-12-19) for roadmap phase V1-17, "Add the optional harness-status sidebar". Eleven owner questions were decided as recommended by the integration owner on 2026-12-19 under the owner's delegated approval; the owner did not answer them and may veto. The requirements that depend on one are marked `(Qn)`.
 
 ## What this version is
 
@@ -26,12 +26,16 @@ Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas 
 
 ## Roadmap demo
 
-The roadmap entry names `aibox status --context local ...`, which is the operator operation `inspect_environment` and refuses the local context. The draft proposes `aibox up` of `examples/customized` followed by `aibox-sidebar once --format json` in the started workspace (Q7, gap G5); the MCP half of the demo only shows that the environment starts.
+The roadmap entry named `aibox status --context local ...`, which is the operator operation `inspect_environment` and refuses the local context. This version replaces it, in the freeze commit, by `aibox up` of `examples/customized` followed by `aibox-sidebar once --format json` in the started workspace (Q7, gap G5); the MCP half of the demo only shows that the environment starts.
 
 ## Evidence model
 
-Data first: `scripts/spec/harness_sidebar_reference.py` (standard library only) computes the goldens for the listing, the state, the metrics, the ingest mapping, the settings, the layout, the snapshot and the rendering at four widths, so a test track can compare an implementation without reading any code. `scripts/spec/check-sidebar-fixtures.py` checks the contract; `scripts/verify-v1-17.sh` runs it with the other contract checks. Premises U1 to U8 (tmux behaviour, the provider payload, the timestamp unit) are unverified and each has a check step.
+Data first: `scripts/spec/harness_sidebar_reference.py` (standard library only) computes the goldens for the listing, the state, the metrics, the ingest mapping, the settings, the layout, the snapshot and the rendering at four widths, so a test track can compare an implementation without reading any code. `scripts/spec/check-sidebar-fixtures.py` checks the contract; `scripts/verify-v1-17.sh` runs it with the other contract checks. Of the premises U1 to U8 (tmux behaviour, the provider payload, the timestamp unit), U1, U2 and U7 are verified and U4 partly; the others are unverified and each has a check step (`interfaces.json` `premises`).
 
 ## v0
 
 v0 had no harness sidebar; its word "sidebar" meant the Yazi pane at the left. It had a live status bar, an agent count, per-pane attention state and opt-in billable quota polling. `interfaces.json` `v0Mapping` has one row per behaviour with the blob of each source on `origin/lts/v0`.
+
+## Approval
+
+- Frozen 2026-12-19 for V1-17 under the owner's delegated approval (2026-12-04, confirmed 2026-12-19), after an independent review (round 1) and a second review by the integration owner, who did not write the draft. Round 2 moved the contract to terminal-workspace@v3, checked the tmux premises against tmux 3.5a and added the locale rule of SB-020. The owner questions were decided as recommended without an owner answer; the owner may veto.
