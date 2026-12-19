@@ -164,7 +164,10 @@ def j13(t: T) -> None:
             t.check(not hits, "every key is allowed and none is forbidden", reqs=["RV-047", "RV-048", "RV-049", "RV-033", "RV-056"], actual=hits[:6])
             lz = (cur / "lazygit.yml").read_text() if (cur / "lazygit.yml").exists() else ""
             t.check("autoFetch: false" in lz and "method: never" in lz, "git.autoFetch is false and update.method is never", reqs="RV-049")
-            t.check(("delta --paging=never" in lz) == bool(case["input"]["delta"]), "the lazygit pager is delta --paging=never only with delta", reqs=["RV-049", "RV-013"])
+            t.check(("delta --paging=never" in lz) == bool(case["input"]["delta"]), "the lazygit diff renderer is delta --paging=never only with delta", reqs=["RV-049", "RV-013"])
+            t.check(("git.diffRenderers[].command" in yaml_paths(lz)) == bool(case["input"]["delta"]) and "git.pagers" not in yaml_paths(lz) and "git.pagers[].pager" not in yaml_paths(lz),
+                    "the renderer is written as git.diffRenderers with command and never as git.pagers with pager (RV-049, RV-125)", reqs=["RV-049", "RV-125"], actual=sorted(yaml_paths(lz)))
+            t.check(("git.diffRenderers[].colorArg" in yaml_paths(lz)) == bool(case["input"]["delta"]), "colorArg is listed where the diff renderer is", reqs="RV-049")
             texts = "".join((cur / n).read_text() for n in FILES if (cur / n).exists())
             if not sel:
                 t.check(COLOR.search(texts) is None, "the neutral files hold no colour literal", reqs="RV-072", actual=COLOR.findall(texts)[:3])
@@ -270,7 +273,7 @@ def gens(rv: Rv) -> list[str]:
     return sorted(p.name for p in d.iterdir() if re.fullmatch(r"[0-9a-f]{12}", p.name) and p.is_dir() and not p.is_symlink())
 
 
-@journey("J-RV-14", "offline", ["RV-013", "RV-024", "RV-055", "RV-070", "RV-077", "RV-078", "RV-080", "RV-082", "RV-083", "RV-084", "RV-085", "RV-086", "RV-087", "RV-088"])
+@journey("J-RV-14", "offline", ["RV-013", "RV-024", "RV-055", "RV-070", "RV-077", "RV-078", "RV-080", "RV-082", "RV-083", "RV-084", "RV-085", "RV-086", "RV-087", "RV-088", "RV-126"])
 def j14(t: T) -> None:
     c = rc(t)
     rv = Rv(t, delta=True, label="j14")
@@ -439,11 +442,30 @@ def j14(t: T) -> None:
         res = w.run(["lazygit", "--", "-p", "/some/path"], env={"EDITOR": "vim", "FOO": "bar"})
         t.eq(res.exit, 5, "the exit code of lazygit is returned", reqs="RV-055", result=res)
         calls = w.calls("lazygit")
+        gen = f"{w.home}/.config/aibox/review/current/lazygit.yml"
+        native = w.config / "lazygit" / "config.yml"
         if t.check(len(calls) == 1, "lazygit was started once", reqs="RV-055", actual=len(calls)):
             t.eq(calls[0]["argv"], ["-p", "/some/path"], "the arguments after -- are passed", reqs="RV-055")
             want = dict(caller)
-            want["LG_CONFIG_FILE"] = f"{w.home}/.config/aibox/review/current/lazygit.yml,{w.config}/lazygit/config.yml"
-            t.eq(calls[0]["env"], want, "the environment is the caller's plus LG_CONFIG_FILE (generated file first, native path last)", reqs=["RV-055", "RV-087"])
+            want["LG_CONFIG_FILE"] = gen
+            t.eq(calls[0]["env"], want, "no native file exists: the environment is the caller's plus LG_CONFIG_FILE naming the generated file alone (rendered first, RV-126)", reqs=["RV-055", "RV-087", "RV-126"])
+        write(native, "# native\n")
+        res = w.run(["lazygit"], env={"EDITOR": "vim", "FOO": "bar"})
+        t.eq(w.calls("lazygit")[-1]["env"].get("LG_CONFIG_FILE"), f"{gen},{native}", "a native regular file is listed after the generated file", reqs=["RV-055", "RV-126"])
+        native.unlink()
+        native.mkdir()
+        res = w.run(["lazygit"], env={"EDITOR": "vim", "FOO": "bar"})
+        t.eq(w.calls("lazygit")[-1]["env"].get("LG_CONFIG_FILE"), gen, "a directory in place of the native file is not listed", reqs="RV-126")
+        native.rmdir()
+        native.symlink_to(w.base / "nowhere")
+        res = w.run(["lazygit"], env={"EDITOR": "vim", "FOO": "bar"})
+        t.eq(w.calls("lazygit")[-1]["env"].get("LG_CONFIG_FILE"), gen, "a dangling link in place of the native file is not listed", reqs="RV-126")
+        native.unlink()
+        write(w.base / "real-native.yml", "# real\n")
+        native.symlink_to(w.base / "real-native.yml")
+        res = w.run(["lazygit"], env={"EDITOR": "vim", "FOO": "bar"})
+        t.eq(w.calls("lazygit")[-1]["env"].get("LG_CONFIG_FILE"), f"{gen},{native}", "a link to a regular file is listed", reqs="RV-126")
+        native.unlink()
         t.check(w.current().is_symlink(), "render --if-stale ran first", reqs="RV-055")
         t.check(not w.started("gh", "gh-dash"), "no gh or gh-dash", reqs="RV-120")
         res = w.run(["lazygit"], env={"LG_CONFIG_FILE": "/custom/lg.yml"})
@@ -483,10 +505,56 @@ def j14(t: T) -> None:
             script = f'. "{hook}" >/tmp/rv-hook-out.$$ 2>&1; rc=$?; test -s /tmp/rv-hook-out.$$ && echo PRINTED; rm -f /tmp/rv-hook-out.$$; {probe}; echo RC=$rc'
             return run(["bash", "--noprofile", "--norc", *flags, "-c", script], env=e, cwd=w.work, timeout=30)
 
+        gen = f"{w.home}/.config/aibox/review/current/lazygit.yml"
+        native = w.config / "lazygit" / "config.yml"
+        # the generated file does not exist before the first login: the hook renders first and then lists what exists (RV-087, RV-126)
+        t.check(not w.current().exists(), "no generation exists before the first login", reqs="RV-126")
         res = shell(["-l", "-i"])
-        want = f"{w.home}/.config/aibox/review/current/lazygit.yml,{w.config}/lazygit/config.yml"
-        t.check(f"LG={want}" in res.out and "PRINTED" not in res.out and "RC=0" in res.out, "an interactive login shell gets LG_CONFIG_FILE (generated file first, native path last), prints nothing and does not fail", reqs="RV-087", result=res)
+        t.check(f"LG={gen}\n" in res.out and "PRINTED" not in res.out and "RC=0" in res.out, "native absent: the login shell lists the generated file of its own render alone, prints nothing and does not fail", reqs=["RV-087", "RV-126"], result=res)
         t.check(w.current().is_symlink(), "the hook ran render --if-stale", reqs="RV-087")
+        write(native, "# native\n")
+        res = shell(["-l", "-i"])
+        t.check(f"LG={gen},{native}\n" in res.out, "native present: generated file first, native file last", reqs=["RV-087", "RV-126"], result=res)
+        native.unlink()
+        native.mkdir()
+        res = shell(["-l", "-i"])
+        t.check(f"LG={gen}\n" in res.out, "native a directory: not listed", reqs="RV-126", result=res)
+        native.rmdir()
+        native.symlink_to(w.base / "nowhere")
+        res = shell(["-l", "-i"])
+        t.check(f"LG={gen}\n" in res.out and "RC=0" in res.out, "native a dangling link: not listed", reqs="RV-126", result=res)
+        native.unlink()
+        write(w.base / "real-native.yml", "# real\n")
+        native.symlink_to(w.base / "real-native.yml")
+        res = shell(["-l", "-i"])
+        t.check(f"LG={gen},{native}\n" in res.out, "native a link to a regular file: listed", reqs="RV-126", result=res)
+        native.unlink()
+        # a native file created after the hook ran is not in the variable of that shell (limit of RV-126)
+        script = f'. "{hook}" >/dev/null 2>&1; mkdir -p "{native.parent}"; echo "# later" > "{native}"; {probe}'
+        res = run(["bash", "--noprofile", "--norc", "-l", "-i", "-c", script], env=env, cwd=w.work, timeout=30)
+        t.check(f"LG={gen}\n" in res.out, "a native file created after the hook ran is not listed in that shell", reqs="RV-126", result=res)
+        res = shell(["-l", "-i"])
+        t.check(f"LG={gen},{native}\n" in res.out, "it is listed from the next login shell", reqs="RV-126", result=res)
+        native.unlink()
+        # the generated file absent and the render failing or hanging: only what exists is listed; the variable stays unset where nothing does
+        for label, body in (("fails", "exit 3"), ("hangs", "sleep 30")):
+            bad = w.base / f"badbin-{label}"
+            bad.mkdir()
+            write(bad / "aibox-review", f"#!/bin/sh\n{body}\n", 0o755)
+            home2 = w.base / f"home-{label}"
+            (home2 / ".config").mkdir(parents=True)
+            e3 = {**env, "HOME": str(home2), "PATH": f"{bad}:/usr/bin:/bin"}
+            e3.pop("XDG_CONFIG_HOME", None)
+            hook_script = f'. "{hook}" >/dev/null 2>&1; rc=$?; {probe}; echo RC=$rc'
+            t0 = time.monotonic()
+            res = run(["bash", "--noprofile", "--norc", "-l", "-i", "-c", hook_script], env=e3, cwd=w.work, timeout=20)
+            t.check("LG=UNSET\n" in res.out and "RC=0" in res.out and time.monotonic() - t0 < 6, f"the render {label} and no file exists: the variable stays unset and the shell does not fail", reqs=["RV-087", "RV-126"], result=res)
+            write(home2 / ".config" / "lazygit" / "config.yml", "# native\n")
+            res = run(["bash", "--noprofile", "--norc", "-l", "-i", "-c", hook_script], env=e3, cwd=w.work, timeout=20)
+            t.check(f"LG={home2}/.config/lazygit/config.yml\n" in res.out and "RC=0" in res.out, f"the render {label}, the generated file absent: the native file alone is listed", reqs=["RV-087", "RV-126"], result=res)
+            write(home2 / ".config" / "aibox" / "review" / "current" / "lazygit.yml", "# generated earlier\n")
+            res = run(["bash", "--noprofile", "--norc", "-l", "-i", "-c", hook_script], env=e3, cwd=w.work, timeout=20)
+            t.check(f"LG={home2}/.config/aibox/review/current/lazygit.yml,{home2}/.config/lazygit/config.yml\n" in res.out and "RC=0" in res.out, f"the render {label}: the files that exist are listed", reqs=["RV-087", "RV-126"], result=res)
         res = shell(["-i"])
         t.check("LG=UNSET" in res.out and "RC=0" in res.out, "a non-login interactive shell (the recovery shell) is not touched", reqs="RV-087", result=res)
         res = shell(["-l"])

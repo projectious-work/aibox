@@ -353,8 +353,8 @@ def check_probes(t: T, rv: Rv, label: str) -> None:
     for tool in ("git", "delta", "lazygit", "gh", "gh-dash"):
         for call in rv.calls(tool):
             if tool == "git":
-                # RV-R15: credentials.detection (interfaces.json, which prevails over RV-091) has doctor read the git configuration and the
-                # repository state; the git children are the version probe and these three read-only subcommands, all with the prefix of RV-012.
+                # RV-091 and interfaces.json doctor.gitReads (workspace-review@v2): besides the version probe doctor starts only git rev-parse,
+                # git config and git remote, read-only, with the argv prefix of RV-012.
                 sub = subcommand(call["argv"], prefix(rc(t)))
                 ok = call["argv"][-1:] == ["--version"] or (sub in ("rev-parse", "config", "remote") and call["argv"][:len(prefix(rc(t)))] == prefix(rc(t)))
             else:

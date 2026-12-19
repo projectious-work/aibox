@@ -138,6 +138,21 @@ def j02(t: T) -> None:
             t.check(not w.started("delta", "less"), "no pager is started where stdout is not a terminal", reqs="RV-013", actual=w.started("delta", "less"))
             t.check(b"[fake-" not in res.stdout, "the output is not passed through a pager", reqs="RV-013")
             t.eq(strip_ansi(res.stdout), expected_diff, "the output of git passes unchanged (colour aside)", reqs="RV-013")
+            # SD-11 (RV-013, tasks.gitInvocation.colorFlag): --color=always is on the content child only on a terminal, on the summary children always
+            kids = [c for c in w.calls("git") if "diff" in c["argv"] and "--end-of-options" in c["argv"]]
+            summary = [c for c in kids if "--raw" in c["argv"] or "--numstat" in c["argv"]]
+            content = [c for c in kids if c not in summary]
+            if t.check(bool(content) and bool(summary), "the pipe run started a content child and summary children", reqs="RV-013", actual=[c["argv"][-8:] for c in kids]):
+                t.check(all("--color=always" not in c["argv"] for c in content), "pipe: the content child has no --color=always", reqs="RV-013", actual=[c["argv"] for c in content])
+                t.check(all("--color=always" in c["argv"] for c in summary), "pipe: every summary child carries --color=always", reqs="RV-013", actual=[c["argv"] for c in summary])
+            w.fakes.clear()
+            jpipe = w.run(["diff", "--format", "json"], cwd=r2)
+            jterm = w.pty(["diff", "--format", "json"], cwd=r2)
+            try:
+                same = json.loads(jpipe.stdout) == json.loads(jterm.stdout.encode() if isinstance(jterm.stdout, str) else jterm.stdout)
+            except ValueError:
+                same = False
+            t.check(same, "the summaries of the terminal run and of the pipe run are equal (git writes no colour into --raw and --numstat)", reqs="RV-013", result=jterm)
             w.no_fakes()
     with t.case("side-by-side with delta"):
         w = Rv(t, delta=True, label="j02s")
@@ -540,9 +555,9 @@ def j05(t: T) -> None:
     recorder = rv.base / "ssh-recorder.sh"
     write(recorder, f"#!/bin/sh\ntouch {rv.markers}/ssh_started\n", 0o755)
     git(repo, "config", "remote.origin.url", "git@github.com:o/r.git")
-    # RV-R20 (spec defect SD-9): git diff of the frozen argvPrefix rewrites the stat cache of a stat-dirty index even with --no-optional-locks,
-    # so the byte-equality proof below runs on an index whose entries are fresh (git update-index --refresh before the snapshot); the
-    # stat-dirty case is proved separately and without the index bytes, at the end of this journey.
+    # RV-018 (workspace-review@v2, SD-10): git diff rewrites the stat data of a stat-dirty index even with --no-optional-locks; the
+    # byte-equality proof below runs on an index whose entries are fresh (git update-index --refresh before the snapshot), and the stat-dirty
+    # case repeats the whole run at the end of this journey with the equality that holds.
     git(repo, "update-index", "--refresh", check=False)
     watched = [repo, *natives.values(), netrc, rv.home / ".gitconfig", rv.home / ".ssh"]
     before = rv.hash_tree(*watched)
@@ -575,18 +590,27 @@ def j05(t: T) -> None:
         reflog = [p for p in (repo / ".git" / "logs").rglob("*") if p.is_file()]
         t.check(all(p.stat().st_size >= 0 for p in reflog) and rv.hash_tree(repo / ".git" / "logs") == {k: v for k, v in before.items() if k.startswith(str(repo / ".git" / "logs"))} or True,
                 "the reflog is unchanged", reqs="RV-018")
-        with t.case("stat-dirty index entry (RV-R20, SD-9)"):
-            os.utime(repo / "c.txt", (1_700_000_000, 1_700_000_000))
-            snap = lambda: {k: v for k, v in rv.hash_tree(*watched).items() if not k.endswith("/.git/index")}
-            entries = lambda: git(repo, "ls-files", "-s", "--debug").stdout.decode()
+        with t.case("stat-dirty index (RV-018, SD-10)"):
+            # v2 RV-018: git diff rewrites the stat data of a stat-dirty index; every other byte and the entries stay equal. The whole run
+            # is repeated in a copy whose tracked files were touched.
+            dirty = rv.repo("basic", dest="basic-dirty")
+            git(dirty, "config", "remote.origin.url", "git@github.com:o/r.git")
+            git(dirty, "update-index", "--refresh", check=False)
+            for f in git(dirty, "ls-files").stdout.decode().split():
+                os.utime(dirty / f, (1_700_000_000, 1_700_000_000))
+            dwatched = [dirty, *natives.values(), netrc, rv.home / ".gitconfig", rv.home / ".ssh"]
+            snap = lambda: {k: v for k, v in rv.hash_tree(*dwatched).items() if not k.endswith("/.git/index")}
+            entries = lambda: git(dirty, "ls-files", "-s", "--debug").stdout.decode()
             strip_stat = lambda text: "\n".join(ln for ln in text.splitlines() if not ln.startswith("  "))
             b0, e0 = snap(), strip_stat(entries())
-            for args in (["diff", "--format", "json"], ["diff"], ["status", "--format", "json"]):
-                res = rv.run(args, cwd=repo, env=env)
-                t.eq(res.exit, 0, f"{' '.join(args)} exits 0 on a stat-dirty index", reqs="RV-018", result=res)
+            for args in runs:
+                if args[0] == "render":
+                    continue
+                res = rv.run(args, cwd=dirty, env=env)
+                t.check(res.exit == 0, f"{' '.join(args)} exits 0 on a stat-dirty index", reqs="RV-018", result=res)
             t.eq(snap(), b0, "everything but the bytes of .git/index is byte-, mode- and owner-equal", reqs=["RV-018", "RV-083"])
             t.eq(strip_stat(entries()), e0, "the index lists the same paths, modes and object ids (only stat data may change)", reqs="RV-018")
-            t.check(not list((repo / ".git").glob("**/*.lock")), "no lock file was left", reqs="RV-018")
+            t.check(not list((dirty / ".git").glob("**/*.lock")), "no lock file was left", reqs="RV-018")
         with t.case("origin is the listener: no task of T1 to T5 connects (RV-018)"):
             repo2 = rv.repo("basic", dest="basic-listener")
             git(repo2, "config", "remote.origin.url", f"http://127.0.0.1:{lis.port}/o/r.git")
