@@ -169,6 +169,54 @@ class Home:
                  {"name": "aibox-theme", "kind": "executable", "value": ver, "sha256": "b" * 64}]
         write(p, json.dumps({"featureVersion": ver, "assetRoot": f"/usr/local/share/aibox/{ver}/theme/", "items": items}, indent=1))
 
+    PREVIEW_ENV = "AIBOX_TEST_TW_PREVIEW_MARKER_ROOT"
+    PREVIEW_FILES = {"init.lua": b"-- preview init\n", "yazi.toml": b"[mgr]\nratio = [1, 4, 3]\n", "plugins/x.yazi/main.lua": b"return {}\n"}
+
+    def write_preview_marker(self, kind: str = "compatible", *, pin: str | None = "25.5.31", version: str = "1.0.0") -> Path:
+        """The marker and the assets of the preview Feature below the seam root AIBOX_TEST_TW_PREVIEW_MARKER_ROOT (terminal-workspace@v3
+        delivery.feature.testSeams): `<root>/preview/feature.json` and `<root>/<featureVersion>/preview/{SHA256SUMS,yazi/**}`. `kind` is the
+        `marker` of fixtures/refresh/preview-cases.json."""
+        import hashlib
+        root = self.root / "preview-marker"
+        self.seam_env[self.PREVIEW_ENV] = str(root)
+        shutil.rmtree(root, ignore_errors=True)
+        if kind == "absent":
+            return root
+        assets = root / version / "preview"
+        files = dict(self.PREVIEW_FILES)
+        if kind == "collision":
+            files["theme.toml"] = b"# not yours\n"
+        if kind == "asset_too_large":
+            files["big.bin"] = b"x" * (1024 * 1024 + 1)
+        if kind == "asset_too_many":
+            files.update({f"many/f{i:03d}.txt": b"x" for i in range(260)})
+        sums = {}
+        for rel, data in files.items():
+            write(assets / "yazi" / rel, data, 0o644)
+            sums[rel] = hashlib.sha256(data).hexdigest()
+        if kind == "asset_symlink":
+            (assets / "yazi" / "init.lua").unlink()
+            (assets / "yazi" / "init.lua").symlink_to("yazi.toml")
+        if kind == "yazi_file_unlisted":
+            write(assets / "yazi" / "extra.lua", b"x\n", 0o644)
+        if kind == "yazi_file_missing":
+            sums["gone.lua"] = "0" * 64
+        if kind == "sums_outside_entries":
+            sums["../other/readme.txt"] = "1" * 64
+        lines = [f"{h}  yazi/{rel}" for rel, h in sums.items()]
+        if kind == "sums_outside_entries":
+            lines = [ln.replace("yazi/../other/", "other/") for ln in lines]
+        write(assets / "SHA256SUMS", "\n".join(lines) + "\n", 0o644)
+        if kind == "assets_unverified":
+            (assets / "yazi" / "init.lua").write_bytes(b"-- altered\n")
+        asset_root = f"/usr/local/share/aibox/{version}/preview/"
+        if kind == "asset_root_mismatch":
+            asset_root = "/usr/local/share/aibox/9.9.9/preview/"
+        marker = {"featureVersion": version, "assetRoot": asset_root, "yaziPin": None if kind == "yazi_pin_null" else ("25.5.30" if kind == "yazi_pin_mismatch" else pin),
+                  "items": [{"name": "anything", "kind": "whatever", "value": {"n": 1}}]}
+        write(root / "preview" / "feature.json", json.dumps(marker, indent=1))
+        return root
+
     def set_pin(self, plugin: str, value: str) -> None:
         ver = self.marker["featureVersion"]
         (self.marker_root / ver / "terminal" / "tmux" / "plugins" / PLUGIN_DIRS[plugin] / ".aibox-pin").write_text(value)

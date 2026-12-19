@@ -30,7 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from tw11 import (j_attention, j_contract, j_generation, j_misc, j_plan, j_refresh, j_render, j_status, j_theme, j_tmux)  # noqa: E402,F401
+from tw11 import (j_attention, j_contract, j_generation, j_misc, j_plan, j_refresh, j_render, j_preview, j_status, j_theme, j_tmux)  # noqa: E402,F401
 from tw11.core import (DEFAULT_REPO, REGISTRY, Contract, InfrastructureError, MissingInput, Tools, new_canary, run_journey,  # noqa: E402
                        sha256_file)
 
