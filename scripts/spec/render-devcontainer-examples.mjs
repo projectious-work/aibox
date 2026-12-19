@@ -15,7 +15,9 @@ const check = process.argv.includes('--check');
 // workspace-theme@v1 (V1-12, TH-106): the customized example also selects the opt-in workspace/theme and sets the
 // documentedChoice of delivery.example (theme, mode, variant, prompt); docs/workspace/themes explains it.
 export const terminalFeatures = ['ghcr.io/projectious-work/aibox-features/workspace/runtime:1', 'ghcr.io/projectious-work/aibox-features/workspace/terminal:1',
-  'ghcr.io/projectious-work/aibox-features/workspace/theme:1'];
+  'ghcr.io/projectious-work/aibox-features/workspace/theme:1', 'ghcr.io/projectious-work/aibox-features/workspace/sidebar:1'];
+// harness-sidebar@v1 (V1-17, SB-106): the customized example also selects the opt-in workspace/sidebar and sets
+// customizations.aibox.workspace.sidebar.enabled; docs/workspace/sidebar/ explains it.
 const themeChoice = JSON.parse(readFileSync(path.join(at.workspaceTheme, 'interfaces.json'), 'utf8')).delivery.example.documentedChoice;
 
 const native = [
@@ -286,6 +288,7 @@ function render(flavor) {
     'aibox.workspace.variant': themeChoice.variant,
     'aibox.workspace.prompt': themeChoice.prompt,
     'aibox.workspace.layout': 'dev',
+    'aibox.workspace.sidebar.enabled': true,
     'aibox.workspace.tmux.session_name': 'customized',
     'aibox.workspace.tmux.status.mode': 'extended',
     'aibox.workspace.tmux.title.max-length': 48,
@@ -294,7 +297,7 @@ function render(flavor) {
   if (customized) for (const pointer of ['devcontainer.features', 'devcontainer.customizations', 'devcontainer.customizations.aibox',
     'aibox.schemaVersion', 'aibox.workspace', 'aibox.workspace.theme', 'aibox.workspace.mode', 'aibox.workspace.layout'])
     if (!harnesses || !pointer.startsWith('aibox.workspace')) selected.add(pointer);
-  if (flavor === 'customized') for (const pointer of ['aibox.workspace.variant', 'aibox.workspace.prompt']) selected.add(pointer);
+  if (flavor === 'customized') for (const pointer of ['aibox.workspace.variant', 'aibox.workspace.prompt', 'aibox.workspace.sidebar', 'aibox.workspace.sidebar.enabled']) selected.add(pointer);
   if (flavor === 'customized') for (const pointer of ['aibox.workspace.tmux', 'aibox.workspace.tmux.session_name', 'aibox.workspace.tmux.status',
     'aibox.workspace.tmux.status.mode', 'aibox.workspace.tmux.title', 'aibox.workspace.tmux.title.max-length']) selected.add(pointer);
   if (harnesses) for (const pointer of ['aibox.harnesses', 'aibox.harnesses.order', 'aibox.harnesses.launch']) selected.add(pointer);
@@ -310,6 +313,8 @@ function render(flavor) {
     ...(flavor === 'customized' ? [
       '// Themes and prompts (Feature workspace/theme, workspace-theme@v1): the theme, mode, variant and prompt below are the choice that the',
       '// documentation page docs/workspace/themes explains; a change needs `aibox refresh` (docs/workspace/live-versus-rebuild).',
+      '// Harness sidebar (Feature workspace/sidebar, harness-sidebar@v1): the Feature and workspace.sidebar.enabled below turn it on;',
+      '// the page docs/workspace/sidebar/ explains the keys, the metrics and the one step you take to see them.',
     ] : []),
     ...(harnesses ? [
       '// Harnesses example (harness-state@v2): the Feature references below are not published yet; a host run publishes',
