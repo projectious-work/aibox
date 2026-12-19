@@ -52,11 +52,20 @@ The hooks are not installed by `aibox refresh` and not by the Feature. The Featu
 aibox-harness merge --kind hooks --source /usr/local/share/aibox/<featureVersion>/terminal/harness/aibox-attention.entries.json
 ```
 
-`<featureVersion>` is `1.0.0` for this version. **The attention hooks live in project files**: the merge writes the project-scope hook files of the harnesses (for example `.claude/settings.json`, `.codex/hooks.json`, `.gemini/settings.json`, `.cursor/hooks.json`), which you review and commit like any other change. Every command is guarded as `sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal STATE --harness H --hook-input'`, so a harness that runs on the host with the same project file does not fail where the helper is absent. See [MCP files and hooks](../harnesses/mcp-and-hooks.md).
+`<featureVersion>` is `1.1.0` for this version. **The attention hooks live in project files**: the merge writes the project-scope hook files of the harnesses (for example `.claude/settings.json`, `.codex/hooks.json`, `.gemini/settings.json`, `.cursor/hooks.json`), which you review and commit like any other change. Every command is guarded as `sh -c 'command -v aibox-agent-signal >/dev/null 2>&1 || exit 0; exec aibox-agent-signal STATE --harness H --hook-input'`, so a harness that runs on the host with the same project file does not fail where the helper is absent. See [MCP files and hooks](../harnesses/mcp-and-hooks.md).
 
 ## Send a signal yourself {#signals}
 
-`aibox-agent-signal STATE [--harness NAME] [--agent MODEL] [--effort LEVEL] [--hook-input] [--task TEXT] [--message TEXT] [--infer-question]` with the state `working`, `question`, `done`, `error`, `idle`, `unknown` or `clear`. It exits 0 and writes nothing outside tmux. Inputs are stripped of control characters and bounded (harness 160, agent 160, effort 32, task 160, branch 80, repository 160 characters; the message at `title.message-max-length`). `--hook-input` reads at most 1 MiB of JSON from standard input and uses only its `model` and `effort`. aibox stores no prompt, tool call or response text.
+`aibox-agent-signal STATE [--harness NAME] [--agent MODEL] [--effort LEVEL] [--hook-input] [--task TEXT] [--message TEXT] [--infer-question]` with the state `working`, `question`, `done`, `error`, `idle`, `unknown` or `clear`. It exits 0 and writes nothing outside tmux. Inputs are stripped of control characters and bounded (harness 160, agent 160, effort 32, task 160, branch 80, repository 160 characters; the message at `title.message-max-length`). `--hook-input` reads at most 1 MiB of JSON from standard input and uses only its `model` and `effort` and, for the harness Claude, the members `background_tasks` and `notification_type` that [background work](#background) describes. aibox stores no prompt, tool call or response text.
+
+## Background work of a Claude pane {#background}
+
+A Claude pane stays `working` while a background shell, a subagent or a workflow runs. The `done` hook of Claude lists its background tasks; where at least one member has the status `running` and the type `shell`, `subagent` or `workflow`, aibox stores `working` instead of `done` and marks the pane (the pane option `@aibox_attention_background`). Every other signal of the pane clears the mark. While the pane is marked, an `idle_prompt` notification of Claude does not change the state, so the idle reminder is suppressed.
+
+- Monitors do not count as background work, and a member of another type or with another status counts as absent.
+- A background shell that never ends, such as a development server, keeps the pane `working` and suppresses the idle reminder.
+- Stopping the last background task by hand sends no signal: the pane stays `working` until the next prompt, the end of the pane or `aibox-agent-signal clear`.
+- The other harnesses report no background work to aibox; their panes follow their own hooks only.
 
 ## Notifications {#notifications}
 

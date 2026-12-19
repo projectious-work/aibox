@@ -10,7 +10,7 @@ A v1 Dev Container can give a person who attaches a terminal workspace: four tmu
 
 Supported hosts: linux/amd64 with Docker; other targets are untested until V1-22. Docker Desktop on macOS, `linux/arm64`, Podman, a remote daemon and Windows are untested.
 
-The pages of this section: [layouts and keys](layouts.md), [header and status](status.md), [attention signals](attention.md), [titles and notifications](titles.md) and [refresh](refresh.md). The example project is [`examples/customized`](https://github.com/projectious-work/aibox/tree/main/examples/customized).
+The pages of this section: [layouts and keys](layouts.md), [header and status](status.md), [attention signals](attention.md), [titles and notifications](titles.md) and [refresh](refresh.md); with the Feature `workspace/theme`: [themes](themes.md), the [theme gallery](theme-gallery.md), [prompts](prompts.md), [native overrides](native-overrides.md) and [live versus rebuild](live-versus-rebuild.md). The example project is [`examples/customized`](https://github.com/projectious-work/aibox/tree/main/examples/customized).
 
 ## Select the workspace {#select}
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the documentation of terminal-workspace@v1 (TW-005, TW-274, J-TW-23).
+"""Check the documentation of terminal-workspace@v3 (TW-005, TW-274, J-TW-23).
 
 Usage: check-terminal-docs.py [<built-site-dir>]
 
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SPEC = REPO / "spec/terminal-workspace/v1"
+SPEC = REPO / "spec/terminal-workspace/v3"
 spec = json.loads((SPEC / "interfaces.json").read_text())
 docs = spec["docs"]
 site = Path(sys.argv[1]) if len(sys.argv) > 1 else None
