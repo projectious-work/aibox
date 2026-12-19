@@ -320,3 +320,32 @@ func (e *env) reresolve() {
 	}
 	e.resolved = resolved
 }
+
+// V1-13 integration: the marker that install.sh of workspace/preview writes (with its `items`: kinds executable, data and debian-package, an
+// empty sha256 for the Debian package) and the multi-line version block of the real Yazi 26.x are accepted: the preview part renders.
+func TestPreviewPartAcceptsTheMarkerAndYaziThatTheRealInstallerAndProgramGive(t *testing.T) {
+	e := newEnv(t)
+	_, previewRoot := e.useParts("Yazi\n    Version: 25.5.31 (a1b2c3d 2025-05-31)\n    Debug  : false\n    Triple : aarch64-unknown-linux-gnu (linux-aarch64)\n")
+	preview(t, previewRoot, "ok")
+	zero := strings.Repeat("0", 64)
+	writeFile(t, filepath.Join(previewRoot, "preview", "feature.json"), `{
+  "featureVersion": "1.0.0",
+  "assetRoot": "/usr/local/share/aibox/1.0.0/preview/",
+  "yaziPin": "25.5.31",
+  "items": [
+    {"name": "aibox-preview", "kind": "executable", "value": "1.0.0", "sha256": "`+zero+`"},
+    {"name": "aibox-pdf-server", "kind": "executable", "value": "1.0.0", "sha256": "`+zero+`"},
+    {"name": "yazi-assets", "kind": "data", "value": "1.0.0", "sha256": "`+zero+`"},
+    {"name": "vim", "kind": "debian-package", "value": "2:9.1.1230-2+deb13u2", "sha256": ""}
+  ]
+}
+`)
+	e.writeDefinition(`{"name":"demo","image":"x","features":{"ghcr.io/projectious-work/aibox-features/workspace/preview:1":{}}}`)
+	res := e.refresh("refresh-installer-marker")
+	if res.Outcome != contract.Succeeded || strings.Contains(warnings(res), "preview_part_skipped") {
+		t.Fatalf("the marker of install.sh must give the part: %+v %v", res.Outcome, res.Warnings)
+	}
+	if _, err := os.Stat(filepath.Join(e.generated(), e.current(), "yazi")); err != nil {
+		t.Fatalf("the generation has no yazi directory: %v", err)
+	}
+}

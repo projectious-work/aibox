@@ -116,6 +116,13 @@ func observeInstalled(ctx context.Context, runner Runner, item MarkerItem, asset
 		if err != nil || out.ExitCode != 0 {
 			return "", errors.New("the executable does not report its version")
 		}
+		if item.Name == "yazi" {
+			// Yazi 26.x prints a block ("Yazi\n    Version: 26.9.1 (8dd895c 2026-09-01)\n    Debug  : false ..."): the first line is only its name. The version is
+			// read as the preview part reads it (TW-292).
+			if v := ParseYaziVersion(out.Stdout); v != "" {
+				return v, nil
+			}
+		}
 		return strings.TrimSpace(strings.SplitN(out.Stdout, "\n", 2)[0]), nil
 	case isData(item):
 		// A file of the package that install.sh checked against SHA256SUMS (aibox-attention.entries.json); TW-020 compares no value for it.
