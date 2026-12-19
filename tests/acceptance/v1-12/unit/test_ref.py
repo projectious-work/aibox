@@ -72,11 +72,10 @@ class Golden(unittest.TestCase):
         self.assertTrue(ref.round2(1.1999) == 1.2 and not (1.1999 >= 1.2))
 
     def test_the_golden_would_detect_a_changed_ratio(self):
-        v = C.variant("andromeeda")
-        v = copy.deepcopy(v)
-        v["palette"]["fg"] = "#D5CED8"
+        v = copy.deepcopy(C.variant("andromeeda"))
+        v["palette"]["fg"] = "#808080"
         x = ref.checks(v, self.gold["floors"], self.gold["selectionFloor"])["text.fg"][0]
-        self.assertNotEqual(ref.round2(x), 9.84 + 0.0) if abs(x - 9.84) > 0.005 else self.assertTrue(True)
+        self.assertNotEqual(ref.round2(x), self.rows["andromeeda"]["text.fg"])
 
 
 class FontClass(unittest.TestCase):
