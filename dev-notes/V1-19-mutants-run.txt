@@ -1,0 +1,12 @@
+caught   archive-check-ignored  (tests matching -k staged_archive)
+caught   preview-root-check-ignored  (tests matching -k staged_preview_root)
+caught   no-confirmation  (tests matching -k without_yes)
+caught   no-pages-source-probe  (tests matching -k pages_source)
+caught   no-probe-after-publication  (tests matching -k probed_at_its_canonical)
+caught   old-root-files-kept  (tests matching -k old_current_area)
+caught   no-single-parent-assertion  (tests matching -k second_parent)
+TIMEOUT  no-staged-audit  (no verdict after 900 s; counted as not caught)
+caught   scp-address-is-local  (tests matching -k scp_address)
+caught   repeat-by-rebuild-only  (tests matching -k lost_its_digest)
+9 of 10 mutants caught
+rerun (plain, one rerun of the TIMEOUT): caught no-staged-audit (tests matching -k already_fails_its_audit); 10 of 10 mutants caught in total. The TIMEOUT was an intermittent Hugo stall in the cloned tree (hugo waits on a futex with 0% CPU), not a test verdict.
