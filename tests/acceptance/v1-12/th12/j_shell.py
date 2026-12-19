@@ -166,7 +166,7 @@ def j13(t: T) -> None:
         pins = json.loads(pins_p.read_text())
         t.eq(c.validate("pins", pins), [], "pins.json validates", reqs="TH-102")
         t.eq([i["name"] for i in pins.get("items", []) if i.get("status") == "unverified" and not i.get("check")], [], "every unverified entry names its check", reqs="TH-102")
-    t.check(bool(c.validate("pins", c.json("fixtures/delivery/pins.draft.json"))) is False, "the draft pins fixture validates", reqs="TH-102")
+    t.eq(c.validate("pins", c.json("fixtures/delivery/pins.draft.json")), [], "the draft pins fixture validates", reqs="TH-102")
     for rel in sorted((c.spec / "fixtures" / "delivery" / "invalid").glob("*.json")):
         t.check(bool(c.validate("pins", json.loads(rel.read_text()))), f"{rel.name} is rejected", reqs="TH-102")
     if ins_p.is_file():
@@ -223,7 +223,7 @@ def j18(t: T) -> None:
             with t.case(f"theme_switch.{field}={val!r}"):
                 h = ThemeHome(t)
                 ts = {"themes": [val]} if field == "themes" else {"prefix-key": val}
-                h.definition(theme_def({"theme": "nord"}, settings={"tmux": {"theme_switch": ts}}) if False else {**theme_def({"theme": "nord"}), "customizations": {"aibox": {"workspace": {"theme": "nord", "tmux": {"theme_switch": ts}}}}})
+                h.definition(theme_def({"theme": "nord", "tmux": {"theme_switch": ts}}))
                 r, doc, _ = h.refresh_json("--scope", "tmux")
                 t.check(r.exit != 0 or (doc or {}).get("outcome") != "succeeded", "the value is refused before any change", reqs="TH-037", result=r)
                 t.check(h.current_id() is None and not any(p.name == "PWNED" for p in h.root.rglob("PWNED")), "no generation, nothing executed", reqs="TH-037")
@@ -268,6 +268,9 @@ def j18(t: T) -> None:
         out.mkdir()
         link = h.root / "cfglink"
         link.symlink_to(out)
+        out.chmod(0o700)
+        h.seam_env["XDG_CONFIG_HOME"] = str(link)
         r, doc, _ = h.refresh_json("--scope", "tmux", extra_env={"XDG_CONFIG_HOME": str(link)})
-        t.check(r.exit == 0 or (doc or {}).get("error"), "the refresh answers", reqs="TH-037", result=r)
-        t.check(not [p for p in h.home.rglob("*") if p.is_file() and "generated" in str(p) and "cfglink" not in str(p) and p.parent.name == "theme" and False], "the symbolic link is handled as TW-014 states (see the terminal-workspace journey J-TW-22)", reqs="TH-037")
+        t.check(r.exit == 0 and (doc or {}).get("outcome") == "succeeded", "a symbolic XDG_CONFIG_HOME to an own, private directory is accepted (TW-014)", reqs="TH-037", result=r)
+        t.check("symlinked_parent" in ((doc or {}).get("warnings") or []) or "symlinked_parent" in json.dumps(doc or {}), "and the result carries symlinked_parent", reqs="TH-037", actual=(doc or {}).get("warnings"))
+        t.check((out / "aibox" / "generated" / "current" / "theme" / "selection.json").is_file(), "the theme part is written below the link target", reqs="TH-037")
