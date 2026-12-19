@@ -43,7 +43,7 @@ class Attached:
         self.master, slave = pty.openpty()
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
         env = h.env({"TERM": "xterm-256color", "LANG": "C.UTF-8"})
-        self.proc = subprocess.Popen([h.tools.tmux, "-S", sock(h), "attach", "-t", "t"], env=env,
+        self.proc = subprocess.Popen([h.tools.tmux, "-S", sock(h), "attach", "-t", session_of(h)], env=env,
                                      stdin=slave, stdout=slave, stderr=slave, close_fds=True,
                                      preexec_fn=lambda: (os.setsid(), fcntl.ioctl(0, termios.TIOCSCTTY, 0)))
         os.close(slave)
@@ -68,7 +68,7 @@ class Attached:
 
     def close(self) -> None:
         try:
-            os.write(self.master, b"\x02d")
+            os.write(self.master, prefix_of(self.h) + b"d")
         except OSError:
             pass
         try:
@@ -78,14 +78,32 @@ class Attached:
         os.close(self.master)
 
 
+def prefix_of(h: ThemeHome) -> bytes:
+    """The prefix key of the running server as the byte a terminal sends (TW-070: `workspace.tmux.prefix`, default C-g; C-b is unbound)."""
+    val = tm(h, "show-options", "-gv", "prefix").strip()
+    m = re.fullmatch(r"C-([A-Za-z])", val)
+    return bytes([ord(m.group(1).lower()) & 0x1F]) if m else b"\x07"
+
+
+def session_of(h: ThemeHome) -> str:
+    """The session name of the plan of the generation (TW-035): the running session of the journeys is the one aibox refreshes, so that
+    `sessionRestartRequired` compares the plan with the session it names (TW-194) and a theme change alone never asks for a restart."""
+    for p in sorted((h.generation_dir() / "tmux").glob("plan.*.json")):
+        name = json.loads(p.read_text()).get("session")
+        if name:
+            return name
+    return "t"
+
+
 def start_server(t: T, h: ThemeHome, windows: int = 1) -> None:
     stub_plugins(t, h)
     gen = h.generation_dir() / "tmux" / "tmux.conf"
-    r = subprocess.run([h.tools.tmux, "-S", sock(h), "-f", str(gen), "new-session", "-d", "-s", "t", "-x", "120", "-y", "40", "sleep 3600"], env=h.env({BIN_DIR: str(h.theme_bin)}), capture_output=True, text=True, timeout=30)
+    session = session_of(h)
+    r = subprocess.run([h.tools.tmux, "-S", sock(h), "-f", str(gen), "new-session", "-d", "-s", session, "-x", "120", "-y", "40", "sleep 3600"], env=h.env({BIN_DIR: str(h.theme_bin)}), capture_output=True, text=True, timeout=30)
     if r.returncode != 0:
         raise SetupFailed(f"tmux did not start: {r.stderr[:300]}")
     for i in range(windows - 1):
-        subprocess.run([h.tools.tmux, "-S", sock(h), "new-window", "-t", "t", "sleep 3600"], env=h.env(), capture_output=True, timeout=10)
+        subprocess.run([h.tools.tmux, "-S", sock(h), "new-window", "-t", session, "sleep 3600"], env=h.env(), capture_output=True, timeout=10)
 
 
 def effective(h: ThemeHome) -> dict[str, str]:
@@ -135,7 +153,7 @@ def j21(t: T) -> None:
                     try:
                         cl.pump(1.0)
                         key = (inp.get("themeSwitch") or {}).get("prefix-key", "T")
-                        shown = cl.send(b"\x02" + key.encode(), 1.5)
+                        shown = cl.send(prefix_of(h) + key.encode(), 1.5)
                         items = [lb for lb, k, cmd in parse_menu(menu_file.read_text()) if lb and "theme" not in cmd.lower() or lb]
                         labels = [lb for lb, _k, _c in parse_menu(menu_file.read_text()) if lb][:3]
                         t.check(all(re.sub(r"#\[[^\]]*\]", "", lb)[:8] in shown for lb in labels), "the menu shows the configured entries on the client that pressed the key", reqs="TH-090", actual=shown[-300:])
@@ -174,17 +192,21 @@ def j22(t: T) -> None:
         t.check(live.get("status-style") != nord.get("status-style"), "the colours of the running server changed with the theme", reqs="TH-063", actual=(nord.get("status-style"), live.get("status-style")))
         h2 = real_theme_home(t, {"theme": "dracula", "mode": "dark", "signals": {"italic": True}})
         try:
-            subprocess.run([tmx, "-S", sock(h2), "-f", str(h2.generation_dir() / "tmux" / "tmux.conf"), "new-session", "-d", "-s", "t", "sleep 600"], env=h2.env(), capture_output=True, timeout=20)
+            subprocess.run([tmx, "-S", sock(h2), "-f", str(h2.generation_dir() / "tmux" / "tmux.conf"), "new-session", "-d", "-s", session_of(h2), "sleep 600"], env=h2.env(), capture_output=True, timeout=20)
             fresh = effective(h2)
-        finally:
-            kill_server(h2)
+        finally:  # the stub plugins stay for the server of h that is still running: kill-server only (kill_server would remove them)
+            subprocess.run([tmx, "-S", sock(h2), "kill-server"], env=h2.env(), capture_output=True)
         keys = [k for k in fresh if k.startswith(("@powerkit", "status-style", "message-style", "mode-style", "popup-", "menu-", "pane-", "window-"))]
-        t.eq({k: live.get(k) for k in keys}, {k: fresh[k] for k in keys}, "the live options equal a server started from the new generation", reqs=["TH-063", "TH-120"])
-        t.eq(tm(h, "show-environment", "-g", "AIBOX_THEME_ID").strip(), "AIBOX_THEME_ID=dracula-dark", "AIBOX_THEME_ID is the new id", reqs="TH-063")
+        # #{d:current_file} is the directory of the file that tmux sourced: the refresh sources generated/current/tmux/tmux.conf, the fresh server
+        # the generation by its ID; both name the generation's file, so the path is compared resolved and without the home and the generation ID (the two sandboxes differ in both; READINGS TH-R25).
+        resolve = lambda o: {k: (re.sub(r".*/generated/[^/]+/", "<GENERATED>/", os.path.realpath(v)) if k == "@powerkit_custom_theme_path" else v) for k, v in o.items()}
+        t.eq(resolve({k: live.get(k) for k in keys}), resolve({k: fresh[k] for k in keys}), "the live options equal a server started from the new generation", reqs=["TH-063", "TH-120"])
+        t.eq(tm(h, "show-environment", "-g", "AIBOX_THEME_ID").strip(), "AIBOX_THEME_ID=dracula", "AIBOX_THEME_ID is the new id", reqs="TH-063")
         # the Feature removed
         h.definition(__import__("tw11.j_generation", fromlist=["aibox_def"]).aibox_def(None))
         r, doc, _ = h.refresh_json("--scope", "tmux")
-        t.check(r.exit == 0, "the refresh without the Feature succeeds", reqs="TH-063", result=r)
+        t.check(r.exit == 0, "the refresh without the Feature succeeds", reqs="TH-063", result=r,
+                actual=None if r.exit == 0 else tm(h, "source-file", str(h.generation_dir() / "tmux" / "tmux.conf")))
         t.eq(tm(h, "list-panes", "-a", "-F", "#{window_id} #{pane_id} #{pane_pid}"), before_panes, "still no pane was touched", reqs=["TH-066", "TH-067"])
         left = [k for k in effective(h) if k.startswith("@powerkit_custom_theme_path")]
         t.eq(tm(h, "show-options", "-gv", "@powerkit_theme").strip(), "", "@powerkit_theme of the previous palette is gone", reqs="TH-063")
@@ -221,7 +243,7 @@ def j23(t: T) -> None:
             cl, cl2 = Attached(h), Attached(h)
             try:
                 cl.pump(1.0); cl2.pump(0.5)
-                cl.send(b"\x02T", 1.5)
+                cl.send(prefix_of(h) + b"T", 1.5)
                 t.check(log.exists() and "menu --client" in log.read_text(), "the fake aibox-theme received `menu --client <name>`", reqs=["TH-090", "TH-091"], actual=log.read_text() if log.exists() else None)
                 names = tm(h, "list-clients", "-F", "#{client_name}").split()
                 t.check(len(names) == 2 and any(n in log.read_text() for n in names), "the client name is one of the two attached clients", reqs="TH-090")
@@ -239,7 +261,7 @@ def j23(t: T) -> None:
             a, b = Attached(h), Attached(h)
             try:
                 a.pump(1.0); b.pump(0.5)
-                got_a = a.send(b"\x02T", 2.0)
+                got_a = a.send(prefix_of(h) + b"T", 2.0)
                 got_b = b.pump(0.5)
                 labels = [re.sub(r"#\[[^\]]*\]", "", lb) for lb, _k, _c in parse_menu((h.generation_dir() / "theme" / "chooser.tmux").read_text()) if lb][:2]
                 t.check(all(lb[:6] in got_a for lb in labels), "the menu is drawn on the client that pressed the key (U6)", reqs=["TH-090", "TH-120"], actual=got_a[-200:])
@@ -260,15 +282,15 @@ def j23(t: T) -> None:
                 T_ = h.tools.tmux
                 def run_t(*a):
                     return subprocess.run([T_, "-S", sock(h), *a], env=h.env(), capture_output=True, text=True, timeout=15).stdout.strip()
-                files = run_t("new-window", "-P", "-F", "#{pane_id}", "-t", "t", "yazi 3600")
+                files = run_t("new-window", "-P", "-F", "#{pane_id}", "-t", session_of(h), "yazi 3600")
                 run_t("set-option", "-p", "-t", files, "@aibox_role", "files")
-                lnav = run_t("new-window", "-P", "-F", "#{pane_id}", "-t", "t", "lnav 3600")
-                harness = run_t("new-window", "-P", "-F", "#{pane_id}", "-t", "t", "yazi 3600")
+                lnav = run_t("new-window", "-P", "-F", "#{pane_id}", "-t", session_of(h), "lnav 3600")
+                harness = run_t("new-window", "-P", "-F", "#{pane_id}", "-t", session_of(h), "yazi 3600")
                 run_t("set-option", "-p", "-t", harness, "@aibox_role", "harness")
-                shell = run_t("new-window", "-P", "-F", "#{pane_id}", "-t", "t", "bash --norc")
+                shell = run_t("new-window", "-P", "-F", "#{pane_id}", "-t", session_of(h), "bash --norc")
                 run_t("send-keys", "-t", shell, "yazi 3600", "Enter")
-                lazy = run_t("new-window", "-P", "-F", "#{pane_id}", "-t", "t", "lazygit 3600")
-                caller = run_t("new-window", "-P", "-F", "#{pane_id}", "-t", "t", "sleep 3600")
+                lazy = run_t("new-window", "-P", "-F", "#{pane_id}", "-t", session_of(h), "lazygit 3600")
+                caller = run_t("new-window", "-P", "-F", "#{pane_id}", "-t", session_of(h), "sleep 3600")
                 time.sleep(0.8)
                 pids = {n: run_t("display-message", "-p", "-t", p, "#{pane_pid}") for n, p in (("files", files), ("lnav", lnav), ("harness", harness), ("shell", shell), ("lazygit", lazy), ("caller", caller))}
                 cl = Attached(h)
@@ -289,7 +311,8 @@ def j23(t: T) -> None:
                     cl.close()
                 now = {n: run_t("display-message", "-p", "-t", p, "#{pane_pid}") for n, p in (("files", files), ("lnav", lnav), ("harness", harness), ("shell", shell), ("lazygit", lazy), ("caller", caller))}
                 for n in ("files", "lnav"):
-                    t.eq(now[n] != pids[n], expect_respawn, f"the {n} pane is {'respawned' if expect_respawn else 'left alone'}", reqs=["TH-092", "TH-091"])
+                    t.check((now[n] != pids[n]) == expect_respawn, f"the {n} pane is {'respawned' if expect_respawn else 'left alone'}", reqs=["TH-092", "TH-091"],
+                         actual=(run_t("list-panes", "-a", "-F", "#{pane_id} role=#{@aibox_role} cur=#{pane_current_command} start=#{pane_start_command} pid=#{pane_pid} dead=#{pane_dead}"), out, err))
                 for n in ("harness", "shell", "lazygit", "caller"):
                     t.eq(now[n], pids[n], f"the {n} pane is never respawned", reqs=["TH-092", "TH-073"])
                 t.eq([x["argv"] for x in h.calls("tmux") if "send-keys" in x["argv"]], [], "the product issued no send-keys", reqs="TH-073")
