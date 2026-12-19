@@ -62,7 +62,9 @@ def j04(t: T) -> None:
         for bad, key in (("ayu-dark", "theme"), ("catppuccin-mocha", "theme"), ("nope", "theme")):
             h.apply_input({"theme": bad})
             r, doc, _ = refresh(h)
-            t.check(refusal(doc, r)[0], f"theme {bad} is refused with invalid_input", reqs=["TH-026", "TH-020"], result=r)
+            ok, msg = refusal(doc, r)
+            t.check(ok, f"theme {bad} is refused with invalid_input", reqs=["TH-026", "TH-020"], result=r)
+            t.check(f"workspace.{key}" in msg and "gruvbox" in msg, f"the message for {bad} names the key and the available values", reqs="TH-020", actual=msg)
         h.apply_input({"theme": "gruvbox", "prompt": "pastel-powerline"})
         r, doc, _ = refresh(h)
         t.check(refusal(doc, r)[0], "prompt pastel-powerline is refused", reqs="TH-053", result=r)

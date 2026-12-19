@@ -272,6 +272,8 @@ def tree_files(root: os.PathLike | str, *, content: bool = True) -> dict[str, tu
                 out[rel] = ("l", 0, 0, os.readlink(p))
             elif stat.S_ISDIR(st.st_mode):
                 out[rel] = ("d", stat.S_IMODE(st.st_mode), 0, "")
+            elif not stat.S_ISREG(st.st_mode):  # a socket or a fifo: its mode is its state (opening it would block or fail)
+                out[rel] = ("s", stat.S_IMODE(st.st_mode), 0, "")
             else:
                 out[rel] = ("f", stat.S_IMODE(st.st_mode), st.st_size, sha256_file(p) if content else "")
     return out

@@ -87,6 +87,14 @@ func (s *Service) themeMarkerState() string {
 func (s *Service) themeInputs(resolved *settings.Resolved, def map[string]any, _ map[string]any) (theme.Inputs, error) {
 	ws := workspaceOf(def)
 	in := theme.Inputs{Overrides: map[string]string{}}
+	// customization.schema.json closes the workspace object (WC-015, TH-020): an unknown member is refused before any change.
+	for k := range ws {
+		switch k {
+		case "theme", "mode", "variant", "prompt", "emphasis", "emphasis_overrides", "tmux", "layout", "sidebar", "review":
+		default:
+			return in, &theme.Error{Code: "invalid_input", Message: "workspace." + k + " is not a member of customizations.aibox.workspace"}
+		}
+	}
 	str := func(key string) (string, bool, error) {
 		v, present := ws[key]
 		if !present {

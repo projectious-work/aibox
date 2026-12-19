@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -302,9 +303,9 @@ func status(p process) map[string]any {
 			selection = nil
 		}
 	}
-	_, sockErr := os.Stat(d.socket())
+	serverUp := serverListens(d.socket())
 	existing := nativeKinds(d.config)
-	live := theme.ComputeLiveness(theme.LiveState{FeatureSelected: m.state != "absent", MarkerState: m.state, TmuxServer: sockErr == nil,
+	live := theme.ComputeLiveness(theme.LiveState{FeatureSelected: m.state != "absent", MarkerState: m.state, TmuxServer: serverUp,
 		NativeOverrides: nativeNames(existing)})
 	if m.state == "compatible" && selection == nil {
 		live = theme.ComputeLiveness(theme.LiveState{FeatureSelected: false, MarkerState: "compatible"})
@@ -337,6 +338,21 @@ func status(p process) map[string]any {
 		out["choiceIgnored"] = true
 	}
 	return out
+}
+
+// serverListens reports whether a process accepts connections on the Unix socket of the workspace tmux server. The file alone proves
+// nothing (a killed server leaves it behind): the socket is connected and closed at once, no byte is sent and no process is
+// started (TH-071; a local socket is not a network connection).
+func serverListens(path string) bool {
+	if fi, err := os.Lstat(path); err != nil || fi.Mode()&os.ModeSocket == 0 {
+		return false
+	}
+	c, err := net.DialTimeout("unix", path, time.Second)
+	if err != nil {
+		return false
+	}
+	_ = c.Close()
+	return true
 }
 
 func nativeNames(existing map[string]string) []string {

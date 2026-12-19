@@ -9,10 +9,10 @@ import (
 
 // The thtest build reads two replacements from the environment of the test:
 //
-//	AIBOX_TEST_TH_MARKER_ROOT  DIR replacing /usr/local/share/aibox
+//	AIBOX_TEST_TW_MARKER_ROOT  DIR replacing /usr/local/share/aibox (the root of both Features, as twtest: workspace-theme@v1 testSeams)
 //	AIBOX_TEST_TH_BIN_DIR      DIR holding the aibox and tmux binaries that aibox-theme runs
 func markerRoot() string {
-	if v := os.Getenv("AIBOX_TEST_TH_MARKER_ROOT"); v != "" {
+	if v := os.Getenv("AIBOX_TEST_TW_MARKER_ROOT"); v != "" {
 		return v
 	}
 	return "/usr/local/share/aibox"

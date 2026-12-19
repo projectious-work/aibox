@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"net"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -143,6 +144,82 @@ func sameStatus(t *testing.T, got, want map[string]any) {
 	}
 }
 
+// listen starts a listener on the workspace socket, as a running tmux server holds it.
+func (r *rig) listen() {
+	r.t.Helper()
+	_ = os.MkdirAll(filepath.Join(r.home, ".tmux"), 0o755)
+	l, err := net.Listen("unix", filepath.Join(r.home, ".tmux", "aibox.sock"))
+	if err != nil {
+		r.t.Fatal(err)
+	}
+	r.t.Cleanup(func() { _ = l.Close() })
+	go func() {
+		for {
+			c, err := l.Accept()
+			if err != nil {
+				return
+			}
+			_ = c.Close()
+		}
+	}()
+}
+
+// A socket file that nothing listens on (a killed server) is no server (TH-071, owner decision of the V1-12 integration); a file
+// that is no socket is none either; a listener makes the tmux surface live. Status starts no process in any of the three.
+func TestStatusReadsTheSocketByConnecting(t *testing.T) {
+	tmuxState := func(r *rig) string {
+		return statusOf(t, r)["surfaces"].(map[string]any)["tmux"].(map[string]any)["state"].(string)
+	}
+	setup := func() *rig {
+		r := newRig(t)
+		r.marker("1.0.0")
+		r.generation(theme.Inputs{Theme: "gruvbox", Signals: theme.Signals{}})
+		_ = os.MkdirAll(filepath.Join(r.home, ".tmux"), 0o755)
+		return r
+	}
+	t.Run("stale socket", func(t *testing.T) {
+		r := setup()
+		path := filepath.Join(r.home, ".tmux", "aibox.sock")
+		l, err := net.Listen("unix", path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		l.(*net.UnixListener).SetUnlinkOnClose(false)
+		_ = l.Close() // the file stays, nobody accepts
+		if fi, err := os.Lstat(path); err != nil || fi.Mode()&os.ModeSocket == 0 {
+			t.Fatalf("the stale socket file is missing: %v", err)
+		}
+		if got := tmuxState(r); got != "next_session" {
+			t.Fatalf("a stale socket reads as %q, want next_session", got)
+		}
+		if _, err := os.Lstat(path); err != nil {
+			t.Fatalf("status removed the stale socket: %v", err)
+		}
+		if len(r.calls) != 0 {
+			t.Fatalf("status started %v", r.calls)
+		}
+	})
+	t.Run("a plain file", func(t *testing.T) {
+		r := setup()
+		_ = os.WriteFile(filepath.Join(r.home, ".tmux", "aibox.sock"), nil, 0o600)
+		if got := tmuxState(r); got != "next_session" {
+			t.Fatalf("a plain file reads as %q, want next_session", got)
+		}
+	})
+	t.Run("no socket", func(t *testing.T) {
+		if got := tmuxState(setup()); got != "next_session" {
+			t.Fatalf("no socket reads as %q", got)
+		}
+	})
+	t.Run("a listener", func(t *testing.T) {
+		r := setup()
+		r.listen()
+		if got := tmuxState(r); got != "live" {
+			t.Fatalf("a listener reads as %q, want live", got)
+		}
+	})
+}
+
 func TestStatusEqualsTheFixtures(t *testing.T) {
 	signals := theme.Signals{}
 	t.Run("live", func(t *testing.T) {
@@ -151,7 +228,7 @@ func TestStatusEqualsTheFixtures(t *testing.T) {
 		v := "deep"
 		files := r.generation(theme.Inputs{Theme: "projectious", Mode: "dark", Variant: &v, Prompt: "powerline-pastel", Signals: signals})
 		_ = os.MkdirAll(filepath.Join(r.home, ".tmux"), 0o755)
-		_ = os.WriteFile(filepath.Join(r.home, ".tmux", "aibox.sock"), nil, 0o600)
+		r.listen()
 		got := statusOf(t, r)
 		want := loadJSON(t, "fixtures/status/live.json")
 		sameStatus(t, got, want)
@@ -166,7 +243,7 @@ func TestStatusEqualsTheFixtures(t *testing.T) {
 		r.marker("1.0.0")
 		r.generation(theme.Inputs{Theme: "gruvbox", Signals: signals})
 		_ = os.MkdirAll(filepath.Join(r.home, ".tmux"), 0o755)
-		_ = os.WriteFile(filepath.Join(r.home, ".tmux", "aibox.sock"), nil, 0o600)
+		r.listen()
 		_ = os.WriteFile(filepath.Join(r.home, ".config", "starship.toml"), []byte("x"), 0o644)
 		sameStatus(t, statusOf(t, r), loadJSON(t, "fixtures/status/native-starship.json"))
 	})

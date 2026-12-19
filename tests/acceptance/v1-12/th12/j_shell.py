@@ -234,17 +234,29 @@ def j18(t: T) -> None:
         a.refresh_json("--scope", "tmux")
         link = b.root / "outside"
         link.mkdir()
-        b.refresh_json("--scope", "tmux", extra_env={"AIBOX_THEME_DIR": str(b.root / "x"), "AIBOX_HOST_THEME_MODE": "light", "AIBOX_THEME": "dracula"})
-        t.eq({k: sha256_bytes(v) for k, v in a.theme_files().items()}, {k: sha256_bytes(v) for k, v in b.theme_files().items()}, "AIBOX_THEME_DIR, AIBOX_HOST_THEME_MODE and AIBOX_THEME do not change the generation", reqs=["TH-037", "TH-093"])
+        junk = {"AIBOX_THEME_DIR": str(b.root / "x"), "AIBOX_HOST_THEME_MODE": "light", "AIBOX_THEME": "dracula"}
+        rb, _, _ = b.refresh_json("--scope", "tmux", extra_env=junk)
+        # READINGS TH-R19: the settings loader of aibox refuses an unregistered AIBOX_ name (CFG-040, reason unknown_environment_name) and
+        # changes nothing; a build that ignored the names would give the bytes of `a`. Either way the generation never depends on them.
+        if rb.exit == 0:
+            t.eq({k: sha256_bytes(v) for k, v in a.theme_files().items()}, {k: sha256_bytes(v) for k, v in b.theme_files().items()}, "AIBOX_THEME_DIR, AIBOX_HOST_THEME_MODE and AIBOX_THEME do not change the generation", reqs=["TH-037", "TH-093"])
+        else:
+            t.check("unknown_environment_name" in rb.err and not b.theme_files() and b.current_id() is None, "aibox refuses the unlisted names (CFG-040) and writes nothing", reqs=["TH-037", "TH-093"], result=rb)
+        # aibox-theme honours no override from the environment (TH-105): its output does not depend on the names.
+        for args in (["status", "--format", "json"], ["list", "--format", "json"], ["show", "starship"]):
+            plain, withjunk = a.theme_cli(args), a.theme_cli(args, extra_env=junk)
+            t.check(plain.exit == withjunk.exit and plain.out == withjunk.out, f"aibox-theme {args[0]} ignores AIBOX_THEME_DIR, AIBOX_HOST_THEME_MODE and AIBOX_THEME", reqs=["TH-105", "TH-037"], result=withjunk)
     with t.case("aibox-theme writes only the choice file and makes no connection"):
         h = ThemeHome(t)
         h.apply_input({"theme": "nord", "mode": "dark"})
         h.refresh_json("--scope", "tmux")
+        # The recorder of the wrappers (bin/calls.jsonl) is the suite's own log of the call, not a file of the product.
+        skip = lambda k: k.startswith("bin/calls.jsonl")
         before = tree_files(h.root)
         for args in (["status", "--format", "json"], ["list", "--format", "json"], ["show", "starship"], ["--version"]):
             r = h.theme_cli(args)
         after = tree_files(h.root)
-        t.eq({k for k in after if k not in before or after[k] != before.get(k)}, set(), "status, list, show and --version change no file", reqs=["TH-071", "TH-105"])
+        t.eq({k for k in after if (k not in before or after[k] != before.get(k)) and not skip(k)}, set(), "status, list, show and --version change no file", reqs=["TH-071", "TH-105"])
         t.check(not any("send-keys" in " ".join(x["argv"]) for x in h.calls("tmux")), "no send-keys is issued", reqs="TH-073")
         t.eq([x for x in h.calls() if x.get("tool") in ("curl", "wget", "nc", "ssh", "git")], [], "no network-capable tool is run", reqs="TH-105")
     with t.case("a native override of 50 MiB is read by stat only"):

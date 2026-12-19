@@ -56,7 +56,7 @@ type valueChecker struct {
 // check (settings.failureOrder), then confines a log file path (LOG-014).
 func (c valueChecker) check(key Key, layer Layer, source string, value any, ok bool) (Assignment, *Rejection) {
 	if !ok || !modeAdmits(c.mode, key, value) {
-		return Assignment{}, reject(InvalidValue, layer, source, key.Name, fmt.Sprintf("%s has a value that is not allowed", key.Name))
+		return Assignment{}, reject(InvalidValue, layer, source, key.Name, notAllowed(key))
 	}
 	if !key.Allows(layer) {
 		return Assignment{}, reject(UnauthorizedSource, layer, source, key.Name, fmt.Sprintf("%s cannot be set by the %s layer", key.Name, layer))
@@ -339,4 +339,12 @@ func levenshtein(a, b string) int {
 		previous = current
 	}
 	return previous[len(b)]
+}
+
+// notAllowed is the message of an invalid value; an enum key lists its members (TH-020: the available values).
+func notAllowed(key Key) string {
+	if len(key.Values) > 0 {
+		return fmt.Sprintf("%s has a value that is not allowed; available values: %s", key.Name, strings.Join(key.Values, ", "))
+	}
+	return fmt.Sprintf("%s has a value that is not allowed", key.Name)
 }

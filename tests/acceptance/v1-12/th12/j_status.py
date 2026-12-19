@@ -162,6 +162,7 @@ def j11(t: T) -> None:
                 (h.config / p).mkdir(parents=True) if kind == "directory" else write(h.config / p, "# mine\n")
             if st["tmuxServer"]:
                 h.fake_tmux.start_server(session="demo", panes=("%1",), path=str(h.project))
+                h.listen_server_socket()
             r, doc, _ = h.refresh_json("--scope", "tmux")
             t.check(r.exit == 0 and doc is not None, "the refresh does not fail", reqs="TH-065", result=r)
             d = (doc or {}).get("data", {})
@@ -210,11 +211,33 @@ def j11(t: T) -> None:
         h.definition(theme_def({"theme": "gruvbox"}))
         write(h.config / "starship.toml", "# mine\n")
         h.refresh_json("--scope", "tmux")
-        r = status(h, "--format", "json")
         want = c.fixture("status/native-starship.json")
+        if want["surfaces"]["tmux"]["state"] == "live":
+            h.listen_server_socket()
+        r = status(h, "--format", "json")
         got = r.json()
         got["generation"] = want["generation"] if got.get("generation") else None
         t.eq(got, want, "status equals the fixture", reqs=["TH-070", "TH-071"], result=r)
+    with t.case("a stale tmux socket is no server"):
+        h = ThemeHome(t)
+        h.write_signals(None, False, True)
+        h.definition(theme_def({"theme": "gruvbox"}))
+        h.refresh_json("--scope", "tmux")
+        sock = h.stale_server_socket()
+        before = tree_files(h.root / "home")
+        r = status(h, "--format", "json")
+        try:
+            t.eq(r.json()["surfaces"]["tmux"]["state"], "next_session", "a socket file without a listener reads as no server", reqs=["TH-070", "TH-071"], result=r)
+        except (ValueError, KeyError):
+            t.check(False, "status prints JSON for a stale socket", reqs="TH-071", result=r)
+        t.eq(tree_files(h.root / "home"), before, "status leaves the stale socket in place and changes no file", reqs="TH-071")
+        t.check(sock.exists(), "the stale socket file still exists", reqs="TH-071")
+        h.listen_server_socket()
+        r = status(h, "--format", "json")
+        try:
+            t.eq(r.json()["surfaces"]["tmux"]["state"], "live", "a socket with a listener reads as a running server", reqs=["TH-070", "TH-071"], result=r)
+        except (ValueError, KeyError):
+            t.check(False, "status prints JSON for a live socket", reqs="TH-071", result=r)
     with t.case("version"):
         h = ThemeHome(t)
         r = h.theme_cli(["--version"])
