@@ -199,6 +199,15 @@ def tmux_cmd(argv: list[str]) -> str:
     return argv[i] if i < len(argv) else ""
 
 
+def tmux_flags(argv: list[str]) -> list[str]:
+    """The global flags that precede the command of a tmux call (tmux.clientFlags is among them)."""
+    out, i = [], 0
+    while i < len(argv) and argv[i].startswith("-") and argv[i] != "--":
+        out.append(argv[i])
+        i += 2 if argv[i] in ("-S", "-L", "-f", "-T", "-c") else 1
+    return out
+
+
 def opt_value(argv: list[str], flag: str) -> str | None:
     for i, a in enumerate(argv[:-1]):
         if a == flag:
@@ -460,6 +469,8 @@ class Pty:
             if "\x1b[J" not in chunk:
                 continue
             body = chunk.split("\x1b[J")[0]
+            if body.endswith("\x1b[K"):  # R-FRAME (SD-5): a frame as high as the pane may leave out the LF of its last row
+                body += "\n"
             out.append(body.replace("\x1b[K\n", "\x00").split("\x00")[:-1] if body.endswith("\x1b[K\n") else body.replace("\x1b[K\n", "\x00").split("\x00"))
         return out
 

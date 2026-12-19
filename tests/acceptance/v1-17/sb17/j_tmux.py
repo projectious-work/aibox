@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 from .j_offline import SRC, jsonc
-from .lib import (FEATURE_VERSION, FX, I, NOW, SEAM, Box, MissingInput, Pty, T, canary_forms, fx, journey, poll, ref, row, run, scan_dir, schema_errors, tmux_cmd, tree_files, write)
+from .lib import (FEATURE_VERSION, FX, I, NOW, SEAM, Box, MissingInput, Pty, T, canary_forms, fx, journey, poll, ref, row, run, scan_dir, schema_errors, tmux_cmd, tmux_flags, tree_files, write)
 
 FIELDS = "#{pane_id}\t#{window_id}\t#{pane_pid}\t#{pane_current_command}\t#{pane_left}\t#{pane_top}\t#{pane_width}\t#{pane_height}\t#{pane_active}\t#{@aibox_role}\t#{pane_dead}"
 KEYS = ["id", "window", "pid", "cmd", "left", "top", "width", "height", "active", "role", "dead"]
@@ -312,7 +312,10 @@ def j13(t: T):
         t.check(bool(wait_for(lambda: got() == {a: "working", b_: "waiting_for_user", c: "done"})), "each signal appears as its state", reqs="SB-022", actual=got())
         t.check(bool(wait_for(lambda: "waiting for you" in "\n".join(sidebar_text(s)))), "the pane shows waiting for you", reqs="SB-022")
         t.check(not (s.box.root / "PWNED").exists(), "a tmux format string in a message is never executed", reqs="SB-052")
-        t.check(not any("#(touch" in " ".join(c) for c in tmux_trace(s.box)), "no tmux call carries the text of a message (nothing a format could expand)", reqs=["SB-052", "SB-065"])
+        calls_ = tmux_trace(s.box)
+        t.check(bool(calls_) and all(set(I["tmux"]["clientFlags"]) <= set(tmux_flags(c)) for c in calls_), "every tmux call carries the client flags of tmux.clientFlags (-u)", reqs=["SB-020", "SB-065"],
+                actual=[c[:4] for c in calls_ if not set(I["tmux"]["clientFlags"]) <= set(tmux_flags(c))][:3])
+        t.check(not any("#(touch" in " ".join(c) for c in calls_), "no tmux call carries the text of a message (nothing a format could expand)", reqs=["SB-052", "SB-065"])
         for lc in ({"LC_ALL": "C"}, {"LC_ALL": None, "LANG": None}, {"LC_ALL": None, "LANG": None, "TERM": None}):  # the last: no locale and no terminal at all (a hook or a plain `docker exec`)
             r, d2 = snap(lc)
             t.check(d2 is not None and [h["state"] for h in d2["harnesses"]] == ["working", "waiting_for_user", "done"], f"the rows are the same with {lc}", reqs="SB-020", result=r)
