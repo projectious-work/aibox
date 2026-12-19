@@ -75,8 +75,8 @@
       "uri": "aibox://guides/v1/start",
       "appliesTo": ">=1.0.0-0 <2.0.0",
       "sourcePath": "docs-site/content/docs/guides/start.md",
-      "sourceDigest": "sha256:f084266304dafcd533ec33a59615b194cb02178e8eeb65f4f7fa4f191d31efc8",
-      "bytes": 2950,
+      "sourceDigest": "sha256:148d21d31801c395bbc0c89e88bec26048fd562a207a3d5af65b8a9b72f7ddbf",
+      "bytes": 2952,
       "publicPath": "/docs/guides/start/",
       "related": [
         "authority",

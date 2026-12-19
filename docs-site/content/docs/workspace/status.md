@@ -48,14 +48,14 @@ Only these segments open a network connection. Each is off by default (the eleme
 
 ## Model provider status {#model-provider-status}
 
-Provider status is off by default (`model_providers.enabled` false). With it on, aibox polls only the `status-url` of each provider, at most once per `cache-ttl-seconds` (300) and `timeout-seconds` (3) per provider, and shows `unknown` for a provider whose poll failed, never `ok`. The default URLs are those of v0:
+Provider status is off by default (`model_providers.enabled` false). With it on, aibox polls only the `status-url` of each provider, at most once per `cache-ttl-seconds` (300) and `timeout-seconds` (3) per provider, and shows `unknown` for a provider whose poll failed, never `ok`. The default URLs are those of v0, written here without the scheme because an archived page links nothing outside its tree; the poll uses HTTPS:
 
-- `openai`: `https://status.openai.com/api/v2/summary.json`
-- `anthropic`: `https://status.claude.com/api/v2/summary.json`
-- `google`: `https://status.cloud.google.com/incidents.json`
-- `mistral`: `https://status.mistral.ai/api/v2/summary.json`
-- `deepseek`: `https://status.deepseek.com/api/v2/summary.json`
-- `cohere`: `https://status.cohere.com/api/v2/summary.json`
+- `openai`: `status.openai.com/api/v2/summary.json`
+- `anthropic`: `status.claude.com/api/v2/summary.json`
+- `google`: `status.cloud.google.com/incidents.json`
+- `mistral`: `status.mistral.ai/api/v2/summary.json`
+- `deepseek`: `status.deepseek.com/api/v2/summary.json`
+- `cohere`: `status.cohere.com/api/v2/summary.json`
 - `xai`: no default URL (no poll; shows `unknown`)
 - `alibaba`: no default URL (no poll; shows `unknown`)
 - `aws`: no default URL (no poll; shows `unknown`)

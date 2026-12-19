@@ -1,0 +1,8 @@
+[
+  {
+    "id": "inspect-minimal",
+    "command": ["aibox", "inspect", "--context", "local", "--project", "examples/minimal", "--format", "json"],
+    "page": "docs/guides/start/index.html",
+    "project": "examples/minimal"
+  }
+]
