@@ -122,6 +122,9 @@ def j29(t: T) -> None:
                     if n2:
                         for n in (n1, n2):
                             n.pop("requestId", None); n.get("actors", {}).pop("initiator", None); n.pop("evidence", None)
+                            # R-SORT: each result is sorted by its real paths (compare_result checks that); after '<GEN>' replaces the ID the order of two results differs
+                            if isinstance((n.get("data") or {}).get("changedFiles"), list):
+                                n["data"]["changedFiles"] = sorted(n["data"]["changedFiles"])
                     t.eq(n1, n2, "CLI and MCP results are equal", reqs=["TW-292", "TW-200"])
     with t.case("result fixtures"):
         h = preview_home(t, {"selects": True, "themePartRendered": False, "marker": "compatible"})
