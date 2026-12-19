@@ -454,6 +454,20 @@ func TestExpirePaneIsConditionalInRealTmux(t *testing.T) {
 	if read("state") != "working" {
 		t.Fatalf("the stale expiry overwrote the newer signal: %q", read("state"))
 	}
+	// a newer done arrives after the read (done at 100 was read, done at 105 is stored): the condition compares the time of the signal, not
+	// only the state, so the newer done keeps its state and message (a version without the `_updated` comparison passed every other case)
+	if err := b.SetPane(pane, done); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.SetPane(pane, attention.Pane{State: "done", Message: "newer", Updated: 105, HasUpdated: true}); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.ExpirePane(pane, done); err != nil {
+		t.Fatal(err)
+	}
+	if read("state") != "done" || read("message") != "newer" {
+		t.Fatalf("the stale expiry of done@100 ended the newer done@105: state %q message %q", read("state"), read("message"))
+	}
 	// the pane still holds the signal that was read: it expires and loses its message
 	done2 := attention.Pane{State: "done", Message: "m", Updated: 110, HasUpdated: true}
 	if err := b.SetPane(pane, done2); err != nil {

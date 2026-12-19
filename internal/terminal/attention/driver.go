@@ -149,9 +149,9 @@ func evaluate(e Env, cfg Config, trigger PaneState, fromSignal bool) error {
 		agg = Aggregate(list, cfg, now)
 		for i := range panes {
 			if was[i].State != panes[i].State {
-				if err := e.expire(panes[i].ID, was[i], panes[i].Pane); err != nil {
-					return err
-				}
+				// A pane that closes at this moment makes the write fail: the window is still written (the check after the write reads
+				// the panes again), so one lost pane never leaves the window as it was.
+				_ = e.expire(panes[i].ID, was[i], panes[i].Pane)
 			}
 		}
 		if !started {
@@ -185,7 +185,8 @@ func evaluate(e Env, cfg Config, trigger PaneState, fromSignal bool) error {
 		for i := range check {
 			again[i] = &check[i].Pane
 		}
-		if Aggregate(again, cfg, e.Now().Unix()).State == agg.State {
+		// The whole aggregate decides, not the state alone: two overlapping signals of the same state differ in message, task or harness.
+		if Aggregate(again, cfg, e.Now().Unix()) == agg {
 			break
 		}
 	}
