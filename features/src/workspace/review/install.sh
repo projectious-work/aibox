@@ -1,5 +1,5 @@
 #!/bin/sh
-# workspace/review: the review Feature of workspace-review@v1 (RV-003, RV-009, RV-082, RV-087).
+# workspace/review: the review Feature of workspace-review@v2 (RV-003, RV-009, RV-082, RV-087).
 #
 # Installs, as root at image build and never at run time:
 #   aibox-review            built from this repository; the package holds bin/aibox-review-linux-<arch>

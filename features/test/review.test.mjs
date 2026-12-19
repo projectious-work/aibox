@@ -1,11 +1,11 @@
-// Component tests for the Feature workspace/review (workspace-review@v1 RV-003, RV-009, RV-082, RV-087).
+// Component tests for the Feature workspace/review (workspace-review@v2 RV-003, RV-009, RV-082, RV-087).
 // Ports replaced with Test Doubles as in theme.test.mjs: the filesystem root and curl (features/test/fakes).
 // The pins file of the scenarios is a test pins file (the seam of install.sh); the packaged pins.json is checked as
 // a document, and the offline refusal for the real file (status unverified) is asserted.
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {existsSync, readFileSync, readdirSync, statSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {describe, it} from 'node:test';
 
@@ -198,7 +198,7 @@ describe('the profile hook (RV-087)', () => {
   function session({env = {}, commands, interactive = true, login = true, withTool = true, home = tempDir('home')}) {
     const bin = tempDir('bin');
     const log = join(home, 'hook.log');
-    if (withTool) writeFile(join(bin, 'aibox-review'), '#!/bin/sh\necho "$@" >> "$FAKE_LOG"\nsleep ${FAKE_SLEEP:-0}\necho STDOUT-OF-THE-TOOL\necho STDERR-OF-THE-TOOL >&2\nexit ${FAKE_EXIT:-0}\n', 0o755);
+    if (withTool) writeFile(join(bin, 'aibox-review'), '#!/bin/sh\necho "$@" >> "$FAKE_LOG"\nif [ -n "$FAKE_WRITES" ]; then mkdir -p "$HOME/.config/aibox/review/current" && echo "# generated" > "$HOME/.config/aibox/review/current/lazygit.yml"; fi\nsleep ${FAKE_SLEEP:-0}\necho STDOUT-OF-THE-TOOL\necho STDERR-OF-THE-TOOL >&2\nexit ${FAKE_EXIT:-0}\n', 0o755);
     const script = `. ${hook}; echo RC=$?; ${commands}`;
     const cmd = interactive ? `bash --noprofile --norc ${login ? '-l ' : ''}-i -c '${script.replace(/'/g, "'\\''")}'` : `bash --noprofile --norc -c '${script.replace(/'/g, "'\\''")}'`;
     const result = spawnSync('script', ['-qec', cmd, '/dev/null'], {
@@ -215,12 +215,77 @@ describe('the profile hook (RV-087)', () => {
     assert.deepEqual([...new Set([...text.matchAll(/\bexport ([A-Z_]+)/g)].map((m) => m[1]))], ['LG_CONFIG_FILE']);
   });
 
-  it('exports the generated file followed by the native path and renders once, printing nothing', () => {
+  const gen = (home) => `${home}/.config/aibox/review/current/lazygit.yml`;
+  const nativeOf = (home) => `${home}/xdg/lazygit/config.yml`;
+  const lg = (r) => (r.out.match(/LG=\[(.*)\]/) || [])[1];
+  const probe = 'echo "LG=[${LG_CONFIG_FILE-UNSET}]"';
+
+  it('renders first, then lists the generated file and the native file that exist, printing nothing (RV-087, RV-126)', () => {
     const home = tempDir('home');
-    const r = session({home, commands: 'echo LG=$LG_CONFIG_FILE', env: {XDG_CONFIG_HOME: join(home, 'xdg')}});
-    assert.equal(r.out.trim().split('\n').join('|'), `RC=0|LG=${home}/.config/aibox/review/current/lazygit.yml,${home}/xdg/lazygit/config.yml`);
+    writeFile(nativeOf(home), '# native\n');
+    const r = session({home, commands: probe, env: {XDG_CONFIG_HOME: join(home, 'xdg'), FAKE_WRITES: '1'}});
+    assert.match(r.out, /RC=0/);
+    assert.equal(lg(r), `${gen(home)},${nativeOf(home)}`, 'the generated file is made by the render of this very login, so the list follows the render');
     assert.equal(r.log, 'render --if-stale\n');
     assert.doesNotMatch(r.out, /OF-THE-TOOL/);
+  });
+
+  it('lists only the generated file where the native file is absent, a directory or a dangling link', () => {
+    const cases = {
+      absent: () => {},
+      directory: (home) => mkdirSync(nativeOf(home), {recursive: true}),
+      dangling: (home) => { mkdirSync(join(home, 'xdg/lazygit'), {recursive: true}); symlinkSync(join(home, 'nowhere'), nativeOf(home)); },
+    };
+    for (const [name, make] of Object.entries(cases)) {
+      const home = tempDir('home');
+      make(home);
+      const r = session({home, commands: probe, env: {XDG_CONFIG_HOME: join(home, 'xdg'), FAKE_WRITES: '1'}});
+      assert.equal(lg(r), gen(home), `native ${name}`);
+    }
+  });
+
+  it('lists a native file that is a link to a regular file', () => {
+    const home = tempDir('home');
+    writeFile(join(home, 'real.yml'), '# real\n');
+    mkdirSync(join(home, 'xdg/lazygit'), {recursive: true});
+    symlinkSync(join(home, 'real.yml'), nativeOf(home));
+    const r = session({home, commands: probe, env: {XDG_CONFIG_HOME: join(home, 'xdg'), FAKE_WRITES: '1'}});
+    assert.equal(lg(r), `${gen(home)},${nativeOf(home)}`);
+  });
+
+  it('lists the native file alone where no generated file exists, and leaves the variable unset where neither qualifies', () => {
+    const home = tempDir('home');
+    writeFile(nativeOf(home), '# native\n');
+    assert.equal(lg(session({home, commands: probe, env: {XDG_CONFIG_HOME: join(home, 'xdg')}})), nativeOf(home));
+    const none = tempDir('home');
+    const r = session({home: none, commands: probe, env: {XDG_CONFIG_HOME: join(none, 'xdg')}});
+    assert.match(r.out, /RC=0/);
+    assert.equal(lg(r), 'UNSET');
+    const dirOnly = tempDir('home');
+    mkdirSync(nativeOf(dirOnly), {recursive: true});
+    mkdirSync(gen(dirOnly), {recursive: true});
+    assert.equal(lg(session({home: dirOnly, commands: probe, env: {XDG_CONFIG_HOME: join(dirOnly, 'xdg')}})), 'UNSET', 'a directory is never listed');
+  });
+
+  it('does not list a native file that is created after the hook ran (the limit of RV-126)', () => {
+    const home = tempDir('home');
+    const r = session({home, commands: `mkdir -p ${home}/xdg/lazygit && echo '# later' > ${home}/xdg/lazygit/config.yml; ${probe}`, env: {XDG_CONFIG_HOME: join(home, 'xdg'), FAKE_WRITES: '1'}});
+    assert.equal(lg(r), gen(home));
+  });
+
+  it('lists the files that exist where the render fails or hangs, and never fails the shell', () => {
+    const home = tempDir('home');
+    writeFile(gen(home), '# earlier generation\n');
+    const failed = session({home, commands: probe, env: {FAKE_EXIT: '3'}});
+    assert.match(failed.out, /RC=0/);
+    assert.equal(lg(failed), gen(home));
+    const home2 = tempDir('home');
+    writeFile(gen(home2), '# earlier generation\n');
+    const started = Date.now();
+    const hung = session({home: home2, commands: probe, env: {FAKE_SLEEP: '30'}});
+    assert.match(hung.out, /RC=0/);
+    assert.equal(lg(hung), gen(home2));
+    assert.ok(Date.now() - started < 10000, 'the limit of 2 seconds holds');
   });
 
   it('keeps a LG_CONFIG_FILE that is set, and does not fail the shell where the tool fails or hangs', () => {

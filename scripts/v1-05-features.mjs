@@ -36,7 +36,7 @@ const terminalTool = {name: 'aibox-tmux', docsUrl: 'docs-site/content/docs/works
 // The tool of workspace/theme (workspace-theme@v1 delivery.feature): the helper aibox-theme; the Feature also installs
 // Starship, the shell init and a marker.
 const themeTool = {name: 'aibox-theme', docsUrl: 'docs-site/content/docs/workspace/themes.md'};
-// The tool of workspace/review (workspace-review@v1 delivery.feature): the helper aibox-review; the Feature also installs
+// The tool of workspace/review (workspace-review@v2 delivery.feature): the helper aibox-review; the Feature also installs
 // delta, gh-dash, one include of /etc/gitconfig, the profile hook and a marker.
 const reviewTool = {name: 'aibox-review', docsUrl: 'docs-site/content/docs/workspace/review/_index.md'};
 const ownedFeatureSources = [
@@ -48,7 +48,7 @@ const ownedFeatureSources = [
     rows: (json) => [{...json.delivery.feature, tool: terminalTool, optionalAfter: json.delivery.feature.installsAfter}]},
   {path: join(repoRoot, 'spec/workspace-theme/v1/interfaces.json'), extension: 'workspace-theme@v1',
     rows: (json) => [{...json.delivery.feature, tool: themeTool, requires: [], optionalAfter: json.delivery.feature.installsAfter}]},
-  {path: join(repoRoot, 'spec/workspace-review/v1/interfaces.json'), extension: 'workspace-review@v1',
+  {path: join(repoRoot, 'spec/workspace-review/v2/interfaces.json'), extension: 'workspace-review@v2',
     rows: (json) => [{...json.delivery.feature, tool: reviewTool, requires: [], optionalAfter: json.delivery.feature.installsAfter}]},
 ];
 const repositoryBlob = 'https://github.com/projectious-work/aibox/blob/main/';
