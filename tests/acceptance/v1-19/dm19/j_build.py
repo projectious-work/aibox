@@ -190,7 +190,7 @@ def j11(t: T):
         res = ctx.env.run(ctx.src1, R3, ["--line", "v1.x", "--version", V_A, "--candidate", str(ctx.rec(V_A)), "--yes"])
         refused(t, ctx, R3, h3, res, "a dirty worktree is refused", reqs=("DM-005",))
         f.write_bytes(orig)
-        res = ctx.env.run(ctx.src1, R3, ["--line", "v1.x", "--version", V_A, "--candidate", str(ctx.rec("v1.1.0-beta.3", "wrongtree")), "--yes"])
+        res = ctx.env.run(ctx.src1, R3, ["--line", "v1.x", "--version", "v1.1.0-beta.3", "--candidate", str(ctx.rec("v1.1.0-beta.3", "wrongtree")), "--yes"])
         refused(t, ctx, R3, h3, res, "a HEAD whose tree is not the record's is refused", reqs=("DM-005",))
 
 

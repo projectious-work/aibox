@@ -10,6 +10,8 @@ weight: 10
 
 This page applies to the publication branch `gh-pages` and to the tools in `scripts/`. One site serves two lines: the stable v0.x line at the site root and the v1.x preview line below `v1.x/`. Each published release keeps its own archive tree.
 
+Only `scripts/maintain.sh docs-deploy` changes `gh-pages` (see [Deploying the documentation](deploy.md)); every rule below is checked by that command before it pushes.
+
 ## The manifest
 
 `releases.json` at the site root (schema version 2) lists every line and every release. A line holds `releases[]`, the entries shown in the dropdown, and `hidden[]`, the withdrawn or unlisted entries. Each entry has an identity: `candidate` with a `candidateId`, a `sourceTree` and the `binaries`, or `legacy` for archives published before the matrix existed. The `candidateId` is the SHA-256 of the canonical JSON of the version, the source tree and the binaries, so it survives the squash merge and the tag. The file is written in canonical form: two-space indent, sorted keys and a trailing newline. Check it with `scripts/docs-matrix manifest check releases.json`.
