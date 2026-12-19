@@ -15,7 +15,7 @@ from pathlib import Path
 from tw11.core import T, write
 from tw11.j_tmux import kill_server, need_tmux, remove_stubs, sock, stub_plugins, tm, wait_for
 
-from .lib import BIN_DIR, ThemeHome, journey, th
+from .lib import BIN_DIR, V111, ThemeHome, journey, th
 from .j_status import parse_menu
 
 
@@ -95,11 +95,11 @@ def session_of(h: ThemeHome) -> str:
     return "t"
 
 
-def start_server(t: T, h: ThemeHome, windows: int = 1) -> None:
+def start_server(t: T, h: ThemeHome, windows: int = 1, server_env: dict | None = None, cwd: str | None = None) -> None:
     stub_plugins(t, h)
     gen = h.generation_dir() / "tmux" / "tmux.conf"
     session = session_of(h)
-    r = subprocess.run([h.tools.tmux, "-S", sock(h), "-f", str(gen), "new-session", "-d", "-s", session, "-x", "120", "-y", "40", "sleep 3600"], env=h.env({BIN_DIR: str(h.theme_bin)}), capture_output=True, text=True, timeout=30)
+    r = subprocess.run([h.tools.tmux, "-S", sock(h), "-f", str(gen), "new-session", "-d", "-s", session, "-x", "120", "-y", "40", "sleep 3600"], env=h.env({BIN_DIR: str(h.theme_bin)} if server_env is None else server_env), cwd=cwd, capture_output=True, text=True, timeout=30)
     if r.returncode != 0:
         raise SetupFailed(f"tmux did not start: {r.stderr[:300]}")
     for i in range(windows - 1):
@@ -220,6 +220,91 @@ def j22(t: T) -> None:
         remove_stubs()
 
 
+MCP_PROBE = """import json, os, sys
+sys.path.insert(0, {v111!r})
+from tw11.mcp import Client, structured
+c = Client([{aibox!r}, "mcp", "serve", "--context", "local"], dict(os.environ), {project!r})
+try:
+    reply = c.call("inspect_workspace", {{"requestId": "pane-mcp", "projectRoot": {project!r}}})
+    doc = structured(reply) or {{}}
+    print(json.dumps({{"outcome": doc.get("outcome"), "error": doc.get("error"), "reply": None if doc else reply}}))
+finally:
+    c.close()
+"""
+
+# The steps of one pane round. The environment is not cleaned: it is the one the themed workspace gives the pane (the global
+# environment of the server holds AIBOX_THEME_ID) and, in the round that sources env.sh first, the one that env.sh adds.
+PANE_ROUND = """round_fn() {{
+round=$1
+out={out}/$round
+mkdir -p "$out"
+run() {{ name=$1; shift; "$@" > "$out/$name.out" 2> "$out/$name.err"; echo $? > "$out/$name.rc"; }}
+env | grep '^AIBOX_' | sort > "$out/env.txt"
+run refresh aibox refresh --project {project} --format json --request-id "pane-$round"
+run inspect aibox inspect --context local --project {project} --format json
+run mcp {python} {probe}
+# AIBOX_TEST_TH_BIN_DIR is the test seam of aibox-theme (the directory of the aibox and tmux it runs); the shim there removes the seam
+# name again before it starts the real aibox, which does not know that name (thtest build, READINGS TH-R1).
+run choose env AIBOX_TEST_TH_BIN_DIR={shim} aibox-theme choose --theme "$2"
+tmux -S {sock} show-environment -g AIBOX_THEME_ID > "$out/themeid.txt" 2>&1
+}}
+"""
+
+
+def shim_bin(h: ThemeHome) -> Path:
+    d = h.root / "shimbin"
+    d.mkdir(exist_ok=True)
+    write(d / "aibox", f'#!/bin/sh\nunset AIBOX_TEST_TH_BIN_DIR\nexec {h.bin}/aibox "$@"\n', 0o755)
+    (d / "tmux").unlink(missing_ok=True)
+    (d / "tmux").symlink_to(h.tools.tmux)
+    return d
+
+
+def run_pane(h: ThemeHome, rounds: list[tuple[str, str, bool]], timeout: float = 150) -> Path:
+    """One window of the running server runs `rounds` ((label, theme to choose, source env.sh first)); wait until it is done."""
+    import sys
+    out = h.root / "pane-out"
+    out.mkdir(exist_ok=True)
+    probe = h.root / "mcp_probe.py"
+    write(probe, MCP_PROBE.format(v111=str(V111), aibox=str(h.bin / "aibox"), project=str(h.project)), 0o644)
+    body = ["#!/bin/bash", f"cd {h.project}", PANE_ROUND.format(out=out, project=h.project, python=sys.executable, probe=probe, shim=shim_bin(h), sock=sock(h))]
+    for label, theme, source in rounds:
+        if source:
+            body.append('. "$HOME/.config/aibox/generated/current/theme/env.sh"')
+        body.append(f"round_fn {label} {theme}")
+    body.append(f"touch {out}/done")
+    script = h.root / "pane.sh"
+    write(script, "\n".join(body) + "\n", 0o755)
+    r = subprocess.run([h.tools.tmux, "-S", sock(h), "new-window", "-t", session_of(h), f"bash {script}"], env=h.env(), capture_output=True, text=True, timeout=15)
+    if r.returncode != 0:
+        raise SetupFailed(f"the pane did not start: {r.stderr[:200]}")
+    wait_for(lambda: (out / "done").exists(), timeout=timeout)
+    return out
+
+
+def pane_read(out: Path, rnd: str, name: str) -> str:
+    p = out / rnd / name
+    return p.read_text(errors="replace") if p.exists() else "<missing>"
+
+
+def themed_pane_checks(t: T, out: Path, rnd: str, theme: str, *, sourced: bool) -> None:
+    reqs = ["TH-032", "TH-036", "TH-091", "TH-062", "TH-068", "CFG-040", "CFG-045"]
+    env = pane_read(out, rnd, "env.txt")
+    t.check("AIBOX_THEME_ID=" in env, f"[{rnd}] the pane environment holds AIBOX_THEME_ID (the case is not vacuous)", reqs=reqs, actual=env[:300])
+    if sourced:
+        for name in ("AIBOX_FZF_BASE", "AIBOX_THEME_LNAV", "AIBOX_THEME_LAST_"):
+            t.check(name in env, f"[{rnd}] sourcing env.sh put {name} in the environment", reqs=reqs, actual=env[:400])
+    for name in ("refresh", "inspect", "mcp", "choose"):
+        t.eq(pane_read(out, rnd, f"{name}.rc").strip(), "0", f"[{rnd}] the real `aibox {name}` exits 0 in the themed environment", reqs=reqs,
+             actual=(pane_read(out, rnd, f"{name}.err")[-400:], pane_read(out, rnd, f"{name}.out")[-300:]))
+    try:
+        mcp = json.loads(pane_read(out, rnd, "mcp.out"))
+    except ValueError:
+        mcp = {}
+    t.eq(mcp.get("outcome"), "succeeded", f"[{rnd}] inspect_workspace through `mcp serve` succeeds", reqs=reqs, actual=pane_read(out, rnd, "mcp.out")[:400])
+    t.eq(pane_read(out, rnd, "themeid.txt").strip(), f"AIBOX_THEME_ID={theme}", f"[{rnd}] `aibox-theme choose --theme {theme}` applied the choice to the running server", reqs=reqs)
+
+
 def copy_named(h: ThemeHome, name: str) -> Path:
     dst = h.bin / name
     shutil.copy2(shutil.which("sleep") or "/bin/sleep", dst)
@@ -269,6 +354,46 @@ def j23(t: T) -> None:
                 a.send(b"q", 0.4)
             finally:
                 a.close(); b.close()
+        finally:
+            kill_server(h)
+            remove_stubs()
+    with t.case("a themed pane runs the real aibox (refresh, inspect, mcp serve) and aibox-theme choose, before and after sourcing env.sh"):
+        try:
+            h = real_theme_home(t, {"theme": "nord", "mode": "dark", "signals": {"italic": True}})
+            start_server(t, h, server_env={}, cwd=str(h.project))
+            tm(h, "source-file", str(h.generation_dir() / "tmux" / "tmux.conf"))
+            t.eq(tm(h, "show-environment", "-g", "AIBOX_THEME_ID").strip(), "AIBOX_THEME_ID=nord", "the server holds AIBOX_THEME_ID=nord before the pane starts", reqs="TH-032")
+            out = run_pane(h, [("plain", "dracula", False), ("sourced", "gruvbox-dark", True)])
+            t.check((out / "done").exists(), "the pane finished", reqs="TH-091")
+            themed_pane_checks(t, out, "plain", "dracula", sourced=False)
+            themed_pane_checks(t, out, "sourced", "gruvbox-dark", sourced=True)
+            t.check(h.choice_path.exists() and "gruvbox" in h.choice_path.read_text(), "the choice file holds the last choice", reqs="TH-091")
+        except SetupFailed as e:
+            t.check(False, "the setup of the themed pane succeeds", reqs="TH-032", actual=str(e))
+        finally:
+            kill_server(h)
+            remove_stubs()
+    with t.case("picking a theme in the real menu applies it with the real aibox (the item runs aibox-theme choose under run-shell -b)"):
+        try:
+            h = real_theme_home(t, {"theme": "nord", "mode": "dark", "signals": {"italic": True}})
+            start_server(t, h, server_env=h.env({BIN_DIR: str(shim_bin(h))}), cwd=str(h.project))
+            tm(h, "source-file", str(h.generation_dir() / "tmux" / "tmux.conf"))
+            items = parse_menu((h.generation_dir() / "theme" / "chooser.tmux").read_text())
+            key = next((k for _lb, k, cmd in items if "choose --theme dracula" in cmd), None)
+            if not t.check(bool(key), "the menu has an item for dracula with a shortcut key", reqs="TH-090", actual=[i[:2] for i in items][:8]):
+                raise SetupFailed("no menu item for dracula")
+            cl = Attached(h)
+            try:
+                cl.pump(1.0)
+                cl.send(prefix_of(h) + b"T", 1.5)
+                cl.send(key.encode(), 1.0)
+                wait_for(lambda: tm(h, "show-environment", "-g", "AIBOX_THEME_ID").strip() == "AIBOX_THEME_ID=dracula", timeout=60)
+            finally:
+                cl.close()
+            t.eq(tm(h, "show-environment", "-g", "AIBOX_THEME_ID").strip(), "AIBOX_THEME_ID=dracula", "the chosen theme is live in the running server", reqs=["TH-091", "TH-036", "CFG-045"])
+            t.check(h.choice_path.exists() and "dracula" in h.choice_path.read_text(), "the choice file names dracula", reqs="TH-091")
+        except SetupFailed as e:
+            t.check(False, "the setup of the menu case succeeds", reqs="TH-090", actual=str(e))
         finally:
             kill_server(h)
             remove_stubs()
