@@ -6,11 +6,11 @@
       "kind": "built",
       "source": "this repository at the commit of the Feature version",
       "version": "1.0.0",
-      "status": "unverified",
-      "check": "by build: sha256 of the built executable per architecture",
+      "status": "verified",
+      "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
       "sha256": {
-        "amd64": null,
-        "arm64": null
+        "amd64": "d1a2e773f6bbabe4929d0f05ae2ada5dd05135b3cd0c69577d1b479569a62f78",
+        "arm64": "600ffc921c399ae394478d84e8ebe1d378e28aaf37f3bb92828d442dc8fb03a9"
       }
     },
     {
@@ -18,11 +18,11 @@
       "kind": "built",
       "source": "this repository",
       "version": "1.0.0",
-      "status": "unverified",
-      "check": "by build",
+      "status": "verified",
+      "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
       "sha256": {
-        "amd64": null,
-        "arm64": null
+        "amd64": "5e7a6887e9266d33f9dd9b726a20e092dad7909028e5205857f552933937ed7a",
+        "arm64": "8a4e7c61dbe7c83563e170ba7f0bd075b041c95177e7561daba07125961ec6fc"
       }
     },
     {
@@ -30,11 +30,11 @@
       "kind": "built",
       "source": "this repository",
       "version": "1.0.0",
-      "status": "unverified",
-      "check": "by build",
+      "status": "verified",
+      "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
       "sha256": {
-        "amd64": null,
-        "arm64": null
+        "amd64": "73990d21ba6b3a3beab839285769cd4b5f2637d06367b2f2e0a82a2cff26390c",
+        "arm64": "dded992c01bfbbb069c15821e9a111bc4f041516426b761ae3fd3e40d199b1e2"
       }
     },
     {
@@ -42,11 +42,11 @@
       "kind": "built",
       "source": "this repository",
       "version": "1.0.0",
-      "status": "unverified",
-      "check": "by build",
+      "status": "verified",
+      "check": "by build: sha256 of the built executable per architecture; the gate (scripts/verify-v1-13.sh) rebuilds twice and compares with this entry at every run",
       "sha256": {
-        "amd64": null,
-        "arm64": null
+        "amd64": "47183be7cd01dd5c3c6659a3c0e1ce86b4226089e4d60628b09702dc7c5214f6",
+        "arm64": "ba4a7edc2c119f03c64a0e28ba76ae9ac07584bc0e42f7a61e4e0c526deb2cec"
       }
     },
     {
@@ -73,11 +73,11 @@
       "name": "preview-sidecar-image",
       "kind": "container-image",
       "source": "localhost:5000/aibox-preview (test registry of tool-catalog@v1)",
-      "version": null,
-      "status": "unverified",
-      "check": "digest of the image that the gate builds (twice, SOURCE_DATE_EPOCH=0) and pushes; verified before the gate passes",
+      "version": "1.0.0",
+      "status": "verified",
+      "check": "digest of the image index (linux/amd64 and linux/arm64) that the gate builds twice with SOURCE_DATE_EPOCH=0 (scripts/preview-image.py), pushes to a throwaway registry on loopback and reads back; the gate compares with this entry at every run",
       "sha256": {
-        "any": null
+        "any": "88ccdc5dc6fe8aad840b161d85e1c3b799cfa976c1112e980812b48bf13d7d2b"
       }
     },
     {
