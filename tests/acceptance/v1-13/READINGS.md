@@ -31,17 +31,30 @@ Nothing here weakens a check: an open name is one constant in `pv13/lib.py` and 
 * **PV-R12** a clone without remotes has no `origin/main` and no `origin/lts/v0`: the checks that need them report `missing input` (a failed check).
 * **PV-R13** J-PV-23 reuses the cases and checks of J-TW-29 (V1-11, imported not copied) with the Feature's own `yazi/` tree and `yaziPin`.
 * **PV-R14** the shared validator of V1-11 lacks `prefixItems`; `pv13/lib.py` adds positional checking for `preview-recipe.schema.json`.
+* **PV-R15** under the seam `PV_TEST_PATH` the renderer `PATH` is the seam root itself (the product's PATH is replaced, see the dev note R-2); the release value of
+  `sandbox.environment.set` is unit-tested.
+* **PV-R16** a cache-root refusal is shown for a kind that needs the cache. An SVG renders as text or card and a PDF with only `pdftoppm` installed must give the card:
+  "image kinds as the card" (journeys J-PV-07) names the kinds that are converted into the cache.
+* **PV-R17** a name in the tree has no trailing `/`: `tree.glyphs` and `treeFormat` print directory names without one, the directory is told by the next level.
+* **PV-R18** after a deep clean the manifest holds exactly the declared documents (`a`, `b`) with the schema `aibox.preview-site/v1`; the texmf directories stay removed.
+* **PV-R19** the install.sh checks (no `curl`, `wget`, `git clone`; only `vim` is installed) scan the code of `install.sh` without comments and the shared `lib/*.sh` that it sources.
+* **PV-R20** `SHA256SUMS` of the assets is written by the installer (it is not part of the Feature source): it is read from the root that a run of `install.sh` produced in a scratch root
+  (`pv13/install_probe.mjs`, driven through the Node test doubles of `features/test/harness.mjs`), mode 0644.
+* **PV-R21** when the last line of `/etc/vim/vimrc.local` has no line feed the installer adds one before the managed block. A block that is already current is left byte for byte.
+* **PV-R22** `input_too_large` with the head of an oversize file: the head is a cut by definition, so `output_truncated` is not expected in addition
+  (interfaces `sanitizer.linesAndColumns` against the golden of the oversize case; the interface wins, schemas > interfaces > goldens).
+* **PV-R23** the plugin and the configuration of the Feature also run in the real Yazi of the pin (26.9.1, installed in the gate image after its SHA-256 equals the digest
+  that the producer lists; tmux pane, config home = a copy of the Feature's `yazi/`). The stub models `Image.show`, real Yazi 26.9.1 has `ya.image_show(url, area)`
+  (it returns the rectangle and an error): the plugin prefers the real name and keeps the stub's as second choice. The stub is premise U3.
+* **PV-R24** the J-PV-02 gate rule and pins check (every item verified except `preview-sidecar-image-release`) cannot be green offline while the built executables and the sidecar image have
+  no digest: the first exist only per commit after the reproducible build (PV-007 says "verified at the Feature build, not offline"), the second needs a registry. The check is kept as written.
 
 ## What ran
 
-Only without a product (none exists in this track): the unit tests, `run.sh --list`, every offline journey against a product that exits 0 and
-one that exits 3 (all fail through their checks, none through a harness exception), `verify-v1-13-host.py --selftest`, and the vim/lua helpers in the
-private image `localhost/aibox-docs-build:v113t`. No journey has ever passed against a real product; expect first-run defects of the harness.
+See the logbook of `dev-notes/V1-13-previews-latex.md`: the whole offline suite ran against the real products on aarch64 in the private gate image
+`localhost/aibox-docs-build:v113`; `mutants/run_mutants.py` proves the security checks against deliberately broken products.
 
 ## Open work
 
-* Run the whole suite against the implementation and repair harness defects it exposes (none can be known without a product).
-* J-PV-11: the installer's managed-block edit (add once, replace in place, absent file) is not exercised offline.
-* J-PV-10: `tree` is checked for header, glyphs, directories first, link not followed, 20000-row limit; owner/group columns and an unreadable directory
-  need a non-root user (the suite runs as root in the gate image).
-* The host script has never run (no Docker host in this track): only its `--selftest` and argument handling are checked.
+* J-PV-23 needs the V1-12 branch (the seam name `AIBOX_TEST_TW_PREVIEW_MARKER_ROOT` of the settings seam list); J-PV-02 stays red on the digests (PV-R24).
+* The host script has never run (no Docker host in this track): only its `--selftest` and argument handling are checked. J-PV-30 to J-PV-38 are not run.

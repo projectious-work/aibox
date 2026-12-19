@@ -25,7 +25,7 @@ Exit 0: all selected journeys passed. 1: a journey failed (a missing input fails
 
 Tools: `tmux` (J-PV-12/13 offline-tmux), `strace` (J-PV-06/19), `vim` (J-PV-11), `lua5.4` (J-PV-09), `hugo` and `uv` (J-PV-01/21), `go`
 (J-PV-02). The gate image `localhost/aibox-docs-build:go1.27.0` has no `vim` and no `lua5.4`: run the suite in the private image
-`localhost/aibox-docs-build:v113t` (the gate image plus `vim lua5.4 less p7zip-full sqlite3`; a Containerfile of three lines). A missing
+`localhost/aibox-docs-build:v113` (built from `tools/docs-build/Containerfile`: vim, lua5.4, less, p7zip-full, sqlite3, tmux, strace and the pinned Yazi 26.9.1; the shared `go1.27.0` tag is not touched). A missing
 tool is a named failed check, never a pass.
 
 ```sh
@@ -56,3 +56,17 @@ python3 scripts/verify-v1-13-host.py --selftest   # from the repository root: th
   the cases that need another ABI are in the real-tool hostile corpus of J-PV-33.
 * The installer's managed-block edit of `/etc/vim/vimrc.local` (J-PV-11 reads the finished file, J-PV-30 reads the installed result).
 * A browser (J-PV-36 needs a human choice of a headless browser) and a port-forwarding client (J-PV-37).
+
+## Hostile proofs of the security checks
+
+`mutants/run_mutants.py --repo DIR --out DIR [--mutant ID] [--list]` builds the unmodified products (the control must pass) and then products with ONE
+protection removed (socket filter, no_new_privs, rlimits, environment scrub, sanitizer, cache symlink refusal, `-no-shell-escape`, forbidden TeX options, `..` in paths,
+symbolic-link clean, TeX environment scrub, Host check, cross-site check, manifest root confinement, method rule, header budget, read-only server). Each must be caught by
+the journeys that guard it with a failing check of the expected kind; a mutant that survives, or a replacement that does not match exactly once, is an error.
+A broken Yazi plugin is caught by J-PV-09 (real Yazi). Run it in the gate image after any change to a protection or to its check.
+
+## Tests of the installer
+
+`pv13/install_probe.mjs` (driven by `pv13/install.py`) runs the real `install.sh` through the Node test doubles of the Features component tests in a scratch root: the
+managed block of `/etc/vim/vimrc.local` (absent file, empty, unterminated last line, own lines, old block in the middle or at the end, already current), the unsupported base,
+a tampered file and a dropped `SHA256SUMS` entry. The tree columns as a non-root user (uid 65534) are run by J-PV-10 with `subprocess.run(user=...)`.

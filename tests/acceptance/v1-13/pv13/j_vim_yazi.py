@@ -128,6 +128,7 @@ def j09(t: T) -> None:
             ids = [f["id"] for f in (json.loads(r.out) if r.out.strip() else {}).get("findings", [])]
             t.eq("yazi_absent" in ids, not with_yazi, "check reports yazi_absent only where Yazi is missing", reqs="PV-074", result=r)
     plugin_harness(t, c, I, y)
+    real_yazi(t, c, I, y)
 
 
 def plugin_harness(t: T, c, I, y: Path) -> None:
@@ -157,6 +158,69 @@ def plugin_harness(t: T, c, I, y: Path) -> None:
             if "expectFlagFile" in case:
                 t.check(any(case["expectFlagFile"] in x for x in calls) and any("aibox-yazi-preview-options" in x for x in calls), "the toggle works on the flag file of yazi.optionFlags", reqs="PV-075", actual=calls)
                 t.check(not any(x.startswith("spawn sh") or x.startswith("spawn bash") for x in calls), "and starts no shell", reqs="PV-050", actual=calls)
+
+
+def tmux_screen(sock: str, secs: float = 0.0) -> str:
+    import time
+    time.sleep(secs)
+    return subprocess.run(["tmux", "-L", sock, "capture-pane", "-p"], capture_output=True, text=True).stdout
+
+
+def real_yazi(t: T, c, I, y: Path) -> None:
+    """The stub of the harness is a model of the Yazi API (premise U3); here the plugin and the configuration of the Feature run in the REAL
+    Yazi of the pin, inside a tmux pane of the gate image (READINGS PV-R23). The image installs the archive only after its SHA-256 equals the
+    digest that the producer lists (tools/docs-build/Containerfile); a Yazi of another version fails this case."""
+    import time
+    pin = json.loads((t.tools.repo / FEATURE_SRC / "pins.json").read_text()).get("yaziPin") if (t.tools.repo / FEATURE_SRC / "pins.json").exists() else None
+    pin = pin or I["yazi"].get("pin") or "26.9.1"
+    with t.case("plugin and configuration in the real Yazi of the pin"):
+        yz, tm = shutil.which("yazi"), shutil.which("tmux")
+        if not t.check(bool(yz and tm), "yazi and tmux are in the gate image", reqs="PV-072", actual=[yz, tm]):
+            return
+        ver = run([yz, "--version"], env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(t.tmp("yzv"))}, cwd=t.tmp("yzc"), timeout=30)
+        t.check(f"Version: {pin} " in ver.out, "yazi --version prints the pinned version", reqs="PV-070", actual=ver.out.splitlines()[:2])
+        work = t.tmp("realyazi")
+        cfg, state, proj, bind = work / "cfg", work / "state", work / "proj", work / "bin"
+        for d in (state, proj, bind):
+            d.mkdir(parents=True)
+        shutil.copytree(y, cfg)
+        (proj / "a.md").write_text("# Hello preview\n\nbody text here\n")
+        (proj / "b.json").write_text('{"alpha": 1, "beta": [1, 2]}\n')
+        (proj / "c.txt").write_text("plain\n")
+        pv_bin = Path(exe_of(t, "aibox_preview"))
+        shutil.copy2(pv_bin, bind / "aibox-preview")
+        sock = f"pvy{os.getpid()}"
+        env = {"PATH": f"{bind}:/usr/local/bin:/usr/bin:/bin", "HOME": str(work), "YAZI_CONFIG_HOME": str(cfg), "XDG_STATE_HOME": str(state),
+               "XDG_CACHE_HOME": str(work / "cache"), "TERM": "xterm-256color", "LANG": "C.UTF-8"}
+
+        def session(cmdline: str, keys: list[str]) -> list[str]:
+            subprocess.run(["tmux", "-L", sock, "kill-server"], capture_output=True)
+            envs = " ".join(f"{k}={json.dumps(v)}" for k, v in env.items())
+            subprocess.run(["tmux", "-L", sock, "-f", "/dev/null", "new-session", "-d", "-x", "140", "-y", "40", f"cd {proj} && env {envs} {cmdline}"], check=True, capture_output=True)
+            screens = []
+            try:
+                time.sleep(2.5)
+                screens.append(tmux_screen(sock))
+                for k in keys:
+                    subprocess.run(["tmux", "-L", sock, "send-keys", k], capture_output=True)
+                    screens.append(tmux_screen(sock, 1.5))
+            finally:
+                subprocess.run(["tmux", "-L", sock, "kill-server"], capture_output=True)
+            return screens
+
+        screens = session(yz, ["j", "j"])
+        a, b, c3 = screens[0], screens[1], screens[2]
+        t.check("Hello preview" in a and "preview failed" not in a, "the plugin shows the Markdown preview in the preview pane (first entry)", reqs=["PV-032", "PV-072"], actual=a[-600:])
+        t.check("alpha" in b and "preview failed" not in b, "and the JSON preview of the next entry", reqs=["PV-032", "PV-072"], actual=b[-600:])
+        log = (state / "yazi/yazi.log")
+        logtxt = log.read_text(errors="replace") if log.exists() else ""
+        bad = [ln for ln in logtxt.splitlines() if "ERROR" in ln and ("lua" in ln.lower() or "aibox" in ln.lower() or "plugin" in ln.lower())]
+        t.check(not bad and "attempt to" not in logtxt, "Yazi logs no plugin or Lua error for the Feature's configuration and plugins", reqs="PV-072", actual=bad[:3])
+        # the helper failing (exit 1): the one-line card, never an error pane
+        (bind / "aibox-preview").write_text("#!/bin/sh\nexit 1\n")
+        (bind / "aibox-preview").chmod(0o755)
+        screens = session(yz, [])
+        t.check("preview failed" in screens[0] and "attempt to" not in screens[0] and "Error" not in screens[0], "a failing helper shows the card `preview failed` and no error (real Yazi)", reqs="PV-061", actual=screens[0][-400:])
 
 
 # ------------------------------------------------------------------------------------------------------ J-PV-10

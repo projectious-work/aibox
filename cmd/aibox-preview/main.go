@@ -342,7 +342,13 @@ func doCache(r *preview.Runner, args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "aibox-preview: internal failure")
 			return 1
 		}
-		cache = preview.OpenCache(cache.Root, r.Getenv("HOME"))
+		// nothing is re-created: everything below the root is gone (PV-057)
+		if v["format"] == "json" {
+			printJSON(stdout, map[string]any{"entries": 0, "bytes": 0})
+		} else {
+			fmt.Fprintf(stdout, "entries: 0\nbytes: 0\n")
+		}
+		return 0
 	default:
 		fmt.Fprint(stderr, usage)
 		return 2

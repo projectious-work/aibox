@@ -57,7 +57,7 @@
       "status": "verified",
       "check": "sha256 over the sorted file hashes of the yazi directory",
       "sha256": {
-        "any": "526096c6fa2c1d8becad99dc25f5b125304673e1617b8c0fe199d45676b2cfe6"
+        "any": "e452e910c21c1788d55aaa651464d6342414d12838848743fbc8e6b340f30eee"
       },
       "yaziPin": "26.9.1"
     },

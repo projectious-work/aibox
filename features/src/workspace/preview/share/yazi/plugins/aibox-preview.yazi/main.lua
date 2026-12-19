@@ -105,7 +105,14 @@ function M:peek(job)
 	if not ok or type(doc) ~= "table" or type(doc.output) ~= "table" then return card(job) end
 	local o = doc.output
 	if o.kind == "image" and o.path then
-		-- an image is shown by Yazi's own image adapter; where it has none the plugin asks for --mode text.
+		-- an image is shown by Yazi's own image adapter. Yazi 26.9.1 (the pin) offers ya.image_show(url, area), which returns the
+		-- shown rectangle and an error; its own previewers hand that error to ya.preview_widget. `Image.show` is the name that
+		-- the stub of the specification models (SD-5: real Yazi has no such global), kept as the second choice.
+		if ya.image_show then
+			local _, err = ya.image_show(Url(o.path), job.area)
+			ya.preview_widget(job, err)
+			return
+		end
 		if Image and Image.show then
 			Image.show(Url(o.path), job.area)
 			return

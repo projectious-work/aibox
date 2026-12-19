@@ -176,9 +176,15 @@ if [[ -x tests/acceptance/v1-13/run.sh ]]; then
   for name in aibox-preview aibox-tex aibox-copy aibox-pdf-server; do
     CGO_ENABLED=0 go build -trimpath -tags pvtest -o "$seam_dir/$name" "./cmd/$name"
   done
-  tests/acceptance/v1-13/run.sh --aibox "$evidence_dir/aibox" --aibox-preview "$seam_dir/aibox-preview" \
-    --aibox-tex "$seam_dir/aibox-tex" --aibox-copy "$seam_dir/aibox-copy" --aibox-pdf-server "$seam_dir/aibox-pdf-server" \
-    --aibox-release "$evidence_dir/aibox-preview-linux-$native_arch" --repo "$repo_root" --evidence "$evidence_dir/acceptance" \
+  # J-PV-23 starts the workspace products: they carry the test seams of terminal-workspace and themes (tags twtest thtest).
+  mkdir "$seam_dir/tw"
+  CGO_ENABLED=0 go build -tags "twtest thtest" -o "$seam_dir/tw" ./cmd/...
+  chmod -R a+rX "$seam_dir"
+  # --aibox-release is not an option of the runner: the shipped executables are checked for seams above (no PV_TEST_ string).
+  tests/acceptance/v1-13/run.sh --aibox "$seam_dir/tw/aibox" --aibox-tmux "$seam_dir/tw/aibox-tmux" --aibox-agent-signal "$seam_dir/tw/aibox-agent-signal" \
+    --aibox-status "$seam_dir/tw/aibox-status" --aibox-harness "$seam_dir/tw/aibox-harness" \
+    --aibox-preview "$seam_dir/aibox-preview" --aibox-tex "$seam_dir/aibox-tex" --aibox-copy "$seam_dir/aibox-copy" --aibox-pdf-server "$seam_dir/aibox-pdf-server" \
+    --repo "$repo_root" --evidence "$evidence_dir/acceptance" \
     > "$evidence_dir/acceptance.txt"
   rm -rf "$seam_dir"
 fi
