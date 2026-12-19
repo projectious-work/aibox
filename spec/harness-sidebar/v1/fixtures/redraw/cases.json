@@ -1,0 +1,40 @@
+{
+  "description": "SB-068: the last snapshot drawn again after a failed collection, with every age, flag and reset time recomputed at now (the golden holds the rendered 30-column lines and the recomputed snapshot).",
+  "cases": [
+    {
+      "id": "redraw-plus-40",
+      "snapshot": "three-harnesses",
+      "now": 1796000040,
+      "width": 30,
+      "height": 60
+    },
+    {
+      "id": "redraw-plus-700",
+      "snapshot": "three-harnesses",
+      "now": 1796000700,
+      "width": 30,
+      "height": 60
+    },
+    {
+      "id": "redraw-plus-3700",
+      "snapshot": "three-harnesses",
+      "now": 1796003700,
+      "width": 30,
+      "height": 60
+    },
+    {
+      "id": "redraw-collapsed-plus-700",
+      "snapshot": "three-harnesses",
+      "now": 1796000700,
+      "width": 4,
+      "height": 60
+    },
+    {
+      "id": "redraw-plus-7900-expired",
+      "snapshot": "three-harnesses",
+      "now": 1796007900,
+      "width": 30,
+      "height": 60
+    }
+  ]
+}
