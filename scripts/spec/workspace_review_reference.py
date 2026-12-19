@@ -50,6 +50,8 @@ GH_AUTH_WRITE = {"login", "refresh"}
 
 HARMLESS_CONFIG = re.compile(r"^(color\.[a-z.]+|core\.quotepath)=", re.I)
 PROGRAM_OPTIONS = ("--upload-pack", "--receive-pack", "--exec", "--extcmd", "--open-files-in-pager", "--exec-path")
+CLONE_PROGRAM_OPTIONS = ("--config", "--template")
+GH_API_VALUE_SHORT = "XfFHqtp"  # the short options of gh api that take a value; a bundle ends at the first of them
 
 
 def _bundle(a, letter):
@@ -57,11 +59,20 @@ def _bundle(a, letter):
     return a.startswith("-") and not a.startswith("--") and letter in a[1:]
 
 
+def _abbrev(a, longs):
+    """True where the long option `a` (with or without =VALUE) is an exact name or a unique-prefix abbreviation that git's option parser accepts
+    for one of `longs`.  An ambiguous abbreviation is also true: git refuses it, and a class is never lower than the real effect (RV-040)."""
+    if not a.startswith("--") or a == "--":
+        return False
+    name = a.split("=", 1)[0]
+    return len(name) >= 3 and any(l.startswith(name) for l in longs)
+
+
 def _names_program(rest):
     for a in rest:
         if a == "--":
             break
-        if any(a == o or a.startswith(o + "=") for o in PROGRAM_OPTIONS):
+        if _abbrev(a, PROGRAM_OPTIONS):
             return True
     return False
 
@@ -88,16 +99,18 @@ def classify_git(argv):
         dry, k = False, 0
         while k < len(rest):  # the last dry-run flag wins; an option value is never a flag
             a = rest[k]
+            if a == "--":
+                break
             if a in GIT_PUSH_VALUE_OPTIONS:
                 k += 2
                 continue
             if a.startswith("-o") and not a.startswith("--"):
                 k += 1  # -oVALUE
                 continue
-            if a == "--dry-run" or _bundle(a, "n"):
+            if _abbrev(a, ("--no-dry-run",)):
+                dry = False  # --no-dry-run and every abbreviation of it (an abbreviation of --dry-run does not set a dry run: the class stays high)
+            elif a == "--dry-run" or _bundle(a, "n"):
                 dry = True
-            elif a == "--no-dry-run":
-                dry = False
             k += 1
         return _verdict("network_read", "push_dry_run") if dry else _verdict("network_write", "git_push")
     if sub in GIT_WRITE:
@@ -106,6 +119,8 @@ def classify_git(argv):
         positional = [a for a in rest if not a.startswith("-")]
         if positional[:1] == ["foreach"]:
             return _verdict("unclassified", "runs_arbitrary_command")
+        if positional[:1] == ["add"]:
+            return _verdict("network_read", "submodule_add")
         return _verdict("network_read", "submodule_update") if positional[:1] == ["update"] else _verdict("local", "submodule_local")
     if sub == "rebase" and (any(_bundle(a, "x") for a in rest) or _names_program(rest)):
         return _verdict("unclassified", "runs_arbitrary_command")
@@ -117,6 +132,8 @@ def classify_git(argv):
         return _verdict("unclassified", "runs_arbitrary_command")
     if sub in ("fetch", "pull", "clone", "ls-remote") and (_names_program(rest) or any(_bundle(a, "u") for a in rest)):
         return _verdict("unclassified", "names_a_program")
+    if sub == "clone" and any(_bundle(a, "c") or _abbrev(a, CLONE_PROGRAM_OPTIONS) for a in rest if a != "--"):
+        return _verdict("unclassified", "names_a_program")  # -c/--config writes configuration (a program key) into the new repository; --template copies hooks
     if sub == "archive" and any(a == "--remote" or a.startswith("--remote=") for a in rest):
         return _verdict("network_read", "archive_remote")
     if sub == "remote":
@@ -124,6 +141,10 @@ def classify_git(argv):
             return _verdict("network_read", "remote_add_fetch")
         if rest[:1] in (["update"], ["show"]) and "-n" not in rest:
             return _verdict("network_read", "remote_" + rest[0])
+        if rest[:1] == ["prune"]:
+            return _verdict("network_read", "remote_prune")  # also with -n/--dry-run: git still contacts the remote
+        if rest[:1] == ["set-head"] and any(a == "-a" or _abbrev(a, ("--auto",)) for a in rest[1:]):
+            return _verdict("network_read", "remote_set_head_auto")
         return _verdict("local", "remote_config")
     if sub in GIT_READ:
         return _verdict("network_read", "git_" + sub.replace("-", "_"))
@@ -181,34 +202,44 @@ def classify_gh(argv):
 
 
 def classify_gh_api(args):
-    method, has_field, i = "GET", False, 0
+    method, has_field, explicit_method = "GET", False, False
     graphql = any(a == "graphql" for a in args)
-    query, from_file, explicit_method = "", False, False
+    query, from_file, i = "", False, 0
+
+    def field(val):
+        nonlocal has_field, query, from_file
+        has_field = True
+        query += " " + val
+        if re.match(r"^query=@", val):
+            from_file = True
+
     while i < len(args):
         a = args[i]
-        if a in GH_METHOD_FLAGS and i + 1 < len(args):
-            method, explicit_method = args[i + 1].upper(), True
-            i += 2
-            continue
-        if a.startswith("--method="):
+        if a == "--":
+            break
+        if a == "--method" and i + 1 < len(args):
+            method, explicit_method, i = args[i + 1].upper(), True, i + 1
+        elif a.startswith("--method="):
             method, explicit_method = a.split("=", 1)[1].upper(), True
-        elif a.startswith("-X") and len(a) > 2:
-            method, explicit_method = a[2:].upper(), True
         elif a == "--input" or a.startswith("--input="):
             has_field, from_file = True, True
-        else:
-            val = None
-            if a in ("-f", "-F", "--field", "--raw-field") and i + 1 < len(args):
-                val, i = args[i + 1], i + 1
-            elif a.startswith(("--field=", "--raw-field=")):
-                val = a.split("=", 1)[1]
-            elif a[:2] in ("-f", "-F") and len(a) > 2 and not a.startswith("--"):
-                val = a[2:]
-            if val is not None:
-                has_field = True
-                query += " " + val
-                if re.match(r"^query=@", val):
-                    from_file = True
+        elif a in ("--field", "--raw-field") and i + 1 < len(args):
+            field(args[i + 1])
+            i += 1
+        elif a.startswith(("--field=", "--raw-field=")):
+            field(a.split("=", 1)[1])
+        elif a.startswith("-") and not a.startswith("--") and len(a) > 1:
+            # a bundle of short options: -iXPOST, -if a=b, -XPOST, -fname=value; the first value-taking letter takes the rest of the token, or the next argument
+            for pos, ch in enumerate(a[1:], 1):
+                if ch in GH_API_VALUE_SHORT:
+                    val = a[pos + 1:]
+                    if val == "" and i + 1 < len(args):
+                        val, i = args[i + 1], i + 1
+                    if ch == "X":
+                        method, explicit_method = val.upper(), True
+                    elif ch in "fF":
+                        field(val)
+                    break
         i += 1
     if graphql:
         if from_file:
@@ -530,6 +561,8 @@ def denied_key(key, value):
         return True
     if parts[0] == "protocol" and parts[-1] == "allow":
         return True
+    if parts[0] == "http" and parts[-1] in ("cookiefile", "savecookies"):
+        return True  # curl reads the file the repository names and writes cookies to it
     return False
 
 
@@ -680,6 +713,8 @@ def build_repo(root, spec):
             run(*op["args"], check=op.get("check", True))
         elif k == "config":
             run("config", op["key"], op["value"])
+        elif k == "config_add":
+            run("config", "--add", op["key"], op["value"])
         else:
             raise ValueError(k)
     return root

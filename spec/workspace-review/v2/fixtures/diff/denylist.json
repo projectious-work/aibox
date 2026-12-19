@@ -120,6 +120,27 @@
         "unsafeKeys": [],
         "filterDrivers": []
       }
+    },
+    {
+      "id": "deny-fetch-settings-by-argv",
+      "repo": "hostile-fetch-settings",
+      "expect": {
+        "unsafeKeys": [],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "deny-cookies",
+      "repo": "hostile-cookies",
+      "expect": {
+        "unsafeKeys": [
+          "http.cookiefile",
+          "http.https://<redacted>@example.invalid/.savecookies",
+          "http.https://example.invalid/.cookiefile",
+          "http.savecookies"
+        ],
+        "filterDrivers": []
+      }
     }
   ]
 }

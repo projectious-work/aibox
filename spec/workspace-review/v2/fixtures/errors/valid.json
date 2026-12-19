@@ -23,6 +23,24 @@
       "error": "unsupported_host",
       "message": "the host of the remote is not a configured GitHub host",
       "nextAction": "edit_input"
+    },
+    {
+      "schemaVersion": "aibox.review-error/v1",
+      "error": "objects_missing",
+      "message": "the repository is a partial clone and the diff needs objects that are not present; aibox-review fetches nothing: fetch them with git first",
+      "nextAction": "none"
+    },
+    {
+      "schemaVersion": "aibox.review-error/v1",
+      "error": "bound_exceeded",
+      "message": "the summary of the diff is longer than 67108864 bytes; no partial result is printed",
+      "nextAction": "none"
+    },
+    {
+      "schemaVersion": "aibox.review-error/v1",
+      "error": "internal_error",
+      "message": "git status failed: exit status 128",
+      "nextAction": "none"
     }
   ]
 }
