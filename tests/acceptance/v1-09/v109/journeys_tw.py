@@ -59,19 +59,11 @@ def compare_refresh_succeeded(ctx: Ctx, sb, env: dict | None, rid: str, fx: dict
     if not ctx.check(isinstance(env, dict), f"{label}: a result was returned", env):
         return
     got, want = tw_norm(sb, env, {rid: fx["requestId"]}), fx_norm(fx)
-    g_data, w_data = dict(got.get("data") or {}), dict(want.get("data") or {})
-    changed, w_changed = g_data.pop("changedFiles", None), w_data.pop("changedFiles", None)
-    restart = g_data.pop("sessionRestartRequired", None)
-    w_data.pop("sessionRestartRequired", None)
-    g_warn, w_warn = got.pop("warnings", None), want.pop("warnings", None)
-    got["data"], want["data"] = g_data, w_data
-    ctx.eq(got, want, f"{label}: the result equals {fx['operation']} fixture after normalization (members apart: R-V2-TW2)")
-    ctx.eq(restart, False, f"{label}: sessionRestartRequired is false, no tmux server runs (TW-194; the fixture shows true)")
-    codes = [w if isinstance(w, str) else (w or {}).get("code") for w in g_warn or []]
-    ctx.check(set(codes) <= {"reload_skipped_no_server"},
-              f"{label}: the only warning allowed is reload_skipped_no_server (TW-006; the fixture shows none)", g_warn)
-    ctx.check(isinstance(changed, list) and changed == sorted(changed) and set(w_changed or []) <= set(changed),
-              f"{label}: changedFiles is sorted and holds the fixture's paths (generation id normalized)", {"got": changed, "want": w_changed})
+    # terminal-workspace@v2 closed the differences that earlier readings set aside (SD-03, SD-04, SD-06 to SD-08): the whole result,
+    # warnings, sessionRestartRequired and the `file:` paths of changedFiles included, equals the fixture after normalization
+    ctx.eq(got, want, f"{label}: the result equals the {fx['operation']} fixture after normalization (generation id, root and request id)")
+    changed = (got.get("data") or {}).get("changedFiles")
+    ctx.check(isinstance(changed, list) and changed == sorted(changed), f"{label}: changedFiles is sorted", {"got": changed})
 
 
 @journey("J-OI-37")

@@ -141,10 +141,6 @@ class Comparisons(unittest.TestCase):
         fx = C.tw_result("fixtures/results/refresh-succeeded.json")
         env = json.loads(json.dumps(fx).replace("3f9a1c7e5b20", "aaaaaaaaaaaa").replace("/ROOT", self.ROOT).replace("refresh-1", "p33-cli"))
         env["requestId"] = "p33-cli"
-        env["data"]["sessionRestartRequired"] = False
-        env["data"]["changedFiles"] = ["aibox/generated/aaaaaaaaaaaa/tmux/tmux.conf", "aibox/generated/current", "tmux/tmux.conf"]
-        env["data"]["changedFiles"].sort()
-        env["warnings"] = ["reload_skipped_no_server"]
         return fx, env
 
     def run_compare(self, env, fx):

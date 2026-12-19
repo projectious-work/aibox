@@ -242,8 +242,8 @@ def j10(t: T) -> None:
         a = h.current_id()
         h.apply_input({"theme": "dracula", "mode": "dark"})
         r, doc, _ = h.refresh_json("--scope", "tmux")
-        t.check(h.current_id() != a and doc["outcome"] == "succeeded", "a new generation is selected", reqs="TH-064", result=r)
-        ch = (doc.get("data") or {}).get("changedFiles") or []
+        t.check(h.current_id() != a and (doc or {}).get("outcome") == "succeeded", "a new generation is selected", reqs="TH-064", result=r)
+        ch = ((doc or {}).get("data") or {}).get("changedFiles") or []
         t.check(any(x.endswith("tmux/palette.conf") for x in ch) and any(x.endswith("theme/selection.json") for x in ch), "changedFiles lists the replaced theme files", reqs="TH-064", actual=ch)
     with t.case("failure between staging and selection"):
         h = ThemeHome(t)
