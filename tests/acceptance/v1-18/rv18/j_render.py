@@ -131,10 +131,127 @@ def gen_dir(rv: Rv, gid: str) -> Path:
     return rv.review_dir() / gid
 
 
+# ------------------------------------------------------------------------------------------------ the real lazygit (RV-049, RV-125)
+
+LAZYGIT_CANDIDATES = ("/opt/lazygit/lazygit", "/usr/local/bin/lazygit", "/usr/bin/lazygit")
+LAZYGIT_MESSAGES = re.compile(r"Renamed|renamed|migrat|[Uu]nknown (key|field)|[Ii]nvalid (config|key)|yaml:|failed to (load|parse|read) config", re.I)
+
+
+def find_real_tool(name: str, env_name: str | None = None, extra: tuple[str, ...] = ()) -> str | None:
+    cands = [os.environ.get(env_name, "")] if env_name else []
+    cands += [shutil.which(name) or "", *extra]
+    for cand in cands:
+        if cand and os.path.isfile(cand) and os.access(cand, os.X_OK):
+            return cand
+    return None
+
+
+def start_real_lazygit(t: T, rv: Rv, lazygit: str, tmux: str, repo: Path, lg_config: str | None, label: str, *, stay: float = 1.5) -> tuple[str, str]:
+    """Start the real lazygit in a private tmux server, look at the screen for `stay` seconds after the interface appeared, send q, and return
+    (screen text of the whole run, exit status text). The environment has the generated file listed in LG_CONFIG_FILE as given."""
+    wd = t.tmp(f"lg-{label}")
+    sock = wd / "tmux.sock"
+    exitfile = wd / "exit"
+    bindir = wd / "bin"
+    bindir.mkdir()
+    write(bindir / "delta", "#!/bin/sh\ncat\n", 0o755)      # the diff renderer that the generated file names: a pass-through
+    env = {"PATH": f"{bindir}:/usr/bin:/bin", "HOME": str(rv.home), "XDG_CONFIG_HOME": str(rv.config), "XDG_STATE_HOME": str(rv.state), "TERM": "xterm-256color",
+           "LANG": "C.UTF-8", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"}
+    if lg_config is not None:
+        env["LG_CONFIG_FILE"] = lg_config
+    cmd = f"{lazygit}; echo $? > {exitfile}"
+    base = [tmux, "-S", str(sock), "-f", "/dev/null"]
+    started = subprocess.run([*base, "new-session", "-d", "-x", "140", "-y", "40", "-s", "lg", "-c", str(repo), cmd], env=env, capture_output=True, timeout=20)
+    if started.returncode != 0:
+        return "", f"tmux failed: {started.stderr.decode(errors='replace')[:200]}"
+    seen = ""
+    deadline = time.monotonic() + 25
+    ui_at = None
+    quit_sent = False
+    while time.monotonic() < deadline:
+        cap = subprocess.run([*base, "capture-pane", "-p", "-t", "lg"], env=env, capture_output=True, timeout=10)
+        if cap.returncode != 0:
+            break                       # the session is gone: lazygit exited
+        screen = cap.stdout.decode(errors="replace")
+        seen += screen
+        if ui_at is None and re.search(r"Files|Branches|Commits", screen):
+            ui_at = time.monotonic()
+        if ui_at is not None and not quit_sent and time.monotonic() - ui_at >= stay:
+            subprocess.run([*base, "send-keys", "-t", "lg", "q"], env=env, capture_output=True, timeout=10)
+            quit_sent = True
+        time.sleep(0.2)
+    subprocess.run([*base, "kill-server"], env=env, capture_output=True, timeout=10)
+    code = exitfile.read_text().strip() if exitfile.exists() else "no exit status"
+    return seen, ("ui " if ui_at is not None else "no-ui ") + code
+
+
+def j13_real_lazygit(t: T) -> None:
+    c = rc(t)
+    lazygit = find_real_tool("lazygit", "AIBOX_ACCEPTANCE_LAZYGIT", LAZYGIT_CANDIDATES)
+    tmux = find_real_tool("tmux")
+    # RV-125 and the premises U1 and U10 are proved with the pinned lazygit: where it or tmux is missing the check FAILS, it is never skipped.
+    with t.case("real lazygit: the tools exist"):
+        t.check(lazygit is not None, "the real lazygit 0.66.2 is in the image (/opt/lazygit/lazygit, on PATH or named by AIBOX_ACCEPTANCE_LAZYGIT); without it this check fails", reqs="RV-125")
+        t.check(tmux is not None, "tmux is in the image (the real lazygit needs a terminal)", reqs="RV-125")
+        if lazygit is None or tmux is None:
+            return
+        ver = subprocess.run([lazygit, "--version"], capture_output=True, text=True, timeout=20, env={"PATH": "/usr/bin:/bin", "HOME": "/nonexistent"}).stdout
+        t.check("version=0.66.2" in ver, "the lazygit is the pinned 0.66.2", reqs="RV-125", actual=ver[:120])
+    for case in c.fixture("theme/inputs.json")["cases"]:
+        with t.case(f"real lazygit starts with the generated file of {case['id']}"):
+            gold_manifest = json.loads((Path(c.path(f"fixtures/render/{case['id']}", base="spec")) / "manifest.json").read_text())
+            rv = Rv(t, delta=case["input"]["delta"], label="j13g")
+            sel = selection_for(case["input"])
+            if sel:
+                rv.write_selection(**sel)
+            res = rv.run(["render", "--format", "json"])
+            t.eq(res.exit, 0, "the real aibox-review render exits 0", reqs="RV-125", result=res)
+            gen = rv.current() / "lazygit.yml"
+            if not t.check(gen.is_file(), "the generated lazygit.yml exists", reqs="RV-125"):
+                continue
+            digest = sha256_file(gen)
+            manifest_digest = {e["path"]: e["sha256"] for e in gold_manifest["files"]}["lazygit.yml"]
+            t.eq(digest, manifest_digest, "the generated file equals the golden digest before the start", reqs=["RV-125", "RV-049"])
+            native = rv.config / "lazygit" / "config.yml"
+            repo = rv.repo("basic")
+            # the list as the hook sets it where no native file exists: the generated file alone
+            screen, status = start_real_lazygit(t, rv, lazygit, tmux, repo, str(gen), "alone")
+            t.check(status == "ui 0", "lazygit shows its interface and exits 0 after q", reqs="RV-125", actual=status)
+            t.check(LAZYGIT_MESSAGES.search(screen) is None, "lazygit prints no migration or unknown-key message", reqs="RV-125", actual=screen[:300])
+            t.eq(sha256_file(gen), digest, "the SHA-256 of the generated file is equal after the start and the quit", reqs="RV-125")
+            t.check(not native.exists(), "lazygit created no native file", reqs="RV-126")
+            res = rv.run(["render", "--format", "json"])
+            t.eq(res.exit, 0, "the following render does not refuse (no target_not_owned)", reqs="RV-125", result=res)
+            doc = json_out(t, res, "RV-125")
+            if doc:
+                t.eq(doc.get("changed"), False, "the following render reports changed false", reqs="RV-125")
+            # with a native file listed last
+            write(native, "# native\n")
+            native_digest = sha256_file(native)
+            screen, status = start_real_lazygit(t, rv, lazygit, tmux, repo, f"{gen},{native}", "both")
+            t.check(status == "ui 0", "with the native file listed lazygit shows its interface and exits 0", reqs=["RV-125", "RV-126"], actual=status)
+            t.check(LAZYGIT_MESSAGES.search(screen) is None, "no migration or unknown-key message with the native file", reqs="RV-125")
+            t.eq((sha256_file(gen), sha256_file(native)), (digest, native_digest), "both files are byte-equal after the start", reqs=["RV-125", "RV-078"])
+            res = rv.run(["render", "--format", "json"])
+            doc = json_out(t, res, "RV-125")
+            t.check(res.exit == 0 and doc is not None and doc.get("changed") is False, "the render after the second start reports changed false", reqs="RV-125", result=res)
+    with t.case("real lazygit exits 1 for a listed file that does not qualify (premise U10, RV-126)"):
+        rv = Rv(t, delta=True, label="j13u10")
+        rv.write_selection()
+        t.eq(rv.run(["render"]).exit, 0, "render exits 0", reqs="RV-126")
+        gen = rv.current() / "lazygit.yml"
+        repo = rv.repo("basic")
+        missing = rv.config / "lazygit" / "config.yml"
+        _, status = start_real_lazygit(t, rv, lazygit, tmux, repo, f"{gen},{missing}", "missing", stay=0.2)
+        t.check(status.endswith(" 1") or status == "no-ui 1", "a listed file that is missing makes lazygit exit 1 (the reason the hook lists existing files only)", reqs="RV-126", actual=status)
+        t.check(not missing.exists(), "lazygit created nothing", reqs="RV-126")
+
+
 @journey("J-RV-13", "offline", ["RV-033", "RV-047", "RV-048", "RV-049", "RV-056", "RV-070", "RV-071", "RV-072", "RV-073", "RV-074", "RV-075", "RV-076", "RV-079", "RV-081", "RV-111"])
 def j13(t: T) -> None:
     c = rc(t)
     fx = c.interfaces["render"]
+    j13_real_lazygit(t)
     for case in c.fixture("theme/inputs.json")["cases"]:
         with t.case(case["id"]):
             gold = Path(c.path(f"fixtures/render/{case['id']}", base="spec"))
