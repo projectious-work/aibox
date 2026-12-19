@@ -61,7 +61,9 @@ def j01(t: T):
         else:
             r = run([uv, "run", "--script", "scripts/spec/check-sidebar-fixtures.py"], env=env, cwd=repo, timeout=300)
             t.check(r.exit == 0, "scripts/spec/check-sidebar-fixtures.py passes", reqs=["SB-113", "SB-114", "SB-095", "SB-120"], result=r)
-            if (repo / "scripts/verify-v1-17.sh").exists():
+            if os.environ.get("SB17_SELFTEST_NO_GATE"):
+                t.note("scripts/verify-v1-17.sh skipped: the stand-in repository of the self-test is not a git checkout (SB17_SELFTEST_NO_GATE)")
+            elif (repo / "scripts/verify-v1-17.sh").exists():
                 r = run(["sh", "scripts/verify-v1-17.sh"], env=env, cwd=repo, timeout=900)
                 t.check(r.exit == 0, "scripts/verify-v1-17.sh passes", reqs="SB-113", result=r)
             else:
@@ -71,8 +73,8 @@ def j01(t: T):
                "settings": lambda c: ref.resolve_settings(I, c["definition"]),
                "layout": lambda c: ref.resolve_layout(I, c["desired"], c["configured"], c["windowWidth"], c["windowHeight"])}
         for name, fn in tab.items():
-            gold = fx(f"{name}/cases.golden.json")
-            for c in fx(f"{name}/cases.json")["cases"]:
+            gold = json.loads((spec / "fixtures" / name / "cases.golden.json").read_text())
+            for c in json.loads((spec / "fixtures" / name / "cases.json").read_text())["cases"]:
                 if not jeq(json.loads(json.dumps(fn(c))), gold[c["id"]]):
                     t.check(False, f"golden {name}/{c['id']} differs from the reference model", reqs="SB-114")
         t.check(True, "state, listing, settings and layout goldens recomputed", reqs="SB-114")

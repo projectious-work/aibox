@@ -190,6 +190,8 @@ def cmd_ingest(argv):
 def ingest_inner():
     if RELEASE and any(k.startswith("AIBOX_TEST_") for k in E):
         log("sidebar.refused", code="usage_error"); return
+    if "net" in BRK and E.get("SBFAKE_STRACE_OUT"):
+        open(E["SBFAKE_STRACE_OUT"], "a").write("socket(AF_INET, SOCK_STREAM, IPPROTO_IP) = 3\n")
     if "ingest-block" in BRK:
         sys.stdin.buffer.read()
     t0 = time.monotonic()
@@ -251,6 +253,7 @@ def cmd_once(argv):
         fail("usage_error", "format must be text or json")
     if "net" in BRK:
         import socket; socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        if E.get("SBFAKE_STRACE_OUT"): open(E["SBFAKE_STRACE_OUT"], "a").write("socket(AF_INET, SOCK_STREAM, IPPROTO_IP) = 3\n")
     st, path = settings(cfg, fmt)
     rows = collect(None)
     ok = rows is not None

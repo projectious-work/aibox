@@ -362,6 +362,9 @@ class Box:
                 e[SEAM["tmux"]] = str(self.bin / "tmux-stub")
         if stub:
             e["SBSTUB_DIR"] = str(self.stubdir)
+        for k in ("SBSTANDIN_BREAK", "SBFAKE_STRACE_OUT"):  # only the stand-in of the self-tests reads these; a real product ignores them
+            if os.environ.get(k):
+                e[k] = os.environ[k]
         e.update({k: v for k, v in self.extra.items() if v is not None})
         for k, v in (extra or {}).items():
             if v is None:

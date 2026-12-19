@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""STAND-IN for strace for the self-tests: runs the command; a stand-in product that would create an AF_INET socket reports it into the -o file."""
+import os, subprocess, sys
+a = sys.argv[1:]
+out = None
+i = 0
+while i < len(a) and a[i] != "--":
+    if a[i] == "-o": out = a[i + 1]; i += 2
+    elif a[i] == "-e": i += 2
+    else: i += 1
+cmd = a[i + 1:] if i < len(a) and a[i] == "--" else a[i:]
+env = dict(os.environ)
+if out:
+    open(out, "a").close(); env["SBFAKE_STRACE_OUT"] = out
+sys.exit(subprocess.call(cmd, env=env))

@@ -15,6 +15,7 @@ from .lib import (FEATURE_VERSION, FX, I, NOW, SEAM, Box, MissingInput, Pty, T, 
 
 FIELDS = "#{pane_id}\t#{window_id}\t#{pane_pid}\t#{pane_current_command}\t#{pane_left}\t#{pane_top}\t#{pane_width}\t#{pane_height}\t#{pane_active}\t#{@aibox_role}\t#{pane_dead}"
 KEYS = ["id", "window", "pid", "cmd", "left", "top", "width", "height", "active", "role", "dead"]
+STUBS = ("claude", "codex", "gemini")
 WAIT = 25.0  # the generous limit of every wait; checks judge only after it
 
 
@@ -31,7 +32,7 @@ class Sess:
         for name, exe in (("aibox-sidebar", t.tools.sidebar), ("aibox-agent-signal", t.tools.aibox_agent_signal), ("aibox-tmux", t.tools.aibox_tmux)):
             if exe:
                 (b.bin / name).symlink_to(exe)
-        for h in set(panes) | {"claude", "codex"}:
+        for h in set(panes) | set(STUBS):
             (b.bin / h).symlink_to(shutil_which("sleep"))
         if flaky:
             self.flag = b.root / "tmux-down"
@@ -47,25 +48,33 @@ class Sess:
         self.conf = conf
         write(conf, rc or "")
         first = panes[0]
-        r = run([t.tools.tmux, "-S", self.sock, "-f", str(conf), "new-session", "-d", "-s", "main", "-n", "w1", "-x", str(width), "-y", str(height), f"sh -c '{first} 3600; exec sh'"],
+        r = run([t.tools.tmux, "-S", self.sock, "-f", str(conf), "new-session", "-d", "-s", "main", "-n", "w1", "-x", str(width), "-y", str(height), stub_cmd(first)],
                 env=self.env, cwd=b.project)
         if r.exit != 0:
             raise MissingInput("a tmux server", r.err[:200])
         self.pid = self.tm("display-message", "-p", "#{pid}").strip()
         for h in panes[1:]:
-            self.tm("split-window", "-d", "-t", "main:w1", f"sh -c '{h} 3600; exec sh'")
+            self.tm("split-window", "-d", "-t", "main:w1", stub_cmd(h))
         self.tm("set-option", "-g", "window-size", "manual") if False else None
         self.other = None
         if second:
-            self.tm("new-session", "-d", "-s", "other", "-x", str(width), "-y", str(height), "sh -c 'claude 3600; exec sh'")
+            self.tm("new-session", "-d", "-s", "other", "-x", str(width), "-y", str(height), stub_cmd("claude"))
             self.other = self.tm("display-message", "-p", "-t", "other", "#{window_id}").strip()
         self.main_win = self.tm("display-message", "-p", "-t", "main:w1", "#{window_id}").strip()
+        poll(lambda: len(self.harness_panes()) == len(panes), 10)
+        for p in self.others():  # terminal-workspace TW-056: the hook options mark a harness pane when it starts
+            if p["cmd"] in STUBS:
+                self.tm("set-option", "-p", "-t", p["id"], "@aibox_attention_harness", p["cmd"])
+        if second:
+            poll(lambda: self.panes("other") and self.panes("other")[0]["cmd"] == "claude", 10)
+            for pane in [p["id"] for p in self.panes("other")]:
+                self.tm("set-option", "-p", "-t", pane, "@aibox_attention_harness", "claude")
         t.cleanup_hooks = getattr(t, "cleanup_hooks", [])
         t.cleanup_hooks.append(self.kill)
 
     # -- tmux
     def tm(self, *args, check=False) -> str:
-        r = run([self.t.tools.tmux, "-S", self.sock, *args], env=self.env, cwd=self.box.project, timeout=30)
+        r = run([self.t.tools.tmux, "-u", "-S", self.sock, *args], env=self.env, cwd=self.box.project, timeout=30)
         return r.out
 
     def tenv(self, pane: str = "", extra: dict | None = None) -> dict:
@@ -100,7 +109,7 @@ class Sess:
         return [p for p in self.panes(target) if p["role"] != "sidebar"]
 
     def harness_panes(self) -> list[str]:
-        return [p["id"] for p in self.others() if p["cmd"] in ("claude", "codex")]
+        return [p["id"] for p in self.others() if p["cmd"] in STUBS]
 
     def capture(self, pane: str) -> list[str]:
         return self.tm("capture-pane", "-p", "-t", pane).splitlines()
@@ -134,6 +143,11 @@ class Sess:
                     if any(os.path.basename(c.decode(errors="replace")) == name for c in cmd[:3]) and f"TMUX={self.sock},".encode() in env:
                         out.append(int(d.name))
         return out
+
+
+def stub_cmd(h: str) -> str:
+    """A harness stub that stays in the foreground, then leaves an interactive shell (job control makes pane_current_command the stub)."""
+    return f"bash --norc --noprofile -i -c '{h} 3600; exec bash --norc --noprofile -i'"
 
 
 def shutil_which(n):
@@ -226,13 +240,14 @@ def j12(t: T):
         t.check(bool(wait_for(lambda: len(s.sidebars()) == 1)), "with the option unset open --auto opens", reqs="SB-055")
     with t.case("select-layout is not undone; the layout switch removes the pane and open brings it back"):
         s.tm("select-layout", "-t", wid, "even-horizontal")
-        before = s.panes()
+        order = lambda: [p["id"] for p in sorted(s.panes(), key=lambda p: (int(p["top"]), int(p["left"])))]
+        before = order()
         time.sleep(3.5)
-        t.eq([(p["id"], p["left"], p["width"]) for p in s.panes()], [(p["id"], p["left"], p["width"]) for p in before], "nothing re-places the pane after select-layout", reqs="SB-050")
+        t.eq(order(), before, "nothing moves the pane after select-layout (only its width may be resolved again, SB-059)", reqs="SB-050")
         s.tm("set-option", "-t", "main", "@aibox_sidebar_state", "collapsed")
         for p in s.sidebars():
             s.tm("kill-pane", "-t", p["id"])
-        s.tm("new-window", "-d", "-t", "main", "-n", "w2", "sh -c 'claude 3600; exec sh'")  # a layout switch replaces the windows
+        s.tm("new-window", "-d", "-t", "main", "-n", "w2", stub_cmd("claude"))  # a layout switch replaces the windows
         w2 = s.tm("display-message", "-p", "-t", "main:w2", "#{window_id}").strip()
         s.sb("open", "--window", w2)
         sbs2 = wait_for(lambda: s.sidebars("main:w2"))
@@ -307,7 +322,7 @@ def j13(t: T):
     with t.case("a working pane past 600 seconds"):
         s.signal(a, "working")
         # a shell is the foreground of this pane: use the other harness pane that still runs its stub (none left): revive by respawn
-        s.tm("respawn-pane", "-k", "-t", a, "sh -c 'claude 3600; exec sh'")
+        s.tm("respawn-pane", "-k", "-t", a, stub_cmd("claude"))
         s.signal(a, "working")
         s.tm("set-option", "-p", "-t", a, "@aibox_attention_updated", str(int(time.time()) - 700))
         r, d = snap()
