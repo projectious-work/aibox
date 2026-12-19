@@ -1,3 +1,17 @@
+diff --git a/docs-site/candidate-journeys.json b/docs-site/candidate-journeys.json
+new file mode 100644
+index 0000000..3120da7
+--- /dev/null
++++ b/docs-site/candidate-journeys.json
+@@ -0,0 +1,8 @@
++[
++  {
++    "id": "init",
++    "command": ["aibox", "init"],
++    "page": "docs/overview/index.html",
++    "project": "."
++  }
++]
 diff --git a/docs-site/content/docs/customization/themes.md b/docs-site/content/docs/customization/themes.md
 index 7d7c2a6..000d9c4 100644
 --- a/docs-site/content/docs/customization/themes.md
@@ -92,16 +106,16 @@ index ba95885..31e1a1e 100644
    codeTheme: adaptive
 diff --git a/docs-site/layouts/_default/_markup/render-image.html b/docs-site/layouts/_default/_markup/render-image.html
 new file mode 100644
-index 0000000..571ee0d
+index 0000000..6c87de2
 --- /dev/null
 +++ b/docs-site/layouts/_default/_markup/render-image.html
 @@ -0,0 +1,26 @@
-+{{- /* The theme hook with one change: in an ARCHIVE a destination that is no page resource resolves through url.html (DM-026). */ -}}
++{{- /* The theme hook with one change: a destination that is no page resource resolves through url.html (DM-026; the current site had four root-relative images that missed the base path). */ -}}
 +{{- $src := .Destination -}}
 +{{- $url := $src -}}
 +{{- $dark := "" }}{{ $w := 0 }}{{ $h := 0 -}}
 +{{- if not (urls.Parse $src).IsAbs -}}
-+  {{- if eq site.Params.docsmatrix.role "archive" }}{{ $url = partial "url.html" (dict "url" $src "page" .Page) }}{{ end -}}
++  {{- $url = partial "url.html" (dict "url" $src "page" .Page) -}}
 +  {{- $res := or (.Page.Resources.GetMatch $src) (resources.Get $src) -}}
 +  {{- with $res -}}
 +    {{- $url = .RelPermalink -}}
@@ -253,29 +267,41 @@ index 0000000..b9217e3
 +{{ end }}
 diff --git a/docs-site/layouts/partials/docs-matrix-md.html b/docs-site/layouts/partials/docs-matrix-md.html
 new file mode 100644
-index 0000000..12fb9d4
+index 0000000..0a83d4b
 --- /dev/null
 +++ b/docs-site/layouts/partials/docs-matrix-md.html
-@@ -0,0 +1,21 @@
-+{{- /* dict "text" TEXT "raw" PAGE-SOURCE. docs-matrix@v1 DM-025, archives only; code is never altered. */ -}}
+@@ -0,0 +1,33 @@
++{{- /* dict "text" TEXT "raw" PAGE-SOURCE. docs-matrix@v1 DM-025, archives only. Code is never altered: where TEXT is the page source itself, fenced blocks and inline spans are copied unchanged and only the other segments lose the scheme of foreign URLs; elsewhere (plain text, descriptions) the URLs of the code of the page source are protected. */ -}}
 +{{- $s := .text -}}
 +{{- if eq site.Params.docsmatrix.role "archive" -}}
-+  {{- $urlre := printf `https?://[^\s<>"')\]%s]+` "`" -}}
-+  {{- $code := slice -}}
-+  {{- range $i, $seg := split .raw "```" -}}
-+    {{- if eq (mod $i 2) 1 -}}
-+      {{- $code = $code | append (findRE $urlre $seg) -}}
-+    {{- else -}}
-+      {{- range $j, $part := split $seg "`" -}}
-+        {{- if eq (mod $j 2) 1 }}{{ $code = $code | append (findRE $urlre $part) }}{{ end -}}
++  {{- if eq .text .raw -}}
++    {{- $out := slice -}}
++    {{- range $i, $seg := split .raw "```" -}}
++      {{- if eq (mod $i 2) 1 -}}
++        {{- $out = $out | append $seg -}}
++      {{- else -}}
++        {{- $inl := slice -}}
++        {{- range $j, $part := split $seg "`" -}}
++          {{- if eq (mod $j 2) 1 -}}{{- $inl = $inl | append $part -}}{{- else -}}{{- $inl = $inl | append (partial "docs-matrix-strip.html" (dict "text" $part "protect" slice)) -}}{{- end -}}
++        {{- end -}}
++        {{- $out = $out | append (delimit $inl "`") -}}
 +      {{- end -}}
 +    {{- end -}}
++    {{- $s = delimit $out "```" -}}
++  {{- else -}}
++    {{- $urlre := printf `(?i)https?://[^\s%s]+` "`" -}}
++    {{- $code := slice -}}
++    {{- range $i, $seg := split .raw "```" -}}
++      {{- if eq (mod $i 2) 1 -}}
++        {{- $code = $code | append (findRE $urlre $seg) -}}
++      {{- else -}}
++        {{- range $j, $part := split $seg "`" -}}
++          {{- if eq (mod $j 2) 1 }}{{ $code = $code | append (findRE $urlre $part) }}{{ end -}}
++        {{- end -}}
++      {{- end -}}
++    {{- end -}}
++    {{- $s = partial "docs-matrix-strip.html" (dict "text" $s "protect" $code) -}}
 +  {{- end -}}
-+  {{- $s = replaceRE `https?://` "@@SCHEME@@" $s -}}
-+  {{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.BaseURL)) site.BaseURL -}}
-+  {{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.Params.github)) site.Params.github -}}
-+  {{- range $code }}{{ $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" .)) . }}{{ end -}}
-+  {{- $s = replace $s "@@SCHEME@@" "" -}}
 +{{- end -}}
 +{{- return $s -}}
 \ No newline at end of file
@@ -291,6 +317,19 @@ index 0000000..27c0ea5
 +<meta name="{{ .metaprefix }}-candidate" content="{{ .candidateid }}">
 +<meta name="{{ .metaprefix }}-version" content="{{ .version }}">
 +{{ end }}{{ end -}}
+diff --git a/docs-site/layouts/partials/docs-matrix-strip.html b/docs-site/layouts/partials/docs-matrix-strip.html
+new file mode 100644
+index 0000000..bb0b06f
+--- /dev/null
++++ b/docs-site/layouts/partials/docs-matrix-strip.html
+@@ -0,0 +1,6 @@
++{{- /* dict "text" TEXT "protect" SLICE-OF-URLS: TEXT without the scheme of every absolute URL except the base URL, the repository URL and the protected ones. */ -}}
++{{- $s := replaceRE `(?i)https?://` "@@SCHEME@@" .text -}}
++{{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.BaseURL)) site.BaseURL -}}
++{{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.Params.github)) site.Params.github -}}
++{{- range .protect }}{{ $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" .)) . }}{{ end -}}
++{{- return (replace $s "@@SCHEME@@" "") -}}
+\ No newline at end of file
 diff --git a/docs-site/layouts/partials/edit-link.html b/docs-site/layouts/partials/edit-link.html
 new file mode 100644
 index 0000000..aab6f13
@@ -1098,10 +1137,10 @@ index 0000000..40b7079
 +"""docs-matrix: the checker, the guard and the deployment of the documentation matrix (docs-matrix@v1)."""
 diff --git a/scripts/docs_matrix/archive.py b/scripts/docs_matrix/archive.py
 new file mode 100644
-index 0000000..088eae7
+index 0000000..6d5f191
 --- /dev/null
 +++ b/scripts/docs_matrix/archive.py
-@@ -0,0 +1,232 @@
+@@ -0,0 +1,311 @@
 +"""Archive and preview-root trees: the stamp, the tree digest, the archive check and the binary match."""
 +from __future__ import annotations
 +
@@ -1119,7 +1158,7 @@ index 0000000..088eae7
 +REQUIRED_EMPTY_FILES = ("index.html", STAMP)
 +CONTAINED_SUFFIXES = (".xml", ".md")
 +CONTAINED_NAMES = ("llms.txt", "index.json", "robots.txt")  # interfaces.json archive.pageRules.containment
-+URL_RE = re.compile(r"https?://[^\s<>\"')\]`]+")
++URL_RE = re.compile(r"https?://[^\s<>\"')\]`]+", re.I)
 +FENCE_RE = re.compile(r"(?ms)^[ \t]*(```|~~~)[^\n]*\n(.*?)^[ \t]*\1[ \t]*$")
 +INLINE_CODE_RE = re.compile(r"`([^`\n]+)`")
 +
@@ -1134,6 +1173,78 @@ index 0000000..088eae7
 +
 +def urls_in(text: str) -> set:
 +    return set(URL_RE.findall(text))
++
++
++def markdown_prose(text: str) -> str:
++    """A Markdown projection without its code (fenced blocks and inline spans)."""
++    return INLINE_CODE_RE.sub("", FENCE_RE.sub("", text))
++
++
++def url_inside(u: str, prefix: str, whole_path: bool = False) -> bool:
++    """u lies below the URL prefix, compared as parsed URLs: scheme, exact host, port and path; never userinfo, never a string prefix.
++    prefix ends with '/' (a directory) unless whole_path (a repository URL: the path itself or below it)."""
++    try:
++        a, b = urlsplit(u), urlsplit(prefix)
++        port_a, port_b = a.port, b.port
++    except ValueError:
++        return False
++    if a.username is not None or a.password is not None or not a.hostname:
++        return False
++    if (a.scheme.lower(), a.hostname, port_a) != (b.scheme.lower(), b.hostname, port_b):
++        return False
++    if whole_path:
++        return a.path == b.path or a.path.startswith(b.path.rstrip("/") + "/")
++    return a.path.startswith(b.path)
++
++
++def own_url_ok(u: str, base: str, repo_url: str) -> bool:
++    """The URLs a contained file may hold without being code: the base URL, the repository URL and the sitemap namespace."""
++    return (url_inside(u, base) or url_inside(u, repo_url, True) or url_inside(u, "http://www.sitemaps.org/"))
++
++
++def unescape_all(text: str) -> str:
++    for _ in range(3):
++        t = html.unescape(text)
++        if t == text:
++            break
++        text = t
++    return text
++
++
++def text_zones(rel: str, data: str):
++    """(strict, loose) for a contained file: strict is text where a foreign URL is never accepted (sitemap, robots.txt, feed links
++    and guids, link targets of llms.txt); loose is text of descriptions and page text (index.json, feed descriptions), where a URL
++    that is exactly a code URL of the tree, or a code URL cut at the end of the text, is accepted. Each loose item is (text, ends_ok)."""
++    name = rel.rsplit("/", 1)[-1]
++    if name == "index.json":
++        try:
++            strings: list = []
++
++            def walk(x):
++                if isinstance(x, str):
++                    strings.append(x)
++                elif isinstance(x, list):
++                    for y in x:
++                        walk(y)
++                elif isinstance(x, dict):
++                    for y in x.values():
++                        walk(y)
++            walk(json.loads(data))
++            return "", [unescape_all(x) for x in strings]       # the search index holds page text with HTML entities, sometimes twice escaped
++        except ValueError:
++            return data, []
++    if rel.endswith(".xml"):
++        loose = []
++
++        def take(m):
++            loose.append(html.unescape(m.group(1)))
++            return ""
++        strict = re.sub(r"(?s)<description[^>]*>(.*?)</description>", take, data)
++        return strict, loose
++    if name == "llms.txt":
++        strict = "\n".join(m.group(1) for m in re.finditer(r"\]\(([^)\s]*)\)", data))
++        return strict, [re.sub(r"\]\([^)\s]*\)", "] ", data)]
++    return data, []
 +SITEMAP_NS = "http://www.sitemaps.org/"
 +
 +
@@ -1283,21 +1394,28 @@ index 0000000..088eae7
 +            code_urls |= urls_in("".join(pg.code_any))
 +        if rel.endswith(CONTAINED_SUFFIXES) or rel.rsplit("/", 1)[-1] in CONTAINED_NAMES:
 +            if rel.endswith(".md"):
-+                own = urls_in(markdown_code_text(data))
-+                code_urls |= own
-+                contained.append((rel, data, own))
++                code_urls |= urls_in(markdown_code_text(data))
++                contained.append((rel, markdown_prose(data), []))      # the code of a projection is never judged here (projection.py)
 +            else:
-+                contained.append((rel, data, None))
++                strict, loose = text_zones(rel, data)
++                contained.append((rel, strict, loose))
 +        if stale_on and re.search(stale["assetPattern"], rel, re.I):
 +            v.add(("stale_asset", rel))
-+    # DM-025 and the readings of V1-19 (verification B2): a URL that names another host is accepted only as the text of a command or
-+    # other code the page shows (a Markdown file: its own code; any other contained file: code of the tree). A command is never rewritten.
-+    for rel, data, own in contained:
-+        allowed = own if own is not None else code_urls
-+        for u in urls_in(data):
-+            if (not (u.startswith(base) or u.startswith(prof["repositoryURL"] + "/") or u.startswith(SITEMAP_NS))
-+                    and not (u in allowed if own is not None else any(u.startswith(c) for c in allowed))):
-+                v.add(("url_containment", rel))
++    # DM-025 and the readings of V1-19 (verification B2, round 2 O1): URLs are compared as parsed URLs. A URL of another host is accepted
++    # only at a position where it is code: Markdown prose has no code left, sitemap, robots.txt, feed links and guids accept none, and
++    # index.json and descriptions accept exactly a code URL of the tree, or one cut at the end of the text.
++    repo_url = prof["repositoryURL"]
++    for rel, strict, loose in contained:
++        if any(not own_url_ok(u, base, repo_url) for u in URL_RE.findall(strict)):
++            v.add(("url_containment", rel))
++        for text in loose:
++            for m in URL_RE.finditer(text):
++                u = m.group(0)
++                if own_url_ok(u, base, repo_url) or u in code_urls:
++                    continue
++                cut = m.end() == len(text) or text[m.end()] in "<]"
++                if not (cut and any(len(c) > len(u) and c.startswith(u) for c in code_urls)):
++                    v.add(("url_containment", rel))
 +    if stamp is not None and cand:
 +        rn = stamp.get("releaseNotes")
 +        if rn:
@@ -1410,10 +1528,10 @@ index 0000000..37ab876
 +    return found
 diff --git a/scripts/docs_matrix/cli.py b/scripts/docs_matrix/cli.py
 new file mode 100644
-index 0000000..54fc833
+index 0000000..7ab9dc1
 --- /dev/null
 +++ b/scripts/docs_matrix/cli.py
-@@ -0,0 +1,330 @@
+@@ -0,0 +1,343 @@
 +"""Command line of scripts/docs-matrix (interfaces.json checker): argument parsing and output only."""
 +from __future__ import annotations
 +
@@ -1646,6 +1764,11 @@ index 0000000..54fc833
 +    return 1 if bad else 0
 +
 +
++def cmd_candidate_record(a) -> int:
++    from . import record
++    return record.run(a)
++
++
 +def cmd_deploy(a) -> int:
 +    from . import deploy
 +    return deploy.run(a)
@@ -1723,6 +1846,14 @@ index 0000000..54fc833
 +    s.add_argument("--out", required=True); s.set_defaults(run=cmd_build_config)
 +    s = bld.add_parser("check"); s.add_argument("dir"); s.add_argument("--manifest", required=True)
 +    s.add_argument("--base-url", required=True); s.set_defaults(run=cmd_build_check)
++
++    cand = top.add_parser("candidate").add_subparsers(dest="cmd", required=True, parser_class=Parser)
++    s = cand.add_parser("record", help="write dist/candidate-<version>.json from the clean HEAD (never tags, publishes or deploys)")
++    s.add_argument("--version", required=True); s.add_argument("--repo", default=".")
++    s.add_argument("--binary", action="append", help="TARGET=FILE, for example linux/amd64=dist/aibox-v1.1.0-alpha.1-linux-amd64.tar.gz; repeat per target")
++    s.add_argument("--targets", help="comma-separated targets the release publishes: each needs a --binary")
++    s.add_argument("--journeys"); s.add_argument("--release-notes"); s.add_argument("--notes-page"); s.add_argument("--output")
++    s.set_defaults(run=cmd_candidate_record)
 +
 +    s = top.add_parser("deploy", help="publish one line to the publication branch (scripts/deploy-docs.sh)")
 +    s.add_argument("--line"); s.add_argument("--version"); s.add_argument("--candidate"); s.add_argument("--withdraw")
@@ -2357,10 +2488,10 @@ index 0000000..678cd5c
 +            f"<main><h1>{e(profile['product'])} preview</h1><p>{EMPTY_SENTENCE}</p></main></body></html>\n")
 diff --git a/scripts/docs_matrix/deploy.py b/scripts/docs_matrix/deploy.py
 new file mode 100644
-index 0000000..c5d0458
+index 0000000..0733b1a
 --- /dev/null
 +++ b/scripts/docs_matrix/deploy.py
-@@ -0,0 +1,553 @@
+@@ -0,0 +1,584 @@
 +"""Deployment of one documentation line to the publication branch (interfaces.json deploy, DM-070 to DM-078, DM-090).
 +
 +The deployment never touches the repository it runs from: it fetches the remote head H into a disposable repository, stages the
@@ -2373,6 +2504,7 @@ index 0000000..c5d0458
 +import os
 +import re
 +import shutil
++import signal
 +import subprocess
 +import sys
 +import tempfile
@@ -2583,8 +2715,23 @@ index 0000000..c5d0458
 +    env = {**os.environ, "DOCS_RELEASES_MANIFEST": str(manifest_path), "DOCS_BASE_URL": base_url, "HUGO_DOCS_DEPLOYMENT": "1"}
 +    env.pop("DOCS_CANDIDATE", None)
 +    say(f"building {base_url}")
-+    proc = subprocess.run(cmd, env=env, cwd=root, stdout=sys.stderr, stderr=sys.stderr)
-+    if proc.returncode != 0:
++    # A Hugo process that stops making progress (it was seen waiting on a futex at 0% CPU) must not hang a release: each attempt has a time
++    # limit (DOCS_BUILD_TIMEOUT seconds, default 600), a stalled attempt is killed with its process group and the build is repeated once.
++    limit = float(os.environ.get("DOCS_BUILD_TIMEOUT", "600"))
++    for attempt in (1, 2):
++        shutil.rmtree(dest, ignore_errors=True)
++        proc = subprocess.Popen(cmd, env=env, cwd=root, stdout=sys.stderr, stderr=sys.stderr, start_new_session=True)
++        try:
++            rc = proc.wait(timeout=limit)
++            break
++        except subprocess.TimeoutExpired:
++            os.killpg(proc.pid, signal.SIGKILL)
++            proc.wait()
++            say(f"the documentation build of {base_url} made no progress for {limit:g} s (attempt {attempt} of 2)")
++            rc = None
++    if rc is None:
++        raise Refused(f"the documentation build of {base_url} did not finish within {limit:g} s in two attempts")
++    if rc != 0:
 +        raise Refused(f"the documentation build of {base_url} failed")
 +    if not (dest / "index.html").is_file():
 +        raise Refused(f"the build of {base_url} produced no index.html")
@@ -2780,7 +2927,22 @@ index 0000000..c5d0458
 +            published = stage / ln_prev["archivePath"] / plan.version
 +            if not published.is_dir() or archive.tree_digest(published) != existing["docsTreeSha256"]:
 +                raise fail(f"the published archive of {plan.version} does not have the digest of its manifest entry")
-+            say(f"{plan.version} is already published with the same candidate and tree: nothing to change")
++            # the whole published site must be sound (a replaced stamp, an added link or a changed file is not a repeat of anything), and for
++            # a candidate entry the stamp of the archive must name the identity and the digest of the entry (round 2 O9)
++            aud = guard.audit(staged_listing(stage, fetched, cache), prev_eff)
++            if aud["verdict"] != "pass":
++                raise Refused("the published site fails its audit: nothing is repeated onto it", dict(report_flags, **aud))
++            if existing["identity"] == "candidate":
++                try:
++                    st = json.loads((published / core.STAMP).read_text())
++                except (OSError, ValueError):
++                    st = {}
++                if st.get("candidateId") != rid or st.get("treeSha256") != existing["docsTreeSha256"]:
++                    raise fail(f"the stamp of the published archive of {plan.version} does not name the identity and the digest of its manifest entry")
++                say(f"{plan.version} is already published with the same candidate (identity and stamp) and tree: nothing to change")
++            else:
++                say(f"{plan.version} is a legacy entry: its published tree has the digest of its manifest entry; the record was not compared "
++                    "(a legacy entry has no identity): nothing to change")
 +            sys.stdout.write(json.dumps(dict(report_flags, verdict="pass", violations=[]), indent=2, sort_keys=True) + "\n")
 +            return 0
 +        pre = core.next_manifest(base_manifest, plan.record, PLACEHOLDER_DIGEST)
@@ -3523,10 +3685,10 @@ index 0000000..a5bb16b
 +        return Validator(json.load(fh))
 diff --git a/scripts/docs_matrix/matrix_check.py b/scripts/docs_matrix/matrix_check.py
 new file mode 100644
-index 0000000..79d85bd
+index 0000000..10e958b
 --- /dev/null
 +++ b/scripts/docs_matrix/matrix_check.py
-@@ -0,0 +1,251 @@
+@@ -0,0 +1,246 @@
 +#!/usr/bin/env python3
 +"""J-DM-11 and J-DM-12: build the documentation matrix and check it (needs Hugo, Go and Node: the gate image).
 +
@@ -3552,15 +3714,10 @@ index 0000000..79d85bd
 +
 +HERE = Path(__file__).resolve().parent
 +sys.path.insert(0, str(HERE.parent))
-+from docs_matrix import core, projection, testkit  # noqa: E402
++from docs_matrix import core, projection, testkit, v0current  # noqa: E402
 +from docs_matrix.htmlpage import extract_menu  # noqa: E402
 +
 +failures: list[str] = []
-+# What the archive rules may report on the v0 current site, as (rule, path pattern); READINGS.md R-14 names each. The current site keeps
-+# external links (references, projections, feed), its Print pages (no dropdown, their own canonical link), its /blog/ redirect page and
-+# the redirect pages of paginated lists (their canonical link names the target).
-+V0_CURRENT_ALLOWED = [("stamp_missing", r"candidate\.json"), ("candidate_meta_mismatch", r".*"), ("edit_link_mismatch", r".*"), ("reference_escapes_archive", r".*"), ("url_containment", r".*"), ("menu_missing", r"(.*/)?print\.html"),
-+                      ("canonical_mismatch", r"(.*/)?print\.html|blog/index\.html|.*/page/\d+/index\.html")]
 +
 +
 +def final_manifest(path):
@@ -3707,8 +3864,8 @@ index 0000000..79d85bd
 +            r = run([checker, "archive", "check", dest, "--manifest", final, "--profile", v0 / "docs-site/docs-matrix.json", "--role", "preview-root",
 +                     "--line", "v0.x", "--base-url", site_base, "--repo", v0])
 +            got = json.loads(r.stdout).get("violations", []) if r.stdout.strip().startswith("{") else [{"rule": "unreadable", "path": ""}]
-+            extra = [x for x in got if not any(x["rule"] == rule and re.fullmatch(pat, x["path"]) for rule, pat in V0_CURRENT_ALLOWED)]
-+            check(not extra, f"archive rules on the v0 current site: only the differences of READINGS R-14 occur ({len(got)} named), unexpected: {extra[:3]}")
++            extra, own = v0current.unexpected(got, dest, site_base, json.loads(Path(final).read_text()))
++            check(not extra and not own, f"archive rules on the v0 current site: only the differences of READINGS R-14 occur ({len(got)} named), unexpected: {extra[:3]}, own-site findings: {own[:3]}")
 +        # a v0 archive: the same port, the archive restrictions apply (external links as text, code exact), DM-025, DM-026, DM-074
 +        testkit.git(v0, "config", "user.name", "gate"); testkit.git(v0, "config", "user.email", "gate@localhost")
 +        v0v = "v0.35.8"
@@ -3780,15 +3937,14 @@ index 0000000..79d85bd
 +    sys.exit(main())
 diff --git a/scripts/docs_matrix/projection.py b/scripts/docs_matrix/projection.py
 new file mode 100644
-index 0000000..6605a07
+index 0000000..70c1642
 --- /dev/null
 +++ b/scripts/docs_matrix/projection.py
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,48 @@
 +"""Every command a Markdown projection shows equals the one in the page source (V1-19 verification, B2).
 +
 +A projection (`index.md` of a page) is the page source with the theme's heading and footer. Any rewriting of a URL, a flag or a
-+pipe in a fenced block or an inline code span changes a command silently, so each code span of a projection must occur verbatim in
-+the source body of its page. Used by matrix_check.py on every built tree; needs no Hugo."""
++pipe in a fenced block or an inline code span changes a command silently, so the ordered list of code spans of a projection must equal the one of the source body of its page. Used by matrix_check.py on every built tree; needs no Hugo."""
 +from __future__ import annotations
 +
 +import re
@@ -3826,10 +3982,120 @@ index 0000000..6605a07
 +            continue
 +        body = source_body(src)
 +        checked += 1
-+        for span in code_spans(md.read_text(encoding="utf-8", errors="replace")):
-+            if span not in body:
-+                bad.append((rel, span[:120]))
++        want = code_spans(body)
++        got = code_spans(md.read_text(encoding="utf-8", errors="replace"))
++        if got != want:
++            # the ordered lists must be equal: a missing, added or altered span is a violation (round 2 O2)
++            diff = next(((g, w) for g, w in zip(got, want) if g != w), None)
++            bad.append((rel, (f"{diff[0]!r} is not {diff[1]!r}" if diff else f"{len(got)} code spans, the source has {len(want)}")[:200]))
 +    return bad, checked, orphans
+diff --git a/scripts/docs_matrix/record.py b/scripts/docs_matrix/record.py
+new file mode 100644
+index 0000000..89e666c
+--- /dev/null
++++ b/scripts/docs_matrix/record.py
+@@ -0,0 +1,101 @@
++"""`docs-matrix candidate record`: write the candidate record of a release (docs-matrix@v1 DM-004; V1-19 verification round 2, O5).
++
++The record is made from the clean HEAD of the release branch after the binaries are built and before the tag: version, line,
++sourceTree and sourceCommit of HEAD, the published binaries with their SHA-256, the documented journeys and the release-notes file with
++its digest. It validates the record against the schema, refuses a dirty tree, a missing binary or notes file and an existing record that
++differs, and never tags, publishes or deploys."""
++from __future__ import annotations
++
++import json
++import re
++import subprocess
++from pathlib import Path
++
++from .core import DocsMatrixError, sha256_hex
++from .schemas import schema_errors
++
++TARGET_RE = re.compile(r"^(linux|darwin)/(amd64|arm64)$")
++
++
++class RecordRefused(DocsMatrixError):
++    pass
++
++
++def git(repo: Path, *args: str) -> str:
++    cp = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
++    if cp.returncode != 0:
++        raise RecordRefused(f"git {' '.join(args)} failed: {cp.stderr.strip()}")
++    return cp.stdout
++
++
++def release_notes_page(version: str) -> str:
++    return f"changelog/release-{version.replace('.', '-')}/index.html"
++
++
++def build_record(repo: Path, version: str, binaries: list[str], journeys_file: Path, notes_file: str | None, notes_page: str | None,
++                 targets: list[str] | None) -> dict:
++    repo = Path(repo)
++    if not version.startswith("v"):
++        version = "v" + version
++    if git(repo, "status", "--porcelain", "--untracked-files=all").strip():
++        raise RecordRefused("the working tree is not clean: commit or stash everything first (the record names the tree of HEAD)")
++    bins, seen = [], set()
++    for item in binaries:
++        target, sep, path = item.partition("=")
++        if not sep or not TARGET_RE.match(target):
++            raise RecordRefused(f"--binary {item!r}: expected TARGET=FILE with TARGET one of linux/amd64, linux/arm64, darwin/amd64, darwin/arm64")
++        if target in seen:
++            raise RecordRefused(f"target {target} is given twice")
++        seen.add(target)
++        p = Path(path)
++        if not p.is_file():
++            raise RecordRefused(f"the binary of {target} is missing: {path}")
++        bins.append({"target": target, "file": p.name, "sha256": sha256_hex(p.read_bytes())})
++    if not bins:
++        raise RecordRefused("no binary: pass --binary TARGET=FILE for every target the release publishes")
++    for t in targets or []:
++        if t not in seen:
++            raise RecordRefused(f"the release publishes {t} but no --binary was given for it")
++    bins.sort(key=lambda b: b["target"])
++    notes_rel = notes_file or f"release-notes/{version}.md"
++    notes_path = repo / notes_rel
++    if not notes_path.is_file():
++        raise RecordRefused(f"the release-notes file is missing: {notes_rel}")
++    if not git(repo, "ls-files", "--", notes_rel).strip():
++        raise RecordRefused(f"the release-notes file {notes_rel} is not committed")
++    jf = Path(journeys_file)
++    if not jf.is_file():
++        raise RecordRefused(f"the journeys file is missing: {jf}")
++    try:
++        journeys = json.loads(jf.read_text())
++    except ValueError as exc:
++        raise RecordRefused(f"{jf} is not JSON: {exc}") from exc
++    m = re.match(r"^v(\d+)\.", version)
++    if not m:
++        raise RecordRefused(f"{version} is not a version")
++    rec = {"schema": "docs-matrix.candidate-record/v1", "version": version, "line": f"v{m.group(1)}.x",
++           "sourceTree": git(repo, "rev-parse", "HEAD^{tree}").strip(), "sourceCommit": git(repo, "rev-parse", "HEAD").strip(),
++           "binaries": bins, "journeys": journeys,
++           "releaseNotes": {"file": notes_rel, "sha256": sha256_hex(notes_path.read_bytes()), "page": notes_page or release_notes_page(version)}}
++    errs = schema_errors("candidate-record", rec)
++    if errs:
++        raise RecordRefused(f"the record does not validate against the schema: {errs[0]}")
++    return rec
++
++
++def run(a) -> int:
++    import sys
++    repo = Path(a.repo)
++    rec = build_record(repo, a.version, a.binary or [], Path(a.journeys) if a.journeys else repo / "docs-site/candidate-journeys.json",
++                       a.release_notes, a.notes_page, [t for t in (a.targets or "").split(",") if t])
++    out = Path(a.output) if a.output else repo / "dist" / f"candidate-{rec['version']}.json"
++    text = json.dumps(rec, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
++    if out.exists():
++        if out.read_text() == text:
++            sys.stderr.write(f"docs-matrix: {out} already holds this record; nothing to change\n")
++            return 0
++        raise RecordRefused(f"{out} exists and differs from the record made now: inspect it, and remove it only if it is stale")
++    out.parent.mkdir(parents=True, exist_ok=True)
++    out.write_text(text)
++    sys.stderr.write(f"docs-matrix: wrote {out}\n")
++    return 0
 diff --git a/scripts/docs_matrix/schemas.py b/scripts/docs_matrix/schemas.py
 new file mode 100644
 index 0000000..cba2c0f
@@ -5093,69 +5359,143 @@ index 0000000..a9cefa8
 +runpy.run_path(str(ROOT / "scripts/docs-matrix"), run_name="__main__")
 diff --git a/scripts/docs_matrix/tests/mutants.py b/scripts/docs_matrix/tests/mutants.py
 new file mode 100644
-index 0000000..f65e364
+index 0000000..de93f71
 --- /dev/null
 +++ b/scripts/docs_matrix/tests/mutants.py
-@@ -0,0 +1,63 @@
-+"""Mutation check of the deployment's safety steps (V1-19 verification, M1): remove one step at a time from a copy of deploy.py and
-+run the test that guards it. Every mutant must be caught (the test fails); a surviving mutant exits 1.
+@@ -0,0 +1,137 @@
++"""Mutation check of the safety steps of the documentation tooling (V1-19 verification M1 and round 2 O6 to O9): remove or weaken one
++step at a time in a clone of the committed repository and run the test that guards it. A mutant is CAUGHT only when the test run exits
++non-zero because a named test FAILED (or errored) quickly; a run that passes (SURVIVED), a run that hangs or hits the timeout (HANG) and
++a run that fails without naming a test (UNCLEAR) all count as NOT caught, and the exit status is 1.
 +
-+Run in the gate image from the repository root, from a clean committed tree:  python3 -B scripts/docs_matrix/tests/mutants.py [NAME ...]
-+Each run clones the committed repository into a scratch directory, so nothing in the working tree changes."""
++Run in the gate image from the repository root, from a clean committed tree:
++    python3 -B scripts/docs_matrix/tests/mutants.py [--timeout SECONDS] [--log FILE] [NAME ...]
++One line per mutant: verdict, name, exit status of the test run, duration, the failing test names. The same lines go to --log."""
 +from __future__ import annotations
 +
++import argparse
++import os
++import re
 +import subprocess
 +import sys
 +import tempfile
++import time
 +from pathlib import Path
 +
 +ROOT = Path(__file__).resolve().parents[3]
++UT = [sys.executable, "-B", "-m", "unittest"]
++T = "scripts.docs_matrix.tests."
 +DEPLOY = "scripts/docs_matrix/deploy.py"
++ARCHIVE = "scripts/docs_matrix/archive.py"
++HOST = "scripts/verify-v1-19-host.py"
++
++
++def deploy_test(selector):
++    return UT + [T + "test_deploy", "-k", selector]
++
++
++# (name, file, old, new, command, environment)
 +MUTANTS = [
-+    ("archive-check-ignored", 'problems += [f"archive check {plan.version}', '_unused = [f"archive check {plan.version}', "staged_archive"),
-+    ("preview-root-check-ignored", 'problems += [f"preview root check', '_unused = [f"preview root check', "staged_preview_root"),
-+    ("no-confirmation", "    if not a.yes:\n", "    if False:\n", "without_yes"),
-+    ("no-pages-source-probe", "        pages_source_ok(remote, branch)\n", "        pass\n", "pages_source"),
-+    ("no-probe-after-publication", "    if not local:\n        bad = probe_published(", "    if False:\n        bad = probe_published(", "probed_at_its_canonical"),
-+    ("old-root-files-kept", "        clear_area(stage, prev_eff, line)\n", "        pass\n", "old_current_area"),
-+    ("no-single-parent-assertion", "    if parents != [commit, fetched]:", "    if False:", "second_parent"),
-+    ("no-staged-audit", "        aud = guard.audit(after_listing, manifest)", '        aud = {"verdict": "pass", "violations": []}', "already_fails_its_audit"),
-+    ("scp-address-is-local", "    return url.startswith(\"file://\") or os.path.exists(url)", "    return not url.startswith(\"https://\")", "scp_address"),
-+    ("repeat-by-rebuild-only", "            if not published.is_dir() or archive.tree_digest(published) != existing[\"docsTreeSha256\"]:",
-+     "            if not published.is_dir():", "lost_its_digest"),
++    ("archive-check-ignored", DEPLOY, 'problems += [f"archive check {plan.version}', '_unused = [f"archive check {plan.version}', deploy_test("staged_archive"), {}),
++    ("preview-root-check-ignored", DEPLOY, 'problems += [f"preview root check', '_unused = [f"preview root check', deploy_test("staged_preview_root"), {}),
++    ("no-confirmation", DEPLOY, "    if not a.yes:\n", "    if False:\n", deploy_test("without_yes"), {}),
++    ("no-pages-source-probe", DEPLOY, "        pages_source_ok(remote, branch)\n", "        pass\n", deploy_test("pages_source"), {}),
++    ("no-probe-after-publication", DEPLOY, "    if not local:\n        bad = probe_published(", "    if False:\n        bad = probe_published(", deploy_test("probed_at_its_canonical"), {}),
++    ("old-root-files-kept", DEPLOY, "        clear_area(stage, prev_eff, line)\n", "        pass\n", deploy_test("old_current_area"), {}),
++    ("v0-root-files-kept", DEPLOY, 'if kind == "current" and oline == line:', 'if kind == "current" and oline == line and line != "v0.x":',
++     UT + [T + "test_deploy_units"], {}),
++    ("no-single-parent-assertion", DEPLOY, "    if parents != [commit, fetched]:", "    if False:", deploy_test("second_parent"), {}),
++    ("no-staged-audit", DEPLOY, "        aud = guard.audit(after_listing, manifest)", '        aud = {"verdict": "pass", "violations": []}', deploy_test("already_fails_its_audit"), {}),
++    ("scp-address-is-local", DEPLOY, '    return url.startswith("file://") or os.path.exists(url)', '    return not url.startswith("https://")', deploy_test("scp_address"), {}),
++    ("repeat-by-rebuild-only", DEPLOY, '            if not published.is_dir() or archive.tree_digest(published) != existing["docsTreeSha256"]:',
++     "            if not published.is_dir():", deploy_test("lost_its_digest"), {}),
++    ("repeat-without-stamp-comparison", DEPLOY, 'if st.get("candidateId") != rid or st.get("treeSha256") != existing["docsTreeSha256"]:', "if False:",
++     deploy_test("replaced_stamp"), {}),
++    ("repeat-without-site-audit", DEPLOY, '            if aud["verdict"] != "pass":\n                raise Refused("the published site fails its audit: nothing is repeated onto it", dict(report_flags, **aud))\n',
++     "            pass\n", deploy_test("repeat_on_a_site_that_fails"), {}),
++    ("build-without-time-limit", DEPLOY, "            rc = proc.wait(timeout=limit)\n", "            rc = proc.wait()\n", deploy_test("never_finishes"), {}),
++    # round 2 O1: URLs are parsed and compared, a foreign URL is accepted only as code
++    ("url-compared-as-string-prefix", ARCHIVE, "    return (url_inside(u, base) or url_inside(u, repo_url, True) or url_inside(u, \"http://www.sitemaps.org/\"))",
++     '    return u.startswith(base) or u.startswith(repo_url + "/") or u.startswith("http://www.sitemaps.org/")', UT + [T + "test_checker.UrlContainmentIsParsed"], {}),
++    ("code-url-prefix-allowed-in-sitemap", ARCHIVE, "        if any(not own_url_ok(u, base, repo_url) for u in URL_RE.findall(strict)):",
++     "        if any(not own_url_ok(u, base, repo_url) and not any(u.startswith(c) for c in code_urls) for u in URL_RE.findall(strict)):",
++     UT + [T + "test_checker.UrlContainmentIsParsed"], {}),
++    ("prose-link-allowed-when-also-code", ARCHIVE, "contained.append((rel, markdown_prose(data), []))",
++     'contained.append((rel, "\\n".join(u for u in URL_RE.findall(markdown_prose(data)) if u not in code_urls), []))', UT + [T + "test_checker.UrlContainmentIsParsed"], {}),
++    # round 2 O2: code spans are compared for equality
++    ("projection-substring-test", "scripts/docs_matrix/projection.py", "        if got != want:", "        if any(g not in body for g in got):", UT + [T + "test_projection"], {}),
++    # round 2 O3: the current v0 site's allow-list
++    ("v0-reference-rules-always-allowed", "scripts/docs_matrix/v0current.py", "    if not findings:  ", "    if True:  ", UT + [T + "test_checker.V0CurrentSite"], {}),
++    ("v0-candidate-meta-always-allowed", "scripts/docs_matrix/v0current.py", "    if newest_is_candidate:  ", "    if True:  ", UT + [T + "test_checker.V0CurrentSite"], {}),
++    # round 2 O4: the confirmation in the preflight and the --yes of the docs step
++    ("docs-step-without-yes", "scripts/maintain.sh", " ${RELEASE_DOCS_CONFIRMED:+--yes}", "", [sys.executable, "-B", "scripts/docs_matrix/tests/test_release_order.py"], {}),
++    ("preflight-does-not-need-a-confirmation", "scripts/maintain.sh", '    die "The documentation of ${tag} is deployed after the tag, and there is no terminal',
++     '    RELEASE_DOCS_CONFIRMED=1; true "The documentation of ${tag} is deployed after the tag, and there is no terminal', [sys.executable, "-B", "scripts/docs_matrix/tests/test_release_order.py"], {}),
++    ("preflight-after-the-tag-step", "scripts/maintain.sh", '  if release_step_requested tag || release_step_requested github-release; then\n    release_docs_preflight "${version}" "${tag}"\n  fi\n',
++     "", [sys.executable, "-B", "scripts/docs_matrix/tests/test_release_order.py"], {}),
++    # round 2 O5: the record command
++    ("record-accepts-a-dirty-tree", "scripts/docs_matrix/record.py", '    if git(repo, "status", "--porcelain", "--untracked-files=all").strip():', "    if False:",
++     [sys.executable, "-B", "scripts/docs_matrix/tests/test_record.py"], {}),
++    ("record-overwrites-a-different-record", "scripts/docs_matrix/record.py",
++     '        raise RecordRefused(f"{out} exists and differs from the record made now: inspect it, and remove it only if it is stale")\n', "        pass\n",
++     [sys.executable, "-B", "scripts/docs_matrix/tests/test_record.py"], {}),
++    ("record-ignores-a-missing-target", "scripts/docs_matrix/record.py", "        if t not in seen:\n", "        if False:\n", [sys.executable, "-B", "scripts/docs_matrix/tests/test_record.py"], {}),
++    # round 2 O8: the MCP parity check of J-DM-33
++    ("j33-parity-check-is-constant", HOST, 'j.check(parity_view(doc, doc.get("requestId") or "<none>", par) == parity_view(mdoc, "j-dm-33", par), "the MCP result equals the CLI result by parity.compare")',
++     'j.check(True, "the MCP result equals the CLI result by parity.compare")', [sys.executable, "-B", HOST, "--selftest"], {"HOST_SELFTEST_K": "j33"}),
 +]
 +
++FAILED = re.compile(r"^(?:FAIL|ERROR): (\S+)", re.M)
 +
-+def main(names) -> int:
-+    chosen = [m for m in MUTANTS if not names or m[0] in names]
-+    survived = []
-+    for name, old, new, selector in chosen:
-+        with tempfile.TemporaryDirectory(prefix="mutant-") as tmp:
-+            work = Path(tmp) / "repo"
-+            subprocess.run(["git", "clone", "-q", "--no-hardlinks", str(ROOT), str(work)], check=True)
-+            nm = ROOT / "docs-site/node_modules"
-+            if nm.is_dir():
-+                (work / "docs-site/node_modules").symlink_to(nm)
-+            p = work / DEPLOY
-+            text = p.read_text()
-+            if text.count(old) != 1:
-+                print(f"{name}: the mutation target occurs {text.count(old)} times in {DEPLOY}: the mutant list is stale")
-+                return 2
-+            p.write_text(text.replace(old, new))
-+            subprocess.run(["git", "-C", str(work), "-c", "user.name=m", "-c", "user.email=m@m", "commit", "-qam", f"mutant {name}"], check=True)
-+            try:
-+                proc = subprocess.run([sys.executable, "-B", "-m", "unittest", "scripts.docs_matrix.tests.test_deploy", "-k", selector],
-+                                      cwd=work, capture_output=True, text=True, timeout=900)
-+            except subprocess.TimeoutExpired:
-+                print(f"TIMEOUT  {name}  (no verdict after 900 s; counted as not caught)", flush=True)
-+                survived.append(name)
-+                continue
-+            caught = proc.returncode != 0 and "FAILED" in proc.stderr
-+            print(f"{'caught  ' if caught else 'SURVIVED'} {name}  (tests matching -k {selector})", flush=True)
-+            if not caught:
-+                survived.append(name)
-+    print(f"{len(chosen) - len(survived)} of {len(chosen)} mutants caught")
-+    return 1 if survived else 0
++
++def run_one(name, rel, old, new, cmd, env, timeout):
++    with tempfile.TemporaryDirectory(prefix="mutant-") as tmp:
++        work = Path(tmp) / "repo"
++        subprocess.run(["git", "clone", "-q", "--no-hardlinks", str(ROOT), str(work)], check=True, capture_output=True)
++        nm = ROOT / "docs-site/node_modules"
++        if nm.is_dir():
++            (work / "docs-site/node_modules").symlink_to(nm)
++        p = work / rel
++        text = p.read_text()
++        if text.count(old) != 1:
++            return "STALE", None, 0.0, [f"the mutation target occurs {text.count(old)} times in {rel}"]
++        p.write_text(text.replace(old, new))
++        subprocess.run(["git", "-C", str(work), "-c", "user.name=m", "-c", "user.email=m@m", "commit", "-qam", f"mutant {name}"], check=True, capture_output=True)
++        t0 = time.time()
++        try:
++            proc = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=timeout, env={**os.environ, **env})
++        except subprocess.TimeoutExpired:
++            return "HANG", None, time.time() - t0, []
++        dt = time.time() - t0
++        failing = sorted(set(FAILED.findall(proc.stderr + proc.stdout)))
++        if proc.returncode != 0 and failing:
++            return "caught", proc.returncode, dt, failing
++        if proc.returncode == 0:
++            return "SURVIVED", proc.returncode, dt, []
++        return "UNCLEAR", proc.returncode, dt, [(proc.stderr.strip().splitlines() or [""])[-1][:160]]
++
++
++def main(argv) -> int:
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--timeout", type=int, default=900)
++    ap.add_argument("--log")
++    ap.add_argument("names", nargs="*")
++    a = ap.parse_args(argv)
++    chosen = [m for m in MUTANTS if not a.names or m[0] in a.names]
++    lines, bad = [], []
++    for name, rel, old, new, cmd, env in chosen:
++        verdict, rc, dt, failing = run_one(name, rel, old, new, cmd, env, a.timeout)
++        line = f"{verdict:8} {name}  exit={rc}  {dt:.0f}s  failing: {', '.join(failing) if failing else '-'}"
++        print(line, flush=True)
++        lines.append(line)
++        if verdict != "caught":
++            bad.append(name)
++    summary = f"{len(chosen) - len(bad)} of {len(chosen)} mutants caught (a hang, a timeout, a pass or an unnamed failure counts as not caught)"
++    print(summary)
++    lines.append(summary)
++    if a.log:
++        Path(a.log).write_text("\n".join(lines) + "\n")
++    return 1 if bad else 0
 +
 +
 +if __name__ == "__main__":
@@ -5221,10 +5561,10 @@ index 0000000..dc22925
 +console.log("release-menu.js: ok");
 diff --git a/scripts/docs_matrix/tests/test_checker.py b/scripts/docs_matrix/tests/test_checker.py
 new file mode 100644
-index 0000000..3a0627d
+index 0000000..e506ed6
 --- /dev/null
 +++ b/scripts/docs_matrix/tests/test_checker.py
-@@ -0,0 +1,255 @@
+@@ -0,0 +1,367 @@
 +"""Unit tests of the checker library and its executable (no Hugo needed). Run: python3 scripts/docs_matrix/tests/test_checker.py"""
 +from __future__ import annotations
 +
@@ -5440,6 +5780,118 @@ index 0000000..3a0627d
 +        self.assertEqual(refs, ["https://cdn.example/x", "v.mp4"])
 +
 +
++class UrlContainmentIsParsed(CodeUrls):
++    """Round 2 O1: URLs are compared as parsed URLs and a foreign URL is accepted only where it is code."""
++    CODE = "```\ncurl -fsSL https://example.org/install.sh | bash\n```\n"
++
++    def base(self):
++        fx = SPEC / "fixtures"
++        case = [c for c in json.loads((fx / "archives/cases.json").read_text())["cases"] if c["id"] == "a01-alpha"][0]
++        from urllib.parse import urlsplit
++        return case["baseURL"], urlsplit(case["baseURL"])
++
++    def sitemap(self, loc):
++        return f'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{loc}</loc></url></urlset>'
++
++    def flagged(self, **kw):
++        with tempfile.TemporaryDirectory() as tmp:
++            return "url_containment" in self.tree(tmp, kw.pop("md", self.CODE), kw)
++
++    def test_the_baseline_has_no_violation(self):
++        self.assertFalse(self.flagged())
++
++    def test_a_longer_host_that_starts_like_a_code_url_is_refused_in_sitemap_robots_and_feed_links(self):
++        for loc in ("https://example.org.evil.example/x", "https://example.org/install.sh.evil.example/x", "https://example.org/install.sh"):
++            self.assertTrue(self.flagged(**{"sitemap.xml": self.sitemap(loc)}), loc)
++            self.assertTrue(self.flagged(**{"index.xml": f"<rss><channel><item><link>{loc}</link><guid>{loc}</guid></item></channel></rss>"}), loc)
++            self.assertTrue(self.flagged(**{"robots.txt": f"Sitemap: {loc}\n"}), loc)
++
++    def test_userinfo_port_scheme_and_lookalike_paths_of_the_base_host_are_refused(self):
++        base, u = self.base()
++        host = u.hostname
++        for loc in (f"{u.scheme}://{host}@evil.example/x", f"{u.scheme}://{host}:8443{u.path}x", f"{u.scheme}://{host}.evil.example{u.path}",
++                    f"http://{host}{u.path}" if u.scheme == "https" else f"https://{host}{u.path}",
++                    f"{u.scheme}://{host}{u.path.rstrip('/')}evil/", f"{u.scheme}://{host}/other/"):
++            self.assertTrue(self.flagged(**{"sitemap.xml": self.sitemap(loc)}), loc)
++
++    def test_case_is_judged_on_the_parsed_url(self):
++        base, u = self.base()
++        self.assertTrue(self.flagged(**{"sitemap.xml": self.sitemap("HTTPS://EVIL.EXAMPLE/x")}))
++        self.assertTrue(self.flagged(**{"sitemap.xml": self.sitemap(f"{u.scheme.upper()}://{u.hostname.upper()}{u.path.upper()}x")}))   # the path is case-sensitive
++        self.assertFalse(self.flagged(**{"sitemap.xml": self.sitemap(f"{u.scheme.upper()}://{u.hostname.upper()}{u.path}x")}))          # scheme and host are not
++
++    def test_the_same_url_in_a_markdown_link_is_refused_although_it_is_also_code(self):
++        self.assertTrue(self.flagged(md=self.CODE + "\n[the script](https://example.org/install.sh)\n"))
++        self.assertTrue(self.flagged(md=self.CODE + "\nSee https://example.org/install.sh now.\n"))
++        self.assertFalse(self.flagged(md=self.CODE + "\nRun `https://example.org/install.sh` now.\n"))
++
++    def test_the_search_index_takes_a_code_url_exactly_or_cut_at_the_end_of_the_text(self):
++        def idx(text):
++            return {"index.json": json.dumps([{"content": text}]), "projection.md": self.CODE}
++        self.assertFalse(self.flagged(**idx("curl https://example.org/install.sh | bash")))
++        self.assertFalse(self.flagged(**idx("curl https://example.org/inst")))                          # a text cut inside the URL
++        self.assertTrue(self.flagged(**idx("curl https://example.org/inst now")))                       # a prefix that is not at the end
++        self.assertTrue(self.flagged(**idx("curl https://example.org/install.sh.evil.example/x")))
++        self.assertTrue(self.flagged(**idx("curl https://example.org.evil.example/x")))
++        self.assertTrue(self.flagged(**idx("https://other.example/x")))
++
++    def test_a_feed_description_may_show_code_but_its_link_may_not(self):
++        feed = "<rss><channel><item><link>%s</link><description>%s</description></item></channel></rss>"
++        code = "https://example.org/install.sh"
++        self.assertFalse(self.flagged(**{"index.xml": feed % ("", f"curl {code} | bash")}))
++        self.assertTrue(self.flagged(**{"index.xml": feed % (code, "x")}))
++
++
++class V0CurrentSite(unittest.TestCase):
++    """Round 2 O3: the current v0 site may link to other websites only; own-site escapes, wrong-line links and broken images are reported."""
++    BASE = "https://projectious-work.github.io/aibox/"
++
++    def site(self, tmp, body):
++        d = Path(tmp) / "site"
++        d.mkdir(exist_ok=True)
++        (d / "index.html").write_text(f'<html><head><link rel="canonical" href="{self.BASE}"></head><body>{body}</body></html>')
++        return d
++
++    def findings(self, body):
++        sys.path.insert(0, str(ROOT / "scripts"))
++        from docs_matrix import v0current
++        with tempfile.TemporaryDirectory() as tmp:
++            return v0current.own_site_findings(self.site(tmp, body), self.BASE)
++
++    def test_other_websites_are_allowed(self):
++        self.assertEqual(self.findings('<a href="https://c4model.com/">c4</a><a href="http://example.org:8080/x">x</a>'), [])
++
++    def test_same_host_escapes_wrong_line_links_and_broken_images_are_findings(self):
++        for body in ('<a href="/other/x">e</a>', '<a href="/v1.x/">w</a>', f'<a href="{self.BASE}v1.x/docs/">w</a>', '<img src="/img/themes/variants/a.png">',
++                     '<a href="https://projectious-work.github.io/other/">o</a>', '<a href="../up/">u</a>'):
++            self.assertTrue(self.findings(body), body)
++
++    def test_a_same_host_url_in_a_projection_is_a_finding(self):
++        sys.path.insert(0, str(ROOT / "scripts"))
++        from docs_matrix import v0current
++        with tempfile.TemporaryDirectory() as tmp:
++            d = self.site(tmp, "")
++            (d / "index.md").write_text("see https://projectious-work.github.io/other/page and https://c4model.com/x\n")
++            self.assertEqual(len(v0current.own_site_findings(d, self.BASE)), 1)
++
++    def test_the_allow_list_depends_on_the_findings_and_on_the_newest_entry(self):
++        sys.path.insert(0, str(ROOT / "scripts"))
++        from docs_matrix import v0current
++        man = lambda ident: {"lines": [{"line": "v0.x", "releases": [{"version": "v0.35.6", "identity": ident, "channel": "stable"}]}]}
++        viol = [{"rule": "reference_escapes_archive", "path": "index.html"}, {"rule": "candidate_meta_mismatch", "path": "index.html"},
++                {"rule": "stamp_missing", "path": "candidate.json"}, {"rule": "asset_unresolved", "path": "index.html"}]
++        with tempfile.TemporaryDirectory() as tmp:
++            clean = self.site(tmp, '<a href="https://c4model.com/">c4</a>')
++            extra, own = v0current.unexpected(viol, clean, self.BASE, man("legacy"))
++            self.assertEqual({v["rule"] for v in extra}, {"candidate_meta_mismatch", "asset_unresolved"})
++            extra, _ = v0current.unexpected(viol, clean, self.BASE, man("candidate"))
++            self.assertEqual({v["rule"] for v in extra}, {"asset_unresolved"})
++            dirty = self.site(tmp, '<a href="/other/x">e</a>')
++            extra, own = v0current.unexpected(viol, dirty, self.BASE, man("candidate"))
++            self.assertIn("reference_escapes_archive", {v["rule"] for v in extra})
++            self.assertTrue(own)
++
++
 +class Executable(unittest.TestCase):
 +    def test_usage_errors_exit_2_with_nothing_on_stdout(self):
 +        for args in ([], ["manifest"], ["manifest", "check"], ["archive", "check", "d"], ["nope"], ["manifest", "check", "/no/such/file"],
@@ -5480,18 +5932,250 @@ index 0000000..3a0627d
 +
 +if __name__ == "__main__":
 +    unittest.main()
+diff --git a/scripts/docs_matrix/tests/test_deploy_units.py b/scripts/docs_matrix/tests/test_deploy_units.py
+new file mode 100644
+index 0000000..c701470
+--- /dev/null
++++ b/scripts/docs_matrix/tests/test_deploy_units.py
+@@ -0,0 +1,50 @@
++"""Units of the deployment that need neither Hugo nor a remote (round 2 O6).
++Run: python3 -B -m unittest scripts.docs_matrix.tests.test_deploy_units"""
++from __future__ import annotations
++
++import subprocess
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[3]
++sys.path.insert(0, str(ROOT / "scripts"))
++from docs_matrix import deploy, testkit  # noqa: E402
++
++
++class ClearArea(unittest.TestCase):
++    def stage(self, files):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.tmp.cleanup)
++        d = Path(self.tmp.name)
++        subprocess.run(["git", "init", "-q", str(d)], check=True)
++        for rel in files:
++            (d / rel).parent.mkdir(parents=True, exist_ok=True)
++            (d / rel).write_text("x\n")
++        subprocess.run(["git", "-C", str(d), "add", "-A"], check=True)
++        return d
++
++    FILES = ["index.html", "stale-section/index.html", "stale-root-file.txt", "v0.x/v0.35.6/index.html", "v1.x/index.html",
++             "v1.x/v1.1.0-alpha.1/index.html", "releases.json", "releases/index.html", ".nojekyll"]
++
++    def present(self, d):
++        return sorted(p.relative_to(d).as_posix() for p in d.rglob("*") if p.is_file() and ".git" not in p.relative_to(d).parts)
++
++    def test_the_v0_root_loses_its_old_files_and_nothing_else(self):
++        m = testkit.initial_manifest()
++        d = self.stage(self.FILES)
++        deploy.clear_area(d, m, "v0.x")
++        self.assertEqual(self.present(d), sorted(["v0.x/v0.35.6/index.html", "v1.x/index.html", "v1.x/v1.1.0-alpha.1/index.html", "releases.json",
++                                                  "releases/index.html", ".nojekyll"]))
++
++    def test_the_v1_root_loses_its_old_files_and_keeps_archives_and_the_v0_root(self):
++        m = testkit.initial_manifest()
++        d = self.stage(self.FILES)
++        deploy.clear_area(d, m, "v1.x")
++        self.assertEqual(self.present(d), sorted(["index.html", "stale-section/index.html", "stale-root-file.txt", "v0.x/v0.35.6/index.html",
++                                                  "v1.x/v1.1.0-alpha.1/index.html", "releases.json", "releases/index.html", ".nojekyll"]))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/scripts/docs_matrix/tests/test_projection.py b/scripts/docs_matrix/tests/test_projection.py
+new file mode 100644
+index 0000000..531143b
+--- /dev/null
++++ b/scripts/docs_matrix/tests/test_projection.py
+@@ -0,0 +1,44 @@
++"""Round 2 O2: the ordered code spans of a projection equal those of the page source (not a substring test)."""
++from __future__ import annotations
++
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++from docs_matrix import projection  # noqa: E402
++
++SOURCE = "---\ntitle: T\n---\nOpen `http://<host-ip>:8765/` now.\n\n```bash\ncurl -fsSL https://example.org/i.sh | bash\n```\n\nand `git clone https://example.org/x.git`.\n"
++
++
++class Projections(unittest.TestCase):
++    def violations(self, projected: str):
++        with tempfile.TemporaryDirectory() as tmp:
++            content, tree = Path(tmp) / "content", Path(tmp) / "tree"
++            (content / "docs").mkdir(parents=True)
++            (tree / "docs/a").mkdir(parents=True)
++            (content / "docs/a.md").write_text(SOURCE)
++            (tree / "docs/a/index.md").write_text(projected)
++            bad, checked, _ = projection.check_projections(tree, content)
++            self.assertEqual(checked, 1)
++            return bad
++
++    def test_an_equal_projection_has_no_violation(self):
++        self.assertEqual(self.violations("# T\n" + SOURCE.split("---\n", 2)[2] + "\n---\nSource: x\n"), [])
++
++    def test_a_span_whose_scheme_was_stripped_is_a_violation(self):
++        self.assertTrue(self.violations("# T\nOpen `<host-ip>:8765/` now.\n\n```bash\ncurl -fsSL https://example.org/i.sh | bash\n```\n\nand `git clone https://example.org/x.git`.\n"))
++        self.assertTrue(self.violations("# T\nOpen `http://<host-ip>:8765/` now.\n\n```bash\ncurl -fsSL example.org/i.sh | bash\n```\n\nand `git clone https://example.org/x.git`.\n"))
++
++    def test_a_projection_without_its_code_is_a_violation(self):
++        self.assertTrue(self.violations("# T\nOpen now.\n\nand.\n"))
++
++    def test_an_added_or_reordered_span_is_a_violation(self):
++        body = SOURCE.split("---\n", 2)[2]
++        self.assertTrue(self.violations("# T\n" + body + "\nalso `extra`\n"))
++        self.assertTrue(self.violations("# T\nOpen `git clone https://example.org/x.git`.\n\n```bash\ncurl -fsSL https://example.org/i.sh | bash\n```\n\nand `http://<host-ip>:8765/`.\n"))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/scripts/docs_matrix/tests/test_record.py b/scripts/docs_matrix/tests/test_record.py
+new file mode 100644
+index 0000000..b6eb4b2
+--- /dev/null
++++ b/scripts/docs_matrix/tests/test_record.py
+@@ -0,0 +1,113 @@
++"""Round 2 O5: `docs-matrix candidate record` writes dist/candidate-<version>.json from the clean HEAD and refuses what it must.
++Run: python3 -B scripts/docs_matrix/tests/test_record.py"""
++from __future__ import annotations
++
++import hashlib
++import json
++import subprocess
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[3]
++TOOL = ROOT / "scripts/docs-matrix"
++VERSION = "v1.1.0-alpha.1"
++JOURNEYS = [{"id": "inspect-minimal", "command": ["aibox", "inspect", "--project", "examples/minimal"], "page": "docs/guides/start/index.html", "project": "examples/minimal"}]
++
++
++def git(repo, *a):
++    return subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *a], capture_output=True, text=True, check=True).stdout.strip()
++
++
++class CandidateRecord(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.repo = Path(self.tmp.name) / "repo"
++        (self.repo / "release-notes").mkdir(parents=True)
++        (self.repo / "docs-site").mkdir()
++        (self.repo / "release-notes" / f"{VERSION}.md").write_text(f"# aibox {VERSION}\n")
++        (self.repo / "docs-site/candidate-journeys.json").write_text(json.dumps(JOURNEYS))
++        (self.repo / ".gitignore").write_text("dist/\n")
++        git(self.repo, "init", "-q", "-b", "main")
++        git(self.repo, "add", "-A")
++        git(self.repo, "commit", "-qm", "base")
++        self.bin = Path(self.tmp.name) / "aibox-amd64"
++        self.bin.write_bytes(b"binary one")
++        self.arm = Path(self.tmp.name) / "aibox-arm64"
++        self.arm.write_bytes(b"binary two")
++
++    def tearDown(self):
++        self.tmp.cleanup()
++
++    def record(self, *extra, binaries=None):
++        args = ["--binary", f"linux/arm64={self.arm}", "--binary", f"linux/amd64={self.bin}"] if binaries is None else binaries
++        return subprocess.run([sys.executable, "-B", str(TOOL), "candidate", "record", "--version", VERSION, "--repo", str(self.repo), *args, *extra],
++                              capture_output=True, text=True)
++
++    def out(self):
++        return self.repo / "dist" / f"candidate-{VERSION}.json"
++
++    def test_the_record_holds_head_the_binaries_with_digests_and_the_notes(self):
++        r = self.record()
++        self.assertEqual(r.returncode, 0, r.stderr)
++        rec = json.loads(self.out().read_text())
++        self.assertEqual(rec["sourceTree"], git(self.repo, "rev-parse", "HEAD^{tree}"))
++        self.assertEqual(rec["sourceCommit"], git(self.repo, "rev-parse", "HEAD"))
++        self.assertEqual((rec["version"], rec["line"]), (VERSION, "v1.x"))
++        self.assertEqual(rec["binaries"], [{"target": "linux/amd64", "file": "aibox-amd64", "sha256": hashlib.sha256(b"binary one").hexdigest()},
++                                           {"target": "linux/arm64", "file": "aibox-arm64", "sha256": hashlib.sha256(b"binary two").hexdigest()}])
++        self.assertEqual(rec["releaseNotes"]["sha256"], hashlib.sha256(f"# aibox {VERSION}\n".encode()).hexdigest())
++        self.assertEqual(rec["journeys"], JOURNEYS)
++        # the tool validates what it wrote: the deployment accepts it as a candidate record
++        sys.path.insert(0, str(ROOT / "scripts"))
++        from docs_matrix.schemas import schema_errors
++        self.assertEqual(schema_errors("candidate-record", rec), [])
++
++    def test_a_dirty_tree_is_refused_and_nothing_is_written(self):
++        (self.repo / "stray.txt").write_text("x")
++        r = self.record()
++        self.assertEqual(r.returncode, 2)
++        self.assertIn("not clean", r.stderr)
++        self.assertFalse(self.out().exists())
++        (self.repo / "stray.txt").unlink()
++        (self.repo / "release-notes" / f"{VERSION}.md").write_text("changed")
++        self.assertEqual(self.record().returncode, 2)
++
++    def test_a_missing_binary_or_target_is_refused(self):
++        self.assertEqual(self.record(binaries=["--binary", f"linux/amd64={self.repo}/nope"]).returncode, 2)
++        self.assertEqual(self.record(binaries=[]).returncode, 2)
++        r = self.record("--targets", "linux/amd64,linux/arm64,darwin/arm64")
++        self.assertEqual(r.returncode, 2)
++        self.assertIn("darwin/arm64", r.stderr)
++        self.assertEqual(self.record(binaries=["--binary", f"plan9/amd64={self.bin}"]).returncode, 2)
++        self.assertFalse(self.out().exists())
++
++    def test_a_missing_notes_file_is_refused(self):
++        git(self.repo, "rm", "-q", f"release-notes/{VERSION}.md")
++        git(self.repo, "commit", "-qm", "rm")
++        r = self.record()
++        self.assertEqual(r.returncode, 2)
++        self.assertIn("release-notes", r.stderr)
++
++    def test_an_existing_different_record_is_refused_and_an_equal_one_is_kept(self):
++        self.assertEqual(self.record().returncode, 0)
++        before = self.out().read_text()
++        self.assertEqual(self.record().returncode, 0)                           # the same record again: nothing to change
++        self.bin.write_bytes(b"another build")
++        r = self.record()
++        self.assertEqual(r.returncode, 2)
++        self.assertIn("differs", r.stderr)
++        self.assertEqual(self.out().read_text(), before)
++
++    def test_it_never_tags_publishes_or_deploys(self):
++        self.record()
++        self.assertEqual(git(self.repo, "tag"), "")
++        self.assertEqual(git(self.repo, "status", "--porcelain", "--untracked-files=all"), "")      # dist/ is ignored: the tree is as it was
++        src = (ROOT / "scripts/docs_matrix/record.py").read_text()
++        for word in ("push", "tag", "deploy", "gh "):
++            self.assertNotRegex(src.replace("docs_matrix", "").replace("stamp", ""), rf"\[\"{word.strip()}\"")
++
++
++if __name__ == "__main__":
++    unittest.main()
 diff --git a/scripts/docs_matrix/tests/test_release_order.py b/scripts/docs_matrix/tests/test_release_order.py
 new file mode 100644
-index 0000000..d23b644
+index 0000000..ba73536
 --- /dev/null
 +++ b/scripts/docs_matrix/tests/test_release_order.py
-@@ -0,0 +1,72 @@
-+"""M5 of the V1-19 verification: the release flow demands the candidate record and a passing dry run of the documentation deployment
-+BEFORE the tag and the GitHub release exist, in this tree and in the lts/v0 port. Nothing here runs a release.
+@@ -0,0 +1,258 @@
++"""M5 and round 2 O4 of the V1-19 verification: the release flow demands the candidate record, a passing dry run AND the confirmation of
++the documentation deployment BEFORE the tag and the GitHub release exist, and the docs step after them deploys without stopping.
++
++The whole order is run with stubs: a real `scripts/maintain.sh release` in a scratch repository with a local bare origin, a stub `gh` and a
++stub `scripts/deploy-docs.sh` (which, like the real tool, refuses a push that is neither confirmed with --yes nor answered at a terminal).
++No release is made, nothing leaves the scratch directory.
 +Run: python3 -B scripts/docs_matrix/tests/test_release_order.py"""
 +from __future__ import annotations
 +
++import os
++import pty
 +import re
++import shutil
 +import subprocess
 +import tempfile
 +import unittest
@@ -5500,6 +6184,21 @@ index 0000000..d23b644
 +ROOT = Path(__file__).resolve().parents[3]
 +MAINTAIN = ROOT / "scripts/maintain.sh"
 +PORT = ROOT / "dev-notes/V1-19-lts-v0-port.patch"
++VERSION, TAG = "1.1.0-alpha.1", "v1.1.0-alpha.1"
++STEPS = "e2e,docs-check,tag,github-release,docs"
++TOOLS = ("aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu")
++
++DEPLOY_STUB = r'''#!/usr/bin/env bash
++# stand-in for scripts/deploy-docs.sh: records the call and the tags that exist at that moment; refuses like the real one
++echo "deploy $* tags=$(git -C "$(dirname "$0")/.." tag | wc -l | tr -d ' ')" >> "$CALLS"
++case " $* " in
++  *" --dry-run "*) [[ "${STUB_DRY:-ok}" == fail ]] && { echo "stub: dry run failed" >&2; exit 1; }; exit 0 ;;
++  *" --yes "*) exit 0 ;;
++esac
++echo "stub: refused: not confirmed" >&2
++exit 1
++'''
++GH_STUB = '#!/usr/bin/env bash\necho "gh $1 $2 tags=$(git -C "$STUB_REPO" tag | wc -l | tr -d \' \')" >> "$CALLS"\nexit 0\n'
 +
 +
 +def function_text(source: str, name: str) -> str:
@@ -5508,58 +6207,292 @@ index 0000000..d23b644
 +    return m.group(0)
 +
 +
-+class ReleaseOrder(unittest.TestCase):
-+    def test_the_preflight_comes_before_the_tag_and_the_github_release(self):
++class Scratch:
++    """A scratch project on the release branch with a local bare origin."""
++
++    def __init__(self, maintain: Path = MAINTAIN, branch="v1.x-pre-release", version=VERSION):
++        self.dir = Path(tempfile.mkdtemp(prefix="release-order-"))
++        self.repo = self.dir / "repo"
++        self.version, self.tag = version, "v" + version
++        (self.repo / "scripts").mkdir(parents=True)
++        # the real release flow, called as a function: the dispatcher at the end is cut off and the heavy gates (tests, E2E, evidence) are
++        # replaced by no-ops; everything else (arguments, steps, branch checks, the order of tag, GitHub release and docs) is the script's own
++        text = maintain.read_text()
++        text = text[:text.index('COMMAND="${1:-help}"')]
++        text += "\nrelease_run_parallel_validation() { :; }\nrelease_run_evidenced_step() { :; }\ncmd_release \"$@\"\n"
++        (self.repo / "scripts/maintain.sh").write_text(text)
++        (self.repo / "scripts/deploy-docs.sh").write_text(DEPLOY_STUB)
++        (self.repo / "scripts/deploy-docs.sh").chmod(0o755)
++        (self.repo / ".devcontainer").mkdir()
++        (self.repo / ".devcontainer/docker-compose.yml").write_text("services:\n  aibox:\n    container_name: aibox\n")
++        (self.repo / "LICENSE").write_text("MIT License\n")
++        (self.repo / "README.md").write_text("Unless otherwise noted, the copyright holder grants the MIT License for all versions of this repository, including historical commits and tags.\n")
++        (self.repo / ".gitignore").write_text("dist/\n")
++        self.git("init", "-q", "-b", branch)
++        self.git("add", "-A")
++        self.git("commit", "-qm", "base")
++        subprocess.run(["git", "init", "-q", "--bare", str(self.dir / "origin.git")], check=True)
++        self.git("remote", "add", "origin", str(self.dir / "origin.git"))
++        self.git("push", "-q", "origin", branch)
++        dist = self.repo / "dist"
++        dist.mkdir()
++        (dist / "RELEASE-NOTES.md").write_text(f"# aibox {self.tag}\n")
++        for t in TOOLS:
++            (dist / f"aibox-{self.tag}-{t}.tar.gz").write_text("x")
++            (dist / f"aibox-{self.tag}-{t}.tar.gz.sha256").write_text("x")
++        self.bin = self.dir / "bin"
++        self.bin.mkdir()
++        (self.bin / "gh").write_text(GH_STUB)
++        (self.bin / "gh").chmod(0o755)
++        (self.bin / "rustc").write_text("#!/bin/sh\necho rustc stub\n")      # the release evidence fingerprints the toolchain
++        (self.bin / "rustc").chmod(0o755)
++        self.calls = self.dir / "calls"
++        self.calls.write_text("")
++
++    def git(self, *a):
++        return subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@t", *a], capture_output=True, text=True, check=True).stdout.strip()
++
++    def record(self):
++        (self.repo / "dist" / f"candidate-{self.tag}.json").write_text("{}")
++
++    def env(self, **extra):
++        env = {**os.environ, "PATH": f"{self.bin}:{os.environ['PATH']}", "CALLS": str(self.calls), "STUB_REPO": str(self.repo),
++               "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t", **extra}
++        env.pop("DOCS_DEPLOY_YES", None)
++        env.pop("DOCS_CANDIDATE", None)
++        env.update(extra)
++        return env
++
++    def release(self, *flags, stdin=subprocess.DEVNULL, **env):
++        return subprocess.run(["bash", str(self.repo / "scripts/maintain.sh"), self.version, "--steps", STEPS, *flags],
++                              cwd=self.repo, env=self.env(**env), stdin=stdin, capture_output=True, text=True, timeout=120)
++
++    def release_with_terminal(self, answer: str):
++        master, slave = pty.openpty()
++        os.write(master, (answer + "\n").encode())
++        try:
++            return subprocess.run(["bash", str(self.repo / "scripts/maintain.sh"), self.version, "--steps", STEPS],
++                                  cwd=self.repo, env=self.env(), stdin=slave, capture_output=True, text=True, timeout=120)
++        finally:
++            os.close(master)
++            os.close(slave)
++
++    def calls_list(self):
++        return self.calls.read_text().splitlines()
++
++    def tags(self):
++        return self.git("tag").split()
++
++
++class FullOrder(unittest.TestCase):
++    def scratch(self):
++        s = Scratch()
++        self.addCleanup(shutil.rmtree, s.dir, True)
++        return s
++
++    def test_without_the_record_nothing_is_tagged_or_released(self):
++        s = self.scratch()
++        r = s.release("--yes")
++        self.assertNotEqual(r.returncode, 0)
++        self.assertIn("Missing candidate record", r.stderr + r.stdout)
++        self.assertEqual((s.tags(), s.calls_list()), ([], []))
++
++    def test_a_failing_dry_run_stops_before_the_tag(self):
++        s = self.scratch()
++        s.record()
++        r = s.release("--yes", STUB_DRY="fail")
++        self.assertNotEqual(r.returncode, 0)
++        self.assertEqual(s.tags(), [])
++        self.assertFalse(any(c.startswith("gh ") for c in s.calls_list()))
++
++    def test_without_a_terminal_and_without_a_confirmation_nothing_is_tagged(self):
++        s = self.scratch()
++        s.record()
++        r = s.release()
++        self.assertNotEqual(r.returncode, 0)
++        self.assertIn("no terminal", r.stderr + r.stdout)
++        self.assertEqual(s.tags(), [])
++        self.assertEqual([c.split(" tags=")[0] for c in s.calls_list()], [f"deploy --line v1.x --version {TAG} --candidate {s.repo}/dist/candidate-{TAG}.json --dry-run"])
++
++    def test_with_yes_the_whole_order_runs_unattended_to_the_end(self):
++        s = self.scratch()
++        s.record()
++        r = s.release("--yes")
++        self.assertEqual(r.returncode, 0, r.stderr[-1500:] + r.stdout[-800:])
++        calls = s.calls_list()
++        # the dry run (no tag yet), then the GitHub release (tag exists), then the deployment WITH --yes (it is not refused after the tag)
++        self.assertEqual([(c.split()[0], "--dry-run" in c, "--yes" in c, c.rsplit("tags=", 1)[1]) for c in calls],
++                         [("deploy", True, False, "0"), ("gh", False, False, "1"), ("deploy", False, True, "1")])
++        self.assertEqual(s.tags(), [TAG])
++
++    def test_the_environment_confirms_like_yes(self):
++        s = self.scratch()
++        s.record()
++        r = s.release(DOCS_DEPLOY_YES="1")
++        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
++        self.assertTrue(s.calls_list()[-1].startswith("deploy") and "--yes" in s.calls_list()[-1])
++
++    def test_at_a_terminal_the_confirmation_is_asked_before_the_tag(self):
++        s = self.scratch()
++        s.record()
++        r = s.release_with_terminal("n")
++        self.assertNotEqual(r.returncode, 0)
++        self.assertEqual(s.tags(), [])
++        s2 = self.scratch()
++        s2.record()
++        r = s2.release_with_terminal("y")
++        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
++        self.assertEqual(s2.tags(), [TAG])
++        self.assertIn("--yes", s2.calls_list()[-1])
++
++    def test_a_docs_only_run_still_asks_at_the_deployment(self):
++        s = self.scratch()
++        s.record()
++        r = subprocess.run(["bash", str(s.repo / "scripts/maintain.sh"), VERSION, "--steps", "docs"], cwd=s.repo, env=s.env(),
++                           stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
++        self.assertNotEqual(r.returncode, 0)
++        self.assertNotIn("--yes", " ".join(s.calls_list()))
++
++
++class PortOrder(unittest.TestCase):
++    """The lts/v0 port carries the same preflight, the same --yes and the same call order (its release flow differs, so the pieces are checked)."""
++
++    @classmethod
++    def setUpClass(cls):
++        cls.tmp = Path(tempfile.mkdtemp(prefix="release-order-port-"))
++        base = subprocess.run(["git", "-C", str(ROOT), "show", "7d5b9310d4448785498742d53f30759afda61573:scripts/maintain.sh"], capture_output=True, text=True)
++        if base.returncode != 0:
++            raise unittest.SkipTest("the lts/v0 base commit is not available in this checkout")
++        repo = cls.tmp / "v0"
++        (repo / "scripts").mkdir(parents=True)
++        (repo / "scripts/maintain.sh").write_text(base.stdout)
++        subprocess.run(["git", "init", "-q", str(repo)], check=True)
++        subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
++        applied = subprocess.run(["git", "-C", str(repo), "apply", "--include=scripts/maintain.sh", "--unidiff-zero", "--reject", str(PORT)], capture_output=True, text=True)
++        cls.applied = applied
++        cls.text = (repo / "scripts/maintain.sh").read_text()
++        # apply() of a patch against the base needs the full tree for other files; only maintain.sh is taken from it
++
++    @classmethod
++    def tearDownClass(cls):
++        shutil.rmtree(cls.tmp, ignore_errors=True)
++
++    def test_the_port_has_the_preflight_before_the_tag_and_yes_for_the_docs_step(self):
++        t = self.text
++        self.assertLess(t.index('release_docs_preflight "${version}" "${tag}"'), t.index("Tagging and pushing"))
++        self.assertIn("--yes)\n        RELEASE_ASSUME_YES=true", t)
++        self.assertRegex(t, r'cmd_docs_deploy --line "\$\{docs_line\}" --version "v\$\{version\}" --candidate "\$\{docs_candidate\}" \$\{RELEASE_DOCS_CONFIRMED:\+--yes\}')
++
++    def test_the_ported_preflight_refuses_without_a_terminal_and_confirms_with_yes(self):
++        fn = function_text(self.text, "release_docs_preflight")
++        for assume, want_rc in (("false", 1), ("true", 0)):
++            script = self.tmp / f"pf-{assume}.sh"
++            script.write_text('die() { echo "die: $*" >&2; exit 1; }\ninfo() { :; }\nok() { :; }\n'
++                              f'DIST_DIR={self.tmp}\nRELEASE_ASSUME_YES={assume}\nRELEASE_DOCS_CONFIRMED=""\n'
++                              f'cmd_docs_deploy() {{ echo "$*" >> {self.tmp}/calls-{assume}; }}\n{fn}\n'
++                              f'release_docs_preflight 0.35.9 v0.35.9\necho confirmed=${{RELEASE_DOCS_CONFIRMED}}\n')
++            (self.tmp / "candidate-v0.35.9.json").write_text("{}")
++            cp = subprocess.run(["bash", str(script)], capture_output=True, text=True, stdin=subprocess.DEVNULL)
++            self.assertEqual(cp.returncode, want_rc, cp.stderr)
++            if want_rc:
++                self.assertIn("no terminal", cp.stderr)
++            else:
++                self.assertIn("confirmed=1", cp.stdout)
++
++
++class Preflight(unittest.TestCase):
++    """The preflight function alone."""
++
++    def test_the_call_stands_before_the_tag_the_github_release_and_the_docs_step(self):
 +        text = MAINTAIN.read_text()
 +        call = text.index('release_docs_preflight "${version}" "${tag}"')
 +        self.assertLess(call, text.index('info "Tagging and pushing ${tag}..."'))
 +        self.assertLess(call, text.index('info "Creating GitHub release ${tag}..."'))
 +        self.assertLess(call, text.index('info "Deploying documentation..."'))
 +
-+    def test_the_port_has_the_same_order_for_lts_v0(self):
-+        added = "\n".join(l[1:] for l in PORT.read_text().splitlines() if l.startswith("+") and not l.startswith("+++"))
-+        self.assertIn("release_docs_preflight() {", added)
-+        self.assertIn('release_docs_preflight "${version}" "${tag}"', added)
-+        # the patch inserts the call directly before the v0 tag step
-+        patch = PORT.read_text()
-+        i = patch.index('+    release_docs_preflight "${version}" "${tag}"')
-+        self.assertIn('if release_step_requested tag; then', patch[i:i + 400])
-+
-+    def run_preflight(self, record, dry_exit=0):
-+        fn = function_text(MAINTAIN.read_text(), "release_docs_preflight")
-+        with tempfile.TemporaryDirectory() as tmp:
-+            script = Path(tmp) / "t.sh"
-+            script.write_text(
-+                'die() { echo "die: $*" >&2; exit 1; }\ninfo() { echo "info: $*"; }\nok() { echo "ok: $*"; }\n'
-+                f'DIST_DIR={tmp}\ncmd_docs_deploy() {{ echo "docs-deploy $*" >> {tmp}/calls; return {dry_exit}; }}\n{fn}\n'
-+                'release_docs_preflight 1.1.0-alpha.1 v1.1.0-alpha.1\n')
-+            if record:
-+                (Path(tmp) / "candidate-v1.1.0-alpha.1.json").write_text("{}")
-+            cp = subprocess.run(["bash", str(script)], capture_output=True, text=True)
-+            calls = (Path(tmp) / "calls").read_text() if (Path(tmp) / "calls").exists() else ""
-+            return cp, calls
-+
-+    def test_a_missing_record_stops_the_release_before_anything_is_created(self):
-+        cp, calls = self.run_preflight(record=False)
-+        self.assertEqual(cp.returncode, 1)
-+        self.assertIn("Missing candidate record", cp.stderr)
-+        self.assertEqual(calls, "")
-+
-+    def test_a_record_is_dry_run_with_the_release_arguments(self):
-+        cp, calls = self.run_preflight(record=True)
-+        self.assertEqual(cp.returncode, 0, cp.stderr)
-+        self.assertRegex(calls, r"docs-deploy --line v1\.x --version v1\.1\.0-alpha\.1 --candidate \S+candidate-v1\.1\.0-alpha\.1\.json --dry-run")
-+
-+    def test_a_failing_dry_run_stops_the_release(self):
-+        cp, _ = self.run_preflight(record=True, dry_exit=1)
-+        self.assertEqual(cp.returncode, 1)
-+        self.assertIn("nothing was tagged or released", cp.stderr)
++    def test_the_missing_record_message_names_the_producer(self):
++        s = Scratch()
++        try:
++            r = s.release("--yes")
++            self.assertIn("docs-matrix candidate record", r.stderr + r.stdout)
++        finally:
++            shutil.rmtree(s.dir, ignore_errors=True)
 +
 +
 +if __name__ == "__main__":
 +    unittest.main()
+diff --git a/scripts/docs_matrix/v0current.py b/scripts/docs_matrix/v0current.py
+new file mode 100644
+index 0000000..5239a71
+--- /dev/null
++++ b/scripts/docs_matrix/v0current.py
+@@ -0,0 +1,64 @@
++"""What the archive rules may report on the CURRENT v0 site (V1-19 verification M2, round 2 O3).
++
++The current v0 site is not an archive: the owner's scope decision lets it keep links to OTHER websites, its Print pages, its /blog/
++redirect and the redirect pages of paginated lists. Everything else the archive rules say is a defect: a link that leaves the base path
++on the site's own host, a link into another line, a broken image or asset, a missing file. `unexpected()` returns what is not
++allowed; it never accepts a rule for a path or a reference it has not checked."""
++from __future__ import annotations
++
++import re
++from pathlib import Path
++from urllib.parse import urljoin, urlsplit
++
++from . import archive
++from .htmlpage import parse_page
++
++OTHER_LINES = ("v1.x/",)       # the v0 current site never links into the v1 line (its dropdown is the only way across)
++PRINT = r"(.*/)?print\.html"
++REDIRECTS = r"blog/index\.html|.*/page/\d+/index\.html"
++
++
++def own_site_findings(root: Path, base: str) -> list[str]:
++    """References and URLs of the site that name its own host but leave its base path, or point into another line."""
++    b = urlsplit(base)
++    out = []
++    for page in sorted(Path(root).rglob("*.html")):
++        rel = page.relative_to(root).as_posix()
++        purl = base + ("" if rel == "index.html" else rel[: -len("index.html")] if rel.endswith("/index.html") else rel)
++        pg = parse_page(page.read_text(encoding="utf-8", errors="replace"))
++        for ref, in_menu, _tag, _cls in pg.refs:
++            if in_menu or ref.startswith(("#", "mailto:", "data:", "javascript:")):
++                continue
++            u = urlsplit(urljoin(purl, ref))
++            if u.scheme in ("http", "https") and (u.scheme, u.hostname, u.port) != (b.scheme, b.hostname, b.port):
++                continue                      # another website: allowed on the current site
++            if not u.path.startswith(b.path):
++                out.append(f"{rel}: {ref} leaves the base path")
++            elif u.path[len(b.path):].startswith(OTHER_LINES):
++                out.append(f"{rel}: {ref} points into another line")
++    for f in sorted(Path(root).rglob("*")):
++        if f.is_file() and (f.suffix in (".xml", ".md") or f.name in archive.CONTAINED_NAMES):
++            for url in archive.URL_RE.findall(f.read_text(encoding="utf-8", errors="replace")):
++                u = urlsplit(url)
++                if (u.scheme.lower(), u.hostname, u.port) == (b.scheme, b.hostname, b.port) and not u.path.startswith(b.path):
++                    out.append(f"{f.relative_to(root).as_posix()}: {url} leaves the base path")
++    return out
++
++
++def allowed(newest_is_candidate: bool, findings: list[str]) -> list[tuple[str, str]]:
++    rules = [("stamp_missing", r"candidate\.json"), ("menu_missing", PRINT), ("canonical_mismatch", f"{PRINT}|{REDIRECTS}")]
++    if newest_is_candidate:           # a stamp-less root has nothing to compare the meta and edit links of a candidate with
++        rules += [("candidate_meta_mismatch", r".*"), ("edit_link_mismatch", r".*")]
++    if not findings:                  # the two rules then name other websites only
++        rules += [("reference_escapes_archive", r".*"), ("url_containment", r".*")]
++    return rules
++
++
++def unexpected(violations: list[dict], root: Path, base: str, manifest: dict, line: str = "v0.x"):
++    """(violations that are not allowed, own-site findings)."""
++    ln = next(x for x in manifest["lines"] if x["line"] == line)
++    newest = archive.newest(ln["releases"])
++    findings = own_site_findings(root, base)
++    rules = allowed(bool(newest and newest["identity"] == "candidate"), findings)
++    extra = [v for v in violations if not any(v["rule"] == r and re.fullmatch(p, v["path"]) for r, p in rules)]
++    return extra, findings
 diff --git a/scripts/maintain.sh b/scripts/maintain.sh
-index 5653ff2..40af380 100755
+index 5653ff2..b3ea0b8 100755
 --- a/scripts/maintain.sh
 +++ b/scripts/maintain.sh
 @@ -15,7 +15,7 @@
@@ -5581,7 +6514,7 @@ index 5653ff2..40af380 100755
                             Build Hugo/projectious.work, retain release snapshots, and push gh-pages
    test-visual              Run screencast smoke tests (~40s)
    record-docs              Regenerate all docs screencasts + README GIF
-@@ -1178,105 +1179,37 @@ cmd_docs_serve() {
+@@ -1178,105 +1179,50 @@ cmd_docs_serve() {
      --bind 0.0.0.0 --port 1316 --baseURL "http://localhost:1316/aibox/"
  }
  
@@ -5692,29 +6625,60 @@ index 5653ff2..40af380 100755
 -    else
 -      warn "Pages auto-config skipped (already configured or unavailable — non-fatal)"
 -    fi
--  fi
++# release_docs_preflight VERSION TAG: the documentation of a release is deployed after the tag and the GitHub release, so the candidate
++# record must exist, the deployment must pass as a dry run and the push must be confirmed BEFORE either is created; a release then cannot
++# stop half-way on the docs step (docs-matrix@v1 DM-005, DM-090). The confirmation is given by `release --yes`, by DOCS_DEPLOY_YES=1 or at
++# a terminal; with none of them (an unattended run) the preflight refuses, so nothing is tagged. The docs step then deploys with --yes.
++# The record is made from the release branch before the tag: `scripts/docs-matrix candidate record` (docs-site/README.md).
++RELEASE_ASSUME_YES="${RELEASE_ASSUME_YES:-false}"
++RELEASE_DOCS_CONFIRMED=""
++release_docs_preflight() {
++  local version="$1" tag="$2" record answer
++  record="${DOCS_CANDIDATE:-${DIST_DIR}/candidate-${tag}.json}"     # a separate assignment: one `local` line expands its words before any is set
++  [[ -f "${record}" ]] \
++    || die "Missing candidate record ${record}: write it from the release branch before the tag with 'scripts/docs-matrix candidate record --version v${version} --binary TARGET=FILE ...' (docs-site/README.md, 'The candidate record'), or set DOCS_CANDIDATE."
++  info "Checking the documentation of ${tag} with a dry run before the tag is created..."
++  cmd_docs_deploy --line "v${version%%.*}.x" --version "v${version}" --candidate "${record}" --dry-run \
++    || die "The documentation of ${tag} cannot be deployed (dry run failed); nothing was tagged or released."
++  ok "The documentation of ${tag} passes its dry run"
++  if [[ "${RELEASE_ASSUME_YES}" == true || "${DOCS_DEPLOY_YES:-}" == 1 ]]; then
++    RELEASE_DOCS_CONFIRMED=1
++  elif [[ -t 0 ]]; then
++    read -r -p "Deploy the documentation of ${tag} to the publication branch after the release? [y/N] " answer
++    [[ "${answer}" == y || "${answer}" == yes ]] || die "Documentation deployment not confirmed; nothing was tagged or released."
++    RELEASE_DOCS_CONFIRMED=1
++  else
++    die "The documentation of ${tag} is deployed after the tag, and there is no terminal to confirm it: pass 'release --yes' (or set DOCS_DEPLOY_YES=1). Nothing was tagged or released."
+   fi
 -
 -  echo ""
 -  ok "Documentation deployed."
 -  [[ -n "${repo_slug}" ]] && info "URL: https://${repo_slug/\//.github.io\/}/"
 -  trap - EXIT
 -  rm -rf "${tmpdir}"
-+# release_docs_preflight VERSION TAG: the documentation of a release is deployed after the tag and the GitHub release, so the candidate
-+# record must exist and the deployment must pass as a dry run BEFORE either is created; a release then cannot stop half-way on the docs
-+# step (docs-matrix@v1 DM-005, DM-090). The record is made from the release branch before the tag (docs-site/README.md).
-+release_docs_preflight() {
-+  local version="$1" tag="$2" record
-+  record="${DOCS_CANDIDATE:-${DIST_DIR}/candidate-${tag}.json}"     # a separate assignment: one `local` line expands its words before any is set
-+  [[ -f "${record}" ]] \
-+    || die "Missing candidate record ${record}: create it from the release branch before the tag (docs-site/README.md, 'The candidate record'), or set DOCS_CANDIDATE."
-+  info "Checking the documentation of ${tag} with a dry run before the tag is created..."
-+  cmd_docs_deploy --line "v${version%%.*}.x" --version "v${version}" --candidate "${record}" --dry-run \
-+    || die "The documentation of ${tag} cannot be deployed (dry run failed); nothing was tagged or released."
-+  ok "The documentation of ${tag} passes its dry run"
  }
  
  # =============================================================================
-@@ -2459,6 +2392,10 @@ cmd_release() {
+@@ -1540,7 +1486,7 @@ cmd_release_doctors() {
+ }
+ 
+ release_usage() {
+-  die "Usage: ./scripts/maintain.sh release <version> [--steps list] [--skip list] [--list-steps]"
++  die "Usage: ./scripts/maintain.sh release <version> [--steps list] [--skip list] [--yes] [--list-steps]"
+ }
+ 
+ release_list_steps() {
+@@ -2286,6 +2232,9 @@ cmd_release() {
+       --skip=*)
+         skip_spec="${1#--skip=}"
+         ;;
++      --yes)
++        RELEASE_ASSUME_YES=true
++        ;;
+       *)
+         release_usage
+         ;;
+@@ -2459,6 +2408,10 @@ cmd_release() {
      fi
    fi
  
@@ -5725,14 +6689,14 @@ index 5653ff2..40af380 100755
    if release_step_requested tag; then
      if [[ "${version}" == 0.* ]]; then
        git fetch origin lts/v0
-@@ -2492,7 +2429,9 @@ cmd_release() {
+@@ -2492,7 +2445,9 @@ cmd_release() {
    if release_step_requested docs; then
      info "Deploying documentation..."
      local docs_line="v${version%%.*}.x"
 -    cmd_docs_deploy --line "${docs_line}" --version "v${version}"
 +    local docs_candidate="${DOCS_CANDIDATE:-${DIST_DIR}/candidate-${tag}.json}"
 +    [[ -f "${docs_candidate}" ]] || die "Missing candidate record ${docs_candidate}; set DOCS_CANDIDATE to the record of ${tag}."
-+    cmd_docs_deploy --line "${docs_line}" --version "v${version}" --candidate "${docs_candidate}"
++    cmd_docs_deploy --line "${docs_line}" --version "v${version}" --candidate "${docs_candidate}" ${RELEASE_DOCS_CONFIRMED:+--yes}
      ok "Documentation deployed"
    fi
  
