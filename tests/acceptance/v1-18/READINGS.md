@@ -1,6 +1,6 @@
 # READINGS: how the specification was read (V1-18 tests track)
 
-Written from `spec/workspace-review/v2` only. The product code was never read. Precedence: schemas > interfaces.json > requirements.md > journeys.md > fixtures.
+Written from `spec/workspace-review/v1` only; moved to `spec/workspace-review/v2` on 2026-12-19 (the integration owner's version 2 states SD-9 to SD-13 and the readings RV-R15, RV-R20 and the SD-11 reading below). The product code was never read. Precedence: schemas > interfaces.json > requirements.md > journeys.md > fixtures.
 
 ## Readings
 
@@ -22,12 +22,12 @@ Written from `spec/workspace-review/v2` only. The product code was never read. P
 * **RH-2** The collisions `C-l`/`C-k` of lazygit are observed in the host run and recorded in diagnostics only: the evidence schema has no enum value for them. The premises U9 likewise.
 * **RH-3** "Equal as environment-lifecycle@v2 says" is read as: equal in every member except the request id, the initiator, the evidence and the identifiers of the environment (`normal()` in the verifier).
 * **RH-4** For J-RV-20 the removal of the variable is a restart of the container without `GH_TOKEN` in the environment of `aibox up`; `remoteEnv` of the adapted example then resolves to an empty value.
-* **RV-R15** (J-RV-10, RV-091, spec defect SD-9) `interfaces.json` `credentials.detection` has doctor read the git configuration (`git config --get-all`) and the repository state, while RV-091 allows "no tool other than the version probes". The interface prevails (schemas > interfaces.json > requirements): the git children of doctor are the version probe and the read-only subcommands `rev-parse`, `config` and `remote` with the prefix of RV-012; every other tool is started only with `--version`.
+* **RV-R15** (J-RV-10, RV-091) Closed by workspace-review@v2 (SD-9, change C-3): `interfaces.json` `doctor.gitReads` states that besides the version probes doctor starts only `git rev-parse`, `git config` and `git remote`, read-only, with the prefix of RV-012. This is a statement of the specification, no longer a reading.
 * **RV-R16** (J-RV-11, RV-065) `web` accepts only GitHub hosts (RV-061), so the remote with a credential for RV-065 names `github.com`; nothing fetches from it.
 * **RV-R17** (J-RV-15) The frozen Features are compared with `ACCEPTANCE_FROZEN_BASE` (a commit; default `origin/main`, then `main`): V1-18 can be built on a branch that main has not merged yet.
 * **RV-R18** (J-RV-15) A comment of the profile hook that says "no BROWSER" sets nothing: the check reads the lines that are not comments.
 * **RV-R19** (J-RV-14, RV-087, RV-088) A native file that appears leaves the generated files as they were: `changed` is false (RV-088); that `--if-stale` rendered is read from doctor, whose `render_stale` finding goes away.
-* **RV-R20** (J-RV-05, RV-018, spec defect SD-10) `git diff` of the frozen argument prefix rewrites the stat data of a stat-dirty index even with `--no-optional-locks` (git 2.47.3), so "no index refresh" cannot hold for T1, T3 and T4 in such a repository. The byte equality of the whole repository is proved on a refreshed index; a separate case proves, on a stat-dirty index, that every other byte is equal and that the index lists the same paths, modes and object ids.
+* **RV-R20** (J-RV-05, RV-018) Closed by workspace-review@v2 (SD-10, change C-4): `git diff` rewrites the stat data of a stat-dirty index even with `--no-optional-locks` (git 2.47.3); RV-018 states the equality that holds. The suite proves the byte equality on a refreshed index and repeats every command in a copy whose tracked files were touched: every byte but the `.git/index` bytes is equal and the index lists the same paths, modes and object ids.
 * **RV-R21** (J-RV-03, RV-021) The text of `status` lists unmerged paths only (RV-016); `\xNN` for control characters is read from `diff --stat`, which lists every changed path.
 * **RV-R22** (J-RV-15, RV-095) "A comment" is any comment of the example; the generated example carries it in its header.
 * **RV-R23** (J-RV-09, RV-123) The release binary has no seam, so it finds `gh-dash` only at `/usr/local/lib/aibox/review/gh-dash`: the one proof that the release binary asks the terminal and not the answer file copies the fake there for the duration of that case (the gate image is a throw-away container running as root; the file is never replaced, always removed; a lock serialises J-RV-09 and J-RV-15, which needs the path empty).
@@ -40,11 +40,11 @@ Written from `spec/workspace-review/v2` only. The product code was never read. P
 * **SD-3** (J-RV-14 and `interfaces.json` `render.refusal`) journeys.md says that a `current` link to a foreign directory is refused with `target_not_owned`; interfaces.json excludes `current` from the symlink refusal and prevails. The suite asserts only that the foreign directory is left untouched.
 * Candidates: the string-typed `pr-text` case of `fixtures/web/urls.json` is not runnable from a command line; the doctor golden `git-absent` expects `pager: less` without stating that `less` exists; `docs/required.json` and journeys.md do not say how a page "names the specification" (the suite looks for the text `workspace-review@v2`).
 
-* **SD-9** (RV-091 against `credentials.detection`) see RV-R15.
-* **SD-10** (RV-018 against `tasks.gitInvocation`) see RV-R20: the contract's `--no-optional-locks` does not keep `git diff` from refreshing the index.
-* **SD-11** (RV-012 `diffFlags` against RV-013) `--color=always` is a flag of every diff child in `tasks.gitInvocation`, but RV-013 colours only on a terminal. Read: the content child is coloured on a terminal only; the two summary children (`--raw`, `--numstat`, which git never colours) carry `--color=always` as the other flags of the list.
-* **SD-12** (premise U1, found with the pinned lazygit 0.66.2) lazygit 0.66.2 renamed `git.pagers` to `git.diffRenderers` and `pager` to `command`; at start it migrates the file named by `LG_CONFIG_FILE` and **rewrites it** ("Config file saved successfully"). The generated `lazygit.yml` (RV-049, goldens byte for byte) uses the old names, so the first lazygit start changes the generation file, and every later `aibox-review render` refuses with `target_not_owned` ("does not match its manifest", RV-086). The contract cannot be met without a new version of the specification.
-* **SD-13** (premise U10, found with lazygit 0.66.2) lazygit exits 1 ("stat ...: no such file or directory") when any file of `LG_CONFIG_FILE` is missing; it creates nothing. RV-087 has the profile hook list the native path "always, whether the file exists or not", so in the default case (no native lazygit file) a plain `lazygit` started from a login shell does not start. The contract's `ifFalse` ("lazygit creates an empty native file") is not what happens. `aibox-review lazygit` (RV-055: native file last "where it exists") is not affected.
+* **SD-9** (RV-091 against `credentials.detection`) closed by workspace-review@v2 C-3 (`doctor.gitReads`); the suite follows the statement.
+* **SD-10** (RV-018 against `tasks.gitInvocation`) closed by workspace-review@v2 C-4; the suite follows the statement (RV-R20).
+* **SD-11** (RV-012 `diffFlags` against RV-013) closed by workspace-review@v2 C-5 (`tasks.gitInvocation.colorFlag`): `--color=always` is on the content child only on a terminal and on the summary children (`--raw`, `--numstat`, which git never colours) in every run. J-RV-02 checks both runs and the equality of the summaries.
+* **SD-12** (premise U1, lazygit 0.66.2 renamed `git.pagers` to `git.diffRenderers` and `pager` to `command` and rewrote the file at its start) closed by workspace-review@v2 C-1 and RV-125: the renderer writes the names that lazygit 0.66.2 writes itself. J-RV-13 starts the real lazygit with every generated file and compares the SHA-256 before and after, then runs `render` (`changed` false); J-RV-19 repeats it on the host.
+* **SD-13** (premise U10, lazygit 0.66.2 exits 1 for a listed file that is missing, a directory or a dangling link) closed by workspace-review@v2 C-2 and RV-126: the hook and `aibox-review lazygit` render first and list only regular files or links to one, and leave `LG_CONFIG_FILE` unset where neither exists. J-RV-14 covers the cases, J-RV-13 proves the exit status 1 of the real lazygit for a missing file.
 
 ## What was run
 
@@ -56,3 +56,8 @@ Written from `spec/workspace-review/v2` only. The product code was never read. P
 ## Open work
 
 * Run `run-host.sh` on a disposable host (J-RV-18 to J-RV-20), then set the pins `verified`.
+
+## workspace-review@v2 (2026-12-19)
+
+* **RV-R21** (J-RV-13, RV-125) The check with the real lazygit finds the binary on `PATH`, in `AIBOX_ACCEPTANCE_LAZYGIT` or at `/opt/lazygit/lazygit` (the gate image `localhost/aibox-docs-build:v118`); it needs tmux. Where either is missing the check fails with a named check; it is never skipped. The diff renderer that the generated file names is a pass-through `delta` on the `PATH` of lazygit.
+* **RV-R22** (J-RV-14, RV-087, RV-126) The hook is run as an interactive login shell that sources the file; "render first" is shown by a home in which no generation exists before the first login: the list of that login names the generated file that its own render made. A render that fails or hangs does not stop the list: the files that exist are listed, and the variable stays unset where none exists.
