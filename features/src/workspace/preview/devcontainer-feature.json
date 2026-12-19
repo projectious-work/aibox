@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "name": "aibox-preview",
   "description": "Installs aibox-preview (aibox catalog ID workspace/preview).",
-  "documentationURL": "https://github.com/projectious-work/aibox/blob/main/docs-site/content/docs/workspace/previews.md",
+  "documentationURL": "https://github.com/projectious-work/aibox/blob/main/docs-site/content/docs/workspace/preview.md",
   "options": {
     "version": {
       "type": "string",

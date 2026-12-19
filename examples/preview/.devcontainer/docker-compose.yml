@@ -1,0 +1,52 @@
+# The workspace service builds from the Dockerfile. The service latex-preview is the recipe compose-loopback of
+# workspace-preview@v1 with the test-registry image: read-only, user 65532, no capability, the cache directory
+# mounted read-only, published on 127.0.0.1:8765 only. The digest below is the placeholder of the recipe fixtures;
+# the gate that builds and pushes the sidecar image writes the real digest.
+services:
+  workspace:
+    build:
+      context: .
+      dockerfile: Containerfile
+    command: ["sleep", "infinity"]
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspaces/project
+  latex-preview:
+    image: "localhost:5000/aibox-preview@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    command:
+      - "serve"
+      - "--root"
+      - "/preview"
+      - "--bind"
+      - "0.0.0.0"
+      - "--port"
+      - "8765"
+    read_only: true
+    user: "65532:65532"
+    cap_drop:
+      - "ALL"
+    mem_limit: "128m"
+    pids_limit: 64
+    restart: "no"
+    volumes:
+      - type: "bind"
+        source: "../.latex-cache"
+        target: "/preview"
+        read_only: true
+    ports:
+      - mode: "host"
+        host_ip: "127.0.0.1"
+        target: 8765
+        published: "8765"
+        protocol: "tcp"
+    healthcheck:
+      test:
+        - "CMD"
+        - "/usr/local/bin/aibox-pdf-server"
+        - "healthcheck"
+        - "--port"
+        - "8765"
+      interval: "30s"
+      timeout: "3s"
+      retries: 3

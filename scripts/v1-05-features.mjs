@@ -38,7 +38,7 @@ const terminalTool = {name: 'aibox-tmux', docsUrl: 'docs-site/content/docs/works
 const themeTool = {name: 'aibox-theme', docsUrl: 'docs-site/content/docs/workspace/themes.md'};
 // The tool of workspace/preview (workspace-preview@v1 feature): the executable aibox-preview; the Feature also installs
 // aibox-tex, aibox-copy, aibox-pdf-server, the Yazi assets and the Vim defaults.
-const previewTool = {name: 'aibox-preview', docsUrl: 'docs-site/content/docs/workspace/previews.md'};
+const previewTool = {name: 'aibox-preview', docsUrl: 'docs-site/content/docs/workspace/preview.md'};
 const ownedFeatureSources = [
   {path: join(repoRoot, 'spec/harness-state/v2/interfaces.json'), extension: 'harness-state@v2',
     rows: (json) => Object.keys(json.ownedFeatures).filter((name) => name !== 'note').map((key) => json.ownedFeatures[key])},
