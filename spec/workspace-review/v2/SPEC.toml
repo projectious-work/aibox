@@ -1,0 +1,15 @@
+# Draft of workspace-review@v2. Not frozen: no FREEZE.sha256, no tag; the integration owner freezes.
+# Complete copy of workspace-review@v1 (frozen 2026-12-15) with the changes listed in CHANGES.md.
+slug = "workspace-review"
+version = 2
+status = "draft"
+supersedes = "workspace-review@v1"
+roadmap = ["V1-18"]
+issues = []
+decisions = [
+  "decision of the integration owner under the owner's delegated approval (2026-12-04), 2026-12-19, not an answer of the owner: SD-12, lazygit 0.66.2 renamed git.pagers to git.diffRenderers (and pager to command) and rewrites a file that holds the old keys at its start, so the generated lazygit.yml uses the new form and its bytes are equal before and after a start (RV-049, RV-125, render.allowedKeys.lazygit, the goldens of r01 to r05 and r07, the reference and the checks)",
+  "decision of the integration owner under the owner's delegated approval, 2026-12-19, not an answer of the owner: SD-13, lazygit 0.66.2 exits 1 when any listed file is missing, so the profile hook (RV-087) and aibox-review lazygit (RV-055) list a file in LG_CONFIG_FILE only where it exists when they run; a native file created later applies from the next login shell or through aibox-review lazygit (RV-126, RV-078, RV-090, docs list, J-RV-14, J-RV-19)",
+  "decision of the integration owner under the owner's delegated approval, 2026-12-19, not an answer of the owner: SD-9, SD-10 and SD-11 of the V1-18 development note correct sentences of version 1 that contradict the interfaces and git itself, with no change of behaviour: doctor's git reads (RV-091, doctor.gitReads), the stat data of a stat-dirty index (RV-018, J-RV-05), the colour flag of the summary children (RV-013, tasks.gitInvocation.colorFlag, J-RV-02)",
+  "premises U1, U2 and U10 are recorded with their observed result (lazygit 0.66.2, linux/arm64, 2026-12-19) in interfaces.json premises; U9 and the other premises stay unverified",
+  "the owner rules, the answers Q1 to Q7, Q9, Q12 to Q14 and the specification decisions D1 to D6 of workspace-review@v1 still govern; this version changes none of them (see its SPEC.toml)",
+]
