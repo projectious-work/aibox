@@ -6,6 +6,7 @@ package reviewtest
 import (
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -15,6 +16,7 @@ import (
 	"testing"
 
 	"github.com/google/jsonschema-go/jsonschema"
+	"github.com/projectious-work/aibox/internal/review"
 )
 
 // Spec returns the path of a file of spec/workspace-review/v1.
@@ -154,7 +156,14 @@ func BuildRepo(t testing.TB, root string, spec RepoSpec, marker string) string {
 // ValidateSchema validates a document against the schema file of the specification (schemas/NAME).
 func ValidateSchema(t testing.TB, schema string, doc any) error {
 	t.Helper()
-	data, err := os.ReadFile(Spec("schemas/" + schema))
+	return ValidateSchemaFile(t, Spec("schemas/"+schema), doc)
+}
+
+// ValidateSchemaFile validates a document against a schema file of the repository.
+func ValidateSchemaFile(t testing.TB, path string, doc any) error {
+	t.Helper()
+	schema := filepath.Base(path)
+	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -176,4 +185,29 @@ func ValidateSchema(t testing.TB, schema string, doc any) error {
 		t.Fatal(err)
 	}
 	return resolved.Validate(generic)
+}
+
+// ValidateErrorObject validates an error object against schemas/review-error.schema.json. The schema forbids a URL
+// userinfo that is not redacted with a negative lookahead, which the regular expressions of Go do not have; the keyword
+// is therefore checked by review.HasURLUserinfo and removed from the schema before the rest is validated.
+func ValidateErrorObject(t testing.TB, doc map[string]any) error {
+	t.Helper()
+	data, err := os.ReadFile(Spec("schemas/review-error.schema.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var generic map[string]any
+	if err := json.Unmarshal(data, &generic); err != nil {
+		t.Fatal(err)
+	}
+	delete(generic["properties"].(map[string]any)["message"].(map[string]any), "not")
+	stripped, _ := json.Marshal(generic)
+	tmp := filepath.Join(t.TempDir(), "review-error.schema.json")
+	if err := os.WriteFile(tmp, stripped, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if msg, _ := doc["message"].(string); review.HasURLUserinfo(msg) {
+		return errors.New("the message holds a URL userinfo")
+	}
+	return ValidateSchemaFile(t, tmp, doc)
 }

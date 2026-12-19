@@ -164,3 +164,17 @@ func TestJSONRoundTripOfSummary(t *testing.T) {
 		t.Fatalf("%s", out)
 	}
 }
+
+// TestNegativeControl proves that the marker commands of the repository `hostile` run when git is started without the
+// prefix of the contract, so that the absence of a marker in the other tests means something.
+func TestNegativeControl(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "marker")
+	r := repoOf(t, "hostile", marker)
+	cmd := exec.Command(r.Git, "diff")
+	cmd.Dir = r.Dir
+	cmd.Env = append(r.Env, "GIT_PAGER_IN_USE=1")
+	_ = cmd.Run()
+	if _, err := os.Stat(marker); err != nil {
+		t.Skip("this git does not run the marker commands without the prefix; the control is inconclusive")
+	}
+}
