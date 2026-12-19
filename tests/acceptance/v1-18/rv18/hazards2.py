@@ -180,6 +180,32 @@ def hz_fetch_links(t: T) -> None:
                 t.note(f"hz-fetch-link-components {comp}: git alone writes through this link: {followed} (refused by the strict rule either way)")
 
 
+def hz_fetch_link_inside(t: T) -> None:
+    """A link on the strict path that points to a place INSIDE the git directory is refused too (the strict rule has no exception): without
+    the lstat walk, the check of the resolved path alone lets it through."""
+    from .hazards import raw_fetch
+    for comp in ("refs/aibox", "refs/aibox/review/pr", "logs/refs/aibox/review"):
+        with t.case(f"hz-fetch-link-inside {comp}"):
+            rv, b, r, ctl, main_sha, pr_sha = fetch_world(t, "r2b2in")
+            git(r, "config", "core.logAllRefUpdates", "always")
+            git(ctl, "config", "core.logAllRefUpdates", "always")
+            targets = {}
+            for repo in (r, ctl):
+                target = gdir(repo) / "elsewhere" / comp.replace("/", "_")
+                target.mkdir(parents=True)
+                (gdir(repo) / comp).parent.mkdir(parents=True, exist_ok=True)
+                link_component(repo, comp, target, as_dir=True)
+                targets[repo] = target
+            before = tree_digest(targets[r])
+            res = product(rv, ["pr", "fetch", "7"], r)
+            t.eq(res.exit, 3, f"hz-fetch-link-inside {comp}: pr fetch is refused with exit 3", reqs=REQ, result=res)
+            t.eq(err_code(res), "unsafe_ref_path", f"hz-fetch-link-inside {comp}: the error is unsafe_ref_path", reqs=REQ, result=res)
+            t.eq(tree_digest(targets[r]), before, f"hz-fetch-link-inside {comp}: nothing was written through the link", reqs=REQ)
+            cbefore = tree_digest(targets[ctl])
+            raw_fetch(ctl)
+            t.check(tree_digest(targets[ctl]) != cbefore, f"hz-fetch-link-inside {comp}: NEGATIVE CONTROL: git alone writes through the link", reqs=REQ)
+
+
 def hz_fetch_reflog_identity(t: T) -> None:
     from .hazards import raw_fetch
     with t.case("hz-fetch-link-reflog"):

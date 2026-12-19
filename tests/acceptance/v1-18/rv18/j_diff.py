@@ -795,6 +795,7 @@ def j06(t: T) -> None:
     hazards.hz_signal_fetch(t)
     hazards2.hz_fetch_symref(t)
     hazards2.hz_fetch_links(t)
+    hazards2.hz_fetch_link_inside(t)
     hazards2.hz_fetch_reflog_identity(t)
     hazards2.hz_fetch_lenient(t)
     hazards2.hz_fetch_credential(t)
