@@ -30,7 +30,7 @@ type AttentionBackend struct{ Tmux Tmux }
 // tmux, and the window options of TW-134 carry the window state, so a format `#{@aibox_attention_state}`
 // would hand a pane that was never signalled the state of its window; the pane's own values are read with
 // show-options -p, which does not inherit.
-var paneOptionNames = []string{"state", "harness", "agent_model", "agent_effort", "agent", "task", "message", "updated"}
+var paneOptionNames = []string{"state", "harness", "agent_model", "agent_effort", "agent", "task", "message", "updated", "background"}
 
 var paneFields = []string{"pane_id", "window_id", "pane_current_path"}
 
@@ -80,6 +80,7 @@ func (b AttentionBackend) readPaneOptions(p *attention.PaneState) {
 	if n, err := strconv.ParseInt(values[7], 10, 64); err == nil {
 		p.Updated, p.HasUpdated = n, true
 	}
+	p.Background = strings.TrimSpace(values[8]) == "1"
 }
 
 // Config reads the options that the generated tmux.conf sets.
@@ -176,8 +177,12 @@ func (b AttentionBackend) SetPane(id string, p attention.Pane) error {
 	if p.HasUpdated {
 		updated = strconv.FormatInt(p.Updated, 10)
 	}
+	background := []string{"set-option", "-p", "-u", "-t", id, "@aibox_attention_background"}
+	if p.Background {
+		background = set("background", "1")
+	}
 	_, err := b.Tmux.Run(Chain(set("state", p.State), set("harness", p.Harness), set("agent_model", p.AgentModel),
-		set("agent_effort", p.AgentEffort), set("agent", p.Agent), set("task", p.Task), set("message", p.Message), set("updated", updated))...)
+		set("agent_effort", p.AgentEffort), set("agent", p.Agent), set("task", p.Task), set("message", p.Message), set("updated", updated), background)...)
 	return err
 }
 

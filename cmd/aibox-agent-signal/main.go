@@ -125,29 +125,30 @@ func parse(args []string) (parsed, bool) {
 	return out, true
 }
 
-// hookInput reads the members model, effort and prompt_response of the hook
-// payload; malformed input is ignored (TW-141).
-func hookInput(r io.Reader) (model, effort, response string) {
+// hookData holds the members of the hook payload that aibox reads (TW-141, TW-300, TW-301).
+type hookData struct {
+	model, effort, response, notificationType string
+	background                                bool
+}
+
+// hookInput reads model, effort, prompt_response, background_tasks and notification_type from the hook payload;
+// malformed input is ignored and a member of an unexpected type counts as absent on its own (TW-141).
+func hookInput(r io.Reader) hookData {
+	var h hookData
 	data, err := io.ReadAll(io.LimitReader(r, attention.MaxHookInput+1))
 	if err != nil || len(data) > attention.MaxHookInput {
-		return
+		return h
 	}
-	var m struct {
-		Model          string `json:"model"`
-		Effort         string `json:"effort"`
-		PromptResponse string `json:"prompt_response"`
+	var loose map[string]any
+	if json.Unmarshal(data, &loose) != nil {
+		return h
 	}
-	if json.Unmarshal(data, &m) != nil {
-		var loose map[string]any
-		if json.Unmarshal(data, &loose) != nil {
-			return
-		}
-		model, _ = loose["model"].(string)
-		effort, _ = loose["effort"].(string)
-		response, _ = loose["prompt_response"].(string)
-		return
-	}
-	return m.Model, m.Effort, m.PromptResponse
+	h.model, _ = loose["model"].(string)
+	h.effort, _ = loose["effort"].(string)
+	h.response, _ = loose["prompt_response"].(string)
+	h.notificationType, _ = loose["notification_type"].(string)
+	h.background = attention.RunningBackground(loose["background_tasks"])
+	return h
 }
 
 type lazyLog struct {
@@ -219,17 +220,23 @@ func run(p process) int {
 		}
 		sig := cmd.signal
 		if cmd.hookInput || cmd.infer {
-			model, effort, response := hookInput(p.stdin)
+			h := hookInput(p.stdin)
 			if cmd.hookInput {
 				if !cmd.agentSet {
-					sig.Agent = model
+					sig.Agent = h.model
 				}
 				if sig.Effort == "" {
-					sig.Effort = effort
+					sig.Effort = h.effort
+				}
+				if sig.Harness == "claude" {
+					if sig.State == "done" && h.background {
+						sig.State, sig.Background = "working", true // TW-300
+					}
+					sig.IdlePrompt = sig.State == "question" && h.notificationType == "idle_prompt"
 				}
 			}
 			if cmd.infer && sig.State == "done" {
-				r := strings.TrimSpace(response)
+				r := strings.TrimSpace(h.response)
 				if strings.HasSuffix(r, "?") || strings.HasSuffix(r, "？") {
 					sig.State, sig.Message = "question", ""
 				}

@@ -85,6 +85,9 @@ func HandleSignal(e Env, paneID string, s Signal) error {
 	if err != nil || !ok {
 		return err
 	}
+	if s.State == "question" && s.IdlePrompt && ps.Background {
+		return nil // TW-301: the idle reminder does not replace the working state of background work
+	}
 	now := e.Now().Unix()
 	Apply(&ps.Pane, s, cfg, now)
 	if err := e.Backend.SetPane(paneID, ps.Pane); err != nil {
