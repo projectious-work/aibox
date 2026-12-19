@@ -232,3 +232,36 @@ func TestThemePartCases(t *testing.T) {
 		}
 	}
 }
+
+func TestThemeRefreshResultListsTheThemeFiles(t *testing.T) {
+	e := newEnv(t)
+	themeMarker, _ := e.useParts("")
+	writeFile(t, themeMarker, `{"featureVersion":"1.0.0"}`)
+	e.writeDefinition(`{"name":"demo","image":"x","features":{"ghcr.io/projectious-work/aibox-features/workspace/theme:1":{}}}`)
+	res := e.refresh("refresh-12")
+	if res.Outcome != contract.Succeeded {
+		t.Fatalf("%+v", res)
+	}
+	var want struct {
+		Data struct {
+			ChangedFiles []string `json:"changedFiles"`
+		} `json:"data"`
+	}
+	raw, _ := os.ReadFile(specFixtures + "results/refresh-theme-succeeded.json")
+	if err := json.Unmarshal(raw, &want); err != nil {
+		t.Fatal(err)
+	}
+	got := strings.Join(res.Data.(Data).ChangedFiles, "\n")
+	id := e.current()
+	for _, f := range want.Data.ChangedFiles {
+		f = strings.Replace(f, "3f9a1c7e5b20", id, 1)
+		if !strings.Contains(got, f) {
+			t.Errorf("changedFiles lacks %s", f)
+		}
+	}
+	// no change: the same generation is selected again, nothing is written
+	again := e.refresh("refresh-13")
+	if d := again.Data.(Data); len(d.ChangedFiles) != 0 || d.RebuildRequired {
+		t.Fatalf("%+v", d)
+	}
+}

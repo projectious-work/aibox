@@ -1,0 +1,77 @@
+# V1-12 restore themes and prompts
+
+V1-12 implements the frozen specifications `workspace-theme@v1`, `terminal-workspace@v3` (code of V1-11 was at v1; v2 and v3
+deltas are done here) and `operator-interface@v3` (re-pointed from v2; v4 belongs to a later phase and is not implemented).
+Implementation commits never change `spec/`. Branch: `feat/v1-12-impl` (implementation track; the acceptance suite
+`tests/acceptance/v1-12` is written by a separate track and was not read here).
+
+## Plan and status
+
+| Package | Delivery | Where | Status |
+|---|---|---|---|
+| WP1 | terminal-workspace v1 to v3: `@aibox_role`, status-format reshape, palette include and reset, terminal signals, preview part, attention background work, `-u` for tmux clients, feature version 1.1.0 | `internal/terminal/*`, `cmd/aibox-tmux`, `cmd/aibox-agent-signal`, `features/src/workspace/terminal` | done (see Open work) |
+| WP2 | theme core (37 families, 82 variants, selection, emphasis, contrast, renderers), theme part of the refresh, `aibox-theme` | `internal/theme`, `internal/terminal/{render,refresh}`, `cmd/aibox-theme` | done |
+| WP3 | opt-in Feature `workspace/theme`, verified Starship pin, shell init, example | `features/src/workspace/theme`, `features/test/theme.test.mjs`, `examples/customized` | done |
+| WP4 | documentation, generated gallery and prompt tables, offline gate, this note | `docs-site/content/docs/workspace`, `scripts/spec/build-theme-docs.py`, `scripts/spec/check-theme-docs.py`, `scripts/verify-v1-12.sh` | done |
+
+## Requirement trace
+
+| Requirement | Code | Test |
+|---|---|---|
+| TW-051 (`@aibox_role`) | `internal/terminal/session/build.go` setRole | `session_test.go` |
+| TW-018, TW-201 (palette include, reset of palette options and `AIBOX_THEME_ID`) | `render/conf.go`, `render/reload.go`, `render/api.go` ReloadSteps(prevPalette) | `render/theme_part_test.go`, `golden_test.go`, `tmux_test.go` |
+| TW-074, TW-075, TW-282 (chooser row, keys text, lnav `-I`) | `render/keymap.go` KeymapWithTheme, `cmd/aibox-tmux` | `render/theme_part_test.go` (fixtures `keymap/theme*.json`) |
+| TW-190 to TW-199, TW-280, TW-281 (parts, `rebuildRequired`, `theme_deferred`) | `refresh/parts.go`, `refresh/execute.go` | `refresh/parts_test.go` (`theme-cases.json`) |
+| TW-283 (terminal signals) | `internal/terminal/signals`, `session/start.go` | `signals_test.go` |
+| TW-290 to TW-292 (preview part, Yazi version) | `refresh/parts.go`, `internal/terminal/seam` | `refresh/parts_test.go` (`preview-cases.json`, `yazi-version-cases.json`) |
+| TW-291 (`YAZI_CONFIG_HOME`) | `features/src/workspace/terminal/profile.d/aibox-tmux.sh` | `features/test/terminal.test.mjs` (`yazi-config-home-cases.json`) |
+| TW-300 to TW-302 (background work) | `attention/{model,driver}.go`, `session/backend.go`, `cmd/aibox-agent-signal` | `main_test.go` TestHookInputReplay (19 cases) |
+| TW-020 (feature version) | `internal/terminal/featureversion`, `devcontainer-feature.json`, `lib/catalog.sh` | `cmd/aibox-status`, `terminal.test.mjs` |
+| TH-001 to TH-049 (catalog, selection, emphasis, accessibility) | `internal/theme/*.go` | `internal/theme/golden_test.go`, `rules_test.go` (82 digests, 10 render cases, contrast audit) |
+| TH-060 to TH-069 (theme part in the generation) | `refresh/parts.go`, `render/generate.go` | `refresh/parts_test.go` |
+| TH-070, TH-071, TH-083, TH-085, TH-090 to TH-093, TH-105 | `cmd/aibox-theme/main.go` | `cmd/aibox-theme/main_test.go` (status fixtures, chooser cases) |
+| TH-072, TH-103 (shell init) | `features/src/workspace/theme/init/init.sh`, `profile.d`, `install.sh` | `features/test/theme.test.mjs` |
+| TH-100 to TH-102, TH-104 | `features/src/workspace/theme`, `scripts/v1-05-features.mjs` | `features/test/theme.test.mjs` |
+| TH-106 | `scripts/spec/render-devcontainer-examples.mjs`, `examples/customized` | `validate-examples.mjs`, `cmd/aibox` TestV104StarterCLIMCPParity |
+| TH-049, TH-074, TH-110 to TH-112 | `docs-site/content/docs/workspace/*.md` | `scripts/spec/check-theme-docs.py` |
+| TW-302 (docs) | `attention.md#background` | `check-terminal-docs.py` |
+
+## Readings
+
+- **R-1 status rows.** `status-format[0]` and `[1]` follow the v3 golden exactly (`#{?narrow,LEFT,LEFT+right}`); the V1-11 work-around `wideForm` was removed.
+- **R-2 tmux `-u`.** Every tmux client of the helpers (`refresh/tmuxops.go`, `session/start.go`) passes `-u`: without it a non-UTF-8 locale makes tmux 3.5a replace TAB and non-ASCII by `_`. No argv golden fixes an invocation without `-u`, so this is not a spec defect. Test: `TestRealTmuxOutputIsUTF8UnderCLocale` (LC_ALL=C).
+- **R-3 authored attributes.** The renderers follow the goldens: the reference model renders with `authored=None`, so variant `attributes` do not enter the decoration roles (see SD-1).
+- **R-4 `aibox-theme choose --client`.** The synopsis has no `--client`, but TH-091 says the outcome is reported with `display-message -c <client>`. `menu --client NAME` therefore rewrites the commands of `chooser.tmux` to pass `--client NAME` to `choose` and `restart-tools` (the name matches `^[A-Za-z0-9/._:@%+=-]{1,128}$`, so it needs no quoting) and runs the rewritten menu with `source-file -` on stdin, `display-menu -c NAME`. `--client` is optional on `choose` and `restart-tools`.
+- **R-5 `restart-tools` consent.** Without `--confirm false` the command opens a `display-menu` Yes/No on the client whose Yes runs `restart-tools --confirm false`; it never respawns before consent. Eligibility follows TH-092 (role `files` and command `yazi`; or `argv[0]` basename `yazi`/`lnav` equal to the process name of the pane PID); `$TMUX_PANE` is never respawned.
+- **R-6 `status` source of truth.** `status` reads only the marker, `theme/selection.json`, the choice file and `stat` of native paths. "A tmux server runs" is the existence of the TW-004 socket (no process is started), so a stale socket reports `live`.
+- **R-7 defaults.** `--format` of `status` and `list` defaults to `text`; `json` is explicit.
+- **R-8 preview assets.** The test seam `AIBOX_TEST_TW_PREVIEW_MARKER_ROOT` (twtest) replaces the preview root; in a twtest build the assets must be owned by the running user, because a test cannot create root-owned files (`seam.AssetOwner`).
+- **R-9 `requires`.** `workspace/theme` lists `workspace/terminal` as `installsAfter` only (a soft order, `optionalAfter` of the catalog row): `requiresMeaning` says the installer does not enforce it.
+
+## Spec defects
+
+- **SD-1 (TH-048, `emphasis.roleRule` against `fixtures/emphasis/cases.json` and `fixtures/render`).** The requirement and the rule say that the authored `attributes` of a variant enter the role attributes; the Python reference (`workspace_theme_reference.py` `role_attrs(..., authored=None)`) and every golden render without them. The goldens win in the code (the digest of every render case depends on it). The variant `attributes` member is read and validated but does not change the output.
+- **SD-2 (`interfaces.json errors.choice_invalid` against `schemas/theme-status.schema.json`).** The text says that `status` reports `choiceIgnored`; the status schema closes the top level without such a member. The JSON stays valid against the schema; the text form of `status` prints "choice file: ignored".
+- **SD-3 (`chooser.menu` against `fixtures/render/*/files/theme/chooser.tmux`).** The interface says the menus use `display-menu -c NAME`; the golden file has no `-c`. See R-4: the file is generated as the golden and `aibox-theme menu` adds the client.
+- **SD-4 (`delivery.feature` of workspace-theme against terminal-workspace TW-020).** `interfaces.json` writes "workspace/terminal 1.1.0 (terminal-workspace@v2)", the version of `terminal-workspace@v3` is the same 1.1.0; no conflict, noted because the text names v2.
+
+## Third-party pins
+
+Starship 1.28.0 (`features/src/workspace/theme/pins.json`, status `verified`): both musl archives (`x86_64` and `aarch64`) of the release `v1.28.0` were downloaded on 2026-12-19 from `github.com/starship/starship/releases`; the SHA-256 of each equals the content of the `.sha256` file that the producer publishes next to the archive (`fbb1a6b1…0e04` amd64, `d29296fa…a499` arm64). The checksum comes from the same release page: there is no independent signature. The pins of `workspace/terminal` (tmux, Yazi, lnav, PowerKit and three plugins) are unchanged and remain `unverified`; they were not touched by V1-12 and need the Feature build (TW-022).
+
+## Logbook
+
+1. Moved the readers of `terminal-workspace` and `operator-interface` to v3; status-format golden; tmux `-u`.
+2. Background work of a Claude pane (TW-300, TW-301); `@aibox_role` (TW-051); terminal signals (TW-283).
+3. Theme core with goldens (catalog, selection, emphasis, contrast, renderers, chooser, liveness, overrides).
+4. Theme part in the generation (palette include, reset, chooser key), theme and preview parts in `aibox refresh`, feature version 1.1.0, `YAZI_CONFIG_HOME`.
+5. `aibox-theme`.
+6. Feature `workspace/theme` with the verified Starship pin; example; documentation and its generators; gate script.
+
+## Open work
+
+- `aibox-theme status` omits `openTools` (optional member of the schema: the panes that run Yazi, lnav or lazygit and keep old colours) because `status` starts no process; a variant that reads the tmux socket needs a ruling on TH-071.
+- The V1-12 acceptance suite (`tests/acceptance/v1-12`) belongs to the tests track; `scripts/verify-v1-12.sh` calls it with the V1-11 argument list plus `--aibox-theme` (a `thtest` build) and runs when `run.sh` exists.
+- The host journeys J-TH-30 to J-TH-36 and the premises U1 to U6 and P1 need a disposable host (human phase).
+- The V1-11 acceptance suite and `scripts/verify-v1-11*.{sh,py}` were re-pointed to v3 by search and replace; their expectations of the V1-11 behaviour (for example `FeatureVersion 1.0.0`) were not reviewed one by one.
+- The third-party pins of `workspace/terminal` stay unverified (see above).
