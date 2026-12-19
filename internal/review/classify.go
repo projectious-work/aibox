@@ -23,22 +23,27 @@ func setOf(v ...string) map[string]bool {
 }
 
 var (
-	gitGlobalWithValue = setOf("-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--super-prefix", "--config-env")
-	gitLocal           = setOf("status", "diff", "log", "show", "add", "commit", "restore", "reset", "checkout", "switch", "branch", "merge", "rebase",
+	// git.c handle_options: these options take a value, the next argument or after = (-C and -c: the next argument only)
+	gitGlobalLongValue = setOf("--git-dir", "--work-tree", "--namespace", "--super-prefix", "--config-env", "--shallow-file", "--attr-source")
+	gitGlobalFlags     = setOf("-v", "-h", "--version", "--help", "-p", "--paginate", "-P", "--no-pager", "--no-replace-objects", "--no-lazy-fetch",
+		"--no-optional-locks", "--no-advice", "--bare", "--literal-pathspecs", "--glob-pathspecs", "--noglob-pathspecs", "--icase-pathspecs",
+		"--html-path", "--man-path", "--info-path")
+	gitRemoteVerbs = setOf("add", "rename", "remove", "rm", "set-head", "set-branches", "get-url", "set-url", "show", "prune", "update")
+	gitLocal       = setOf("status", "diff", "log", "show", "add", "commit", "restore", "reset", "checkout", "switch", "branch", "merge", "rebase",
 		"stash", "tag", "cherry-pick", "revert", "blame", "config", "rev-parse", "rev-list", "ls-files", "ls-tree", "cat-file",
 		"describe", "shortlog", "grep", "mv", "rm", "clean", "apply", "am", "format-patch", "bisect", "worktree", "notes",
 		"reflog", "gc", "fsck", "diff-tree", "diff-index", "for-each-ref", "merge-base", "name-rev", "range-diff", "show-ref",
 		"symbolic-ref", "update-ref", "init", "remote", "submodule", "bundle", "archive", "difftool", "mergetool", "var",
 		"version", "help", "credential")
-	gitRead         = setOf("fetch", "pull", "clone", "ls-remote")
-	gitWrite        = setOf("push", "send-pack", "http-push")
-	ghReadVerbs     = setOf("list", "view", "status", "diff", "checks", "watch", "download", "search", "get", "ls")
-	ghWriteVerbs    = setOf("create", "comment", "review", "merge", "close", "edit", "ready", "reopen", "update-branch", "lock", "unlock", "delete", "rename", "archive", "unarchive", "fork", "sync", "set", "upload", "run", "rerun", "cancel", "enable", "disable", "add", "transfer", "pin", "unpin", "develop", "revert", "clone-label", "import", "deploy")
-	ghLocalGroups   = setOf("config", "completion", "alias", "version", "help")
-	ghAuthLocal     = setOf("login", "logout", "refresh", "setup-git", "switch", "token")
-	ghMethodFlags   = setOf("-X", "--method")
-	gitPushValueOpt = setOf("-o", "--push-option", "--repo", "--receive-pack", "--exec")
-	ghCoreGroups    = setOf("pr", "issue", "repo", "release", "gist", "run", "workflow", "label", "secret", "variable", "cache", "ruleset", "project",
+	gitRead             = setOf("fetch", "pull", "clone", "ls-remote")
+	ghReadVerbs         = setOf("list", "view", "status", "diff", "checks", "watch", "download", "search", "get", "ls")
+	ghWriteVerbs        = setOf("create", "comment", "review", "merge", "close", "edit", "ready", "reopen", "update-branch", "lock", "unlock", "delete", "rename", "archive", "unarchive", "fork", "sync", "set", "upload", "run", "rerun", "cancel", "enable", "disable", "add", "transfer", "pin", "unpin", "develop", "revert", "clone-label", "import", "deploy")
+	ghLocalGroups       = setOf("config", "completion", "alias", "version", "help")
+	ghAuthLocal         = setOf("login", "logout", "refresh", "setup-git", "switch", "token")
+	ghMethodFlags       = setOf("-X", "--method")
+	gitPushValueLongs   = []string{"--repo", "--receive-pack", "--exec", "--push-option"}
+	gitPushProgramLongs = []string{"--receive-pack", "--exec"}
+	ghCoreGroups        = setOf("pr", "issue", "repo", "release", "gist", "run", "workflow", "label", "secret", "variable", "cache", "ruleset", "project",
 		"codespace", "org", "ssh-key", "gpg-key", "attestation")
 	ghAuthWrite = setOf("login", "refresh")
 
@@ -109,25 +114,118 @@ func has(rest []string, v string) bool {
 
 func dashed(s string) string { return strings.ReplaceAll(s, "-", "_") }
 
+// shortLetters are the letters of a bundle of short options (-uon is "uon"), or "" where a is not a bundle.
+func shortLetters(a string) string {
+	if strings.HasPrefix(a, "-") && !strings.HasPrefix(a, "--") && len(a) > 1 {
+		return a[1:]
+	}
+	return ""
+}
+
+// pushScan reads the arguments of git push or send-pack: the last dry-run flag wins, an option value is never read as a flag (the
+// value of -o is the rest of its bundle or the next argument; an abbreviation of a value option skips the next argument, which
+// can only make the class higher), and a program is named by any abbreviation of --receive-pack or --exec.
+func pushScan(rest []string) (dry, program bool) {
+	for k := 0; k < len(rest); k++ {
+		a := rest[k]
+		if a == "--" {
+			break
+		}
+		if strings.HasPrefix(a, "--") {
+			name, _, eq := strings.Cut(a, "=")
+			if abbrev(name, gitPushProgramLongs...) {
+				program = true
+			}
+			if abbrev(name, gitPushValueLongs...) && !eq {
+				k++
+			}
+			if name == "--dry-run" {
+				dry = true
+			} else if abbrev(name, "--no-dry-run") {
+				dry = false // --no-dry-run and every abbreviation of it; an abbreviation of --dry-run alone sets no dry run
+			}
+			continue
+		}
+		letters := shortLetters(a)
+		for pos := 0; pos < len(letters); pos++ {
+			if letters[pos] == 'o' { // -o takes the rest of the bundle, or the next argument
+				if pos == len(letters)-1 {
+					k++
+				}
+				break
+			}
+			if letters[pos] == 'n' {
+				dry = true
+			}
+		}
+	}
+	return dry, program
+}
+
+// remoteFetchFlag: remote add -f, --fetch (or an abbreviation) before --; a bundle is read up to -t or -m, which take the rest as their value.
+func remoteFetchFlag(args []string) bool {
+	for _, a := range beforeDD(args) {
+		if strings.HasPrefix(a, "--") {
+			if abbrev(a, "--fetch") {
+				return true
+			}
+			continue
+		}
+		for _, ch := range shortLetters(a) {
+			if ch == 't' || ch == 'm' {
+				break
+			}
+			if ch == 'f' {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func beforeDD(args []string) []string {
+	for i, a := range args {
+		if a == "--" {
+			return args[:i]
+		}
+	}
+	return args
+}
+
 func classifyGit(argv []string) Verdict {
 	i := 0
 	var config []string
 	for i < len(argv) && strings.HasPrefix(argv[i], "-") {
 		a := argv[i]
+		name, _, eq := strings.Cut(a, "=")
 		switch {
-		case a == "-c" && i+1 < len(argv):
-			config = append(config, argv[i+1])
-		case a == "--config-env" && i+1 < len(argv):
-			config = append(config, "config-env="+argv[i+1])
-		case strings.HasPrefix(a, "--config-env="):
-			config = append(config, a)
-		case a == "--exec-path" || strings.HasPrefix(a, "--exec-path="):
-			config = append(config, "exec-path")
-		}
-		if gitGlobalWithValue[a] {
+		case a == "-c" || a == "-C":
+			if a == "-c" && i+1 < len(argv) {
+				config = append(config, argv[i+1])
+			}
 			i += 2
-		} else {
+		case gitGlobalLongValue[name]:
+			if name == "--config-env" {
+				if eq {
+					config = append(config, "config-env="+a)
+				} else if i+1 < len(argv) {
+					config = append(config, "config-env="+argv[i+1])
+				} else {
+					config = append(config, "config-env=")
+				}
+			}
+			if eq {
+				i++
+			} else {
+				i += 2
+			}
+		case name == "--exec-path":
+			config = append(config, "exec-path")
 			i++
+		case gitGlobalFlags[a] || name == "--list-cmds":
+			i++
+		default:
+			return verdict("unclassified", "unknown_global_option")
 		}
 	}
 	for _, c := range config {
@@ -139,34 +237,14 @@ func classifyGit(argv []string) Verdict {
 		return verdict("local", "no_subcommand")
 	}
 	sub, rest := argv[i], argv[i+1:]
-	if sub == "push" {
-		dry := false
-		for k := 0; k < len(rest); {
-			a := rest[k]
-			if a == "--" {
-				break
-			}
-			if gitPushValueOpt[a] {
-				k += 2
-				continue
-			}
-			if strings.HasPrefix(a, "-o") && !strings.HasPrefix(a, "--") {
-				k++
-				continue
-			}
-			if abbrev(a, "--no-dry-run") {
-				dry = false // --no-dry-run and every abbreviation of it; an abbreviation of --dry-run alone sets no dry run
-			} else if a == "--dry-run" || bundle(a, 'n') {
-				dry = true
-			}
-			k++
-		}
-		if dry {
+	if sub == "push" || sub == "send-pack" || sub == "http-push" {
+		dry, program := pushScan(rest)
+		switch {
+		case program:
+			return verdict("unclassified", "names_a_program")
+		case sub == "push" && dry:
 			return verdict("network_read", "push_dry_run")
 		}
-		return verdict("network_write", "git_push")
-	}
-	if gitWrite[sub] {
 		return verdict("network_write", "git_"+dashed(sub))
 	}
 	if sub == "submodule" {
@@ -210,25 +288,42 @@ func classifyGit(argv []string) Verdict {
 		}
 	}
 	if sub == "archive" {
-		for _, a := range rest {
-			if a == "--remote" || strings.HasPrefix(a, "--remote=") {
+		if namesProgram(rest) {
+			return verdict("unclassified", "names_a_program")
+		}
+		for _, a := range beforeDD(rest) {
+			if abbrev(a, "--remote") {
 				return verdict("network_read", "archive_remote")
 			}
 		}
 	}
 	if sub == "remote" {
-		if len(rest) > 0 && rest[0] == "add" && (has(rest[1:], "-f") || has(rest[1:], "--fetch")) {
+		j := 0
+		for j < len(rest) && strings.HasPrefix(rest[j], "-") && rest[j] != "--" { // options before the verb: -v, --verbose
+			letters := shortLetters(rest[j])
+			if abbrev(rest[j], "--verbose") || (letters != "" && strings.Trim(letters, "v") == "") {
+				j++
+			} else {
+				return verdict("unclassified", "unknown_remote_option")
+			}
+		}
+		if j >= len(rest) {
+			return verdict("local", "remote_config")
+		}
+		verb, args := rest[j], rest[j+1:]
+		if !gitRemoteVerbs[verb] {
+			return verdict("unclassified", "unknown_remote_verb")
+		}
+		switch {
+		case verb == "add" && remoteFetchFlag(args):
 			return verdict("network_read", "remote_add_fetch")
-		}
-		if len(rest) > 0 && (rest[0] == "update" || rest[0] == "show") && !has(rest, "-n") {
-			return verdict("network_read", "remote_"+rest[0])
-		}
-		if len(rest) > 0 && rest[0] == "prune" {
+		case verb == "update" || (verb == "show" && !has(beforeDD(args), "-n")):
+			return verdict("network_read", "remote_"+verb)
+		case verb == "prune":
 			return verdict("network_read", "remote_prune") // also with -n: git still contacts the remote
-		}
-		if len(rest) > 0 && rest[0] == "set-head" {
-			for _, a := range rest[1:] {
-				if a == "-a" || abbrev(a, "--auto") {
+		case verb == "set-head":
+			for _, a := range beforeDD(args) {
+				if bundle(a, 'a') || abbrev(a, "--auto") {
 					return verdict("network_read", "remote_set_head_auto")
 				}
 			}
@@ -372,7 +467,9 @@ func classifyGhAPI(args []string) Verdict {
 					continue
 				}
 				val := a[pos+1:]
-				if val == "" && i+1 < len(args) {
+				if strings.HasPrefix(val, "=") {
+					val = val[1:] // -F=query=@FILE: the flag library of gh takes the text after the = as the value
+				} else if val == "" && i+1 < len(args) {
 					val = args[i+1]
 					i++
 				}

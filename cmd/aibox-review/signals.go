@@ -19,6 +19,7 @@ type sigState struct {
 	cancel    context.CancelFunc
 	got       syscall.Signal
 	fg        *os.Process
+	fgMixed   bool // the foreground child is lazygit or gh-dash: the signal is passed on once and the child is never killed (RV-127)
 	immediate bool
 	ch        chan os.Signal
 }
@@ -27,7 +28,16 @@ type sigState struct {
 func startSignals() *sigState {
 	ctx, cancel := context.WithCancel(context.Background())
 	s := &sigState{ctx: ctx, cancel: cancel, ch: make(chan os.Signal, 8)}
-	signal.Notify(s.ch, syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP)
+	// a signal that was ignored when the process started (SIGHUP under nohup) stays ignored (RV-127)
+	var handled []os.Signal
+	for _, sg := range []os.Signal{syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP} {
+		if !signal.Ignored(sg) {
+			handled = append(handled, sg)
+		}
+	}
+	if len(handled) > 0 {
+		signal.Notify(s.ch, handled...)
+	}
 	go s.loop()
 	return s
 }
@@ -46,9 +56,12 @@ func (s *sigState) loop() {
 			s.mu.Unlock()
 			os.Exit(128 + int(sg)) // nothing runs that needs ending: a prompt waits for the user
 		}
-		fg := s.fg
-		if sg == syscall.SIGINT && fg != nil {
+		fg, mixed := s.fg, s.fgMixed
+		if fg != nil && (sg == syscall.SIGINT || mixed) {
 			s.mu.Unlock()
+			if mixed && sg != syscall.SIGINT {
+				_ = fg.Signal(sg) // once; lazygit and gh-dash decide, are never killed and their exit code is returned
+			}
 			continue // the terminal interrupts the foreground child; aibox-review waits for it
 		}
 		if s.got == 0 {
@@ -88,7 +101,16 @@ func (s *sigState) received() syscall.Signal {
 func (s *sigState) setForeground(p *os.Process) {
 	if s != nil {
 		s.mu.Lock()
-		s.fg = p
+		s.fg, s.fgMixed = p, false
+		s.mu.Unlock()
+	}
+}
+
+// setForegroundMixed registers lazygit or gh-dash, which are not under the rule that ends children (RV-127).
+func (s *sigState) setForegroundMixed(p *os.Process) {
+	if s != nil {
+		s.mu.Lock()
+		s.fg, s.fgMixed = p, p != nil
 		s.mu.Unlock()
 	}
 }

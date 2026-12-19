@@ -9,6 +9,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
+	"time"
 
 	"github.com/projectious-work/aibox/internal/review"
 	"github.com/projectious-work/aibox/internal/review/gitx"
@@ -183,13 +185,16 @@ func (p process) runChild(path string, args, env []string) int {
 		return p.fail(text, review.NewError("tool_missing", "the tool could not be started"))
 	}
 	// RV-127: the child shares the terminal and gets SIGINT from it; SIGTERM and SIGHUP are forwarded by the signal state
-	p.sig.setForeground(cmd.Process)
+	p.sig.setForegroundMixed(cmd.Process)
 	err := cmd.Wait()
-	p.sig.setForeground(nil)
+	p.sig.setForegroundMixed(nil)
 	if err == nil {
 		return 0
 	}
 	if ee, ok := err.(*exec.ExitError); ok {
+		if ws, ok := ee.Sys().(syscall.WaitStatus); ok && ws.Signaled() {
+			return 128 + int(ws.Signal())
+		}
 		return ee.ExitCode()
 	}
 	return 1
@@ -234,7 +239,36 @@ func cmdLazygit(p process, args []string) int {
 			env = append(env, "LG_CONFIG_FILE="+v)
 		}
 	}
+	// RV-131, m3: lazygit runs a program that .git/lazygit.yml or .lazygit.yml names as soon as it opens
+	if f := p.repositoryLazygitFile(); f != "" {
+		p.notice("repository_lazygit_config", f+" exists: lazygit runs a program or command that such a file names as soon as it opens; open lazygit only in a repository that you trust")
+	}
 	return p.runChild(bin, passthrough, env)
+}
+
+// repositoryLazygitFile is the path of <git directory>/lazygit.yml or <work tree top>/.lazygit.yml where it is a regular file, or "".
+func (p process) repositoryLazygitFile() string {
+	ctx, cancel := context.WithTimeout(p.sig.context(), 10*time.Second)
+	defer cancel()
+	r, err := p.repo(ctx, gitx.Git)
+	if err != nil {
+		return ""
+	}
+	var cand []string
+	if gd, err := r.GitDir(ctx); err == nil && gd != "" {
+		cand = append(cand, filepath.Join(gd, "lazygit.yml"))
+	}
+	if res, err := gitx.Run(ctx, gitx.Command{Path: r.Git, Args: gitx.GitArgs(nil, "rev-parse", "--show-toplevel"), Env: r.Env, Dir: r.Dir, Limit: 1 << 16}); err == nil {
+		if top := strings.TrimSpace(string(res.Stdout)); top != "" {
+			cand = append(cand, filepath.Join(top, ".lazygit.yml"))
+		}
+	}
+	for _, c := range cand {
+		if fi, err := os.Lstat(c); err == nil && fi.Mode().IsRegular() {
+			return c
+		}
+	}
+	return ""
 }
 
 // LGConfigValue is the value of LG_CONFIG_FILE that the profile hook exports (RV-087, RV-126): the generated file first, the
