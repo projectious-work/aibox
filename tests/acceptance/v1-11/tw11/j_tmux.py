@@ -214,6 +214,21 @@ def kill_server(h: Home) -> None:
     remove_stubs()
 
 
+def settle_runs(runs: Path, at_least: int) -> None:
+    """R-PLUGIN-SETTLE (READINGS.md): tmux starts the `run-shell` of a plugin asynchronously, so under load a script of one reload can write after the
+    next step began. Wait until at least `at_least` lines are there and no line has been added for 0.8 s (at most 20 s), so that the
+    count of a step is that step's and no other."""
+    end = time.monotonic() + 20
+    last, since = -1, time.monotonic()
+    while time.monotonic() < end:
+        n = len(runs.read_text().splitlines()) if runs.exists() else 0
+        if n != last:
+            last, since = n, time.monotonic()
+        elif n >= at_least and time.monotonic() - since >= 0.8:
+            return
+        time.sleep(0.1)
+
+
 def compare_plan(t: T, h: Home, layout: str) -> None:
     plan = plan_of(h, layout)
     rows = panes(h)
@@ -614,13 +629,13 @@ def j15(t: T) -> None:
             for label, ws in steps:
                 with t.case(label):
                     h.definition(aibox_def(ws))
-                    time.sleep(0.3)
+                    settle_runs(runs, 0)
                     runs.write_text("")
                     r, rid = h.refresh()
                     doc = r.json() if r.stdout else {}
                     t.check(r.exit == 0 and doc.get("outcome") in ("succeeded", "no_change"), "refresh succeeds", reqs="TW-195", result=r)
-                    time.sleep(0.5)
                     nplug = len(re.findall(r"/plugins/[^\s\"'\\]+\.tmux", (h.generation_dir() / "tmux" / "tmux.conf").read_text()))
+                    settle_runs(runs, nplug)
                     if doc.get("outcome") == "succeeded":
                         # R-PLUGIN-GUARD (READINGS.md): each plugin script runs once, in the live server; the validation server (guarded
                         # by @aibox_validating) must not run it, which would make the count double.
