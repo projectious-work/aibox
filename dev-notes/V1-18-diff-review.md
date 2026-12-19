@@ -112,4 +112,3 @@ touch) and uses no part of `operator-interface` (gap G4).
 2. Host journeys J-RV-18 to J-RV-20 on a disposable linux/amd64 host: set both pins `verified` only there (RV-003), verify U1 to U12, run the qualification of gh-dash, re-confirm the newest delta and gh-dash release (delta 0.24.0 and 0.25.0 and gh-dash 4.28.0 were new on 2026-12-19), set `deltaPinned` and `ghDashPinned` as they result, run J-TW-25 and the host journeys of workspace-theme on the changed example.
 3. Validate the lines of `review.log` against `log-event.schema.json` with the settings-and-logging schema resolved (SD-6); the fields were built from the table of `logs.events` and checked by hand.
 4. `roadmap.yaml` V1-18 status and evidence are not changed by this track.
-5. The Hugo build passes; the left-over `docs` links to `credentials/github.md` from `credentials/_index.md` (a row in the table of pages) were not added: the page is reachable from the review pages and by the section listing.
