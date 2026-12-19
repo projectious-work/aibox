@@ -40,6 +40,8 @@ Environment: `SITE_BASE_URL` must equal the `siteBase` of the published manifest
 ./scripts/maintain.sh docs-deploy --line v1.x --version v1.1.0-alpha.1 --candidate dist/candidate-v1.1.0-alpha.1.json
 ```
 
+The release flow (`scripts/maintain.sh release`) checks this before it creates the tag and the GitHub release: the candidate record `dist/candidate-<tag>.json` (or the file named by `DOCS_CANDIDATE`) must exist, and the dry run above must pass, so a release cannot stop half-way on the documentation step. The record is made from the release branch before the tag: its `sourceTree` is the tree of `HEAD`, its `binaries` list the digest of every target and its `releaseNotes` name the committed notes file and page.
+
 A newer release also moves the current area of its line. A release older than the newest shown one (a backfill) adds its archive and leaves the current area alone.
 
 ## Withdraw a release

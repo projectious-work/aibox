@@ -1369,6 +1369,20 @@ cmd_docs_deploy() {
   "${PROJECT_ROOT}/scripts/deploy-docs.sh" "$@"
 }
 
+# release_docs_preflight VERSION TAG: the documentation of a release is deployed after the tag and the GitHub release, so the candidate
+# record must exist and the deployment must pass as a dry run BEFORE either is created; a release then cannot stop half-way on the docs
+# step (docs-matrix@v1 DM-005, DM-090). The record is made from the release branch before the tag (docs-site/README.md).
+release_docs_preflight() {
+  local version="$1" tag="$2" record
+  record="${DOCS_CANDIDATE:-${DIST_DIR}/candidate-${tag}.json}"     # a separate assignment: one `local` line expands its words before any is set
+  [[ -f "${record}" ]] \
+    || die "Missing candidate record ${record}: create it from the release branch before the tag (docs-site/README.md, 'The candidate record'), or set DOCS_CANDIDATE."
+  info "Checking the documentation of ${tag} with a dry run before the tag is created..."
+  cmd_docs_deploy --line "v${version%%.*}.x" --version "v${version}" --candidate "${record}" --dry-run \
+    || die "The documentation of ${tag} cannot be deployed (dry run failed); nothing was tagged or released."
+  ok "The documentation of ${tag} passes its dry run"
+}
+
 # =============================================================================
 # cmd_sync_processkit — check for a new processkit release and pull it in
 #
@@ -2522,6 +2536,10 @@ cmd_release() {
     else
       ok "Using hand-written release notes from ${notes_file}"
     fi
+  fi
+
+  if release_step_requested tag || release_step_requested github-release; then
+    release_docs_preflight "${version}" "${tag}"
   fi
 
   if release_step_requested tag; then

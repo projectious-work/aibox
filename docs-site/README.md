@@ -88,6 +88,9 @@ Recovery: repeat from the start if the branch moved; withdraw a bad release and
 publish a fixed candidate as the next version; restore a bad pushed state with a
 revert commit, never a force push. Details: the maintainer pages.
 
+The release flow demands the candidate record (`dist/candidate-<tag>.json` or `DOCS_CANDIDATE`) and a passing dry run
+before it creates the tag and the GitHub release (`release_docs_preflight` in `scripts/maintain.sh`).
+
 Public publication stays a reviewed release step: do not deploy for ordinary
 content edits.
 
