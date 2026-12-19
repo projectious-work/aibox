@@ -97,9 +97,13 @@ for (const name of exampleNames) {
     assert(extension !== undefined, 'customized: expected optional customizations.aibox example');
     checkSchema(extension, customizationSchema, '$.customizations.aibox');
     // terminal-workspace@v3 and workspace-theme@v1 (TH-106): the reviewed native selection, then workspace/runtime, workspace/terminal and workspace/theme (aibox Features).
-    const terminalRefs = Object.keys(example.features).filter((ref) => /\/workspace\/(runtime|terminal|theme):1$/.test(ref));
-    assert(terminalRefs.length === 3 && terminalRefs[0].endsWith('/workspace/runtime:1') && terminalRefs[1].endsWith('/workspace/terminal:1') && terminalRefs[2].endsWith('/workspace/theme:1'),
-      'customized: must select workspace/runtime, workspace/terminal and workspace/theme');
+    // workspace-review@v1 (RV-095): then workspace/review, git-ui/lazygit and git-ui/gh, and workspace.review set (inert).
+    const terminalRefs = Object.keys(example.features).filter((ref) => /\/(workspace\/(runtime|terminal|theme|review)|git-ui\/(lazygit|gh)):1$/.test(ref));
+    assert(terminalRefs.length === 6 && terminalRefs[0].endsWith('/workspace/runtime:1') && terminalRefs[1].endsWith('/workspace/terminal:1') && terminalRefs[2].endsWith('/workspace/theme:1')
+      && terminalRefs[3].endsWith('/workspace/review:1') && terminalRefs[4].endsWith('/git-ui/lazygit:1') && terminalRefs[5].endsWith('/git-ui/gh:1'),
+    'customized: must select workspace/runtime, workspace/terminal, workspace/theme, workspace/review, git-ui/lazygit and git-ui/gh');
+    assert(extension.workspace?.review?.enabled === true && extension.workspace?.review?.githubTui === 'gh-dash',
+      'customized: must set workspace.review.enabled true and githubTui gh-dash (RV-095)');
     const native = Object.fromEntries(Object.entries(example.features).filter(([ref]) => !terminalRefs.includes(ref)));
     assert(JSON.stringify(native) === JSON.stringify(nativeFeatures.selected),
       'customized: native Feature selection must match the reviewed fixture');

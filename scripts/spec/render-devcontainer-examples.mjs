@@ -16,6 +16,10 @@ const check = process.argv.includes('--check');
 // documentedChoice of delivery.example (theme, mode, variant, prompt); docs/workspace/themes explains it.
 export const terminalFeatures = ['ghcr.io/projectious-work/aibox-features/workspace/runtime:1', 'ghcr.io/projectious-work/aibox-features/workspace/terminal:1',
   'ghcr.io/projectious-work/aibox-features/workspace/theme:1'];
+// workspace-review@v1 (V1-18, RV-095): the customized example also selects the opt-in workspace/review with the Features
+// git-ui/lazygit and git-ui/gh of tool-catalog@v1, and sets customizations.aibox.workspace.review (inert in this version).
+export const reviewFeatures = ['ghcr.io/projectious-work/aibox-features/workspace/review:1',
+  'ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1', 'ghcr.io/projectious-work/aibox-features/git-ui/gh:1'];
 const themeChoice = JSON.parse(readFileSync(path.join(at.workspaceTheme, 'interfaces.json'), 'utf8')).delivery.example.documentedChoice;
 
 const native = [
@@ -276,7 +280,7 @@ function render(flavor) {
       ? [{source: '${localWorkspaceFolder}/.aibox-home', target: '/home/aibox', type: 'bind'}]
       : [`source=aibox-home-\${devcontainerId},target=/home/${username},type=volume`],
     'devcontainer.features': harnesses ? Object.fromEntries(harnessFeatures.map(ref => [ref, {}]))
-      : customized ? { ...nativeFeatureFixture.selected, ...Object.fromEntries(terminalFeatures.map(ref => [ref, {}])) } : nativeFeatureFixture.selected,
+      : customized ? { ...nativeFeatureFixture.selected, ...Object.fromEntries([...terminalFeatures, ...reviewFeatures].map(ref => [ref, {}])) } : nativeFeatureFixture.selected,
     'aibox.harnesses': harnessExample.harnesses,
     'aibox.harnesses.order': harnessExample.harnesses.order,
     'aibox.harnesses.launch': harnessExample.harnesses.launch,
@@ -286,6 +290,8 @@ function render(flavor) {
     'aibox.workspace.variant': themeChoice.variant,
     'aibox.workspace.prompt': themeChoice.prompt,
     'aibox.workspace.layout': 'dev',
+    'aibox.workspace.review.enabled': true,
+    'aibox.workspace.review.githubTui': 'gh-dash',
     'aibox.workspace.tmux.session_name': 'customized',
     'aibox.workspace.tmux.status.mode': 'extended',
     'aibox.workspace.tmux.title.max-length': 48,
@@ -297,6 +303,7 @@ function render(flavor) {
   if (flavor === 'customized') for (const pointer of ['aibox.workspace.variant', 'aibox.workspace.prompt']) selected.add(pointer);
   if (flavor === 'customized') for (const pointer of ['aibox.workspace.tmux', 'aibox.workspace.tmux.session_name', 'aibox.workspace.tmux.status',
     'aibox.workspace.tmux.status.mode', 'aibox.workspace.tmux.title', 'aibox.workspace.tmux.title.max-length']) selected.add(pointer);
+  if (flavor === 'customized') for (const pointer of ['aibox.workspace.review', 'aibox.workspace.review.enabled', 'aibox.workspace.review.githubTui']) selected.add(pointer);
   if (harnesses) for (const pointer of ['aibox.harnesses', 'aibox.harnesses.order', 'aibox.harnesses.launch']) selected.add(pointer);
   const lines = [
     '// aibox v1 example: standard Dev Container JSON with Comments (JSONC).',
@@ -310,6 +317,8 @@ function render(flavor) {
     ...(flavor === 'customized' ? [
       '// Themes and prompts (Feature workspace/theme, workspace-theme@v1): the theme, mode, variant and prompt below are the choice that the',
       '// documentation page docs/workspace/themes explains; a change needs `aibox refresh` (docs/workspace/live-versus-rebuild).',
+      '// Review (Feature workspace/review, workspace-review@v1): docs/workspace/review/ explains the local diff, lazygit and the optional',
+      '// pull-request browser. The keys workspace.review.enabled and workspace.review.githubTui are inert in this version: they change no behaviour.',
     ] : []),
     ...(harnesses ? [
       '// Harnesses example (harness-state@v2): the Feature references below are not published yet; a host run publishes',
