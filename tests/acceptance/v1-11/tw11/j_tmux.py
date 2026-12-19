@@ -88,12 +88,46 @@ class Client:
             pass
 
 
+STUB_SIGNATURE = "# aibox-acceptance-stub: a no-op plugin script of the offline suite"
+_LOCK = None
+
+
+def _hold_stub_lock() -> None:
+    """The stub paths below /usr/local/share/aibox are one place for every journey process of the machine: journeys that load the
+    generation into a live server run one after the other (flock), or one journey would remove the stubs of another and tmux would
+    answer 127 (R-PLUGIN-OFFLINE, READINGS.md; the parallel gate runs the journeys as separate processes)."""
+    global _LOCK
+    if _LOCK is None:
+        import fcntl
+        _LOCK = open("/tmp/aibox-acceptance-plugin-stubs.lock", "a+")
+        fcntl.flock(_LOCK, fcntl.LOCK_EX)
+
+
+def _release_stub_lock() -> None:
+    global _LOCK
+    if _LOCK is not None:
+        _LOCK.close()  # closing releases the flock
+        _LOCK = None
+
+
+def real_plugins_installed() -> bool:
+    """A plugin script that the Feature installed (not a stub of this suite)."""
+    for f in Path("/usr/local/share/aibox").glob("*/terminal/tmux/plugins/*/*.tmux"):
+        try:
+            if STUB_SIGNATURE not in f.read_text():
+                return True
+        except OSError:
+            pass
+    return False
+
+
 def stub_plugins(t: T, h: Home, marker: Path | None = None) -> list[Path]:
     """R-PLUGIN-OFFLINE (READINGS.md): the generated tmux.conf runs the plugin scripts below
     /usr/local/share/aibox/<featureVersion>/terminal/tmux/plugins with run-shell, and TW-195 loads it with source-file, which
     reports a missing script as an error. The offline gate has no installed Feature, so the journey that loads a generation
     into a live server puts no-op scripts there and removes them (and the directories it made) at the end."""
     made: list[Path] = []
+    _hold_stub_lock()
     conf = (h.generation_dir() / "tmux" / "tmux.conf").read_text()
     for m in re.finditer(r"(/usr/local/share/aibox/[^\s\"'\\]+\.tmux)", conf):
         f = Path(m.group(1))
@@ -104,7 +138,7 @@ def stub_plugins(t: T, h: Home, marker: Path | None = None) -> list[Path]:
             top = top.parent
         try:
             f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text("#!/bin/sh\n" + (f"echo ran >> {marker}\n" if marker else "exit 0\n"))
+            f.write_text("#!/bin/sh\n" + STUB_SIGNATURE + "\n" + (f"echo ran >> {marker}\n" if marker else "exit 0\n"))
             f.chmod(0o755)
         except OSError as e:
             t.note(f"no stub plugin could be written ({e}); the live reload cannot be exercised here")
@@ -122,6 +156,7 @@ def remove_stubs() -> None:
     for p in STUBS:
         shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)
     STUBS.clear()
+    _release_stub_lock()
 
 
 def sock(h: Home) -> str:
@@ -191,7 +226,15 @@ def compare_plan(t: T, h: Home, layout: str) -> None:
         t.eq(len(mine), len(w["panes"]), f"window {w['name']} has {len(w['panes'])} panes", reqs="TW-051")
         t.check(all(r["path"] == str(h.project) or r["path"].startswith(str(h.project)) for r in mine), "every pane starts in the project root", reqs="TW-036", actual=[r["path"] for r in mine])
         t.eq(sorted(r["p"] for r in mine), list(range(1, len(w["panes"]) + 1)), "panes are numbered from 1", reqs="TW-036")
-        t.eq([r["role"] for r in sorted(mine, key=lambda r: r["p"])], [p["role"] for p in w["panes"]], f"window {w['name']}: every pane has the pane option @aibox_role equal to its plan role", reqs=["TW-051"])
+        # R-PANE-ORDER (READINGS.md): tmux numbers panes in layout order, where a pane that `splits` creates stands directly after (right, below) or
+        # before (left, above) the pane it was split from, not in the order of `panes`.
+        order = [p["id"] for p in w["panes"][:1]]
+        for sp in w.get("splits") or []:
+            at = order.index(sp["from"])
+            order.insert(at + 1 if sp["placement"] in ("right", "below") else at, sp["pane"])
+        order += [p["id"] for p in w["panes"] if p["id"] not in order]
+        roles = {p["id"]: p["role"] for p in w["panes"]}
+        t.eq([r["role"] for r in sorted(mine, key=lambda r: r["p"])], [roles[i] for i in order], f"window {w['name']}: every pane has the pane option @aibox_role equal to its plan role", reqs=["TW-051"])
     t.eq(sorted({r["w"] for r in rows}), [w["index"] for w in plan["windows"]], "the windows are those of the plan, numbered from 1", reqs="TW-036")
     active = [r for r in rows if r["wact"]]
     t.check(bool(active) and active[0]["wname"] == plan["focusWindow"], "the selected window is the focus window", reqs="TW-051", actual=active[:1])
@@ -233,8 +276,7 @@ def j13(t: T) -> None:
                     # /usr/local/share/aibox/<featureVersion>/terminal/tmux/plugins and the generated tmux.conf loads them from
                     # there; the offline gate has none, so their keys are compared where the Feature is installed (the host
                     # journeys J-TW-24 and J-TW-25) and noted here.
-                    installed = list(Path("/usr/local/share/aibox").glob("*/terminal/tmux/plugins/*/*.tmux"))
-                    if not installed:
+                    if not real_plugins_installed():
                         t.note("the plugin-owned keys are not compared offline: no plugin is installed at /usr/local/share/aibox (R-PLUGIN-OFFLINE)")
                         plug = {"plugins": []}
                     for p in plug["plugins"]:
@@ -582,7 +624,9 @@ def j15(t: T) -> None:
                     if doc.get("outcome") == "succeeded":
                         # R-PLUGIN-GUARD (READINGS.md): each plugin script runs once, in the live server; the validation server (guarded
                         # by @aibox_validating) must not run it, which would make the count double.
-                        t.eq(len(runs.read_text().splitlines()), nplug, "plugin code ran once per plugin, in the live server only, not in the validation", reqs="TW-195")
+                        ran = runs.read_text().splitlines()
+                        t.check(len(ran) == nplug, "plugin code ran once per plugin, in the live server only, not in the validation", reqs="TW-195",
+                                expected=nplug, actual={"ran": ran, "pluginLines": [ln for ln in (h.generation_dir() / "tmux" / "tmux.conf").read_text().splitlines() if "/plugins/" in ln]})
                     t.eq(sorted(x["pid"] for x in panes(h)), pids, "the panes keep their process IDs", reqs="TW-195")
                     conf = h.generation_dir() / "tmux" / "tmux.conf"
                     ev = evaluator.evaluate(conf.read_text())

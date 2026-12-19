@@ -306,7 +306,8 @@ def feature_checks(t: T) -> None:
             t.check(not m.get("dependsOn") and not m.get("requires"), "the Feature requires nothing", reqs="TW-023")
             t.check(m.get("id") in ("terminal",) or m.get("id", "").endswith("terminal"), "the Feature id is terminal", reqs="TW-008")
             ver = (m.get("options") or {}).get("version", {})
-            t.eq(ver.get("enum"), ["1.0.0"], "option version enum is [1.0.0]", reqs="TW-008")
+            want = t.c.interfaces["delivery"]["feature"]["options"]["version"]["enum"]  # terminal-workspace@v3: featureVersion 1.1.0 (V1-12 theme embedding)
+            t.eq(ver.get("enum"), want, f"option version enum is {want}", reqs="TW-008")
             t.check("configPath" in (m.get("options") or {}), "option configPath exists", reqs="TW-009")
     with t.case("Feature: reproducible build"):
         go = t.tools.go

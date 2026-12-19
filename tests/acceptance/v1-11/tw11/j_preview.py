@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 import os
 import subprocess
 from pathlib import Path
@@ -17,6 +18,40 @@ from .sandbox import Home
 
 FEAT = "ghcr.io/projectious-work/aibox-features/"
 PREVIEW = FEAT + "workspace/preview:1"
+
+
+def pty_output(argv: list[str], env: dict) -> str:
+    """Run argv with a pseudo terminal as standard input and output (the profile hook acts on a terminal only) and return what it printed."""
+    import pty
+    import select
+    pid, fd = pty.fork()
+    if pid == 0:
+        try:
+            os.execvpe(argv[0], argv, env)
+        finally:
+            os._exit(127)
+    buf = b""
+    end = time.monotonic() + 20
+    while time.monotonic() < end:
+        r, _, _ = select.select([fd], [], [], 0.5)
+        if r:
+            try:
+                chunk = os.read(fd, 4096)
+            except OSError:
+                break
+            if not chunk:
+                break
+            buf += chunk
+    try:
+        os.close(fd)
+    except OSError:
+        pass
+    try:
+        os.kill(pid, 9)
+    except OSError:
+        pass
+    os.waitpid(pid, 0)
+    return buf.decode("utf-8", "replace").replace("\r", "")
 
 
 def preview_home(t: T, case: dict) -> Home:
@@ -153,11 +188,15 @@ def j29(t: T) -> None:
             if case["generationHasYazi"]:
                 write(cfg / "aibox" / "generated" / "abc123abc123" / "yazi" / "theme.toml", "x")
                 (cfg / "aibox" / "generated" / "current").symlink_to("abc123abc123")
-            env = h.env({"AIBOX_TMUX_AUTOSTART": "0", "TERM": "xterm", "YAZI_CONFIG_HOME": None})
-            cp = subprocess.run(["bash", "-ic", f". {prof}; echo \"YCH=${{YAZI_CONFIG_HOME-UNSET}}\""], env=env, capture_output=True, text=True, timeout=20, stdin=subprocess.DEVNULL)
-            got = next((ln[4:] for ln in cp.stdout.splitlines() if ln.startswith("YCH=")), None)
+            # R-YAZI-HOOK (READINGS.md): the hook acts in an interactive shell on a terminal, outside tmux, where aibox-tmux is found, and it exports
+            # the variable before the exec (TW-291, TW-021): a pty, and an aibox-tmux that prints what the exec would hand to the session.
+            fake = h.root / "fake-bin"
+            write(fake / "aibox-tmux", '#!/bin/sh\necho "YCH=${YAZI_CONFIG_HOME-UNSET}"\n', 0o755)
+            env = h.env({"TERM": "xterm", "YAZI_CONFIG_HOME": None, "TMUX": None, "AIBOX_TMUX_AUTOSTART": None, "PATH": f"{fake}:{os.environ.get('PATH', '/usr/bin:/bin')}"})
+            out = pty_output(["bash", "--noprofile", "--norc", "-i", "-c", f". {prof}; echo \"YCH=${{YAZI_CONFIG_HOME-UNSET}} (the hook did not exec)\""], env)
+            got = next((ln[4:].split(" (the hook")[0].strip() for ln in out.splitlines() if ln.strip().startswith("YCH=")), None)
             want = case["value"].replace("$XDG_CONFIG_HOME", str(cfg)) if case["exported"] else "UNSET"
-            t.eq(got, want, "YAZI_CONFIG_HOME equals the golden of the case", reqs=["TW-291", "TW-021"], actual=(cp.stdout + cp.stderr)[-300:])
+            t.eq(got, want, "YAZI_CONFIG_HOME equals the golden of the case", reqs=["TW-291", "TW-021"], actual=out[-300:])
             # an existing value is neither set nor unset where the native directory counts
             if not case["exported"]:
                 env2 = h.env({"AIBOX_TMUX_AUTOSTART": "0", "TERM": "xterm", "YAZI_CONFIG_HOME": "/keep"})

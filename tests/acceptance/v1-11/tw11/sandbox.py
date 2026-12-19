@@ -178,7 +178,7 @@ class Home:
         write(self.signals_path, json.dumps({"colorfgbg": colorfgbg, "noColor": no_color, "italic": italic}), 0o600)
 
     PREVIEW_ENV = "AIBOX_TEST_TW_PREVIEW_MARKER_ROOT"
-    PREVIEW_FILES = {"init.lua": b"-- preview init\n", "yazi.toml": b"[mgr]\nratio = [1, 4, 3]\n", "plugins/x.yazi/main.lua": b"return {}\n"}
+    PREVIEW_FILES = {"init.lua": b"-- preview init\n", "keymap.toml": b"[mgr]\nprepend_keymap = []\n", "yazi.toml": b"[mgr]\nratio = [1, 4, 3]\n", "plugins/x.yazi/main.lua": b"return {}\n"}
 
     def write_preview_marker(self, kind: str = "compatible", *, pin: str | None = "25.5.31", version: str = "1.0.0") -> Path:
         """The marker and the assets of the preview Feature below the seam root AIBOX_TEST_TW_PREVIEW_MARKER_ROOT (terminal-workspace@v3

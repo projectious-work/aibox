@@ -22,8 +22,10 @@ THEME_PART = ["tmux/palette.conf", "tmux/powerkit-theme.sh", "theme/selection.js
 TERMINAL = FEAT + "workspace/terminal:1"
 
 
-def theme_home(t: T, *, marker: str = "compatible", selects: bool = True, reference: str | None = None, workspace: dict | None = None, tmux: str = "fake") -> Home:
+def theme_home(t: T, *, marker: str = "compatible", selects: bool = True, reference: str | None = None, workspace: dict | None = None, tmux: str = "fake", project=None) -> Home:
     h = Home(t, tmux=tmux)
+    if project is not None:
+        h.project = project  # the generation ID covers the project (TW-012, READINGS TW-R-SAMEPATH): equal inputs need the same project path
     feats = dict(BASE_FEATURES)
     if selects:
         feats[reference or THEME] = {}
@@ -127,8 +129,10 @@ def j27(t: T) -> None:
             t.eq(s["signals"], {"colorfgbg": None, "noColor": False, "italic": None}, "the recorded signals of selection.json are the defaults", reqs="TW-283")
     with t.case("CLI and MCP agree although their environments differ"):
         out = []
+        same_project = None
         for via in ("cli", "mcp"):
-            h = theme_home(t, workspace={"theme": "solarized", "mode": "auto"})
+            h = theme_home(t, workspace={"theme": "solarized", "mode": "auto"}, project=same_project)
+            same_project = h.project
             h.write_theme_marker("compatible")
             write(h.state / "aibox" / "terminal-signals.json", json.dumps({"colorfgbg": "0;15", "noColor": False, "italic": True}), 0o600)
             if via == "cli":
@@ -264,13 +268,22 @@ def j28(t: T) -> None:
         h = theme_home(t, selects=True)
         h.refresh()
         h.fake_tmux.start_server(session="demo", panes=("%1",), path=str(h.project))
+        prev_options = set(evaluator.evaluate((h.generation_dir() / "tmux" / "tmux.conf").read_text()).options)
         h.definition(aibox_def(None))
         n0 = len(h.calls("tmux"))
         r, doc, _ = h.refresh_json("--scope", "tmux")
         t.check(r.exit == 0, "refresh to a generation without the theme part succeeds", reqs="TW-201", result=r)
         calls = [x for x in flat_calls(h, n0) if "aibox-validate" not in x]
         got = reset_commands(calls)
-        t.eq(got, golden["expectedCommands"], "the reset and load commands equal reload-theme-cases.json", reqs=["TW-201"])
+        # R-RESET-OPTIONS (READINGS.md): TW-201 resets every option name that the previous tmux.conf sets; the golden's previousOptions omit
+        # a few that the generation sets (@aibox_status_hide_right_below is in option-cases.json `defaults`). The golden commands must
+        # appear unchanged and in order; every further command must be `set-option -gu <name>` of an option the previous conf sets.
+        want = golden["expectedCommands"]
+        it = iter(got)
+        in_order = all(any(g == w for g in it) for w in want)
+        extra = [g for g in got if g not in want]
+        bad = [g for g in extra if not (g.startswith("set-option -gu ") and g.split()[-1] in prev_options and g.split()[-1] not in golden["previousOptions"])]
+        t.check(in_order and not bad, "the reset and load commands equal reload-theme-cases.json", reqs=["TW-201"], expected=want, actual={"commands": got, "unexpected": bad})
     with t.case("reset of the palette in a real server"):
         h = theme_home(t, tmux="real", workspace={"theme": "gruvbox", "mode": "dark"})
         h.write_signals(None, False, True)
