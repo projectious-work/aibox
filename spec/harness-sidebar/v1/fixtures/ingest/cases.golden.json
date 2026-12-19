@@ -1,0 +1,1067 @@
+{
+  "cases": {
+    "full-payload": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "no-pane-env": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "no-rate-limits": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        }
+      ]
+    },
+    "no-context-window": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "partial-current-usage": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "string-numbers": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "percent-over-100": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "float-tokens": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "usage-never-mapped": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "current-usage-null": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "current-usage-all-zero": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "only-seven-day": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "spend-limit-ignored": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "fraction-looking-percent": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 0.42,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "resets-at-in-the-past": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "resets-at-at-now": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "resets-at-edge-five-hour": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T05:53:25Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "resets-at-beyond-five-hour": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "resets-at-huge": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "resets-at-weekly-edge": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-07T00:53:25Z"
+            }
+          }
+        }
+      ]
+    },
+    "resets-at-weekly-beyond": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            }
+          }
+        }
+      ]
+    },
+    "version-missing": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": null,
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": null,
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "version-odd": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": null,
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": null,
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "version-too-long": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": null,
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": null,
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "text-duplicate-member": {
+      "outcome": "refused",
+      "reason": "invalid_json",
+      "records": []
+    },
+    "text-fraction-token": {
+      "outcome": "nothing",
+      "reason": "no_mapped_field",
+      "records": []
+    },
+    "text-exponent-token": {
+      "outcome": "nothing",
+      "reason": "no_mapped_field",
+      "records": []
+    },
+    "text-minus-zero": {
+      "outcome": "nothing",
+      "reason": "no_mapped_field",
+      "records": []
+    },
+    "text-plain-integers": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 15,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        }
+      ]
+    },
+    "text-nan": {
+      "outcome": "refused",
+      "reason": "invalid_json",
+      "records": []
+    },
+    "text-depth-64": {
+      "outcome": "nothing",
+      "reason": "no_mapped_field",
+      "records": []
+    },
+    "text-depth-65": {
+      "outcome": "refused",
+      "reason": "invalid_json",
+      "records": []
+    },
+    "text-too-large": {
+      "outcome": "refused",
+      "reason": "too_large",
+      "records": []
+    },
+    "text-not-json": {
+      "outcome": "refused",
+      "reason": "invalid_json",
+      "records": []
+    },
+    "rerun-identical-values": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:45:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:45:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "rerun-changed-context": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "context": {
+              "usedTokens": 12346,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:45:00Z",
+          "providerVersion": "2.1.5",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "rerun-new-version": {
+      "outcome": "written",
+      "reason": null,
+      "records": [
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "session",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.6",
+          "metrics": {
+            "context": {
+              "usedTokens": 12345,
+              "windowTokens": 200000
+            }
+          },
+          "paneId": "%1",
+          "tmuxServerPid": 4242
+        },
+        {
+          "schemaVersion": "aibox.sidebar-metrics/v1",
+          "source": "claude-statusline",
+          "harness": "claude",
+          "scope": "account",
+          "observedAt": "2026-11-30T00:53:20Z",
+          "providerVersion": "2.1.6",
+          "metrics": {
+            "fiveHour": {
+              "usedPercent": 42.4,
+              "resetsAt": "2026-11-30T03:03:20Z"
+            },
+            "weekly": {
+              "usedPercent": 7,
+              "resetsAt": "2026-12-04T16:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    "only-unmapped": {
+      "outcome": "nothing",
+      "reason": "no_mapped_field",
+      "records": []
+    },
+    "not-an-object": {
+      "outcome": "refused",
+      "reason": "invalid_json",
+      "records": []
+    }
+  },
+  "accountMerge": {
+    "newer-wins": {
+      "schemaVersion": "aibox.sidebar-metrics/v1",
+      "source": "claude-statusline",
+      "harness": "claude",
+      "scope": "account",
+      "observedAt": "2026-11-30T00:53:10Z",
+      "providerVersion": "2.1.5",
+      "metrics": {
+        "fiveHour": {
+          "usedPercent": 42.4,
+          "resetsAt": "2026-11-30T03:03:20Z"
+        },
+        "weekly": {
+          "usedPercent": 7,
+          "resetsAt": "2026-12-04T16:00:00Z"
+        }
+      }
+    },
+    "equal-replaces": {
+      "schemaVersion": "aibox.sidebar-metrics/v1",
+      "source": "claude-statusline",
+      "harness": "claude",
+      "scope": "account",
+      "observedAt": "2026-11-30T00:53:10Z",
+      "providerVersion": "2.1.5",
+      "metrics": {
+        "weekly": {
+          "usedPercent": 9,
+          "resetsAt": "2026-12-04T16:00:00Z"
+        }
+      }
+    },
+    "none-existing": {
+      "schemaVersion": "aibox.sidebar-metrics/v1",
+      "source": "claude-statusline",
+      "harness": "claude",
+      "scope": "account",
+      "observedAt": "2026-11-30T00:53:00Z",
+      "providerVersion": "2.1.5",
+      "metrics": {
+        "fiveHour": {
+          "usedPercent": 42.4,
+          "resetsAt": "2026-11-30T03:03:20Z"
+        },
+        "weekly": {
+          "usedPercent": 7,
+          "resetsAt": "2026-12-04T16:00:00Z"
+        }
+      }
+    }
+  }
+}

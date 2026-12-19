@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "aibox.sidebar-pins/v1",
+  "sources": [
+    {
+      "name": "claude-statusline",
+      "kind": "provider-source",
+      "harness": "claude",
+      "verifiedVersion": null,
+      "metrics": {
+        "context": "unverified",
+        "fiveHour": "unverified",
+        "weekly": "unverified"
+      }
+    }
+  ]
+}
