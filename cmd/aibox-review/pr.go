@@ -62,13 +62,25 @@ func cmdPR(p process, args []string) int {
 	}
 	if keys := review.ReportRepositoryConfig(entries).UnsafeKeys; len(keys) > 0 {
 		return p.fail(text, review.NewError("repository_config_unsafe",
-			"the repository configuration sets "+strings.Join(keys, ", ")+"; pr fetch was not run"))
+			"the repository configuration sets "+namedKeys(keys)+"; pr fetch was not run"))
 	}
 	rurl, uerr := r.RemoteURL(ctx, remote)
 	if mustReport(uerr) {
 		return p.fail(text, uerr)
 	}
 	host := hostOfRemote(rurl)
+	// tasks.prFetch.remoteUrl: the effective URL (url.<base>.insteadOf applied) must not be http, where a credential would travel in clear text
+	eff, eerr := r.RemoteGetURL(ctx, remote)
+	if eerr != nil {
+		return p.fail(text, review.NewError("unsupported_remote", "the URL of the remote "+remote+" could not be read; pr fetch was not run"))
+	}
+	if gitx.IsCleartextURL(eff) {
+		return p.fail(text, review.NewError("unsupported_remote", "the remote "+remote+" uses http, so the fetch would not use TLS and a credential of yours could travel in clear text; use https, or run git fetch yourself; pr fetch was not run"))
+	}
+	// tasks.prFetch.pathChecks (RV-130): the target ref and every path that the fetch writes
+	if perr := r.CheckFetchPaths(ctx, number); perr != nil {
+		return p.fail(text, perr)
+	}
 	ref := "refs/aibox/review/pr/" + number
 	sub := append([]string{"fetch"}, gitx.PrFetchFlags...)
 	argv := gitx.GitArgs(gitx.PrFetchExtra(remote), append(sub, "--", remote, "+refs/pull/"+number+"/head:"+ref)...)
@@ -92,6 +104,22 @@ func cmdPR(p process, args []string) int {
 	p.emit("review.pr_fetched", map[string]string{"host": host, "outcome": "ok"})
 	fmt.Fprintf(p.stdout, "%s\n", ref)
 	return 0
+}
+
+// namedKeys lists the sorted keys, as many as fit in 380 characters, then "and N more": the message is bounded (512 characters).
+func namedKeys(keys []string) string {
+	var b strings.Builder
+	for i, k := range keys {
+		if i > 0 && b.Len()+len(k)+len(", and 99 more") > 380 {
+			fmt.Fprintf(&b, " and %d more", len(keys)-i)
+			return b.String()
+		}
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		b.WriteString(k)
+	}
+	return b.String()
 }
 
 func firstLines(s string, n int) string {

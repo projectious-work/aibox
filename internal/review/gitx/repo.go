@@ -35,7 +35,7 @@ var lazyFetchRe = regexp.MustCompile(`lazy fetching disabled|from promisor remot
 func (r Repo) run(ctx context.Context, extra []string, limit int64, sub ...string) (Result, error) {
 	res, err := Run(ctx, Command{Path: r.Git, Args: GitArgs(extra, sub...), Env: r.Env, Dir: r.Dir, Limit: limit, Timeout: 60 * time.Second})
 	if err != nil && lazyFetchRe.MatchString(res.Stderr) {
-		return res, review.NewError("objects_missing", "the repository is a partial clone and the diff needs objects that are not present; aibox-review fetches nothing: fetch them with git first")
+		return res, review.NewError("objects_missing", "the repository is a partial clone and the diff needs objects that are not present; aibox-review fetches nothing: run the same git diff yourself (git itself fetches the missing objects from the promisor remote), then repeat this command")
 	}
 	return res, err
 }
@@ -97,63 +97,6 @@ func (r Repo) ConfigValues(ctx context.Context, pattern string) ([]string, error
 		out = append(out, value)
 	}
 	return out, nil
-}
-
-// MaxSubmodules is the number of populated submodules whose configuration is read for the notice repository_filter_driver.
-const MaxSubmodules = 64
-
-// SubmoduleFilterDrivers lists the filter drivers that the local or worktree configuration of a populated submodule defines
-// (RV-024): git runs them where it inspects the work tree of the submodule, which --submodule=short does not prevent. The
-// submodules are the paths of .gitmodules; a path that is not a directory of the work tree, or is a link, is skipped. Reading a
-// configuration starts no program.
-func (r Repo) SubmoduleFilterDrivers(ctx context.Context) ([]string, error) {
-	res, err := r.runBounded(ctx, "work tree path", NamesBound, "rev-parse", "--show-toplevel")
-	if err != nil {
-		return nil, nil // a bare repository has no submodule work tree; other failures leave the list empty as before
-	}
-	top := strings.TrimRight(string(res.Stdout), "\n")
-	if top == "" {
-		return nil, nil
-	}
-	gm := filepath.Join(top, ".gitmodules")
-	if fi, lerr := os.Lstat(gm); lerr != nil || !fi.Mode().IsRegular() {
-		return nil, nil
-	}
-	vals, err := r.run(ctx, nil, ValuesBound, "config", "-z", "--file", gm, "--get-regexp", `^submodule\..*\.path$`)
-	if err != nil {
-		return nil, nil
-	}
-	var drivers []string
-	n := 0
-	for _, e := range strings.Split(string(vals.Stdout), "\x00") {
-		_, path, _ := strings.Cut(e, "\n")
-		path = filepath.Clean(path)
-		if path == "." || filepath.IsAbs(path) || strings.HasPrefix(path, "..") {
-			continue
-		}
-		dir := filepath.Join(top, path)
-		if fi, lerr := os.Lstat(dir); lerr != nil || !fi.IsDir() {
-			continue
-		}
-		if _, lerr := os.Lstat(filepath.Join(dir, ".git")); lerr != nil {
-			continue
-		}
-		if n++; n > MaxSubmodules {
-			break
-		}
-		sub := Repo{Git: r.Git, Env: r.Env, Dir: dir}
-		entries, cerr := sub.Config(ctx)
-		if cerr != nil {
-			if mustReportErr(cerr) {
-				return nil, cerr
-			}
-			continue
-		}
-		for _, d := range review.ReportRepositoryConfig(entries).FilterDrivers {
-			drivers = append(drivers, d+"@submodule")
-		}
-	}
-	return drivers, nil
 }
 
 func mustReportErr(err error) bool {
@@ -230,7 +173,7 @@ func (r Repo) Operation(ctx context.Context) string {
 
 // Status reads the repository state (RV-016).
 func (r Repo) Status(ctx context.Context) (review.RepoStatus, error) {
-	res, err := r.runBounded(ctx, "status", StatusBound, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames")
+	res, err := r.runBounded(ctx, "status", StatusBound, append(append([]string{"status"}, StatusFlags...), "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames")...)
 	if err != nil {
 		return review.RepoStatus{}, err
 	}

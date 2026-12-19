@@ -374,13 +374,8 @@ func (p process) filterNotice(ctx context.Context, r gitx.Repo) error {
 		return nil
 	}
 	d := review.ReportRepositoryConfig(entries).FilterDrivers
-	sd, err := r.SubmoduleFilterDrivers(ctx)
-	if err != nil {
-		return err
-	}
-	d = append(d, sd...)
 	if len(d) > 0 {
-		p.notice("repository_filter_driver", "the repository configuration defines the filter drivers "+strings.Join(d, ", ")+"; git runs them when it compares a work-tree file (a driver marked @submodule: where it inspects the work tree of a submodule)")
+		p.notice("repository_filter_driver", "the repository configuration defines the filter drivers "+strings.Join(d, ", ")+"; git runs them when it compares a work-tree file")
 	}
 	return nil
 }

@@ -192,3 +192,15 @@ func TestTruncationIsNotAFailureWhenTheChildEndsFirst(t *testing.T) {
 		}
 	}
 }
+
+func TestIsCleartextURL(t *testing.T) {
+	for url, want := range map[string]bool{
+		"http://example.com/o/r": true, "HTTP://example.com/o/r": true, "http://u:p@example.com:8080/o": true, "http://127.0.0.1:9/o": false,
+		"http://127.1.2.3/o": false, "http://localhost:80/o": false, "http://[::1]:80/o": false, "https://example.com/o": false, "ssh://git@example.com/o": false,
+		"http://127.0.0.1.example.com/o": true, "http://user@127.0.0.1@evil.example/o": true, "http://evil.example#@127.0.0.1/o": true, "/srv/git/r": false,
+	} {
+		if got := gitx.IsCleartextURL(url); got != want {
+			t.Errorf("IsCleartextURL(%q) = %v, want %v", url, got, want)
+		}
+	}
+}

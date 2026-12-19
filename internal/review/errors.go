@@ -30,6 +30,7 @@ var errorTable = map[string]struct {
 	"target_not_owned":         {3, "edit_input"},
 	"fetch_failed":             {1, "retry"},
 	"repository_config_unsafe": {3, "edit_input"},
+	"unsafe_ref_path":          {3, "edit_input"},
 	"objects_missing":          {4, "none"},
 	"bound_exceeded":           {1, "none"},
 	"internal_error":           {1, "none"},

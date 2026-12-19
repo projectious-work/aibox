@@ -2,34 +2,62 @@ package review
 
 import (
 	"sort"
+	"strconv"
 	"strings"
 )
 
-// ConfigEntry is one value that git reports for the repository after includes (git config --list --show-scope).
-type ConfigEntry struct{ Scope, Key, Value string }
+// ConfigEntry is one value that git reports for the repository after includes (git config --list --show-scope). NoValue is
+// true for a key that is written without a value (git reads it as true).
+type ConfigEntry struct {
+	Scope, Key, Value string
+	NoValue           bool
+}
 
 var denyExact = setOf("core.sshcommand", "core.gitproxy", "core.askpass", "core.alternaterefscommand", "protocol.allow")
 
+// denyHTTP are the variables of http.<var> and http.<url>.<var> by which a repository can start a program, receive the
+// credential of the user or weaken its protection (tasks.prFetch.otherSettings.credentialSettings).
+var denyHTTP = setOf("cookiefile", "savecookies", "sslcainfo", "sslcapath", "sslcert", "sslkey", "sslbackend", "sslcertpasswordprotected",
+	"sslversion", "sslcipherlist", "curloptresolve", "proxy", "proxyauthmethod", "delegation", "proactiveauth", "emptyauth")
+
+// FalseLike reports whether git reads value as false (an empty value, false, no, off or a number that is zero).
+func FalseLike(value string) bool {
+	v := strings.ToLower(strings.TrimSpace(value))
+	switch v {
+	case "false", "no", "off", "":
+		return true
+	}
+	if n, err := strconv.ParseInt(v, 0, 64); err == nil {
+		return n == 0
+	}
+	return false
+}
+
 // DeniedKey is the closed list of tasks.repositoryDenylist: true where a local or worktree value of key can start a
-// program, or hand a credential to something the repository chose, during a fetch.
-func DeniedKey(key, value string) bool {
-	k := strings.ToLower(key)
+// program, or hand a credential to something the repository chose, or weaken its protection, during a fetch.
+func DeniedKey(e ConfigEntry) bool {
+	k := strings.ToLower(e.Key)
 	parts := strings.Split(k, ".")
 	if denyExact[k] {
 		return true
 	}
 	last := parts[len(parts)-1]
-	if parts[0] == "credential" && last == "helper" {
-		return value != ""
+	if parts[0] == "credential" && len(parts) >= 2 {
+		return true
 	}
-	if parts[0] == "remote" && len(parts) >= 3 && (last == "uploadpack" || last == "vcs") {
+	if parts[0] == "remote" && len(parts) >= 3 && (last == "uploadpack" || last == "vcs" || last == "proxy" || last == "proxyauthmethod") {
 		return true
 	}
 	if parts[0] == "protocol" && last == "allow" {
 		return true
 	}
-	if parts[0] == "http" && (last == "cookiefile" || last == "savecookies") {
-		return true // curl reads the file the repository names and writes cookies to it
+	if parts[0] == "http" && len(parts) >= 2 {
+		if denyHTTP[last] || strings.HasPrefix(last, "proxyssl") {
+			return true
+		}
+		if last == "sslverify" {
+			return !e.NoValue && FalseLike(e.Value)
+		}
 	}
 	return false
 }
@@ -58,7 +86,7 @@ func ReportRepositoryConfig(entries []ConfigEntry) RepoConfigReport {
 		if e.Scope != "local" && e.Scope != "worktree" {
 			continue
 		}
-		if DeniedKey(e.Key, e.Value) {
+		if DeniedKey(e) {
 			unsafe[DisplayKey(e.Key)] = true
 		}
 		k := strings.ToLower(e.Key)
@@ -90,8 +118,8 @@ func ParseConfigList(out []byte) []ConfigEntry {
 	toks := strings.Split(string(out), "\x00")
 	var entries []ConfigEntry
 	for i := 0; i+1 < len(toks); i += 2 {
-		key, value, _ := strings.Cut(toks[i+1], "\n")
-		entries = append(entries, ConfigEntry{Scope: toks[i], Key: key, Value: value})
+		key, value, has := strings.Cut(toks[i+1], "\n")
+		entries = append(entries, ConfigEntry{Scope: toks[i], Key: key, Value: value, NoValue: !has})
 	}
 	return entries
 }

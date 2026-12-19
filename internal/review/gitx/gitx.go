@@ -18,18 +18,25 @@ import (
 
 // ArgvPrefix is tasks.gitInvocation.argvPrefix without the leading git.
 var ArgvPrefix = []string{"--no-pager", "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "diff.external=",
-	"-c", "core.pager=cat", "-c", "core.quotepath=off", "-c", "protocol.ext.allow=never"}
+	"-c", "core.pager=cat", "-c", "core.quotepath=off", "-c", "protocol.ext.allow=never", "-c", "core.splitIndex=false"}
 
 // DiffFlags are tasks.gitInvocation.diffFlags that apply to every diff child, without the colour flag and --end-of-options.
 // --submodule=short keeps git from starting an inner diff in a submodule that carries no --no-ext-diff (B2).
-var DiffFlags = []string{"--no-ext-diff", "--no-textconv", "--submodule=short", "-M"}
+// --ignore-submodules=dirty keeps git from opening the work tree of any submodule, so that no program of a submodule runs (M4).
+var DiffFlags = []string{"--no-ext-diff", "--no-textconv", "--submodule=short", "--ignore-submodules=dirty", "-M"}
+
+// StatusFlags is tasks.gitInvocation.statusFlags.
+var StatusFlags = []string{"--ignore-submodules=dirty"}
 
 // PrFetchExtra is tasks.gitInvocation.prFetchExtra for the named remote: the -c pairs that keep the fetch to one ref and no
 // program (transfer.credentialsInUrl, the bundle URI keys, the commit-graph, prune and followRemoteHEAD settings).
 func PrFetchExtra(remote string) []string {
 	return []string{"-c", "transfer.credentialsInUrl=die", "-c", "transfer.bundleURI=false", "-c", "fetch.bundleURI=",
 		"-c", "fetch.writeCommitGraph=false", "-c", "fetch.prune=false", "-c", "fetch.pruneTags=false",
-		"-c", "remote." + remote + ".followRemoteHEAD=never"}
+		"-c", "remote." + remote + ".followRemoteHEAD=never",
+		// tasks.gitInvocation.prFetchIdentity: no text of the repository reaches a reflog line (B2)
+		"-c", "user.name=aibox-review", "-c", "user.email=aibox-review@localhost",
+		"-c", "committer.name=aibox-review", "-c", "committer.email=aibox-review@localhost"}
 }
 
 // PrFetchFlags are the flags of tasks.prFetch.argv between fetch and the remote: one ref, no maintenance, no prune.
@@ -69,6 +76,9 @@ func Environment(getenv func(string) string, kind Kind, toolPath []string) []str
 		}
 	}
 	env = append(env, "GIT_TERMINAL_PROMPT=0", "GIT_OPTIONAL_LOCKS=0")
+	if kind == Git || kind == Fetch || kind == FetchRun {
+		env = append(env, "GIT_NO_REPLACE_OBJECTS=1") // m6: a replace ref of the repository changes no diff
+	}
 	if kind == Git || kind == Fetch {
 		env = append(env, "GIT_NO_LAZY_FETCH=1") // B1: no connection for a missing object of a partial clone
 	}
@@ -144,7 +154,9 @@ func Run(parent context.Context, c Command) (Result, error) {
 	cmd.Env = c.Env
 	cmd.Dir = c.Dir
 	cmd.Stdin = c.Stdin
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	// Setsid, not Setpgid: the child has no controlling terminal, so that ssh and any program that opens /dev/tty fails at once
+	// instead of being stopped by the terminal (M2); the session is also a process group of its own that killGroup ends.
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	cmd.WaitDelay = 3 * time.Second
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
