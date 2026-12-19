@@ -77,7 +77,7 @@ touch) and uses no part of `operator-interface` (gap G4).
 | SD-3 | the contract names terminal-workspace@v2 and operator-interface@v3 while v3 and v4 exist | see R-V3 |
 | SD-4 | `pins.schema.json` fixes `kind` to `release-archive`, but gh-dash publishes bare executables; delta publishes no checksum file | kind kept; the source field says "bare executable"; the second source for delta is the release asset digest of GitHub |
 | SD-5 | `doctor.localDiff.pager` has no `none` value, while the diff summary has one; the doctor reports `less` also where `less` is absent | `less` |
-| SD-6 | `log-event.schema.json` `$ref`s the schema of settings-and-logging, so a validator needs it resolved | tests resolve it; see Open work |
+| SD-6 | `log-event.schema.json` `$ref`s the schema of settings-and-logging, so a validator needs it resolved | resolved by the suite and cross-checked with jsonschema (section Log events) |
 | SD-7 | `review-error.schema.json` forbids a URL userinfo with a negative lookahead that Go's regular expressions lack | `reviewtest.ValidateErrorObject` removes that keyword and checks it with `HasURLUserinfo` |
 | SD-8 | RV-123 mentions a "fake `/proc`" seam; no requirement needs one | not built |
 | SD-9 | RV-091 allows no tool other than the version probes, while `credentials.detection` has doctor run `git config --get-all` and the repository reads | interfaces.json prevails: doctor runs `git rev-parse`, `config` and `remote` with the prefix of RV-012 (READINGS RV-R15) |
@@ -179,14 +179,21 @@ Seven events of `review.log` (rendered, diff, pr_fetched, web_url, dash_acknowle
 | Step | Result |
 |---|---|
 | core packages and goldens (`internal/review`) | all goldens equal: classify (more than 100 cases), remotes and URLs, credentials, 7 render cases and manifests, invalid inputs, 13 doctor cases, diff and status with real git |
-| helper and its tests | `go test ./cmd/aibox-review` and with `-tags rvtest` pass; `-race` passes |
-| Feature | `node --test features/test/` 1679 tests pass in the gate image |
-| gate | `scripts/verify-v1-18.sh --no-chain` passes in the gate image on a clean tree (see the last commit of the branch in the report of the caller); the chained V1-12 gate and the acceptance suite were not run by this track |
-| example | `cmd/aibox` `TestV104StarterCLIMCPParity` lists the Feature selection of the example; the list now has the three review refs (the example change is the requirement RV-095, nothing was weakened); `validate-contracts.py` accepts them |
+| helper and its tests | `go test ./cmd/aibox-review` and with `-tags rvtest` pass; `-race` passes (re-run at integration, commit `358b71cf`) |
+| Feature | `node --test features/test/` passes in the gate image (the hook test now runs as a login shell and proves the recovery shell is left alone) |
+| acceptance suite, first run (`b7c2cee4`) | 3 of 17 passed; causes in the section Integration |
+| acceptance suite, after the repairs | J-RV-01 to J-RV-17 pass: 17 of 17, 0 failed checks, run by `scripts/verify-v1-18.sh --no-chain` on the clean tree `358b71cf` (gate image `localhost/aibox-docs-build:v118` = the shared gate image plus `zstd` and lazygit 0.66.2, `ACCEPTANCE_FROZEN_BASE=6ee29690`, the V1-12 stack tip) |
+| gate | `scripts/verify-v1-18.sh --no-chain` exit 0 on `358b71cf` (clean committed tree) |
+| mutants | 35 boundary mutants caught, 3 equivalent ones superseded by caught ones, 0 hangs; see the section Mutants |
+| log events | 7 events, 0 invalid, base schema resolved (section Log events) |
+| premises | U1 false, U2 true, U10 false with lazygit 0.66.2 (section Premise observations); the others unchanged |
+| pins | `pins.json` stays `unverified` for delta and gh-dash (RV-003: the release host run sets `verified`) |
+| chained V1-12 gate | see the next line |
 
 ## Open work
 
-1. Run `./scripts/verify-v1-18.sh` (with the chain, in the gate image) and the acceptance suite once `tests/acceptance/v1-18/run.sh` exists; reconcile the command line of R-SEAMS.
+1. Run `./scripts/verify-v1-18.sh` with the chain once the V1-12 branch is finished (the chained gate is not green on this stack; see the logbook).
 2. Host journeys J-RV-18 to J-RV-20 on a disposable linux/amd64 host: set both pins `verified` only there (RV-003), verify U1 to U12, run the qualification of gh-dash, re-confirm the newest delta and gh-dash release (delta 0.24.0 and 0.25.0 and gh-dash 4.28.0 were new on 2026-12-19), set `deltaPinned` and `ghDashPinned` as they result, run J-TW-25 and the host journeys of workspace-theme on the changed example.
-3. Validate the lines of `review.log` against `log-event.schema.json` with the settings-and-logging schema resolved (SD-6); the fields were built from the table of `logs.events` and checked by hand.
-4. `roadmap.yaml` V1-18 status and evidence are not changed by this track.
+3. Spec defects SD-12 and SD-13 (lazygit 0.66.2 migrates and rewrites the generated file; it fails on a missing file of `LG_CONFIG_FILE`) need a new version of `workspace-review`; the owner decides. Until then a lazygit that is started with the generated file of a workspace with delta rewrites it and the next `render` refuses.
+4. The shared gate image `go1.27.0` lacks `zstd` (J-RV-11): rebuild it from `tools/docs-build/Containerfile`, which now installs it.
+5. `roadmap.yaml` V1-18 status and evidence are not changed by this track.
