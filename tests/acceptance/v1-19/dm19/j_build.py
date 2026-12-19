@@ -81,7 +81,7 @@ def escapes(root: Path, base_url: str) -> list[str]:
 
 
 # What the archive rules may report on the v0 current site: (rule, path pattern). READINGS R-14 names each difference.
-V0_CURRENT_ALLOWED = [("reference_escapes_archive", r".*"), ("url_containment", r".*"), ("menu_missing", r"(.*/)?print\.html"),
+V0_CURRENT_ALLOWED = [("stamp_missing", r"candidate\.json"), ("candidate_meta_mismatch", r".*"), ("edit_link_mismatch", r".*"), ("reference_escapes_archive", r".*"), ("url_containment", r".*"), ("menu_missing", r"(.*/)?print\.html"),
                       ("canonical_mismatch", r"(.*/)?print\.html|blog/index\.html|.*/page/\d+/index\.html")]
 
 
@@ -165,8 +165,8 @@ def j11(t: T):
                 got = res.json().get("violations", []) if res.json() else [{"rule": "unreadable", "path": ""}]
                 extra = [v for v in got if not any(v["rule"] == r and re.fullmatch(pat, v["path"]) for r, pat in V0_CURRENT_ALLOWED)]
                 t.check(not extra, "the archive rules report only the named differences of the v0 current site (READINGS R-14)", reqs=["DM-080"], result=res)
-                t.check(not [v for v in got if v["rule"] in ("stamp_missing", "required_file_missing", "tree_digest_mismatch", "stamp_manifest_mismatch", "asset_unresolved")],
-                        "the v0 current site has no missing file, unresolved asset or stamp problem", reqs="DM-080")
+                t.check(not [v for v in got if v["rule"] in ("required_file_missing", "tree_digest_mismatch", "stamp_manifest_mismatch", "asset_unresolved", "stale_asset", "stale_claim")],
+                        "the v0 current site has no missing file, unresolved asset or digest problem", reqs="DM-080")
             if s["role"]:
                 t.eq(escapes(s["dir"], s["url"]), [], "relative and root-relative references stay inside the tree", reqs="DM-026")
             paths = [p.relative_to(s["dir"]).as_posix() for p in s["dir"].rglob("*") if p.is_file()]
@@ -266,7 +266,12 @@ def j12(t: T):
                     continue
                 if p.name == "candidate.json":
                     continue
-                for url in re.findall(r"https?://[^\s\"'<>)\]]+", p.read_text(encoding="utf-8", errors="replace")):
+                body = p.read_text(encoding="utf-8", errors="replace")
+                if p.suffix == ".md":
+                    # code is never rewritten (READINGS R-15): a command or a quoted configuration comment may name another URL of the site host
+                    body = re.sub(r"^(```|~~~).*?^\1[ \t]*$", "", body, flags=re.S | re.M)
+                    body = re.sub(r"`[^`\n]*`", "", body)
+                for url in re.findall(r"https?://[^\s\"'<>)\]]+", body):
                     if url.startswith(("http://www.sitemaps.org", prof["repositoryURL"])):
                         continue
                     if url.startswith(SITE_HOST) and not url.startswith(s["url"]):

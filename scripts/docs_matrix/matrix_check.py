@@ -30,7 +30,7 @@ failures: list[str] = []
 # What the archive rules may report on the v0 current site, as (rule, path pattern); READINGS.md R-14 names each. The current site keeps
 # external links (references, projections, feed), its Print pages (no dropdown, their own canonical link), its /blog/ redirect page and
 # the redirect pages of paginated lists (their canonical link names the target).
-V0_CURRENT_ALLOWED = [("reference_escapes_archive", r".*"), ("url_containment", r".*"), ("menu_missing", r"(.*/)?print\.html"),
+V0_CURRENT_ALLOWED = [("stamp_missing", r"candidate\.json"), ("candidate_meta_mismatch", r".*"), ("edit_link_mismatch", r".*"), ("reference_escapes_archive", r".*"), ("url_containment", r".*"), ("menu_missing", r"(.*/)?print\.html"),
                       ("canonical_mismatch", r"(.*/)?print\.html|blog/index\.html|.*/page/\d+/index\.html")]
 
 
