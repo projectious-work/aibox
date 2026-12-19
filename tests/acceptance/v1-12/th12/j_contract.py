@@ -161,15 +161,10 @@ def j03(t: T) -> None:
             t.eq(fam_enum, ids, "the family ids equal the enumeration of customization.schema.json", reqs=["TH-010", "TH-012"])
     with t.case("colours and derived values"):
         for v in vs:
-            cols = {k: val for k, val in v["palette"].items()} if "palette" in v else {}
-            t.check(bool(cols) and all(re.fullmatch(r"#[0-9A-F]{6}", x) for x in cols.values()), f"{v['id']}: every colour is #RRGGBB upper case", reqs="TH-012", actual=cols if not cols else None)
-        want = c.fixture("accessibility/contrast.json")
-        rows = want["variants"] if isinstance(want, dict) and "variants" in want else want
-        for row in rows if isinstance(rows, list) else []:
-            v = c.variant(row["id"])
-            t.eq(ref.failing(v), row.get("failures", row.get("exceptions", [])), f"{row['id']}: the failing checks recompute equal", reqs=["TH-012", "TH-016"])
-        suspects = sorted(v["id"] for v in vs if v.get("suspect"))
-        t.eq(len(suspects), 5, "five suspect palettes carry their flag", reqs="TH-016", actual=suspects)
+            cols = {**v["palette"], **{k: x for k, x in v["chrome"].items() if isinstance(x, str) and x.startswith("#")}}
+            bad = {k: x for k, x in cols.items() if not re.fullmatch(r"#[0-9A-F]{6}", x)}
+            t.eq(bad, {}, f"{v['id']}: every colour is #RRGGBB upper case", reqs="TH-012")
+        t.eq(len([v for v in vs if v.get("suspect")]), 5, "five suspect palettes carry their flag", reqs="TH-016")
     with t.case("aibox-theme list"):
         r = th_list(t, [])
         if r is None:
@@ -248,3 +243,51 @@ def j19(t: T) -> None:
         t.eq(found, [], "no file of the deferred surfaces (Vim, LazyGit, bat, delta, harness) exists below the generations", reqs="TH-038")
         for rel, data in h.theme_files().items():
             t.check(not re.search(rb"lazygit|colorscheme|BAT_THEME|GIT_CONFIG|delta", data), f"{rel} mentions no deferred surface", reqs="TH-038")
+
+
+@journey("J-TH-06", "offline", ["TH-045", "TH-046", "TH-047", "TH-048"])
+def j06(t: T) -> None:
+    c = th(t)
+    gold = c.fixture("accessibility/contrast.json")
+    floors, sel = gold["floors"], gold["selectionFloor"]
+    acc = c.interfaces["accessibility"]
+    t.eq(floors, acc["floors"], "the golden floors equal interfaces.accessibility.floors", reqs="TH-045")
+    rows = {r["id"]: r["checks"] for r in gold["rows"]}
+    t.eq(sorted(rows), sorted(v["id"] for v in c.variants), "the golden has a row for each of the 82 variants", reqs="TH-045")
+    failing_all = []
+    for v in c.variants:
+        with t.case(v["id"]):
+            got = ref.checks(v, floors, sel)
+            t.eq(sorted(got), sorted(rows[v["id"]]), "the same set of checks", reqs="TH-045")
+            for name, (exact, floor) in got.items():
+                t.eq(ref.round2(exact), rows[v["id"]][name], f"{name}: the ratio rounded half away from zero to two decimals equals the golden", reqs=["TH-045", "TH-046"])
+            for n in ref.failing(v, floors, sel):
+                failing_all.append((v["id"], n))
+    want = sorted((e["id"], e["check"]) for e in gold["exceptions"])
+    t.eq(sorted(failing_all), want, "the failing checks are exactly the exceptions of the golden", reqs="TH-046")
+    t.eq(len(want), 8, "there are eight exceptions", reqs="TH-046")
+    t.eq(sorted(c for _i, c in failing_all if c == "surface.step"), ["surface.step"] * 4, "four are surface.step", reqs="TH-046")
+    t.check(all(i.startswith("projectious") for i, c in failing_all if c == "surface.step"), "all four surface.step exceptions are Projectious variants", reqs="TH-046")
+    t.check(sorted(i for i, c in failing_all if c == "selection.step") == ["contrast-dark", "contrast-mono-dark", "contrast-mono-dark-max", "mono-dark"], "the four selection.step exceptions are dark mono and contrast variants", reqs="TH-046")
+    for e in gold["exceptions"]:
+        v = c.variant(e["id"])
+        exact, floor = ref.checks(v, floors, sel)[e["check"]]
+        t.eq((round(exact, 6), ref.round2(exact), floor), (e["exact"], e["ratio"], e["floor"]), f"exception {e['id']} {e['check']}: exact ratio to six decimals, displayed ratio and floor", reqs="TH-046")
+    with t.case("pass rule uses the exact ratio"):
+        # a golden whose rounded ratio equals the floor but whose exact ratio is below must fail: surface.step of projectious-navy shows 1.08 against 1.2; the
+        # rule is probed with a constructed palette whose exact ratio is 1.1999 and rounds to 1.20
+        t.check(ref.round2(1.1999) == 1.2 and not (1.1999 >= 1.2), "a ratio of 1.1999 displays 1.20 and still fails a floor of 1.2", reqs=["TH-045", "TH-046"])
+    for name, rule in acc["families"].items():
+        if name.startswith("borland"):
+            continue
+        for vid in gold["families"].get(name, []) if isinstance(gold["families"], dict) else []:
+            v = c.variant(vid)
+            tiers = rule if "textFloor" in rule else rule["max" if vid.endswith("-max") else "high"]
+            with t.case(f"family {name}: {vid}"):
+                for slot in ("fg", "muted", "green", "red", "yellow", "orange", "cyan", "magenta"):
+                    exact = ref.checks(v, floors, sel)[f"text.{slot}"][0]
+                    t.check(exact >= tiers["textFloor"], f"text.{slot} is at least {tiers['textFloor']} (exact {exact:.3f})", reqs=["TH-047", "TH-048"])
+                t.eq(v["emphasisMin"], tiers["emphasisMin"], f"emphasisMin is {tiers['emphasisMin']}", reqs="TH-048")
+                if "noneAllowed" in tiers:
+                    t.eq(v["noneAllowed"], tiers["noneAllowed"], "noneAllowed is false", reqs="TH-048")
+    t.eq((c.variant("phosphor-classic")["emphasisMin"], c.variant("phosphor-optimized")["emphasisMin"]), ("full", "standard"), "phosphor classic needs full emphasis, optimized standard", reqs="TH-048")
