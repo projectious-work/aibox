@@ -12,6 +12,8 @@ from .j_latex import jres, tex_box, tbuild
 from .j_vim_yazi import find_assets
 from .lib import Box, T, journey, pv, exe_of
 from tw11.sandbox import Home
+from tw11 import fakes
+from tw11.core import write
 from tw11 import j_preview as twprev
 
 
@@ -34,11 +36,27 @@ def j23(t: T) -> None:
     def write_marker(self, kind="compatible", *, pin=pin, version="1.0.0"):
         return orig_write(self, kind, pin=pin, version=version)
     Home.write_preview_marker = write_marker
+    orig_terminal = Home.write_marker
+
+    def write_terminal_marker(self, **kw):
+        """The Yazi that terminal-workspace pins and observes is the Yazi of this Feature's yaziPin (PV-074: the part applies where the two are equal):
+        the harness of V1-11 pins and prints 25.5.31, the pin of its own synthetic assets, so with the Feature's own pin (26.9.1) every
+        compatible case would be skipped by the harness and not by the product (READINGS PV-R25)."""
+        m = orig_terminal(self, **kw)
+        if kw.get("install_observables", True):
+            for it in m["items"]:
+                if it.get("name") == "yazi":
+                    it["value"] = pin
+            if not kw.get("omit"):
+                write(self.marker_root / "terminal" / "feature.json", json.dumps(m, indent=1))
+            fakes.install(self.bin / "yazi", fakes.SHEBANG + f"print({pin!r})\n")
+        return m
+    Home.write_marker = write_terminal_marker
     try:
         with t.case("the cases of J-TW-29 with the Feature's assets"):
             twprev.j29(t)
     finally:
-        Home.PREVIEW_FILES, Home.write_preview_marker = orig_files, orig_write
+        Home.PREVIEW_FILES, Home.write_preview_marker, Home.write_marker = orig_files, orig_write, orig_terminal
     with t.case("no file below ~/.config/yazi"):
         h = Home(t)
         h.definition({"name": "demo", "image": "debian:13", "features": {"ghcr.io/projectious-work/aibox-features/workspace/preview:1": {}}, "customizations": {"aibox": {"schemaVersion": "1"}}})

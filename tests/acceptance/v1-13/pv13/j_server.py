@@ -236,6 +236,10 @@ def j18(t: T) -> None:
                             t.check("overview" in html or mkey is not None, "the index page names the documents", reqs="PV-175")
             # PV-176: nothing else of the cases above changed the tree
         finally:
+            # The server writes a request's log line after the response has gone (the status and the byte count are known only then): a kill right
+            # after the last response of the last group can come first (one run in six on an idle host: an empty log). The line is waited for, the
+            # check below is unchanged (READINGS PV-R26).
+            wait_until(lambda: srv.err.exists() and srv.err.stat().st_size > 0, 5)
             srv.kill()
         err = srv.err.read_text(errors="replace")
         lines = [ln for ln in err.splitlines() if ln.strip()]

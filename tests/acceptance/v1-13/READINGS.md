@@ -59,3 +59,9 @@ See the logbook of `dev-notes/V1-13-previews-latex.md`: the whole offline suite 
 
 * J-PV-23 needs the V1-12 branch (merged in integration run 2); J-PV-02 reads the pins file of the gate (PV-R24).
 * The host script has never run (no Docker host in this track): only its `--selftest` and argument handling are checked. J-PV-30 to J-PV-38 are not run.
+
+* **PV-R25** (integration run 2) J-PV-23 runs the cases of J-TW-29 with this Feature's `yaziPin` (26.9.1). The V1-11 harness pins and prints Yazi 25.5.31 in the terminal marker and
+  its fake `yazi`, so every "compatible" case was skipped by the harness (`yazi_version_mismatch`), not by the product. `j_refresh.py` wraps `Home.write_marker` for the duration of the
+  journey so that the terminal marker's Yazi item and the fake program carry the Feature's pin; the preview marker, the assets and every expectation are unchanged.
+* **PV-R26** (integration run 2) J-PV-18 read the server's log right after killing the last server of the journey; the product logs a request after its response (PV-185: method, path, status, bytes), so the
+  last line could be missing and the log empty (one run in six). The journey waits up to 5 s for the first log line before the kill; the check that every line has the four fields is unchanged.
