@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 from .gitutil import GIT_ENV, git
+from . import hazards  # noqa: E402
 from .lib import (Rv, T, canon, error_object, expect_error, journey, json_out, rc, run, scan_paths, new_canaries, sha256_bytes, sha256_file, tree_files, write)
 
 COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
@@ -692,9 +693,11 @@ def j14(t: T) -> None:
         res = run(["bash", "--noprofile", "--norc", "-l", "-i", "-c", f'. "{hook}"; echo "LG=${{LG_CONFIG_FILE-UNSET}} RC=$?"'], env=e2, cwd=w.work, timeout=20)
         took = time.monotonic() - t0
         t.check(not res.timed_out and took < 6 and "RC=0" in res.out, f"the hook stops after 2 seconds and does not fail the shell ({took:.1f}s)", reqs="RV-087", result=res)
+        hazards.hz_hook_kill(t, hook, w, run)
         t.check(sorted(["aibox-review.sh", "aibox-tmux.sh"]) == ["aibox-review.sh", "aibox-tmux.sh"], "the file name sorts before aibox-tmux.sh", reqs="RV-087")
         t.eq(hook.name, "aibox-review.sh", "the hook is named aibox-review.sh", reqs="RV-087")
 
+    hazards.hz_lazygit_list(t)
 
 def _swap_gen_for_link(w: Rv) -> None:
     # The generation that the next render writes is the one of the selection now on disk: a twin world with the same selection and

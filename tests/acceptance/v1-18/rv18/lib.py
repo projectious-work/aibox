@@ -163,11 +163,13 @@ NOT_PASSED = ["GIT_SSH_COMMAND", "GIT_ASKPASS", "GIT_CONFIG_PARAMETERS", "GIT_CO
               "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_SEQUENCE_EDITOR", "GIT_EDITOR", "GIT_PROXY_COMMAND", "SSH_ASKPASS", "EDITOR", "VISUAL"]
 
 
-def env_problems(child: dict[str, str], caller: dict[str, str], root: Path, kind: str, *, fetch: bool = False) -> list[str]:
+def env_problems(child: dict[str, str], caller: dict[str, str], root: Path, kind: str, *, fetch: bool = False, argv: list[str] | None = None) -> list[str]:
     """What is wrong with the environment a child was given. kind: git | delta | less | tmux. Allowlist (RV-025): nothing else."""
     allowed = set(BASE_ENV)
     if kind in ("delta", "less"):
         allowed.add("COLORTERM")
+    if kind == "git":
+        allowed.add("GIT_NO_LAZY_FETCH")
     if kind == "git" and fetch:
         allowed |= set(FETCH_ONLY)
     out = [f"{k} is passed but not allowed for a {kind} child" for k in sorted(child) if k not in allowed]
@@ -188,6 +190,13 @@ def env_problems(child: dict[str, str], caller: dict[str, str], root: Path, kind
             out.append(f"PATH is {child['PATH']!r}, not the tool search path {want!r}")
     if kind == "git" and child.get("GIT_TERMINAL_PROMPT") != "0":
         out.append("GIT_TERMINAL_PROMPT is not 0")
+    if kind == "git":
+        # RV-025, B1: GIT_NO_LAZY_FETCH=1 for every git child except the git fetch of pr fetch (the one that carries --refmap=)
+        is_fetch = argv is not None and "fetch" in argv and "--refmap=" in argv
+        if is_fetch and "GIT_NO_LAZY_FETCH" in child:
+            out.append("the git fetch of pr fetch carries GIT_NO_LAZY_FETCH")
+        if not is_fetch and child.get("GIT_NO_LAZY_FETCH") != "1":
+            out.append("a git child lacks GIT_NO_LAZY_FETCH=1")
     return out
 
 
@@ -456,7 +465,7 @@ class Rv:
         for c in self.calls(name):
             if "--version" in c["argv"]:
                 continue
-            out += env_problems(c["env"], caller_env if caller_env is not None else self.env(), self.root, kind, fetch=fetch)
+            out += env_problems(c["env"], caller_env if caller_env is not None else self.env(), self.root, kind, fetch=fetch, argv=c["argv"])
         return out
 
     def no_fakes(self, *names: str, reqs: str = "RV-120") -> bool:

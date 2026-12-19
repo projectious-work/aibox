@@ -13,6 +13,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+from . import hazards  # noqa: E402
 from .gitutil import (ANSI, GIT_ENV, git, make_pull_remote, prefix, prefix_problems, refs, strip_ansi, subcommand)
 from .lib import (NOT_PASSED, FETCH_ONLY, Rv, RvTools, T, canon, error_object, expect_error, journey, json_out, new_canaries, rc, run, scan_paths,
                   scan_text, write)
@@ -71,7 +72,7 @@ def check_diff_invocation(t: T, rv: Rv, case_args: list[str], reqs, label: str) 
 
 # --------------------------------------------------------------------------------------------------------------- J-RV-02
 
-@journey("J-RV-02", "offline", ["RV-010", "RV-013", "RV-017", "RV-020", "RV-022"])
+@journey("J-RV-02", "offline", ["RV-010", "RV-013", "RV-017", "RV-020", "RV-022", "RV-127"])
 def j02(t: T) -> None:
     reqs = ["RV-010", "RV-017"]
     rv = Rv(t, label="j02")
@@ -199,11 +200,13 @@ def j02(t: T) -> None:
 
 # --------------------------------------------------------------------------------------------------------------- J-RV-03
 
+    hazards.hz_signal_pager(t)
+
 def raw_ctrl(data: bytes) -> list[int]:
     return sorted({b for b in data if (b < 0x20 and b not in (0x0a, 0x09)) or b == 0x7f})
 
 
-@journey("J-RV-03", "offline", ["RV-014", "RV-015", "RV-016", "RV-017", "RV-021"])
+@journey("J-RV-03", "offline", ["RV-014", "RV-015", "RV-016", "RV-017", "RV-021", "RV-129"])
 def j03(t: T) -> None:
     rv = Rv(t, label="j03")
     basic = rv.repo("basic")
@@ -314,6 +317,8 @@ def j03(t: T) -> None:
         t.check(res.exit == 0 and b"\xff" not in res.stdout, "the JSON form of status holds no raw invalid byte", reqs="RV-021", result=res)
     rv.no_fakes()
 
+    hazards.hz_bounds(t)
+    hazards.hz_kill_at_bound(t)
 
 def errs_for(t: T, doc: dict) -> list[str]:
     return t.c.validate("diff-summary", doc)
@@ -358,7 +363,7 @@ def plant(rv: Rv, cs) -> dict[str, str]:
     return env
 
 
-@journey("J-RV-04", "offline", ["RV-007", "RV-011", "RV-012", "RV-021", "RV-022", "RV-023", "RV-024", "RV-025"])
+@journey("J-RV-04", "offline", ["RV-007", "RV-011", "RV-012", "RV-021", "RV-022", "RV-023", "RV-024", "RV-025", "RV-128", "RV-129"])
 def j04(t: T) -> None:
     c = rc(t)
     pre = prefix(c)
@@ -504,16 +509,19 @@ def j04(t: T) -> None:
                 for call in rv.calls(name):
                     if "--version" in call["argv"]:
                         continue
-                    probs += [f"{name}: {p}" for p in env_check(call["env"], full_env, rv, kind)]
+                    probs += [f"{name}: {p}" for p in env_check(call["env"], full_env, rv, kind, argv=call["argv"])]
             t.check(not probs, "the environment of every git, delta and less child equals the allowlist (no other variable, none of the planted ones)", reqs="RV-025", actual=probs[:6])
             t.check(not any(any(v in str(call["env"].values()) for v in (cs.items[0].value,)) for call in rv.calls()), "no canary value reached a git, delta or less child", reqs="RV-025")
             t.check(not scan_text(cs, res.stdout, res.stderr), "no canary in the output", reqs=["RV-025", "RV-050"])
             t.check(not scan_paths(cs, [rv.review_dir(), rv.state]), "no canary in the review directory or the log", reqs=["RV-025", "RV-050"])
 
+    hazards.hz_lazy(t)
+    hazards.hz_submodule(t)
+    hazards.hz_config(t)
 
-def env_check(child, caller, rv, kind, fetch=False):
+def env_check(child, caller, rv, kind, fetch=False, argv=None):
     from .lib import env_problems
-    return env_problems(child, caller, rv.root, kind, fetch=fetch)
+    return env_problems(child, caller, rv.root, kind, fetch=fetch, argv=argv)
 
 
 # --------------------------------------------------------------------------------------------------------------- J-RV-05
@@ -634,6 +642,7 @@ def j05(t: T) -> None:
     finally:
         lis.close()
 
+    hazards.hz_home(t)
 
 # --------------------------------------------------------------------------------------------------------------- J-RV-06
 
@@ -656,7 +665,7 @@ class Deny401(BaseHTTPRequestHandler):
         pass
 
 
-@journey("J-RV-06", "offline", ["RV-019", "RV-023", "RV-025", "RV-053", "RV-054"])
+@journey("J-RV-06", "offline", ["RV-019", "RV-023", "RV-025", "RV-053", "RV-054", "RV-127"])
 def j06(t: T) -> None:
     c = rc(t)
     pre = prefix(c)
@@ -682,7 +691,7 @@ def j06(t: T) -> None:
         if fcalls:
             want = [a.replace("<remote>", "origin").replace("<N>", "7") for a in c.interfaces["tasks"]["prFetch"]["argv"][1:]]
             t.eq(fcalls[0]["argv"], want, "the git argv equals tasks.prFetch.argv (with transfer.credentialsInUrl=die)", reqs=["RV-019", "RV-054"])
-            probs = env_check(fcalls[0]["env"], rv.env(env), rv, "git", fetch=True)
+            probs = env_check(fcalls[0]["env"], rv.env(env), rv, "git", fetch=True, argv=fcalls[0]["argv"])
             t.check(not probs, "the environment equals the allowlist of pr fetch", reqs=["RV-025", "RV-054"], actual=probs)
             t.eq(fcalls[0]["env"].get("GIT_TERMINAL_PROMPT"), "0", "GIT_TERMINAL_PROMPT is 0", reqs="RV-054")
             t.eq(fcalls[0]["env"].get("SSH_AUTH_SOCK"), env["SSH_AUTH_SOCK"], "SSH_AUTH_SOCK is passed", reqs="RV-025")
@@ -767,3 +776,7 @@ def j06(t: T) -> None:
             srv.shutdown()
             srv.server_close()
     rv.no_fakes()
+
+    hazards.hz_fetch(t)
+    hazards.hz_signal_fetch(t)
+

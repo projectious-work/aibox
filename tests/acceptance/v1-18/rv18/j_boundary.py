@@ -14,6 +14,7 @@ from v107.canary import StringCanary
 from v107.scanner import self_test
 
 from .gitutil import git, prefix, subcommand
+from . import hazards  # noqa: E402
 from .lib import (Rv, T, system_file_installed, canon, error_object, expect_error, journey, json_out, new_canaries, rc, run, scan_paths, scan_text, write)
 from .state import apply_credentials, apply_doctor_state, finish_doctor_state, make_world
 
@@ -117,9 +118,8 @@ def j08(t: T) -> None:
             if "--version" in argv:
                 continue
             core = argv[len(pre):]
-            for extra in (["-c", "transfer.credentialsInUrl=die"],):
-                if core[:2] == extra:
-                    core = core[2:]
+            while core[:1] == ["-c"]:        # the -c pairs of pr fetch (tasks.prFetch.argv, prFetchExtra) precede the subcommand
+                core = core[2:]
             classes.append((ref.classify("git", core)["class"], core[:2]))
         t.check(all(k != "network_write" for k, _ in classes), "no recorded git argv is a network write (by the reference model)", reqs="RV-041", actual=[x for x in classes if x[0] == "network_write"])
         t.check(any(k == "network_read" for k, _ in classes), "pr fetch ran one network read", reqs="RV-041")
@@ -343,6 +343,7 @@ def j09(t: T) -> None:
         for needle in (b"--yes", b"--assume-yes", b"AIBOX_REVIEW_YES", b"--acknowledge"):
             t.check(needle not in Path(t.tools.aibox_review_release).read_bytes(), f"the release binary holds no skip option like {needle.decode()}", reqs="RV-043")
 
+    hazards.hz_dash_args(t)
 
 SEAM_ANSWER_NAME = "AIBOX_TEST_RV_ANSWER_FILE"
 
@@ -360,8 +361,9 @@ def check_probes(t: T, rv: Rv, label: str) -> None:
             else:
                 ok = call["argv"][-1:] == ["--version"]
             t.check(ok, f"{label}doctor started {tool} only as a version probe or, for git, a read of the repository or its configuration", reqs="RV-091", actual=call["argv"][-6:])
-            extra = sorted(set(call["env"]) - PROBE_ENV_OK - ({"COLORTERM"}))
+            extra = sorted(set(call["env"]) - PROBE_ENV_OK - ({"COLORTERM", "GIT_NO_LAZY_FETCH"}))
             t.check(not extra, f"{label}the version probe of {tool} got only the allowlisted environment", reqs=["RV-091", "RV-025"], actual=extra)
+            t.eq(call["env"].get("GIT_NO_LAZY_FETCH"), "1", f"{label}the version probe of {tool} carries GIT_NO_LAZY_FETCH=1 as every git child does (interfaces.json environment.variables)", reqs="RV-025")
             if tool in ("gh", "gh-dash"):
                 t.eq(call["env"].get("GH_NO_UPDATE_NOTIFIER"), "1", f"{label}GH_NO_UPDATE_NOTIFIER=1 for {tool}", reqs="RV-091")
     other = [x["tool"] for x in rv.calls() if x["tool"] not in ("git", "delta", "lazygit", "gh", "gh-dash", "tmux", "vim")]
@@ -475,6 +477,7 @@ def j10(t: T) -> None:
         t.eq(reports[0], reports[1], "a credential file of mode 0000 gives the same report as a readable one", reqs="RV-051")
         t.note("the harness runs as the user of the gate image; as root a mode 0000 file is readable, so the proof that the content is never read rests on the listener-free `lstat` rule and on READINGS RV-R6")
 
+    hazards.hz_fifo(t)
 
 # --------------------------------------------------------------------------------------------------------------- J-RV-11
 

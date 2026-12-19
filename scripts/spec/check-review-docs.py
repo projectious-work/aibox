@@ -71,11 +71,13 @@ phrases = {
     "lazygit background fetch": ["background fetch", "update check"],
     "native lazygit file created later": ["created after the login shell started", "next login shell", "aibox-review lazygit"],
     "native lazygit file deleted later": ["deleted", "exits with status 1", "until the next login shell"],
+    "submodule filter drivers": ["<name>@submodule", "--submodule=short"],
+    "partial clone": ["partial clone", "objects_missing", "fetched with git first"],
 }
 for key, needles in phrases.items():
     if not all(n.lower() in flat.lower() for n in needles):
         problems.append(f"limitation '{key}' is not stated")
-if len(required["limitations"]) != 7:
+if len(required["limitations"]) != 9:
     problems.append("required.json limitations changed: update this check")
 for recipe in required["credentialRecipes"]:
     if f"({recipe}.md)" not in pages.get("github.md", ""):
