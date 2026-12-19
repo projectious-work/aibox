@@ -213,9 +213,18 @@ class ThemeHome(Home):
         self.extra_env["AIBOX_ENV_FILE"] = str(p)
         return p
 
+    def reset_layers(self) -> None:
+        """A render input stands alone: the layers, the env file and the choice of an earlier input must not leak into it."""
+        for k in [k for k in self.extra_env if k.startswith("AIBOX_WORKSPACE__") or k == "AIBOX_ENV_FILE"]:
+            del self.extra_env[k]
+        for p in (self.user_settings, self.choice_path, self.root / "settings.env"):
+            if p.exists():
+                p.unlink()
+
     # -- a render input of fixtures/render --------------------------------------------------------------------------
     def apply_input(self, inp: dict, *, features: dict | None = None) -> None:
         """Set up the definition, the settings layer, the recorded signals and the choice file of one render input."""
+        self.reset_layers()
         sig = inp.get("signals") or {}
         self.write_signals(sig.get("colorfgbg"), bool(sig.get("noColor", False)), sig.get("italic"))
         layer = inp.get("themeLayer", "project")

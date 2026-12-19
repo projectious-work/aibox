@@ -37,6 +37,7 @@ for the owner of the spec to close; the suite follows the reading until then.
 | TH-R12 | J-TH-02 and the `check-specs --base origin/main` step need refs that a clone without a remote lacks. They fail with `missing input`, never skip. |
 | TH-R13 | J-TW-27/28/29 and the changed v3 journeys use `Home.write_theme_marker`, `Home.write_preview_marker` and `Home.write_signals` of the shared sandbox. The preview seam name `AIBOX_TEST_TW_PREVIEW_MARKER_ROOT` is read from TW v3 `delivery.feature.testSeams`. |
 | TH-R14 | The hook-input replay (TW-300, TW-301) runs the helper with `STATE --harness H --hook-input` and the case's stdin; `background` is the pane option `@aibox_attention_background` equal to `1`; `stored: false` means the whole fake-tmux state is unchanged and no notification is written; the canary `CANARY-TASK` must be in no option, tmux argument or output. |
+| TH-R15 | `fixtures/render/digests.json` does not say how a variant is selected; its generator (`scripts/spec/build-theme-goldens.py`, step 4b) selects it by the choice file (`from: choice`), as r08. J-TH-07 does the same: choice file naming the variant, no theme in the settings. Selecting by `theme` and `mode` in the project settings gives `from: settings` in `selection.json` and a different digest of that file only. |
 
 ## Open work
 

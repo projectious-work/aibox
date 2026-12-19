@@ -93,10 +93,8 @@ def j07(t: T) -> None:
     with t.case("digests of the 82 variants"):
         digests = c.fixture("render/digests.json")["rows"]
         for row in digests:
-            v = c.variant(row["id"])
-            inp = {"theme": v["family"], "mode": v["mode"], "emphasis": row["emphasis"], "signals": {"italic": True}}
-            if v["variant"]:
-                inp["variant"] = v["variant"]
+            # READINGS TH-R15: the digests are those of the choice file naming the variant (scripts/spec/build-theme-goldens.py 4b).
+            inp = {"choice": row["id"], "emphasis": row["emphasis"], "signals": {"italic": True}}
             h.apply_input(inp)
             r, doc, _ = h.refresh_json("--scope", "tmux")
             with t.case(f"{row['id']} at {row['emphasis']}"):
