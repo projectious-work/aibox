@@ -1,0 +1,30 @@
+# Mutation run of 2026-12-19 against 83ae3e80 (scripts/docs_matrix/tests/mutants.py, gate image localhost/aibox-docs-build:v119, one run, no rerun)
+caught   archive-check-ignored  exit=1  12s  failing: test_a_staged_archive_that_breaks_an_archive_rule_is_refused
+caught   preview-root-check-ignored  exit=1  7s  failing: test_a_staged_preview_root_that_breaks_an_archive_rule_is_refused
+caught   no-confirmation  exit=1  11s  failing: test_nothing_is_pushed_without_yes_and_a_closed_stdin
+caught   no-pages-source-probe  exit=1  6s  failing: test_a_hosted_site_whose_pages_source_is_another_branch_is_refused
+caught   no-probe-after-publication  exit=1  5s  failing: test_a_hosted_publication_is_probed_at_its_canonical_urls
+caught   old-root-files-kept  exit=1  6s  failing: test_files_of_the_old_current_area_are_removed_by_a_root_rebuild
+caught   v0-root-files-kept  exit=1  0s  failing: test_the_v0_root_loses_its_old_files_and_nothing_else
+caught   no-single-parent-assertion  exit=1  5s  failing: test_a_commit_with_a_second_parent_is_refused
+caught   no-staged-audit  exit=1  5s  failing: test_a_site_that_already_fails_its_audit_is_not_extended
+caught   scp-address-is-local  exit=1  4s  failing: test_an_scp_address_and_an_alias_are_not_local
+caught   repeat-by-rebuild-only  exit=1  8s  failing: test_a_published_archive_that_lost_its_digest_is_not_accepted_as_a_repeat
+caught   repeat-without-stamp-comparison  exit=1  5s  failing: test_a_repeat_on_an_archive_with_a_replaced_stamp_is_refused
+caught   repeat-without-site-audit  exit=1  5s  failing: test_a_repeat_on_a_site_that_fails_its_audit_is_refused
+caught   build-without-time-limit  exit=1  65s  failing: test_a_build_that_never_finishes_is_killed_and_refused_and_the_remote_is_left
+caught   url-compared-as-string-prefix  exit=1  2s  failing: test_case_is_judged_on_the_parsed_url
+caught   code-url-prefix-allowed-in-sitemap  exit=1  2s  failing: test_a_feed_description_may_show_code_but_its_link_may_not, test_a_longer_host_that_starts_like_a_code_url_is_refused_in_sitemap_robots_and_feed_links, test_the_same_url_in_a_markdown_link_is_refused_although_it_is_also_code
+caught   prose-link-allowed-when-also-code  exit=1  3s  failing: test_the_same_url_in_a_markdown_link_is_refused_although_it_is_also_code
+caught   projection-substring-test  exit=1  0s  failing: test_a_projection_without_its_code_is_a_violation, test_a_span_whose_scheme_was_stripped_is_a_violation, test_an_added_or_reordered_span_is_a_violation
+caught   v0-reference-rules-always-allowed  exit=1  0s  failing: test_the_allow_list_depends_on_the_findings_and_on_the_newest_entry
+caught   v0-candidate-meta-always-allowed  exit=1  0s  failing: test_the_allow_list_depends_on_the_findings_and_on_the_newest_entry
+caught   docs-step-without-yes  exit=1  1s  failing: test_at_a_terminal_the_confirmation_is_asked_before_the_tag, test_the_environment_confirms_like_yes, test_with_yes_the_whole_order_runs_unattended_to_the_end
+caught   preflight-does-not-need-a-confirmation  exit=1  2s  failing: test_without_a_terminal_and_without_a_confirmation_nothing_is_tagged
+caught   preflight-after-the-tag-step  exit=1  2s  failing: test_a_failing_dry_run_stops_before_the_tag, test_at_a_terminal_the_confirmation_is_asked_before_the_tag, test_the_call_stands_before_the_tag_the_github_release_and_the_docs_step, test_the_environment_confirms_like_yes, test_the_missing_record_message_names_the_producer, test_with_yes_the_whole_order_runs_unattended_to_the_end, test_without_a_terminal_and_without_a_confirmation_nothing_is_tagged, test_without_the_record_nothing_is_tagged_or_released
+caught   record-accepts-a-dirty-tree  exit=1  1s  failing: test_a_dirty_tree_is_refused_and_nothing_is_written
+caught   record-overwrites-a-different-record  exit=1  1s  failing: test_an_existing_different_record_is_refused_and_an_equal_one_is_kept
+caught   record-ignores-a-missing-target  exit=1  1s  failing: test_a_missing_binary_or_target_is_refused
+caught   j33-parity-check-is-constant  exit=1  14s  failing: test_j33_fails_when_the_mcp_result_differs_from_the_cli_result
+27 of 27 mutants caught (a hang, a timeout, a pass or an unnamed failure counts as not caught)
+run exit 0
