@@ -21,12 +21,19 @@ test registry, the Dev Container CLI, the driver tmux server) and adds the theme
   * the shell checks run on a pty (`script -qec`): the theme init acts only in an interactive shell with a terminal, so a probe
     without one would pass or fail for the wrong reason;
   * a step of a journey that this run does not make is a named gap in host-run.json (`missingInputs`, "gap:J-TH-nn:..."), never a pass:
-    premise U1 (Yazi ignores a yazi.toml of ~/.config/yazi) and U2 (precedence of a user ui.theme in lnav) of J-TH-31, and in J-TH-36 the
-    host `aibox attach` itself (it needs a V1-08 policy file); the delegated `docker exec -it CONTAINER bash` of LC-147 is run;
-  * --selftest runs every journey against a stand-in for a correct product (it must pass) and against 17 variants with one defect each
-    (the check that belongs to the defect must fail). It claims nothing about a host: no run on a Docker host has been made.
+    J-TH-31: that lnav loads the generated theme and the precedence of a user ui.theme (premise U2), that Yazi reads the generated directory
+    and ignores a yazi.toml of ~/.config/yazi (premise U1), that a Yazi and an lnav started after the change show the new colours; J-TH-36: the
+    host `aibox attach` itself (it needs a V1-08 policy file); the delegated `docker exec -it CONTAINER bash` of LC-147 is run.
+    A journey whose checks all pass but that has a gap is `incomplete` in host-run.json (its evidence document carries `journeyComplete: false`)
+    and the run exits 1: a host run cannot exit 0 until those steps are made;
+  * the facts are named after what they check (`yaziConfigHomeExportedToGenerated` reads the variable with printenv; `lnavFunctionAndThemeFilePresent`
+    looks at a function and a file only; `openShellFollowsAtNextPrompt` reads AIBOX_THEME_ID in one shell that stays open across the change);
+  * --selftest runs every journey against a stand-in for a correct product (it must pass) and against 21 variants with one defect each
+    (the check that belongs to the defect must fail). The stand-in models the real server (a call is cut short when the input ends early) and
+    root-owned markers. It claims nothing about a product: scripts/verify-v1-12-host-rig.py runs the same journey methods against the real
+    release binaries in a Podman container, and no run on a Docker host has been made.
 
-Exit status: 0 every selected journey passed; 1 a journey failed; 2 usage, refusal or infrastructure error.
+Exit status: 0 every selected journey passed; 1 a journey failed or is incomplete; 2 usage, refusal or infrastructure error.
 """
 
 from __future__ import annotations
@@ -82,6 +89,8 @@ def load_human(path: str | None, jid: str) -> tuple[dict | None, list[str]]:
 def evidence_document(ev, jid: str, commit: str, tmux_version: str | None, human: dict | None) -> dict:
     j = ev.journeys.get(jid, {"checks": []})
     results = {c["id"]: c["ok"] for c in j["checks"]} or {"noCheckRan": False}
+    if j.get("result") == "incomplete":  # an open gap is not a pass: the evidence says so in a result that is false
+        results["journeyComplete"] = False
     if human:
         mine = set(HUMAN_REQUIRED.get(jid, []))
         results.update({k: v for k, v in human.get("results", {}).items() if k in mine and k not in results})
@@ -217,15 +226,25 @@ class ThemeHost(v11.Host):
         return m.group(1) if m else None
 
     def as_root(self, jid: str, name: str, cmd: str) -> tuple[int, str]:
-        q = shlex.quote(cmd)
-        return self.sh(jid, name, f"sudo -n sh -c {q} 2>&1 || sh -c {q} 2>&1")
+        """The markers of the Features belong to root and the example image installs no sudo: a step on them runs as the container's root
+        (`docker exec --user root`), never as the user with a fallback that would silently change nothing."""
+        cp = self.probe(name, cmd, user="root")
+        out = cp.stdout.decode(errors="replace")
+        self.diag_last = (name, cp.returncode, out)
+        return cp.returncode, out.strip()
 
     def gap(self, jid: str, what: str) -> None:
-        """A step of the journey that this run does not make: named in host-run.json and on stderr, never a pass of a check."""
+        """A step of the journey that this run does not make: named in host-run.json and on stderr. A journey with an open gap is `incomplete`
+        (never `pass`) and the run does not exit 0 (F2 of the round 2 verification); a gap is closed only by making the step."""
         item = f"gap:{jid}:{what}"
         if item not in self.ev.missing:
             self.ev.missing.append(item)
+        self.gaps.setdefault(jid, [])
+        if what not in self.gaps[jid]:
+            self.gaps[jid].append(what)
         print(f"{jid}: not checked: {what}", file=sys.stderr)
+
+    gaps: dict = {}
 
     def pane_ids(self) -> list[str]:
         """Pane id and process id of every pane of the server: a killed and recreated pane has another pair."""
@@ -237,6 +256,22 @@ class ThemeHost(v11.Host):
         except ValueError:
             self.diag(jid, "inspect: not JSON")
             return None
+
+    def open_shell(self, name: str) -> str | None:
+        """An interactive bash in a window of the inner tmux server (a pane of the workspace: TMUX is set, so the bashrc block sources the init).
+        Returns the pane id."""
+        pid = self.inner(f"open_start_{name}", f"new-window -d -P -F '#{{pane_id}}' -n {name} bash")
+        v11.pause(2)
+        return pid if re.fullmatch(r"%\d+", pid or "") else None
+
+    def open_shell_id(self, label: str, pane: str, fresh_prompt: bool) -> str | None:
+        """AIBOX_THEME_ID as the open shell itself reports it. The init re-reads the generation at each prompt, so a shell that was open during a change
+        shows the new value after its next prompt: with `fresh_prompt` an empty line is entered first."""
+        typed = shlex.quote("echo ID=[$AIBOX_THEME_ID]")
+        pre = f"tmux -S {v11.SOCK} send-keys -t {pane} Enter; sleep 1; " if fresh_prompt else ""
+        text = self.out(f"open_read_{label}", f"{pre}tmux -S {v11.SOCK} send-keys -t {pane} {typed} Enter; sleep 1; tmux -S {v11.SOCK} capture-pane -p -t {pane}")
+        found = re.findall(r"ID=\[([^\]$]*)\]", text)  # the echoed command holds a literal $, the output does not
+        return found[-1] if found else None
 
     def attach(self, jid: str, label: str, script: str) -> str:
         """The recovery entry as LC-147 defines it: the delegated `docker exec -it CONTAINER bash`, on a pty, with `script` typed into it.
@@ -256,7 +291,12 @@ class ThemeHost(v11.Host):
             args["expectedInputDigest"] = digest
         call = {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "refresh_workspace", "arguments": args}}
         payload = "\n".join([json.dumps(init), json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}), json.dumps(call)]) + "\n"
-        rc, out = self.sh(jid, f"mcp_{label}", "aibox mcp serve --context local", stdin=payload.encode(), timeout=180)
+        # The server ends a call that is still running when its input ends (-32603 "the server is shutting down", 18 of 20 calls in the round 2
+        # check): the input stays open until the reply with id 2 has arrived (or 30 seconds have passed), and only then ends.
+        keep_open = ('payload=$(cat); out=$(mktemp); { printf "%s\\n" "$payload"; n=0; '
+                     'until grep -Eq \'"id": ?2[,}]\' "$out" 2>/dev/null || [ "$n" -ge 300 ]; do sleep 0.1; n=$((n+1)); done; } '
+                     '| aibox mcp serve --context local > "$out"; cat "$out"; rm -f "$out"')
+        rc, out = self.sh(jid, f"mcp_{label}", keep_open, stdin=payload.encode(), timeout=180)
         for ln in out.splitlines():
             try:
                 msg = json.loads(ln)
@@ -333,6 +373,8 @@ class ThemeHost(v11.Host):
         # a running Yazi and lnav
         self.probe("start_tools", f"tmux -S {v11.SOCK} new-window -d -n yz 'yazi' ; tmux -S {v11.SOCK} new-window -d -n ln 'lnav /dev/null'")
         v11.pause(2)
+        shell_pane = self.open_shell("open31")
+        id_before = self.open_shell_id("before", shell_pane, False) if shell_pane else None
         panes_before = self.pane_ids()
         self.set_settings(self.project, {"harnesses": {"order": ["claude", "codex"]}, "workspace": {"theme": "gruvbox", "mode": "dark", "prompt": "minimal", "tmux": {"layout": "dev"}}})
         r = self.refresh()
@@ -345,14 +387,19 @@ class ThemeHost(v11.Host):
         st = self.theme_status(J, "after")
         self.check(J, "statusReportedLiveAndNextPrompt", bool(st) and st["surfaces"]["tmux"]["state"] == "live" and st["surfaces"]["shell"]["state"] == "next_prompt", json.dumps(st)[:300] if st else "")
         rc, p_new = self.pty(J, "prompt_after", f"bash -lic 'cd {shlex.quote(self.wd)} && starship prompt --terminal-width 120 2>&1'")
-        self.check(J, "premiseU4PromptFollowsGeneration", bool(p_old) and bool(p_new) and p_old != p_new, f"{p_old!r} -> {p_new!r}")
-        rc, out = self.pty(J, "premise_u1", "bash -lic 'printf \"<<%s>>\" \"$YAZI_CONFIG_HOME\"'")
+        self.check(J, "newLoginShellPromptDiffers", bool(p_old) and bool(p_new) and p_old != p_new, f"{p_old!r} -> {p_new!r}")
+        # the shell that was open during the change (J-TH-31 asks for it): it follows at its next prompt, without a restart
+        id_after = self.open_shell_id("after", shell_pane, True) if shell_pane else None
+        self.check(J, "openShellFollowsAtNextPrompt", bool(id_before) and bool(id_after) and id_before != id_after and id_after.startswith("gruvbox"), f"{id_before!r} -> {id_after!r}")
+        # printenv shows only an exported variable: a variable that is set but not exported is not seen by Yazi
+        rc, out = self.pty(J, "premise_u1", "bash -lic 'printf \"<<%s>>\" \"$(printenv YAZI_CONFIG_HOME)\"'")
         yc = self.marked(out) or ""
-        self.check(J, "premiseU1YaziConfigHomeIsGenerated", yc.endswith("/generated/current/yazi"), out[-200:])
+        self.check(J, "yaziConfigHomeExportedToGenerated", yc.endswith("/generated/current/yazi"), out[-200:])
         rc, out = self.pty(J, "premise_u2", "bash -lic 'printf \"<<%s>>\" \"$(type -t lnav)$(test -f \"$AIBOX_THEME_LNAV/configs/aibox/theme.json\" && echo +cfg)\"'")
-        self.check(J, "premiseU2LnavLoadsGeneratedTheme", self.marked(out) == "function+cfg", out[-200:])
-        self.gap(J, "premise U2: the precedence of a user ui.theme in lnav needs the pinned lnav on a terminal and a human")
-        self.gap(J, "premise U1: that Yazi ignores a yazi.toml of ~/.config/yazi needs the pinned Yazi and is read in the preview Feature")
+        self.check(J, "lnavFunctionAndThemeFilePresent", self.marked(out) == "function+cfg", out[-200:])
+        self.gap(J, "premise U2: that lnav loads the generated theme and the precedence of a user ui.theme need the pinned lnav on a terminal and a human; only the function and the file were looked at")
+        self.gap(J, "premise U1: that Yazi reads the generated directory and ignores a yazi.toml of ~/.config/yazi needs the pinned Yazi; only the exported variable was read")
+        self.gap(J, "a Yazi and an lnav started after the change show the new colours: needs the pinned Yazi and lnav on a terminal and a human")
         # the marker of an incompatible version: every surface reports rebuild
         marker = "/usr/local/share/aibox/theme/feature.json"
         self.as_root(J, "marker_incompatible", f"cp {marker} {marker}.bak && sed -i 's/\"featureVersion\": *\"[^\"]*\"/\"featureVersion\":\"2.0.0\"/' {marker}")
@@ -481,14 +528,17 @@ class ThemeHost(v11.Host):
         # the marker removed: the definition keeps the Feature, the marker of the container is moved away and put back
         marker = "/usr/local/share/aibox/theme/feature.json"
         self.as_root(J, "hide_marker", f"mv {marker} {marker}.off")
-        gen_before = self.out("generation_before", "readlink $HOME/.config/aibox/generated/current")
+        # What the selected generation holds (TW-281: the theme part is written only where the theme marker is present). The correct product selects
+        # a new generation with the tmux part only, so the pointer does move; the criterion is the absence of the `theme` directory.
+        has_theme = 'c=$HOME/.config/aibox/generated/current; if [ ! -d "$c" ]; then echo nolink; elif [ -d "$c/theme" ]; then echo theme; else echo none; fi'
+        theme_before = self.out("generation_has_theme_before", has_theme)
         dig3 = self.digest(J)
         m3 = self.mcp_refresh(J, "nomarker", dig3)
         sc3 = self.structured(m3)
-        gen_after = self.out("generation_after", "readlink $HOME/.config/aibox/generated/current")
+        theme_after = self.out("generation_has_theme_after", has_theme)
         self.as_root(J, "restore_marker", f"mv {marker}.off {marker}")
         self.check(J, "missingMarkerRebuildRequired", bool(sc3) and (sc3.get("data") or {}).get("rebuildRequired") is True, json.dumps(sc3)[:300] if sc3 else "")
-        self.check(J, "missingMarkerWritesNoTheme", bool(gen_before) and gen_before == gen_after, f"{gen_before} -> {gen_after}")
+        self.check(J, "missingMarkerWritesNoTheme", theme_before == "theme" and theme_after == "none", f"theme part before: {theme_before}, in the selected generation after: {theme_after}")
         # the refusal of scope theme is proved against a positive control: the same call with scope tmux is accepted
         dig4 = self.digest(J)
         ok = self.mcp_refresh(J, "scope_ok", dig4)
@@ -506,22 +556,34 @@ class ThemeHost(v11.Host):
         self.refresh()
         gen = "$HOME/.config/aibox/generated"
         quiet = "echo SC=${STARSHIP_CONFIG-UNSET}; echo SK=${STARSHIP_SESSION_KEY-UNSET}; echo TMUXVAR=${TMUX-none}; exit\n"
-        for label, prep in (("dangling", f"ln -sfn {gen}/does-not-exist {gen}/current"),
+        # TH-103: the recovery shell sets nothing of the theme and starts nothing, with a healthy generation first (the init would set
+        # STARSHIP_CONFIG there if the bashrc block lost its TMUX guard; with a broken generation it sets nothing anyway), then with two damaged ones.
+        for label, prep in (("healthy", None),
+                            ("dangling", f"ln -sfn {gen}/does-not-exist {gen}/current"),
                             ("brokenEnv", f"mkdir -p {gen}/broken/theme && printf 'echo THEME-NOISE; false <<<(\\n' > {gen}/broken/theme/env.sh && ln -sfn {gen}/broken {gen}/current")):
-            self.sh(J, f"prep_{label}", prep)
+            if prep:
+                self.sh(J, f"prep_{label}", prep)
+            else:
+                rc, link = self.sh(J, "healthy_link", f"test -f {gen}/current/theme/env.sh && echo themed || echo bare")
+                self.check(J, "healthyGenerationHasTheme", link == "themed", link)
             text = self.attach(J, label, quiet)
             self.check(J, f"recoveryShellQuiet{label.capitalize()}", "SC=UNSET" in text and "THEME-NOISE" not in text and "TMUXVAR=none" in text and "SK=UNSET" in text, text[:300])
-            rc, out = self.pty(J, f"login_{label}", "bash -lic 'echo SC=${STARSHIP_CONFIG-UNSET}; exit'", timeout=60)
-            self.check(J, f"loginShellQuiet{label.capitalize()}", "THEME-NOISE" not in out and "SC=UNSET" in out, out[:300])
+            if prep:
+                rc, out = self.pty(J, f"login_{label}", "bash -lic 'echo SC=${STARSHIP_CONFIG-UNSET}; exit'", timeout=60)
+                self.check(J, f"loginShellQuiet{label.capitalize()}", "THEME-NOISE" not in out and "SC=UNSET" in out, out[:300])
             rc, ps = self.sh(J, f"no_starship_{label}", "pgrep -x starship >/dev/null && echo running || echo none")
             self.check(J, f"noStarshipRunning{label.capitalize()}", ps.strip() == "none", ps)
             rc, ses = self.sh(J, f"no_tmux_{label}", f"tmux -S {v11.SOCK} list-sessions 2>&1 || echo no-server")
             self.check(J, f"attachStartedNoTmux{label.capitalize()}", "no-server" in ses or "no server" in ses, ses)
         self.gap(J, "`aibox attach` and `aibox attach --harness NAME` themselves: they need a V1-08 policy file and an aibox-labelled container; the delegated `docker exec -it CONTAINER bash` of LC-147 is run instead")
+        # The repair of TW-013 acts on a link that points to nothing or to a generation that refresh owns. A link to a directory that is a real
+        # generation with a changed env.sh (brokenEnv) is refused as target_not_owned: spec defect, J-TH-36 expects a repair there and TW-013 forbids it
+        # (dev-notes/V1-12-themes-prompts.md). The repair is therefore shown on a dangling link with the name of a generation.
+        self.sh(J, "prep_repair", f"rm -rf {gen}/broken; ln -sfn {gen}/0123456789ab {gen}/current")
         r = self.refresh()
         self.check(J, "refreshRepairs", bool(r) and r.get("outcome") in ("succeeded", "no_change"), json.dumps(r)[:300])
         rc, sc = self.sh(J, "repaired", "readlink $HOME/.config/aibox/generated/current")
-        self.check(J, "currentIsAGenerationAgain", bool(re.fullmatch(r"(.*/)?[0-9a-f]{12}", sc.strip())), sc)
+        self.check(J, "currentIsAGenerationAgain", bool(re.fullmatch(r"(.*/)?[0-9a-f]{12}", sc.strip())) and not sc.strip().endswith("0123456789ab"), sc)
         rc, out = self.pty(J, "login_repaired", "bash -lic 'printf \"<<%s>>\" \"$STARSHIP_CONFIG\"'")
         self.check(J, "themeInitWorksAgain", (self.marked(out) or "").endswith("/starship.toml"), out[-200:])
 
@@ -536,6 +598,7 @@ def run_all(rec, args, selected: list[str], out: Path, aibox: Path, *, publisher
     ledger = v11.Ledger(rec.work / "ledger.json", rec.run_id)
     host = ThemeHost(rec, ledger, ev, aibox, args, publisher)
     host.human_docs = {}
+    host.gaps = {}
     code = 1
     try:
         info = json.loads(rec.run(["docker", "info", "--format", "{{json .}}"], timeout=60, check=True).stdout)
@@ -561,6 +624,8 @@ def run_all(rec, args, selected: list[str], out: Path, aibox: Path, *, publisher
                 ev.fail(jid)
             if jid in selected and not ev.journeys.get(jid, {}).get("checks"):
                 ev.check(jid, "noCheckRan", False)
+            if host.gaps.get(jid) and ev.journeys.get(jid, {}).get("result") == "pass":
+                ev.journeys[jid]["result"] = "incomplete"  # every check passed, but a step of the journey was not made
         code = 0 if all(ev.journeys.get(j, {}).get("result") == "pass" for j in selected) else 1
     except (v11.Infrastructure, v11.Refusal) as exc:
         print(f"verify-v1-12-host: {exc}", file=sys.stderr)
@@ -609,7 +674,7 @@ import hashlib as _hl
 
 
 def _th(st: dict) -> dict:
-    return st.setdefault("th", {"gen": 0, "applied": None, "chosen": None, "marker": "ok", "link": "ok", "native": False, "user_conf": False, "hash_n": 0,
+    return st.setdefault("th", {"gen": 0, "applied": None, "chosen": None, "marker": "ok", "link": "ok", "native": False, "user_conf": False, "hash_n": 0, "theme_dir": True, "shell_id": "", "shell_seen": "",
                                 "panes": [["%1", 1000], ["%2", 1001], ["%3", 1002]], "pane_n": 3, "style": "", "srv_style": ""})
 
 
@@ -654,14 +719,20 @@ def _fake_refresh(a, st, mut, dj, text, scope, initiator, expected) -> tuple[dic
     sel, prompt, feats = _effective(dj, th)
     if scope == "theme":
         return _result("x", "refresh-input-changed", digest, initiator), 1
+    if th["link"] == "unowned":  # TW-013: a link to a generation that refresh does not own is refused, never repaired
+        return _result("x", "refresh-target-not-owned", digest, initiator), 1
     marker_ok = th["marker"] == "ok" or "marker-not-rebuild" in mut
     if feats and not marker_ok:
-        doc = _result("x", "refresh-theme-rebuild-required", digest, initiator)
-        return doc, 0
+        # TW-281: without the theme marker the tmux part is rendered (a new generation) and the theme part is not
+        th["gen"] += 1
+        th["applied"] = None
+        th["theme_dir"] = "marker-writes-theme" in mut
+        return _result("x", "refresh-theme-rebuild-required", digest, initiator), 0
     key = [sel, prompt, feats]
     changed = th["applied"] != key or (th["link"] != "ok" and "refresh-no-repair" not in mut)
     if changed:
         th["gen"] += 1
+        th["theme_dir"] = True
         th["applied"] = key
         if th["link"] != "ok" and "refresh-no-repair" not in mut:
             th["link"] = "ok"
@@ -698,8 +769,11 @@ def _fake_status(st, mut, dj) -> dict:
     return doc
 
 
-def _mcp_reply(stdin: str, a, st, mut, dj, text) -> str:
+def _mcp_reply(stdin: str, a, st, mut, dj, text, cmd: str = "") -> str:
+    """The real server ends a call that is still running when its input ends (-32603 "the server is shutting down"): the stand-in does the same
+    unless the command keeps the input open until the reply has arrived (round 2, F1 cause 1)."""
     out = []
+    keeps_open = "until grep" in cmd
     for ln in stdin.splitlines():
         try:
             msg = json.loads(ln)
@@ -709,6 +783,9 @@ def _mcp_reply(stdin: str, a, st, mut, dj, text) -> str:
             out.append(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}}, "serverInfo": {"name": "aibox", "version": "1"}}}))
         elif msg.get("method") == "tools/call":
             args = msg["params"]["arguments"]
+            if not keeps_open:
+                out.append(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32603, "message": "the server is shutting down"}}))
+                continue
             if (args.get("scope") == "theme" and "scope-theme-accepted" not in mut) or not args.get("expectedInputDigest"):
                 out.append(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32602, "message": "invalid params"}}))
                 continue
@@ -722,7 +799,9 @@ def fake_exec12(a, st, mut, out) -> int:
     inn = st.get("inner")
     if a[-1] == "bash":  # the delegated exec of `aibox attach` (LC-147): a recovery shell, no profile.d, no theme init, no tmux
         text = sys.stdin.read()
-        lines = ["SC=UNSET", "SK=UNSET", "TMUXVAR=" + ("/tmp/tmux-0/default,1,0" if "attach-tmux" in mut else "none")]
+        # the bashrc block without its TMUX guard runs the init in the recovery shell: with a healthy generation it sets STARSHIP_CONFIG (TH-103)
+        sc = "SC=/home/aibox/.config/aibox/generated/current/theme/starship.toml" if "attach-guard-missing" in mut and th["link"] == "ok" else "SC=UNSET"
+        lines = [sc, "SK=UNSET", "TMUXVAR=" + ("/tmp/tmux-0/default,1,0" if "attach-tmux" in mut else "none")]
         return out(("THEME-NOISE\n" if "attach-noisy" in mut else "") + "\n".join(lines))
     m = re.match(r": (\w+)((?: [\w.=/-]+)*);", a[-1]) if "sh" in a else None
     if not m:
@@ -746,7 +825,7 @@ def fake_exec12(a, st, mut, out) -> int:
         doc, rc = _fake_refresh(a, st, mut, dj, text, scope, "cli", exp)
         return out(json.dumps(doc), rc)
     if name.startswith("mcp_"):
-        return out(_mcp_reply(sys.stdin.read(), a, st, mut, dj, text))
+        return out(_mcp_reply(sys.stdin.read(), a, st, mut, dj, text, cmd))
     if name.startswith("status_"):
         return out(json.dumps(_fake_status(st, mut, dj)))
     if name == "choose":
@@ -770,17 +849,30 @@ def fake_exec12(a, st, mut, out) -> int:
         return out(f"{_hl.sha256(str(th['hash_n']).encode()).hexdigest()}  {home}/.config/starship.toml\n{'c' * 64}  {home}/.config/tmux/user.conf")
     if name == "user_opt":
         return out("1" if inn and th["user_conf"] and "user-conf-ignored" not in mut else "")
-    if name in ("marker_incompatible", "hide_marker"):
-        th["marker"] = "incompat" if name == "marker_incompatible" else "off"
+    if name in ("marker_incompatible", "hide_marker", "marker_restore", "restore_marker"):
+        # the marker belongs to root and the image has no sudo: a step that is not made as root changes nothing
+        if not ("--user" in a and a[a.index("--user") + 1] == "root"):
+            return out("mv: Permission denied", 1)
+        th["marker"] = "incompat" if name == "marker_incompatible" else "off" if name == "hide_marker" else "ok"
         return out("")
-    if name in ("marker_restore", "restore_marker"):
-        th["marker"] = "ok"
-        return out("")
-    if name in ("generation_before", "generation_after", "repaired"):
+    if name in ("generation_has_theme_before", "generation_has_theme_after"):
+        return out("theme" if th["theme_dir"] else "none")
+    if name == "repaired":
         return out(f"{home}/.config/aibox/generated/" + (f"{th['gen']:012x}" if th["link"] == "ok" else "does-not-exist"))
+    if name == "healthy_link":
+        return out("themed" if th["link"] == "ok" and th["theme_dir"] else "bare")
     if name.startswith("prep_"):
-        th["link"] = "broken"
+        th["link"] = {"prep_brokenEnv": "unowned"}.get(name, "dangling")
         return out("")
+    if name == "open_start_open31":
+        th["shell_id"] = "" if not inn else th["shell_id"]
+        th["shell_seen"] = th["applied"][0] if th["applied"] else ""
+        return out("%9" if inn else "")
+    if name.startswith("open_read_"):
+        # the init re-reads the generation at a prompt; label "after" types an empty line first. `shell-stuck` is the defect: no re-read.
+        if name == "open_read_after" and "shell-stuck" not in mut and th["applied"]:
+            th["shell_seen"] = th["applied"][0]
+        return out(f"echo ID=[$AIBOX_THEME_ID]\nID=[{th['shell_seen']}]")
     if name in ("style_of_status", "old_status_style", "new_status_style", "reset_style"):
         return out(th["srv_style"] if inn else "")
     if name == "pane_border":
@@ -804,7 +896,7 @@ def fake_exec12(a, st, mut, out) -> int:
     if name == "env_sh":
         return out("<<fzfeza>>" if ok_init else "<<>>")
     if name == "premise_u1":
-        return out(f"<<{home}/.config/aibox/generated/current/yazi>>" if pty else "<<>>")
+        return out(f"<<{home}/.config/aibox/generated/current/yazi>>" if pty and "yazi-unexported" not in mut and "printenv" in cmd else "<<>>")
     if name == "premise_u2":
         return out("<<function+cfg>>" if ok_init else "<<>>")
     if name.startswith("login_"):
@@ -832,7 +924,10 @@ FAKE_MUTANTS = {  # scenario: (journey, the check that must fail)
     "native-live": ("J-TH-32", "statusNativeOverride"), "user-conf-ignored": ("J-TH-32", "userConfAppliedAfterPalette"),
     "scope-theme-accepted": ("J-TH-35", "scopeThemeRefused32602"), "marker-not-rebuild": ("J-TH-35", "missingMarkerRebuildRequired"),
     "attach-noisy": ("J-TH-36", "recoveryShellQuietDangling"), "attach-tmux": ("J-TH-36", "recoveryShellQuietDangling"),
-    "init-noisy": ("J-TH-36", "loginShellQuietDangling"), "refresh-no-repair": ("J-TH-36", "currentIsAGenerationAgain"), "starship-runs": ("J-TH-36", "noStarshipRunningDangling")}
+    "init-noisy": ("J-TH-36", "loginShellQuietDangling"), "refresh-no-repair": ("J-TH-36", "currentIsAGenerationAgain"), "starship-runs": ("J-TH-36", "noStarshipRunningDangling"),
+    # round 2 (F1, F2): defects that the earlier checks could not see
+    "attach-guard-missing": ("J-TH-36", "recoveryShellQuietHealthy"), "shell-stuck": ("J-TH-31", "openShellFollowsAtNextPrompt"),
+    "yazi-unexported": ("J-TH-31", "yaziConfigHomeExportedToGenerated"), "marker-writes-theme": ("J-TH-35", "missingMarkerWritesNoTheme")}
 
 
 def fake_shims(wd: Path) -> Path:
@@ -883,6 +978,9 @@ def selftest_scenario(scenario: str, wd: Path) -> dict:
             "evidence": {j: json.loads((out / f"{j}.json").read_text()) for j in ALL_JOURNEYS if (out / f"{j}.json").exists()}}
 
 
+OPEN_GAPS = ("J-TH-31", "J-TH-36")  # journeys with a step that this script does not make (see gap())
+
+
 def selftest_units() -> list[str]:
     """Checks of this script itself, without a host: each check is shown able to fail."""
     problems: list[str] = []
@@ -921,6 +1019,16 @@ def selftest_units() -> list[str]:
     expect(h.normal(a) == h.normal(b), "results equal except initiator and requestId compare equal")
     b["outcome"] = "failed"
     expect(h.normal(a) != h.normal(b), "a different outcome compares different")
+    seen: list = []
+
+    class _Done:
+        returncode, stdout = 0, b""
+    h.probe = lambda name, cmd, **kw: (seen.append((name, cmd, kw)), _Done)[1]
+    h.diag_dir, h.wd, h.diag_last = None, "/w", None
+    h.as_root("J-TH-35", "hide_marker", "mv a b")
+    expect(seen[-1][2].get("user") == "root", "a step on a marker runs as the container's root, not with sudo that the image lacks")
+    h.mcp_refresh("J-TH-35", "x", "sha256:" + "0" * 64)
+    expect("until grep" in seen[-1][1] and seen[-1][2].get("stdin"), "the MCP input stays open until the reply with id 2 has arrived")
     expect(len(h.project_colours("projectious-deep")) >= 10, "the colours of projectious-deep are read from the catalog")
     expect(set(JOURNEY_METHODS) == set(ALL_JOURNEYS), "every journey has a method")
     j = re.findall(r"^### (J-TH-\d\d): .*?\*\*Kind:\*\* (\w+)", (SPEC / "journeys.md").read_text(), re.M | re.S)
@@ -948,8 +1056,9 @@ def selftest() -> int:
         if g:
             for jid in ("J-TH-30", "J-TH-31", "J-TH-32", "J-TH-35", "J-TH-36"):
                 j = g["journeys"].get(jid, {"result": "missing", "failed": [], "checks": []})
-                if j["result"] != "pass" or not j["checks"]:
-                    problems.append(f"good: {jid} must pass against a correct product, failed {j['failed']} {g['stderr'][-1200:]}")
+                want = "incomplete" if jid in OPEN_GAPS else "pass"  # every check passes; a journey with a named gap is incomplete, never pass
+                if j["result"] != want or j["failed"] or not j["checks"]:
+                    problems.append(f"good: {jid} must be {want} against a correct product, failed {j['failed']} {g['stderr'][-1200:]}")
             for jid in ("J-TH-33", "J-TH-34"):
                 if set(g["journeys"][jid]["failed"]) != set(HUMAN_REQUIRED[jid]):
                     problems.append(f"good: {jid} fails exactly on its human checks, got {g['journeys'][jid]['failed']}")
@@ -958,8 +1067,13 @@ def selftest() -> int:
             if not any(m.startswith("gap:J-TH-31:premise U2") for m in g["missing"]) or not any(m.startswith("gap:J-TH-36:") for m in g["missing"]):
                 problems.append(f"good: the premise U2 and the attach gaps are named: {g['missing']}")
         if h:
-            if h["code"] != 0 or any(v["result"] != "pass" for v in h["journeys"].values()):
-                problems.append(f"human: every journey passes with human evidence: exit {h['code']} {h['journeys']} {h['stderr'][-800:]}")
+            # with the human evidence the checks of J-TH-33 and J-TH-34 pass, but a journey with an open gap is incomplete and the run does not exit 0
+            states = {k: v["result"] for k, v in h["journeys"].items()}
+            if h["code"] == 0 or any(states[j] != ("incomplete" if j in OPEN_GAPS else "pass") for j in states):
+                problems.append(f"human: the journeys with a gap are incomplete, the others pass, and the exit is not 0: exit {h['code']} {states} {h['stderr'][-800:]}")
+            for jid in OPEN_GAPS:
+                if h["evidence"].get(jid, {}).get("results", {}).get("journeyComplete") is not False:
+                    problems.append(f"human: the evidence of {jid} must say journeyComplete false")
             for jid, doc in h["evidence"].items():
                 if schema_errors(doc):
                     problems.append(f"human: the evidence of {jid} does not validate")
