@@ -201,6 +201,26 @@ describe('/etc/profile.d/aibox-tmux.sh', () => {
       assert.equal(sourced(env, '-i').stdout, 'after\n');
     }
   });
+  it('exports YAZI_CONFIG_HOME before the exec unless a native yazi directory exists (TW-291)', () => {
+    const cases = JSON.parse(readFileSync(join(process.cwd(), 'spec/terminal-workspace/v3/fixtures/refresh/yazi-config-home-cases.json'), 'utf8')).cases;
+    const bin = tempDir('profile-bin');
+    writeFile(join(bin, 'aibox-tmux'), '#!/bin/sh\necho "YAZI=${YAZI_CONFIG_HOME-unset}"\n', 0o755);
+    for (const c of cases) {
+      const cfg = tempDir('xdg');
+      const other = join(cfg, 'elsewhere');
+      const yazi = join(cfg, 'yazi');
+      if (c.nativeYazi === 'directory') spawnSync('mkdir', ['-p', yazi]);
+      if (c.nativeYazi === 'regular-file') writeFile(yazi, 'x');
+      if (c.nativeYazi === 'link-to-directory') { spawnSync('mkdir', ['-p', other]); spawnSync('ln', ['-s', other, yazi]); }
+      if (c.nativeYazi === 'link-to-file') { writeFile(other, 'x'); spawnSync('ln', ['-s', other, yazi]); }
+      if (c.nativeYazi === 'broken-link') spawnSync('ln', ['-s', join(cfg, 'missing'), yazi]);
+      const result = spawnSync('script', ['-qec', `sh -i -c '. ${script}; echo after'`, '/dev/null'], {
+        encoding: 'utf8', env: {PATH: `${bin}:/usr/bin:/bin`, XDG_CONFIG_HOME: cfg, HOME: cfg},
+      });
+      const want = c.exported ? `YAZI=${c.value.replace('$XDG_CONFIG_HOME', cfg)}` : 'YAZI=unset';
+      assert.match(result.stdout, new RegExp(want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), c.id);
+    }
+  });
   it('is valid POSIX shell and mentions exec aibox-tmux session once', () => {
     const text = readFileSync(script, 'utf8');
     assert.equal((text.match(/exec aibox-tmux session/g) ?? []).length, 1);
