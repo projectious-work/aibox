@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "aibox.terminal-workspace-evidence/v1",
+  "journey": "J-TW-26",
+  "commit": "0000000000000000000000000000000000000000",
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "tmuxVersion": "3.5a",
+    "disposable": true
+  },
+  "terminals": [
+    {
+      "id": "ghostty",
+      "version": "1.2.0",
+      "titleObserved": true,
+      "titleRestored": true,
+      "notificationShown": true
+    },
+    {
+      "id": "xterm",
+      "version": "397",
+      "titleObserved": true,
+      "titleRestored": true
+    }
+  ],
+  "results": {
+    "titleStablePrefix": true,
+    "titleNoPaths": true,
+    "restoredOnExit": true,
+    "ghosttyTabTitle": true,
+    "titleText": "my secret title"
+  },
+  "counts": {
+    "titleChanges": 6
+  }
+}

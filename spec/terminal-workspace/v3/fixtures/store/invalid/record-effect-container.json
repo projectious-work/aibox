@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "aibox.operation-record/v1",
+  "operationId": "refresh-6",
+  "requestFingerprint": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "operation": "refresh_workspace",
+  "projectRoot": "/ROOT",
+  "configPath": "/ROOT/.devcontainer/devcontainer.json",
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:02Z",
+  "executor": "aibox",
+  "state": "executing",
+  "lastConfirmedStep": "staged",
+  "resources": [],
+  "completedEffects": [],
+  "unknownEffects": [
+    {
+      "resource": "container:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "action": "stop",
+      "status": "unknown"
+    }
+  ]
+}

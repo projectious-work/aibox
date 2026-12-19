@@ -1,0 +1,12 @@
+# Draft. Not frozen: no FREEZE.sha256, no tag.
+slug = "terminal-workspace"
+version = 3
+status = "draft"
+supersedes = "terminal-workspace@v2"
+roadmap = ["V1-12"]
+issues = []
+decisions = [
+  "owner request 2026-12-19: the mark of the tab title stays on while background work of the harness runs after the main turn has ended; v1 only, the v0 line is not changed",
+  "owner answer 2026-12-19: shells, subagents and workflows count as background work, monitors do not; stated consequence: a background shell that never ends, such as a development server, keeps the mark on",
+  "the decisions of terminal-workspace@v1 and @v2 still govern; this version changes none of them"
+]

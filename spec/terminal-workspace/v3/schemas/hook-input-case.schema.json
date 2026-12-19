@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v3/schemas/hook-input-case.schema.json",
+  "title": "aibox hook input replay case (terminal-workspace@v3, TW-300, TW-301)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "harness",
+    "steps"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "harness": {
+      "enum": [
+        "claude",
+        "codex",
+        "gemini",
+        "cursor"
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "stdin",
+          "expected"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "working",
+              "question",
+              "done",
+              "error",
+              "idle"
+            ],
+            "description": "the STATE argument of aibox-agent-signal"
+          },
+          "stdin": {
+            "type": "string",
+            "description": "the hook input, passed byte for byte"
+          },
+          "expected": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "state",
+              "background",
+              "stored"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "working",
+                  "question",
+                  "done",
+                  "error",
+                  "idle"
+                ],
+                "description": "the pane option @aibox_attention_state after the step"
+              },
+              "background": {
+                "type": "boolean",
+                "description": "true: @aibox_attention_background is 1; false: it is unset"
+              },
+              "stored": {
+                "type": "boolean",
+                "description": "false: the step changed no option and sent no notification"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

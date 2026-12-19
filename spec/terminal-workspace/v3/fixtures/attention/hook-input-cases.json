@@ -1,0 +1,710 @@
+[
+  {
+    "id": "shell-then-finished",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"shell\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"command\": \"CANARY-TASK command\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": true
+        }
+      },
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [], \"session_crons\": []}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "subagent-then-finished",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"subagent\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"agent_type\": \"general-purpose\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": true
+        }
+      },
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [], \"session_crons\": []}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "workflow-keeps-working",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"workflow\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"name\": \"CANARY-TASK name\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "idle-reminder-ignored",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"shell\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"command\": \"CANARY-TASK command\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": true
+        }
+      },
+      {
+        "state": "question",
+        "stdin": "{\"hook_event_name\": \"Notification\", \"message\": \"Claude is waiting for your input\", \"notification_type\": \"idle_prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": false
+        }
+      },
+      {
+        "state": "question",
+        "stdin": "{\"hook_event_name\": \"Notification\", \"message\": \"Claude is waiting for your input\", \"notification_type\": \"idle_prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": false
+        }
+      },
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [], \"session_crons\": []}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "idle-reminder-without-background",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [], \"session_crons\": []}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "question",
+        "stdin": "{\"hook_event_name\": \"Notification\", \"message\": \"Claude is waiting for your input\", \"notification_type\": \"idle_prompt\"}",
+        "expected": {
+          "state": "question",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "permission-during-background",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"subagent\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"agent_type\": \"general-purpose\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": true
+        }
+      },
+      {
+        "state": "question",
+        "stdin": "{\"hook_event_name\": \"Notification\", \"notification_type\": \"permission_prompt\"}",
+        "expected": {
+          "state": "question",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "question",
+        "stdin": "{\"hook_event_name\": \"Notification\", \"message\": \"Claude is waiting for your input\", \"notification_type\": \"idle_prompt\"}",
+        "expected": {
+          "state": "question",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"subagent\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"agent_type\": \"general-purpose\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": true
+        }
+      },
+      {
+        "state": "question",
+        "stdin": "{\"hook_event_name\": \"Notification\", \"message\": \"Claude is waiting for your input\", \"notification_type\": \"idle_prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "monitor-only-is-done",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"monitor\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"command\": \"CANARY-TASK command\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "question",
+        "stdin": "{\"hook_event_name\": \"Notification\", \"message\": \"Claude is waiting for your input\", \"notification_type\": \"idle_prompt\"}",
+        "expected": {
+          "state": "question",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "monitor-and-shell",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"monitor\", \"status\": \"running\", \"description\": \"CANARY-TASK description\"}, {\"id\": \"CANARY-TASK-id\", \"type\": \"shell\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"command\": \"CANARY-TASK command\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "one-of-two-ended",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"shell\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"command\": \"CANARY-TASK command\"}, {\"id\": \"CANARY-TASK-id\", \"type\": \"subagent\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"agent_type\": \"general-purpose\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": true
+        }
+      },
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"subagent\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"agent_type\": \"general-purpose\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": true
+        }
+      },
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [], \"session_crons\": []}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "not-running-status",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"shell\", \"status\": \"completed\", \"description\": \"CANARY-TASK description\"}, {\"id\": \"CANARY-TASK-id\", \"type\": \"subagent\", \"status\": \"Running\", \"description\": \"CANARY-TASK description\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "unknown-types",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"teammate\", \"status\": \"running\", \"description\": \"CANARY-TASK description\"}, {\"id\": \"CANARY-TASK-id\", \"type\": \"Shell\", \"status\": \"running\", \"description\": \"CANARY-TASK description\"}, {\"id\": \"CANARY-TASK-id\", \"type\": \"\", \"status\": \"running\", \"description\": \"CANARY-TASK description\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "member-absent",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\"}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "member-not-an-array",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": {\"type\": \"shell\", \"status\": \"running\"}, \"session_crons\": []}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": \"shell\", \"session_crons\": []}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": null, \"session_crons\": []}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "malformed-entries",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [null, \"shell\", 1, {\"type\": [\"shell\"], \"status\": \"running\"}, {\"type\": \"shell\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "malformed-entry-before-valid",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [null, {\"type\": 1}, {\"id\": \"CANARY-TASK-id\", \"type\": \"shell\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"command\": \"CANARY-TASK command\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "malformed-json",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"background_tasks\":[{\"type\":\"shell\",\"status\":\"running\"}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "other-harness",
+    "harness": "codex",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"shell\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"command\": \"CANARY-TASK command\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "done",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "question",
+        "stdin": "{\"hook_event_name\": \"Notification\", \"message\": \"Claude is waiting for your input\", \"notification_type\": \"idle_prompt\"}",
+        "expected": {
+          "state": "question",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "new-session-clears",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"shell\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"command\": \"CANARY-TASK command\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": true
+        }
+      },
+      {
+        "state": "idle",
+        "stdin": "{\"hook_event_name\": \"SessionStart\"}",
+        "expected": {
+          "state": "idle",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "question",
+        "stdin": "{\"hook_event_name\": \"Notification\", \"message\": \"Claude is waiting for your input\", \"notification_type\": \"idle_prompt\"}",
+        "expected": {
+          "state": "question",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "failure-clears",
+    "harness": "claude",
+    "steps": [
+      {
+        "state": "working",
+        "stdin": "{\"hook_event_name\": \"UserPromptSubmit\", \"prompt\": \"CANARY-TASK prompt\"}",
+        "expected": {
+          "state": "working",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "done",
+        "stdin": "{\"hook_event_name\": \"Stop\", \"model\": \"claude-x\", \"effort\": {\"level\": \"medium\"}, \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"shell\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"command\": \"CANARY-TASK command\"}], \"session_crons\": []}",
+        "expected": {
+          "state": "working",
+          "background": true,
+          "stored": true
+        }
+      },
+      {
+        "state": "error",
+        "stdin": "{\"hook_event_name\": \"StopFailure\", \"background_tasks\": [{\"id\": \"CANARY-TASK-id\", \"type\": \"shell\", \"status\": \"running\", \"description\": \"CANARY-TASK description\", \"command\": \"CANARY-TASK command\"}]}",
+        "expected": {
+          "state": "error",
+          "background": false,
+          "stored": true
+        }
+      },
+      {
+        "state": "question",
+        "stdin": "{\"hook_event_name\": \"Notification\", \"message\": \"Claude is waiting for your input\", \"notification_type\": \"idle_prompt\"}",
+        "expected": {
+          "state": "question",
+          "background": false,
+          "stored": true
+        }
+      }
+    ]
+  }
+]
