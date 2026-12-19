@@ -36,6 +36,69 @@ def one_per_format(c) -> list[dict]:
     return out
 
 
+FILTER_PROG = r'''
+import ctypes, os, signal, sys
+NR = {"x86_64": {"socket": 41, "socketpair": 53, "openat": 257, "execve": 59, "io_uring_setup": 425, "io_uring_enter": 426, "io_uring_register": 427},
+      "aarch64": {"socket": 198, "socketpair": 199, "openat": 56, "execve": 221, "io_uring_setup": 425, "io_uring_enter": 426, "io_uring_register": 427}}
+DOM = {"AF_UNIX": 1, "AF_INET": 2, "AF_INET6": 10, "AF_NETLINK": 16, "AF_PACKET": 17, "None": 0}
+arch, name, domain, x32 = sys.argv[1:5]
+libc = ctypes.CDLL(None, use_errno=True)
+pid = os.fork()
+if pid == 0:
+    n = NR[arch][name] | (0x40000000 if x32 == "1" else 0)
+    if name == "socket":
+        r = libc.syscall(n, DOM[domain], 1, 0)
+    elif name == "socketpair":
+        sv = (ctypes.c_int * 2)()
+        r = libc.syscall(n, DOM[domain], 1, 0, sv)
+    elif name == "openat":
+        r = libc.syscall(n, -100, b"/dev/null", 0)
+    elif name == "execve":
+        argv = (ctypes.c_char_p * 2)(b"/bin/true", None)
+        env = (ctypes.c_char_p * 1)(None)
+        r = libc.syscall(n, b"/bin/true", argv, env)
+    else:
+        r = libc.syscall(n, 0, 0, 0, 0, 0)
+    os._exit(0 if r >= 0 else min(ctypes.get_errno(), 120))
+_, st = os.waitpid(pid, 0)
+if os.WIFSIGNALED(st):
+    print("KILL" if os.WTERMSIG(st) in (signal.SIGSYS, signal.SIGKILL) else "SIG%d" % os.WTERMSIG(st))
+else:
+    print("EPERM" if os.WEXITSTATUS(st) == 1 else "ALLOW")
+'''
+
+
+def run_filter_case(box: Box, t: T, arch: str, nr: str, domain, x32: bool, sandboxed: bool) -> str | None:
+    prog = box.root / "filter_prog.py"
+    prog.write_text(FILTER_PROG)
+    cmd = [sys.executable, str(prog), arch, nr, str(domain), "1" if x32 else "0"]
+    if sandboxed:
+        r = box.preview(["sandbox-exec", "--", *cmd], timeout=30)
+    else:
+        r = run(cmd, env=box.env(), cwd=box.ws, timeout=30)
+    return r.out.strip() or None
+
+
+def filter_journey_part(t: T) -> None:
+    c = pv(t)
+    host = {"arm64": "aarch64", "amd64": "x86_64"}.get(platform.machine(), platform.machine())
+    gold = c.fixture("sandbox/filter-cases.golden.json")
+    box = Box(t, label="filter", seccomp="ok")
+    skipped = []
+    for case in c.fixture("sandbox/filter-cases.json")["cases"]:
+        with t.case("filter " + case["id"]):
+            if case["arch"] != host or case["arch"] not in ("x86_64", "aarch64") or (case["x32"] and host != "x86_64"):
+                skipped.append(case["id"])
+                continue
+            got = run_filter_case(box, t, case["arch"], case["nr"], case["domain"], case["x32"], True)
+            t.eq(got, gold[case["id"]], "the decision of the filter equals the golden", reqs="PV-054", actual=got)
+    if skipped:
+        t.note(f"filter cases not executable on {host} (another architecture, or the x32 ABI, or a 32-bit ABI; the host journey J-PV-33 covers them): {skipped}")
+    with t.case("control: the same call without the filter"):
+        got = run_filter_case(box, t, host, "socket", "AF_INET", False, False)
+        t.check(got == "ALLOW", "(harness control) an AF_INET socket outside the filter is not refused, so the cases above can fail", reqs="PV-054", actual=got)
+
+
 @journey("J-PV-06", "offline", ["PV-009", "PV-049", "PV-050", "PV-051", "PV-052", "PV-053", "PV-054", "PV-062"])
 def j06(t: T) -> None:
     c = pv(t)
@@ -135,6 +198,7 @@ def j06(t: T) -> None:
             recs = box.records("glow")
             t.check(len(recs) == 1 and recs[0]["argv"][-1] == str(p), "the hostile name is passed as one absolute argument", reqs="PV-050", actual=[x["argv"][-1] for x in recs], result=r)
             canary_leaks(t, [r.err], "diagnostics", "PV-062")
+    filter_journey_part(t)
     # no sockets of aibox itself: strace and the connect log
     st = t.tools.strace
     if not st:
