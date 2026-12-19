@@ -101,7 +101,7 @@ class ThemeContract:
     @property
     def variants(self) -> list[dict]:
         d = self.themes
-        return d["themes"] if isinstance(d, dict) and "themes" in d else d
+        return d["variants"] if isinstance(d, dict) else d
 
     def variant(self, vid: str) -> dict:
         return next(v for v in self.variants if v["id"] == vid)
