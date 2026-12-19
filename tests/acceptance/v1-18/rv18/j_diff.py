@@ -655,8 +655,10 @@ def j05(t: T) -> None:
 
 class Deny401(BaseHTTPRequestHandler):
     seen_auth = 0
+    requests = 0              # every request the fake server received: where the helper was not started, this tells whether git got as far as a 401
 
     def do_GET(self):
+        Deny401.requests += 1
         if self.headers.get("Authorization"):
             Deny401.seen_auth += 1
             self.send_response(404)
@@ -772,10 +774,11 @@ def j06(t: T) -> None:
                       "HTTPS_PROXY": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9", "HTTP_PROXY": "http://127.0.0.1:9", "http_proxy": "http://127.0.0.1:9",
                       "GIT_SSH_COMMAND": "touch " + str(rv.markers) + "/sshcmd", "GIT_ASKPASS": "touch " + str(rv.markers) + "/askpass2"}
             rv.fakes.clear()
+            Deny401.requests = 0
             res = rv.run(["pr", "fetch", "7"], cwd=r, env=passed)
             t.eq(res.exit, 1, "the fetch against the fake 401 server fails with exit 1", reqs="RV-019", result=res)
             hc = rv.calls("credhelper")
-            if t.check(bool(hc), "the credential helper of the user was started by git", reqs="RV-025", actual=[x["argv"] for x in rv.calls("git")][-1:]):
+            if t.check(bool(hc), "the credential helper of the user was started by git", reqs="RV-025", actual={"stderr": res.err[:400], "git": [x["argv"] for x in rv.calls("git")][-1:], "requests": Deny401.requests}):
                 henv = hc[0]["env"]
                 for k, v in passed.items():
                     if k in ("GIT_SSH_COMMAND", "GIT_ASKPASS"):
