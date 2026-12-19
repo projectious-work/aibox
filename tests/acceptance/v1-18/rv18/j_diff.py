@@ -416,6 +416,20 @@ def j04(t: T) -> None:
         write(rv.home / ".gitconfig", "[core]\n\tsshCommand = /bin/false\n[credential]\n\thelper = store\n")
         res = rv.run(["pr", "fetch", "7"], cwd=repo)
         t.check(res.exit != 3, "a global core.sshCommand and credential.helper do not refuse pr fetch", reqs="RV-023", result=res)
+    for key, display in (("core.sshCommand", "core.sshcommand"), ("core.gitProxy", "core.gitproxy"), ("core.askPass", "core.askpass"),
+                         ("core.alternateRefsCommand", "core.alternaterefscommand"), ("credential.helper", "credential.helper"),
+                         ("credential.https://example.invalid.helper", "credential.https://example.invalid.helper"),
+                         ("remote.origin.uploadpack", "remote.origin.uploadpack"), ("remote.origin.vcs", "remote.origin.vcs"),
+                         ("protocol.allow", "protocol.allow"), ("protocol.file.allow", "protocol.file.allow")):
+        with t.case(f"every key of the contract denylist alone: {key}"):   # RV-023, tasks.repositoryDenylist.keys, one key at a time
+            rv = Rv(t, label="j04k")
+            repo = rv.repo("benign-lfs")
+            git(repo, "config", "remote.origin.url", "http://127.0.0.1:1/o/r.git")
+            git(repo, "config", "--local", key, f"touch {rv.markers}/key")
+            res = rv.run(["pr", "fetch", "7"], cwd=repo)
+            t.eq(res.exit, 3, f"{key} refuses pr fetch with exit 3 (repository_config_unsafe)", reqs="RV-023", result=res)
+            t.check(display in res.err.lower(), f"the message names {display}", reqs="RV-023", actual=res.err[:300])
+            t.check(not [x for x in rv.calls("git") if "fetch" in x["argv"]] and rv.marker_files() == [], "nothing was fetched and no marker command ran", reqs="RV-023")
     with t.case("worktree scope counts like local scope (RV-023: scopes local and worktree)"):
         rv = Rv(t, label="j04w")
         repo = rv.repo("benign-lfs")
