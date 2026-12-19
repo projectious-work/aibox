@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -79,11 +78,32 @@ func IsCleartextURL(url string) bool {
 		host = host[:i]
 	}
 	host = strings.ToLower(strings.TrimSuffix(host, "."))
-	if host == "localhost" || host == "::1" {
+	if host == "localhost" || host == "::1" || host == "0:0:0:0:0:0:0:1" {
 		return false
 	}
-	if ip := net.ParseIP(host); ip != nil && ip.IsLoopback() {
+	return !loopbackV4(host)
+}
+
+// loopbackV4 is 127.0.0.0/8 in dotted-quad form (the package net is not a dependency of aibox-review, RV-057).
+func loopbackV4(host string) bool {
+	parts := strings.Split(host, ".")
+	if len(parts) != 4 || parts[0] != "127" {
 		return false
+	}
+	for _, p := range parts[1:] {
+		if p == "" || len(p) > 3 {
+			return false
+		}
+		n := 0
+		for _, c := range p {
+			if c < '0' || c > '9' {
+				return false
+			}
+			n = n*10 + int(c-'0')
+		}
+		if n > 255 {
+			return false
+		}
 	}
 	return true
 }
