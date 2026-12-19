@@ -6,7 +6,7 @@ weight: 63
 
 # Prompts
 
-The Feature `workspace/theme` installs [Starship](https://starship.rs) and generates its configuration from the selected theme. The preset sets the shape of the prompt; the theme sets its colours. Choose it with `customizations.aibox.workspace.prompt` in the Dev Container definition (default `default`), then run `aibox refresh`; the next prompt of a shell that runs the init uses it ([live versus rebuild](live-versus-rebuild.md)).
+The Feature `workspace/theme` installs Starship and generates its configuration from the selected theme. The preset sets the shape of the prompt; the theme sets its colours. Choose it with `customizations.aibox.workspace.prompt` in the Dev Container definition (default `default`), then run `aibox refresh`; the next prompt of a shell that runs the init uses it ([live versus rebuild](live-versus-rebuild.md)).
 
 ## The eight presets {#presets}
 
