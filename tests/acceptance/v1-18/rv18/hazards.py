@@ -283,17 +283,25 @@ def hz_submodule(t: T) -> None:
         rawgit(sup, "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "diff.external=", "diff", "--no-ext-diff", "--no-textconv", "-M", "--end-of-options")
         t.check(ran(rv, "sub-ext"), "hz-submodule-ext-diff: NEGATIVE CONTROL: the diff flags without --submodule=short run the external diff command of the submodule", reqs=reqs)
     with t.case("hz-submodule-filter"):
+        # round 2 (M4): --ignore-submodules=dirty keeps git from opening the work tree of the submodule: the filter driver of the submodule does not run
+        # and, as git reads no submodule configuration, there is no notice that names it
         sup, sub = superproject("filter")
         gd = Path(git(sub, "rev-parse", "--absolute-git-dir").stdout.decode().strip())
         prog = evil(rv, "sub-filter")
         write(gd / "info" / "attributes", "f filter=x\n")
         git(sub, "config", "filter.x.clean", f"{prog}")
-        (sub / "f").write_text("dirty\n")
-        res = product(rv, ["diff"], sup)
-        t.check("repository_filter_driver" in res.err and "x@submodule" in res.err, "hz-submodule-filter: the notice repository_filter_driver names x@submodule", reqs=["RV-024"], result=res)
-        res = product(rv, ["status"], sup)
-        t.check("repository_filter_driver" in res.err and "x@submodule" in res.err, "hz-submodule-filter: status prints the notice too", reqs=["RV-024"], result=res)
-        t.note(f"hz-submodule-filter: the filter driver of the submodule ran: {ran(rv, 'sub-filter')} (a known limit; not asserted)")
+        b = bytearray((sub / "f").read_bytes())          # a change of the same size, so that git must run the clean filter to compare
+        b[0] = (b[0] + 1) % 120 or 65
+        (sub / "f").write_bytes(bytes(b))
+        os.utime(sub / "f", (time.time() + 5, time.time() + 5))
+        for sub_cmd in (["diff"], ["status"]):
+            clear_markers(rv)
+            res = product(rv, sub_cmd, sup)
+            t.check(not ran(rv, "sub-filter"), f"hz-submodule-filter: the filter driver of the submodule did not run for {sub_cmd[0]}", reqs=["RV-012", "RV-024"], result=res)
+            t.check("@submodule" not in res.err, f"hz-submodule-filter: no notice names a submodule driver for {sub_cmd[0]}", reqs="RV-024", result=res)
+        clear_markers(rv)
+        rawgit(sup, "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "diff.external=", "diff", "--no-ext-diff", "--no-textconv", "--submodule=short", "-M", "--end-of-options")
+        t.check(ran(rv, "sub-filter"), "hz-submodule-filter: NEGATIVE CONTROL: the same diff without --ignore-submodules=dirty runs the filter driver of the submodule", reqs="RV-012")
 
 
 def padding_config(repo: Path, nbytes: int, tail: list[tuple[str, str]]) -> None:

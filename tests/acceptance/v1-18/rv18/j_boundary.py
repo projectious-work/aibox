@@ -14,7 +14,7 @@ from v107.canary import StringCanary
 from v107.scanner import self_test
 
 from .gitutil import git, prefix, subcommand
-from . import hazards  # noqa: E402
+from . import hazards, hazards2  # noqa: E402
 from .lib import (Rv, T, system_file_installed, canon, error_object, expect_error, journey, json_out, new_canaries, rc, run, scan_paths, scan_text, write)
 from .state import apply_credentials, apply_doctor_state, finish_doctor_state, make_world
 
@@ -74,6 +74,7 @@ def registry_names(node, out=None):
         for v in node:
             registry_names(v, out)
     return out
+    hazards2.hz_classify_effects(t)
 
 
 @journey("J-RV-08", "offline", ["RV-001", "RV-006", "RV-041", "RV-047", "RV-057"])
@@ -361,7 +362,7 @@ def check_probes(t: T, rv: Rv, label: str) -> None:
             else:
                 ok = call["argv"][-1:] == ["--version"]
             t.check(ok, f"{label}doctor started {tool} only as a version probe or, for git, a read of the repository or its configuration", reqs="RV-091", actual=call["argv"][-6:])
-            extra = sorted(set(call["env"]) - PROBE_ENV_OK - ({"COLORTERM", "GIT_NO_LAZY_FETCH"}))
+            extra = sorted(set(call["env"]) - PROBE_ENV_OK - ({"COLORTERM", "GIT_NO_LAZY_FETCH", "GIT_NO_REPLACE_OBJECTS"}))
             t.check(not extra, f"{label}the version probe of {tool} got only the allowlisted environment", reqs=["RV-091", "RV-025"], actual=extra)
             t.eq(call["env"].get("GIT_NO_LAZY_FETCH"), "1", f"{label}the version probe of {tool} carries GIT_NO_LAZY_FETCH=1 as every git child does (interfaces.json environment.variables)", reqs="RV-025")
             if tool in ("gh", "gh-dash"):

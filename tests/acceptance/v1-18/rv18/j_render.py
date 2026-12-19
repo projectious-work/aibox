@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 from .gitutil import GIT_ENV, git
-from . import hazards  # noqa: E402
+from . import hazards, hazards2  # noqa: E402
 from .lib import (Rv, T, canon, error_object, expect_error, journey, json_out, rc, run, scan_paths, new_canaries, sha256_bytes, sha256_file, tree_files, write)
 
 COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
@@ -391,7 +391,7 @@ def gens(rv: Rv) -> list[str]:
     return sorted(p.name for p in d.iterdir() if re.fullmatch(r"[0-9a-f]{12}", p.name) and p.is_dir() and not p.is_symlink())
 
 
-@journey("J-RV-14", "offline", ["RV-013", "RV-024", "RV-055", "RV-070", "RV-077", "RV-078", "RV-080", "RV-082", "RV-083", "RV-084", "RV-085", "RV-086", "RV-087", "RV-088", "RV-126"])
+@journey("J-RV-14", "offline", ["RV-013", "RV-024", "RV-055", "RV-131", "RV-070", "RV-077", "RV-078", "RV-080", "RV-082", "RV-083", "RV-084", "RV-085", "RV-086", "RV-087", "RV-088", "RV-126"])
 def j14(t: T) -> None:
     c = rc(t)
     rv = Rv(t, delta=True, label="j14")
@@ -698,6 +698,7 @@ def j14(t: T) -> None:
         t.eq(hook.name, "aibox-review.sh", "the hook is named aibox-review.sh", reqs="RV-087")
 
     hazards.hz_lazygit_list(t)
+    hazards2.hz_lazygit_notice(t)
 
 def _swap_gen_for_link(w: Rv) -> None:
     # The generation that the next render writes is the one of the selection now on disk: a twin world with the same selection and

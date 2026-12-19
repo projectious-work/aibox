@@ -13,7 +13,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-from . import hazards  # noqa: E402
+from . import hazards, hazards2  # noqa: E402
 from .gitutil import (ANSI, GIT_ENV, git, make_pull_remote, prefix, prefix_problems, refs, strip_ansi, subcommand)
 from .lib import (NOT_PASSED, FETCH_ONLY, Rv, RvTools, T, canon, error_object, expect_error, journey, json_out, new_canaries, rc, run, scan_paths,
                   scan_text, write)
@@ -413,8 +413,11 @@ def j04(t: T) -> None:
             unsafe = case["expect"]["unsafeKeys"]
             if unsafe:
                 t.eq(res.exit, 3, "pr fetch is refused with exit 3 (repository_config_unsafe)", reqs="RV-023", result=res)
-                for k in unsafe:
-                    t.check(k in res.err, f"the message names the key {k}", reqs="RV-023", actual=res.err[:400])
+                more = re.search(r" and (\d+) more;", res.err)
+                named = [k for k in unsafe if k in res.err]
+                t.check(len(named) + (int(more.group(1)) if more else 0) == len(unsafe), "the message names every key, or the first ones and the number of the others", reqs="RV-023", actual=res.err[:400])
+                t.check(named == unsafe[:len(named)] and (more is not None or len(named) == len(unsafe)), "the keys named are the first in sorted order", reqs="RV-023", actual=named)
+                t.check(len(res.err) <= 600, "the message is bounded", reqs="RV-023", actual=len(res.err))
                 t.check(not fetches, "no git fetch was started", reqs="RV-023", actual=[f["argv"][-4:] for f in fetches])
                 t.eq(rv.marker_files(), [], "no marker command ran and no connection was made", reqs="RV-023")
                 t.check(str(rv.markers) not in res.err + res.out, "the message names no value", reqs="RV-023")
@@ -517,6 +520,8 @@ def j04(t: T) -> None:
 
     hazards.hz_lazy(t)
     hazards.hz_submodule(t)
+    hazards2.hz_submodule_nested(t)
+    hazards2.hz_replace_ref(t)
     hazards.hz_config(t)
 
 def env_check(child, caller, rv, kind, fetch=False, argv=None):
@@ -643,6 +648,7 @@ def j05(t: T) -> None:
         lis.close()
 
     hazards.hz_home(t)
+    hazards2.hz_split_index(t)
 
 # --------------------------------------------------------------------------------------------------------------- J-RV-06
 
@@ -665,7 +671,7 @@ class Deny401(BaseHTTPRequestHandler):
         pass
 
 
-@journey("J-RV-06", "offline", ["RV-019", "RV-023", "RV-025", "RV-053", "RV-054", "RV-127"])
+@journey("J-RV-06", "offline", ["RV-019", "RV-023", "RV-025", "RV-053", "RV-054", "RV-127", "RV-130", "RV-131"])
 def j06(t: T) -> None:
     c = rc(t)
     pre = prefix(c)
@@ -779,4 +785,11 @@ def j06(t: T) -> None:
 
     hazards.hz_fetch(t)
     hazards.hz_signal_fetch(t)
+    hazards2.hz_fetch_symref(t)
+    hazards2.hz_fetch_links(t)
+    hazards2.hz_fetch_reflog_identity(t)
+    hazards2.hz_fetch_lenient(t)
+    hazards2.hz_fetch_credential(t)
+    hazards2.hz_fetch_ssh_no_tty(t)
+    hazards2.hz_signals(t)
 

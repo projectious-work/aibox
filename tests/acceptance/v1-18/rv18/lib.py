@@ -169,7 +169,7 @@ def env_problems(child: dict[str, str], caller: dict[str, str], root: Path, kind
     if kind in ("delta", "less"):
         allowed.add("COLORTERM")
     if kind == "git":
-        allowed.add("GIT_NO_LAZY_FETCH")
+        allowed.update(("GIT_NO_LAZY_FETCH", "GIT_NO_REPLACE_OBJECTS"))
     if kind == "git" and fetch:
         allowed |= set(FETCH_ONLY)
     out = [f"{k} is passed but not allowed for a {kind} child" for k in sorted(child) if k not in allowed]
@@ -197,6 +197,8 @@ def env_problems(child: dict[str, str], caller: dict[str, str], root: Path, kind
             out.append("the git fetch of pr fetch carries GIT_NO_LAZY_FETCH")
         if not is_fetch and child.get("GIT_NO_LAZY_FETCH") != "1":
             out.append("a git child lacks GIT_NO_LAZY_FETCH=1")
+        if child.get("GIT_NO_REPLACE_OBJECTS") != "1":
+            out.append("a git child lacks GIT_NO_REPLACE_OBJECTS=1")
     return out
 
 
