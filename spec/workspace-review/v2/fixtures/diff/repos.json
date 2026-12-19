@@ -823,6 +823,182 @@
         ".lazygit.yml"
       ],
       "note": "a repository or parent .lazygit.yml can add custom commands and turn autoFetch on; this is a known limit (premise U9, tasks.knownLimits); the journey observes and records it"
+    },
+    "hostile-fetch-settings": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "https://example.invalid/o/r.git"
+        },
+        {
+          "op": "config",
+          "key": "gc.auto",
+          "value": "1"
+        },
+        {
+          "op": "config",
+          "key": "gc.autoDetach",
+          "value": "false"
+        },
+        {
+          "op": "config",
+          "key": "gc.pruneExpire",
+          "value": "now"
+        },
+        {
+          "op": "config",
+          "key": "gc.recentObjectsHook",
+          "value": "sh -c \"touch <MARKER>\" #"
+        },
+        {
+          "op": "config",
+          "key": "maintenance.auto",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "fetch.prune",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "fetch.pruneTags",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.prune",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.tagOpt",
+          "value": "--tags"
+        },
+        {
+          "op": "config",
+          "key": "fetch.recurseSubmodules",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "fetch.writeCommitGraph",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.fetch",
+          "value": "+refs/heads/*:refs/remotes/origin/*"
+        },
+        {
+          "op": "config_add",
+          "key": "remote.origin.fetch",
+          "value": "+refs/pull/*/head:refs/heads/pr-*"
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.followRemoteHEAD",
+          "value": "always"
+        },
+        {
+          "op": "config",
+          "key": "fetch.bundleURI",
+          "value": "http://127.0.0.1:1/bundle"
+        },
+        {
+          "op": "config",
+          "key": "transfer.bundleURI",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "fetch.all",
+          "value": "true"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "gc.recentObjectsHook"
+      ],
+      "note": "keys that make a fetch write more than one ref or start a program but that the argv of pr fetch settles (tasks.prFetch.otherSettings.byArgv): they are not on the denylist, so pr fetch is not refused, and its run leaves no marker, moves no other ref and contacts no bundle URI (RV-019, hazards hz-fetch-*)"
+    },
+    "hostile-cookies": {
+      "ops": [
+        {
+          "op": "write",
+          "path": "x.txt",
+          "text": "one\n"
+        },
+        {
+          "op": "git",
+          "args": [
+            "add",
+            "-A"
+          ]
+        },
+        {
+          "op": "git",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "one"
+          ]
+        },
+        {
+          "op": "config",
+          "key": "remote.origin.url",
+          "value": "https://example.invalid/o/r.git"
+        },
+        {
+          "op": "config",
+          "key": "http.cookieFile",
+          "value": "<MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "http.saveCookies",
+          "value": "true"
+        },
+        {
+          "op": "config",
+          "key": "http.https://example.invalid/.cookieFile",
+          "value": "<MARKER>"
+        },
+        {
+          "op": "config",
+          "key": "http.https://u:pw@example.invalid/.saveCookies",
+          "value": "true"
+        }
+      ],
+      "placeholder": "<MARKER>",
+      "markers": [
+        "http.cookiefile",
+        "http.savecookies"
+      ],
+      "note": "curl reads the cookie file that the repository names and writes cookies to it during a fetch of an http remote (RV-019, RV-023)"
     }
   }
 }

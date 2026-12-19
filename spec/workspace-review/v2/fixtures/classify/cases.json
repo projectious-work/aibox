@@ -1392,6 +1392,416 @@
       ],
       "class": "network_write",
       "reason": "gh_cache_delete"
+    },
+    {
+      "id": "c131",
+      "tool": "git",
+      "argv": [
+        "push",
+        "-n",
+        "--no-dry-ru",
+        "origin",
+        "main"
+      ],
+      "class": "network_write",
+      "reason": "git_push"
+    },
+    {
+      "id": "c132",
+      "tool": "git",
+      "argv": [
+        "push",
+        "--dry-run",
+        "--no-dry-r"
+      ],
+      "class": "network_write",
+      "reason": "git_push"
+    },
+    {
+      "id": "c133",
+      "tool": "git",
+      "argv": [
+        "push",
+        "--no-dry-run",
+        "--dry-run"
+      ],
+      "class": "network_read",
+      "reason": "push_dry_run"
+    },
+    {
+      "id": "c134",
+      "tool": "git",
+      "argv": [
+        "push",
+        "--dry-ru",
+        "origin"
+      ],
+      "class": "network_write",
+      "reason": "git_push"
+    },
+    {
+      "id": "c135",
+      "tool": "git",
+      "argv": [
+        "fetch",
+        "--upload-pa=/tmp/x",
+        "origin"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c136",
+      "tool": "git",
+      "argv": [
+        "fetch",
+        "--upload-pa",
+        "/tmp/x",
+        "origin"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c137",
+      "tool": "git",
+      "argv": [
+        "pull",
+        "--upl=/tmp/x"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c138",
+      "tool": "git",
+      "argv": [
+        "ls-remote",
+        "--exe=/tmp/x",
+        "origin"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c139",
+      "tool": "git",
+      "argv": [
+        "clone",
+        "-c",
+        "core.sshCommand=/tmp/x",
+        "URL"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c140",
+      "tool": "git",
+      "argv": [
+        "clone",
+        "--config",
+        "core.sshCommand=/tmp/x",
+        "URL"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c141",
+      "tool": "git",
+      "argv": [
+        "clone",
+        "--conf=core.sshCommand=/tmp/x",
+        "URL"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c142",
+      "tool": "git",
+      "argv": [
+        "clone",
+        "-qc",
+        "core.sshCommand=/tmp/x",
+        "URL"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c143",
+      "tool": "git",
+      "argv": [
+        "clone",
+        "--template=/tmp/t",
+        "URL"
+      ],
+      "class": "unclassified",
+      "reason": "names_a_program"
+    },
+    {
+      "id": "c144",
+      "tool": "git",
+      "argv": [
+        "clone",
+        "--depth",
+        "1",
+        "URL"
+      ],
+      "class": "network_read",
+      "reason": "git_clone"
+    },
+    {
+      "id": "c145",
+      "tool": "git",
+      "argv": [
+        "rebase",
+        "--exe=/tmp/x",
+        "main"
+      ],
+      "class": "unclassified",
+      "reason": "runs_arbitrary_command"
+    },
+    {
+      "id": "c146",
+      "tool": "git",
+      "argv": [
+        "rebase",
+        "-ix",
+        "/tmp/x"
+      ],
+      "class": "unclassified",
+      "reason": "runs_arbitrary_command"
+    },
+    {
+      "id": "c147",
+      "tool": "git",
+      "argv": [
+        "difftool",
+        "--extc=/tmp/x"
+      ],
+      "class": "unclassified",
+      "reason": "runs_arbitrary_command"
+    },
+    {
+      "id": "c148",
+      "tool": "git",
+      "argv": [
+        "grep",
+        "--open-files-in-pa=less",
+        "x"
+      ],
+      "class": "unclassified",
+      "reason": "runs_arbitrary_command"
+    },
+    {
+      "id": "c149",
+      "tool": "git",
+      "argv": [
+        "grep",
+        "-O/tmp/x",
+        "x"
+      ],
+      "class": "unclassified",
+      "reason": "runs_arbitrary_command"
+    },
+    {
+      "id": "c150",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "prune",
+        "origin"
+      ],
+      "class": "network_read",
+      "reason": "remote_prune"
+    },
+    {
+      "id": "c151",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "prune",
+        "-n",
+        "origin"
+      ],
+      "class": "network_read",
+      "reason": "remote_prune"
+    },
+    {
+      "id": "c152",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "set-head",
+        "origin",
+        "-a"
+      ],
+      "class": "network_read",
+      "reason": "remote_set_head_auto"
+    },
+    {
+      "id": "c153",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "set-head",
+        "origin",
+        "--auto"
+      ],
+      "class": "network_read",
+      "reason": "remote_set_head_auto"
+    },
+    {
+      "id": "c154",
+      "tool": "git",
+      "argv": [
+        "remote",
+        "set-head",
+        "origin",
+        "main"
+      ],
+      "class": "local",
+      "reason": "remote_config"
+    },
+    {
+      "id": "c155",
+      "tool": "git",
+      "argv": [
+        "submodule",
+        "add",
+        "https://example.invalid/o/r.git",
+        "sub"
+      ],
+      "class": "network_read",
+      "reason": "submodule_add"
+    },
+    {
+      "id": "c156",
+      "tool": "git",
+      "argv": [
+        "submodule",
+        "--quiet",
+        "add",
+        "URL"
+      ],
+      "class": "network_read",
+      "reason": "submodule_add"
+    },
+    {
+      "id": "c157",
+      "tool": "git",
+      "argv": [
+        "submodule",
+        "sync"
+      ],
+      "class": "local",
+      "reason": "submodule_local"
+    },
+    {
+      "id": "c158",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "-iXPOST",
+        "x"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_method_post"
+    },
+    {
+      "id": "c159",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "-if",
+        "a=b",
+        "x"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_implicit_post"
+    },
+    {
+      "id": "c160",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "-XPOST",
+        "x"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_method_post"
+    },
+    {
+      "id": "c161",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "-iX",
+        "DELETE",
+        "x"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_method_delete"
+    },
+    {
+      "id": "c162",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "-ifa=b",
+        "x"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_implicit_post"
+    },
+    {
+      "id": "c163",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "-i",
+        "x"
+      ],
+      "class": "network_read",
+      "reason": "gh_api_get"
+    },
+    {
+      "id": "c164",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "-iH",
+        "Accept: x",
+        "x"
+      ],
+      "class": "network_read",
+      "reason": "gh_api_get"
+    },
+    {
+      "id": "c165",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "--method",
+        "PATCH",
+        "x"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_method_patch"
+    },
+    {
+      "id": "c166",
+      "tool": "gh",
+      "argv": [
+        "api",
+        "graphql",
+        "-iFquery=@q.graphql"
+      ],
+      "class": "network_write",
+      "reason": "gh_api_graphql_from_file"
     }
   ]
 }

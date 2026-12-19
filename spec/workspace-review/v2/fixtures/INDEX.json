@@ -9,6 +9,7 @@
     "delivery/pins.draft.json",
     "diff/cases.json",
     "diff/denylist.json",
+    "diff/hazards.json",
     "diff/repos.json",
     "docs/required.json",
     "doctor/cases.json",

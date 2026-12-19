@@ -311,7 +311,25 @@ def run(root_=ROOT_V1):
     # pr fetch uses the prefix of every git child (RV-012, RV-019); the profile hook sorts before the tmux one (RV-087); the pages agree
     gi = iface["tasks"]["gitInvocation"]
     pf = iface["tasks"]["prFetch"]["argv"]
-    assert pf[: len(gi["argvPrefix"])] == gi["argvPrefix"] and pf[len(gi["argvPrefix"]): len(gi["argvPrefix"]) + 2] == gi["prFetchExtra"], "pr fetch argv"
+    assert pf[: len(gi["argvPrefix"])] == gi["argvPrefix"] and pf[len(gi["argvPrefix"]): len(gi["argvPrefix"]) + len(gi["prFetchExtra"])] == gi["prFetchExtra"], "pr fetch argv"
+    if ver != "v1":
+        tail = pf[len(gi["argvPrefix"]) + len(gi["prFetchExtra"]):]
+        assert tail[0] == "fetch" and tail[-1] == "+refs/pull/<N>/head:refs/aibox/review/pr/<N>" and tail[-2] == "<remote>" and tail[-3] == "--", "pr fetch tail"
+        # B4, B5, m2: the flags that keep the fetch to one ref and no program
+        for flag in ("--no-tags", "--no-recurse-submodules", "--no-write-fetch-head", "--no-auto-maintenance", "--no-write-commit-graph", "--no-prune", "--no-prune-tags", "--refmap="):
+            assert flag in tail[:-3], flag
+        for item in ("transfer.bundleURI=false", "fetch.bundleURI=", "remote.<remote>.followRemoteHEAD=never"):
+            assert item in gi["prFetchExtra"], item
+        assert "--submodule=short" in gi["diffFlags"] and gi["diffFlags"][-1] == "--end-of-options", "B2"
+        assert "GIT_NO_LAZY_FETCH" in gi["environment"]["variables"], "B1"
+        hz = load("fixtures/diff/hazards.json")["cases"]
+        assert len({h["id"] for h in hz}) == len(hz), "unique hazard ids"
+        for h in hz:
+            assert h["negativeControl"] and h["protection"] and h["expect"] and set(h["requirements"]) and h["findings"], h["id"]
+            if "error" in h["expect"]:
+                assert h["expect"]["error"] in iface["errors"]["codes"], h["id"]
+        assert {"B1", "B2", "B3", "B4", "B5", "M1", "M4", "M5", "m1", "m2", "m3", "m4", "m5", "m6", "m7"} <= {f for h in hz for f in h["findings"]}, "every finding has a hazard"
+        cnt += len(hz)
     assert "GIT_SSH_COMMAND (decision D6)" in gi["environment"]["notPassed"]
     assert "/etc/profile.d/aibox-review.sh" < "/etc/profile.d/aibox-tmux.sh"
     assert iface["delivery"]["feature"]["profileHook"]["file"] == "/etc/profile.d/aibox-review.sh"
@@ -373,7 +391,7 @@ def run(root_=ROOT_V1):
     for m in re.finditer(r"^### (J-RV-\d{2}):.*?\n- \*\*Covers:\*\* ([^\n]*)\.\n", jr, re.M | re.S):
         assert set(re.findall(r"RV-\d{3}", m.group(2))) <= set(req_ids), m.group(1)
     # every RV- or J-RV id mentioned anywhere exists
-    for name in ("requirements.md", "overview.md", "journeys.md", "interfaces.json", "fixtures/delivery/pins.draft.json", "SPEC.toml"):
+    for name in ("requirements.md", "overview.md", "journeys.md", "interfaces.json", "fixtures/delivery/pins.draft.json", "SPEC.toml") + (("fixtures/diff/hazards.json",) if ver != "v1" else ()):
         t = (root / name).read_text()
         for m in set(re.findall(r"\bRV-\d{3}\b", t)):
             assert m in req_ids, (name, m)

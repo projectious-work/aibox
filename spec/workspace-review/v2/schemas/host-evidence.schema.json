@@ -129,7 +129,9 @@
               "lazygit_tolerates_missing_listed_file",
               "gh_dash_config_precedence",
               "github_hosts_option_read",
-              "lazygit_update_check_off"
+              "lazygit_update_check_off",
+              "pins_candidate_qualified",
+              "registry_equal_with_and_without_feature"
             ]
           },
           "passed": {
