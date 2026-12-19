@@ -1,0 +1,25 @@
+{
+  "id": "review",
+  "version": "1.0.0",
+  "name": "aibox-review",
+  "description": "Installs aibox-review (aibox catalog ID workspace/review).",
+  "documentationURL": "https://github.com/projectious-work/aibox/blob/main/docs-site/content/docs/workspace/review/_index.md",
+  "options": {
+    "version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ],
+      "default": "1.0.0",
+      "description": "Version of aibox-review to install."
+    },
+    "sshAliases": {
+      "type": "string",
+      "default": "",
+      "description": "comma-separated alias=host pairs of SSH host aliases for GitHub hosts (the host list is workspace.tmux.status.forge.github-hosts)"
+    }
+  },
+  "installsAfter": [
+    "ghcr.io/projectious-work/aibox-features/workspace/runtime"
+  ]
+}
