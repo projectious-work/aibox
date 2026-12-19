@@ -280,6 +280,148 @@ class DeployTest(unittest.TestCase):
         self.assertIn("changed paths", seen)
         self.assertUnchanged(r, before)
 
+    # ------------------------------------------------------------ B1: a repeat is judged by identity, not by a rebuild
+    def test_repeat_of_an_earlier_release_after_a_later_one_changes_nothing(self):
+        r = self.remote("both.git")                    # alpha, then beta: the dropdown of today is not the one of the alpha archive
+        before = self.head(r)
+        done = self.deploy_to(r, ALPHA)
+        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+        self.assertIn("nothing to change", done.stderr)
+        self.assertUnchanged(r, before)
+
+    def test_a_published_archive_that_lost_its_digest_is_not_accepted_as_a_repeat(self):
+        r = self.remote("both.git")
+        before = self.head(r)
+        self.push_extra(r, f"v1.x/{ALPHA}/extra.txt")
+        damaged = self.head(r)
+        self.assertNotEqual(damaged, before)
+        done = self.deploy_to(r, ALPHA)
+        self.assertEqual(done.returncode, 1, done.stderr[-1500:])
+        self.assertIn("manifest_identity_changed", done.stdout)
+        self.assertUnchanged(r, damaged)
+
+    def push_extra(self, remote, path, content="x\n"):
+        """Commit one extra file onto the publication branch of a bare test remote (a hand edit of the site)."""
+        w = self.tmp / f"hand-{self._testMethodName}"
+        if w.exists():
+            shutil.rmtree(w)
+        subprocess.run(["git", "clone", "-q", "--branch", "gh-pages", str(remote), str(w)], check=True)
+        (w / path).parent.mkdir(parents=True, exist_ok=True)
+        (w / path).write_text(content)
+        git(w, "add", "-A", "-f")
+        git(w, "-c", "user.name=h", "-c", "user.email=h@h", "commit", "-q", "-m", "hand edit")
+        git(w, "push", "-q", "origin", "HEAD:gh-pages")
+
+    # ------------------------------------------------------------ M1: one test per safety step (each mutant is caught)
+    INJECT = ('"$REAL" "$@" || exit $?\nprev=; for a in "$@"; do if [ "$prev" = "--destination" ]; then case "$a" in *%s) '
+              'printf \'<a href="https://example.org/out">out</a>\' >> "$a/index.html" ;; esac; fi; prev="$a"; done')
+
+    def test_a_staged_archive_that_breaks_an_archive_rule_is_refused(self):
+        r = self.remote("v2.git")
+        before = self.head(r)
+        done = self.deploy_to(r, ALPHA, env=self.path_with(self.shim_dir("hugo", self.INJECT % "/archive")))
+        self.assertEqual(done.returncode, 1, done.stderr[-1500:])
+        self.assertIn(f"archive check {ALPHA}: reference_escapes_archive", done.stderr)
+        self.assertUnchanged(r, before)
+
+    def test_a_staged_preview_root_that_breaks_an_archive_rule_is_refused(self):
+        r = self.remote("v2.git")
+        before = self.head(r)
+        done = self.deploy_to(r, ALPHA, env=self.path_with(self.shim_dir("hugo", self.INJECT % "/current")))
+        self.assertEqual(done.returncode, 1, done.stderr[-1500:])
+        self.assertIn("preview root check: reference_escapes_archive", done.stderr)
+        self.assertUnchanged(r, before)
+
+    def test_nothing_is_pushed_without_yes_and_a_closed_stdin(self):
+        r = self.remote("v2.git")
+        before = self.head(r)
+        self.checkout(ALPHA)
+        done = subprocess.run([str(self.src / "scripts/deploy-docs.sh"), "--line", "v1.x", "--version", ALPHA, "--candidate",
+                               str(self.info["recordFiles"][ALPHA])], cwd=self.src, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                              env={**os.environ, "PAGES_REMOTE": str(r)})
+        self.assertEqual(done.returncode, 1, done.stderr[-1500:])
+        self.assertIn("not confirmed", done.stderr)
+        self.assertUnchanged(r, before)
+
+    def test_files_of_the_old_current_area_are_removed_by_a_root_rebuild(self):
+        r = self.remote("alpha.git")
+        self.push_extra(r, "v1.x/stale-page/index.html")
+        self.assertIn("v1.x/stale-page/index.html", self.files(r))
+        done = self.deploy_to(r, BETA)
+        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+        self.assertNotIn("v1.x/stale-page/index.html", self.files(r))
+        self.assertIn(f"v1.x/{ALPHA}/index.html", self.files(r))           # an archive is never part of the area
+
+    def test_a_site_that_already_fails_its_audit_is_not_extended(self):
+        r = self.remote("alpha.git")
+        self.push_extra(r, f"v1.x/{ALPHA}/extra.txt")                      # a hand edit of an immutable archive
+        damaged = self.head(r)
+        done = self.deploy_to(r, BETA)
+        self.assertEqual(done.returncode, 1, done.stderr[-1500:])
+        self.assertIn("archive_digest_mismatch", done.stdout)
+        self.assertUnchanged(r, damaged)
+
+    def test_a_commit_with_a_second_parent_is_refused(self):
+        r = self.remote("v2.git")
+        before = self.head(r)
+        shim = self.shim_dir("git", 'out=$("$REAL" "$@"); rc=$?\ncase " $* " in *" rev-list --parents "*) out="$out 0123456789abcdef0123456789abcdef01234567" ;; esac\n'
+                                    '[ -n "$out" ] && printf "%s\\n" "$out"; exit $rc')
+        done = self.deploy_to(r, ALPHA, env=self.path_with(shim))
+        self.assertEqual(done.returncode, 1, done.stderr[-1500:])
+        self.assertIn("exactly one parent", done.stderr)
+        self.assertUnchanged(r, before)
+
+    # hosted remotes: git is pointed at the local bare repository through insteadOf; gh and the network are stubs
+    HOSTED = "https://github.com/owner/repo.git"
+
+    def hosted(self, remote, *, pages, mode="ok", version=ALPHA):
+        gh = self.shim_dir("gh", f"printf '%s' '{pages}'" if pages else "exit 1")
+        log = self.tmp / f"probe-{self._testMethodName}.log"
+        log.unlink(missing_ok=True)
+        self.checkout(version)
+        env = {**os.environ, **self.path_with(gh), "PAGES_REMOTE": self.HOSTED, "PROBE_LOG": str(log), "PROBE_MODE": mode, "PROBE_GIT": str(remote),
+               "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": f"url.{remote}.insteadOf", "GIT_CONFIG_VALUE_0": self.HOSTED}
+        env.pop("GH_TOKEN", None)
+        env.pop("GITHUB_TOKEN", None)
+        done = subprocess.run([sys.executable, "-B", str(self.src / "scripts/docs_matrix/tests/hosted_runner.py"), "--line", "v1.x", "--version", version,
+                               "--candidate", str(self.info["recordFiles"][version]), "--yes"], cwd=self.src, env=env, capture_output=True, text=True,
+                              stdin=subprocess.DEVNULL)
+        return done, (log.read_text().split() if log.exists() else [])
+
+    def test_a_hosted_site_whose_pages_source_is_another_branch_is_refused(self):
+        r = self.remote("v2.git")
+        before = self.head(r)
+        for pages in ('{"source":{"branch":"main","path":"/"}}', '{"source":{"branch":"gh-pages","path":"/docs"}}', "", "not json"):
+            done, _ = self.hosted(r, pages=pages)
+            self.assertEqual(done.returncode, 1, (pages, done.stderr[-800:]))
+            self.assertIn("Pages source", done.stderr)
+            self.assertUnchanged(r, before)
+
+    def test_a_hosted_publication_is_probed_at_its_canonical_urls(self):
+        r = self.remote("v2.git")
+        done, urls = self.hosted(r, pages='{"source":{"branch":"gh-pages","path":"/"}}')
+        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+        m = self.manifest(r)
+        base = m["siteBase"]
+        self.assertEqual(urls, [base + "v1.x/", base + "releases.json", base + "releases/", f"{base}v1.x/{ALPHA}/"])
+        self.assertNotIn("WARNING", done.stderr)
+
+    def test_a_probe_that_fails_or_sees_another_manifest_is_reported(self):
+        for mode in ("down", "stale"):
+            r = self.remote("v2.git")
+            done, urls = self.hosted(r, pages='{"source":{"branch":"gh-pages","path":"/"}}', mode=mode)
+            self.assertEqual(done.returncode, 0, done.stderr[-1500:])      # the branch is published; the reading is in READINGS (probe)
+            self.assertIn("WARNING", done.stderr)
+            self.assertIn("releases.json", done.stderr.split("WARNING", 1)[1])
+
+    def test_an_scp_address_and_an_alias_are_not_local(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from docs_matrix import deploy
+        for url in ("github.com:owner/repo.git", "git@github.com:owner/repo.git", "myalias", "https://github.com/o/r.git"):
+            self.assertFalse(deploy.is_local_remote(url), url)
+        self.assertTrue(deploy.is_local_remote("file:///tmp/x.git"))
+        self.assertTrue(deploy.is_local_remote(str(self.tmp)))
+
     # ------------------------------------------------------------ withdraw, unlist, backfill, refresh, migrate
     def test_withdraw_the_newest_rebuilds_the_root_from_the_remaining_release(self):
         r = self.remote("both.git")

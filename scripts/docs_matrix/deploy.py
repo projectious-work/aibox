@@ -162,7 +162,8 @@ def run_git(cwd: Path, *args: str, env=None, check=True, input=None) -> subproce
 
 
 def is_local_remote(url: str) -> bool:
-    return url.startswith("file://") or (not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*://", url) and not re.match(r"^[^/@\s]+@[^/:\s]+:", url))
+    """Local means a file:// URL or an existing path (DM-077); every other form, an scp-style address and an SSH alias included, is hosted."""
+    return url.startswith("file://") or os.path.exists(url)
 
 
 def resolve_remote(name: str) -> str:
@@ -406,24 +407,25 @@ def _deploy(a, profile, profile_path, plan, line, branch, remote, local, head, h
     if plan.op == "publish":
         existing = next((r for r, _ in core.entries(ln_prev) if r["version"] == plan.version), None)
         rid = core.candidate_id(plan.record["version"], plan.record["sourceTree"], plan.record["binaries"])
-        if existing is not None and (existing["identity"] != "candidate" or existing["candidate"]["candidateId"] != rid):
-            raise Refused(f"manifest_identity_changed: {plan.version} is already published with another identity",
-                          dict(report_flags, verdict="fail", violations=[{"rule": "manifest_identity_changed",
-                                                                          "path": f"releases.json#{line}/{plan.version}"}]))
-        pre = base_manifest if existing is not None else core.next_manifest(base_manifest, plan.record, PLACEHOLDER_DIGEST)
+        fail = lambda why: Refused(f"manifest_identity_changed: {why}", dict(report_flags, verdict="fail", violations=[
+            {"rule": "manifest_identity_changed", "path": f"releases.json#{line}/{plan.version}"}]))
+        if existing is not None:
+            # DM-008: a repeat is judged by identity and by the digest recorded at publication, never by a rebuild: the dropdown of
+            # an archive lists later releases, so a rebuild today differs from the archive of that day (B1 of the verification).
+            if existing["identity"] == "candidate" and existing["candidate"]["candidateId"] != rid:
+                raise fail(f"{plan.version} is already published with another identity")
+            published = stage / ln_prev["archivePath"] / plan.version
+            if not published.is_dir() or archive.tree_digest(published) != existing["docsTreeSha256"]:
+                raise fail(f"the published archive of {plan.version} does not have the digest of its manifest entry")
+            say(f"{plan.version} is already published with the same candidate and tree: nothing to change")
+            sys.stdout.write(json.dumps(dict(report_flags, verdict="pass", violations=[]), indent=2, sort_keys=True) + "\n")
+            return 0
+        pre = core.next_manifest(base_manifest, plan.record, PLACEHOLDER_DIGEST)
         manifest_path.write_text(core.canonical_manifest_text(pre), encoding="utf-8")
         archive_url = pre["siteBase"] + ln_prev["archivePath"] + plan.version + "/"
         build(ROOT, manifest_path, archive_url, archive_dir, plan.record_path)
         stamp = json.loads((archive_dir / core.STAMP).read_text())
         built = stamp["builtWith"]
-        if existing is not None:
-            if existing["docsTreeSha256"] != stamp["treeSha256"]:
-                raise Refused(f"manifest_identity_changed: the archive of {plan.version} builds to another tree digest than the published one",
-                              dict(report_flags, verdict="fail", violations=[{"rule": "manifest_identity_changed",
-                                                                              "path": f"releases.json#{line}/{plan.version}"}]))
-            say(f"{plan.version} is already published with the same candidate and tree: nothing to change")
-            sys.stdout.write(json.dumps(dict(report_flags, verdict="pass", violations=[]), indent=2, sort_keys=True) + "\n")
-            return 0
         manifest = core.next_manifest(base_manifest, plan.record, stamp["treeSha256"])
 
     manifest_text = core.canonical_manifest_text(manifest)
@@ -511,10 +513,8 @@ def _deploy(a, profile, profile_path, plan, line, branch, remote, local, head, h
         raise Refused("the guard refused the deployment", report)
     changed_paths = [x for x in run_git(stage, "diff", "--name-status", fetched, commit).stdout.decode().splitlines()]
     say(f"{len(changed_paths)} changed paths:")
-    for line_ in changed_paths[:40]:
+    for line_ in changed_paths:
         sys.stderr.write(f"  {line_}\n")
-    if len(changed_paths) > 40:
-        sys.stderr.write(f"  ... and {len(changed_paths) - 40} more\n")
     sys.stdout.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
     if a.dry_run:
         say("dry run: nothing was pushed and no branch was changed")
