@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import os
 import re
 import stat
@@ -80,7 +81,9 @@ def j08(t: T):
         t.eq([k for k in FORBIDDEN_META if k in fj], [], "no forbidden metadata", reqs="SB-005")
         body = (src / "install.sh").read_text(encoding="utf-8") + "".join(p.read_text(errors="replace") for p in (src / "lib").rglob("*") if p.is_file())
         t.check("SHA256SUMS" in body and "AIBOX_FEATURE_VERIFICATION_FAILED" in body, "install.sh verifies SHA256SUMS and names AIBOX_FEATURE_VERIFICATION_FAILED", reqs=["SB-005", "SB-006"])
-        t.check("profile.d" not in body, "no profile.d file", reqs="SB-005")
+        # R-COMMENTS: a comment that says "installs no profile.d file" is not a profile.d file; only code lines are searched
+        code = "\n".join(ln for ln in body.splitlines() if not ln.lstrip().startswith("#"))
+        t.check("profile.d" not in code, "no profile.d file", reqs="SB-005")
         pins = json.loads((src / "pins.json").read_text())
         t.eq(schema_errors("pins", pins, repo), [], "pins.json validates against the pins schema", reqs=["SB-006", "SB-038"])
         t.eq([s["name"] for s in pins.get("sources", [])], sorted(I["sources"]), "one pins entry per source", reqs="SB-006")
@@ -101,6 +104,12 @@ def j08(t: T):
                     t.check(r.exit == 0, "the install succeeds", reqs=["SB-005", "SB-006", "SB-038"], result=r)
                     after = tree_files(root.root)
                     new = sorted(k for k in after if k not in before and after[k][0] == "f")
+                    # R-FRAMEWORK-STATE (SD-11): the Feature framework (docs/product/v1/08-native-artifacts.md, lib/aibox-feature.sh af_finish) records the
+                    # installed version at var/lib/aibox-features/<id>/version for every aibox Feature; the contract list does not name it. That one file
+                    # is accepted, and nothing else below var/lib; the rest of the list stays exact.
+                    fw = "var/lib/aibox-features/workspace/sidebar/version"
+                    t.check(fw in new, "the framework records the installed version (and only that file below var/lib)", reqs="SB-005")
+                    new = [k for k in new if k != fw]
                     ver = FEATURE_VERSION
                     want = sorted(["usr/local/bin/aibox-sidebar", "usr/local/share/aibox/sidebar/feature.json", f"usr/local/share/aibox/{ver}/sidebar/pins.json",
                                    f"usr/local/share/aibox/{ver}/sidebar/sidebar.tmux.conf", "usr/local/share/aibox/sidebar/sidebar.tmux.conf"])
@@ -282,16 +291,28 @@ def j10(t: T):
             t.missing("--aibox, --aibox-tmux, --aibox-agent-signal and tmux", "aibox refresh generates the keymap", reqs="SB-055")
         else:
             gens = []
+            # R-GENERATION-ROOT: one home for both runs (the project path is part of the generation id and its input digest); the first
+            # generation is read and removed, then the marker of the Feature is added and the generation is made again.
+            h = Home(t, tmux="real")
+            # R-GENERATION-DEFINITION: the same definition in both runs (the section enabled); only the marker of the Feature differs. The marker is the
+            # one install.sh writes (items aibox-sidebar and claude-statusline), so refresh is shown to accept it.
+            h.set_aibox_customization({"workspace": {"sidebar": {"enabled": True}}})
             for with_feature in (False, True):
-                h = Home(t, tmux="real")
                 if with_feature:
-                    write(h.marker_root / "sidebar" / "feature.json", json.dumps({"featureVersion": FEATURE_VERSION, "assetRoot": "/usr/local/share/aibox/1.0.0/sidebar/", "items": []}))
-                    h.set_aibox_customization({"workspace": {"sidebar": {"enabled": True}}})
+                    shutil.rmtree(h.generated)
+                    write(h.marker_root / "sidebar" / "feature.json", json.dumps({"featureVersion": FEATURE_VERSION, "assetRoot": "/usr/local/share/aibox/1.0.0/sidebar/", "items": [
+                        {"name": "aibox-sidebar", "kind": "built", "value": FEATURE_VERSION, "sha256": "a" * 64}, {"name": "claude-statusline", "kind": "provider-source", "value": None}]}))
                 r, doc, _ = h.refresh_json()
                 t.check(doc is not None and r.exit == 0, f"refresh {'with' if with_feature else 'without'} the Feature succeeds", reqs="SB-055", result=r)
-                gens.append(tree_files(h.generation_dir()) if doc else {})
+                gd, files = h.generation_dir(), {}
+                if doc:
+                    for p_ in sorted(gd.rglob("*")):
+                        if p_.is_file() and not p_.is_symlink():
+                            files[str(p_.relative_to(gd))] = p_.read_bytes()
+                gens.append(files)
             t.check(bool(gens[0]) and gens[0] == gens[1], "every generated file, with its keymap.json, is byte-equal", reqs=["SB-054", "SB-055"],
-                    actual=sorted(set(gens[0]) ^ set(gens[1]))[:5] or [k for k in gens[0] if gens[0][k] != gens[1].get(k)][:5])
+                    actual=sorted(set(gens[0]) ^ set(gens[1]))[:5] or [(k, [(a, b) for a, b in zip(gens[0][k].decode(errors="replace").splitlines(), gens[1][k].decode(errors="replace").splitlines()) if a != b][:2])
+                                                                   for k in gens[0] if gens[0][k] != gens[1].get(k)][:3])
 
 
 # ============================================================================================================ J-SB-11
@@ -303,7 +324,7 @@ def j11(t: T):
         if not sh.exists():
             t.missing("scripts/build-docs.sh", reqs="SB-100")
         else:
-            r = run(["sh", str(sh)], env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(t.tmp("h"))}, cwd=repo, timeout=900)
+            r = run([str(sh)], env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(t.tmp("h"))}, cwd=repo, timeout=900)
             t.check(r.exit == 0, "./scripts/build-docs.sh builds the v1 site without a broken link", reqs="SB-100", result=r)
     req = fx("docs/required.json")["pages"]
     base = repo / "docs-site/content/docs/workspace/sidebar"

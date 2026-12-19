@@ -145,12 +145,22 @@ git diff --check
 # The V1-17 acceptance suite (tests/acceptance/v1-17), when it exists: the product is built with the build tag sbtest,
 # whose seams are the environment names AIBOX_TEST_SB_*; --aibox-sidebar-release is the build without the tag.
 acceptance_status=absent
-if [[ -x tests/acceptance/v1-17/run.sh ]]; then
+if [[ -n "${V117_NESTED_GATE:-}" ]]; then
+  # Started by J-SB-01 of the suite itself (SB-113): the suite is already running, so it is not started again.
+  acceptance_status=nested
+  chain=0
+elif [[ -x tests/acceptance/v1-17/run.sh ]]; then
   acceptance_status=ran
   seam_dir="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-17-bin.XXXXXX")"
   chmod 755 "$seam_dir"
   CGO_ENABLED=0 go build -trimpath -tags sbtest -o "$seam_dir/aibox-sidebar" ./cmd/aibox-sidebar
+  # The offline-tmux journeys J-SB-12 to J-SB-17 run the real aibox-tmux session and aibox-agent-signal of V1-12 (build tag twtest,
+  # whose seams are AIBOX_TEST_TW_*) and the real aibox; the sidebar has its own tag sbtest.
+  for name in aibox aibox-tmux aibox-agent-signal aibox-status; do
+    CGO_ENABLED=0 go build -trimpath -tags twtest -o "$seam_dir/$name" "./cmd/$name"
+  done
   tests/acceptance/v1-17/run.sh --aibox-sidebar "$seam_dir/aibox-sidebar" --aibox-sidebar-release "$evidence_dir/aibox-sidebar.native" \
+    --aibox "$seam_dir/aibox" --aibox-tmux "$seam_dir/aibox-tmux" --aibox-agent-signal "$seam_dir/aibox-agent-signal" --aibox-status "$seam_dir/aibox-status" \
     --evidence "$evidence_dir/acceptance" --repo "$repo_root" > "$evidence_dir/acceptance.txt" \
     || { cat "$evidence_dir/acceptance.txt" >&2; printf 'acceptance failed; evidence: %s/acceptance\n' "$evidence_dir" >&2; exit 1; }
   : "${acceptance_summary:=$evidence_dir/acceptance/summary.json}"

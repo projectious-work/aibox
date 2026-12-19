@@ -172,7 +172,7 @@ elif cmd == "show-options":
     opts = json.loads(f("options.json", "{{}}") or "{{}}")
     name = [a for a in rest if a.startswith("@aibox")]
     if name and name[0] in opts:
-        w((opts[name[0]] + "\n") if "-v" in "".join(a for a in rest if a.startswith("-") and not a.startswith("@")) else f"{{name[0]}} {{opts[name[0]]}}\n")
+        w((opts[name[0]] + "\n") if any(a.startswith("-") and not a.startswith("--") and "v" in a[1:] for a in rest) else f"{{name[0]}} {{opts[name[0]]}}\n")
     elif not name:
         w("".join(f"{{k}} {{v}}\n" for k, v in opts.items()))
 elif cmd == "list-keys":

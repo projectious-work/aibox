@@ -27,7 +27,7 @@ _spec.loader.exec_module(_v111)
 
 HOST = ["J-SB-18", "J-SB-19", "J-SB-20"]
 PRODUCT_FLAGS = {"sidebar": "--aibox-sidebar", "sidebar_release": "--aibox-sidebar-release", "aibox": "--aibox", "aibox_tmux": "--aibox-tmux",
-                 "aibox_agent_signal": "--aibox-agent-signal"}
+                 "aibox_agent_signal": "--aibox-agent-signal", "aibox_status": "--aibox-status"}
 # the binaries a journey cannot run without (a missing one fails the journey)
 NEEDS = {"J-SB-08": ["sidebar", "sidebar_release"], "J-SB-09": ["sidebar", "sidebar_release"],
          **{f"J-SB-{n}": ["sidebar", "aibox_tmux", "aibox_agent_signal"] for n in ("12", "13", "14", "15", "16", "17")}}
@@ -102,7 +102,7 @@ def main(argv) -> int:
             raise InfrastructureError("the journeys of journeys.md and the implemented journeys differ")
         work = Path(os.path.realpath(tempfile.mkdtemp(prefix="aibox-v117-", dir=args.work_dir or tempfile.gettempdir())))
         os.chmod(work, 0o755)
-        tools = SbTools(repo=repo, work=work, aibox=found["aibox"], aibox_tmux=found["aibox_tmux"], aibox_agent_signal=found["aibox_agent_signal"],
+        tools = SbTools(repo=repo, work=work, aibox=found["aibox"], aibox_tmux=found["aibox_tmux"], aibox_agent_signal=found["aibox_agent_signal"], aibox_status=found["aibox_status"],
                         tmux=args.tmux or shutil.which("tmux"), uv=args.uv or shutil.which("uv"), go=args.go or shutil.which("go"), git=shutil.which("git"),
                         canaries=canaries, sidebar=found["sidebar"], sidebar_release=found["sidebar_release"], strace=args.strace or shutil.which("strace"))
         tools.allow_exec = list(args.allow_exec)

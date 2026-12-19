@@ -28,7 +28,10 @@ class Sess:
         self.t = t
         self.box = Box(t, now=None, stub=False)
         b = self.box
-        self.sock = str(b.root / "tmux.sock")
+        # R-SOCKET: aibox-agent-signal and aibox-tmux act only on $HOME/.tmux/aibox.sock (TW-004); a private socket elsewhere would make every
+        # signal of these journeys a silent no-op (the first run of the suite showed it: every pane `unknown`).
+        (b.home / ".tmux").mkdir(parents=True, exist_ok=True)
+        self.sock = str(b.home / ".tmux" / "aibox.sock")
         for name, exe in (("aibox-sidebar", t.tools.sidebar), ("aibox-agent-signal", t.tools.aibox_agent_signal), ("aibox-tmux", t.tools.aibox_tmux)):
             if exe:
                 (b.bin / name).symlink_to(exe)

@@ -64,7 +64,9 @@ def j01(t: T):
             if os.environ.get("SB17_SELFTEST_NO_GATE"):
                 t.note("scripts/verify-v1-17.sh skipped: the stand-in repository of the self-test is not a git checkout (SB17_SELFTEST_NO_GATE)")
             elif (repo / "scripts/verify-v1-17.sh").exists():
-                r = run(["sh", "scripts/verify-v1-17.sh"], env=env, cwd=repo, timeout=900)
+                # R-GATE-NESTED: the gate runs this suite, so the gate that J-SB-01 starts must not start the suite again (it would never end);
+                # V117_NESTED_GATE=1 makes it skip the acceptance step and the chained gate. It is run by its own interpreter line (bash).
+                r = run([str(repo / "scripts" / "verify-v1-17.sh"), "--no-chain"], env={**env, "V117_NESTED_GATE": "1"}, cwd=repo, timeout=1500)
                 t.check(r.exit == 0, "scripts/verify-v1-17.sh passes", reqs="SB-113", result=r)
             else:
                 t.missing("scripts/verify-v1-17.sh", reqs="SB-113")
