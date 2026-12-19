@@ -21,6 +21,7 @@ import (
 	"github.com/projectious-work/aibox/internal/terminal/render"
 	"github.com/projectious-work/aibox/internal/terminal/seam"
 	"github.com/projectious-work/aibox/internal/terminal/session"
+	"github.com/projectious-work/aibox/internal/terminal/signals"
 	"github.com/projectious-work/aibox/internal/terminal/sessionlog"
 )
 
@@ -88,6 +89,10 @@ func (p process) sessionEnv() session.Env {
 		Self: self, Aibox: seam.Executable("aibox"), HarnessInstalled: runtimeErr == nil,
 		Tmux: tm, Stdout: p.stdout, Stderr: p.stderr, Terminal: p.terminal, InsideTmux: p.env("TMUX") != "",
 		Attach: p.attach,
+	}
+	e.Signals = func() error {
+		return signals.RecordSignals(signals.SignalsPath(p.env("XDG_STATE_HOME"), home),
+			signals.CollectSignals(p.env("COLORFGBG"), p.env("NO_COLOR"), p.env("TERM"), signals.ProbeItalic))
 	}
 	if data, err := os.ReadFile(filepath.Join(seam.MarkerRoot(), "terminal", "feature.json")); err == nil && len(data) < 1<<16 {
 		var m struct {
