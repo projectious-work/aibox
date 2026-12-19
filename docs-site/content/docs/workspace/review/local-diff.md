@@ -6,6 +6,8 @@ weight: 10
 
 # Local diff and status
 
+*Specification: `workspace-review@v1`; Feature `workspace/review` version 1.0.0.*
+
 These tasks work offline and without a credential. `aibox-review` runs git itself, with arguments and an environment it chooses, and prints the result. It never runs a shell, a git alias or a program that the repository configures.
 
 ## The tasks

@@ -6,6 +6,8 @@ weight: 66
 
 # Diff and pull-request review
 
+*Specification: `workspace-review@v1`; Feature `workspace/review` version 1.0.0.*
+
 The opt-in Feature `workspace/review` gives the terminal workspace a way to **review changes without writing to a forge**. It installs the helper `aibox-review`, the pager `delta` and the pull-request browser `gh-dash`, adds one `include.path` value to `/etc/gitconfig` and one profile hook, and nothing else. Without the Feature nothing changes: no helper, no review directory, no include, no hook.
 
 The example project [`examples/customized`](https://github.com/projectious-work/aibox/tree/main/examples/customized) selects the Feature together with `git-ui/lazygit` and `git-ui/gh`.

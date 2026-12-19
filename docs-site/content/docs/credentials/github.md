@@ -6,6 +6,8 @@ weight: 60
 
 # GitHub
 
+*Specification: `workspace-review@v1`; Feature `workspace/review` version 1.0.0.*
+
 `gh`, `git` over HTTPS or SSH, `lazygit` and `gh-dash` use whatever credential **you** delivered. aibox delivers nothing and adds no path for one; this page maps the [recipes of this section](_index.md) to GitHub and says what [`aibox-review doctor`](../workspace/review/pr-review.md#aibox-review-doctor) reports.
 
 **A credential in the workspace is a write capability.** Any process that runs as the container user can use it: you, `gh`, `lazygit`, `gh-dash`, a git hook and an agent. aibox does not intercept, confirm or block the writes of these tools; see [network writes](../workspace/review/network-writes.md).

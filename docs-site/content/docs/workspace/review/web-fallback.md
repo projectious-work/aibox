@@ -6,6 +6,8 @@ weight: 30
 
 # Web fallback
 
+*Specification: `workspace-review@v1`; Feature `workspace/review` version 1.0.0.*
+
 There is no browser in the workspace, and aibox provides none: it sets no `BROWSER` variable, installs no `xdg-open` shim and has no `aibox-review open`. `gh pr view --web` and `gh auth login` therefore find no browser and say so. `aibox-review web` computes the URL from the configuration of the repository alone and prints it. You open it on the host.
 
 ```

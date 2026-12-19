@@ -6,6 +6,8 @@ weight: 40
 
 # Network writes
 
+*Specification: `workspace-review@v1`; Feature `workspace/review` version 1.0.0.*
+
 The review tools can change state on a forge: `git push`, `gh pr merge`, the push of lazygit and the actions of gh-dash all write with **any credential that you delivered**. aibox does not add a way to write, does not hide one and does not stand between you and these tools. This page says exactly what it does.
 
 ## The boundary

@@ -5,7 +5,10 @@
 # aibox-tmux.sh, which runs `exec aibox-tmux session`, so the tmux server and every pane inherit the variable.
 case "$-" in
   *i*)
-    if [ -n "${HOME-}" ] && command -v aibox-review >/dev/null 2>&1; then
+    # The hook is read by login shells; where a bash that is not a login shell sources it (the recovery shell) it does nothing.
+    if [ -n "${BASH_VERSION-}" ] && ! shopt -q login_shell 2>/dev/null; then
+      :
+    elif [ -n "${HOME-}" ] && command -v aibox-review >/dev/null 2>&1; then
       if [ -z "${LG_CONFIG_FILE-}" ]; then
         LG_CONFIG_FILE="$HOME/.config/aibox/review/current/lazygit.yml,${XDG_CONFIG_HOME:-$HOME/.config}/lazygit/config.yml"
         export LG_CONFIG_FILE
