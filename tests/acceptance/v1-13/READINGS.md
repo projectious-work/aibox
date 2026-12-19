@@ -46,8 +46,9 @@ Nothing here weakens a check: an open name is one constant in `pv13/lib.py` and 
 * **PV-R23** the plugin and the configuration of the Feature also run in the real Yazi of the pin (26.9.1, installed in the gate image after its SHA-256 equals the digest
   that the producer lists; tmux pane, config home = a copy of the Feature's `yazi/`). The stub models `Image.show`, real Yazi 26.9.1 has `ya.image_show(url, area)`
   (it returns the rectangle and an error): the plugin prefers the real name and keeps the stub's as second choice. The stub is premise U3.
-* **PV-R24** the J-PV-02 gate rule and pins check (every item verified except `preview-sidecar-image-release`) cannot be green offline while the built executables and the sidecar image have
-  no digest: the first exist only per commit after the reproducible build (PV-007 says "verified at the Feature build, not offline"), the second needs a registry. The check is kept as written.
+* **PV-R24** (rewritten in integration run 2; the earlier reading "cannot be green offline" came from a brief and is withdrawn) the J-PV-02 pins check (every item verified except `preview-sidecar-image-release`) is evaluated against the pins file that
+  the gate has filled with the digests of its own run (`AIBOX_V113_PINS_FILE`, set by `scripts/verify-v1-13.sh`; without it the committed file is read). The gate builds the four executables and the sidecar image twice, pushes the image to a loopback
+  registry and requires the committed `pins.json` to equal the filled copy. The check itself is unchanged.
 
 ## What ran
 
@@ -56,5 +57,5 @@ See the logbook of `dev-notes/V1-13-previews-latex.md`: the whole offline suite 
 
 ## Open work
 
-* J-PV-23 needs the V1-12 branch (the seam name `AIBOX_TEST_TW_PREVIEW_MARKER_ROOT` of the settings seam list); J-PV-02 stays red on the digests (PV-R24).
+* J-PV-23 needs the V1-12 branch (merged in integration run 2); J-PV-02 reads the pins file of the gate (PV-R24).
 * The host script has never run (no Docker host in this track): only its `--selftest` and argument handling are checked. J-PV-30 to J-PV-38 are not run.
