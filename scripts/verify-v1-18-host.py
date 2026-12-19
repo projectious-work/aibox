@@ -463,12 +463,7 @@ def run_j19(h, ev: Evidence18) -> None:
     # -- lazygit with the generated configuration (U1, U2, U3, U10)
     rc, cfg = h.sh("lazygit_config", "lazygit --config 2>&1 | head -200")
     ev.observe(J, "lazygit_update_check_off", "method: never" in h.sh("gen_lazygit", f"cat {gen}/lazygit.yml")[1] and "autoFetch: false" in h.sh("gen_lazygit2", f"cat {gen}/lazygit.yml")[1])
-    started, text = pane_run(h, "lg", f"cd {repo} && LG_CONFIG_FILE={gen}/lazygit.yml,/nonexistent/native.yml lazygit", wait=4)
-    ev.check(J, "lazygit_starts", started and not re.search(r"unknown (key|field)|error|panic", text, re.I), text[:400])
-    rc, lg_env = h.sh("lg_env", "pid=$(pgrep -n -x lazygit) && tr '\\0' '\\n' < /proc/$pid/environ | grep '^LG_CONFIG_FILE='")
-    ev.check(J, "lazygit_uses_generated_config", started and "/review/current/lazygit.yml" in lg_env and "unknown" not in text.lower(), f"{lg_env[:200]} / {text[:200]}")
-    ev.observe(J, "lazygit_tolerates_missing_listed_file", started and h.sh("u10", "test -e /nonexistent/native.yml && echo created || echo absent")[1] == "absent")
-    pane_stop(h, "lg")
+    lazygit_rounds(h, ev, J, gen, repo)
     rc, pane_env = h.sh("u3_env", "tmux -S $HOME/.tmux/aibox.sock new-window -d -n envp 'sh -c \"printf %s \\\"$LG_CONFIG_FILE\\\" > /tmp/rv18-lgenv\"' ; sleep 1; cat /tmp/rv18-lgenv")
     ev.observe(J, "lazygit_config_reaches_tmux_panes", "/review/current/lazygit.yml" in pane_env)
     # -- gh-dash: starts without a network, quits, refuses without a terminal
@@ -512,6 +507,83 @@ def run_j19(h, ev: Evidence18) -> None:
     rc, listing = h.sh("generated_dump", f"cd $HOME/.config/aibox/review && tar -cf - . | base64 | head -c 400000")
     ev.check(J, "canary_absent_in_generated", not canary_hits([("generated", listing.encode())], h.canaries + [CANARY]) and not h.scan("home"), "")
     ev.check(J, "canary_absent_in_outputs", not canary_hits([("diff", via.encode()), ("themes", themes.encode()), ("config", cfg.encode())], h.canaries + [CANARY]), "")
+
+
+LG_MESSAGE = re.compile(r"Renamed|renamed|migrat|unknown (key|field)|invalid (config|key)|yaml:|panic", re.I)
+
+
+def golden_lazygit_files() -> dict[str, str]:
+    """The generated lazygit.yml of every directory of fixtures/render of the specification (workspace-review@v2, RV-049)."""
+    return {d.name: (d / "lazygit.yml").read_text() for d in sorted((SPEC / "fixtures/render").iterdir()) if (d / "lazygit.yml").exists()}
+
+
+def lazygit_round(h, label: str, start_cmd: str, path: str, problems: list[str], env_problems: list[str], *, expect_env: str | None = None, stay: float = 4) -> None:
+    """One start of the pinned lazygit in a tmux pane: SHA-256 of `path` before, a look at the screen, q, SHA-256 after (RV-125)."""
+    rc, before = h.sh(f"lg_sha_before_{label}", f"sha256sum {path} | cut -d' ' -f1")
+    started, text = pane_run(h, "lg", start_cmd, wait=stay)
+    rc, alive = h.sh(f"lg_alive_{label}", "tmux -L rv18 list-panes -F '#{pane_dead}' -t lg 2>&1")
+    if expect_env is not None:
+        rc, env = h.sh(f"lg_env_{label}", "pid=$(pgrep -n -x lazygit) && tr '\\0' '\\n' < /proc/$pid/environ | grep '^LG_CONFIG_FILE=' || echo UNSET")
+        if env.strip() != f"LG_CONFIG_FILE={expect_env}" and not (expect_env == "UNSET" and "UNSET" in env):
+            env_problems.append(f"{label}: LG_CONFIG_FILE of lazygit is {env.strip()[:200]!r}, want {expect_env!r}")
+    h.sh(f"lg_quit_{label}", "tmux -L rv18 send-keys -t lg q; sleep 1")
+    rc, after = h.sh(f"lg_sha_after_{label}", f"sha256sum {path} | cut -d' ' -f1")
+    pane_stop(h, "lg")
+    if not started or alive.strip() != "0":
+        problems.append(f"{label}: lazygit did not stay running ({alive.strip()[:80]!r})")
+    if LG_MESSAGE.search(text):
+        problems.append(f"{label}: a migration or error message on the screen: {text[:200]!r}")
+    if not before.strip() or before.strip() != after.strip():
+        problems.append(f"{label}: the SHA-256 of {path} changed ({before.strip()[:12]} -> {after.strip()[:12]})")
+
+
+def lazygit_rounds(h, ev: Evidence18, J: str, gen: str, repo: str) -> None:
+    """U1, U2, U3, U10 and RV-125, RV-126 with the pinned lazygit: the generated file of the workspace with a native file absent and present,
+    a plain lazygit in a login shell, the render afterwards, each golden lazygit.yml of the specification, and the missing listed file."""
+    problems: list[str] = []
+    env_problems: list[str] = []
+    h.sh("lg_native_clear", "rm -rf ~/.config/lazygit")
+    login = f"bash -lic {shlex.quote(f'cd {repo} && lazygit')}"
+    lazygit_round(h, "native-absent", login, f"{gen}/lazygit.yml", problems, env_problems, expect_env=f"{gen}/lazygit.yml".replace("$HOME", "/home/aibox"), stay=5)
+    rc, out = h.sh("lg_render_after_absent", "aibox-review render --format json")
+    try:
+        doc = json.loads(out)
+        if rc != 0 or doc.get("changed") is not False:
+            problems.append(f"the render after the start (native absent) reports {doc.get('changed')!r} (exit {rc})")
+    except ValueError:
+        problems.append(f"the render after the start (native absent) printed no JSON (exit {rc}): {out[:120]!r}")
+    h.sh("lg_native_make", "mkdir -p ~/.config/lazygit && printf '# native\\n' > ~/.config/lazygit/config.yml")
+    rc, native_before = h.sh("lg_sha_native_before", "sha256sum ~/.config/lazygit/config.yml | cut -d' ' -f1")
+    lazygit_round(h, "native-present", login, f"{gen}/lazygit.yml", problems, env_problems,
+                  expect_env=f"{gen}/lazygit.yml,$HOME/.config/lazygit/config.yml".replace("$HOME", "/home/aibox"), stay=5)
+    rc, native_after = h.sh("lg_sha_native_after", "sha256sum ~/.config/lazygit/config.yml | cut -d' ' -f1")
+    if native_before.strip() != native_after.strip():
+        problems.append("the native lazygit file changed")
+    rc, out = h.sh("lg_render_after_present", "aibox-review render --format json")
+    try:
+        doc = json.loads(out)
+        if rc != 0 or doc.get("changed") is not False:
+            problems.append(f"the render after the start (native present) reports {doc.get('changed')!r} (exit {rc})")
+    except ValueError:
+        problems.append(f"the render after the start (native present) printed no JSON (exit {rc}): {out[:120]!r}")
+    # every golden generated file, with and without the native file
+    for gid, content in golden_lazygit_files().items():
+        for native in (False, True):
+            path = f"/tmp/rv19-{gid}.yml"
+            h.sh(f"lg_gold_write_{gid}", f"printf %s {shlex.quote(content)} > {path}")
+            listing = f"{path},$HOME/.config/lazygit/config.yml" if native else path
+            if not native:
+                h.sh(f"lg_gold_native_{gid}", "mv ~/.config/lazygit/config.yml /tmp/rv19-native.keep")
+            lazygit_round(h, f"{gid}-{'native' if native else 'alone'}", f"cd {repo} && LG_CONFIG_FILE={listing} lazygit", path, problems, env_problems)
+            if not native:
+                h.sh(f"lg_gold_native_back_{gid}", "mv /tmp/rv19-native.keep ~/.config/lazygit/config.yml")
+    ev.check(J, "lazygit_starts", not problems, "; ".join(problems)[:600])
+    # the premise U10 (observed): does lazygit start where a listed file is missing? 2026-12-19: no, it exits 1
+    started, text = pane_run(h, "lg", f"cd {repo} && LG_CONFIG_FILE={gen}/lazygit.yml,/nonexistent/native.yml lazygit", wait=4)
+    rc, alive = h.sh("lg_alive_missing", "tmux -L rv18 list-panes -F '#{pane_dead}' -t lg 2>&1")
+    ev.observe(J, "lazygit_tolerates_missing_listed_file", started and alive.strip() == "0" and h.sh("u10", "test -e /nonexistent/native.yml && echo created || echo absent")[1] == "absent")
+    pane_stop(h, "lg")
+    ev.check(J, "lazygit_uses_generated_config", not env_problems, "; ".join(env_problems)[:300])
 
 
 def pane_run(h, name: str, cmd: str, *, wait: float = 3, answer: str | None = None, settle: float = 0) -> tuple[bool, str]:
@@ -760,7 +832,27 @@ class FixtureHost:
         if name.startswith("pane_start"):
             return 0, "started"
         if name.startswith("pane_text_lg"):
-            return 0, ("error: unknown key foo" if m == "lazygit-unknown-key" else "lazygit ok")
+            return 0, ("error: unknown key foo" if m == "lazygit-unknown-key" else "Renamed git.pagers to git.diffRenderers" if m == "lazygit-migrates" else "lazygit ok")
+        if name.startswith("lg_sha_before_"):
+            return 0, "a" * 64
+        if name.startswith("lg_sha_after_"):
+            return 0, ("b" * 64 if m == "lazygit-rewrites" else "a" * 64)
+        if name == "lg_sha_native_before":
+            return 0, "c" * 64
+        if name == "lg_sha_native_after":
+            return 0, ("d" * 64 if m == "native-changed" else "c" * 64)
+        if name.startswith("lg_alive_"):
+            return 0, "0"
+        if name.startswith("lg_render_after_"):
+            if m == "lg-render-refuses":
+                return 3, json.dumps({"error": {"code": "target_not_owned"}})
+            return 0, json.dumps({"schemaVersion": "aibox.review-render/v1", "generationId": "0" * 12, "changed": m == "lg-render-changed", "themeSource": "selection"})
+        if name == "lg_env_native-absent":
+            if m == "lg-env-missing":
+                return 1, ""
+            return 0, "LG_CONFIG_FILE=/home/aibox/.config/aibox/review/current/lazygit.yml" + (",/home/aibox/.config/lazygit/config.yml" if m == "hook-lists-missing" else "")
+        if name == "lg_env_native-present":
+            return (1, "") if m == "lg-env-missing" else (0, "LG_CONFIG_FILE=/home/aibox/.config/aibox/review/current/lazygit.yml,/home/aibox/.config/lazygit/config.yml")
         if name.startswith("pane_text_dash"):
             return 0, "gh-dash" + (" REPO-FILE-SECTION" if m == "dash-reads-repo" else "")
         if name == "dash_alive":
@@ -769,8 +861,6 @@ class FixtureHost:
             return 0, "0" if m == "dash-stays" else "gone"
         if name in ("dash_no_tty", "cred_dash", "dash_after"):
             return (0, "started") if m == "dash-no-tty-starts" else (3, "refused: no_credential")
-        if name == "lg_env":
-            return (1, "") if m == "lg-env-missing" else (0, "LG_CONFIG_FILE=/home/aibox/.config/aibox/review/current/lazygit.yml,/nonexistent/native.yml")
         if name == "u10":
             return 0, "created" if m == "u10-false" else "absent"
         if name == "u3_env":
@@ -810,6 +900,8 @@ MUTATIONS = {
                 "doctor-fallback": "doctor_fallback_available", "doctor-scope": "doctor_boundary_listed", "network-stays": "doctor_ready", "offline-fails": "doctor_ready",
                 "web-wrong": "web_url_printed", "not-published": "up_result_unchanged"},
     "J-RV-19": {"pin-mismatch": "pins_match", "delta-plain": "delta_renders", "theme-missing": "delta_renders", "lazygit-unknown-key": "lazygit_starts", "lg-env-missing": "lazygit_uses_generated_config",
+                "lazygit-migrates": "lazygit_starts", "lazygit-rewrites": "lazygit_starts", "lg-render-changed": "lazygit_starts", "lg-render-refuses": "lazygit_starts",
+                "native-changed": "lazygit_starts", "hook-lists-missing": "lazygit_uses_generated_config",
                 "dash-dies": "gh_dash_starts_without_network", "dash-stays": "gh_dash_quits", "dash-no-tty-starts": "gh_dash_refuses_without_tty",
                 "canary-in-generated": "canary_absent_in_generated", "canary-in-home": "canary_absent_in_generated", "hosts-unread": "web_url_printed",
                 "not-published": "pins_match"},
