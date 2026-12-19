@@ -26,6 +26,8 @@ def j12(t: T) -> None:
             if env.get("tmuxBinary"):
                 box.set("tmux", rc=0 if env.get("tmuxOk", True) else 1)
             tty = box.root / "tty.bin"
+            if env.get("tty"):
+                tty.write_bytes(b"")        # PV-R2: the seam names a terminal device that exists; the file records what is written to it
             extra = {"DISPLAY": ":0", "WAYLAND_DISPLAY": "wayland-0", "TMUX": "/tmp/tmux-0/default,1,0" if env.get("tmux") else None,
                      SEAM_TTY: str(tty) if env.get("tty") else None}
             payload = bytes.fromhex(case["payloadHex"]) if "payloadHex" in case else b"x" * case["payloadLen"]

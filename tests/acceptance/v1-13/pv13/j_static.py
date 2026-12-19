@@ -139,17 +139,41 @@ def j02(t: T) -> None:
         t.eq(m.get("version") or m.get("options", {}).get("version", {}).get("default"), F["featureVersion"], "the Feature version is 1.0.0", reqs="PV-012")
     with t.case("install.sh"):
         txt = (fd / "install.sh").read_text()
-        for needle in ("AIBOX_FEATURE_UNSUPPORTED_TARGET", "AIBOX_FEATURE_VERIFICATION_FAILED", "SHA256SUMS", "dpkg --print-architecture", "/etc/os-release"):
-            t.check(needle in txt, f"install.sh mentions {needle}", reqs=["PV-008", "PV-011"])
-        src = "\n".join(p.read_text(errors="replace") for p in fd.rglob("*") if p.is_file() and p.suffix in ("", ".sh", ".json") and p.stat().st_size < 1 << 20)
-        t.check(not re.search(r"\bcurl\b|\bwget\b|git clone", src), "no curl, wget or git clone anywhere in the Feature source", reqs="PV-009", actual=re.findall(r"\bcurl\b|\bwget\b|git clone", src)[:3])
-        installs = re.findall(r"apt-get install[^\n]*", txt)
-        t.check(installs and all(re.sub(r"-[-\w]+|apt-get|install|\\|-y", " ", x).split() == ["vim"] for x in installs) and all("--no-install-recommends" in x for x in installs), "the only package installed is vim, with --no-install-recommends", reqs=["PV-009", "PV-090"], actual=installs)
+        code = "\n".join(ln for ln in txt.splitlines() if not ln.lstrip().startswith("#"))      # comments describe, they do not act
+        sourced = "\n".join(p.read_text(errors="replace") for p in sorted((fd / "lib").glob("*.sh"))) if (fd / "lib").is_dir() else ""
+        # PV-R19: install.sh sources the shared Feature library (lib/), which holds the guards and the error codes; the text is read over both
+        for needle in ("dpkg --print-architecture", "/etc/os-release", "SHA256SUMS"):
+            t.check(needle in code + "\n" + sourced, f"install.sh (with the library it sources) mentions {needle}", reqs=["PV-008", "PV-011"])
+        t.check(not re.search(r"\bwget\b|git clone|\bcurl\b", code), "install.sh itself never calls curl, wget or git clone", reqs="PV-009", actual=re.findall(r"\bwget\b|git clone|\bcurl\b", code)[:3])
+        called = re.findall(r"\baf_(?:download|fetch_item|fetch)\w*", code)
+        t.eq(called, [], "install.sh calls no download function of the shared library", reqs="PV-009")
         for path in [x for x in F["installs"] if x.startswith("/usr/local/bin/")]:
             t.check(os.path.basename(path) in txt, f"install.sh installs {path}", reqs="PV-003")
         for alias, target in c.interfaces["executables"]["aliases"].items():
             t.check(alias in txt, f"install.sh creates the alias {alias}", reqs=["PV-003", "PV-135"])
-        t.check(not re.search(r"/etc/profile\.d", txt) and "/home/" not in txt, "no /etc/profile.d file and no home directory is written", reqs="PV-003")
+        t.check(not re.search(r"/etc/profile\.d", code) and "/home/" not in code, "install.sh writes no /etc/profile.d file and no home directory", reqs="PV-003")
+    with t.case("install.sh run in a test root"):
+        from . import install as inst
+        ok = inst.probe(t)
+        try:
+            t.eq(ok["status"], 0, "the installer succeeds on a supported base", reqs="PV-011", actual=ok["output"][-300:])
+            t.eq(ok["curl"], [], "nothing is downloaded at build time (curl never ran)", reqs="PV-009", actual=ok["curl"])
+            t.eq(ok["installed"], ["vim"], "the only package installed is vim", reqs=["PV-009", "PV-090"], actual=ok["installed"])
+            inst_lines = [ln for ln in ok["apt"] if re.search(r"\binstall\b", ln)]
+            t.check(inst_lines and all("--no-install-recommends" in ln for ln in inst_lines), "apt installs with --no-install-recommends", reqs=["PV-009"], actual=inst_lines)
+            root = ok["rootPath"]
+            t.check(not (root / "etc/profile.d").exists() and not (root / "home").exists() and not (root / "root").exists(), "no /etc/profile.d file and no home directory is written", reqs="PV-003")
+        finally:
+            inst.cleanup(ok)
+        for label, spec, code_name in (("an unsupported base", {"os": "debian-12"}, "AIBOX_FEATURE_UNSUPPORTED_TARGET"),
+                                       ("a changed shipped file", {"tamper": "share/vim/aibox.vim"}, "AIBOX_FEATURE_VERIFICATION_FAILED"),
+                                       ("a file without an entry in SHA256SUMS", {"dropEntry": "share/vim/aibox.vim"}, "AIBOX_FEATURE_VERIFICATION_FAILED")):
+            r = inst.probe(t, **spec)
+            try:
+                t.check(r["status"] != 0 and code_name in r["output"], f"{label}: the installer fails with {code_name}", reqs=["PV-008", "PV-011"], actual=(r["status"], r["output"][-200:]))
+                t.check(not (r["rootPath"] / "usr/local/bin/aibox-preview").exists() and not (r["rootPath"] / "etc/vim/vimrc.local").exists(), f"{label}: nothing was changed", reqs=["PV-008", "PV-011"])
+            finally:
+                inst.cleanup(r)
     with t.case("image/Containerfile"):
         cf = next(iter(sorted(fd.rglob("Containerfile"))), None)
         if t.check(cf is not None, "image/Containerfile exists", reqs="PV-172"):
@@ -208,7 +232,7 @@ def j21(t: T) -> None:
         pages[os.path.basename(pg["path"])] = (pg, p.read_text())
     for name, (pg, txt) in pages.items():
         with t.case(name):
-            heads = [m.group(1).strip() for m in re.finditer(r"^##\s+(.+)$", txt, re.M)]
+            heads = [re.sub(r"\s*\{#[A-Za-z0-9_-]+\}\s*$", "", m.group(1)).strip() for m in re.finditer(r"^##\s+(.+)$", txt, re.M)]     # Hugo heading ids are not part of the title
             idx = [heads.index(s) if s in heads else -1 for s in pg["sections"]]
             t.check(-1 not in idx and idx == sorted(idx), "the sections are present in the listed order", reqs="PV-210", expected=pg["sections"], actual=heads)
             low = txt.lower()
@@ -225,6 +249,8 @@ def j21(t: T) -> None:
                 for ext in f["extensions"][:1]:
                     t.check(ext in txt or f["id"] in txt, f"the format table has a row for {f['id']}", reqs=["PV-030", "PV-211"])
             for tool, feat in I["toolFeatures"].items():
+                if feat is None:        # user supplied (tectonic): no Feature id
+                    continue
                 t.check(feat in txt, f"the page names the Feature {feat} of {tool}", reqs="PV-210")
             t.check(str(I["formats"][3]["bounds"]["maxInputBytes"]) in txt.replace(",", "").replace("_", "") or "MiB" in txt, "the limits table states the bounds", reqs="PV-211")
     if "yazi.md" in pages:
@@ -293,11 +319,12 @@ def j22(t: T) -> None:
                 break
     with t.case("roadmap"):
         rm = (repo / "roadmap.yaml").read_text() if (repo / "roadmap.yaml").exists() else ""
-        m = re.search(r"id: V1-13\b.*?(?=\n  - id: |\Z)", rm, re.S)
+        m = re.search(r"""["']?id["']?\s*:\s*["']V1-13["'].*?(?=["']?id["']?\s*:\s*["']V1-\d+["']|\Z)""", rm, re.S)     # flow style ({"id":"V1-13",...}) or block style
         if t.check(m is not None, "V1-13 exists in roadmap.yaml", reqs="PV-222"):
             blk = m.group(0)
             t.check("workspace-preview@v1" in blk, "V1-13 names workspace-preview@v1 in specs", reqs="PV-222")
-            t.check(I["demo"]["cli"] in blk, "and the demo path of demo.cli", reqs="PV-222", actual=I["demo"]["cli"])
+            dm = re.search(r"""["']V1-13["']\s*:\s*\{\s*["']run["']\s*:\s*["']([^"']+)["']""", rm)      # the demos are a map of the roadmap, apart from the phase list
+            t.check(dm is not None and dm.group(1) == I["demo"]["cli"], "and the demo path of demo.cli (the demo entry of V1-13)", reqs="PV-222", actual=(I["demo"]["cli"], dm.group(1) if dm else None))
         g = run(["git", "diff", "--stat", "origin/main", "--", "roadmap.yaml"], env={"PATH": "/usr/bin:/bin", "HOME": "/tmp"}, cwd=repo)
         if g.exit != 0:
             t.missing("origin/main", "the comparison of roadmap.yaml with main needs the ref (READINGS PV-R12)", "PV-222")
@@ -324,6 +351,7 @@ def j22(t: T) -> None:
                         s = p.read_text()
                     except UnicodeDecodeError:
                         continue
+                    s = "\n".join(ln for ln in s.splitlines() if not ln.lstrip().startswith("//"))     # a commented example of a key is documentation, not a selection
                     if "workspace/preview" in s or re.search(r'"latex"\s*:', s):
                         offenders.append(str(p.relative_to(repo)))
         t.eq(offenders, [], "no other example, starter or template selects workspace/preview or has a latex customization", reqs="PV-223", actual=offenders[:5])

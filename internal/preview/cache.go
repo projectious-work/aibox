@@ -162,8 +162,12 @@ func (c *Cache) Clear() error {
 	if !c.Available {
 		return fmt.Errorf("cache_unavailable")
 	}
-	for _, sub := range []string{"e", "home", "tmp"} {
-		if err := os.RemoveAll(filepath.Join(c.Root, sub)); err != nil {
+	names, err := os.ReadDir(c.Root)
+	if err != nil {
+		return err
+	}
+	for _, n := range names {
+		if err := os.RemoveAll(filepath.Join(c.Root, n.Name())); err != nil {
 			return err
 		}
 	}

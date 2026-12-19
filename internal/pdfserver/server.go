@@ -76,10 +76,16 @@ func (s *Server) loadManifest() {
 		m.Preferred = *raw.Preferred
 	}
 	for _, d := range raw.Documents {
-		if !nameRe.MatchString(d.Name) || len(d.PDF) > 256 || !pdfPathRe.MatchString(d.PDF) || strings.Contains(d.PDF, "..") || strings.Contains(d.PDF, "//") || strings.HasPrefix(d.PDF, "/") {
+		if !nameRe.MatchString(d.Name) {
 			return
 		}
-		m.Docs = append(m.Docs, Doc{d.Name, d.PDF})
+		// filesystem.reads: a path that is not relative, holds `..` or leaves the pattern makes that document not_built;
+		// it is never opened (the other documents stay served).
+		pdf := d.PDF
+		if len(pdf) > 256 || !pdfPathRe.MatchString(pdf) || strings.Contains(pdf, "..") || strings.Contains(pdf, "//") || strings.HasPrefix(pdf, "/") {
+			pdf = ""
+		}
+		m.Docs = append(m.Docs, Doc{d.Name, pdf})
 	}
 	s.mu.Lock()
 	s.man = m
@@ -94,6 +100,9 @@ func (s *Server) manifest() Manifest {
 
 // resolve returns the real path of a manifest PDF inside the root, or "" (PV-179).
 func (s *Server) resolve(rel string) (string, os.FileInfo) {
+	if rel == "" {
+		return "", nil
+	}
 	p, err := filepath.EvalSymlinks(filepath.Join(s.Root, rel))
 	if err != nil || !strings.HasPrefix(p, s.Root+string(filepath.Separator)) {
 		return "", nil
@@ -106,6 +115,9 @@ func (s *Server) resolve(rel string) (string, os.FileInfo) {
 }
 
 func (s *Server) file(rel string) File {
+	if rel == "" {
+		return File{Kind: "missing"}
+	}
 	p, fi := s.resolve(rel)
 	if p == "" {
 		if q, err := filepath.EvalSymlinks(filepath.Join(s.Root, rel)); err == nil && !strings.HasPrefix(q, s.Root+string(filepath.Separator)) {

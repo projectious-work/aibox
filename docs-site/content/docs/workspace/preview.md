@@ -67,6 +67,19 @@ A file above its maximum input is not read: the preview is a card that says so. 
 
 `aibox-preview check` reports `full`, `degraded` or `text-only`. A missing optional tool is named with its Feature id (for example `preview/archive/resvg`); the preview then uses the next step of the chain. Every fallback exits 0. `aibox-preview render` exits 4 only for a path that does not exist or is not a regular file, and 2 for a usage error.
 
+Tools that no preview chain uses but that other commands need, with their Features:
+
+| Tool | Feature | Used by |
+|---|---|---|
+| `biber` | `latex/biber` | `aibox-tex` (optional, reported by `check`) |
+| `entr` | `preview/archive/entr` | file watching of the standalone viewers |
+| `latexmk` | `latex/recommended` | `aibox-tex build` and `watch` |
+| `lualatex` | `latex/fonts` | `aibox-tex` with the engine lualatex |
+| `pdflatex` | `latex/core` | `aibox-tex` with the engine pdflatex |
+| `tectonic` | supplied by the user (no Feature) | `aibox-tex` with the engine tectonic |
+| `timg` | `preview/archive/timg` | `aibox-preview watch` |
+| `xelatex` | `latex/recommended` | `aibox-tex` with the engine xelatex |
+
 ## Safety of untrusted files {#safety-of-untrusted-files}
 
 Previews parse untrusted files, so aibox treats every previewer as hostile:

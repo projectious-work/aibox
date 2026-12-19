@@ -52,6 +52,11 @@ func (r *Runner) List() Result {
 	for _, d := range r.V.Documents {
 		res.Documents = append(res.Documents, r.docState(d))
 	}
+	// PV-129: options that enable shell escape are reported wherever the configuration is read.
+	for _, f := range Findings(r.V.Options) {
+		res.Findings = append(res.Findings, Finding{f})
+	}
+	res.Findings = sortFindings(res.Findings)
 	if len(r.V.Documents) > 0 {
 		if err := r.Prepare(); err == nil {
 			_ = r.WriteManifest()
@@ -113,9 +118,7 @@ func (r *Runner) Clean(names []string, all, deep bool) Result {
 		_ = os.RemoveAll(p)
 	}
 	if deep {
-		if r.Prepare() == nil {
-			_ = r.WriteManifest()
-		}
+		_ = r.WriteManifest() // not Prepare: the texmf directories that were just removed stay removed (PV-131)
 	}
 	for _, d := range r.V.Documents {
 		if all || want[d.Name] {
@@ -262,6 +265,13 @@ func (r *Runner) Watch(name string, emit func(Result)) int {
 		if !r.Have(t) {
 			res, _ := r.Check(nil)
 			res.Command, res.Status, res.Exit, res.Error = "watch", "toolchain_missing", 3, errp(ErrToolchain)
+			// PV-130: the selected document is not attempted; the check's listing of every document is not the answer to a watch.
+			res.Documents = []ResultDocument{}
+			if doc.Name != "" {
+				rd := r.docState(doc)
+				rd.Status, rd.Published = "not_attempted", false
+				res.Documents = append(res.Documents, rd)
+			}
 			emit(res)
 			return 3
 		}
@@ -306,12 +316,32 @@ func (r *Runner) Watch(name string, emit func(Result)) int {
 		}
 		emit(res)
 	}
-	set := []string{*doc.Source}
-	build()
-	set = r.watchSet(doc, plan)
-	last := r.signature(set)
-	changedAt := time.Time{}
+	// A change that happens while a build runs is detected against the signature taken before the build started, and
+	// counts from the time of the change (its modification time): exactly one further build follows the running one.
+	rebuild := func(set []string) ([]string, map[string][2]int64, time.Time) {
+		pre := r.signature(set)
+		build()
+		set = r.watchSet(doc, plan)
+		now := r.signature(set)
+		var changed time.Time
+		for f, v := range now {
+			if old, ok := pre[f]; ok && old != v {
+				if mt := time.Unix(0, v[0]); mt.After(changed) {
+					changed = mt
+				}
+			}
+		}
+		if !changed.IsZero() && changed.After(time.Now()) {
+			changed = time.Now()
+		}
+		return set, now, changed
+	}
+	set, last, changedAt := rebuild([]string{*doc.Source})
 	for {
+		if !changedAt.IsZero() && time.Since(changedAt) >= deb {
+			set, last, changedAt = rebuild(set)
+			continue
+		}
 		select {
 		case <-ctx.Done():
 			return 0
@@ -320,12 +350,6 @@ func (r *Runner) Watch(name string, emit func(Result)) int {
 		now := r.signature(set)
 		if !sameSig(now, last) {
 			last, changedAt = now, time.Now()
-		}
-		if !changedAt.IsZero() && time.Since(changedAt) >= deb {
-			changedAt = time.Time{}
-			build()
-			set = r.watchSet(doc, plan)
-			last = r.signature(set)
 		}
 	}
 }

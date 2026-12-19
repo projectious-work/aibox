@@ -33,6 +33,26 @@ def format_rows():
     return "\n".join(rows)
 
 
+def direct_rows():
+    cmd = {"chafa": "`chafa FILE`", "timg": "`timg FILE`", "glow": "`glow FILE.md`", "bat": "`bat FILE`", "mutool": "`mutool draw` or `mutool show`",
+           "pdftoppm": "`pdftoppm -png FILE.pdf OUT`", "resvg": "`resvg FILE.svg OUT.png`", "gs": "`gs -sDEVICE=png16m -o OUT.png FILE.eps`"}
+    rows = ["| Tool | Feature | Direct use |", "|---|---|---|"]
+    for tool in I["viewers"]["direct"]:
+        rows.append(f"| `{tool}` | `{C['toolFeatures'][tool]}` | {cmd[tool]} |")
+    return "\n".join(rows)
+
+
+def other_tool_rows():
+    used = {s["tool"] for f in C["formats"] for s in f["chain"] if s.get("tool")}
+    rows = ["| Tool | Feature | Used by |", "|---|---|---|"]
+    use = {"timg": "`aibox-preview watch`", "entr": "file watching of the standalone viewers", "latexmk": "`aibox-tex build` and `watch`", "pdflatex": "`aibox-tex` with the engine pdflatex",
+           "lualatex": "`aibox-tex` with the engine lualatex", "xelatex": "`aibox-tex` with the engine xelatex", "biber": "`aibox-tex` (optional, reported by `check`)", "tectonic": "`aibox-tex` with the engine tectonic"}
+    for tool, feat in C["toolFeatures"].items():
+        if tool not in used:
+            rows.append(f"| `{tool}` | {('`' + feat + '`') if feat else 'supplied by the user (no Feature)'} | {use.get(tool, 'a viewer or `aibox-tex`')} |")
+    return "\n".join(rows)
+
+
 def limit_rows():
     rows = ["| Format | Maximum input | Timeout | Maximum output | Maximum lines |", "|---|---|---|---|---|"]
     for f in C["formats"]:
@@ -79,6 +99,10 @@ A file above its maximum input is not read: the preview is a card that says so. 
 ## Fallbacks and missing tools {{#fallbacks-and-missing-tools}}
 
 `aibox-preview check` reports `full`, `degraded` or `text-only`. A missing optional tool is named with its Feature id (for example `preview/archive/resvg`); the preview then uses the next step of the chain. Every fallback exits 0. `aibox-preview render` exits 4 only for a path that does not exist or is not a regular file, and 2 for a usage error.
+
+Tools that no preview chain uses but that other commands need, with their Features:
+
+{other_tool_rows()}
 
 ## Safety of untrusted files {{#safety-of-untrusted-files}}
 
@@ -132,18 +156,22 @@ The terminal must accept OSC 52 writes (Ghostty, kitty, WezTerm and iTerm2 do wh
 On targets without a terminal that shows the container (CI, a remote shell without a terminal emulator) and on headless targets there is no desktop clipboard: `aibox-copy` exits 4 (`no_destination`) unless tmux holds the text, and no X or Wayland tool is installed. A headless target is not an error of the workspace.
 """
 
-VIEWERS = fm("Standalone viewers", "aibox-preview view and watch outside Yazi.", 74) + """
-## Full-pane view {#full-pane-view}
+VIEWERS = fm("Standalone viewers", "aibox-preview view and watch outside Yazi.", 74) + f"""
+## Full-pane view {{#full-pane-view}}
 
-`aibox-preview view [MODE] FILE` shows a file in the terminal with the pager (`${PAGER:-less}`, `-R`, and mouse wheel scrolling where `less` supports it). The modes are `markdown` (also `md`, `rst`, `rich`), `json` (also `ipynb`), `code` (also `text`, `txt`), `image` (also `img`) and `auto`. Without the optional viewers (`glow`, `bat`, `chafa`) it falls back to the text of the file. Exit 3 means that a tool the chosen mode needs is missing; the message names its Feature.
+`aibox-preview view [MODE] FILE` shows a file in the terminal with the pager (`${{PAGER:-less}}`, `-R`, and mouse wheel scrolling where `less` supports it). The modes are `markdown` (also `md`, `rst`, `rich`), `json` (also `ipynb`), `code` (also `text`, `txt`), `image` (also `img`) and `auto`. Without the optional viewers (`glow`, `bat`, `chafa`) it falls back to the text of the file. Exit 3 means that a tool the chosen mode needs is missing; the message names its Feature.
 
-## Watch preview {#watch-preview}
+## Watch preview {{#watch-preview}}
 
 `aibox-preview watch FILE` (alias `pdf-watch`) re-renders a PDF, SVG or EPS file in the terminal whenever it changes: it polls the file every 250 ms, waits until it is readable and stable and draws it with `timg`. It needs `mutool` (PDF), `resvg` (SVG) or `gs` (EPS) and `timg`; `--once` renders once. A format that cannot be watched exits 2. SIGINT and SIGTERM remove the temporary files and exit 0.
 
-## chafa and timg {#chafa-and-timg}
+## chafa and timg {{#chafa-and-timg}}
 
 `chafa` is the image viewer of the `image` mode and `timg` draws the rasterized pages of `watch`. Both are optional Features (`preview/archive/chafa`, `preview/archive/timg`); without them the preview is a card.
+
+The tools of the previews are also direct standalone viewers; each one is a catalog Feature, and every command of v0 that still applies keeps working in the container once the Feature is selected:
+
+{direct_rows()}
 """
 
 LATEX = fm("LaTeX build and watch", "Configure documents, build, watch, clean and read the logs with aibox-tex.", 75) + f"""

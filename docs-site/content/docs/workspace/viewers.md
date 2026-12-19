@@ -18,3 +18,16 @@ weight: 74
 ## chafa and timg {#chafa-and-timg}
 
 `chafa` is the image viewer of the `image` mode and `timg` draws the rasterized pages of `watch`. Both are optional Features (`preview/archive/chafa`, `preview/archive/timg`); without them the preview is a card.
+
+The tools of the previews are also direct standalone viewers; each one is a catalog Feature, and every command of v0 that still applies keeps working in the container once the Feature is selected:
+
+| Tool | Feature | Direct use |
+|---|---|---|
+| `chafa` | `preview/archive/chafa` | `chafa FILE` |
+| `timg` | `preview/archive/timg` | `timg FILE` |
+| `glow` | `preview/enhanced/glow` | `glow FILE.md` |
+| `bat` | `preview/enhanced/bat` | `bat FILE` |
+| `mutool` | `preview/archive/mupdf` | `mutool draw` or `mutool show` |
+| `pdftoppm` | `preview/archive/poppler` | `pdftoppm -png FILE.pdf OUT` |
+| `resvg` | `preview/archive/resvg` | `resvg FILE.svg OUT.png` |
+| `gs` | `preview/enhanced/ghostscript` | `gs -sDEVICE=png16m -o OUT.png FILE.eps` |

@@ -83,7 +83,7 @@ try:
 except OSError:
     stdin_target = None
 rec = {"name": NAME, "argv": ARGV, "env": dict(os.environ), "cwd": os.getcwd(), "stdin": stdin_target, "pid": os.getpid(), "ppid": os.getppid(),
-       "sid": os.getsid(0), "pgid": os.getpgid(0), "limits": limits(), "nonewprivs": status_field("NoNewPrivs"), "seccomp": status_field("Seccomp"),
+       "sid": os.getsid(0), "pgid": os.getpgid(0), "limits": limits(), "nonewprivs": status_field("NoNewPrivs"), "seccomp": status_field("Seccomp"), "seccompFilters": status_field("Seccomp_filters"),
        "t": time.time(), "mode": mode, "anc": ancestors()}
 exp = b.get("expect")
 if exp is not None and [NAME] + ARGV not in exp and ARGV not in exp:

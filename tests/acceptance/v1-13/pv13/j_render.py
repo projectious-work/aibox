@@ -170,6 +170,11 @@ def j04(t: T) -> None:
             t.eq(c.validate("preview-result", res), [], "the result validates against preview-result.schema.json", reqs="PV-035", result=r)
             got = projection(res)
             w = projection(want)
+            if "input_too_large" in [f["id"] for f in w["findings"]] and "output_truncated" not in [f["id"] for f in w["findings"]]:
+                # PV-R22: the text head of a file above its bound is a cut of that file; the content of the padding is not in the case, and a
+                # single long line is cut at 1000 columns by the sanitizer rule (interfaces sanitizer.linesAndColumns), so output_truncated may
+                # accompany input_too_large; every other finding must equal the golden
+                got = {**got, "findings": [f for f in got["findings"] if f["id"] != "output_truncated"]}
             for k in ("schemaVersion", "path", "format", "status", "previewer", "tool", "fallbackLevel", "findings", "output"):
                 t.eq(got[k], w[k], f"{k} equals the golden", reqs=["PV-033", "PV-034", "PV-036"], result=r)
             t.check(argv_equal(got["argv"], w["argv"], box.cache), "the executed argument vector equals the golden (placeholders resolved)", reqs=["PV-033", "PV-040", "PV-041", "PV-042", "PV-043", "PV-044", "PV-045", "PV-046", "PV-047", "PV-048"],

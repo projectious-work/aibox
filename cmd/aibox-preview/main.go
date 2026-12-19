@@ -403,11 +403,24 @@ loop:
 			return 125
 		}
 	}
-	err := syscall.Exec(args[i], args[i:], os.Environ())
+	err := syscall.Exec(args[i], args[i:], rendererEnv(os.Environ()))
 	fmt.Fprintln(stderr, "aibox-preview: exec failed: "+err.Error())
 	return 127
 }
 
 func setLimit(res int, v uint64) {
 	_ = syscall.Setrlimit(res, &syscall.Rlimit{Cur: v, Max: v})
+}
+
+// rendererEnv drops the test seams that the sandbox stage received: a renderer holds exactly the variables of
+// sandbox.environment.set (PV-051).
+func rendererEnv(env []string) []string {
+	out := make([]string, 0, len(env))
+	for _, kv := range env {
+		if strings.HasPrefix(kv, "PV_TEST_") {
+			continue
+		}
+		out = append(out, kv)
+	}
+	return out
 }

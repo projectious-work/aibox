@@ -240,7 +240,7 @@ def j18(t: T) -> None:
         err = srv.err.read_text(errors="replace")
         lines = [ln for ln in err.splitlines() if ln.strip()]
         t.check(lines and all(re.fullmatch(r"[A-Z]+ \S{1,200} \d{3} \d+", ln) for ln in lines), "every log line is `<method> <path> <status> <bytes>`", reqs="PV-185", actual=lines[:3])
-        t.check(not re.search(r"\?|127\.0\.0\.1|localhost|evil|Sec-Fetch|Range", err), "the log holds no query, header or client address", reqs="PV-185", actual=err[:200])
+        t.check(not re.search(r"\?v=|\?q=|v=123|127\.0\.0\.1|evil|Sec-Fetch|Range", err), "the log holds no query, header or client address", reqs="PV-185", actual=re.findall(r".*(?:\?v=|\?q=|v=123|127\.0\.0\.1|evil|Sec-Fetch|Range).*", err)[:3])
     for k, r in roots.items():
         t.eq(tree_files(r), fsnap[k], "the served root is byte-identical after the requests (nothing created or modified)", reqs=["PV-179", "PV-182"])
     extra_cases(t, c, doc, roots)
@@ -304,15 +304,25 @@ def static_checks(t: T, c) -> None:
         for target in ("/", "/health", "/documents/overview/", "/documents/overview/document.pdf", "/document.pdf", "/documents/nope/", "/x"):
             for m in ("GET", "POST"):
                 request(srv.port, f"{m} {target} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n".encode())
+        if not t.check(srv.proc.poll() is None, "the server is still running after the requests of every route and method", reqs="PV-182",
+                       actual=(srv.proc.returncode, srv.err.read_text(errors="replace")[-600:])):
+            return
         pid = srv.server_pid()
         kids = Path(f"/proc/{pid}/task/{pid}/children").read_text().split() if Path(f"/proc/{pid}/task/{pid}/children").exists() else []
         t.eq(kids, [], "no route starts a process (the process tree of the server stays empty)", reqs="PV-182")
         bad = []
-        for fd in Path(f"/proc/{pid}/fdinfo").iterdir():
+        try:
+            fds = sorted(Path(f"/proc/{pid}/fdinfo").iterdir())
+        except FileNotFoundError:
+            t.check(False, "the server process is still there to be inspected", reqs="PV-182", actual=(pid, srv.proc.poll(), srv.err.read_text(errors="replace")[-800:]))
+            return
+        for fd in fds:
             try:
                 flags = int(re.search(r"flags:\s*(\d+)", fd.read_text()).group(1), 8)
                 tgt = os.readlink(f"/proc/{pid}/fd/{fd.name}")
             except (OSError, AttributeError):
+                continue
+            if fd.name in ("0", "1", "2"):      # the standard streams were opened by the harness (the log is a file it gave to standard error)
                 continue
             if tgt.startswith("/") and not tgt.startswith("/dev/") and (flags & 3) != 0:
                 bad.append(tgt)

@@ -88,7 +88,7 @@ def j14(t: T) -> None:
             r2 = tbuild(box, cmd="list")
             t.eq(r2.stdout, r.stdout, "list is deterministic", reqs="PV-133")
             after = tree_files(box.ws)
-            ch = [k for k in tree_changes(before, after) if not k.startswith(want["cache_dir"])]
+            ch = [k for k in tree_changes(before, after) if not (k.startswith(want["cache_dir"]) or want["cache_dir"].startswith(k.rstrip("/") + "/"))]     # the parents of a nested cache_dir are created with it
             t.eq(ch, [], "list writes only below the cache directory (no AGENTS.md and no file of the project root)", reqs=["PV-133", "PV-127"], actual=ch)
             t.check(not (box.ws / "AGENTS.md").exists(), "no AGENTS.md is written", reqs="PV-133")
             if name in manifests:
@@ -147,7 +147,8 @@ def j14(t: T) -> None:
 # ------------------------------------------------------------------------------------------------------ J-PV-15
 
 def expected_plan(plan: dict, proj: str) -> dict:
-    g = json.loads(json.dumps(plan).replace('"/ws', '"' + proj).replace('/ws/', proj + '/'))
+    # one pass: the project path itself ends in /ws, so a second replacement would expand it again
+    g = json.loads(re.sub(r'(?<![\w.-])/ws(?=[/"])', lambda m: proj, json.dumps(plan)))
     return g
 
 
@@ -163,9 +164,10 @@ def j15(t: T) -> None:
             r = tbuild(box)
             proj = str(box.ws.resolve())
             recs = box.records(fn=".builds.jsonl")
-            t.eq(sorted(x["stem"] for x in recs), sorted(docs), "one engine run per document", reqs="PV-122", result=r)
+            by_stem = {os.path.basename(d["argv"][-1])[:-4]: d for d in docs.values()}      # the engine is started with the source, whose stem need not be the name
+            t.eq(sorted(x["stem"] for x in recs), sorted(by_stem), "one engine run per document", reqs="PV-122", result=r)
             for rec in recs:
-                want = docs[rec["stem"]]
+                want = by_stem[rec["stem"]]
                 w = expected_plan(want, proj)
                 t.eq(rec["argv"], w["argv"][1:], "the argument vector equals plans.golden.json", reqs=["PV-123", "PV-129"], result=r)
                 t.eq(os.path.realpath(rec["cwd"]), proj, "the working directory is the workspace root", reqs="PV-123")
@@ -407,7 +409,10 @@ def j17(t: T) -> None:
         t.check(not (root / "b/b.pdf").exists() and not (root / "logs/b.build.log").exists() and not (root / "state/b.json").exists() and not (root / "texmf-var").exists() and not (root / "texmf-config").exists(),
                 "clean --deep removes the PDF, logs, state and texmf directories", reqs="PV-131", result=r)
         man = json.loads((root / "preview/documents.json").read_text()) if (root / "preview/documents.json").exists() else {}
-        t.check("b" not in [d["name"] for d in man.get("documents", [])] and (box.ws / "b.tex").is_file(), "and rewrites the manifest; no source is deleted", reqs=["PV-131", "PV-180"], actual=man)
+        # PV-R18: the manifest lists the documents of the definition (manifests.golden.json lists never-built documents); a deep clean rewrites it
+        # and does not drop the document
+        t.check(man.get("schemaVersion") == "aibox.preview-site/v1" and [d["name"] for d in man.get("documents", [])] == ["a", "b"] and (box.ws / "b.tex").is_file(),
+                "and rewrites the manifest (it still lists the documents of the definition); no source is deleted", reqs=["PV-131", "PV-180"], actual=man)
         r = tbuild(box, cmd="clean")
         t.eq(r.exit, 2, "clean without a selection is a usage error", reqs="PV-131", result=r)
     with t.case("clean through a symbolic link"):

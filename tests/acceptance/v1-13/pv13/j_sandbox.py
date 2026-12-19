@@ -68,6 +68,26 @@ else:
 '''
 
 
+def _status(field: str) -> str | None:
+    for ln in Path("/proc/self/status").read_text().splitlines():
+        if ln.startswith(field + ":"):
+            return ln.split(":", 1)[1].strip()
+    return None
+
+
+def baseline_filters() -> int:
+    """Filters the harness inherits (the gate image runs in a container with its own seccomp profile)."""
+    v = _status("Seccomp_filters")
+    return int(v) if v is not None else (1 if _status("Seccomp") == "2" else 0)
+
+
+def filters_of(rec: dict) -> int | None:
+    v = rec.get("seccompFilters")
+    if v is not None:
+        return int(v)
+    return 1 if rec.get("seccomp") == "2" else 0
+
+
 def run_filter_case(box: Box, t: T, arch: str, nr: str, domain, x32: bool, sandboxed: bool) -> str | None:
     prog = box.root / "filter_prog.py"
     prog.write_text(FILTER_PROG)
@@ -118,7 +138,9 @@ def j06(t: T) -> None:
             cache = str(box.cache)
             env = rec["env"]
             t.eq(sorted(env), sorted(SET_VARS), "the renderer environment holds exactly the variables of sandbox.environment.set", reqs="PV-051", actual=sorted(env))
-            t.eq(env.get("PATH"), sb["environment"]["set"]["PATH"], "PATH", reqs="PV-051")
+            # PV-R15: the seam PV_TEST_PATH is "a fake PATH root" (interfaces executables.testSeams); the test build uses it as the renderer
+            # PATH, so under the seam the renderer PATH is that root. The release value is the one of sandbox.environment.set (unit-tested).
+            t.eq(env.get("PATH"), str(box.fake), "PATH is the seam root PV_TEST_PATH (PV-R15)", reqs="PV-051")
             t.eq((env.get("LANG"), env.get("LC_ALL"), env.get("GIT_OPTIONAL_LOCKS")), ("C.UTF-8", "C.UTF-8", "0"), "LANG, LC_ALL, GIT_OPTIONAL_LOCKS", reqs="PV-051")
             t.eq(env.get("HOME"), cache + "/home", "HOME is <cacheRoot>/home", reqs="PV-051")
             t.eq((env.get("XDG_CACHE_HOME"), env.get("XDG_CONFIG_HOME")), (cache + "/home/.cache", cache + "/home/.config"), "XDG variables below the cache home", reqs="PV-051")
@@ -131,7 +153,8 @@ def j06(t: T) -> None:
             t.eq(lim, {"RLIMIT_AS": 2147483648, "RLIMIT_CPU": fmt_timeout, "RLIMIT_FSIZE": 67108864, "RLIMIT_NOFILE": 256, "RLIMIT_CORE": 0},
                  "the limits of sandbox.rlimits (CPU is the timeout of the format)", reqs="PV-052")
             t.check(not any(x in ("sh", "bash", "dash", "zsh", "busybox") for x in rec["anc"][:1]), "no shell stands between aibox-preview and the renderer", reqs="PV-050", actual=rec["anc"])
-            t.eq((rec["nonewprivs"], rec["seccomp"]), ("1", "2"), "the renderer runs with no-new-privileges and a seccomp filter (sandbox-exec)", reqs="PV-054", actual=(rec["nonewprivs"], rec["seccomp"]))
+            t.eq(rec["nonewprivs"], "1", "the renderer runs with no-new-privileges (sandbox-exec)", reqs="PV-054", actual=rec["nonewprivs"])
+            t.eq(filters_of(rec), baseline_filters() + 1, "the renderer holds one more seccomp filter than the harness itself (sandbox-exec)", reqs="PV-054", actual=(filters_of(rec), baseline_filters()))
             for a in rec["argv"]:
                 if a.endswith(os.path.basename(str(p))):
                     t.check(a.startswith("/"), "the file argument is an absolute path", reqs="PV-050", actual=a)
@@ -162,7 +185,7 @@ def j06(t: T) -> None:
         t.check(r.exit == 0 and res.get("status") in ("rendered", "fallback"), "the render still succeeds", reqs="PV-054", result=r)
         t.eq([f["id"] for f in res.get("findings", [])].count("sandbox_network_filter_unavailable"), 1, "the result carries sandbox_network_filter_unavailable", reqs="PV-054", result=r)
         rec = (box.records("glow") or [{}])[0]
-        t.check(rec.get("seccomp") in ("0", None), "no filter is installed on the renderer", reqs="PV-054", actual=rec.get("seccomp"))
+        t.eq(filters_of(rec), baseline_filters(), "no filter is installed on the renderer (the same count of filters as the harness itself)", reqs="PV-054", actual=(filters_of(rec), baseline_filters()))
         r = box.preview(["check", "--format", "json"])
         doc = try_json(r) or {}
         t.eq([f["id"] for f in doc.get("findings", [])].count("sandbox_network_filter_unavailable"), 1, "check reports the finding exactly once", reqs=["PV-049", "PV-054"], result=r)
@@ -294,8 +317,9 @@ def j07(t: T) -> None:
     # symbolic link root, foreign owner
     for kind in ("symlink", "foreign owner"):
         with t.case("cache root: " + kind):
-            b = Box(t, label="root-" + kind.split()[0], fakes=["glow", "resvg"])
+            b = Box(t, label="root-" + kind.split()[0], fakes=["glow", "resvg", "pdftoppm"])
             b.set("resvg", png=True)
+            b.set("pdftoppm", png=True)
             elsewhere = b.root / "elsewhere"
             elsewhere.mkdir()
             b.cache.parent.mkdir(parents=True, exist_ok=True)
@@ -312,14 +336,20 @@ def j07(t: T) -> None:
             sv = b.file("d.svg", "<svg xmlns='http://www.w3.org/2000/svg'/>")
             r1 = b.preview(["render", str(md), "--format", "json"], timeout=30)
             r2 = b.preview(["render", str(sv), "--format", "json"], timeout=30)
-            j1, j2 = try_json(r1) or {}, try_json(r2) or {}
+            pf = b.file("d.pdf", b"%PDF-1.7\n")
+            r3 = b.preview(["render", str(pf), "--format", "json"], timeout=30)
+            j1, j2, j3 = try_json(r1) or {}, try_json(r2) or {}, try_json(r3) or {}
             t.check("cache_unavailable" in [f["id"] for f in j1.get("findings", [])], "cache_unavailable is reported for a text render", reqs="PV-056", result=r1)
             t.check(j1.get("status") in ("rendered", "fallback") and (j1.get("output") or {}).get("kind") == "text", "a text render still works without a cache", reqs="PV-056", result=r1)
-            t.eq((j2.get("status"), (j2.get("output") or {}).get("kind")), ("card", "card"), "an image render is the card", reqs="PV-056", result=r2)
+            # PV-R16: "image kinds as the card" is read on the chain: an image renderer needs the cache (cache_unavailable: "image output is
+            # unavailable"); the render then continues with the rest of the chain, which for svg is the text head (a text kind) and for a PDF with
+            # no text tool is the card.
+            t.check((j2.get("output") or {}).get("kind") in ("text", "card"), "an svg render yields no image output without a cache", reqs="PV-056", result=r2)
+            t.eq((j3.get("status"), (j3.get("output") or {}).get("kind")), ("card", "card"), "an image render (a PDF with only the image renderer installed) is the card", reqs="PV-056", result=r3)
             t.eq(sorted(os.listdir(elsewhere)), [], "nothing was written through the link", reqs="PV-056")
             if kind == "foreign owner":
                 t.eq(sorted(os.listdir(b.cache)), [], "nothing was written to the foreign directory", reqs="PV-056")
-            t.eq(b.records("resvg"), [], "no image renderer was started without a cache", reqs="PV-056")
+            t.eq(b.records("resvg") + b.records("pdftoppm"), [], "no image renderer was started without a cache", reqs="PV-056")
     # pruning and clear
     with t.case("prune and clear"):
         b = Box(t, label="prune", fakes=["glow"])

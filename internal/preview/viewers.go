@@ -412,7 +412,7 @@ func (r *Runner) Tree(args []string, stdout, stderr io.Writer) error {
 		idx := count
 		var nested []row
 		for i, de := range des {
-			if count >= maxRows {
+			if count > maxRows { // one more than printed, so that the last line `... truncated` is known to be needed
 				break
 			}
 			b := "├── "
@@ -456,8 +456,8 @@ func (r *Runner) Tree(args []string, stdout, stderr io.Writer) error {
 				return nil
 			}
 			printed++
-			fmt.Fprintf(stdout, "%s  %s  %s  %s  %s  %-16s  %s%s\n", padR(Sanitize([]byte(x.tree), "data"), w["tree"]), padR(x.mode, w["mode"]), padL(x.links, w["links"]),
-				padR(x.owner, w["owner"]), padR(x.group, w["group"]), x.mod, strings.Repeat("  ", x.depth), x.size)
+			fmt.Fprintf(stdout, "%s  %s  %s  %s  %s  %-16s  %s\n", padR(Sanitize([]byte(x.tree), "data"), w["tree"]), padR(x.mode, w["mode"]), padL(x.links, w["links"]),
+				padR(x.owner, w["owner"]), padR(x.group, w["group"]), x.mod, padL(x.size, 6))
 		}
 	}
 	return nil

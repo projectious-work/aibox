@@ -9,6 +9,7 @@ import re
 import shutil
 import stat
 import subprocess
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -50,12 +51,20 @@ def j09(t: T) -> None:
         files = [p for p in sorted(y.rglob("*")) if p.is_file() or p.is_symlink()]
         t.check(0 < len(files) <= 64, "at most 64 files", reqs="PV-073", actual=len(files))
         sums = {}
-        sp = root / "SHA256SUMS"
-        if t.check(sp.is_file(), "SHA256SUMS sits next to yazi/", reqs="PV-073"):
+        # PV-R20: the asset SHA256SUMS is made by the installer (it is not part of the Feature source), so it is read from the installed result
+        from . import install as imod
+        installed = imod.probe(t)
+        asset_root = installed["rootPath"] / "usr/local/share/aibox/1.0.0/preview"
+        sp = asset_root / "SHA256SUMS"
+        for ip in sorted((asset_root / "yazi").rglob("*")) if (asset_root / "yazi").is_dir() else []:
+            if ip.is_file():
+                t.eq(stat.S_IMODE(ip.lstat().st_mode), 0o644, f"installed yazi/{ip.relative_to(asset_root / 'yazi').as_posix()} has mode 0644", reqs="PV-073")
+        if t.check(sp.is_file(), "SHA256SUMS sits next to the installed yazi/", reqs="PV-073"):
             for ln in sp.read_text().splitlines():
                 if ln.strip():
                     h, n = ln.split(None, 1)
                     sums[n.strip().lstrip("*")] = h
+        imod.cleanup(installed)
         for p in files:
             rel = "yazi/" + p.relative_to(y).as_posix()
             st = p.lstat()
@@ -109,7 +118,7 @@ def j09(t: T) -> None:
                 continue
             if p.name == "install.sh":
                 t.check(not re.search(r"(~|\$HOME|/home/|/root)[^\n]*(>|tee|cp |install |mkdir)|(>|tee|cp |install |mkdir)[^\n]*(~/|\$HOME|/home/|/root/)", txt), "install.sh writes nothing below a home directory", reqs=["PV-073", "PV-074"])
-                t.check("/etc/profile.d" not in txt, "install.sh writes no /etc/profile.d file", reqs="PV-003")
+                t.check("/etc/profile.d" not in "\n".join(ln for ln in txt.splitlines() if not ln.lstrip().startswith("#")), "install.sh writes no /etc/profile.d file", reqs="PV-003")
     with t.case("aibox-preview check and yazi"):
         for with_yazi in (False, True):
             box = Box(t, label="yz", fakes=["yazi"] if with_yazi else [], seccomp="ok")
@@ -224,18 +233,56 @@ def j10(t: T) -> None:
         t.check(r.exit == 0 and lines and lines[0].split() == "TREE MODE LINKS OWNER GROUP MODIFIED SIZE".split(), "the header is `TREE  MODE  LINKS  OWNER  GROUP  MODIFIED  SIZE`", reqs="PV-077", result=r)
         body = "\n".join(lines)
         t.check("├──" in body and "└──" in body, "branch glyphs are drawn", reqs="PV-077")
-        names = [re.sub(r"^[│ ]*[├└]── ", "", ln.split("  ")[0]).strip() for ln in lines[1:]]
+        names = [re.sub(r"^[│ ]*[├└]── ", "", ln.split("  ")[0]).strip().rstrip("/") for ln in lines[1:]]     # PV-R17: a trailing / on a directory name is not specified
         t.check("link-to-sub" in names and not any(n == "big.bin" for n in names[names.index("link-to-sub") + 1: names.index("link-to-sub") + 2]) if "link-to-sub" in names else False, "a symbolic link is shown and not followed", reqs="PV-077", actual=names)
         first_dirs = [n for n in names if n in ("locked", "sub", "Zed")]
         t.check(names.index("alpha.txt") > max(names.index(n) for n in first_dirs if n in names), "directories come first", reqs="PV-077", actual=names)
         sizes = {}
         for ln in lines[1:]:
             m = re.search(r"(\S+)$", ln)
-            nm = re.sub(r"^[│ ]*[├└]── ", "", ln.split("  ")[0]).strip()
+            nm = re.sub(r"^[│ ]*[├└]── ", "", ln.split("  ")[0]).strip().rstrip("/")
             if m:
                 sizes[nm] = size_bytes(m.group(1))
-        t.check(sizes.get("sub", 0) >= 1 << 20 * 0.9 or sizes.get("sub", 0) >= 900 * 1024, "a directory row shows the total including its children", reqs="PV-077", actual=sizes)
+        t.check(sizes.get("sub", 0) >= 900 * 1024, "a directory row shows the total including its children", reqs="PV-077", actual=sizes)
         os.chmod(w / "locked", 0o755)
+    with t.case("tree: as a non-root user (owner and group columns, an unreadable directory)"):
+        if os.geteuid() != 0:
+            t.note("tree as a non-root user: the harness itself is not root, so the owner and group of other users cannot be built; the host journey covers it")
+        else:
+            import pwd, grp
+            base = Path(tempfile.mkdtemp(prefix="pv13-tree-", dir=str(t.tools.work)))
+            os.chmod(base, 0o755)
+            w = base / "t"
+            (w / "mine").mkdir(parents=True)
+            (w / "locked").mkdir()
+            write(w / "mine" / "f.txt", "x")
+            write(w / "root-owned.txt", "y")
+            write(w / "locked" / "hidden", "z")
+            os.chown(w / "mine", 65534, 65534)
+            os.chown(w / "mine" / "f.txt", 65534, 65534)
+            os.chmod(w / "locked", 0)
+            for d in (w, w / "mine"):
+                os.chmod(d, 0o755)
+            try:
+                env = {"PATH": "/usr/bin:/bin", "HOME": str(base), "LANG": "C.UTF-8"}
+                r = subprocess.run([t.tools.aibox_preview, "tree", str(w)], user=65534, group=65534, extra_groups=[], env=env, capture_output=True, timeout=60, text=True)
+                rows = {}
+                for ln in r.stdout.splitlines()[1:]:
+                    m = re.match(r"^(?:[│ ]*[├└]── )?(\S+)\s+(.*)$", ln)
+                    if m:
+                        rows[m.group(1).rstrip("/")] = [m.group(1)] + m.group(2).split()      # name, mode, links, owner, group, date, time, size
+                t.check(r.stdout.splitlines()[:1] and r.stdout.splitlines()[0].split() == "TREE MODE LINKS OWNER GROUP MODIFIED SIZE".split(), "the header as a non-root user", reqs="PV-077", actual=r.stdout[:200])
+                nobody = pwd.getpwuid(65534).pw_name
+                ngroup = grp.getgrgid(65534).gr_name
+                for nm, want_u in (("mine", {nobody, "65534"}), ("f.txt", {nobody, "65534"}), ("root-owned.txt", {"root", "0"})):
+                    cols = rows.get(nm, [])
+                    t.check(len(cols) >= 7 and cols[3] in want_u, f"the OWNER column of {nm} names its owner", reqs="PV-077", actual=cols)
+                    t.check(len(cols) >= 7 and cols[4] in ({ngroup, "65534"} if nm != "root-owned.txt" else {"root", "0"}), f"the GROUP column of {nm} names its group", reqs="PV-077", actual=cols)
+                t.check("hidden" not in r.stdout, "the unreadable directory's children are not listed", reqs="PV-077")
+                t.check(any(ln.startswith("aibox-preview: ") and "locked" in ln for ln in r.stderr.splitlines()), "an unreadable entry prints `aibox-preview: PATH: ERROR` on standard error", reqs="PV-077", actual=r.stderr[:300])
+            finally:
+                os.chmod(w / "locked", 0o755)
+                shutil.rmtree(base, ignore_errors=True)
     with t.case("tree: unreadable entry and the row limit"):
         box = Box(t, label="tree2", seccomp=None)
         w = box.ws / "many"
@@ -310,18 +357,18 @@ def j11(t: T) -> None:
     with t.case("autocommands and mappings"):
         script = "\n".join(["enew | set filetype=yaml", "call add(out, 'yaml=' . &tabstop . ',' . &shiftwidth)", "enew | set filetype=json", "call add(out, 'json=' . &tabstop . ',' . &shiftwidth)",
                             "enew | set filetype=markdown", "call add(out, 'md=' . &wrap . ',' . &linebreak)",
-                            "for m in ['n','v']\n call add(out, 'y_' . m . '=' . (maparg('y', m) =~ 'aibox-copy' ? 1 : 0))\nendfor",
-                            "call add(out, 'yy=' . (maparg('yy', 'n') =~ 'aibox-copy' || maparg('yy', 'n') != '' ? 1 : 0))", "call add(out, 'Y=' . (maparg('Y', 'n') != '' ? 1 : 0))",
-                            "call add(out, 'ly=' . (maparg('<leader>y', 'n') != '' ? 1 : 0))", "call add(out, 'lY=' . (maparg('<leader>Y', 'n') != '' ? 1 : 0))",
-                            "call add(out, 'home=' . (maparg('<Home>', 'i') != '' ? 1 : 0))", "call add(out, 'altleft_n=' . (maparg(\"\\<A-Left>\", 'n') != '' ? 1 : 0))",
-                            "call add(out, 'altleft_i=' . (maparg(\"\\<A-Left>\", 'i') != '' ? 1 : 0))", "call add(out, 'mb_i=' . (maparg(\"\\<M-b>\", 'i') != '' ? 1 : 0))",
+                            "for m in ['n','x']\n call add(out, 'y_' . m . '=' . (maparg('y', m) =~ 'AiboxCopyRegister' ? 1 : 0))\nendfor",
+                            "call add(out, 'yy=' . (maparg('yy', 'n') =~ 'AiboxCopyRegister' ? 1 : 0))", "call add(out, 'Y=' . (maparg('Y', 'n') =~ 'AiboxCopyRegister' ? 1 : 0))",
+                            "call add(out, 'ly=' . (maparg('<leader>y', 'x') =~ 'AiboxCopyRegister' ? 1 : 0))", "call add(out, 'lY=' . (maparg('<leader>Y', 'n') =~ 'AiboxCopyRegister' ? 1 : 0))",
+                            "call add(out, 'home=' . (maparg('<Home>', 'i') != '' ? 1 : 0))", "call add(out, 'altleft_n=' . (maparg('<A-Left>', 'n') != '' ? 1 : 0))",
+                            "call add(out, 'altleft_i=' . (maparg('<A-Left>', 'i') != '' ? 1 : 0))", "call add(out, 'mb_i=' . (maparg(\"\\<M-b>\", 'i') != '' ? 1 : 0))",
                             "call add(out, 'mf_n=' . (maparg(\"\\<M-f>\", 'n') != '' ? 1 : 0))", "call add(out, 'mB=' . (maparg(\"\\<M-B>\", 'n') != '' ? 1 : 0))",
                             "call add(out, 'grepprg=' . &grepprg)"])
         got2, err2 = vim_run(t, vim, rc, script, home)
         kv2 = dict(x.split("=", 1) for x in got2 if "=" in x)
         t.eq((kv2.get("yaml"), kv2.get("json")), ("2,2", "2,2"), "FileType yaml and json: tabstop=2 shiftwidth=2", reqs="PV-091", actual=got2)
         t.eq(kv2.get("md"), "0,0", "FileType markdown: nowrap nolinebreak", reqs="PV-091")
-        for k in ("y_v", "ly", "lY", "home", "altleft_n", "altleft_i", "mb_i", "mf_n", "mB", "Y"):
+        for k in ("y_x", "ly", "lY", "home", "altleft_n", "altleft_i", "mb_i", "mf_n", "mB", "Y"):
             t.eq(kv2.get(k), "1", f"the mapping {k} exists", reqs="PV-091", actual=got2)
         t.check("rg --vimgrep --smart-case" in kv2.get("grepprg", "") or not shutil.which("rg"), "grepprg uses rg where rg is executable", reqs="PV-091", actual=kv2.get("grepprg"))
     with t.case("user ~/.vimrc wins"):
@@ -346,7 +393,7 @@ def j11(t: T) -> None:
             box = Box(t, label="yank", fakes=["aibox-copy"], seccomp=None)
             box.set("aibox-copy", rc=rc_code)
             h = box.home
-            script = ("enew\ncall setline(1, 'hello yank')\nredir => g:msgs\nsilent! normal! yy\nredir END\ncall add(out, 'reg=' . substitute(getreg('\"'), \"\\n\", '|', 'g'))\n"
+            script = ("enew\ncall setline(1, 'hello yank')\nredir => g:msgs\nsilent! execute \"normal yy\"\nredir END\ncall add(out, 'reg=' . substitute(getreg('\"'), \"\\n\", '|', 'g'))\n"
                       "call add(out, 'msgs=' . len(filter(split(g:msgs, \"\\n\"), 'v:val != \"\"')))\ncall add(out, 'warn=' . g:msgs)")
             got5, err5 = vim_run(t, vim, rc, script, h, path=str(box.fake) + ":/usr/bin:/bin")
             kv5 = dict(x.split("=", 1) for x in got5 if "=" in x)
@@ -358,4 +405,31 @@ def j11(t: T) -> None:
                 t.check(nmsgs == 1, "exit 3 shows exactly one warning line", reqs="PV-095", actual=got5)
             else:
                 t.eq(nmsgs, 0, f"exit {rc_code} shows no warning", reqs="PV-095", actual=got5)
-    t.note("the installer's block edit (add once, replace in place, absent file) is not exercised offline: install.sh writes /etc/vim/vimrc.local; the host journey J-PV-30 reads the result (READINGS Open work)")
+    managed_block_part(t, V)
+
+
+def managed_block_part(t: T, V: dict) -> None:
+    """PV-090: the managed block of /etc/vim/vimrc.local is added if absent, replaced in place if present, and nothing else is touched."""
+    from . import install as imod
+    block = f"{V['managedBlock']['begin']}\nsource /usr/local/share/aibox/1.0.0/preview/vim/aibox.vim\n{V['managedBlock']['end']}\n"
+    old = f"{V['managedBlock']['begin']}\nsource /old/path/aibox.vim\n{V['managedBlock']['end']}\n"
+    cases = [("absent file", None, block),
+             ("empty file", "", block),
+             ("file with its last line unterminated", "set ruler", "set ruler\n" + block),
+             ("file with lines of its own", "\" site\nset nocompatible\n", "\" site\nset nocompatible\n" + block),
+             ("old block in the middle", "\" a\n" + old + "\" z\nset ruler\n", "\" a\n" + block + "\" z\nset ruler\n"),
+             ("old block at the end", "set x\n" + old, "set x\n" + block),
+             ("block already current", "set x\n" + block + "set y\n", "set x\n" + block + "set y\n")]
+    for label, before, want in cases:
+        with t.case("managed block: " + label):
+            r = imod.probe(t, vimrc=before)
+            try:
+                t.eq(r["status"], 0, "the installer succeeds", reqs="PV-090", actual=r["output"][-200:])
+                f = r["rootPath"] / "etc/vim/vimrc.local"
+                got = f.read_text() if f.exists() else None
+                t.eq(got, want, "vimrc.local holds the block once and everything else byte for byte", reqs="PV-090", actual=got)
+                if got is not None:
+                    t.eq(got.count(V["managedBlock"]["begin"]), 1, "exactly one begin line", reqs="PV-090")
+                    t.eq(stat.S_IMODE(f.stat().st_mode) & 0o022, 0, "the file is not writable by group or others", reqs="PV-090")
+            finally:
+                imod.cleanup(r)

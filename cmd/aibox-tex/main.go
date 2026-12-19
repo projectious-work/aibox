@@ -14,6 +14,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/projectious-work/aibox/internal/preview"
 	"github.com/projectious-work/aibox/internal/tex"
 )
 
@@ -104,6 +105,10 @@ func run(argv []string) int {
 		return 0
 	}
 	cmd := args[0]
+	if cmd == "--help" || cmd == "-h" || (len(args) > 1 && (args[1] == "--help" || args[1] == "-h")) {
+		fmt.Print(helpText(cmd))
+		return 0
+	}
 	o, err := parse(args[1:])
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "aibox-tex:", err)
@@ -157,7 +162,7 @@ func run(argv []string) int {
 		}
 		return finish(r.Clean(o.names, o.all, o.deep))
 	case "check":
-		res, lines := r.Check(map[string]bool{"preview_public_bind": true, "preview_writable_mount": true, "preview_mounts_workspace": true, "preview_privileged": true, "preview_rootfs_writable": true, "preview_user_root": true, "preview_publishes_extra_port": true})
+		res, lines := r.Check(exposureErrors())
 		if !o.json {
 			for _, l := range lines {
 				fmt.Println(l)
@@ -271,4 +276,43 @@ func human(res tex.Result) {
 	for _, f := range res.Findings {
 		fmt.Printf("finding: %s\n", f.ID)
 	}
+}
+
+// exposureErrors are the exposure findings of class error in the contract (`findings`): they make `check` print
+// `preview exposure: not read-only loopback` (PV-187). Warnings and notices do not.
+func exposureErrors() map[string]bool {
+	var classes map[string][]string
+	out := map[string]bool{}
+	if preview.Load().RawSection("findings", &classes) != nil {
+		return out
+	}
+	for id, v := range classes {
+		if strings.HasPrefix(id, "preview_") && len(v) > 0 && v[0] == "error" {
+			out[id] = true
+		}
+	}
+	return out
+}
+
+// helpText prints the synopsis of a command, or of all of them.
+func helpText(cmd string) string {
+	syn := map[string]string{
+		"list":    "list [--project DIR] [--format text|json]",
+		"build":   "build [NAME...] [--project DIR] [--timeout SECONDS] [--format text|json]",
+		"watch":   "watch [NAME] [--project DIR] [--timeout SECONDS] [--format text|json]",
+		"clean":   "clean [NAME...|--all] [--deep] [--project DIR] [--format text|json]",
+		"check":   "check [--project DIR] [--format text|json]",
+		"logs":    "logs NAME [--tail N] [--project DIR]",
+		"preview": "preview [--port N] [--allowed-host HOST]... [--project DIR]",
+	}
+	if s, ok := syn[cmd]; ok {
+		return "usage: aibox-tex " + s + "\n"
+	}
+	var b strings.Builder
+	b.WriteString("usage: aibox-tex COMMAND ...\n")
+	for _, c := range []string{"list", "build", "watch", "clean", "check", "logs", "preview"} {
+		b.WriteString("  " + syn[c] + "\n")
+	}
+	b.WriteString("  --version\n")
+	return b.String()
 }
