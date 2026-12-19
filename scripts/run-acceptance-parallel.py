@@ -12,8 +12,8 @@ has 8 shared cores); and a journey that waits for something that never comes end
 monotonic time, ACCEPTANCE_JOURNEY_TIMEOUT) and fails with its own name, instead of holding the gate. Wall-clock jumps
 (a suspended machine) are not counted: the limit uses time.monotonic().
 
-AIBOX_ACCEPTANCE_STARSHIP names the pinned Starship binary (J-TH-08); the gate image has none, and without it J-TH-08 fails with
-"missing input: starship".
+The pinned Starship (J-TH-08) is /opt/aibox/pinned/starship of the gate image (tools/docs-build/Containerfile); AIBOX_ACCEPTANCE_STARSHIP overrides it.
+Without either J-TH-08 fails with "missing input: starship".
 
 Writes DIR/summary.json (counts, one record per journey, the suites' spec and commit) and prints a table. Exit 0: every journey
 passed; 1: a journey failed, timed out or left no summary; 2: usage error.
@@ -97,8 +97,9 @@ def main() -> int:
     ap.add_argument("rest", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     rest = a.rest[1:] if a.rest[:1] == ["--"] else a.rest
-    if os.environ.get("AIBOX_ACCEPTANCE_STARSHIP") and "--starship" not in rest:
-        rest = [*rest, "--starship", os.environ["AIBOX_ACCEPTANCE_STARSHIP"]]  # J-TH-08 (TH-120): the pinned Starship, extracted from the verified archive of pins.json
+    star = os.environ.get("AIBOX_ACCEPTANCE_STARSHIP") or ("/opt/aibox/pinned/starship" if Path("/opt/aibox/pinned/starship").is_file() else "")
+    if star and "--starship" not in rest:
+        rest = [*rest, "--starship", star]  # J-TH-08 (TH-120): the pinned Starship, extracted from the verified archive of pins.json
     ev = Path(a.evidence).resolve()
     ev.mkdir(parents=True, exist_ok=True)
     work: list[tuple[Path, str, list[str], Path]] = []

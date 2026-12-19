@@ -54,6 +54,7 @@ contract_commit="$(git rev-parse "spec/terminal-workspace/v3^{commit}")"
 theme_commit="$(git rev-parse "spec/workspace-theme/v1^{commit}")"
 oi_commit="$(git rev-parse "spec/operator-interface/v3^{commit}")"
 
+python3 scripts/check-starship-pin.py
 unformatted="$(gofmt -l cmd internal)"
 if [[ -n "$unformatted" ]]; then
   printf 'gofmt lists files:\n%s\n' "$unformatted" >&2

@@ -8,6 +8,11 @@ FROM docker.io/library/golang:1.27.0-trixie
 ARG NODE_VERSION=26.13.0
 ARG HUGO_VERSION=0.167.0
 ARG UV_VERSION=0.9.5
+# The pinned Starship of features/src/workspace/theme/pins.json (J-TH-08, TH-120). Version and checksums must equal the pin:
+# scripts/check-starship-pin.py compares them (the build context holds no pins.json). The build fails on a mismatch of the archive.
+ARG STARSHIP_VERSION=1.28.0
+ARG STARSHIP_SHA256_AMD64=fbb1a6b10f148b0cc7a174601430d0f29b80df2a115f2ab2cfc3b1c744df0e04
+ARG STARSHIP_SHA256_ARM64=d29296faadd11db877086492dca0a3e8bb042ddaf9c3501323102a35ea20a499
 
 RUN set -eux; \
     arch="$(dpkg --print-architecture)"; \
@@ -26,5 +31,11 @@ RUN set -eux; \
     curl -fsSLO "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/${uv_tgz}"; \
     curl -fsSL "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/${uv_tgz}.sha256" | sed "s#  .*#  ${uv_tgz}#" | sha256sum -c -; \
     tar -xzf "$uv_tgz" --strip-components=1 -C /usr/local/bin; \
+    case "$arch" in amd64) st_arch=x86_64; st_sha="$STARSHIP_SHA256_AMD64" ;; arm64) st_arch=aarch64; st_sha="$STARSHIP_SHA256_ARM64" ;; esac; \
+    st_tgz="starship-${st_arch}-unknown-linux-musl.tar.gz"; \
+    curl -fsSLO "https://github.com/starship/starship/releases/download/v${STARSHIP_VERSION}/${st_tgz}"; \
+    echo "${st_sha}  ${st_tgz}" | sha256sum -c -; \
+    mkdir -p /opt/aibox/pinned; tar -xzf "$st_tgz" -C /opt/aibox/pinned starship; \
+    /opt/aibox/pinned/starship --version | head -1 | grep -qx "starship ${STARSHIP_VERSION}"; \
     rm -rf /tmp/*; \
     tmux -V | grep -qx "tmux 3.5a"; go version; tmux -V; node --version; npm --version; hugo version; uv --version
