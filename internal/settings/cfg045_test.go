@@ -22,6 +22,10 @@ var (
 	envPlacerTypes = map[string]bool{".sh": true, ".tmpl": true, ".conf": true, ".go": true, ".json": true}
 )
 
+// themeSet finds the names that env.sh passes to __aibox_theme_set: the helper places AIBOX_THEME_LAST_<NAME> in the environment, a name that
+// is built at run time and that no line of a source spells out.
+var themeSet = regexp.MustCompile(`__aibox_theme_set ([A-Z][A-Z0-9_]*)`)
+
 func scanEnvironmentNames(root string, files []string) map[string][]string {
 	found := map[string][]string{}
 	for _, file := range files {
@@ -29,12 +33,32 @@ func scanEnvironmentNames(root string, files []string) map[string][]string {
 		if err != nil {
 			continue
 		}
+		inEnvObject := false // a JSON containerEnv or remoteEnv object: every member of it is placed in the environment
 		for number, line := range strings.Split(string(contents), "\n") {
+			where := file + ":" + itoa(number+1)
+			if filepath.Ext(file) == ".json" {
+				trimmed := strings.TrimSpace(line)
+				switch {
+				case regexp.MustCompile(`"(containerEnv|remoteEnv)"\s*:\s*\{\s*$`).MatchString(trimmed):
+					inEnvObject = true
+					continue
+				case inEnvObject && strings.HasPrefix(trimmed, "}"):
+					inEnvObject = false
+				case inEnvObject:
+					for _, name := range aiboxName.FindAllString(line, -1) {
+						found[name] = append(found[name], where)
+					}
+					continue
+				}
+			}
+			for _, m := range themeSet.FindAllStringSubmatch(line, -1) {
+				found["AIBOX_THEME_LAST_"+m[1]] = append(found["AIBOX_THEME_LAST_"+m[1]], where)
+			}
 			if !placesInEnv.MatchString(line) || strings.HasPrefix(strings.TrimSpace(line), "#") {
 				continue
 			}
 			for _, name := range aiboxName.FindAllString(line, -1) {
-				found[name] = append(found[name], file+":"+itoa(number+1))
+				found[name] = append(found[name], where)
 			}
 		}
 	}
@@ -76,7 +100,7 @@ func unregisteredNames(found map[string][]string) []string {
 func TestCFG045EveryExportedNameIsRegistered(t *testing.T) {
 	root := "../.."
 	var files []string
-	for _, dir := range []string{"features/src", "internal/theme/catalog", "internal/terminal", "cmd/aibox-tmux", "cmd/aibox-theme", "cmd/aibox-agent-signal"} {
+	for _, dir := range []string{"features/src", "internal/theme", "internal/terminal", "cmd/aibox-tmux", "cmd/aibox-theme", "cmd/aibox-agent-signal"} {
 		_ = filepath.WalkDir(filepath.Join(root, dir), func(path string, entry fs.DirEntry, err error) error {
 			if err != nil || entry.IsDir() {
 				return nil
@@ -97,9 +121,6 @@ func TestCFG045EveryExportedNameIsRegistered(t *testing.T) {
 	// The scan must see the names that the themed workspace sets: a scan that finds nothing proves nothing.
 	for _, want := range []string{"AIBOX_THEME_ID", "AIBOX_FZF_BASE", "AIBOX_THEME_LNAV", "AIBOX_THEME_LAST_EZA_COLORS", "AIBOX_ERROR_SGR", "AIBOX_TMUX_SESSION"} {
 		if len(found[want]) == 0 {
-			if want == "AIBOX_THEME_LAST_EZA_COLORS" {
-				continue // built from AIBOX_THEME_LAST_ at run time
-			}
 			t.Errorf("the scan did not find %s: the scanner is blind", want)
 		}
 	}
@@ -116,6 +137,25 @@ func TestCFG045ScannerCatchesAnUnregisteredName(t *testing.T) {
 	bad := unregisteredNames(scanEnvironmentNames(dir, []string{"x.sh"}))
 	if len(bad) != 2 || !strings.HasPrefix(bad[0], "AIBOX_FZF_BASES") || !strings.HasPrefix(bad[1], "AIBOX_THEMES_ID") {
 		t.Fatalf("got %v", bad)
+	}
+}
+
+// Minor 5: a JSON containerEnv member and the names that __aibox_theme_set builds are seen by the scan.
+func TestCFG045ScannerSeesContainerEnvAndBuiltNames(t *testing.T) {
+	dir := t.TempDir()
+	json := "{\n  \"id\": \"x\",\n  \"containerEnv\": {\n    \"AIBOX_THEMES_ID\": \"1\",\n    \"AIBOX_THEME_ID\": \"2\"\n  },\n  \"AIBOX_NOT_PLACED\": \"x\"\n}\n"
+	if err := os.WriteFile(filepath.Join(dir, "f.json"), []byte(json), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "e.sh"), []byte("__aibox_theme_set EZA_COLORS x\n__aibox_theme_set LESS_TERMCAP_me y\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	found := scanEnvironmentNames(dir, []string{"f.json", "e.sh"})
+	if bad := unregisteredNames(found); len(bad) != 1 || !strings.HasPrefix(bad[0], "AIBOX_THEMES_ID (f.json:4)") {
+		t.Fatalf("exactly the unregistered JSON containerEnv member must be found: %v", bad)
+	}
+	if len(found["AIBOX_NOT_PLACED"]) != 0 || len(found["AIBOX_THEME_LAST_EZA_COLORS"]) != 1 || len(found["AIBOX_THEME_ID"]) != 1 {
+		t.Fatalf("scan result %v", found)
 	}
 }
 
