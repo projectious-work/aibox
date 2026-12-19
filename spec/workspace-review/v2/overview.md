@@ -1,6 +1,6 @@
 # Workspace review: overview
 
-Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas and the fixtures are the contract. This version is a **draft** for roadmap phase V1-18, "Add local diff and PR review". It supersedes `workspace-review@v1` (frozen 2026-12-15) in full, as a complete copy with the changes of the section "What version 2 changes"; the integration owner freezes it.
+Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas and the fixtures are the contract. This version is **frozen** for roadmap phase V1-18, "Add local diff and PR review". It supersedes `workspace-review@v1` (frozen 2026-12-15) in full, as a complete copy with the changes of the section "What version 2 changes"; the integration owner freezes it.
 
 ## What this version is
 
@@ -210,5 +210,5 @@ What was not observed: the Go program (`aibox-review render`, the hook and `doct
 
 ## Approval
 
-- Version 2 is a draft (2026-12-19): the changes are decisions of the integration owner under the owner's delegated approval, not answers of the owner; the freeze is the integration owner's.
+- Version 2 was frozen 2026-12-19 for V1-18 on the small-change path under the owner's delegated approval (2026-12-04). The changes are decisions of the integration owner, not answers of the owner; the owner may veto them. The integration owner reviewed the draft and corrected RV-126; no independent review round took place. The contract checks passed.
 - Version 1 was frozen 2026-12-15 for V1-18 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `23ecbbe4`. Owner answers of 2026-12-15 are recorded in SPEC.toml `decisions`. Owner answers of 2026-12-15 (Q14 B); credential delivery is the explicit authorization for network writes.

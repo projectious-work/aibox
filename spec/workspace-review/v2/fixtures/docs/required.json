@@ -35,7 +35,7 @@
     "filter drivers of the repository configuration run when git compares a work-tree file",
     "the class of aibox-review classify describes the arguments only, not hooks, aliases or repository configuration",
     "gh --web and gh auth login cannot open a browser in the container: use aibox-review web and open the URL on the host",
-    "a native lazygit file that is created after the login shell started is not read by the lazygit of that shell: it applies from the next login shell or through aibox-review lazygit; a plain lazygit never fails because of the list LG_CONFIG_FILE, which names only files that exist",
+    "a native lazygit file that is created after the login shell started is not read by the lazygit of that shell: it applies from the next login shell or through aibox-review lazygit; the list LG_CONFIG_FILE names only files that exist when the shell starts; after a native lazygit file is deleted, a plain lazygit of that shell fails until the next login shell",
     "the generated lazygit configuration turns off the background fetch and the update check; a lazygit started without it, or a native or repository lazygit configuration, can turn them on"
   ],
   "credentialRecipes": [

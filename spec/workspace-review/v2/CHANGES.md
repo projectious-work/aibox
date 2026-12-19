@@ -18,7 +18,7 @@ Version 2 corrects `workspace-review@v1` after the integration run of V1-18 agai
 
 | File | Change |
 |---|---|
-| `SPEC.toml` | version, status draft, predecessor, decisions |
+| `SPEC.toml` | version, predecessor, decisions |
 | `CHANGES.md` | new |
 | `overview.md` | status, the changes of version 2, the proof against the real lazygit, premises |
 | `requirements.md` | RV-013, RV-018, RV-049, RV-055, RV-078, RV-087, RV-090, RV-091, RV-101, RV-125 (new), RV-126 (new), precedence rule |

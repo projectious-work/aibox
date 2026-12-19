@@ -1194,8 +1194,8 @@
           "run in the recovery shell of environment-lifecycle@v2 LC-148"
         ],
         "doctor": "doctor reports lazygitConfigApplied, true where LG_CONFIG_FILE in its own environment lists the generated file (whether or not it lists a native file, and whether or not a native file exists), and the finding lazygit_config_not_applied otherwise; it does not compare the list with the native file",
-        "limit": "a native lazygit file that is created after the login shell started is not in LG_CONFIG_FILE of that shell and of the panes started from it; it applies from the next login shell or through aibox-review lazygit, which lists it where it exists when it starts; the documentation says so (RV-126)",
-        "neverFails": "no listed file is missing when lazygit starts, so a plain lazygit never fails because of LG_CONFIG_FILE (RV-126)",
+        "limit": "a native lazygit file that is created after the login shell started is not in LG_CONFIG_FILE of that shell and of the panes started from it; it applies from the next login shell or through aibox-review lazygit, which lists it where it exists when it starts; a listed native file that the user deletes while the shell runs makes a plain lazygit of that shell exit 1 until the next login shell; the documentation says both (RV-126)",
+        "neverFails": "no listed file is missing when the hook runs, so a plain lazygit does not fail because of LG_CONFIG_FILE unless the user deletes the native file afterwards (RV-126)",
         "unverified": "whether the shell that starts the tmux server exports these variables to every pane; check step in premises U3"
       },
       "absence": "without the Feature: no aibox-review, no review directory, no include in /etc/gitconfig, no profile hook, no gh-dash and no delta that this Feature installed",
