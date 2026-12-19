@@ -226,15 +226,26 @@ func cmdLazygit(p process, args []string) int {
 				out = append(out, e)
 			}
 		}
-		env = append(out, "LG_CONFIG_FILE="+LGConfigValue(p.home(), p.configHome()))
+		env = out
+		// RV-126: the list is made after the render and names only the files that exist now; where neither does the variable
+		// stays unset (lazygit 0.66.2 exits 1 for a missing file, a directory or a dangling link).
+		if v := LGConfigValue(p.home(), p.configHome()); v != "" {
+			env = append(env, "LG_CONFIG_FILE="+v)
+		}
 	}
 	return p.runChild(bin, passthrough, env)
 }
 
-// LGConfigValue is the value that the profile hook exports (RV-087): the generated file first, the native path last and
-// always listed, whether the file exists or not.
+// LGConfigValue is the value of LG_CONFIG_FILE that the profile hook exports (RV-087, RV-126): the generated file first, the
+// native path last, each only where it is a regular file or a link to one when the call is made; "" where neither is.
 func LGConfigValue(home, configHome string) string {
-	return filepath.Join(home, ".config", "aibox", "review", "current", "lazygit.yml") + "," + filepath.Join(configHome, "lazygit", "config.yml")
+	var list []string
+	for _, f := range []string{filepath.Join(home, ".config", "aibox", "review", "current", "lazygit.yml"), filepath.Join(configHome, "lazygit", "config.yml")} {
+		if fi, err := os.Stat(f); err == nil && fi.Mode().IsRegular() {
+			list = append(list, f)
+		}
+	}
+	return strings.Join(list, ",")
 }
 
 var _ = context.Background

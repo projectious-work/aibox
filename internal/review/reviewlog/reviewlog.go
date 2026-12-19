@@ -1,4 +1,4 @@
-// Package reviewlog appends the events of workspace-review@v1 (logs.events) to
+// Package reviewlog appends the events of workspace-review@v2 (logs.events) to
 // ${XDG_STATE_HOME:-$HOME/.local/state}/aibox/logs/review.log with the append rules and the fixed rotation of
 // settings-and-logging@v1. The log holds names, counts and fixed identifiers; no credential value, no URL, no content.
 package reviewlog

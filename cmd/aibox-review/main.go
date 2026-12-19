@@ -1,4 +1,4 @@
-// Command aibox-review is the container-local helper of the Feature workspace/review (workspace-review@v1, roadmap
+// Command aibox-review is the container-local helper of the Feature workspace/review (workspace-review@v2, roadmap
 // V1-18): local diff and status, the read-only fetch of a pull request, the web fallback that prints a URL, the optional
 // gh-dash launch behind a typed acknowledgement, the generated git, lazygit and gh-dash configuration, the classifier of
 // tool invocations and the report of doctor. It runs as the container user, calls no runtime socket, the host or an MCP

@@ -48,7 +48,7 @@ func TestRenderGoldensThroughTheCommand(t *testing.T) {
 			t.Fatalf("%s: exit %d %s", c.ID, code, e.errb.String())
 		}
 		o := e.json()
-		manifest, _ := os.ReadFile(filepath.Join("..", "..", "spec", "workspace-review", "v1", "fixtures", "render", c.ID, "manifest.json"))
+		manifest, _ := os.ReadFile(filepath.Join("..", "..", "spec", "workspace-review", "v2", "fixtures", "render", c.ID, "manifest.json"))
 		var want review.Manifest
 		_ = json.Unmarshal(manifest, &want)
 		if o["generationId"] != want.GenerationID || o["changed"] != true {
@@ -428,8 +428,55 @@ func TestLazygitChildGetsTheHookValue(t *testing.T) {
 	if !strings.Contains(string(data), "-p x") || !strings.Contains(string(data), "env: LG_CONFIG_FILE") || !strings.Contains(string(data), "env: GH_TOKEN") == (e.vars["GH_TOKEN"] != "") {
 		t.Errorf("%s", data)
 	}
-	if got := LGConfigValue(e.home, e.vars["XDG_CONFIG_HOME"]); !strings.HasSuffix(got, "lazygit/config.yml") || !strings.HasPrefix(got, filepath.Join(e.home, ".config", "aibox", "review", "current", "lazygit.yml")+",") {
-		t.Error(got)
+	// the render ran first, so the generated file exists; no native file exists: only the generated file is listed (RV-126)
+	gen := filepath.Join(e.home, ".config", "aibox", "review", "current", "lazygit.yml")
+	lgrec := filepath.Join(e.root, "lgvalue")
+	e.sys("/usr/local/bin/lazygit", "#!/bin/sh\nprintf 'LG=%s\\n' \"${LG_CONFIG_FILE-UNSET}\" >> "+lgrec+"\n")
+	if code := e.run("lazygit"); code != 0 {
+		t.Fatalf("%d %s", code, e.errb.String())
+	}
+	if got, _ := os.ReadFile(lgrec); string(got) != "LG="+gen+"\n" {
+		t.Errorf("the child is not given the generated file alone: %q", got)
+	}
+	native := filepath.Join(e.vars["XDG_CONFIG_HOME"], "lazygit", "config.yml")
+	if got := LGConfigValue(e.home, e.vars["XDG_CONFIG_HOME"]); got != gen {
+		t.Errorf("native absent: %q", got)
+	}
+	e.writeFile(native, "# native\n")
+	if got := LGConfigValue(e.home, e.vars["XDG_CONFIG_HOME"]); got != gen+","+native {
+		t.Errorf("native present: %q", got)
+	}
+	if err := os.Remove(native); err != nil {
+		t.Fatal(err)
+	}
+	for name, make := range map[string]func() error{
+		"directory": func() error { return os.MkdirAll(native, 0o755) },
+		"dangling": func() error {
+			_ = os.MkdirAll(filepath.Dir(native), 0o755)
+			return os.Symlink(filepath.Join(e.root, "nowhere"), native)
+		},
+	} {
+		_ = os.RemoveAll(native)
+		if err := make(); err != nil {
+			t.Fatal(err)
+		}
+		if got := LGConfigValue(e.home, e.vars["XDG_CONFIG_HOME"]); got != gen {
+			t.Errorf("native %s: %q", name, got)
+		}
+	}
+	_ = os.RemoveAll(native)
+	if err := os.WriteFile(filepath.Join(e.root, "real.yml"), []byte("# x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(e.root, "real.yml"), native); err != nil {
+		t.Fatal(err)
+	}
+	if got := LGConfigValue(e.home, e.vars["XDG_CONFIG_HOME"]); got != gen+","+native {
+		t.Errorf("link to a regular file: %q", got)
+	}
+	_ = os.Remove(native)
+	if got := LGConfigValue(filepath.Join(e.root, "nohome"), filepath.Join(e.root, "nohome", ".config")); got != "" {
+		t.Errorf("neither file: %q", got)
 	}
 	_ = os.Remove(filepath.Join(e.root, "sys", "usr", "local", "bin", "lazygit"))
 	if code := e.run("lazygit"); code != 4 {
