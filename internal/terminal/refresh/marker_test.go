@@ -105,3 +105,21 @@ func TestObserverRefusesWhatIsNotAtItsPin(t *testing.T) {
 		t.Fatal("an unknown kind is still refused")
 	}
 }
+
+// feature-marker.schema.json names the kind `built` for what the Feature builds: the observer reads it by the name of the item.
+func TestObserverReadsTheBuiltKindOfTheMarkerSchema(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "harness"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "harness", "aibox-attention.entries.json"), []byte("{}"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	runner := versionRunner{"aibox-tmux": "1.1.0"}
+	for _, item := range []MarkerItem{{Name: "aibox-tmux", Kind: "built", Value: "1.1.0"}, {Name: "aibox-attention.entries.json", Kind: "built", Value: "1.1.0"}} {
+		observed, err := observeInstalled(context.Background(), runner, item, root)
+		if err != nil || !itemMatches(item, observed) {
+			t.Errorf("%s (built): %q %v", item.Name, observed, err)
+		}
+	}
+}
