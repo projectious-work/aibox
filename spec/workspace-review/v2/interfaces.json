@@ -655,7 +655,7 @@
         "protocol.<name>.allow",
         "http.cookieFile, http.saveCookies, http.sslVerify (a value that git reads as false), http.sslCAInfo, http.sslCAPath, http.sslCert, http.sslKey, http.sslBackend, http.sslCertPasswordProtected, http.sslVersion, http.sslCipherList, http.curloptResolve, http.proxy, http.proxyAuthMethod, http.proxySSL*, http.delegation, http.proactiveAuth, http.emptyAuth, each also as http.<url>.<variable> (any other value counts, the variables are not case-sensitive)"
       ],
-      "refusal": "repository_config_unsafe (exit 3); the message names the keys with section and variable in lower case and the subsection in its own case with RV-053 redaction applied, and never a value; nothing is fetched",
+      "refusal": "repository_config_unsafe (exit 3); the message names the keys with section and variable in lower case and the subsection in its own case with RV-053 redaction applied, and never a value; nothing is fetched; where the names do not fit in 380 characters the message names the first keys in sorted order and ends with ` and N more` (an error message is at most 512 characters)",
       "alternative": "overriding the keys with -c for the fetch is refused by decision of Q13 because it would break a legitimate per-repository core.sshCommand without telling the user",
       "model": "scripts/spec/workspace_review_reference.py repository_config_report()",
       "cases": "fixtures/diff/denylist.json",
