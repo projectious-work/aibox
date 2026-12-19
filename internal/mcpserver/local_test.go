@@ -18,14 +18,14 @@ import (
 	"github.com/projectious-work/aibox/internal/usecase"
 )
 
-// portStub answers with fixtures of terminal-workspace@v1 and records the requests.
+// portStub answers with fixtures of terminal-workspace@v3 and records the requests.
 type portStub struct {
 	refreshed []refresh.Request
 	inspected []refresh.InspectRequest
 }
 
 func twResult(name, requestID string) contract.Result {
-	raw, err := os.ReadFile("../../spec/terminal-workspace/v1/fixtures/results/" + name)
+	raw, err := os.ReadFile("../../spec/terminal-workspace/v3/fixtures/results/" + name)
 	if err != nil {
 		panic(err)
 	}
@@ -173,7 +173,7 @@ func TestRefreshWorkspaceIsRegisteredInTheLocalContextOnly(t *testing.T) {
 // TestReadLogsSessionMatchesR17 is the MCP side of the parity case p37.
 func TestReadLogsSessionMatchesR17(t *testing.T) {
 	home := t.TempDir()
-	raw, err := os.ReadFile("../../spec/terminal-workspace/v1/fixtures/scenarios/session-log.json")
+	raw, err := os.ReadFile("../../spec/terminal-workspace/v3/fixtures/scenarios/session-log.json")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,4 +1,4 @@
-// Component tests for the Feature workspace/terminal (terminal-workspace@v1 TW-008, TW-019 to TW-022).
+// Component tests for the Feature workspace/terminal (terminal-workspace@v3 TW-008, TW-019 to TW-022).
 // Ports replaced with Test Doubles: the filesystem root, dpkg, apt and curl (features/test/fakes) and
 // unzip (the fake unpacks gzip tar files). The Feature package is staged by the publish code with
 // stand-in executables; the pins file is a test pins file (the seam of install.sh).
@@ -83,20 +83,20 @@ describe('workspace/terminal', () => {
       }
       for (const name of ['yazi', 'lnav']) assert.equal(statSync(at(s, `usr/local/bin/${name}`)).mode & 0o777, 0o755);
       assert.equal(statSync(at(s, 'etc/profile.d/aibox-tmux.sh')).mode & 0o777, 0o644);
-      const root = 'usr/local/share/aibox/1.0.0/terminal';
+      const root = 'usr/local/share/aibox/1.1.0/terminal';
       assert.equal(readFileSync(at(s, `${root}/tmux/plugins/tmux-yank/.aibox-pin`), 'utf8'), `${commit('d')}\n`);
       assert.ok(existsSync(at(s, `${root}/tmux/plugins/tmux-powerkit/plugin.sh`)));
       assert.ok(existsSync(at(s, `${root}/tmux/powerkit-plugins/aibox_log.sh`)));
       assert.equal(readFileSync(at(s, `${root}/harness/aibox-attention.entries.json`), 'utf8'),
-        readFileSync(join(process.cwd(), 'spec/terminal-workspace/v1/fixtures/managed/aibox-attention.entries.json'), 'utf8'));
+        readFileSync(join(process.cwd(), 'spec/terminal-workspace/v3/fixtures/managed/aibox-attention.entries.json'), 'utf8'));
       const marker = JSON.parse(readFileSync(at(s, 'usr/local/share/aibox/terminal/feature.json'), 'utf8'));
-      assert.equal(marker.featureVersion, '1.0.0');
+      assert.equal(marker.featureVersion, '1.1.0');
       assert.equal(marker.configPath, '/workspaces/p/.devcontainer/devcontainer.json');
-      assert.equal(marker.assetRoot, '/usr/local/share/aibox/1.0.0/terminal/');
+      assert.equal(marker.assetRoot, '/usr/local/share/aibox/1.1.0/terminal/');
       assert.deepEqual(marker.items.map((entry) => entry.name), ['tmux', 'yazi', 'lnav', 'powerkit', 'vim-tmux-navigator', 'tmux-sensible', 'tmux-yank',
         ...binaries, 'aibox-attention.entries.json']);
       assert.equal(marker.items.find((entry) => entry.name === 'tmux').value, '3.5a-3');
-      assert.equal(installedVersion(s.container, 'workspace/terminal'), '1.0.0');
+      assert.equal(installedVersion(s.container, 'workspace/terminal'), '1.1.0');
       assert.equal(existsSync(at(s, 'usr/local/share/aibox/terminal/.feature.json.1')), false);
     });
   }
@@ -200,6 +200,44 @@ describe('/etc/profile.d/aibox-tmux.sh', () => {
     for (const env of [{TMUX: '/tmp/x,1,0'}, {AIBOX_TMUX_AUTOSTART: '0'}, {}]) {
       assert.equal(sourced(env, '-i').stdout, 'after\n');
     }
+  });
+  it('exports YAZI_CONFIG_HOME before the exec unless a native yazi directory exists (TW-291)', () => {
+    const cases = JSON.parse(readFileSync(join(process.cwd(), 'spec/terminal-workspace/v3/fixtures/refresh/yazi-config-home-cases.json'), 'utf8')).cases;
+    const bin = tempDir('profile-bin');
+    writeFile(join(bin, 'aibox-tmux'), '#!/bin/sh\necho "YAZI=${YAZI_CONFIG_HOME-unset}"\n', 0o755);
+    for (const c of cases) {
+      const cfg = tempDir('xdg');
+      const other = join(cfg, 'elsewhere');
+      const yazi = join(cfg, 'yazi');
+      if (c.nativeYazi === 'directory') spawnSync('mkdir', ['-p', yazi]);
+      if (c.nativeYazi === 'regular-file') writeFile(yazi, 'x');
+      if (c.nativeYazi === 'link-to-directory') { spawnSync('mkdir', ['-p', other]); spawnSync('ln', ['-s', other, yazi]); }
+      if (c.nativeYazi === 'link-to-file') { writeFile(other, 'x'); spawnSync('ln', ['-s', other, yazi]); }
+      if (c.nativeYazi === 'broken-link') spawnSync('ln', ['-s', join(cfg, 'missing'), yazi]);
+      const result = spawnSync('script', ['-qec', `sh -i -c '. ${script}; echo after'`, '/dev/null'], {
+        encoding: 'utf8', env: {PATH: `${bin}:/usr/bin:/bin`, XDG_CONFIG_HOME: cfg, HOME: cfg},
+      });
+      const want = c.exported ? `YAZI=${c.value.replace('$XDG_CONFIG_HOME', cfg)}` : 'YAZI=unset';
+      assert.match(result.stdout, new RegExp(want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), c.id);
+    }
+  });
+  it('exports YAZI_CONFIG_HOME in every interactive shell: with the opt-out, inside tmux and without aibox-tmux (TW-291, TW-021)', () => {
+    const cfg = tempDir('xdg');
+    const bin = tempDir('profile-bin');
+    writeFile(join(bin, 'aibox-tmux'), '#!/bin/sh\necho started\n', 0o755);
+    const want = `${cfg}/aibox/generated/current/yazi`;
+    const probe = `. ${script}; echo "YCH=\${YAZI_CONFIG_HOME-unset}"`;
+    for (const [label, env, withBin] of [['opt-out', {AIBOX_TMUX_AUTOSTART: '0'}, true], ['inside tmux', {TMUX: '/tmp/x,1,0'}, true], ['no aibox-tmux', {}, false]]) {
+      const result = spawnSync('bash', ['--noprofile', '--norc', '-i', '-c', probe], {
+        encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+        env: {PATH: withBin ? `${bin}:/usr/bin:/bin` : '/usr/bin:/bin', XDG_CONFIG_HOME: cfg, HOME: cfg, ...env},
+      });
+      assert.match(result.stdout, new RegExp(`YCH=${want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), label);
+    }
+    // A native directory still wins, also with the opt-out.
+    spawnSync('mkdir', ['-p', join(cfg, 'yazi')]);
+    const native = spawnSync('bash', ['--noprofile', '--norc', '-i', '-c', probe], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: {PATH: `${bin}:/usr/bin:/bin`, XDG_CONFIG_HOME: cfg, HOME: cfg, AIBOX_TMUX_AUTOSTART: '0'}});
+    assert.match(native.stdout, /YCH=unset/);
   });
   it('is valid POSIX shell and mentions exec aibox-tmux session once', () => {
     const text = readFileSync(script, 'utf8');

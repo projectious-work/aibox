@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1-11 host gate: journeys J-TW-24, J-TW-25 and J-TW-26 of terminal-workspace@v1 (linux/amd64 + Docker).
+"""V1-11 host gate: journeys J-TW-24, J-TW-25 and J-TW-26 of terminal-workspace@v3 (linux/amd64 + Docker).
 
 Run it only on a disposable Docker host (a throwaway VM or a CI runner):
 
@@ -63,7 +63,7 @@ CLI_SHA256 = "49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b"
 NODE_VERSION = "20.19.5"
 NODE_SHA256 = "4eba5fbe1fb10753bc06e42f001a91c5cec16798b7764a3e9257adc59af47fe1"
 CLI_ARCHIVE = REPO / "tools/vendor/devcontainer-cli-0.89.0.tgz"
-SPEC = REPO / "spec/terminal-workspace/v1"
+SPEC = REPO / "spec/terminal-workspace/v3"
 ALL_JOURNEYS = ["J-TW-24", "J-TW-25", "J-TW-26"]
 LAYOUTS = ["dev", "ai", "focus", "cowork"]
 TMUX_PINNED = "3.5a"
@@ -75,7 +75,7 @@ REGRESSION = ""  # a defect that the selftest plants in this harness to see that
 FORCING = re.compile(r"(\bprune\b|(?<!-)\b(rm|rmi|stop|kill)\b[^|;&]*\s(-[a-zA-Z]*f[a-zA-Z]*|--force)\b|(?<!-)\brm\b[^|;&]*\s-[a-zA-Z]*v\b)")
 AIBOX_LIFECYCLE = re.compile(r"\baibox (up|start|stop|rebuild|remove|down|enter|emergency|attach)\b")
 RESULT_KEY = re.compile(r"^[a-z][a-zA-Z0-9]{0,63}$")
-HUMAN_REQUIRED = {"J-TW-24": ["ghosttyTabTitle", "ghosttyRestored"], "J-TW-26": ["realClaudeWorking", "realClaudeQuestion", "realClaudeDone"]}
+HUMAN_REQUIRED = {"J-TW-24": ["ghosttyTabTitle", "ghosttyRestored"], "J-TW-26": ["realClaudeWorking", "realClaudeQuestion", "realClaudeDone", "backgroundShellWorking", "backgroundSubagentWorking", "idleReminderIgnored", "doneAfterBackground"]}
 HUMAN_OPTIONAL = {"J-TW-24": ["ghosttyNotification"], "J-TW-26": ["realCodexWorking", "realCodexQuestion", "realGeminiWorking", "realGeminiDone"]}
 
 
@@ -1136,6 +1136,21 @@ class Host:
             want_states = [events[e] for e in seq]
             ev.check(J, f"{h}StatesFollowEvents", bool(seq) and all(seen))
             ev.counts.setdefault(J, {})[f"{h}EventsSeen"] = len(seq)
+        # TW-300 and TW-301 through the real helper in the container: a done with running background work stays working (option
+        # @aibox_attention_background=1), the idle reminder is ignored, and the done after the work ends is stored
+        stop = json.dumps({"hook_event_name": "Stop", "model": "stub", "effort": {"level": "low"}, "background_tasks": [{"id": "x", "type": "shell", "status": "running"}]})
+        idle = json.dumps({"hook_event_name": "Notification", "notification_type": "idle_prompt"})
+        self.signal_in_pane("working", "--harness claude")
+        self.signal_in_pane("done", "--harness claude --hook-input", stdin_json=stop)
+        st1 = self.inner("bg_state", "show-options -wv @aibox_attention_state")
+        bg = self.out("bg_option", f"tmux -S {SOCK} show-options -pqv -t {self.shell_pane()} @aibox_attention_background")
+        ev.check(J, "hookBackgroundShellWorking", st1 == "working" and bg == "1")
+        self.signal_in_pane("question", "--harness claude --hook-input", stdin_json=idle)
+        ev.check(J, "hookIdleReminderIgnored", self.inner("bg_state2", "show-options -wv @aibox_attention_state") == "working")
+        self.signal_in_pane("working", "--harness claude")
+        self.signal_in_pane("done", "--harness claude --hook-input", stdin_json=json.dumps({"hook_event_name": "Stop", "background_tasks": []}))
+        bg2 = self.out("bg_option2", f"tmux -S {SOCK} show-options -pqv -t {self.shell_pane()} @aibox_attention_background")
+        ev.check(J, "hookDoneAfterBackground", self.inner("bg_state3", "show-options -wv @aibox_attention_state") == "done" and bg2 == "")
         # codex Stop is unsupported: the window stays working
         ev.check(J, "codexStaysWorkingWithoutStop", "Stop" in wiring.get("codex", []))
         self.kill_driver()
@@ -1342,7 +1357,7 @@ def fake_main(role: str, argv: list[str]) -> int:
             if m and m.group(1) == "image_files" and m.group(2) == "a":
                 files += ["/usr/local/bin/aibox", "/usr/local/bin/aibox-tmux", "/usr/local/bin/aibox-agent-signal", "/usr/local/bin/aibox-status",
                           "/usr/local/bin/yazi", "/usr/local/bin/lnav", "/etc/profile.d/aibox-tmux.sh", "/usr/local/share/aibox/terminal/feature.json",
-                          "/usr/local/share/aibox/1.0.0/terminal/tmux/tmux.conf"] + (["/usr/local/lib/stray.so"] if "extra-file" in mut else [])
+                          "/usr/local/share/aibox/1.1.0/terminal/tmux/tmux.conf"] + (["/usr/local/lib/stray.so"] if "extra-file" in mut else [])
                 return out("\n".join(files))
             if m and m.group(1) == "image_files":
                 return out("/etc/hostname")
@@ -1450,7 +1465,7 @@ def fake_exec(a, st, mut, out) -> int:
     if name == "lnav_v":
         return out("lnav 0.12.4")
     if name == "exe_v":
-        return out("aibox 1.0.0")
+        return out("aibox 1.1.0")
     if name == "plugin_pin":
         return out({"powerkit": "a" * 40, "vim-tmux-navigator": "b" * 40, "tmux-sensible": "c" * 40, "tmux-yank": "d" * 40}[kv["name"]])
     if name == "marker":
@@ -1458,8 +1473,8 @@ def fake_exec(a, st, mut, out) -> int:
         items = [{"name": "tmux", "kind": "debian-package", "value": "3.5a-3", "sha256": None}, {"name": "yazi", "kind": "release-archive", "value": "25.5.31", "sha256": "1" * 64},
                  {"name": "lnav", "kind": "release-archive", "value": "0.12.4", "sha256": "2" * 64}, {"name": "powerkit", "kind": "git-archive", "value": "a" * 40, "sha256": "3" * 64},
                  {"name": "vim-tmux-navigator", "kind": "git-archive", "value": "b" * 40, "sha256": "4" * 64}, {"name": "tmux-sensible", "kind": "git-archive", "value": "c" * 40, "sha256": "5" * 64},
-                 {"name": "tmux-yank", "kind": "git-archive", "value": "d" * 40, "sha256": "6" * 64}] + [{"name": n, "kind": "executable", "value": "1.0.0", "sha256": s} for n, s in shas.items()]
-        return out(json.dumps({"featureVersion": "1.0.0", "configPath": "", "items": items}))
+                 {"name": "tmux-yank", "kind": "git-archive", "value": "d" * 40, "sha256": "6" * 64}] + [{"name": n, "kind": "executable", "value": "1.1.0", "sha256": s} for n, s in shas.items()]
+        return out(json.dumps({"featureVersion": "1.1.0", "configPath": "", "items": items}))
     if name == "exe_sha":
         return out(hashlib.sha256(kv["name"].encode()).hexdigest())
     if name == "exe_stat":
@@ -1512,7 +1527,7 @@ def fake_exec(a, st, mut, out) -> int:
         return out("up" if st.get("inner") else "down")
     if name == "no_server":
         return out("no" if not st.get("inner") else "yes")
-    if name in ("inner_windows", "inner_panes", "list_keys", "show_status", "prefix_now", "title_before", "title_after", "session_name", "sleep_pane",
+    if name.startswith("bg_state") or name in ("inner_windows", "inner_panes", "list_keys", "show_status", "prefix_now", "title_before", "title_after", "session_name", "sleep_pane",
                 "server_pid", "server_pid2", "switch_no", "switch_yes", "signal_send", "window_state", "hook_send"):
         if not inn:
             return out("")
@@ -1540,7 +1555,7 @@ def fake_exec(a, st, mut, out) -> int:
             return out("")
         if name == "switch_no":
             return out("")
-        if name == "window_state":
+        if name == "window_state" or name.startswith("bg_state"):
             return out(inn.get("state", "working"))
         if name == "hook_send":
             ev_name = kv["event"]
@@ -1563,6 +1578,13 @@ def fake_exec(a, st, mut, out) -> int:
             m2 = re.search(r"aibox-agent-signal (\w+)", data)
             if m2:
                 s = m2.group(1)
+                running = re.search(r'"type": "(shell|subagent|workflow)", "status": "running"', data) is not None
+                if s == "done" and "--hook-input" in data and running:
+                    s, inn["bg"] = "working", True
+                elif s == "question" and "idle_prompt" in data and inn.get("bg"):
+                    s = inn.get("state", "working")
+                else:
+                    inn["bg"] = False
                 inn["state"] = s
                 inn.setdefault("sent", []).append(s)
                 ts = st["ts"].setdefault("cur", {"titles": [], "notes": [], "push": 1, "pop": 0, "empty": 0})
@@ -1571,6 +1593,8 @@ def fake_exec(a, st, mut, out) -> int:
                 if s == "question" and "question" not in (inn["sent"][:-1]):
                     ts["notes"].append("question")
         return out("")
+    if name.startswith("bg_option"):
+        return out("1" if inn and inn.get("bg") else "")
     if name == "gone":
         return out("no")
     if name == "kill_session_proc":
@@ -1634,7 +1658,7 @@ def selftest_scenario(scenario: str, wd: Path) -> dict:
     (rec.bin / "devcontainer").chmod(0o755)
     human = wd / "human.json"
     human.write_text(json.dumps({"terminals": [{"id": "ghostty", "version": "1.2.0", "titleObserved": True, "titleRestored": True, "notificationShown": True}],
-                                 "results": {"ghosttyTabTitle": True, "ghosttyRestored": True, "realClaudeWorking": True, "realClaudeQuestion": True, "realClaudeDone": True}}))
+                                 "results": {"ghosttyTabTitle": True, "ghosttyRestored": True, "realClaudeWorking": True, "realClaudeQuestion": True, "realClaudeDone": True, "backgroundShellWorking": True, "backgroundSubagentWorking": True, "idleReminderIgnored": True, "doneAfterBackground": True}}))
     args = argparse.Namespace(registry_image="fake-registry", human_evidence=None if scenario == "good" else str(human))
     stand = wd / "features-src" / "workspace" / "terminal"
     if scenario != "nofeature":

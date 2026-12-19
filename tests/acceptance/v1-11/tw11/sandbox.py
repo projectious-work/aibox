@@ -16,7 +16,7 @@ from .core import MissingInput, Result, T, Tools, run, sha256_file, write
 
 SYSTEM_TOOLS = ["sh", "bash", "git", "env", "cat", "sleep", "less", "true", "false", "dirname", "basename", "sed", "grep",
                 "uname", "id", "stty", "tty", "mkdir", "rm", "ls", "head", "tail", "touch", "chmod", "printf", "date", "tr",
-                "python3", "cp", "mv", "find", "script", "setsid", "kill", "sort", "wc", "readlink", "stat", "sha256sum"]
+                "python3", "cp", "mv", "find", "script", "setsid", "kill", "sort", "wc", "readlink", "stat", "sha256sum", "infocmp", "ln", "dd", "cut"]
 PLUGINS = ["powerkit", "vim-tmux-navigator", "tmux-sensible", "tmux-yank"]
 PLUGIN_DIRS = {"powerkit": "tmux-powerkit", "vim-tmux-navigator": "vim-tmux-navigator", "tmux-sensible": "tmux-sensible", "tmux-yank": "tmux-yank"}
 VERSION_RE = re.compile(r"\d+\.\d+\.\d+[0-9A-Za-z.+-]*")
@@ -105,7 +105,11 @@ class Home:
             e[seams.MARKER_ROOT] = str(self.marker_root)
             e.update(self.seam_env)
         e.update(self.extra_env)
-        e.update(extra or {})
+        for k, v in (extra or {}).items():
+            if v is None:        # None removes the variable (TW-283: TERM unset)
+                e.pop(k, None)
+            else:
+                e[k] = v
         return e
 
     # ------------------------------------------------------------------ marker (the Feature's installed state)
@@ -149,6 +153,77 @@ class Home:
         if not omit:
             write(self.marker_root / "terminal" / "feature.json", json.dumps(marker, indent=1))
         return marker
+
+    THEME_STATES = {"compatible": "1.0.0", "incompatible": "2.0.0"}
+
+    def write_theme_marker(self, state: str = "compatible", version: str | None = None) -> None:
+        """The marker of the Feature `workspace/theme` below the marker root seam (terminal-workspace@v3 delivery.feature.testSeams):
+        absent, compatible (major 1) or incompatible (major 2)."""
+        p = self.marker_root / "theme" / "feature.json"
+        p.unlink(missing_ok=True)
+        self.theme_marker_state = state
+        if state == "absent":
+            return
+        ver = version or self.THEME_STATES[state]
+        items = [{"name": "starship", "kind": "executable", "value": "1.23.0", "sha256": "a" * 64},
+                 {"name": "aibox-theme", "kind": "executable", "value": ver, "sha256": "b" * 64}]
+        write(p, json.dumps({"featureVersion": ver, "assetRoot": f"/usr/local/share/aibox/{ver}/theme/", "items": items}, indent=1))
+
+    @property
+    def signals_path(self) -> Path:
+        return self.state / "aibox" / "terminal-signals.json"
+
+    def write_signals(self, colorfgbg: str | None = None, no_color: bool = False, italic: bool | None = None) -> None:
+        """The recorded terminal signals (terminal-workspace TW-283), as `aibox-tmux session` writes them."""
+        write(self.signals_path, json.dumps({"colorfgbg": colorfgbg, "noColor": no_color, "italic": italic}), 0o600)
+
+    PREVIEW_ENV = "AIBOX_TEST_TW_PREVIEW_MARKER_ROOT"
+    PREVIEW_FILES = {"init.lua": b"-- preview init\n", "keymap.toml": b"[mgr]\nprepend_keymap = []\n", "yazi.toml": b"[mgr]\nratio = [1, 4, 3]\n", "plugins/x.yazi/main.lua": b"return {}\n"}
+
+    def write_preview_marker(self, kind: str = "compatible", *, pin: str | None = "25.5.31", version: str = "1.0.0") -> Path:
+        """The marker and the assets of the preview Feature below the seam root AIBOX_TEST_TW_PREVIEW_MARKER_ROOT (terminal-workspace@v3
+        delivery.feature.testSeams): `<root>/preview/feature.json` and `<root>/<featureVersion>/preview/{SHA256SUMS,yazi/**}`. `kind` is the
+        `marker` of fixtures/refresh/preview-cases.json."""
+        import hashlib
+        root = self.root / "preview-marker"
+        self.seam_env[self.PREVIEW_ENV] = str(root)
+        shutil.rmtree(root, ignore_errors=True)
+        if kind == "absent":
+            return root
+        assets = root / version / "preview"
+        files = dict(self.PREVIEW_FILES)
+        if kind == "collision":
+            files["theme.toml"] = b"# not yours\n"
+        if kind == "asset_too_large":
+            files["big.bin"] = b"x" * (1024 * 1024 + 1)
+        if kind == "asset_too_many":
+            files.update({f"many/f{i:03d}.txt": b"x" for i in range(260)})
+        sums = {}
+        for rel, data in files.items():
+            write(assets / "yazi" / rel, data, 0o644)
+            sums[rel] = hashlib.sha256(data).hexdigest()
+        if kind == "asset_symlink":
+            (assets / "yazi" / "init.lua").unlink()
+            (assets / "yazi" / "init.lua").symlink_to("yazi.toml")
+        if kind == "yazi_file_unlisted":
+            write(assets / "yazi" / "extra.lua", b"x\n", 0o644)
+        if kind == "yazi_file_missing":
+            sums["gone.lua"] = "0" * 64
+        if kind == "sums_outside_entries":
+            sums["../other/readme.txt"] = "1" * 64
+        lines = [f"{h}  yazi/{rel}" for rel, h in sums.items()]
+        if kind == "sums_outside_entries":
+            lines = [ln.replace("yazi/../other/", "other/") for ln in lines]
+        write(assets / "SHA256SUMS", "\n".join(lines) + "\n", 0o644)
+        if kind == "assets_unverified":
+            (assets / "yazi" / "init.lua").write_bytes(b"-- altered\n")
+        asset_root = f"/usr/local/share/aibox/{version}/preview/"
+        if kind == "asset_root_mismatch":
+            asset_root = "/usr/local/share/aibox/9.9.9/preview/"
+        marker = {"featureVersion": version, "assetRoot": asset_root, "yaziPin": None if kind == "yazi_pin_null" else ("25.5.30" if kind == "yazi_pin_mismatch" else pin),
+                  "items": [{"name": "anything", "kind": "whatever", "value": {"n": 1}}]}
+        write(root / "preview" / "feature.json", json.dumps(marker, indent=1))
+        return root
 
     def set_pin(self, plugin: str, value: str) -> None:
         ver = self.marker["featureVersion"]

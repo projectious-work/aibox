@@ -2,6 +2,7 @@ package attention
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -9,7 +10,7 @@ import (
 	"time"
 )
 
-const fixtures = "../../../spec/terminal-workspace/v1/fixtures/attention/cases.json"
+const fixtures = "../../../spec/terminal-workspace/v3/fixtures/attention/cases.json"
 
 type caseFile struct {
 	ID     string `json:"id"`
@@ -87,6 +88,14 @@ func (f *fakeBackend) WindowPanes(string) ([]PaneState, error) {
 		out = append(out, *p)
 	}
 	return out, nil
+}
+func (f *fakeBackend) ExpirePane(id string, was Pane) error {
+	for _, p := range f.panes {
+		if p.ID == id && p.State == "done" && p.Updated == was.Updated {
+			p.State, p.Message = "idle", ""
+		}
+	}
+	return nil
 }
 func (f *fakeBackend) SetPane(id string, s Pane) error {
 	for _, p := range f.panes {
@@ -181,5 +190,125 @@ func TestRanksAndUnknownSymbol(t *testing.T) {
 	}
 	if Symbol(DefaultConfig(), "unknown") != "? " {
 		t.Fatal("unknown symbol")
+	}
+}
+
+// TW-133, TW-300: the done TTL never ends the mark of background work, however old it is.
+func TestExpireLeavesBackgroundWorkingAlone(t *testing.T) {
+	cfg := DefaultConfig()
+	p := &Pane{ID: "%1"}
+	Apply(p, Signal{State: "working", Background: true}, cfg, 100)
+	if !p.Background || p.State != "working" {
+		t.Fatalf("%+v", p)
+	}
+	if Expire(p, cfg, 100+int64(cfg.DoneTTL)*100) || p.State != "working" || !p.Background {
+		t.Fatalf("the TTL ended the background mark: %+v", p)
+	}
+	w := Aggregate([]*Pane{p}, cfg, 100+int64(cfg.DoneTTL)*100)
+	if w.State != "working" {
+		t.Fatalf("window %+v", w)
+	}
+}
+
+// racingBackend lets another process signal a pane between the read of the panes and the write of the expiry.
+type racingBackend struct {
+	fakeBackend
+	reads  int
+	onRead func(f *fakeBackend, reads int)
+}
+
+func (r *racingBackend) WindowPanes(w string) ([]PaneState, error) {
+	out, err := r.fakeBackend.WindowPanes(w)
+	r.reads++
+	if r.onRead != nil {
+		r.onRead(&r.fakeBackend, r.reads)
+	}
+	return out, err
+}
+
+// Minor 1 (TW-133, TW-134): a done-TTL refresh that overlaps a new signal must not leave the window idle.
+func TestRefreshOverlappingASignalKeepsWorking(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.DoneTTL = 10
+	a := &PaneState{Pane: Pane{ID: "%1", State: "done", Updated: 100, HasUpdated: true}, WindowID: "@1"}
+	b := &PaneState{Pane: Pane{ID: "%2", State: "idle"}, WindowID: "@1"}
+	f := &racingBackend{fakeBackend: fakeBackend{cfg: cfg, panes: []*PaneState{a, b}, state: "done"}}
+	f.onRead = func(fb *fakeBackend, reads int) {
+		if reads == 2 { // the signal lands right after evaluate read the panes (the first read is the one of HandleRefresh)
+			fb.panes[0].Pane = Pane{ID: "%1", State: "working", Updated: 111, HasUpdated: true}
+			fb.state = "working"
+		}
+	}
+	e := Env{Backend: f, Now: func() time.Time { return time.Unix(111, 0) }}
+	if err := HandleRefresh(e, "@1"); err != nil {
+		t.Fatal(err)
+	}
+	if a.State != "working" {
+		t.Fatalf("the refresh wrote the stale pane back: %+v", a.Pane)
+	}
+	if f.state != "working" {
+		t.Fatalf("the window is %q, want working", f.state)
+	}
+}
+
+// Minor 1 (TW-133): a newer done that lands after the read keeps its state and message; the expiry compares the time of the signal.
+func TestExpiryDoesNotEndANewerDone(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.DoneTTL = 10
+	a := &PaneState{Pane: Pane{ID: "%1", State: "done", Message: "old", Updated: 100, HasUpdated: true}, WindowID: "@1"}
+	f := &racingBackend{fakeBackend: fakeBackend{cfg: cfg, panes: []*PaneState{a}, state: "done"}}
+	f.onRead = func(fb *fakeBackend, reads int) {
+		if reads == 2 { // done at 105 lands after evaluate read done at 100
+			fb.panes[0].Pane = Pane{ID: "%1", State: "done", Message: "newer", Updated: 105, HasUpdated: true}
+		}
+	}
+	e := Env{Backend: f, Now: func() time.Time { return time.Unix(111, 0) }}
+	if err := HandleRefresh(e, "@1"); err != nil {
+		t.Fatal(err)
+	}
+	if a.State != "done" || a.Message != "newer" {
+		t.Fatalf("the expiry of done@100 ended done@105: %+v", a.Pane)
+	}
+	if f.state != "done" || f.opts.Window.Message != "newer" {
+		t.Fatalf("the window does not follow the newer done: %q %+v", f.state, f.opts.Window)
+	}
+}
+
+// Minor 2: two overlapping signals of the same state leave the newer message in the window, not the older one.
+func TestOverlappingSignalsOfTheSameStateLeaveTheNewerMessage(t *testing.T) {
+	cfg := DefaultConfig()
+	a := &PaneState{Pane: Pane{ID: "%1", State: "working", Task: "old task", Message: "old", Updated: 100, HasUpdated: true}, WindowID: "@1"}
+	f := &racingBackend{fakeBackend: fakeBackend{cfg: cfg, panes: []*PaneState{a}, state: "working"}}
+	f.onRead = func(fb *fakeBackend, reads int) {
+		if reads == 2 { // the second signal lands after the panes were read and before the check that follows the write of the window
+			fb.panes[0].Pane = Pane{ID: "%1", State: "working", Task: "new task", Message: "new", Updated: 101, HasUpdated: true}
+		}
+	}
+	e := Env{Backend: f, Now: func() time.Time { return time.Unix(101, 0) }}
+	if err := HandleRefresh(e, "@1"); err != nil {
+		t.Fatal(err)
+	}
+	if f.opts.Window.Message != "new" || f.opts.Window.Task != "new task" {
+		t.Fatalf("the window keeps the older signal of the same state: %+v", f.opts.Window)
+	}
+}
+
+// failingExpiry is a backend whose pane has closed: the conditional write fails.
+type failingExpiry struct{ racingBackend }
+
+func (failingExpiry) ExpirePane(string, Pane) error { return errors.New("can't find pane: %1") }
+
+// Minor 3: a pane that closes while its done expires does not leave the window unwritten.
+func TestAnExpiryThatFailsStillWritesTheWindow(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.DoneTTL = 10
+	a := &PaneState{Pane: Pane{ID: "%1", State: "done", Updated: 100, HasUpdated: true}, WindowID: "@1"}
+	f := &failingExpiry{racingBackend{fakeBackend: fakeBackend{cfg: cfg, panes: []*PaneState{a}, state: "done"}}}
+	e := Env{Backend: f, Now: func() time.Time { return time.Unix(111, 0) }}
+	if err := HandleRefresh(e, "@1"); err != nil {
+		t.Fatalf("the failed expiry of a closing pane is not an error of the refresh: %v", err)
+	}
+	if f.state != "idle" {
+		t.Fatalf("the window was not written: %q", f.state)
 	}
 }

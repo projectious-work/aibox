@@ -63,9 +63,9 @@ if not install.index("af_init") < install.index("sha256sum") < install.index("af
     problems.append("install.sh must call af_init, then verify SHA256SUMS, before the first change")
 if install.index("af_init") > install.index("af_apt_install") or install.index("af_init") > install.index("install -d"):
     problems.append("install.sh changes the image before af_init")
-allowed = [p.split(" ")[0].replace("<featureVersion>", "1.0.0") for p in interfaces["delivery"]["feature"]["installs"]]
+allowed = [p.split(" ")[0].replace("<featureVersion>", "1.1.0") for p in interfaces["delivery"]["feature"]["installs"]]
 for path in re.findall(r"(?<![\w$.])(/(?:usr|etc|opt|var|home)/[A-Za-z0-9_./<>-]*)", re.sub(r"(?m)^\s*#.*$", "", install)):
-    path = path.rstrip("/.").replace("$version", "1.0.0")
+    path = path.rstrip("/.").replace("$version", "1.1.0")
     if not any(path == a or path.startswith(a.rstrip("/") + "/") or a.startswith(path) for a in allowed) and not path.startswith("/usr/local/share/aibox"):
         problems.append(f"install.sh names a path outside delivery.feature.installs: {path}")
 if re.search(r"tpm|resurrect|continuum", install, flags=re.I) and "installs neither TPM" not in install:

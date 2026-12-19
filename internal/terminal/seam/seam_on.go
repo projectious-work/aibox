@@ -10,6 +10,7 @@
 //	AIBOX_TEST_TW_FAIL_RESTORE  "1": the restore of the previous generation fails too (aibox refresh)
 //	AIBOX_TEST_TW_KILL_AFTER    STEP: SIGKILL after the step is confirmed (aibox refresh)
 //	AIBOX_TEST_TW_TRACE         FILE: one JSON line per child process and network connection
+//	AIBOX_TEST_TW_PREVIEW_MARKER_ROOT  DIR replacing /usr/local/share/aibox for preview/feature.json and its assets
 //	AIBOX_TEST_TW_TMUX          tmux executable (default: tmux on PATH)
 package seam
 
@@ -59,6 +60,20 @@ func CgroupRoot() string {
 
 // MarkerRoot is the directory that holds the marker of the Feature.
 func MarkerRoot() string { return env("AIBOX_TEST_TW_MARKER_ROOT", "/usr/local/share/aibox") }
+
+// PreviewRoot is the directory that holds preview/feature.json (AIBOX_TEST_TW_PREVIEW_MARKER_ROOT).
+func PreviewRoot() string { return env("AIBOX_TEST_TW_PREVIEW_MARKER_ROOT", "/usr/local/share/aibox") }
+
+// PreviewAssetPath maps a path below /usr/local/share/aibox to the directory of AIBOX_TEST_TW_PREVIEW_MARKER_ROOT.
+func PreviewAssetPath(path string) string {
+	if root := os.Getenv("AIBOX_TEST_TW_PREVIEW_MARKER_ROOT"); root != "" && strings.HasPrefix(path, "/usr/local/share/aibox/") {
+		return filepath.Join(root, strings.TrimPrefix(path, "/usr/local/share/aibox/"))
+	}
+	return path
+}
+
+// AssetOwner is the user ID that must own the preview assets: the running user in a twtest build, which cannot create root-owned files.
+func AssetOwner() int { return os.Getuid() }
 
 // Now is the clock.
 func Now() time.Time {

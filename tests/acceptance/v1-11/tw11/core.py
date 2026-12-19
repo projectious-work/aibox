@@ -26,8 +26,8 @@ from . import schema as jschema
 
 SUITE = Path(__file__).resolve().parent.parent
 DEFAULT_REPO = SUITE.parent.parent.parent
-SPEC_REL = "spec/terminal-workspace/v1"
-SPEC_ID = "terminal-workspace@v1"
+SPEC_REL = "spec/terminal-workspace/v3"
+SPEC_ID = "terminal-workspace@v3"
 TMUX_VERSION = "3.5a"
 TIMEOUT = 60
 
@@ -272,6 +272,8 @@ def tree_files(root: os.PathLike | str, *, content: bool = True) -> dict[str, tu
                 out[rel] = ("l", 0, 0, os.readlink(p))
             elif stat.S_ISDIR(st.st_mode):
                 out[rel] = ("d", stat.S_IMODE(st.st_mode), 0, "")
+            elif not stat.S_ISREG(st.st_mode):  # a socket or a fifo: its mode is its state (opening it would block or fail)
+                out[rel] = ("s", stat.S_IMODE(st.st_mode), 0, "")
             else:
                 out[rel] = ("f", stat.S_IMODE(st.st_mode), st.st_size, sha256_file(p) if content else "")
     return out
@@ -401,8 +403,9 @@ class T:
         self.failures.append(fail)
         return False
 
-    def eq(self, actual: Any, expected: Any, message: str, **kw) -> bool:
-        return self.check(jschema.equal(actual, expected), message, expected=expected, actual=actual, **kw)
+    def eq(self, got: Any, expected: Any, message: str, **kw) -> bool:
+        kw.pop("actual", None)  # the compared value is the evidence; a caller's extra context is not needed
+        return self.check(jschema.equal(got, expected), message, expected=expected, actual=got, **kw)
 
     def missing(self, what: str, why: str = "", reqs: str | list[str] = ()) -> bool:
         return self.check(False, f"missing input: {what}" + (f" ({why})" if why else ""), reqs=reqs)

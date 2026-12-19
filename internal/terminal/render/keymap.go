@@ -55,7 +55,36 @@ func keymap(cfg Config, session string) []KeyBinding {
 	return out
 }
 
-func keysText(km []KeyBinding, prefix string) string {
+// ThemeSwitch is workspace.tmux.theme_switch as the keymap reads it.
+func (c Config) ThemeSwitch() map[string]any { return c.c.m("theme_switch") }
+
+// ThemeSwitchEnabled is workspace.tmux.theme_switch.enabled (default true).
+func (c Config) ThemeSwitchEnabled() bool { return c.c.boolean(true, "theme_switch", "enabled") }
+
+// ThemeSwitchKey is workspace.tmux.theme_switch.prefix-key (default T).
+func (c Config) ThemeSwitchKey() string { return c.c.str("T", "theme_switch", "prefix-key") }
+
+// LayoutSwitchKey is workspace.tmux.layout_switch.prefix-key (default L).
+func (c Config) LayoutSwitchKey() string { return c.c.str("L", "layout_switch", "prefix-key") }
+
+func keymapWithTheme(cfg Config, session string) ([]KeyBinding, error) {
+	km := keymap(cfg, session)
+	if !cfg.ThemeSwitchEnabled() {
+		return km, nil
+	}
+	key := cfg.ThemeSwitchKey()
+	if cfg.LayoutSwitchEnabled() && key == cfg.LayoutSwitchKey() {
+		return nil, &ValidationError{Path: "workspace.tmux.theme_switch.prefix-key", Message: fmt.Sprintf("the key %q is used by workspace.tmux.layout_switch.prefix-key", key)}
+	}
+	for _, b := range km {
+		if b.Table == "prefix" && b.Key == key {
+			return nil, &ValidationError{Path: "workspace.tmux.theme_switch.prefix-key", Message: fmt.Sprintf("the key %q is used by the binding prefix %s (%s)", key, b.Key, b.Note)}
+		}
+	}
+	return append(km, KeyBinding{Table: "prefix", Key: key, Command: `run-shell -b "aibox-theme menu --client '#{client_name}'"`, Note: "Choose theme", Source: "theme"}), nil
+}
+
+func keysText(km []KeyBinding, prefix string, themePart bool) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "aibox key bindings (prefix %s)\n\n", prefix)
 	tableName := map[string]string{"prefix": "prefix", "root": "no prefix", "copy-mode-vi": "copy mode", "aibox_layouts": "layout chooser"}
@@ -63,6 +92,8 @@ func keysText(km []KeyBinding, prefix string) string {
 		fmt.Fprintf(&b, "  %-14s %-8s %s\n", tableName[k.Table], k.Key, k.Note)
 	}
 	b.WriteString("\nThe plugins vim-tmux-navigator, tmux-sensible and tmux-yank add their own keys; list them with prefix + ?.\n")
-	b.WriteString("The theme chooser is delivered with the themes (V1-12); it is not bound in this version.\n")
+	if !themePart {
+		b.WriteString("The theme chooser needs the Feature workspace/theme; it is not bound here.\n")
+	}
 	return b.String()
 }

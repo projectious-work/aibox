@@ -1,4 +1,4 @@
-"""Read-only access to the frozen contract spec/settings-and-logging/v1/.
+"""Read-only access to the frozen contract spec/settings-and-logging/v2/.
 
 Every identifier, value, default, path and pattern the journeys use comes from
 here, so a journey never restates the catalog by hand.
@@ -13,7 +13,7 @@ from pathlib import Path
 
 SUITE = Path(__file__).resolve().parent.parent
 REPO = SUITE.parent.parent.parent
-SPEC = REPO / "spec" / "settings-and-logging" / "v1"
+SPEC = REPO / "spec" / "settings-and-logging" / "v2"
 OI_SPEC = REPO / "spec" / "operator-interface" / "v1"
 # D11 of credential-transfer@v1, carried by credential-transfer@v2 and then by harness-state@v2 (D17): for
 # inspect and inspect_workspace the result schema of harness-state@v2 replaces that of settings-and-logging@v1.

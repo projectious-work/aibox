@@ -58,6 +58,12 @@ func (b Builder) command(p plan.Pane) []string {
 	return nil
 }
 
+// setRole sets the pane option @aibox_role to the role of the plan (TW-051).
+func (b Builder) setRole(paneID, role string) error {
+	_, err := b.Tmux.Run("set-option", "-p", "-t", paneID, "@aibox_role", role)
+	return err
+}
+
 // NeedsNotice reports whether the plan has a harness pane that falls back to a
 // shell because the launcher is missing.
 func (b Builder) NeedsNotice(p plan.Plan) bool {
@@ -83,6 +89,9 @@ func (b Builder) Window(w plan.Window, dir string, create func(name, dir string,
 		return "", err
 	}
 	ids[first.ID] = id
+	if err := b.setRole(id, first.Role); err != nil {
+		return "", err
+	}
 	panes := map[string]plan.Pane{}
 	for _, p := range w.Panes {
 		panes[p.ID] = p
@@ -108,6 +117,9 @@ func (b Builder) Window(w plan.Window, dir string, create func(name, dir string,
 			return "", err
 		}
 		ids[s.Pane] = strings.TrimSpace(out)
+		if err := b.setRole(ids[s.Pane], pane.Role); err != nil {
+			return "", err
+		}
 	}
 	win, err := b.Tmux.Run("display-message", "-p", "-t", id, "#{window_id}")
 	if err != nil {

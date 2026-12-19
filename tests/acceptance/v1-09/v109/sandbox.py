@@ -35,7 +35,7 @@ class Sandbox109(V8.Sandbox):
     policy_kind = "valid"
     log_flags: list[str] = []
     shipped_probe = False
-    tw: dict | None = None          # the `tw:` scenario of terminal-workspace@v1 that is loaded (J-OI-37)
+    tw: dict | None = None          # the `tw:` scenario of terminal-workspace@v2 that is loaded (J-OI-37)
 
     def __init__(self, *a, aibox_seams: str | None = None, usage: dict | None = None, **kw):
         self.aibox_seams = aibox_seams
@@ -118,7 +118,7 @@ class Sandbox109(V8.Sandbox):
         self.set_logs_call(call)
         return sc
 
-    # -- terminal-workspace@v1 scenarios (`tw:`), J-OI-37 ---------------------------------------------------
+    # -- terminal-workspace@v2 scenarios (`tw:`), J-OI-37 ---------------------------------------------------
     @property
     def tw_marker_root(self) -> str:
         return os.path.join(self.base, "tw-marker-root")

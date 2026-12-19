@@ -1,4 +1,4 @@
-"""Offline journeys J-OI-02, 08, 14, 23, 26 of operator-interface@v2 (registry, CLI grammar, authorization
+"""Offline journeys J-OI-02, 08, 14, 23, 26 of operator-interface@v3 (registry, CLI grammar, authorization
 matrix, redaction and channels, boundaries)."""
 
 from __future__ import annotations
@@ -105,7 +105,7 @@ def j02(ctx: Ctx):
         names = {t["name"] for t in tools}
         ctx.check(not (names & set(absent)), f"{context}: no tool of registry.absent", sorted(names & set(absent)))
         ctx.eq(sorted(names), sorted(C.INTERFACES["registry"][context]["tools"]), f"{context}: the tool set of interfaces.json registry")
-        # operator-interface@v2 (C-1, OI-036, OI-330): the local registry now lists inspect_operation (local store) and refresh_workspace;
+        # operator-interface@v3 (C-1, OI-036, OI-330): the local registry now lists inspect_operation (local store) and refresh_workspace;
         # the knowledge registry has neither; refresh_workspace is registered in no other context
         ctx.check("inspect_operation" not in names or context in ("local", "operator"), f"{context}: only the local and operator registries have inspect_operation (OI-036, v2)")
         ctx.check(("refresh_workspace" in names) == (context == "local"), f"{context}: refresh_workspace is registered in the local context only (OI-330, v2)")

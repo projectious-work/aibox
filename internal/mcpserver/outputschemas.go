@@ -12,7 +12,7 @@ var (
 	//go:embed outputschemas/environment-lifecycle-v2.operation-result.schema.json
 	lifecycleResultSchema []byte
 	// localResultSchema is the schema of refresh_workspace and of the local
-	// inspect_operation (terminal-workspace@v1).
-	//go:embed outputschemas/terminal-workspace-v1.local-operation-result.schema.json
+	// inspect_operation (terminal-workspace@v3).
+	//go:embed outputschemas/terminal-workspace-v3.local-operation-result.schema.json
 	localResultSchema []byte
 )

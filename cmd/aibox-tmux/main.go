@@ -1,4 +1,4 @@
-// Command aibox-tmux runs the terminal workspace of terminal-workspace@v1: the
+// Command aibox-tmux runs the terminal workspace of terminal-workspace@v3: the
 // session entry, the navigation helpers and the title handling. It reads no
 // settings; it reads the selected generation and honours only the environment
 // inputs of executables.inputsFromEnvironment (TW-004).
@@ -22,6 +22,7 @@ import (
 	"github.com/projectious-work/aibox/internal/terminal/seam"
 	"github.com/projectious-work/aibox/internal/terminal/session"
 	"github.com/projectious-work/aibox/internal/terminal/sessionlog"
+	"github.com/projectious-work/aibox/internal/terminal/signals"
 )
 
 const usage = `usage: aibox-tmux session [LAYOUT] [SESSION]
@@ -88,6 +89,10 @@ func (p process) sessionEnv() session.Env {
 		Self: self, Aibox: seam.Executable("aibox"), HarnessInstalled: runtimeErr == nil,
 		Tmux: tm, Stdout: p.stdout, Stderr: p.stderr, Terminal: p.terminal, InsideTmux: p.env("TMUX") != "",
 		Attach: p.attach,
+	}
+	e.Signals = func() error {
+		return signals.RecordSignals(signals.SignalsPath(p.env("XDG_STATE_HOME"), home),
+			signals.CollectSignals(p.env("COLORFGBG"), p.env("NO_COLOR"), p.env("TERM"), signals.ProbeItalic))
 	}
 	if data, err := os.ReadFile(filepath.Join(seam.MarkerRoot(), "terminal", "feature.json")); err == nil && len(data) < 1<<16 {
 		var m struct {
@@ -311,7 +316,7 @@ func cmdKeys(p process, args []string) int {
 	if err := json.Unmarshal(raw, &km); err != nil {
 		return fail(p, err)
 	}
-	fmt.Fprint(p.stdout, render.KeysText(km, g.Prefix()))
+	fmt.Fprint(p.stdout, render.KeysTextFor(km, g.Prefix(), g.HasThemePart()))
 	return 0
 }
 
@@ -334,7 +339,12 @@ func cmdLogs(p process) int {
 	}
 	viewer, argv := "", []string(nil)
 	if path, err := exec.LookPath("lnav"); err == nil {
-		viewer, argv = path, append([]string{"lnav"}, files...)
+		argv = []string{"lnav"}
+		// TW-075: where the theme part is rendered the popup wears the theme (premise U2)
+		if theme := filepath.Join(p.sessionEnv().Generation().Current(), "theme", "lnav"); isDir(theme) {
+			argv = append(argv, "-I", theme)
+		}
+		viewer, argv = path, append(argv, files...)
 	} else if path, err := exec.LookPath("less"); err == nil {
 		viewer, argv = path, append([]string{"less", "-R"}, files...)
 	}
@@ -445,4 +455,9 @@ func cmdRestore(p process, args []string) int {
 	defer f.Close()
 	session.RestoreTitleOnly(f)
 	return 0
+}
+
+func isDir(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
 }

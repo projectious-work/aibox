@@ -14,8 +14,8 @@ REPO = Path(__file__).resolve().parents[4]
 spec = importlib.util.spec_from_file_location("host11", REPO / "scripts/verify-v1-11-host.py")
 host = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(host)
-SCHEMA = json.loads((REPO / "spec/terminal-workspace/v1/schemas/host-evidence.schema.json").read_text())
-EXAMPLE = json.loads((REPO / "spec/terminal-workspace/v1/fixtures/evidence/host-evidence.example.json").read_text())
+SCHEMA = json.loads((REPO / "spec/terminal-workspace/v3/schemas/host-evidence.schema.json").read_text())
+EXAMPLE = json.loads((REPO / "spec/terminal-workspace/v3/fixtures/evidence/host-evidence.example.json").read_text())
 
 
 def args(**kw):
@@ -47,7 +47,7 @@ class Refusals(unittest.TestCase):
 class Evidence(unittest.TestCase):
     def test_example_validates_and_invalid_are_rejected(self):
         self.assertEqual(host.schema_errors(EXAMPLE, SCHEMA), [])
-        for f in (REPO / "spec/terminal-workspace/v1/fixtures/evidence/invalid").glob("*.json"):
+        for f in (REPO / "spec/terminal-workspace/v3/fixtures/evidence/invalid").glob("*.json"):
             self.assertTrue(host.schema_errors(json.loads(f.read_text()), SCHEMA), f.name)
 
     def test_document_from_checks(self):
@@ -113,8 +113,13 @@ class Evidence(unittest.TestCase):
         self.assertTrue(host.load_human(str(f), "J-TW-24")[1])
         f.write_text(json.dumps({"results": {"realClaudeWorking": True}, "title": "free text"}))
         self.assertTrue(host.load_human(str(f), "J-TW-26")[1])
-        f.write_text(json.dumps({"results": {"realClaudeWorking": True, "realClaudeQuestion": True, "realClaudeDone": True}}))
+        full = {"realClaudeWorking": True, "realClaudeQuestion": True, "realClaudeDone": True, "backgroundShellWorking": True, "backgroundSubagentWorking": True,
+                "idleReminderIgnored": True, "doneAfterBackground": True}
+        f.write_text(json.dumps({"results": full}))
         self.assertEqual(host.load_human(str(f), "J-TW-26")[1], [])
+        # the four results of the background runs are required (TW-300, TW-301): without them the journey needs a human
+        f.write_text(json.dumps({"results": {"realClaudeWorking": True, "realClaudeQuestion": True, "realClaudeDone": True}}))
+        self.assertEqual(len(host.load_human(str(f), "J-TW-26")[1]), 4)
 
 
 class CallRules(unittest.TestCase):
@@ -254,7 +259,7 @@ class Analysers(unittest.TestCase):
         self.assertTrue(host.plan_vs_tmux(plan, wins, panes[1:]))
 
     def test_unexpected_files(self):
-        installs = json.loads((REPO / "spec/terminal-workspace/v1/interfaces.json").read_text())["delivery"]["feature"]["installs"]
+        installs = json.loads((REPO / "spec/terminal-workspace/v3/interfaces.json").read_text())["delivery"]["feature"]["installs"]
         root = "/usr/local/share/aibox/1.0.0/terminal"
         added = ["/usr/local/bin/aibox-tmux", "/etc/profile.d/aibox-tmux.sh", root + "/tmux/tmux.conf", "/usr/bin/tmux", "/usr/lib/x/libevent.so", "/var/lib/dpkg/info/tmux.list", "/usr/local/lib/stray"]
         self.assertEqual(host.unexpected_files(added, {"/usr/bin/tmux", "/usr/lib/x/libevent.so"}, installs, root), ["/usr/local/lib/stray"])
@@ -275,7 +280,7 @@ class Analysers(unittest.TestCase):
         self.assertTrue(any("unverified" in p for p in host.marker_problems(marker, pins, obs, "1.0.0", shas)))
 
     def test_corrupt_pins(self):
-        draft = (REPO / "spec/terminal-workspace/v1/fixtures/delivery/pins.draft.json").read_text()
+        draft = (REPO / "spec/terminal-workspace/v3/fixtures/delivery/pins.draft.json").read_text()
         c = json.loads(host.corrupt_pins(draft, "unverified"))
         self.assertEqual(c["items"][0]["status"], "unverified")
         withsum = json.loads(draft)

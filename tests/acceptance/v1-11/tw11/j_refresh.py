@@ -40,7 +40,7 @@ def only_one_json(t: T, r, label: str) -> dict | None:
 
 
 @journey("J-TW-16", "offline", ["TW-006", "TW-014", "TW-015", "TW-016", "TW-019", "TW-020", "TW-032", "TW-190", "TW-191", "TW-192", "TW-193", "TW-194",
-                                 "TW-195", "TW-198", "TW-199", "TW-200", "TW-222", "TW-229", "TW-271", "TW-273"])
+                                 "TW-195", "TW-198", "TW-199", "TW-200", "TW-222", "TW-229", "TW-271", "TW-273", "TW-292"])
 def j16(t: T) -> None:
     """J-TW-16: TW-006, TW-014 to TW-016, TW-019, TW-020, TW-032, TW-190 to TW-195, TW-198 to TW-200, TW-222, TW-229, TW-271, TW-273.
 

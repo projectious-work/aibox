@@ -29,7 +29,9 @@ func ValidSessionName(s string) bool { return sessionName.MatchString(s) }
 type Env struct {
 	Home, ConfigHome string
 	Cwd              string
-	UID              int
+	// Signals is the record of terminal-signals.json that Start writes first (TW-283); nil writes nothing.
+	Signals func() error
+	UID     int
 	// Self is the path of the aibox-tmux executable.
 	Self string
 	// Aibox is the aibox executable of the first render.
@@ -102,6 +104,9 @@ func (e Env) firstRender(path string, f *os.File) error {
 func (e Env) Start(layout, sessionArg string) error {
 	// tmux does not create the directory of the socket $HOME/.tmux/aibox.sock (TW-004).
 	_ = os.MkdirAll(filepath.Dir(e.Tmux.Socket), 0o700)
+	if e.Signals != nil {
+		_ = e.Signals() // a failed record never stops the session; refresh then reads the defaults
+	}
 	g := e.Generation()
 	stderr := e.Stderr
 	if stderr == nil {
@@ -241,7 +246,7 @@ func (e Env) attach(name string) error {
 		verb = "switch-client"
 	}
 	seam.Trace("exec", e.tmuxBin(), verb)
-	cmd := exec.Command(e.tmuxBin(), "-S", e.Tmux.Socket, verb, "-t", "="+name)
+	cmd := exec.Command(e.tmuxBin(), "-u", "-S", e.Tmux.Socket, verb, "-t", "="+name)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	if err := cmd.Start(); err != nil {
 		return err

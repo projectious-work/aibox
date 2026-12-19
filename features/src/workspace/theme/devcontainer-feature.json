@@ -1,0 +1,20 @@
+{
+  "id": "theme",
+  "version": "1.0.0",
+  "name": "aibox-theme",
+  "description": "Installs aibox-theme (aibox catalog ID workspace/theme).",
+  "documentationURL": "https://github.com/projectious-work/aibox/blob/main/docs-site/content/docs/workspace/themes.md",
+  "options": {
+    "version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ],
+      "default": "1.0.0",
+      "description": "Version of aibox-theme to install."
+    }
+  },
+  "installsAfter": [
+    "ghcr.io/projectious-work/aibox-features/workspace/terminal"
+  ]
+}

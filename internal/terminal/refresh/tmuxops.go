@@ -19,7 +19,7 @@ type server struct {
 }
 
 func (s *Service) tmux(ctx context.Context, args ...string) (Output, error) {
-	argv := append([]string{s.d.Tmux, "-S", s.d.Socket}, args...)
+	argv := append([]string{s.d.Tmux, "-u", "-S", s.d.Socket}, args...)
 	return s.d.Runner.Run(ctx, argv)
 }
 
@@ -64,10 +64,10 @@ func (s *Service) validateCandidate(ctx context.Context, candidate string) error
 	defer os.RemoveAll(tmp)
 	sock := filepath.Join(tmp, "sock")
 	run := func(args ...string) (Output, error) {
-		return s.d.Runner.Run(ctx, append([]string{s.d.Tmux, "-S", sock}, args...))
+		return s.d.Runner.Run(ctx, append([]string{s.d.Tmux, "-u", "-S", sock}, args...))
 	}
 	defer func() { _, _ = run("kill-server") }()
-	out, err := s.d.Runner.Run(ctx, []string{s.d.Tmux, "-S", sock, "-f", "/dev/null", "start-server", ";",
+	out, err := s.d.Runner.Run(ctx, []string{s.d.Tmux, "-u", "-S", sock, "-f", "/dev/null", "start-server", ";",
 		"set-option", "-g", "exit-empty", "off", ";", "set-option", "-g", "@aibox_validating", "1"})
 	if err != nil || out.ExitCode != 0 {
 		return fmt.Errorf("the private validation server did not start: %s", firstLine(out.Stderr))

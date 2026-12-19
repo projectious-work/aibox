@@ -15,7 +15,7 @@ const (
 	commandVersion  = "version"
 	commandHelp     = "help"
 	commandLogs     = "logs"
-	// commandRefresh is refresh_workspace of terminal-workspace@v1 (OI-330).
+	// commandRefresh is refresh_workspace of terminal-workspace@v3 (OI-330).
 	commandRefresh = "refresh"
 )
 

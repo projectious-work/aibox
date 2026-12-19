@@ -65,7 +65,7 @@ func (u *run) success(outcome contract.Outcome, files []string, restart bool, wa
 		files = []string{}
 	}
 	sort.Strings(files)
-	res.Data = Data{ChangedFiles: files, SessionRestartRequired: restart}
+	res.Data = Data{ChangedFiles: files, SessionRestartRequired: restart, RebuildRequired: u.parts != nil && u.parts.rebuild}
 	for _, w := range warnings {
 		res.AddWarning(w)
 	}
@@ -79,8 +79,12 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 	if u.l.symlinkedParent {
 		warnings = append(warnings, "symlinked_parent")
 	}
-	if u.req.Scope == "all" {
-		warnings = append(warnings, "theme_deferred")
+	if u.req.Scope == "all" && !u.parts.themeRendered {
+		warnings = append(warnings, "theme_deferred") // TW-199: only where the theme part was not rendered
+	}
+	if u.parts.previewSkipped {
+		warnings = append(warnings, "preview_part_skipped") // TW-292; the reason goes to the log (rule: not in the result)
+		u.s.note("refresh.preview_part_skipped", map[string]string{"reason": u.parts.previewReason})
 	}
 	if err := u.j.Advance("authorized", localstore.StepAuthorized); err != nil {
 		return u.saveFailedBeforeChange()
@@ -124,8 +128,9 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 	for _, f := range gen.Files {
 		newFiles[f.Path] = f.Data
 	}
-	var prevKeymap, prevConf []byte
+	var prevKeymap, prevConf, prevPalette []byte
 	if prevID != "" {
+		prevPalette, _ = readBounded(filepath.Join(u.l.generated, prevID), "tmux/palette.conf")
 		prevKeymap, _ = readBounded(filepath.Join(u.l.generated, prevID), "tmux/keymap.json")
 		prevConf, _ = readBounded(filepath.Join(u.l.generated, prevID), "tmux/tmux.conf")
 	}
@@ -203,7 +208,7 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 	}
 	if srv.running {
 		newConf := filepath.Join(u.l.current, "tmux", "tmux.conf")
-		steps, serr := render.ReloadSteps(prevKeymap, prevConf, newConf)
+		steps, serr := render.ReloadSteps(prevKeymap, prevConf, prevPalette, newConf)
 		if serr != nil {
 			return u.rollback(prevID, gen, srv, "the reload steps cannot be computed")
 		}
@@ -293,11 +298,12 @@ func (u *run) rollback(prevID string, gen render.Generation, srv server, detail 
 	if restoreOK {
 		newKeymap, _ := readBounded(filepath.Join(u.l.generated, gen.ID), "tmux/keymap.json")
 		newConf, _ := readBounded(filepath.Join(u.l.generated, gen.ID), "tmux/tmux.conf")
+		newPalette, _ := readBounded(filepath.Join(u.l.generated, gen.ID), "tmux/palette.conf")
 		target := "/dev/null"
 		if prevID != "" {
 			target = filepath.Join(u.l.generated, prevID, "tmux", "tmux.conf")
 		}
-		steps, err := render.ReloadSteps(newKeymap, newConf, target)
+		steps, err := render.ReloadSteps(newKeymap, newConf, newPalette, target)
 		if err == nil {
 			_ = u.j.Expect(resReload, "restore")
 			if err = seamRestoreFailure(); err == nil {

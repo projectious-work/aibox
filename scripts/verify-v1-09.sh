@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify V1-09's offline gate (operator-interface@v1): the frozen contract is unchanged (checksum list and
+# Verify V1-09's offline gate (operator-interface@v3): the frozen contract is unchanged (checksum list and
 # freeze tag), Go format/vet/tests (also with -race), the static build, a black-box smoke of the built binary
 # that needs no container engine and no project (the default `mcp serve` context is knowledge: it answers
 # initialize and reads aibox://product/v1 over standard input and output, and `aibox help` lists logs), the
@@ -32,13 +32,13 @@ fi
 evidence_dir="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-09-offline.XXXXXX")"
 candidate_sha="$(git rev-parse HEAD)"
 started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-contract_tag=spec/operator-interface/v1
+contract_tag=spec/operator-interface/v3
 
 # The frozen contract is unchanged: its checksum list and the freeze tag.
-(cd spec/operator-interface/v1 && sha256sum --quiet -c FREEZE.sha256)
+(cd spec/operator-interface/v3 && sha256sum --quiet -c FREEZE.sha256)
 contract_commit="$(git rev-parse "$contract_tag^{commit}")"
-if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/operator-interface/v1)" ]]; then
-  printf 'spec/operator-interface/v1 differs from the tag %s.\n' "$contract_tag" >&2
+if [[ -n "$(git diff --name-only "$contract_tag" HEAD -- spec/operator-interface/v3)" ]]; then
+  printf 'spec/operator-interface/v3 differs from the tag %s.\n' "$contract_tag" >&2
   exit 1
 fi
 
@@ -152,7 +152,7 @@ function acceptance() {
   const seamsBinary = digest('aibox-testseams').replace(/^sha256:/, '');
   if (run.aiboxSeamsSha256 !== seamsBinary) throw new Error(`acceptance run used aibox-seams ${run.aiboxSeamsSha256}, the gate built ${seamsBinary}`);
   if (run.commit !== sourceCommit) throw new Error(`acceptance run is of commit ${run.commit}, the gate of ${sourceCommit}`);
-  if (run.spec !== 'operator-interface@v1') throw new Error(`acceptance run is of ${run.spec}`);
+  if (run.spec !== 'operator-interface@v3') throw new Error(`acceptance run is of ${run.spec}`);
   const counts = run.counts || {};
   if (run.infrastructureError || counts.failed !== 0 || counts.not_run !== 0 || !(counts.passed > 0)) {
     throw new Error('acceptance run did not pass: ' + JSON.stringify({counts, infrastructureError: run.infrastructureError}));
@@ -161,7 +161,7 @@ function acceptance() {
     aiboxSha256: run.aiboxSha256, aiboxSeamsSha256: run.aiboxSeamsSha256, counts, summaryDigest: 'sha256:' + createHash('sha256').update(raw).digest('hex')};
 }
 const evidence = {
-  phase: 'V1-09', verification: 'offline', spec: 'operator-interface@v1', contractCommit, sourceCommit, startedAt, finishedAt,
+  phase: 'V1-09', verification: 'offline', spec: 'operator-interface@v3', contractCommit, sourceCommit, startedAt, finishedAt,
   actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   go: {nativeTarget: `${process.platform}/${process.arch}`, binary: 'aibox', static: true, binaryDigest: digest('aibox'),
@@ -172,7 +172,7 @@ const evidence = {
     protocolVersion: smoke.initialize.protocolVersion, context: smoke.product.context},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-lifecycle-docs.mjs'},
   v0: {current: true, check: `no change under cli/ or images/ since ${v1Base}`},
-  checks: ['FREEZE.sha256 and no change to spec/operator-interface/v1 since its tag', 'gofmt -l', 'go vet ./...',
+  checks: ['FREEZE.sha256 and no change to spec/operator-interface/v3 since its tag', 'gofmt -l', 'go vet ./...',
     'go test ./...', 'go test -race ./...', 'go mod verify', 'static Linux build and macOS arm64 cross build',
     'default mcp serve context knowledge: initialize and product resource through the binary; help lists logs',
     'specification, schema and fixture checks', 'check-specs reports no error under spec/operator-interface',

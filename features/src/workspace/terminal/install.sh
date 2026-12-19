@@ -1,5 +1,5 @@
 #!/bin/sh
-# workspace/terminal: the terminal workspace of terminal-workspace@v1 (TW-008, TW-021, TW-022).
+# workspace/terminal: the terminal workspace of terminal-workspace@v3 (TW-008, TW-021, TW-022).
 #
 # Installs, as root at image build and never at run time:
 #   tmux                  apt, the candidate that pins.json names (method debian-package)

@@ -16,6 +16,7 @@ import (
 	"github.com/projectious-work/aibox/internal/terminal/localstore"
 	"github.com/projectious-work/aibox/internal/terminal/plan"
 	"github.com/projectious-work/aibox/internal/terminal/render"
+	"github.com/projectious-work/aibox/internal/theme"
 )
 
 // Data is the closed payload of a refresh result (TW-190).
@@ -23,6 +24,12 @@ type Data struct {
 	ChangedFiles           []string `json:"changedFiles"`
 	RebuildRequired        bool     `json:"rebuildRequired"`
 	SessionRestartRequired bool     `json:"sessionRestartRequired"`
+}
+
+// partState is the outcome of the theme and preview parts of one refresh.
+type partState struct {
+	themeRendered, previewRendered, rebuild, previewSkipped bool
+	previewReason                                           string
 }
 
 // run is the state of one refresh.
@@ -35,6 +42,7 @@ type run struct {
 	config   string
 	digest   string
 	l        layout
+	parts    *partState
 	store    *localstore.Store
 	j        *localstore.Journal
 	finished bool
@@ -114,7 +122,27 @@ func (s *Service) refresh(ctx context.Context, resolved *settings.Resolved, req 
 	if err := s.checkItems(ctx, marker); err != nil {
 		return fail(r, contract.Refused, errUnsupported(err.Error()))
 	}
-	intent, err := render.NewIntent(def, render.IntentOptions{ProjectRoot: root, Layout: layoutOverride(resolved, def, req.Layout), FeatureVersion: marker.FeatureVersion})
+	themeFiles, themeRendered, themeRebuild, terr := s.themePart(resolved, def)
+	if terr != nil {
+		var te *theme.Error
+		if errors.As(terr, &te) {
+			return fail(r, contract.Failed, contract.InvalidInput(te.Message))
+		}
+		return fail(r, contract.Failed, contract.InvalidInput("the theme intent cannot be rendered"))
+	}
+	previewFiles, previewRendered, previewRebuild, previewSkipped, previewReason := s.previewPart(ctx, def)
+	// A part that is rendered writes into yazi/; the theme file and the preview assets never share a path (TW-290)
+	for _, pf := range previewFiles {
+		for _, tf := range themeFiles {
+			if pf.Path == tf.Path {
+				previewFiles, previewRendered, previewSkipped, previewReason = nil, false, true, "assets_unverified"
+			}
+		}
+	}
+	pt := &partState{themeRendered: themeRendered, previewRendered: previewRendered, rebuild: themeRebuild || previewRebuild,
+		previewSkipped: previewSkipped, previewReason: previewReason}
+	intent, err := render.NewIntent(def, render.IntentOptions{ProjectRoot: root, Layout: layoutOverride(resolved, def, req.Layout), FeatureVersion: marker.FeatureVersion,
+		Parts: append(themeFiles, previewFiles...), ThemePart: themeRendered})
 	if err != nil {
 		var invalid *render.ValidationError
 		if errors.As(err, &invalid) {
@@ -140,7 +168,7 @@ func (s *Service) refresh(ctx context.Context, resolved *settings.Resolved, req 
 	if err != nil {
 		return fail(r, contract.Failed, contract.InvalidInput("the request cannot be normalized"))
 	}
-	u := &run{s: s, ctx: ctx, req: req, res: s.base(contract.RefreshWorkspace, req.RequestID, req.Initiator, root), root: root, config: configPath, digest: digest, l: l}
+	u := &run{s: s, ctx: ctx, req: req, res: s.base(contract.RefreshWorkspace, req.RequestID, req.Initiator, root), root: root, config: configPath, digest: digest, l: l, parts: pt}
 	u.res.InputDigest = digest
 	stateDir := localstore.Dir(s.d.Home, s.d.StateHome)
 
@@ -200,7 +228,11 @@ func (s *Service) refresh(ctx context.Context, resolved *settings.Resolved, req 
 func notOwnedError(err error) *contract.Error {
 	var n *notOwned
 	if errors.As(err, &n) {
-		return errNotOwned(n.msg)
+		e := errNotOwned(n.msg)
+		if n.removable != "" {
+			e.NextAction = "manual_recovery" // the damage is the link `current`; editing the configuration does not repair it
+		}
+		return e
 	}
 	return errNotOwned("a managed path is not owned by aibox")
 }

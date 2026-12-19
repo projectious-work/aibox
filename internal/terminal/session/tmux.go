@@ -1,4 +1,4 @@
-// Package session drives tmux for the helpers of terminal-workspace@v1: the
+// Package session drives tmux for the helpers of terminal-workspace@v3: the
 // runner (argument vectors only, TW-270), the attention backend, session
 // creation from a plan, the title stack and layout switching.
 package session

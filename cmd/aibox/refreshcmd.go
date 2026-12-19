@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strings"
 	"syscall"
 
 	"github.com/projectious-work/aibox/internal/contract"
@@ -177,12 +178,23 @@ func (h host) notes(result contract.Result) []string {
 	if result.Operation != contract.RefreshWorkspace {
 		return nil
 	}
+	var notes []string
 	for _, warning := range result.Warnings {
 		if warning == "managed_integration_inactive" {
 			if s, ok := h.refresh.(interface{ IncludeLine() string }); ok {
-				return []string{"add this line to ~/.config/tmux/tmux.conf to activate the managed integration:", "  " + s.IncludeLine()}
+				notes = append(notes, "add this line to ~/.config/tmux/tmux.conf to activate the managed integration:", "  "+s.IncludeLine())
 			}
 		}
 	}
-	return nil
+	// TW-194, J-TW-29: a theme or preview part never sets sessionRestartRequired; Yazi reads its configuration when it starts, so the
+	// human output names the restart of a running Yazi where the generation holds yazi files that this refresh changed.
+	if data, ok := result.Data.(refresh.Data); ok {
+		for _, f := range data.ChangedFiles {
+			if strings.Contains(f, "/yazi/") {
+				notes = append(notes, "a running Yazi uses the new files in yazi/ when it is restarted (aibox-theme restart-tools restarts it with your consent)")
+				break
+			}
+		}
+	}
+	return notes
 }

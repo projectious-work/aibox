@@ -17,7 +17,7 @@ import (
 	"github.com/projectious-work/aibox/internal/terminal/localstore"
 )
 
-const specFixtures = "../../../spec/terminal-workspace/v1/fixtures/"
+const specFixtures = "../../../spec/terminal-workspace/v3/fixtures/"
 
 type noEvents struct{}
 
@@ -357,6 +357,36 @@ func TestTargetNotOwned(t *testing.T) {
 	e3.writeDefinition(`{"name":"demo","image":"x"}`)
 	if res := e3.refresh("refresh-2"); res.Error == nil || res.Error.Code != "target_not_owned" {
 		t.Fatalf("%+v", res)
+	}
+}
+
+// Minor 7: a `current` that points to something that is no generation is answered with the way out, not with "edit the configuration".
+func TestDamagedCurrentNamesTheLinkToRemove(t *testing.T) {
+	e := newEnv(t)
+	e.refresh("refresh-1")
+	cur := filepath.Join(e.generated(), "current")
+	os.Remove(cur)
+	os.MkdirAll(filepath.Join(e.generated(), "broken"), 0o700)
+	os.Symlink(filepath.Join(e.generated(), "broken"), cur)
+	res := e.refresh("refresh-2")
+	if res.Outcome != contract.Refused || res.Error == nil || res.Error.Code != "target_not_owned" {
+		t.Fatalf("%+v", res)
+	}
+	if res.Error.NextAction != "manual_recovery" || !strings.Contains(res.Error.Message, "remove "+cur) {
+		t.Fatalf("the answer does not name the link to remove: %+v", res.Error)
+	}
+	os.Remove(cur)
+	if res := e.refresh("refresh-3"); res.Outcome != contract.Succeeded && res.Outcome != contract.NoChange {
+		t.Fatalf("removing the link does not repair it: %+v", res)
+	}
+	// A link that points into a real generation whose files changed stays `edit_configuration`: removing the link does not help there.
+	e2 := newEnv(t)
+	e2.refresh("refresh-1")
+	id := e2.current()
+	os.Chmod(filepath.Join(e2.generated(), id), 0o777)
+	e2.writeDefinition(`{"name":"demo","image":"x"}`)
+	if res := e2.refresh("refresh-2"); res.Error == nil || res.Error.NextAction != "edit_configuration" {
+		t.Fatalf("%+v", res.Error)
 	}
 }
 

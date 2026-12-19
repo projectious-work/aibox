@@ -1,4 +1,4 @@
-// Package plan builds the four tmux session plans of terminal-workspace@v1
+// Package plan builds the four tmux session plans of terminal-workspace@v3
 // (TW-030 to TW-037) from a parsed workspace definition. It is a pure
 // function of the definition, the project root and an optional layout.
 package plan

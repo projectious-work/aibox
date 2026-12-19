@@ -46,8 +46,8 @@ func ValidateCandidate(conf string) error {
 // reset commands first (errors of a reset are not failures: the key or option
 // may not exist) and the final source-file of the new generation, whose error
 // is returned. The previous generation's keymap and tmux.conf may be nil.
-func Reload(tm Runner, prevKeymap, prevConf []byte, newConf string) error {
-	steps, err := render.ReloadSteps(prevKeymap, prevConf, newConf)
+func Reload(tm Runner, prevKeymap, prevConf, prevPalette []byte, newConf string) error {
+	steps, err := render.ReloadSteps(prevKeymap, prevConf, prevPalette, newConf)
 	if err != nil {
 		return err
 	}
@@ -87,7 +87,8 @@ func ReloadCurrent(tm Runner, g Generation) error {
 	if err := ValidateCandidate(g.Conf()); err != nil {
 		return err
 	}
-	if err := Reload(tm, km, conf, g.Conf()); err != nil {
+	palette, _ := g.ReadFile("palette.conf")
+	if err := Reload(tm, km, conf, palette, g.Conf()); err != nil {
 		return err
 	}
 	if g.IntegrationActive() {

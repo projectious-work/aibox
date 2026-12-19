@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PowerKit plugin: aibox_ai segment (terminal-workspace@v1 TW-112).
+# PowerKit plugin: aibox_ai segment (terminal-workspace@v3 TW-112).
 #
 # Renders the value of `aibox-status --plugin-json aibox_ai` as one PowerKit
 # segment. The helper prints one JSON object with the members name, value,

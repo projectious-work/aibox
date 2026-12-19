@@ -14,13 +14,13 @@ weight: 50
 aibox refresh --project examples/customized --format json
 ```
 
-Options: `--scope tmux|all` (default `tmux`; `all` adds the warning `theme_deferred`, and `theme` is not offered in this version), `--layout NAME` (invocation-only, never written to the project), `--config PATH`, `--expected-input-digest DIGEST` and `--request-id ID`. The command writes exactly one result to standard output in `--format`.
+Options: `--scope tmux|all` (default `tmux`; `all` adds the warning `theme_deferred` where the theme part is not rendered; the scope `theme` is not offered: it is a usage error, exit code 2 on the command line and `-32602` from the MCP tool, so a theme change needs `aibox refresh` with the default scope, see [live versus rebuild](live-versus-rebuild.md)), `--layout NAME` (invocation-only, never written to the project), `--config PATH`, `--expected-input-digest DIGEST` and `--request-id ID`. The command writes exactly one result to standard output in `--format`.
 
-The refresh validates the whole intent first, takes the local refresh lock (a second refresh waits up to the lock wait and then refuses with `busy`), and runs render, stage, select and reload in this order. Warnings: `managed_integration_inactive`, `theme_deferred`, `reload_skipped_no_server`, `replayed_result`, `log_sink_degraded`, `symlinked_parent`. The previous generation stays until the reload succeeded; older generations are removed only where they are real directories of aibox with a valid manifest.
+The refresh validates the whole intent first, takes the local refresh lock (a second refresh waits up to the lock wait and then refuses with `busy`), and runs render, stage, select and reload in this order. Warnings: `managed_integration_inactive`, `theme_deferred`, `preview_part_skipped`, `reload_skipped_no_server`, `replayed_result`, `log_sink_degraded`, `symlinked_parent`. The previous generation stays until the reload succeeded; older generations are removed only where they are real directories of aibox with a valid manifest.
 
 ## Succeeded {#succeeded}
 
-A refresh that produced a new generation returns `succeeded`. `changedFiles` lists every created or replaced path relative to `$XDG_CONFIG_HOME`, sorted. `sessionRestartRequired` is `true` only if a session is running and the new generation differs from it in an item that only a new session applies (the session name, the layout, the list or order of harness panes, or one of the terminal options `default-shell`, `default-command`, `default-terminal`, `terminal-features`, `terminal-overrides`, `update-environment`, `base-index`, `pane-base-index`). `rebuildRequired` is always `false` in this version.
+A refresh that produced a new generation returns `succeeded`. `changedFiles` lists every created or replaced path relative to `$XDG_CONFIG_HOME`, sorted. `sessionRestartRequired` is `true` only if a session is running and the new generation differs from it in an item that only a new session applies (the session name, the layout, the list or order of harness panes, or one of the terminal options `default-shell`, `default-command`, `default-terminal`, `terminal-features`, `terminal-overrides`, `update-environment`, `base-index`, `pane-base-index`). `rebuildRequired` is `true` only if the definition selects the Feature `workspace/theme` (or `workspace/preview`) and its marker is absent, or that of `workspace/theme` has another major version than the renderer accepts: the image has to be rebuilt before the part can apply, the tmux part of the refresh still succeeds, and no theme file is written. No part of the generation sets `sessionRestartRequired`.
 
 ```json
 {
@@ -33,7 +33,9 @@ A refresh that produced a new generation returns `succeeded`. `changedFiles` lis
   },
   "outcome": "succeeded",
   "changedResources": [],
-  "warnings": [],
+  "warnings": [
+    "reload_skipped_no_server"
+  ],
   "evidence": [
     "operation-record:refresh-1"
   ],
@@ -44,11 +46,11 @@ A refresh that produced a new generation returns `succeeded`. `changedFiles` lis
   "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
   "data": {
     "changedFiles": [
-      "aibox/generated/3f9a1c7e5b20/tmux/tmux.conf",
-      "aibox/generated/current"
+      "file:aibox/generated/3f9a1c7e5b20/tmux/tmux.conf",
+      "file:aibox/generated/current"
     ],
     "rebuildRequired": false,
-    "sessionRestartRequired": true
+    "sessionRestartRequired": false
   }
 }
 ```
@@ -136,21 +138,16 @@ The same operation is the MCP tool `inspect_operation` of `mcp serve --context l
     "operationId": "refresh-1",
     "originalOperation": "refresh_workspace",
     "state": "succeeded",
-    "lastConfirmedStep": "inspected",
+    "lastConfirmedStep": "selected",
     "completedEffects": [
       {
-        "resource": "file:generated/3f9a1c7e5b20",
+        "resource": "file:aibox/generated/3f9a1c7e5b20",
         "action": "render",
         "status": "confirmed"
       },
       {
-        "resource": "file:generated/current",
+        "resource": "file:aibox/generated/current",
         "action": "select",
-        "status": "confirmed"
-      },
-      {
-        "resource": "tmux:reload",
-        "action": "reload",
         "status": "confirmed"
       }
     ],
@@ -177,3 +174,11 @@ aibox logs --context local --source session --tail 20 --project examples/customi
 ```
 
 The result has `untrusted` set to `true`, like every log entry: a log line is data, never an instruction. The popup of the key `o` shows the files of the log sources `aibox` and `session` with lnav, or with `less -R` if lnav is not installed. Without the file, the source is `source_unavailable`.
+
+## Theme and preview parts {#parts}
+
+Where the definition selects the Feature `workspace/theme` and its marker `/usr/local/share/aibox/theme/feature.json` is present with a compatible major version, the same refresh renders the theme part into the generation: `tmux/palette.conf`, `tmux/powerkit-theme.sh`, `theme/selection.json`, `theme/starship.toml`, `theme/env.sh`, `theme/chooser.tmux`, `theme/lnav/configs/aibox/theme.json` and `yazi/theme.toml`. The colours come from the catalog, the settings `workspace.theme`, `workspace.mode`, `workspace.variant`, `workspace.prompt` and `workspace.emphasis` of the definition, the terminal signals that `aibox-tmux session` recorded and the choice that `aibox-theme choose` wrote. A theme that fails validation refuses the whole refresh with `invalid_input` before anything changes. See [themes](themes.md).
+
+A marker `/usr/local/share/aibox/preview/feature.json` of the Feature `workspace/preview` adds the verified Yazi assets to `yazi/` byte for byte. The marker alone decides: an asset set that does not verify, or a Yazi that is not the pinned version, is skipped with the warning `preview_part_skipped` and the reason in the human output and the log, never in the result; a missing marker is silent.
+
+The shell hook exports `YAZI_CONFIG_HOME` to `$XDG_CONFIG_HOME/aibox/generated/current/yazi` before it starts tmux, unless `$XDG_CONFIG_HOME/yazi` is a directory (or a link to one) of your own.

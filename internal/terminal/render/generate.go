@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"path"
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/projectious-work/aibox/internal/terminal/plan"
@@ -55,10 +56,18 @@ func newIntent(def map[string]any, o IntentOptions) (Intent, error) {
 			seen[name] = line
 		}
 	}
-	return Intent{
+	parts := append([]PartFile{}, o.Parts...)
+	sort.Slice(parts, func(a, b int) bool { return parts[a].Path < parts[b].Path })
+	in := Intent{
 		Config: cfg, Project: projectName(o.ProjectRoot), Session: plans[layout].Session, Layout: layout,
-		FeatureVersion: o.FeatureVersion, Plans: plans,
-	}, nil
+		FeatureVersion: o.FeatureVersion, Plans: plans, Parts: parts, ThemePart: o.ThemePart,
+	}
+	if o.ThemePart {
+		if _, err := keymapWithTheme(cfg, in.Session); err != nil {
+			return Intent{}, err
+		}
+	}
+	return in, nil
 }
 
 func projectName(root string) string {
@@ -84,6 +93,11 @@ func canonical(v any) []byte {
 func (i Intent) model() (conf []byte, km []KeyBinding, opts []Option) {
 	opts = effectiveOptions(i.Config, i.Project, i.Layout)
 	km = keymap(i.Config, i.Session)
+	if i.ThemePart {
+		if withTheme, err := keymapWithTheme(i.Config, i.Session); err == nil {
+			km = withTheme
+		}
+	}
 	conf = renderConf(i, opts, km)
 	return
 }
@@ -94,10 +108,18 @@ func (i Intent) digest() string {
 	for k, v := range i.Plans {
 		plans[k] = v
 	}
-	return "sha256:" + sha(canonical(map[string]any{
+	parts := make([][2]string, 0, len(i.Parts))
+	for _, p := range i.Parts {
+		parts = append(parts, [2]string{p.Path, sha(p.Data)})
+	}
+	doc := map[string]any{
 		"schema": "aibox.generation-intent/v1", "featureVersion": i.FeatureVersion, "layout": i.Layout,
 		"conf": sha(conf), "keymap": km, "plans": plans,
-	}))
+	}
+	if len(parts) > 0 {
+		doc["parts"] = parts // a generation without a part keeps the digest of the version without parts
+	}
+	return "sha256:" + sha(canonical(doc))
 }
 
 func marshalIndent(v any) []byte {
@@ -145,6 +167,11 @@ func generate(i Intent) (Generation, error) {
 			return Generation{}, err
 		}
 		if err := add("tmux/plan."+l+".json", data); err != nil {
+			return Generation{}, err
+		}
+	}
+	for _, part := range i.Parts {
+		if err := add(part.Path, part.Data); err != nil {
 			return Generation{}, err
 		}
 	}

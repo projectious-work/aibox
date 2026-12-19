@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the documentation of terminal-workspace@v1 (TW-005, TW-274, J-TW-23).
+"""Check the documentation of terminal-workspace@v3 (TW-005, TW-274, J-TW-23).
 
 Usage: check-terminal-docs.py [<built-site-dir>]
 
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SPEC = REPO / "spec/terminal-workspace/v1"
+SPEC = REPO / "spec/terminal-workspace/v3"
 spec = json.loads((SPEC / "interfaces.json").read_text())
 docs = spec["docs"]
 site = Path(sys.argv[1]) if len(sys.argv) > 1 else None
@@ -126,6 +126,19 @@ statements = [
     "unknown",
     "`source_unavailable`",
 ]
+# V1-12 round 2 (M5): the limit of the background mark is documented on the attention page, in the section #background.
+background = words(pages.get("attention.md", "")).split("{#background}")[-1]
+for statement in ("context compaction", "SessionStart", "has not been observed", "terminal-workspace@v4"):
+    if statement not in background:
+        problems.append(f"attention.md#background: missing statement: {statement}")
+# V1-12 round 2 (F3): closing the marked pane does not clear the mark (TW-168 hooks pane-died, which needs remain-on-exit); the page says so
+# and does not claim that the end of a pane clears it.
+for statement in ("Closing the marked pane does not clear the mark", "remain-on-exit", "until the next signal in that window", "`pane-exited`", "`after-kill-pane`", "TW-168"):
+    if statement not in background:
+        problems.append(f"attention.md#background: missing statement: {statement}")
+for claim in ("the end of the pane or", "until its pane ends"):
+    if claim in words(pages.get("attention.md", "")):
+        problems.append(f"attention.md: claims that the end of a pane clears the state: {claim}")
 for statement in statements:
     if statement not in everything:
         problems.append(f"missing statement: {statement}")

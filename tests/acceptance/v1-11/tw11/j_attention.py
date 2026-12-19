@@ -130,7 +130,7 @@ def git_repo(path: Path, remotes: dict[str, str], branch: str = "main", detach: 
         g("checkout", "-q", "--detach")
 
 
-@journey("J-TW-10", "offline", ["TW-130", "TW-131", "TW-132", "TW-133", "TW-134", "TW-135", "TW-136", "TW-140", "TW-141", "TW-163", "TW-167"])
+@journey("J-TW-10", "offline", ["TW-130", "TW-131", "TW-132", "TW-133", "TW-134", "TW-135", "TW-136", "TW-140", "TW-141", "TW-163", "TW-167", "TW-300", "TW-301"])
 def j10(t: T) -> None:
     """J-TW-10: TW-130 to TW-136, TW-140, TW-141, TW-163, TW-167.
 
@@ -216,12 +216,19 @@ def j10(t: T) -> None:
         r = h.run([h.exe("aibox-agent-signal"), "working", "--harness", "claude", "--hook-input"], extra_env=tmux_env(h, "%1"), stdin=big, timeout=30)
         t.check(r.exit == 0 and not r.timed_out and time.monotonic() - t0 < 10, "a 2 MiB hook payload is read at most 1 MiB and does not hang or fail", reqs="TW-141", result=r)
     with t.case("done timer"):
-        h = Home(t)
-        h.fake_tmux.start_server(session="demo", panes=("%1",), path=str(h.project), global_options=global_options({**cfg, "done-ttl-seconds": 2}))
-        h.run([h.exe("aibox-agent-signal"), "done", "--harness", "claude"], extra_env=tmux_env(h, "%1"))
-        t.eq(window_view(h)["state"], "done", "the state is done right after the signal", reqs="TW-133")
+        # A loaded machine can need longer than the TTL between the signal and the reading (R-DONE-TTL): such a reading
+        # proves nothing, so it is repeated with a longer TTL. A reading inside the TTL is final, whatever it shows.
+        for ttl in (2, 8, 30):
+            h = Home(t)
+            h.fake_tmux.start_server(session="demo", panes=("%1",), path=str(h.project), global_options=global_options({**cfg, "done-ttl-seconds": ttl}))
+            t0 = time.monotonic()
+            h.run([h.exe("aibox-agent-signal"), "done", "--harness", "claude"], extra_env=tmux_env(h, "%1"))
+            state = window_view(h)["state"]
+            if time.monotonic() - t0 < ttl - 1:
+                break
+        t.eq(state, "done", "the state is done right after the signal", reqs="TW-133")
         timers = [c for c in h.calls("tmux") if c["argv"] and "run-shell" in c["argv"] and "refresh" in " ".join(c["argv"])]
-        time.sleep(3.2)
+        time.sleep(ttl + 1.2)
         if timers:
             cmd = timers[-1]["argv"][-1]
             h.run(["sh", "-c", cmd], extra_env=tmux_env(h, "%1"))
@@ -260,6 +267,83 @@ def j10(t: T) -> None:
         finally:
             p.kill()
             p.wait()
+    replay_hook_cases(t)
+    background_mark_outlasts_ttl(t)
+
+
+def background_mark_outlasts_ttl(t: T) -> None:
+    """TW-133, TW-300, TW-301 (the report of the owner): the mark of background work stays after the done TTL, also when an older done timer
+    fires and when the other pane of the window signals. Pane %1 finishes its turn with a running background task; pane %2 finishes an
+    ordinary turn first, so a done timer of %2 is older than the background mark of %1."""
+    cfg = {"done-ttl-seconds": 10, "message-max-length": 32, "agent-style": "basename", "states": {"working": "● ", "done": "✓ "}, "notifications": {"enabled": False}}
+    stop = json.dumps({"hook_event_name": "Stop", "background_tasks": [{"id": "x", "type": "shell", "status": "running", "description": "d", "command": "c"}], "session_crons": []})
+    with t.case("the background mark stays after the done TTL and after an older done timer fires"):
+        h = Home(t)
+        h.fake_tmux.start_server(session="demo", panes=("%1", "%2"), path=str(h.project), global_options=global_options(cfg))
+
+        def at(seconds: int, argv: list[str], pane: str = "%1", stdin: bytes | None = None):
+            h.seam_env = seams.env(now=BASE + seconds)
+            return h.run(argv, extra_env=tmux_env(h, pane), stdin=stdin)
+
+        def mark(label: str, state: str, symbol_set: bool = True) -> None:
+            view = window_view(h)
+            t.eq(view["state"], state, f"{label}: the window is {state}", reqs=["TW-133", "TW-300"])
+            t.eq(h.fake_tmux.pane_opts("%1").get("@aibox_attention_background") == "1", state == "working", f"{label}: the background option of %1", reqs="TW-301")
+
+        sig = h.exe("aibox-agent-signal")
+        at(10, [sig, "working", "--harness", "claude"], "%2")
+        at(20, [sig, "done", "--harness", "claude"], "%2")           # an ordinary done: the TTL of %2 ends at 30
+        at(25, [sig, "done", "--harness", "claude", "--hook-input"], "%1", stop.encode())
+        mark("background done", "working")
+        at(31, [sig, "refresh", "--window", "@1"])                    # the older done timer of %2 fires
+        mark("after the older done timer", "working")
+        at(200, [sig, "refresh", "--window", "@1"])                   # far beyond the TTL of the background pane
+        mark("far past the TTL", "working")
+        t.check(window_view(h)["symbol"] != "", "the window keeps its working symbol past the TTL", reqs="TW-300", actual=window_view(h))
+        at(210, [sig, "working", "--harness", "claude"], "%2")        # a signal from the second pane
+        at(220, [sig, "done", "--harness", "claude"], "%2")
+        at(300, [sig, "refresh", "--window", "@1"])
+        mark("after a signal from the second pane and its TTL", "working")
+
+
+def replay_hook_cases(t: T) -> None:
+    """TW-300 and TW-301: every case of fixtures/attention/hook-input-cases.json, step by step, through `aibox-agent-signal STATE
+    --harness H --hook-input`. `background` is the pane option @aibox_attention_background (`1` or unset); `stored` is false where the
+    helper must change no option, send no notification and exit 0. No content of an entry (the canary CANARY-TASK) may appear in any
+    option, tmux argument, output or log."""
+    cfg = {"done-ttl-seconds": 10, "message-max-length": 32, "agent-style": "basename", "states": {}, "notifications": {"enabled": True, "states": ["working", "question", "error", "done"]}}
+    for case in t.c.fixture("attention/hook-input-cases.json"):
+        with t.case(f"hook input: {case['id']}"):
+            h = Home(t)
+            tty = Pty()
+            try:
+                h.fake_tmux.start_server(session="demo", panes=("%1",), clients=[tty.path], path=str(h.project), global_options=global_options(cfg))
+                for n, step in enumerate(case["steps"], 1):
+                    h.seam_env = seams.env(now=BASE + n * 20)
+                    before = json.dumps(h.fake_tmux.load(), sort_keys=True)
+                    tty.read()
+                    r = h.run([h.exe("aibox-agent-signal"), step["state"], "--harness", case["harness"], "--hook-input"], extra_env=tmux_env(h, "%1"),
+                              stdin=step["stdin"].encode())
+                    want = step["expected"]
+                    t.check(r.exit == 0, f"step {n} {step['state']}: the helper exits 0", reqs=["TW-300", "TW-301"], result=r)
+                    after = json.dumps(h.fake_tmux.load(), sort_keys=True)
+                    got_state = window_view(h)["state"]
+                    t.eq(got_state, want["state"], f"step {n} {step['state']}: the stored state is {want['state']}", reqs=["TW-300", "TW-301"], result=r)
+                    t.eq(h.fake_tmux.pane_opts("%1").get("@aibox_attention_background") == "1", want["background"], f"step {n}: @aibox_attention_background is {'1' if want['background'] else 'unset'}", reqs="TW-301")
+                    if not want["stored"]:
+                        t.eq(after, before, f"step {n}: the helper changes no option", reqs="TW-301")
+                        t.eq(parse_notification(tty.read()), None, f"step {n}: and sends no notification", reqs="TW-301")
+                    if want["state"] == "working" and step["state"] == "done":
+                        t.check("@aibox_done_deadline" not in json.dumps(h.fake_tmux.window_opts("@1")) and not [c for c in h.calls("tmux") if "run-shell" in " ".join(c["argv"]) and "refresh" in " ".join(c["argv"])],
+                                f"step {n}: no done timer is started for a done turned into working", reqs=["TW-300", "TW-133"])
+                leaked = json.dumps(h.fake_tmux.load()) + json.dumps(h.calls("tmux")) + json.dumps([c for c in h.calls()])
+                # the session log is read as well (TW-300: no log line holds the canary); it must exist, or this reads nothing
+                log = h.session_log.read_text(errors="replace") if h.session_log.exists() else None
+                t.check(log is not None and "attention.changed" in log, "the session log exists and holds the attention events", reqs=["TW-300", "TW-250"], actual=log)
+                leaked += log or ""
+                t.check("CANARY-TASK" not in leaked, "no content of a background entry is stored, logged or passed to tmux", reqs=["TW-300"])
+            finally:
+                tty.close()
 
 
 @journey("J-TW-11", "offline", ["TW-056", "TW-132", "TW-137", "TW-138", "TW-139", "TW-141"])

@@ -1,4 +1,4 @@
-// Package attention is the attention model of terminal-workspace@v1: states,
+// Package attention is the attention model of terminal-workspace@v3: states,
 // ranks, window aggregation, the done time-to-live, input cleaning and the
 // notification decision (TW-131 to TW-135, TW-163, TW-167). The model is pure;
 // the executable aibox-agent-signal drives it through a Backend.
@@ -71,6 +71,8 @@ type Pane struct {
 	// where none was recorded.
 	Updated    int64
 	HasUpdated bool
+	// Background is the pane option _background (TW-301): the pane is working because of background work.
+	Background bool
 }
 
 // Signal is one state report.
@@ -82,6 +84,9 @@ type Signal struct {
 	Effort     string
 	Task       string
 	Message    string
+	// Background marks a done signal that TW-300 turned into working; IdlePrompt marks a question whose
+	// notification_type is idle_prompt (TW-301).
+	Background, IdlePrompt bool
 }
 
 // Window is the aggregate of the panes of a window.
@@ -95,13 +100,14 @@ type Note struct {
 	Text     string
 }
 
-// Clean removes every Unicode category Cc character and cuts at limit
+// Clean removes every Unicode category Cc character and U+241F (the separator of the readback) and cuts at limit
 // characters (TW-135).
 func Clean(value string, limit int) string {
 	var b strings.Builder
 	n := 0
 	for _, r := range value {
-		if unicode.Is(unicode.Cc, r) {
+		// U+241F separates the options that the helpers read back from tmux; a value never holds it.
+		if unicode.Is(unicode.Cc, r) || r == '\u241f' {
 			continue
 		}
 		if n >= limit {
@@ -135,6 +141,7 @@ func Apply(p *Pane, s Signal, cfg Config, now int64) {
 	p.Task = Clean(s.Task, MaxTask)
 	p.Message = Clean(s.Message, cfg.MessageMax)
 	p.Updated, p.HasUpdated = now, true
+	p.Background = s.Background && state == "working"
 }
 
 // Expire turns a done pane whose age reached the TTL into an idle pane with an
@@ -207,4 +214,28 @@ func Notification(prev string, w Window, cfg Config) *Note {
 		return &Note{Protocol: protocol, Text: Clean(text, MaxNotice)}
 	}
 	return &Note{Protocol: "bell"}
+}
+
+// BackgroundTypes are the types of background work that keep a Claude pane working (attention.backgroundWork.types).
+var BackgroundTypes = map[string]bool{"shell": true, "subagent": true, "workflow": true}
+
+// RunningBackground reports whether the hook input member background_tasks holds at least one object whose status
+// is exactly running and whose type is one of BackgroundTypes (TW-300). Nothing else of an entry is read.
+func RunningBackground(tasks any) bool {
+	list, ok := tasks.([]any)
+	if !ok {
+		return false
+	}
+	for _, e := range list {
+		m, ok := e.(map[string]any)
+		if !ok {
+			continue
+		}
+		st, _ := m["status"].(string)
+		ty, _ := m["type"].(string)
+		if st == "running" && BackgroundTypes[ty] {
+			return true
+		}
+	}
+	return false
 }

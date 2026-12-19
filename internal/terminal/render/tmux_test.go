@@ -132,7 +132,7 @@ func TestRealTmuxReloadResetsTheState(t *testing.T) {
 		t.Fatalf("A: %v %s", err, out)
 	}
 	confB := writeConf(t, b)
-	steps, err := ReloadSteps(fileData(a, "tmux/keymap.json"), fileData(a, "tmux/tmux.conf"), confB)
+	steps, err := ReloadSteps(fileData(a, "tmux/keymap.json"), fileData(a, "tmux/tmux.conf"), nil, confB)
 	if err != nil {
 		t.Fatal(err)
 	}

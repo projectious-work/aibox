@@ -6,6 +6,8 @@
 // Optional aibox keys come from spec/workspace-customization/v1/schemas/customization.schema.json, not a parallel build schema.
 // For unconstrained strings, comments state schema-valid types; check runtime support before activation.
 // Feature-specific options come from each selected Feature manifest, not this file.
+// Themes and prompts (Feature workspace/theme, workspace-theme@v1): the theme, mode, variant and prompt below are the choice that the
+// documentation page docs/workspace/themes explains; a change needs `aibox refresh` (docs/workspace/live-versus-rebuild).
 {
 
   // --- Definition and identity ---
@@ -41,7 +43,7 @@
 
   // --- Tools, environment and connectivity ---
   // Install selected, pinned Features; their own manifests define valid option keys. Valid: map of selected Feature IDs to their declared option objects.
-  "features": {"ghcr.io/devcontainers/features/hugo@sha256:15465c956810aa164c9644b6df5ca36f6cac3e7a86b7dcc474a1fb830b21c509":{"version":"0.165.0","extended":true},"ghcr.io/projectious-work/aibox-features/workspace/runtime:1":{},"ghcr.io/projectious-work/aibox-features/workspace/terminal:1":{}},
+  "features": {"ghcr.io/devcontainers/features/hugo@sha256:15465c956810aa164c9644b6df5ca36f6cac3e7a86b7dcc474a1fb830b21c509":{"version":"0.165.0","extended":true},"ghcr.io/projectious-work/aibox-features/workspace/runtime:1":{},"ghcr.io/projectious-work/aibox-features/workspace/terminal:1":{},"ghcr.io/projectious-work/aibox-features/workspace/theme:1":{}},
   // Set non-secret variables for all container processes; rebuild after changes. Valid: object with named entries.
   // "containerEnv": {"EXAMPLE":"value"},
   // Set non-secret variables for connected tools and their child processes. Valid: object with named entries.
@@ -116,10 +118,6 @@
         // Override semantic emphasis by named UI element. Valid: object with named entries.
         // Override one named semantic element. Valid: string emphasis choice supported by the renderer.
         // "emphasis_overrides": {"selected_element":"standard"},
-        // Choose the shipped Starship prompt preset. Valid: "default" | "plain" | "minimal" | "nerd-font" | "pastel" | "powerline-pastel" | "bracketed" | "arrow".
-        // "prompt": "default",
-        // Choose a variant offered by the selected theme. Valid: JSON string; use a value supported by the owning runtime.
-        // "variant": "example",
 
         // Configure the optional read-only harness sidebar. Valid: object.
         // "sidebar": {
@@ -143,8 +141,10 @@
         "layout": "dev",
         // Choose light, dark or automatic color mode. Valid: "auto" | "light" | "dark".
         "mode": "dark",
+        // Choose the shipped Starship prompt preset. Valid: "default" | "plain" | "minimal" | "nerd-font" | "pastel" | "powerline-pastel" | "bracketed" | "arrow".
+        "prompt": "powerline-pastel",
         // Choose the shipped theme family. Valid: "andromeeda" | "aurora-x" | "ayu" | "borland" | "catppuccin" | "dracula" | "everforest" | "github" | "gruvbox" | "houston" | "kanagawa" | "laserwave" | "material" | "min" | "monokai" | "mono" | "moonlight" | "night-owl" | "nord" | "norton" | "one-dark" | "plastic" | "poimandres" | "phosphor" | "projectious" | "contrast" | "contrast-mono" | "red" | "rose-pine" | "slack" | "snazzy" | "solarized" | "synthwave84" | "tokyo-night" | "vesper" | "vitesse" | "vs-code".
-        "theme": "gruvbox",
+        "theme": "projectious",
 
         // Group tmux session, status, notification and title settings. Valid: object.
         "tmux": {
@@ -399,7 +399,10 @@
             // Control this tmux-owned title setting. Valid: integer >= 0.
             "max-length": 48
           }
-        }
+        },
+
+        // Choose a variant offered by the selected theme. Valid: JSON string; use a value supported by the owning runtime.
+        "variant": "deep"
       }
     }
   }

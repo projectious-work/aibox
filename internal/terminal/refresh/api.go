@@ -1,5 +1,5 @@
 // Package refresh is the RefreshWorkspace and local InspectOperation use
-// case of terminal-workspace@v1 (TW-190 to TW-199, TW-220 to TW-233). The
+// case of terminal-workspace@v3 (TW-190 to TW-199, TW-220 to TW-233). The
 // adapters (CLI command refresh, MCP tool refresh_workspace, CLI command
 // operation status --context local, MCP tool inspect_operation in the
 // context local) depend only on the Port below.
@@ -37,7 +37,7 @@ type InspectRequest struct {
 
 // Port is what the adapters call. Both methods return a complete result
 // valid against schemas/local-operation-result.schema.json of
-// terminal-workspace@v1; the adapter renders or serializes it.
+// terminal-workspace@v3; the adapter renders or serializes it.
 type Port interface {
 	Refresh(ctx context.Context, resolved *settings.Resolved, request Request, events usecase.Events) contract.Result
 	InspectOperation(ctx context.Context, resolved *settings.Resolved, request InspectRequest, events usecase.Events) contract.Result

@@ -49,7 +49,7 @@ def project_of(c: dict) -> str:
         return "examples/minimal"
     kind, _, name = sid.partition(":")
     if kind == "tw":
-        return TW_PROJECT          # the common setup of terminal-workspace@v1: a copy of examples/customized
+        return TW_PROJECT          # the common setup of terminal-workspace@v2: a copy of examples/customized
     if kind == "oi":
         base = C.oi_scenario("oi-" + name)["base"].partition(":")[2]
         return project_for(base)
