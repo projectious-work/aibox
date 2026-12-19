@@ -8,4 +8,18 @@ Version 2 lets aibox run inside the themed workspace that aibox itself creates. 
 | C-2 | Every `AIBOX_` name that aibox places in the environment of the workspace is registered. | added CFG-045 | added J-CFG-25 |
 | C-3 | Version references, including `catalogVersion` and the `$id` of the three schemas. No schema rule changes. | precedence paragraph of `requirements.md` | none |
 
+## Files
+
+| File | Change |
+|---|---|
+| `SPEC.toml` | version, predecessor, decisions |
+| `overview.md` | reason and limit of version 2, approval |
+| `requirements.md` | CFG-045, precedence paragraph |
+| `journeys.md` | J-CFG-25 |
+| `fixtures/registered-environment.json` | the two new entries, description |
+| `interfaces.json` | `catalogVersion` names version 2 |
+| `schemas/log-event.schema.json` | `$id` names version 2 |
+| `schemas/operation-result.schema.json` | `$id` names version 2 |
+| `schemas/process-settings.schema.json` | `$id` names version 2 |
+
 Test impact: `internal/settings/registered.go` and its drift test read the fixture of this version. The journeys of V1-06 stay valid.
