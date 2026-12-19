@@ -649,6 +649,7 @@ from spec_paths import OPERATOR_INTERFACE_V3 as _oi3; operator_interface_checks.
 from spec_paths import OPERATOR_INTERFACE_V4 as _oi4; operator_interface_checks.run(_oi4, True)
 import terminal_workspace_checks; terminal_workspace_checks.run()
 from spec_paths import TERMINAL_WORKSPACE_V2 as _tw2; terminal_workspace_checks.run(_tw2)
+from spec_paths import TERMINAL_WORKSPACE_V3 as _tw3; terminal_workspace_checks.run(_tw3)
 import workspace_review_checks; workspace_review_checks.run()
 print(f"Draft 2020-12 validation passed: {len(schemas)} schemas, {count} contract fixtures.")
 print(f"Native starter contracts passed: {template_checks} Template metadata and rendered example fixtures.")

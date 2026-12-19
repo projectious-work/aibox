@@ -1,4 +1,4 @@
-"""Contract checks of terminal-workspace@v1 and @v2 (V1-11, V1-12): schemas, fixtures, goldens against the reference model, traceability, draft state."""
+"""Contract checks of terminal-workspace@v1 to @v3 (V1-11, V1-12): schemas, fixtures, goldens against the reference model, traceability, draft state."""
 import json, re, tempfile
 from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
@@ -7,16 +7,17 @@ from spec_paths import REPO, OPERATION_CORE, OPERATOR_INTERFACE_V2, OPERATOR_INT
 
 ROOT_V1 = REPO / "spec/terminal-workspace/v1"
 ROOT_V2 = REPO / "spec/terminal-workspace/v2"
+ROOT_V3 = REPO / "spec/terminal-workspace/v3"
 
 
 def run(root=ROOT_V1):
     ver = root.name
-    OPERATOR_INTERFACE = OPERATOR_INTERFACE_V3 if ver == "v2" else OPERATOR_INTERFACE_V2
+    OPERATOR_INTERFACE = OPERATOR_INTERFACE_V3 if ver != "v1" else OPERATOR_INTERFACE_V2
     BASE = f"https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/{ver}/schemas/"
     load = lambda p: json.loads((p if isinstance(p, Path) else root / p).read_text())
     iface = load("interfaces.json"); idx = load("fixtures/INDEX.json")
     sch = {p.name: load(p) for p in (root / "schemas").glob("*.schema.json")}
-    expected = {"session-plan", "keymap", "generation-manifest", "local-operation-record", "local-operation-result", "local-tombstone", "pins", "title-case", "attention-case", "host-evidence"} | ({"terminal-signals", "feature-marker", "preview-marker"} if ver == "v2" else set())
+    expected = {"session-plan", "keymap", "generation-manifest", "local-operation-record", "local-operation-result", "local-tombstone", "pins", "title-case", "attention-case", "host-evidence"} | ({"terminal-signals", "feature-marker", "preview-marker"} if ver != "v1" else set()) | ({"hook-input-case"} if ver == "v3" else set())
     assert set(sch) == {n + ".schema.json" for n in expected}, sorted(sch)
     resources = []
     for d in (OPERATION_CORE / "schemas", OPERATOR_INTERFACE / "schemas", HARNESS_STATE / "schemas", root / "schemas"):
@@ -66,6 +67,10 @@ def run(root=ROOT_V1):
     for rel in V["invalidEvidence"]: ok(val["host-evidence.schema.json"], load(rel), False, rel)
     for c in load("fixtures/title/cases.json"): ok(val["title-case.schema.json"], c, True, c["id"])
     for c in load("fixtures/attention/cases.json"): ok(val["attention-case.schema.json"], c, True, c["id"])
+    if ver == "v3":
+        bw = iface["attention"]["backgroundWork"]; import terminal_workspace_reference as RM
+        assert tuple(bw["types"]) == RM.BACKGROUND_TYPES and bw["paneOption"] == "@aibox_attention_background" and "background" in iface["attention"]["paneOptions"]
+        for c in load(bw["golden"]): ok(val["hook-input-case.schema.json"], c, True, c["id"])
     oireg = Draft202012Validator(load(OPERATOR_INTERFACE / "schemas/registry.schema.json"), format_checker=FormatChecker())
     reg_local = json.loads((OPERATOR_INTERFACE / "fixtures/registry/local.json").read_text()); ok(oireg, reg_local, True, "oi v2 local registry")
     assert [t["name"] for t in reg_local["tools"]] == sorted(iface["registry"]["tools"])
@@ -138,9 +143,9 @@ def run(root=ROOT_V1):
     # goldens equal the reference model
     import terminal_workspace_reference as R, terminal_workspace_cases as C
     with tempfile.TemporaryDirectory() as t:
-        old = R.ROOT; R.ROOT = Path(t); R.NARROW_CONDITIONALS = ver == "v2"
+        old = R.ROOT; R.ROOT = Path(t); R.NARROW_CONDITIONALS = ver != "v1"; R.BACKGROUND_WORK = ver == "v3"
         try: C.write_all(R)
-        finally: R.ROOT = old; R.NARROW_CONDITIONALS = False
+        finally: R.ROOT = old; R.NARROW_CONDITIONALS = False; R.BACKGROUND_WORK = False
         for p in Path(t).rglob("*"):
             if p.is_file():
                 rel = p.relative_to(t)
