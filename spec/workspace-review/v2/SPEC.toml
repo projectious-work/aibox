@@ -1,5 +1,5 @@
 # Frozen 2026-12-19 on the small-change path under the owner's delegated approval of 2026-12-04;
-# the corrections of the independent verification round 1 are listed in CHANGES.md C-8 to C-17. The owner may veto.
+# corrected before the merge (2026-12-20) after two independent verification rounds of V1-18 (CHANGES.md). The owner may veto.
 # Complete copy of workspace-review@v1 (frozen 2026-12-15) with the changes listed in CHANGES.md.
 slug = "workspace-review"
 version = 2
