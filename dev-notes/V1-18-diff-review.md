@@ -233,6 +233,31 @@ The corrections are made in `workspace-review@v2` (not merged, no v3; decisions 
 
 **Mutants of the round** (`tests/acceptance/v1-18/tools/mutate-rv3.py`, scratch copy, release and rvtest builds, the journeys that hold the case; 21 mutants, 21 caught, no survivor): B1 environment off, B1 error not mapped, B2 `--submodule=short` off, B3 bound ignored, **X6** configuration bound 4 KiB, **X4** worktree scope ignored, **X2** git not killed at the bound, B4 `--no-auto-maintenance` off, B5 `--refmap=` off, m2 bundle URI keys off, m2 prune flags off, m2 cookies not denied, M4 summary bound off, M5 signals not handled, M5 pager not registered as the foreground child, m1 dash `-c…` allowed, m3 HOME not checked, m7 blocking open, m6 no `internal_error`, M1 list kept, m4 hook without `-k`.
 
+## Verification round 2 (2026-12-20; `reviews/v118-verify-r2.md`)
+
+The specification is corrected first, in place, in `workspace-review@v2` (not merged, not tagged; decisions of the integration owner under the owner's delegated approval, `SPEC.toml` and `CHANGES.md` C-18 to C-24). Every blocking and major finding is a permanent case on the RELEASE build against real git in `tests/acceptance/v1-18/rv18/hazards2.py` (and the changed `hazards.py`), each with a negative control that shows the effect with git alone.
+
+| Finding | Fix | Proving test (J-RV, case) |
+|---|---|---|
+| B1 a symbolic target ref moves a branch | `git symbolic-ref -q` before the fetch; `unsafe_ref_path` (exit 3) | J-RV-06 `hz-fetch-symref-branch`, `-dangling`, `-reftable`, the checked-out branch |
+| B2 links on the paths the fetch writes (reflog, ref directories, `objects`, `packed-refs`, `shallow`) | strict lstat walk of the names as written (never `git --git-path`, which resolves a link: found by the case `hz-fetch-link-inside`); lenient check of the object paths; own identity of the fetch | J-RV-06 `hz-fetch-link-components` (12 components), `-inside`, `-reflog`, `hz-fetch-identity`, `-lenient`, `-worktree` |
+| M1 host verifier fails on a correct product | whole `--version` output, the text of the `no_credential` refusal, an `origin` remote in `project()`, `devcontainer exec` for J-RV-20, `project` no longer hidden by `v11.Host.project`, delta paging in a pane with a control, pins of both architectures; the selftest has realistic stand-ins | `--selftest` (new `project_problems`, logo in the `gh-dash` stand-in); `host-drive/drive.sh` (see Open work: not run here) |
+| M2 ssh question hangs 120 s | `Setsid` (no controlling terminal) | J-RV-06 `hz-fetch-ssh-no-tty` (stand-in ssh on `/dev/tty`, control: git alone asks) |
+| M3 classifier too low | rules of the round and 209 fixture cases; option review; unknown is `unclassified` | J-RV-07, Go goldens, `hz-classify-effects` (real git effects against the class, 39 forms) |
+| M4 submodule filters | `--ignore-submodules=dirty` for diff and status | J-RV-04 `hz-submodule-filter` (same-size change, control), `-nested`, `-nogitmodules` |
+| M5 credential-weakening settings | repository settings that receive or weaken the credential, and `http://` remotes (loopback exempt), are refused; the user's own global settings stand | J-RV-06 `hz-fetch-curlopt-resolve`, `hz-fetch-ssl-verify` (32 denied, 9 standing), `hz-fetch-http-remote` |
+| m1 pins per architecture | `qualify_pins` hashes amd64 and arm64; `pins_checksums_compared` | selftest |
+| m2 split index | `-c core.splitIndex=false` | J-RV-04 `hz-split-index` |
+| m3 `.git/lazygit.yml` | notice `repository_lazygit_config`; documented | J-RV-14 `hz-lazygit-repo-config` |
+| m5 signals | an ignored SIGHUP stays ignored; lazygit and gh-dash get the signal once and are not killed; their exit code is returned | J-RV-06 `hz-signal-nohup`, `hz-signal-lazygit` (4 cases) |
+| m6 replace refs | `GIT_NO_REPLACE_OBJECTS=1` | J-RV-04 `hz-replace-ref` |
+| m7 docs | cookie keys, denied settings, notices in `local-diff.md` | J-RV-17 |
+| m8 surviving mutants | pre-fetch git children are environment-checked; SIGTERM and SIGHUP reach the pager | J-RV-06 `pr fetch 7`, J-RV-02 `hz-signal-pager SIGTERM`/`SIGHUP`; `mutate-rv3.py` |
+| m9 flaky J-RV-06 check | not reproduced: 30 of 30 runs passed in three parallel streams under load (pids 150 to 260 of 1200); the one failure happened while the cgroup held 1165 of 1200 processes (fork errors); the check now reports git's stderr and the number of requests of the fake server | `/home/aibox/worktrees/ev/m9` |
+| m10 U8 with `--paging=never` | delta runs in a pane without `--paging=never`; the control (no `--config`) must run the marker pager | `run_j19` `delta_config_flag_ignores_repository` |
+
+**Mutants of the round**: `mutate-rv3.py` now refuses a mutant that does not compile (it proves nothing: three of the first ones did not and were rewritten). Caught: pre-fetch reads without `GIT_NO_LAZY_FETCH`, SIGTERM not passed to the pager, symbolic-ref check off and not asked, strict walk off (survived until the case `hz-fetch-link-inside` and the lexical walk), lenient check off, own identity off, http remote allowed, `sslVerify` and `curloptResolve` not denied, `Setpgid` for `Setsid`, `--ignore-submodules=dirty` off, split index on, replace refs honoured, ignored signal handled, lazygit notice off.
+
 ## Log events
 
 Seven events of `review.log` (rendered, diff, pr_fetched, web_url, dash_acknowledged, dash_refused, doctor) written by the rvtest build were validated with `jsonschema` and `referencing` against `log-event.schema.json` with the schema of settings-and-logging resolved (`tests/acceptance/v1-18/tools/crosscheck-log.py`; `uv run --with jsonschema --with referencing`): 7 lines, 0 invalid, no canary in the log, mode 0600; a missing `sequence`, a bad timestamp and an extra member are rejected, so the reference is applied. J-RV-01 repeats the rejection with the suite validator (RV-R24).
@@ -256,6 +281,10 @@ Seven events of `review.log` (rendered, diff, pr_fetched, web_url, dash_acknowle
 | chained V1-12 gate | `scripts/verify-v1-12.sh` on `ded94546`: exit 1; journeys J-TH-01, J-TH-08 and J-TH-23 of V1-12 fail (the stack tip is not finished by its own integrator); not repaired here; the chain stays in `verify-v1-18.sh` |
 
 ## Open work
+
+R2-1. (round 2, M1) `tests/acceptance/v1-18/host-drive/drive.sh` runs the real `run_j18`, `run_j19` and `run_j20` against a Podman container with the installed Feature (real delta, gh-dash, lazygit; stand-ins for `up`, MCP, registry, disconnect, image scan, workspace start, `gh` and `devcontainer exec`). It has NOT run to the end: on this host Podman refused the first container (`crun: open /proc/sys/net/ipv4/ping_group_range: Read-only file system`) without `--pid=host`, which the reviewer's run and `gorun-v118.sh` use, and the auto-mode check refused my adding that flag and re-running; no other way was tried. The faults of M1 are corrected in the verifier and covered by `--selftest`, not yet shown against the real container. Run `tests/acceptance/v1-18/host-drive/drive.sh` on a host where Podman can run it (add `--pid=host` there if needed), expect `== J-RV-18 pass`, `J-RV-19 pass`, `J-RV-20 pass` and exit 0.
+R2-2. (round 2, m1) Set `pins.json` `verified` per architecture only from a host comparison of its own checksum (`pins_checksums_compared`).
+R2-3. (round 2, m9) The flake of the J-RV-06 credential-helper check was not reproduced (30 of 30 under load); if it comes back, the new `actual` of the check holds git's stderr and the request count.
 
 0. (round 1) The host journeys J-RV-18 to J-RV-20 were changed (stdout-only login form, `docker exec -e`, delta in a pane, candidate pins, registry comparison) and have not run against Docker: only their selftest with the stand-in `docker exec` ran. `ReviewHost.qualify_pins` downloads the pinned artifacts and `candidate_features` builds the copy; neither has been exercised. The integration owner sets the packaged pins `verified` by hand from the evidence (`pins_candidate_qualified`, `pins_match`).
 
