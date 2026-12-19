@@ -358,6 +358,7 @@ def j23(t: T) -> None:
             kill_server(h)
             remove_stubs()
     with t.case("a themed pane runs the real aibox (refresh, inspect, mcp serve) and aibox-theme choose, before and after sourcing env.sh"):
+        h = None
         try:
             h = real_theme_home(t, {"theme": "nord", "mode": "dark", "signals": {"italic": True}})
             start_server(t, h, server_env={}, cwd=str(h.project))
@@ -371,9 +372,11 @@ def j23(t: T) -> None:
         except SetupFailed as e:
             t.check(False, "the setup of the themed pane succeeds", reqs="TH-032", actual=str(e))
         finally:
-            kill_server(h)
+            if h is not None:
+                kill_server(h)
             remove_stubs()
     with t.case("picking a theme in the real menu applies it with the real aibox (the item runs aibox-theme choose under run-shell -b)"):
+        h = None
         try:
             h = real_theme_home(t, {"theme": "nord", "mode": "dark", "signals": {"italic": True}})
             start_server(t, h, server_env=h.env({BIN_DIR: str(shim_bin(h))}), cwd=str(h.project))
@@ -395,7 +398,8 @@ def j23(t: T) -> None:
         except SetupFailed as e:
             t.check(False, "the setup of the menu case succeeds", reqs="TH-090", actual=str(e))
         finally:
-            kill_server(h)
+            if h is not None:
+                kill_server(h)
             remove_stubs()
     for confirm, answer, expect_respawn in (("true", b"n", False), ("true", b"y", True), ("false", None, True)):
         with t.case(f"restart-tools --confirm {confirm} answered {answer}"):
