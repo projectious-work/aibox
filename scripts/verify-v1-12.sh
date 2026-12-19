@@ -224,10 +224,16 @@ if [[ -x tests/acceptance/v1-12/run.sh ]]; then
   done
   CGO_ENABLED=0 go build -trimpath -tags thtest -o "$seam_dir/aibox-theme" ./cmd/aibox-theme
   CGO_ENABLED=0 go build -trimpath -o "$seam_dir/aibox-harness" ./cmd/aibox-harness
-  tests/acceptance/v1-12/run.sh --aibox "$seam_dir/aibox" --aibox-tmux "$seam_dir/aibox-tmux" \
+  # Both suites of this gate (V1-12: J-TH-*, V1-11: J-TW-*) run journey by journey, ACCEPTANCE_JOBS at a time (default 4 of the
+  # shared cores), each journey with a limit of ACCEPTANCE_JOURNEY_TIMEOUT seconds of monotonic time (default 900) that fails
+  # with the journey's name. The aggregate is $evidence_dir/acceptance/summary.json.
+  python3 -I scripts/run-acceptance-parallel.py --evidence "$evidence_dir/acceptance" \
+    --suite tests/acceptance/v1-11 --suite tests/acceptance/v1-12 -- \
+    --aibox "$seam_dir/aibox" --aibox-tmux "$seam_dir/aibox-tmux" \
     --aibox-agent-signal "$seam_dir/aibox-agent-signal" --aibox-status "$seam_dir/aibox-status" \
     --aibox-harness "$seam_dir/aibox-harness" --aibox-theme "$seam_dir/aibox-theme" --aibox-release "$evidence_dir/aibox" \
-    --repo "$repo_root" --evidence "$evidence_dir/acceptance" > "$evidence_dir/acceptance.txt"
+    --repo "$repo_root" > "$evidence_dir/acceptance.txt"
+  : "${acceptance_summary:=$evidence_dir/acceptance/summary.json}"
   rm -rf "$seam_dir"
 fi
 
@@ -269,7 +275,7 @@ const evidence = {
     result: 'refresh-customized.json', resultDigest: digest('refresh-customized.json')},
   tmux: {required: '3.5a', status: tmuxBlocked === '1' ? 'blocked' : 'present'},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-terminal-docs.py, scripts/spec/check-theme-docs.py'},
-  acceptance: {runner: 'tests/acceptance/v1-12/run.sh', status: acceptanceStatus, summary: acceptancePath || null},
+  acceptance: {runner: 'scripts/run-acceptance-parallel.py (tests/acceptance/v1-11 and tests/acceptance/v1-12 run.sh)', status: acceptanceStatus, summary: acceptancePath || null},
   checks: ['FREEZE.sha256 and no change to spec/terminal-workspace/v3 and spec/operator-interface/v3 since their tags', 'gofmt -l', 'go vet ./...',
     'go test ./...', 'go test -race ./...', 'go mod verify', 'dependency families of the helpers', 'static Linux build and macOS arm64 cross build',
     'reproducible builds of the five executables for amd64 and arm64', 'no test seam in the shipped helpers',

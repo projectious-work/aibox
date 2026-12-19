@@ -292,6 +292,10 @@ def j23(t: T) -> None:
                 lazy = run_t("new-window", "-P", "-F", "#{pane_id}", "-t", session_of(h), "lazygit 3600")
                 caller = run_t("new-window", "-P", "-F", "#{pane_id}", "-t", session_of(h), "sleep 3600")
                 time.sleep(0.8)
+                if not Path("/proc", run_t("display-message", "-p", "-t", lnav, "#{pane_pid}"), "comm").is_file():
+                    # TH-092 reads the process name of #{pane_pid} from /proc: a sandbox whose /proc is not that of its pid namespace cannot run this case
+                    t.missing("a /proc that shows the pids tmux reports", "run this journey on a host or in a container with its own /proc", reqs="TH-092")
+                    continue
                 pids = {n: run_t("display-message", "-p", "-t", p, "#{pane_pid}") for n, p in (("files", files), ("lnav", lnav), ("harness", harness), ("shell", shell), ("lazygit", lazy), ("caller", caller))}
                 cl = Attached(h)
                 try:
