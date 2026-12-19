@@ -213,6 +213,118 @@ class CodeUrls(unittest.TestCase):
         self.assertEqual(refs, ["https://cdn.example/x", "v.mp4"])
 
 
+class UrlContainmentIsParsed(CodeUrls):
+    """Round 2 O1: URLs are compared as parsed URLs and a foreign URL is accepted only where it is code."""
+    CODE = "```\ncurl -fsSL https://example.org/install.sh | bash\n```\n"
+
+    def base(self):
+        fx = SPEC / "fixtures"
+        case = [c for c in json.loads((fx / "archives/cases.json").read_text())["cases"] if c["id"] == "a01-alpha"][0]
+        from urllib.parse import urlsplit
+        return case["baseURL"], urlsplit(case["baseURL"])
+
+    def sitemap(self, loc):
+        return f'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{loc}</loc></url></urlset>'
+
+    def flagged(self, **kw):
+        with tempfile.TemporaryDirectory() as tmp:
+            return "url_containment" in self.tree(tmp, kw.pop("md", self.CODE), kw)
+
+    def test_the_baseline_has_no_violation(self):
+        self.assertFalse(self.flagged())
+
+    def test_a_longer_host_that_starts_like_a_code_url_is_refused_in_sitemap_robots_and_feed_links(self):
+        for loc in ("https://example.org.evil.example/x", "https://example.org/install.sh.evil.example/x", "https://example.org/install.sh"):
+            self.assertTrue(self.flagged(**{"sitemap.xml": self.sitemap(loc)}), loc)
+            self.assertTrue(self.flagged(**{"index.xml": f"<rss><channel><item><link>{loc}</link><guid>{loc}</guid></item></channel></rss>"}), loc)
+            self.assertTrue(self.flagged(**{"robots.txt": f"Sitemap: {loc}\n"}), loc)
+
+    def test_userinfo_port_scheme_and_lookalike_paths_of_the_base_host_are_refused(self):
+        base, u = self.base()
+        host = u.hostname
+        for loc in (f"{u.scheme}://{host}@evil.example/x", f"{u.scheme}://{host}:8443{u.path}x", f"{u.scheme}://{host}.evil.example{u.path}",
+                    f"http://{host}{u.path}" if u.scheme == "https" else f"https://{host}{u.path}",
+                    f"{u.scheme}://{host}{u.path.rstrip('/')}evil/", f"{u.scheme}://{host}/other/"):
+            self.assertTrue(self.flagged(**{"sitemap.xml": self.sitemap(loc)}), loc)
+
+    def test_case_is_judged_on_the_parsed_url(self):
+        base, u = self.base()
+        self.assertTrue(self.flagged(**{"sitemap.xml": self.sitemap("HTTPS://EVIL.EXAMPLE/x")}))
+        self.assertTrue(self.flagged(**{"sitemap.xml": self.sitemap(f"{u.scheme.upper()}://{u.hostname.upper()}{u.path.upper()}x")}))   # the path is case-sensitive
+        self.assertFalse(self.flagged(**{"sitemap.xml": self.sitemap(f"{u.scheme.upper()}://{u.hostname.upper()}{u.path}x")}))          # scheme and host are not
+
+    def test_the_same_url_in_a_markdown_link_is_refused_although_it_is_also_code(self):
+        self.assertTrue(self.flagged(md=self.CODE + "\n[the script](https://example.org/install.sh)\n"))
+        self.assertTrue(self.flagged(md=self.CODE + "\nSee https://example.org/install.sh now.\n"))
+        self.assertFalse(self.flagged(md=self.CODE + "\nRun `https://example.org/install.sh` now.\n"))
+
+    def test_the_search_index_takes_a_code_url_exactly_or_cut_at_the_end_of_the_text(self):
+        def idx(text):
+            return {"index.json": json.dumps([{"content": text}]), "projection.md": self.CODE}
+        self.assertFalse(self.flagged(**idx("curl https://example.org/install.sh | bash")))
+        self.assertFalse(self.flagged(**idx("curl https://example.org/inst")))                          # a text cut inside the URL
+        self.assertTrue(self.flagged(**idx("curl https://example.org/inst now")))                       # a prefix that is not at the end
+        self.assertTrue(self.flagged(**idx("curl https://example.org/install.sh.evil.example/x")))
+        self.assertTrue(self.flagged(**idx("curl https://example.org.evil.example/x")))
+        self.assertTrue(self.flagged(**idx("https://other.example/x")))
+
+    def test_a_feed_description_may_show_code_but_its_link_may_not(self):
+        feed = "<rss><channel><item><link>%s</link><description>%s</description></item></channel></rss>"
+        code = "https://example.org/install.sh"
+        self.assertFalse(self.flagged(**{"index.xml": feed % ("", f"curl {code} | bash")}))
+        self.assertTrue(self.flagged(**{"index.xml": feed % (code, "x")}))
+
+
+class V0CurrentSite(unittest.TestCase):
+    """Round 2 O3: the current v0 site may link to other websites only; own-site escapes, wrong-line links and broken images are reported."""
+    BASE = "https://projectious-work.github.io/aibox/"
+
+    def site(self, tmp, body):
+        d = Path(tmp) / "site"
+        d.mkdir(exist_ok=True)
+        (d / "index.html").write_text(f'<html><head><link rel="canonical" href="{self.BASE}"></head><body>{body}</body></html>')
+        return d
+
+    def findings(self, body):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from docs_matrix import v0current
+        with tempfile.TemporaryDirectory() as tmp:
+            return v0current.own_site_findings(self.site(tmp, body), self.BASE)
+
+    def test_other_websites_are_allowed(self):
+        self.assertEqual(self.findings('<a href="https://c4model.com/">c4</a><a href="http://example.org:8080/x">x</a>'), [])
+
+    def test_same_host_escapes_wrong_line_links_and_broken_images_are_findings(self):
+        for body in ('<a href="/other/x">e</a>', '<a href="/v1.x/">w</a>', f'<a href="{self.BASE}v1.x/docs/">w</a>', '<img src="/img/themes/variants/a.png">',
+                     '<a href="https://projectious-work.github.io/other/">o</a>', '<a href="../up/">u</a>'):
+            self.assertTrue(self.findings(body), body)
+
+    def test_a_same_host_url_in_a_projection_is_a_finding(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from docs_matrix import v0current
+        with tempfile.TemporaryDirectory() as tmp:
+            d = self.site(tmp, "")
+            (d / "index.md").write_text("see https://projectious-work.github.io/other/page and https://c4model.com/x\n")
+            self.assertEqual(len(v0current.own_site_findings(d, self.BASE)), 1)
+
+    def test_the_allow_list_depends_on_the_findings_and_on_the_newest_entry(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from docs_matrix import v0current
+        man = lambda ident: {"lines": [{"line": "v0.x", "releases": [{"version": "v0.35.6", "identity": ident, "channel": "stable"}]}]}
+        viol = [{"rule": "reference_escapes_archive", "path": "index.html"}, {"rule": "candidate_meta_mismatch", "path": "index.html"},
+                {"rule": "stamp_missing", "path": "candidate.json"}, {"rule": "asset_unresolved", "path": "index.html"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            clean = self.site(tmp, '<a href="https://c4model.com/">c4</a>')
+            extra, own = v0current.unexpected(viol, clean, self.BASE, man("legacy"))
+            self.assertEqual({v["rule"] for v in extra}, {"candidate_meta_mismatch", "asset_unresolved"})
+            extra, _ = v0current.unexpected(viol, clean, self.BASE, man("candidate"))
+            self.assertEqual({v["rule"] for v in extra}, {"asset_unresolved"})
+            dirty = self.site(tmp, '<a href="/other/x">e</a>')
+            extra, own = v0current.unexpected(viol, dirty, self.BASE, man("candidate"))
+            self.assertIn("reference_escapes_archive", {v["rule"] for v in extra})
+            self.assertTrue(own)
+
+
 class Executable(unittest.TestCase):
     def test_usage_errors_exit_2_with_nothing_on_stdout(self):
         for args in ([], ["manifest"], ["manifest", "check"], ["archive", "check", "d"], ["nope"], ["manifest", "check", "/no/such/file"],

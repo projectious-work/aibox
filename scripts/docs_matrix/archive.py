@@ -15,7 +15,7 @@ REQUIRED_FILES = ("index.html", "index.json", "llms.txt", "sitemap.xml", STAMP)
 REQUIRED_EMPTY_FILES = ("index.html", STAMP)
 CONTAINED_SUFFIXES = (".xml", ".md")
 CONTAINED_NAMES = ("llms.txt", "index.json", "robots.txt")  # interfaces.json archive.pageRules.containment
-URL_RE = re.compile(r"https?://[^\s<>\"')\]`]+")
+URL_RE = re.compile(r"https?://[^\s<>\"')\]`]+", re.I)
 FENCE_RE = re.compile(r"(?ms)^[ \t]*(```|~~~)[^\n]*\n(.*?)^[ \t]*\1[ \t]*$")
 INLINE_CODE_RE = re.compile(r"`([^`\n]+)`")
 
@@ -30,6 +30,78 @@ def markdown_code_text(text: str) -> str:
 
 def urls_in(text: str) -> set:
     return set(URL_RE.findall(text))
+
+
+def markdown_prose(text: str) -> str:
+    """A Markdown projection without its code (fenced blocks and inline spans)."""
+    return INLINE_CODE_RE.sub("", FENCE_RE.sub("", text))
+
+
+def url_inside(u: str, prefix: str, whole_path: bool = False) -> bool:
+    """u lies below the URL prefix, compared as parsed URLs: scheme, exact host, port and path; never userinfo, never a string prefix.
+    prefix ends with '/' (a directory) unless whole_path (a repository URL: the path itself or below it)."""
+    try:
+        a, b = urlsplit(u), urlsplit(prefix)
+        port_a, port_b = a.port, b.port
+    except ValueError:
+        return False
+    if a.username is not None or a.password is not None or not a.hostname:
+        return False
+    if (a.scheme.lower(), a.hostname, port_a) != (b.scheme.lower(), b.hostname, port_b):
+        return False
+    if whole_path:
+        return a.path == b.path or a.path.startswith(b.path.rstrip("/") + "/")
+    return a.path.startswith(b.path)
+
+
+def own_url_ok(u: str, base: str, repo_url: str) -> bool:
+    """The URLs a contained file may hold without being code: the base URL, the repository URL and the sitemap namespace."""
+    return (url_inside(u, base) or url_inside(u, repo_url, True) or url_inside(u, "http://www.sitemaps.org/"))
+
+
+def unescape_all(text: str) -> str:
+    for _ in range(3):
+        t = html.unescape(text)
+        if t == text:
+            break
+        text = t
+    return text
+
+
+def text_zones(rel: str, data: str):
+    """(strict, loose) for a contained file: strict is text where a foreign URL is never accepted (sitemap, robots.txt, feed links
+    and guids, link targets of llms.txt); loose is text of descriptions and page text (index.json, feed descriptions), where a URL
+    that is exactly a code URL of the tree, or a code URL cut at the end of the text, is accepted. Each loose item is (text, ends_ok)."""
+    name = rel.rsplit("/", 1)[-1]
+    if name == "index.json":
+        try:
+            strings: list = []
+
+            def walk(x):
+                if isinstance(x, str):
+                    strings.append(x)
+                elif isinstance(x, list):
+                    for y in x:
+                        walk(y)
+                elif isinstance(x, dict):
+                    for y in x.values():
+                        walk(y)
+            walk(json.loads(data))
+            return "", [unescape_all(x) for x in strings]       # the search index holds page text with HTML entities, sometimes twice escaped
+        except ValueError:
+            return data, []
+    if rel.endswith(".xml"):
+        loose = []
+
+        def take(m):
+            loose.append(html.unescape(m.group(1)))
+            return ""
+        strict = re.sub(r"(?s)<description[^>]*>(.*?)</description>", take, data)
+        return strict, loose
+    if name == "llms.txt":
+        strict = "\n".join(m.group(1) for m in re.finditer(r"\]\(([^)\s]*)\)", data))
+        return strict, [re.sub(r"\]\([^)\s]*\)", "] ", data)]
+    return data, []
 SITEMAP_NS = "http://www.sitemaps.org/"
 
 
@@ -179,21 +251,28 @@ def check_archive(root: Path, m, base_url: str, role: str, line: str, version, p
             code_urls |= urls_in("".join(pg.code_any))
         if rel.endswith(CONTAINED_SUFFIXES) or rel.rsplit("/", 1)[-1] in CONTAINED_NAMES:
             if rel.endswith(".md"):
-                own = urls_in(markdown_code_text(data))
-                code_urls |= own
-                contained.append((rel, data, own))
+                code_urls |= urls_in(markdown_code_text(data))
+                contained.append((rel, markdown_prose(data), []))      # the code of a projection is never judged here (projection.py)
             else:
-                contained.append((rel, data, None))
+                strict, loose = text_zones(rel, data)
+                contained.append((rel, strict, loose))
         if stale_on and re.search(stale["assetPattern"], rel, re.I):
             v.add(("stale_asset", rel))
-    # DM-025 and the readings of V1-19 (verification B2): a URL that names another host is accepted only as the text of a command or
-    # other code the page shows (a Markdown file: its own code; any other contained file: code of the tree). A command is never rewritten.
-    for rel, data, own in contained:
-        allowed = own if own is not None else code_urls
-        for u in urls_in(data):
-            if (not (u.startswith(base) or u.startswith(prof["repositoryURL"] + "/") or u.startswith(SITEMAP_NS))
-                    and not (u in allowed if own is not None else any(u.startswith(c) for c in allowed))):
-                v.add(("url_containment", rel))
+    # DM-025 and the readings of V1-19 (verification B2, round 2 O1): URLs are compared as parsed URLs. A URL of another host is accepted
+    # only at a position where it is code: Markdown prose has no code left, sitemap, robots.txt, feed links and guids accept none, and
+    # index.json and descriptions accept exactly a code URL of the tree, or one cut at the end of the text.
+    repo_url = prof["repositoryURL"]
+    for rel, strict, loose in contained:
+        if any(not own_url_ok(u, base, repo_url) for u in URL_RE.findall(strict)):
+            v.add(("url_containment", rel))
+        for text in loose:
+            for m in URL_RE.finditer(text):
+                u = m.group(0)
+                if own_url_ok(u, base, repo_url) or u in code_urls:
+                    continue
+                cut = m.end() == len(text) or text[m.end()] in "<]"
+                if not (cut and any(len(c) > len(u) and c.startswith(u) for c in code_urls)):
+                    v.add(("url_containment", rel))
     if stamp is not None and cand:
         rn = stamp.get("releaseNotes")
         if rn:
