@@ -415,7 +415,7 @@ func cmdStatus(p process, rest []string) int {
 	}
 	fmt.Fprintf(p.stdout, "rebuildRequired: %v\n", st["rebuildRequired"])
 	if ignored {
-		fmt.Fprintln(p.stdout, "choice file: ignored (it does not validate and is kept)")
+		fmt.Fprintln(p.stdout, "choice file: invalid (choice_invalid), ignored and kept (it does not validate)")
 	}
 	surfaces := st["surfaces"].(map[string]any)
 	for _, s := range theme.Surfaces {
@@ -515,6 +515,12 @@ func writeChoice(d dirs, c theme.Choice) error {
 	dir := filepath.Dir(d.choiceFile())
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
+	}
+	// overrides.choiceFile: the directory is 0700, also where an earlier writer (or a umask) made it wider.
+	if fi, err := os.Lstat(dir); err == nil && fi.IsDir() && fi.Mode().Perm()&0o077 != 0 {
+		if err := os.Chmod(dir, 0o700); err != nil {
+			return err
+		}
 	}
 	if li, err := os.Lstat(d.choiceFile()); err == nil && li.Mode()&os.ModeSymlink != 0 {
 		return errors.New("the choice file is a symbolic link")

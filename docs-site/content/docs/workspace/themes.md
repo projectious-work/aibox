@@ -25,7 +25,7 @@ In the Dev Container definition, below `customizations.aibox.workspace`:
 
 `theme` takes a **family id**; a concrete name of the old catalog (such as `ayu-dark`) is not accepted. The **ids** in the [gallery](theme-gallery.md) name the 82 variants (a family plus a mode plus a variant); `aibox-theme choose --theme ID` and the chooser menu take them. `aibox-theme list` prints them, `aibox-theme list --family ID` those of one family.
 
-With the mode `auto` the mode follows the terminal: `aibox-tmux session` records the `COLORFGBG` of the terminal (the last field: 7 and 15 are light, any other integer dark); where it is absent or unknown the mode is `dark`. With `auto`, a variant that exists only in the other mode selects the default of the effective mode (`variantApplied` is false in the status); with an explicit mode it is refused with `invalid_input`. Where a family has one mode only, that mode applies.
+With the mode `auto` the mode follows the terminal signals that `aibox-tmux session` recorded at its last start or attach: the `COLORFGBG` of the terminal (the last field: 7 and 15 are light, any other integer dark); where it is absent or unknown the mode is `dark`. The recorded signals are applied at the next `aibox refresh`, and not at once: a terminal that changes its colours while the workspace runs changes nothing until you attach again and refresh. With `auto`, a variant that exists only in the other mode selects the default of the effective mode (`variantApplied` is false in the status); with an explicit mode it is refused with `invalid_input`. Where a family has one mode only, that mode applies.
 
 Where the Feature is installed and nothing sets a theme, aibox selects `gruvbox`, mode `auto`, prompt `default` and emphasis `auto`.
 

@@ -41,10 +41,23 @@ def fake_bin(h: ThemeHome) -> Path:
 
 
 def parse_menu(text: str) -> list[tuple[str, str, str]]:
-    """(label, key, command) of the items of a display-menu command; separators are items with an empty label."""
-    flat = text.replace("\\\n", " ")
-    items = re.findall(r'"([^"]*)"\s+(\S*)\s+"((?:[^"\\]|\\.)*)"', flat)
-    return [(a, b, c) for a, b, c in items]
+    """(label, key, command) of the items of a display-menu command; a separator is the item ("", "", "") (a lone empty label)."""
+    import shlex
+    tokens = shlex.split(text.replace("\\\n", " "))
+    if not tokens or tokens[0] != "display-menu":
+        return []
+    i = 1
+    while i < len(tokens) and tokens[i].startswith("-"):
+        i += 2 if tokens[i] in ("-T", "-x", "-y", "-c", "-t", "-b", "-H", "-s", "-S") else 1
+    items: list[tuple[str, str, str]] = []
+    while i < len(tokens):
+        if tokens[i] == "":  # a separator is the empty label alone
+            items.append(("", "", ""))
+            i += 1
+        else:
+            items.append((tokens[i], tokens[i + 1] if i + 1 < len(tokens) else "", tokens[i + 2] if i + 2 < len(tokens) else ""))
+            i += 3
+    return items
 
 
 @journey("J-TH-09", "offline", ["TH-025", "TH-085", "TH-090", "TH-091"])
