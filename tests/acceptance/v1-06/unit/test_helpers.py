@@ -295,7 +295,7 @@ class JsoncTest(unittest.TestCase):
 class ContractTablesTest(unittest.TestCase):
     def test_every_journey_registered_with_contract_covers(self):
         table = dict(CONTRACT.journeys)
-        self.assertEqual(len(table), 41)
+        self.assertEqual(len(table), 42)  # settings-and-logging@v2 adds J-CFG-25
         self.assertEqual(sorted(REGISTRY), sorted(table))
         for jid, covers in table.items():
             self.assertEqual(REGISTRY[jid].covers, covers, jid)

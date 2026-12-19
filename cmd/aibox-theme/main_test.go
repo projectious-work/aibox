@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"net"
 	"os"
 	"path/filepath"
@@ -478,5 +479,55 @@ func TestRestartToolsEligibility(t *testing.T) {
 		if strings.Contains(strings.Join(c.argv, " "), "respawn-pane") {
 			t.Fatal("respawn before consent")
 		}
+	}
+}
+
+// Minor 3 and 4 of the V1-12 verification (TH-091): the outcome goes to the client that pressed the key, `#` is doubled so
+// that display-message expands no format of the text, and only the reason line of the CLI is shown.
+func TestOutcomeIsShownOnTheClientWithoutFormatExpansion(t *testing.T) {
+	r := newRig(t)
+	r.marker("1.0.0")
+	r.reply = func(argv []string) (string, error) {
+		if len(argv) > 1 && argv[1] == "refresh" {
+			return "", errors.New("2026-12-19T20:00:00Z INFO operation.started component=usecase\naibox: invalid_input: path /tmp/#(touch F) is bad\n2026 INFO operation.finished")
+		}
+		return "", nil
+	}
+	if code, _, _ := r.run("choose", "--theme", "dracula", "--client", "/dev/pts/3"); code != 1 {
+		t.Fatalf("a failed refresh exits 1, got %d", code)
+	}
+	var shown []string
+	for _, c := range r.calls {
+		if len(c.argv) > 5 && c.argv[4] == "display-message" {
+			shown = c.argv
+		}
+	}
+	if shown == nil {
+		t.Fatalf("no display-message: %v", r.calls)
+	}
+	if strings.Join(shown[4:7], " ") != "display-message -c /dev/pts/3" {
+		t.Fatalf("the outcome does not go to the client: %v", shown)
+	}
+	text := shown[len(shown)-1]
+	if strings.Contains(text, "#(") && !strings.Contains(text, "##(") || strings.Contains(strings.ReplaceAll(text, "##", ""), "#") {
+		t.Fatalf("a format of the text would be expanded: %q", text)
+	}
+	if strings.Contains(text, "INFO") || !strings.Contains(text, "invalid_input") {
+		t.Fatalf("the client sees the log lines instead of the reason: %q", text)
+	}
+	// a successful choice reports on the same client
+	r2 := newRig(t)
+	r2.marker("1.0.0")
+	if code, _, _ := r2.run("choose", "--theme", "dracula", "--client", "/dev/pts/4"); code != 0 {
+		t.Fatal(code)
+	}
+	ok := false
+	for _, c := range r2.calls {
+		if len(c.argv) > 6 && c.argv[4] == "display-message" && c.argv[5] == "-c" && c.argv[6] == "/dev/pts/4" {
+			ok = true
+		}
+	}
+	if !ok {
+		t.Fatalf("the outcome of a successful choice does not go to the client: %v", r2.calls)
 	}
 }

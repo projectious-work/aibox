@@ -115,11 +115,12 @@ def j14(t: T) -> None:
     write(pane_rc, re.sub(r"/usr/local/share/aibox/[0-9.]+/theme/init\.sh", str(init), m.group(1) if m else "") + "\n")
     with t.case("interactive login shell"):
         h = shell_home(t)
-        out = pty_bash(["--login", "--noprofile", "--norc", "-i"], env_of(h), f"{src}\necho SC=$STARSHIP_CONFIG\ndeclare -F __aibox_theme_sync | cut -c1-40\ndeclare -F lnav\nenv | grep -c AIBOX_THEME_INIT_DONE\necho PC=$PROMPT_COMMAND")
+        out = pty_bash(["--login", "--noprofile", "--norc", "-i"], env_of(h), f"{src}\necho SC=$STARSHIP_CONFIG\necho FN=$(type -t __aibox_theme_sync) LNAV=$(type -t lnav)\nenv | grep -c AIBOX_THEME_INIT_DONE\necho PC=$PROMPT_COMMAND")
         gen = h.generation_dir()
         t.check(f"SC={gen}" in out.replace(str(h.config / "aibox/generated/current"), str(gen)) or "SC=" + str(h.config / "aibox" / "generated" / "current" / "theme" / "starship.toml") in out or str(gen / "theme" / "starship.toml") in out, "STARSHIP_CONFIG points at the current generation", reqs="TH-072", actual=out[-400:])
         t.eq(calls(h).count("init bash"), 1, "starship init bash runs once", reqs="TH-072", actual=calls(h))
-        t.check("__aibox_theme_sync" in out and "declare -f lnav" in out or "lnav" in out, "__aibox_theme_sync and lnav are defined", reqs=["TH-072", "TH-036"], actual=out[-300:])
+        # the answer of `type -t`, not the echoed input line, shows that both functions exist (minor 6 of the V1-12 verification)
+        t.check("FN=function LNAV=function" in out, "__aibox_theme_sync and lnav are defined as functions", reqs=["TH-072", "TH-036"], actual=out[-300:])
         t.check(re.search(r"(?:^|[\r\n])0\s*$", out, re.M) is not None, "the guard variable is not exported to children", reqs="TH-103", actual=out[-200:])
         t.check(out.count("__aibox_theme_sync") >= 1 and out.split("PC=")[-1].count("__aibox_theme_sync") == 1, "__aibox_theme_sync is in PROMPT_COMMAND exactly once", reqs="TH-072", actual=out[-200:])
         # a second sourcing does nothing more
@@ -130,12 +131,21 @@ def j14(t: T) -> None:
         first = h.generation_dir()
         h.apply_input({"theme": "dracula", "mode": "dark", "signals": {"italic": True}})
         h.refresh_json("--scope", "tmux")
-        t.check(h.generation_dir() != first, "a second generation exists", reqs="TH-072")
+        second = h.generation_dir()
+        t.check(second != first, "a second generation exists", reqs="TH-072")
+        link = h.generated / "current"
+        link.unlink()
+        link.symlink_to(first.name)  # the shell starts on the first generation
+        envv = env_of(h)
+        out = pty_bash(["--login", "--noprofile", "--norc", "-i"], envv,
+                       f"{src}\necho E1=[$AIBOX_THEME_ID]\nln -sfn {second.name} {link}\necho E2=[$AIBOX_THEME_ID]\n")
+        t.check("E1=[nord" in out and "E2=[dracula" in out, "the next prompt sources env.sh of the new generation (AIBOX_THEME_ID changes)", reqs="TH-072", actual=out[-300:])
+        # a rc file that sets a value after the init keeps it when the generation changes (TH-081)
         h2 = shell_home(t, "nord")
         envv = env_of(h2)
         other = h2.root / "other-gen"
         out = pty_bash(["--login", "--noprofile", "--norc", "-i"], envv,
-                       f"{src}\nexport EZA_COLORS=rc-value\nexport FZF_DEFAULT_OPTS=rc-fzf\nmv {h2.generated}/current {h2.generated}/cur-old\nmkdir -p {other}/theme\ncp {h2.generation_dir() if (h2.generated / 'current').exists() else h2.generated / 'cur-old'}/theme/*.* {other}/theme/ 2>/dev/null\nsed -i 's/nord/changed/' {other}/theme/env.sh 2>/dev/null\nln -s {other} {h2.generated}/current\n\necho EZA=$EZA_COLORS FZF=$FZF_DEFAULT_OPTS\nrm {h2.generated}/current\n\necho AFTER_RM=$STARSHIP_CONFIG\n")
+                       f"{src}\nexport EZA_COLORS=rc-value\nexport FZF_DEFAULT_OPTS=rc-fzf\nmv {h2.generated}/current {h2.generated}/cur-old\nmkdir -p {other}/theme\ncp {h2.generated}/cur-old/theme/*.* {other}/theme/ 2>/dev/null\nsed -i 's/nord/changed/' {other}/theme/env.sh 2>/dev/null\nln -s {other} {h2.generated}/current\n\necho EZA=$EZA_COLORS FZF=$FZF_DEFAULT_OPTS\nrm {h2.generated}/current\n\necho AFTER_RM=$STARSHIP_CONFIG\n")
         t.check("EZA=rc-value FZF=rc-fzf" in out, "values that the rc file set are still in place after the generation changed", reqs=["TH-081", "TH-072"], actual=out[-400:])
         t.check("Traceback" not in out and "No such file" not in out.split("AFTER_RM")[0][-300:], "a removed or dangling link prints nothing", reqs="TH-072", actual=out[-300:])
     with t.case("non-interactive and non-login without TMUX do nothing"):

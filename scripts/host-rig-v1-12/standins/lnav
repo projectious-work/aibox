@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stand-in for lnav: prints the version line of the real one, otherwise stays open.
+case "${1-}" in --version | -V) echo "lnav 0.12.4"; exit 0 ;; esac
+exec sleep 100000

@@ -155,6 +155,8 @@ def j27(t: T) -> None:
                 n.pop("requestId", None)
                 n.get("actors", {}).pop("initiator", None)
                 n.pop("evidence", None)
+                if isinstance((n.get("data") or {}).get("changedFiles"), list):
+                    n["data"]["changedFiles"] = sorted(n["data"]["changedFiles"])  # R-SORT: the placeholder changes the order of two results
             t.eq(n1, n2, "the results are equal except actors.initiator and requestId", reqs=["TW-283", "TW-200"])
         f1 = {p: sha256_bytes((h1.generation_dir() / p).read_bytes()) for p in THEME_PART if (h1.generation_dir() / p).is_file()}
         f2 = {p: sha256_bytes((h2.generation_dir() / p).read_bytes()) for p in THEME_PART if (h2.generation_dir() / p).is_file()}

@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/projectious-work/aibox/internal/contract"
+	"github.com/projectious-work/aibox/internal/settings"
 )
 
 // yaziRunner answers `yazi --version` and passes everything else to tmux.
@@ -264,4 +265,58 @@ func TestThemeRefreshResultListsTheThemeFiles(t *testing.T) {
 	if d := again.Data.(Data); len(d.ChangedFiles) != 0 || d.RebuildRequired {
 		t.Fatalf("%+v", d)
 	}
+}
+
+// Minor 5 of the V1-12 verification (TW-196, TW-201): the rollback of a failed reload resets what the palette of the failed
+// generation set. The seam fails before the new configuration is loaded, so only the steps of the restore show it.
+func TestRollbackResetsThePaletteOfTheFailedGeneration(t *testing.T) {
+	e := newEnv(t)
+	themeMarker, _ := e.useParts("")
+	writeFile(t, themeMarker, `{"featureVersion":"1.0.0"}`)
+	def := func(theme string) {
+		e.writeDefinition(`{"name":"demo","image":"x","features":{"ghcr.io/projectious-work/aibox-features/workspace/theme:1":{}},` +
+			`"customizations":{"aibox":{"schemaVersion":"1","workspace":{"theme":"` + theme + `"}}}}`)
+	}
+	def("nord")
+	e.reresolve()
+	if res := e.refresh("refresh-1"); res.Outcome != contract.Succeeded {
+		t.Fatalf("%+v", res)
+	}
+	e.tmux.running, e.tmux.sessions = true, []string{"demo"}
+	var contents []string
+	fail := true
+	e.tmux.failSource = func(path, content string) string {
+		contents = append(contents, content)
+		if fail && strings.HasSuffix(path, "steps.conf") && strings.Contains(content, "generated/current") && !strings.Contains(content, "-gu") {
+			fail = false
+			return "error loading the new generation"
+		}
+		return ""
+	}
+	def("dracula")
+	e.reresolve()
+	res := e.refresh("refresh-2")
+	if res.Outcome != contract.Failed || res.Error.Code != "reload_failed" {
+		t.Fatalf("%+v", res)
+	}
+	if len(contents) < 3 {
+		t.Fatalf("expected reset, load and restore, got %d scripts", len(contents))
+	}
+	restore := contents[len(contents)-1]
+	for _, want := range []string{"set-option -gu @powerkit_theme", "set-environment -gu AIBOX_THEME_ID"} {
+		if !strings.Contains(restore, want) {
+			t.Errorf("the restore does not reset the palette of the failed generation (%q missing):\n%s", want, restore)
+		}
+	}
+}
+
+// reresolve reads the settings of the project again after a change of its definition.
+func (e *env) reresolve() {
+	e.t.Helper()
+	loaded := settings.Load(settings.OSFileSystem{}, settings.Request{Mode: settings.ModeCLI, GOOS: "linux", Environ: []string{"HOME=" + e.home}, WorkDir: e.project})
+	resolved, rejection := loaded.Resolve(settings.ReadProject(e.project))
+	if rejection != nil {
+		e.t.Fatalf("%+v", rejection)
+	}
+	e.resolved = resolved
 }

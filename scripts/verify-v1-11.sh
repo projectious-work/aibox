@@ -206,7 +206,7 @@ if [[ -x tests/acceptance/v1-11/run.sh ]]; then
     --aibox "$seam_dir/aibox" --aibox-tmux "$seam_dir/aibox-tmux" \
     --aibox-agent-signal "$seam_dir/aibox-agent-signal" --aibox-status "$seam_dir/aibox-status" \
     --aibox-harness "$seam_dir/aibox-harness" --aibox-release "$evidence_dir/aibox" \
-    --repo "$repo_root" > "$evidence_dir/acceptance.txt"
+    --repo "$repo_root" > "$evidence_dir/acceptance.txt" || { cat "$evidence_dir/acceptance.txt" >&2; printf 'acceptance failed; evidence: %s/acceptance\n' "$evidence_dir" >&2; exit 1; }
   : "${acceptance_summary:=$evidence_dir/acceptance/summary.json}"
   rm -rf "$seam_dir"
 fi

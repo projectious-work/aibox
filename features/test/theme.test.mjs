@@ -110,6 +110,50 @@ describe('workspace/theme', () => {
     assert.equal(readFileSync(at(s, 'etc/bash.bashrc'), 'utf8'), before);
   });
 
+  it('replaces the bashrc block of an earlier version and keeps the rest of the file (minor 9)', () => {
+    const s = scenario();
+    const old = '# >>> aibox workspace/theme >>>\nif [ -n "${TMUX-}" ] && [ -r "/usr/local/share/aibox/0.9.9/theme/init.sh" ]; then\n  . "/usr/local/share/aibox/0.9.9/theme/init.sh"\nfi\n# <<< aibox workspace/theme <<<\n';
+    writeFile(join(s.container.root, 'etc/bash.bashrc'), `# Debian bashrc\n[ -z "$PS1" ] && return\n\n${old}# after\n`);
+    assert.equal(run(s).status, 0);
+    const bashrc = readFileSync(at(s, 'etc/bash.bashrc'), 'utf8');
+    assert.equal((bashrc.match(/>>> aibox workspace\/theme >>>/g) ?? []).length, 1);
+    assert.doesNotMatch(bashrc, /0\.9\.9/);
+    assert.match(bashrc, /\/usr\/local\/share\/aibox\/[0-9.]+\/theme\/init\.sh/);
+    assert.ok(bashrc.startsWith('# Debian bashrc\n[ -z "$PS1" ] && return\n'), 'what stood before is kept');
+    assert.ok(bashrc.includes('# after\n'), 'what stood after is kept');
+    assert.doesNotMatch(bashrc, /\n\n\n/, 'no blank line accumulates');
+  });
+
+  it('leaves a bashrc with a damaged block unchanged and fails, never dropping other lines (minor 6)', () => {
+    const begin = '# >>> aibox workspace/theme >>>';
+    const end = '# <<< aibox workspace/theme <<<';
+    const guarded = 'if [ -n "${TMUX-}" ] && [ -r "/x/init.sh" ]; then\n  . "/x/init.sh"\nfi\n';
+    for (const [name, text] of [
+      ['a begin line without its end line', `# Debian bashrc\n[ -z "$PS1" ] && return\n\n${begin}\n${guarded}alias ll='ls -l'\nexport KEEP=1\n`],
+      ['an end line without its begin line', `# Debian bashrc\nexport KEEP=1\n${end}\n`],
+      ['a block inside a block', `# Debian bashrc\n${begin}\n${begin}\n${guarded}${end}\nexport KEEP=1\n`],
+    ]) {
+      const s = scenario();
+      writeFile(join(s.container.root, 'etc/bash.bashrc'), text);
+      const result = run(s);
+      assert.notEqual(result.status, 0, name);
+      assert.match(errorLines(result.output).join('\n'), /AIBOX_FEATURE_VERIFICATION_FAILED feature=workspace\/theme file=\/etc\/bash\.bashrc reason=marked-block-is-damaged/, name);
+      assert.equal(readFileSync(at(s, 'etc/bash.bashrc'), 'utf8'), text, `${name}: the file is byte for byte as it was`);
+      assert.equal(existsSync(at(s, 'usr/local/bin/aibox-theme')), false, `${name}: nothing was installed`);
+    }
+  });
+
+  it('replaces only a whole block, also several times, and keeps every other line (minor 6)', () => {
+    const begin = '# >>> aibox workspace/theme >>>';
+    const end = '# <<< aibox workspace/theme <<<';
+    const s = scenario();
+    writeFile(join(s.container.root, 'etc/bash.bashrc'), `# top\n\n${begin}\nold one\n${end}\nexport MID=1\n\n${begin}\nold two\n${end}\n# bottom\n`);
+    assert.equal(run(s).status, 0);
+    const bashrc = readFileSync(at(s, 'etc/bash.bashrc'), 'utf8');
+    assert.doesNotMatch(bashrc, /old one|old two/);
+    for (const keep of ['# top', 'export MID=1', '# bottom']) assert.ok(bashrc.includes(keep), keep);
+  });
+
   it('reads the test pins seam only under a test root', () => {
     const text = readFileSync(join(sourceDir, 'install.sh'), 'utf8');
     assert.match(text, /if \[ -n "\$AF_ROOT" \] && \[ -n "\$\{AIBOX_THEME_PINS_FILE:-\}" \]/);

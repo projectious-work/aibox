@@ -1,4 +1,4 @@
-"""Settings journeys J-CFG-01 to J-CFG-24 of journeys.md."""
+"""Settings journeys J-CFG-01 to J-CFG-25 of journeys.md."""
 
 from __future__ import annotations
 
@@ -708,3 +708,38 @@ def j_cfg_24(t: T) -> None:
          "then 15 settings entries in catalog order", result=res)
     check_entry(t, doc, "logging.level", res, value="debug", layer="user",
                 source="~/.config/aibox/settings.json")
+
+
+# The environment that the themed workspace creates (settings-and-logging@v2, CFG-045).
+THEMED_WORKSPACE_ENV = {"AIBOX_THEME_ID": "nord", "AIBOX_THEME_LNAV": "/x", "AIBOX_THEME_LAST_EZA_COLORS": "x",
+                        "AIBOX_THEME_INIT_DONE": "1", "AIBOX_THEME_AUTOLOAD": "0", "AIBOX_FZF_BASE": "x"}
+
+
+@journey("J-CFG-25", ["CFG-040", "CFG-041", "CFG-045"])
+def j_cfg_25(t: T) -> None:
+    with t.case("(a) the themed workspace environment, View"):
+        sb = t.local("a")
+        p = sb.project("P")
+        res = sb.view(p, env=THEMED_WORKSPACE_ENV)
+        doc = expect_success(t, res)
+        expect_default_entries(t, sb, doc, res, p)
+    with t.case("(b) the same environment, mcp serve and inspect_workspace"):
+        sb = t.local("b")
+        p = sb.project("P")
+        session = MCPSession([sb.aibox, "mcp", "serve", "--context", "local"], sb.env(THEMED_WORKSPACE_ENV), sb.cwd)
+        doc = None
+        try:
+            session.initialize()
+            resp = session.call_tool("inspect_workspace", {"requestId": "j-cfg-25", "projectRoot": p})
+            doc = structured(resp)
+            t.check(not is_rejected(resp) and doc is not None and doc.get("outcome") == "succeeded",
+                    "the call succeeds", actual=resp)
+        except MCPError as exc:
+            t.check(False, f"MCP session: {exc}")
+        finally:
+            session.close()
+    for label, name, value in (("(c)", "AIBOX_THEMES_ID", "nord"), ("(d)", "AIBOX_FZF_BASES", "x")):
+        with t.case(f"{label} {name}={value}"):
+            sb = t.local(label)
+            p = sb.project("P")
+            expect_rejected(t, sb.aibox_run(sb.rejection_args(p), {name: value}), "unknown_environment_name")
