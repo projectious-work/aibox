@@ -1,6 +1,6 @@
 # V1-18 local diff and PR review
 
-V1-18 implements the frozen specification `workspace-review@v1` (tag `spec/workspace-review/v1`). Implementation commits never
+V1-18 implements `workspace-review@v2` (`spec/workspace-review/v2`; the integration owner's correction of `workspace-review@v1` after the integration run of 2026-12-19, which closes SD-9 to SD-13; v1 stays frozen and unchanged; the decisions in v2 are the integration owner's, under the owner's delegated approval, not answers of the owner). The first implementation was written against v1 (tag `spec/workspace-review/v1`). Implementation commits never
 change `spec/`. Branch: `feat/v1-18-impl`, stacked on the V1-12 phase branch (implementation track; the acceptance suite
 `tests/acceptance/v1-18` is written by a separate track and was not read here). The contract names `terminal-workspace@v2` and
 `operator-interface@v3`; the code reads `terminal-workspace@v3` (v3 only adds background-work attention, which this phase does not
@@ -80,11 +80,11 @@ touch) and uses no part of `operator-interface` (gap G4).
 | SD-6 | `log-event.schema.json` `$ref`s the schema of settings-and-logging, so a validator needs it resolved | resolved by the suite and cross-checked with jsonschema (section Log events) |
 | SD-7 | `review-error.schema.json` forbids a URL userinfo with a negative lookahead that Go's regular expressions lack | `reviewtest.ValidateErrorObject` removes that keyword and checks it with `HasURLUserinfo` |
 | SD-8 | RV-123 mentions a "fake `/proc`" seam; no requirement needs one | not built |
-| SD-9 | RV-091 allows no tool other than the version probes, while `credentials.detection` has doctor run `git config --get-all` and the repository reads | interfaces.json prevails: doctor runs `git rev-parse`, `config` and `remote` with the prefix of RV-012 (READINGS RV-R15) |
-| SD-10 | RV-018 demands no index refresh, but `git diff` with the frozen prefix and `--no-optional-locks` rewrites the stat data of a stat-dirty index (git 2.47.3, shown by experiment) | the prefix is frozen and kept; entries and content never change; the suite proves both cases (RV-R20) |
-| SD-11 | `tasks.gitInvocation.diffFlags` lists `--color=always` for every diff child, RV-013 colours only on a terminal | the content child is coloured on a terminal only; the summary children carry the flag (git never colours `--raw` or `--numstat`) |
-| SD-12 | premise U1 false: lazygit 0.66.2 migrates and rewrites the generated file (see the premises above) | needs a new version of the specification; nothing changed here (RV-049 goldens are frozen) |
-| SD-13 | premise U10 false: lazygit 0.66.2 fails on a missing file of `LG_CONFIG_FILE`, which RV-087's hook always lists | needs a new version of the specification; nothing changed here |
+| SD-9 | RV-091 allowed no tool other than the version probes, while `credentials.detection` has doctor run `git config --get-all` and the repository reads | **closed** by workspace-review@v2 C-3: `doctor.gitReads` states `git rev-parse`, `config` and `remote` with the prefix of RV-012; J-RV-10 follows it |
+| SD-10 | RV-018 demanded no index refresh, but `git diff` with the frozen prefix and `--no-optional-locks` rewrites the stat data of a stat-dirty index (git 2.47.3) | **closed** by workspace-review@v2 C-4: RV-018 states the equality that holds; J-RV-05 repeats every command on a stat-dirty copy |
+| SD-11 | `tasks.gitInvocation.diffFlags` listed `--color=always` for every diff child, RV-013 colours only on a terminal | **closed** by workspace-review@v2 C-5 (`colorFlag`): content child on a terminal only, summary children always; J-RV-02 checks both runs and the equality of the summaries |
+| SD-12 | premise U1 false: lazygit 0.66.2 migrated and rewrote the generated file (`git.pagers`, `pager`) | **closed** by workspace-review@v2 C-1, RV-049, RV-125: `git.diffRenderers` with `command` and `colorArg`; goldens of v2; J-RV-13 starts the real lazygit (SHA-256 before and after, then `render` with `changed` false); J-RV-19 repeats it on the host |
+| SD-13 | premise U10 false: lazygit 0.66.2 fails on a missing, directory or dangling listed file of `LG_CONFIG_FILE`, which the hook always listed | **closed** by workspace-review@v2 C-2, RV-126: render first, list only regular files or links to one, leave the variable unset where neither exists; the two limits (a native file created later, a native file deleted later) are on `local-diff.md`; J-RV-14 covers the cases |
 
 ## Third-party pins (evidence of 2026-12-19; nothing is marked verified)
 
@@ -93,15 +93,15 @@ touch) and uses no part of `operator-interface` (gap G4).
 | delta | 0.23.0 (0.24.0 and 0.25.0 were less than 14 days old) | `delta-0.23.0-x86_64-unknown-linux-musl.tar.gz` sha256 `1472cad04c27ef25e986a04bdec77f8eb0c2ba3b1a8c9c0a5ac5440e2a10c17a`; `delta-0.23.0-aarch64-unknown-linux-gnu.tar.gz` sha256 `372f3247b8a53201f254a914afebf168e56428d2bb4a2066c6cdf917c6a2ba21`; both equal my download and the digest GitHub shows for the asset; the producer publishes no checksum file; the amd64 binary printed `delta 0.23.0` (run by emulation on an aarch64 host) |
 | gh-dash | v4.27.0 (v4.28.0 was published the same day) | `gh-dash_v4.27.0_linux-amd64` sha256 `45f9765e1870e4b81c05b4ee7e87449a8222bf589b69f354484709377275ee5f`; `gh-dash_v4.27.0_linux-arm64` sha256 `06628ac22ef30e9e94237b86fad59c4b04ca9154183e54bfc7b9eea105f2eb05`; both equal the producer's `checksums.txt` and my download; the amd64 binary prints module version v4.27.0 |
 
-## Premise observations (not the checks of the contract; every premise stays `unverified`)
+## Premise observations (version 2 records U1, U2 and U10 as `observed`; the others stay `unverified`)
 
 - U4: git 2.47.3 included `~/.config/aibox/review/current/gitconfig` through `/etc/gitconfig`-style `include.path` and ignored the missing file.
 - U5: every syntax theme of the table is listed by `delta --list-syntax-themes` (0.23.0, 29 themes); the rendering of the fixture diff with the generated file was not run on the pinned binary.
 - U8: with `--config FILE`, a `delta.file-style` of the repository config had no effect (delta 0.23.0).
 - U1, U2, U10 (integration, 2026-12-19, lazygit 0.66.2 from the publisher's release archive, verified against its `checksums.txt`, in the private image `localhost/aibox-docs-build:v118`; the script is `tests/acceptance/v1-18/tools/premises-lazygit.py`, linux/arm64):
-  - **U1 false.** `lazygit --config` of 0.66.2 lists `git.autoFetch` and `update.method`, but no `git.pagers`: the key is now `git.diffRenderers` and `pager` is `command`. At start lazygit migrates the file named by `LG_CONFIG_FILE` and rewrites it ("Renamed git.pagers to git.diffRenderers"). Consequence with delta present: the first lazygit start changes the generated `lazygit.yml`, and the next `aibox-review render` refuses with `target_not_owned` (the generation no longer matches its manifest); reproduced with the rvtest build (spec defect SD-12).
+  - **U1 false in v1, restated in v2 (observed).** `lazygit --config` of 0.66.2 lists `git.autoFetch` and `update.method`, but no `git.pagers`: the key is now `git.diffRenderers` and `pager` is `command`. At start lazygit migrates the file named by `LG_CONFIG_FILE` and rewrites it ("Renamed git.pagers to git.diffRenderers"). Consequence with delta present: the first lazygit start changes the generated `lazygit.yml`, and the next `aibox-review render` refuses with `target_not_owned` (the generation no longer matches its manifest); reproduced with the rvtest build (spec defect SD-12, closed by workspace-review@v2).
   - **U2 true.** A comma-separated list is read and the later file wins (`gui.showBottomLine` true then false hides the bottom line; the reverse order shows it).
-  - **U10 false.** lazygit exits 1 with "stat ...: no such file or directory" when any file of the list is missing (first, last or alone); it creates nothing. With no `LG_CONFIG_FILE` it creates its own default file. The hook of RV-087 always lists the native path, so a plain `lazygit` in a login shell without a native file does not start (spec defect SD-13); `aibox-review lazygit` lists the native file only where it exists and is not affected.
+  - **U10 false in v1, restated in v2 (observed).** lazygit exits 1 with "stat ...: no such file or directory" when any file of the list is missing (first, last or alone); it creates nothing. With no `LG_CONFIG_FILE` it creates its own default file. The hook of RV-087 always lists the native path, so a plain `lazygit` in a login shell without a native file does not start (spec defect SD-13, closed by workspace-review@v2); `aibox-review lazygit` lists the native file only where it exists and is not affected.
 - U3, U6, U7, U9, U11, U12: need the host run.
 
 ## Integration (2026-12-19): the suite against the real products
@@ -115,7 +115,7 @@ First run of `tests/acceptance/v1-18/run.sh` against the `rvtest` and the releas
 | summary children (`--raw`, `--numstat`) ran with `--no-color`, the prefix flags of the contract name `--color=always` for every diff child | P (SD-11) | `--color=always`; git colours neither format |
 | doctor's expected delta version came from a marker member whose type the contract does not fix (a boolean in the suite, a string in the installer) | P | the version of `pins.json`; the marker member is read leniently |
 | the profile hook sourced in a non-login bash set `LG_CONFIG_FILE` (RV-087: login shells only, not the recovery shell) | P | the hook does nothing where bash is not a login shell |
-| the pages did not name `workspace-review@v1` and the Feature version (RV-100: each page) | P | one line on each of the six pages |
+| the pages did not name `workspace-review@v1` (now `@v2`) and the Feature version (RV-100: each page) | P | one line on each of the six pages |
 | the gate image has no zstd, so the canary scanner cannot read a zstd layer (it must fail, never count as clean) | I | `zstd` in `tools/docs-build/Containerfile` (a private tag `v118` carries it until the shared image is rebuilt) |
 | `check-specs` regular expression took "frozen at origin/main" of other specifications for a missing base | T | narrower expression |
 | the frozen-feature comparison used `origin/main`, but V1-18 is stacked on V1-12 | T / I | `ACCEPTANCE_FROZEN_BASE` |
@@ -170,6 +170,36 @@ After the repairs all 17 journeys pass. The mutation proof then found four gaps 
 
 The four gaps found by the first pass: the worktree scope of the denylist, the query of a URL in a message (RV-053), `status` reaching a remote (the origin is now a listener), and the plain `protocol.allow` key (each key of the denylist is now proved alone). The gate also catches a network package in the dependencies (mutant N5: `import _ "net/http"` makes `go list -deps` list `net`).
 
+## Move to workspace-review@v2 (2026-12-19)
+
+The integration owner froze `workspace-review@v2` (the decisions are the integration owner's, under the owner's delegated approval). `FREEZE.sha256` of v2 exists; the tag `spec/workspace-review/v2` is the integration owner's step and was not made here. The branch moved the code, the suite, the gate and the docs; it did not touch `spec/`.
+
+| Change of v2 | Code | Suite and gate |
+|---|---|---|
+| C-1 `git.diffRenderers`, `command`, `colorArg` (RV-049, RV-125) | `internal/review/render.go`; goldens read from v2 (`reviewtest.Spec`, `TestRenderGoldensThroughTheCommand`) | J-RV-13: keys of the file checked against `render.allowedKeys.lazygit` of v2, no `git.pagers`; the real lazygit (below) |
+| C-2 render first, list only regular files or links to one, unset where neither (RV-055, RV-087, RV-126) | `features/src/workspace/review/profile.d/aibox-review.sh`; `cmd/aibox-review/dash.go` `LGConfigValue`, `cmdLazygit` | `features/test/review.test.mjs` (absent, present, directory, dangling, link, generated absent, created later, render fails, render hangs); J-RV-14 (the same with the real helper as login shell and `aibox-review lazygit`) |
+| C-3 `doctor.gitReads` (RV-091) | none | J-RV-10 comment and check (already allowed `rev-parse`, `config`, `remote`) |
+| C-4 RV-018 equality | none | J-RV-05: every command repeated on a stat-dirty copy |
+| C-5 `colorFlag` (RV-013) | none (SD-11 was repaired in the integration) | J-RV-02: pipe run (content child without the flag, summary children with it) and equal summaries |
+| C-6 premises U1, U2, U10 `observed` | none | docs table, `check-review-docs.py` accepts `observed`; J-RV-19 records U10 |
+| C-7 version references | `$id`-independent: paths and names in code, tests, gate, docs | `scripts/verify-v1-18.sh` checks FREEZE.sha256 of v1 and v2 and the tags where they exist |
+
+**Real lazygit (RV-125).** J-RV-13 renders each of the seven inputs with the real `aibox-review`, starts the pinned lazygit (`/opt/lazygit/lazygit` of `localhost/aibox-docs-build:v118`, 0.66.2) in a private tmux server with the generated file alone and then with a native file listed, compares the SHA-256 before and after, looks for a migration or unknown-key message and runs `render` again (exit 0, `changed` false); a case also proves that lazygit exits 1 for a listed missing file. Where lazygit or tmux is missing the checks fail by name; nothing is skipped. J-RV-19 (`scripts/verify-v1-18-host.py`) does the same on the host for the workspace's file and the seven goldens, with the native file absent and present, through a login shell; its selftest plants six more defects.
+
+**Mutants of the changes** (`tests/acceptance/v1-18/tools/mutate-rv2.py`, scratch copy, Go tests, the Feature test and J-RV-13 and J-RV-14; each mutant fails at least one check that the unmutated tree passes):
+
+| Mutant | Go tests failing | Feature test failing | Suite checks failing | First failing check |
+|---|---|---|---|---|
+| M1 old key names (`git.pagers`, `pager`) | 7 | 0 | 80 (J-RV-13) | J-RV-13 real lazygit: the generated file equals the golden digest |
+| M2 hook always lists the native path | 0 | 4 | 8 (J-RV-14) | J-RV-14 hook: native absent lists the generated file alone |
+| M2b `aibox-review lazygit` always lists the native path | 4 | 0 | 3 (J-RV-14) | J-RV-14 lazygit: no native file exists |
+| M3 hook exports before the render | 0 | 4 | 1 (J-RV-14) | J-RV-14 hook: the list of the first login follows its own render |
+| M4a hook lists a directory | 0 | 2 | 1 (J-RV-14) | J-RV-14 hook: native a directory is not listed |
+| M4b `aibox-review lazygit` lists a directory | 4 | 0 | 1 (J-RV-14) | J-RV-14 lazygit: a directory is not listed |
+| M5 hook fails the shell where the render fails | 0 | 2 | 7 (J-RV-14) | J-RV-14 hook: the render fails and no file exists |
+
+The host selftest catches `lazygit-rewrites`, `lazygit-migrates`, `lg-render-changed`, `lg-render-refuses`, `native-changed` and `hook-lists-missing`.
+
 ## Log events
 
 Seven events of `review.log` (rendered, diff, pr_fetched, web_url, dash_acknowledged, dash_refused, doctor) written by the rvtest build were validated with `jsonschema` and `referencing` against `log-event.schema.json` with the schema of settings-and-logging resolved (`tests/acceptance/v1-18/tools/crosscheck-log.py`; `uv run --with jsonschema --with referencing`): 7 lines, 0 invalid, no canary in the log, mode 0600; a missing `sequence`, a bad timestamp and an extra member are rejected, so the reference is applied. J-RV-01 repeats the rejection with the suite validator (RV-R24).
@@ -194,6 +224,6 @@ Seven events of `review.log` (rendered, diff, pr_fetched, web_url, dash_acknowle
 
 1. Run `./scripts/verify-v1-18.sh` with the chain once the V1-12 branch is finished (the chained gate is not green on this stack; see the logbook).
 2. Host journeys J-RV-18 to J-RV-20 on a disposable linux/amd64 host: set both pins `verified` only there (RV-003), verify U1 to U12, run the qualification of gh-dash, re-confirm the newest delta and gh-dash release (delta 0.24.0 and 0.25.0 and gh-dash 4.28.0 were new on 2026-12-19), set `deltaPinned` and `ghDashPinned` as they result, run J-TW-25 and the host journeys of workspace-theme on the changed example.
-3. Spec defects SD-12 and SD-13 (lazygit 0.66.2 migrates and rewrites the generated file; it fails on a missing file of `LG_CONFIG_FILE`) need a new version of `workspace-review`; the owner decides. Until then a lazygit that is started with the generated file of a workspace with delta rewrites it and the next `render` refuses.
+3. (closed 2026-12-19) Spec defects SD-12 and SD-13 are corrected by workspace-review@v2; see the section Move to workspace-review@v2.
 4. The shared gate image `go1.27.0` lacks `zstd` (J-RV-11): rebuild it from `tools/docs-build/Containerfile`, which now installs it.
 5. `roadmap.yaml` V1-18 status and evidence are not changed by this track.
