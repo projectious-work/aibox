@@ -16,6 +16,7 @@ export const settingsAndLogging = path.join(repo, 'spec/settings-and-logging/v1'
 export const baselineFixtures = path.join(repo, 'evidence/v1/fixtures/baseline');
 export const toolCatalog = path.join(repo, 'spec/tool-catalog/v1');
 export const nativeStarters = path.join(repo, 'spec/native-starters/v1');
+export const workspaceTheme = path.join(repo, 'spec/workspace-theme/v1');
 export const workspaceCustomization = path.join(repo, 'spec/workspace-customization/v1');
 export const credentialTransfer = path.join(repo, 'spec/credential-transfer/v1');
 export const credentialTransferV2 = path.join(repo, 'spec/credential-transfer/v2');

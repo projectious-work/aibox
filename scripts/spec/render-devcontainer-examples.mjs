@@ -12,7 +12,11 @@ const nativeFeatureFixture = JSON.parse(readFileSync(path.join(at.toolCatalog, '
 const check = process.argv.includes('--check');
 // terminal-workspace@v1 (V1-11): the customized example selects the Features of the terminal workspace,
 // workspace/runtime (the harness panes) and the opt-in workspace/terminal, after the reviewed native selection.
-export const terminalFeatures = ['ghcr.io/projectious-work/aibox-features/workspace/runtime:1', 'ghcr.io/projectious-work/aibox-features/workspace/terminal:1'];
+// workspace-theme@v1 (V1-12, TH-106): the customized example also selects the opt-in workspace/theme and sets the
+// documentedChoice of delivery.example (theme, mode, variant, prompt); docs/workspace/themes explains it.
+export const terminalFeatures = ['ghcr.io/projectious-work/aibox-features/workspace/runtime:1', 'ghcr.io/projectious-work/aibox-features/workspace/terminal:1',
+  'ghcr.io/projectious-work/aibox-features/workspace/theme:1'];
+const themeChoice = JSON.parse(readFileSync(path.join(at.workspaceTheme, 'interfaces.json'), 'utf8')).delivery.example.documentedChoice;
 
 const native = [
   ['build', { type: 'object', properties: { dockerfile: { type: 'string' }, context: { type: 'string' } } },
@@ -277,8 +281,10 @@ function render(flavor) {
     'aibox.harnesses.order': harnessExample.harnesses.order,
     'aibox.harnesses.launch': harnessExample.harnesses.launch,
     'aibox.schemaVersion': '1',
-    'aibox.workspace.theme': 'gruvbox',
-    'aibox.workspace.mode': 'dark',
+    'aibox.workspace.theme': themeChoice.theme,
+    'aibox.workspace.mode': themeChoice.mode,
+    'aibox.workspace.variant': themeChoice.variant,
+    'aibox.workspace.prompt': themeChoice.prompt,
     'aibox.workspace.layout': 'dev',
     'aibox.workspace.tmux.session_name': 'customized',
     'aibox.workspace.tmux.status.mode': 'extended',
@@ -288,6 +294,7 @@ function render(flavor) {
   if (customized) for (const pointer of ['devcontainer.features', 'devcontainer.customizations', 'devcontainer.customizations.aibox',
     'aibox.schemaVersion', 'aibox.workspace', 'aibox.workspace.theme', 'aibox.workspace.mode', 'aibox.workspace.layout'])
     if (!harnesses || !pointer.startsWith('aibox.workspace')) selected.add(pointer);
+  if (flavor === 'customized') for (const pointer of ['aibox.workspace.variant', 'aibox.workspace.prompt']) selected.add(pointer);
   if (flavor === 'customized') for (const pointer of ['aibox.workspace.tmux', 'aibox.workspace.tmux.session_name', 'aibox.workspace.tmux.status',
     'aibox.workspace.tmux.status.mode', 'aibox.workspace.tmux.title', 'aibox.workspace.tmux.title.max-length']) selected.add(pointer);
   if (harnesses) for (const pointer of ['aibox.harnesses', 'aibox.harnesses.order', 'aibox.harnesses.launch']) selected.add(pointer);
@@ -300,6 +307,10 @@ function render(flavor) {
     '// Optional aibox keys come from spec/workspace-customization/v1/schemas/customization.schema.json, not a parallel build schema.',
     '// For unconstrained strings, comments state schema-valid types; check runtime support before activation.',
     '// Feature-specific options come from each selected Feature manifest, not this file.',
+    ...(flavor === 'customized' ? [
+      '// Themes and prompts (Feature workspace/theme, workspace-theme@v1): the theme, mode, variant and prompt below are the choice that the',
+      '// documentation page docs/workspace/themes explains; a change needs `aibox refresh` (docs/workspace/live-versus-rebuild).',
+    ] : []),
     ...(harnesses ? [
       '// Harnesses example (harness-state@v2): the Feature references below are not published yet; a host run publishes',
       '// them to a test registry and replaces the registry prefix in a copy of this file.',
