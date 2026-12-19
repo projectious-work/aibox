@@ -20,10 +20,33 @@ var webFlags = flagSet{
 
 // marker is the content of /usr/local/share/aibox/review/feature.json (RV-009).
 type marker struct {
-	FeatureVersion string `json:"featureVersion"`
-	SSHAliases     string `json:"sshAliases"`
-	DeltaPinned    string `json:"deltaPinned"`
-	GhDashPinned   string `json:"ghDashPinned"`
+	FeatureVersion string    `json:"featureVersion"`
+	SSHAliases     string    `json:"sshAliases"`
+	DeltaPinned    pinMember `json:"deltaPinned"`
+	GhDashPinned   pinMember `json:"ghDashPinned"`
+}
+
+// pinnedVersion is the version of one item of the installed pins file (/usr/local/share/aibox/review/pins.json), or "".
+func (p process) pinnedVersion(name string) string {
+	data, err := os.ReadFile(p.sys(pinsPath))
+	if err != nil || len(data) > 1<<16 {
+		return ""
+	}
+	var pins struct {
+		Items []struct {
+			Name    string  `json:"name"`
+			Version *string `json:"version"`
+		} `json:"items"`
+	}
+	if json.Unmarshal(data, &pins) != nil {
+		return ""
+	}
+	for _, it := range pins.Items {
+		if it.Name == name && it.Version != nil {
+			return *it.Version
+		}
+	}
+	return ""
 }
 
 func (p process) marker() marker {
@@ -131,8 +154,8 @@ func cmdWeb(p process, args []string) int {
 	}
 	p.emit("review.web_url", map[string]string{"kind": kind, "host": rem.Host})
 	if f == jsonFormat {
-		p.printJSON(map[string]any{"schemaVersion": "aibox.review-web/v1", "kind": kind, "url": out, "host": rem.Host, "owner": rem.Owner, "repo": rem.Repo,
-			"remoteHadCredentials": rem.UserinfoCredential})
+		p.printJSON(object{{"schemaVersion", "aibox.review-web/v1"}, {"kind", kind}, {"url", out}, {"host", rem.Host}, {"owner", rem.Owner}, {"repo", rem.Repo},
+			{"remoteHadCredentials", rem.UserinfoCredential}})
 		return 0
 	}
 	fmt.Fprintln(p.stdout, out)
@@ -164,7 +187,7 @@ func cmdClassify(p process, args []string) int {
 	}
 	v := review.Classify(tool, pa.after)
 	if f == jsonFormat {
-		p.printJSON(map[string]any{"schemaVersion": "aibox.review-class/v1", "tool": review.StripControl(tool), "class": v.Class, "reason": v.Reason})
+		p.printJSON(object{{"schemaVersion", "aibox.review-class/v1"}, {"tool", review.StripControl(tool)}, {"class", v.Class}, {"reason", v.Reason}})
 		return 0
 	}
 	fmt.Fprintf(p.stdout, "%s %s\n", v.Class, v.Reason)

@@ -56,7 +56,13 @@ func (p process) doctorState(ctx context.Context) (review.DoctorState, []string)
 		}
 		return &v
 	}
-	s.Expected["delta"], s.Expected["lazygit"], s.Expected["gh"] = exp(m.DeltaPinned), exp(expectedLazygit), exp(expectedGh)
+	// RV-090: the expected delta is the version of the pins file the Feature installed (pins.json beside the marker); the marker
+	// member deltaPinned is the fallback of an installation that carries no pins file.
+	pinned := p.pinnedVersion("delta")
+	if pinned == "" {
+		pinned = string(m.DeltaPinned)
+	}
+	s.Expected["delta"], s.Expected["lazygit"], s.Expected["gh"] = exp(pinned), exp(expectedLazygit), exp(expectedGh)
 	// theme
 	in, known, selSHA, id, terr := p.themeState()
 	if terr == nil {
