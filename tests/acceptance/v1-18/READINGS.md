@@ -1,6 +1,6 @@
 # READINGS: how the specification was read (V1-18 tests track)
 
-Written from `spec/workspace-review/v1` only. The product code was never read. Precedence: schemas > interfaces.json > requirements.md > journeys.md > fixtures.
+Written from `spec/workspace-review/v2` only. The product code was never read. Precedence: schemas > interfaces.json > requirements.md > journeys.md > fixtures.
 
 ## Readings
 
@@ -38,7 +38,7 @@ Written from `spec/workspace-review/v1` only. The product code was never read. P
 * **SD-1** (RV-022, J-RV-06, J-RV-09) `pr fetch` and `dash` have no `--format` in the synopsis, yet RV-022 and the journeys expect error objects (`invalid_input`, `repository_config_unsafe`, `write_not_authorized`), and the stderr texts of the fixtures carry no code token. The suite checks exit codes and message content, probes `--format json` without failing a usage_error exit 2, and reads the reason of a dash refusal from the log.
 * **SD-2** (RV-120, J-RV-05, J-RV-08) "fake gh and gh-dash not started" contradicts RV-090/091, where `doctor` runs the version probes of `gh` and `gh-dash`. The suite counts a call whose argv is exactly `["--version"]` as a probe.
 * **SD-3** (J-RV-14 and `interfaces.json` `render.refusal`) journeys.md says that a `current` link to a foreign directory is refused with `target_not_owned`; interfaces.json excludes `current` from the symlink refusal and prevails. The suite asserts only that the foreign directory is left untouched.
-* Candidates: the string-typed `pr-text` case of `fixtures/web/urls.json` is not runnable from a command line; the doctor golden `git-absent` expects `pager: less` without stating that `less` exists; `docs/required.json` and journeys.md do not say how a page "names the specification" (the suite looks for the text `workspace-review@v1`).
+* Candidates: the string-typed `pr-text` case of `fixtures/web/urls.json` is not runnable from a command line; the doctor golden `git-absent` expects `pager: less` without stating that `less` exists; `docs/required.json` and journeys.md do not say how a page "names the specification" (the suite looks for the text `workspace-review@v2`).
 
 * **SD-9** (RV-091 against `credentials.detection`) see RV-R15.
 * **SD-10** (RV-018 against `tasks.gitInvocation`) see RV-R20: the contract's `--no-optional-locks` does not keep `git diff` from refreshing the index.

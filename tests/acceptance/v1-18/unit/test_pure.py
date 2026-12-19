@@ -18,7 +18,7 @@ from rv18.fakes import Fakes  # noqa: E402
 from rv18.j_render import forbidden_hits, git_keys, yaml_paths  # noqa: E402
 
 REPO = HERE.parent.parent.parent
-SPEC = REPO / "spec/workspace-review/v1"
+SPEC = REPO / "spec/workspace-review/v2"
 
 
 class Env(unittest.TestCase):

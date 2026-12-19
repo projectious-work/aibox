@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Premises U1, U2, U10 (workspace-review@v1) with the pinned lazygit 0.66.2 (binary verified against the publisher's checksums.txt
+"""Premises U1, U2, U10 (workspace-review@v2) with the pinned lazygit 0.66.2 (binary verified against the publisher's checksums.txt
 when the private image localhost/aibox-docs-build:v118 was built)."""
 import os, pty, subprocess, sys, tempfile, time, select, re, pathlib, json, signal
 LG = '/opt/lazygit/lazygit'

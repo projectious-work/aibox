@@ -1,4 +1,4 @@
-"""Journeys and harness of the V1-18 acceptance suite (workspace-review@v1)."""
+"""Journeys and harness of the V1-18 acceptance suite (workspace-review@v2)."""
 import sys
 from pathlib import Path
 

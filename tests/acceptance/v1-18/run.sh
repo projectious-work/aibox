@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# V1-18 offline acceptance suite (workspace-review@v1, journeys J-RV-01 to J-RV-17 of the kind offline).
+# V1-18 offline acceptance suite (workspace-review@v2, journeys J-RV-01 to J-RV-17 of the kind offline).
 #   run.sh --aibox-review PATH --aibox-review-release PATH --repo ROOT --evidence DIR [--journey ID ...] [--jobs N] [--list]
 # --aibox-review is built with the tag `rvtest`, --aibox-review-release without it.
 # Exit 0: every selected journey passed; 1: a journey failed (a missing input fails the journey and is named "missing input: ...");

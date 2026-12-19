@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Verify V1-18's offline gate (workspace-review@v1): the frozen contract is unchanged, Go format/vet/tests (also -race and
+# Verify V1-18's offline gate (workspace-review@v2): the frozen contract is unchanged, Go format/vet/tests (also -race and
 # the test build with the tag rvtest), the dependency families of aibox-review, the reproducible static builds of the
 # executable, the specification and fixture checks, the Feature workspace/review (static checks, component tests with a TEST
 # pins file, the staged packages and their SHA256SUMS, the refusal of the packaged pins while they are unverified), the
-# documentation (generated parts, the check against fixtures/docs/required.json, the v1 Hugo build), the example, the
+# documentation (generated parts, the check against fixtures/docs/required.json, the Hugo build), the example, the
 # embedded knowledge store, the acceptance suite of tests/acceptance/v1-18 when it exists, then the V1-12 gate (which chains
 # V1-10, V1-06 and V1-07). It runs in localhost/aibox-docs-build:go1.27.0 as the gate user.
 #
@@ -35,21 +35,24 @@ evidence_dir="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-18-offline.XXXXXX")"
 candidate_sha="$(git rev-parse HEAD)"
 started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-# The frozen contract is unchanged: its checksum list and its freeze tag.
-(cd spec/workspace-review/v1 && sha256sum --quiet -c FREEZE.sha256)
-if [[ -n "$(git diff --name-only spec/workspace-review/v1 HEAD -- spec/workspace-review/v1)" ]]; then
-  printf 'spec/workspace-review/v1 differs from its tag.\n' >&2
-  exit 1
-fi
-if git rev-parse -q --verify "spec/workspace-review/v1^{commit}" > /dev/null; then
-  contract_commit="$(git rev-parse "spec/workspace-review/v1^{commit}")"
-  if [[ -n "$(git diff --name-only "$contract_commit" HEAD -- spec/workspace-review/v1)" ]]; then
-    printf 'spec/workspace-review/v1 changed since its tag.\n' >&2
+# The frozen contract is unchanged: its checksum list and its freeze tag. workspace-review@v2 governs the code; v1 is
+# superseded but stays frozen, and it must not change either.
+contract_commit="none (tag missing in this checkout)"
+for version in v1 v2; do
+  (cd "spec/workspace-review/$version" && sha256sum --quiet -c FREEZE.sha256)
+  if [[ -n "$(git diff --name-only "spec/workspace-review/$version" HEAD -- "spec/workspace-review/$version")" ]]; then
+    printf 'spec/workspace-review/%s differs from its tag.\n' "$version" >&2
     exit 1
   fi
-else
-  contract_commit="none (tag missing in this checkout)"
-fi
+  if git rev-parse -q --verify "spec/workspace-review/$version^{commit}" > /dev/null; then
+    tag_commit="$(git rev-parse "spec/workspace-review/$version^{commit}")"
+    if [[ -n "$(git diff --name-only "$tag_commit" HEAD -- "spec/workspace-review/$version")" ]]; then
+      printf 'spec/workspace-review/%s changed since its tag.\n' "$version" >&2
+      exit 1
+    fi
+    [[ "$version" == v2 ]] && contract_commit="$tag_commit"
+  fi
+done
 
 unformatted="$(gofmt -l cmd internal)"
 if [[ -n "$unformatted" ]]; then
@@ -214,7 +217,7 @@ const text = name => readFileSync(join(directory, name), 'utf8');
 const pages = Number((text('hugo-build.txt').match(/Pages\s*\│?\s*(\d+)/) || [])[1]);
 const demo = JSON.parse(text('doctor-demo.json'));
 const evidence = {
-  phase: 'V1-18', verification: 'offline', specs: ['workspace-review@v1'], contractCommit,
+  phase: 'V1-18', verification: 'offline', specs: ['workspace-review@v2'], contractCommit,
   sourceCommit, startedAt, finishedAt, actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   executables: {'aibox-review': {reproducible: true, builds: 2, amd64Digest: digest('aibox-review-linux-amd64'), arm64Digest: digest('aibox-review-linux-arm64')}},
@@ -225,7 +228,7 @@ const evidence = {
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-review-docs.py'},
   acceptance: {runner: 'tests/acceptance/v1-18/run.sh', status: acceptanceStatus},
   chain: {gate: 'scripts/verify-v1-12.sh', status: chainStatus, exit: Number(chainExit)},
-  checks: ['FREEZE.sha256 and no change to spec/workspace-review/v1 since its tag', 'gofmt -l', 'go vet ./... and with the tag rvtest', 'go test ./... and with the tag rvtest',
+  checks: ['FREEZE.sha256 and no change to spec/workspace-review/v1 and v2 since their tags', 'gofmt -l', 'go vet ./... and with the tag rvtest', 'go test ./... and with the tag rvtest',
     'go test -race of aibox-review and internal/review', 'go mod verify', 'dependency families of aibox-review and no network package',
     'reproducible builds of aibox-review for amd64 and arm64', 'no test seam in the shipped helper', 'specification, example and contract checks',
     'Feature sources, component tests with a test pins file, SHA256SUMS of workspace/review', 'embedded knowledge store is current',

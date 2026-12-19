@@ -1,6 +1,6 @@
 """Shared plumbing of the V1-18 suite. The framework of V1-11 (`tw11`: contract access, journey runner, process runner, schema
 validator, tree hashing) and the canary scanner of V1-07 (`v107`) are imported, not copied. This module adds the contract of
-workspace-review@v1, the registry, the test root with its fake programs, the product runner, a pseudo-terminal runner, the
+workspace-review@v2, the registry, the test root with its fake programs, the product runner, a pseudo-terminal runner, the
 repository builder (the builder of the specification's own tooling, `build_repo`, which the contract names as one valid builder),
 the check of what a child process was given (RV-025), and the readers of the log and of the generated files."""
 
@@ -38,8 +38,8 @@ from v107.scanner import Scanner  # noqa: E402
 
 from .fakes import Fakes  # noqa: E402
 
-SPEC_REL = "spec/workspace-review/v1"
-SPEC_ID = "workspace-review@v1"
+SPEC_REL = "spec/workspace-review/v2"
+SPEC_ID = "workspace-review@v2"
 TW_REL = "spec/terminal-workspace/v3"      # READINGS RV-R1: the contract says v2; v3 only adds background-work attention
 BUILD_TAG = "rvtest"
 SEAM_ROOT = "AIBOX_TEST_RV_ROOT"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1-18 black-box acceptance suite for workspace-review@v1 (the offline journeys J-RV-01 to J-RV-17 of journeys.md).
+"""V1-18 black-box acceptance suite for workspace-review@v2 (the offline journeys J-RV-01 to J-RV-17 of journeys.md).
 
 Usage:
   tests/acceptance/v1-18/run.sh --aibox-review PATH --aibox-review-release PATH --repo ROOT --evidence DIR
@@ -192,7 +192,7 @@ def main(argv) -> int:
         code = 2
     finally:
         summary["finished"] = rc.now()
-        rc.write_summary(evidence, summary, canaries, "V1-18 offline acceptance (workspace-review@v1)")
+        rc.write_summary(evidence, summary, canaries, "V1-18 offline acceptance (workspace-review@v2)")
         if work and not args.keep:
             shutil.rmtree(work, ignore_errors=True)
     if code != 2:
