@@ -613,6 +613,7 @@ def j15(t: T) -> None:
         conf_a = h.generation_dir() / "tmux" / "tmux.conf"
         runs = h.root / "plugin-runs"
         stubs = stub_plugins(t, h, runs)
+        h.extra_env["AIBOX_STUB_ROLE"] = "validation"  # the private validation server of `aibox refresh` inherits this environment (R-PLUGIN-SETTLE)
         subprocess.run([tmx, "-S", sock(h), "-f", str(conf_a), "new-session", "-d", "-s", "demo", "-x", "100", "-y", "30", "-c", str(h.project), "sleep 600"], env=h.env({"AIBOX_STUB_ROLE": "live"}), capture_output=True)
         subprocess.run([tmx, "-S", sock(h), "split-window", "-t", "demo", "sleep 600"], env=h.env(), capture_output=True)
         subprocess.run([tmx, "-S", sock(h), "split-window", "-t", "demo", "sleep 600"], env=h.env(), capture_output=True)
@@ -643,7 +644,7 @@ def j15(t: T) -> None:
                         # server of the journey, `fresh` for the comparison server of a step, none for the validation server that aibox starts): exactly one line
                         # of the live server per plugin and no line of any server without a role
                         ran = runs.read_text().splitlines()
-                        t.check(ran.count("ran live") == nplug and "ran unmarked" not in ran, "plugin code ran once per plugin, in the live server only, not in the validation", reqs="TW-195",
+                        t.check(ran.count("ran live") == nplug and "ran validation" not in ran, "plugin code ran once per plugin, in the live server only, not in the validation", reqs="TW-195",
                                 expected=nplug, actual={"ran": ran})
                     t.eq(sorted(x["pid"] for x in panes(h)), pids, "the panes keep their process IDs", reqs="TW-195")
                     conf = h.generation_dir() / "tmux" / "tmux.conf"
@@ -688,7 +689,7 @@ def j15(t: T) -> None:
                 t.eq(h.current_id(), before_gen, "and current is unchanged", reqs="TW-195")
                 t.eq(sorted(p.name for p in (h.config / "aibox" / "generated").iterdir()), gens_before, "and no generation directory is left", reqs="TW-195")
                 t.eq(tm(h, "show-hooks", "-g", "pane-died"), hooks_before, "and the live server is unchanged", reqs="TW-195")
-                t.eq([ln for ln in runs.read_text().splitlines() if ln in ("ran live", "ran unmarked")], [], "and no plugin code ran", reqs="TW-195")
+                t.eq([ln for ln in runs.read_text().splitlines() if ln in ("ran live", "ran validation")], [], "and no plugin code ran", reqs="TW-195")
                 h.seam_env = {}
         finally:
             kill_server(h)
