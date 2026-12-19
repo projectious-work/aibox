@@ -1,0 +1,198 @@
+package tex
+
+import (
+	"encoding/json"
+	"os"
+	"reflect"
+	"sort"
+	"testing"
+)
+
+const specRoot = "../../spec/workspace-preview/v1/"
+
+func read(t *testing.T, rel string, v any) {
+	t.Helper()
+	b, err := os.ReadFile(specRoot + rel)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(b, v); err != nil {
+		t.Fatalf("%s: %v", rel, err)
+	}
+}
+
+func norm(t *testing.T, v any) any {
+	t.Helper()
+	b, _ := json.Marshal(v)
+	var out any
+	_ = json.Unmarshal(b, &out)
+	return out
+}
+
+func validFixtures(t *testing.T) map[string]any {
+	ents, _ := os.ReadDir(specRoot + "fixtures/latex/valid")
+	out := map[string]any{}
+	for _, e := range ents {
+		var cfg any
+		read(t, "fixtures/latex/valid/"+e.Name(), &cfg)
+		out[e.Name()] = cfg
+	}
+	if len(out) == 0 {
+		t.Fatal("no valid fixtures")
+	}
+	return out
+}
+
+func TestNormalizedConfigurationsEqualTheGolden(t *testing.T) {
+	var golden map[string]any
+	read(t, "fixtures/latex/normalized.golden.json", &golden)
+	c := Load()
+	for name, cfg := range validFixtures(t) {
+		if got := norm(t, c.Validate(cfg)); !reflect.DeepEqual(got, golden[name]) {
+			t.Errorf("%s:\n got %v\nwant %v", name, got, golden[name])
+		}
+	}
+}
+
+func TestPlansAndManifestsEqualTheGolden(t *testing.T) {
+	var plans, manifests map[string]map[string]any
+	read(t, "fixtures/latex/plans.golden.json", &plans)
+	var mf map[string]any
+	read(t, "fixtures/latex/manifests.golden.json", &mf)
+	c := Load()
+	_ = manifests
+	for name, cfg := range validFixtures(t) {
+		v := c.Validate(cfg)
+		if !v.OK || len(v.Documents) == 0 {
+			continue
+		}
+		for _, d := range v.Documents {
+			got := norm(t, c.MakePlan(v, d.Name, "/ws"))
+			if !reflect.DeepEqual(got, plans[name][d.Name]) {
+				t.Errorf("%s/%s plan:\n got %v\nwant %v", name, d.Name, got, plans[name][d.Name])
+			}
+		}
+		if got := norm(t, MakeManifest(v)); !reflect.DeepEqual(got, mf[name]) {
+			t.Errorf("%s manifest: %v want %v", name, got, mf[name])
+		}
+	}
+}
+
+func TestInvalidConfigurationsEqualTheGolden(t *testing.T) {
+	var in struct {
+		Cases []struct {
+			ID       string   `json:"id"`
+			Config   any      `json:"config"`
+			Expected []string `json:"expected"`
+		} `json:"cases"`
+	}
+	read(t, "fixtures/latex/invalid-cases.json", &in)
+	var golden map[string]any
+	read(t, "fixtures/latex/invalid-cases.golden.json", &golden)
+	c := Load()
+	for _, tc := range in.Cases {
+		v := c.Validate(tc.Config)
+		if got := norm(t, v); !reflect.DeepEqual(got, golden[tc.ID]) {
+			t.Errorf("%s:\n got %v\nwant %v", tc.ID, got, golden[tc.ID])
+		}
+		if tc.Expected != nil {
+			exp := append([]string{}, tc.Expected...)
+			sort.Strings(exp)
+			if !reflect.DeepEqual(v.Errors, exp) {
+				t.Errorf("%s: errors %v, expected %v", tc.ID, v.Errors, exp)
+			}
+		}
+	}
+	// the invalid files of fixtures/latex/invalid are rejected
+	ents, _ := os.ReadDir(specRoot + "fixtures/latex/invalid")
+	for _, e := range ents {
+		var cfg any
+		read(t, "fixtures/latex/invalid/"+e.Name(), &cfg)
+		if c.Validate(cfg).OK {
+			t.Errorf("%s is accepted", e.Name())
+		}
+	}
+}
+
+func TestBuildResultsEqualTheGolden(t *testing.T) {
+	var in struct {
+		Cases []struct {
+			ID        string            `json:"id"`
+			Config    any               `json:"config"`
+			Names     []string          `json:"names"`
+			Installed []string          `json:"installed"`
+			Sources   []string          `json:"sources"`
+			Outcomes  map[string]string `json:"outcomes"`
+			LastGood  []string          `json:"lastGood"`
+		} `json:"cases"`
+	}
+	read(t, "fixtures/latex/build-cases.json", &in)
+	var golden map[string]any
+	read(t, "fixtures/latex/build-cases.golden.json", &golden)
+	c := Load()
+	set := func(l []string) map[string]bool {
+		m := map[string]bool{}
+		for _, x := range l {
+			m[x] = true
+		}
+		return m
+	}
+	for _, tc := range in.Cases {
+		installed, sources, good := set(tc.Installed), set(tc.Sources), set(tc.LastGood)
+		deps := Deps{
+			Have:       func(t string) bool { return installed[t] },
+			LastGood:   func(n string) bool { return good[n] },
+			SourceHere: func(s string) bool { return sources[s] },
+			Run: func(p Plan, d Document) Outcome {
+				switch tc.Outcomes[d.Name] {
+				case "fail":
+					return Outcome{Status: "failed"}
+				case "timeout":
+					return Outcome{Status: "timeout"}
+				}
+				return Outcome{Status: "built"}
+			},
+		}
+		got := norm(t, c.Build(tc.Config, tc.Names, "/ws", deps))
+		if !reflect.DeepEqual(got, golden[tc.ID]) {
+			t.Errorf("%s:\n got %v\nwant %v", tc.ID, got, golden[tc.ID])
+		}
+	}
+}
+
+func TestWatchSchedulesAndSetsEqualTheGolden(t *testing.T) {
+	var in struct {
+		Cases []struct {
+			ID        string       `json:"id"`
+			Events    []WatchEvent `json:"events"`
+			Durations []int        `json:"durations"`
+			Results   []string     `json:"results"`
+		} `json:"cases"`
+		WatchSetCases []struct {
+			ID        string `json:"id"`
+			Workspace string `json:"workspace"`
+			CacheDir  string `json:"cache_dir"`
+			Source    string `json:"source"`
+			Fls       string `json:"fls"`
+		} `json:"watchSetCases"`
+	}
+	read(t, "fixtures/latex/watch-cases.json", &in)
+	var golden struct {
+		Schedules map[string]any `json:"schedules"`
+		WatchSets map[string]any `json:"watchSets"`
+	}
+	read(t, "fixtures/latex/watch-cases.golden.json", &golden)
+	c := Load()
+	for _, tc := range in.Cases {
+		got := norm(t, c.Schedule(tc.Events, tc.Durations, tc.Results))
+		if !reflect.DeepEqual(got, golden.Schedules[tc.ID]) {
+			t.Errorf("%s:\n got %v\nwant %v", tc.ID, got, golden.Schedules[tc.ID])
+		}
+	}
+	for _, tc := range in.WatchSetCases {
+		got := norm(t, WatchSet(tc.Workspace, tc.CacheDir, tc.Source, tc.Fls))
+		if !reflect.DeepEqual(got, golden.WatchSets[tc.ID]) {
+			t.Errorf("%s: %v want %v", tc.ID, got, golden.WatchSets[tc.ID])
+		}
+	}
+}
