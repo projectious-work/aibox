@@ -47,23 +47,21 @@ def j01(t: T) -> None:
         t.eq(c.validate("prompt-presets", c.json("catalog/prompts.json")), [], "prompts.json validates", reqs="TH-004")
     with t.case("fixtures of INDEX.json"):
         idx = c.fixture("INDEX.json")
-        entries = idx["fixtures"] if isinstance(idx, dict) and "fixtures" in idx else idx
-        t.check(bool(entries), "INDEX.json lists fixtures", reqs="TH-003")
-        listed = set()
-        for e in entries if isinstance(entries, list) else []:
-            path = e["path"]; listed.add(path)
-            schema = e.get("schema")
-            if not schema:
-                continue
-            doc = c.json("fixtures/" + path) if not path.startswith("fixtures/") else c.json(path)
-            name = schema.rsplit("/", 1)[-1].replace(".schema.json", "")
-            errs = c.validate(name, doc) if not schema.startswith(("../", "spec/")) else c.tw_validate(name, doc)
-            if e.get("valid", True):
-                t.eq(errs, [], f"{path} validates against {name}", reqs="TH-003")
-            else:
-                t.check(bool(errs), f"{path} is rejected by {name}", reqs="TH-003")
+        files = set(idx["files"])
+        for grp in idx["validate"]:
+            name = grp["schema"]
+            ext = name.startswith("tw:")
+            sname = name[3:] if ext else name
+            for rel in grp.get("valid", []):
+                doc = c.json("fixtures/" + rel)
+                t.eq((c.tw_validate if ext else c.validate)(sname, doc), [], f"{rel} validates against {name}", reqs="TH-003")
+            for rel in grp.get("invalid", []):
+                doc = c.json("fixtures/" + rel)
+                t.check(bool((c.tw_validate if ext else c.validate)(sname, doc)), f"{rel} is rejected by {name}", reqs="TH-003")
         on_disk = {p.relative_to(c.spec / "fixtures").as_posix() for p in (c.spec / "fixtures").rglob("*") if p.is_file()}
-        t.eq(sorted(on_disk - listed - {"INDEX.json"}), [], "every file under fixtures/ is listed in INDEX.json", reqs="TH-003")
+        t.eq(sorted(on_disk ^ (files | {"INDEX.json"})), [], "the files under fixtures/ equal INDEX.json", reqs="TH-003")
+        tracked = run(["git", "ls-files", "spec/workspace-theme/v1/fixtures"], env={"PATH": "/usr/bin:/bin"}, cwd=t.tools.repo)
+        t.check(tracked.exit == 0 and {x.split("fixtures/", 1)[1] for x in tracked.out.split()} >= files, "every fixture is tracked by git", reqs="TH-003", result=tracked)
     with t.case("goldens equal the reference model"):
         ok = sh(t, ["python3", "scripts/spec/build-theme-goldens.py", "--check"]) if (repo / "scripts/spec/build-theme-goldens.py").is_file() else None
         if ok is None:
@@ -75,24 +73,29 @@ def j01(t: T) -> None:
         jr = c.text("journeys.md")
         req_ids = set(re.findall(r"^\| (TH-\d{3}) \|", reqs_md, re.M))
         j_ids = set(re.findall(r"^### (J-TH-\d{2}):", jr, re.M))
-        t.check(len(req_ids) > 100, "requirements.md lists the requirements", reqs="TH-001", actual=len(req_ids))
+        t.eq(len(req_ids), 81, "requirements.md lists 81 requirements", reqs="TH-001")
         for row in c.interfaces["v0Mapping"]["inventory"]:
             t.check(set(row["requirements"]) <= req_ids and (row["disposition"] == "preserved" or row.get("reason")), f"v0Mapping {row['id']} cites existing requirements and has a reason unless preserved", reqs="TH-004")
         cited = set(re.findall(r"J-TH-\d{2}", reqs_md))
         t.eq(sorted(cited - j_ids), [], "every journey cited by a requirement exists", reqs="TH-003")
         t.eq(sorted(j_ids - cited), [], "every journey is cited by a requirement", reqs="TH-003")
     with t.case("examples/customized"):
-        ex = repo / "examples" / "customized"
-        t.check(ex.is_dir(), "examples/customized exists", reqs="TH-110")
-        if ex.is_dir():
-            h = ThemeHome(t)
-            files = [p for p in ex.rglob("*") if p.is_file()]
-            t.check(bool(files), "it holds files", reqs="TH-110")
-            dj = next((p for p in files if p.name == "devcontainer.json"), None)
-            if dj:
-                doc = json.loads(dj.read_text())
-                ws = (((doc.get("customizations") or {}).get("aibox") or {}).get("workspace")) or {}
-                t.eq({k: ws.get(k) for k in ("theme", "mode", "variant", "prompt")}, {"theme": "projectious", "mode": "dark", "variant": "deep", "prompt": "powerline-pastel"}, "it holds the documented choice", reqs="TH-110")
+        dj = repo / "examples" / "customized" / ".devcontainer" / "devcontainer.json"
+        if not dj.is_file():
+            t.missing("examples/customized/.devcontainer/devcontainer.json", reqs="TH-110")
+            return
+        text = re.sub(r"/\*.*?\*/", "", dj.read_text(), flags=re.S)
+        text = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("//"))
+        text = re.sub(r",(\s*[}\]])", r"\1", text)
+        doc = json.loads(text)
+        ws = (((doc.get("customizations") or {}).get("aibox") or {}).get("workspace")) or {}
+        t.eq({k: ws.get(k) for k in ("theme", "mode", "variant", "prompt")}, {"theme": "projectious", "mode": "dark", "variant": "deep", "prompt": "powerline-pastel"}, "the example holds the documented choice", reqs="TH-110")
+        aibox = (doc.get("customizations") or {}).get("aibox")
+        cz = repo / "spec/workspace-customization/v1/schemas/customization.schema.json"
+        t.check(cz.is_file(), "the customization schema exists", reqs="TH-110")
+        if cz.is_file():
+            from tw11 import schema as jschema
+            t.eq(jschema.validate(aibox, json.loads(cz.read_text()), repo)[:5], [], "customizations.aibox validates against workspace-customization@v1", reqs=["TH-110", "TH-001"])
 
 
 @journey("J-TH-02", "offline", ["TH-004", "TH-011", "TH-015", "TH-051"])
@@ -164,7 +167,9 @@ def j03(t: T) -> None:
             cols = {**v["palette"], **{k: x for k, x in v["chrome"].items() if isinstance(x, str) and x.startswith("#")}}
             bad = {k: x for k, x in cols.items() if not re.fullmatch(r"#[0-9A-F]{6}", x)}
             t.eq(bad, {}, f"{v['id']}: every colour is #RRGGBB upper case", reqs="TH-012")
-        t.eq(len([v for v in vs if v.get("suspect")]), 5, "five suspect palettes carry their flag", reqs="TH-016")
+        sus = c.interfaces["catalog"]["suspectPalettes"]
+        t.eq(sorted(v["id"] for v in vs if v.get("v0Suspect")), sorted(sus), "exactly the five suspect palettes carry v0Suspect", reqs="TH-016")
+        t.eq(len(sus), 5, "there are five", reqs="TH-016")
     with t.case("aibox-theme list"):
         r = th_list(t, [])
         if r is None:

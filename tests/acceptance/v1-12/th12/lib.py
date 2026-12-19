@@ -178,7 +178,7 @@ class ThemeHome(Home):
         if tools.aibox_theme:
             fakes.install(self.bin / "aibox-theme", fakes.WRAPPER)
             (self.bin / "real-aibox-theme").write_text(tools.aibox_theme)
-        self.seam_env[BIN_DIR] = str(self.bin)
+        self.theme_bin = self.bin  # READINGS TH-R2: the seam of the binary directory is given to aibox-theme only
         self.theme_marker_state = theme_marker
         self.write_theme_marker(theme_marker)
 
@@ -246,7 +246,9 @@ class ThemeHome(Home):
         return out
 
     def theme_cli(self, args: list[str], **kw) -> Result:
-        return self.run([self.exe("aibox-theme"), *args], **kw)
+        extra = dict(kw.pop("extra_env", None) or {})
+        extra.setdefault(BIN_DIR, str(self.theme_bin))
+        return self.run([self.exe("aibox-theme"), *args], extra_env=extra, **kw)
 
 
 def th_variant(t: T, vid: str) -> dict:

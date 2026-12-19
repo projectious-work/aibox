@@ -88,7 +88,7 @@ def j09(t: T) -> None:
             h.apply_input(inp)
             h.refresh_json("--scope", "tmux")
             fb = fake_bin(h)
-            h.seam_env[BIN_DIR] = str(fb)
+            h.theme_bin = fb
             args = {"theme": ["choose", "--theme", row.get("target", "")], "toggle": ["choose", "--toggle-mode"]}[row["action"]]
             r = h.theme_cli(args)
             if "error" in row:
@@ -114,7 +114,7 @@ def j09(t: T) -> None:
         h.apply_input({"theme": "gruvbox"})
         h.write_choice("dracula", "dark", None)
         fb = fake_bin(h)
-        h.seam_env[BIN_DIR] = str(fb)
+        h.theme_bin = fb
         r = h.theme_cli(["choose", "--clear"])
         t.check(r.exit == 0 and not h.choice_path.exists(), "--clear removes the choice file", reqs=["TH-085", "TH-091"], result=r)
         calls = [json.loads(x)["argv"] for x in (fb / "aibox-calls.jsonl").read_text().splitlines()] if (fb / "aibox-calls.jsonl").exists() else []
@@ -338,7 +338,7 @@ def j12(t: T) -> None:
         make_native(h.config, "tmux/user.conf", "file")
         before = native_hashes(h, ["starship.toml", "tmux/user.conf"])
         fb = fake_bin(h)
-        h.seam_env[BIN_DIR] = str(fb)
+        h.theme_bin = fb
         r = h.theme_cli(["choose", "--theme", "dracula"])
         t.eq(r.exit, 0, "choose succeeds", reqs="TH-085", result=r)
         t.eq(native_hashes(h, ["starship.toml", "tmux/user.conf"]), before, "native files are equal after choose", reqs="TH-081")

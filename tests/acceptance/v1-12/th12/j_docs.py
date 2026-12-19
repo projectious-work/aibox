@@ -73,7 +73,7 @@ def j17(t: T) -> None:
         t.eq(sorted(ids_named), sorted(e["id"] for e in gal["entries"]), "every id appears exactly once as an accessible name (none missing, none twice)", reqs="TH-111")
         for ex in gal["exceptions"]:
             t.check(ex["id"] in g and ex["check"] in g, f"the exception {ex['id']} {ex['check']} is shown", reqs=["TH-049", "TH-016"])
-        suspects = [v["id"] for v in c.variants if v.get("suspect")]
+        suspects = c.interfaces["catalog"]["suspectPalettes"]
         t.check(all(s in g for s in suspects) and re.search(r"suspect", g, re.I) is not None, "the suspect flags are shown", reqs="TH-016")
         t.check(re.search(r"NO_COLOR", pages.get("themes", "")) is not None and re.search(r"contrast|mono|phosphor", pages.get("themes", ""), re.I) is not None, "the theme page explains the accessibility families and NO_COLOR", reqs="TH-049")
     with t.case("prompts"):

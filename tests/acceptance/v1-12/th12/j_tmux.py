@@ -15,7 +15,7 @@ from pathlib import Path
 from tw11.core import T, write
 from tw11.j_tmux import kill_server, need_tmux, remove_stubs, sock, stub_plugins, tm, wait_for
 
-from .lib import ThemeHome, journey, th
+from .lib import BIN_DIR, ThemeHome, journey, th
 from .j_status import parse_menu
 
 
@@ -77,7 +77,7 @@ class Attached:
 def start_server(t: T, h: ThemeHome, windows: int = 1) -> None:
     stub_plugins(t, h)
     gen = h.generation_dir() / "tmux" / "tmux.conf"
-    r = subprocess.run([h.tools.tmux, "-S", sock(h), "-f", str(gen), "new-session", "-d", "-s", "t", "-x", "120", "-y", "40", "sleep 3600"], env=h.env(), capture_output=True, text=True, timeout=30)
+    r = subprocess.run([h.tools.tmux, "-S", sock(h), "-f", str(gen), "new-session", "-d", "-s", "t", "-x", "120", "-y", "40", "sleep 3600"], env=h.env({BIN_DIR: str(h.theme_bin)}), capture_output=True, text=True, timeout=30)
     if r.returncode != 0:
         raise AssertionError(f"tmux did not start: {r.stderr[:300]}")
     for i in range(windows - 1):
@@ -260,7 +260,7 @@ def j23(t: T) -> None:
                 cl = Attached(h)
                 try:
                     cl.pump(1.0)
-                    proc = subprocess.Popen([h.exe("aibox-theme"), "restart-tools", "--confirm", confirm], env=h.env({"TMUX_PANE": None}), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                    proc = subprocess.Popen([h.exe("aibox-theme"), "restart-tools", "--confirm", confirm], env=h.env({"TMUX_PANE": None, BIN_DIR: str(h.theme_bin)}), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
                     if answer:
                         time.sleep(1.5)
                         cl.pump(0.5)
