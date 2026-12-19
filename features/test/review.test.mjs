@@ -195,12 +195,12 @@ describe('workspace/review', () => {
 describe('the profile hook (RV-087)', () => {
   const hook = join(sourceDir, 'profile.d/aibox-review.sh');
 
-  function session({env = {}, commands, interactive = true, withTool = true, home = tempDir('home')}) {
+  function session({env = {}, commands, interactive = true, login = true, withTool = true, home = tempDir('home')}) {
     const bin = tempDir('bin');
     const log = join(home, 'hook.log');
     if (withTool) writeFile(join(bin, 'aibox-review'), '#!/bin/sh\necho "$@" >> "$FAKE_LOG"\nsleep ${FAKE_SLEEP:-0}\necho STDOUT-OF-THE-TOOL\necho STDERR-OF-THE-TOOL >&2\nexit ${FAKE_EXIT:-0}\n', 0o755);
     const script = `. ${hook}; echo RC=$?; ${commands}`;
-    const cmd = interactive ? `bash --noprofile --norc -i -c '${script.replace(/'/g, "'\\''")}'` : `bash --noprofile --norc -c '${script.replace(/'/g, "'\\''")}'`;
+    const cmd = interactive ? `bash --noprofile --norc ${login ? '-l ' : ''}-i -c '${script.replace(/'/g, "'\\''")}'` : `bash --noprofile --norc -c '${script.replace(/'/g, "'\\''")}'`;
     const result = spawnSync('script', ['-qec', cmd, '/dev/null'], {
       encoding: 'utf8', env: {PATH: `${bin}:/usr/bin:/bin`, HOME: home, FAKE_LOG: log, TERM: 'xterm', ...env},
     });
@@ -232,6 +232,13 @@ describe('the profile hook (RV-087)', () => {
     assert.match(slow.out, /RC=0/);
     assert.match(slow.out, /done/);
     assert.ok(Date.now() - started < 10000, 'the limit of 2 seconds holds');
+  });
+
+  it('does nothing in an interactive shell that is not a login shell (the recovery shell, RV-087)', () => {
+    const r = session({login: false, commands: 'echo LG=[$LG_CONFIG_FILE]'});
+    assert.match(r.out, /RC=0/);
+    assert.match(r.out, /LG=\[\]/);
+    assert.equal(r.log, '');
   });
 
   it('does nothing in a non-interactive shell or without the tool', () => {
