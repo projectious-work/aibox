@@ -5093,10 +5093,10 @@ index 0000000..a9cefa8
 +runpy.run_path(str(ROOT / "scripts/docs-matrix"), run_name="__main__")
 diff --git a/scripts/docs_matrix/tests/mutants.py b/scripts/docs_matrix/tests/mutants.py
 new file mode 100644
-index 0000000..1f42132
+index 0000000..f65e364
 --- /dev/null
 +++ b/scripts/docs_matrix/tests/mutants.py
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,63 @@
 +"""Mutation check of the deployment's safety steps (V1-19 verification, M1): remove one step at a time from a copy of deploy.py and
 +run the test that guards it. Every mutant must be caught (the test fails); a surviving mutant exits 1.
 +
@@ -5143,10 +5143,15 @@ index 0000000..1f42132
 +                return 2
 +            p.write_text(text.replace(old, new))
 +            subprocess.run(["git", "-C", str(work), "-c", "user.name=m", "-c", "user.email=m@m", "commit", "-qam", f"mutant {name}"], check=True)
-+            proc = subprocess.run([sys.executable, "-B", "-m", "unittest", "scripts.docs_matrix.tests.test_deploy", "-k", selector],
-+                                  cwd=work, capture_output=True, text=True)
++            try:
++                proc = subprocess.run([sys.executable, "-B", "-m", "unittest", "scripts.docs_matrix.tests.test_deploy", "-k", selector],
++                                      cwd=work, capture_output=True, text=True, timeout=900)
++            except subprocess.TimeoutExpired:
++                print(f"TIMEOUT  {name}  (no verdict after 900 s; counted as not caught)", flush=True)
++                survived.append(name)
++                continue
 +            caught = proc.returncode != 0 and "FAILED" in proc.stderr
-+            print(f"{'caught  ' if caught else 'SURVIVED'} {name}  (tests matching -k {selector})")
++            print(f"{'caught  ' if caught else 'SURVIVED'} {name}  (tests matching -k {selector})", flush=True)
 +            if not caught:
 +                survived.append(name)
 +    print(f"{len(chosen) - len(survived)} of {len(chosen)} mutants caught")
@@ -5475,8 +5480,86 @@ index 0000000..3a0627d
 +
 +if __name__ == "__main__":
 +    unittest.main()
+diff --git a/scripts/docs_matrix/tests/test_release_order.py b/scripts/docs_matrix/tests/test_release_order.py
+new file mode 100644
+index 0000000..d23b644
+--- /dev/null
++++ b/scripts/docs_matrix/tests/test_release_order.py
+@@ -0,0 +1,72 @@
++"""M5 of the V1-19 verification: the release flow demands the candidate record and a passing dry run of the documentation deployment
++BEFORE the tag and the GitHub release exist, in this tree and in the lts/v0 port. Nothing here runs a release.
++Run: python3 -B scripts/docs_matrix/tests/test_release_order.py"""
++from __future__ import annotations
++
++import re
++import subprocess
++import tempfile
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[3]
++MAINTAIN = ROOT / "scripts/maintain.sh"
++PORT = ROOT / "dev-notes/V1-19-lts-v0-port.patch"
++
++
++def function_text(source: str, name: str) -> str:
++    m = re.search(rf"^{name}\(\) \{{\n.*?^\}}\n", source, re.S | re.M)
++    assert m, name
++    return m.group(0)
++
++
++class ReleaseOrder(unittest.TestCase):
++    def test_the_preflight_comes_before_the_tag_and_the_github_release(self):
++        text = MAINTAIN.read_text()
++        call = text.index('release_docs_preflight "${version}" "${tag}"')
++        self.assertLess(call, text.index('info "Tagging and pushing ${tag}..."'))
++        self.assertLess(call, text.index('info "Creating GitHub release ${tag}..."'))
++        self.assertLess(call, text.index('info "Deploying documentation..."'))
++
++    def test_the_port_has_the_same_order_for_lts_v0(self):
++        added = "\n".join(l[1:] for l in PORT.read_text().splitlines() if l.startswith("+") and not l.startswith("+++"))
++        self.assertIn("release_docs_preflight() {", added)
++        self.assertIn('release_docs_preflight "${version}" "${tag}"', added)
++        # the patch inserts the call directly before the v0 tag step
++        patch = PORT.read_text()
++        i = patch.index('+    release_docs_preflight "${version}" "${tag}"')
++        self.assertIn('if release_step_requested tag; then', patch[i:i + 400])
++
++    def run_preflight(self, record, dry_exit=0):
++        fn = function_text(MAINTAIN.read_text(), "release_docs_preflight")
++        with tempfile.TemporaryDirectory() as tmp:
++            script = Path(tmp) / "t.sh"
++            script.write_text(
++                'die() { echo "die: $*" >&2; exit 1; }\ninfo() { echo "info: $*"; }\nok() { echo "ok: $*"; }\n'
++                f'DIST_DIR={tmp}\ncmd_docs_deploy() {{ echo "docs-deploy $*" >> {tmp}/calls; return {dry_exit}; }}\n{fn}\n'
++                'release_docs_preflight 1.1.0-alpha.1 v1.1.0-alpha.1\n')
++            if record:
++                (Path(tmp) / "candidate-v1.1.0-alpha.1.json").write_text("{}")
++            cp = subprocess.run(["bash", str(script)], capture_output=True, text=True)
++            calls = (Path(tmp) / "calls").read_text() if (Path(tmp) / "calls").exists() else ""
++            return cp, calls
++
++    def test_a_missing_record_stops_the_release_before_anything_is_created(self):
++        cp, calls = self.run_preflight(record=False)
++        self.assertEqual(cp.returncode, 1)
++        self.assertIn("Missing candidate record", cp.stderr)
++        self.assertEqual(calls, "")
++
++    def test_a_record_is_dry_run_with_the_release_arguments(self):
++        cp, calls = self.run_preflight(record=True)
++        self.assertEqual(cp.returncode, 0, cp.stderr)
++        self.assertRegex(calls, r"docs-deploy --line v1\.x --version v1\.1\.0-alpha\.1 --candidate \S+candidate-v1\.1\.0-alpha\.1\.json --dry-run")
++
++    def test_a_failing_dry_run_stops_the_release(self):
++        cp, _ = self.run_preflight(record=True, dry_exit=1)
++        self.assertEqual(cp.returncode, 1)
++        self.assertIn("nothing was tagged or released", cp.stderr)
++
++
++if __name__ == "__main__":
++    unittest.main()
 diff --git a/scripts/maintain.sh b/scripts/maintain.sh
-index 5653ff2..7dd2764 100755
+index 5653ff2..40af380 100755
 --- a/scripts/maintain.sh
 +++ b/scripts/maintain.sh
 @@ -15,7 +15,7 @@
@@ -5498,7 +5581,7 @@ index 5653ff2..7dd2764 100755
                             Build Hugo/projectious.work, retain release snapshots, and push gh-pages
    test-visual              Run screencast smoke tests (~40s)
    record-docs              Regenerate all docs screencasts + README GIF
-@@ -1178,105 +1179,36 @@ cmd_docs_serve() {
+@@ -1178,105 +1179,37 @@ cmd_docs_serve() {
      --bind 0.0.0.0 --port 1316 --baseURL "http://localhost:1316/aibox/"
  }
  
@@ -5620,7 +5703,8 @@ index 5653ff2..7dd2764 100755
 +# record must exist and the deployment must pass as a dry run BEFORE either is created; a release then cannot stop half-way on the docs
 +# step (docs-matrix@v1 DM-005, DM-090). The record is made from the release branch before the tag (docs-site/README.md).
 +release_docs_preflight() {
-+  local version="$1" tag="$2" record="${DOCS_CANDIDATE:-${DIST_DIR}/candidate-${tag}.json}"
++  local version="$1" tag="$2" record
++  record="${DOCS_CANDIDATE:-${DIST_DIR}/candidate-${tag}.json}"     # a separate assignment: one `local` line expands its words before any is set
 +  [[ -f "${record}" ]] \
 +    || die "Missing candidate record ${record}: create it from the release branch before the tag (docs-site/README.md, 'The candidate record'), or set DOCS_CANDIDATE."
 +  info "Checking the documentation of ${tag} with a dry run before the tag is created..."
@@ -5630,7 +5714,7 @@ index 5653ff2..7dd2764 100755
  }
  
  # =============================================================================
-@@ -2459,6 +2391,10 @@ cmd_release() {
+@@ -2459,6 +2392,10 @@ cmd_release() {
      fi
    fi
  
@@ -5641,7 +5725,7 @@ index 5653ff2..7dd2764 100755
    if release_step_requested tag; then
      if [[ "${version}" == 0.* ]]; then
        git fetch origin lts/v0
-@@ -2492,7 +2428,9 @@ cmd_release() {
+@@ -2492,7 +2429,9 @@ cmd_release() {
    if release_step_requested docs; then
      info "Deploying documentation..."
      local docs_line="v${version%%.*}.x"
