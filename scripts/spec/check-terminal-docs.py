@@ -126,6 +126,11 @@ statements = [
     "unknown",
     "`source_unavailable`",
 ]
+# V1-12 round 2 (M5): the limit of the background mark is documented on the attention page, in the section #background.
+background = words(pages.get("attention.md", "")).split("{#background}")[-1]
+for statement in ("context compaction", "SessionStart", "has not been observed", "terminal-workspace@v4"):
+    if statement not in background:
+        problems.append(f"attention.md#background: missing statement: {statement}")
 for statement in statements:
     if statement not in everything:
         problems.append(f"missing statement: {statement}")

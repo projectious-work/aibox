@@ -65,6 +65,7 @@ A Claude pane stays `working` while a background shell, a subagent or a workflow
 - Monitors do not count as background work, and a member of another type or with another status counts as absent.
 - A background shell that never ends, such as a development server, keeps the pane `working` and suppresses the idle reminder.
 - Stopping the last background task by hand sends no signal: the pane stays `working` until the next prompt, the end of the pane or `aibox-agent-signal clear`.
+- A context compaction of Claude can clear the mark: the `SessionStart` hook that Claude sends then reports `idle` like any other session start, and the pane stays unmarked until the next prompt or `Stop`. Whether Claude sends that event in the middle of a turn has not been observed; the contract (terminal-workspace@v3) has no rule for it, so aibox follows it as written. Ignoring a `SessionStart` whose `source` is `compact` is a candidate for terminal-workspace@v4.
 - The other harnesses report no background work to aibox; their panes follow their own hooks only.
 
 ## Notifications {#notifications}
