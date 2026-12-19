@@ -1280,7 +1280,7 @@ def selftest() -> int:
             self.assertTrue(any("remote head is unchanged" in f for f in j.failures), j.failures)
 
         # ---- J-DM-33 on a simulated published site and the real aibox binary
-        def j33(self, mutate_binary=False):
+        def j33(self, mutate_binary=False, differing_cli=False):
             go = shutil.which("go")
             self.assertIsNotNone(go, "the self test of J-DM-33 builds the product: go must be on PATH (the gate image has it)")
             d = self.fresh("j33")
@@ -1288,7 +1288,9 @@ def selftest() -> int:
             cp = subprocess.run([go, "build", "-o", str(real), "./cmd/aibox"], cwd=REPO, capture_output=True, text=True)
             self.assertEqual(cp.returncode, 0, cp.stderr)
             wrapper = d / "aibox"
-            wrapper.write_text(f"#!/bin/sh\nif [ \"$1\" = version ]; then echo 1.1.0-alpha.1; exit 0; fi\nexec {real} \"$@\"\n")
+            cli = ('if [ "$1" = inspect ]; then ' + real.as_posix() + ' "$@" | python3 -c \'import json,sys; d=json.load(sys.stdin); d["outcome"]="mutated"; print(json.dumps(d))\'; exit $?; fi\n'
+                   if differing_cli else "")
+            wrapper.write_text(f"#!/bin/sh\nif [ \"$1\" = version ]; then echo 1.1.0-alpha.1; exit 0; fi\n{cli}exec {real} \"$@\"\n")
             wrapper.chmod(0o755)
             port = self.free_port()
             base = f"http://127.0.0.1:{port}/aibox/"
@@ -1309,7 +1311,16 @@ def selftest() -> int:
             j, _ = self.j33(mutate_binary=True)
             self.assertTrue(any("binary digest" in f for f in j.failures), j.failures)
 
-    res = unittest.TextTestRunner(verbosity=1).run(unittest.defaultTestLoader.loadTestsFromTestCase(T))
+        def test_j33_fails_when_the_mcp_result_differs_from_the_cli_result(self):
+            j, _ = self.j33(differing_cli=True)                        # round 2 O8: the parity check is not a constant
+            self.assertEqual([f for f in j.failures if "MCP result equals the CLI result" not in f], [], j.failures)
+            self.assertTrue(any("MCP result equals the CLI result" in f for f in j.failures), j.failures)
+
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(T)
+    only = os.environ.get("HOST_SELFTEST_K")                    # a name fragment: run only the matching tests (the mutation check uses it)
+    if only:
+        suite = unittest.TestSuite(t for t in suite if only in t.id())
+    res = unittest.TextTestRunner(verbosity=1).run(suite)
     return 0 if res.wasSuccessful() else 1
 
 

@@ -21,6 +21,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from docs_matrix import archive, core, guard, testkit  # noqa: E402
 
 ALPHA, BETA = "v1.1.0-alpha.1", "v1.1.0-beta.1"
+DEPLOY_TIMEOUT = 900
+os.environ.setdefault("DOCS_BUILD_TIMEOUT", "240")      # a Hugo build that stalls is killed and repeated once instead of hanging the run
 HAVE_BUILD = all(shutil.which(t) for t in ("hugo", "go", "npm", "jq"))
 
 
@@ -66,7 +68,10 @@ class DeployTest(unittest.TestCase):
         if record is not False:
             cmd += ["--candidate", str(cls.info["recordFiles"][record or version])]
         cmd.append("--dry-run" if dry else "--yes")
-        return subprocess.run(cmd, cwd=cls.src, env={**os.environ, "PAGES_REMOTE": str(remote), **(env or {})}, capture_output=True, text=True)
+        try:
+            return subprocess.run(cmd, cwd=cls.src, env={**os.environ, "PAGES_REMOTE": str(remote), **(env or {})}, capture_output=True, text=True, timeout=DEPLOY_TIMEOUT)
+        except subprocess.TimeoutExpired as exc:       # a regression must fail the test, never hang the gate (round 2 O7)
+            return subprocess.CompletedProcess(cmd, 124, exc.stdout or "", f"TIMEOUT after {DEPLOY_TIMEOUT} s: {' '.join(cmd)}")
 
     def remote(self, template):
         dest = self.tmp / f"r-{self._testMethodName}.git"
@@ -230,6 +235,23 @@ class DeployTest(unittest.TestCase):
     def path_with(self, d):
         return {"PATH": f"{d}{os.pathsep}{os.environ['PATH']}"}
 
+    def test_a_build_that_never_finishes_is_killed_and_refused_and_the_remote_is_left(self):
+        r = self.remote("v2.git")
+        before = self.head(r)
+        done = self.deploy_to(r, ALPHA, env={**self.path_with(self.shim_dir("hugo", "sleep 60")), "DOCS_BUILD_TIMEOUT": "3"})
+        self.assertEqual(done.returncode, 1, done.stderr[-1500:])
+        self.assertIn("did not finish within 3 s in two attempts", done.stderr)
+        self.assertUnchanged(r, before)
+
+    def test_a_build_that_stalls_once_is_repeated_once(self):
+        r = self.remote("v2.git")
+        marker = self.tmp / f"stalled-{self._testMethodName}"
+        marker.unlink(missing_ok=True)
+        shim = self.shim_dir("hugo", f'if [ ! -e {marker} ]; then : > {marker}; sleep 300; fi\nexec "$REAL" "$@"')
+        done = self.deploy_to(r, ALPHA, env={**self.path_with(shim), "DOCS_BUILD_TIMEOUT": "20"})
+        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+        self.assertIn("made no progress", done.stderr)
+
     def test_failing_build_leaves_the_remote(self):
         r = self.remote("v2.git")
         before = self.head(r)
@@ -300,6 +322,43 @@ class DeployTest(unittest.TestCase):
         self.assertIn("manifest_identity_changed", done.stdout)
         self.assertUnchanged(r, damaged)
 
+    def push_files(self, remote, files, symlinks=None, message="hand edit"):
+        """Commit several files (and symbolic links) onto the publication branch of a bare test remote."""
+        w = self.tmp / f"hand-{self._testMethodName}"
+        if w.exists():
+            shutil.rmtree(w)
+        subprocess.run(["git", "clone", "-q", "--branch", "gh-pages", str(remote), str(w)], check=True)
+        for path, content in files.items():
+            (w / path).parent.mkdir(parents=True, exist_ok=True)
+            (w / path).write_text(content)
+        for path, target in (symlinks or {}).items():
+            (w / path).parent.mkdir(parents=True, exist_ok=True)
+            os.symlink(target, w / path)
+        git(w, "add", "-A", "-f")
+        git(w, "-c", "user.name=h", "-c", "user.email=h@h", "commit", "-q", "-m", message)
+        git(w, "push", "-q", "origin", "HEAD:gh-pages")
+
+    # round 2 O9: the repeat is sound only on a sound site and with the stamp of the entry
+    def test_a_repeat_on_an_archive_with_a_replaced_stamp_is_refused(self):
+        r = self.remote("both.git")
+        self.push_files(r, {f"v1.x/{ALPHA}/candidate.json": "{}\n"})          # the stamp is outside the tree digest (DM-008)
+        damaged = self.head(r)
+        done = self.deploy_to(r, ALPHA)
+        self.assertEqual(done.returncode, 1, done.stderr[-1500:])
+        self.assertIn("manifest_identity_changed", done.stdout)
+        self.assertIn("stamp of the published archive", done.stderr)
+        self.assertUnchanged(r, damaged)
+
+    def test_a_repeat_on_a_site_that_fails_its_audit_is_refused(self):
+        r = self.remote("both.git")
+        self.push_files(r, {}, symlinks={f"v1.x/{ALPHA}/sneaky": "../../index.html"})     # a link is outside the digest too, the audit refuses it
+        damaged = self.head(r)
+        done = self.deploy_to(r, ALPHA)
+        self.assertEqual(done.returncode, 1, done.stderr[-1500:])
+        self.assertNotIn("nothing to change", done.stderr)
+        self.assertIn("fails its audit", done.stderr)
+        self.assertUnchanged(r, damaged)
+
     def push_extra(self, remote, path, content="x\n"):
         """Commit one extra file onto the publication branch of a bare test remote (a hand edit of the site)."""
         w = self.tmp / f"hand-{self._testMethodName}"
@@ -364,8 +423,9 @@ class DeployTest(unittest.TestCase):
     def test_a_commit_with_a_second_parent_is_refused(self):
         r = self.remote("v2.git")
         before = self.head(r)
-        shim = self.shim_dir("git", 'out=$("$REAL" "$@"); rc=$?\ncase " $* " in *" rev-list --parents "*) out="$out 0123456789abcdef0123456789abcdef01234567" ;; esac\n'
-                                    '[ -n "$out" ] && printf "%s\\n" "$out"; exit $rc')
+        # only `rev-list --parents` is captured; every other call (also `cat-file --batch`, which reads stdin) is exec'd, so nothing can deadlock
+        shim = self.shim_dir("git", 'case " $* " in *" rev-list --parents "*) out=$("$REAL" "$@"); rc=$?; printf "%s 0123456789abcdef0123456789abcdef01234567\\n" "$out"; exit $rc ;; esac\n'
+                                    'exec "$REAL" "$@"')
         done = self.deploy_to(r, ALPHA, env=self.path_with(shim))
         self.assertEqual(done.returncode, 1, done.stderr[-1500:])
         self.assertIn("exactly one parent", done.stderr)

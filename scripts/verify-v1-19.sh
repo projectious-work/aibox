@@ -43,6 +43,9 @@ step "checker unit tests and fixture conformance"
 python3 -B scripts/docs_matrix/tests/test_checker.py
 python3 -B scripts/docs_matrix/conformance.py | tee "$evidence_dir/conformance.txt"
 python3 -B scripts/docs_matrix/tests/test_release_order.py
+python3 -B scripts/docs_matrix/tests/test_projection.py
+python3 -B scripts/docs_matrix/tests/test_deploy_units.py
+python3 -B scripts/docs_matrix/tests/test_record.py
 node scripts/docs_matrix/tests/release-menu.test.mjs .
 
 step "host journeys J-DM-30 to J-DM-33 end to end against local fixtures (selftest)"
@@ -61,7 +64,7 @@ python3 -B scripts/docs_matrix/tests/test_deploy.py 2>&1 | grep -v '^  [AMD]\s' 
 
 if [[ -n "${V119_MUTANTS:-}" ]]; then
   step "mutation check of the deployment's safety steps (V119_MUTANTS=1: every removed step must be caught)"
-  python3 -B scripts/docs_matrix/tests/mutants.py | tee "$evidence_dir/mutants.txt"
+  python3 -B scripts/docs_matrix/tests/mutants.py --log "$evidence_dir/mutants.txt" | tee "$evidence_dir/mutants-stdout.txt"
   [[ "${PIPESTATUS[0]}" -eq 0 ]]
 fi
 

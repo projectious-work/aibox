@@ -409,3 +409,35 @@ def v0_scenarios(t: T, ctx: Ctx):
             res = env.run(src, R, ["--line", "v0.x", "--version", V_V0, "--candidate", str(rec), "--yes"])
             t.check(res.exit == 0, "a v0 repeat exits 0", reqs="DM-008", result=res)
             unchanged(t, R, h1, "v0 repeat", res, ("DM-008",))
+    # round 2 O9: the repeat of a LEGACY entry is judged by its tree digest alone and says so (a legacy entry has no identity to compare)
+    with t.case("v0 repeat of a legacy entry"):
+        R3 = ctx.remote("m03", "v0legacy")
+        legacy = next((r["version"] for r, _ in M.entries(M.line_of(remote_manifest(R3, head(R3)), "v0.x")) if r["identity"] == "legacy"), None)
+        if t.check(legacy is not None, "the fixture holds a legacy v0 entry", reqs="DM-008"):
+            lrec = json.loads(rec.read_text())
+            lrec["version"] = legacy
+            lfile = ctx.work / f"legacy-{legacy}.record.json"
+            lfile.write_text(json.dumps(lrec))
+            h3 = head(R3)
+            res = env.run(src, R3, ["--line", "v0.x", "--version", legacy, "--candidate", str(lfile), "--yes"])
+            t.check(res.exit == 0 and "legacy entry" in res.err and "same candidate" not in res.err, "the repeat of a legacy entry exits 0 and names it a legacy entry", reqs="DM-008", result=res)
+            unchanged(t, R3, h3, "legacy repeat", res, ("DM-008",))
+    # round 2 O6: the root of the v0 line is an area like the preview root: its old files go when a v0 release rebuilds it
+    with t.case("the v0 root drops its stale files"):
+        R2 = ctx.remote("m03", "v0stale")
+        wc = ctx.work / "plant-v0stale"
+        shutil.rmtree(wc, ignore_errors=True)
+        git_out(["clone", "-q", "--branch", BRANCH, str(R2), str(wc)], ctx.work)
+        for rel in ("stale-section/index.html", "stale-root-file.txt"):
+            (wc / rel).parent.mkdir(parents=True, exist_ok=True)
+            (wc / rel).write_text("a page of an earlier v0 build\n")
+        git_out(["add", "-A"], wc)
+        git_out(["commit", "-qm", "plant stale v0 root files"], wc)
+        git_out(["push", "-q", "origin", BRANCH], wc)
+        planted_files = remote_listing(R2, head(R2))
+        t.check("stale-section/index.html" in planted_files and "stale-root-file.txt" in planted_files, "the stale files are on the remote before the deployment", reqs="DM-070")
+        res = env.run(src, R2, ["--line", "v0.x", "--version", V_V0, "--candidate", str(rec), "--yes"])
+        if t.check(res.exit == 0, "the v0 deployment onto a branch with stale root files exits 0", reqs=["DM-074", "DM-070"], result=res):
+            after_files = remote_listing(R2, head(R2))
+            t.eq(sorted(p for p in ("stale-section/index.html", "stale-root-file.txt") if p in after_files), [], "the stale files of the v0 root are gone", reqs=["DM-070", "DM-074"])
+            t.check(any(p.startswith(f"v0.x/{V_V0}/") for p in after_files) and "index.html" in after_files, "the new archive and the rebuilt root are there", reqs="DM-070")

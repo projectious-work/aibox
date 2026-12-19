@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -220,8 +221,23 @@ def build(root: Path, manifest_path: Path, base_url: str, dest: Path, record_pat
     env = {**os.environ, "DOCS_RELEASES_MANIFEST": str(manifest_path), "DOCS_BASE_URL": base_url, "HUGO_DOCS_DEPLOYMENT": "1"}
     env.pop("DOCS_CANDIDATE", None)
     say(f"building {base_url}")
-    proc = subprocess.run(cmd, env=env, cwd=root, stdout=sys.stderr, stderr=sys.stderr)
-    if proc.returncode != 0:
+    # A Hugo process that stops making progress (it was seen waiting on a futex at 0% CPU) must not hang a release: each attempt has a time
+    # limit (DOCS_BUILD_TIMEOUT seconds, default 600), a stalled attempt is killed with its process group and the build is repeated once.
+    limit = float(os.environ.get("DOCS_BUILD_TIMEOUT", "600"))
+    for attempt in (1, 2):
+        shutil.rmtree(dest, ignore_errors=True)
+        proc = subprocess.Popen(cmd, env=env, cwd=root, stdout=sys.stderr, stderr=sys.stderr, start_new_session=True)
+        try:
+            rc = proc.wait(timeout=limit)
+            break
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait()
+            say(f"the documentation build of {base_url} made no progress for {limit:g} s (attempt {attempt} of 2)")
+            rc = None
+    if rc is None:
+        raise Refused(f"the documentation build of {base_url} did not finish within {limit:g} s in two attempts")
+    if rc != 0:
         raise Refused(f"the documentation build of {base_url} failed")
     if not (dest / "index.html").is_file():
         raise Refused(f"the build of {base_url} produced no index.html")
@@ -417,7 +433,22 @@ def _deploy(a, profile, profile_path, plan, line, branch, remote, local, head, h
             published = stage / ln_prev["archivePath"] / plan.version
             if not published.is_dir() or archive.tree_digest(published) != existing["docsTreeSha256"]:
                 raise fail(f"the published archive of {plan.version} does not have the digest of its manifest entry")
-            say(f"{plan.version} is already published with the same candidate and tree: nothing to change")
+            # the whole published site must be sound (a replaced stamp, an added link or a changed file is not a repeat of anything), and for
+            # a candidate entry the stamp of the archive must name the identity and the digest of the entry (round 2 O9)
+            aud = guard.audit(staged_listing(stage, fetched, cache), prev_eff)
+            if aud["verdict"] != "pass":
+                raise Refused("the published site fails its audit: nothing is repeated onto it", dict(report_flags, **aud))
+            if existing["identity"] == "candidate":
+                try:
+                    st = json.loads((published / core.STAMP).read_text())
+                except (OSError, ValueError):
+                    st = {}
+                if st.get("candidateId") != rid or st.get("treeSha256") != existing["docsTreeSha256"]:
+                    raise fail(f"the stamp of the published archive of {plan.version} does not name the identity and the digest of its manifest entry")
+                say(f"{plan.version} is already published with the same candidate (identity and stamp) and tree: nothing to change")
+            else:
+                say(f"{plan.version} is a legacy entry: its published tree has the digest of its manifest entry; the record was not compared "
+                    "(a legacy entry has no identity): nothing to change")
             sys.stdout.write(json.dumps(dict(report_flags, verdict="pass", violations=[]), indent=2, sort_keys=True) + "\n")
             return 0
         pre = core.next_manifest(base_manifest, plan.record, PLACEHOLDER_DIGEST)
