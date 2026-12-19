@@ -21,8 +21,8 @@ import (
 	"github.com/projectious-work/aibox/internal/terminal/render"
 	"github.com/projectious-work/aibox/internal/terminal/seam"
 	"github.com/projectious-work/aibox/internal/terminal/session"
-	"github.com/projectious-work/aibox/internal/terminal/signals"
 	"github.com/projectious-work/aibox/internal/terminal/sessionlog"
+	"github.com/projectious-work/aibox/internal/terminal/signals"
 )
 
 const usage = `usage: aibox-tmux session [LAYOUT] [SESSION]
@@ -316,7 +316,7 @@ func cmdKeys(p process, args []string) int {
 	if err := json.Unmarshal(raw, &km); err != nil {
 		return fail(p, err)
 	}
-	fmt.Fprint(p.stdout, render.KeysText(km, g.Prefix()))
+	fmt.Fprint(p.stdout, render.KeysTextFor(km, g.Prefix(), g.HasThemePart()))
 	return 0
 }
 
@@ -339,7 +339,12 @@ func cmdLogs(p process) int {
 	}
 	viewer, argv := "", []string(nil)
 	if path, err := exec.LookPath("lnav"); err == nil {
-		viewer, argv = path, append([]string{"lnav"}, files...)
+		argv = []string{"lnav"}
+		// TW-075: where the theme part is rendered the popup wears the theme (premise U2)
+		if theme := filepath.Join(p.sessionEnv().Generation().Current(), "theme", "lnav"); isDir(theme) {
+			argv = append(argv, "-I", theme)
+		}
+		viewer, argv = path, append(argv, files...)
 	} else if path, err := exec.LookPath("less"); err == nil {
 		viewer, argv = path, append([]string{"less", "-R"}, files...)
 	}
@@ -450,4 +455,9 @@ func cmdRestore(p process, args []string) int {
 	defer f.Close()
 	session.RestoreTitleOnly(f)
 	return 0
+}
+
+func isDir(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
 }

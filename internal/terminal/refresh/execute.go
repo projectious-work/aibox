@@ -124,8 +124,9 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 	for _, f := range gen.Files {
 		newFiles[f.Path] = f.Data
 	}
-	var prevKeymap, prevConf []byte
+	var prevKeymap, prevConf, prevPalette []byte
 	if prevID != "" {
+		prevPalette, _ = readBounded(filepath.Join(u.l.generated, prevID), "tmux/palette.conf")
 		prevKeymap, _ = readBounded(filepath.Join(u.l.generated, prevID), "tmux/keymap.json")
 		prevConf, _ = readBounded(filepath.Join(u.l.generated, prevID), "tmux/tmux.conf")
 	}
@@ -203,7 +204,7 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 	}
 	if srv.running {
 		newConf := filepath.Join(u.l.current, "tmux", "tmux.conf")
-		steps, serr := render.ReloadSteps(prevKeymap, prevConf, newConf)
+		steps, serr := render.ReloadSteps(prevKeymap, prevConf, prevPalette, newConf)
 		if serr != nil {
 			return u.rollback(prevID, gen, srv, "the reload steps cannot be computed")
 		}
@@ -293,11 +294,12 @@ func (u *run) rollback(prevID string, gen render.Generation, srv server, detail 
 	if restoreOK {
 		newKeymap, _ := readBounded(filepath.Join(u.l.generated, gen.ID), "tmux/keymap.json")
 		newConf, _ := readBounded(filepath.Join(u.l.generated, gen.ID), "tmux/tmux.conf")
+		newPalette, _ := readBounded(filepath.Join(u.l.generated, gen.ID), "tmux/palette.conf")
 		target := "/dev/null"
 		if prevID != "" {
 			target = filepath.Join(u.l.generated, prevID, "tmux", "tmux.conf")
 		}
-		steps, err := render.ReloadSteps(newKeymap, newConf, target)
+		steps, err := render.ReloadSteps(newKeymap, newConf, newPalette, target)
 		if err == nil {
 			_ = u.j.Expect(resReload, "restore")
 			if err = seamRestoreFailure(); err == nil {

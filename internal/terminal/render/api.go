@@ -62,6 +62,16 @@ type Intent struct {
 	FeatureVersion string
 	// Plans holds the four plans by layout name.
 	Plans map[string]plan.Plan
+	// Parts are the files of the theme part and the preview part (TW-280, TW-290), relative to the generation
+	// directory; ThemePart is true where the theme part is rendered (its keymap row, its palette include).
+	Parts     []PartFile
+	ThemePart bool
+}
+
+// PartFile is one file of a part of the generation.
+type PartFile struct {
+	Path string
+	Data []byte
 }
 
 // IntentOptions are the inputs of NewIntent that do not come from the
@@ -76,6 +86,9 @@ type IntentOptions struct {
 	Layout string
 	// FeatureVersion is the version of the marker feature.json.
 	FeatureVersion string
+	// Parts and ThemePart as in Intent.
+	Parts     []PartFile
+	ThemePart bool
 }
 
 // NewIntent validates the definition (a parsed devcontainer.json) and builds
@@ -141,10 +154,22 @@ type KeyBinding struct {
 // (TW-070, TW-073). It equals fixtures/keymap/default.json and variants.json.
 func Keymap(config Config, session string) []KeyBinding { return keymap(config, session) }
 
+// KeymapWithTheme is Keymap plus the row of the theme chooser (TW-282) where the theme part is rendered and the
+// chooser is enabled; it refuses a key that collides with another binding of the table prefix.
+func KeymapWithTheme(config Config, session string) ([]KeyBinding, error) {
+	return keymapWithTheme(config, session)
+}
+
 // KeysText is the text of `aibox-tmux keys --format text` and of the `?`
 // popup (TW-072, TW-074): every binding of keymap, the prefix named by its
 // configured value, with its note.
-func KeysText(keymap []KeyBinding, prefix string) string { return keysText(keymap, prefix) }
+func KeysText(keymap []KeyBinding, prefix string) string { return keysText(keymap, prefix, false) }
+
+// KeysTextFor is KeysText for a generation that holds the theme part or not (TW-074): the sentence that the chooser
+// needs the Feature workspace/theme is printed only where the theme part is absent.
+func KeysTextFor(keymap []KeyBinding, prefix string, themePart bool) string {
+	return keysText(keymap, prefix, themePart)
+}
 
 // TitleExpression is the set-titles-string for a title format (TW-161): equal
 // to fixtures/title/cases.json expression. The format must have validated.
@@ -182,10 +207,11 @@ type Option struct{ Name, Value string }
 // candidate validated and before the new generation is loaded (TW-201). The
 // last element is `source-file <newConf>`. prevKeymapJSON is the previous
 // generation's tmux/keymap.json and prevConf its tmux/tmux.conf; either may
-// be empty (nothing to reset). defaultBindings is the embedded tmux 3.5a
+// be empty (nothing to reset); prevPalette is its tmux/palette.conf (version 2: the options and environment variables
+// that it set are reset too). defaultBindings is the embedded tmux 3.5a
 // default binding list (fixtures/render/tmux-default-bindings.json).
-func ReloadSteps(prevKeymapJSON, prevConf []byte, newConf string) ([]string, error) {
-	return reloadSteps(prevKeymapJSON, prevConf, newConf)
+func ReloadSteps(prevKeymapJSON, prevConf, prevPalette []byte, newConf string) ([]string, error) {
+	return reloadSteps(prevKeymapJSON, prevConf, prevPalette, newConf)
 }
 
 // OptionNames returns the sorted names of the options that a managed

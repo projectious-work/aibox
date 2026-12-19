@@ -31,7 +31,7 @@ type Env struct {
 	Cwd              string
 	// Signals is the record of terminal-signals.json that Start writes first (TW-283); nil writes nothing.
 	Signals func() error
-	UID              int
+	UID     int
 	// Self is the path of the aibox-tmux executable.
 	Self string
 	// Aibox is the aibox executable of the first render.

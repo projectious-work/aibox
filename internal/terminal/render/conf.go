@@ -32,6 +32,9 @@ func pluginDir(featureVersion string) string {
 	return "/usr/local/share/aibox/" + featureVersion + "/terminal/tmux/plugins"
 }
 
+// PaletteIncludeLine is render.paletteInclude.line (TW-018).
+const PaletteIncludeLine = `source-file -q -F "#{d:current_file}/palette.conf"`
+
 func renderConf(intent Intent, opts []Option, km []KeyBinding) []byte {
 	var b strings.Builder
 	b.WriteString("# aibox managed tmux configuration (terminal-workspace@v3).\n")
@@ -49,6 +52,14 @@ func renderConf(intent Intent, opts []Option, km []KeyBinding) []byte {
 	for _, o := range opts {
 		if beforePlugins(o.Name) {
 			set(o)
+		}
+	}
+	for _, part := range intent.Parts {
+		if part.Path == "tmux/palette.conf" {
+			// TW-018: PowerKit reads @powerkit_theme when it initializes, so the palette is loaded first
+			b.WriteString("\n# the palette of the theme part (workspace/theme)\n")
+			b.WriteString(PaletteIncludeLine + "\n")
+			break
 		}
 	}
 	b.WriteString("\n# plugins (never run while a candidate is validated, TW-195)\n")

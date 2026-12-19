@@ -127,3 +127,9 @@ func DropIn(configHome, name string, uid int) (string, bool) {
 	}
 	return path, true
 }
+
+// HasThemePart reports whether the selected generation holds the theme part (tmux/palette.conf).
+func (g Generation) HasThemePart() bool {
+	_, err := os.Stat(filepath.Join(g.Dir(), "palette.conf"))
+	return err == nil
+}

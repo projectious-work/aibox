@@ -340,7 +340,7 @@ func TestReloadStepsEqualTheGolden(t *testing.T) {
 	}
 	load(t, "fixtures/render/reload-cases.json", &cases)
 	for _, c := range cases {
-		got := ResetCommands(c.PreviousBindings, c.PreviousOptions, "<candidate>/tmux.conf")
+		got := ResetCommands(c.PreviousBindings, c.PreviousOptions, nil, "<candidate>/tmux.conf")
 		if !reflect.DeepEqual(got, c.ExpectedCommands) {
 			t.Errorf("%s differs: got %d commands want %d", c.ID, len(got), len(c.ExpectedCommands))
 		}
@@ -349,7 +349,7 @@ func TestReloadStepsEqualTheGolden(t *testing.T) {
 
 func TestReloadStepsFromAGeneration(t *testing.T) {
 	a := mustGenerate(t, nil)
-	steps, err := ReloadSteps(fileData(a, "tmux/keymap.json"), fileData(a, "tmux/tmux.conf"), "/n/tmux.conf")
+	steps, err := ReloadSteps(fileData(a, "tmux/keymap.json"), fileData(a, "tmux/tmux.conf"), nil, "/n/tmux.conf")
 	if err != nil {
 		t.Fatal(err)
 	}
