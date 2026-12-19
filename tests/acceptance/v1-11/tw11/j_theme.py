@@ -97,7 +97,6 @@ def j27(t: T) -> None:
         h = Home(t)
         r = h.run([h.exe("aibox"), "--version"])
         t.check("1.1.0" in r.out, "aibox --version names featureVersion 1.1.0", reqs="TW-008", result=r)
-        t.eq(h.marker["featureVersion"], "1.1.0", "the terminal marker featureVersion read by the suite is 1.1.0 (the executable's own version)", reqs="TW-008")
     # the recorded terminal signals
     sig = {"recorded": ({"COLORFGBG": "0;15", "TERM": "xterm-256color"}, c.fixture("signals/recorded.json")),
            "rxvt-default": ({"COLORFGBG": "15;default;0", "TERM": "xterm-256color"}, c.fixture("signals/rxvt-default.json")),

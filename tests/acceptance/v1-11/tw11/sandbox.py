@@ -169,6 +169,14 @@ class Home:
                  {"name": "aibox-theme", "kind": "executable", "value": ver, "sha256": "b" * 64}]
         write(p, json.dumps({"featureVersion": ver, "assetRoot": f"/usr/local/share/aibox/{ver}/theme/", "items": items}, indent=1))
 
+    @property
+    def signals_path(self) -> Path:
+        return self.state / "aibox" / "terminal-signals.json"
+
+    def write_signals(self, colorfgbg: str | None = None, no_color: bool = False, italic: bool | None = None) -> None:
+        """The recorded terminal signals (terminal-workspace TW-283), as `aibox-tmux session` writes them."""
+        write(self.signals_path, json.dumps({"colorfgbg": colorfgbg, "noColor": no_color, "italic": italic}), 0o600)
+
     PREVIEW_ENV = "AIBOX_TEST_TW_PREVIEW_MARKER_ROOT"
     PREVIEW_FILES = {"init.lua": b"-- preview init\n", "yazi.toml": b"[mgr]\nratio = [1, 4, 3]\n", "plugins/x.yazi/main.lua": b"return {}\n"}
 
