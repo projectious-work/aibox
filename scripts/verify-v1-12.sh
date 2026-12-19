@@ -50,6 +50,12 @@ for contract in workspace-theme/v1 terminal-workspace/v3 operator-interface/v3; 
     exit 1
   fi
 done
+# settings-and-logging@v2 (CFG-045, registered by V1-12) has no tag: the commit that last changed it is its contract commit.
+(cd spec/settings-and-logging/v2 && sha256sum --quiet -c FREEZE.sha256)
+if [[ -n "$(git diff --name-only 9b052b60a9ec7a79266f9fcc20b3ba944dd3c5c5 HEAD -- spec/settings-and-logging/v2)" ]]; then
+  printf 'spec/settings-and-logging/v2 differs from its contract commit.\n' >&2
+  exit 1
+fi
 contract_commit="$(git rev-parse "spec/terminal-workspace/v3^{commit}")"
 theme_commit="$(git rev-parse "spec/workspace-theme/v1^{commit}")"
 oi_commit="$(git rev-parse "spec/operator-interface/v3^{commit}")"
@@ -269,7 +275,7 @@ const pages = Number((text('hugo-build.txt').match(/Pages\s*\│?\s*(\d+)/) || [
 const demo = JSON.parse(text('refresh-customized.json'));
 const unverified = (text('terminal-feature-check.txt').match(/\((\d+) unverified: ([^)]*)\)/) || []);
 const evidence = {
-  phase: 'V1-12', verification: 'offline', specs: ['workspace-theme@v1', 'terminal-workspace@v3', 'operator-interface@v3'], contractCommit, workspaceThemeCommit: themeCommit, operatorInterfaceCommit: oiCommit,
+  phase: 'V1-12', verification: 'offline', specs: ['workspace-theme@v1', 'terminal-workspace@v3', 'operator-interface@v3', 'settings-and-logging@v2'], contractCommit, workspaceThemeCommit: themeCommit, operatorInterfaceCommit: oiCommit,
   sourceCommit, startedAt, finishedAt, actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   go: {binary: 'aibox', static: true, binaryDigest: digest('aibox'), darwinArm64Digest: digest('aibox-darwin-arm64')},
@@ -284,7 +290,7 @@ const evidence = {
   tmux: {required: '3.5a', status: tmuxBlocked === '1' ? 'blocked' : 'present'},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-terminal-docs.py, scripts/spec/check-theme-docs.py'},
   acceptance: {runner: 'scripts/run-acceptance-parallel.py (tests/acceptance/v1-11 and tests/acceptance/v1-12 run.sh)', status: acceptanceStatus, summary: acceptancePath || null},
-  checks: ['FREEZE.sha256 and no change to spec/terminal-workspace/v3 and spec/operator-interface/v3 since their tags', 'gofmt -l', 'go vet ./...',
+  checks: ['FREEZE.sha256 and no change to spec/terminal-workspace/v3 and spec/operator-interface/v3 since their tags, and to spec/settings-and-logging/v2 since its contract commit', 'gofmt -l', 'go vet ./...',
     'go test ./...', 'go test -race ./...', 'go mod verify', 'dependency families of the helpers', 'static Linux build and macOS arm64 cross build',
     'reproducible builds of the five executables for amd64 and arm64', 'no test seam in the shipped helpers',
     'specification, example and contract checks', 'Feature sources, component tests with a test pins file, SHA256SUMS of workspace/terminal',
