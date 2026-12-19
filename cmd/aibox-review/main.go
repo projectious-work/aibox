@@ -43,6 +43,7 @@ const (
 	deltaPath    = "/usr/local/bin/delta"
 	ghDashPath   = "/usr/local/lib/aibox/review/gh-dash"
 	markerPath   = "/usr/local/share/aibox/review/feature.json"
+	pinsPath     = "/usr/local/share/aibox/review/pins.json"
 	systemConfig = "/etc/gitconfig"
 )
 
@@ -92,15 +93,15 @@ func (p process) configHome() string {
 
 func (p process) stateHome() string { return p.getenv("XDG_STATE_HOME") }
 
-// toolPath is the toolSearchPath; the test build puts the directories below its root in front.
+// toolPath is the toolSearchPath (RV-007: tools are found nowhere else); the test build replaces each directory by its
+// counterpart below its root, so that a tool of the machine is never found by accident (RV-123).
 func (p process) toolPath() []string {
 	var out []string
-	if r := p.seams.root(); r != "" {
-		for _, d := range toolSearchPath {
-			out = append(out, r+d)
-		}
+	r := p.seams.root()
+	for _, d := range toolSearchPath {
+		out = append(out, r+d)
 	}
-	return append(out, toolSearchPath...)
+	return out
 }
 
 // reviewDir is $HOME/.config/aibox/review, whatever XDG_CONFIG_HOME says (RV-082).
@@ -350,4 +351,48 @@ func (p process) filterNotice(ctx context.Context, r gitx.Repo) {
 	if d := review.ReportRepositoryConfig(entries).FilterDrivers; len(d) > 0 {
 		p.notice("repository_filter_driver", "the repository configuration defines the filter drivers "+strings.Join(d, ", ")+"; git runs them when it compares a work-tree file")
 	}
+}
+
+// object is a JSON object whose members keep the order of the contract (interfaces.json members lists); a Go map would sort
+// them by name.
+type object []member
+
+type member struct {
+	key   string
+	value any
+}
+
+func (o object) MarshalJSON() ([]byte, error) {
+	var b bytes.Buffer
+	b.WriteByte('{')
+	for i, m := range o {
+		if i > 0 {
+			b.WriteByte(',')
+		}
+		k, err := json.Marshal(m.key)
+		if err != nil {
+			return nil, err
+		}
+		v, err := json.Marshal(m.value)
+		if err != nil {
+			return nil, err
+		}
+		b.Write(k)
+		b.WriteByte(':')
+		b.Write(v)
+	}
+	b.WriteByte('}')
+	return b.Bytes(), nil
+}
+
+// pinMember is a marker member that holds a version string; any other JSON value (the contract names the members, not their
+// type) reads as the empty string, so a marker with another type never discards its other members.
+type pinMember string
+
+func (m *pinMember) UnmarshalJSON(b []byte) error {
+	var s string
+	if json.Unmarshal(b, &s) == nil {
+		*m = pinMember(s)
+	}
+	return nil
 }

@@ -125,7 +125,7 @@ func cmdRender(p process, args []string) int {
 		return p.fail(f, err)
 	}
 	if f == jsonFormat {
-		p.printJSON(map[string]any{"schemaVersion": "aibox.review-render/v1", "generationId": res.id, "changed": res.changed, "themeSource": res.themeSource})
+		p.printJSON(object{{"schemaVersion", "aibox.review-render/v1"}, {"generationId", res.id}, {"changed", res.changed}, {"themeSource", res.themeSource}})
 		return 0
 	}
 	state := "unchanged"

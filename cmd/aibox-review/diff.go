@@ -105,7 +105,7 @@ func cmdDiff(p process, args []string) int {
 	}
 	p.emit("review.diff", map[string]string{"kind": sel.Kind, "files": strconv.Itoa(summary.Totals.Files), "truncated": strconv.FormatBool(content.Truncated)})
 	if f == jsonFormat {
-		doc := map[string]any{"schemaVersion": "aibox.review-diff/v1", "selector": sel, "pager": pager, "truncated": content.Truncated, "files": summary.Files, "totals": summary.Totals}
+		doc := object{{"schemaVersion", "aibox.review-diff/v1"}, {"selector", sel}, {"pager", pager}, {"truncated", content.Truncated}, {"files", summary.Files}, {"totals", summary.Totals}}
 		p.printJSON(doc)
 		return 0
 	}

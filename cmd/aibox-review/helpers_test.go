@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -38,6 +39,15 @@ func newEnv(t *testing.T) *env {
 		"HOME": home, "XDG_CONFIG_HOME": filepath.Join(home, ".config"), "XDG_STATE_HOME": filepath.Join(home, ".local", "state"),
 		"LANG": "C", "TERM": "xterm", "PATH": "/usr/bin:/bin"}}
 	e.vars["AIBOX_TEST_RV_ROOT"] = filepath.Join(root, "sys")
+	// The test build finds tools only below its root (RV-007, RV-123): git of the machine is linked into the root.
+	if git, err := exec.LookPath("git"); err == nil {
+		if err := os.MkdirAll(filepath.Join(root, "sys", "usr", "bin"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink(git, filepath.Join(root, "sys", "usr", "bin", "git")); err != nil {
+			t.Fatal(err)
+		}
+	}
 	return e
 }
 
