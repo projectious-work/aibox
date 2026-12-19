@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "aibox.preview-pins/v1",
+  "items": [
+    {
+      "name": "aibox-preview",
+      "kind": "built",
+      "source": "this repository at the commit of the Feature version",
+      "version": "1.0.0",
+      "status": "unverified",
+      "check": "by build: sha256 of the built executable per architecture",
+      "sha256": {
+        "amd64": null,
+        "arm64": null
+      }
+    },
+    {
+      "name": "aibox-tex",
+      "kind": "built",
+      "source": "this repository",
+      "version": "1.0.0",
+      "status": "unverified",
+      "check": "by build",
+      "sha256": {
+        "amd64": null,
+        "arm64": null
+      }
+    },
+    {
+      "name": "aibox-copy",
+      "kind": "built",
+      "source": "this repository",
+      "version": "1.0.0",
+      "status": "unverified",
+      "check": "by build",
+      "sha256": {
+        "amd64": null,
+        "arm64": null
+      }
+    },
+    {
+      "name": "aibox-pdf-server",
+      "kind": "built",
+      "source": "this repository",
+      "version": "1.0.0",
+      "status": "unverified",
+      "check": "by build",
+      "sha256": {
+        "amd64": null,
+        "arm64": null
+      }
+    },
+    {
+      "name": "yazi-assets",
+      "kind": "data",
+      "source": "share/yazi of the Feature package",
+      "version": "1.0.0",
+      "status": "verified",
+      "check": "sha256 over the sorted file hashes of the yazi directory",
+      "sha256": {
+        "any": "526096c6fa2c1d8becad99dc25f5b125304673e1617b8c0fe199d45676b2cfe6"
+      },
+      "yaziPin": "26.9.1"
+    },
+    {
+      "name": "vim",
+      "kind": "debian-package",
+      "source": "package vim of the base snapshot (tool-catalog TOOL-024)",
+      "version": "2:9.1.1230-2+deb13u2",
+      "status": "verified",
+      "check": "2026-12-19: the Debian trixie Packages indexes (main and security, amd64 and arm64) list vim 2:9.1.1230-2+deb13u2; the apt Release signatures are verified by apt at the image build, not here"
+    },
+    {
+      "name": "preview-sidecar-image",
+      "kind": "container-image",
+      "source": "localhost:5000/aibox-preview (test registry of tool-catalog@v1)",
+      "version": null,
+      "status": "unverified",
+      "check": "digest of the image that the gate builds (twice, SOURCE_DATE_EPOCH=0) and pushes; verified before the gate passes",
+      "sha256": {
+        "any": null
+      }
+    },
+    {
+      "name": "preview-sidecar-image-release",
+      "kind": "container-image",
+      "source": "ghcr.io/projectious-work/aibox-preview",
+      "version": null,
+      "status": "unverified",
+      "check": "digest of the image published by the V1-23 release (owner question Q5); the only item that may stay unverified",
+      "sha256": {
+        "any": null
+      }
+    }
+  ]
+}
