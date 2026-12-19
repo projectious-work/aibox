@@ -65,6 +65,51 @@ def keymap(prefix="C-g", style="menu", enabled=True, confirm=True, key="L", sess
     return out
 
 
+def hook_input_cases(R):
+    """Replay of hook inputs (terminal-workspace@v3 TW-300, TW-301); the member names and values are those of observed inputs."""
+    def task(type_, status="running", **kw):
+        return dict({"id": "CANARY-TASK-id", "type": type_, "status": status, "description": "CANARY-TASK description"}, **kw)
+    shell = task("shell", command="CANARY-TASK command")
+    agent = task("subagent", agent_type="general-purpose")
+    prompt = ("working", {"hook_event_name": "UserPromptSubmit", "prompt": "CANARY-TASK prompt"})
+    idle = ("question", {"hook_event_name": "Notification", "message": "Claude is waiting for your input", "notification_type": "idle_prompt"})
+    permission = ("question", {"hook_event_name": "Notification", "notification_type": "permission_prompt"})
+
+    def stop(tasks, **kw):
+        return ("done", dict({"hook_event_name": "Stop", "model": "claude-x", "effort": {"level": "medium"}, "background_tasks": tasks, "session_crons": []}, **kw))
+    no_member = ("done", {"hook_event_name": "Stop"})
+    rows = [
+        ("shell-then-finished", "claude", [prompt, stop([shell]), prompt, stop([])]),
+        ("subagent-then-finished", "claude", [prompt, stop([agent]), prompt, stop([])]),
+        ("workflow-keeps-working", "claude", [prompt, stop([task("workflow", name="CANARY-TASK name")])]),
+        ("idle-reminder-ignored", "claude", [prompt, stop([shell]), idle, idle, prompt, stop([])]),
+        ("idle-reminder-without-background", "claude", [prompt, stop([]), idle]),
+        ("permission-during-background", "claude", [prompt, stop([agent]), permission, idle, prompt, stop([agent]), idle]),
+        ("monitor-only-is-done", "claude", [prompt, stop([task("monitor", command="CANARY-TASK command")]), idle]),
+        ("monitor-and-shell", "claude", [prompt, stop([task("monitor"), shell])]),
+        ("one-of-two-ended", "claude", [prompt, stop([shell, agent]), prompt, stop([agent]), prompt, stop([])]),
+        ("not-running-status", "claude", [prompt, stop([task("shell", "completed"), task("subagent", "Running")])]),
+        ("unknown-types", "claude", [prompt, stop([task("teammate"), task("Shell"), task("")])]),
+        ("member-absent", "claude", [prompt, no_member]),
+        ("member-not-an-array", "claude", [prompt, stop({"type": "shell", "status": "running"}), prompt, stop("shell"), prompt, stop(None)]),
+        ("malformed-entries", "claude", [prompt, stop([None, "shell", 1, {"type": ["shell"], "status": "running"}, {"type": "shell"}])]),
+        ("malformed-entry-before-valid", "claude", [prompt, stop([None, {"type": 1}, shell])]),
+        ("malformed-json", "claude", [prompt, ("done", '{"background_tasks":[{"type":"shell","status":"running"}')]),
+        ("other-harness", "codex", [prompt, stop([shell]), idle]),
+        ("new-session-clears", "claude", [prompt, stop([shell]), ("idle", {"hook_event_name": "SessionStart"}), idle]),
+        ("failure-clears", "claude", [prompt, stop([shell]), ("error", {"hook_event_name": "StopFailure", "background_tasks": [shell]}), idle]),
+    ]
+    out = []
+    for id_, harness, steps in rows:
+        pane, done = {"state": "unknown", "background": False}, []
+        for state, doc in steps:
+            stdin = doc if isinstance(doc, str) else json.dumps(doc, ensure_ascii=False)
+            pane, stored = R.hook_signal(pane, state, harness, stdin)
+            done.append({"state": state, "stdin": stdin, "expected": dict(pane, stored=stored)})
+        out.append({"id": id_, "harness": harness, "steps": done})
+    return out
+
+
 def write_all(R):
     # ---- plans
     P = "/workspace"
@@ -227,6 +272,8 @@ def write_all(R):
     aadd("clear-resets-to-idle", "native", ["%1"], [
         sig(0, "%1", "question", harness="claude", message="Allow?", task="t"), sig(1, "%1", "clear", harness="claude")])
     R.write("fixtures/attention/cases.json", acases)
+    if R.BACKGROUND_WORK:  # terminal-workspace@v3
+        R.write("fixtures/attention/hook-input-cases.json", hook_input_cases(R))
 
     # ---- keymap goldens
     R.write("fixtures/keymap/default.json", keymap())

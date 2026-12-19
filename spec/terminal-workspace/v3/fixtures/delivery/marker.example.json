@@ -1,0 +1,24 @@
+{
+  "featureVersion": "1.1.0",
+  "configPath": "/workspaces/project/.devcontainer/devcontainer.json",
+  "assetRoot": "/usr/local/share/aibox/1.1.0/terminal/",
+  "items": [
+    {
+      "name": "tmux",
+      "kind": "debian-package",
+      "value": "3.5a-3"
+    },
+    {
+      "name": "yazi",
+      "kind": "release-archive",
+      "value": "26.1.22",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "aibox-attention.entries.json",
+      "kind": "built",
+      "value": "1.1.0",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  ]
+}
