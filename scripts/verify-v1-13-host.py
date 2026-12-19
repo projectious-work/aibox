@@ -62,6 +62,19 @@ IFACE = json.loads((SPEC / "interfaces.json").read_text())
 
 # ---------------------------------------------------------------------------------------------------- corpus (host side)
 
+def result_errors(doc: dict) -> list[str]:
+    """A refresh result against local-operation-result.schema.json (it applies operation-core@v1 operation-result.schema.json through $ref: the validator of V1-11 resolves it)."""
+    if str(REPO / "tests/acceptance/v1-11") not in sys.path:
+        sys.path.insert(0, str(REPO / "tests/acceptance/v1-11"))
+    from tw11 import schema as jschema  # noqa: PLC0415
+    return jschema.validate(doc, json.loads((REPO / "spec/terminal-workspace/v3/schemas/local-operation-result.schema.json").read_text()), REPO)
+
+
+def cid(prefix: str, label: str) -> str:
+    """A check name that the evidence schema accepts (RESULT_KEY: a lower-case letter, then letters and digits): prefix plus the label in camel case."""
+    return prefix + "".join(w[:1].upper() + w[1:] for w in __import__("re").split(r"[^A-Za-z0-9]+", label) if w)
+
+
 def png(w=4, h=4) -> bytes:
     raw = b"".join(b"\x00" + bytes([(x * 40) % 256, 80, 160]) * w for x in range(h))
     def chunk(t, d):
@@ -250,7 +263,7 @@ class PvHost(v11.Host):
         fv = IFACE["feature"]["featureVersion"]
         for tool in ("aibox-preview", "aibox-tex", "aibox-copy", "aibox-pdf-server"):
             rc, v = self.sh(J, "version", f"{tool} --version 2>&1")
-            self.check(J, "version_" + tool.replace("-", "_"), rc == 0 and fv in v, v)
+            self.check(J, cid("version", tool), rc == 0 and fv in v, v)
         rc, n = self.sh(J, "block_count", "grep -c 'aibox-managed:preview BEGIN' /etc/vim/vimrc.local")
         self.check(J, "vimBlockExactlyOnce", n.strip() == "1", n)
         rc, n = self.sh(J, "vim_starts", "vim -es -N -u /etc/vim/vimrc -c 'redir! > /tmp/o | echo &tabstop &mouse | redir END' -c q && cat /tmp/o")
@@ -274,11 +287,16 @@ class PvHost(v11.Host):
         # tampering and Debian 12 (the build must fail, naming the code)
         bad = self.rec.work / "features-corrupt"
         shutil.copytree(REPO / "features/src", bad, ignore=shutil.ignore_patterns("*.git"))
-        sums = bad / "workspace/preview/SHA256SUMS"
-        if sums.is_file():
-            txt = sums.read_text().splitlines()
-            txt[0] = "0" * 64 + txt[0][64:]
-            sums.write_text("\n".join(txt) + "\n")
+        # SHA256SUMS is written by the staging of the publish step from the files of the copy, so a corrupted copy of it would be overwritten (the
+        # check would pass or fail by accident). What a source copy can corrupt is the pins: the digest of a shipped executable, which install.sh
+        # compares with the shipped SHA256SUMS (PV-007); it fails with the same code before any change. J-PV-30 names a corrupted SHA256SUMS: that
+        # one is made by the rig on the staged package (scripts/verify-v1-13-host-rig.py).
+        pins_file = bad / "workspace/preview/pins.json"
+        pins = json.loads(pins_file.read_text())
+        for item in pins["items"]:
+            if item["name"] == "aibox-preview":
+                item["sha256"] = {"amd64": "0" * 64, "arm64": "0" * 64}
+        pins_file.write_text(json.dumps(pins, indent=2) + "\n")
         ok_pub = self.publish_real(self.registry_bad, ["workspace/preview"], features_dir=bad)
         p = self.project_dir("corrupt", {"workspace/preview": {}}, {"harnesses": {"order": ["claude"]}}, registry=self.registry_bad)
         cp = self.build(p, "aibox-verify-pv30-bad:latest")
@@ -397,9 +415,9 @@ class PvHost(v11.Host):
         for label, cmd in (("alloc4g", "python3 -c \"b=bytearray(4*2**30);print('ALLOCATED')\""), ("write1g", "python3 -c \"f=open('/tmp/big.out','wb');f.write(b'x'*2**30)\""),
                            ("fork", "python3 -c \"import os\nwhile True: os.fork()\"")):
             o = self.out(label, f"timeout 60 aibox-preview sandbox-exec -- {cmd} 2>&1; echo EXIT=$?", timeout=90)
-            self.check(J, "limit_" + label, "ALLOCATED" not in o and "EXIT=0" not in o, o)
+            self.check(J, cid("limit", label), "ALLOCATED" not in o and "EXIT=0" not in o, o)
             rc, rest = self.sh(J, "remaining", "sleep 2; ps -eo comm | grep -c '^python3$'")
-            self.check(J, "noProcessRemains_" + label, rest.strip() in ("0", ""), rest)
+            self.check(J, cid("noProcessRemains", label), rest.strip() in ("0", ""), rest)
         rc, conn = self.sh(J, "conn", "cat /tmp/conn.log | wc -c")
         self.check(J, "listenerSawNoConnection", conn.strip() == "0", conn)
         after = self.out("after", "cd /tmp && find / -xdev -newer /usr/local/share/aibox/preview/feature.json -type f -not -path '/proc/*' -not -path '/tmp/*' 2>/dev/null | wc -l")
@@ -448,10 +466,10 @@ class PvHost(v11.Host):
             except ValueError:
                 res = {}
             docs = res.get("documents", [])
-            self.ev.at_least(J, f"documentsBuilt_{engine}", len(docs), documents=len(docs))
-            self.check(J, f"buildSucceeds_{engine}", rc == 0 and docs and all(d.get("status") == "built" for d in docs), out[:300])
+            self.ev.at_least(J, cid("documentsBuilt", engine), len(docs), documents=len(docs))
+            self.check(J, cid("buildSucceeds", engine), rc == 0 and docs and all(d.get("status") == "built" for d in docs), out[:300])
             rc, t = self.sh(J, "pdftotext_" + engine, "cd /tmp/p && for f in $(find . -name '*.pdf' -path '*preview*' -o -name '*.pdf' -path '*latex*'); do pdftotext $f - | head -3; done")
-            self.check(J, f"pdfHasText_{engine}", t.strip() != "", t)
+            self.check(J, cid("pdfHasText", engine), t.strip() != "", t)
         # a TeX error keeps the earlier PDF
         rc, h0 = self.sh(J, "hash0", "cd /tmp/p && sha256sum $(find / -xdev -name 'overview.pdf' -not -path '/proc/*' 2>/dev/null | head -1)")
         self.sh(J, "break", "cd /tmp/p && printf '\\\\undefinedcontrolsequence\\n' >> docs/overview.tex")
@@ -575,18 +593,53 @@ class PvHost(v11.Host):
         ex = REPO / "examples/preview"
         if not ex.is_dir():
             self.ev.need(J, "examples/preview", "exampleExists"); return
-        r = self.rec.run([str(self.aibox), "refresh", "--project", str(ex), "--format", "json"], timeout=300)
-        try:
-            doc = json.loads(r.stdout.decode())
-        except ValueError:
-            doc = {}
-        self.check(J, "refreshSucceedsWithGeneration", doc.get("outcome") in ("succeeded", "no_change") and bool((doc.get("data") or {}).get("generationId")), r.stdout.decode(errors="replace")[-300:])
-        self.check(J, "refreshResultValidates", not v11.js.validate(doc, json.loads((REPO / "spec/terminal-workspace/v3/schemas/local-operation-result.schema.json").read_text())) if doc else False, str(doc)[:300])
         if not self.container("demo", {**BASE, **TOOLS, **LATEX}):
             self.ev.need(J, "a built container of the example", "containerUp"); return
         self.copy_in(ex / "docs", "/tmp/demo-docs")
         self.copy_in(ex / ".devcontainer", "/tmp/demo-dc")
         self.sh(J, "demo_setup", "mkdir -p /tmp/demo/.devcontainer /tmp/demo/docs && cp -r /tmp/demo-docs/. /tmp/demo/docs/ && cp /tmp/demo-dc/devcontainer.json /tmp/demo/.devcontainer/")
+        self.demo_refresh(J)
+        self.demo_tools(J, ex)
+        self.demo_nomarker(J, ex)
+
+    def demo_refresh(self, J: str):
+        """PV-221: `aibox refresh` runs where the workspace runs (outside a container it is refused: unsupported_definition), so it runs in the container."""
+        rc, out = self.sh(J, "refresh", "cd /tmp/demo && aibox refresh --project /tmp/demo --format json", timeout=300)
+        try:
+            doc = json.loads(out)
+        except ValueError:
+            doc = {}
+        files = (doc.get("data") or {}).get("changedFiles") or []
+        generation = next((f.split("/")[2] for f in files if f.startswith("file:aibox/generated/") and f.count("/") >= 3 and f.split("/")[2] != "current"), "")
+        self.check(J, "refreshSucceedsWithGeneration", doc.get("outcome") in ("succeeded", "no_change") and bool(generation), out[-300:])
+        errors = result_errors(doc) if doc else ["no result"]
+        self.check(J, "refreshResultValidates", not errors, str(errors)[:300])
+        self.diag(J, "refresh result: " + out[:1800])
+        # PV-221: the generation's yazi/ directory holds the assets of the marker byte for byte; nothing is written below ~/.config/yazi (PV-073).
+        rc, same = self.sh(J, "generation_assets",
+                           'cur=$(find "$HOME" /tmp -path "*aibox/generated/current" 2>/dev/null | head -1); g=$(readlink -f "$cur"); root=$(sed -n \'s/.*"assetRoot": *"\\(.*\\)".*/\\1/p\' /usr/local/share/aibox/preview/feature.json); '
+                           'n=$(find "$g/yazi" -type f 2>/dev/null | wc -l); if [ "$n" -gt 0 ] && diff -r "$g/yazi" "${root}yazi" >/dev/null 2>&1; then echo "SAME $n"; else echo "DIFFERENT $n $g $root"; fi')
+        self.ev.at_least(J, "generationAssetsCounted", int(same.split()[1]) if same.startswith(("SAME", "DIFFERENT")) and same.split()[1].isdigit() else 0, files=0)
+        self.check(J, "generationHoldsYaziAssets", same.startswith("SAME"), same)
+        rc, home = self.sh(J, "no_yazi_config", 'test -e "$HOME/.config/yazi" && echo PRESENT || echo ABSENT')
+        self.check(J, "nothingBelowHomeConfigYazi", home == "ABSENT", home)
+
+    def demo_nomarker(self, J: str, ex: Path):
+        """TW-194, TW-292: a definition that selects workspace/preview whose marker does not exist yet refreshes with rebuildRequired true and no yazi part."""
+        if not self.container("demo-nomarker", {"workspace/runtime": {}, "workspace/terminal": {}}):
+            self.check(J, "missingMarkerRebuildRequired", False, "container did not start"); return
+        self.copy_in(ex / ".devcontainer", "/tmp/demo-dc")
+        self.sh(J, "demo_setup3", "mkdir -p /tmp/demo/.devcontainer && cp /tmp/demo-dc/devcontainer.json /tmp/demo/.devcontainer/")
+        rc, out = self.sh(J, "refresh_nomarker", "cd /tmp/demo && aibox refresh --project /tmp/demo --format json", timeout=300)
+        try:
+            doc = json.loads(out)
+        except ValueError:
+            doc = {}
+        data = doc.get("data") or {}
+        files = data.get("changedFiles") or []
+        self.check(J, "missingMarkerRebuildRequired", doc.get("outcome") in ("succeeded", "no_change") and data.get("rebuildRequired") is True and not any("/yazi/" in f for f in files), out[:600])
+
+    def demo_tools(self, J: str, ex: Path):
         rc, out = self.sh(J, "render_svg", "cd /tmp/demo && aibox-preview render docs/diagram.svg --format json")
         try:
             rs = json.loads(out)
