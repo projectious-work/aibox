@@ -27,7 +27,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const catalogPath = join(repoRoot, 'spec/tool-catalog/v1/catalog/v1-05-features.json');
 // tool-catalog@v1 is frozen and has no ai/pi, no workspace/runtime, no audio/diagnostics and no
 // workspace/terminal. harness-state@v2 owns the first two (interfaces.json ownedFeatures),
-// audio-bridge@v1 the third (interfaces.json ownedFeature) and terminal-workspace@v1 the fourth
+// audio-bridge@v1 the third (interfaces.json ownedFeature) and terminal-workspace@v3 the fourth
 // (interfaces.json delivery.feature) until the next tool-catalog version takes the rows over; they
 // are appended to the catalog as extensions.
 // The tool of workspace/terminal: the Feature installs several programs (delivery.items); the
@@ -38,7 +38,7 @@ const ownedFeatureSources = [
     rows: (json) => Object.keys(json.ownedFeatures).filter((name) => name !== 'note').map((key) => json.ownedFeatures[key])},
   {path: join(repoRoot, 'spec/audio-bridge/v1/interfaces.json'), extension: 'audio-bridge@v1',
     rows: (json) => [json.ownedFeature]},
-  {path: join(repoRoot, 'spec/terminal-workspace/v1/interfaces.json'), extension: 'terminal-workspace@v1',
+  {path: join(repoRoot, 'spec/terminal-workspace/v3/interfaces.json'), extension: 'terminal-workspace@v3',
     rows: (json) => [{...json.delivery.feature, tool: terminalTool, optionalAfter: json.delivery.feature.installsAfter}]},
 ];
 const repositoryBlob = 'https://github.com/projectious-work/aibox/blob/main/';
@@ -449,7 +449,7 @@ function filesUnder(root, path) {
 // workspace/runtime, audio/diagnostics and workspace/terminal ship the binaries that the publish step built from the
 // commit under publication, and a SHA256SUMS file over them (and, for workspace/terminal, over the
 // other package files) that install.sh verifies (harness-state@v2 ownedFeatures[workspace/runtime]
-// .tool.shipping, audio-bridge@v1 ownedFeature.tool.shipping, terminal-workspace@v1 delivery.feature.shipping).
+// .tool.shipping, audio-bridge@v1 ownedFeature.tool.shipping, terminal-workspace@v3 delivery.feature.shipping).
 function addRuntimeBinaries(target, runtimeBinDir, featureId) {
   if (!runtimeBinDir) throw new Error(`${featureId} needs --runtime-bin-dir with the binaries built from this commit`);
   const {binaries, covered} = shippedFeatures.get(featureId);

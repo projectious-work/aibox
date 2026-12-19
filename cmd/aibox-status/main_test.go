@@ -46,7 +46,7 @@ func TestPluginJSONShape(t *testing.T) {
 }
 
 func TestVersionIsTheFeatureVersion(t *testing.T) {
-	if code, out, _ := call("--version"); code != 0 || out != "1.0.0\n" {
+	if code, out, _ := call("--version"); code != 0 || out != "1.1.0\n" {
 		t.Fatal(code, out)
 	}
 }

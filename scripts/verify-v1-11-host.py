@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1-11 host gate: journeys J-TW-24, J-TW-25 and J-TW-26 of terminal-workspace@v1 (linux/amd64 + Docker).
+"""V1-11 host gate: journeys J-TW-24, J-TW-25 and J-TW-26 of terminal-workspace@v3 (linux/amd64 + Docker).
 
 Run it only on a disposable Docker host (a throwaway VM or a CI runner):
 
@@ -63,7 +63,7 @@ CLI_SHA256 = "49c7d71d40058f89e1fd8b019a193ed4215b7fc773c0f6273f7032a46cd33f4b"
 NODE_VERSION = "20.19.5"
 NODE_SHA256 = "4eba5fbe1fb10753bc06e42f001a91c5cec16798b7764a3e9257adc59af47fe1"
 CLI_ARCHIVE = REPO / "tools/vendor/devcontainer-cli-0.89.0.tgz"
-SPEC = REPO / "spec/terminal-workspace/v1"
+SPEC = REPO / "spec/terminal-workspace/v3"
 ALL_JOURNEYS = ["J-TW-24", "J-TW-25", "J-TW-26"]
 LAYOUTS = ["dev", "ai", "focus", "cowork"]
 TMUX_PINNED = "3.5a"

@@ -1,4 +1,4 @@
-// Component tests for the Feature workspace/terminal (terminal-workspace@v1 TW-008, TW-019 to TW-022).
+// Component tests for the Feature workspace/terminal (terminal-workspace@v3 TW-008, TW-019 to TW-022).
 // Ports replaced with Test Doubles: the filesystem root, dpkg, apt and curl (features/test/fakes) and
 // unzip (the fake unpacks gzip tar files). The Feature package is staged by the publish code with
 // stand-in executables; the pins file is a test pins file (the seam of install.sh).
@@ -83,20 +83,20 @@ describe('workspace/terminal', () => {
       }
       for (const name of ['yazi', 'lnav']) assert.equal(statSync(at(s, `usr/local/bin/${name}`)).mode & 0o777, 0o755);
       assert.equal(statSync(at(s, 'etc/profile.d/aibox-tmux.sh')).mode & 0o777, 0o644);
-      const root = 'usr/local/share/aibox/1.0.0/terminal';
+      const root = 'usr/local/share/aibox/1.1.0/terminal';
       assert.equal(readFileSync(at(s, `${root}/tmux/plugins/tmux-yank/.aibox-pin`), 'utf8'), `${commit('d')}\n`);
       assert.ok(existsSync(at(s, `${root}/tmux/plugins/tmux-powerkit/plugin.sh`)));
       assert.ok(existsSync(at(s, `${root}/tmux/powerkit-plugins/aibox_log.sh`)));
       assert.equal(readFileSync(at(s, `${root}/harness/aibox-attention.entries.json`), 'utf8'),
-        readFileSync(join(process.cwd(), 'spec/terminal-workspace/v1/fixtures/managed/aibox-attention.entries.json'), 'utf8'));
+        readFileSync(join(process.cwd(), 'spec/terminal-workspace/v3/fixtures/managed/aibox-attention.entries.json'), 'utf8'));
       const marker = JSON.parse(readFileSync(at(s, 'usr/local/share/aibox/terminal/feature.json'), 'utf8'));
-      assert.equal(marker.featureVersion, '1.0.0');
+      assert.equal(marker.featureVersion, '1.1.0');
       assert.equal(marker.configPath, '/workspaces/p/.devcontainer/devcontainer.json');
-      assert.equal(marker.assetRoot, '/usr/local/share/aibox/1.0.0/terminal/');
+      assert.equal(marker.assetRoot, '/usr/local/share/aibox/1.1.0/terminal/');
       assert.deepEqual(marker.items.map((entry) => entry.name), ['tmux', 'yazi', 'lnav', 'powerkit', 'vim-tmux-navigator', 'tmux-sensible', 'tmux-yank',
         ...binaries, 'aibox-attention.entries.json']);
       assert.equal(marker.items.find((entry) => entry.name === 'tmux').value, '3.5a-3');
-      assert.equal(installedVersion(s.container, 'workspace/terminal'), '1.0.0');
+      assert.equal(installedVersion(s.container, 'workspace/terminal'), '1.1.0');
       assert.equal(existsSync(at(s, 'usr/local/share/aibox/terminal/.feature.json.1')), false);
     });
   }

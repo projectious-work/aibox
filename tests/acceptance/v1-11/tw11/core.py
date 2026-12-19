@@ -26,8 +26,8 @@ from . import schema as jschema
 
 SUITE = Path(__file__).resolve().parent.parent
 DEFAULT_REPO = SUITE.parent.parent.parent
-SPEC_REL = "spec/terminal-workspace/v1"
-SPEC_ID = "terminal-workspace@v1"
+SPEC_REL = "spec/terminal-workspace/v3"
+SPEC_ID = "terminal-workspace@v3"
 TMUX_VERSION = "3.5a"
 TIMEOUT = 60
 

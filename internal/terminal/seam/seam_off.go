@@ -22,6 +22,15 @@ func CgroupRoot() string { return "/sys/fs/cgroup" }
 // MarkerRoot is the directory that holds the marker of the Feature.
 func MarkerRoot() string { return "/usr/local/share/aibox" }
 
+// PreviewRoot is the directory that holds the marker and the assets of the preview Feature.
+func PreviewRoot() string { return "/usr/local/share/aibox" }
+
+// PreviewAssetPath is the identity in the release build.
+func PreviewAssetPath(path string) string { return path }
+
+// AssetOwner is the user ID that must own the preview assets (root).
+func AssetOwner() int { return 0 }
+
 // Now is the clock.
 func Now() time.Time { return time.Now() }
 

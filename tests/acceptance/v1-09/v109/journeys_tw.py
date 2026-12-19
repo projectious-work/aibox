@@ -1,12 +1,12 @@
-"""Offline journey J-OI-37 of operator-interface@v2: the local additions of V1-11.
+"""Offline journey J-OI-37 of operator-interface@v3: the local additions of V1-11.
 
 Covers OI-330 (refresh_workspace and the local inspect_operation in the local context only), OI-331 (CLI commands
 refresh and operation status --context local, g33, g34), OI-332 (the log source session), OI-333 (registry),
 OI-334 (schema resource), OI-345 (operations catalog).
 
-The scenarios `tw:refresh-workspace` and `tw:session-log` are those of terminal-workspace@v1
+The scenarios `tw:refresh-workspace` and `tw:session-log` are those of terminal-workspace@v3
 (fixtures/scenarios/*.json): a temporary home, a fake tmux with no server, the marker-root seam. The behaviour
-journeys J-TW-16, J-TW-19, J-TW-20 and J-TW-21 of terminal-workspace@v1 are run by tests/acceptance/v1-11 on the same binary
+journeys J-TW-16, J-TW-19, J-TW-20 and J-TW-21 of terminal-workspace@v3 are run by tests/acceptance/v1-11 on the same binary
 and are not repeated here (READINGS R-V2-TW6).
 """
 
@@ -77,7 +77,7 @@ def compare_refresh_succeeded(ctx: Ctx, sb, env: dict | None, rid: str, fx: dict
 @journey("J-OI-37")
 def j37(ctx: Ctx):
     out = run_cases(ctx, ["p33", "p34", "p35", "p36", "p37", "p38"])
-    # the results are the fixtures of terminal-workspace@v1 that the cases name
+    # the results are the fixtures of terminal-workspace@v3 that the cases name
     if "p33" in out:
         cli, mcp, sb = out["p33"]
         fx = C.tw_result("fixtures/results/refresh-succeeded.json")
@@ -112,7 +112,7 @@ def j37(ctx: Ctx):
         cli, mcp, sb = out["p37"]
         r17 = fixture_norm("r17")
         for who, side in (("cli", cli), ("mcp", mcp)):
-            ctx.eq(norm_for_fixture(side.env or {}, sb.root), r17, f"p37 {who}: the result equals r17 (and read-logs-session.json of terminal-workspace@v1) in shape")
+            ctx.eq(norm_for_fixture(side.env or {}, sb.root), r17, f"p37 {who}: the result equals r17 (and read-logs-session.json of terminal-workspace@v3) in shape")
         guarded(ctx, "schema resource", lambda: schema_check(ctx, sb, mcp.env if mcp else None))
     guarded(ctx, "the two stores", lambda: cross_store(ctx))
     guarded(ctx, "grammar and registry", lambda: grammar_and_registry(ctx))
@@ -129,8 +129,8 @@ def schema_check(ctx: Ctx, sb, env: dict | None) -> None:
         ctx.check(isinstance(text, str), "the schema resource aibox://schemas/v1/read-logs-result is readable (OI-334)", reply)
         if isinstance(text, str):
             doc = json.loads(text)
-            ctx.eq(doc.get("$id"), "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v2/schemas/operation-result.schema.json",
-                   "the advertised schema is the operation-result schema of operator-interface@v2")
+            ctx.eq(doc.get("$id"), "https://github.com/projectious-work/aibox/blob/main/spec/operator-interface/v3/schemas/operation-result.schema.json",
+                   "the advertised schema is the operation-result schema of operator-interface@v3")
             errs = OS.errors_against(doc, env) if env else ["no result"]
             ctx.check(not errs, "the advertised schema accepts the result of p37 (source session)", errs[:3])
             bad = json.loads(json.dumps(env or {}))
@@ -184,7 +184,7 @@ def grammar_and_registry(ctx: Ctx) -> None:
         if context == "local":
             got = L.normalize_registry(context, tools, resources, templates)
             diff = L.registry_diff(got, L.golden_sorted(C.registry_golden("local")))
-            ctx.check(not diff, "local: the normalized list equals fixtures/registry/local.json of operator-interface@v2 (six tools)", diff[:6])
+            ctx.check(not diff, "local: the normalized list equals fixtures/registry/local.json of operator-interface@v3 (six tools)", diff[:6])
             ctx.eq(sorted(names), sorted(C.INTERFACES["registry"]["local"]["tools"]), "local: the six tools of registry.local (OI-333)")
             reply = s.call_tool("refresh_workspace", {"requestId": "th-1", "projectRoot": sb.root, "scope": "theme", "expectedInputDigest": C.ZERO_DIGEST})
             ctx.check(error_code(reply) == -32602 and error_data_code(reply) == "invalid_input", "MCP refresh_workspace scope theme: -32602 invalid_input (TW-199, g33)", reply)

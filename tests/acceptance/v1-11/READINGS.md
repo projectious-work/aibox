@@ -1,7 +1,7 @@
 # Readings of the V1-11 acceptance suite
 
-The suite is written from the frozen contracts `spec/terminal-workspace/v1/` (tag `spec/terminal-workspace/v1`) and
-`spec/operator-interface/v2/` (tag `spec/operator-interface/v2`) alone. Where the text leaves a choice, the suite
+The suite is written from the frozen contracts `spec/terminal-workspace/v3/` (tag `spec/terminal-workspace/v3`) and
+`spec/operator-interface/v3/` (tag `spec/operator-interface/v3`) alone. Where the text leaves a choice, the suite
 makes one reading, names it here and keeps it in one place in the code. Where a requirement and a fixture disagree,
 the requirement wins and the entry says so. A SPEC DEFECT is a gap or a conflict of the contract that the owner of
 the spec should close; the suite follows the reading below until then.

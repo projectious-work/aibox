@@ -65,7 +65,7 @@ func (u *run) success(outcome contract.Outcome, files []string, restart bool, wa
 		files = []string{}
 	}
 	sort.Strings(files)
-	res.Data = Data{ChangedFiles: files, SessionRestartRequired: restart}
+	res.Data = Data{ChangedFiles: files, SessionRestartRequired: restart, RebuildRequired: u.parts != nil && u.parts.rebuild}
 	for _, w := range warnings {
 		res.AddWarning(w)
 	}
@@ -79,8 +79,12 @@ func (u *run) execute(resolved *settings.Resolved, intent render.Intent, gen ren
 	if u.l.symlinkedParent {
 		warnings = append(warnings, "symlinked_parent")
 	}
-	if u.req.Scope == "all" {
-		warnings = append(warnings, "theme_deferred")
+	if u.req.Scope == "all" && !u.parts.themeRendered {
+		warnings = append(warnings, "theme_deferred") // TW-199: only where the theme part was not rendered
+	}
+	if u.parts.previewSkipped {
+		warnings = append(warnings, "preview_part_skipped") // TW-292; the reason goes to the log (rule: not in the result)
+		u.s.note("refresh.preview_part_skipped", map[string]string{"reason": u.parts.previewReason})
 	}
 	if err := u.j.Advance("authorized", localstore.StepAuthorized); err != nil {
 		return u.saveFailedBeforeChange()

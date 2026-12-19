@@ -17,7 +17,7 @@ import (
 // FeatureVersion is the version of the Feature workspace/terminal that this
 // executable belongs to (interfaces.json delivery.feature.featureVersion);
 // the marker must name it (TW-019).
-const FeatureVersion = "1.0.0"
+const FeatureVersion = "1.1.0"
 
 // Deps are the ports and fixed paths of the use case. The zero value of
 // every member has a production default (NewService).
@@ -44,6 +44,12 @@ type Deps struct {
 	Inspect usecase.Inspector
 	// Health reports the log file sink state.
 	Health usecase.SinkHealth
+	// ThemeMarker is the path of the theme marker; default <seam.MarkerRoot()>/theme/feature.json (TW-281).
+	ThemeMarker string
+	// PreviewRoot replaces /usr/local/share/aibox for the marker and the assets of the preview Feature (default seam.PreviewRoot()).
+	PreviewRoot string
+	// AssetOwner is the user ID that must own the preview assets (default seam.AssetOwner(), root).
+	AssetOwner *int
 	// Now is the clock (seam.Now()).
 	Now func() time.Time
 	// LockWait overrides execution.lockWaitSeconds where positive.
@@ -51,7 +57,21 @@ type Deps struct {
 }
 
 // Service is the Port implementation.
-type Service struct{ d Deps }
+type Service struct {
+	d Deps
+	// events receives the log events of the refresh in progress (set by Refresh).
+	events usecase.Events
+}
+
+// note emits an informational log event of the refresh in progress.
+func (s *Service) note(name string, fields map[string]string) {
+	if s.events == nil {
+		return
+	}
+	e := member(name, logging.Info, contract.RefreshWorkspace, "")
+	e.Fields = fields
+	s.events.Emit(e)
+}
 
 var _ Port = (*Service)(nil)
 
@@ -83,6 +103,16 @@ func NewService(d Deps) *Service {
 	}
 	if d.Marker == "" {
 		d.Marker = filepath.Join(seam.MarkerRoot(), "terminal", "feature.json")
+	}
+	if d.ThemeMarker == "" {
+		d.ThemeMarker = filepath.Join(seam.MarkerRoot(), "theme", "feature.json")
+	}
+	if d.PreviewRoot == "" {
+		d.PreviewRoot = seam.PreviewRoot()
+	}
+	if d.AssetOwner == nil {
+		owner := seam.AssetOwner()
+		d.AssetOwner = &owner
 	}
 	if d.Tmux == "" {
 		d.Tmux = seam.TmuxBinary()
@@ -121,6 +151,7 @@ func member(name string, severity logging.Severity, op contract.Operation, initi
 
 // Refresh is refresh_workspace in the context local.
 func (s *Service) Refresh(ctx context.Context, resolved *settings.Resolved, request Request, events usecase.Events) contract.Result {
+	s.events = events
 	started := member("operation.started", logging.Info, contract.RefreshWorkspace, request.Initiator)
 	started.Fields = map[string]string{"projectRoot": request.ProjectRoot}
 	events.Emit(started)
