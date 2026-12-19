@@ -86,12 +86,12 @@ describe('workspace/sidebar', () => {
   });
 
   for (const [name, reason] of [
-    ['pins-extra-member.json', /reason=check-member-missing-or-not-text/],
+    ['pins-extra-member.json', /reason=unexpected-member-sources[.]0[.]/],
     ['pins-foreign-source.json', /reason=entry-is-not-for-claude-statusline/],
     ['pins-metric-missing.json', /reason=metric-/],
     ['pins-no-check.json', /reason=check-member-missing-or-not-text|reason=metrics-has/],
-    ['pins-two-sources.json', /reason=source-entry-has-an-extra-member-or-there-is-a-second-entry/],
-    ['pins-usage-metric.json', /reason=metric-weekly-missing-or-extra-metric|reason=metrics-has/],
+    ['pins-two-sources.json', /reason=unexpected-member-sources[.]1[.]/],
+    ['pins-usage-metric.json', /reason=unexpected-member-sources[.]0[.]metrics[.]/],
     ['pins-verified-null-version.json', /reason=verified-metric-without-verifiedVersion/],
     ['pins-version-with-patch.json', /reason=verifiedVersion-is-not-null-or-major.minor/],
   ]) {

@@ -326,7 +326,11 @@ func cmdOnce(p process, args []string) int {
 	width := 40
 	if w, ok := f["--width"]; ok {
 		n, err := strconv.Atoi(w)
-		if err != nil || n < 4 || n > 1000 {
+		if err != nil {
+			// S-INVALID-INPUT (reading): a value that is no integer is a usage error; an integer out of range is invalid_input.
+			return usageFail(p, "--width takes an integer from 4 to 1000", jsonForm)
+		}
+		if n < 4 || n > 1000 {
 			return fail(p, refuse("invalid_input", "--width takes an integer from 4 to 1000"), jsonForm)
 		}
 		width = n

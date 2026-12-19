@@ -198,14 +198,15 @@ func cmdRun(p process, args []string) int {
 	if _, ok := f["--config"]; !ok {
 		return usageFail(p, "run needs --config PATH", false)
 	}
-	if p.env("TMUX") == "" {
-		return fail(p, refuse("not_in_tmux", "run is the process of a tmux pane"), false)
-	}
+	// SB-004: without the marker of workspace/terminal every subcommand but ingest, once and --version exits 4, whatever else is wrong.
 	l := p.logger()
 	defer l.Close()
 	if !p.terminalMarker() {
 		l.Emit("sidebar.refused", map[string]string{"code": "terminal_feature_missing"})
 		return fail(p, refuse("terminal_feature_missing", "the Feature workspace/terminal is not installed"), false)
+	}
+	if p.env("TMUX") == "" {
+		return fail(p, refuse("not_in_tmux", "run is the process of a tmux pane"), false)
 	}
 	settings, rf := p.loadSettings(f["--config"])
 	if rf != nil {

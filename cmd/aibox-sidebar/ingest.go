@@ -74,6 +74,9 @@ func cmdIngest(p process, args []string) int {
 		existing["account"] = r
 	}
 	res := sidebar.Ingest(sidebar.SourceClaude, payload, env, now, existing)
+	if res.Outcome == "refused" && res.Reason != nil {
+		return failed(*res.Reason) // a document that is no object is invalid_json (fixtures/ingest not-an-object)
+	}
 	if len(res.Records) == 0 {
 		if res.NoPane {
 			return failed("no_pane")

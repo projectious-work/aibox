@@ -50,8 +50,10 @@ for file in pins.json snippet/sidebar.tmux.conf; do
   [ -n "$(sum_of "$file")" ] || af_fail VERIFICATION_FAILED "file=$file algorithm=sha256 reason=no-entry-in-SHA256SUMS"
 done
 
-# 2. pins.json (SB-006). The file is canonical JSON of two-space indentation with one entry for the one source of the
-# contract; the reader below accepts exactly that form and nothing else (the gate checks the packaged file).
+# 2. pins.json (SB-006). Any JSON text of the contract is read, whatever its white space or member order: the reader below
+# tokenises it, flattens it to leaf paths and accepts exactly the nine leaves of schemas/pins.schema.json for the one source
+# `claude-statusline` (a missing or an extra member, a second entry, a duplicate member, a string with an escape or any other
+# value fails the build with AIBOX_FEATURE_VERIFICATION_FAILED before any change).
 pins="$feature_dir/pins.json"
 if [ -n "$AF_ROOT" ] && [ -n "${AIBOX_SIDEBAR_PINS_FILE:-}" ]; then
   pins=$AIBOX_SIDEBAR_PINS_FILE
@@ -61,40 +63,90 @@ fi
 # The reader prints "ok <verifiedVersion or null> <context> <fiveHour> <weekly>" or "bad <reason>".
 pin_state=$(awk '
   function bad(reason) { print "bad " reason; failed = 1; exit }
-  function expect(pattern, reason) { if ($0 !~ pattern) bad(reason) }
-  function status(line, name,   v) {
-    v = line; sub(/^        "[A-Za-z]*": "/, "", v); sub(/",?$/, "", v)
+  function skipws() { while (pos <= len && index(" \t\n\r", substr(doc, pos, 1)) > 0) pos++ }
+  # value(path): parse one value at pos; leaves are stored as leaf[path] = kind ":" text.
+  function value(path,   c, start, key, n, text, lit) {
+    skipws()
+    if (pos > len) bad("truncated-file")
+    if (++depth > 8) bad("too-deep")
+    c = substr(doc, pos, 1)
+    if (c == "{") {
+      pos++; n = 0; skipws()
+      if (substr(doc, pos, 1) == "}") { pos++; bad("empty-object") }
+      while (1) {
+        skipws()
+        if (substr(doc, pos, 1) != "\"") bad("not-canonical-json")
+        key = str()
+        if ((path "." key) in seen) bad("duplicate-member-" key)
+        seen[path "." key] = 1
+        skipws()
+        if (substr(doc, pos, 1) != ":") bad("not-canonical-json")
+        pos++
+        value(path == "" ? key : path "." key)
+        skipws()
+        c = substr(doc, pos, 1); pos++
+        if (c == "}") break
+        if (c != ",") bad("not-canonical-json")
+      }
+    } else if (c == "[") {
+      pos++; n = 0; skipws()
+      if (substr(doc, pos, 1) == "]") { pos++; bad("sources-has-no-entry") }
+      while (1) {
+        value(path "." n); n++
+        skipws()
+        c = substr(doc, pos, 1); pos++
+        if (c == "]") break
+        if (c != ",") bad("not-canonical-json")
+      }
+    } else if (c == "\"") {
+      text = str(); leaf[path] = "s:" text; nleaf++
+    } else {
+      start = pos
+      while (pos <= len && index(",]} \t\n\r", substr(doc, pos, 1)) == 0) pos++
+      lit = substr(doc, start, pos - start)
+      if (lit != "null") bad("value-is-not-a-string-or-null")
+      leaf[path] = "null"; nleaf++
+    }
+    depth--
+  }
+  function str(   start, text) {
+    pos++; start = pos
+    while (pos <= len && substr(doc, pos, 1) != "\"") {
+      if (substr(doc, pos, 1) == "\\") bad("string-with-an-escape")
+      pos++
+    }
+    if (pos > len) bad("truncated-file")
+    text = substr(doc, start, pos - start); pos++
+    return text
+  }
+  function status(name,   v) {
+    v = leaf["sources.0.metrics." name]
+    if (v !~ /^s:/) bad("metric-" name "-missing")
+    v = substr(v, 3)
     if (v != "verified" && v != "unverified") bad("metric-" name "-is-not-verified-or-unverified")
     return v
   }
-  { n++ }
-  n == 1 { expect("^[{]$", "not-canonical-json"); next }
-  n == 2 { expect("^  \"schemaVersion\": \"aibox.sidebar-pins/v1\",$", "schemaVersion-is-not-aibox.sidebar-pins/v1"); next }
-  n == 3 { expect("^  \"sources\": \\[$", "sources-member-missing"); next }
-  n == 4 { expect("^    [{]$", "no-source-entry"); next }
-  n == 5 { expect("^      \"name\": \"claude-statusline\",$", "entry-is-not-for-claude-statusline"); next }
-  n == 6 { expect("^      \"kind\": \"provider-source\",$", "kind-is-not-provider-source"); next }
-  n == 7 { expect("^      \"harness\": \"claude\",$", "harness-is-not-claude"); next }
-  n == 8 {
-    if ($0 ~ "^      \"verifiedVersion\": null,$") version = "null"
-    else if ($0 ~ "^      \"verifiedVersion\": \"[0-9]+[.][0-9]+\",$") { version = $0; sub(/^      "verifiedVersion": "/, "", version); sub(/",$/, "", version) }
-    else bad("verifiedVersion-is-not-null-or-major.minor")
-    next
-  }
-  n == 9 { expect("^      \"metrics\": [{]$", "metrics-member-missing"); next }
-  n == 10 { expect("^        \"context\": \"", "metric-context-missing"); ctx = status($0, "context"); next }
-  n == 11 { expect("^        \"fiveHour\": \"", "metric-fiveHour-missing"); five = status($0, "fiveHour"); next }
-  n == 12 { expect("^        \"weekly\": \"[a-z]*\"$", "metric-weekly-missing-or-extra-metric"); week = status($0, "weekly"); next }
-  n == 13 { expect("^      [}],$", "metrics-has-an-extra-member"); next }
-  n == 14 { expect("^      \"check\": \"[^\"\\\\]+\"$", "check-member-missing-or-not-text"); if (length($0) < 27 || length($0) > 417) bad("check-text-length"); next }
-  n == 15 { expect("^    [}]$", "source-entry-has-an-extra-member-or-there-is-a-second-entry"); next }
-  n == 16 { expect("^  \\]$", "sources-has-an-extra-entry"); next }
-  n == 17 { expect("^[}]$", "not-canonical-json"); next }
-  { bad("trailing-content") }
+  { doc = doc $0 "\n" }
   END {
-    if (failed) exit
-    if (n != 17) { print "bad truncated-file"; exit }
-    if (version == "null" && (ctx == "verified" || five == "verified" || week == "verified")) { print "bad verified-metric-without-verifiedVersion"; exit }
+    len = length(doc); pos = 1
+    value("")
+    skipws()
+    if (pos <= len) bad("trailing-content")
+    allowed = " schemaVersion sources.0.name sources.0.kind sources.0.harness sources.0.verifiedVersion sources.0.metrics.context sources.0.metrics.fiveHour sources.0.metrics.weekly sources.0.check "
+    for (k in leaf) if (index(allowed, " " k " ") == 0) bad("unexpected-member-" k)
+    if (leaf["schemaVersion"] != "s:aibox.sidebar-pins/v1") bad("schemaVersion-is-not-aibox.sidebar-pins/v1")
+    if (leaf["sources.0.name"] != "s:claude-statusline") bad("entry-is-not-for-claude-statusline")
+    if (leaf["sources.0.kind"] != "s:provider-source") bad("kind-is-not-provider-source")
+    if (leaf["sources.0.harness"] != "s:claude") bad("harness-is-not-claude")
+    v = leaf["sources.0.verifiedVersion"]
+    if (v == "null") version = "null"
+    else if (v ~ /^s:[0-9]+[.][0-9]+$/) version = substr(v, 3)
+    else bad("verifiedVersion-is-not-null-or-major.minor")
+    ctx = status("context"); five = status("fiveHour"); week = status("weekly")
+    c = leaf["sources.0.check"]
+    if (c !~ /^s:/) bad("check-member-missing-or-not-text")
+    if (length(c) - 2 < 10 || length(c) - 2 > 400) bad("check-text-length")
+    if (version == "null" && (ctx == "verified" || five == "verified" || week == "verified")) bad("verified-metric-without-verifiedVersion")
     print "ok " version " " ctx " " five " " week
   }
 ' "$pins")
