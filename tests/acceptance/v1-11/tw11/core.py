@@ -402,6 +402,7 @@ class T:
         return False
 
     def eq(self, actual: Any, expected: Any, message: str, **kw) -> bool:
+        kw.pop("actual", None)  # the compared value is the evidence; a caller's extra context is not needed
         return self.check(jschema.equal(actual, expected), message, expected=expected, actual=actual, **kw)
 
     def missing(self, what: str, why: str = "", reqs: str | list[str] = ()) -> bool:
