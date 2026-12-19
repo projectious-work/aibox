@@ -11,6 +11,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -365,6 +366,9 @@ func doCache(r *preview.Runner, args []string, stdout, stderr io.Writer) int {
 // sandboxExec is the internal re-exec of PV-054: it applies the resource limits, installs the socket filter and
 // then execve's the renderer.
 func sandboxExec(args []string, stderr io.Writer) int {
+	// no_new_privs and the seccomp filter belong to the thread that installs them and execve keeps them only from the calling thread: the
+	// goroutine stays on one OS thread from the prctl to the exec, or the renderer would sometimes start without its filter.
+	runtime.LockOSThread()
 	cpu, filter, probe := 10, true, false
 	i := 0
 loop:

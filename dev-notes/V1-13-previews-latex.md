@@ -93,7 +93,7 @@ Triage of every cause: `/home/aibox/worktrees/reviews/v113-int1-triage.md`.
 | `go vet`, `gofmt -l`, `go test` (also `-tags pvtest`) of the V1-13 packages | clean / pass |
 | unit tests of the suite (24), `node --test features/test` (1671) | pass |
 
-Causes fixed in the product (details in the triage): the renderer inherited `PV_TEST_SECCOMP`; `cache clear` left `.lock` and the following open re-created the directories;
+Causes fixed in the product (details in the triage): **the sandbox applied no_new_privs and the seccomp filter on one OS thread and `execve` could run on another (found as a flake of J-PV-06 under load; `runtime.LockOSThread`)**; the renderer inherited `PV_TEST_SECCOMP`; `cache clear` left `.lock` and the following open re-created the directories;
 `aibox-tex list` omitted `shell_escape_enabled`; `watch` without a toolchain listed all documents and absorbed changes made during a build; deep clean re-created the texmf
 directories; `check` counted warnings as errors; `aibox-tex preview --help` failed; the PDF server rejected the whole manifest for one bad path (the interface says
 `not_built` for that document); the tree never printed `... truncated` and indented the size column; the documentation named no Feature id for several tools; the Yazi
