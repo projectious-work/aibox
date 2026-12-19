@@ -169,8 +169,7 @@ def j11(t: T) -> None:
             e = case["expected"]
             t.eq((d.get("rebuildRequired"), d.get("sessionRestartRequired")), (e["rebuildRequired"], e["sessionRestartRequired"]), "rebuildRequired and sessionRestartRequired equal the case", reqs=["TH-065", "TH-066"], result=r)
             t.eq(bool(h.theme_files()), e["renders"], "the theme part is written iff the case renders", reqs=["TH-065", "TH-070"])
-            if case["name"] == "feature-selected-not-installed":
-                t.check(not (h.bin / "aibox-theme").exists() or True, "no aibox-theme exists where the marker is absent: the flag is the whole report", reqs="TH-070")
+            if not e["statusAvailable"] and e["surfaces"] is None:  # no aibox-theme exists: the flag of the refresh is the whole report (TH-070)
                 continue
             before = tree_files(h.root / "home")
             ncalls = len(h.calls())

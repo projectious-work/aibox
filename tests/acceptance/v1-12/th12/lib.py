@@ -217,7 +217,11 @@ class ThemeHome(Home):
         """A render input stands alone: the layers, the env file and the choice of an earlier input must not leak into it."""
         for k in [k for k in self.extra_env if k.startswith("AIBOX_WORKSPACE__") or k == "AIBOX_ENV_FILE"]:
             del self.extra_env[k]
-        for p in (self.user_settings, self.choice_path, self.root / "settings.env"):
+        gone = [self.user_settings, self.root / "settings.env"]
+        if getattr(self, "_input_choice", False):  # only a choice file that an earlier input wrote; a journey's own write_choice stays
+            gone.append(self.choice_path)
+            self._input_choice = False
+        for p in gone:
             if p.exists():
                 p.unlink()
 
@@ -277,6 +281,7 @@ class ThemeHome(Home):
         if inp.get("choice"):
             v = th_variant(self.t, inp["choice"])
             self.write_choice(v["family"], v["mode"], v.get("variant"))
+            self._input_choice = True
 
     def theme_files(self, gid: str | None = None) -> dict[str, bytes]:
         """The files of generation.themePart.files of the current generation (absent ones are left out)."""

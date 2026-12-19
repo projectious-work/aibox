@@ -13,7 +13,7 @@ from tw11 import evaluator, mcp, seams
 from tw11.core import T, canon, run, sha256_bytes, write
 from tw11.j_generation import load_manifest
 from tw11.j_refresh import warnings_of
-from tw11.refresh_lib import compare_result, mcp_client, norm
+from tw11.refresh_lib import compare_result, input_digest, mcp_client, norm
 
 from .lib import THEME, ThemeHome, expect_files, journey, th, theme_def
 from . import ref
@@ -202,7 +202,7 @@ def j10(t: T) -> None:
             h.apply_input({"theme": "gruvbox", "mode": "dark", "signals": {"italic": True}})
             r1, d1, rid = h.refresh_json("--scope", scope)
             t.check(r1.exit == 0 and d1 and d1["outcome"] == "succeeded", "the first refresh succeeds", reqs="TH-060", result=r1)
-            compare_result(t, d1, "refresh-theme-succeeded", h, "refresh-12", restart=None, reqs=["TH-060", "TH-064"])
+            compare_result(t, d1, "refresh-theme-succeeded", h, rid, restart=None, reqs=["TH-060", "TH-064"])
             t.check("theme_deferred" not in warnings_of(d1), "no theme_deferred where the theme part was rendered", reqs="TH-062")
             m = load_manifest(h) or {}
             paths = {f["path"] for f in m.get("files", [])}
@@ -294,10 +294,13 @@ def j15(t: T) -> None:
                     cl = mcp_client(h)
                     try:
                         rid = h.rid("m")
-                        reply = cl.call("refresh_workspace", {"requestId": rid, "projectRoot": str(h.project), "scope": scope})
+                        reply = cl.call("refresh_workspace", {"requestId": rid, "projectRoot": str(h.project), "scope": scope, "expectedInputDigest": input_digest(h) or "sha256:" + "0" * 64})
                         doc = mcp.structured(reply)
+                        shown = str(reply)[:400]
                     finally:
                         cl.close()
+                if via == "mcp" and not doc:
+                    t.check(False, "mcp: refresh_workspace answers a structured result", reqs="TH-068", actual=shown)
                 t.eq(c.tw_validate("local-operation-result", doc or {}), [], f"{via}: the result validates against local-operation-result.schema.json of terminal-workspace", reqs="TH-068")
                 outs.append((h, doc, rid))
             (h1, d1, r1), (h2, d2, r2) = outs

@@ -314,11 +314,15 @@ func status(p process) map[string]any {
 	surfaces := map[string]any{}
 	for _, s := range theme.Surfaces {
 		o := over[s]
-		row := map[string]any{"state": live.Surfaces[s]["state"], "source": o.Source, "rule": o.Rule, "path": o.Path, "symlink": o.Symlink}
+		st := live.Surfaces[s]["state"]
+		if st == "" {
+			st = "unavailable" // no marker: liveness names no surface; the status stays valid against its schema
+		}
+		row := map[string]any{"state": st, "source": o.Source, "rule": o.Rule, "path": o.Path, "symlink": o.Symlink}
 		if o.Reason != "" {
 			row["reason"] = o.Reason
 		}
-		if live.Surfaces[s]["state"] == "unavailable" || live.Surfaces[s]["state"] == "rebuild" {
+		if st == "unavailable" || st == "rebuild" {
 			// the generated source applies to a surface that is not rendered
 			row["source"], row["rule"], row["symlink"] = "generated", nil, false
 			delete(row, "reason")

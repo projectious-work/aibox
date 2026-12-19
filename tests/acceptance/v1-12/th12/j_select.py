@@ -229,11 +229,11 @@ def j16(t: T) -> None:
             t.check(not gens, "no generation exists", reqs=["TH-069"], actual=gens[:3])
             cl = mcp.Client([h.exe("aibox"), "mcp", "serve", "--context", "local"], h.env(), str(h.project))
             try:
-                reply = cl.call("refresh_workspace", {"requestId": h.rid("m"), "projectRoot": str(h.project), "scope": "tmux"})
+                reply = cl.call("refresh_workspace", {"requestId": h.rid("m"), "projectRoot": str(h.project), "scope": "tmux", "expectedInputDigest": "sha256:" + "0" * 64})
             finally:
                 cl.close()
             res = mcp.structured(reply) if "result" in reply else None
-            ok2 = bool(res and (res.get("error") or {}).get("code") == "invalid_input") or bool(reply.get("error"))
+            ok2 = bool(res and (res.get("error") or {}).get("code") == "invalid_input") or (reply.get("error") or {}).get("data", {}).get("code") == "invalid_input"
             t.check(ok2, "the MCP server refuses as well", reqs=["TH-020", "TH-069"], actual=str(reply)[:300])
             if msg:
-                t.check(any(k in msg for k in ("theme", "mode", "variant", "prompt", "emphasis", "theme_switch", "emphasis_overrides", "prefix", "themes", "overrides")), "the message names a key", reqs="TH-020", actual=msg)
+                t.check(any(k in msg for k in ("theme", "mode", "variant", "prompt", "emphasis", "theme_switch", "emphasis_overrides", "prefix", "themes", "overrides", *body)), "the message names a key", reqs="TH-020", actual=msg)

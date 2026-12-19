@@ -12,7 +12,7 @@ from .core import T, journey, sha256_bytes, tree_files, write
 from .j_generation import BASE_FEATURES, aibox_def, load_manifest
 from .j_refresh import warnings_of
 from .j_theme import THEME, THEME_PART, part_files
-from .refresh_lib import compare_result, mcp_client, norm
+from .refresh_lib import compare_result, input_digest, mcp_client, norm
 from .sandbox import Home
 
 FEAT = "ghcr.io/projectious-work/aibox-features/"
@@ -79,7 +79,7 @@ def j29(t: T) -> None:
                     cl = mcp_client(cmp)
                     try:
                         rid2 = cmp.rid("m")
-                        reply = cl.call("refresh_workspace", {"requestId": rid2, "projectRoot": str(cmp.project), "scope": "tmux"})
+                        reply = cl.call("refresh_workspace", {"requestId": rid2, "projectRoot": str(cmp.project), "scope": "tmux", "expectedInputDigest": input_digest(cmp) or "sha256:" + "0" * 64})
                     finally:
                         cl.close()
                     d2 = mcp.structured(reply)
@@ -90,14 +90,14 @@ def j29(t: T) -> None:
                     t.eq(n1, n2, "CLI and MCP results are equal", reqs=["TW-292", "TW-200"])
     with t.case("result fixtures"):
         h = preview_home(t, {"selects": True, "themePartRendered": False, "marker": "compatible"})
-        r, doc, _ = h.refresh_json("--scope", "tmux")
-        compare_result(t, doc, "refresh-preview-succeeded", h, "refresh-20", restart=None, reqs=["TW-290"])
+        r, doc, rid = h.refresh_json("--scope", "tmux")
+        compare_result(t, doc, "refresh-preview-succeeded", h, rid, restart=None, reqs=["TW-290"])
         h = preview_home(t, {"selects": True, "themePartRendered": False, "marker": "assets_unverified"})
-        r, doc, _ = h.refresh_json("--scope", "tmux")
-        compare_result(t, doc, "refresh-preview-skipped", h, "refresh-21", restart=None, reqs=["TW-292"])
+        r, doc, rid = h.refresh_json("--scope", "tmux")
+        compare_result(t, doc, "refresh-preview-skipped", h, rid, restart=None, reqs=["TW-292"])
         h = preview_home(t, {"selects": True, "themePartRendered": False, "marker": "absent"})
-        r, doc, _ = h.refresh_json("--scope", "tmux")
-        compare_result(t, doc, "refresh-preview-rebuild-required", h, "refresh-22", restart=None, reqs=["TW-194", "TW-292"])
+        r, doc, rid = h.refresh_json("--scope", "tmux")
+        compare_result(t, doc, "refresh-preview-rebuild-required", h, rid, restart=None, reqs=["TW-194", "TW-292"])
     vc = c.fixture("refresh/yazi-version-cases.json")
     for kind, rows in (("parse", vc["parse"]), ("compare", vc["compare"])):
         for i, row in enumerate(rows):

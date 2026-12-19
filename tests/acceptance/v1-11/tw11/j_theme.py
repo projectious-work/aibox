@@ -13,7 +13,7 @@ from .core import T, canon, journey, sha256_bytes, write
 from .j_generation import BASE_FEATURES, FEAT, aibox_def, load_manifest
 from .j_refresh import warnings_of
 from .j_tmux import kill_server, need_tmux, remove_stubs, sock, stub_plugins, tm
-from .refresh_lib import compare_result, flat_calls, mcp_client, norm, standard_home
+from .refresh_lib import compare_result, flat_calls, input_digest, mcp_client, norm, standard_home
 from .sandbox import Home
 
 THEME = FEAT + "workspace/theme:1"
@@ -74,15 +74,15 @@ def j27(t: T) -> None:
     with t.case("result fixtures"):
         h = theme_home(t)
         r, doc, rid = h.refresh_json("--scope", "tmux")
-        compare_result(t, doc, "refresh-theme-succeeded", h, "refresh-12", restart=None, reqs=["TW-190", "TW-194", "TW-280"])
+        compare_result(t, doc, "refresh-theme-succeeded", h, rid, restart=None, reqs=["TW-190", "TW-194", "TW-280"])
         r, doc, rid = h.refresh_json("--scope", "tmux")
-        compare_result(t, doc, "refresh-theme-no-change", h, "refresh-14", restart=None, reqs=["TW-193"])
+        compare_result(t, doc, "refresh-theme-no-change", h, rid, restart=None, reqs=["TW-193"])
         h = theme_home(t, marker="absent")
         r, doc, rid = h.refresh_json("--scope", "tmux")
-        compare_result(t, doc, "refresh-theme-rebuild-required", h, "refresh-13", restart=None, reqs=["TW-194", "TW-281"])
+        compare_result(t, doc, "refresh-theme-rebuild-required", h, rid, restart=None, reqs=["TW-194", "TW-281"])
         h = theme_home(t, selects=False, marker="compatible")
         r, doc, rid = h.refresh_json("--scope", "all")
-        compare_result(t, doc, "refresh-all-theme-deferred", h, "refresh-11", restart=None, reqs=["TW-199"])
+        compare_result(t, doc, "refresh-all-theme-deferred", h, rid, restart=None, reqs=["TW-199"])
     # the matching rule of TW-281
     for row in c.fixture("refresh/theme-feature-match.json")["rows"]:
         with t.case(f"feature key {row['reference']}"):
@@ -138,7 +138,7 @@ def j27(t: T) -> None:
                 cl = mcp_client(h)
                 try:
                     rid = h.rid("m")
-                    reply = cl.call("refresh_workspace", {"requestId": rid, "projectRoot": str(h.project), "scope": "tmux"})
+                    reply = cl.call("refresh_workspace", {"requestId": rid, "projectRoot": str(h.project), "scope": "tmux", "expectedInputDigest": input_digest(h) or "sha256:" + "0" * 64})
                     doc = mcp.structured(reply)
                 finally:
                     cl.close()
