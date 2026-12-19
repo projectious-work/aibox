@@ -1,0 +1,84 @@
+# V1-17 optional harness-status sidebar
+
+V1-17 implements the frozen specification `harness-sidebar@v1` (tag `spec/harness-sidebar/v1`). Implementation commits never change
+`spec/`. Branch: `feat/v1-17-impl`, stacked on the V1-12 branch (implementation track; the acceptance suite
+`tests/acceptance/v1-17` is written by a separate track and was not read here). The reference model is
+`scripts/spec/harness_sidebar_reference.py`; precedence is schemas, then `interfaces.json`, then requirements, journeys and fixtures.
+
+## Plan and status
+
+| Package | Delivery | Where | Status |
+|---|---|---|---|
+| WP1 | model: listing, state, metrics, ingest mapping, records, settings, layout, snapshot, render, each against its golden | `internal/sidebar` | done |
+| WP2 | `aibox-sidebar`: run, open, close, toggle, collapse, expand, fold, once, ingest | `cmd/aibox-sidebar` | done |
+| WP3 | opt-in Feature `workspace/sidebar` 1.0.0, pins (all `unverified`), snippet, component tests | `features/src/workspace/sidebar`, `features/test/sidebar.test.mjs`, `scripts/v1-05-features.{mjs,sh}` | done |
+| WP4 | example, four documentation pages and their checker, gate script, this note | `examples/customized`, `docs-site/content/docs/workspace/sidebar`, `scripts/spec/check-sidebar-docs.py`, `scripts/verify-v1-17.sh` | done |
+
+## Requirement trace
+
+| Requirement group | Code | Test |
+|---|---|---|
+| listing, state, freshness, metrics, ingest, settings, layout, snapshot, render, redraw (goldens) | `internal/sidebar/*.go` | `internal/sidebar/golden_test.go` (nine golden groups), `store_test.go` |
+| records, retention, log events, pins | `store.go`, `pins.go`, `log.go` | `store_test.go` |
+| tmux calls (`-u`, allowed commands, 2 s limit), collection (one `list-panes -s`) | `tmux.go`, `collect.go` | `cmd/aibox-sidebar/e2e_sbtest_test.go` (real tmux 3.5a on a private socket) |
+| commands, exit codes, error objects, refusals | `cmd/aibox-sidebar/{main,control}.go` | `main_test.go`, `e2e_sbtest_test.go` |
+| pane process: keys, cadence, hidden, narrow collapse, stale frame | `cmd/aibox-sidebar/run.go` | `e2e_sbtest_test.go` |
+| ingest: bounded stdin, always exit 0, secrets never kept | `cmd/aibox-sidebar/ingest.go`, `internal/sidebar/ingest.go` | `e2e_sbtest_test.go`, golden ingest group |
+| snippet, keys, hook `client-attached[91]` | `features/src/workspace/sidebar/snippet/sidebar.tmux.conf` | `e2e_sbtest_test.go` (tmux -C attach), `features/test/sidebar.test.mjs` |
+| no network, no plugin, no test seam in the release binary | seam package with build tag `sbtest` | `main_test.go` (dependency and source scan), `scripts/verify-v1-17.sh` |
+| Feature delivery, pins per metric, marker | `features/src/workspace/sidebar/install.sh`, `internal/sidebar/pins.go` | `features/test/sidebar.test.mjs` |
+| example (SB-106) | `scripts/spec/render-devcontainer-examples.mjs`, `examples/customized` | `validate-examples.mjs`, `render-devcontainer-examples.mjs --check` |
+| documentation (SB-100 to SB-102) | `docs-site/content/docs/workspace/sidebar/*.md` | `scripts/spec/check-sidebar-docs.py` |
+
+## Readings
+
+- **Seams (build tag `sbtest` only).** `AIBOX_TEST_SB_MARKER_ROOT`, `AIBOX_TEST_SB_NOW`, `AIBOX_TEST_SB_TMUX`, `AIBOX_TEST_SB_TRACE`, `AIBOX_TEST_SB_PROC_ROOT`: all five are named by the contract; no `AIBOX_TEST_SB_*` name of my own. `AIBOX_TEST_SB_PROC_ROOT` is declared and nothing reads it. The release binary refuses any `AIBOX_TEST_*` name (`usage_error`; `ingest` logs `sidebar.refused` and exits 0); an `sbtest` build ignores unknown ones. The trace format is my choice: `{"kind":"tmux","command":C,"argv":[...]}` (argv includes `-u` and `-S`) and `{"kind":"open","path":P}`.
+- **Socket.** With `TMUX` set plain `tmux` is used (no `-S`); without it `-S $HOME/.tmux/aibox.sock`.
+- **Argument errors.** A bad `--width` or `--window` value is `invalid_input` (exit 3); an unknown option or bad `--format` is `usage_error` (exit 2); `--format json` is detected before parsing so the error is a JSON object.
+- **`open --auto`.** Every refusal is logged and exits 0; it also sets the session option to `expanded`. A second `open` with a pane present changes nothing.
+- **`fold`.** `collapsed` or `hidden` becomes `expanded`; `expanded` becomes `collapsed`; an unset option with a pane present counts as `expanded`. `collapse`, `expand` and `fold` create the pane when absent. `close` reads no settings and sets `hidden` before the kill.
+- **Pane command.** Literally `exec aibox-sidebar run --window W --config P` (the binary must be on the `PATH` of the tmux server); `open` passes its own `NO_COLOR` with `-e`.
+- **Definition path.** `--config`, else the `configPath` of the terminal marker, else `cwd/.devcontainer/devcontainer.json`, else `cwd/.devcontainer.json`.
+- **Run process.** The desired state is read at start; afterwards `show-options` only when the pane width differs from the effective width and nobody here set it, to keep one tmux call per collection. `q` sets `hidden` and kills its own pane. The frame omits the final LF when the lines fill the pane height (otherwise the header scrolls away).
+- **`setup.sources[].qualified`.** All metrics the source provides are verified and a verified version exists.
+- **Retention.** The age comes from the record `observedAt` (mtime as fallback); the log deduplication reads the tail of the sidebar's own log.
+- **Metric time.** The `observedAt` of a metric is the last change of its values (D9), not the last receipt.
+- **Width tables.** `internal/sidebar/width_tables.go` is generated from Python 16.0.0 `unicodedata` (East Asian W/F; Mn, Me, Cf, Cc).
+- **Feature install.** `install.sh` validates `pins.json` with a strict line reader (canonical two-space JSON, one source, `verifiedVersion` null or `major.minor`, a verified metric needs a version, `check` text 27 to 417 per line) and fails before any change. The pins file seam `AIBOX_SIDEBAR_PINS_FILE` is read only under a test root.
+- **Catalog extension.** `scripts/v1-05-features.sh` builds `aibox-sidebar` for both architectures when `workspace/sidebar` is selected (the publish test needs it).
+
+## Spec defects and ambiguities
+
+- **SD-1 (retention scope against `list-panes -s`).** Retention deletes records of panes that are absent from the listing and older than 3600 s; the listing covers one tmux server, so a sidebar of one server can delete a stale record of a session of another server of the same user. Harmless for correctness (a stale record is expired anyway) but the scope sentence should say "of this server".
+- **SD-2 (`setup.sources[].qualified`).** Its meaning is not stated; see the reading above.
+- **SD-3 (`fold` from `hidden`).** Not specified; implemented as expand.
+- **SD-4 (frame at full height).** The render golden ends every line with LF; at full pane height the last LF scrolls the first line away. The product drops the last LF in that case; the golden has no full-height case.
+- **SD-5 (`AIBOX_TEST_*` in the release binary).** The contract says the release binary ignores or refuses them; `ingest` must exit 0 either way. Implemented: refuse everywhere, log in `ingest`.
+- **SD-6 (`open` pane command).** `exec aibox-sidebar` relies on `PATH` in the tmux server environment; the Feature installs into `/usr/local/bin`, which is on it.
+- **SD-7 (`keysBound`, `snippetIncluded`).** Definitions are implied by the golden: `keysBound` is "both keys are bound in the table `prefix`" (read with `list-keys -T prefix`), `snippetIncluded` is "both bindings point at `aibox-sidebar`".
+- **SD-8 (`once` outside a pane).** Without `TMUX_PANE` the most recent session is chosen; tests set `TMUX_PANE`.
+- **SD-9 (`AIBOX_TEST_SB_PROC_ROOT`).** The seam is named and no requirement reads `/proc`; it stays unused.
+- **SD-10 (JSON schema for `once`).** The Go tests compare the goldens; the schema validation of `once` output is done by the Python checker on the goldens, not on live output.
+- **SD-11 (`once --format text` marker).** The golden `>* codex` marks the selected row with `>` followed by the state glyph.
+- **SD-12 (workspace folder).** TW-009 says "workspace folder"; the definition is searched from the working directory of the process.
+- **SD-13 (`check-specs`).** `check-specs --base origin/main` reports errors in frozen `CHANGES.md` files of other specifications; the gate filters on `spec/harness-sidebar/` (as the specification gate did).
+
+## Third-party pins
+
+`features/src/workspace/sidebar/pins.json` is the draft: source `claude-statusline`, `verifiedVersion` null, `context`, `fiveHour` and `weekly` all `unverified`. They change only after the host journey J-SB-19 (pinned Claude Code on a disposable host). Premises U3, U5, U6 and U8 are unverified; U4 is partly verified (the hook fired under an empty configuration; the generation of terminal-workspace@v3 is checked by J-SB-16 and J-SB-18).
+
+## Logbook
+
+1. Model `internal/sidebar` with the nine goldens.
+2. Seams, tmux wrapper, store, pins, log, collector.
+3. `aibox-sidebar` commands and pane process; tests against a real tmux 3.5a on a private socket.
+4. Snippet and `client-attached[91]` test.
+5. Feature `workspace/sidebar` and its component tests; the publish script builds the binary.
+6. Example, documentation pages and checker, gate script.
+
+## Open work
+
+- Host journeys J-SB-18 to J-SB-20 and the unverified premises U3, U5, U6, U8 need a disposable host (human phase); the three metric pins stay `unverified` until J-SB-19.
+- Offline and offline-tmux journeys J-SB-02 to J-SB-17 of the separate acceptance suite `tests/acceptance/v1-17` were not run here (the suite was not read; the gate calls it when present).
+- The chained V1-12 gate is run with `scripts/verify-v1-17.sh` without `--no-chain` (not run by this track, see the gate result below).
+- The roadmap entry of V1-17 stays `planned` with a `devNote`; moving it to `done` needs evidence from the integration owner.
