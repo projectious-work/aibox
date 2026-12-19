@@ -39,6 +39,8 @@ type Tmux struct {
 	Bin     string
 	Socket  string // -S path; "" where TMUX names the socket
 	Timeout time.Duration
+	// Env is the environment of the call (nil: inherit).
+	Env []string
 }
 
 // NewTmux returns the client of the seam's executable.
@@ -61,6 +63,7 @@ func (t *Tmux) Run(args ...string) (string, error) {
 	defer cancel()
 	cmd := exec.CommandContext(ctx, t.Bin, argv...)
 	cmd.WaitDelay = 200 * time.Millisecond
+	cmd.Env = t.Env
 	var out, errb bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errb
 	err := cmd.Run()
