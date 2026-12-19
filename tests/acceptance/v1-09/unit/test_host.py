@@ -390,7 +390,7 @@ class NotVacuous(unittest.TestCase):
             self.assertIsNone(re.search("|".join(bad), text), f"a vacuous construct in {p.name}")
 
     def test_all_seven_host_journeys_are_known_to_the_spec(self):
-        spec_ids = set(re.findall(r"^### (J-OI-3[0-6]):", (REPO / "spec/operator-interface/v3/journeys.md").read_text(), re.M))
+        spec_ids = set(re.findall(r"^### (J-OI-3[0-6]):", (REPO / "spec/operator-interface/v2/journeys.md").read_text(), re.M))
         self.assertEqual(set(V.JOURNEYS), spec_ids)
 
 

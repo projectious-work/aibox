@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify V1-11's offline gate (terminal-workspace@v3 and operator-interface@v3): the frozen contracts
+# Verify V1-11's offline gate (terminal-workspace@v1 and operator-interface@v2): the frozen contracts
 # are unchanged, Go format/vet/tests (also -race), the dependency families of the helpers, the
 # reproducible static builds of the four executables, the specification and fixture checks, the
 # Feature workspace/terminal (static checks, component tests with a TEST pins file, the staged
@@ -43,15 +43,15 @@ candidate_sha="$(git rev-parse HEAD)"
 started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 # The frozen contracts are unchanged: their checksum lists and their freeze tags.
-for contract in terminal-workspace/v3 operator-interface/v3; do
+for contract in terminal-workspace/v1 operator-interface/v2; do
   (cd "spec/$contract" && sha256sum --quiet -c FREEZE.sha256)
   if [[ -n "$(git diff --name-only "spec/$contract" HEAD -- "spec/$contract")" ]]; then
     printf 'spec/%s differs from its tag.\n' "$contract" >&2
     exit 1
   fi
 done
-contract_commit="$(git rev-parse "spec/terminal-workspace/v3^{commit}")"
-oi_commit="$(git rev-parse "spec/operator-interface/v3^{commit}")"
+contract_commit="$(git rev-parse "spec/terminal-workspace/v1^{commit}")"
+oi_commit="$(git rev-parse "spec/operator-interface/v2^{commit}")"
 
 unformatted="$(gofmt -l cmd internal)"
 if [[ -n "$unformatted" ]]; then
@@ -208,7 +208,7 @@ if [[ -x tests/acceptance/v1-11/run.sh ]]; then
   rm -rf "$seam_dir"
 fi
 
-# The earlier phases still pass: V1-10 chains V1-06 and V1-07. The V1-09 suite reads operator-interface@v3
+# The earlier phases still pass: V1-10 chains V1-06 and V1-07. The V1-09 suite reads operator-interface@v2
 # only after its migration by the tests track.
 ./scripts/verify-v1-10.sh > "$evidence_dir/verify-v1-10.txt"
 
@@ -233,7 +233,7 @@ const pages = Number((text('hugo-build.txt').match(/Pages\s*\│?\s*(\d+)/) || [
 const demo = JSON.parse(text('refresh-customized.json'));
 const unverified = (text('terminal-feature-check.txt').match(/\((\d+) unverified: ([^)]*)\)/) || []);
 const evidence = {
-  phase: 'V1-11', verification: 'offline', specs: ['terminal-workspace@v3', 'operator-interface@v3'], contractCommit, operatorInterfaceCommit: oiCommit,
+  phase: 'V1-11', verification: 'offline', specs: ['terminal-workspace@v1', 'operator-interface@v2'], contractCommit, operatorInterfaceCommit: oiCommit,
   sourceCommit, startedAt, finishedAt, actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   go: {binary: 'aibox', static: true, binaryDigest: digest('aibox'), darwinArm64Digest: digest('aibox-darwin-arm64')},
@@ -247,7 +247,7 @@ const evidence = {
   tmux: {required: '3.5a', status: tmuxBlocked === '1' ? 'blocked' : 'present'},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-terminal-docs.py'},
   acceptance: {runner: 'tests/acceptance/v1-11/run.sh', status: acceptanceStatus, summary: acceptancePath || null},
-  checks: ['FREEZE.sha256 and no change to spec/terminal-workspace/v3 and spec/operator-interface/v3 since their tags', 'gofmt -l', 'go vet ./...',
+  checks: ['FREEZE.sha256 and no change to spec/terminal-workspace/v1 and spec/operator-interface/v2 since their tags', 'gofmt -l', 'go vet ./...',
     'go test ./...', 'go test -race ./...', 'go mod verify', 'dependency families of the helpers', 'static Linux build and macOS arm64 cross build',
     'reproducible builds of the four executables for amd64 and arm64', 'no test seam in the shipped helpers',
     'specification, example and contract checks', 'Feature sources, component tests with a test pins file, SHA256SUMS of workspace/terminal',

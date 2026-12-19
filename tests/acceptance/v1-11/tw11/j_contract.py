@@ -16,7 +16,7 @@ SCHEMA_OF = {"results": "local-operation-result", "invalidResults": "local-opera
              "invalidRecords": "local-operation-record", "tombstones": "local-tombstone", "invalidTombstones": "local-tombstone",
              "manifests": "generation-manifest", "invalidManifests": "generation-manifest", "pins": "pins",
              "invalidPins": "pins", "evidence": "host-evidence", "invalidEvidence": "host-evidence", "keymaps": "keymap"}
-ID_BASE = "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v3/schemas/"
+ID_BASE = "https://github.com/projectious-work/aibox/blob/main/spec/terminal-workspace/v1/schemas/"
 CLEAN_ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C"}
 
 
@@ -225,7 +225,7 @@ def j23(t: T) -> None:
                 if not t.tools.aibox_harness:
                     t.missing("--aibox-harness", "the merge example runs the shipped aibox-harness", reqs="TW-274")
                     continue
-                src = repo / "spec/terminal-workspace/v3/fixtures/managed/aibox-attention.entries.json"
+                src = repo / "spec/terminal-workspace/v1/fixtures/managed/aibox-attention.entries.json"
                 argv = [home.exe("aibox-harness"), *argv[1:]]
                 argv = [src.as_posix() if a.startswith("/usr/local/share/aibox/") else a for a in argv]
                 argv = [a.replace("<featureVersion>", home.exe_version()) for a in argv]
