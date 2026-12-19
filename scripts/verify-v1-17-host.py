@@ -319,7 +319,10 @@ def run_all(env, env_without, ctx, selected, out: Path, tmux_v: str) -> int:
     (out / "diagnostics").mkdir(exist_ok=True)
     code, summary = 0, {}
     for jid in selected:
-        R = JOURNEYS[jid](env, env_without, ctx)
+        try:
+            R = JOURNEYS[jid](env, env_without, ctx)
+        finally:
+            env.run(["tmux", "-S", SOCK, "kill-server"])  # the server of the journey and its harness stubs: nothing is left behind
         if not R.results:
             R.check("noCheckRan", False, "the journey ran no check")
         doc = R.doc(commit_of(), tmux_v)
