@@ -124,7 +124,13 @@ func Run(parent context.Context, c Command) (Result, error) {
 	cmd.Dir = c.Dir
 	cmd.Stdin = c.Stdin
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
+	cmd.Cancel = func() error {
+		// the group may be gone already (the child finished while the reader hit the bound): that is not a failure of the run
+		if err := syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL); err != nil && !errors.Is(err, syscall.ESRCH) {
+			return err
+		}
+		return nil
+	}
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		return Result{}, err
@@ -159,6 +165,10 @@ func Run(parent context.Context, c Command) (Result, error) {
 				return res, nil
 			}
 			return res, werr
+		}
+		if res.Truncated {
+			// the child ended before the kill took effect and Wait reports the cancelled context: the output is cut at the bound, which is the result
+			return res, nil
 		}
 		return res, werr
 	}

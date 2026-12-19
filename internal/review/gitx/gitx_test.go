@@ -178,3 +178,17 @@ func TestNegativeControl(t *testing.T) {
 		t.Skip("this git does not run the marker commands without the prefix; the control is inconclusive")
 	}
 }
+
+// A child that ends while the reader hits the bound must not turn the cut output into a failure (Wait reports the cancelled context
+// or ESRCH of the kill, which the run ignores where it truncated).
+func TestTruncationIsNotAFailureWhenTheChildEndsFirst(t *testing.T) {
+	for i := 0; i < 200; i++ {
+		res, err := gitx.Run(context.Background(), gitx.Command{Path: "/bin/sh", Args: []string{"-c", "head -c 300000 /dev/zero"}, Env: []string{"PATH=/usr/bin:/bin"}, Limit: 1000})
+		if err != nil {
+			t.Fatalf("run %d: %v", i, err)
+		}
+		if !res.Truncated || len(res.Stdout) != 1000 {
+			t.Fatalf("run %d: truncated %v, %d bytes", i, res.Truncated, len(res.Stdout))
+		}
+	}
+}
