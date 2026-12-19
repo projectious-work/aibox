@@ -35,7 +35,7 @@ def tool_view(tl: dict) -> dict:
             "input": {"required": sorted(req), "optional": sorted(set(props) - set(req))}}
 
 
-@journey("J-TW-20", "offline", ["TW-001", "TW-003", "TW-004", "TW-007", "TW-190", "TW-199", "TW-200", "TW-224", "TW-231", "TW-251", "TW-272"])
+@journey("J-TW-20", "offline", ["TW-001", "TW-003", "TW-004", "TW-007", "TW-190", "TW-199", "TW-200", "TW-224", "TW-231", "TW-251", "TW-272", "TW-283"])
 def j20(t: T) -> None:
     """J-TW-20: TW-001, TW-003, TW-004, TW-007, TW-190, TW-199, TW-200, TW-224, TW-231, TW-251, TW-272.
 

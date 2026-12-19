@@ -140,7 +140,7 @@ def code_blocks(text: str) -> list[str]:
     return re.findall(r"```[a-z]*\n(.*?)```", text, re.S)
 
 
-@journey("J-TW-23", "offline", ["TW-023", "TW-137", "TW-164", "TW-274"])
+@journey("J-TW-23", "offline", ["TW-023", "TW-137", "TW-164", "TW-274", "TW-302"])
 def j23(t: T) -> None:
     """J-TW-23: TW-023, TW-137, TW-164, TW-274.
 

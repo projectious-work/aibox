@@ -539,7 +539,7 @@ def start_fresh(h: Home, conf: Path, name: str) -> Home:
     return h
 
 
-@journey("J-TW-15", "offline-tmux", ["TW-055", "TW-075", "TW-194", "TW-195", "TW-196", "TW-201", "TW-202"])
+@journey("J-TW-15", "offline-tmux", ["TW-055", "TW-075", "TW-194", "TW-195", "TW-196", "TW-201", "TW-202", "TW-093"])
 def j15(t: T) -> None:
     """J-TW-15: TW-055, TW-075, TW-194 to TW-196, TW-201, TW-202.
 

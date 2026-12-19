@@ -130,7 +130,7 @@ def git_repo(path: Path, remotes: dict[str, str], branch: str = "main", detach: 
         g("checkout", "-q", "--detach")
 
 
-@journey("J-TW-10", "offline", ["TW-130", "TW-131", "TW-132", "TW-133", "TW-134", "TW-135", "TW-136", "TW-140", "TW-141", "TW-163", "TW-167"])
+@journey("J-TW-10", "offline", ["TW-130", "TW-131", "TW-132", "TW-133", "TW-134", "TW-135", "TW-136", "TW-140", "TW-141", "TW-163", "TW-167", "TW-300", "TW-301"])
 def j10(t: T) -> None:
     """J-TW-10: TW-130 to TW-136, TW-140, TW-141, TW-163, TW-167.
 
