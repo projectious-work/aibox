@@ -590,3 +590,70 @@ func TestIngestFilesAndSecrets(t *testing.T) {
 		t.Fatalf("endless input: %v %v", err, time.Since(start))
 	}
 }
+
+func TestSnippetKeysAndAttachHook(t *testing.T) {
+	f := newFixture(t, 160, 50, true)
+	win := f.window()
+	snippet, _ := filepath.Abs("../../spec/harness-sidebar/v1/fixtures/snippet/sidebar.tmux.conf")
+	before := f.tmux("list-keys", "-T", "prefix")
+	f.tmux("source-file", "-q", snippet)
+	after := f.tmux("list-keys", "-T", "prefix")
+	added := 0
+	for _, l := range strings.Split(after, "\n") {
+		if l != "" && !strings.Contains(before, l) {
+			added++
+			if !strings.Contains(l, "aibox-sidebar") || !(strings.Contains(l, " S ") || strings.Contains(l, " e ")) {
+				t.Errorf("unexpected binding: %s", l)
+			}
+		}
+	}
+	if added != 2 {
+		t.Fatalf("the snippet changed %d bindings", added)
+	}
+	out, _, _ := f.sb([]string{"TMUX_PANE=%0"}, "once", "--format", "json")
+	if !strings.Contains(out, `"snippetIncluded":true`) || !strings.Contains(out, `"keysBound":true`) {
+		t.Fatalf("once does not see the keys: %s", out)
+	}
+	// the command of the key runs the helper with the window of the key
+	f.tmux("run-shell", "-t", "main", "aibox-sidebar toggle --window '#{window_id}'")
+	waitFor(t, "open by key command", 3*time.Second, func() bool { return f.sidebarPane(win) != nil })
+	f.tmux("run-shell", "-t", "main", "aibox-sidebar fold --window '#{window_id}'")
+	waitFor(t, "fold by key command", 3*time.Second, func() bool { p := f.sidebarPane(win); return p != nil && p.w == 4 })
+	f.tmux("run-shell", "-t", "main", "aibox-sidebar toggle --window '#{window_id}'")
+	waitFor(t, "close by key command", 3*time.Second, func() bool { return f.sidebarPane(win) == nil })
+	// the hook opens the sidebar at the first attach, in the state of the option, and not again at the second client
+	f.tmux("set-option", "-t", "main", stateOption, "collapsed")
+	attach := func() *exec.Cmd {
+		cmd := exec.Command("tmux", "-u", "-S", f.sock, "-C", "attach", "-t", "main")
+		cmd.Env = f.env
+		pr, pw, _ := os.Pipe()
+		cmd.Stdin = pr
+		t.Cleanup(func() { pw.Close() })
+		if err := cmd.Start(); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { cmd.Process.Kill(); cmd.Wait() })
+		return cmd
+	}
+	attach()
+	waitFor(t, "open on attach", 4*time.Second, func() bool { p := f.sidebarPane(win); return p != nil && p.w == 4 })
+	attach()
+	time.Sleep(800 * time.Millisecond)
+	n := 0
+	for _, p := range f.panes(win) {
+		if p.role == "sidebar" {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("%d sidebar panes after the second client", n)
+	}
+	// hidden stays hidden on attach
+	f.sb(nil, "close", "--window", win)
+	waitFor(t, "closed", 3*time.Second, func() bool { return f.sidebarPane(win) == nil })
+	attach()
+	time.Sleep(800 * time.Millisecond)
+	if f.sidebarPane(win) != nil {
+		t.Fatal("the hook opened a hidden sidebar")
+	}
+}
