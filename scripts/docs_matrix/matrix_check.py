@@ -23,15 +23,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from docs_matrix import core, projection, testkit  # noqa: E402
+from docs_matrix import core, projection, testkit, v0current  # noqa: E402
 from docs_matrix.htmlpage import extract_menu  # noqa: E402
 
 failures: list[str] = []
-# What the archive rules may report on the v0 current site, as (rule, path pattern); READINGS.md R-14 names each. The current site keeps
-# external links (references, projections, feed), its Print pages (no dropdown, their own canonical link), its /blog/ redirect page and
-# the redirect pages of paginated lists (their canonical link names the target).
-V0_CURRENT_ALLOWED = [("stamp_missing", r"candidate\.json"), ("candidate_meta_mismatch", r".*"), ("edit_link_mismatch", r".*"), ("reference_escapes_archive", r".*"), ("url_containment", r".*"), ("menu_missing", r"(.*/)?print\.html"),
-                      ("canonical_mismatch", r"(.*/)?print\.html|blog/index\.html|.*/page/\d+/index\.html")]
 
 
 def final_manifest(path):
@@ -178,8 +173,8 @@ def main() -> int:
             r = run([checker, "archive", "check", dest, "--manifest", final, "--profile", v0 / "docs-site/docs-matrix.json", "--role", "preview-root",
                      "--line", "v0.x", "--base-url", site_base, "--repo", v0])
             got = json.loads(r.stdout).get("violations", []) if r.stdout.strip().startswith("{") else [{"rule": "unreadable", "path": ""}]
-            extra = [x for x in got if not any(x["rule"] == rule and re.fullmatch(pat, x["path"]) for rule, pat in V0_CURRENT_ALLOWED)]
-            check(not extra, f"archive rules on the v0 current site: only the differences of READINGS R-14 occur ({len(got)} named), unexpected: {extra[:3]}")
+            extra, own = v0current.unexpected(got, dest, site_base, json.loads(Path(final).read_text()))
+            check(not extra and not own, f"archive rules on the v0 current site: only the differences of READINGS R-14 occur ({len(got)} named), unexpected: {extra[:3]}, own-site findings: {own[:3]}")
         # a v0 archive: the same port, the archive restrictions apply (external links as text, code exact), DM-025, DM-026, DM-074
         testkit.git(v0, "config", "user.name", "gate"); testkit.git(v0, "config", "user.email", "gate@localhost")
         v0v = "v0.35.8"

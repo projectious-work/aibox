@@ -28,6 +28,7 @@ for rel in ("scripts/docs-matrix", "scripts/deploy-docs.sh", "docs-site/static/j
 for name in ("docs-matrix-meta", "announcement", "edit-link", "version-banner", "version-menu"):
     copy(f"docs-site/layouts/partials/{name}.html")
 copy("spec/docs-matrix/v1/fixtures/profiles/aibox-v0.json", "docs-site/docs-matrix.json")
+Path("docs-site/candidate-journeys.json").write_text('[\n  {\n    "id": "init",\n    "command": ["aibox", "init"],\n    "page": "docs/overview/index.html",\n    "project": "."\n  }\n]\n')
 
 p = Path("docs-site/layouts/partials/head.html"); s = p.read_text()
 p.write_text(s.replace('{{ partial "seo.html" . }}', '{{ partial "seo.html" . }}\n{{ partial "docs-matrix-meta.html" . }}', 1))
@@ -89,37 +90,55 @@ write("docs-site/layouts/alias.html", """<!DOCTYPE html>
 
 # Text that reaches a projection, the search index or the feed: in an ARCHIVE an absolute URL other than the base and repository URLs
 # loses its scheme, except where it is the text of code (a fenced block or an inline span of the page source), which is left exact.
-write("docs-site/layouts/partials/docs-matrix-md.html", r"""{{- /* dict "text" TEXT "raw" PAGE-SOURCE. docs-matrix@v1 DM-025, archives only; code is never altered. */ -}}
+write("docs-site/layouts/partials/docs-matrix-strip.html", r"""{{- /* dict "text" TEXT "protect" SLICE-OF-URLS: TEXT without the scheme of every absolute URL except the base URL, the repository URL and the protected ones. */ -}}
+{{- $s := replaceRE `(?i)https?://` "@@SCHEME@@" .text -}}
+{{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.BaseURL)) site.BaseURL -}}
+{{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.Params.github)) site.Params.github -}}
+{{- range .protect }}{{ $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" .)) . }}{{ end -}}
+{{- return (replace $s "@@SCHEME@@" "") -}}""")
+write("docs-site/layouts/partials/docs-matrix-md.html", r"""{{- /* dict "text" TEXT "raw" PAGE-SOURCE. docs-matrix@v1 DM-025, archives only. Code is never altered: where TEXT is the page source itself, fenced blocks and inline spans are copied unchanged and only the other segments lose the scheme of foreign URLs; elsewhere (plain text, descriptions) the URLs of the code of the page source are protected. */ -}}
 {{- $s := .text -}}
 {{- if eq site.Params.docsmatrix.role "archive" -}}
-  {{- $urlre := printf `https?://[^\s<>"')\]%s]+` "`" -}}
-  {{- $code := slice -}}
-  {{- range $i, $seg := split .raw "```" -}}
-    {{- if eq (mod $i 2) 1 -}}
-      {{- $code = $code | append (findRE $urlre $seg) -}}
-    {{- else -}}
-      {{- range $j, $part := split $seg "`" -}}
-        {{- if eq (mod $j 2) 1 }}{{ $code = $code | append (findRE $urlre $part) }}{{ end -}}
+  {{- if eq .text .raw -}}
+    {{- $out := slice -}}
+    {{- range $i, $seg := split .raw "```" -}}
+      {{- if eq (mod $i 2) 1 -}}
+        {{- $out = $out | append $seg -}}
+      {{- else -}}
+        {{- $inl := slice -}}
+        {{- range $j, $part := split $seg "`" -}}
+          {{- if eq (mod $j 2) 1 -}}{{- $inl = $inl | append $part -}}{{- else -}}{{- $inl = $inl | append (partial "docs-matrix-strip.html" (dict "text" $part "protect" slice)) -}}{{- end -}}
+        {{- end -}}
+        {{- $out = $out | append (delimit $inl "`") -}}
       {{- end -}}
     {{- end -}}
+    {{- $s = delimit $out "```" -}}
+  {{- else -}}
+    {{- $urlre := printf `(?i)https?://[^\s%s]+` "`" -}}
+    {{- $code := slice -}}
+    {{- range $i, $seg := split .raw "```" -}}
+      {{- if eq (mod $i 2) 1 -}}
+        {{- $code = $code | append (findRE $urlre $seg) -}}
+      {{- else -}}
+        {{- range $j, $part := split $seg "`" -}}
+          {{- if eq (mod $j 2) 1 }}{{ $code = $code | append (findRE $urlre $part) }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $s = partial "docs-matrix-strip.html" (dict "text" $s "protect" $code) -}}
   {{- end -}}
-  {{- $s = replaceRE `https?://` "@@SCHEME@@" $s -}}
-  {{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.BaseURL)) site.BaseURL -}}
-  {{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.Params.github)) site.Params.github -}}
-  {{- range $code }}{{ $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" .)) . }}{{ end -}}
-  {{- $s = replace $s "@@SCHEME@@" "" -}}
 {{- end -}}
 {{- return $s -}}""")
 write("docs-site/layouts/_default/single.md", '# {{ .Title }}\n{{ with .Description }}\n> {{ . }}\n{{ end }}\n{{ partial "docs-matrix-md.html" (dict "text" .RawContent "raw" .RawContent) }}\n\n---\n{{ i18n "source" }}: {{ .Permalink }}\n')
 write("docs-site/layouts/_default/list.md", '# {{ .Title }}\n{{ with .Description }}\n> {{ . }}\n{{ end }}\n{{ partial "docs-matrix-md.html" (dict "text" .RawContent "raw" .RawContent) }}\n'
       '{{ range .Pages.ByWeight }}\n- [{{ .LinkTitle }}]({{ .Permalink }}){{ with .Description }} \u2014 {{ . }}{{ end }}\n{{- end }}\n')
-# an image destination that starts with a slash resolves against the base path in an archive (the theme emits it verbatim, DM-026)
-write("docs-site/layouts/_default/_markup/render-image.html", r"""{{- /* The theme hook with one change: in an ARCHIVE a destination that is no page resource resolves through url.html (DM-026). */ -}}
+# an image destination that starts with a slash resolves against the base path (the theme emits it verbatim, DM-026); this also repairs four images of the current site
+write("docs-site/layouts/_default/_markup/render-image.html", r"""{{- /* The theme hook with one change: a destination that is no page resource resolves through url.html (DM-026; the current site had four root-relative images that missed the base path). */ -}}
 {{- $src := .Destination -}}
 {{- $url := $src -}}
 {{- $dark := "" }}{{ $w := 0 }}{{ $h := 0 -}}
 {{- if not (urls.Parse $src).IsAbs -}}
-  {{- if eq site.Params.docsmatrix.role "archive" }}{{ $url = partial "url.html" (dict "url" $src "page" .Page) }}{{ end -}}
+  {{- $url = partial "url.html" (dict "url" $src "page" .Page) -}}
   {{- $res := or (.Page.Resources.GetMatch $src) (resources.Get $src) -}}
   {{- with $res -}}
     {{- $url = .RelPermalink -}}
@@ -192,10 +211,12 @@ end = next(i for i in range(start, len(lines)) if lines[i] == "}")
 del lines[start:end + 2 if lines[end + 1] == "" else end + 1]
 s = "\n".join(lines)
 s = s.replace('cmd_docs_deploy() {\n  "${PROJECT_ROOT}/scripts/deploy-docs.sh" "$@"\n}\n', fn)
+s = s.replace('      --skip=*)\n        skip_spec="${1#--skip=}"\n        ;;\n      *)\n        release_usage', '      --skip=*)\n        skip_spec="${1#--skip=}"\n        ;;\n      --yes)\n        RELEASE_ASSUME_YES=true\n        ;;\n      *)\n        release_usage', 1)
+s = s.replace('[--steps list] [--skip list] [--list-steps]"\n}', '[--steps list] [--skip list] [--yes] [--list-steps]"\n}', 1)
 s = s.replace("  docs-deploy --line <v0.x|v1.x> [--version vX.Y.Z] [--dry-run]", "  docs-deploy --line LINE (--version V --candidate RECORD | --withdraw V | --unlist V | --candidate RECORD)\n                           [--yes] [--dry-run]; --version without --candidate exits 2")
 s = s.replace("#   docs-deploy       Build Hugo/projectious.work and push HTML to gh-pages", "#   docs-deploy       Publish a docs line to gh-pages from a candidate record (docs-matrix)")
 s = s.replace('  if release_step_requested tag; then\n    if [[ "${version}" == 0.* ]]; then', '  if release_step_requested tag || release_step_requested github-release; then\n    release_docs_preflight "${version}" "${tag}"\n  fi\n\n  if release_step_requested tag; then\n    if [[ "${version}" == 0.* ]]; then', 1)
-s = s.replace('    cmd_docs_deploy --line "${docs_line}" --version "v${version}"', '    local docs_candidate="${DOCS_CANDIDATE:-${DIST_DIR}/candidate-${tag}.json}"\n    [[ -f "${docs_candidate}" ]] || die "Missing candidate record ${docs_candidate}; set DOCS_CANDIDATE to the record of ${tag}."\n    cmd_docs_deploy --line "${docs_line}" --version "v${version}" --candidate "${docs_candidate}"')
+s = s.replace('    cmd_docs_deploy --line "${docs_line}" --version "v${version}"', '    local docs_candidate="${DOCS_CANDIDATE:-${DIST_DIR}/candidate-${tag}.json}"\n    [[ -f "${docs_candidate}" ]] || die "Missing candidate record ${docs_candidate}; set DOCS_CANDIDATE to the record of ${tag}."\n    cmd_docs_deploy --line "${docs_line}" --version "v${version}" --candidate "${docs_candidate}" ${RELEASE_DOCS_CONFIRMED:+--yes}')
 p.write_text(s)
 PY
 chmod +x scripts/docs-matrix scripts/deploy-docs.sh scripts/build-docs.sh

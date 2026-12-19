@@ -80,9 +80,33 @@ def escapes(root: Path, base_url: str) -> list[str]:
     return bad
 
 
-# What the archive rules may report on the v0 current site: (rule, path pattern). READINGS R-14 names each difference.
-V0_CURRENT_ALLOWED = [("stamp_missing", r"candidate\.json"), ("candidate_meta_mismatch", r".*"), ("edit_link_mismatch", r".*"), ("reference_escapes_archive", r".*"), ("url_containment", r".*"), ("menu_missing", r"(.*/)?print\.html"),
-                      ("canonical_mismatch", r"(.*/)?print\.html|blog/index\.html|.*/page/\d+/index\.html")]
+def wrong_line(root: Path, base_url: str) -> list[str]:
+    """References of the v0 current site that resolve below the base path into the v1 line (an independent reading of READINGS R-14)."""
+    base = urlsplit(base_url)
+    bad = []
+    for page in html_files(root):
+        rel = page.relative_to(root).as_posix()
+        purl = base_url + ("" if rel == "index.html" else rel[: -len("index.html")] if rel.endswith("/index.html") else rel)
+        p = Refs()
+        p.feed(page.read_text(encoding="utf-8", errors="replace"))
+        for ref in p.refs:
+            u = urlsplit(urljoin(purl, ref))
+            if (u.scheme, u.netloc) in ((base.scheme, base.netloc), ("", "")) and u.path.startswith(base.path + "v1.x/"):
+                bad.append(f"{rel}: {ref}")
+    return bad
+
+
+def v0_current_allowed(newest_candidate: bool, clean: bool) -> list:
+    """What the archive rules may report on the v0 current site (READINGS R-14): other websites, Print pages, the /blog/ and list redirects
+    and the missing stamp; the candidate meta and edit links only when the newest v0 entry is a candidate; the two reference rules only
+    when the independent readings find no own-site escape and no wrong-line link."""
+    rules = [("stamp_missing", r"candidate\.json"), ("menu_missing", r"(.*/)?print\.html"),
+             ("canonical_mismatch", r"(.*/)?print\.html|blog/index\.html|.*/page/\d+/index\.html")]
+    if newest_candidate:
+        rules += [("candidate_meta_mismatch", r".*"), ("edit_link_mismatch", r".*")]
+    if clean:
+        rules += [("reference_escapes_archive", r".*"), ("url_containment", r".*")]
+    return rules
 
 
 def stamp_of(root: Path) -> dict:
@@ -163,7 +187,11 @@ def j11(t: T):
                 res = t.dm(["archive", "check", s["dir"], "--manifest", ma_path(ctx, R, head(R)), "--profile", profile_of(s["src"]), "--role", "preview-root",
                             "--line", s["line"], "--base-url", s["url"], "--repo", s["src"]])
                 got = res.json().get("violations", []) if res.json() else [{"rule": "unreadable", "path": ""}]
-                extra = [v for v in got if not any(v["rule"] == r and re.fullmatch(pat, v["path"]) for r, pat in V0_CURRENT_ALLOWED)]
+                own = escapes(s["dir"], s["url"]) + wrong_line(s["dir"], s["url"])
+                v0line = next(x for x in final["lines"] if x["line"] == "v0.x")
+                newest_candidate = bool(v0line["releases"]) and max(v0line["releases"], key=lambda r: [int(x) if x.isdigit() else 0 for x in re.split(r"[.-]", r["version"].lstrip("v"))])["identity"] == "candidate"
+                t.eq(own, [], "the v0 current site links to other websites only, never outside its base path or into another line, and no image is broken (READINGS R-14)", reqs=["DM-026", "DM-080"])
+                extra = [v for v in got if not any(v["rule"] == r and re.fullmatch(pat, v["path"]) for r, pat in v0_current_allowed(newest_candidate, not own))]
                 t.check(not extra, "the archive rules report only the named differences of the v0 current site (READINGS R-14)", reqs=["DM-080"], result=res)
                 t.check(not [v for v in got if v["rule"] in ("required_file_missing", "tree_digest_mismatch", "stamp_manifest_mismatch", "asset_unresolved", "stale_asset", "stale_claim")],
                         "the v0 current site has no missing file, unresolved asset or digest problem", reqs="DM-080")
