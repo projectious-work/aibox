@@ -23,7 +23,7 @@ if str(V111) not in sys.path:
 
 from tw11 import schema as jschema  # noqa: E402
 from tw11.core import (ABSENT, InfrastructureError, Journey, MissingInput, Result, T, Tools, canon, jeq, run, run_journey,  # noqa: E402,F401
-                       sha256_bytes, sha256_file, subst, tree_files, write)
+                       sha256_bytes, sha256_file, subst, write)
 from . import fakeprog  # noqa: E402
 
 SPEC_REL = "spec/workspace-preview/v1"
@@ -49,6 +49,20 @@ FEATURE_REF = "ghcr.io/projectious-work/aibox-features/workspace/preview:1"
 ALL_FAKES = ["glow", "bat", "chafa", "resvg", "rsvg-convert", "gs", "pdftoppm", "mutool", "pdftotext", "ffmpeg", "ffprobe", "7z", "csvlook",
              "in2csv", "sqlite3", "timg", "latexmk", "lualatex", "pdflatex", "xelatex", "tectonic", "tmux", "less", "vim"]
 CANARY_ENV = "PV_CANARY_VAR"
+
+
+class _PrefixValidator(jschema.Validator):
+    """The shared validator of tw11 lacks `prefixItems` (JSON Schema 2020-12), which preview-recipe.schema.json uses for the fixed
+    command and health-check vectors: positions are checked here, the rest by the shared code."""
+
+    def _validate(self, inst, schema, base, path, out):
+        if isinstance(schema, dict) and "prefixItems" in schema:
+            if isinstance(inst, list):
+                for i, sub in enumerate(schema["prefixItems"]):
+                    if i < len(inst):
+                        self._validate(inst[i], sub, base, f"{path}[{i}]", out)
+            schema = {k: v for k, v in schema.items() if k != "prefixItems"}
+        super()._validate(inst, schema, base, path, out)
 
 
 class PreviewContract:
@@ -87,7 +101,7 @@ class PreviewContract:
         return self.json(f"schemas/{name}.schema.json")
 
     def validate(self, name: str, instance: Any, limit: int = 6) -> list[str]:
-        return jschema.validate(instance, self.schema(name), self.repo)[:limit]
+        return _PrefixValidator(self.schema(name), self.repo).errors(instance)[:limit]
 
     def tw(self, rel: str) -> Any:
         p = self.repo / TW_SPEC / rel
@@ -387,6 +401,30 @@ def tex_project(box: Box, cfg: dict, *, sources: bool = True, extra_def: dict | 
             if isinstance(doc, dict) and isinstance(doc.get("source"), str) and ".." not in doc["source"] and not doc["source"].startswith("/"):
                 write(root / doc["source"], "\\documentclass{article}\n\\begin{document}\n% " + (box.canary or "PV") + "\n" + doc.get("name", "x") + "\n\\end{document}\n")
     return root
+
+
+def tree_files(root, content: bool = False) -> dict:
+    """tw11's tree_files, except that a FIFO, a socket or a device is recorded by its type and mode and never opened (hashing a FIFO blocks)."""
+    import stat as _st
+    out: dict = {}
+    for dirpath, dirs, files in os.walk(root):
+        dirs.sort()
+        for name in sorted(files + dirs):
+            p = Path(dirpath) / name
+            try:
+                st = p.lstat()
+            except OSError:
+                continue
+            rel = str(p.relative_to(root))
+            if _st.S_ISLNK(st.st_mode):
+                out[rel] = ("l", 0, 0, os.readlink(p))
+            elif _st.S_ISDIR(st.st_mode):
+                out[rel] = ("d", _st.S_IMODE(st.st_mode), 0, "")
+            elif _st.S_ISREG(st.st_mode):
+                out[rel] = ("f", _st.S_IMODE(st.st_mode), st.st_size, sha256_file(p) if content else "")
+            else:
+                out[rel] = ("s", _st.S_IMODE(st.st_mode), 0, str(_st.S_IFMT(st.st_mode)))
+    return out
 
 
 def tree_changes(before: dict, after: dict) -> list[str]:

@@ -19,6 +19,8 @@ def reference(t: T):
     if not p.is_file():
         from .lib import MissingInput
         raise MissingInput(str(p))
+    if str(p.parent) not in sys.path:
+        sys.path.insert(0, str(p.parent))
     spec = importlib.util.spec_from_file_location("pv_reference", p)
     m = importlib.util.module_from_spec(spec)
     sys.modules["pv_reference"] = m
@@ -53,7 +55,9 @@ def j20(t: T) -> None:
             if name != "compose-forward-port":
                 ports = rec.get("ports", [])
                 t.check(len(ports) == 1 and ports[0].get("host_ip") in ("127.0.0.1", "::1") and ports[0].get("target") == 8765, "one loopback publication of the target port 8765", reqs="PV-173", actual=ports)
-    t.eq(c.validate("preview-recipe", {**c.fixture("recipes/compose-loopback.json"), "ports": [{"mode": "host", "host_ip": "127.0.0.1", "target": 8765, "published": 18765}]}), [], "a published port other than 8765 is valid", reqs="PV-173")
+    base = c.fixture("recipes/compose-loopback.json")
+    t.eq(c.validate("preview-recipe", {**base, "ports": [{**base["ports"][0], "published": "18765"}]}), [], "a published port other than 8765 is valid", reqs="PV-173")
+    t.check(c.validate("preview-recipe", {**base, "ports": [{**base["ports"][0], "host_ip": "0.0.0.0"}]}) != [], "a publication on all interfaces is not a valid recipe", reqs="PV-173")
     inv = ["r01-public-host-ip", "r02-writable-mount", "r03-root-user", "r04-privileged", "r05-tag-not-digest", "r06-two-volumes", "r07-ports-and-expose", "r08-mounts-parent", "r09-cap-add",
            "r10-rootfs-writable", "r11-environment", "r12-no-ports-no-expose", "r13-security-opt", "r14-other-registry", "r15-published-port-low"]
     for n in inv:

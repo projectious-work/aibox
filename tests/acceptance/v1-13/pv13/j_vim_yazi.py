@@ -289,15 +289,16 @@ def j11(t: T) -> None:
     rc.write_text(block + "if filereadable(expand('~/.vimrc')) | source ~/.vimrc | endif\n")
     sets = V["settings"]
     lines = []
+    opt = lambda n: n[2:] if n == "nocompatible" else n      # `nocompatible` is the setting; the option is `compatible`
     for name, _ in sets:
-        lines.append(f"try | call add(out, {json.dumps(name)} . '=' . string(&{name})) | catch | call add(out, {json.dumps(name)} . '=ERR') | endtry")
+        lines.append(f"try | call add(out, {json.dumps(name)} . '=' . string(&{opt(name)})) | catch | call add(out, {json.dumps(name)} . '=ERR') | endtry")
     lines += ["call add(out, 'mapleader=' . string(get(g:, 'mapleader', '')))", "call add(out, 'netrw_liststyle=' . get(g:, 'netrw_liststyle', 'x'))", "call add(out, 'netrw_banner=' . get(g:, 'netrw_banner', 'x'))", "call add(out, 'netrw_winsize=' . get(g:, 'netrw_winsize', 'x'))",
               "call add(out, 'colors_name=' . exists('g:colors_name'))", "call add(out, 'background=' . &background)"]
     got, err = vim_run(t, vim, rc, "\n".join(lines), home)
     kv = dict(x.split("=", 1) for x in got if "=" in x)
     with t.case("options"):
         for name, val in sets:
-            exp = (str(int(val)) if isinstance(val, bool) else str(val))
+            exp = (str(int(val) ^ (1 if name == "nocompatible" else 0)) if isinstance(val, bool) else str(val))
             have = kv.get(name, "MISSING").strip("'")
             if name in ("undodir",):
                 t.check(have == exp or have.endswith("/.vim/undo"), f"{name}", reqs="PV-091", actual=have)
