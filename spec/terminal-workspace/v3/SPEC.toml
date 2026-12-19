@@ -1,7 +1,8 @@
-# Draft. Not frozen: no FREEZE.sha256, no tag.
+# Frozen 2026-12-19 on the small-change path: the owner asked for the change and approved the
+# freeze directly; no independent review round took place.
 slug = "terminal-workspace"
 version = 3
-status = "draft"
+status = "frozen"
 supersedes = "terminal-workspace@v2"
 roadmap = ["V1-12"]
 issues = []

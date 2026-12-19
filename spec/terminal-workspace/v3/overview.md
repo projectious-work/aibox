@@ -1,6 +1,6 @@
 # Terminal workspace: overview
 
-Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas and the fixtures are the contract. This version is a **draft**. It is `terminal-workspace@v2` (frozen 2026-12-13) with one change: background work of a harness keeps the attention state at `working` (`CHANGES.md`, and "Version 3 and background work" below). The sections before that one are carried over from version 2 and describe its history.
+Not normative. `requirements.md`, `interfaces.json`, `journeys.md`, the schemas and the fixtures are the contract. This version is **frozen** (2026-12-19). It is `terminal-workspace@v2` (frozen 2026-12-13) with one change: background work of a harness keeps the attention state at `working` (`CHANGES.md`, and "Version 3 and background work" below). The sections before that one are carried over from version 2 and describe its history.
 
 ## What this version is
 
@@ -90,7 +90,7 @@ The owner accepted the first option (A) of every question on 2026-12-12. Those t
 ## Approval
 
 - Frozen 2026-12-13 for V1-12 under the owner's delegated approval (2026-12-04), after sage review rounds 1 and 2 and the integration owner's check of the round-2 fixes at `ae09c2f8`. Owner answers of 2026-12-13 are recorded in SPEC.toml `decisions`. Co-frozen with operator-interface@v3, terminal-workspace@v2 and workspace-theme@v1 in one commit (V1-12). Q17 realized as login shells and tmux panes, never the recovery shell.
-- Version 3 is a draft. It awaits the owner's approval of the freeze.
+- Version 3 was frozen 2026-12-19 for V1-12 on the small-change path of the spec-driven cycle: the owner asked for the change, answered the question on monitors and approved the freeze on 2026-12-19. No independent review round took place; the contract checks passed.
 
 ## Version 3 and background work
 
