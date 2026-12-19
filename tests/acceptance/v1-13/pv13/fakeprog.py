@@ -61,6 +61,21 @@ def status_field(name):
     return None
 
 
+def ancestors():
+    out, pid = [], os.getppid()
+    for _ in range(6):
+        try:
+            comm = open("/proc/%d/comm" % pid).read().strip()
+            pp = int(open("/proc/%d/stat" % pid).read().rsplit(")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            break
+        out.append(comm)
+        if pp <= 1:
+            break
+        pid = pp
+    return out
+
+
 b = beh()
 mode = b.get("mode", "ok")
 try:
@@ -69,7 +84,7 @@ except OSError:
     stdin_target = None
 rec = {"name": NAME, "argv": ARGV, "env": dict(os.environ), "cwd": os.getcwd(), "stdin": stdin_target, "pid": os.getpid(), "ppid": os.getppid(),
        "sid": os.getsid(0), "pgid": os.getpgid(0), "limits": limits(), "nonewprivs": status_field("NoNewPrivs"), "seccomp": status_field("Seccomp"),
-       "t": time.time(), "mode": mode}
+       "t": time.time(), "mode": mode, "anc": ancestors()}
 exp = b.get("expect")
 if exp is not None and [NAME] + ARGV not in exp and ARGV not in exp:
     rec["violation"] = True

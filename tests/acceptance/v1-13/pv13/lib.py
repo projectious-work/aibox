@@ -373,3 +373,22 @@ def free_port() -> int:
 
 
 ESC = b"\x1b"
+
+
+def tex_project(box: Box, cfg: dict, *, sources: bool = True, extra_def: dict | None = None, project: Path | None = None) -> Path:
+    """A project directory with `.devcontainer/devcontainer.json` (JSON with comments) that holds `customizations.aibox.latex = cfg`
+    and one source file per document that has a `source`."""
+    root = project or box.ws
+    d = {"name": "pv-fixture", "image": "debian:13", "customizations": {"aibox": {"schemaVersion": "1", "latex": cfg}}}
+    d.update(extra_def or {})
+    write(root / ".devcontainer" / "devcontainer.json", "// workspace-preview@v1 test project: standard JSON with Comments\n" + json.dumps(d, indent=2) + "\n")
+    if sources:
+        for doc in cfg.get("documents", []) if isinstance(cfg, dict) else []:
+            if isinstance(doc, dict) and isinstance(doc.get("source"), str) and ".." not in doc["source"] and not doc["source"].startswith("/"):
+                write(root / doc["source"], "\\documentclass{article}\n\\begin{document}\n% " + (box.canary or "PV") + "\n" + doc.get("name", "x") + "\n\\end{document}\n")
+    return root
+
+
+def tree_changes(before: dict, after: dict) -> list[str]:
+    """The paths whose entry differs between two tree_files snapshots (added, removed or changed)."""
+    return sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
