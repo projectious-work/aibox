@@ -131,6 +131,7 @@
               "github_hosts_option_read",
               "lazygit_update_check_off",
               "pins_candidate_qualified",
+              "pins_checksums_compared",
               "registry_equal_with_and_without_feature"
             ]
           },
