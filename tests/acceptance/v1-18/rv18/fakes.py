@@ -35,6 +35,8 @@ fd = os.open(os.path.join(REC, "calls.jsonl"), os.O_WRONLY | os.O_APPEND | os.O_
 os.write(fd, (json.dumps(ent) + "\n").encode())
 os.close(fd)
 if "--version" in argv and cfg.get("version") is not None:
+    if cfg.get("sleep_version"):
+        time.sleep(cfg["sleep_version"])
     print(cfg["version"])
     sys.exit(0)
 if cfg.get("exec"):
@@ -85,5 +87,7 @@ class Fakes:
     def clear(self) -> None:
         (self.rec / "calls.jsonl").unlink(missing_ok=True)
 
-    def started(self, *names: str) -> list[str]:
-        return sorted({c["tool"] for c in self.calls() if c["tool"] in names})
+    def started(self, *names: str, probes: bool = False) -> list[str]:
+        """Names of the fake programs that were started; a call whose argv is exactly --version is a version probe of doctor
+        (RV-091) and does not count unless probes=True (READINGS SD-2)."""
+        return sorted({c["tool"] for c in self.calls() if c["tool"] in names and (probes or c["argv"] != ["--version"])})

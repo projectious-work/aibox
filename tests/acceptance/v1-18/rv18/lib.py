@@ -395,8 +395,8 @@ class Rv:
     def calls(self, name: str | None = None) -> list[dict]:
         return self.fakes.calls(name)
 
-    def started(self, *names: str) -> list[str]:
-        return self.fakes.started(*names)
+    def started(self, *names: str, probes: bool = False) -> list[str]:
+        return self.fakes.started(*names, probes=probes)
 
     def log_events(self) -> list[dict]:
         p = self.state / "aibox" / "logs" / "review.log"
