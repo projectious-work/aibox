@@ -325,3 +325,51 @@ def _fix(v: Any, root: str) -> Any:
     if isinstance(v, dict):
         return {k: _fix(x, root) for k, x in v.items()}
     return v
+
+
+class Listener:
+    """A loopback listener that records every connection (the hostile files name http://127.0.0.1:<port>/)."""
+
+    def __init__(self):
+        import socket
+        import threading
+        self.sock = socket.socket()
+        self.sock.bind(("127.0.0.1", 0))
+        self.sock.listen(16)
+        self.sock.settimeout(0.2)
+        self.port = self.sock.getsockname()[1]
+        self.hits = 0
+        self._stop = False
+        self._th = threading.Thread(target=self._loop, daemon=True)
+        self._th.start()
+
+    def _loop(self):
+        import socket
+        while not self._stop:
+            try:
+                c, _ = self.sock.accept()
+                self.hits += 1
+                c.close()
+            except socket.timeout:
+                continue
+            except OSError:
+                return
+
+    def close(self):
+        self._stop = True
+        try:
+            self.sock.close()
+        except OSError:
+            pass
+
+
+def free_port() -> int:
+    import socket
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+ESC = b"\x1b"
