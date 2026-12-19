@@ -36,6 +36,9 @@ const terminalTool = {name: 'aibox-tmux', docsUrl: 'docs-site/content/docs/works
 // The tool of workspace/theme (workspace-theme@v1 delivery.feature): the helper aibox-theme; the Feature also installs
 // Starship, the shell init and a marker.
 const themeTool = {name: 'aibox-theme', docsUrl: 'docs-site/content/docs/workspace/themes.md'};
+// The tool of workspace/preview (workspace-preview@v1 feature): the executable aibox-preview; the Feature also installs
+// aibox-tex, aibox-copy, aibox-pdf-server, the Yazi assets and the Vim defaults.
+const previewTool = {name: 'aibox-preview', docsUrl: 'docs-site/content/docs/workspace/previews.md'};
 const ownedFeatureSources = [
   {path: join(repoRoot, 'spec/harness-state/v2/interfaces.json'), extension: 'harness-state@v2',
     rows: (json) => Object.keys(json.ownedFeatures).filter((name) => name !== 'note').map((key) => json.ownedFeatures[key])},
@@ -45,6 +48,8 @@ const ownedFeatureSources = [
     rows: (json) => [{...json.delivery.feature, tool: terminalTool, optionalAfter: json.delivery.feature.installsAfter}]},
   {path: join(repoRoot, 'spec/workspace-theme/v1/interfaces.json'), extension: 'workspace-theme@v1',
     rows: (json) => [{...json.delivery.feature, tool: themeTool, requires: [], optionalAfter: json.delivery.feature.installsAfter}]},
+  {path: join(repoRoot, 'spec/workspace-preview/v1/interfaces.json'), extension: 'workspace-preview@v1',
+    rows: (json) => [{...json.feature, tool: previewTool, requires: [], optionalAfter: json.feature.installsAfter}]},
 ];
 const repositoryBlob = 'https://github.com/projectious-work/aibox/blob/main/';
 const libraryPath = join(repoRoot, 'features/lib/aibox-feature.sh');
@@ -442,6 +447,7 @@ export const shippedFeatures = new Map([
   ['workspace/terminal', {binaries: ['aibox', 'aibox-tmux', 'aibox-agent-signal', 'aibox-status'],
     covered: ['harness', 'profile.d', 'tmux/powerkit-plugins', 'pins.json']}],
   ['workspace/theme', {binaries: ['aibox-theme'], covered: ['profile.d', 'init', 'pins.json']}],
+  ['workspace/preview', {binaries: ['aibox-preview', 'aibox-tex', 'aibox-copy', 'aibox-pdf-server'], covered: ['share', 'pins.json']}],
 ]);
 const runtimeArchitectures = ['amd64', 'arm64'];
 
