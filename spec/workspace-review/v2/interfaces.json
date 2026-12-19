@@ -606,15 +606,16 @@
             "shallow.lock",
             "objects",
             "objects/pack",
-            "objects/info"
+            "objects/info",
+            "objects/<xx> (every two-digit hexadecimal directory of objects that exists: a fetch of few objects writes them loose)"
           ],
-          "why": "the fetch writes pack files and their indexes below objects/pack, and updates shallow or packed-refs only where the remote or a deletion makes it; a link that leaves the git directory would carry a pack or a ref file to a place of the repository's choosing"
+          "why": "the fetch writes pack files and their indexes below objects/pack, and updates shallow or packed-refs only where the remote or a deletion makes it; a link that leaves the git directory would carry a pack or a ref file to a place of the repository's choosing; the loose-object directories are checked the same way"
         },
         "settledFiles": {
           "refs/aibox/review/pr/<N> and its .lock": "strict",
           "logs/refs/aibox/review/pr/<N>": "strict",
           "packed-refs, packed-refs.lock": "lenient (the fetch updates a loose ref and does not rewrite packed-refs; the file is read)",
-          "objects/pack/*, objects/<xx>/*, objects/info/*": "lenient (objects, objects/pack and objects/info)",
+          "objects/pack/*, objects/<xx>/*, objects/info/*": "lenient (objects, objects/pack, objects/info and every objects/<xx>)",
           "shallow, shallow.lock": "lenient",
           "FETCH_HEAD": "not written (--no-write-fetch-head)",
           "commit-graph, multi-pack-index, gc.log, gc.pid": "not written (--no-write-commit-graph, --no-auto-maintenance)",
@@ -628,8 +629,8 @@
       },
       "remoteUrl": {
         "decision": "decision of the integration owner under the owner's delegated approval, 2026-12-19 (verification round 2), not an answer of the owner: M5, the cleartext rule",
-        "rule": "the effective URL of the remote is read with `git remote get-url <remote>` (local, no program, url.<base>.insteadOf applied); where its scheme is http (any case) pr fetch is refused with unsupported_remote (exit 3) and the message names the remote and says that the fetch would not use TLS, whatever the host is",
-        "why": "a credential helper, an askpass program, ~/.netrc or a token variable of the user would be sent in clear text, and whether one would answer cannot be known without running it (reading starts no program); a forge that serves refs/pull/<N>/head serves https; a user who needs an http remote uses git itself"
+        "rule": "the effective URL of the remote is read with `git remote get-url <remote>` (local, no program, url.<base>.insteadOf applied); where its scheme is http (any case) and its host is not a loopback address (`localhost`, an address of 127.0.0.0/8, `[::1]`), pr fetch is refused with unsupported_remote (exit 3) and the message names the remote and says that the fetch would not use TLS",
+        "why": "a credential helper, an askpass program, ~/.netrc or a token variable of the user would be sent in clear text, and whether one would answer cannot be known without running it (reading starts no program); a forge that serves refs/pull/<N>/head serves https; a user who needs an http remote uses git itself; a request to the machine itself (loopback) crosses no network, and a credential for a loopback host is one that the user chose for it, so the rule does not apply there"
       }
     },
     "repositoryDenylist": {

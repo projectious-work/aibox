@@ -633,7 +633,7 @@
         "RV-130"
       ],
       "command": "aibox-review pr fetch 7",
-      "setup": "objects, objects/pack, objects/info, packed-refs and shallow each a symbolic link (a) to a directory or file outside the git directory, (b) to one inside the common git directory; a worktree whose common directory holds the links",
+      "setup": "objects, objects/pack, objects/info, objects/<xx>, packed-refs and shallow each a symbolic link (a) to a directory or file outside the git directory, (b) to one inside the common git directory; a worktree whose common directory holds the links",
       "attack": "pack files, or a ref file, are written outside the git directory",
       "protection": "the lenient path check: a link whose resolved target is outside the common git directory is refused, one inside stands",
       "negativeControl": "git alone writes the pack outside for (a); for (b) pr fetch succeeds and writes the one ref",
@@ -717,14 +717,15 @@
         "RV-131"
       ],
       "command": "aibox-review pr fetch 7",
-      "setup": "remote.origin.url is http://127.0.0.1:PORT/o/r.git, or https rewritten to http by url.<base>.insteadOf, with a credential helper of the user and ~/.netrc",
+      "setup": "a remote http://hz.example.test:PORT/o/r (a host that is not loopback; the user's global configuration holds http.curloptResolve for it, which stands) or an https remote that url.<base>.insteadOf rewrites to it, a credential helper of the user, a local listener; and, for the loopback rule, the same remote with the host 127.0.0.1, which is not refused",
       "attack": "the credential travels in clear text",
       "protection": "the refusal of an http remote (git remote get-url)",
-      "negativeControl": "git alone sends the credential to the listener",
+      "negativeControl": "git alone with the same remote and the same global configuration sends the credential to the listener in clear text",
       "expect": {
         "error": "unsupported_remote",
         "exit": 3,
-        "connections": 0
+        "connections": 0,
+        "loopbackHostAllowed": true
       }
     },
     {
