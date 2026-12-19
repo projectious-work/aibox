@@ -43,6 +43,9 @@ touch) and uses no part of `operator-interface` (gap G4).
 | RV-090 to RV-094 (doctor) | `doctor.go`, `probe.go`, `internal/review/doctor.go` | doctor goldens, `TestDoctorReports...`, `scripts/verify-v1-18.sh` demo |
 | RV-095 (example) | `scripts/spec/render-devcontainer-examples.mjs`, `examples/customized` | `validate-examples.mjs`, `cmd/aibox` `TestV104StarterCLIMCPParity` (list updated) |
 | RV-100 to RV-103 (documentation) | `docs-site/content/docs/{workspace/review,credentials/github.md}` | `scripts/spec/check-review-docs.py`, `build-review-docs.py --check`, Hugo build |
+| RV-127 (signals; the git group ends with its caller; the pager is not orphaned) | `cmd/aibox-review/signals.go`, `gitx/gitx.go` `Run` | J-RV-06 `hz-signal-fetch` (SIGINT, SIGTERM, SIGHUP), J-RV-02 `hz-signal-pager`, J-RV-14 `hz-hook-timeout-kill` |
+| RV-128 (partial clone: `objects_missing`, no connection) | `gitx/gitx.go` `Environment` (`GIT_NO_LAZY_FETCH=1`), `gitx/repo.go` `run` | J-RV-04 `hz-lazy-*` (uploadpack, ssh, credential helper with a loopback listener, submodule) |
+| RV-129 (a cut bounded read is `bound_exceeded`) | `gitx/repo.go` `runBounded`, bounds | J-RV-03 `hz-bound-summary`, `hz-bound-status`, `hz-bound-values`; J-RV-04 `hz-config-over-bound` |
 | RV-110, RV-111 (v0 mapping) | none (contract check) | `scripts/spec/validate-contracts.py` |
 | RV-120 to RV-124 (test seams, release has none) | `seams_release.go`, `seams_rvtest.go` | `TestReleaseBinaryHasNoSeamAndRefusesTheLaunch`, `TestTestBuildHasTheSeams`, the gate |
 
@@ -199,6 +202,36 @@ The integration owner froze `workspace-review@v2` (the decisions are the integra
 | M5 hook fails the shell where the render fails | 0 | 2 | 7 (J-RV-14) | J-RV-14 hook: the render fails and no file exists |
 
 The host selftest catches `lazygit-rewrites`, `lazygit-migrates`, `lg-render-changed`, `lg-render-refuses`, `native-changed` and `hook-lists-missing`.
+
+## Verification round 1 (2026-12-19; `reviews/v118-verify-r1.md`)
+
+The corrections are made in `workspace-review@v2` (not merged, no v3; decisions of the integration owner under the owner's delegated approval, never of the owner) and in the code. Every blocking and major finding is a permanent check on the RELEASE build against real git (`tests/acceptance/v1-18/rv18/hazards.py`, one case per `fixtures/diff/hazards.json` entry): the hostile program writes a marker, and the same repository run by git alone (the negative control) must show the marker, the connection or the changed ref, so the check cannot pass because the attack does nothing.
+
+| Finding | Fix | Proving test (J-RV, case) |
+|---|---|---|
+| B1 lazy fetch of a partial clone runs the repository's programs | `GIT_NO_LAZY_FETCH=1` for every git child except the fetch of `pr fetch`; `objects_missing` (exit 4) names the partial clone | J-RV-04 `hz-lazy-uploadpack`, `hz-lazy-ssh`, `hz-lazy-credential`, `hz-lazy-submodule` |
+| B2 submodule diff runs the submodule's external diff | `--submodule=short`; filter drivers of populated submodules are named `<name>@submodule` in the notice (limit documented) | J-RV-04 `hz-submodule-ext-diff`, `hz-submodule-filter` |
+| B3 a configuration over the read bound hides keys | a cut configuration list is `repository_config_unsafe` for `pr fetch` and `bound_exceeded` elsewhere | J-RV-04 `hz-config-over-bound` (and a 256 KiB benign file is read completely) |
+| B4 `gc.*` runs after the fetch | `--no-auto-maintenance --no-write-commit-graph` | J-RV-06 `hz-fetch-maintenance` (hook, loose objects) |
+| B5 a second refspec writes more refs | `--refmap=` | J-RV-06 `hz-fetch-refmap` (two mappings) |
+| M1 `aibox-review lazygit` keeps a stale list | rebuilds where the inherited value names the generated file; a user's value stays | J-RV-14 `hz-lazygit-stale-list` (five cases, real fake lazygit) |
+| M2 host verifier | stdout only for the login form; the variable by `docker exec -e`; delta checked in a pane and plain over exec; first `dash` refusal is `no_tty`; candidate pins; registry comparison (RV-R7) | `unit/test_host.py` (the stand-in `docker exec` fails on the old commands), selftest mutations |
+| M3 classifier | unique prefixes, bundles for `gh api`, `clone -c/--config` unclassified, three remote forms | J-RV-07 (166 invocations), Go goldens |
+| M4 bounds | `bound_exceeded` for summary, status, values, names | J-RV-03 `hz-bound-*`, `hz-bound-values` |
+| M5 signals | `signals.go`; SIGINT, SIGTERM, SIGHUP end the group (130, 143, 129) | J-RV-06 `hz-signal-fetch`, J-RV-02 `hz-signal-pager` |
+| M6 no checks for the above; surviving X2, X4, X6 | the hazard cases; `tools/mutate-rv3.py` | 21 mutants, all caught (below) |
+| m1 `dash -c/tmp/x` | refused (`-c…`, `-d…`, `--config=`, `--debug`) | J-RV-09 `hz_dash_args` |
+| m2 `fetch.prune`, cookies, bundle URIs | `-c` pairs of `prFetchExtra`; cookie keys on the denylist | J-RV-06 `hz-fetch-prune-and-graph`, `hz-fetch-bundle-uri`, `hz-fetch-cookies`, `hz-fetch-all-settings` |
+| m3 `HOME` unset, empty, relative | `invalid_input` | J-RV-05 `hz-home-unset` |
+| m4 hook ignores SIGTERM | `timeout -k 0.5 2` | J-RV-14 `hz-hook-timeout-kill` |
+| m6 `internal_error` | new error code and schema value; a JSON object on stdout | J-RV-03 `hz-internal-json` |
+| m7 FIFO as selection | non-blocking open and an fstat regular-file check | J-RV-10 `hz-fifo-selection` |
+| m8 duplicate reading ids | RV-R25 and RV-R26 renumbered | `unit/test_pure.py` `Readings` |
+| RV-R7 | registry comparison in J-RV-18 | `registry_equal_with_and_without_feature`; selftest mutation `registry-differs` |
+
+**Further fetch settings found** (all settled by argv or by the denylist, see `tasks.prFetch.otherSettings`): `fetch.writeCommitGraph`, `fetch.prune`, `fetch.pruneTags`, `remote.<name>.prune`, `remote.<name>.followRemoteHEAD` (git 2.48 and later), `transfer.bundleURI`, `fetch.bundleURI`, `gc.*` and `maintenance.*` (by `--no-auto-maintenance`), `fetch.fsck*` and `fetch.negotiation*` (no program), `http.cookieFile` and `http.saveCookies` (denied).
+
+**Mutants of the round** (`tests/acceptance/v1-18/tools/mutate-rv3.py`, scratch copy, release and rvtest builds, the journeys that hold the case; 21 mutants, 21 caught, no survivor): B1 environment off, B1 error not mapped, B2 `--submodule=short` off, B3 bound ignored, **X6** configuration bound 4 KiB, **X4** worktree scope ignored, **X2** git not killed at the bound, B4 `--no-auto-maintenance` off, B5 `--refmap=` off, m2 bundle URI keys off, m2 prune flags off, m2 cookies not denied, M4 summary bound off, M5 signals not handled, M5 pager not registered as the foreground child, m1 dash `-c…` allowed, m3 HOME not checked, m7 blocking open, m6 no `internal_error`, M1 list kept, m4 hook without `-k`.
 
 ## Log events
 

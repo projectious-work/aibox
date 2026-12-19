@@ -10,7 +10,7 @@ Written from `spec/workspace-review/v1` only; moved to `spec/workspace-review/v2
 * **RV-R4** `include_path_mismatch` is read from `R/etc/gitconfig`: its `include.path` values against `~/.config/aibox/review/current/gitconfig`.
 * **RV-R5** A fake `less` exists in every root, because the doctor goldens do not say whether `less` is present.
 * **RV-R6** For `--format json` of `diff` the `pager` member is checked against the schema enum only; the pager decision is checked by the programs started.
-* **RV-R7** The byte equality of the registry of `aibox` operations (J-RV-08) needs the `aibox` executable, which the suite does not receive. The suite checks the names in operator-interface@v3; the live comparison is part of J-RV-18 on the host.
+* **RV-R7** (closed in round 1) The byte equality of the registry of `aibox` operations is compared live by J-RV-18 on the host (`registry_equal_with_and_without_feature`: the MCP `tools/list` and the CLI `--help` of a project with and of one without the Feature). J-RV-08 of this suite, which has no `aibox` executable, checks the names of operator-interface@v3 only.
 * **RV-R8** The invalid theme inputs `colour-*` and `bold-not-boolean` cannot be reached through `selection.json` (colours and bold flags come from the embedded catalog); only `id-injection` and `mode-auto` are driven.
 * **RV-R9** The recovery shell is a non-login interactive bash; the profile hook is read by login shells only.
 * **RV-R10** The gate image runs as root: mode-0000 and read-only proofs are weak there; they are recorded, not relied on. `unshare -n` is used only if it works.
@@ -53,11 +53,20 @@ Written from `spec/workspace-review/v1` only; moved to `spec/workspace-review/v2
 * Mutants of the security boundary: `mutate.py` breaks a scratch copy of the product (environment allowlist, each group of the repository denylist, the redaction, the write classification, the typed acknowledgement, the no-network rule) and runs the suite; a hang or a timeout counts as not caught. The first pass found four boundary gaps that no check caught (the worktree scope of the denylist, the redaction of a URL query, a fetch from `status`, and the plain `protocol.allow` key); each got a check (J-RV-04, J-RV-05, J-RV-06). Three mutants were equivalent (`--includes` is the default of `git config --list`, the plain `protocol.allow` is listed twice, an opened answer file is unreachable while `answerFile()` is empty); they were replaced by `--no-includes`, by removing both forms and by a release seam that builds its name at run time, which the suite catches.
 * The host journeys were run only through `--selftest` (fixtures). They have not run on Docker.
 
+## Verification round 1 (2026-12-19)
+
+* **RV-R27** (J-RV-04, RV-128) The hazard cases of `fixtures/diff/hazards.json` run the RELEASE build against real git (`rv18/hazards.py`). A case that has a protection also has a negative control: the harness runs git alone, without the protection, on the same repository, and the case fails unless the marker, the connection or the changed ref shows up there. The hostile program is a script that writes a file below the marker directory of the world.
+* **RV-R28** (J-RV-04, RV-023) Git itself refuses some of the hostile configurations of the cases when a command line carries them, so they are written into the configuration file of the repository (a remote URL of more than 1 MiB, a padding of more than 8 MiB).
+* **RV-R29** (J-RV-06, RV-019) `git fetch` prunes only inside the namespaces of the refspecs it is given. With the explicit refspec of `pr fetch` the pruning settings are therefore defence in depth; the negative control shows them with the configured refspec (`git fetch --prune --prune-tags origin`).
+* **RV-R30** (J-RV-06, RV-019) `remote.<name>.followRemoteHEAD` exists from git 2.48; in the gate image (git 2.47.3) the setting has no effect, the argv still carries it, and the case records that its control cannot be shown there.
+* **RV-R31** (J-RV-10, RV-025) The version probes of doctor run with the environment of tasks.gitInvocation (interfaces.json `versionProbe`), and so carry `GIT_NO_LAZY_FETCH=1` also for delta, lazygit, gh and gh-dash; J-RV-10 expects it.
+* **RV-R32** (J-RV-18 to J-RV-20) The self-test of the host verifier runs the command layer of `ReviewHost` against a stand-in `docker exec` (a local `sh -c` without a terminal, only the variables named with `-e`, a login `bash -lic` that writes its job-control messages to standard error). It cannot show that Docker behaves so; the host run does.
+
 ## Open work
 
 * Run `run-host.sh` on a disposable host (J-RV-18 to J-RV-20), then set the pins `verified`.
 
 ## workspace-review@v2 (2026-12-19)
 
-* **RV-R21** (J-RV-13, RV-125) The check with the real lazygit finds the binary on `PATH`, in `AIBOX_ACCEPTANCE_LAZYGIT` or at `/opt/lazygit/lazygit` (the gate image `localhost/aibox-docs-build:v118`); it needs tmux. Where either is missing the check fails with a named check; it is never skipped. The diff renderer that the generated file names is a pass-through `delta` on the `PATH` of lazygit.
-* **RV-R22** (J-RV-14, RV-087, RV-126) The hook is run as an interactive login shell that sources the file; "render first" is shown by a home in which no generation exists before the first login: the list of that login names the generated file that its own render made. A render that fails or hangs does not stop the list: the files that exist are listed, and the variable stays unset where none exists.
+* **RV-R25** (J-RV-13, RV-125) The check with the real lazygit finds the binary on `PATH`, in `AIBOX_ACCEPTANCE_LAZYGIT` or at `/opt/lazygit/lazygit` (the gate image `localhost/aibox-docs-build:v118`); it needs tmux. Where either is missing the check fails with a named check; it is never skipped. The diff renderer that the generated file names is a pass-through `delta` on the `PATH` of lazygit.
+* **RV-R26** (J-RV-14, RV-087, RV-126) The hook is run as an interactive login shell that sources the file; "render first" is shown by a home in which no generation exists before the first login: the list of that login names the generated file that its own render made. A render that fails or hangs does not stop the list: the files that exist are listed, and the variable stays unset where none exists.

@@ -149,5 +149,14 @@ class Schema(unittest.TestCase):
         self.assertTrue(c.validate("review-error", json.loads((SPEC / "fixtures/errors/invalid-credential-in-message.json").read_text())))
 
 
+class Readings(unittest.TestCase):
+    def test_reading_ids_are_unique(self):
+        """m8: every reading has its own id (RV-R21 and RV-R22 were used twice)."""
+        import re
+        ids = re.findall(r"^\* \*\*(RV-R\d+)\*\*", (HERE / "READINGS.md").read_text(), re.M)
+        self.assertTrue(ids)
+        self.assertEqual(sorted(i for i in set(ids) if ids.count(i) > 1), [])
+
+
 if __name__ == "__main__":
     unittest.main()
