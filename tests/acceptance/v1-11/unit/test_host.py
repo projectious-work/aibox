@@ -113,8 +113,13 @@ class Evidence(unittest.TestCase):
         self.assertTrue(host.load_human(str(f), "J-TW-24")[1])
         f.write_text(json.dumps({"results": {"realClaudeWorking": True}, "title": "free text"}))
         self.assertTrue(host.load_human(str(f), "J-TW-26")[1])
-        f.write_text(json.dumps({"results": {"realClaudeWorking": True, "realClaudeQuestion": True, "realClaudeDone": True}}))
+        full = {"realClaudeWorking": True, "realClaudeQuestion": True, "realClaudeDone": True, "backgroundShellWorking": True, "backgroundSubagentWorking": True,
+                "idleReminderIgnored": True, "doneAfterBackground": True}
+        f.write_text(json.dumps({"results": full}))
         self.assertEqual(host.load_human(str(f), "J-TW-26")[1], [])
+        # the four results of the background runs are required (TW-300, TW-301): without them the journey needs a human
+        f.write_text(json.dumps({"results": {"realClaudeWorking": True, "realClaudeQuestion": True, "realClaudeDone": True}}))
+        self.assertEqual(len(host.load_human(str(f), "J-TW-26")[1]), 4)
 
 
 class CallRules(unittest.TestCase):
