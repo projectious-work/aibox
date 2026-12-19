@@ -16,7 +16,7 @@ from .core import MissingInput, Result, T, Tools, run, sha256_file, write
 
 SYSTEM_TOOLS = ["sh", "bash", "git", "env", "cat", "sleep", "less", "true", "false", "dirname", "basename", "sed", "grep",
                 "uname", "id", "stty", "tty", "mkdir", "rm", "ls", "head", "tail", "touch", "chmod", "printf", "date", "tr",
-                "python3", "cp", "mv", "find", "script", "setsid", "kill", "sort", "wc", "readlink", "stat", "sha256sum"]
+                "python3", "cp", "mv", "find", "script", "setsid", "kill", "sort", "wc", "readlink", "stat", "sha256sum", "infocmp", "ln", "dd", "cut"]
 PLUGINS = ["powerkit", "vim-tmux-navigator", "tmux-sensible", "tmux-yank"]
 PLUGIN_DIRS = {"powerkit": "tmux-powerkit", "vim-tmux-navigator": "vim-tmux-navigator", "tmux-sensible": "tmux-sensible", "tmux-yank": "tmux-yank"}
 VERSION_RE = re.compile(r"\d+\.\d+\.\d+[0-9A-Za-z.+-]*")
@@ -105,7 +105,11 @@ class Home:
             e[seams.MARKER_ROOT] = str(self.marker_root)
             e.update(self.seam_env)
         e.update(self.extra_env)
-        e.update(extra or {})
+        for k, v in (extra or {}).items():
+            if v is None:        # None removes the variable (TW-283: TERM unset)
+                e.pop(k, None)
+            else:
+                e[k] = v
         return e
 
     # ------------------------------------------------------------------ marker (the Feature's installed state)
@@ -149,6 +153,21 @@ class Home:
         if not omit:
             write(self.marker_root / "terminal" / "feature.json", json.dumps(marker, indent=1))
         return marker
+
+    THEME_STATES = {"compatible": "1.0.0", "incompatible": "2.0.0"}
+
+    def write_theme_marker(self, state: str = "compatible", version: str | None = None) -> None:
+        """The marker of the Feature `workspace/theme` below the marker root seam (terminal-workspace@v3 delivery.feature.testSeams):
+        absent, compatible (major 1) or incompatible (major 2)."""
+        p = self.marker_root / "theme" / "feature.json"
+        p.unlink(missing_ok=True)
+        self.theme_marker_state = state
+        if state == "absent":
+            return
+        ver = version or self.THEME_STATES[state]
+        items = [{"name": "starship", "kind": "executable", "value": "1.23.0", "sha256": "a" * 64},
+                 {"name": "aibox-theme", "kind": "executable", "value": ver, "sha256": "b" * 64}]
+        write(p, json.dumps({"featureVersion": ver, "assetRoot": f"/usr/local/share/aibox/{ver}/theme/", "items": items}, indent=1))
 
     def set_pin(self, plugin: str, value: str) -> None:
         ver = self.marker["featureVersion"]

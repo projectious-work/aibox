@@ -183,17 +183,6 @@ class ThemeHome(Home):
         self.write_theme_marker(theme_marker)
 
     # -- markers -----------------------------------------------------------------------------------------------
-    def write_theme_marker(self, state: str = "compatible", version: str | None = None) -> None:
-        p = self.marker_root / "theme" / "feature.json"
-        p.unlink(missing_ok=True)
-        self.theme_marker_state = state
-        if state == "absent":
-            return
-        ver = version or ("2.0.0" if state == "incompatible" else "1.0.0")
-        items = [{"name": "starship", "kind": "executable", "value": "1.23.0", "sha256": "a" * 64},
-                 {"name": "aibox-theme", "kind": "executable", "value": ver, "sha256": "b" * 64}]
-        write(p, json.dumps({"featureVersion": ver, "assetRoot": f"/usr/local/share/aibox/{ver}/theme/", "items": items}, indent=1))
-
     # -- state files -------------------------------------------------------------------------------------------
     @property
     def signals_path(self) -> Path:
