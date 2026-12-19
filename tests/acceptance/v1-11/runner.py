@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V1-11 black-box acceptance suite for terminal-workspace@v1 (offline and offline-tmux journeys J-TW-01 to J-TW-23).
+"""V1-11 black-box acceptance suite for terminal-workspace@v3 (offline and offline-tmux journeys J-TW-01 to J-TW-23).
 
 Usage:
   tests/acceptance/v1-11/run.sh --aibox PATH --aibox-tmux PATH --aibox-agent-signal PATH --aibox-status PATH
@@ -30,11 +30,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from tw11 import (j_attention, j_contract, j_generation, j_misc, j_plan, j_refresh, j_render, j_status, j_tmux)  # noqa: E402,F401
+from tw11 import (j_attention, j_contract, j_generation, j_misc, j_plan, j_refresh, j_render, j_preview, j_status, j_theme, j_tmux)  # noqa: E402,F401
 from tw11.core import (DEFAULT_REPO, REGISTRY, Contract, InfrastructureError, MissingInput, Tools, new_canary, run_journey,  # noqa: E402
                        sha256_file)
 
-SPEC_ID = "terminal-workspace@v1"
+SPEC_ID = "terminal-workspace@v3"
 PRODUCTS = [("aibox", "--aibox"), ("aibox_tmux", "--aibox-tmux"), ("aibox_agent_signal", "--aibox-agent-signal"),
             ("aibox_status", "--aibox-status"), ("aibox_harness", "--aibox-harness")]
 
@@ -117,7 +117,7 @@ def dump(path: Path, obj, canaries: list[str]) -> int:
 
 def write_summary(evidence: Path, summary: dict, canaries: list[str]) -> None:
     dump(evidence / "summary.json", summary, canaries)
-    lines = [f"V1-11 offline acceptance ({SPEC_ID}, operator-interface@v2)", f"commit: {summary.get('commit')}",
+    lines = [f"V1-11 offline acceptance ({SPEC_ID}, operator-interface@v3)", f"commit: {summary.get('commit')}",
              f"started {summary.get('started')}, finished {summary.get('finished')}"]
     for name, info in (summary.get("products") or {}).items():
         lines.append(f"{name} sha256 {info.get('sha256')}")

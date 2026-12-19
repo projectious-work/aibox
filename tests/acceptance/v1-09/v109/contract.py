@@ -1,4 +1,4 @@
-"""The frozen contract of operator-interface@v2, read from the repository.
+"""The frozen contract of operator-interface@v3, read from the repository.
 
 Nothing here is a reading of the contract: values come from the spec files so a
 change of the freeze is noticed. Interpretations live in READINGS.md.
@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
-SPEC = REPO / "spec" / "operator-interface" / "v2"
+SPEC = REPO / "spec" / "operator-interface" / "v3"
 FIX = SPEC / "fixtures"
 SCHEMAS = SPEC / "schemas"
 LC_SPEC = REPO / "spec" / "environment-lifecycle" / "v2"
@@ -154,8 +154,8 @@ def schema(name: str) -> dict:
     return load(SCHEMAS / name)
 
 
-# -- terminal-workspace@v1: the `tw:` scenarios, results and schemas that operator-interface@v2 refers to (J-OI-37) ---
-TW_SPEC = REPO / "spec" / "terminal-workspace" / "v1"
+# -- terminal-workspace@v2: the `tw:` scenarios, results and schemas that operator-interface@v3 refers to (J-OI-37) ---
+TW_SPEC = REPO / "spec" / "terminal-workspace" / "v2"
 TW_FIX = TW_SPEC / "fixtures"
 OC_SPEC = REPO / "spec" / "operation-core" / "v1"
 
@@ -165,7 +165,7 @@ def tw_scenario(name: str) -> dict:
 
 
 def tw_result(rel: str) -> dict:
-    """A result fixture of terminal-workspace@v1 by the path a scenario or case names (`fixtures/results/...`)."""
+    """A result fixture of terminal-workspace@v2 by the path a scenario or case names (`fixtures/results/...`)."""
     return _tw_rebase(load(TW_SPEC / rel))
 
 

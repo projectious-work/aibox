@@ -245,3 +245,15 @@ now reads `spec/operator-interface/v2`. One row per CHANGES.md row (the files na
 ## V1-15 delta
 
 - R-V115-1 (OI-051, OI-054, OI-061, store.shipped, store.reserved): the frozen operator-interface `interfaces.json` (v1, and v2 unchanged) lists the shipped guides and the registry goldens list four; later topics are only `store.reserved`. One overlay in `v109/contract.py` (`EXTRA_GUIDES`) derives the extra guides: the guides of `internal/knowledge/store.source.json` whose id is reserved (V1-15: `processkit`; V1-13 and V1-16 need no new delta) and that are not shipped. The guide index, the `sourcePath` table, the `resources.md` table and the registry resources (added in URI order to a golden that lists guides, the frozen files read unchanged) expect shipped plus exactly these; a topic that is neither shipped nor reserved still fails. The body and section checks stay on the shipped guides (an extra guide declares its own `sections`). The overlay reads `store.reserved`, so it applies unchanged on operator-interface@v2.
+
+## V3. operator-interface@v3 migration (V1-12 tests track)
+
+`spec/operator-interface/v3/CHANGES.md`, "Test impact", applied. The v2 spec files stay frozen; the suite now reads `spec/operator-interface/v3`
+(content byte-equal to v2 except the version references named in CHANGES.md C-1).
+
+| Row | Change | Files changed |
+|---|---|---|
+| V3-1 parity | `SPEC`, `SPEC_ID`, the `$id` checks of J-OI-01 and the `$id` of the advertised schema read `operator-interface/v3`; `tests/acceptance/v1-09/runner.py` reads `journeys.md` of v3; `unit/test_core.py` still expects 35 journeys and 129 requirements (v3 adds none). | `runner.py`, `run.sh`, `v109/contract.py`, `v109/journeys_*.py`, `v109/schema.py`, `unit/` |
+| V3-2 tw scenarios | The `tw:` scenarios, result fixtures and schemas resolve to `spec/terminal-workspace/v2` (`TW_SPEC`), as `operator-interface@v3` `interfaces.json` `parity` states (`fixtures/scenarios` of terminal-workspace@v2). `terminal-workspace@v3` has the same scenario and result bytes. | `v109/contract.py`, `v109/schema.py` |
+| V3-3 fixtures | `refresh-succeeded.json` of terminal-workspace@v2 carries the warning `reload_skipped_no_server` and `sessionRestartRequired` false (TW C-14), and the paths already read `file:aibox/...` (TW C-19): the workarounds R-V2-TW2 and R-V2-FILESBASE are now no-ops where the fixture agrees; they are kept because they only apply where the fixture differs. | `v109/journeys_tw.py` |
+| V3-4 sets | SD-09 (`required` and `optional` as sets) is a candidate for a later version (CHANGES.md); the suite keeps comparing them as lists. | none |

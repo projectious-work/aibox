@@ -1,4 +1,4 @@
-"""Unit tests of the operator-interface@v2 additions: the `tw:` scenarios, the J-OI-37 comparisons and the flipped
+"""Unit tests of the operator-interface@v3 additions: the `tw:` scenarios, the J-OI-37 comparisons and the flipped
 expectations (g03, g10, g27, g31, r10, r15, r16, r17, i05, the registry golden, the nine-file store golden).
 
 Run: python3 -I -m unittest discover -s tests/acceptance/v1-09/unit -t tests/acceptance/v1-09 -p 'test_tw.py'
@@ -34,10 +34,10 @@ def stub(dirpath: Path, name="aibox", version="aibox 1.2.3-test") -> str:
 
 
 class Flips(unittest.TestCase):
-    def test_suite_reads_v2(self):
-        self.assertEqual(C.SPEC.name, "v2")
+    def test_suite_reads_v3(self):
+        self.assertEqual(C.SPEC.name, "v3")
         import runner
-        self.assertEqual(runner.SPEC_ID, "operator-interface@v2")
+        self.assertEqual(runner.SPEC_ID, "operator-interface@v3")
 
     def test_registry_goldens_follow_the_change_table(self):
         local = [t["name"] for t in C.registry_golden("local")["tools"]]
@@ -141,10 +141,6 @@ class Comparisons(unittest.TestCase):
         fx = C.tw_result("fixtures/results/refresh-succeeded.json")
         env = json.loads(json.dumps(fx).replace("3f9a1c7e5b20", "aaaaaaaaaaaa").replace("/ROOT", self.ROOT).replace("refresh-1", "p33-cli"))
         env["requestId"] = "p33-cli"
-        env["data"]["sessionRestartRequired"] = False
-        env["data"]["changedFiles"] = ["aibox/generated/aaaaaaaaaaaa/tmux/tmux.conf", "aibox/generated/current", "tmux/tmux.conf"]
-        env["data"]["changedFiles"].sort()
-        env["warnings"] = ["reload_skipped_no_server"]
         return fx, env
 
     def run_compare(self, env, fx):
