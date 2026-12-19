@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "aibox.theme-pins/v1",
+  "items": [
+    {
+      "name": "starship",
+      "kind": "release-archive",
+      "source": "https://github.com/starship/starship/releases/download/v<version>/starship-<x86_64|aarch64>-unknown-linux-musl.tar.gz (producer release archive); checksums: the .sha256 file that the producer publishes next to each archive",
+      "version": "1.28.0",
+      "status": "verified",
+      "check": "2026-12-19: both archives of release v1.28.0 were downloaded from the producer's GitHub release; the SHA-256 of each equals the content of the .sha256 file that the producer publishes for it (the checksum comes from the same release, no independent signature exists)",
+      "sha256": {
+        "amd64": "fbb1a6b10f148b0cc7a174601430d0f29b80df2a115f2ab2cfc3b1c744df0e04",
+        "arm64": "d29296faadd11db877086492dca0a3e8bb042ddaf9c3501323102a35ea20a499"
+      }
+    }
+  ]
+}
