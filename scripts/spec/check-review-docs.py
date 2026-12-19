@@ -64,20 +64,22 @@ for page, commands in required["commandsOnPages"].items():
 
 phrases = {
     "screen readers": ["screen reader", "keyboard is the only input"],
-    ".lazygit.yml": [".lazygit.yml"],
+    ".lazygit.yml": [".lazygit.yml", "repository_lazygit_config", "trust"],
     "filter drivers": ["filter driver"],
     "classify": ["describes the arguments only"],
     "gh --web": ["gh --web", "aibox-review web"],
     "lazygit background fetch": ["background fetch", "update check"],
     "native lazygit file created later": ["created after the login shell started", "next login shell", "aibox-review lazygit"],
     "native lazygit file deleted later": ["deleted", "exits with status 1", "until the next login shell"],
-    "submodule filter drivers": ["<name>@submodule", "--submodule=short"],
-    "partial clone": ["partial clone", "objects_missing", "fetched with git first"],
+    "submodules are not inspected": ["--ignore-submodules=dirty", "-dirty"],
+    "partial clone": ["partial clone", "objects_missing", "git diff"],
+    "credential-weakening settings": ["sets a certificate, proxy, resolver", "an http remote", "your own global configuration stand"],
+    "replace refs": ["replace ref", "GIT_NO_REPLACE_OBJECTS"],
 }
 for key, needles in phrases.items():
     if not all(n.lower() in flat.lower() for n in needles):
         problems.append(f"limitation '{key}' is not stated")
-if len(required["limitations"]) != 9:
+if len(required["limitations"]) != 11:
     problems.append("required.json limitations changed: update this check")
 for recipe in required["credentialRecipes"]:
     if f"({recipe}.md)" not in pages.get("github.md", ""):
