@@ -7,7 +7,7 @@ from sb17 import j_offline, j_static, j_tmux, lib
 S = HERE / "standin"
 def tools(): 
     return lib.SbTools(repo=lib.REPO, work=Path(tempfile.mkdtemp(prefix="sbq-")), sidebar=str(S/"aibox-sidebar"), sidebar_release=str(S/"aibox-sidebar-release"),
-                       aibox_tmux="/bin/true", aibox_agent_signal="/bin/true", tmux="/usr/bin/tmux", canaries=["cnr-x"], uv=None)
+                       aibox_tmux=str(S/"aibox-tmux"), aibox_agent_signal=str(S/"aibox-agent-signal"), tmux="/usr/bin/tmux", canaries=["cnr-x"], uv=None)
 if __name__ == "__main__":
     brk = os.environ.get("SBSTANDIN_BREAK", "")
     for j in sys.argv[1:]:

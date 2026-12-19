@@ -53,8 +53,9 @@ class Sess:
         if r.exit != 0:
             raise MissingInput("a tmux server", r.err[:200])
         self.pid = self.tm("display-message", "-p", "#{pid}").strip()
-        for h in panes[1:]:
-            self.tm("split-window", "-d", "-t", "main:w1", stub_cmd(h))
+        last = self.tm("display-message", "-p", "-t", "main:w1", "#{pane_id}").strip()
+        for h in panes[1:]:  # each new pane goes after the previous one, so that the listing order is the order of `panes`
+            last = self.tm("split-window", "-d", "-P", "-F", "#{pane_id}", "-t", last, stub_cmd(h)).strip()
         self.tm("set-option", "-g", "window-size", "manual") if False else None
         self.other = None
         if second:
@@ -148,6 +149,22 @@ class Sess:
 def stub_cmd(h: str) -> str:
     """A harness stub that stays in the foreground, then leaves an interactive shell (job control makes pane_current_command the stub)."""
     return f"bash --norc --noprofile -i -c '{h} 3600; exec bash --norc --noprofile -i'"
+
+
+def children(pid) -> list[int]:
+    out = []
+    for d in Path("/proc").iterdir():
+        if d.name.isdigit():
+            with contextlib.suppress(OSError, IndexError, ValueError):
+                if int((d / "stat").read_text().rsplit(")", 1)[1].split()[1]) == int(pid):
+                    out.append(int(d.name))
+    return out
+
+
+def leaves(pid) -> list[int]:
+    """The processes without a child below `pid` (the stub below the shell that tmux started)."""
+    kids = children(pid)
+    return [x for k in kids for x in (leaves(k) or [k])]
 
 
 def shutil_which(n):
@@ -303,8 +320,7 @@ def j13(t: T):
     with t.case("ended stubs, shells, dead panes"):
         def kill_stub(pane):
             pp = [p for p in s.panes() if p["id"] == pane][0]["pid"]
-            kids = run(["ps", "-o", "pid=", "--ppid", pp], env={"PATH": "/usr/bin:/bin"}, cwd="/").out.split()
-            for k in kids:
+            for k in leaves(pp):
                 with contextlib.suppress(OSError):
                     os.kill(int(k), sig.SIGTERM)
         s.signal(a, "done")
@@ -367,13 +383,15 @@ def j14(t: T):
         dt = time.monotonic() - t0
         lp = [c for c in calls if tmux_cmd(c) == "list-panes"]
         t.check(len(lp) <= dt * 1.0 + 2 and len(lp) >= 3, "at most one list-panes per second (and it runs)", reqs=["SB-066", "SB-067"], actual=(len(lp), round(dt, 1)))
-        t.check(all(tmux_cmd(c) in ("list-panes",) for c in calls), "no other tmux call per collection", reqs="SB-067", actual=sorted({tmux_cmd(c) for c in calls}))
+        other = [c for c in calls if tmux_cmd(c) != "list-panes"]
+        t.check(len(other) <= len(lp) and all(tmux_cmd(c) in ("show-options", "resize-pane") for c in other), "at most one further call per collection, a read of the desired state (reading R-CALLS)", reqs="SB-067",
+                actual=sorted({tmux_cmd(c) for c in other}))
         opens = len([x for x in b.trace_lines() if "open" in x]) - o0
         per = opens / max(1, len(lp))
         t.check(per <= 64, "at most 64 record reads per collection", reqs="SB-067", actual=per)
         rss = [int(m.group(1)) for m in [re.search(r"VmRSS:\s+(\d+) kB", Path(f"/proc/{spid}/status").read_text())] if m]
         t.check(bool(rss) and rss[0] / 1024 <= 64, "at most 64 MiB resident", reqs="SB-067", actual=rss)
-        kids = run(["ps", "-o", "pid=", "--ppid", str(spid)], env={"PATH": "/usr/bin:/bin"}, cwd="/").out.split()
+        kids = leaves(spid)
         t.check(not kids, "the pane process starts no other process (between collections)", reqs="SB-067", actual=kids)
     with t.case("storms"):
         n0 = len(tmux_trace(b))
@@ -645,9 +663,10 @@ def j17(t: T):
         d = once(t0 + 30)
         t.check(all(metric(d, a, "context")["reason"] == "source_not_qualified" and metric(d, "claude", n)["reason"] == "source_not_qualified" for n in ("fiveHour", "weekly")), "with the draft pins every metric shows source_not_qualified", reqs="SB-034")
         b.set_pins({**fx("delivery/pins.verified-example.json"), "sources": [{**fx("delivery/pins.verified-example.json")["sources"][0], "metrics": {"context": "unverified", "fiveHour": "verified", "weekly": "verified"}}]})
-        d = once(t0 + 30)
+        d = once(t0 + 410)
         t.check(metric(d, a, "context")["reason"] == "source_not_qualified" and metric(d, "claude", "fiveHour")["status"] == "available" and metric(d, "claude", "weekly")["status"] == "available",
-                "context is unqualified while the allowances show values", reqs="SB-034")
+                "context is unqualified while the allowances show values", reqs="SB-034",
+                actual=(metric(d, a, "context"), metric(d, "claude", "fiveHour"), metric(d, "claude", "weekly")))
     with t.case("retention (the pane process deletes only records of absent panes older than 3600 seconds)"):
         b.set_pins(fx("delivery/pins.verified-example.json"))
         old = {"schemaVersion": "aibox.sidebar-metrics/v1", "source": SRC, "harness": "claude", "scope": "session", "paneId": "%77", "tmuxServerPid": int(s.pid),

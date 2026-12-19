@@ -411,21 +411,27 @@ def cmd_run(argv):
                     lines = ref.render(I, last, sz.columns, sz.lines, color, min(sel, max(0, len(last["harnesses"]) - 1)))
                     if time.monotonic() < help_until:
                         lines = (["Keys"] + [f"{k} {v}" for k, v in I["keys"]["inPane"].items()])[:sz.lines]
-                    sys.stdout.write("\x1b[H" + "".join(l + "\x1b[K\n" for l in lines) + "\x1b[J"); sys.stdout.flush()
+                    body = "".join(l + "\x1b[K\n" for l in lines)
+                    if len(lines) >= sz.lines:  # a final LF on the last row would scroll the header away (SB-084)
+                        body = body[:-1]
+                    sys.stdout.write("\x1b[H" + body + "\x1b[J"); sys.stdout.flush()
             if select.select([fd], [], [], 0.05)[0]:
-                k = os.read(fd, 16).decode("utf-8", "replace")
-                hs = last["harnesses"] if last else []
-                if k in ("j", "\x1b[B"): sel = min(sel + 1, max(0, len(hs) - 1))
-                elif k in ("k", "\x1b[A"): sel = max(0, sel - 1)
-                elif k == "q": break
-                elif k == "c": subprocess.run([sys.argv[0], "fold", "--window", win], env=E, stdin=subprocess.DEVNULL, capture_output=True)
-                elif k == "r": nextc = 0
-                elif k == "?": help_until = time.monotonic() + 1.0
-                elif k == "\r" and hs:
-                    tgt = hs[min(sel, len(hs) - 1)]["paneId"]
-                    tmux("select-window", "-t", tgt); tmux("select-pane", "-t", tgt)
-                    if "send-keys" in BRK: tmux("send-keys", "-t", tgt, "x")
-                elif k == "x" and "keys-extra" in BRK: break
+                quit_ = False
+                for k in re.findall(r"\x1b\[[A-D]|[\s\S]", os.read(fd, 64).decode("utf-8", "replace")):
+                    hs = last["harnesses"] if last else []
+                    if k in ("j", "\x1b[B"): sel = min(sel + 1, max(0, len(hs) - 1))
+                    elif k in ("k", "\x1b[A"): sel = max(0, sel - 1)
+                    elif k == "q": quit_ = True
+                    elif k == "c": subprocess.run([sys.argv[0], "fold", "--window", win], env=E, stdin=subprocess.DEVNULL, capture_output=True)
+                    elif k == "r": nextc = 0
+                    elif k == "?": help_until = time.monotonic() + 1.0
+                    elif k in ("\r", "\n") and hs:
+                        tgt = hs[min(sel, len(hs) - 1)]["paneId"]
+                        tmux("select-window", "-t", tgt); tmux("select-pane", "-t", tgt)
+                        if "send-keys" in BRK: tmux("send-keys", "-t", tgt, "x")
+                    elif k == "x" and "keys-extra" in BRK: quit_ = True
+                if quit_:
+                    break
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old)
 
