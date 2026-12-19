@@ -174,11 +174,11 @@ func effectiveOptions(cfg Config, project, layout string) []Option {
 	narrowRight := "#{e|<:#{client_width},#{@aibox_status_hide_right_below}}"
 	narrowRow := "#{e|<:#{client_width},#{@aibox_status_single_row_below}}"
 	esc := func(list []string) string { return strings.ReplaceAll(join(list), ",", "#,") }
-	branch := func(cond, text string) string { return "#{?" + cond + ",," + text + "}" }
-	o.set("status-format[0]", "#[align=left]#{T:status-left}"+branch(narrowRight, "#[nolist align=right range=right]#[push-default]#(aibox-status list right "+
-		esc(lay.Line1Right)+")#[pop-default]#[norange default]"))
-	o.set("status-format[1]", branch(narrowRow, "#[align=left]#(aibox-status list left "+esc(lay.Line2Left)+")"+
-		branch(narrowRight, "#[align=right]#(aibox-status list right "+esc(lay.Line2Right)+")")))
+	left0 := "#[align=left]#{T:status-left}"
+	o.set("status-format[0]", "#{?"+narrowRight+","+left0+","+left0+"#[nolist align=right range=right]#[push-default]#(aibox-status list right "+
+		esc(lay.Line1Right)+")#[pop-default]#[norange default]}")
+	o.set("status-format[1]", "#{?"+narrowRow+",,#[align=left]#(aibox-status list left "+esc(lay.Line2Left)+")"+
+		"#{?"+narrowRight+",,#[align=right]#(aibox-status list right "+esc(lay.Line2Right)+")}}")
 	for _, k := range labelOrder {
 		if c.has("status", "labels", k) {
 			t := labelOption[k]

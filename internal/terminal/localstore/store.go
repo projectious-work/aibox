@@ -1,5 +1,5 @@
 // Package localstore is the local operation record store of
-// terminal-workspace@v1 (TW-220 to TW-233): a private directory below
+// terminal-workspace@v3 (TW-220 to TW-233): a private directory below
 // ${XDG_STATE_HOME:-$HOME/.local/state}/aibox/ that is separate from the
 // operator store. It reuses the record primitive of package operation
 // (OPC-050 to OPC-057) and adds the per-project refresh lock, the store lock,

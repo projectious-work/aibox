@@ -9,7 +9,7 @@ import (
 )
 
 // node is a closed schema node of workspace.tmux (workspace-customization@v1
-// plus the ranges and enumerations of terminal-workspace@v1 fields.map).
+// plus the ranges and enumerations of terminal-workspace@v3 fields.map).
 type node struct {
 	kind     string // object, bool, string, int, enum, list, providers
 	children map[string]*node

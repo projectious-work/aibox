@@ -241,7 +241,7 @@ func (e Env) attach(name string) error {
 		verb = "switch-client"
 	}
 	seam.Trace("exec", e.tmuxBin(), verb)
-	cmd := exec.Command(e.tmuxBin(), "-S", e.Tmux.Socket, verb, "-t", "="+name)
+	cmd := exec.Command(e.tmuxBin(), "-u", "-S", e.Tmux.Socket, verb, "-t", "="+name)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	if err := cmd.Start(); err != nil {
 		return err

@@ -1,5 +1,5 @@
 // Package render produces the managed tmux generation of
-// terminal-workspace@v1: tmux.conf, keymap.json, the four session plans, the
+// terminal-workspace@v3: tmux.conf, keymap.json, the four session plans, the
 // manifest and the generation ID, and the reload steps that bring a running
 // server to the new generation. It is deterministic and has no side effect:
 // staging, the pointer, the lock, the record and the reload belong to the

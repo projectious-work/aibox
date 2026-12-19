@@ -17,7 +17,7 @@ import (
 	"github.com/projectious-work/aibox/internal/terminal/localstore"
 )
 
-const specFixtures = "../../../spec/terminal-workspace/v1/fixtures/"
+const specFixtures = "../../../spec/terminal-workspace/v3/fixtures/"
 
 type noEvents struct{}
 

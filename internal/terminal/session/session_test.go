@@ -47,7 +47,7 @@ type planCase struct {
 }
 
 func TestPlansBuildAsTheGolden(t *testing.T) {
-	raw, err := os.ReadFile("../../../spec/terminal-workspace/v1/fixtures/plan/cases.json")
+	raw, err := os.ReadFile("../../../spec/terminal-workspace/v3/fixtures/plan/cases.json")
 	if err != nil {
 		t.Fatal(err)
 	}

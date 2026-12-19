@@ -1,4 +1,4 @@
-// Command aibox-tmux runs the terminal workspace of terminal-workspace@v1: the
+// Command aibox-tmux runs the terminal workspace of terminal-workspace@v3: the
 // session entry, the navigation helpers and the title handling. It reads no
 // settings; it reads the selected generation and honours only the environment
 // inputs of executables.inputsFromEnvironment (TW-004).

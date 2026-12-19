@@ -12,7 +12,7 @@ func specFile(t *testing.T, rel string) []byte {
 	t.Helper()
 	dir, _ := os.Getwd()
 	for {
-		p := filepath.Join(dir, "spec/terminal-workspace/v1", rel)
+		p := filepath.Join(dir, "spec/terminal-workspace/v3", rel)
 		if data, err := os.ReadFile(p); err == nil {
 			return data
 		}

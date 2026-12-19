@@ -1,6 +1,6 @@
 // Package status implements aibox-status: the collectors behind
 // `--plugin-json NAME`, the provider status poll and the row builder of
-// `list` (terminal-workspace@v1 TW-112 to TW-119). Collectors read the
+// `list` (terminal-workspace@v3 TW-112 to TW-119). Collectors read the
 // procfs, the cgroup file system and the log files directly, never run an
 // external program and never write.
 package status

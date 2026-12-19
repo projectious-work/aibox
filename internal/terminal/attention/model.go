@@ -1,4 +1,4 @@
-// Package attention is the attention model of terminal-workspace@v1: states,
+// Package attention is the attention model of terminal-workspace@v3: states,
 // ranks, window aggregation, the done time-to-live, input cleaning and the
 // notification decision (TW-131 to TW-135, TW-163, TW-167). The model is pure;
 // the executable aibox-agent-signal drives it through a Backend.

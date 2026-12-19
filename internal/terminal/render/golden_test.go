@@ -17,7 +17,7 @@ func specFile(t testing.TB, rel string) []byte {
 	t.Helper()
 	dir, _ := os.Getwd()
 	for {
-		if data, err := os.ReadFile(filepath.Join(dir, "spec/terminal-workspace/v1", rel)); err == nil {
+		if data, err := os.ReadFile(filepath.Join(dir, "spec/terminal-workspace/v3", rel)); err == nil {
 			return data
 		}
 		parent := filepath.Dir(dir)
@@ -128,9 +128,6 @@ func TestOptionsEqualTheGolden(t *testing.T) {
 				}
 				want = dropProcessSegments(want)
 				g, ok := got[k]
-				if strings.HasPrefix(k, "status-format[") {
-					g = wideForm(g) // SD-31 of the dev note: the goldens are the wide-client form of the conditionals of TW-093
-				}
 				if !ok || g != want {
 					t.Errorf("%s: got %q (set %v), want %q", k, g, ok, want)
 				}
@@ -208,36 +205,6 @@ func TestConfBindingsEqualTheKeymap(t *testing.T) {
 			}
 		}
 	}
-}
-
-// wideForm evaluates the narrow-client conditionals of TW-093 for a client that is wide enough: `#{?cond,,TEXT}` becomes TEXT
-// and `#,` a comma, which is the unconditional value that the frozen goldens show.
-func wideForm(v string) string {
-	for {
-		i := strings.Index(v, "#{?#{e|<:#{client_width},")
-		if i < 0 {
-			break
-		}
-		// find the end of the whole conditional
-		d := 0
-		end := -1
-		for k := i; k < len(v); k++ {
-			if v[k] == '#' && k+1 < len(v) && v[k+1] == '{' {
-				d++
-			}
-			if v[k] == '}' {
-				d--
-				if d == 0 {
-					end = k
-					break
-				}
-			}
-		}
-		body := v[i+2 : end] // ?COND,,TEXT without the closing brace
-		cut := strings.Index(body, "},,")
-		v = v[:i] + body[cut+3:] + v[end+1:]
-	}
-	return strings.ReplaceAll(v, "#,", ",")
 }
 
 // dropProcessSegments removes the segments aibox_mcp and aibox_mig from a comma separated

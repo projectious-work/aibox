@@ -1,4 +1,4 @@
-// Package sessionlog appends the session events of terminal-workspace@v1
+// Package sessionlog appends the session events of terminal-workspace@v3
 // (logs.events, TW-250) to ${XDG_STATE_HOME:-$HOME/.local/state}/aibox/logs/session.log
 // with the append rules and the fixed rotation of settings-and-logging@v1.
 // The helpers read no settings, so no level gate applies.

@@ -1,5 +1,5 @@
 // Command aibox-agent-signal records the attention state of a tmux pane and
-// recomputes the state of its window (terminal-workspace@v1 TW-130 to TW-141).
+// recomputes the state of its window (terminal-workspace@v3 TW-130 to TW-141).
 // It reads no settings: the configuration comes from the options that the
 // generated tmux.conf sets on the server (TW-004).
 package main

@@ -31,7 +31,7 @@ import (
 )
 
 // version is the Feature version of workspace/terminal: `aibox --version` equals featureVersion
-// (terminal-workspace@v1 TW-020; the delivery build command sets no linker variable).
+// (terminal-workspace@v3 TW-020; the delivery build command sets no linker variable).
 var version = featureversion.Version
 
 const usageText = `aibox v1

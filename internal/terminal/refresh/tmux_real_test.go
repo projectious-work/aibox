@@ -81,3 +81,27 @@ func TestRealTmuxReloadKeepsPanes(t *testing.T) {
 		t.Fatalf("prefix %q", got)
 	}
 }
+
+// TestRealTmuxOutputIsUTF8UnderCLocale: a tmux client without -u replaces every
+// non-ASCII character of its output by "_" in a non-UTF-8 locale; the service
+// passes -u, so a session name with one reads back intact.
+func TestRealTmuxOutputIsUTF8UnderCLocale(t *testing.T) {
+	path, err := exec.LookPath("tmux")
+	if err != nil {
+		t.Skip("tmux is not installed")
+	}
+	t.Setenv("LC_ALL", "C")
+	t.Setenv("LANG", "C")
+	t.Setenv("LC_CTYPE", "C")
+	e := newEnv(t)
+	sock := filepath.Join(e.home, "u.sock")
+	if out, err := exec.Command(path, "-u", "-S", sock, "-f", "/dev/null", "new-session", "-d", "-s", "caf\u00e9", "sleep 60").CombinedOutput(); err != nil {
+		t.Skipf("tmux cannot start here: %v %s", err, out)
+	}
+	t.Cleanup(func() { exec.Command(path, "-S", sock, "kill-server").Run() })
+	s := NewService(Deps{Home: e.home, Tmux: path, Socket: sock, Runner: ExecRunner{}})
+	got := s.probe(context.Background())
+	if !got.running || len(got.sessions) != 1 || got.sessions[0] != "caf\u00e9" {
+		t.Fatalf("probe under LC_ALL=C: %+v", got)
+	}
+}

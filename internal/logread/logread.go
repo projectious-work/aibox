@@ -1,4 +1,4 @@
-// Package logread implements the read_logs data of operator-interface@v2:
+// Package logread implements the read_logs data of operator-interface@v3:
 // the entry processing order of readLogs.entry, the reader of the aibox log
 // rotation set and the bound of the result envelope. Log text is untrusted
 // data; this package never interprets it.
@@ -236,7 +236,7 @@ func ReadAibox(r *redact.Redactor, file string, w Window, now time.Time) (Data, 
 }
 
 // ReadSession reads the rotation set of session.log, written by the helpers
-// of terminal-workspace@v1 (TW-251); it processes entries exactly as ReadAibox.
+// of terminal-workspace@v3 (TW-251); it processes entries exactly as ReadAibox.
 func ReadSession(r *redact.Redactor, file string, w Window, now time.Time) (Data, []string, error) {
 	return readSet(r, "session", file, w, now)
 }

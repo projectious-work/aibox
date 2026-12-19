@@ -2,7 +2,7 @@
   "uri": "aibox://schemas/v1/guide-index",
   "mimeType": "application/schema+json",
   "bytes": 3033,
-  "sourceDigest": "sha256:a36b11cb9058b894681afe194ec1454ed6c482dfe8a2665b62f0abd58042626f",
+  "sourceDigest": "sha256:2683edd6f285afa585b763db30c45a948b55b6258299e737376f8f3c36aeaaf6",
   "productVersion": "1.0.0",
   "storeVersion": "v1"
 }

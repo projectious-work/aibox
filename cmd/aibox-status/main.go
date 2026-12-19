@@ -1,5 +1,5 @@
 // Command aibox-status prints the status segments of the terminal workspace
-// (terminal-workspace@v1 TW-112 to TW-119). The collectors read procfs, the
+// (terminal-workspace@v3 TW-112 to TW-119). The collectors read procfs, the
 // cgroup file system and the log files directly and run no external program;
 // only the row builder `list` and the provider cache talk to tmux.
 package main
