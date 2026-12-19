@@ -216,9 +216,15 @@ def j10(t: T) -> None:
             t.eq(((d2 or {}).get("data") or {}).get("changedFiles"), [], "changedFiles is empty", reqs="TH-064")
             t.eq(h.current_id(), before, "the generation is the same", reqs="TH-061")
     with t.case("two machines"):
+        # READINGS TH-R23: the intent digest, hence the generation ID, covers the project (its name and the pane paths of the plans, TW-012),
+        # so "equal inputs" are two machines with fresh state and the same project path.
         ids = []
+        project = None
         for _ in range(2):
             h = ThemeHome(t)
+            if project is not None:
+                h.project = project
+            project = h.project
             h.apply_input({"theme": "nord", "mode": "dark", "signals": {"italic": True}})
             h.refresh_json("--scope", "tmux")
             ids.append((h.current_id(), {p: sha256_bytes(b) for p, b in h.theme_files().items()}))
@@ -308,6 +314,9 @@ def j15(t: T) -> None:
                 n1, n2 = norm(d1, h1, r1), norm(d2, h2, r2)
                 for n in (n1, n2):
                     n.pop("requestId", None); n.get("actors", {}).pop("initiator", None); n.pop("evidence", None)
+                    # changedFiles is sorted by the real generation ID; the placeholder <GEN> can reorder it, so the comparison is of the sets
+                    if isinstance((n.get("data") or {}).get("changedFiles"), list):
+                        n["data"]["changedFiles"] = sorted(n["data"]["changedFiles"])
                 t.eq(n1, n2, "the results are equal in every member except actors.initiator and requestId", reqs=["TH-068", "TH-061"])
             f = [{p: sha256_bytes(b) for p, b in hh.theme_files().items()} for hh in (h1, h2)]
             t.check(bool(f[0]) and f[0] == f[1], "the theme parts of both runs are byte-equal", reqs=["TH-023", "TH-061"])

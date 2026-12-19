@@ -323,12 +323,13 @@ def j12(t: T) -> None:
             files.pop("theme/selection.json", None)
             h2 = ThemeHome(t)
             h2.apply_input({"theme": "nord", "mode": "dark", "signals": {"italic": True}})
+            h2.write_choice("tokyo-night", "dark", "storm")  # the same choice file as h: only the native files differ between the two homes
             h2.refresh_json("--scope", "tmux")
             files2 = h2.theme_files()
             files2.pop("theme/selection.json", None)
             sel1 = json.loads((h.generation_dir() / "theme" / "selection.json").read_text()); sel2 = json.loads((h2.generation_dir() / "theme" / "selection.json").read_text())
             sel1.pop("from", None); sel2.pop("from", None)
-            t.check(files == files2 or (case["name"] == "none" and files == files2), "the generation bytes do not depend on the native files (the choice file aside)", reqs="TH-061")
+            t.check(files == files2, "the generation bytes do not depend on the native files (the choice file aside)", reqs="TH-061", actual=sorted(k for k in set(files) | set(files2) if files.get(k) != files2.get(k)))
             # env.sh agrees with the status for Starship (the -f test)
             envsh = h.generation_dir() / "theme" / "env.sh"
             out = subprocess_env(h, envsh)

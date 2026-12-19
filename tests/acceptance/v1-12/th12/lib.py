@@ -314,7 +314,7 @@ def refusal(doc: dict | None, r: Result) -> tuple[bool, str]:
     """(is a refusal with invalid_input, the message) of a refresh result or an error reply. A value that a settings layer rejects
     (CFG-021) ends the CLI before any operation result exists: exit 2 and `aibox: invalid_input: ...` on stderr (READINGS TH-R18)."""
     if doc is None:
-        return r.exit == 2 and "invalid_input" in r.err and not r.out.strip(), r.err[-300:]
+        return r.exit == 2 and "invalid_input" in r.err and not r.out.strip(), r.err[-4000:]
     err = doc.get("error") or {}
     return err.get("code") == "invalid_input" and doc.get("outcome") in ("refused", "failed"), json.dumps(err)[:300]
 

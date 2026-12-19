@@ -8,6 +8,7 @@ from pathlib import Path
 
 from tw11 import mcp
 from tw11.core import T, canon, tree_files
+from tw11.refresh_lib import input_digest
 
 from .lib import FEAT, THEME, ThemeHome, ThTools, journey, refusal, theme_def, th
 
@@ -229,7 +230,7 @@ def j16(t: T) -> None:
             t.check(not gens, "no generation exists", reqs=["TH-069"], actual=gens[:3])
             cl = mcp.Client([h.exe("aibox"), "mcp", "serve", "--context", "local"], h.env(), str(h.project))
             try:
-                reply = cl.call("refresh_workspace", {"requestId": h.rid("m"), "projectRoot": str(h.project), "scope": "tmux", "expectedInputDigest": "sha256:" + "0" * 64})
+                reply = cl.call("refresh_workspace", {"requestId": h.rid("m"), "projectRoot": str(h.project), "scope": "tmux", "expectedInputDigest": input_digest(h) or "sha256:" + "0" * 64})
             finally:
                 cl.close()
             res = mcp.structured(reply) if "result" in reply else None
