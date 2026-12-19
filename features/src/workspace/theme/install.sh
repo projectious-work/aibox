@@ -107,6 +107,19 @@ af_extract "$AF_TMP/starship.tar.gz" "$AF_TMP/x-starship"
 starship_bin=$(find "$AF_TMP/x-starship" -type f -name starship | head -n 1)
 [ -n "$starship_bin" ] || af_fail VERIFICATION_FAILED "file=starship.tar.gz reason=no-starship-executable-in-archive"
 
+# 3b. The marked block of /etc/bash.bashrc is read before the first change. A block that is whole (a begin line followed by an end line,
+# once or more) is replaced in step 4; a damaged one (a begin line without an end line, an end line without a begin line, a block inside a
+# block) is not guessed at: the build fails and the file is left as it was, so no other line of the file is ever dropped.
+bashrc="$AF_ROOT/etc/bash.bashrc"
+begin='# >>> aibox workspace/theme >>>'
+end='# <<< aibox workspace/theme <<<'
+if [ -f "$bashrc" ] && ! awk -v b="$begin" -v e="$end" '
+    $0 == b { if (inside) bad = 1; inside = 1; next }
+    $0 == e { if (!inside) bad = 1; inside = 0; next }
+    END { exit (bad || inside) ? 1 : 0 }' "$bashrc"; then
+  af_fail VERIFICATION_FAILED "file=/etc/bash.bashrc reason=marked-block-is-damaged"
+fi
+
 # 4. Changes.
 asset_root="$AF_ROOT/usr/local/share/aibox/$version/theme"
 marker_dir="$AF_ROOT/usr/local/share/aibox/theme"
@@ -126,12 +139,9 @@ install -m 0644 "$AF_TMP/aibox-theme.sh" "$AF_ROOT/etc/profile.d/aibox-theme.sh"
 # bash, so the init is sourced there too; the block does nothing where TMUX is unset (the recovery shell of
 # `aibox attach`). The rest of the file is untouched. A block of an earlier version of this Feature is replaced, so a layer
 # installed over an older one names the init of this version and not a path that no longer exists.
-bashrc="$AF_ROOT/etc/bash.bashrc"
-begin='# >>> aibox workspace/theme >>>'
-end='# <<< aibox workspace/theme <<<'
 install -d -m 0755 "$AF_ROOT/etc"
 [ -f "$bashrc" ] || : > "$bashrc"
-if grep -qF "$begin" "$bashrc"; then
+if grep -qxF "$begin" "$bashrc"; then
   # drop the old block and the one blank line in front of it
   awk -v b="$begin" -v e="$end" '
     skip { if ($0 == e) skip = 0; next }
