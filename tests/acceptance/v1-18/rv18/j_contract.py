@@ -63,6 +63,13 @@ def j01(t: T) -> None:
         t.eq(c.validate("host-evidence", fx("evidence/host-evidence.example.json")), [], "the host evidence example validates", reqs="RV-122")
         for ev in fx("logs/valid.json")["events"]:
             t.eq(c.validate("log-event", ev), [], f"log event {ev['event']} validates", reqs="RV-052")
+        # RV-R24 (SD-6): the schema of a review event refers to the schema of settings-and-logging; a violation of that base alone must be
+        # rejected, so the reference is resolved and applied by this validator (crosscheck-log.py repeats it with jsonschema).
+        sample = fx("logs/valid.json")["events"][0]
+        for label, bad in (("without sequence", {k: v for k, v in sample.items() if k != "sequence"}), ("with a timestamp that is not UTC", {**sample, "timestamp": "yesterday"}),
+                           ("with the severity fatal", {**sample, "severity": "fatal"}), ("with a member that the base schema does not know", {**sample, "extra": 1}),
+                           ("with the component of another tool", {**sample, "component": "aibox"})):
+            t.check(bool(c.validate("log-event", bad)), f"a log event {label} is rejected (the base schema of settings-and-logging is resolved)", reqs="RV-052")
         for item in fx("logs/invalid.json")["events"]:
             t.check(bool(c.validate("log-event", item["event"])), f"log event case {item['id']} is rejected", reqs="RV-052")
         t.eq(c.validate("web-result", fx("web/result.example.json")), [], "the web result example validates", reqs="RV-062")
