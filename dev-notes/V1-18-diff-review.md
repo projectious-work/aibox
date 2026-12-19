@@ -218,6 +218,7 @@ Seven events of `review.log` (rendered, diff, pr_fetched, web_url, dash_acknowle
 | log events | 7 events, 0 invalid, base schema resolved (section Log events) |
 | premises | U1 false, U2 true, U10 false with lazygit 0.66.2 (section Premise observations); the others unchanged |
 | pins | `pins.json` stays `unverified` for delta and gh-dash (RV-003: the release host run sets `verified`) |
+| workspace-review@v2 move (2026-12-19) | `scripts/verify-v1-18.sh --no-chain` exit 0 on the clean committed tree `6af61b17` (gate image `localhost/aibox-docs-build:v118`, `ACCEPTANCE_FROZEN_BASE=6ee29690`): J-RV-01 to J-RV-17 pass, 17 of 17, 0 failed checks, with the real lazygit 0.66.2 in J-RV-13; the chained V1-12 gate was not run (V1-12 is being changed); J-RV-18 to J-RV-20 still need the host; the host selftest passes; the flaky truncation of a diff at the bound (`gitx.Run`) was repaired on the way |
 | chained V1-12 gate | `scripts/verify-v1-12.sh` on `ded94546`: exit 1; journeys J-TH-01, J-TH-08 and J-TH-23 of V1-12 fail (the stack tip is not finished by its own integrator); not repaired here; the chain stays in `verify-v1-18.sh` |
 
 ## Open work
