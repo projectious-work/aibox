@@ -10,10 +10,10 @@ Usage: check-sidebar-fixtures.py [check|goldens]
 * check (default): schemas are Draft 2020-12 with the $id of this version; valid fixtures validate and invalid
   ones are rejected; every golden equals harness_sidebar_reference.py; INDEX.json lists exactly the files under
   fixtures/; requirements and journeys cite each other; the interface catalog agrees with the frozen
-  terminal-workspace@v2, harness-state@v2 and workspace-customization@v1; the keys of the snippet collide with
-  no key of terminal-workspace@v2; the v0 inventory cites existing requirements and, where origin/lts/v0
+  terminal-workspace@v3, harness-state@v2 and workspace-customization@v1; the keys of the snippet collide with
+  no key of terminal-workspace@v3; the v0 inventory cites existing requirements and, where origin/lts/v0
   resolves, the git blob of each source; the rendering holds no escape sequence outside the allowed set; no
-  canary reaches a golden; the contract is a draft (no FREEZE.sha256).
+  canary reaches a golden; the status in SPEC.toml agrees with the presence of FREEZE.sha256.
 * goldens: regenerate the golden files and INDEX.json from the reference model.
 Exits non-zero on any difference.
 """
@@ -25,7 +25,7 @@ import sys
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
-from spec_paths import HARNESS_SIDEBAR as ROOT, REPO, TERMINAL_WORKSPACE_V2 as TW, HARNESS_STATE as HS, WORKSPACE_CUSTOMIZATION as WC, SETTINGS_AND_LOGGING as SL
+from spec_paths import HARNESS_SIDEBAR as ROOT, REPO, TERMINAL_WORKSPACE_V3 as TW, HARNESS_STATE as HS, WORKSPACE_CUSTOMIZATION as WC, SETTINGS_AND_LOGGING as SL
 import harness_sidebar_reference as ref
 
 FX = ROOT / "fixtures"
@@ -125,8 +125,9 @@ def check():
 
     # status and freeze
     toml = (ROOT / "SPEC.toml").read_text()
-    if 'status = "draft"' not in toml or (ROOT / "FREEZE.sha256").exists():
-        fail("the specification must be a draft without FREEZE.sha256")
+    frozen = (ROOT / "FREEZE.sha256").exists()
+    if f'status = "{"frozen" if frozen else "draft"}"' not in toml:
+        fail("SPEC.toml status and FREEZE.sha256 disagree")
 
     index = load("fixtures/INDEX.json")
     if all_files() != sorted(index["files"]):
@@ -222,7 +223,7 @@ def check():
     # keys
     kg = json.loads(gold["keys/cases.golden.json"])
     if any(k["collides"] for k in kg["bound"]):
-        fail("a bound key collides with terminal-workspace@v2")
+        fail("a bound key collides with terminal-workspace@v3")
     if not all(k["collides"] for k in kg["negatives"]):
         fail("a negative key does not collide: the used set is incomplete")
     snippet = (FX / "snippet/sidebar.tmux.conf").read_text()
@@ -263,7 +264,7 @@ def check():
         if o != "aibox_role" and not o.startswith("aibox_attention_"):
             fail(f"list-panes option {o} is not a role or attention option")
         if o.startswith("aibox_attention_") and o.removeprefix("aibox_attention_") not in att["paneOptions"]:
-            fail(f"list-panes option {o} is not a pane option of terminal-workspace@v2")
+            fail(f"list-panes option {o} is not a pane option of terminal-workspace@v3")
     if len(fmt.split("\t")) != len(I["tmux"]["listPanes"]["fields"]):
         fail("list-panes format and fields differ in length")
     if att["limits"]["message"] != "title.message-max-length" or I["state"]["messageMax"] > 256:

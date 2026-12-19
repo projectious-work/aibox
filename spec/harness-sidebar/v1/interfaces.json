@@ -10,14 +10,14 @@
       "harness-state@v2",
       "workspace-customization@v1",
       "settings-and-logging@v1",
-      "terminal-workspace@v2",
+      "terminal-workspace@v3",
       "workspace-theme@v1",
       "guidance@v1",
       "doctor@v1"
     ],
     "relation": {
-      "harness-state@v2": "unchanged; it fixes the plan, the launch decision and the hook merge of a harness and carries no live session state, no timestamp and no metric (gap G2); the sidebar takes the live state from the pane options of terminal-workspace@v2 TW-134 and the harness identities from harness-state@v2 schemas/harness-state.schema.json",
-      "terminal-workspace@v2": "unchanged; the pane options @aibox_attention_* (TW-134), the exit signals of TW-056, the Feature marker, the definition resolution of TW-009 and the key collision fixtures are used as they are; @aibox_role (TW-051) is optional input only, because the implementation on main does not set it yet; no key, window, plan member, status segment or generation file is added (SB-054, gap G1); SD-30 (a generic content-Feature segment, deferred by terminal-workspace@v2) is not needed",
+      "harness-state@v2": "unchanged; it fixes the plan, the launch decision and the hook merge of a harness and carries no live session state, no timestamp and no metric (gap G2); the sidebar takes the live state from the pane options of terminal-workspace@v3 TW-134 and the harness identities from harness-state@v2 schemas/harness-state.schema.json",
+      "terminal-workspace@v3": "unchanged; the pane options @aibox_attention_* (TW-134), the exit signals of TW-056, the Feature marker, the definition resolution of TW-009 and the key collision fixtures are used as they are; @aibox_role (TW-051) is optional input only, because the implementation on main does not set it yet; no key, window, plan member, status segment or generation file is added (SB-054, gap G1); SD-30 (a generic content-Feature segment, deferred by terminal-workspace@v3) is not needed; version 3 keeps a claude pane at working while background work runs and records that in @aibox_attention_background, which the sidebar does not read: such a pane is working, and after workingStaleSeconds without a signal it shows the second line of a stale working state (gap G3)",
       "workspace-customization@v1": "unchanged; the frozen keys customizations.aibox.workspace.sidebar.enabled, width and showUnknown (V1-17 is their named interpreter) are read by aibox-sidebar from the definition (SB-060 to SB-063); no key is added (gap G4)",
       "settings-and-logging@v1": "the log event schema is reused (SB-095) and its rotation and retention apply; no settings key and no layer is added",
       "workspace-theme@v1": "unchanged; its closed consumer list TH-038 does not name the sidebar; the sidebar reads no theme file and uses terminal palette indices only (SB-082, gap G7)",
@@ -46,62 +46,61 @@
     }
   },
   "ownerQuestions": {
-    "file": "/home/aibox/worktrees/reviews/v117-owner-questions.md",
     "questions": {
       "Q1": {
         "topic": "what opts the sidebar in",
         "recommendation": "A: the Feature and workspace.sidebar.enabled true, both",
-        "answer": null
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
       },
       "Q2": {
         "topic": "build or adopt the state source",
         "recommendation": "A: aibox-sidebar reads the attention state that terminal-workspace already records; the candidate tmux-agent-status is not adopted",
-        "answer": null
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
       },
       "Q3": {
         "topic": "which provider numbers version 1 shows",
         "recommendation": "A: context and both allowances for Claude, each qualified on its own against the pinned version; session usage unavailable everywhere",
-        "answer": null
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
       },
       "Q4": {
         "topic": "freshness thresholds",
         "recommendation": "A: collection 10 s, a working state 600 s, a pushed metric 300 s counted from the provider's last change, expiry 3600 s",
-        "answer": null
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
       },
       "Q5": {
         "topic": "how the keys and the first opening reach tmux",
-        "recommendation": "A: a read-only snippet that the user includes from user.conf; the keys S and e; terminal-workspace@v3 later",
-        "answer": null
+        "recommendation": "A: a read-only snippet that the user includes from user.conf; the keys S and e; terminal-workspace@v4 later",
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
       },
       "Q6": {
         "topic": "colours",
         "recommendation": "A: terminal palette indices only, no theme file",
-        "answer": null
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
       },
       "Q7": {
         "topic": "the roadmap demo of V1-17",
         "recommendation": "A: aibox up of the example, then aibox-sidebar once in the started workspace; the MCP half shows only that the environment starts",
-        "answer": null
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
       },
       "Q8": {
         "topic": "wiring the provider status line",
         "recommendation": "A: a documented user step with a plain and a wrapping command; aibox writes no provider file",
-        "answer": null
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
       },
       "Q9": {
         "topic": "which windows get a sidebar and where the automatic opening goes",
         "recommendation": "A: one per window; the automatic opening goes to the window of the first harness pane",
-        "answer": null
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
       },
       "Q10": {
         "topic": "may a key in the sidebar move focus to a harness pane",
         "recommendation": "A: yes, select-pane and select-window only",
-        "answer": null
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
       },
       "Q12": {
         "topic": "does V1-17 ship the sidebar guide for MCP clients",
         "recommendation": "A: no; batch it with the V1-18 review guide in one later pair of versions",
-        "answer": null
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
       }
     },
     "decidedBySpec": {
@@ -119,7 +118,8 @@
       "D12": "the snippet passes the window and is installed at an unversioned path",
       "D13": "qualification is per metric and tied to the major.minor of the provider version",
       "D14": "qualified targets: linux/amd64 with Docker; macOS, arm64, Podman and Windows untested (the standing rule of the terminal phases)"
-    }
+    },
+    "decidedBy": "integration owner, 2026-12-19, under the owner's delegated approval; the owner did not answer these questions and may veto any of them"
   },
   "delivery": {
     "feature": {
@@ -489,7 +489,7 @@
       "waiting_for_user from low CPU, a stopped process, a prompt pattern or a transcript",
       "idle from the absence of a signal"
     ],
-    "integrationSource": "terminal-workspace@v2 attention.integrations: claude, codex, gemini and cursor partial, the other eight manual; the sidebar shows the level in once --format json and in the documentation, never a uniform coverage claim",
+    "integrationSource": "terminal-workspace@v3 attention.integrations: claude, codex, gemini and cursor partial, the other eight manual; the sidebar shows the level in once --format json and in the documentation, never a uniform coverage claim",
     "stoppedRule": "stopped where the pane is dead (reason pane_dead), or where the foreground command is one of shellCommands and the recorded state is not working and not question (reason process_exited, or exited_with_error where the recorded state is error); a recorded time younger than stoppedGraceSeconds defers it; a pane in working or question is never stopped by its foreground command"
   },
   "freshness": {
@@ -696,7 +696,7 @@
       "width": 30,
       "showUnknown": true
     },
-    "definitionResolution": "as terminal-workspace@v2 TW-009: configPath of /usr/local/share/aibox/terminal/feature.json, else .devcontainer/devcontainer.json, else .devcontainer.json of the workspace folder; --config PATH overrides; open resolves the path once and passes it to run",
+    "definitionResolution": "as terminal-workspace@v3 TW-009: configPath of /usr/local/share/aibox/terminal/feature.json, else .devcontainer/devcontainer.json, else .devcontainer.json of the workspace folder; --config PATH overrides; open resolves the path once and passes it to run",
     "readWhen": "once per open, toggle, expand, collapse, fold and once command, and once at the start of run; never per collection",
     "cases": "fixtures/settings/cases.json",
     "ownerQuestion": "Q1",
@@ -757,7 +757,7 @@
     "snippet": "fixtures/snippet/sidebar.tmux.conf",
     "snippetInstalledAt": "/usr/local/share/aibox/sidebar/sidebar.tmux.conf (also /usr/local/share/aibox/<featureVersion>/sidebar/sidebar.tmux.conf)",
     "includeLine": "source-file -q /usr/local/share/aibox/sidebar/sidebar.tmux.conf",
-    "collisionRule": "a bound key is absent from the keymap fixtures default, theme and plugin-owned of terminal-workspace@v2, from its fixtures/render/tmux-default-bindings.json for the table, and from the layout chooser key L; the keys of the table of the pane are not tmux keys",
+    "collisionRule": "a bound key is absent from the keymap fixtures default, theme and plugin-owned of terminal-workspace@v3, from its fixtures/render/tmux-default-bindings.json for the table, and from the layout chooser key L; the keys of the table of the pane are not tmux keys",
     "userChosenKeys": "a user who set workspace.tmux.layout_switch.prefix-key, theme_switch.prefix-key or the prefix to S or e checks the collision; the snippet is sourced after the generation and wins (documented)",
     "inPane": {
       "j": "select the next harness row",
@@ -1002,7 +1002,7 @@
     "U1": {
       "premise": "@aibox_attention_updated holds a base-10 integer of Unix seconds",
       "status": "verified by code",
-      "check": "internal/terminal/attention/driver.go writes it from Now().Unix(); J-TW-10 of terminal-workspace@v2 and J-SB-13 observe it"
+      "check": "internal/terminal/attention/driver.go writes it from Now().Unix(); J-TW-10 of terminal-workspace@v3 and J-SB-13 observe it"
     },
     "U2": {
       "premise": "tmux 3.5a split-window -f -h -b -d -l N gives a full-height pane at the left of the window, and list-panes -s accepts #{window_width}, #{window_height}, #{pid} and user options in one format",
@@ -1017,7 +1017,7 @@
     "U4": {
       "premise": "set-hook -g client-attached[91] is free and fires for a client that attaches to an existing session",
       "status": "unverified",
-      "check": "J-SB-16 and J-SB-18 against tmux 3.5a with the generation of terminal-workspace@v2"
+      "check": "J-SB-16 and J-SB-18 against tmux 3.5a with the generation of terminal-workspace@v3"
     },
     "U5": {
       "premise": "while a harness runs, pane_current_command of its pane is not one of state.shellCommands",
@@ -1041,10 +1041,10 @@
     }
   },
   "gaps": {
-    "G1": "terminal-workspace@v2 has no extension point for a key, a window plan member, a pane role, a status segment or an opening hook of another Feature: TW-051 lists the roles files, shell, harness and lazygit, the keymap is a closed generated list and aibox-tmux keys cannot list a snippet key. This version works around it with a user-owned snippet (SB-055) and a pane that aibox-sidebar creates itself. Minimal next version: terminal-workspace@v3 adds a marker-driven sidebar part, as the theme part and the preview part are, with the keymap rows of keys.prefixTable (source sidebar), the role sidebar in TW-051, an optional sidebar pane in the plans and the carry of workspace.sidebar into the generation. SD-30 (a generic content-Feature segment) is a status segment, not a pane, and would not carry this.",
-    "G2": "harness-state@v2 holds the plan, the launch decision and the hook and MCP merge; it has no live session state, no observation time, no metric and no freshness, and its hooks.supported cannot merge a status-line command (the merge writes hook and MCP entries only). The state of this version comes from terminal-workspace@v2 pane options, which are limited by the events that harness-state@v2 cannot wire (TW attention.hookWiring.unsupportedByHarnessState). Minimal next version: harness-state@v3 adds the entry kind statusLine to managed-entries and the missing events, so that the wiring of sources.claude-statusline can be merged instead of documented (Q8); a merged entry would still replace the user's status line unless it wraps it. Not needed for V1-17.",
-    "G3": "terminal-workspace@v2 TW-134 names the pane options but not the unit of @aibox_attention_updated; the implementation writes Unix seconds (premise U1, verified by code) and the next terminal-workspace version should say so. The implementation on main does not set @aibox_role (TW-051), so this version treats the role as optional input and finds harness panes through @aibox_attention_harness. The codex pane stays working after the turn ends (Stop is unsupported, TW-137) and a claude pane reaches error only through the pane exit: the sidebar shows such a pane as working with the second line no signal <age> after workingStaleSeconds and cannot do better.",
-    "G4": "workspace-customization@v1 declares workspace.sidebar.enabled, width and showUnknown and no maximum width, no refresh or stale key and no per-metric switch; no frozen contract carries the keys into the container (the generation of terminal-workspace@v2 has a closed input), so aibox-sidebar reads the definition itself (SB-060). A configurable threshold, interval or metric list would need workspace-customization@v2.",
+    "G1": "terminal-workspace@v3 has no extension point for a key, a window plan member, a pane role, a status segment or an opening hook of another Feature: TW-051 lists the roles files, shell, harness and lazygit, the keymap is a closed generated list and aibox-tmux keys cannot list a snippet key. This version works around it with a user-owned snippet (SB-055) and a pane that aibox-sidebar creates itself. Minimal next version: terminal-workspace@v4 adds a marker-driven sidebar part, as the theme part and the preview part are, with the keymap rows of keys.prefixTable (source sidebar), the role sidebar in TW-051, an optional sidebar pane in the plans and the carry of workspace.sidebar into the generation. SD-30 (a generic content-Feature segment) is a status segment, not a pane, and would not carry this.",
+    "G2": "harness-state@v2 holds the plan, the launch decision and the hook and MCP merge; it has no live session state, no observation time, no metric and no freshness, and its hooks.supported cannot merge a status-line command (the merge writes hook and MCP entries only). The state of this version comes from terminal-workspace@v3 pane options, which are limited by the events that harness-state@v2 cannot wire (TW attention.hookWiring.unsupportedByHarnessState). Minimal next version: harness-state@v3 adds the entry kind statusLine to managed-entries and the missing events, so that the wiring of sources.claude-statusline can be merged instead of documented (Q8); a merged entry would still replace the user's status line unless it wraps it. Not needed for V1-17.",
+    "G3": "terminal-workspace@v3 TW-134 names the pane options but not the unit of @aibox_attention_updated; the implementation writes Unix seconds (premise U1, verified by code) and the next terminal-workspace version should say so. The implementation on main does not set @aibox_role (TW-051), so this version treats the role as optional input and finds harness panes through @aibox_attention_harness. The codex pane stays working after the turn ends (Stop is unsupported, TW-137) and a claude pane reaches error only through the pane exit: the sidebar shows such a pane as working with the second line no signal <age> after workingStaleSeconds and cannot do better. The same second line appears while long background work of claude runs (terminal-workspace@v3 TW-300), because no signal arrives in that time; the state stays working, which is correct.",
+    "G4": "workspace-customization@v1 declares workspace.sidebar.enabled, width and showUnknown and no maximum width, no refresh or stale key and no per-metric switch; no frozen contract carries the keys into the container (the generation of terminal-workspace@v3 has a closed input), so aibox-sidebar reads the definition itself (SB-060). A configurable threshold, interval or metric list would need workspace-customization@v2.",
     "G5": "operator-interface@v4 keeps the guide sidebar in store.reserved under V1-17 and states in OI-062, OI-303 and OI-321 that it is unavailable; guidance@v1 GD-002 and GD-003 agree and doctor@v1 defers a sidebar finding. V1-17 therefore ships public documentation pages and no MCP guide, and needs no change of operator-interface@v4, guidance@v1 or doctor@v1. Also: the sidebar has no log source and no result member, and the roadmap demo command aibox status --context local is the operator operation inspect_environment, which refuses the context local. Minimal next versions, only if the owner wants the guide now (Q12): operator-interface@v5 (OI-061 to the guidance@v2 catalog, OI-062 and OI-303 and OI-321 without sidebar, the notIncluded row, the registry and resource goldens) and guidance@v2 (GD-002 one catalog row sidebar, GD-003 without sidebar); doctor@v1 stays.",
     "G6": "settings-and-logging@v1 and operation-core@v1 need no change: the log event schema, the rotation and the redaction rules are reused unchanged. The inert terminal-workspace settings show-quota and admin-usage (TW-117) are not read by the sidebar.",
     "G7": "workspace-theme@v1 TH-038 closes the list of theme consumers (tmux, Starship, shell, Yazi, lnav) without a hook for another one; the sidebar therefore takes no theme colour (Q6). A theme-exact sidebar would need workspace-theme@v2 with a consumer sidebar."
@@ -1110,7 +1110,7 @@
           "SB-066",
           "SB-067"
         ],
-        "reason": "the sidebar polls once per second while visible and stops when hidden; no environment variable sets the interval (TW-004 pattern); aibox-status itself is unchanged and belongs to terminal-workspace@v2"
+        "reason": "the sidebar polls once per second while visible and stops when hidden; no environment variable sets the interval (TW-004 pattern); aibox-status itself is unchanged and belongs to terminal-workspace@v3"
       },
       {
         "id": "V02",
@@ -1121,7 +1121,7 @@
         "requirements": [
           "SB-032"
         ],
-        "reason": "none of these is a harness metric of this version; they stay segments of terminal-workspace@v2; a process count is not a session state"
+        "reason": "none of these is a harness metric of this version; they stay segments of terminal-workspace@v3; a process count is not a session state"
       },
       {
         "id": "V03",
@@ -1144,7 +1144,7 @@
         "requirements": [
           "SB-001"
         ],
-        "reason": "unchanged and owned by terminal-workspace@v2 TW-112; the sidebar lists panes with a state, not processes"
+        "reason": "unchanged and owned by terminal-workspace@v3 TW-112; the sidebar lists panes with a state, not processes"
       },
       {
         "id": "V05",
@@ -1214,7 +1214,7 @@
         "requirements": [
           "SB-050"
         ],
-        "reason": "the Yazi pane of terminal-workspace@v2 is unchanged; the harness sidebar is a new pane to the left of the whole window (also file-preview.md, blob cdad8b54116d678ec86660d190a5867f8cc1e5e7, line 29)"
+        "reason": "the Yazi pane of terminal-workspace@v3 is unchanged; the harness sidebar is a new pane to the left of the whole window (also file-preview.md, blob cdad8b54116d678ec86660d190a5867f8cc1e5e7, line 29)"
       },
       {
         "id": "V11",
@@ -1225,7 +1225,7 @@
         "requirements": [
           "SB-050"
         ],
-        "reason": "terminal-workspace@v2 plans are unchanged (SB-001); the sidebar is created beside them at run time"
+        "reason": "terminal-workspace@v3 plans are unchanged (SB-001); the sidebar is created beside them at run time"
       }
     ],
     "new": [

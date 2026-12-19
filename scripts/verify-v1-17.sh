@@ -16,7 +16,7 @@ cd "$repo_root"
 spec=spec/harness-sidebar/v1
 
 # The frozen contracts that this version builds on are unchanged: their checksum lists.
-for dir in spec/terminal-workspace/v2 spec/harness-state/v2 spec/workspace-customization/v1 spec/operator-interface/v4 spec/workspace-theme/v1 spec/guidance/v1 spec/doctor/v1; do
+for dir in spec/terminal-workspace/v3 spec/harness-state/v2 spec/workspace-customization/v1 spec/operator-interface/v4 spec/workspace-theme/v1 spec/guidance/v1 spec/doctor/v1; do
   (cd "$dir" && sha256sum --quiet -c FREEZE.sha256)
 done
 
