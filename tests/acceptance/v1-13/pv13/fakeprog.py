@@ -149,7 +149,15 @@ if NAME in ("latexmk", "lualatex", "pdflatex", "xelatex", "tectonic"):
     stem = os.path.basename(src)[:-4] if src.endswith(".tex") else os.path.basename(src)
     dmode = (b.get("docs") or {}).get(stem, "ok")
     delay = (b.get("delays") or {}).get(stem, b.get("delay", 0))
-    rec2 = dict(rec, stem=stem, docmode=dmode)
+    try:
+        nprev = len(open(os.path.join(HERE, ".builds.jsonl")).read().splitlines())
+    except OSError:
+        nprev = 0
+    seq = b.get("seq")
+    if seq:
+        ent = seq[min(nprev, len(seq) - 1)]
+        dmode, delay = ent.get("mode", dmode), ent.get("delay", delay)
+    rec2 = dict(rec, stem=stem, docmode=dmode, n=nprev)
     append(".builds.jsonl", rec2)
     if delay:
         time.sleep(delay)
@@ -161,12 +169,16 @@ if NAME in ("latexmk", "lualatex", "pdflatex", "xelatex", "tectonic"):
         os.makedirs(outdir, exist_ok=True)
         if dmode != "fail":
             with open(os.path.join(outdir, stem + ".pdf"), "wb") as fh:
-                fh.write(b"%PDF-1.5\nbroken\n" if dmode == "damaged" else PDF + (b.get("pdf_tail", "").encode()))
+                fh.write(b"%PDF-1.5\nbroken\n" if dmode == "damaged" else PDF + ("%% build %d\n" % nprev).encode())
         with open(os.path.join(outdir, stem + ".log"), "w") as fh:
             fh.write(("! TeX error in %s.tex line 3\n" % stem) if dmode == "fail" else "This is fake TeX, no error\n")
         if b.get("fls") is not None:
             with open(os.path.join(outdir, stem + ".fls"), "w") as fh:
                 fh.write(b["fls"])
+    if b.get("spam"):
+        for i in range(b["spam"]):
+            sys.stdout.write("line %07d %s\n" % (i, "x" * 48))
+        sys.stdout.flush()
     sys.stdout.write("fake %s build of %s: %s\n" % (NAME, stem, dmode))
     sys.exit(1 if dmode == "fail" else 0)
 
