@@ -149,12 +149,12 @@ def server_up(h: Home) -> bool:
 
 
 def panes(h: Home, sess: str = "") -> list[dict]:
-    out = tm(h, "list-panes", "-a", "-F", "#{window_index}|#{window_name}|#{pane_index}|#{pane_start_path}|#{window_active}|#{pane_active}|#{pane_current_command}|#{pane_pid}|#{pane_id}|#{window_id}")
+    out = tm(h, "list-panes", "-a", "-F", "#{window_index}|#{window_name}|#{pane_index}|#{pane_start_path}|#{window_active}|#{pane_active}|#{pane_current_command}|#{pane_pid}|#{pane_id}|#{window_id}|#{@aibox_role}")
     rows = []
     for ln in out.splitlines():
         p = ln.split("|")
-        if len(p) == 10:
-            rows.append({"w": int(p[0]), "wname": p[1], "p": int(p[2]), "path": p[3], "wact": p[4] == "1", "pact": p[5] == "1", "cmd": p[6], "pid": p[7], "id": p[8], "wid": p[9]})
+        if len(p) == 11:
+            rows.append({"w": int(p[0]), "wname": p[1], "p": int(p[2]), "path": p[3], "wact": p[4] == "1", "pact": p[5] == "1", "cmd": p[6], "pid": p[7], "id": p[8], "wid": p[9], "role": p[10]})
     return rows
 
 
@@ -191,6 +191,7 @@ def compare_plan(t: T, h: Home, layout: str) -> None:
         t.eq(len(mine), len(w["panes"]), f"window {w['name']} has {len(w['panes'])} panes", reqs="TW-051")
         t.check(all(r["path"] == str(h.project) or r["path"].startswith(str(h.project)) for r in mine), "every pane starts in the project root", reqs="TW-036", actual=[r["path"] for r in mine])
         t.eq(sorted(r["p"] for r in mine), list(range(1, len(w["panes"]) + 1)), "panes are numbered from 1", reqs="TW-036")
+        t.eq([r["role"] for r in sorted(mine, key=lambda r: r["p"])], [p["role"] for p in w["panes"]], f"window {w['name']}: every pane has the pane option @aibox_role equal to its plan role", reqs=["TW-051"])
     t.eq(sorted({r["w"] for r in rows}), [w["index"] for w in plan["windows"]], "the windows are those of the plan, numbered from 1", reqs="TW-036")
     active = [r for r in rows if r["wact"]]
     t.check(bool(active) and active[0]["wname"] == plan["focusWindow"], "the selected window is the focus window", reqs="TW-051", actual=active[:1])
@@ -546,6 +547,8 @@ def j15(t: T) -> None:
     Live reload and layout switch on a real tmux 3.5a: process IDs, option, key and hook state against a server
     started fresh from the new generation."""
     tmx = need_tmux(t)
+    with t.case("status width thresholds (TW-093)"):
+        width_case(t)
     with t.case("live reload keeps the panes"):
         h = standard_home(t, tmux="real", harnesses=("claude",))
         h.definition(aibox_def({"tmux": {"title": {"enabled": True}}}))
@@ -674,3 +677,53 @@ def j15(t: T) -> None:
         finally:
             c1.close()
             kill_server(h)
+
+
+def draw_status(h: Home, tmx: str, cols: int, wait: float = 7.0, want: tuple = ()) -> list[str]:
+    """What a client of `cols` columns draws: a client of the private server runs inside an outer tmux server (`-L`) whose pane has that
+    width, and the outer pane is captured as text (format jobs `#()` run only for a drawn status line, never for display-message -p)."""
+    outer = f"drv{os.getpid()}"
+    env = h.env({"TERM": "xterm-256color", "TMUX": None, "TMUX_PANE": None})
+    subprocess.run([tmx, "-L", outer, "-f", "/dev/null", "new-session", "-d", "-s", "o", "-x", str(cols), "-y", "30", f"{tmx} -S {sock(h)} attach -t demo"], env=env, capture_output=True, timeout=20)
+    rows: list[str] = []
+    try:
+        deadline = time.monotonic() + wait
+        while time.monotonic() < deadline:
+            time.sleep(0.5)
+            cp = subprocess.run([tmx, "-L", outer, "capture-pane", "-p", "-t", "o"], env=env, capture_output=True, text=True, timeout=20)
+            rows = cp.stdout.split("\n")[:30]
+            text = "\n".join(rows)
+            if want and all(w in text for w in want):
+                break
+    finally:
+        subprocess.run([tmx, "-L", outer, "kill-server"], env=env, capture_output=True, timeout=20)
+    return rows
+
+
+def width_case(t: T) -> None:
+    """TW-093 (version 2): the thresholds @aibox_status_hide_right_below (100) and @aibox_status_single_row_below (60) are applied by tmux on
+    #{client_width}: at 59 columns the second row is empty, at 99 the right sections of both rows are gone, at 120 nothing is hidden."""
+    tmx = need_tmux(t)
+    h = standard_home(t, tmux="real")
+    h.definition(aibox_def({"tmux": {"status": {"mode": "extended"}}}))
+    r, rid = h.refresh()
+    t.check(r.exit == 0, "refresh with the status mode extended succeeds", reqs="TW-093", result=r)
+    write(h.bin / "aibox-status", "#!/bin/sh\ncase \"$1 $2\" in\n  \"list left\") printf 'LEFT-B';;\n  \"list right\") case \"$3\" in aibox_log*) printf 'RIGHT-A';; *) printf 'RIGHT-B';; esac;;\nesac\n", 0o755)
+    stub_plugins(t, h)
+    subprocess.run([tmx, "-S", sock(h), "-f", str(h.generation_dir() / "tmux" / "tmux.conf"), "new-session", "-d", "-s", "demo", "-x", "120", "-y", "30", "-c", str(h.project), "sleep 600"],
+                   env=h.env(), capture_output=True, timeout=30)
+    try:
+        t.eq(tm(h, "show-options", "-gv", "@aibox_status_hide_right_below").strip(), "100", "@aibox_status_hide_right_below is 100", reqs="TW-093")
+        t.eq(tm(h, "show-options", "-gv", "@aibox_status_single_row_below").strip(), "60", "@aibox_status_single_row_below is 60", reqs="TW-093")
+        seen = {}
+        for cols, want in ((120, ("RIGHT-A", "LEFT-B", "RIGHT-B")), (99, ("LEFT-B",)), (59, ())):
+            rows = draw_status(h, tmx, cols, 7.0 if want else 4.0, want)
+            seen[cols] = ("\n".join(rows[-2:-1]), "\n".join(rows[-1:]), "\n".join(rows))
+        t.check(all(c in seen for c in (120, 99, 59)), "the three widths were drawn", reqs="TW-093")
+        full = {c: seen[c][2] for c in seen}
+        t.check(all(w in full[120] for w in ("RIGHT-A", "LEFT-B", "RIGHT-B")), "at 120 columns both rows hold their left and right parts", reqs="TW-093", actual=full[120][-300:])
+        t.check("LEFT-B" in full[99] and "RIGHT-A" not in full[99] and "RIGHT-B" not in full[99], "at 99 columns the second row holds its left part and no right section is shown", reqs="TW-093", actual=full[99][-300:])
+        t.check("LEFT-B" not in full[59] and "RIGHT-A" not in full[59] and "RIGHT-B" not in full[59], "at 59 columns the second row is empty and no right section is shown", reqs="TW-093", actual=full[59][-300:])
+    finally:
+        kill_server(h)
+        remove_stubs()
