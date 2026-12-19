@@ -57,7 +57,7 @@ func (t *Tmux) Run(args ...string) (string, error) {
 	if t.Socket != "" {
 		argv = append(argv, "-S", t.Socket)
 	}
-	argv = append(argv, args...)
+	argv = append(argv, EscapeSemicolons(args)...)
 	seam.Trace("tmux", map[string]any{"command": args[0], "argv": argv})
 	ctx, cancel := context.WithTimeout(context.Background(), t.Timeout)
 	defer cancel()
@@ -82,4 +82,18 @@ func (t *Tmux) Run(args ...string) (string, error) {
 		return out.String(), ErrFailed
 	}
 	return out.String(), nil
+}
+
+// EscapeSemicolons protects every argument that ends in ";": tmux reads such an argument of an argument vector as the end
+// of a command and runs what follows as a new command (a value such as NO_COLOR=1; made `-P` a command and the whole call
+// fail). The final ";" becomes "\;", which tmux turns back into a literal ";" (cmd_parse_from_arguments).
+func EscapeSemicolons(args []string) []string {
+	out := make([]string, len(args))
+	for i, a := range args {
+		if strings.HasSuffix(a, ";") {
+			a = a[:len(a)-1] + `\;`
+		}
+		out[i] = a
+	}
+	return out
 }

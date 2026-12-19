@@ -108,3 +108,13 @@ func TestPinsLoad(t *testing.T) {
 		t.Fatal("a source with one unverified metric is not qualified")
 	}
 }
+
+func TestEscapeSemicolons(t *testing.T) {
+	got := EscapeSemicolons([]string{"split-window", "NO_COLOR=1;", ";", `x\;`, "a;b"})
+	want := []string{"split-window", `NO_COLOR=1\;`, `\;`, `x\\;`, "a;b"}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("arg %d: got %q want %q", i, got[i], want[i])
+		}
+	}
+}
