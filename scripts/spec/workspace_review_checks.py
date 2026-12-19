@@ -1,4 +1,4 @@
-"""Contract checks of workspace-review@v1 (V1-18): schemas, fixtures, goldens against the reference model, traceability, draft state.
+"""Contract checks of workspace-review@v1 and @v2 (V1-18): schemas, fixtures, goldens against the reference model, traceability, draft state.
 
 Registered in validate-contracts.py. The checks need git 2.47 or newer for the diff and status goldens.
 """
@@ -13,10 +13,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
 import workspace_review_reference as ref
-from spec_paths import REPO, SETTINGS_AND_LOGGING, TERMINAL_WORKSPACE_V2, WORKSPACE_THEME
-
-root = REPO / "spec/workspace-review/v1"
-BASE = "https://github.com/projectious-work/aibox/blob/main/spec/workspace-review/v1/schemas/"
+from spec_paths import REPO, SETTINGS_AND_LOGGING, TERMINAL_WORKSPACE_V2, WORKSPACE_THEME, WORKSPACE_REVIEW_V1 as ROOT_V1
 SCHEMAS = {"review-status", "diff-summary", "repo-status", "web-result", "review-error", "generation-manifest", "pins", "host-evidence", "log-event"}
 
 
@@ -77,7 +74,11 @@ def redacted_ok(ref):
     return True
 
 
-def run():
+def run(root_=ROOT_V1):
+    global root
+    root = root_
+    ver = root.name
+    BASE = f"https://github.com/projectious-work/aibox/blob/main/spec/workspace-review/{ver}/schemas/"
     iface = load("interfaces.json")
     idx = load("fixtures/INDEX.json")
     toml = (root / "SPEC.toml").read_text()
@@ -165,14 +166,14 @@ def run():
     ids = set()
     for c in inputs:
         d = root / "fixtures/render" / c["id"]
-        files_ = ref.render(c["input"])
+        files_ = ref.render(c["input"], 1 if ver == "v1" else 2)
         for name, text in files_.items():
             assert (d / name).read_text() == text, (c["id"], name)
         m = ref.manifest(c["input"], files_)
         assert load(d / "manifest.json") == m, c["id"]
         ok("generation-manifest", m, True, c["id"])
         ids.add(m["generationId"])
-        assert ref.render(c["input"]) == files_, "determinism"
+        assert ref.render(c["input"], 1 if ver == "v1" else 2) == files_, "determinism"
         # closed key sets (RV-047, RV-048, RV-049)
         gk = allowed_gitconfig_keys(files_["gitconfig"])
         assert gk <= set(iface["render"]["allowedKeys"]["gitconfig"]), (c["id"], sorted(gk - set(iface["render"]["allowedKeys"]["gitconfig"])))
@@ -194,8 +195,9 @@ def run():
             assert "gui:" not in files_["lazygit.yml"], c["id"]
         if c["input"]["delta"]:
             assert "delta --paging=never" in files_["lazygit.yml"] and "pager = delta" in files_["gitconfig"]
+            assert ("diffRenderers:" in files_["lazygit.yml"]) == (ver != "v1") and ("pagers:" in files_["lazygit.yml"]) == (ver == "v1"), c["id"]
         else:
-            assert "less -FRX" in files_["gitconfig"] and "pager:" not in files_["lazygit.yml"] and "delta" not in files_["gitconfig"]
+            assert "less -FRX" in files_["gitconfig"] and "pagers:" not in files_["lazygit.yml"] and "diffRenderers:" not in files_["lazygit.yml"] and "delta" not in files_["gitconfig"]
         cnt += 1
     assert len(ids) == len(inputs), "distinct inputs give distinct generation ids"
     assert iface["theme"]["syntaxTable"] == [{"family": f, "mode": m, "syntaxTheme": s} for (f, m), s in sorted(ref.SYNTAX_FAMILY.items())]
@@ -214,7 +216,7 @@ def run():
             assert flag == ("bold" in roles[level][role]), (t["id"], role)
     for c in load("fixtures/theme/invalid-inputs.json")["cases"]:
         try:
-            ref.render(c["input"])
+            ref.render(c["input"], 1 if ver == "v1" else 2)
         except ValueError as e:
             assert str(e).startswith("invalid_input"), c["id"]
         else:
@@ -244,7 +246,7 @@ def run():
     repos = load("fixtures/diff/repos.json")["repos"]
     cases = load("fixtures/diff/cases.json")
     if shutil.which("git"):
-        ver = subprocess.run(["git", "--version"], capture_output=True, text=True).stdout
+        gitver = subprocess.run(["git", "--version"], capture_output=True, text=True).stdout
         tmp = Path(tempfile.mkdtemp())
         try:
             built = {}
@@ -254,7 +256,7 @@ def run():
                 return built[name]
             for c in cases["diff"]:
                 got = ref.diff_summary(get(c["repo"]), c["selector"])
-                assert got == c["expect"], (c["id"], ver)
+                assert got == c["expect"], (c["id"], gitver)
                 doc = dict(schemaVersion="aibox.review-diff/v1", selector=c["selector"], pager="delta", truncated=c.get("expectTruncated", False), **got)
                 ok("diff-summary", doc, True, c["id"])
                 if "maxBytes" in c:
@@ -383,4 +385,4 @@ def run():
         assert f"Q{n}" in iface["ownerQuestions"]["questions"], n
     offline = [k for k, v in kinds.items() if v == "offline"]
     host = [k for k, v in kinds.items() if v == "host"]
-    print(f"Workspace-review@v1 contracts passed: {len(req_ids)} requirements, {len(jr_ids)} journeys ({len(offline)} offline, {len(host)} host), {len(sch)} schemas, {cnt} fixture checks, {len(inv)} v0 inventory rows.")
+    print(f"Workspace-review@{ver} contracts passed: {len(req_ids)} requirements, {len(jr_ids)} journeys ({len(offline)} offline, {len(host)} host), {len(sch)} schemas, {cnt} fixture checks, {len(inv)} v0 inventory rows.")

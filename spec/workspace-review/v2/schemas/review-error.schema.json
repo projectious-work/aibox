@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-review/v2/schemas/review-error.schema.json",
+  "title": "aibox-review error object (workspace-review@v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "error",
+    "message",
+    "nextAction"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.review-error/v1"
+    },
+    "error": {
+      "enum": [
+        "invalid_input",
+        "usage_error",
+        "unsupported_remote",
+        "unsupported_host",
+        "not_a_repository",
+        "tool_missing",
+        "write_not_authorized",
+        "no_credential",
+        "target_not_owned",
+        "fetch_failed",
+        "repository_config_unsafe"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "not": {
+        "pattern": "://(?!<redacted>@)[^/@\\s]+@"
+      }
+    },
+    "nextAction": {
+      "enum": [
+        "edit_input",
+        "use_web_fallback",
+        "install_tool",
+        "deliver_credential_by_recipe",
+        "retry",
+        "none"
+      ]
+    }
+  }
+}

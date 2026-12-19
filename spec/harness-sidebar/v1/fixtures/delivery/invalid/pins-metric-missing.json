@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "aibox.sidebar-pins/v1",
+  "sources": [
+    {
+      "name": "claude-statusline",
+      "kind": "provider-source",
+      "harness": "claude",
+      "verifiedVersion": null,
+      "metrics": {
+        "context": "unverified",
+        "fiveHour": "unverified"
+      },
+      "check": "run the pinned Claude Code with a status-line command that records, for each pointer of sources.claude-statusline.units, only whether it exists, its JSON type, whether the value-free relations of sources.claude-statusline.relations hold and the version; set each metric verified or unverified and record the major.minor"
+    }
+  ]
+}

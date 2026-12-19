@@ -1,0 +1,125 @@
+{
+  "description": "The repository-scope keys that refuse pr fetch (RV-023) and the filter drivers that diff names in a notice (RV-024), computed from the configuration of each repository after includes. Names of keys only, in lower case, never values. Keys of global and system scope are the user's and never listed.",
+  "cases": [
+    {
+      "id": "deny-hostile",
+      "repo": "hostile",
+      "expect": {
+        "unsafeKeys": [],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "deny-hostile-fetch",
+      "repo": "hostile-fetch",
+      "expect": {
+        "unsafeKeys": [
+          "core.askpass",
+          "core.gitproxy",
+          "core.sshcommand",
+          "credential.helper",
+          "credential.https://example.invalid.helper",
+          "protocol.ext.allow",
+          "remote.origin.uploadpack",
+          "remote.other.vcs"
+        ],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "deny-hostile-include",
+      "repo": "hostile-include",
+      "expect": {
+        "unsafeKeys": [
+          "core.sshcommand"
+        ],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "deny-alternate-refs",
+      "repo": "hostile-alternate",
+      "expect": {
+        "unsafeKeys": [
+          "core.alternaterefscommand"
+        ],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "deny-store-relative",
+      "repo": "hostile-store",
+      "expect": {
+        "unsafeKeys": [
+          "credential.helper",
+          "credential.https://<redacted>@Example.invalid.helper"
+        ],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "deny-includeif-gitdir",
+      "repo": "hostile-includeif-gitdir",
+      "expect": {
+        "unsafeKeys": [
+          "core.gitproxy"
+        ],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "deny-includeif-hasconfig",
+      "repo": "hostile-includeif-hasconfig",
+      "expect": {
+        "unsafeKeys": [
+          "core.askpass"
+        ],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "allow-lfs-local",
+      "repo": "benign-lfs",
+      "expect": {
+        "unsafeKeys": [],
+        "filterDrivers": [
+          "lfs"
+        ]
+      }
+    },
+    {
+      "id": "deny-hostile-filter",
+      "repo": "hostile-filter",
+      "expect": {
+        "unsafeKeys": [],
+        "filterDrivers": [
+          "evil"
+        ]
+      }
+    },
+    {
+      "id": "deny-hostile-delta",
+      "repo": "hostile-delta",
+      "expect": {
+        "unsafeKeys": [],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "deny-hostile-lazygit",
+      "repo": "hostile-lazygit",
+      "expect": {
+        "unsafeKeys": [],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "deny-basic",
+      "repo": "basic",
+      "expect": {
+        "unsafeKeys": [],
+        "filterDrivers": []
+      }
+    }
+  ]
+}

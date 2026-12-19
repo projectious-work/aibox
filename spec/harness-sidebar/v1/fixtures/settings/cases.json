@@ -1,0 +1,174 @@
+{
+  "description": "Effective settings from a definition (SB-060 to SB-065).",
+  "cases": [
+    {
+      "id": "absent",
+      "definition": {}
+    },
+    {
+      "id": "no-section",
+      "definition": {
+        "customizations": {
+          "aibox": {
+            "workspace": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "enabled",
+      "definition": {
+        "customizations": {
+          "aibox": {
+            "workspace": {
+              "sidebar": {
+                "enabled": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "all-members",
+      "definition": {
+        "customizations": {
+          "aibox": {
+            "workspace": {
+              "sidebar": {
+                "enabled": true,
+                "width": 44,
+                "showUnknown": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "width-minimum",
+      "definition": {
+        "customizations": {
+          "aibox": {
+            "workspace": {
+              "sidebar": {
+                "width": 20
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "width-below",
+      "definition": {
+        "customizations": {
+          "aibox": {
+            "workspace": {
+              "sidebar": {
+                "width": 19
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "width-clamped",
+      "definition": {
+        "customizations": {
+          "aibox": {
+            "workspace": {
+              "sidebar": {
+                "width": 200
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "width-max",
+      "definition": {
+        "customizations": {
+          "aibox": {
+            "workspace": {
+              "sidebar": {
+                "width": 60
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "width-string",
+      "definition": {
+        "customizations": {
+          "aibox": {
+            "workspace": {
+              "sidebar": {
+                "width": "30"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "width-bool",
+      "definition": {
+        "customizations": {
+          "aibox": {
+            "workspace": {
+              "sidebar": {
+                "width": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "enabled-string",
+      "definition": {
+        "customizations": {
+          "aibox": {
+            "workspace": {
+              "sidebar": {
+                "enabled": "true"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "unknown-member",
+      "definition": {
+        "customizations": {
+          "aibox": {
+            "workspace": {
+              "sidebar": {
+                "enabled": true,
+                "side": "right"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "section-not-object",
+      "definition": {
+        "customizations": {
+          "aibox": {
+            "workspace": {
+              "sidebar": true
+            }
+          }
+        }
+      }
+    }
+  ]
+}
