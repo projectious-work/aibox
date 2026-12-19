@@ -43,6 +43,22 @@ M = [
     ('m6-no-internal-error', 'm6', MAIN, sub('e = review.NewError("internal_error", err.Error())', 'e = review.NewError("invalid_input", err.Error())'), ['J-RV-03']),
     ('M1-lazygit-list-kept', 'M1', DASH, sub('if f == generated {\n\t\t\t\t\tset = false', 'if f == generated {\n\t\t\t\t\tset = true'), ['J-RV-14']),
     ('m4-hook-no-kill', 'm4', HOOK, sub('timeout -k 0.5 2 aibox-review', 'timeout 2 aibox-review'), ['J-RV-14']),
+    # verification round 2 (m8 and the protections of workspace-review@v2 round 2)
+    ('m8-prefetch-reads-lazy', 'm8', GITX, sub('if kind == Git || kind == Fetch {\n\t\tenv = append(env, "GIT_NO_LAZY_FETCH=1")', 'if kind == Git {\n\t\tenv = append(env, "GIT_NO_LAZY_FETCH=1")'), ['J-RV-06']),
+    ('m8-sigterm-not-passed-to-pager', 'm8', 'cmd/aibox-review/signals.go', sub('\t\tif fg != nil {\n\t\t\t_ = fg.Signal(sg)\n', '\t\tif fg != nil {\n'), ['J-RV-06', 'J-RV-02']),
+    ('B1-symref-check-off', 'B1', PR, sub('if perr := r.CheckFetchPaths(ctx, number); perr != nil {', 'if perr := error(nil); perr != nil {'), ['J-RV-06']),
+    ('B1-symref-not-asked', 'B1', 'internal/review/gitx/pathcheck.go', sub('"symbolic-ref", "-q", "--", ref)', '"rev-parse", "-q", "--verify", "HEAD")'), ['J-RV-06']),
+    ('B2-lenient-links-allowed', 'B2', 'internal/review/gitx/pathcheck.go', sub('if err := lenientCheck(realRoot, common, c.rel, c.dir); err != nil {', 'if err := error(nil); err != nil {'), ['J-RV-06']),
+    ('B2-strict-walk-off', 'B2', 'internal/review/gitx/pathcheck.go', sub('if err := strictWalk(common, sub); err != nil {', 'if err := error(nil); err != nil {'), ['J-RV-06']),
+    ('B2-no-identity', 'B2', GITX, sub('"-c", "user.name=aibox-review", "-c", "user.email=aibox-review@localhost",', ''), ['J-RV-06']),
+    ('M5-http-remote-allowed', 'M5', PR, sub('if gitx.IsCleartextURL(eff) {', 'if false {'), ['J-RV-06']),
+    ('M5-sslverify-not-denied', 'M5', DENY, sub('FalseLike(', 'falseLikeOff('), ['J-RV-06']),
+    ('M2-setpgid-not-setsid', 'M2', GITX, sub('Setsid: true', 'Setpgid: true'), ['J-RV-06']),
+    ('M4-submodule-dirty-off', 'M4', GITX, sub('"--ignore-submodules=dirty", ', ''), ['J-RV-04']),
+    ('m2-split-index-on', 'm2', GITX, sub(', "-c", "core.splitIndex=false"', ''), ['J-RV-04']),
+    ('m6-replace-refs-honoured', 'm6', GITX, sub('env = append(env, "GIT_NO_REPLACE_OBJECTS=1")', '_ = env'), ['J-RV-04']),
+    ('m5-ignored-signal-handled', 'm5', 'cmd/aibox-review/signals.go', sub('if !signal.Ignored(sg) {', 'if true {'), ['J-RV-06']),
+    ('m3-lazygit-notice-off', 'm3', DASH, sub('if f := p.repositoryLazygitFile(); f != "" {', 'if f := ""; f != "" {'), ['J-RV-14']),
 ]
 only = sys.argv[1:]
 res = []
