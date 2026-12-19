@@ -171,18 +171,21 @@ def j29(t: T) -> None:
         for pre, want in (("unset YAZI_CONFIG_HOME", "UNSET"), ("export YAZI_CONFIG_HOME=/mine", "/mine")):
             cp = subprocess.run(["bash", "-c", f"{pre}; . {envsh}; echo \"YCH=${{YAZI_CONFIG_HOME-UNSET}}\""], env=h.env(), capture_output=True, text=True, timeout=20)
             t.check(f"YCH={want}" in cp.stdout, f"after env.sh the variable is {want}", reqs=["TW-291", "TW-021"], actual=cp.stdout[-200:] + cp.stderr[-200:])
-    with t.case("aibox --version and the preview change with a running server"):
+    with t.case("a preview change with a running server"):
+        import hashlib
         h = preview_home(t, {"selects": True, "themePartRendered": False, "marker": "compatible"})
         h.refresh()
         h.fake_tmux.start_server(session="demo", panes=("%1",), path=str(h.project))
-        write(h.preview_asset("yazi/init.lua") if hasattr(h, "preview_asset") else h.root / "preview-marker" / "1.0.0" / "preview" / "yazi" / "init.lua", b"-- changed\n", 0o644)
-        sums = h.root / "preview-marker" / "1.0.0" / "preview" / "SHA256SUMS"
-        import hashlib
-        lines = []
-        for p in sorted((h.root / "preview-marker" / "1.0.0" / "preview" / "yazi").rglob("*")):
-            if p.is_file():
-                lines.append(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  yazi/{p.relative_to(p.parents[len(p.relative_to(h.root / 'preview-marker' / '1.0.0' / 'preview' / 'yazi').parts) - 1]).as_posix()}")
-        write(sums, "\n".join(lines) + "\n", 0o644)
+        assets = h.root / "preview-marker" / "1.0.0" / "preview"
+        write(assets / "yazi" / "init.lua", b"-- changed\n", 0o644)
+        files = sorted(p for p in (assets / "yazi").rglob("*") if p.is_file())
+        write(assets / "SHA256SUMS", "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  yazi/{p.relative_to(assets / 'yazi').as_posix()}\n" for p in files), 0o644)
         r, doc, _ = h.refresh_json("--scope", "tmux")
         t.eq(((doc or {}).get("data") or {}).get("sessionRestartRequired"), False, "a preview change sets no sessionRestartRequired", reqs="TW-194", result=r)
-        t.check("yazi" in (r.out + r.err).lower() or doc is not None, "the human output names the restart of Yazi", reqs="TW-194")
+        t.eq(((doc or {}).get("data") or {}).get("rebuildRequired"), False, "and no rebuildRequired", reqs="TW-194")
+        t.eq((h.generation_dir() / "yazi" / "init.lua").read_bytes(), b"-- changed\n", "the new asset is in the generation", reqs="TW-290")
+        write(assets / "yazi" / "init.lua", b"-- again\n", 0o644)
+        files = sorted(p for p in (assets / "yazi").rglob("*") if p.is_file())
+        write(assets / "SHA256SUMS", "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  yazi/{p.relative_to(assets / 'yazi').as_posix()}\n" for p in files), 0o644)
+        r2 = h.aibox(["refresh", "--project", str(h.project), "--request-id", h.rid()])
+        t.check("yazi" in (r2.out + r2.err).lower() and "restart" in (r2.out + r2.err).lower(), "the human output names the restart of Yazi", reqs="TW-194", result=r2)
