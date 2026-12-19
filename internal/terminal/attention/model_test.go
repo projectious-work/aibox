@@ -183,3 +183,20 @@ func TestRanksAndUnknownSymbol(t *testing.T) {
 		t.Fatal("unknown symbol")
 	}
 }
+
+// TW-133, TW-300: the done TTL never ends the mark of background work, however old it is.
+func TestExpireLeavesBackgroundWorkingAlone(t *testing.T) {
+	cfg := DefaultConfig()
+	p := &Pane{ID: "%1"}
+	Apply(p, Signal{State: "working", Background: true}, cfg, 100)
+	if !p.Background || p.State != "working" {
+		t.Fatalf("%+v", p)
+	}
+	if Expire(p, cfg, 100+int64(cfg.DoneTTL)*100) || p.State != "working" || !p.Background {
+		t.Fatalf("the TTL ended the background mark: %+v", p)
+	}
+	w := Aggregate([]*Pane{p}, cfg, 100+int64(cfg.DoneTTL)*100)
+	if w.State != "working" {
+		t.Fatalf("window %+v", w)
+	}
+}

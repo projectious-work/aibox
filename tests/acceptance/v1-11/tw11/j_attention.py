@@ -268,6 +268,42 @@ def j10(t: T) -> None:
             p.kill()
             p.wait()
     replay_hook_cases(t)
+    background_mark_outlasts_ttl(t)
+
+
+def background_mark_outlasts_ttl(t: T) -> None:
+    """TW-133, TW-300, TW-301 (the report of the owner): the mark of background work stays after the done TTL, also when an older done timer
+    fires and when the other pane of the window signals. Pane %1 finishes its turn with a running background task; pane %2 finishes an
+    ordinary turn first, so a done timer of %2 is older than the background mark of %1."""
+    cfg = {"done-ttl-seconds": 10, "message-max-length": 32, "agent-style": "basename", "states": {"working": "● ", "done": "✓ "}, "notifications": {"enabled": False}}
+    stop = json.dumps({"hook_event_name": "Stop", "background_tasks": [{"id": "x", "type": "shell", "status": "running", "description": "d", "command": "c"}], "session_crons": []})
+    with t.case("the background mark stays after the done TTL and after an older done timer fires"):
+        h = Home(t)
+        h.fake_tmux.start_server(session="demo", panes=("%1", "%2"), path=str(h.project), global_options=global_options(cfg))
+
+        def at(seconds: int, argv: list[str], pane: str = "%1", stdin: bytes | None = None):
+            h.seam_env = seams.env(now=BASE + seconds)
+            return h.run(argv, extra_env=tmux_env(h, pane), stdin=stdin)
+
+        def mark(label: str, state: str, symbol_set: bool = True) -> None:
+            view = window_view(h)
+            t.eq(view["state"], state, f"{label}: the window is {state}", reqs=["TW-133", "TW-300"])
+            t.eq(h.fake_tmux.pane_opts("%1").get("@aibox_attention_background") == "1", state == "working", f"{label}: the background option of %1", reqs="TW-301")
+
+        sig = h.exe("aibox-agent-signal")
+        at(10, [sig, "working", "--harness", "claude"], "%2")
+        at(20, [sig, "done", "--harness", "claude"], "%2")           # an ordinary done: the TTL of %2 ends at 30
+        at(25, [sig, "done", "--harness", "claude", "--hook-input"], "%1", stop.encode())
+        mark("background done", "working")
+        at(31, [sig, "refresh", "--window", "@1"])                    # the older done timer of %2 fires
+        mark("after the older done timer", "working")
+        at(200, [sig, "refresh", "--window", "@1"])                   # far beyond the TTL of the background pane
+        mark("far past the TTL", "working")
+        t.check(window_view(h)["symbol"] != "", "the window keeps its working symbol past the TTL", reqs="TW-300", actual=window_view(h))
+        at(210, [sig, "working", "--harness", "claude"], "%2")        # a signal from the second pane
+        at(220, [sig, "done", "--harness", "claude"], "%2")
+        at(300, [sig, "refresh", "--window", "@1"])
+        mark("after a signal from the second pane and its TTL", "working")
 
 
 def replay_hook_cases(t: T) -> None:
