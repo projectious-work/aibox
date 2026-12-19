@@ -87,6 +87,20 @@ func TestPlansBuildAsTheGolden(t *testing.T) {
 			if got := strings.Fields(out); strings.Join(got, " ") != strings.Join(want, " ") {
 				t.Errorf("windows %v, want %v", got, want)
 			}
+			// TW-051: every created pane carries @aibox_role equal to the plan role
+			var roles []string
+			for _, w := range p.Windows {
+				for _, pn := range w.Panes {
+					roles = append(roles, pn.Role)
+				}
+			}
+			rout, err := tm.Run("list-panes", "-s", "-t", p.Session, "-F", "#{@aibox_role}")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if a, b := sortedJoin(strings.Fields(rout)), sortedJoin(roles); a != b {
+				t.Errorf("@aibox_role %s, want %s", a, b)
+			}
 			panes, _ := tm.Run("list-panes", "-s", "-t", p.Session, "-F", "#{pane_current_path}")
 			for _, l := range strings.Fields(panes) {
 				if l != dir {
@@ -353,4 +367,10 @@ func TestStartWithoutGenerationUsesTmuxDefaults(t *testing.T) {
 	if _, err := tm.Run("has-session", "-t", "aibox"); err != nil {
 		t.Fatal("a defaults session must exist")
 	}
+}
+
+func sortedJoin(l []string) string {
+	c := append([]string{}, l...)
+	sort.Strings(c)
+	return strings.Join(c, ",")
 }
