@@ -216,7 +216,7 @@
         "0": "success",
         "1": "failure (fetch_failed, bound_exceeded, internal_error)",
         "2": "usage_error",
-        "3": "refused (write_not_authorized, no_credential, target_not_owned, unsupported_host, unsupported_remote, invalid_input, repository_config_unsafe)",
+        "3": "refused (write_not_authorized, no_credential, target_not_owned, unsupported_host, unsupported_remote, invalid_input, repository_config_unsafe, unsafe_ref_path)",
         "4": "not available (tool_missing, not_a_repository, objects_missing)",
         "129": "ended by SIGHUP (RV-127)",
         "130": "ended by SIGINT (RV-127)",
@@ -229,7 +229,8 @@
       "version": "a source constant equal to the Feature version",
       "lazygitChild": {
         "environment": "the environment of the caller unchanged, except LG_CONFIG_FILE: aibox-review lazygit rebuilds the list (the generated file first, the native file last, each only where it is a regular file or a link to one when the task starts, RV-126) where the inherited value is unset or names the generated file (the exact path $HOME/.config/aibox/review/current/lazygit.yml as one entry of the comma-separated list, which is the value that the profile hook set), and keeps an inherited value that does not name the generated file because the user set it (RV-055)",
-        "why": "lazygit pushes, pulls and starts the commit editor with the credentials and variables of the user"
+        "why": "lazygit pushes, pulls and starts the commit editor with the credentials and variables of the user",
+        "notice": "where <git directory>/lazygit.yml or <work tree top>/.lazygit.yml exists as a regular file, aibox-review lazygit prints on stderr, before it starts lazygit, the notice repository_lazygit_config (one line: lazygit runs a program or a command named in that file as soon as it opens; open it only in a repository that you trust); it asks no confirmation and refuses nothing (RV-131)"
       },
       "signals": {
         "handled": [
@@ -237,8 +238,9 @@
           "SIGTERM",
           "SIGHUP"
         ],
-        "rule": "on SIGTERM or SIGHUP aibox-review sends SIGTERM to the process group of every child it started, waits up to 2 seconds, sends SIGKILL to what is left, waits for every group to end and exits 128 plus the signal number; no child of aibox-review outlives it (the git fetch of pr fetch included, the pager excluded where the user ended it); on SIGINT it does the same except while the pager runs, where it ignores SIGINT and waits for the pager, which receives the interrupt from the terminal and decides (RV-127); lazygit and gh-dash are not under this rule (the terminal delivers the signal to them, and aibox-review waits and returns their exit code)",
-        "requirement": "RV-127"
+        "rule": "on SIGTERM or SIGHUP aibox-review sends SIGTERM to the process group of every git, delta, less and tmux child it started, waits up to 2 seconds, sends SIGKILL to what is left, waits for every group to end and exits 128 plus the signal number; no such child outlives it (the git fetch of pr fetch included, the pager excluded where the user ended it); on SIGINT it does the same except while the pager runs, where it ignores SIGINT and waits for the pager, which receives the interrupt from the terminal and decides (RV-127); a signal that was ignored when aibox-review started (a SIGHUP under nohup) stays ignored and is not handled; lazygit and gh-dash are not under this rule: aibox-review passes the signal on once to the child, never sends SIGKILL, waits for the child as long as it runs and returns its exit code, so that a SIGTERM or SIGHUP that reaches aibox-review alone neither kills the program of the user nor leaves it without a parent that waits",
+        "requirement": "RV-127",
+        "ignoredAtStart": "a signal that is ignored when the process starts stays ignored (nohup); aibox-review does not install a handler for it"
       },
       "homeRule": "HOME must be set, non-empty and absolute where a command reads or writes below $HOME (render, doctor, diff and status read the user git configuration through it); otherwise the command is refused with invalid_input and creates no file; the log is written only below $XDG_STATE_HOME or $HOME/.local/state, never relative to the work tree (RV-006)"
     }
@@ -312,12 +314,14 @@
     "refValidation": "a ref argument must not begin with `-`, must contain no control character, space, `~^:?*[\\` or `..` except as written by the user for --merge-base (aibox writes the three dots itself), and must resolve with `git rev-parse --verify --end-of-options REF^{commit}`; paths follow `--`",
     "knownLimits": [
       "filter drivers (filter.<name>.clean, smudge, process) of the repository configuration run when git compares a work-tree file; aibox-review does not neutralize them and prints the notice repository_filter_driver that names the drivers whenever local or worktree scope defines one",
-      "filter drivers of a populated submodule's own configuration (its git directory below .git/modules or its own .git) run where git inspects the submodule work tree (a status of the submodule for a dirty submodule); --submodule=short does not prevent that; aibox-review prints the same notice, naming each driver as <name>@submodule, for each populated submodule (to a limit of 64) whose local or worktree configuration defines one",
+      "a submodule is never inspected: --ignore-submodules=dirty is on every diff and status child, so git opens no submodule work tree and runs no filter driver, external diff or core.fsmonitor of a submodule, whether .gitmodules lists it or not and at whatever depth; the cost is that a submodule whose work tree holds uncommitted or untracked changes is not marked -dirty",
       "aibox-review runs no git alias",
-      "lazygit loads <repository>/.git/lazygit.yml and a .lazygit.yml of the repository or of a parent directory (premise U9); such a file can add custom commands and turn the background fetch on; aibox does not prevent it",
+      "lazygit loads <repository>/.git/lazygit.yml and a .lazygit.yml of the repository or of a parent directory (premise U9, observed for .git/lazygit.yml with lazygit 0.66.2): a command in such a file, for example git.diffRenderers[].command, runs as soon as lazygit opens, without a key press, as does core.fsmonitor of the repository; the file can also add custom commands and turn the background fetch on; aibox does not prevent it, and aibox-review lazygit prints the notice repository_lazygit_config where the repository holds such a file; open lazygit only in a repository that you trust, and use aibox-review diff for any other",
       "a git hook of the repository (commit, checkout) can run any program; aibox classifies arguments, not hooks",
-      "http.proxy, http.<url>.proxy, remote.<name>.proxy, http.extraHeader, http.<url>.extraHeader and url.<base>.insteadOf of the repository can send the credential of an http remote through a proxy, in a header or to a place that the repository chose; they start no program and are not on the denylist",
-      "a partial clone whose missing objects are needed by diff is reported with the error objects_missing; aibox-review never fetches them (RV-128)"
+      "pr fetch refuses every setting of the repository by which it could receive or weaken the protection of the credential of the user (tasks.prFetch.otherSettings.credentialSettings) and every http remote; url.<base>.insteadOf, url.<base>.pushInsteadOf, http.extraHeader and http.<url>.extraHeader of the repository stand: they can send the request, and the credential that the user's helper holds for that host, to the host that the repository names, which is the host of the remote that it names anyway; the same settings in the global or system configuration of the user are the user's and stand",
+      "the checks of pr fetch before the fetch (symbolic ref, symbolic links, tasks.prFetch.pathChecks) and the fetch are not one atomic step; a process of the same user that changes the repository in between can defeat them",
+      "a partial clone whose missing objects are needed by diff is reported with the error objects_missing; aibox-review never fetches them (RV-128); the message names the command `git diff` with the same arguments, which git itself runs with the lazy fetch (it contacts the promisor remote under the user's configuration, so run it only in a repository that you trust)",
+      "aibox-review shows the objects that the commits name: GIT_NO_REPLACE_OBJECTS=1 makes git ignore refs/replace/, so a diff differs from what git shows a user whose repository replaces objects"
     ],
     "maxBytesDefault": 5242880,
     "maxBytesRange": [
@@ -342,13 +346,16 @@
         "-c",
         "core.quotepath=off",
         "-c",
-        "protocol.ext.allow=never"
+        "protocol.ext.allow=never",
+        "-c",
+        "core.splitIndex=false"
       ],
       "colorFlag": "--color=always of diffFlags is on the content child only where stdout is a terminal (RV-013); the summary children (--raw, --numstat) carry it in every run and git writes no colour in those formats",
       "diffFlags": [
         "--no-ext-diff",
         "--no-textconv",
         "--submodule=short",
+        "--ignore-submodules=dirty",
         "-M",
         "--color=always",
         "--end-of-options"
@@ -367,7 +374,15 @@
         "-c",
         "fetch.pruneTags=false",
         "-c",
-        "remote.<remote>.followRemoteHEAD=never"
+        "remote.<remote>.followRemoteHEAD=never",
+        "-c",
+        "user.name=aibox-review",
+        "-c",
+        "user.email=aibox-review@localhost",
+        "-c",
+        "committer.name=aibox-review",
+        "-c",
+        "committer.email=aibox-review@localhost"
       ],
       "environment": {
         "rule": "allowlist: the child gets exactly the variables of this object that apply to it and no other; the tmux child of the host list gets the variables of the first group and no TMUX variable",
@@ -381,7 +396,8 @@
           "NO_COLOR": "unchanged where set",
           "GIT_TERMINAL_PROMPT": "0",
           "GIT_OPTIONAL_LOCKS": "0",
-          "GIT_NO_LAZY_FETCH": "1 for every git child except the git fetch of pr fetch (the reads that precede it carry it): git then fails with a message that names the promisor remote instead of connecting to the remote of a partial clone for a missing object, which would start the program of remote.<name>.uploadpack or core.sshCommand and send a credential (RV-128). The variable also reaches the git children that git starts (a submodule)"
+          "GIT_NO_LAZY_FETCH": "1 for every git child except the git fetch of pr fetch (the reads that precede it carry it): git then fails with a message that names the promisor remote instead of connecting to the remote of a partial clone for a missing object, which would start the program of remote.<name>.uploadpack or core.sshCommand and send a credential (RV-128). The variable also reaches the git children that git starts (a submodule)",
+          "GIT_NO_REPLACE_OBJECTS": "1 for every git child: git then ignores refs/replace/, so that a replace ref of the repository cannot make a diff show other objects than the ones that the commits name (RV-012, m6); a user who relies on git replace sees the objects as they are"
         },
         "prFetchOnly": {
           "SSH_AUTH_SOCK": "unchanged where set",
@@ -409,7 +425,12 @@
         }
       },
       "shell": "never; argv only",
-      "submoduleFlag": "--submodule=short is on every diff child: with diff.submodule=diff or =log in the superproject git otherwise starts an inner `git diff` in the submodule that does not carry --no-ext-diff and runs the external diff command of the submodule's own configuration and attributes. Where git inspects the work tree of a populated submodule (a dirty submodule, shown as -dirty) it still starts a status of the submodule, and a filter driver (filter.<name>.clean) of the submodule's own configuration can run there; tasks.knownLimits and the notice repository_filter_driver say so"
+      "submoduleFlag": "--submodule=short is on every diff child: with diff.submodule=diff or =log in the superproject git otherwise starts an inner `git diff` in the submodule that does not carry --no-ext-diff and runs the external diff command of the submodule's own configuration and attributes. --ignore-submodules=dirty is on every diff and status child (decision of the integration owner under the owner's delegated approval, 2026-12-19 (verification round 2), not an answer of the owner, M4): git then opens no work tree of a submodule, so no filter driver, external diff or core.fsmonitor of a submodule runs, whether .gitmodules lists the submodule or not and at whatever depth; the cost is that a submodule whose work tree has uncommitted or untracked changes is not marked -dirty (no requirement of this version asks for the mark; a submodule whose checked-out commit differs from the index is still shown)",
+      "statusFlags": [
+        "--ignore-submodules=dirty"
+      ],
+      "splitIndex": "-c core.splitIndex=false is in the prefix so that git never writes a .git/sharedindex.* file or rewrites the target of a linked index (RV-018, m2)",
+      "prFetchIdentity": "user.name, user.email, committer.name and committer.email are set on the command line of the fetch, so that no text of the repository's configuration reaches a reflog line (the line is appended to the reflog file of the ref, and a reflog that is a symbolic link would carry it to another file, B2); the path checks of tasks.prFetch.pathChecks come first"
     },
     "pager": {
       "who": "aibox-review runs git with --no-pager and --color=always and writes the output, cut at --max-bytes, into the standard input of the pager argv below, which it starts itself with the allowlisted environment; git never starts a pager (core.pager=cat is set for defence). On truncation the pager receives the stat summary and the notice, not the content",
@@ -437,6 +458,8 @@
       "order": [
         "validate NUMBER and the remote name",
         "repository denylist (tasks.repositoryDenylist)",
+        "the effective URL of the remote (tasks.prFetch.remoteUrl)",
+        "the target ref and the paths that the fetch writes (tasks.prFetch.pathChecks)",
         "git fetch"
       ],
       "argv": [
@@ -456,6 +479,8 @@
         "-c",
         "protocol.ext.allow=never",
         "-c",
+        "core.splitIndex=false",
+        "-c",
         "transfer.credentialsInUrl=die",
         "-c",
         "transfer.bundleURI=false",
@@ -469,6 +494,14 @@
         "fetch.pruneTags=false",
         "-c",
         "remote.<remote>.followRemoteHEAD=never",
+        "-c",
+        "user.name=aibox-review",
+        "-c",
+        "user.email=aibox-review@localhost",
+        "-c",
+        "committer.name=aibox-review",
+        "-c",
+        "committer.email=aibox-review@localhost",
         "fetch",
         "--no-tags",
         "--no-recurse-submodules",
@@ -484,7 +517,7 @@
       ],
       "number": "1 to 999999999",
       "remote": "must be named in the configuration of the repository; a URL is refused",
-      "writes": "exactly one ref, refs/aibox/review/pr/<N>, and the objects it needs: no other ref (no remote-tracking ref, no branch, no tag, no refs/remotes/<remote>/HEAD), no FETCH_HEAD, no commit-graph, no pack removed by maintenance, no file outside the git directory and no connection to a host other than the named remote",
+      "writes": "exactly one ref, refs/aibox/review/pr/<N>, and the objects it needs: no other ref (no remote-tracking ref, no branch, no tag, no refs/remotes/<remote>/HEAD), no FETCH_HEAD, no commit-graph, no pack removed by maintenance, no file outside the git directory (no write through a symbolic ref or a symbolic link, and no text of the repository in a reflog line) and no connection to a host other than the named remote",
       "errorsRedacted": true,
       "argvReasons": {
         "--refmap=": "no refspec of remote.<name>.fetch is used to update other refs opportunistically (a configured +refs/pull/*/head:refs/heads/pr-* would otherwise move a user branch)",
@@ -510,7 +543,8 @@
           "fetch.output, fetch.showForcedUpdates, fetch.parallel, fetch.fsckObjects, fetch.negotiationAlgorithm, fetch.unpackLimit, transfer.fsckObjects": "change no ref and start no program; stand"
         },
         "byDenylist": [
-          "http.cookieFile, http.<url>.cookieFile and http.saveCookies, http.<url>.saveCookies (curl reads a file the repository names and writes cookies to it)"
+          "http.cookieFile, http.<url>.cookieFile, http.saveCookies, http.<url>.saveCookies (curl reads a file the repository names and writes cookies to it)",
+          "every setting by which a repository can receive or weaken the protection of the credential of the user, listed under credentialSettings"
         ],
         "byOtherArgvOrEnvironment": {
           "hooks (reference-transaction and every other hook)": "-c core.hooksPath=/dev/null of the prefix",
@@ -518,8 +552,84 @@
           "GIT_* variables, GIT_CONFIG_*, GIT_SSH_COMMAND, GIT_ASKPASS": "not passed (RV-025)"
         },
         "known": [
-          "url.<base>.insteadOf, http.proxy, http.<url>.proxy, remote.<name>.proxy, http.extraHeader, http.<url>.extraHeader, http.sslCAInfo and http.sslVerify of the repository send the request to a place or in a form that the repository chose; they start no program and write no ref; they are named in tasks.knownLimits"
-        ]
+          "url.<base>.insteadOf, url.<base>.pushInsteadOf, http.extraHeader and http.<url>.extraHeader of the repository stand, for the reasons of credentialSettings.stands; they start no program and write no ref; tasks.knownLimits states what they allow"
+        ],
+        "credentialSettings": {
+          "decision": "decision of the integration owner under the owner's delegated approval, 2026-12-19 (verification round 2), not an answer of the owner: M5 (extended)",
+          "scopes": "local and worktree scope; the same settings in the global or system configuration of the user stand",
+          "denied": {
+            "http.sslVerify (a value that git reads as false), http.<url>.sslVerify": "switches off the check of the certificate, so a listener of the repository's choosing, or anyone on the path, receives the credential",
+            "http.sslCAInfo, http.sslCAPath, http.sslCert, http.sslKey, http.sslBackend, http.sslCertPasswordProtected and their http.<url>.* forms": "a CA, a client certificate or a TLS backend that the repository names decides who is trusted or which key is offered",
+            "http.sslVersion, http.sslCipherList and their http.<url>.* forms": "an old protocol version or a weak cipher list weakens the protection",
+            "http.curloptResolve, http.<url>.curloptResolve": "makes the name of the real host resolve to an address of the repository's choosing, so that the credential for the real host reaches another machine (demonstrated in round 2)",
+            "http.proxy, http.proxyAuthMethod, http.proxySSL* (every key that begins with proxyssl), remote.<name>.proxy, remote.<name>.proxyAuthMethod, core.gitProxy and their http.<url>.* forms": "the request, and the proxy credential, go to a machine of the repository's choosing",
+            "credential.* and credential.<url>.* (helper, username, useHttpPath, interactive, sanitizePrompt), with any value, an empty one included": "chooses or resets the helper or the name that the user's credential is looked up under",
+            "http.delegation, http.proactiveAuth, http.emptyAuth and their http.<url>.* forms": "makes git send the credential, or a ticket, before the server asks for it, or without a password",
+            "http.cookieFile, http.saveCookies and their http.<url>.* forms": "as before"
+          },
+          "stands": {
+            "url.<base>.insteadOf, url.<base>.pushInsteadOf": "the remote URL is a setting of the repository anyway (remote.<name>.url); a rewrite changes the host that the request goes to and the credential is looked up for that host, never for the original one, so the credential of host A does not reach host B; a rewrite from https to http is caught by the rule of tasks.prFetch.remoteUrl, which reads the rewritten URL; pushInsteadOf applies to push only",
+            "http.extraHeader, http.<url>.extraHeader": "the header goes to the host that the remote names and to no other, over the same TLS connection; it cannot send the user's credential to another host and cannot remove TLS",
+            "http.followRedirects, http.userAgent, http.postBuffer, http.version, http.lowSpeedLimit, http.lowSpeedTime, http.maxRequests, http.minSessions, http.noEPSV, http.pinnedPubkey, http.sslTry": "none of them changes where the credential goes or whether TLS is used (a pinned key can only make the connection fail)"
+          },
+          "cases": "fixtures/diff/denylist.json deny-credential-settings and allow-http-settings; fixtures/diff/hazards.json hz-fetch-curlopt-resolve, hz-fetch-ssl-verify, hz-fetch-http-remote"
+        }
+      },
+      "pathChecks": {
+        "decision": "decision of the integration owner under the owner's delegated approval, 2026-12-19 (verification round 2), not an answer of the owner: B1 and B2",
+        "when": "after the denylist and the check of the remote URL, before git fetch; the paths come from `git rev-parse --git-common-dir` and `--git-path` with the prefix and the environment of tasks.gitInvocation (no program starts, nothing is written); a path that these reads cannot give is refused",
+        "targetRef": "`git symbolic-ref -q refs/aibox/review/pr/<N>` is run; exit status 0 means that the ref is symbolic (it also covers a dangling symbolic ref and the reftable backend) and pr fetch is refused with unsafe_ref_path; exit status 1 means a ref that is not symbolic or absent and the fetch goes on; any other result is refused",
+        "strict": {
+          "rule": "every component from the common git directory down to the path is lstat'ed; a component that does not exist ends the walk (nothing is there to follow); a component that is a symbolic link, or is not a directory where a directory is expected, or is not a regular file where the last component is expected, is refused with unsafe_ref_path, a stale lock file included; every path is checked in its own right, so that the last component is checked even where a component above it is a link",
+          "paths": [
+            "refs",
+            "refs/aibox",
+            "refs/aibox/review",
+            "refs/aibox/review/pr",
+            "refs/aibox/review/pr/<N> (a regular file)",
+            "refs/aibox/review/pr/<N>.lock",
+            "logs",
+            "logs/refs",
+            "logs/refs/aibox",
+            "logs/refs/aibox/review",
+            "logs/refs/aibox/review/pr",
+            "logs/refs/aibox/review/pr/<N> (a regular file)"
+          ],
+          "why": "git appends a reflog line to a reflog file that exists, whatever core.logAllRefUpdates says, and creates the loose ref and its lock below a linked directory; a link here makes the fetch write a file of the user (B2) or a branch (B1)"
+        },
+        "lenient": {
+          "rule": "a symbolic link is allowed where its target, resolved completely, is inside the common git directory (a git directory that shares its objects with another through a link of its own is a normal setup); a target outside the common git directory is refused with unsafe_ref_path; the object or file that the link names must also be a directory (objects, objects/pack, objects/info) or a regular file (packed-refs, shallow)",
+          "paths": [
+            "packed-refs",
+            "packed-refs.lock",
+            "shallow",
+            "shallow.lock",
+            "objects",
+            "objects/pack",
+            "objects/info"
+          ],
+          "why": "the fetch writes pack files and their indexes below objects/pack, and updates shallow or packed-refs only where the remote or a deletion makes it; a link that leaves the git directory would carry a pack or a ref file to a place of the repository's choosing"
+        },
+        "settledFiles": {
+          "refs/aibox/review/pr/<N> and its .lock": "strict",
+          "logs/refs/aibox/review/pr/<N>": "strict",
+          "packed-refs, packed-refs.lock": "lenient (the fetch updates a loose ref and does not rewrite packed-refs; the file is read)",
+          "objects/pack/*, objects/<xx>/*, objects/info/*": "lenient (objects, objects/pack and objects/info)",
+          "shallow, shallow.lock": "lenient",
+          "FETCH_HEAD": "not written (--no-write-fetch-head)",
+          "commit-graph, multi-pack-index, gc.log, gc.pid": "not written (--no-write-commit-graph, --no-auto-maintenance)",
+          "refs/remotes/*, refs/heads/*, refs/tags/*, logs/HEAD, HEAD, index, config": "not written (--refmap=, one explicit refspec, --no-tags)",
+          "hooks/*": "never run (core.hooksPath=/dev/null)"
+        },
+        "identity": "gitInvocation.prFetchIdentity",
+        "limit": "the checks and the fetch are not one atomic step: a process of the same user that changes the repository between them can defeat them; a hostile repository cannot, and tasks.knownLimits says so",
+        "refusal": "unsafe_ref_path (exit 3), nothing is fetched; the message names the path relative to the git directory with the control characters of RV-021 shown as \\xNN and the reason (symbolic ref, symbolic link, link leaves the git directory, unexpected type)",
+        "cases": "fixtures/diff/hazards.json hz-fetch-symref-*, hz-fetch-link-*, hz-fetch-identity"
+      },
+      "remoteUrl": {
+        "decision": "decision of the integration owner under the owner's delegated approval, 2026-12-19 (verification round 2), not an answer of the owner: M5, the cleartext rule",
+        "rule": "the effective URL of the remote is read with `git remote get-url <remote>` (local, no program, url.<base>.insteadOf applied); where its scheme is http (any case) pr fetch is refused with unsupported_remote (exit 3) and the message names the remote and says that the fetch would not use TLS, whatever the host is",
+        "why": "a credential helper, an askpass program, ~/.netrc or a token variable of the user would be sent in clear text, and whether one would answer cannot be known without running it (reading starts no program); a forge that serves refs/pull/<N>/head serves https; a user who needs an http remote uses git itself"
       }
     },
     "repositoryDenylist": {
@@ -535,12 +645,14 @@
         "core.gitProxy",
         "core.askPass",
         "core.alternateRefsCommand",
-        "credential.helper and credential.<url>.helper with any non-empty value (store --file and cache --socket write the credential where the repository says)",
+        "credential.* and credential.<url>.* with any value (helper, username, useHttpPath, interactive, sanitizePrompt; an empty value resets the helpers of the user)",
         "remote.<name>.uploadpack",
         "remote.<name>.vcs",
+        "remote.<name>.proxy",
+        "remote.<name>.proxyAuthMethod",
         "protocol.allow",
         "protocol.<name>.allow",
-        "http.cookiefile and http.<url>.cookiefile, http.savecookies and http.<url>.savecookies (any value)"
+        "http.cookieFile, http.saveCookies, http.sslVerify (a value that git reads as false), http.sslCAInfo, http.sslCAPath, http.sslCert, http.sslKey, http.sslBackend, http.sslCertPasswordProtected, http.sslVersion, http.sslCipherList, http.curloptResolve, http.proxy, http.proxyAuthMethod, http.proxySSL*, http.delegation, http.proactiveAuth, http.emptyAuth, each also as http.<url>.<variable> (any other value counts, the variables are not case-sensitive)"
       ],
       "refusal": "repository_config_unsafe (exit 3); the message names the keys with section and variable in lower case and the subsection in its own case with RV-053 redaction applied, and never a value; nothing is fetched",
       "alternative": "overriding the keys with -c for the fetch is refused by decision of Q13 because it would break a legitimate per-repository core.sshCommand without telling the user",
@@ -550,7 +662,8 @@
       "notListed": "filter.<name>.clean, smudge and process, diff.<name>.command and core.fsmonitor never run during a fetch (core.fsmonitor and core.hooksPath are also overridden by -c); listing them would refuse every repository set up with git lfs install --local; filter drivers are covered by the notice repository_filter_driver",
       "includes": "include.path and includeIf (gitdir, onbranch, hasconfig:remote.*.url) are resolved by git in the context of the repository; the cases of fixtures/diff/denylist.json cover include.path, includeIf gitdir and includeIf hasconfig",
       "readBound": "the read is bounded by readLimitBytes; where the output of the read is longer than the bound the configuration is not known and pr fetch refuses with repository_config_unsafe, the message saying that the configuration is longer than the bound; a refusal is never skipped because the read was cut (RV-023, RV-129)",
-      "readLimitBytes": 8388608
+      "readLimitBytes": 8388608,
+      "valueRule": "a key is refused whatever its value, except http.sslVerify and http.<url>.sslVerify, which are refused only where the value is one that git reads as false (false, no, off, an empty value, a number that is zero); a key written without a value is true"
     },
     "boundedReads": {
       "rule": "every read of a git child other than the content of the diff has a bound; where the child writes more than the bound the result is incomplete and the command fails with bound_exceeded (exit 1) and prints no partial result; pr fetch refuses where the configuration read is cut (repository_config_unsafe); the content of the diff is the one bounded read that is cut by design (--max-bytes, notice diff_truncated, truncated true)",
@@ -601,13 +714,32 @@
     "cases": "fixtures/classify/cases.json",
     "model": "scripts/spec/workspace_review_reference.py classify()",
     "rules": {
-      "git": "global options with a value (-C, -c, --git-dir, --work-tree, --namespace, --exec-path, --super-prefix, --config-env) are skipped with their value, other leading options alone; git accepts any unique prefix of a long option, so a long option matches a dangerous option where its name (at least `--` and one letter, before any =) is a prefix of the dangerous name, ambiguous prefixes included (a class is never lower than the real effect); push and send-pack are network_write; push is network_read only where the last of --dry-run, -n and --no-dry-run (and every abbreviation of --no-dry-run, which resets) is a dry-run flag, an abbreviation of --dry-run alone is not one, arguments after -- are not read, and the values of -o, --push-option, --repo, --receive-pack and --exec are never read as flags; fetch, pull, clone and ls-remote are network_read; remote update, remote show, remote prune (with or without -n), remote set-head with -a or --auto, remote add with -f or --fetch, submodule add, archive with --remote and submodule update are network_read; submodule foreach, rebase with -x or --exec, bisect run and difftool or mergetool with --extcmd run another command and are unclassified, as is any fetch, pull, clone or ls-remote that names --upload-pack, --receive-pack or --exec and any clone with -c, --config or --template (a short-option bundle such as -qc counts); an unknown subcommand, an alias included, is unclassified",
-      "gh": "options -R, --repo and --hostname are skipped with their value; only the core groups pr, issue, repo, release, gist, run, workflow, label, secret, variable, cache, ruleset, project, codespace, org, ssh-key, gpg-key and attestation use the verb tables, any other group (an alias, an extension) is unclassified; search and status are network_read; browse, config, completion, alias, version and help are local; auth login and auth refresh are network_write (they create or change a token on the forge), auth logout, setup-git, switch and token are local, auth status is network_read; pr checkout is network_read; extension install, upgrade, browse and search are network_read, extension exec is unclassified, other extension verbs are local; a verb of the write set is network_write, a verb of the read set is network_read; api is network_read for GET and HEAD without fields, network_write for another method (-X, -XPOST, --method) or for fields (-f, -F, -fNAME=VALUE, --field, --raw-field, --input) without an explicit method; the short options of api are read as a bundle, so -iXPOST is a POST and -if a=b sends a field, the first value-taking short option (X, f, F, H, q, t, p) taking the rest of the token or the next argument (gh does not abbreviate long options), and for graphql network_write where a field holds the word mutation or where the query comes from a file (-F query=@FILE) or from --input; anything else is unclassified",
+      "git": "global options are read as git.c reads them: -C and -c and the options --git-dir, --work-tree, --namespace, --super-prefix, --config-env, --shallow-file and --attr-source take a value (the next argument, or after = for the long ones, which are never abbreviated), --exec-path is read as a configuration override, the flag options -v, -h, --version, --help, -p, --paginate, -P, --no-pager, --no-replace-objects, --no-lazy-fetch, --no-optional-locks, --no-advice, --bare, --literal-pathspecs, --glob-pathspecs, --noglob-pathspecs, --icase-pathspecs, --html-path, --man-path, --info-path and --list-cmds=... stand alone, and any other leading option is `unclassified` (unknown_global_option); git accepts any unique prefix of a long option, so a long option matches a dangerous option where its name (at least `--` and one letter, before any =) is a prefix of the dangerous name, ambiguous prefixes included (a class is never lower than the real effect); push and send-pack and http-push are network_write, and `unclassified` (names_a_program) where any argument abbreviates --receive-pack or --exec; push is network_read only where the last dry-run flag is one: --dry-run, -n as a letter of a bundle read from the left (-un is a dry run; -uon is not, because -o takes the rest of its bundle, n, as its value), and --no-dry-run and every abbreviation of it resets; an abbreviation of --dry-run alone is not one; arguments after -- are not read, and the values of -o, --push-option, --repo, --receive-pack and --exec are never read as flags (an abbreviation of one of these skips the next argument, which can only make the class higher); fetch, pull, clone and ls-remote are network_read; remote is read with its options first (-v, --verbose and abbreviations; any other option is unclassified) and then its verb: update, prune (with or without -n) and show without -n are network_read, set-head with -a, --auto or an abbreviation, and add with -f, --fetch or an abbreviation (a bundle is read up to -t or -m, which take the rest as their value, so -ft is a fetch and -tf is not) are network_read, the other known verbs are local and an unknown verb is unclassified; submodule add and submodule update, and archive with --remote or an abbreviation of it, are network_read; submodule foreach, rebase with -x or --exec, bisect run and difftool or mergetool with --extcmd run another command and are unclassified, as is any fetch, pull, clone, ls-remote or archive that names --upload-pack, --receive-pack or --exec and any clone with -c, --config or --template (a short-option bundle such as -qc counts); an unknown subcommand, an alias included, is unclassified",
+      "gh": "options -R, --repo and --hostname are skipped with their value; only the core groups pr, issue, repo, release, gist, run, workflow, label, secret, variable, cache, ruleset, project, codespace, org, ssh-key, gpg-key and attestation use the verb tables, any other group (an alias, an extension) is unclassified; search and status are network_read; browse, config, completion, alias, version and help are local; auth login and auth refresh are network_write (they create or change a token on the forge), auth logout, setup-git, switch and token are local, auth status is network_read; pr checkout is network_read; extension install, upgrade, browse and search are network_read, extension exec is unclassified, other extension verbs are local; a verb of the write set is network_write, a verb of the read set is network_read; api is network_read for GET and HEAD without fields, network_write for another method (-X, -XPOST, --method) or for fields (-f, -F, -fNAME=VALUE, --field, --raw-field, --input) without an explicit method; the short options of api are read as a bundle, so -iXPOST is a POST and -if a=b sends a field, the first value-taking short option (X, f, F, H, q, t, p) taking the rest of the token or the next argument, the text after a = directly behind it being the value (-F=query=@FILE is a field whose value is query=@FILE, as the flag library of gh reads it) (gh does not abbreviate long options), and for graphql network_write where a field holds the word mutation or where the query comes from a file (-F query=@FILE) or from --input; anything else is unclassified",
       "gh-dash": "mixed unless every argument is --help, -h, --version or -v (local)",
       "lazygit": "mixed unless every argument is --help, -h, --version, -v, --config, -c or --print-config-dir (local)",
       "delta": "local"
     },
-    "limits": "the class describes the arguments of one invocation; it does not see git hooks, aliases, extensions, shell functions or the configuration of the repository (boundary classification_describes_argv)"
+    "limits": "the class describes the arguments of one invocation; it does not see git hooks, aliases, extensions, shell functions or the configuration of the repository (boundary classification_describes_argv)",
+    "optionReview": {
+      "decision": "decision of the integration owner under the owner's delegated approval, 2026-12-19 (verification round 2), not an answer of the owner: M3",
+      "method": "for each git subcommand with a network or write effect the options of git 2.47.3 (`git <cmd> -h` and the manual) were compared with the rules; the result per subcommand is below; an option that is not in the table does not change the class, and an argument that is unknown or ambiguous is `unclassified` or the higher class, never a lower one; a test of the suite compares the effect of every row against real git (J-RV-07, hz-classify-*)",
+      "git": {
+        "push": "options with a value: -o, --push-option, --repo, --receive-pack, --exec; programs: --receive-pack, --exec; dry run: -n, --dry-run (--no-dry-run resets); all other options (-v -q -f -u -d -4 -6 --all --branches --mirror --delete --tags --follow-tags --atomic --force --force-with-lease --force-if-includes --recurse-submodules --thin --signed --progress --prune --verify --porcelain and their --no- forms) change neither the class nor start a program",
+        "send-pack, http-push": "network_write; --receive-pack and --exec name programs",
+        "fetch, pull": "network_read; programs: --upload-pack, -u of pull (fetch -u is --update-head-ok and is classified as a program too, which only makes the class higher); --exec does not exist (an abbreviation is still unclassified); pull -s and -X name a merge strategy, a program that git finds under its own exec path, and are not read",
+        "clone": "network_read; programs: -u, --upload-pack, -c, --config, --template",
+        "ls-remote": "network_read; program: --upload-pack, --exec; --get-url contacts nothing and is still classified network_read (a class is never lower than the real effect)",
+        "archive": "local; network_read with --remote (or an abbreviation); --exec names a program",
+        "remote": "options before the verb: -v, --verbose; verbs add (-f, --fetch fetch; -t and -m take a value), update, show (-n does not query the remote), prune (-n still queries it), set-head (-a, --auto query the remote; -d does not), rename, remove, rm, set-branches, get-url, set-url (local)",
+        "submodule": "add and update are network_read, foreach runs a command; the options -q, --quiet, --cached, --recursive, --init, --remote, --force and --reference do not change the class",
+        "rebase": "-x and --exec run a command; -i and -s do not name a program of the argument",
+        "difftool, mergetool": "-x, --extcmd run a command; --tool names a configured tool and is not read",
+        "grep": "-O and --open-files-in-pager name a program",
+        "bisect": "run starts a command",
+        "not read": "a program that git starts from the configuration, a hook, an alias, an editor, a pager or a merge strategy under the exec path is not an argument and is outside the class (boundary classification_describes_argv)"
+      }
+    }
   },
   "boundary": {
     "statements": [
@@ -1316,10 +1448,11 @@
       },
       "pinsQualification": {
         "rule": "the packaged pins.json stays `unverified` until the integration owner sets it `verified` in a commit from host evidence (RV-003); the host run neither edits it nor publishes it",
-        "candidatePath": "the host verifier downloads each pinned artifact of the host architecture from the source of pins.json, computes its SHA-256 and compares it with the pinned checksum (both set and non-null; an entry that has none cannot be qualified); only where all of them are equal does it build a candidate copy of the Feature in a throwaway directory of the disposable host, whose pins.json is the packaged one with `status` set to `verified`; it publishes the copy only to the loopback test registry of the disposable host, which holds nothing else and is deleted with the run, and refuses any other registry address; the copy is deleted with the host; no published Feature, no tag and no file of the repository is changed",
+        "candidatePath": "the host verifier downloads each pinned artifact of every architecture of pins.json (amd64 and arm64) from the source of pins.json, computes its SHA-256 and compares it with the pinned checksum (both set and non-null; an entry that has none cannot be qualified); only where all of them are equal does it build a candidate copy of the Feature in a throwaway directory of the disposable host, whose pins.json is the packaged one with `status` set to `verified`; it publishes the copy only to the loopback test registry of the disposable host, which holds nothing else and is deleted with the run, and refuses any other registry address; the copy is deleted with the host; no published Feature, no tag and no file of the repository is changed",
         "evidence": "pins_candidate_qualified (all checksums equal) and pins_match (the installed tools equal the pins) in the evidence of J-RV-19; the integration owner reads them and edits pins.json by hand in a reviewed commit",
         "precedent": "none: workspace-theme@v1 and terminal-workspace set verified pins by a host run without a stated path; V1-11 and V1-12 hold verified pins in the repository before the host journey (their host verifiers check pinsAllVerified)",
-        "requirement": "RV-003"
+        "requirement": "RV-003",
+        "perArchitecture": "a pin entry is qualified per architecture: the evidence lists, for each tool and each architecture, whether its checksum was compared (`pins_checksums_compared`) and equal; an architecture whose artifact was not downloaded and compared is `unverified` in the report even where another architecture of the same entry is equal; the installed tools are compared with the pins only for the architecture of the host (`pins_match`); the integration owner sets an architecture `verified` only from a comparison of its own checksum"
       }
     },
     "pins": {
@@ -1988,12 +2121,17 @@
       "internal_error": {
         "exit": 1,
         "nextAction": "none"
+      },
+      "unsafe_ref_path": {
+        "exit": 3,
+        "nextAction": "edit_input"
       }
     },
     "meaning": {
       "objects_missing": "the repository is a partial clone (a promisor remote) and the diff needs an object that is not present; aibox-review never fetches it (GIT_NO_LAZY_FETCH=1, RV-128); the message names the partial clone and says that the objects must be fetched by the user",
       "bound_exceeded": "a bounded read other than the content of the diff was longer than its bound; no partial result is printed (RV-129)",
-      "internal_error": "any failure that no other code names (a git child that failed, a file that could not be read); with --format json the error object is printed on stdout like every other error (RV-022)"
+      "internal_error": "any failure that no other code names (a git child that failed, a file that could not be read); with --format json the error object is printed on stdout like every other error (RV-022)",
+      "unsafe_ref_path": "pr fetch was refused before the fetch because the target ref refs/aibox/review/pr/<N> is a symbolic ref, or a path that the fetch writes (the ref, its lock file, its reflog and every directory above them, the objects, packed-refs and shallow files) is a symbolic link that the rule of tasks.prFetch.pathChecks does not allow or is not of the expected type; the message names the path relative to the git directory and the reason, never a value (RV-130)"
     }
   },
   "targets": {
@@ -2063,9 +2201,16 @@
       "ifFalse": "delta runs with --no-gitconfig and with the style and feature flags that the generated gitconfig holds, passed explicitly; the contract of RV-024 stands"
     },
     "U9": {
-      "premise": "lazygit loads <repository>/.git/lazygit.yml and a .lazygit.yml of the repository or of a parent directory after the files of LG_CONFIG_FILE",
-      "status": "unverified",
-      "check": "J-RV-04 with the entry hostile-lazygit and the pinned lazygit; record whether the custom command is offered and whether autoFetch turns on; the limit stands in the documentation either way"
+      "premise": "lazygit loads <repository>/.git/lazygit.yml, and a .lazygit.yml of the repository or of a parent directory, after the files of LG_CONFIG_FILE, and a program named in such a file runs when lazygit opens",
+      "status": "observed",
+      "check": "J-RV-04 with the entry hostile-lazygit and the pinned lazygit; record whether the custom command is offered and whether autoFetch turns on; the limit stands in the documentation either way",
+      "observed": {
+        "result": true,
+        "lazygit": "0.66.2",
+        "platform": "linux/arm64",
+        "date": "2026-12-19",
+        "note": "verification round 2: <repository>/.git/lazygit.yml is loaded; a program named in git.diffRenderers[].command ran as soon as lazygit opened, without a key press, and core.fsmonitor of the repository ran too; a .lazygit.yml of a parent directory was not observed"
+      }
     },
     "U10": {
       "premise": "lazygit exits with status 1 and creates nothing when a file of the list of LG_CONFIG_FILE is missing, is a directory or is a dangling link, so only existing files may be listed",

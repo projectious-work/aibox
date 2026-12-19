@@ -27,6 +27,7 @@
         "target_not_owned",
         "fetch_failed",
         "repository_config_unsafe",
+        "unsafe_ref_path",
         "objects_missing",
         "bound_exceeded",
         "internal_error"

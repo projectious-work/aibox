@@ -141,6 +141,49 @@
         ],
         "filterDrivers": []
       }
+    },
+    {
+      "id": "deny-credential-settings",
+      "repo": "hostile-credential-settings",
+      "expect": {
+        "unsafeKeys": [
+          "core.gitproxy",
+          "credential.helper",
+          "credential.https://example.invalid.username",
+          "credential.usehttppath",
+          "credential.username",
+          "http.curloptresolve",
+          "http.delegation",
+          "http.emptyauth",
+          "http.https://example.invalid/.curloptresolve",
+          "http.https://example.invalid/.proxy",
+          "http.https://example.invalid/.sslverify",
+          "http.proactiveauth",
+          "http.proxy",
+          "http.proxyauthmethod",
+          "http.proxysslcainfo",
+          "http.proxysslverify",
+          "http.sslbackend",
+          "http.sslcainfo",
+          "http.sslcapath",
+          "http.sslcert",
+          "http.sslcipherlist",
+          "http.sslkey",
+          "http.sslverify",
+          "http.sslversion",
+          "remote.origin.proxy",
+          "remote.origin.proxyauthmethod"
+        ],
+        "filterDrivers": []
+      }
+    },
+    {
+      "id": "allow-http-settings",
+      "repo": "benign-http-settings",
+      "expect": {
+        "unsafeKeys": [],
+        "filterDrivers": []
+      }
     }
   ]
 }
