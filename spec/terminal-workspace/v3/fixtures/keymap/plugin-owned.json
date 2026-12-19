@@ -1,0 +1,77 @@
+{
+  "note": "Bindings created by the vendored plugins when the managed tmux.conf runs them; aibox writes none of them. Compared in J-TW-13 by list-keys, never by text. C-j is deliberately not bound; the down key is C-Down through the plugin option.",
+  "plugins": [
+    {
+      "plugin": "vim-tmux-navigator",
+      "bindings": [
+        [
+          "root",
+          "C-h"
+        ],
+        [
+          "root",
+          "C-Down"
+        ],
+        [
+          "root",
+          "C-k"
+        ],
+        [
+          "root",
+          "C-l"
+        ],
+        [
+          "root",
+          "C-\\"
+        ]
+      ]
+    },
+    {
+      "plugin": "tmux-yank",
+      "bindings": [
+        [
+          "copy-mode-vi",
+          "y"
+        ],
+        [
+          "copy-mode-vi",
+          "Y"
+        ],
+        [
+          "prefix",
+          "y"
+        ],
+        [
+          "prefix",
+          "Y"
+        ]
+      ]
+    },
+    {
+      "plugin": "tmux-sensible",
+      "bindings": [
+        [
+          "prefix",
+          "C-p"
+        ],
+        [
+          "prefix",
+          "C-n"
+        ]
+      ],
+      "collides": [
+        [
+          "prefix",
+          "R"
+        ],
+        [
+          "prefix",
+          "g"
+        ]
+      ],
+      "status": "unverified",
+      "check": "at the pinned commit of tmux-sensible read its bindings and record every key; the colliding keys R (source-file) and the prefix letter (last-window, only where the prefix is not C-b) are bound by the plugin when unbound, and the managed tmux.conf loads the plugins before the aibox bindings so that the aibox binding stays (TW-071)"
+    }
+  ],
+  "loadOrder": "plugins first, aibox bindings last"
+}

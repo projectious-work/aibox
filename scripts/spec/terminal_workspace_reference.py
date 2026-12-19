@@ -17,6 +17,7 @@ import unicodedata
 from pathlib import Path
 
 NARROW_CONDITIONALS = False
+BACKGROUND_WORK = False  # terminal-workspace@v3 TW-300, TW-301
 ROOT = Path(__file__).resolve().parents[2] / "spec/terminal-workspace/v1"
 DEFAULT_BINDINGS = Path(__file__).resolve().parents[2] / "spec/terminal-workspace/v1/fixtures/render/tmux-default-bindings.json"
 
@@ -462,6 +463,28 @@ def simulate(case):
             notes.append(sent)
         out.append({"at": now, "window": agg, "notification": sent})
     return out
+
+
+BACKGROUND_TYPES = ("shell", "subagent", "workflow")
+
+
+def hook_signal(pane, state, harness, stdin):
+    """terminal-workspace@v3 TW-300, TW-301: the pane {state, background} after `aibox-agent-signal STATE --harness H
+    --hook-input`, and whether the signal was stored."""
+    try:
+        doc = json.loads(stdin)
+    except ValueError:
+        doc = None
+    if not isinstance(doc, dict) or len(stdin.encode()) > 1048576:
+        doc = {}
+    if harness == "claude":
+        if state == "question" and doc.get("notification_type") == "idle_prompt" and pane["background"]:
+            return dict(pane), False
+        tasks = doc.get("background_tasks")
+        if state == "done" and isinstance(tasks, list) and any(
+                isinstance(t, dict) and t.get("status") == "running" and t.get("type") in BACKGROUND_TYPES for t in tasks):
+            return {"state": "working", "background": True}, True
+    return {"state": state, "background": False}, True
 
 
 def aggregate(panes, cfg, now):

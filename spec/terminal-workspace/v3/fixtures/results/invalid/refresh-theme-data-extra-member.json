@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "aibox.operation-result/v1",
+  "operation": "refresh_workspace",
+  "requestId": "refresh-12",
+  "actors": {
+    "initiator": "cli",
+    "executor": "aibox"
+  },
+  "outcome": "succeeded",
+  "changedResources": [],
+  "warnings": [],
+  "evidence": [
+    "operation-record:refresh-12"
+  ],
+  "target": {
+    "scope": "local",
+    "workspaceRoot": "/ROOT"
+  },
+  "inputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "data": {
+    "changedFiles": [],
+    "rebuildRequired": false,
+    "sessionRestartRequired": false,
+    "surfaces": {}
+  }
+}
