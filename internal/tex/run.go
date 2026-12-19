@@ -166,10 +166,11 @@ func (r *Runner) BuildOne(ctx context.Context, name string) Outcome {
 	}
 	started := r.Now()
 	var lb logBuffer
-	cmd := exec.Command(p.Argv[0], p.Argv[1:]...)
-	if bin, ok := r.look(p.Argv[0]); ok {
-		cmd.Path = bin
+	bin, found := r.look(p.Argv[0])
+	if !found {
+		bin = p.Argv[0]
 	}
+	cmd := exec.Command(bin, p.Argv[1:]...)
 	cmd.Dir, cmd.Env = r.P.Workspace, r.env(p)
 	cmd.Stdout, cmd.Stderr = &lb, &lb
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
