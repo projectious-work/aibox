@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -22,10 +23,20 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from docs_matrix import core, testkit  # noqa: E402
+from docs_matrix import core, projection, testkit  # noqa: E402
 from docs_matrix.htmlpage import extract_menu  # noqa: E402
 
 failures: list[str] = []
+# What the archive rules may report on the v0 current site, as (rule, path pattern); READINGS.md R-14 names each. The current site keeps
+# external links (references, projections, feed), its Print pages (no dropdown, their own canonical link), its /blog/ redirect page and
+# the redirect pages of paginated lists (their canonical link names the target).
+V0_CURRENT_ALLOWED = [("reference_escapes_archive", r".*"), ("url_containment", r".*"), ("menu_missing", r"(.*/)?print\.html"),
+                      ("canonical_mismatch", r"(.*/)?print\.html|blog/index\.html|.*/page/\d+/index\.html")]
+
+
+def final_manifest(path):
+    return json.loads(Path(path).read_text())
+
 checks = 0
 
 
@@ -161,11 +172,57 @@ def main() -> int:
         check(r.returncode == 0, f"build of the v0 current site: {r.stderr[-300:] if r.returncode else 'ok'}")
         if r.returncode == 0:
             trees["v0 current"] = (dest, "current", "v0.x", None, site_base, final)
+            # the archive rules on the v0 current site (DM-080, "the legacy rules"): the line is stable and its newest entry legacy, so no
+            # stamp is required. The scope of the port (READINGS R-14) keeps the site's external links, recordings and /blog/ redirect, so
+            # only the violations named there may occur.
+            r = run([checker, "archive", "check", dest, "--manifest", final, "--profile", v0 / "docs-site/docs-matrix.json", "--role", "preview-root",
+                     "--line", "v0.x", "--base-url", site_base, "--repo", v0])
+            got = json.loads(r.stdout).get("violations", []) if r.stdout.strip().startswith("{") else [{"rule": "unreadable", "path": ""}]
+            extra = [x for x in got if not any(x["rule"] == rule and re.fullmatch(pat, x["path"]) for rule, pat in V0_CURRENT_ALLOWED)]
+            check(not extra, f"archive rules on the v0 current site: only the differences of READINGS R-14 occur ({len(got)} named), unexpected: {extra[:3]}")
+        # a v0 archive: the same port, the archive restrictions apply (external links as text, code exact), DM-025, DM-026, DM-074
+        testkit.git(v0, "config", "user.name", "gate"); testkit.git(v0, "config", "user.email", "gate@localhost")
+        v0v = "v0.35.8"
+        sha = add_release_files(v0, v0v)
+        content = v0 / "docs-site/content"
+        command, page = ["aibox", "init"], None
+        for md in sorted(content.rglob("*.md")):
+            if "aibox init" in md.read_text(errors="replace"):
+                rel = md.relative_to(content).with_suffix("")
+                page = ((rel.parent if rel.name == "_index" else rel) / "index.html").as_posix()
+                break
+        rec = testkit.make_record(v0v, "v0.x", testkit.git(v0, "rev-parse", "HEAD^{tree}"), testkit.git(v0, "rev-parse", "HEAD"), sha, journey_page=page or "x/index.html")
+        rec["journeys"][0]["command"] = command
+        rec["journeys"][0]["project"] = "."
+        recs[v0v] = work / f"{v0v}.record.json"
+        recs[v0v].write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
+        v0base = site_base + "v0.x/" + v0v + "/"
+        pre = core.next_manifest(final_manifest(final), rec, "0" * 64)
+        pre_path = work / "manifest-pre-v0.json"
+        testkit.write_manifest(pre_path, pre)
+        dest = work / "archive-v0"
+        r = build(pre_path, v0base, dest, recs[v0v], cwd=v0)
+        check(r.returncode == 0, f"build of the v0 archive {v0v}: {r.stderr[-300:] if r.returncode else 'ok'}")
+        if r.returncode == 0:
+            stamp = json.loads((dest / "candidate.json").read_text())
+            post = core.next_manifest(final_manifest(final), rec, stamp["treeSha256"])
+            post_path = work / "manifest-v0.json"
+            testkit.write_manifest(post_path, post)
+            trees[f"archive {v0v}"] = (dest, "archive", "v0.x", v0v, v0base, post_path)
+            r = run([checker, "archive", "check", dest, "--manifest", post_path, "--profile", v0 / "docs-site/docs-matrix.json", "--role", "archive",
+                     "--line", "v0.x", "--version", v0v, "--base-url", v0base, "--repo", v0])
+            check(r.returncode == 0, f"archive check of the v0 archive: {(r.stdout.strip()[:600] + r.stderr[-300:]) if r.returncode else 'no violation'}")
+
+    # every command of every Markdown projection equals the one of its page source (B2): the v1 trees and the v0 archive
+    for name, (d, role, line, version, base, used) in trees.items():
+        content = (v0 if name.startswith("archive v0") or name == "v0 current" else src) / "docs-site/content"
+        bad, checked, orphans = projection.check_projections(d, content)
+        check(checked > 20 and not bad, f"every command of the projections of {name} equals its page source ({checked} pages): {bad[:2]}")
 
     # J-DM-12: the dropdown rendered by Hugo equals the model of `menu render` on the home page and a nested page
     for name, (d, role, line, version, base, used) in trees.items():
         want = json.loads(run([checker, "menu", "render", "--manifest", used, "--active-base", base, "--profile",
-                               (v0 / "docs-site/docs-matrix.json") if name == "v0 current" else profile]).stdout)
+                               (v0 / "docs-site/docs-matrix.json") if name == "v0 current" or name.startswith("archive v0") else profile]).stdout)
         nested = sorted(p for p in d.rglob("index.html") if p.parent != d)
         for page in (d / "index.html", nested[0] if nested else None):
             if page is None:

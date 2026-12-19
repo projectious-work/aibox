@@ -15,7 +15,21 @@ REQUIRED_FILES = ("index.html", "index.json", "llms.txt", "sitemap.xml", STAMP)
 REQUIRED_EMPTY_FILES = ("index.html", STAMP)
 CONTAINED_SUFFIXES = (".xml", ".md")
 CONTAINED_NAMES = ("llms.txt", "index.json", "robots.txt")  # interfaces.json archive.pageRules.containment
-URL_RE = re.compile(r"https?://[^\s<>\"')\]]+")
+URL_RE = re.compile(r"https?://[^\s<>\"')\]`]+")
+FENCE_RE = re.compile(r"(?ms)^[ \t]*(```|~~~)[^\n]*\n(.*?)^[ \t]*\1[ \t]*$")
+INLINE_CODE_RE = re.compile(r"`([^`\n]+)`")
+
+
+def markdown_code_text(text: str) -> str:
+    """The text a Markdown projection shows as code: fenced blocks and inline code spans."""
+    parts = [m.group(2) for m in FENCE_RE.finditer(text)]
+    rest = FENCE_RE.sub("", text)
+    parts += INLINE_CODE_RE.findall(rest)
+    return "\n".join(parts)
+
+
+def urls_in(text: str) -> set:
+    return set(URL_RE.findall(text))
 SITEMAP_NS = "http://www.sitemaps.org/"
 
 
@@ -96,6 +110,8 @@ def check_archive(root: Path, m, base_url: str, role: str, line: str, version, p
     meta_prefix = prof["metaPrefix"]
     stale = prof["stale"]
     stale_on = ln["role"] == "preview"
+    code_urls: set = set()
+    contained: list = []
     for p in sorted(root.rglob("*")):
         if p.is_symlink() or not p.is_file():
             continue
@@ -159,12 +175,25 @@ def check_archive(root: Path, m, base_url: str, role: str, line: str, version, p
             exempt = any(rel.startswith(x) for x in stale["exemptPagePrefixes"])
             if stale_on and not exempt and re.search(stale["textPattern"], "\n".join(pg.code_text)):
                 v.add(("stale_claim", rel))
+        if rel.endswith(".html"):
+            code_urls |= urls_in("".join(pg.code_any))
         if rel.endswith(CONTAINED_SUFFIXES) or rel.rsplit("/", 1)[-1] in CONTAINED_NAMES:
-            for u in URL_RE.findall(data):
-                if not (u.startswith(base) or u.startswith(prof["repositoryURL"] + "/") or u.startswith(SITEMAP_NS)):
-                    v.add(("url_containment", rel))
+            if rel.endswith(".md"):
+                own = urls_in(markdown_code_text(data))
+                code_urls |= own
+                contained.append((rel, data, own))
+            else:
+                contained.append((rel, data, None))
         if stale_on and re.search(stale["assetPattern"], rel, re.I):
             v.add(("stale_asset", rel))
+    # DM-025 and the readings of V1-19 (verification B2): a URL that names another host is accepted only as the text of a command or
+    # other code the page shows (a Markdown file: its own code; any other contained file: code of the tree). A command is never rewritten.
+    for rel, data, own in contained:
+        allowed = own if own is not None else code_urls
+        for u in urls_in(data):
+            if (not (u.startswith(base) or u.startswith(prof["repositoryURL"] + "/") or u.startswith(SITEMAP_NS))
+                    and not (u in allowed if own is not None else any(u.startswith(c) for c in allowed))):
+                v.add(("url_containment", rel))
     if stamp is not None and cand:
         rn = stamp.get("releaseNotes")
         if rn:

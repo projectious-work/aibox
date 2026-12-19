@@ -33,6 +33,11 @@ def build_context(manifest, profile, base_url: str, record, content_path: str = 
     dm = {"metaPrefix": profile["metaPrefix"], "product": profile["product"], "role": role, "version": "", "channel": "",
           "candidateId": "", "noticeClass": "", "noticeText": "", "currentDocsURL": ""}
     config: dict = {"params": {"docsmatrix": dm}}
+    if role in ("archive", "preview-root"):
+        # An archive or a preview root is immutable and reproducible (DM-023, DM-032): no alias redirect pages, no git dates, no Print output and
+        # one page per list. The v1 hugo.yaml says the same; a line whose current site keeps its aliases (v0) gets this from the role only.
+        config.update({"disableAliases": True, "enableGitInfo": False, "outputs": {"section": ["HTML", "RSS", "Markdown"]},
+                       "pagination": {"pagerSize": 1000, "disableAliases": True}})
     if entry is not None and entry["identity"] == "candidate" and record is not None:
         dm.update({"version": entry["version"], "channel": entry["channel"], "candidateId": entry["candidate"]["candidateId"]})
         config["params"]["editURL"] = {"default": f"{profile['repositoryURL']}/blob/{entry['version']}/{content_path}"}

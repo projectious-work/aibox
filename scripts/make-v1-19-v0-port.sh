@@ -36,75 +36,137 @@ Path("docs-site/layouts/partials/hooks/scripts-end.html").write_text(
     '{{- /* The enhancement script of the Releases dropdown loads whenever the build has release data (DM-033). */ -}}\n'
     '{{- if or hugo.Data.releases site.Params.versions -}}\n  <script src="{{ "js/release-menu.js" | relURL }}" defer></script>\n{{- end -}}\n')
 
-# A tree links nothing outside itself except the repository (DM-026): the v0 content has ordinary external links and a CDN player,
-# so the link hook names such a destination as text without a scheme and the recording shortcode renders its caption only.
-Path("docs-site/layouts/_default/_markup").mkdir(parents=True, exist_ok=True)
-Path("docs-site/layouts/_default/_markup/render-link.html").write_text(
-    '{{- /* docs-matrix@v1 DM-026: a link outside the tree and below the repository URL is named as text without a scheme. */ -}}\n'
-    '{{- $dest := partial "url.html" (dict "url" .Destination "page" .Page) -}}\n'
-    '{{- $parsed := urls.Parse $dest -}}\n'
-    '{{- $repo := printf "%s/" (strings.TrimSuffix "/" site.Params.github) -}}\n'
-    '{{- if and $parsed.IsAbs (ne $parsed.Scheme "mailto") (not (strings.HasPrefix $dest $repo)) (ne $parsed.Host (urls.Parse site.BaseURL).Host) -}}\n'
-    '{{ .Text | safeHTML }} ({{ printf "%s%s" $parsed.Host (strings.TrimSuffix "/" $parsed.Path) }})\n'
-    '{{- else -}}\n'
-    '<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>\n'
-    '{{- end -}}\n')
-Path("docs-site/layouts/shortcodes").mkdir(parents=True, exist_ok=True)
-Path("docs-site/layouts/shortcodes/asciinema.html").write_text(
-    '{{- /* docs-matrix@v1: the player is loaded from a CDN, and a tree may load nothing from another host; the caption stays. */ -}}\n'
-    '<p class="cast-note"><em>Terminal recording{{ with .Get "title" }}: {{ . }}{{ end }} (not part of an archived page).</em></p>\n')
+# ARCHIVE BUILDS ONLY. The restrictions of DM-025 and DM-026 (a tree refers to itself and to the repository) apply to archives; the
+# v0 current site keeps its external links, its terminal recordings and its /blog/ redirect. Every override below therefore
+# tests `site.Params.docsmatrix.role`, which build-docs.sh derives from the manifest, and renders the theme's own output otherwise.
+# A command is never rewritten: a URL inside code stays exactly as written (the archive check accepts URLs of code blocks).
+def write(rel, text):
+    q = Path(rel); q.parent.mkdir(parents=True, exist_ok=True); q.write_text(text)
 
-# The Markdown projections carry the source text, so an external URL in it is named without its scheme as well (DM-025); and an
-# image destination that starts with a slash resolves against the base path like a link (the theme emits it verbatim, DM-026).
-Path("docs-site/layouts/partials/docs-matrix-md.html").write_text(
-    '{{- /* docs-matrix@v1 DM-025: an absolute URL of a Markdown projection starts with the base URL or the repository URL; any other loses its scheme. */ -}}\n'
-    '{{- $s := replaceRE `https?://` "@@SCHEME@@" . -}}\n'
-    '{{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.BaseURL)) site.BaseURL -}}\n'
-    '{{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.Params.github)) site.Params.github -}}\n'
-    '{{- return (replace $s "@@SCHEME@@" "") -}}\n')
-Path("docs-site/layouts/_default/single.md").write_text(
-    '# {{ .Title }}\n{{ with .Description }}\n> {{ . }}\n{{ end }}\n{{ partial "docs-matrix-md.html" .RawContent }}\n\n---\n{{ i18n "source" }}: {{ .Permalink }}\n')
-Path("docs-site/layouts/_default/list.md").write_text(
-    '# {{ .Title }}\n{{ with .Description }}\n> {{ . }}\n{{ end }}\n{{ partial "docs-matrix-md.html" .RawContent }}\n'
-    '{{ range .Pages.ByWeight }}\n- [{{ .LinkTitle }}]({{ .Permalink }}){{ with .Description }} \u2014 {{ . }}{{ end }}\n{{- end }}\n')
-Path("docs-site/layouts/_default/_markup/render-image.html").write_text(
-    '{{- /* The theme render hook with one change (DM-026): a destination that is no page resource resolves through url.html. */ -}}\n'
-    '{{- $src := .Destination -}}\n{{- $url := $src -}}\n{{- $dark := "" }}{{ $w := 0 }}{{ $h := 0 -}}\n'
-    '{{- if not (urls.Parse $src).IsAbs -}}\n'
-    '  {{- $url = partial "url.html" (dict "url" $src "page" .Page) -}}\n'
-    '  {{- $res := or (.Page.Resources.GetMatch $src) (resources.Get $src) -}}\n'
-    '  {{- with $res -}}\n    {{- $url = .RelPermalink -}}\n    {{- if reflect.IsImageResourceWithMeta . }}{{ $w = .Width }}{{ $h = .Height }}{{ end -}}\n  {{- end -}}\n'
-    '  {{- $ext := path.Ext $src -}}\n  {{- $darkPath := printf "%s-dark%s" (strings.TrimSuffix $ext $src) $ext -}}\n'
-    '  {{- $dark = or (.Page.Resources.GetMatch $darkPath) (resources.Get $darkPath) -}}\n{{- end -}}\n'
-    '<figure class="figure">\n'
-    '  {{- if $dark -}}\n  <span class="imgswap">\n'
-    '    <img class="imgswap__light" src="{{ $url }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">\n'
-    '    <img class="imgswap__dark" src="{{ $dark.RelPermalink }}" alt="{{ .Text }}"{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">\n  </span>\n'
-    '  {{- else -}}\n'
-    '  <img src="{{ $url }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">\n'
-    '  {{- end -}}\n  {{ with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}\n</figure>\n')
+write("docs-site/layouts/_default/_markup/render-link.html", r"""{{- /* The theme hook; in an ARCHIVE (docs-matrix@v1 DM-026) a destination outside the tree and below the repository URL is named as text without a scheme. */ -}}
+{{- $dest := partial "url.html" (dict "url" .Destination "page" .Page) -}}
+{{- $parsed := urls.Parse $dest -}}
+{{- $repo := printf "%s/" (strings.TrimSuffix "/" site.Params.github) -}}
+{{- $external := $parsed.IsAbs -}}
+{{- if $external }}{{ $external = ne $parsed.Host (urls.Parse site.BaseURL).Host }}{{ end -}}
+{{- if and (eq site.Params.docsmatrix.role "archive") $external (ne $parsed.Scheme "mailto") (not (strings.HasPrefix $dest $repo)) -}}
+{{ .Text | safeHTML }} ({{ printf "%s%s" $parsed.Host (strings.TrimSuffix "/" $parsed.Path) }})
+{{- else -}}
+<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ .Text | safeHTML }}{{ if $external }}{{ partial "icon.html" (dict "name" "external-link" "class" "ico--sm") }}{{ end }}</a>
+{{- end -}}""")
+write("docs-site/layouts/shortcodes/asciinema.html", r"""{{- /* The theme shortcode; an ARCHIVE loads nothing from another host (the player comes from a CDN), so it keeps the caption only. */ -}}
+{{- if eq site.Params.docsmatrix.role "archive" -}}
+<p class="cast-note"><em>Terminal recording{{ with .Get "title" }}: {{ . }}{{ end }} (not part of an archived page).</em></p>
+{{- else -}}
+{{- $src := .Get "src" | default (.Get 0) -}}
+{{- with .Page.Resources.GetMatch $src }}{{ $src = .RelPermalink }}{{ else }}{{ $src = partial "url.html" $src }}{{ end -}}
+{{- if not (.Page.Store.Get "castLoaded") }}{{ .Page.Store.Set "castLoaded" true -}}
+<link rel="stylesheet" href="{{ partial "cdn-url.html" (dict "pkg" "asciinema" "file" "css") }}"{{ if not site.Params.selfHostAssets }} crossorigin="anonymous"{{ end }}>
+<script src="{{ partial "cdn-url.html" (dict "pkg" "asciinema" "file" "js") }}"{{ if not site.Params.selfHostAssets }} crossorigin="anonymous"{{ end }}></script>
+{{ partial "script.html" (dict "src" "asciinema.js" "defer" true) }}
+{{ end -}}
+{{- $opts := dict
+  "src" $src
+  "cols" (int (.Get "cols" | default 100))
+  "rows" (int (.Get "rows" | default 22))
+  "idleTimeLimit" (float (.Get "idleTimeLimit" | default 2))
+  "speed" (float (.Get "speed" | default 1))
+  "autoPlay" (eq (.Get "autoplay") "true")
+  "loop" (eq (.Get "loop") "true")
+  "poster" (.Get "poster" | default "npt:0:01")
+  "title" (.Get "title" | default "")
+  "terminalFontFamily" "'IBM Plex Mono', ui-monospace, monospace" -}}
+<div class="cast" data-cast id="cast-{{ .Ordinal }}"{{ with .Get "title" }} aria-label="{{ . }}"{{ end }}>
+  <script type="application/json" data-cast-options>{{ $opts | jsonify | safeJS }}</script>
+</div>
+{{- end -}}""")
 
-Path("docs-site/layouts/index.searchindex.json").write_text(
-    '{{- /* The theme search index with one change (DM-025): the page text goes through docs-matrix-md.html. */ -}}\n'
-    '{{- $out := slice -}}\n{{- $pages := where site.RegularPages "Params.private" "!=" true -}}\n'
-    '{{- range $i, $p := $pages -}}\n'
-    '  {{- $crumb := slice -}}\n'
-    '  {{- range $p.Ancestors.Reverse -}}{{- if not .IsHome -}}{{- $crumb = $crumb | append .LinkTitle -}}{{- end -}}{{- end -}}\n'
-    '  {{- $headings := partial "headings-flat.html" (dict "headings" $p.Fragments.Headings) -}}\n'
-    '  {{- $out = $out | append (dict\n      "id" $i\n      "title" $p.LinkTitle\n      "href" $p.RelPermalink\n      "crumb" (delimit $crumb " \u00b7 ")\n'
-    '      "section" $p.Section\n      "description" (or $p.Description "")\n      "tags" (or $p.Params.tags slice)\n      "headings" $headings\n'
-    '      "content" (partial "docs-matrix-md.html" ($p.Plain | truncate 2000 ""))) -}}\n'
-    '{{- end -}}\n{{- $out | jsonify -}}\n')
+# The v0 current site keeps its /blog/ redirect (archives have no aliases); its redirect page carries the Releases dropdown like every page (DM-040).
+write("docs-site/layouts/alias.html", """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>{{ .Permalink }}</title><link rel="canonical" href="{{ .Permalink }}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={{ .Permalink }}"></head>
+<body>{{ partial "version-menu.html" .Page }}<p>This page moved to <a href="{{ .Permalink }}">{{ .Permalink }}</a>.</p></body></html>
+""")
+
+# Text that reaches a projection, the search index or the feed: in an ARCHIVE an absolute URL other than the base and repository URLs
+# loses its scheme, except where it is the text of code (a fenced block or an inline span of the page source), which is left exact.
+write("docs-site/layouts/partials/docs-matrix-md.html", r"""{{- /* dict "text" TEXT "raw" PAGE-SOURCE. docs-matrix@v1 DM-025, archives only; code is never altered. */ -}}
+{{- $s := .text -}}
+{{- if eq site.Params.docsmatrix.role "archive" -}}
+  {{- $urlre := printf `https?://[^\s<>"')\]%s]+` "`" -}}
+  {{- $code := slice -}}
+  {{- range $i, $seg := split .raw "```" -}}
+    {{- if eq (mod $i 2) 1 -}}
+      {{- $code = $code | append (findRE $urlre $seg) -}}
+    {{- else -}}
+      {{- range $j, $part := split $seg "`" -}}
+        {{- if eq (mod $j 2) 1 }}{{ $code = $code | append (findRE $urlre $part) }}{{ end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $s = replaceRE `https?://` "@@SCHEME@@" $s -}}
+  {{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.BaseURL)) site.BaseURL -}}
+  {{- $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" site.Params.github)) site.Params.github -}}
+  {{- range $code }}{{ $s = replace $s (printf "@@SCHEME@@%s" (replaceRE `^https?://` "" .)) . }}{{ end -}}
+  {{- $s = replace $s "@@SCHEME@@" "" -}}
+{{- end -}}
+{{- return $s -}}""")
+write("docs-site/layouts/_default/single.md", '# {{ .Title }}\n{{ with .Description }}\n> {{ . }}\n{{ end }}\n{{ partial "docs-matrix-md.html" (dict "text" .RawContent "raw" .RawContent) }}\n\n---\n{{ i18n "source" }}: {{ .Permalink }}\n')
+write("docs-site/layouts/_default/list.md", '# {{ .Title }}\n{{ with .Description }}\n> {{ . }}\n{{ end }}\n{{ partial "docs-matrix-md.html" (dict "text" .RawContent "raw" .RawContent) }}\n'
+      '{{ range .Pages.ByWeight }}\n- [{{ .LinkTitle }}]({{ .Permalink }}){{ with .Description }} \u2014 {{ . }}{{ end }}\n{{- end }}\n')
+# an image destination that starts with a slash resolves against the base path in an archive (the theme emits it verbatim, DM-026)
+write("docs-site/layouts/_default/_markup/render-image.html", r"""{{- /* The theme hook with one change: in an ARCHIVE a destination that is no page resource resolves through url.html (DM-026). */ -}}
+{{- $src := .Destination -}}
+{{- $url := $src -}}
+{{- $dark := "" }}{{ $w := 0 }}{{ $h := 0 -}}
+{{- if not (urls.Parse $src).IsAbs -}}
+  {{- if eq site.Params.docsmatrix.role "archive" }}{{ $url = partial "url.html" (dict "url" $src "page" .Page) }}{{ end -}}
+  {{- $res := or (.Page.Resources.GetMatch $src) (resources.Get $src) -}}
+  {{- with $res -}}
+    {{- $url = .RelPermalink -}}
+    {{- if reflect.IsImageResourceWithMeta . }}{{ $w = .Width }}{{ $h = .Height }}{{ end -}}
+  {{- end -}}
+  {{- $ext := path.Ext $src -}}
+  {{- $darkPath := printf "%s-dark%s" (strings.TrimSuffix $ext $src) $ext -}}
+  {{- $dark = or (.Page.Resources.GetMatch $darkPath) (resources.Get $darkPath) -}}
+{{- end -}}
+<figure class="figure">
+  {{- if $dark -}}
+  <span class="imgswap">
+    <img class="imgswap__light" src="{{ $url }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
+    <img class="imgswap__dark" src="{{ $dark.RelPermalink }}" alt="{{ .Text }}"{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
+  </span>
+  {{- else -}}
+  <img src="{{ $url }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
+  {{- end -}}
+  {{ with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}
+</figure>
+""")
+write("docs-site/layouts/index.searchindex.json", r"""{{- /* The theme search index with one change (DM-025): the page text goes through docs-matrix-md.html (archives only). */ -}}
+{{- $out := slice -}}
+{{- $pages := where site.RegularPages "Params.private" "!=" true -}}
+{{- range $i, $p := $pages -}}
+  {{- $crumb := slice -}}
+  {{- range $p.Ancestors.Reverse -}}{{- if not .IsHome -}}{{- $crumb = $crumb | append .LinkTitle -}}{{- end -}}{{- end -}}
+  {{- $headings := partial "headings-flat.html" (dict "headings" $p.Fragments.Headings) -}}
+  {{- $out = $out | append (dict
+      "id" $i
+      "title" $p.LinkTitle
+      "href" $p.RelPermalink
+      "crumb" (delimit $crumb " \u00b7 ")
+      "section" $p.Section
+      "description" (or $p.Description "")
+      "tags" (or $p.Params.tags slice)
+      "headings" $headings
+      "content" (partial "docs-matrix-md.html" (dict "text" ($p.Plain | truncate 2000 "") "raw" $p.RawContent))) -}}
+{{- end -}}
+{{- $out | jsonify -}}
+""")
 p = Path("docs-site/layouts/_default/rss.xml"); t = p.read_text()
 old = "{{ or .Description .Summary | plainify | truncate 400 }}"
 assert old in t
-p.write_text(t.replace(old, '{{ partial "docs-matrix-md.html" (or .Description .Summary | plainify | truncate 400) }}'))
+p.write_text(t.replace(old, '{{ partial "docs-matrix-md.html" (dict "text" (or .Description .Summary | plainify | truncate 400) "raw" .RawContent) }}'))
 
 p = Path("docs-site/hugo.yaml"); s = p.read_text()
-s = s.replace("enableGitInfo: true", "# No alias redirect pages and no git dates: every page of a tree belongs to the documentation and the same tree builds to the same bytes (docs-matrix@v1).\ndisableAliases: true\nenableGitInfo: false")
-s = s.replace("section: [HTML, RSS, Print, Markdown]", "section: [HTML, RSS, Markdown]")
-s = s.replace("  Print:\n    mediaType: text/html\n    baseName: print\n    isHTML: true\n    notAlternative: true\n    permalinkable: true\n", "")
-s = s.replace("pagination:\n  pagerSize: 8", "pagination:\n  pagerSize: 1000   # one page per list: the canonical link of a paginated page names the first page, and every page of a tree must name itself\n  disableAliases: true")
 s = s.replace("      target: assets/tabler-icons/outline", "      target: assets/tabler-icons/outline\n    - source: static\n      target: static")
 s = s.replace('  github: "https://github.com/projectious-work/aibox"', '  github: "https://github.com/projectious-work/aibox/"')
 p.write_text(s)
@@ -123,7 +185,7 @@ b = b.replace('\nHUGO_DATADIR="${DATA_DIR}" hugo', '\nnode "${PROJECT_ROOT}/scri
 Path("scripts/build-docs.sh").write_text(b)
 
 cur = (root / "scripts/maintain.sh").read_text()
-fn = re.search(r"# docs-deploy publishes one documentation line.*?\n}\n", cur, re.S).group(0)
+fn = re.search(r"# docs-deploy publishes one documentation line.*?\n}\n\n# release_docs_preflight.*?\n}\n", cur, re.S).group(0)
 p = Path("scripts/maintain.sh"); lines = p.read_text().split("\n")
 start = next(i for i, l in enumerate(lines) if l.startswith("# Retained temporarily"))
 end = next(i for i in range(start, len(lines)) if lines[i] == "}")
@@ -132,6 +194,7 @@ s = "\n".join(lines)
 s = s.replace('cmd_docs_deploy() {\n  "${PROJECT_ROOT}/scripts/deploy-docs.sh" "$@"\n}\n', fn)
 s = s.replace("  docs-deploy --line <v0.x|v1.x> [--version vX.Y.Z] [--dry-run]", "  docs-deploy --line LINE (--version V --candidate RECORD | --withdraw V | --unlist V | --candidate RECORD)\n                           [--yes] [--dry-run]; --version without --candidate exits 2")
 s = s.replace("#   docs-deploy       Build Hugo/projectious.work and push HTML to gh-pages", "#   docs-deploy       Publish a docs line to gh-pages from a candidate record (docs-matrix)")
+s = s.replace('  if release_step_requested tag; then\n    if [[ "${version}" == 0.* ]]; then', '  if release_step_requested tag || release_step_requested github-release; then\n    release_docs_preflight "${version}" "${tag}"\n  fi\n\n  if release_step_requested tag; then\n    if [[ "${version}" == 0.* ]]; then', 1)
 s = s.replace('    cmd_docs_deploy --line "${docs_line}" --version "v${version}"', '    local docs_candidate="${DOCS_CANDIDATE:-${DIST_DIR}/candidate-${tag}.json}"\n    [[ -f "${docs_candidate}" ]] || die "Missing candidate record ${docs_candidate}; set DOCS_CANDIDATE to the record of ${tag}."\n    cmd_docs_deploy --line "${docs_line}" --version "v${version}" --candidate "${docs_candidate}"')
 p.write_text(s)
 PY

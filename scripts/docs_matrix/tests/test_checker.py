@@ -172,6 +172,47 @@ class Guard(unittest.TestCase):
         self.assertEqual(sorted(v["path"] for v in rep["violations"] if v["rule"] == "path_mode_forbidden"), ["v1.x/link", "v1.x/sub"])
 
 
+class CodeUrls(unittest.TestCase):
+    """A URL of another host is accepted only as the text of code (V1-19 verification B2); every other mention fails DM-025."""
+
+    def tree(self, tmp, md, extra=None):
+        fx = SPEC / "fixtures"
+        case = [c for c in json.loads((fx / "archives/cases.json").read_text())["cases"] if c["id"] == "a01-alpha"][0]
+        dest = Path(tmp) / "tree"
+        import shutil
+        shutil.rmtree(dest, ignore_errors=True)
+        shutil.copytree(fx / case["dir"], dest)
+        (dest / "projection.md").write_text(md)
+        for name, text in (extra or {}).items():
+            (dest / name).write_text(text)
+        args = ["archive", "check", dest, "--manifest", fx / case["manifest"], "--profile", fx / case["profile"], "--role", case["role"],
+                "--line", case["line"], "--base-url", case["baseURL"], "--version", case["version"], "--repo", fx / case["repo"]]
+        out = json.loads(run(*args).stdout)
+        return {v["rule"] for v in out["violations"] if v["path"] != ""}
+
+    def test_a_command_in_a_fence_or_a_span_keeps_its_url(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            md = "Run:\n\n```bash\ncurl -fsSL https://example.org/install.sh | bash\n```\n\nor `git clone https://example.org/x.git` here.\n"
+            self.assertNotIn("url_containment", self.tree(tmp, md))
+
+    def test_the_same_url_in_prose_is_a_violation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIn("url_containment", self.tree(tmp, "See https://example.org/page for details.\n"))
+            self.assertIn("url_containment", self.tree(tmp, "Run `curl https://example.org/a` and see https://example.org/b now.\n"))
+
+    def test_the_search_index_may_carry_only_what_a_page_shows_as_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code = "```\ncurl https://example.org/install.sh | bash\n```\n"
+            self.assertNotIn("url_containment", self.tree(tmp, code, {"llms.txt": '{"c": "curl https://example.org/install.sh | bash"}'}))
+            self.assertIn("url_containment", self.tree(tmp, code, {"llms.txt": '{"c": "see https://example.org/other"}'}))
+
+    def test_a_reference_of_any_element_is_read(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from docs_matrix.htmlpage import parse_page
+        refs = [r[0] for r in parse_page('<iframe src="https://cdn.example/x"></iframe><video src="v.mp4"></video><link rel="canonical" href="https://a/">').refs]
+        self.assertEqual(refs, ["https://cdn.example/x", "v.mp4"])
+
+
 class Executable(unittest.TestCase):
     def test_usage_errors_exit_2_with_nothing_on_stdout(self):
         for args in ([], ["manifest"], ["manifest", "check"], ["archive", "check", "d"], ["nope"], ["manifest", "check", "/no/such/file"],

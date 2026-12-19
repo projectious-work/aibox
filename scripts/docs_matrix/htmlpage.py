@@ -18,6 +18,7 @@ class Page(HTMLParser):
         self.meta: dict = {}
         self.refs: list = []          # (reference, inside the dropdown, tag, class)
         self.code_text: list = []     # text inside <pre> outside exempt elements
+        self.code_any: list = []      # text inside <pre> or <code>, exempt elements included (the code a page shows)
         self.notice = None
         self.menu = None
         self.edit: list = []
@@ -30,6 +31,7 @@ class Page(HTMLParser):
         self._badge = False
         self._skip = 0
         self._pre = 0
+        self._code = 0
         self._stack: list = []
         self._exempt = 0
 
@@ -45,6 +47,8 @@ class Page(HTMLParser):
             self._skip += 1
         if tag == "pre":
             self._pre += 1
+        if tag == "code":
+            self._code += 1
         if tag == "link" and a.get("rel") == "canonical":
             self.canonical = a.get("href")
         if tag == "meta" and a.get("name"):
@@ -72,7 +76,7 @@ class Page(HTMLParser):
                               "current": a.get("aria-current") == "page", "badge": None, "latest": a.get("data-latest") == "true",
                               "candidateId": a.get("data-candidate-id")}
                 self._group["items"].append(self._item)
-        if tag in ("a", "link", "img", "script") and not (tag == "link" and a.get("rel") == "canonical"):
+        if not (tag == "link" and a.get("rel") == "canonical"):      # every href or src of any element (a, link, img, script, iframe, video, ...)
             for k in ("href", "src"):
                 if k in a:
                     self.refs.append((a[k] or "", self._nav, tag, cls))  # minified <img src=""> parses as None
@@ -86,6 +90,10 @@ class Page(HTMLParser):
             self._skip = max(0, self._skip - 1)
         if tag == "pre":
             self._pre = max(0, self._pre - 1)
+        if tag == "code":
+            self._code = max(0, self._code - 1)
+        if tag in ("pre", "code") and not (self._pre or self._code):
+            self.code_any.append("\n")       # the end of one code element: spans of a highlighted block join, blocks do not
         while self._stack:
             t, ex = self._stack.pop()
             if ex:
@@ -108,6 +116,8 @@ class Page(HTMLParser):
     def handle_data(self, d):
         if self._skip:
             return
+        if self._pre or self._code:
+            self.code_any.append(d)
         if self._pre and not self._exempt:
             self.code_text.append(d)
         if self._notice:
