@@ -152,6 +152,9 @@ def j22(t: T) -> None:
         start_server(t, h, windows=2)
         tm(h, "set-option", "-g", "@user_opt", "mine")
         tm(h, "source-file", str(h.generation_dir() / "tmux" / "tmux.conf"))
+        t.check((h.generation_dir() / "tmux" / "palette.conf").is_file(), "the first generation holds palette.conf", reqs="TH-063")
+        nord = effective(h)
+        t.eq(tm(h, "show-options", "-gv", "@powerkit_theme").strip(), "custom", "the palette of the first generation is loaded", reqs="TH-063")
         before_panes = tm(h, "list-panes", "-a", "-F", "#{window_id} #{pane_id} #{pane_pid}")
         t.eq(len(before_panes.splitlines()), 2, "two windows with one pane each", reqs="TH-066")
         h.apply_input({"theme": "dracula", "mode": "dark", "signals": {"italic": True}})
@@ -160,6 +163,7 @@ def j22(t: T) -> None:
         t.eq(((doc or {}).get("data") or {}).get("sessionRestartRequired"), False, "sessionRestartRequired is false", reqs="TH-066")
         t.eq(tm(h, "list-panes", "-a", "-F", "#{window_id} #{pane_id} #{pane_pid}"), before_panes, "no pane, window or process was killed, created or restarted", reqs=["TH-066", "TH-067"])
         live = effective(h)
+        t.check(live.get("status-style") != nord.get("status-style"), "the colours of the running server changed with the theme", reqs="TH-063", actual=(nord.get("status-style"), live.get("status-style")))
         h2 = real_theme_home(t, {"theme": "dracula", "mode": "dark", "signals": {"italic": True}})
         try:
             subprocess.run([tmx, "-S", sock(h2), "-f", str(h2.generation_dir() / "tmux" / "tmux.conf"), "new-session", "-d", "-s", "t", "sleep 600"], env=h2.env(), capture_output=True, timeout=20)
@@ -175,7 +179,9 @@ def j22(t: T) -> None:
         t.check(r.exit == 0, "the refresh without the Feature succeeds", reqs="TH-063", result=r)
         t.eq(tm(h, "list-panes", "-a", "-F", "#{window_id} #{pane_id} #{pane_pid}"), before_panes, "still no pane was touched", reqs=["TH-066", "TH-067"])
         left = [k for k in effective(h) if k.startswith("@powerkit_custom_theme_path")]
-        t.eq(tm(h, "show-options", "-gv", "@powerkit_theme").strip(), "", "no option of the previous palette remains", reqs="TH-063", actual=left)
+        t.eq(tm(h, "show-options", "-gv", "@powerkit_theme").strip(), "", "@powerkit_theme of the previous palette is gone", reqs="TH-063")
+        t.eq(left, [], "@powerkit_custom_theme_path of the previous palette is gone", reqs="TH-063")
+        t.check(effective(h).get("status-style") != live.get("status-style"), "the status colours returned to the defaults", reqs="TH-063")
         t.check("AIBOX_THEME_ID" not in tm(h, "show-environment", "-g").replace("-AIBOX_THEME_ID", ""), "AIBOX_THEME_ID is gone", reqs="TH-063")
         t.check(re.search(r"aibox-theme menu", tm(h, "list-keys", "-T", "prefix")) is None, "no chooser key remains", reqs="TH-063")
         t.eq(tm(h, "show-options", "-gv", "@user_opt").strip(), "mine", "a user option outside the palette is untouched", reqs="TH-063")
