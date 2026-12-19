@@ -64,8 +64,8 @@ def j20(t: T) -> None:
             # R-RESERVED (READINGS.md): a phase that ships a guide the frozen operator-interface lists as `store.reserved`
             # (V1-15: processkit) registers it in internal/knowledge/store.source.json; its resource is expected on top of
             # the golden, as in the V1-09 suite (R-V115-1).
-            reserved = {x for v in t.c.external("operator-interface/v2/interfaces.json")["store"]["reserved"].values() for x in v}
-            shipped = set(t.c.external("operator-interface/v2/interfaces.json")["store"]["shipped"]["guides"])
+            reserved = {x for v in t.c.external("operator-interface/v3/interfaces.json")["store"]["reserved"].values() for x in v}
+            shipped = set(t.c.external("operator-interface/v3/interfaces.json")["store"]["shipped"]["guides"])
             srcm = json.loads((t.tools.repo / "internal" / "knowledge" / "store.source.json").read_text())
             extra = [f"aibox://guides/v1/{g['id']}" for g in srcm.get("guides", []) if g["id"] in reserved and g["id"] not in shipped]
             t.eq(sorted(r["uri"] for r in res), sorted([r["uri"] for r in gold[ctx].get("resources", [])] + extra), "the resources equal the golden", reqs="TW-231")

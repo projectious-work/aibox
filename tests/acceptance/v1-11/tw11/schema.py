@@ -1,7 +1,7 @@
 """A small JSON Schema (2020-12) validator for the contract schemas of V1-11.
 
 Adapted from the V1-10 validator (tests/acceptance/v1-10/hs10/schema.py), extended with the keywords the
-terminal-workspace@v1 schemas and the schemas they reference use (oneOf, propertyNames, minProperties,
+terminal-workspace@v3 schemas and the schemas they reference use (oneOf, propertyNames, minProperties,
 maxProperties) and with $ref to other files by $id (the repository URL prefix maps to the checkout).
 An assertion keyword that is not implemented raises UnsupportedKeyword: a schema is never validated by
 silently ignoring a keyword. `format` is an annotation.

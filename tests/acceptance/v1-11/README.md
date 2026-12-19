@@ -1,7 +1,7 @@
 # V1-11 acceptance suite: the terminal workspace
 
-Black-box tests for `terminal-workspace@v1` (tag `spec/terminal-workspace/v1`) and `operator-interface@v2` (tag
-`spec/operator-interface/v2`). They are written from the frozen contracts alone, use the Python standard library only,
+Black-box tests for `terminal-workspace@v3` (tag `spec/terminal-workspace/v3`) and `operator-interface@v3` (tag
+`spec/operator-interface/v3`). They are written from the frozen contracts alone, use the Python standard library only,
 and test through the binaries, files, tmux and the fakes defined here, never through product internals.
 
 ## Run
