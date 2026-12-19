@@ -62,7 +62,7 @@ PLAN = {
     "J-RV-19": {"required": ["pins_candidate_qualified", "pins_match", "delta_renders", "lazygit_starts", "lazygit_uses_generated_config", "gh_dash_starts_without_network", "gh_dash_quits",
                              "gh_dash_refuses_without_tty", "canary_absent_in_generated", "canary_absent_in_outputs", "web_url_printed"],
                 "observed": ["delta_config_flag_ignores_repository", "lazygit_config_reaches_tmux_panes", "lazygit_tolerates_missing_listed_file", "gh_dash_config_precedence",
-                             "github_hosts_option_read", "lazygit_update_check_off"]},
+                             "github_hosts_option_read", "lazygit_update_check_off", "pins_checksums_compared"]},
     "J-RV-20": {"required": ["canary_absent_in_image", "canary_absent_in_generated", "canary_absent_in_logs", "canary_absent_in_outputs", "credential_category_reported",
                              "gh_dash_refuses_without_tty", "no_real_forge_contacted"], "observed": []},
 }
@@ -135,6 +135,12 @@ def scan_stream(path: Path, canaries: list[str], chunk: int = 1 << 22, overlap: 
             tail = data[-overlap:]
 
 
+def no_credential_text(out: str) -> bool:
+    """The refusal of dash for a missing credential. The text form of aibox-review prints the message and not the code (`no_credential` is in
+    the JSON form and in review.log): "no known credential category is visible"."""
+    return "no known credential category is visible" in out or "no_credential" in out
+
+
 def pins_problems(pins: dict, versions: dict[str, str]) -> list[str]:
     """Each pinned tool's installed version equals its pin (RV-004, J-RV-19). `versions` maps a tool name to the observed version line;
     delta and gh-dash must be pinned and observed."""
@@ -147,7 +153,7 @@ def pins_problems(pins: dict, versions: dict[str, str]) -> list[str]:
         elif name not in versions or not versions[name]:
             out.append(f"{name}: no version was observed")
         elif item["version"] not in versions[name]:
-            out.append(f"{name}: installed {versions[name]!r} does not contain the pin {item['version']!r}")
+            out.append(f"{name}: installed {versions[name][-200:]!r} does not contain the pin {item['version']!r}")
     return out
 
 
@@ -156,14 +162,19 @@ def registry_is_loopback(registry: str) -> bool:
     return host in ("localhost", "127.0.0.1", "[::1]")
 
 
+PIN_ARCHS = ("amd64", "arm64")
+
+
 def pins_checksum_problems(pins: dict) -> list[str]:
     """An entry without a SHA-256 for the architecture cannot be qualified (delivery.feature.pinsQualification.candidatePath)."""
     out = []
     for name in ("delta", "gh-dash"):
         item = next((i for i in pins.get("items", []) if i.get("name") == name), None)
-        digest = ((item or {}).get("sha256") or {}).get("amd64")
-        if not item or not item.get("version") or not isinstance(digest, str) or len(digest) != 64:
-            out.append(f"{name}: no pinned version or checksum")
+        sums = (item or {}).get("sha256") or {}
+        for arch in PIN_ARCHS:
+            digest = sums.get(arch)
+            if not item or not item.get("version") or not isinstance(digest, str) or len(digest) != 64:
+                out.append(f"{name}: no pinned version or checksum for {arch}")
     return out
 
 
@@ -266,6 +277,12 @@ class ReviewHost(v11.Host):
     diag_dir: Path | None = None
     canaries: list[str]
     uses_network: bool = False
+    dc_project: Path | None = None       # the project folder that `devcontainer exec` resolves remoteEnv from (J-RV-20)
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        # v11.Host keeps its own attribute `project`, which would hide the method `project` of this class
+        self.__dict__.pop("project", None)
 
     def note(self, jid: str, text: str) -> None:
         if self.diag_dir:
@@ -281,13 +298,19 @@ class ReviewHost(v11.Host):
             + [self.cid, "sh", "-c", f": {name}; {inner}"]
         return self.rec.run(["docker", *a], timeout=timeout, stdin=stdin, extra_env=env)
 
+    def recipe_exec(self, name: str, inner: str, *, stdin: bytes | None, timeout: int, env: dict | None):
+        """`devcontainer exec`: the way the recipe env-var delivers a variable (J-RV-20). The variable is in the environment of the Dev Container
+        CLI, `remoteEnv` of the project (`${localEnv:NAME}`) puts it into the environment of the command; `docker exec -e` is not the recipe."""
+        a = ["exec", "--workspace-folder", str(self.dc_project), "--container-id", str(self.cid), "sh", "-c", f": {name}; {inner}"]
+        return self.rec.run(["devcontainer", *a, "--log-level", "error"], timeout=timeout, stdin=stdin, extra_env=env)
+
     def sh(self, name: str, cmd: str, *, stdin: bytes | None = None, timeout: int = 120, login: bool = False, env: dict | None = None,
-           stdout_only: bool = False) -> tuple[int, str]:
+           stdout_only: bool = False, recipe: bool = False) -> tuple[int, str]:
         """Run `cmd` in the container. The login form is `bash -lic`, which has no terminal here: bash writes "cannot set terminal process
         group" and "no job control" to its standard error, so the standard error of the login form is dropped and only the standard output
         is returned. The other form returns both streams."""
         inner = f"bash -lic {shlex.quote(cmd)} 2>/dev/null" if login else (f"{cmd} 2>/dev/null" if stdout_only else f"{cmd} 2>&1")
-        cp = self.exec_in(name, inner, stdin=stdin, timeout=timeout, env=env)
+        cp = (self.recipe_exec if recipe else self.exec_in)(name, inner, stdin=stdin, timeout=timeout, env=env)
         return cp.returncode, cp.stdout.decode(errors="replace").strip()
 
     def hostcmd(self, argv: list[str], *, timeout=900, env: dict | None = None, stdin: bytes | None = None):
@@ -325,25 +348,29 @@ class ReviewHost(v11.Host):
 
     qualified: bool = False
     qualify_note: str = ""
+    compared: list[str] = []
 
     def qualify_pins(self) -> tuple[bool, str]:
-        """delivery.feature.pinsQualification: download each pinned artifact of the host architecture, hash it, compare with the pinned SHA-256."""
+        """delivery.feature.pinsQualification: download each pinned artifact of EVERY architecture of pins.json, hash it, compare with the pinned
+        SHA-256. Only where every architecture of every tool was compared and equal is the pin set qualified; `compared` lists what was."""
         pins = json.loads((REPO / "features/src/workspace/review/pins.json").read_text())
-        arch = "amd64"
+        self.compared = []
         problems = pins_checksum_problems(pins)
         if problems:
             return False, "; ".join(problems)
         for item in pins["items"]:
-            url = pin_artifact_url(item, arch)
-            dst = self.rec.work / "tmp" / f"pin-{item['name']}"
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            cp = self.rec.run(["curl", "-fsSL", "--max-time", "600", "-o", str(dst), url], timeout=700)
-            if cp.returncode != 0:
-                return False, f"{item['name']}: the artifact could not be downloaded ({url})"
-            digest = hashlib.sha256(dst.read_bytes()).hexdigest()
-            dst.unlink(missing_ok=True)
-            if digest != item["sha256"][arch]:
-                return False, f"{item['name']}: the SHA-256 of the artifact is not the pinned one"
+            for arch in PIN_ARCHS:
+                url = pin_artifact_url(item, arch)
+                dst = self.rec.work / "tmp" / f"pin-{item['name']}-{arch}"
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                cp = self.rec.run(["curl", "-fsSL", "--max-time", "600", "-o", str(dst), url], timeout=700)
+                if cp.returncode != 0:
+                    return False, f"{item['name']} {arch}: the artifact could not be downloaded ({url})"
+                digest = hashlib.sha256(dst.read_bytes()).hexdigest()
+                dst.unlink(missing_ok=True)
+                if digest != item["sha256"][arch]:
+                    return False, f"{item['name']} {arch}: the SHA-256 of the artifact is not the pinned one"
+                self.compared.append(f"{item['name']}:{arch}")
         return True, ""
 
     def candidate_features(self) -> Path:
@@ -388,6 +415,8 @@ class ReviewHost(v11.Host):
             doc["remoteEnv"] = remote_env
         dj.write_text(json.dumps(doc, indent=2) + "\n")
         subprocess.run(["git", "init", "-q", str(dst)], env=self.rec.env(), check=True, timeout=60)
+        # a repository with a remote, as every real project has one: doctor reports no_remote for one without (J-RV-18 doctor_fallback_available)
+        subprocess.run(["git", "-C", str(dst), "remote", "add", "origin", "git@github.com:o/r.git"], env=self.rec.env(), check=True, timeout=60)
         return dst
 
     def aibox_json(self, argv: list[str], *, env: dict | None = None, stdin: bytes | None = None, timeout=1800) -> dict | None:
@@ -545,13 +574,16 @@ def run_j19(h, ev: Evidence18) -> None:
     vers = {}
     for name, cmd in (("delta", "delta --version"), ("gh-dash", "/usr/local/lib/aibox/review/gh-dash --version"), ("lazygit", "lazygit --version"), ("gh", "gh --version"), ("git", "git --version")):
         rc, out = h.sh(f"version_{name}", cmd)
-        vers[name] = out.splitlines()[0] if out else ""
-        m = re.search(r"\d+\.\d+(\.\d+)?", vers[name])
+        vers[name] = out          # the whole output: gh-dash prints an ASCII logo before its version line
+        item = next((i for i in pins.get("items", []) if i.get("name") == name), {})
+        pinned = bool(item.get("version")) and item["version"] in out
+        m = re.search(re.escape(item["version"]) if pinned else r"\d+\.\d+(\.\d+)?", out)
         if m and rc == 0:
-            item = next((i for i in pins.get("items", []) if i.get("name") == name), {})
-            ev.tools.setdefault(J, []).append({"name": name, "version": m.group(0)[:32], "matchesPin": bool(item.get("version")) and item["version"] in vers[name]})
+            ev.tools.setdefault(J, []).append({"name": name, "version": m.group(0)[:32], "matchesPin": pinned})
     probs = pins_problems(pins, vers)
     ev.check(J, "pins_candidate_qualified", bool(getattr(h, "qualified", False)), getattr(h, "qualify_note", ""))
+    want = {f"{i['name']}:{a}" for i in pins.get("items", []) for a in PIN_ARCHS}
+    ev.observe(J, "pins_checksums_compared", bool(want) and want <= set(getattr(h, "compared", [])))
     ev.check(J, "pins_match", not probs and bool(pins), "; ".join(probs))
     # -- delta renders the fixture diff with the generated gitconfig
     repo = make_repo(h, "delta", "git@github.com:o/r.git")
@@ -566,10 +598,16 @@ def run_j19(h, ev: Evidence18) -> None:
     pane_stop(h, "delta")
     ev.check(J, "delta_renders", plain_ok and direct_ok and pane_ok, f"plain {plain_ok} direct {direct_ok} pane {pane_ok}: {pane[:200]}")
     # -- U8: delta --config ignores the repository
+    # delta must be able to start its pager for this to mean anything: a terminal (a pane), no --paging=never. The control: without --config
+    # delta reads the configuration of the repository and runs the marker pager; with --config it must not.
     h.sh("u8_plant", f"cd {repo} && git config delta.pager 'sh -c \"touch /tmp/rv18-marker; cat\"' && rm -f /tmp/rv18-marker")
-    h.sh("u8_run", f"cd {repo} && git diff | delta --config {gen}/gitconfig --paging=never >/dev/null 2>&1; true")
+    pane_run(h, "u8c", f"cd {repo} && git diff | delta; sleep 5", wait=3)
+    pane_stop(h, "u8c")
+    rc, control = h.sh("u8_control", "test -e /tmp/rv18-marker && echo present || echo absent; rm -f /tmp/rv18-marker")
+    pane_run(h, "u8", f"cd {repo} && git diff | delta --config {gen}/gitconfig; sleep 5", wait=3)
+    pane_stop(h, "u8")
     rc, out = h.sh("u8_check", "test -e /tmp/rv18-marker && echo present || echo absent")
-    ev.observe(J, "delta_config_flag_ignores_repository", out == "absent")
+    ev.observe(J, "delta_config_flag_ignores_repository", out == "absent" and control == "present")
     # -- lazygit with the generated configuration (U1, U2, U3, U10)
     rc, cfg = h.sh("lazygit_config", "lazygit --config 2>&1 | head -200")
     ev.observe(J, "lazygit_update_check_off", "method: never" in h.sh("gen_lazygit", f"cat {gen}/lazygit.yml")[1] and "autoFetch: false" in h.sh("gen_lazygit2", f"cat {gen}/lazygit.yml")[1])
@@ -593,7 +631,7 @@ def run_j19(h, ev: Evidence18) -> None:
     ev.check(J, "gh_dash_quits", alive and quit_ok, "the pane stayed alive after q")
     pane_stop(h, "dash")
     rc, out = h.sh("dash_no_tty", f"cd {repo} && aibox-review dash < /dev/null", env={"GH_TOKEN": CANARY})
-    ev.check(J, "gh_dash_refuses_without_tty", rc == 3 and "no_tty" in out and "no_credential" not in out, f"exit {rc}: {out[:300]}")
+    ev.check(J, "gh_dash_refuses_without_tty", rc == 3 and "no_tty" in out and not no_credential_text(out), f"exit {rc}: {out[:300]}")
     # -- the collisions and the hosts option (U12, U9)
     h.sh("collide_start", "tmux -S $HOME/.tmux/aibox.sock new-window -d -n col 'lazygit'")
     h.sh("collide_keys", "sleep 2; tmux -S $HOME/.tmux/aibox.sock send-keys -t col C-l C-k")
@@ -723,6 +761,7 @@ def run_j20(h, ev: Evidence18) -> None:
     aibox = {"workspace": {"review": {"enabled": True}}}
     p = h.project("rv20", "credential-env", {k: v for k, v in FEATURES.items() if k in ("workspace/runtime", "workspace/review", "git-ui/gh")}, aibox,
                   remote_env={"GH_TOKEN": "${localEnv:GH_TOKEN}"})
+    h.dc_project = p
     a = h.aibox_up(p, env={"GH_TOKEN": CANARY})
     if not a or not h.cid:
         ev.need(J, "a started container of examples/credential-env with the Feature workspace/review", "credential_category_reported")
@@ -730,7 +769,7 @@ def run_j20(h, ev: Evidence18) -> None:
     ev.network_disconnected[J] = h.disconnect()
     repo = make_repo(h, "cred", "git@github.com:o/r.git")
     outputs: list[tuple[str, bytes]] = []
-    rc, dj = h.sh("doctor_cred", "aibox-review doctor --format json", env={"GH_TOKEN": CANARY}, stdout_only=True)
+    rc, dj = h.sh("doctor_cred", "aibox-review doctor --format json", env={"GH_TOKEN": CANARY}, stdout_only=True, recipe=True)
     outputs.append(("doctor", dj.encode()))
     try:
         d = json.loads(dj)
@@ -740,15 +779,15 @@ def run_j20(h, ev: Evidence18) -> None:
         ok = False
     ev.check(J, "credential_category_reported", ok, dj[:300])
     # the variable must reach the command that follows `cd`: the probe proves it, so the canary checks below are not vacuous
-    rc, probe = h.sh("cred_probe", f"cd {repo} && test -n \"$GH_TOKEN\" && echo visible", env={"GH_TOKEN": CANARY})
+    rc, probe = h.sh("cred_probe", f"cd {repo} && test -n \"$GH_TOKEN\" && echo visible", env={"GH_TOKEN": CANARY}, recipe=True)
     delivered = "visible" in probe
     for name, cmd in (("render", "aibox-review render"), ("diff", f"cd {repo} && aibox-review diff"), ("web", f"cd {repo} && aibox-review web --repo")):
-        rc, out = h.sh(f"cred_{name}", cmd, env={"GH_TOKEN": CANARY})
+        rc, out = h.sh(f"cred_{name}", cmd, env={"GH_TOKEN": CANARY}, recipe=True)
         outputs.append((name, out.encode()))
-    rc, out = h.sh("cred_dash", f"cd {repo} && aibox-review dash < /dev/null", env={"GH_TOKEN": CANARY})
+    rc, out = h.sh("cred_dash", f"cd {repo} && aibox-review dash < /dev/null", env={"GH_TOKEN": CANARY}, recipe=True)
     outputs.append(("dash", out.encode()))
     # with a credential the first refusal is the missing terminal, not the missing credential
-    ev.check(J, "gh_dash_refuses_without_tty", delivered and rc == 3 and "no_tty" in out and "no_credential" not in out, f"delivered {delivered}, exit {rc}: {out[:300]}")
+    ev.check(J, "gh_dash_refuses_without_tty", delivered and rc == 3 and "no_tty" in out and not no_credential_text(out), f"delivered {delivered}, exit {rc}: {out[:300]}")
     rc, logs = h.sh("review_log", "cat $HOME/.local/state/aibox/logs/review.log 2>/dev/null || true")
     ev.check(J, "canary_absent_in_logs", not canary_hits([("review.log", logs.encode())], h.canaries), "")
     ev.check(J, "canary_absent_in_outputs", not canary_hits(outputs, h.canaries), "")
@@ -758,15 +797,15 @@ def run_j20(h, ev: Evidence18) -> None:
     # remove the variable and restart: no credential, and dash is refused for it
     h.docker("stop", h.cid)
     b = h.aibox_up(p, env={})
-    rc, dj2 = h.sh("doctor_after", "aibox-review doctor --format json", stdout_only=True)
+    rc, dj2 = h.sh("doctor_after", "aibox-review doctor --format json", stdout_only=True, recipe=True, env={})
     try:
         d2 = json.loads(dj2)
         none = not (d2.get("boundary") or {}).get("credentials") and (d2.get("boundary") or {}).get("networkWritePossible") == "unknown"
     except ValueError:
         none = False
-    rc, out = h.sh("dash_after", f"cd {repo} && aibox-review dash < /dev/null")
+    rc, out = h.sh("dash_after", f"cd {repo} && aibox-review dash < /dev/null", recipe=True, env={})
     ev.check(J, "credential_category_reported", bool(b) and none, dj2[:300])
-    ev.check(J, "gh_dash_refuses_without_tty", rc == 3 and "no_credential" in out, f"exit {rc}: {out[:300]}")
+    ev.check(J, "gh_dash_refuses_without_tty", rc == 3 and no_credential_text(out), f"exit {rc}: {out[:300]}")
     ev.check(J, "no_real_forge_contacted", ev.network_disconnected.get(J) is True and not ev.forge_contacted, "the container had a network")
 
 
@@ -865,6 +904,7 @@ class FixtureHost:
             it["version"] = {"delta": "0.20.1", "gh-dash": "4.0.0"}.get(it["name"], it.get("version"))
         self.net = False
         self.qualified = mut != "pins-not-qualified"
+        self.compared = [f"{i['name']}:{a}" for i in self.pins["items"] for a in PIN_ARCHS]
         self.qualify_note = "" if self.qualified else "the SHA-256 of an artifact is not the pinned one"
 
     def ensure_publish(self):
@@ -907,7 +947,7 @@ class FixtureHost:
     def start_workspace(self):
         return True
 
-    def sh(self, name, cmd, *, stdin=None, timeout=120, login=False, env=None, stdout_only=False):
+    def sh(self, name, cmd, *, stdin=None, timeout=120, login=False, env=None, stdout_only=False, recipe=False):
         self.calls.append(name)
         m = self.mut
         if name.startswith("doctor_"):
@@ -942,6 +982,8 @@ class FixtureHost:
             pin = next((i["version"] for i in self.pins["items"] if i["name"] == tool and i.get("version")), "1.0.0")
             if m == "pin-mismatch" and tool == "delta":
                 pin = "0.0.1"
+            if tool == "gh-dash":      # the real binary prints an ASCII logo first
+                return 0, f"  ____  _   _\n |  _ \\| | | |\n |____/|_| |_|  dash\n\ngh-dash version {pin}"
             return 0, f"{tool} {pin}"
         if name == "aibox_diff":   # no terminal: plain (RV-013)
             return 0, ("\x1b[32m+TWO\x1b[0m\n+three" if m == "diff-colour-without-tty" else "+TWO\n+three")
@@ -954,6 +996,8 @@ class FixtureHost:
         if name == "delta_themes":
             names = syntax_names()
             return 0, "\n".join(names[:-1] if m == "theme-missing" else names)
+        if name == "u8_control":
+            return 0, "present"
         if name == "u8_check":
             return 0, "present" if m == "u8-false" else "absent"
         if name == "gen_lazygit" or name == "gen_lazygit2":
@@ -992,8 +1036,8 @@ class FixtureHost:
             if m == "dash-no-tty-starts":
                 return 0, "started"
             if name == "dash_after" or (name == "cred_dash" and m == "first-refusal-no-credential"):
-                return 3, "refused: no_credential"
-            return 3, "refused: gh-dash was not started (no_tty)"
+                return 3, "aibox-review: no known credential category is visible; use the web fallback (aibox-review web --pr NUMBER)"
+            return 3, "aibox-review: gh-dash was not started: no terminal (no_tty); use the web fallback"
         if name == "u10":
             return 0, "created" if m == "u10-false" else "absent"
         if name == "u3_env":
@@ -1092,7 +1136,7 @@ case "$1" in
   diff) if [ -t 1 ]; then printf '\033[32m+TWO\033[0m\n'; else printf '+TWO\n+three\n'; fi;;
   web) printf '{"url":"https://github.com/o/r","host":"github.com"}\n';;
   dash)
-    if [ -z "${GH_TOKEN-}" ]; then echo "aibox-review: no_credential: no known credential category is visible" >&2; exit 3; fi
+    if [ -z "${GH_TOKEN-}" ]; then echo "aibox-review: no known credential category is visible; use the web fallback" >&2; exit 3; fi
     if [ ! -t 0 ]; then echo "aibox-review: gh-dash was not started: no terminal (no_tty)" >&2; exit 3; fi;;
 esac
 """
@@ -1147,15 +1191,45 @@ def exec_layer_problems() -> list[str]:
             out.append("the old form (variable set for `cd` only) is visible to the second command: the stand-in cannot show the defect")
         # dash: with a credential the first refusal is the missing terminal; without one it is the missing credential
         rc, text = h.sh("dash", "cd /tmp && aibox-review dash < /dev/null", env={"GH_TOKEN": "x"})
-        if rc != 3 or "no_tty" not in text or "no_credential" in text:
+        if rc != 3 or "no_tty" not in text or no_credential_text(text):
             out.append(f"dash with a credential is not refused for the missing terminal: {rc} {text[:120]!r}")
         rc, text = h.sh("dash", "cd /tmp && aibox-review dash < /dev/null")
-        if rc != 3 or "no_credential" not in text:
+        if rc != 3 or not no_credential_text(text):
             out.append(f"dash without a credential is not refused for the missing credential: {rc} {text[:120]!r}")
         # no terminal over docker exec: the diff is plain (no escape sequence)
         rc, text = h.sh("diff", "cd /tmp && aibox-review diff")
         if "\x1b" in text or "TWO" not in text:
             out.append("the diff over docker exec without a terminal is not plain")
+    return out
+
+
+def project_problems() -> list[str]:
+    """ReviewHost as the real run builds it (its own __init__), not as a driver that bypasses it: `project` is a method and the project has a remote."""
+    out: list[str] = []
+    with tempfile.TemporaryDirectory() as d:
+        work = Path(d)
+        (work / "tmp").mkdir()
+
+        class R:
+            def __init__(self):
+                self.work, self.run_id = work, "selftest"
+
+            def env(self):
+                return dict(os.environ)
+        try:
+            h = ReviewHost(R(), None, None, Path("/nonexistent"), None, None)
+        except Exception as exc:        # a constructor that needs more than the fixtures: say so instead of passing
+            return [f"ReviewHost cannot be constructed for the selftest: {exc!r}"]
+        h.registry = "localhost:5000/x"
+        if not callable(getattr(h, "project", None)):
+            return ["ReviewHost.project is not callable after __init__ (v11.Host sets an attribute of that name)"]
+        try:
+            dst = h.project("selftest", "customized", {}, {})
+        except Exception as exc:
+            return [f"ReviewHost.project fails: {exc!r}"]
+        cp = subprocess.run(["git", "-C", str(dst), "remote", "get-url", "origin"], capture_output=True, text=True, timeout=30)
+        if cp.returncode != 0:
+            out.append("the project repository has no origin remote: doctor reports no_remote for it")
     return out
 
 
@@ -1198,6 +1272,16 @@ def selftest() -> int:
         expect(schema_errors(doc) == [], f"the evidence with a false premise validates")
     for what in exec_layer_problems():
         expect(False, "exec layer: " + what)
+    # a pin entry without a checksum for one architecture cannot be qualified (m1: amd64 alone is not enough)
+    draft = json.loads((SPEC / "fixtures/delivery/pins.draft.json").read_text())
+    for it in draft["items"]:
+        it["version"] = it.get("version") or "1.0.0"
+        it["sha256"] = {"amd64": "a" * 64, "arm64": "b" * 64}
+    expect(pins_checksum_problems(draft) == [], "pins with both checksums have no problem")
+    del draft["items"][0]["sha256"]["arm64"]
+    expect(any("arm64" in x for x in pins_checksum_problems(draft)), "a pin without the arm64 checksum cannot be qualified")
+    for what in project_problems():
+        expect(False, "project: " + what)
     ev = Evidence18()
     ev.finish("J-RV-19")
     expect(ev.journeys["J-RV-19"]["result"] == "fail" and all(not c["ok"] for c in ev.journeys["J-RV-19"]["checks"]), "a journey with no check at all fails")

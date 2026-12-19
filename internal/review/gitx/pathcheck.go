@@ -35,19 +35,6 @@ func (r Repo) IsSymbolicRef(ctx context.Context, ref string) (bool, error) {
 	return false, err
 }
 
-// absGitPath is `git rev-parse --path-format=absolute --git-path PATH` (the shared files of a worktree resolve to the common directory).
-func (r Repo) absGitPath(ctx context.Context, path string) (string, error) {
-	res, err := r.runBounded(ctx, "git path", NamesBound, "rev-parse", "--path-format=absolute", "--git-path", path)
-	if err != nil {
-		return "", err
-	}
-	p := strings.TrimRight(string(res.Stdout), "\n")
-	if p == "" || !filepath.IsAbs(p) {
-		return "", fmt.Errorf("git reported no absolute path for %s", path)
-	}
-	return filepath.Clean(p), nil
-}
-
 // CommonDir is the common git directory (the git directory itself outside a linked worktree).
 func (r Repo) CommonDir(ctx context.Context) (string, error) {
 	res, err := r.runBounded(ctx, "git directory", NamesBound, "rev-parse", "--path-format=absolute", "--git-common-dir")
@@ -176,15 +163,8 @@ func (r Repo) CheckFetchPaths(ctx context.Context, number string) error {
 		return refuse("the git directory cannot be determined")
 	}
 	for _, rel := range []string{ref, ref + ".lock", "logs/" + ref} {
-		p, err := r.absGitPath(ctx, rel)
-		if err != nil {
-			return refuse("the path of %s cannot be determined", rel)
-		}
-		sub, err := filepath.Rel(common, p)
-		if err != nil || sub == "." || strings.HasPrefix(sub, "..") {
-			return refuse("%s is outside the git directory", rel)
-		}
-		if err := strictWalk(common, sub); err != nil {
+		// the lexical path below the common directory: `git rev-parse --git-path` resolves a link and would hide it from the walk
+		if err := strictWalk(common, filepath.FromSlash(rel)); err != nil {
 			return err
 		}
 	}
