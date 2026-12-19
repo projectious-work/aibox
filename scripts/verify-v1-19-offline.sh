@@ -8,7 +8,7 @@ set -euo pipefail
 repo_root="$(git rev-parse --show-toplevel)"
 cache="${CACHE_DIR:?CACHE_DIR must name the primed cache directory (hugo, npm, go)}"
 image="${GATE_IMAGE:-localhost/aibox-docs-build:go1.27.0}"
-digest="$(podman image inspect "$image" --format '{{.Id}}')"
+digest="sha256:$(podman image inspect "$image" --format "{{.Id}}" | sed "s/^sha256://")"
 evidence="$(mktemp -d "${TMPDIR:-/tmp}/aibox-v1-19-offline-run.XXXXXX")"
 chmod 1777 "$evidence"
 # Prefer podman's own --network none. Where the host sandbox refuses it (crun cannot write ping_group_range), run on the host

@@ -42,7 +42,12 @@ done
 step "checker unit tests and fixture conformance"
 python3 -B scripts/docs_matrix/tests/test_checker.py
 python3 -B scripts/docs_matrix/conformance.py | tee "$evidence_dir/conformance.txt"
+python3 -B scripts/docs_matrix/tests/test_release_order.py
 node scripts/docs_matrix/tests/release-menu.test.mjs .
+
+step "host journeys J-DM-30 to J-DM-33 end to end against local fixtures (selftest)"
+python3 -B scripts/verify-v1-19-host.py --selftest 2>&1 | tee "$evidence_dir/host-selftest.txt" | tail -4
+[[ "${PIPESTATUS[0]}" -eq 0 ]]
 
 step "the contract checker of the spec (J-DM-01)"
 if ! uv run --script scripts/spec/check-docs-matrix-fixtures.py > "$evidence_dir/contract-check.txt" 2>&1; then
@@ -53,6 +58,12 @@ fi
 step "deployment against local bare repositories (J-DM-10)"
 python3 -B scripts/docs_matrix/tests/test_deploy.py 2>&1 | grep -v '^  [AMD]\s' | tee "$evidence_dir/deploy-tests.txt" | tail -8
 [[ "${PIPESTATUS[0]}" -eq 0 ]]
+
+if [[ -n "${V119_MUTANTS:-}" ]]; then
+  step "mutation check of the deployment's safety steps (V119_MUTANTS=1: every removed step must be caught)"
+  python3 -B scripts/docs_matrix/tests/mutants.py | tee "$evidence_dir/mutants.txt"
+  [[ "${PIPESTATUS[0]}" -eq 0 ]]
+fi
 
 step "the lts/v0 port patch (DM-074)"
 V0_BASE="$v0_base" scripts/make-v1-19-v0-port.sh --check

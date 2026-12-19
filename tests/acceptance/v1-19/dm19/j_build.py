@@ -80,6 +80,11 @@ def escapes(root: Path, base_url: str) -> list[str]:
     return bad
 
 
+# What the archive rules may report on the v0 current site: (rule, path pattern). READINGS R-14 names each difference.
+V0_CURRENT_ALLOWED = [("reference_escapes_archive", r".*"), ("url_containment", r".*"), ("menu_missing", r"(.*/)?print\.html"),
+                      ("canonical_mismatch", r"(.*/)?print\.html|blog/index\.html|.*/page/\d+/index\.html")]
+
+
 def stamp_of(root: Path) -> dict:
     return json.loads((root / "candidate.json").read_text())
 
@@ -151,7 +156,19 @@ def j11(t: T):
                     args += ["--version", s["version"]]
                 res = t.dm(args)
                 t.check(res.exit == 0 and res.stdout.strip() != b"" and res.json() == {"verdict": "pass", "violations": []}, "the archive check reports nothing", reqs=["DM-080", "DM-020"], result=res)
-            t.eq(escapes(s["dir"], s["url"]), [], "relative and root-relative references stay inside the tree", reqs="DM-026")
+            else:
+                # the v0 current site (DM-080 "the legacy rules"): the archive rules run with the preview-root role on the stable line, whose newest
+                # entry is legacy (no stamp). The port keeps this site's external links, Print pages, /blog/ redirect and list redirects (READINGS R-14):
+                # only these differences may be reported.
+                res = t.dm(["archive", "check", s["dir"], "--manifest", ma_path(ctx, R, head(R)), "--profile", profile_of(s["src"]), "--role", "preview-root",
+                            "--line", s["line"], "--base-url", s["url"], "--repo", s["src"]])
+                got = res.json().get("violations", []) if res.json() else [{"rule": "unreadable", "path": ""}]
+                extra = [v for v in got if not any(v["rule"] == r and re.fullmatch(pat, v["path"]) for r, pat in V0_CURRENT_ALLOWED)]
+                t.check(not extra, "the archive rules report only the named differences of the v0 current site (READINGS R-14)", reqs=["DM-080"], result=res)
+                t.check(not [v for v in got if v["rule"] in ("stamp_missing", "required_file_missing", "tree_digest_mismatch", "stamp_manifest_mismatch", "asset_unresolved")],
+                        "the v0 current site has no missing file, unresolved asset or stamp problem", reqs="DM-080")
+            if s["role"]:
+                t.eq(escapes(s["dir"], s["url"]), [], "relative and root-relative references stay inside the tree", reqs="DM-026")
             paths = [p.relative_to(s["dir"]).as_posix() for p in s["dir"].rglob("*") if p.is_file()]
             t.eq([p for p in paths if re.search("docsy", p, re.I)], [], "no Docsy asset is present", reqs=["DM-027", "DM-031"])
             t.eq([p for p in paths if prof["line"] == "v1.x" and re.search(prof["stale"]["assetPattern"], p, re.I)], [], "no path matches the profile's stale asset pattern", reqs="DM-027")

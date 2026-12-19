@@ -291,7 +291,8 @@ def main_remote_scenarios(t: T, ctx: Ctx):
             t.eq(rep.get("verdict"), "pass", "the guard report passes", reqs="DM-065")
             t.eq(rep.get("authorizationChecked"), False, "authorizationChecked is false for a dry run", reqs="DM-077")
             t.eq(rep.get("pagesSourceChecked"), False, "pagesSourceChecked is false for a local-path remote", reqs="DM-077")
-        t.check(f"v1.x/{V_B2}/" in res.out + res.err and "releases.json" in res.out + res.err, "the changed paths are printed", reqs="DM-071", result=res)
+        t.check(bool(re.search(rf"^  A\t{re.escape(f'v1.x/{V_B2}/index.html')}$", res.err, re.M)) and bool(re.search(r"^  [AM]\treleases\.json$", res.err, re.M)),
+                "the changed paths are printed (the archive's files and the manifest, as name-status lines)", reqs="DM-071", result=res)
         t.eq(git_out(["rev-parse", BRANCH], src), ctx.planted, "--dry-run left the local branch untouched", reqs="DM-071")
     with t.case("first deployment"):
         res = env.run(src, R, ["--line", "v1.x", "--version", V_B2, "--candidate", str(rec), "--yes"])
