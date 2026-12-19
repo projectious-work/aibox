@@ -96,10 +96,10 @@ for (const name of exampleNames) {
   if (name === 'customized') {
     assert(extension !== undefined, 'customized: expected optional customizations.aibox example');
     checkSchema(extension, customizationSchema, '$.customizations.aibox');
-    // terminal-workspace@v1: the reviewed native selection, then workspace/runtime and workspace/terminal (aibox Features).
-    const terminalRefs = Object.keys(example.features).filter((ref) => /\/workspace\/(runtime|terminal):1$/.test(ref));
-    assert(terminalRefs.length === 2 && terminalRefs[0].endsWith('/workspace/runtime:1') && terminalRefs[1].endsWith('/workspace/terminal:1'),
-      'customized: must select workspace/runtime and workspace/terminal');
+    // terminal-workspace@v3 and workspace-theme@v1 (TH-106): the reviewed native selection, then workspace/runtime, workspace/terminal and workspace/theme (aibox Features).
+    const terminalRefs = Object.keys(example.features).filter((ref) => /\/workspace\/(runtime|terminal|theme):1$/.test(ref));
+    assert(terminalRefs.length === 3 && terminalRefs[0].endsWith('/workspace/runtime:1') && terminalRefs[1].endsWith('/workspace/terminal:1') && terminalRefs[2].endsWith('/workspace/theme:1'),
+      'customized: must select workspace/runtime, workspace/terminal and workspace/theme');
     const native = Object.fromEntries(Object.entries(example.features).filter(([ref]) => !terminalRefs.includes(ref)));
     assert(JSON.stringify(native) === JSON.stringify(nativeFeatures.selected),
       'customized: native Feature selection must match the reviewed fixture');
