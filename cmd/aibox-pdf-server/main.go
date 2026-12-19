@@ -2,10 +2,10 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"net"
-	"net/http"
 	"os"
 	"os/signal"
 	"strconv"
@@ -92,16 +92,20 @@ func run(args []string, errw io.Writer) int {
 	return 2
 }
 
+// healthcheck asks the server on the loopback address of the container for /health (PV-188).
 func healthcheck(port int) int {
-	req, _ := http.NewRequest("GET", "http://"+net.JoinHostPort("127.0.0.1", strconv.Itoa(port))+"/health", nil)
-	req.Host = "localhost"
-	resp, err := (&http.Client{Timeout: 3 * time.Second}).Do(req)
+	c, err := net.DialTimeout("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)), 3*time.Second)
 	if err != nil {
 		return 1
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
+	defer c.Close()
+	_ = c.SetDeadline(time.Now().Add(3 * time.Second))
+	if _, err := io.WriteString(c, "GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"); err != nil {
 		return 1
 	}
-	return 0
+	b, _ := io.ReadAll(io.LimitReader(c, 4096))
+	if bytes.HasPrefix(b, []byte("HTTP/1.1 200 ")) && bytes.Contains(b, []byte(`{"status":"ok"}`)) {
+		return 0
+	}
+	return 1
 }

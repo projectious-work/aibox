@@ -28,7 +28,7 @@ func (s realSink) LoadTmuxBuffer(p []byte) error {
 }
 
 func ttyPath() string {
-	if p := preview.Seam("PV_TEST_TTY"); p != "" {
+	if p := preview.Seam("TTY"); p != "" {
 		return p
 	}
 	return "/dev/tty"
@@ -45,7 +45,7 @@ func (realSink) WriteTTY(seq []byte) error {
 }
 
 func lookTmux() string {
-	if root := preview.Seam("PV_TEST_PATH"); root != "" {
+	if root := preview.Seam("PATH"); root != "" {
 		p := root + "/tmux"
 		if fi, err := os.Stat(p); err == nil && fi.Mode()&0o111 != 0 {
 			return p

@@ -111,7 +111,7 @@ func FilterProgram() []syscall.SockFilter { return filterProgram() }
 // InstallSocketFilter sets no-new-privileges and installs the filter. It fails where the kernel or a profile
 // refuses it.
 func InstallSocketFilter() error {
-	if Seam("PV_TEST_SECCOMP") == "fail" {
+	if Seam("SECCOMP") == "fail" {
 		return syscall.EPERM
 	}
 	if _, _, e := syscall.RawSyscall6(syscall.SYS_PRCTL, 38, 1, 0, 0, 0, 0); e != 0 {

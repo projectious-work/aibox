@@ -279,7 +279,7 @@ func (r *Runner) Watch(args []string, stdout, stderr io.Writer) error {
 		return nil
 	}
 	poll := 250 * time.Millisecond
-	if Seam("PV_TEST_CLOCK") != "" {
+	if Seam("CLOCK") != "" {
 		poll = 5 * time.Millisecond
 	}
 	type sigT struct {

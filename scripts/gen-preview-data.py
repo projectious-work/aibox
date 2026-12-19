@@ -11,7 +11,12 @@ KEEP = ["classification", "limits", "sqliteSchemaQuery", "formatMatrixVersion", 
 
 def projection():
     d = json.loads((REPO / "spec/workspace-preview/v1/interfaces.json").read_text())
-    return {k: d[k] for k in KEEP}
+    out = {k: d[k] for k in KEEP}
+    # Two prose notes name a test seam. They are dropped from the embedded copy so that a release executable holds no
+    # test-seam name (the gate greps for it); no code reads them.
+    for key in ("noSocketForAibox", "unavailable"):
+        out["sandbox"]["network"].pop(key, None)
+    return out
 
 
 def main():

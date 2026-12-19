@@ -1912,9 +1912,7 @@
     "a seccomp-bpf filter (the guarantee): aibox-preview re-executes itself as `aibox-preview sandbox-exec -- <argv>`, which sets PR_SET_NO_NEW_PRIVS, installs the filter of `filterPolicy` and then execve's the renderer: socket(2) and socketpair(2) of any domain other than AF_UNIX, every x32-ABI call number on x86-64 and io_uring_setup, io_uring_enter and io_uring_register (IORING_OP_SOCKET would create a socket without socket(2)) fail with EPERM; any other architecture is killed; filters nest under Docker's default profile, so no privilege and no namespace is needed",
     "optional extras where the kernel allows them and that add no finding when absent: Landlock confining writes to the cache root, and an unprivileged network namespace"
    ],
-   "noSocketForAibox": "aibox-preview itself makes no socket call other than AF_UNIX (checked by strace in the gate and by PV_TEST_CONNECT_LOG)",
-   "rule": "Where the seccomp filter below is installed, a renderer shall be unable to create a socket of any family other than AF_UNIX by socket(2), socketpair(2), the x32 ABI or io_uring; where it is not, the render still runs and the finding sandbox_network_filter_unavailable says so. The environment and protocol restrictions are defence in depth, not the guarantee.",
-   "unavailable": "where the filter cannot be installed (an old kernel, a profile that forbids seccomp(2), or PV_TEST_SECCOMP=fail) the render runs without it, `aibox-preview check` reports sandbox_network_filter_unavailable once, and the result of every render carries the same finding"
+   "rule": "Where the seccomp filter below is installed, a renderer shall be unable to create a socket of any family other than AF_UNIX by socket(2), socketpair(2), the x32 ABI or io_uring; where it is not, the render still runs and the finding sandbox_network_filter_unavailable says so. The environment and protocol restrictions are defence in depth, not the guarantee."
   },
   "outputCaps": {
    "columns": 1000,

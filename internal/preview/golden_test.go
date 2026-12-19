@@ -47,6 +47,11 @@ func TestContractDataEqualsTheSpecification(t *testing.T) {
 		var a, b any
 		_ = json.Unmarshal(v, &a)
 		_ = json.Unmarshal(spec[k], &b)
+		if k == "sandbox" { // the two prose notes that name a test seam are not embedded (scripts/gen-preview-data.py)
+			network := b.(map[string]any)["network"].(map[string]any)
+			delete(network, "noSocketForAibox")
+			delete(network, "unavailable")
+		}
 		if !reflect.DeepEqual(a, b) {
 			t.Errorf("data/contract.json member %s differs from interfaces.json; run scripts/gen-preview-data.py", k)
 		}

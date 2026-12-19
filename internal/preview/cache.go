@@ -18,7 +18,7 @@ type Cache struct {
 
 // CacheRoot computes the cache root: ${XDG_CACHE_HOME:-$HOME/.cache}/aibox/preview (PV_TEST_CACHE_ROOT in test builds).
 func CacheRoot(getenv func(string) string) string {
-	if s := Seam("PV_TEST_CACHE_ROOT"); s != "" {
+	if s := Seam("CACHE_ROOT"); s != "" {
 		return s
 	}
 	base := getenv("XDG_CACHE_HOME")

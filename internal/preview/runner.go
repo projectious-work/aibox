@@ -57,14 +57,14 @@ func (r *Runner) FilterAvailable() bool {
 		return false
 	}
 	cmd := exec.Command(r.Self, "sandbox-exec", "--probe")
-	cmd.Env = []string{"PV_TEST_SECCOMP=" + Seam("PV_TEST_SECCOMP")}
+	cmd.Env = SeamEnv("SECCOMP", Seam("SECCOMP"))
 	r.filterOK = cmd.Run() == nil
 	return r.filterOK
 }
 
 // PathList is the PATH of renderers.
 func (r *Runner) pathList() string {
-	if s := Seam("PV_TEST_PATH"); s != "" {
+	if s := Seam("PATH"); s != "" {
 		return s
 	}
 	return "/usr/local/bin:/usr/bin:/bin"
@@ -129,8 +129,8 @@ func (r *Runner) runTool(argv []string, stdin []byte, root, renderDir string, ti
 	args = append(args, argv[1:]...)
 	cmd := exec.Command(r.Self, args...)
 	cmd.Env = r.env(root, renderDir)
-	if v := Seam("PV_TEST_SECCOMP"); v != "" {
-		cmd.Env = append(cmd.Env, "PV_TEST_SECCOMP="+v)
+	if v := Seam("SECCOMP"); v != "" {
+		cmd.Env = append(cmd.Env, SeamEnv("SECCOMP", v)...)
 	}
 	if renderDir != "" {
 		cmd.Dir = renderDir

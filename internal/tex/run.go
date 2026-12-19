@@ -37,7 +37,7 @@ func NewRunner(p *Project) *Runner {
 func (r *Runner) Have(tool string) bool { _, ok := r.look(tool); return ok }
 
 func (r *Runner) look(tool string) (string, bool) {
-	if root := preview.Seam("PV_TEST_PATH"); root != "" {
+	if root := preview.Seam("PATH"); root != "" {
 		p := filepath.Join(root, tool)
 		fi, err := os.Stat(p)
 		return p, err == nil && fi.Mode()&0o111 != 0
@@ -73,7 +73,7 @@ func (r *Runner) env(p Plan) []string {
 			keep = append(keep, kv)
 		}
 	}
-	if root := preview.Seam("PV_TEST_PATH"); root != "" {
+	if root := preview.Seam("PATH"); root != "" {
 		keep = append(keep, "PATH="+root)
 	}
 	out := keep[:0:0]
