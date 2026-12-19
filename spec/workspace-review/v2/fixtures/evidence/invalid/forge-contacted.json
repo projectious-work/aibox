@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "aibox.review-evidence/v1",
+  "journey": "J-RV-18",
+  "commit": "0000000000000000000000000000000000000000",
+  "host": {
+    "os": "linux",
+    "arch": "amd64",
+    "engine": "docker",
+    "disposable": true,
+    "networkDisconnected": true
+  },
+  "tools": [
+    {
+      "name": "git",
+      "version": "2.47.3",
+      "matchesPin": true
+    },
+    {
+      "name": "delta",
+      "version": "0.20.1",
+      "matchesPin": true
+    }
+  ],
+  "results": [
+    {
+      "check": "up_result_unchanged",
+      "passed": true
+    },
+    {
+      "check": "mcp_twin_equal",
+      "passed": true
+    },
+    {
+      "check": "doctor_ready",
+      "passed": true
+    },
+    {
+      "check": "doctor_boundary_listed",
+      "passed": true
+    },
+    {
+      "check": "doctor_fallback_available",
+      "passed": true
+    }
+  ],
+  "realForgeContacted": true
+}

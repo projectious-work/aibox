@@ -1,0 +1,212 @@
+{
+  "description": "Inputs of the renderer (RV-070 to RV-078). Colours and ids are the values of the frozen catalog of workspace-theme@v1 (spec/workspace-theme/v1/catalog/themes.json) for gruvbox-dark, github-light and andromeeda, compared by the checks of J-RV-01; the bold flags are the standard emphasis level of spec/workspace-theme/v1/fixtures/emphasis/cases.json roleAttributes. The real renderer reads the identifier from theme/selection.json and the values from the embedded catalog; this file only fixes the mapping.",
+  "mapping": "interfaces.json theme.mapping",
+  "cases": [
+    {
+      "id": "r01-gruvbox-dark",
+      "input": {
+        "delta": true,
+        "theme": {
+          "id": "gruvbox-dark",
+          "family": "gruvbox",
+          "effectiveMode": "dark",
+          "colors": {
+            "fg": "#EBDBB2",
+            "muted": "#A89984",
+            "cyan": "#8EC07C",
+            "red": "#FB5440",
+            "green": "#B8BB26",
+            "yellow": "#FABD2F",
+            "accent_text": "#FABD2F",
+            "selection_bg": "#5F4F2A",
+            "diff_add_bg": "#484828",
+            "diff_del_bg": "#56322D",
+            "diff_change_bg": "#56492A",
+            "border_active": "#FABD2F",
+            "border_inactive": "#A89984"
+          },
+          "bold": {
+            "active_foreground": true,
+            "status_warning": true,
+            "diff_header": true,
+            "diff_emphasis": true
+          }
+        },
+        "noColor": false
+      }
+    },
+    {
+      "id": "r02-github-light",
+      "input": {
+        "delta": true,
+        "theme": {
+          "id": "github-light",
+          "family": "github",
+          "effectiveMode": "light",
+          "colors": {
+            "fg": "#24292F",
+            "muted": "#6E7781",
+            "cyan": "#1C75D6",
+            "red": "#CF222E",
+            "green": "#1A7F37",
+            "yellow": "#9A6700",
+            "accent_text": "#0969DA",
+            "selection_bg": "#C4DBF6",
+            "diff_add_bg": "#DAEBDF",
+            "diff_del_bg": "#F7DCDE",
+            "diff_change_bg": "#EFE7D6",
+            "border_active": "#0969DA",
+            "border_inactive": "#6E7781"
+          },
+          "bold": {
+            "active_foreground": true,
+            "status_warning": true,
+            "diff_header": true,
+            "diff_emphasis": true
+          }
+        },
+        "noColor": false
+      }
+    },
+    {
+      "id": "r03-andromeeda-base16",
+      "input": {
+        "delta": true,
+        "theme": {
+          "id": "andromeeda",
+          "family": "andromeeda",
+          "effectiveMode": "dark",
+          "colors": {
+            "fg": "#D5CED9",
+            "muted": "#A0A1A7",
+            "cyan": "#00E8C6",
+            "red": "#EE5D43",
+            "green": "#96E072",
+            "yellow": "#FFE66D",
+            "accent_text": "#00E8C6",
+            "selection_bg": "#1A5856",
+            "diff_add_bg": "#3C4F3D",
+            "diff_del_bg": "#503233",
+            "diff_change_bg": "#53503C",
+            "border_active": "#00E8C6",
+            "border_inactive": "#A0A1A7"
+          },
+          "bold": {
+            "active_foreground": true,
+            "status_warning": true,
+            "diff_header": true,
+            "diff_emphasis": true
+          }
+        },
+        "noColor": false
+      }
+    },
+    {
+      "id": "r04-neutral",
+      "input": {
+        "delta": true,
+        "theme": null,
+        "noColor": false
+      }
+    },
+    {
+      "id": "r05-gruvbox-nocolor",
+      "input": {
+        "delta": true,
+        "theme": {
+          "id": "gruvbox-dark",
+          "family": "gruvbox",
+          "effectiveMode": "dark",
+          "colors": {
+            "fg": "#EBDBB2",
+            "muted": "#A89984",
+            "cyan": "#8EC07C",
+            "red": "#FB5440",
+            "green": "#B8BB26",
+            "yellow": "#FABD2F",
+            "accent_text": "#FABD2F",
+            "selection_bg": "#5F4F2A",
+            "diff_add_bg": "#484828",
+            "diff_del_bg": "#56322D",
+            "diff_change_bg": "#56492A",
+            "border_active": "#FABD2F",
+            "border_inactive": "#A89984"
+          },
+          "bold": {
+            "active_foreground": true,
+            "status_warning": true,
+            "diff_header": true,
+            "diff_emphasis": true
+          }
+        },
+        "noColor": true
+      }
+    },
+    {
+      "id": "r06-gruvbox-nodelta",
+      "input": {
+        "delta": false,
+        "theme": {
+          "id": "gruvbox-dark",
+          "family": "gruvbox",
+          "effectiveMode": "dark",
+          "colors": {
+            "fg": "#EBDBB2",
+            "muted": "#A89984",
+            "cyan": "#8EC07C",
+            "red": "#FB5440",
+            "green": "#B8BB26",
+            "yellow": "#FABD2F",
+            "accent_text": "#FABD2F",
+            "selection_bg": "#5F4F2A",
+            "diff_add_bg": "#484828",
+            "diff_del_bg": "#56322D",
+            "diff_change_bg": "#56492A",
+            "border_active": "#FABD2F",
+            "border_inactive": "#A89984"
+          },
+          "bold": {
+            "active_foreground": true,
+            "status_warning": true,
+            "diff_header": true,
+            "diff_emphasis": true
+          }
+        },
+        "noColor": false
+      }
+    },
+    {
+      "id": "r07-emphasis-none",
+      "input": {
+        "delta": true,
+        "theme": {
+          "id": "gruvbox-dark",
+          "family": "gruvbox",
+          "effectiveMode": "dark",
+          "colors": {
+            "fg": "#EBDBB2",
+            "muted": "#A89984",
+            "cyan": "#8EC07C",
+            "red": "#FB5440",
+            "green": "#B8BB26",
+            "yellow": "#FABD2F",
+            "accent_text": "#FABD2F",
+            "selection_bg": "#5F4F2A",
+            "diff_add_bg": "#484828",
+            "diff_del_bg": "#56322D",
+            "diff_change_bg": "#56492A",
+            "border_active": "#FABD2F",
+            "border_inactive": "#A89984"
+          },
+          "bold": {
+            "active_foreground": false,
+            "status_warning": false,
+            "diff_header": false,
+            "diff_emphasis": false
+          }
+        },
+        "noColor": false
+      }
+    }
+  ]
+}
