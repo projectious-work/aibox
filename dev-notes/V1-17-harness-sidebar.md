@@ -76,6 +76,8 @@ V1-17 implements the frozen specification `harness-sidebar@v1` (tag `spec/harnes
 5. Feature `workspace/sidebar` and its component tests; the publish script builds the binary.
 6. Example, documentation pages and checker, gate script.
 
+8. Gate `scripts/verify-v1-17.sh --no-chain` in the gate image (tmux 3.5a, via `gorun-v112.sh`): exit 0 at commit 86087eca (about 56 s): contract checks, gofmt, vet (also `-tags sbtest`), `go test ./...`, `go test -tags sbtest` and `-race` (both tags) for `./cmd/aibox-sidebar ./internal/sidebar/...`, forbidden-dependency check, two reproducible builds per architecture, no `AIBOX_TEST_SB_` string in the release binary, all Feature component tests (1682 of 1682), the staged package and its SHA256SUMS, the v1 Hugo build and `check-sidebar-docs.py`. `tests/acceptance/v1-17/run.sh` was absent in this worktree. The chained V1-12 gate was not run.
+
 ## Open work
 
 - Host journeys J-SB-18 to J-SB-20 and the unverified premises U3, U5, U6, U8 need a disposable host (human phase); the three metric pins stay `unverified` until J-SB-19.
