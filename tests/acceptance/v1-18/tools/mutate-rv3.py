@@ -48,11 +48,12 @@ M = [
     ('m8-sigterm-not-passed-to-pager', 'm8', 'cmd/aibox-review/signals.go', sub('\t\tif fg != nil {\n\t\t\t_ = fg.Signal(sg)\n', '\t\tif fg != nil {\n'), ['J-RV-06', 'J-RV-02']),
     ('B1-symref-check-off', 'B1', PR, sub('if perr := r.CheckFetchPaths(ctx, number); perr != nil {', 'if perr := error(nil); perr != nil {'), ['J-RV-06']),
     ('B1-symref-not-asked', 'B1', 'internal/review/gitx/pathcheck.go', sub('"symbolic-ref", "-q", "--", ref)', '"rev-parse", "-q", "--verify", "HEAD")'), ['J-RV-06']),
-    ('B2-lenient-links-allowed', 'B2', 'internal/review/gitx/pathcheck.go', sub('if err := lenientCheck(realRoot, common, c.rel, c.dir); err != nil {', 'if err := error(nil); err != nil {'), ['J-RV-06']),
-    ('B2-strict-walk-off', 'B2', 'internal/review/gitx/pathcheck.go', sub('if err := strictWalk(common, sub); err != nil {', 'if err := error(nil); err != nil {'), ['J-RV-06']),
+    ('B2-lenient-links-allowed', 'B2', 'internal/review/gitx/pathcheck.go', sub('if err := lenientCheck(realRoot, common, c.rel, c.dir); err != nil {', 'if err := lenientCheck(realRoot, common, c.rel, c.dir); err != nil && c.rel == "" {'), ['J-RV-06']),
+    ('B2-strict-walk-off', 'B2', 'internal/review/gitx/pathcheck.go', sub('if err := strictWalk(common, sub); err != nil {', 'if err := strictWalk(common, sub); err != nil && sub == "" {'), ['J-RV-06']),
     ('B2-no-identity', 'B2', GITX, sub('"-c", "user.name=aibox-review", "-c", "user.email=aibox-review@localhost",', ''), ['J-RV-06']),
-    ('M5-http-remote-allowed', 'M5', PR, sub('if gitx.IsCleartextURL(eff) {', 'if false {'), ['J-RV-06']),
-    ('M5-sslverify-not-denied', 'M5', DENY, sub('FalseLike(', 'falseLikeOff('), ['J-RV-06']),
+    ('M5-http-remote-allowed', 'M5', PR, sub('if gitx.IsCleartextURL(eff) {', 'if gitx.IsCleartextURL(eff) && eff == "" {'), ['J-RV-06']),
+    ('M5-sslverify-not-denied', 'M5', DENY, sub('return !e.NoValue && FalseLike(e.Value)', 'return false'), ['J-RV-06']),
+    ('M5-curloptresolve-not-denied', 'M5', DENY, sub('"curloptresolve", ', ''), ['J-RV-06']),
     ('M2-setpgid-not-setsid', 'M2', GITX, sub('Setsid: true', 'Setpgid: true'), ['J-RV-06']),
     ('M4-submodule-dirty-off', 'M4', GITX, sub('"--ignore-submodules=dirty", ', ''), ['J-RV-04']),
     ('m2-split-index-on', 'm2', GITX, sub(', "-c", "core.splitIndex=false"', ''), ['J-RV-04']),
@@ -85,6 +86,12 @@ for ident, finding, f, fn, journeys in M:
     b = sh(f'CGO_ENABLED=0 go build -trimpath -tags rvtest -o {ev}/rv ./cmd/aibox-review && CGO_ENABLED=0 go build -trimpath -o {ev}/rel ./cmd/aibox-review && '
            f'tests/acceptance/v1-18/run.sh --aibox-review {ev}/rv --aibox-review-release {ev}/rel --repo $PWD --evidence {ev}/out --work-dir {ev}/work --jobs 2 {args} >/dev/null 2>&1; echo $?')
     code = b.stdout.strip().splitlines()[-1] if b.stdout.strip() else '?'
+    built = sh(f'test -x {ev}/rv && test -x {ev}/rel && echo yes').stdout.strip() == 'yes'
+    if not built:      # a mutant that does not compile proves nothing
+        res.append({'id': ident, 'finding': finding, 'caught': False, 'build_error': True})
+        print(json.dumps(res[-1]), flush=True)
+        shutil.rmtree(S, ignore_errors=True)
+        continue
     failed = []
     for j in sorted((ev / 'out' / 'journeys').glob('J-RV-*.json')) if (ev / 'out' / 'journeys').exists() else []:
         d = json.load(open(j))

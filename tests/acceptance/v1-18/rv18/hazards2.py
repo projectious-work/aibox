@@ -756,3 +756,47 @@ def hz_classify_effects(t: T) -> None:
             t.check(RANK.get(cls, -1) >= RANK[effect], f"hz-classify-effects: git {form}: the class {cls} is not lower than the effect ({effect})", reqs=reqs, actual=(cls, effect))
         # the measurement itself: every kind of effect was seen at least once, so that a class can be too low
         t.check(seen["ref"] and seen["contact"] and seen["program"], "hz-classify-effects: NEGATIVE CONTROL: the real git of the forms changed a remote ref, contacted the remote and ran a program at least once each", reqs=reqs, actual=seen)
+
+
+# ------------------------------------------------------------------------------------------------------------ m8
+
+def hz_signal_pager_term(t: T) -> None:
+    """m8: SIGTERM and SIGHUP to aibox-review alone are passed on to the pager (it can end itself); without that it is killed after 2 seconds."""
+    for sig, code in ((signal.SIGTERM, 143), (signal.SIGHUP, 129)):
+        with t.case(f"hz-signal-pager {sig.name}"):
+            rv = Rv(t, less=False, label=f"hz-pager-{sig.name.lower()}")
+            state = rv.base / "pager"
+            state.mkdir()
+            write(rv.root / "usr/bin/less", f"""#!/bin/sh
+trap 'echo {sig.name} >> "{state}/got"; exit 0' {sig.name[3:]}
+echo $$ > "{state}/pid"
+while [ ! -e "{state}/stop" ]; do /bin/sleep 0.1; done
+cat > /dev/null
+""", 0o755)
+            repo = rv.repo("basic")
+            p, master, buf = pty_start([rv.default_exe, "diff"], repo, rv.env())
+            try:
+                deadline = time.monotonic() + 15
+                while not (state / "pid").exists() and time.monotonic() < deadline:
+                    time.sleep(0.1)
+                t.check((state / "pid").exists(), f"hz-signal-pager {sig.name}: the pager started", reqs="RV-127")
+                start = time.monotonic()
+                os.kill(p.pid, sig)
+                try:
+                    p.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    p.kill()
+                    p.wait()
+                took = time.monotonic() - start
+                t.check((state / "got").exists(), f"hz-signal-pager {sig.name}: the pager got the {sig.name} from aibox-review", reqs="RV-127")
+                t.check(took < 1.8, f"hz-signal-pager {sig.name}: aibox-review ended before the 2 seconds after which the pager is killed", reqs="RV-127", actual=round(took, 2))
+                t.eq(p.returncode, code, f"hz-signal-pager {sig.name}: exit {code}", reqs="RV-127")
+            finally:
+                with contextlib.suppress(OSError):
+                    os.close(master)
+                if p.poll() is None:
+                    p.kill()
+                pf = state / "pid"
+                if pf.exists():
+                    with contextlib.suppress(OSError, ValueError):
+                        os.kill(int(pf.read_text()), signal.SIGKILL)

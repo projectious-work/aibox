@@ -201,6 +201,7 @@ def j02(t: T) -> None:
 # --------------------------------------------------------------------------------------------------------------- J-RV-03
 
     hazards.hz_signal_pager(t)
+    hazards2.hz_signal_pager_term(t)
 
 def raw_ctrl(data: bytes) -> list[int]:
     return sorted({b for b in data if (b < 0x20 and b not in (0x0a, 0x09)) or b == 0x7f})
@@ -702,6 +703,13 @@ def j06(t: T) -> None:
             t.eq(fcalls[0]["env"].get("GIT_TERMINAL_PROMPT"), "0", "GIT_TERMINAL_PROMPT is 0", reqs="RV-054")
             t.eq(fcalls[0]["env"].get("SSH_AUTH_SOCK"), env["SSH_AUTH_SOCK"], "SSH_AUTH_SOCK is passed", reqs="RV-025")
             t.check("GIT_ASKPASS" not in fcalls[0]["env"], "GIT_ASKPASS is not passed", reqs="RV-025")
+        # m8: the git children that precede the fetch (reads of the configuration, the remote and the refs) carry GIT_NO_LAZY_FETCH=1 and
+        # GIT_NO_REPLACE_OBJECTS=1 too; only the fetch itself is without GIT_NO_LAZY_FETCH
+        pre = [x for x in rv.calls("git") if "fetch" not in x["argv"]]
+        t.check(len(pre) >= 1, "pr fetch ran git children before the fetch", reqs="RV-025", actual=len(pre))
+        for x in pre:
+            probs = env_check(x["env"], rv.env(env), rv, "git", fetch=True, argv=x["argv"])
+            t.check(not probs, f"the environment of the pre-fetch child `{' '.join(x['argv'][-4:])[:60]}` equals the allowlist (lazy fetch off)", reqs="RV-025", actual=probs)
         t.eq(rv.marker_files(), [], "the planted askpass did not run", reqs="RV-025")
         ev = rv.log_events()
         t.check(any(e.get("event") == "review.pr_fetched" for e in ev), "review.pr_fetched is logged", reqs="RV-052", actual=[e.get("event") for e in ev])
