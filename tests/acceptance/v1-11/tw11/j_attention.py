@@ -260,6 +260,43 @@ def j10(t: T) -> None:
         finally:
             p.kill()
             p.wait()
+    replay_hook_cases(t)
+
+
+def replay_hook_cases(t: T) -> None:
+    """TW-300 and TW-301: every case of fixtures/attention/hook-input-cases.json, step by step, through `aibox-agent-signal STATE
+    --harness H --hook-input`. `background` is the pane option @aibox_attention_background (`1` or unset); `stored` is false where the
+    helper must change no option, send no notification and exit 0. No content of an entry (the canary CANARY-TASK) may appear in any
+    option, tmux argument, output or log."""
+    cfg = {"done-ttl-seconds": 10, "message-max-length": 32, "agent-style": "basename", "states": {}, "notifications": {"enabled": True, "states": ["working", "question", "error", "done"]}}
+    for case in t.c.fixture("attention/hook-input-cases.json"):
+        with t.case(f"hook input: {case['id']}"):
+            h = Home(t)
+            tty = Pty()
+            try:
+                h.fake_tmux.start_server(session="demo", panes=("%1",), clients=[tty.path], path=str(h.project), global_options=global_options(cfg))
+                for n, step in enumerate(case["steps"], 1):
+                    h.seam_env = seams.env(now=BASE + n * 20)
+                    before = json.dumps(h.fake_tmux.load(), sort_keys=True)
+                    tty.read()
+                    r = h.run([h.exe("aibox-agent-signal"), step["state"], "--harness", case["harness"], "--hook-input"], extra_env=tmux_env(h, "%1"),
+                              stdin=step["stdin"].encode())
+                    want = step["expected"]
+                    t.check(r.exit == 0, f"step {n} {step['state']}: the helper exits 0", reqs=["TW-300", "TW-301"], result=r)
+                    after = json.dumps(h.fake_tmux.load(), sort_keys=True)
+                    got_state = window_view(h)["state"]
+                    t.eq(got_state, want["state"], f"step {n} {step['state']}: the stored state is {want['state']}", reqs=["TW-300", "TW-301"], result=r)
+                    t.eq(h.fake_tmux.pane_opts("%1").get("@aibox_attention_background") == "1", want["background"], f"step {n}: @aibox_attention_background is {'1' if want['background'] else 'unset'}", reqs="TW-301")
+                    if not want["stored"]:
+                        t.eq(after, before, f"step {n}: the helper changes no option", reqs="TW-301")
+                        t.eq(parse_notification(tty.read()), None, f"step {n}: and sends no notification", reqs="TW-301")
+                    if want["state"] == "working" and step["state"] == "done":
+                        t.check("@aibox_done_deadline" not in json.dumps(h.fake_tmux.window_opts("@1")) and not [c for c in h.calls("tmux") if "run-shell" in " ".join(c["argv"]) and "refresh" in " ".join(c["argv"])],
+                                f"step {n}: no done timer is started for a done turned into working", reqs=["TW-300", "TW-133"])
+                leaked = json.dumps(h.fake_tmux.load()) + json.dumps(h.calls("tmux")) + json.dumps([c for c in h.calls()])
+                t.check("CANARY-TASK" not in leaked, "no content of a background entry is stored, logged or passed to tmux", reqs=["TW-300"])
+            finally:
+                tty.close()
 
 
 @journey("J-TW-11", "offline", ["TW-056", "TW-132", "TW-137", "TW-138", "TW-139", "TW-141"])
