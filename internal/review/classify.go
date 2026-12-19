@@ -1,0 +1,387 @@
+package review
+
+import (
+	"regexp"
+	"strings"
+)
+
+// Verdict is the class of one invocation and the reason (classification.output). The class describes the arguments only
+// (boundary classification_describes_argv).
+type Verdict struct {
+	Class  string `json:"class"`
+	Reason string `json:"reason"`
+}
+
+func verdict(class, reason string) Verdict { return Verdict{class, reason} }
+
+func setOf(v ...string) map[string]bool {
+	m := make(map[string]bool, len(v))
+	for _, s := range v {
+		m[s] = true
+	}
+	return m
+}
+
+var (
+	gitGlobalWithValue = setOf("-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--super-prefix", "--config-env")
+	gitLocal           = setOf("status", "diff", "log", "show", "add", "commit", "restore", "reset", "checkout", "switch", "branch", "merge", "rebase",
+		"stash", "tag", "cherry-pick", "revert", "blame", "config", "rev-parse", "rev-list", "ls-files", "ls-tree", "cat-file",
+		"describe", "shortlog", "grep", "mv", "rm", "clean", "apply", "am", "format-patch", "bisect", "worktree", "notes",
+		"reflog", "gc", "fsck", "diff-tree", "diff-index", "for-each-ref", "merge-base", "name-rev", "range-diff", "show-ref",
+		"symbolic-ref", "update-ref", "init", "remote", "submodule", "bundle", "archive", "difftool", "mergetool", "var",
+		"version", "help", "credential")
+	gitRead         = setOf("fetch", "pull", "clone", "ls-remote")
+	gitWrite        = setOf("push", "send-pack", "http-push")
+	ghReadVerbs     = setOf("list", "view", "status", "diff", "checks", "watch", "download", "search", "get", "ls")
+	ghWriteVerbs    = setOf("create", "comment", "review", "merge", "close", "edit", "ready", "reopen", "update-branch", "lock", "unlock", "delete", "rename", "archive", "unarchive", "fork", "sync", "set", "upload", "run", "rerun", "cancel", "enable", "disable", "add", "transfer", "pin", "unpin", "develop", "revert", "clone-label", "import", "deploy")
+	ghLocalGroups   = setOf("config", "completion", "alias", "version", "help")
+	ghAuthLocal     = setOf("login", "logout", "refresh", "setup-git", "switch", "token")
+	ghMethodFlags   = setOf("-X", "--method")
+	gitPushValueOpt = setOf("-o", "--push-option", "--repo", "--receive-pack", "--exec")
+	ghCoreGroups    = setOf("pr", "issue", "repo", "release", "gist", "run", "workflow", "label", "secret", "variable", "cache", "ruleset", "project",
+		"codespace", "org", "ssh-key", "gpg-key", "attestation")
+	ghAuthWrite = setOf("login", "refresh")
+
+	harmlessConfig = regexp.MustCompile(`(?i)^(color\.[a-z.]+|core\.quotepath)=`)
+	programOptions = []string{"--upload-pack", "--receive-pack", "--exec", "--extcmd", "--open-files-in-pager", "--exec-path"}
+	mutationRe     = regexp.MustCompile(`\bmutation\b`)
+	queryFileRe    = regexp.MustCompile(`^query=@`)
+	ghAuthHelperRe = regexp.MustCompile(`^!\s*gh\s+auth\s+git-credential`)
+)
+
+// bundle reports whether the short-option bundle a (for example -ix or -xCMD) contains letter.
+func bundle(a string, letter byte) bool {
+	return strings.HasPrefix(a, "-") && !strings.HasPrefix(a, "--") && strings.IndexByte(a[1:], letter) >= 0
+}
+
+func namesProgram(rest []string) bool {
+	for _, a := range rest {
+		if a == "--" {
+			break
+		}
+		for _, o := range programOptions {
+			if a == o || strings.HasPrefix(a, o+"=") {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func anyBundle(rest []string, letter byte) bool {
+	for _, a := range rest {
+		if bundle(a, letter) {
+			return true
+		}
+	}
+	return false
+}
+
+func has(rest []string, v string) bool {
+	for _, a := range rest {
+		if a == v {
+			return true
+		}
+	}
+	return false
+}
+
+func dashed(s string) string { return strings.ReplaceAll(s, "-", "_") }
+
+func classifyGit(argv []string) Verdict {
+	i := 0
+	var config []string
+	for i < len(argv) && strings.HasPrefix(argv[i], "-") {
+		a := argv[i]
+		switch {
+		case a == "-c" && i+1 < len(argv):
+			config = append(config, argv[i+1])
+		case a == "--config-env" && i+1 < len(argv):
+			config = append(config, "config-env="+argv[i+1])
+		case strings.HasPrefix(a, "--config-env="):
+			config = append(config, a)
+		case a == "--exec-path" || strings.HasPrefix(a, "--exec-path="):
+			config = append(config, "exec-path")
+		}
+		if gitGlobalWithValue[a] {
+			i += 2
+		} else {
+			i++
+		}
+	}
+	for _, c := range config {
+		if !harmlessConfig.MatchString(c) {
+			return verdict("unclassified", "config_override")
+		}
+	}
+	if i >= len(argv) {
+		return verdict("local", "no_subcommand")
+	}
+	sub, rest := argv[i], argv[i+1:]
+	if sub == "push" {
+		dry := false
+		for k := 0; k < len(rest); {
+			a := rest[k]
+			if gitPushValueOpt[a] {
+				k += 2
+				continue
+			}
+			if strings.HasPrefix(a, "-o") && !strings.HasPrefix(a, "--") {
+				k++
+				continue
+			}
+			if a == "--dry-run" || bundle(a, 'n') {
+				dry = true
+			} else if a == "--no-dry-run" {
+				dry = false
+			}
+			k++
+		}
+		if dry {
+			return verdict("network_read", "push_dry_run")
+		}
+		return verdict("network_write", "git_push")
+	}
+	if gitWrite[sub] {
+		return verdict("network_write", "git_"+dashed(sub))
+	}
+	if sub == "submodule" {
+		var positional []string
+		for _, a := range rest {
+			if !strings.HasPrefix(a, "-") {
+				positional = append(positional, a)
+			}
+		}
+		if len(positional) > 0 && positional[0] == "foreach" {
+			return verdict("unclassified", "runs_arbitrary_command")
+		}
+		if len(positional) > 0 && positional[0] == "update" {
+			return verdict("network_read", "submodule_update")
+		}
+		return verdict("local", "submodule_local")
+	}
+	if sub == "rebase" && (anyBundle(rest, 'x') || namesProgram(rest)) {
+		return verdict("unclassified", "runs_arbitrary_command")
+	}
+	if sub == "bisect" && len(rest) > 0 && rest[0] == "run" {
+		return verdict("unclassified", "runs_arbitrary_command")
+	}
+	if (sub == "difftool" || sub == "mergetool") && (anyBundle(rest, 'x') || namesProgram(rest)) {
+		return verdict("unclassified", "runs_arbitrary_command")
+	}
+	if sub == "grep" && (anyBundle(rest, 'O') || namesProgram(rest)) {
+		return verdict("unclassified", "runs_arbitrary_command")
+	}
+	if gitRead[sub] && (namesProgram(rest) || anyBundle(rest, 'u')) {
+		return verdict("unclassified", "names_a_program")
+	}
+	if sub == "archive" {
+		for _, a := range rest {
+			if a == "--remote" || strings.HasPrefix(a, "--remote=") {
+				return verdict("network_read", "archive_remote")
+			}
+		}
+	}
+	if sub == "remote" {
+		if len(rest) > 0 && rest[0] == "add" && (has(rest[1:], "-f") || has(rest[1:], "--fetch")) {
+			return verdict("network_read", "remote_add_fetch")
+		}
+		if len(rest) > 0 && (rest[0] == "update" || rest[0] == "show") && !has(rest, "-n") {
+			return verdict("network_read", "remote_"+rest[0])
+		}
+		return verdict("local", "remote_config")
+	}
+	if gitRead[sub] {
+		return verdict("network_read", "git_"+dashed(sub))
+	}
+	if gitLocal[sub] {
+		return verdict("local", "git_local")
+	}
+	return verdict("unclassified", "unknown_git_subcommand_or_alias")
+}
+
+func classifyGh(argv []string) Verdict {
+	var args []string
+	for _, a := range argv {
+		if strings.HasPrefix(a, "--repo=") || strings.HasPrefix(a, "-R=") {
+			continue
+		}
+		args = append(args, a)
+	}
+	var out []string
+	skip := false
+	for _, a := range args {
+		if skip {
+			skip = false
+			continue
+		}
+		if a == "-R" || a == "--repo" || a == "--hostname" {
+			skip = true
+			continue
+		}
+		out = append(out, a)
+	}
+	args = out
+	var pos []string
+	for _, a := range args {
+		if !strings.HasPrefix(a, "-") {
+			pos = append(pos, a)
+		}
+	}
+	if len(pos) == 0 {
+		if len(args) == 0 || args[0] == "--help" || args[0] == "-h" || args[0] == "--version" {
+			return verdict("local", "no_command")
+		}
+		return verdict("unclassified", "unknown_gh_form")
+	}
+	group := pos[0]
+	verb := ""
+	if len(pos) > 1 {
+		verb = pos[1]
+	}
+	if ghLocalGroups[group] {
+		return verdict("local", "gh_local_group")
+	}
+	if group == "search" || group == "status" {
+		return verdict("network_read", "gh_"+group)
+	}
+	if group == "browse" {
+		return verdict("local", "gh_browse_opens_browser")
+	}
+	if group == "auth" {
+		switch {
+		case ghAuthWrite[verb]:
+			return verdict("network_write", "gh_auth_token_change")
+		case ghAuthLocal[verb]:
+			return verdict("local", "gh_auth_token_management")
+		case verb == "status":
+			return verdict("network_read", "gh_auth_status")
+		}
+		return verdict("unclassified", "unknown_gh_auth_verb")
+	}
+	if group == "api" {
+		return classifyGhAPI(args)
+	}
+	if group == "extension" {
+		if verb == "exec" {
+			return verdict("unclassified", "runs_extension")
+		}
+		switch verb {
+		case "install", "upgrade", "browse", "search":
+			return verdict("network_read", "gh_extension")
+		}
+		return verdict("local", "gh_extension_local")
+	}
+	if !ghCoreGroups[group] {
+		return verdict("unclassified", "unknown_gh_group_or_extension")
+	}
+	if group == "pr" && verb == "checkout" {
+		return verdict("network_read", "gh_pr_checkout")
+	}
+	if ghWriteVerbs[verb] {
+		return verdict("network_write", "gh_"+group+"_"+verb)
+	}
+	if ghReadVerbs[verb] {
+		return verdict("network_read", "gh_"+group+"_"+verb)
+	}
+	return verdict("unclassified", "unknown_gh_verb")
+}
+
+func classifyGhAPI(args []string) Verdict {
+	method, hasField, explicit, fromFile := "GET", false, false, false
+	graphql := false
+	for _, a := range args {
+		if a == "graphql" {
+			graphql = true
+		}
+	}
+	query := ""
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		if ghMethodFlags[a] && i+1 < len(args) {
+			method, explicit = strings.ToUpper(args[i+1]), true
+			i++
+			continue
+		}
+		switch {
+		case strings.HasPrefix(a, "--method="):
+			method, explicit = strings.ToUpper(strings.SplitN(a, "=", 2)[1]), true
+		case strings.HasPrefix(a, "-X") && len(a) > 2:
+			method, explicit = strings.ToUpper(a[2:]), true
+		case a == "--input" || strings.HasPrefix(a, "--input="):
+			hasField, fromFile = true, true
+		default:
+			val, got := "", false
+			switch {
+			case (a == "-f" || a == "-F" || a == "--field" || a == "--raw-field") && i+1 < len(args):
+				val, got = args[i+1], true
+				i++
+			case strings.HasPrefix(a, "--field=") || strings.HasPrefix(a, "--raw-field="):
+				val, got = strings.SplitN(a, "=", 2)[1], true
+			case len(a) > 2 && !strings.HasPrefix(a, "--") && (a[:2] == "-f" || a[:2] == "-F"):
+				val, got = a[2:], true
+			}
+			if got {
+				hasField = true
+				query += " " + val
+				if queryFileRe.MatchString(val) {
+					fromFile = true
+				}
+			}
+		}
+	}
+	if graphql {
+		if fromFile {
+			return verdict("network_write", "gh_api_graphql_from_file")
+		}
+		if mutationRe.MatchString(query) {
+			return verdict("network_write", "gh_api_graphql_mutation")
+		}
+		return verdict("network_read", "gh_api_graphql_query")
+	}
+	if method != "GET" && method != "HEAD" {
+		return verdict("network_write", "gh_api_method_"+strings.ToLower(method))
+	}
+	if hasField && !explicit {
+		return verdict("network_write", "gh_api_implicit_post")
+	}
+	return verdict("network_read", "gh_api_get")
+}
+
+// Classify is classification.rules: the class of one invocation of a tool, by its arguments (RV-040).
+func Classify(tool string, argv []string) Verdict {
+	switch tool {
+	case "git":
+		return classifyGit(argv)
+	case "gh":
+		return classifyGh(argv)
+	case "gh-dash":
+		if len(argv) > 0 && allIn(argv, "--help", "-h", "--version", "-v") {
+			return verdict("local", "gh_dash_info")
+		}
+		return verdict("mixed", "gh_dash_can_write")
+	case "lazygit":
+		if len(argv) > 0 && allIn(argv, "--help", "-h", "--version", "-v", "--config", "-c", "--print-config-dir") {
+			return verdict("local", "lazygit_info")
+		}
+		return verdict("mixed", "lazygit_can_push")
+	case "delta":
+		return verdict("local", "delta_pager")
+	}
+	return verdict("unclassified", "unknown_tool")
+}
+
+func allIn(argv []string, allowed ...string) bool {
+	set := setOf(allowed...)
+	for _, a := range argv {
+		if !set[a] {
+			return false
+		}
+	}
+	return true
+}
+
+// MaybeWrite reports whether a report must treat the class as a possible network write (mixed and unclassified).
+func MaybeWrite(class string) bool {
+	return class == "network_write" || class == "mixed" || class == "unclassified"
+}
