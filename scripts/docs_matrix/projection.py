@@ -1,8 +1,7 @@
 """Every command a Markdown projection shows equals the one in the page source (V1-19 verification, B2).
 
 A projection (`index.md` of a page) is the page source with the theme's heading and footer. Any rewriting of a URL, a flag or a
-pipe in a fenced block or an inline code span changes a command silently, so each code span of a projection must occur verbatim in
-the source body of its page. Used by matrix_check.py on every built tree; needs no Hugo."""
+pipe in a fenced block or an inline code span changes a command silently, so the ordered list of code spans of a projection must equal the one of the source body of its page. Used by matrix_check.py on every built tree; needs no Hugo."""
 from __future__ import annotations
 
 import re
@@ -40,7 +39,10 @@ def check_projections(tree: Path, content: Path):
             continue
         body = source_body(src)
         checked += 1
-        for span in code_spans(md.read_text(encoding="utf-8", errors="replace")):
-            if span not in body:
-                bad.append((rel, span[:120]))
+        want = code_spans(body)
+        got = code_spans(md.read_text(encoding="utf-8", errors="replace"))
+        if got != want:
+            # the ordered lists must be equal: a missing, added or altered span is a violation (round 2 O2)
+            diff = next(((g, w) for g, w in zip(got, want) if g != w), None)
+            bad.append((rel, (f"{diff[0]!r} is not {diff[1]!r}" if diff else f"{len(got)} code spans, the source has {len(want)}")[:200]))
     return bad, checked, orphans
