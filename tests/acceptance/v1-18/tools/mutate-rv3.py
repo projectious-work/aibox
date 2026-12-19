@@ -49,7 +49,7 @@ M = [
     ('B1-symref-check-off', 'B1', PR, sub('if perr := r.CheckFetchPaths(ctx, number); perr != nil {', 'if perr := error(nil); perr != nil {'), ['J-RV-06']),
     ('B1-symref-not-asked', 'B1', 'internal/review/gitx/pathcheck.go', sub('"symbolic-ref", "-q", "--", ref)', '"rev-parse", "-q", "--verify", "HEAD")'), ['J-RV-06']),
     ('B2-lenient-links-allowed', 'B2', 'internal/review/gitx/pathcheck.go', sub('if err := lenientCheck(realRoot, common, c.rel, c.dir); err != nil {', 'if err := lenientCheck(realRoot, common, c.rel, c.dir); err != nil && c.rel == "" {'), ['J-RV-06']),
-    ('B2-strict-walk-off', 'B2', 'internal/review/gitx/pathcheck.go', sub('if err := strictWalk(common, sub); err != nil {', 'if err := strictWalk(common, sub); err != nil && sub == "" {'), ['J-RV-06']),
+    ('B2-strict-walk-off', 'B2', 'internal/review/gitx/pathcheck.go', sub('if err := strictWalk(common, filepath.FromSlash(rel)); err != nil {', 'if err := strictWalk(common, filepath.FromSlash(rel)); err != nil && rel == "" {'), ['J-RV-06']),
     ('B2-no-identity', 'B2', GITX, sub('"-c", "user.name=aibox-review", "-c", "user.email=aibox-review@localhost",', ''), ['J-RV-06']),
     ('M5-http-remote-allowed', 'M5', PR, sub('if gitx.IsCleartextURL(eff) {', 'if gitx.IsCleartextURL(eff) && eff == "" {'), ['J-RV-06']),
     ('M5-sslverify-not-denied', 'M5', DENY, sub('return !e.NoValue && FalseLike(e.Value)', 'return false'), ['J-RV-06']),
