@@ -36,6 +36,9 @@ const terminalTool = {name: 'aibox-tmux', docsUrl: 'docs-site/content/docs/works
 // The tool of workspace/theme (workspace-theme@v1 delivery.feature): the helper aibox-theme; the Feature also installs
 // Starship, the shell init and a marker.
 const themeTool = {name: 'aibox-theme', docsUrl: 'docs-site/content/docs/workspace/themes.md'};
+// The tool of workspace/sidebar (harness-sidebar@v1 delivery.feature): the helper aibox-sidebar; the Feature also installs
+// the pins, the tmux snippet and a marker.
+const sidebarTool = {name: 'aibox-sidebar', docsUrl: 'docs-site/content/docs/workspace/sidebar/_index.md'};
 const ownedFeatureSources = [
   {path: join(repoRoot, 'spec/harness-state/v2/interfaces.json'), extension: 'harness-state@v2',
     rows: (json) => Object.keys(json.ownedFeatures).filter((name) => name !== 'note').map((key) => json.ownedFeatures[key])},
@@ -45,6 +48,8 @@ const ownedFeatureSources = [
     rows: (json) => [{...json.delivery.feature, tool: terminalTool, optionalAfter: json.delivery.feature.installsAfter}]},
   {path: join(repoRoot, 'spec/workspace-theme/v1/interfaces.json'), extension: 'workspace-theme@v1',
     rows: (json) => [{...json.delivery.feature, tool: themeTool, requires: [], optionalAfter: json.delivery.feature.installsAfter}]},
+  {path: join(repoRoot, 'spec/harness-sidebar/v1/interfaces.json'), extension: 'harness-sidebar@v1',
+    rows: (json) => [{...json.delivery.feature, tool: sidebarTool, requires: [], optionalAfter: json.delivery.feature.installsAfter}]},
 ];
 const repositoryBlob = 'https://github.com/projectious-work/aibox/blob/main/';
 const libraryPath = join(repoRoot, 'features/lib/aibox-feature.sh');
@@ -442,6 +447,7 @@ export const shippedFeatures = new Map([
   ['workspace/terminal', {binaries: ['aibox', 'aibox-tmux', 'aibox-agent-signal', 'aibox-status'],
     covered: ['harness', 'profile.d', 'tmux/powerkit-plugins', 'pins.json']}],
   ['workspace/theme', {binaries: ['aibox-theme'], covered: ['profile.d', 'init', 'pins.json']}],
+  ['workspace/sidebar', {binaries: ['aibox-sidebar'], covered: ['snippet', 'pins.json']}],
 ]);
 const runtimeArchitectures = ['amd64', 'arm64'];
 
@@ -455,7 +461,7 @@ function filesUnder(root, path) {
 // workspace/runtime, audio/diagnostics and workspace/terminal ship the binaries that the publish step built from the
 // commit under publication, and a SHA256SUMS file over them (and, for workspace/terminal, over the
 // other package files) that install.sh verifies (harness-state@v2 ownedFeatures[workspace/runtime]
-// .tool.shipping, audio-bridge@v1 ownedFeature.tool.shipping, terminal-workspace@v3 delivery.feature.shipping, workspace-theme@v1 aibox-theme).
+// .tool.shipping, audio-bridge@v1 ownedFeature.tool.shipping, terminal-workspace@v3 delivery.feature.shipping, workspace-theme@v1 aibox-theme, harness-sidebar@v1 delivery.feature.shipping).
 function addRuntimeBinaries(target, runtimeBinDir, featureId) {
   if (!runtimeBinDir) throw new Error(`${featureId} needs --runtime-bin-dir with the binaries built from this commit`);
   const {binaries, covered} = shippedFeatures.get(featureId);
