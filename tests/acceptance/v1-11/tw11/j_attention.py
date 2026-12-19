@@ -216,12 +216,19 @@ def j10(t: T) -> None:
         r = h.run([h.exe("aibox-agent-signal"), "working", "--harness", "claude", "--hook-input"], extra_env=tmux_env(h, "%1"), stdin=big, timeout=30)
         t.check(r.exit == 0 and not r.timed_out and time.monotonic() - t0 < 10, "a 2 MiB hook payload is read at most 1 MiB and does not hang or fail", reqs="TW-141", result=r)
     with t.case("done timer"):
-        h = Home(t)
-        h.fake_tmux.start_server(session="demo", panes=("%1",), path=str(h.project), global_options=global_options({**cfg, "done-ttl-seconds": 2}))
-        h.run([h.exe("aibox-agent-signal"), "done", "--harness", "claude"], extra_env=tmux_env(h, "%1"))
-        t.eq(window_view(h)["state"], "done", "the state is done right after the signal", reqs="TW-133")
+        # A loaded machine can need longer than the TTL between the signal and the reading (R-DONE-TTL): such a reading
+        # proves nothing, so it is repeated with a longer TTL. A reading inside the TTL is final, whatever it shows.
+        for ttl in (2, 8, 30):
+            h = Home(t)
+            h.fake_tmux.start_server(session="demo", panes=("%1",), path=str(h.project), global_options=global_options({**cfg, "done-ttl-seconds": ttl}))
+            t0 = time.monotonic()
+            h.run([h.exe("aibox-agent-signal"), "done", "--harness", "claude"], extra_env=tmux_env(h, "%1"))
+            state = window_view(h)["state"]
+            if time.monotonic() - t0 < ttl - 1:
+                break
+        t.eq(state, "done", "the state is done right after the signal", reqs="TW-133")
         timers = [c for c in h.calls("tmux") if c["argv"] and "run-shell" in c["argv"] and "refresh" in " ".join(c["argv"])]
-        time.sleep(3.2)
+        time.sleep(ttl + 1.2)
         if timers:
             cmd = timers[-1]["argv"][-1]
             h.run(["sh", "-c", cmd], extra_env=tmux_env(h, "%1"))
