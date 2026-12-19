@@ -212,6 +212,9 @@ def ingest_inner():
     pid = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else None
     if "ingest-print" in BRK:
         print("ok")
+    if "leak" in BRK:  # a defect: the raw document is kept, valid or not
+        os.makedirs(REC, mode=0o700, exist_ok=True)
+        open(REC + "/leak.json", "w").write(raw.decode("utf-8", "replace"))
     now_ = now()
     existing = {"account": None, "session": None}
     for scope, name in (("account", "account-claude.json"), ("session", f"session-{(pane or '%0').lstrip('%')}.json")):
@@ -233,8 +236,6 @@ def ingest_inner():
         with open(tmp, "w") as f:
             json.dump(r, f)
         os.chmod(tmp, 0o600); os.rename(tmp, REC + "/" + name)
-    if "leak" in BRK:
-        open(REC + "/leak.json", "w").write(raw.decode("utf-8", "replace"))
 
 
 def terminal_marker():
