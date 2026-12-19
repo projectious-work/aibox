@@ -1,4 +1,4 @@
-"""Offline journeys J-OI-04, J-OI-05, J-OI-06, J-OI-07 and J-OI-27 of operator-interface@v2:
+"""Offline journeys J-OI-04, J-OI-05, J-OI-06, J-OI-07 and J-OI-27 of operator-interface@v3:
 the knowledge store, its generator, the resources and the compatibility tools."""
 
 from __future__ import annotations
@@ -119,7 +119,7 @@ def j04(ctx: Ctx):
         outs.append(tree(out))
     ctx.check(bool(outs[0]) and outs[0] == outs[1], "two runs on one input are byte-identical (OI-056)",
               sorted(set(outs[0]) ^ set(outs[1])))
-    # operator-interface@v2 C-10 (D28): the golden is the complete output, nine files; every one is compared byte for byte
+    # operator-interface@v3 C-10 (D28): the golden is the complete output, nine files; every one is compared byte for byte
     golden_files = sorted(str(p.relative_to(GOLDEN)) for p in GOLDEN.rglob("*") if p.is_file())
     ctx.eq(len(golden_files), 9, "fixtures/store/golden holds the nine files of the complete generator output (C-10)")
     for name in golden_files:

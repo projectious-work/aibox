@@ -1,4 +1,4 @@
-"""The parity rule of operator-interface@v2 (interfaces.json `parity`), implemented literally.
+"""The parity rule of operator-interface@v3 (interfaces.json `parity`), implemented literally.
 
 compare   outcome, error.{code,category,message,retryable,nextAction}, target (every member), inputDigest,
           data (every member, observedAt aside), changedResources, warnings, evidence, completedEffects,
@@ -145,7 +145,7 @@ def record_errors(cli_rec: dict | None, mcp_rec: dict | None, cli_id: str, mcp_i
                 out.append(f"{who} record {k} is not an RFC 3339 UTC time: {rec.get(k)!r}")
         if rec.get("createdAt", "") > rec.get("updatedAt", ""):
             out.append(f"{who} record createdAt is after updatedAt")
-    # R-V2-GRANT (READINGS.md): the local record of terminal-workspace@v1 has no grantId (its schema closes the member).
+    # R-V2-GRANT (READINGS.md): the local record of terminal-workspace@v2 has no grantId (its schema closes the member).
     if not local and str(cli_rec.get("grantId", "")) != f"cli-{cli_id}":
         out.append(f"cli record grantId {cli_rec.get('grantId')!r} != cli-<requestId>")
     return out
