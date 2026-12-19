@@ -185,6 +185,15 @@ def j23(t: T) -> None:
     t.check("project" in blob and "hook" in blob and re.search(r"project[- ]scope|project files?", blob) is not None,
             "the pages say that the attention hooks live in project files", reqs="TW-274")
     t.check("enable_runtime" in blob or "workspace/runtime" in blob, "the pages say that harness panes need the Feature workspace/runtime", reqs="TW-023")
+    # TW-302: the statements about background work
+    bg = [m for m in re.split(r"\n\s*\n", blob) if "background" in m]
+    bgtext = "\n".join(bg)
+    t.check(bool(re.search(r"stays? `?working`?|remains? `?working`?|keeps? .{0,30}`?working`?", bgtext)) and all(w in bgtext for w in ("shell", "subagent", "workflow")),
+            "the pages say that a Claude pane stays working while a background shell, subagent or workflow runs", reqs="TW-302", actual=bgtext[:200])
+    t.check("monitor" in bgtext and re.search(r"monitors? (do(es)? not|don't|are not|is not) count|not count", bgtext) is not None, "the pages say that monitors do not count", reqs="TW-302")
+    t.check(re.search(r"development server|dev server|never ends", bgtext) is not None and "idle reminder" in bgtext, "the pages say that a shell that never ends keeps the pane working and suppresses the idle reminder", reqs="TW-302")
+    t.check("no signal" in bgtext and "aibox-agent-signal clear" in bgtext and "next prompt" in bgtext, "the pages say that stopping the last task by hand sends no signal (until the next prompt, the end of the pane or `aibox-agent-signal clear`)", reqs="TW-302")
+    t.check(re.search(r"(other|codex|gemini)[^\n]{0,80}(no|not)[^\n]{0,40}background", bgtext) is not None, "the pages say that the other harnesses report no background work", reqs="TW-302")
     # response examples
     for anchor, fixture in docs["responseExamples"].items():
         page, _, frag = anchor.partition("#")
