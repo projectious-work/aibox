@@ -13,6 +13,7 @@ from pathlib import Path
 
 from tw11.core import T, run, sha256_bytes, tree_files, write
 
+from . import installer
 from .lib import FEAT, THEME, ThemeHome, journey, th, theme_def
 
 FSRC = "features/src/workspace/theme"
@@ -25,8 +26,19 @@ def feature_files(t: T, name: str) -> list[Path]:
 
 def pty_bash(args: list[str], env: dict, script: str, *, wait: float = 2.0) -> str:
     """Run bash on a pseudo-terminal, feed `script` line by line, return what was printed."""
+    # bash takes its long options (--norc, --rcfile FILE, --login) before the single-letter ones, or it prints its usage and exits.
+    long_opts: list[str] = []
+    short_opts: list[str] = []
+    it = iter(args)
+    for a in it:
+        if a == "--rcfile":
+            long_opts += [a, next(it)]
+        elif a.startswith("--"):
+            long_opts.append(a)
+        else:
+            short_opts.append(a)
     master, slave = pty.openpty()
-    p = subprocess.Popen(["bash", *args], env=env, stdin=slave, stdout=slave, stderr=slave, close_fds=True,
+    p = subprocess.Popen(["bash", *long_opts, *short_opts], env=env, stdin=slave, stdout=slave, stderr=slave, close_fds=True,
                          preexec_fn=lambda: (os.setsid(), __import__("fcntl").ioctl(0, __import__("termios").TIOCSCTTY, 0)))
     os.close(slave)
     buf = b""
@@ -71,10 +83,9 @@ def shell_home(t: T, theme: str = "nord") -> ThemeHome:
 @journey("J-TH-14", "offline", ["TH-036", "TH-054", "TH-072", "TH-081", "TH-103"])
 def j14(t: T) -> None:
     c = th(t)
-    prof = next(iter(feature_files(t, "aibox-theme.sh")), None)
     init = next((p for p in feature_files(t, "init.sh")), None)
-    if not prof or not init:
-        t.missing(f"{FSRC}/**/aibox-theme.sh and init.sh", "the shipped profile.d script and the init it sources", reqs=["TH-072", "TH-103"])
+    if not init:
+        t.missing(f"{FSRC}/**/init.sh", "the shipped profile.d script and the init it sources", reqs=["TH-072", "TH-103"])
         return
     def env_of(h: ThemeHome, **extra):
         e = {"PATH": f"{h.bin}:/usr/bin:/bin", "HOME": str(h.home), "XDG_CONFIG_HOME": str(h.config), "XDG_STATE_HOME": str(h.state), "TERM": "xterm", "LANG": "C",
@@ -83,62 +94,83 @@ def j14(t: T) -> None:
     def calls(h):
         p = h.root / "starship.log"
         return p.read_text().splitlines() if p.exists() else []
+    # The profile.d script is the one the installer writes (the path of the init is substituted at install time, @INIT@ in the source);
+    # its init path is pointed at the shipped init.sh, which the installed path /usr/local/share/aibox/... cannot be in a test (READINGS TH-R8, TH-R21).
+    pkg = installer.stage(t, "shell")
+    if pkg is None:
+        t.missing("node", "J-TH-14 sources the profile script that the installer writes (the package is staged with node)", reqs=["TH-072", "TH-103"])
+        return
+    real = json.loads((t.tools.repo / FSRC / "pins.json").read_text())
+    k = installer.Container(t, "shell", "amd64", real)
+    r = k.run(t, pkg, pins_file=installer.test_pins(t, "shell", real, k.sha))
+    t.check(r.exit == 0, "the installer writes the shell init", reqs="TH-103", result=r)
+    installed = (k.root / "etc/profile.d/aibox-theme.sh").read_text() if r.exit == 0 else ""
+    prof = t.tmp("profile") / "aibox-theme.sh"
+    write(prof, re.sub(r"/usr/local/share/aibox/[0-9.]+/theme/init\.sh", str(init), installed))
+    t.check("@INIT@" not in installed and str(init) in prof.read_text(), "the installed profile script names the init by its installed path", reqs="TH-103")
     src = f". {prof}"
+    m = re.search(r"(^# >>> .*aibox.*theme.* >>>$.*?^# <<< .*aibox.*theme.* <<<$)", (k.root / "etc/bash.bashrc").read_text(), re.M | re.S) if r.exit == 0 else None
+    t.check(bool(m), "the installer writes one marked block into /etc/bash.bashrc", reqs="TH-103")
+    pane_rc = t.tmp("pane-rc") / "bash.bashrc"
+    write(pane_rc, re.sub(r"/usr/local/share/aibox/[0-9.]+/theme/init\.sh", str(init), m.group(1) if m else "") + "\n")
     with t.case("interactive login shell"):
         h = shell_home(t)
-        out = pty_bash(["--login", "-i", "--norc"], env_of(h), f"{src}\necho SC=$STARSHIP_CONFIG\ndeclare -F __aibox_theme_sync | cut -c1-40\ndeclare -F lnav\nenv | grep -c AIBOX_THEME_INIT_DONE\necho PC=$PROMPT_COMMAND")
+        out = pty_bash(["--login", "--noprofile", "--norc", "-i"], env_of(h), f"{src}\necho SC=$STARSHIP_CONFIG\necho FN=$(type -t __aibox_theme_sync) LNAV=$(type -t lnav)\nenv | grep -c AIBOX_THEME_INIT_DONE\necho PC=$PROMPT_COMMAND")
         gen = h.generation_dir()
         t.check(f"SC={gen}" in out.replace(str(h.config / "aibox/generated/current"), str(gen)) or "SC=" + str(h.config / "aibox" / "generated" / "current" / "theme" / "starship.toml") in out or str(gen / "theme" / "starship.toml") in out, "STARSHIP_CONFIG points at the current generation", reqs="TH-072", actual=out[-400:])
         t.eq(calls(h).count("init bash"), 1, "starship init bash runs once", reqs="TH-072", actual=calls(h))
-        t.check("__aibox_theme_sync" in out and "declare -f lnav" in out or "lnav" in out, "__aibox_theme_sync and lnav are defined", reqs=["TH-072", "TH-036"], actual=out[-300:])
-        t.check(re.search(r"^0\s*$", out, re.M) is not None, "the guard variable is not exported to children", reqs="TH-103", actual=out[-200:])
+        # the answer of `type -t`, not the echoed input line, shows that both functions exist (minor 6 of the V1-12 verification)
+        t.check("FN=function LNAV=function" in out, "__aibox_theme_sync and lnav are defined as functions", reqs=["TH-072", "TH-036"], actual=out[-300:])
+        t.check(re.search(r"(?:^|[\r\n])0\s*$", out, re.M) is not None, "the guard variable is not exported to children", reqs="TH-103", actual=out[-200:])
         t.check(out.count("__aibox_theme_sync") >= 1 and out.split("PC=")[-1].count("__aibox_theme_sync") == 1, "__aibox_theme_sync is in PROMPT_COMMAND exactly once", reqs="TH-072", actual=out[-200:])
         # a second sourcing does nothing more
-        out2 = pty_bash(["--login", "-i", "--norc"], env_of(h), f"{src}\n{src}\n")
+        out2 = pty_bash(["--login", "--noprofile", "--norc", "-i"], env_of(h), f"{src}\n{src}\n")
         t.eq(calls(h).count("init bash"), 2, "a second sourcing in the same shell does not run starship again (one run per shell)", reqs="TH-103", actual=calls(h))
     with t.case("generation change is picked up at the next prompt"):
         h = shell_home(t, "nord")
         first = h.generation_dir()
         h.apply_input({"theme": "dracula", "mode": "dark", "signals": {"italic": True}})
         h.refresh_json("--scope", "tmux")
-        t.check(h.generation_dir() != first, "a second generation exists", reqs="TH-072")
+        second = h.generation_dir()
+        t.check(second != first, "a second generation exists", reqs="TH-072")
+        link = h.generated / "current"
+        link.unlink()
+        link.symlink_to(first.name)  # the shell starts on the first generation
+        envv = env_of(h)
+        out = pty_bash(["--login", "--noprofile", "--norc", "-i"], envv,
+                       f"{src}\necho E1=[$AIBOX_THEME_ID]\nln -sfn {second.name} {link}\necho E2=[$AIBOX_THEME_ID]\n")
+        t.check("E1=[nord" in out and "E2=[dracula" in out, "the next prompt sources env.sh of the new generation (AIBOX_THEME_ID changes)", reqs="TH-072", actual=out[-300:])
+        # a rc file that sets a value after the init keeps it when the generation changes (TH-081)
         h2 = shell_home(t, "nord")
         envv = env_of(h2)
         other = h2.root / "other-gen"
-        out = pty_bash(["--login", "-i", "--norc"], envv,
-                       f"{src}\nexport EZA_COLORS=rc-value\nexport FZF_DEFAULT_OPTS=rc-fzf\nmv {h2.generated}/current {h2.generated}/cur-old\nmkdir -p {other}/theme\ncp {h2.generation_dir() if (h2.generated / 'current').exists() else h2.generated / 'cur-old'}/theme/*.* {other}/theme/ 2>/dev/null\nsed -i 's/nord/changed/' {other}/theme/env.sh 2>/dev/null\nln -s {other} {h2.generated}/current\n\necho EZA=$EZA_COLORS FZF=$FZF_DEFAULT_OPTS\nrm {h2.generated}/current\n\necho AFTER_RM=$STARSHIP_CONFIG\n")
+        out = pty_bash(["--login", "--noprofile", "--norc", "-i"], envv,
+                       f"{src}\nexport EZA_COLORS=rc-value\nexport FZF_DEFAULT_OPTS=rc-fzf\nmv {h2.generated}/current {h2.generated}/cur-old\nmkdir -p {other}/theme\ncp {h2.generated}/cur-old/theme/*.* {other}/theme/ 2>/dev/null\nsed -i 's/nord/changed/' {other}/theme/env.sh 2>/dev/null\nln -s {other} {h2.generated}/current\n\necho EZA=$EZA_COLORS FZF=$FZF_DEFAULT_OPTS\nrm {h2.generated}/current\n\necho AFTER_RM=$STARSHIP_CONFIG\n")
         t.check("EZA=rc-value FZF=rc-fzf" in out, "values that the rc file set are still in place after the generation changed", reqs=["TH-081", "TH-072"], actual=out[-400:])
         t.check("Traceback" not in out and "No such file" not in out.split("AFTER_RM")[0][-300:], "a removed or dangling link prints nothing", reqs="TH-072", actual=out[-300:])
     with t.case("non-interactive and non-login without TMUX do nothing"):
         h = shell_home(t)
         r = subprocess.run(["bash", "--norc", "-c", f"{src}; echo SC=${{STARSHIP_CONFIG-UNSET}}"], env=env_of(h), capture_output=True, text=True, timeout=20)
         t.eq(r.stdout.strip(), "SC=UNSET", "the non-interactive shell prints and sets nothing", reqs="TH-072", actual=r.stdout + r.stderr)
-        out = pty_bash(["-i", "--norc"], env_of(h, TMUX=None), f"{src}\necho SC=${{STARSHIP_CONFIG-UNSET}}\n")
+        # The recovery shell of `aibox attach` is an interactive non-login bash outside tmux: it reads no profile.d, and the bashrc block
+        # does nothing there (TMUX unset). It is started with the block the installer wrote as its rc file.
+        out = pty_bash(["-i", "--rcfile", str(pane_rc)], env_of(h, TMUX=None), "echo SC=${STARSHIP_CONFIG-UNSET}\n")
         t.check("SC=UNSET" in out, "the non-login shell with TMUX unset (the recovery shell) sets nothing", reqs=["TH-072", "TH-103"], actual=out[-200:])
         t.eq(calls(h), [], "and runs no starship", reqs="TH-072", actual=calls(h))
     with t.case("opt-out and native starship.toml"):
         h = shell_home(t)
-        out = pty_bash(["--login", "-i", "--norc"], env_of(h, AIBOX_THEME_AUTOLOAD="0"), f"{src}\necho SC=${{STARSHIP_CONFIG-UNSET}}\n")
+        out = pty_bash(["--login", "--noprofile", "--norc", "-i"], env_of(h, AIBOX_THEME_AUTOLOAD="0"), f"{src}\necho SC=${{STARSHIP_CONFIG-UNSET}}\n")
         t.check("SC=UNSET" in out and calls(h) == [], "AIBOX_THEME_AUTOLOAD=0 changes nothing and runs no starship", reqs="TH-072", actual=out[-200:])
         write(h.config / "starship.toml", "# mine\n")
         h.refresh_json("--scope", "tmux")
-        out = pty_bash(["--login", "-i", "--norc"], env_of(h), f"{src}\necho SC=${{STARSHIP_CONFIG-UNSET}} Y=${{YAZI_CONFIG_HOME-UNSET}}\n")
+        out = pty_bash(["--login", "--noprofile", "--norc", "-i"], env_of(h), f"{src}\necho SC=${{STARSHIP_CONFIG-UNSET}} Y=${{YAZI_CONFIG_HOME-UNSET}}\n")
         t.check("SC=UNSET" in out, "a native starship.toml leaves STARSHIP_CONFIG unset", reqs=["TH-054", "TH-081"], actual=out[-200:])
         t.check(calls(h).count("init bash") == 1, "starship init still runs once (the native file is read by Starship itself)", reqs="TH-072", actual=calls(h))
     with t.case("pane shell (TMUX set, non-login)"):
         h = shell_home(t)
-        bashrc = next(iter(feature_files(t, "install.sh")), None)
-        block = ""
-        if bashrc:
-            m = re.search(r"(# >>> aibox-theme.*?# <<< aibox-theme[^\n]*)", bashrc.read_text(), re.S) or re.search(r"(# BEGIN aibox-theme.*?# END aibox-theme[^\n]*)", bashrc.read_text(), re.S)
-            block = m.group(1) if m else ""
-        t.check(bool(block), "install.sh holds one marked block for /etc/bash.bashrc", reqs="TH-103", actual=str(bashrc))
-        if block:
-            rc = h.root / "bash.bashrc"
-            write(rc, block.replace("/usr/local/share/aibox/${FEATURE_VERSION}/theme/init.sh", str(init)).replace("\\$", "$") + "\n")
-            out = pty_bash(["-i", "--rcfile", str(rc)], env_of(h, TMUX="/tmp/x,1,0"), f"echo SC=${{STARSHIP_CONFIG-UNSET}}\nenv | grep -c AIBOX_THEME_INIT_DONE\n")
-            t.check("SC=UNSET" not in out and "SC=" in out, "the pane shell behaves like the login shell", reqs="TH-103", actual=out[-300:])
-            t.check(re.search(r"^0\s*$", out, re.M) is not None, "the guard variable is not exported to its children", reqs="TH-103")
+        out = pty_bash(["-i", "--rcfile", str(pane_rc)], env_of(h, TMUX="/tmp/x,1,0"), "echo SC=${STARSHIP_CONFIG-UNSET}\nenv | grep -c AIBOX_THEME_INIT_DONE\n")
+        t.check("SC=UNSET" not in out and "SC=" in out, "the pane shell behaves like the login shell", reqs="TH-103", actual=out[-300:])
+        t.check(re.search(r"(?:^|[\r\n])0\s*$", out, re.M) is not None, "the guard variable is not exported to its children", reqs="TH-103", actual=out[-200:])
         t.check(not any("send-keys" in " ".join(x["argv"]) for x in h.calls("tmux")), "no key is sent to any pane", reqs="TH-072")
 
 
@@ -187,6 +219,8 @@ def j13(t: T) -> None:
             t.missing("origin/main", "the byte comparison of workspace/runtime needs the branch main", reqs="TH-104")
         else:
             t.eq(base.stdout, (repo / "features/src/workspace/runtime/devcontainer-feature.json").read_bytes(), "the workspace/runtime manifest is unchanged byte for byte", reqs="TH-104")
+    with t.case("the installer against fakes of dpkg, curl and the archive"):
+        installer_cases(t, c, repo, src)
     with t.case("reproducible build and corrupted binary"):
         if not t.tools.go:
             t.missing("go", "two builds are compared by SHA-256 (the gate image has Go)", reqs="TH-101")
@@ -234,17 +268,29 @@ def j18(t: T) -> None:
         a.refresh_json("--scope", "tmux")
         link = b.root / "outside"
         link.mkdir()
-        b.refresh_json("--scope", "tmux", extra_env={"AIBOX_THEME_DIR": str(b.root / "x"), "AIBOX_HOST_THEME_MODE": "light", "AIBOX_THEME": "dracula"})
-        t.eq({k: sha256_bytes(v) for k, v in a.theme_files().items()}, {k: sha256_bytes(v) for k, v in b.theme_files().items()}, "AIBOX_THEME_DIR, AIBOX_HOST_THEME_MODE and AIBOX_THEME do not change the generation", reqs=["TH-037", "TH-093"])
+        junk = {"AIBOX_THEME_DIR": str(b.root / "x"), "AIBOX_HOST_THEME_MODE": "light", "AIBOX_THEME": "dracula"}
+        rb, _, _ = b.refresh_json("--scope", "tmux", extra_env=junk)
+        # READINGS TH-R19: the settings loader of aibox refuses an unregistered AIBOX_ name (CFG-040, reason unknown_environment_name) and
+        # changes nothing; a build that ignored the names would give the bytes of `a`. Either way the generation never depends on them.
+        if rb.exit == 0:
+            t.eq({k: sha256_bytes(v) for k, v in a.theme_files().items()}, {k: sha256_bytes(v) for k, v in b.theme_files().items()}, "AIBOX_THEME_DIR, AIBOX_HOST_THEME_MODE and AIBOX_THEME do not change the generation", reqs=["TH-037", "TH-093"])
+        else:
+            t.check("unknown_environment_name" in rb.err and not b.theme_files() and b.current_id() is None, "aibox refuses the unlisted names (CFG-040) and writes nothing", reqs=["TH-037", "TH-093"], result=rb)
+        # aibox-theme honours no override from the environment (TH-105): its output does not depend on the names.
+        for args in (["status", "--format", "json"], ["list", "--format", "json"], ["show", "starship"]):
+            plain, withjunk = a.theme_cli(args), a.theme_cli(args, extra_env=junk)
+            t.check(plain.exit == withjunk.exit and plain.out == withjunk.out, f"aibox-theme {args[0]} ignores AIBOX_THEME_DIR, AIBOX_HOST_THEME_MODE and AIBOX_THEME", reqs=["TH-105", "TH-037"], result=withjunk)
     with t.case("aibox-theme writes only the choice file and makes no connection"):
         h = ThemeHome(t)
         h.apply_input({"theme": "nord", "mode": "dark"})
         h.refresh_json("--scope", "tmux")
+        # The recorder of the wrappers (bin/calls.jsonl) is the suite's own log of the call, not a file of the product.
+        skip = lambda k: k.startswith("bin/calls.jsonl")
         before = tree_files(h.root)
         for args in (["status", "--format", "json"], ["list", "--format", "json"], ["show", "starship"], ["--version"]):
             r = h.theme_cli(args)
         after = tree_files(h.root)
-        t.eq({k for k in after if k not in before or after[k] != before.get(k)}, set(), "status, list, show and --version change no file", reqs=["TH-071", "TH-105"])
+        t.eq({k for k in after if (k not in before or after[k] != before.get(k)) and not skip(k)}, set(), "status, list, show and --version change no file", reqs=["TH-071", "TH-105"])
         t.check(not any("send-keys" in " ".join(x["argv"]) for x in h.calls("tmux")), "no send-keys is issued", reqs="TH-073")
         t.eq([x for x in h.calls() if x.get("tool") in ("curl", "wget", "nc", "ssh", "git")], [], "no network-capable tool is run", reqs="TH-105")
     with t.case("a native override of 50 MiB is read by stat only"):
@@ -274,3 +320,102 @@ def j18(t: T) -> None:
         t.check(r.exit == 0 and (doc or {}).get("outcome") == "succeeded", "a symbolic XDG_CONFIG_HOME to an own, private directory is accepted (TW-014)", reqs="TH-037", result=r)
         t.check("symlinked_parent" in ((doc or {}).get("warnings") or []) or "symlinked_parent" in json.dumps(doc or {}), "and the result carries symlinked_parent", reqs="TH-037", actual=(doc or {}).get("warnings"))
         t.check((out / "aibox" / "generated" / "current" / "theme" / "selection.json").is_file(), "the theme part is written below the link target", reqs="TH-037")
+
+
+def installer_cases(t: T, c, repo: Path, src: Path) -> None:
+    """J-TH-13 step "run the installer against fakes of dpkg, curl and the archive" and its expected results (TH-100 to TH-104)."""
+    real = json.loads((src / "pins.json").read_text())
+    pkg = installer.stage(t, "a")
+    if pkg is None:
+        t.missing("node", "the Feature package is staged by scripts/v1-05-features.mjs (the gate image has node)", reqs=["TH-101", "TH-102"])
+        return
+    pkg2 = installer.stage(t, "b")
+    t.eq((pkg / "SHA256SUMS").read_bytes(), (pkg2 / "SHA256SUMS").read_bytes(), "two stagings of the package give equal SHA256SUMS", reqs="TH-101")
+    sums = {ln.split()[1]: ln.split()[0] for ln in (pkg / "SHA256SUMS").read_text().splitlines() if ln.strip()}
+    t.check(all(sha256_bytes((pkg / f).read_bytes()) == d for f, d in sums.items()), "SHA256SUMS covers the files of the package", reqs="TH-101")
+    t.check({"bin/aibox-theme-linux-amd64", "bin/aibox-theme-linux-arm64", "pins.json", "init/init.sh", "profile.d/aibox-theme.sh"} <= set(sums), "SHA256SUMS lists both executables, pins.json and the init files", reqs="TH-101")
+    version = json.loads((pkg / "devcontainer-feature.json").read_text())["version"]
+    for arch in ("amd64", "arm64"):
+        with t.case(f"install on {arch}"):
+            k = installer.Container(t, f"i-{arch}", arch, real)
+            pins = installer.test_pins(t, f"i-{arch}", real, k.sha)
+            before = k.tree()
+            r = k.run(t, pkg, pins_file=pins)
+            t.eq(r.exit, 0, "the installer exits 0", reqs="TH-100", result=r)
+            after = k.tree()
+            changed = sorted(f for f, v in after.items() if before.get(f) != v and v != "dir")
+            t.eq(changed, sorted(["etc/bash.bashrc", "etc/profile.d/aibox-theme.sh", "usr/local/bin/aibox-theme", "usr/local/bin/starship",
+                                  f"usr/local/share/aibox/{version}/theme/init.sh", "usr/local/share/aibox/theme/feature.json", "var/lib/aibox-features/workspace/theme/version"]),
+                 "exactly the items of delivery.feature.installs are written (and the repeat marker of the Feature library)", reqs="TH-100")
+            mode = lambda rel: (k.root / rel).stat().st_mode & 0o777
+            t.eq((mode("usr/local/bin/aibox-theme"), mode("usr/local/bin/starship")), (0o755, 0o755), "the executables are 0755", reqs="TH-100")
+            t.eq((mode("etc/profile.d/aibox-theme.sh"), mode(f"usr/local/share/aibox/{version}/theme/init.sh"), mode("usr/local/share/aibox/theme/feature.json")), (0o644, 0o644, 0o644), "the init files and the marker are 0644", reqs="TH-100")
+            t.check(f"aibox-theme 1.0.0 {arch}" in (k.root / "usr/local/bin/aibox-theme").read_text(), f"the executable of {arch} is installed", reqs="TH-100")
+            rc = (k.root / "etc/bash.bashrc").read_text()
+            begins = re.findall(r"^# >>> .*aibox.*theme.* >>>$", rc, re.M)
+            t.eq(len(begins), 1, "one marked block is appended to /etc/bash.bashrc", reqs="TH-103")
+            t.check(rc.startswith(installer.BASHRC) and rc[len(installer.BASHRC):].strip().startswith("# >>>"), "the rest of /etc/bash.bashrc is byte-equal", reqs="TH-103")
+            marker = json.loads((k.root / "usr/local/share/aibox/theme/feature.json").read_text())
+            t.eq(sorted(marker), sorted(c.interfaces["delivery"]["feature"]["marker"]["members"]), "the marker has the members of delivery.feature.marker", reqs="TH-104")
+            t.check(all(sorted(i) == ["kind", "name", "sha256", "value"] for i in marker["items"]), "every marker item is {name, kind, value, sha256}", reqs="TH-104")
+            t.eq((marker["featureVersion"], marker["assetRoot"]), (version, f"/usr/local/share/aibox/{version}/theme/"), "the marker names the version and the asset root", reqs="TH-104")
+            starship = next(i for i in marker["items"] if i["name"] == "starship")
+            pinned = next(i for i in real["items"] if i["name"] == "starship")
+            t.eq((starship["value"], starship["sha256"]), (pinned["version"], k.sha), "the marker copies the item of pins.json (version and digest of the archive)", reqs=["TH-102", "TH-104"])
+            tool = next(i for i in marker["items"] if i["name"] == "aibox-theme")
+            t.eq(tool["sha256"], sums[f"bin/aibox-theme-linux-{arch}"], "the marker carries the digest of the packaged executable", reqs="TH-104")
+            # the block is the bashrc of a pane: extract it as installed and run it where TMUX is set
+            r2 = k.run(t, pkg, pins_file=pins)
+            t.check(r2.exit == 0 and k.tree() == after, "a second run changes nothing (the block is appended once)", reqs="TH-103", result=r2)
+            if arch == "amd64":
+                block = re.search(r"(^# >>> .*aibox.*theme.* >>>$.*?^# <<< .*aibox.*theme.* <<<$)", rc, re.M | re.S)
+                t.check(bool(block), "the installed bashrc block is bounded by marker lines", reqs="TH-103")
+                if block:
+                    init = next(iter(feature_files(t, "init.sh")))
+                    pane_rc = t.tmp("pane-rc") / "bash.bashrc"
+                    write(pane_rc, block.group(1).replace(f"/usr/local/share/aibox/{version}/theme/init.sh", str(init)) + "\n")
+                    t.check(f". \"{init}\"" in pane_rc.read_text(), "the block sources the installed init", reqs="TH-103")
+                    t.check("TMUX" in block.group(1), "the block acts only where TMUX is set", reqs="TH-103")
+    with t.case("the corrupted binary"):
+        bad = installer.stage(t, "corrupt")
+        k = installer.Container(t, "corrupt", "amd64", real)
+        pins = installer.test_pins(t, "corrupt", real, k.sha)
+        (bad / "bin" / "aibox-theme-linux-amd64").write_text("#!/bin/sh\necho tampered\n")
+        before = k.tree()
+        r = k.run(t, bad, pins_file=pins)
+        t.check(r.exit != 0 and "AIBOX_FEATURE_VERIFICATION_FAILED" in r.err and "aibox-theme-linux-amd64" in r.err, "a corrupted packaged binary fails with AIBOX_FEATURE_VERIFICATION_FAILED naming the file", reqs=["TH-101", "TH-060"], result=r)
+        t.eq(k.tree(), before, "and nothing is installed", reqs="TH-101")
+    with t.case("the version option 0.0.1"):
+        k = installer.Container(t, "v001", "amd64", real)
+        pins = installer.test_pins(t, "v001", real, k.sha)
+        before = k.tree()
+        r = k.run(t, pkg, version="0.0.1", pins_file=pins)
+        t.check(r.exit != 0 and "UNSUPPORTED_VERSION" in r.err and "0.0.1" in r.err, "version 0.0.1 is refused with AIBOX_FEATURE_UNSUPPORTED_VERSION", reqs="TH-100", result=r)
+        t.eq(k.tree(), before, "and nothing is installed", reqs="TH-100")
+    with t.case("an unverified pin"):
+        for label, kw in (("status unverified", {"status": "unverified"}), ("null digest", {}), ("null version", {"version": None})):
+            k = installer.Container(t, f"u-{label}", "amd64", real)
+            pins = installer.test_pins(t, f"u-{label}", real, k.sha, **kw)
+            if label == "null digest":
+                d = json.loads(pins.read_text())
+                d["items"][0]["sha256"]["amd64"] = None
+                pins.write_text(json.dumps(d, indent=2) + "\n")
+            before = k.tree()
+            r = k.run(t, pkg, pins_file=pins)
+            t.check(r.exit != 0 and "VERIFICATION_FAILED" in r.err and "starship" in r.err, f"an unverified pin ({label}) fails the build with VERIFICATION_FAILED", reqs="TH-102", result=r)
+            t.eq(k.tree(), before, f"and changes nothing ({label})", reqs="TH-102")
+        draft = c.json("fixtures/delivery/pins.draft.json")
+        k = installer.Container(t, "draft", "amd64", real)
+        pf = t.tmp("draft-pins") / "pins.json"
+        write(pf, json.dumps(draft, indent=2) + "\n")
+        before = k.tree()
+        r = k.run(t, pkg, pins_file=pf)
+        t.check(r.exit != 0 and "VERIFICATION_FAILED" in r.err, "the draft pins file is refused by the installer", reqs="TH-102", result=r)
+        t.eq(k.tree(), before, "and changes nothing (draft)", reqs="TH-102")
+    with t.case("a changed archive"):
+        k = installer.Container(t, "swap", "amd64", real)
+        pins = installer.test_pins(t, "swap", real, "0" * 64)
+        before = k.tree()
+        r = k.run(t, pkg, pins_file=pins)
+        t.check(r.exit != 0 and "VERIFICATION_FAILED" in r.err and "starship.tar.gz" in r.err, "an archive that differs from its pinned digest fails with VERIFICATION_FAILED", reqs="TH-102", result=r)
+        t.eq(k.tree(), before, "and changes nothing (archive)", reqs="TH-102")

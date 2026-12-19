@@ -1,0 +1,1252 @@
+{
+  "schemaVersion": "aibox.interfaces/v1",
+  "catalogVersion": "harness-sidebar@v1",
+  "status": "frozen",
+  "precedence": "The schemas prevail over this file; both prevail over requirements.md, journeys.md and the fixtures; overview.md is not normative. A difference is a specification defect fixed in harness-sidebar@v2.",
+  "baseline": {
+    "builtOn": [
+      "operation-core@v1",
+      "operator-interface@v4",
+      "harness-state@v2",
+      "workspace-customization@v1",
+      "settings-and-logging@v1",
+      "terminal-workspace@v3",
+      "workspace-theme@v1",
+      "guidance@v1",
+      "doctor@v1"
+    ],
+    "relation": {
+      "harness-state@v2": "unchanged; it fixes the plan, the launch decision and the hook merge of a harness and carries no live session state, no timestamp and no metric (gap G2); the sidebar takes the live state from the pane options of terminal-workspace@v3 TW-134 and the harness identities from harness-state@v2 schemas/harness-state.schema.json",
+      "terminal-workspace@v3": "unchanged; the pane options @aibox_attention_* (TW-134), the exit signals of TW-056, the Feature marker, the definition resolution of TW-009 and the key collision fixtures are used as they are; @aibox_role (TW-051) is optional input only, because the implementation on main does not set it yet; no key, window, plan member, status segment or generation file is added (SB-054, gap G1); SD-30 (a generic content-Feature segment, deferred by terminal-workspace@v3) is not needed; version 3 keeps a claude pane at working while background work runs and records that in @aibox_attention_background, which the sidebar does not read: such a pane is working, and after workingStaleSeconds without a signal it shows the second line of a stale working state (gap G3)",
+      "workspace-customization@v1": "unchanged; the frozen keys customizations.aibox.workspace.sidebar.enabled, width and showUnknown (V1-17 is their named interpreter) are read by aibox-sidebar from the definition (SB-060 to SB-063); no key is added (gap G4)",
+      "settings-and-logging@v1": "the log event schema is reused (SB-095) and its rotation and retention apply; no settings key and no layer is added",
+      "workspace-theme@v1": "unchanged; its closed consumer list TH-038 does not name the sidebar; the sidebar reads no theme file and uses terminal palette indices only (SB-082, gap G7)",
+      "operation-core@v1": "unchanged; no operation, request, error code or result member; the redaction and size rules of OPC are restated as SB-041 and SB-042 for the container-local helper",
+      "operator-interface@v4": "unchanged; no operation, tool, scope, log source, result member or guide is added (SB-001); its store.reserved lists the guide sidebar under V1-17 and OI-062, OI-303 and OI-321 keep it unavailable, so V1-17 ships public documentation pages only and no MCP guide (gap G5, Q12)",
+      "guidance@v1": "unchanged; its catalog (GD-002) has 14 guides and no sidebar, GD-003 answers sidebar as undeclared; no guide, template or lint rule is added",
+      "doctor@v1": "unchanged; doctor@v1 defers a sidebar finding to V1-17 and V1-18 and this version adds none"
+    }
+  },
+  "scope": {
+    "delivered": [
+      "the opt-in Feature workspace/sidebar and the container-local helper aibox-sidebar",
+      "a collapsible tmux pane on the left of a window that lists the harness panes of the current tmux session with state, age and source",
+      "the metrics context, usage, fiveHour and weekly, shown only where a qualified local source provides them, otherwise unavailable with a reason (in this version only context, fiveHour and weekly of one source)",
+      "the ingest of the local status-line payload of one provider by an explicit user-configured command",
+      "a user-owned tmux snippet with the keys S and e",
+      "public documentation pages and the example change"
+    ],
+    "deferred": {
+      "a status segment or key of terminal-workspace for the sidebar": "a later terminal-workspace version (gap G1)",
+      "check_workspace findings for the sidebar and the guide sidebar": "V1-16 and operator-interface@v4 (gap G5)",
+      "provider usage from an API, a transcript or a billing page": "not planned (SB-032)",
+      "metric sources for providers other than the one of sources": "a later version of this specification",
+      "theme-exact colours": "workspace-theme@v2 (gap G7, Q6)",
+      "the guide sidebar for MCP clients": "a later operator-interface and guidance version batched with the review guide (Q12, gap G5)"
+    }
+  },
+  "ownerQuestions": {
+    "questions": {
+      "Q1": {
+        "topic": "what opts the sidebar in",
+        "recommendation": "A: the Feature and workspace.sidebar.enabled true, both",
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
+      },
+      "Q2": {
+        "topic": "build or adopt the state source",
+        "recommendation": "A: aibox-sidebar reads the attention state that terminal-workspace already records; the candidate tmux-agent-status is not adopted",
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
+      },
+      "Q3": {
+        "topic": "which provider numbers version 1 shows",
+        "recommendation": "A: context and both allowances for Claude, each qualified on its own against the pinned version; session usage unavailable everywhere",
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
+      },
+      "Q4": {
+        "topic": "freshness thresholds",
+        "recommendation": "A: collection 10 s, a working state 600 s, a pushed metric 300 s counted from the provider's last change, expiry 3600 s",
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
+      },
+      "Q5": {
+        "topic": "how the keys and the first opening reach tmux",
+        "recommendation": "A: a read-only snippet that the user includes from user.conf; the keys S and e; terminal-workspace@v4 later",
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
+      },
+      "Q6": {
+        "topic": "colours",
+        "recommendation": "A: terminal palette indices only, no theme file",
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
+      },
+      "Q7": {
+        "topic": "the roadmap demo of V1-17",
+        "recommendation": "A: aibox up of the example, then aibox-sidebar once in the started workspace; the MCP half shows only that the environment starts",
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
+      },
+      "Q8": {
+        "topic": "wiring the provider status line",
+        "recommendation": "A: a documented user step with a plain and a wrapping command; aibox writes no provider file",
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
+      },
+      "Q9": {
+        "topic": "which windows get a sidebar and where the automatic opening goes",
+        "recommendation": "A: one per window; the automatic opening goes to the window of the first harness pane",
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
+      },
+      "Q10": {
+        "topic": "may a key in the sidebar move focus to a harness pane",
+        "recommendation": "A: yes, select-pane and select-window only",
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
+      },
+      "Q12": {
+        "topic": "does V1-17 ship the sidebar guide for MCP clients",
+        "recommendation": "A: no; batch it with the V1-18 review guide in one later pair of versions",
+        "answer": "A, delegated decision of the integration owner 2026-12-19 (not answered by the owner)"
+      }
+    },
+    "decidedBySpec": {
+      "D1": "state ids working, waiting_for_user, done, idle, error, stopped, unknown (chapter 11 names plus the two states of AC-SIDEBAR)",
+      "D2": "a harness pane whose foreground command is a shell is stopped (observed fact, not an inference from load)",
+      "D3": "an account metric is keyed by the harness identity, because one home mount holds one login per harness (harness-state@v2)",
+      "D4": "ASCII glyphs with a text label for every state",
+      "D5": "the sidebar opens no network connection and reads no credential, transcript, prompt or provider file",
+      "D6": "the helper is its own command ./cmd/aibox-sidebar, not a build of aibox, so that its imports can be checked",
+      "D7": "NO_COLOR is honoured",
+      "D8": "pane records are keyed by pane id and tmux server pid",
+      "D9": "freshness of a metric counts from the last change of its values, not from the last receipt (S3 of review round 1)",
+      "D10": "a shell in the foreground is stopped only where the recorded state is not working or question; a recorded error shows the reason exited_with_error",
+      "D11": "the collapsed strip has a header HS and a stale mark per row; the header never scrolls",
+      "D12": "the snippet passes the window and is installed at an unversioned path",
+      "D13": "qualification is per metric and tied to the major.minor of the provider version",
+      "D14": "qualified targets: linux/amd64 with Docker; macOS, arm64, Podman and Windows untested (the standing rule of the terminal phases)"
+    },
+    "decidedBy": "integration owner, 2026-12-19, under the owner's delegated approval; the owner did not answer these questions and may veto any of them"
+  },
+  "delivery": {
+    "feature": {
+      "id": "workspace/sidebar",
+      "group": "workspace-sidebar",
+      "role": "tool",
+      "owner": "aibox",
+      "featureVersion": "1.0.0",
+      "targets": [
+        "debian-13-amd64",
+        "debian-13-arm64"
+      ],
+      "source": "features/src/workspace/sidebar/ (devcontainer-feature.json, install.sh, pins.json, lib/)",
+      "optIn": "selected in the definition like any Feature; one Feature for this phase (owner rule); workspace/runtime, workspace/terminal, workspace/theme, workspace/preview, workspace/review and ai/* are not changed",
+      "options": {
+        "version": {
+          "type": "string",
+          "enum": [
+            "1.0.0"
+          ],
+          "default": "1.0.0"
+        }
+      },
+      "dependsOn": [],
+      "requires": [],
+      "installsAfter": [
+        "workspace/runtime",
+        "workspace/terminal"
+      ],
+      "withoutTerminal": "without the marker of workspace/terminal every command except ingest, once and --version exits 4 with terminal_feature_missing; ingest and once still work (they need no tmux session)",
+      "build": {
+        "aibox": "CGO_ENABLED=0 GOOS=linux GOARCH=<amd64|arm64> go build -trimpath -buildvcs=false -ldflags \"-s -w -buildid=\" -o aibox-sidebar ./cmd/aibox-sidebar with the toolchain of go.mod",
+        "reproducible": "two builds of one commit give one SHA-256 per architecture",
+        "thirdParty": "none: the Feature fetches nothing at build or at run time"
+      },
+      "pins": {
+        "file": "features/src/workspace/sidebar/pins.json",
+        "schema": "schemas/pins.schema.json",
+        "draft": "fixtures/delivery/pins.draft.json",
+        "rule": "one entry per metric source of sources, with a status per metric (verified or unverified) and, where a metric is verified, the major.minor of the provider version it was verified against; an unverified metric does not fail the build: it is not qualified and shows unavailable with the reason source_not_qualified (SB-038); a malformed file, an entry for a source that sources does not list or a missing entry for one that it lists fails the build with AIBOX_FEATURE_VERIFICATION_FAILED before any change"
+      },
+      "shipping": "the Feature package holds bin/aibox-sidebar-linux-<arch> per target, pins.json, snippet/sidebar.tmux.conf and a SHA256SUMS file over all of them; install.sh verifies each sha256 against SHA256SUMS and fails the build with AIBOX_FEATURE_VERIFICATION_FAILED on a mismatch",
+      "installs": {
+        "/usr/local/bin/aibox-sidebar": "the executable, mode 0755, owner root",
+        "/usr/local/share/aibox/sidebar/feature.json": "the marker",
+        "/usr/local/share/aibox/<featureVersion>/sidebar/pins.json": "the pins, mode 0644",
+        "/usr/local/share/aibox/<featureVersion>/sidebar/sidebar.tmux.conf": "the same snippet at the versioned path, mode 0644, owner root",
+        "/usr/local/share/aibox/sidebar/sidebar.tmux.conf": "the snippet at the unversioned path that the user includes, mode 0644, owner root"
+      },
+      "marker": {
+        "path": "/usr/local/share/aibox/sidebar/feature.json",
+        "schema": "schemas/feature-marker.schema.json",
+        "members": [
+          "featureVersion",
+          "assetRoot",
+          "items"
+        ]
+      },
+      "forbiddenMetadata": "none of tool-catalog@v1 forbiddenMetadata: no mounts, no privileged, no capAdd, no securityOpt, no init, no entrypoint, no lifecycle hook, no containerEnv, no profile.d file",
+      "absence": "without the Feature: no aibox-sidebar, no sidebar directory below /usr/local/share/aibox, no pane with the role sidebar and no option @aibox_sidebar_*",
+      "disable": "removing the Feature from the definition and rebuilding removes every installed file; the records below $XDG_STATE_HOME/aibox/sidebar stay (user state) and are documented",
+      "example": {
+        "path": "examples/customized",
+        "requirement": "SB-106",
+        "changes": [
+          "features gain workspace/sidebar",
+          "customizations.aibox.workspace.sidebar gains enabled true",
+          "no other key changes"
+        ]
+      },
+      "testSeams": {
+        "buildTag": "sbtest",
+        "rule": "read only in a sbtest build; the release binary refuses every unknown AIBOX_TEST_ name with usage_error (exit 2), except ingest, which ignores it, logs sidebar.refused with code usage_error and exits 0 (SB-040)",
+        "environment": {
+          "AIBOX_TEST_SB_MARKER_ROOT": "a root that holds sidebar/feature.json and terminal/feature.json; the assets are below <root>/<featureVersion>/sidebar/",
+          "AIBOX_TEST_SB_NOW": "the clock, Unix seconds",
+          "AIBOX_TEST_SB_TMUX": "the tmux executable",
+          "AIBOX_TEST_SB_TRACE": "append the argv of every tmux call and every file open of a record or of the definition, one JSON object per line, to this file",
+          "AIBOX_TEST_SB_PROC_ROOT": "a root with proc/ for the resource journeys"
+        },
+        "noSeamFor": "the network, the credential files and the provider files: none exist"
+      }
+    }
+  },
+  "executables": {
+    "feature": "workspace/sidebar",
+    "file": "/usr/local/bin/aibox-sidebar",
+    "user": "container user",
+    "dependencies": [
+      "tmux (from workspace/terminal) for every subcommand except ingest and --version; once reports without it (SB-075)"
+    ],
+    "subcommands": [
+      "run",
+      "open",
+      "close",
+      "toggle",
+      "collapse",
+      "expand",
+      "fold",
+      "once",
+      "ingest"
+    ],
+    "synopsis": {
+      "run": "run --window ID --config PATH (the process of the pane; not for people)",
+      "open": "open [--auto] [--window ID]",
+      "close": "close [--window ID]",
+      "toggle": "toggle [--window ID]",
+      "collapse": "collapse [--window ID]",
+      "expand": "expand [--window ID]",
+      "fold": "fold [--window ID]",
+      "once": "once [--format text|json] [--width N] [--config PATH]",
+      "ingest": "ingest --source ID",
+      "version": "--version"
+    },
+    "exit": {
+      "0": "success, including ingest in every case",
+      "2": "usage error",
+      "3": "refused (invalid_input, sidebar_disabled, definition_invalid, terminal_too_narrow, terminal_too_small, not_in_tmux)",
+      "4": "environment (terminal_feature_missing, tmux_unavailable)"
+    },
+    "inputsFromEnvironment": [
+      "HOME",
+      "XDG_CONFIG_HOME",
+      "XDG_STATE_HOME",
+      "TMUX",
+      "TMUX_PANE",
+      "TERM",
+      "NO_COLOR"
+    ],
+    "inputsFromEnvironmentNever": "no directory, socket, tmux binary, threshold, interval or colour override; no variable that names a credential",
+    "tmuxSocket": "the socket of the TMUX variable; where TMUX is unset the helper uses $HOME/.tmux/aibox.sock (TW-004) for open, close, toggle, collapse, expand, fold and once, and refuses with not_in_tmux only for run; --window names the window that identifies the session and, except for open --auto, the target window; without --window the window of the client"
+  },
+  "tmux": {
+    "allowedCommands": [
+      "list-panes",
+      "display-message",
+      "show-options",
+      "list-keys",
+      "set-option",
+      "split-window",
+      "resize-pane",
+      "kill-pane",
+      "select-pane",
+      "select-window"
+    ],
+    "forbiddenCommands": [
+      "send-keys",
+      "paste-buffer",
+      "run-shell",
+      "pipe-pane",
+      "new-window",
+      "kill-window",
+      "kill-session",
+      "kill-server",
+      "respawn-pane",
+      "respawn-window",
+      "swap-pane",
+      "move-pane",
+      "join-pane",
+      "break-pane",
+      "capture-pane",
+      "set-hook",
+      "bind-key",
+      "unbind-key",
+      "source-file",
+      "attach-session",
+      "switch-client"
+    ],
+    "setOptionTargets": [
+      "@aibox_sidebar_state (session)",
+      "@aibox_role (the pane that open created)"
+    ],
+    "listPanes": {
+      "command": "list-panes -s -F",
+      "format": "#{pane_id}\t#{window_id}\t#{window_width}\t#{window_height}\t#{pid}\t#{pane_dead}\t#{pane_current_command}\t#{@aibox_role}\t#{@aibox_attention_harness}\t#{@aibox_attention_state}\t#{@aibox_attention_updated}\t#{@aibox_attention_agent}\t#{@aibox_attention_message}",
+      "fields": [
+        "paneId",
+        "windowId",
+        "windowWidth",
+        "windowHeight",
+        "serverPid",
+        "dead",
+        "command",
+        "role",
+        "harness",
+        "attentionState",
+        "updated",
+        "agent",
+        "message"
+      ],
+      "separator": "TAB",
+      "perCollection": 1,
+      "scope": "the session of the pane or window that the helper was started for"
+    },
+    "open": "split-window -f -h -b -d -l <width> -t <window> [-e NO_COLOR=<value> where NO_COLOR is set in the environment of open] -P -F #{pane_id} with the pane command `exec aibox-sidebar run --window <window> --config <path>`, then set-option -p -t <pane> @aibox_role sidebar",
+    "createdPane": {
+      "role": "sidebar",
+      "position": "left of every other pane of the window, full height",
+      "focus": "not taken (-d)"
+    },
+    "sessionOption": {
+      "name": "@aibox_sidebar_state",
+      "values": [
+        "hidden",
+        "expanded",
+        "collapsed"
+      ],
+      "unset": "treated as expanded for open --auto and as hidden for nothing else"
+    },
+    "hook": {
+      "event": "client-attached",
+      "index": 91,
+      "usedByTerminalWorkspace": "pane-died[90] only (TW-201)",
+      "premise": "U4",
+      "note": "the hook passes the window: run-shell expands #{window_id} in the context of the hook"
+    },
+    "autoTarget": "open --auto targets the window of the first listed harness pane (listing order) of the session of --window and falls back to --window where there is none",
+    "layoutNote": "full height and left position hold at open; a later select-layout of the user may move the pane and nothing re-places it (move-pane is forbidden); the documentation says so",
+    "clientFlags": [
+      "-u"
+    ],
+    "clientFlagsReason": "without -u a tmux 3.5a client in a locale that is not UTF-8 replaces each TAB and each character outside ASCII of its output by _, so that no line of the listing would parse (observed 2026-12-19 in the gate image)"
+  },
+  "harnesses": {
+    "claude": {
+      "kind": "container",
+      "abbr": "cl",
+      "integration": "partial",
+      "metricsSource": "claude-statusline"
+    },
+    "codex": {
+      "kind": "container",
+      "abbr": "cx",
+      "integration": "partial",
+      "metricsSource": null
+    },
+    "gemini": {
+      "kind": "container",
+      "abbr": "ge",
+      "integration": "partial",
+      "metricsSource": null
+    },
+    "aider": {
+      "kind": "container",
+      "abbr": "ai",
+      "integration": "manual",
+      "metricsSource": null
+    },
+    "continue": {
+      "kind": "container",
+      "abbr": "cn",
+      "integration": "manual",
+      "metricsSource": null
+    },
+    "cursor": {
+      "kind": "host_only",
+      "abbr": "cu",
+      "integration": "partial",
+      "metricsSource": null
+    },
+    "copilot": {
+      "kind": "container",
+      "abbr": "cp",
+      "integration": "manual",
+      "metricsSource": null
+    },
+    "opencode": {
+      "kind": "container",
+      "abbr": "oc",
+      "integration": "manual",
+      "metricsSource": null
+    },
+    "hermes": {
+      "kind": "container",
+      "abbr": "he",
+      "integration": "manual",
+      "metricsSource": null
+    },
+    "tau": {
+      "kind": "container",
+      "abbr": "ta",
+      "integration": "manual",
+      "metricsSource": null
+    },
+    "vibe": {
+      "kind": "container",
+      "abbr": "vi",
+      "integration": "manual",
+      "metricsSource": null
+    },
+    "pi": {
+      "kind": "container",
+      "abbr": "pi",
+      "integration": "manual",
+      "metricsSource": null
+    }
+  },
+  "state": {
+    "states": {
+      "working": {
+        "glyph": "*",
+        "label": "working"
+      },
+      "waiting_for_user": {
+        "glyph": "?",
+        "label": "waiting for you"
+      },
+      "done": {
+        "glyph": "+",
+        "label": "done"
+      },
+      "idle": {
+        "glyph": ".",
+        "label": "idle"
+      },
+      "error": {
+        "glyph": "!",
+        "label": "error"
+      },
+      "stopped": {
+        "glyph": "x",
+        "label": "stopped"
+      },
+      "unknown": {
+        "glyph": "~",
+        "label": "unknown"
+      }
+    },
+    "fromAttention": {
+      "working": "working",
+      "question": "waiting_for_user",
+      "done": "done",
+      "error": "error",
+      "idle": "idle",
+      "unknown": "unknown"
+    },
+    "reasons": [
+      "signalled",
+      "signalled_unknown",
+      "stale_working",
+      "no_signal",
+      "signal_invalid",
+      "no_time",
+      "clock_skew",
+      "pane_dead",
+      "process_exited",
+      "exited_with_error"
+    ],
+    "reasonText": {
+      "signalled": "signalled",
+      "signalled_unknown": "no state signalled",
+      "stale_working": "no signal",
+      "no_signal": "no signal yet",
+      "signal_invalid": "signal unreadable",
+      "no_time": "no time recorded",
+      "clock_skew": "clock differs",
+      "pane_dead": "pane ended",
+      "process_exited": "process exited",
+      "exited_with_error": "exited with error"
+    },
+    "shellCommands": [
+      "bash",
+      "zsh",
+      "fish",
+      "sh"
+    ],
+    "stoppedGraceSeconds": 3,
+    "messageMax": 64,
+    "listedPane": "a pane of the session whose @aibox_attention_harness is not empty, or whose @aibox_role is harness (the role is optional input: the implementation of terminal-workspace on main does not set it yet), whose role is not sidebar and whose harness identity is a container harness of harnesses",
+    "neverInferred": [
+      "waiting_for_user from low CPU, a stopped process, a prompt pattern or a transcript",
+      "idle from the absence of a signal"
+    ],
+    "integrationSource": "terminal-workspace@v3 attention.integrations: claude, codex, gemini and cursor partial, the other eight manual; the sidebar shows the level in once --format json and in the documentation, never a uniform coverage claim",
+    "stoppedRule": "stopped where the pane is dead (reason pane_dead), or where the foreground command is one of shellCommands and the recorded state is not working and not question (reason process_exited, or exited_with_error where the recorded state is error); a recorded time younger than stoppedGraceSeconds defers it; a pane in working or question is never stopped by its foreground command"
+  },
+  "freshness": {
+    "collectionStaleSeconds": 10,
+    "workingStaleSeconds": 600,
+    "metricStaleSeconds": 300,
+    "metricExpireSeconds": 3600,
+    "skewSeconds": 5,
+    "rule": "age = max(0, now - observedAt) in whole seconds; stale is age > threshold (not >=); a state other than working is never stale by age, it shows its age; a metric older than metricExpireSeconds is unavailable with the reason expired; an observation more than skewSeconds in the future is unavailable or unknown with the reason clock_skew; the observedAt of a metric is the time of the last change of its values seen by ingest, not the time of the last receipt (D9); the collection is stale where now minus the time of its last success exceeds collectionStaleSeconds, and collection.ok is false after a failed attempt",
+    "ownerQuestion": "Q4",
+    "provenance": "chapter 18 limits: stale after 10 seconds by default (applied to the collection pass); the other three values are decisions of Q4",
+    "redraw": "while a collection fails the last snapshot is drawn again with every age, stale flag, expiry and reset time recomputed against the current time (recompute in the reference model), and the header shows the age of the last success"
+  },
+  "metrics": {
+    "context": {
+      "scope": "session",
+      "label": "ctx",
+      "meaning": "tokens now in the context window of the session of this pane (the sum of the input, cache-creation and cache-read tokens of the latest response) over the full window size of its model, and their ratio; this is not the provider's own used_percentage, which is relative to the auto-compact window, so the two numbers differ",
+      "round": "half up"
+    },
+    "usage": {
+      "scope": "session",
+      "label": "use",
+      "meaning": "tokens used by the session of this pane since it started; no source of this version provides it, so it is always unavailable (no_source)",
+      "round": null
+    },
+    "fiveHour": {
+      "scope": "account",
+      "label": "5h",
+      "meaning": "share of the five-hour allowance of the account of the harness that the provider reports as used (rounded down), and when the window resets; account-wide, shared by every pane and every device of the account; the provider reports it for some subscriptions only and only after the first reply of a session",
+      "round": "down"
+    },
+    "weekly": {
+      "scope": "account",
+      "label": "wk",
+      "meaning": "share of the seven-day allowance of the account of the harness that the provider reports as used (rounded down), and when the window resets; account-wide; same availability as fiveHour",
+      "round": "down"
+    }
+  },
+  "unavailableReasons": {
+    "no_source": "no source of this version provides the metric for this harness",
+    "source_not_qualified": "a source exists but this metric is not verified in the pins",
+    "not_configured": "no record: the user has not wired the source, or the pane has not reported yet",
+    "invalid_record": "the record is not valid",
+    "version_not_qualified": "the provider version that wrote the record is not the verified major.minor, or is unknown",
+    "clock_skew": "the record is dated in the future",
+    "expired": "the record is older than metricExpireSeconds",
+    "not_provided": "the record exists and the provider did not supply this metric",
+    "window_reset": "the window of an allowance has reset since the record was written"
+  },
+  "sources": {
+    "claude-statusline": {
+      "harness": "claude",
+      "kind": "provider-payload",
+      "provides": [
+        "context",
+        "fiveHour",
+        "weekly"
+      ],
+      "qualification": "per metric: pins.json sources[].metrics.<metric> verified against sources[].verifiedVersion (a major.minor); journey J-SB-19 checks presence, type, unit table and relations of the pinned version by script and records booleans only",
+      "input": "the JSON document that the harness passes on standard input to its configured status-line command (at most 1048576 bytes); the provider documents it at code.claude.com/docs/en/statusline",
+      "fields": {
+        "context": {
+          "op": "sum_and_copy",
+          "sum": [
+            "/context_window/current_usage/input_tokens",
+            "/context_window/current_usage/cache_creation_input_tokens",
+            "/context_window/current_usage/cache_read_input_tokens"
+          ],
+          "copy": "/context_window/context_window_size",
+          "members": [
+            "usedTokens",
+            "windowTokens"
+          ],
+          "requireNonZero": "a sum of zero (a current_usage of null or of all zeros, as before the first reply and after a compact) maps nothing: the metric is not_provided"
+        },
+        "fiveHour": {
+          "op": "percent_reset",
+          "percent": "/rate_limits/five_hour/used_percentage",
+          "reset": "/rate_limits/five_hour/resets_at",
+          "window": 18000
+        },
+        "weekly": {
+          "op": "percent_reset",
+          "percent": "/rate_limits/seven_day/used_percentage",
+          "reset": "/rate_limits/seven_day/resets_at",
+          "window": 604800
+        }
+      },
+      "resetsAt": "an integer of Unix seconds in the payload, accepted only in the interval from now (exclusive) to now plus window plus skewSeconds; written as an RFC 3339 UTC timestamp without fractions; any other value maps nothing",
+      "neverRead": [
+        "/session_id",
+        "/transcript_path",
+        "/cwd",
+        "/workspace",
+        "/model",
+        "/cost",
+        "/spend_limit",
+        "every other member"
+      ],
+      "wiring": "the user sets the status-line command of the harness to a command of the documentation; aibox writes no provider file (Q8, gap G2)",
+      "command": "sh -c 'command -v aibox-sidebar >/dev/null 2>&1 || exit 0; exec aibox-sidebar ingest --source claude-statusline'",
+      "version": {
+        "pointer": "/version",
+        "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+        "maxBytes": 32,
+        "storedAs": "providerVersion in the record (null where absent or not matching)"
+      },
+      "grammar": {
+        "maxBytes": 1048576,
+        "maxDepth": 64,
+        "duplicateMember": "the document is invalid_json",
+        "integers": "a token count and a timestamp must be a JSON integer matching 0|[1-9][0-9]{0,11}, without sign, fraction or exponent; any other number maps nothing",
+        "percentages": "any JSON number from 0 to 100",
+        "otherValues": "ignored"
+      },
+      "units": {
+        "/context_window/current_usage/input_tokens": {
+          "type": "integer",
+          "unit": "tokens",
+          "meaning": "input tokens of the latest response"
+        },
+        "/context_window/current_usage/cache_creation_input_tokens": {
+          "type": "integer",
+          "unit": "tokens",
+          "meaning": "cache-creation tokens of the latest response"
+        },
+        "/context_window/current_usage/cache_read_input_tokens": {
+          "type": "integer",
+          "unit": "tokens",
+          "meaning": "cache-read tokens of the latest response"
+        },
+        "/context_window/context_window_size": {
+          "type": "integer",
+          "unit": "tokens",
+          "meaning": "full window of the model"
+        },
+        "/rate_limits/five_hour/used_percentage": {
+          "type": "number",
+          "unit": "percent 0..100",
+          "meaning": "share of the five-hour allowance used"
+        },
+        "/rate_limits/five_hour/resets_at": {
+          "type": "integer",
+          "unit": "Unix seconds",
+          "meaning": "end of the five-hour window"
+        },
+        "/rate_limits/seven_day/used_percentage": {
+          "type": "number",
+          "unit": "percent 0..100",
+          "meaning": "share of the seven-day allowance used"
+        },
+        "/rate_limits/seven_day/resets_at": {
+          "type": "integer",
+          "unit": "Unix seconds",
+          "meaning": "end of the seven-day window"
+        },
+        "/version": {
+          "type": "string",
+          "unit": "x.y.z",
+          "meaning": "provider version"
+        }
+      },
+      "relations": [
+        "every used_percentage is from 0 to 100",
+        "every resets_at lies within its window of the host clock (five hours, seven days)",
+        "context_window_size is greater than the sum of current_usage tokens or equal to it at most",
+        "the provider version is x.y.z"
+      ],
+      "wrapperCommand": "sh -c 'p=$(cat); command -v aibox-sidebar >/dev/null 2>&1 && printf %s \"$p\" | aibox-sidebar ingest --source claude-statusline; printf %s \"$p\" | <your status-line command>'",
+      "statusLineNote": "the provider shows what the command prints and ingest prints nothing, so the plain command leaves the status line of the harness empty; the wrapper keeps the user's own command (Q8)"
+    }
+  },
+  "records": {
+    "directory": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/sidebar",
+    "directoryMode": "0700",
+    "fileMode": "0600",
+    "maxBytes": 4096,
+    "schema": "schemas/metrics-record.schema.json",
+    "files": {
+      "session": "session-<paneNumber>.json (paneNumber is paneId without the percent sign)",
+      "account": "account-<harness>.json"
+    },
+    "write": "write a temporary file in the same directory, then rename it over the record; a crash leaves no truncated record",
+    "ingestLimits": {
+      "stdinBytes": 1048576,
+      "stdinSeconds": 1,
+      "totalSeconds": 2,
+      "outputBytes": 0
+    },
+    "retention": {
+      "sessionRecord": "deleted by aibox-sidebar run when its pane is absent from the listing and the record is older than 3600 seconds, at most once per 60 seconds",
+      "accountRecord": "deleted when older than 604800 seconds, same pass",
+      "deleteOnly": "regular files of the patterns above, owned by the user, one unlink each, never recursively"
+    },
+    "reason": "records hold only enumerated identifiers, integers, percentages, a version and RFC 3339 timestamps; no free string member exists in the schema",
+    "observedAt": "ingest keeps the observedAt of the existing record of the same file where every mapped value and the providerVersion are equal to the new ones, and uses the time of receipt otherwise (D9); the account merge of SB-045 applies after that"
+  },
+  "settings": {
+    "definitionKey": "customizations.aibox.workspace.sidebar",
+    "schemaSource": "workspace-customization@v1 schemas/customization.schema.json (enabled boolean, width integer minimum 20, showUnknown boolean, closed)",
+    "defaults": {
+      "enabled": false,
+      "width": 30,
+      "showUnknown": true
+    },
+    "definitionResolution": "as terminal-workspace@v3 TW-009: configPath of /usr/local/share/aibox/terminal/feature.json, else .devcontainer/devcontainer.json, else .devcontainer.json of the workspace folder; --config PATH overrides; open resolves the path once and passes it to run",
+    "readWhen": "once per open, toggle, expand, collapse, fold and once command, and once at the start of run; never per collection",
+    "cases": "fixtures/settings/cases.json",
+    "ownerQuestion": "Q1",
+    "applies": "a changed value applies at the next open of the sidebar (documented)",
+    "parser": "JSONC as aibox reads a definition for workspace-customization@v1: // and /* */ comments and trailing commas allowed, at most 1048576 bytes, a file that does not parse is definition_invalid"
+  },
+  "layout": {
+    "minWidth": 20,
+    "maxWidth": 60,
+    "maxFractionPercent": 40,
+    "collapsedWidth": 4,
+    "expandAtColumns": 80,
+    "refuseBelowColumns": 40,
+    "refuseBelowRows": 8,
+    "defaultWidth": 30,
+    "cases": "fixtures/layout/cases.json",
+    "resize": "every collection re-resolves the layout from the window size of the listing and resizes only where the effective width differs; a desired expanded sidebar that auto-collapsed expands again when the window is wide enough",
+    "layouts": [
+      "dev",
+      "ai",
+      "focus",
+      "cowork"
+    ],
+    "perWindow": "one sidebar per window (Q9)"
+  },
+  "cadence": {
+    "periodMilliseconds": 1000,
+    "minimumMilliseconds": 1000,
+    "forcedRefreshMinimumMilliseconds": 1000,
+    "perCollection": {
+      "tmuxCalls": 1,
+      "recordReads": 64,
+      "recordBytes": 4096,
+      "rows": 24,
+      "otherProcesses": 0
+    },
+    "tmuxCallTimeoutSeconds": 2,
+    "wallMillisecondsP95": 50,
+    "rssMiB": 64,
+    "samples": 30,
+    "hidden": "no process and no tmux call from the sidebar after close returned (observed for 3 seconds)",
+    "afterFailure": "collection.ok false, the last frame stays with the header word stale; the next period tries again"
+  },
+  "keys": {
+    "prefixTable": [
+      {
+        "key": "S",
+        "command": "run-shell -b \"aibox-sidebar toggle --window '#{window_id}'\"",
+        "note": "Show or hide the harness sidebar"
+      },
+      {
+        "key": "e",
+        "command": "run-shell -b \"aibox-sidebar fold --window '#{window_id}'\"",
+        "note": "Expand or collapse the harness sidebar"
+      }
+    ],
+    "aiboxBindings": [],
+    "snippet": "fixtures/snippet/sidebar.tmux.conf",
+    "snippetInstalledAt": "/usr/local/share/aibox/sidebar/sidebar.tmux.conf (also /usr/local/share/aibox/<featureVersion>/sidebar/sidebar.tmux.conf)",
+    "includeLine": "source-file -q /usr/local/share/aibox/sidebar/sidebar.tmux.conf",
+    "collisionRule": "a bound key is absent from the keymap fixtures default, theme and plugin-owned of terminal-workspace@v3, from its fixtures/render/tmux-default-bindings.json for the table, and from the layout chooser key L; the keys of the table of the pane are not tmux keys",
+    "userChosenKeys": "a user who set workspace.tmux.layout_switch.prefix-key, theme_switch.prefix-key or the prefix to S or e checks the collision; the snippet is sourced after the generation and wins (documented)",
+    "inPane": {
+      "j": "select the next harness row",
+      "Down": "select the next harness row",
+      "k": "select the previous harness row",
+      "Up": "select the previous harness row",
+      "Enter": "select-window and select-pane of the pane of the selected row (Q10)",
+      "c": "collapse or expand (fold)",
+      "q": "close the sidebar",
+      "r": "collect now, at most once per second",
+      "?": "show the key list in the pane for one collection period"
+    },
+    "otherKeys": "ignored; no key is sent to another pane",
+    "tmuxHelp": "the keys are listed by tmux list-keys only after the snippet is included; aibox-tmux keys does not list them (gap G1)",
+    "includeNote": "the unversioned path survives a Feature upgrade; the versioned copy is for reference"
+  },
+  "render": {
+    "golden": "fixtures/render/cases.json",
+    "plainGolden": "fixtures/render/cases.golden.json",
+    "widths": [
+      4,
+      20,
+      30,
+      60
+    ],
+    "frame": {
+      "begin": "ESC [ H",
+      "line": "<line> ESC [ K LF",
+      "end": "ESC [ J"
+    },
+    "sgr": {
+      "allowed": [
+        "ESC[0m",
+        "ESC[1m",
+        "ESC[2m",
+        "ESC[31m",
+        "ESC[32m",
+        "ESC[33m",
+        "ESC[36m"
+      ],
+      "map": {
+        "working": "36",
+        "waiting_for_user": "33",
+        "done": "32",
+        "error": "31",
+        "idle": "",
+        "stopped": "2",
+        "unknown": "2",
+        "stale": "2",
+        "header": "1"
+      },
+      "off": "NO_COLOR set and not empty, or TERM dumb or unset"
+    },
+    "noEscapeFromData": "every character of Cc and Cf of a displayed value is removed before it is shown (SB-052)",
+    "textFormat": "once --format text prints the lines of the rendering at --width (default 40) and height 1000, without escape sequences",
+    "header": {
+      "expanded": "Harnesses, followed by ' stale <age>' where the collection is stale; never scrolls",
+      "collapsed": "HS, or HS! where the collection is stale; never scrolls"
+    },
+    "collapsedRow": "<glyph><abbreviation><mark> with the mark ! for a row whose state is stale and nothing otherwise, trailing spaces removed; the empty state is --",
+    "staleWorking": "a stale working state shows the second line 'no signal <age>' in place of '<age> ago'",
+    "overflow": "the header stays; the body shows h-2 lines from the offset that keeps the selected row visible and the last line is '… +N more' with N the number of body lines not shown"
+  },
+  "snapshot": {
+    "schema": "schemas/sidebar-snapshot.schema.json",
+    "goldens": "fixtures/snapshot/cases.golden.json",
+    "setup": {
+      "members": [
+        "enabled",
+        "terminalFeature",
+        "snippetIncluded",
+        "keysBound",
+        "sources"
+      ],
+      "note": "reported by once --format json only; without a reachable tmux server once prints harnesses [], collection.ok false, keysBound and snippetIncluded null and exits 0 (read-only report)"
+    }
+  },
+  "errors": {
+    "schema": "schemas/sidebar-error.schema.json",
+    "codes": {
+      "usage_error": {
+        "exit": 2,
+        "nextAction": "edit_input"
+      },
+      "invalid_input": {
+        "exit": 3,
+        "nextAction": "edit_input"
+      },
+      "sidebar_disabled": {
+        "exit": 3,
+        "nextAction": "edit_configuration"
+      },
+      "definition_invalid": {
+        "exit": 3,
+        "nextAction": "edit_configuration"
+      },
+      "terminal_too_narrow": {
+        "exit": 3,
+        "nextAction": "none"
+      },
+      "terminal_too_small": {
+        "exit": 3,
+        "nextAction": "none"
+      },
+      "not_in_tmux": {
+        "exit": 3,
+        "nextAction": "none"
+      },
+      "terminal_feature_missing": {
+        "exit": 4,
+        "nextAction": "install_feature"
+      },
+      "tmux_unavailable": {
+        "exit": 4,
+        "nextAction": "install_feature"
+      }
+    },
+    "form": "a JSON object on standard error with --format json for once, else one line `aibox-sidebar: <code>: <message>`; ingest never prints"
+  },
+  "logs": {
+    "file": "${XDG_STATE_HOME:-$HOME/.local/state}/aibox/logs/sidebar.log",
+    "mode": "0600",
+    "schema": "schemas/log-event.schema.json",
+    "component": "aibox-sidebar",
+    "events": {
+      "sidebar.opened": [
+        "window",
+        "state"
+      ],
+      "sidebar.closed": [
+        "window"
+      ],
+      "sidebar.folded": [
+        "window",
+        "state"
+      ],
+      "sidebar.refused": [
+        "code"
+      ],
+      "sidebar.source_failed": [
+        "source",
+        "reason"
+      ],
+      "sidebar.collection_failed": [
+        "reason"
+      ]
+    },
+    "ingestReasons": [
+      "invalid_json",
+      "too_large",
+      "timeout",
+      "no_mapped_field",
+      "write_failed",
+      "no_pane"
+    ],
+    "requestId": "sidebar:<pid>",
+    "registered": false,
+    "reading": "in the container with lnav or less; not a log source of read_logs (gap G5)",
+    "fieldsNeverHold": [
+      "a payload member",
+      "a token or key",
+      "a path",
+      "a prompt or message text",
+      "a provider name other than a harness id"
+    ],
+    "rotation": "the rotation and retention of settings-and-logging@v1 apply",
+    "repeat": "a repeated pair of event and reason from ingest is written at most once per 60 seconds"
+  },
+  "files": {
+    "reads": [
+      "the definition file (SB-060)",
+      "/usr/local/share/aibox/sidebar/feature.json, /usr/local/share/aibox/terminal/feature.json, pins.json of the Feature",
+      "$XDG_STATE_HOME/aibox/sidebar/*.json",
+      "the tmux server of its socket"
+    ],
+    "writes": [
+      "$XDG_STATE_HOME/aibox/sidebar/** (SB-042)",
+      "$XDG_STATE_HOME/aibox/logs/sidebar.log*",
+      "the tmux options and panes of tmux.allowedCommands"
+    ],
+    "neverReads": [
+      "a transcript, a prompt, a history or a shell rc file",
+      "a provider configuration or credential file (~/.claude, ~/.codex, ~/.gemini, ~/.config/gh, ~/.netrc, ~/.aws, ~/.ssh)",
+      "the generation of terminal-workspace and the theme selection",
+      "any environment variable other than executables.inputsFromEnvironment"
+    ],
+    "neverWrites": [
+      "~/.config/tmux/user.conf and tmux.conf",
+      "any provider file",
+      ".devcontainer/devcontainer.json",
+      "the generation directory",
+      "AGENTS.md"
+    ]
+  },
+  "imports": {
+    "forbiddenPackages": [
+      "net",
+      "net/http",
+      "net/rpc",
+      "net/smtp",
+      "net/textproto",
+      "crypto/tls",
+      "plugin"
+    ],
+    "allowedExec": [
+      "tmux"
+    ],
+    "check": "go list -deps ./cmd/aibox-sidebar lists none of forbiddenPackages; no source file of the command or of its internal packages calls os/exec with a program other than the tmux executable of the seam or of PATH"
+  },
+  "docs": {
+    "pages": [
+      "docs-site/content/docs/workspace/sidebar/_index.md",
+      "docs-site/content/docs/workspace/sidebar/controls.md",
+      "docs-site/content/docs/workspace/sidebar/metrics.md",
+      "docs-site/content/docs/workspace/sidebar/sources.md"
+    ],
+    "required": "fixtures/docs/required.json",
+    "build": "./scripts/build-docs.sh (the v1 site)",
+    "placement": "beside the sibling workspace pages under docs/workspace/sidebar/"
+  },
+  "targets": {
+    "offline": "gate image localhost/aibox-docs-build:go1.27.0, no container engine, no network",
+    "offlineTmux": "offline plus tmux 3.5a, a pseudo-terminal and strace (both to be present in the gate image; tmux is added by V1-11, strace by this phase, premise U6)",
+    "tmuxVersion": "3.5a",
+    "host": "linux/amd64 with Docker on a disposable host that a human confirmed",
+    "untested": [
+      "macOS",
+      "linux/arm64",
+      "Podman",
+      "Windows"
+    ],
+    "ownerQuestion": null,
+    "decision": "D14"
+  },
+  "evidence": {
+    "schema": "schemas/host-evidence.schema.json",
+    "example": "fixtures/evidence/host-evidence.example.json",
+    "invalid": "fixtures/evidence/invalid/",
+    "holds": "booleans, versions, fixed identifiers, integers of measurements and the commit; no payload, no path, no text of a provider"
+  },
+  "premises": {
+    "U1": {
+      "premise": "@aibox_attention_updated holds a base-10 integer of Unix seconds",
+      "status": "verified by code",
+      "check": "internal/terminal/attention/driver.go writes it from Now().Unix(); J-TW-10 of terminal-workspace@v3 and J-SB-13 observe it"
+    },
+    "U2": {
+      "premise": "tmux 3.5a split-window -f -h -b -d -l N gives a full-height pane at the left of the window, and list-panes -s accepts #{window_width}, #{window_height}, #{pid} and user options in one format",
+      "status": "verified by observation",
+      "check": "observed against tmux 3.5a in the gate image on 2026-12-19; J-SB-12 against tmux 3.5a observes it in the product"
+    },
+    "U3": {
+      "premise": "the pinned Claude Code passes a status-line document with the pointers, types, units and relations of sources.claude-statusline (units, relations), and a /version member",
+      "status": "unverified",
+      "check": "J-SB-19 by script against the pinned version; value-free; sets the pin per metric"
+    },
+    "U4": {
+      "premise": "set-hook -g client-attached[91] is free and fires for a client that attaches to an existing session",
+      "status": "partly verified",
+      "check": "observed against tmux 3.5a in the gate image on 2026-12-19; the hook fired with the window id for a client that attached to an existing session under an empty configuration; J-SB-16 and J-SB-18 against tmux 3.5a with the generation of terminal-workspace@v3"
+    },
+    "U5": {
+      "premise": "while a harness runs, pane_current_command of its pane is not one of state.shellCommands",
+      "status": "unverified",
+      "check": "J-SB-13 and J-SB-18 with the real aibox-harness launch of the example"
+    },
+    "U6": {
+      "premise": "strace is present in the gate image or is added with this phase",
+      "status": "unverified",
+      "check": "J-SB-09"
+    },
+    "U7": {
+      "premise": "the second comma-separated field of the TMUX variable is the pid of the tmux server, equal to #{pid}",
+      "status": "verified by observation",
+      "check": "observed against tmux 3.5a in the gate image on 2026-12-19; J-SB-17 observes it in the product"
+    },
+    "U8": {
+      "premise": "an aibox-tmux reload keeps the keys and the hook that a user snippet set after the generation",
+      "status": "unverified",
+      "check": "J-SB-16 (TW-201 unbinds only keys of the previous keymap)"
+    }
+  },
+  "gaps": {
+    "G1": "terminal-workspace@v3 has no extension point for a key, a window plan member, a pane role, a status segment or an opening hook of another Feature: TW-051 lists the roles files, shell, harness and lazygit, the keymap is a closed generated list and aibox-tmux keys cannot list a snippet key. This version works around it with a user-owned snippet (SB-055) and a pane that aibox-sidebar creates itself. Minimal next version: terminal-workspace@v4 adds a marker-driven sidebar part, as the theme part and the preview part are, with the keymap rows of keys.prefixTable (source sidebar), the role sidebar in TW-051, an optional sidebar pane in the plans and the carry of workspace.sidebar into the generation. SD-30 (a generic content-Feature segment) is a status segment, not a pane, and would not carry this.",
+    "G2": "harness-state@v2 holds the plan, the launch decision and the hook and MCP merge; it has no live session state, no observation time, no metric and no freshness, and its hooks.supported cannot merge a status-line command (the merge writes hook and MCP entries only). The state of this version comes from terminal-workspace@v3 pane options, which are limited by the events that harness-state@v2 cannot wire (TW attention.hookWiring.unsupportedByHarnessState). Minimal next version: harness-state@v3 adds the entry kind statusLine to managed-entries and the missing events, so that the wiring of sources.claude-statusline can be merged instead of documented (Q8); a merged entry would still replace the user's status line unless it wraps it. Not needed for V1-17.",
+    "G3": "terminal-workspace@v3 TW-134 names the pane options but not the unit of @aibox_attention_updated; the implementation writes Unix seconds (premise U1, verified by code) and the next terminal-workspace version should say so. The implementation on main does not set @aibox_role (TW-051), so this version treats the role as optional input and finds harness panes through @aibox_attention_harness. The codex pane stays working after the turn ends (Stop is unsupported, TW-137) and a claude pane reaches error only through the pane exit: the sidebar shows such a pane as working with the second line no signal <age> after workingStaleSeconds and cannot do better. The same second line appears while long background work of claude runs (terminal-workspace@v3 TW-300), because no signal arrives in that time; the state stays working, which is correct.",
+    "G4": "workspace-customization@v1 declares workspace.sidebar.enabled, width and showUnknown and no maximum width, no refresh or stale key and no per-metric switch; no frozen contract carries the keys into the container (the generation of terminal-workspace@v3 has a closed input), so aibox-sidebar reads the definition itself (SB-060). A configurable threshold, interval or metric list would need workspace-customization@v2.",
+    "G5": "operator-interface@v4 keeps the guide sidebar in store.reserved under V1-17 and states in OI-062, OI-303 and OI-321 that it is unavailable; guidance@v1 GD-002 and GD-003 agree and doctor@v1 defers a sidebar finding. V1-17 therefore ships public documentation pages and no MCP guide, and needs no change of operator-interface@v4, guidance@v1 or doctor@v1. Also: the sidebar has no log source and no result member, and the roadmap demo command aibox status --context local is the operator operation inspect_environment, which refuses the context local. Minimal next versions, only if the owner wants the guide now (Q12): operator-interface@v5 (OI-061 to the guidance@v2 catalog, OI-062 and OI-303 and OI-321 without sidebar, the notIncluded row, the registry and resource goldens) and guidance@v2 (GD-002 one catalog row sidebar, GD-003 without sidebar); doctor@v1 stays.",
+    "G6": "settings-and-logging@v1 and operation-core@v1 need no change: the log event schema, the rotation and the redaction rules are reused unchanged. The inert terminal-workspace settings show-quota and admin-usage (TW-117) are not read by the sidebar.",
+    "G7": "workspace-theme@v1 TH-038 closes the list of theme consumers (tmux, Starship, shell, Yazi, lnav) without a hook for another one; the sidebar therefore takes no theme colour (Q6). A theme-exact sidebar would need workspace-theme@v2 with a consumer sidebar."
+  },
+  "v0Mapping": {
+    "ref": "origin/lts/v0",
+    "commit": "7d5b9310d4448785498742d53f30759afda61573",
+    "note": "v0 had no harness sidebar. The word sidebar in the v0 documentation names the Yazi file pane on the left of the work window. v0 had a live status bar (aibox-status --watch), a status-bar toggle, an agent count segment, attention state per pane, and opt-in billable quota polling with an API key; the rows below say what each becomes.",
+    "sources": [
+      {
+        "path": "images/base-debian/config/bin/aibox-status.rs",
+        "blob": "1287dd8d4b8cdde8c69e80a96bab6d18906b7897"
+      },
+      {
+        "path": "images/base-debian/config/bin/aibox_status_core.rs",
+        "blob": "31d7805037fa9ebcc6e27cc4942b1a22999041c3"
+      },
+      {
+        "path": "images/base-debian/config/bin/aibox-status-toggle.sh",
+        "blob": "7547058ebbd92b94e562154e526877cb3d5be234"
+      },
+      {
+        "path": "images/base-debian/config/tmux/powerkit-plugins/aibox_ai.sh",
+        "blob": "408eaa6eec11cec68e43b7239bf6a8175310e95a"
+      },
+      {
+        "path": "cli/src/templates/aibox-agent-signal.sh",
+        "blob": "f3ba28d99ffc5345d4b5c806179765d2d0308c7a"
+      },
+      {
+        "path": "images/base-debian/config/tmux/powerkit-plugins/modelstatus_provider.sh",
+        "blob": "9e1da7bb134a54da711d6de7a611d195b8419546"
+      },
+      {
+        "path": "cli/src/config.rs",
+        "blob": "f88d6a5197e0b7c08ada0182ab53d14356321210"
+      },
+      {
+        "path": "cli/src/tmux/status.rs",
+        "blob": "8ce1aacbd0122d9e15fce15f2b696bb9c4081220"
+      },
+      {
+        "path": "context/templates/aibox-home/0.24.3/.config/zellij/layouts/aibox-status-visible.kdl",
+        "blob": "2ee50040c2254c04d4f6e7b2af87b184028261b1"
+      },
+      {
+        "path": "docs-site/content/docs/container/base-image.md",
+        "blob": "408df8b58c90b5d604d13db1c7f5134292ee631f"
+      },
+      {
+        "path": "cli/src/tmux/layouts.rs",
+        "blob": "6f159df515f2e308535d812752d53d43953b739a"
+      }
+    ],
+    "inventory": [
+      {
+        "id": "V01",
+        "source": "images/base-debian/config/bin/aibox-status.rs",
+        "lines": "30-47",
+        "behaviour": "aibox-status --watch redraws one status line every AIBOX_STATUS_INTERVAL seconds (default 5, minimum 1)",
+        "disposition": "changed",
+        "requirements": [
+          "SB-066",
+          "SB-067"
+        ],
+        "reason": "the sidebar polls once per second while visible and stops when hidden; no environment variable sets the interval (TW-004 pattern); aibox-status itself is unchanged and belongs to terminal-workspace@v3"
+      },
+      {
+        "id": "V02",
+        "source": "images/base-debian/config/bin/aibox_status_core.rs",
+        "lines": "25-60",
+        "behaviour": "snapshot of memory, cpu, load, processes, threads, agent process count, logs, git branch and migrations",
+        "disposition": "dropped",
+        "requirements": [
+          "SB-032"
+        ],
+        "reason": "none of these is a harness metric of this version; they stay segments of terminal-workspace@v3; a process count is not a session state"
+      },
+      {
+        "id": "V03",
+        "source": "images/base-debian/config/bin/aibox-status-toggle.sh",
+        "lines": "1-26",
+        "behaviour": "toggle the tmux status bar with set -g status on or off; the keys row has no toggle in tmux",
+        "disposition": "changed",
+        "requirements": [
+          "SB-051",
+          "SB-054"
+        ],
+        "reason": "the toggle of the sidebar is a pane toggle with the commands open, close, toggle and fold; the status bar toggle is not delivered by this version"
+      },
+      {
+        "id": "V04",
+        "source": "images/base-debian/config/tmux/powerkit-plugins/aibox_ai.sh",
+        "lines": "1-51",
+        "behaviour": "PowerKit segment aibox_ai: count of active agent processes",
+        "disposition": "preserved",
+        "requirements": [
+          "SB-001"
+        ],
+        "reason": "unchanged and owned by terminal-workspace@v3 TW-112; the sidebar lists panes with a state, not processes"
+      },
+      {
+        "id": "V05",
+        "source": "cli/src/templates/aibox-agent-signal.sh",
+        "lines": "1-505",
+        "behaviour": "per-pane attention state, harness, agent and message in tmux pane options",
+        "disposition": "preserved",
+        "requirements": [
+          "SB-020",
+          "SB-021",
+          "SB-022"
+        ],
+        "reason": "the pane options (TW-134) are the live state source of the sidebar; the sidebar adds no hook and no signal"
+      },
+      {
+        "id": "V06",
+        "source": "images/base-debian/config/tmux/powerkit-plugins/modelstatus_provider.sh",
+        "lines": "93-100, 229-320",
+        "behaviour": "opt-in quota polling: a billable one-token request to the provider API with an API key from an environment variable, rate-limit headers read as percent remaining; opt-in admin usage rollup with an admin key",
+        "disposition": "dropped",
+        "requirements": [
+          "SB-009",
+          "SB-032",
+          "SB-044"
+        ],
+        "reason": "request or token headers of an API key are not a subscription allowance and the poll costs money; the sidebar opens no connection and reads no key; TW-117 keeps the v0 settings off and inert"
+      },
+      {
+        "id": "V07",
+        "source": "cli/src/config.rs",
+        "lines": "2726-2790",
+        "behaviour": "settings show_quota, quota_window, quota_api_key_env, show_admin_usage, admin_api_key_env and admin_usage_enabled",
+        "disposition": "dropped",
+        "requirements": [
+          "SB-032"
+        ],
+        "reason": "see the previous row; no setting of this version names a key or an API"
+      },
+      {
+        "id": "V08",
+        "source": "cli/src/tmux/status.rs",
+        "lines": "908-928",
+        "behaviour": "propagation of the quota and admin usage settings to PowerKit options",
+        "disposition": "dropped",
+        "requirements": [
+          "SB-032"
+        ],
+        "reason": "see the two previous rows"
+      },
+      {
+        "id": "V09",
+        "source": "context/templates/aibox-home/0.24.3/.config/zellij/layouts/aibox-status-visible.kdl",
+        "lines": "1-16",
+        "behaviour": "zellij status and key bars as one-row panes at the bottom (also the file aibox-status-hidden.kdl, blob 12d5f0e260f11868ab5176a095d7d0884f5507bb)",
+        "disposition": "dropped",
+        "requirements": [
+          "SB-050"
+        ],
+        "reason": "zellij is not part of v1; the sidebar is a tmux pane on the left"
+      },
+      {
+        "id": "V10",
+        "source": "docs-site/content/docs/container/base-image.md",
+        "lines": "127-129",
+        "behaviour": "the sidebar file manager of every layout is Yazi",
+        "disposition": "preserved",
+        "requirements": [
+          "SB-050"
+        ],
+        "reason": "the Yazi pane of terminal-workspace@v3 is unchanged; the harness sidebar is a new pane to the left of the whole window (also file-preview.md, blob cdad8b54116d678ec86660d190a5867f8cc1e5e7, line 29)"
+      },
+      {
+        "id": "V11",
+        "source": "cli/src/tmux/layouts.rs",
+        "lines": "85-117",
+        "behaviour": "the first window holds the file manager pane on the left in every layout",
+        "disposition": "preserved",
+        "requirements": [
+          "SB-050"
+        ],
+        "reason": "terminal-workspace@v3 plans are unchanged (SB-001); the sidebar is created beside them at run time"
+      }
+    ],
+    "new": [
+      "the harness sidebar pane",
+      "context, usage and account allowances from a local provider payload",
+      "freshness and the reason for an unavailable value"
+    ]
+  },
+  "evaluationOrder": [
+    "no_source",
+    "source_not_qualified",
+    "not_configured",
+    "invalid_record",
+    "version_not_qualified",
+    "clock_skew",
+    "expired",
+    "not_provided",
+    "window_reset"
+  ]
+}

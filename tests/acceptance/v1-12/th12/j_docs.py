@@ -69,7 +69,8 @@ def j17(t: T) -> None:
             else:
                 t.check(True, f"{e['id']}: the ten colour values are present as text", reqs="TH-111")
             t.check(f"{e['minTextRatio']:.2f}" in g or str(e["minTextRatio"]) in g, f"{e['id']}: the minimum ratio {e['minTextRatio']} is shown", reqs="TH-049")
-        ids_named = re.findall(r"([a-z0-9-]+): (?:dark|light) theme of the family", html.unescape(raw))
+        # READINGS TH-R24: the accessible name of a specimen is its aria-label; the page may also print the name as visible text
+        ids_named = re.findall(r'aria-label="([a-z0-9-]+): (?:dark|light) theme of the family', html.unescape(raw))
         t.eq(sorted(ids_named), sorted(e["id"] for e in gal["entries"]), "every id appears exactly once as an accessible name (none missing, none twice)", reqs="TH-111")
         for ex in gal["exceptions"]:
             t.check(ex["id"] in g and ex["check"] in g, f"the exception {ex['id']} {ex['check']} is shown", reqs=["TH-049", "TH-016"])
@@ -95,7 +96,7 @@ def j17(t: T) -> None:
     with t.case("response examples equal the fixtures"):
         for anchor, fx in c.interfaces["docs"]["responseExamples"].items():
             rel = fx if not fx.startswith("spec/") else fx
-            doc = json.loads((repo / rel).read_text()) if fx.startswith("spec/") else c.fixture(fx)
+            doc = json.loads((repo / rel).read_text()) if fx.startswith("spec/") else c.fixture(fx.removeprefix("fixtures/"))
             page, _, _ = anchor.partition("#")
             body = pages.get(page.replace(".md", ""), "")
             keys = [json.dumps(k)[1:-1] for k in ("schemaVersion", "outcome")]

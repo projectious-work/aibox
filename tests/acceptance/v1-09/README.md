@@ -23,7 +23,7 @@ fake `devcontainer`/runtime and schema validator through `import v108`.
 - `v109/parity.py`: the parity rule (`compare`, `ignored`, `equalRaw`, `record`, `isError`, content blocks, coverage).
 - `v109/sandbox.py`, `v109/fake_runtime.py`: the V1-08 sandbox and fakes plus the `oi:*` scenarios (`logs` command).
 - `v109/seams.py`: the test seams the binary must provide (see READINGS.md R-SEAM).
-- `v109/journeys_tw.py`: J-OI-37, the local additions of V1-11 (p33 to p38, g33, g34, the `tw:` scenarios of terminal-workspace@v2). It needs `--aibox-seams`, a binary built with `-tags aibox_testseams,twtest` (marker-root seam `AIBOX_TEST_TW_MARKER_ROOT`, READINGS R-V2-TW1).
+- `v109/journeys_tw.py`: J-OI-37, the local additions of V1-11 (p33 to p38, g33, g34, the `tw:` scenarios of terminal-workspace@v3). It needs `--aibox-seams`, a binary built with `-tags aibox_testseams,twtest` (marker-root seam `AIBOX_TEST_TW_MARKER_ROOT`, READINGS R-V2-TW1).
 - `v109/journeys_*.py`: the journeys, one registry (`framework.REGISTRY`) checked against `journeys.md`.
 - `unit/`: unit tests of the machinery, with stubs that prove each failure path is detected.
 

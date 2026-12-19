@@ -1,7 +1,7 @@
 """A small evaluator of the tmux format subset that the managed configuration uses (stdlib only).
 
 Supported: `##`, `#S #I #W #P #H #T`, `#{name}`, `#{@user_option}`, `#{?cond,then,else}`, `#{=N:expr}`,
-`#{b:name}`, `#{d:name}`, `#{s|regex|replacement|:name}` and `#,`. This file is also copied into the fake tmux
+`#{==:a,b}`, `#{&&:a,b}`, `#{b:name}`, `#{d:name}`, `#{s|regex|replacement|:name}` and `#,`. This file is also copied into the fake tmux
 (fakes.py), so it must stay self-contained.
 """
 import re
@@ -60,6 +60,11 @@ def _spec(inner, ctx):
         truthy = cond not in ("", "0")
         pick = parts[1] if truthy else (parts[2] if len(parts) > 2 else "")
         return expand(pick, ctx)
+    if inner.startswith("==:") or inner.startswith("&&:"):  # R-FAKE-OPS: comparison and conjunction of the conditional pane write (TW-133)
+        a, b = (expand(x, ctx) for x in _split_top(inner[3:])[:2])
+        if inner.startswith("=="):
+            return "1" if a == b else "0"
+        return "1" if a not in ("", "0") and b not in ("", "0") else "0"
     if inner.startswith("E:"):  # R-FAKE-E: tmux expands the value of the named variable or option as a format again
         return expand(str(ctx(inner[2:]) or ""), ctx)
     m = re.match(r"=(-?\d+):(.*)$", inner, re.S)

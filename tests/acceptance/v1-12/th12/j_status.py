@@ -41,10 +41,23 @@ def fake_bin(h: ThemeHome) -> Path:
 
 
 def parse_menu(text: str) -> list[tuple[str, str, str]]:
-    """(label, key, command) of the items of a display-menu command; separators are items with an empty label."""
-    flat = text.replace("\\\n", " ")
-    items = re.findall(r'"([^"]*)"\s+(\S*)\s+"((?:[^"\\]|\\.)*)"', flat)
-    return [(a, b, c) for a, b, c in items]
+    """(label, key, command) of the items of a display-menu command; a separator is the item ("", "", "") (a lone empty label)."""
+    import shlex
+    tokens = shlex.split(text.replace("\\\n", " "))
+    if not tokens or tokens[0] != "display-menu":
+        return []
+    i = 1
+    while i < len(tokens) and tokens[i].startswith("-"):
+        i += 2 if tokens[i] in ("-T", "-x", "-y", "-c", "-t", "-b", "-H", "-s", "-S") else 1
+    items: list[tuple[str, str, str]] = []
+    while i < len(tokens):
+        if tokens[i] == "":  # a separator is the empty label alone
+            items.append(("", "", ""))
+            i += 1
+        else:
+            items.append((tokens[i], tokens[i + 1] if i + 1 < len(tokens) else "", tokens[i + 2] if i + 2 < len(tokens) else ""))
+            i += 3
+    return items
 
 
 @journey("J-TH-09", "offline", ["TH-025", "TH-085", "TH-090", "TH-091"])
@@ -162,17 +175,18 @@ def j11(t: T) -> None:
                 (h.config / p).mkdir(parents=True) if kind == "directory" else write(h.config / p, "# mine\n")
             if st["tmuxServer"]:
                 h.fake_tmux.start_server(session="demo", panes=("%1",), path=str(h.project))
+                h.listen_server_socket()
             r, doc, _ = h.refresh_json("--scope", "tmux")
             t.check(r.exit == 0 and doc is not None, "the refresh does not fail", reqs="TH-065", result=r)
             d = (doc or {}).get("data", {})
             e = case["expected"]
             t.eq((d.get("rebuildRequired"), d.get("sessionRestartRequired")), (e["rebuildRequired"], e["sessionRestartRequired"]), "rebuildRequired and sessionRestartRequired equal the case", reqs=["TH-065", "TH-066"], result=r)
             t.eq(bool(h.theme_files()), e["renders"], "the theme part is written iff the case renders", reqs=["TH-065", "TH-070"])
-            if case["name"] == "feature-selected-not-installed":
-                t.check(not (h.bin / "aibox-theme").exists() or True, "no aibox-theme exists where the marker is absent: the flag is the whole report", reqs="TH-070")
+            if not e["statusAvailable"] and e["surfaces"] is None:  # no aibox-theme exists: the flag of the refresh is the whole report (TH-070)
                 continue
             before = tree_files(h.root / "home")
             ncalls = len(h.calls())
+            naibox = len(h.calls("aibox"))  # the wrapper of the bin directory of aibox-theme records every start of aibox
             r2 = status(h, "--format", "json")
             t.check(r2.exit == 0, "aibox-theme status exits 0", reqs="TH-071", result=r2)
             try:
@@ -186,7 +200,7 @@ def j11(t: T) -> None:
             t.eq(tree_files(h.root / "home"), before, "status changes no file", reqs="TH-071")
             writes = [x for x in h.calls("tmux")[ncalls:] if x["argv"] and x["argv"][0] not in ("list-panes", "list-windows", "show-options", "display-message", "has-session", "-V", "list-clients", "show-environment")]
             t.eq(writes, [], "status issues no tmux command that changes state", reqs="TH-071")
-            t.check(not [x for x in h.calls("aibox")[0:0]], "status starts no aibox", reqs="TH-071")
+            t.check(not h.calls("aibox")[naibox:], "status starts no aibox", reqs="TH-071")
             if case["name"] == "theme-edit-live":
                 want = c.fixture("status/live.json")
                 got = dict(doc2)
@@ -210,11 +224,33 @@ def j11(t: T) -> None:
         h.definition(theme_def({"theme": "gruvbox"}))
         write(h.config / "starship.toml", "# mine\n")
         h.refresh_json("--scope", "tmux")
-        r = status(h, "--format", "json")
         want = c.fixture("status/native-starship.json")
+        if want["surfaces"]["tmux"]["state"] == "live":
+            h.listen_server_socket()
+        r = status(h, "--format", "json")
         got = r.json()
         got["generation"] = want["generation"] if got.get("generation") else None
         t.eq(got, want, "status equals the fixture", reqs=["TH-070", "TH-071"], result=r)
+    with t.case("a stale tmux socket is no server"):
+        h = ThemeHome(t)
+        h.write_signals(None, False, True)
+        h.definition(theme_def({"theme": "gruvbox"}))
+        h.refresh_json("--scope", "tmux")
+        sock = h.stale_server_socket()
+        before = tree_files(h.root / "home")
+        r = status(h, "--format", "json")
+        try:
+            t.eq(r.json()["surfaces"]["tmux"]["state"], "next_session", "a socket file without a listener reads as no server", reqs=["TH-070", "TH-071"], result=r)
+        except (ValueError, KeyError):
+            t.check(False, "status prints JSON for a stale socket", reqs="TH-071", result=r)
+        t.eq(tree_files(h.root / "home"), before, "status leaves the stale socket in place and changes no file", reqs="TH-071")
+        t.check(sock.exists(), "the stale socket file still exists", reqs="TH-071")
+        h.listen_server_socket()
+        r = status(h, "--format", "json")
+        try:
+            t.eq(r.json()["surfaces"]["tmux"]["state"], "live", "a socket with a listener reads as a running server", reqs=["TH-070", "TH-071"], result=r)
+        except (ValueError, KeyError):
+            t.check(False, "status prints JSON for a live socket", reqs="TH-071", result=r)
     with t.case("version"):
         h = ThemeHome(t)
         r = h.theme_cli(["--version"])
@@ -301,12 +337,13 @@ def j12(t: T) -> None:
             files.pop("theme/selection.json", None)
             h2 = ThemeHome(t)
             h2.apply_input({"theme": "nord", "mode": "dark", "signals": {"italic": True}})
+            h2.write_choice("tokyo-night", "dark", "storm")  # the same choice file as h: only the native files differ between the two homes
             h2.refresh_json("--scope", "tmux")
             files2 = h2.theme_files()
             files2.pop("theme/selection.json", None)
             sel1 = json.loads((h.generation_dir() / "theme" / "selection.json").read_text()); sel2 = json.loads((h2.generation_dir() / "theme" / "selection.json").read_text())
             sel1.pop("from", None); sel2.pop("from", None)
-            t.check(files == files2 or (case["name"] == "none" and files == files2), "the generation bytes do not depend on the native files (the choice file aside)", reqs="TH-061")
+            t.check(files == files2, "the generation bytes do not depend on the native files (the choice file aside)", reqs="TH-061", actual=sorted(k for k in set(files) | set(files2) if files.get(k) != files2.get(k)))
             # env.sh agrees with the status for Starship (the -f test)
             envsh = h.generation_dir() / "theme" / "env.sh"
             out = subprocess_env(h, envsh)

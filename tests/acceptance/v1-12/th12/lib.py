@@ -213,9 +213,56 @@ class ThemeHome(Home):
         self.extra_env["AIBOX_ENV_FILE"] = str(p)
         return p
 
+    def reset_layers(self) -> None:
+        """A render input stands alone: the layers, the env file and the choice of an earlier input must not leak into it."""
+        for k in [k for k in self.extra_env if k.startswith("AIBOX_WORKSPACE__") or k == "AIBOX_ENV_FILE"]:
+            del self.extra_env[k]
+        gone = [self.user_settings, self.root / "settings.env"]
+        if getattr(self, "_input_choice", False):  # only a choice file that an earlier input wrote; a journey's own write_choice stays
+            gone.append(self.choice_path)
+            self._input_choice = False
+        for p in gone:
+            if p.exists():
+                p.unlink()
+
+    def listen_server_socket(self) -> Path:
+        """A process that accepts connections on `$HOME/.tmux/aibox.sock` (TW-004), as a running tmux server does. `aibox-theme status`
+        learns that a server runs by connecting to this socket (READINGS TH-R20); a file at that path without a listener is a stale socket."""
+        import socket
+        import threading
+        path = self.home / ".tmux" / "aibox.sock"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.unlink(missing_ok=True)
+        srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        srv.bind(str(path))
+        srv.listen(8)
+        self._server_socket = srv
+
+        def accept() -> None:
+            while True:
+                try:
+                    conn, _ = srv.accept()
+                except OSError:
+                    return
+                conn.close()
+        threading.Thread(target=accept, daemon=True).start()
+        return path
+
+    def stale_server_socket(self) -> Path:
+        """A socket file that nothing listens on (the tmux server was killed)."""
+        import socket
+        path = self.home / ".tmux" / "aibox.sock"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.unlink(missing_ok=True)
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        s.bind(str(path))
+        s.close()  # the file stays, nobody listens
+        return path
+
     # -- a render input of fixtures/render --------------------------------------------------------------------------
     def apply_input(self, inp: dict, *, features: dict | None = None) -> None:
         """Set up the definition, the settings layer, the recorded signals and the choice file of one render input."""
+        self.reset_layers()
         sig = inp.get("signals") or {}
         self.write_signals(sig.get("colorfgbg"), bool(sig.get("noColor", False)), sig.get("italic"))
         layer = inp.get("themeLayer", "project")
@@ -234,6 +281,7 @@ class ThemeHome(Home):
         if inp.get("choice"):
             v = th_variant(self.t, inp["choice"])
             self.write_choice(v["family"], v["mode"], v.get("variant"))
+            self._input_choice = True
 
     def theme_files(self, gid: str | None = None) -> dict[str, bytes]:
         """The files of generation.themePart.files of the current generation (absent ones are left out)."""
@@ -263,9 +311,10 @@ def expect_files(case_dir: Path) -> dict[str, bytes]:
 
 
 def refusal(doc: dict | None, r: Result) -> tuple[bool, str]:
-    """(is a refusal with invalid_input, the message) of a refresh result or an error reply."""
+    """(is a refusal with invalid_input, the message) of a refresh result or an error reply. A value that a settings layer rejects
+    (CFG-021) ends the CLI before any operation result exists: exit 2 and `aibox: invalid_input: ...` on stderr (READINGS TH-R18)."""
     if doc is None:
-        return False, r.err[-300:]
+        return r.exit == 2 and "invalid_input" in r.err and not r.out.strip(), r.err[-4000:]
     err = doc.get("error") or {}
     return err.get("code") == "invalid_input" and doc.get("outcome") in ("refused", "failed"), json.dumps(err)[:300]
 

@@ -1,0 +1,56 @@
+{
+  "bound": [
+    {
+      "table": "prefix",
+      "key": "S",
+      "collides": false
+    },
+    {
+      "table": "prefix",
+      "key": "e",
+      "collides": false
+    }
+  ],
+  "negatives": [
+    {
+      "table": "prefix",
+      "key": "Up",
+      "collides": true
+    },
+    {
+      "table": "prefix",
+      "key": "Down",
+      "collides": true
+    },
+    {
+      "table": "prefix",
+      "key": "C-Up",
+      "collides": true
+    },
+    {
+      "table": "prefix",
+      "key": "s",
+      "collides": true
+    },
+    {
+      "table": "prefix",
+      "key": "L",
+      "collides": true
+    },
+    {
+      "table": "prefix",
+      "key": "T",
+      "collides": true
+    },
+    {
+      "table": "prefix",
+      "key": "g",
+      "collides": true
+    },
+    {
+      "table": "prefix",
+      "key": "E",
+      "collides": true
+    }
+  ]
+}

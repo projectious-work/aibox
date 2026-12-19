@@ -154,8 +154,8 @@ def schema(name: str) -> dict:
     return load(SCHEMAS / name)
 
 
-# -- terminal-workspace@v2: the `tw:` scenarios, results and schemas that operator-interface@v3 refers to (J-OI-37) ---
-TW_SPEC = REPO / "spec" / "terminal-workspace" / "v2"
+# -- terminal-workspace@v3: the `tw:` scenarios, results and schemas that operator-interface@v3 refers to (J-OI-37) ---
+TW_SPEC = REPO / "spec" / "terminal-workspace" / "v3"
 TW_FIX = TW_SPEC / "fixtures"
 OC_SPEC = REPO / "spec" / "operation-core" / "v1"
 
@@ -165,7 +165,7 @@ def tw_scenario(name: str) -> dict:
 
 
 def tw_result(rel: str) -> dict:
-    """A result fixture of terminal-workspace@v2 by the path a scenario or case names (`fixtures/results/...`)."""
+    """A result fixture of terminal-workspace@v3 by the path a scenario or case names (`fixtures/results/...`)."""
     return _tw_rebase(load(TW_SPEC / rel))
 
 

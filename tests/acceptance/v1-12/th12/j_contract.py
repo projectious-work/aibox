@@ -35,6 +35,13 @@ def j01(t: T) -> None:
             if name == "check-specs" and r.exit != 0 and re.search(r"origin/main|unknown revision|bad revision|ambiguous", r.out + r.err):
                 t.missing("origin/main", "check-specs --base origin/main needs the remote branch main in this checkout", reqs="TH-106")
                 continue
+            if name == "check-specs":
+                # READINGS TH-R17: overview.md names 91 upstream errors of environment-lifecycle@v2 and harness-state@v2 that are not under
+                # the contracts of this phase. Exit 0, or only error lines of those two specs (and the count line), passes; any other error fails.
+                other = [ln for ln in (r.out + r.err).splitlines() if ln.startswith("error:")
+                         and not re.match(r"error: spec/(environment-lifecycle|harness-state)/v2/", ln)]
+                t.check(r.exit == 0 or (not other and "specifications:" in r.out + r.err), f"{name} reports no error outside environment-lifecycle@v2 and harness-state@v2", reqs=["TH-003", "TH-106"], result=r, actual=other[:5])
+                continue
             t.check(r.exit == 0, f"{name} exits 0", reqs=["TH-003", "TH-106"], result=r)
     with t.case("schemas"):
         for p in sorted((c.spec / "schemas").glob("*.json")):
@@ -128,8 +135,10 @@ def j02(t: T) -> None:
         pngs = sh(t, ["git", "ls-tree", "-r", "--name-only", v0, "docs-site/static/img/themes/variants/"]).out.split()
         shots = [p for p in pngs if p.endswith(".png")]
         t.eq(len(shots), 76, "the gallery holds 76 screenshots at the v0 ref", reqs="TH-011")
-        have = {Path(p).stem for p in shots}
-        missing = sorted(v["id"] for v in c.variants if v["id"] not in have)
+        # READINGS TH-R16: the v0 gallery names a file after the variant id without hyphens (projectious-hcdark.png, synthwave84.png).
+        key = lambda s: s.replace("-", "")
+        have = {key(Path(p).stem) for p in shots}
+        missing = sorted(v["id"] for v in c.variants if key(v["id"]) not in have)
         t.eq(missing, ["borland-classic", "borland-optimized", "norton-classic", "norton-optimized", "phosphor-classic", "phosphor-optimized"], "the six variants without a screenshot are borland, norton and phosphor, classic and optimized", reqs="TH-011")
     with t.case("v0 inventory sources"):
         names = set(src["files"][0:0]) | {f["path"] for f in src["files"]}

@@ -32,10 +32,17 @@ candidate_sha="$(git rev-parse HEAD)"
 started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 contract_commit=7c2d4b89566d1869d720cd8b23a5afaae90ce68f
 
-# The frozen contract is unchanged.
+# The frozen contracts are unchanged: settings-and-logging@v1, and @v2, which V1-12 froze (it has no tag: the commit that last
+# changed it is the contract commit; the suite of this phase runs the journeys of v2).
 (cd spec/settings-and-logging/v1 && sha256sum --quiet -c FREEZE.sha256)
 if [[ -n "$(git diff --name-only "$contract_commit" HEAD -- spec/settings-and-logging/v1)" ]]; then
   printf 'spec/settings-and-logging/v1 differs from the contract commit.\n' >&2
+  exit 1
+fi
+contract_v2_commit=9b052b60a9ec7a79266f9fcc20b3ba944dd3c5c5
+(cd spec/settings-and-logging/v2 && sha256sum --quiet -c FREEZE.sha256)
+if [[ -n "$(git diff --name-only "$contract_v2_commit" HEAD -- spec/settings-and-logging/v2)" ]]; then
+  printf 'spec/settings-and-logging/v2 differs from the contract commit.\n' >&2
   exit 1
 fi
 
@@ -107,7 +114,7 @@ function acceptance() {
     counts, summaryDigest: 'sha256:' + createHash('sha256').update(raw).digest('hex')};
 }
 const evidence = {
-  phase: 'V1-06', verification: 'offline', spec: 'settings-and-logging@v1', sourceCommit, startedAt, finishedAt,
+  phase: 'V1-06', verification: 'offline', spec: 'settings-and-logging@v2', specs: ['settings-and-logging@v1', 'settings-and-logging@v2'], sourceCommit, startedAt, finishedAt,
   actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   go: {nativeTarget: `${process.platform}/${process.arch}`, binary: 'aibox', static: true, binaryDigest: digest('aibox'),
@@ -118,7 +125,7 @@ const evidence = {
     loggingLevel: {value: level.value, layer: level.layer}},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed'},
   v0: {current: true, check: `no change under cli/ or images/ since ${v1Base}`},
-  checks: ['FREEZE.sha256 and no change to spec/settings-and-logging/v1', 'gofmt -l', 'go vet ./...',
+  checks: ['FREEZE.sha256 and no change to spec/settings-and-logging/v1 and v2', 'gofmt -l', 'go vet ./...',
     'go test ./...', 'go test -race ./...', 'go mod verify', 'static Linux build and macOS arm64 cross build',
     'roadmap demo with --effective-config', 'specification and example checks', 'Draft 2020-12 fixtures',
     'v1 Hugo build', 'git diff --check', 'no v0 source change'],

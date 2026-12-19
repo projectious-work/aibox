@@ -49,28 +49,6 @@ def render_home(t: T, workspace: dict | None, *, name: str | None = None, projec
     return h if ok else None
 
 
-def wide_form(v: str) -> str:
-    """SD-31 of the dev note: the frozen goldens of status-format[n] are the unconditional text. The conditionals `#{?#{e|<:#{client_width},..},,TEXT}`
-    of TW-093 are evaluated for a client that is wide enough (TEXT is kept) and `#,` becomes a comma, which gives the golden text."""
-    marker = "#{?#{e|<:#{client_width},"
-    while True:
-        i = v.find(marker)
-        if i < 0:
-            break
-        depth, end = 0, -1
-        for k in range(i, len(v)):
-            if v.startswith("#{", k):
-                depth += 1
-            elif v[k] == "}":
-                depth -= 1
-                if depth == 0:
-                    end = k
-                    break
-        body = v[i + 2:end]
-        v = v[:i] + body[body.index("},,") + 3:] + v[end + 1:]
-    return v.replace("#,", ",")
-
-
 def conf_of(h: Home) -> str:
     return (h.generation_dir() / "tmux" / "tmux.conf").read_text()
 
@@ -132,8 +110,8 @@ def j05(t: T) -> None:
             text = conf_of(h)
             ev = evaluator.evaluate(text)
             expected = {k: strip_dropped(v) for k, v in case["expected"].items() if not any(n in k for n in DROPPED_SEGMENTS)}
-            wide = {k: (wide_form(v) if k.startswith("status-format[") and v is not None else v) for k, v in ev.options.items()}
-            wrong = {k: (wide.get(k), v) for k, v in expected.items() if wide.get(k) != v}
+            # terminal-workspace@v3 goldens hold the format conditionals of TW-093 themselves (SD-31 is closed): no evaluation for a wide client
+            wrong = {k: (ev.options.get(k), v) for k, v in expected.items() if ev.options.get(k) != v}
             t.check(not wrong, "the effective options equal expected", reqs=["TW-091", "TW-092", "TW-090", "TW-094", "TW-095", "TW-096"],
                     expected={k: v for k, (a, v) in list(wrong.items())[:6]}, actual={k: a for k, (a, v) in list(wrong.items())[:6]})
             title_on = ev.options.get("set-titles") == "on"
@@ -228,8 +206,9 @@ def j07(t: T) -> None:
             for b in golden:
                 t.check(b["note"] in txt and b["key"] in txt, f"the help lists {b['table']} {b['key']} with its note", reqs="TW-072")
             t.check(prefix in txt, "the help names the configured prefix", reqs="TW-072")
-            t.check(re.search(r"theme[^\n]*(delivered|arrive|come)[^\n]*theme", txt, re.I) is not None or re.search(r"theme chooser[^\n]*themes", txt, re.I) is not None,
-                    "the help states that the theme chooser is delivered with themes", reqs="TW-074", result=r)
+            # TW-074 (version 2): where the theme part is not rendered the text says that the chooser needs the Feature workspace/theme (R-THEME-HELP)
+            t.check(re.search(r"theme chooser[^\n]*needs[^\n]*workspace/theme", txt, re.I) is not None,
+                    "the help states that the theme chooser needs the Feature workspace/theme", reqs="TW-074", result=r)
     # the generated conf loads the plugins before its own bindings (TW-071)
     with t.case("plugins load before the aibox bindings"):
         h = render_home(t, {}, project="aibox")

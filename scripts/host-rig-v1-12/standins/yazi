@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stand-in for Yazi: prints the version line of the real one, otherwise stays open.
+case "${1-}" in --version | -V) echo "Yazi 25.5.31 (a1b2c3d 2025-05-31)"; exit 0 ;; esac
+exec sleep 100000

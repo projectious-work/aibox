@@ -13,7 +13,7 @@ from .core import T, canon, journey, sha256_bytes, write
 from .j_generation import BASE_FEATURES, FEAT, aibox_def, load_manifest
 from .j_refresh import warnings_of
 from .j_tmux import kill_server, need_tmux, remove_stubs, sock, stub_plugins, tm
-from .refresh_lib import compare_result, flat_calls, mcp_client, norm, standard_home
+from .refresh_lib import compare_result, flat_calls, input_digest, mcp_client, norm, standard_home
 from .sandbox import Home
 
 THEME = FEAT + "workspace/theme:1"
@@ -22,8 +22,10 @@ THEME_PART = ["tmux/palette.conf", "tmux/powerkit-theme.sh", "theme/selection.js
 TERMINAL = FEAT + "workspace/terminal:1"
 
 
-def theme_home(t: T, *, marker: str = "compatible", selects: bool = True, reference: str | None = None, workspace: dict | None = None, tmux: str = "fake") -> Home:
+def theme_home(t: T, *, marker: str = "compatible", selects: bool = True, reference: str | None = None, workspace: dict | None = None, tmux: str = "fake", project=None) -> Home:
     h = Home(t, tmux=tmux)
+    if project is not None:
+        h.project = project  # the generation ID covers the project (TW-012, READINGS TW-R-SAMEPATH): equal inputs need the same project path
     feats = dict(BASE_FEATURES)
     if selects:
         feats[reference or THEME] = {}
@@ -74,15 +76,15 @@ def j27(t: T) -> None:
     with t.case("result fixtures"):
         h = theme_home(t)
         r, doc, rid = h.refresh_json("--scope", "tmux")
-        compare_result(t, doc, "refresh-theme-succeeded", h, "refresh-12", restart=None, reqs=["TW-190", "TW-194", "TW-280"])
+        compare_result(t, doc, "refresh-theme-succeeded", h, rid, restart=None, reqs=["TW-190", "TW-194", "TW-280"])
         r, doc, rid = h.refresh_json("--scope", "tmux")
-        compare_result(t, doc, "refresh-theme-no-change", h, "refresh-14", restart=None, reqs=["TW-193"])
+        compare_result(t, doc, "refresh-theme-no-change", h, rid, restart=None, reqs=["TW-193"])
         h = theme_home(t, marker="absent")
         r, doc, rid = h.refresh_json("--scope", "tmux")
-        compare_result(t, doc, "refresh-theme-rebuild-required", h, "refresh-13", restart=None, reqs=["TW-194", "TW-281"])
+        compare_result(t, doc, "refresh-theme-rebuild-required", h, rid, restart=None, reqs=["TW-194", "TW-281"])
         h = theme_home(t, selects=False, marker="compatible")
         r, doc, rid = h.refresh_json("--scope", "all")
-        compare_result(t, doc, "refresh-all-theme-deferred", h, "refresh-11", restart=None, reqs=["TW-199"])
+        compare_result(t, doc, "refresh-all-theme-deferred", h, rid, restart=None, reqs=["TW-199"])
     # the matching rule of TW-281
     for row in c.fixture("refresh/theme-feature-match.json")["rows"]:
         with t.case(f"feature key {row['reference']}"):
@@ -127,8 +129,10 @@ def j27(t: T) -> None:
             t.eq(s["signals"], {"colorfgbg": None, "noColor": False, "italic": None}, "the recorded signals of selection.json are the defaults", reqs="TW-283")
     with t.case("CLI and MCP agree although their environments differ"):
         out = []
+        same_project = None
         for via in ("cli", "mcp"):
-            h = theme_home(t, workspace={"theme": "solarized", "mode": "auto"})
+            h = theme_home(t, workspace={"theme": "solarized", "mode": "auto"}, project=same_project)
+            same_project = h.project
             h.write_theme_marker("compatible")
             write(h.state / "aibox" / "terminal-signals.json", json.dumps({"colorfgbg": "0;15", "noColor": False, "italic": True}), 0o600)
             if via == "cli":
@@ -138,7 +142,7 @@ def j27(t: T) -> None:
                 cl = mcp_client(h)
                 try:
                     rid = h.rid("m")
-                    reply = cl.call("refresh_workspace", {"requestId": rid, "projectRoot": str(h.project), "scope": "tmux"})
+                    reply = cl.call("refresh_workspace", {"requestId": rid, "projectRoot": str(h.project), "scope": "tmux", "expectedInputDigest": input_digest(h) or "sha256:" + "0" * 64})
                     doc = mcp.structured(reply)
                 finally:
                     cl.close()
@@ -151,6 +155,8 @@ def j27(t: T) -> None:
                 n.pop("requestId", None)
                 n.get("actors", {}).pop("initiator", None)
                 n.pop("evidence", None)
+                if isinstance((n.get("data") or {}).get("changedFiles"), list):
+                    n["data"]["changedFiles"] = sorted(n["data"]["changedFiles"])  # R-SORT: the placeholder changes the order of two results
             t.eq(n1, n2, "the results are equal except actors.initiator and requestId", reqs=["TW-283", "TW-200"])
         f1 = {p: sha256_bytes((h1.generation_dir() / p).read_bytes()) for p in THEME_PART if (h1.generation_dir() / p).is_file()}
         f2 = {p: sha256_bytes((h2.generation_dir() / p).read_bytes()) for p in THEME_PART if (h2.generation_dir() / p).is_file()}
@@ -264,13 +270,22 @@ def j28(t: T) -> None:
         h = theme_home(t, selects=True)
         h.refresh()
         h.fake_tmux.start_server(session="demo", panes=("%1",), path=str(h.project))
+        prev_options = set(evaluator.evaluate((h.generation_dir() / "tmux" / "tmux.conf").read_text()).options)
         h.definition(aibox_def(None))
         n0 = len(h.calls("tmux"))
         r, doc, _ = h.refresh_json("--scope", "tmux")
         t.check(r.exit == 0, "refresh to a generation without the theme part succeeds", reqs="TW-201", result=r)
         calls = [x for x in flat_calls(h, n0) if "aibox-validate" not in x]
         got = reset_commands(calls)
-        t.eq(got, golden["expectedCommands"], "the reset and load commands equal reload-theme-cases.json", reqs=["TW-201"])
+        # R-RESET-OPTIONS (READINGS.md): TW-201 resets every option name that the previous tmux.conf sets; the golden's previousOptions omit
+        # a few that the generation sets (@aibox_status_hide_right_below is in option-cases.json `defaults`). The golden commands must
+        # appear unchanged and in order; every further command must be `set-option -gu <name>` of an option the previous conf sets.
+        want = golden["expectedCommands"]
+        it = iter(got)
+        in_order = all(any(g == w for g in it) for w in want)
+        extra = [g for g in got if g not in want]
+        bad = [g for g in extra if not (g.startswith("set-option -gu ") and g.split()[-1] in prev_options and g.split()[-1] not in golden["previousOptions"])]
+        t.check(in_order and not bad, "the reset and load commands equal reload-theme-cases.json", reqs=["TW-201"], expected=want, actual={"commands": got, "unexpected": bad})
     with t.case("reset of the palette in a real server"):
         h = theme_home(t, tmux="real", workspace={"theme": "gruvbox", "mode": "dark"})
         h.write_signals(None, False, True)

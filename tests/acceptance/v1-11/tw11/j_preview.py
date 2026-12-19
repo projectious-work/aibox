@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 import os
 import subprocess
 from pathlib import Path
@@ -12,11 +13,45 @@ from .core import T, journey, sha256_bytes, tree_files, write
 from .j_generation import BASE_FEATURES, aibox_def, load_manifest
 from .j_refresh import warnings_of
 from .j_theme import THEME, THEME_PART, part_files
-from .refresh_lib import compare_result, mcp_client, norm
+from .refresh_lib import compare_result, input_digest, mcp_client, norm
 from .sandbox import Home
 
 FEAT = "ghcr.io/projectious-work/aibox-features/"
 PREVIEW = FEAT + "workspace/preview:1"
+
+
+def pty_output(argv: list[str], env: dict) -> str:
+    """Run argv with a pseudo terminal as standard input and output (the profile hook acts on a terminal only) and return what it printed."""
+    import pty
+    import select
+    pid, fd = pty.fork()
+    if pid == 0:
+        try:
+            os.execvpe(argv[0], argv, env)
+        finally:
+            os._exit(127)
+    buf = b""
+    end = time.monotonic() + 20
+    while time.monotonic() < end:
+        r, _, _ = select.select([fd], [], [], 0.5)
+        if r:
+            try:
+                chunk = os.read(fd, 4096)
+            except OSError:
+                break
+            if not chunk:
+                break
+            buf += chunk
+    try:
+        os.close(fd)
+    except OSError:
+        pass
+    try:
+        os.kill(pid, 9)
+    except OSError:
+        pass
+    os.waitpid(pid, 0)
+    return buf.decode("utf-8", "replace").replace("\r", "")
 
 
 def preview_home(t: T, case: dict) -> Home:
@@ -79,7 +114,7 @@ def j29(t: T) -> None:
                     cl = mcp_client(cmp)
                     try:
                         rid2 = cmp.rid("m")
-                        reply = cl.call("refresh_workspace", {"requestId": rid2, "projectRoot": str(cmp.project), "scope": "tmux"})
+                        reply = cl.call("refresh_workspace", {"requestId": rid2, "projectRoot": str(cmp.project), "scope": "tmux", "expectedInputDigest": input_digest(cmp) or "sha256:" + "0" * 64})
                     finally:
                         cl.close()
                     d2 = mcp.structured(reply)
@@ -87,17 +122,20 @@ def j29(t: T) -> None:
                     if n2:
                         for n in (n1, n2):
                             n.pop("requestId", None); n.get("actors", {}).pop("initiator", None); n.pop("evidence", None)
+                            # R-SORT: each result is sorted by its real paths (compare_result checks that); after '<GEN>' replaces the ID the order of two results differs
+                            if isinstance((n.get("data") or {}).get("changedFiles"), list):
+                                n["data"]["changedFiles"] = sorted(n["data"]["changedFiles"])
                     t.eq(n1, n2, "CLI and MCP results are equal", reqs=["TW-292", "TW-200"])
     with t.case("result fixtures"):
         h = preview_home(t, {"selects": True, "themePartRendered": False, "marker": "compatible"})
-        r, doc, _ = h.refresh_json("--scope", "tmux")
-        compare_result(t, doc, "refresh-preview-succeeded", h, "refresh-20", restart=None, reqs=["TW-290"])
+        r, doc, rid = h.refresh_json("--scope", "tmux")
+        compare_result(t, doc, "refresh-preview-succeeded", h, rid, restart=None, reqs=["TW-290"])
         h = preview_home(t, {"selects": True, "themePartRendered": False, "marker": "assets_unverified"})
-        r, doc, _ = h.refresh_json("--scope", "tmux")
-        compare_result(t, doc, "refresh-preview-skipped", h, "refresh-21", restart=None, reqs=["TW-292"])
+        r, doc, rid = h.refresh_json("--scope", "tmux")
+        compare_result(t, doc, "refresh-preview-skipped", h, rid, restart=None, reqs=["TW-292"])
         h = preview_home(t, {"selects": True, "themePartRendered": False, "marker": "absent"})
-        r, doc, _ = h.refresh_json("--scope", "tmux")
-        compare_result(t, doc, "refresh-preview-rebuild-required", h, "refresh-22", restart=None, reqs=["TW-194", "TW-292"])
+        r, doc, rid = h.refresh_json("--scope", "tmux")
+        compare_result(t, doc, "refresh-preview-rebuild-required", h, rid, restart=None, reqs=["TW-194", "TW-292"])
     vc = c.fixture("refresh/yazi-version-cases.json")
     for kind, rows in (("parse", vc["parse"]), ("compare", vc["compare"])):
         for i, row in enumerate(rows):
@@ -153,12 +191,23 @@ def j29(t: T) -> None:
             if case["generationHasYazi"]:
                 write(cfg / "aibox" / "generated" / "abc123abc123" / "yazi" / "theme.toml", "x")
                 (cfg / "aibox" / "generated" / "current").symlink_to("abc123abc123")
-            env = h.env({"AIBOX_TMUX_AUTOSTART": "0", "TERM": "xterm", "YAZI_CONFIG_HOME": None})
-            cp = subprocess.run(["bash", "-ic", f". {prof}; echo \"YCH=${{YAZI_CONFIG_HOME-UNSET}}\""], env=env, capture_output=True, text=True, timeout=20, stdin=subprocess.DEVNULL)
-            got = next((ln[4:] for ln in cp.stdout.splitlines() if ln.startswith("YCH=")), None)
+            # R-YAZI-HOOK (READINGS.md): the hook exports the variable in every interactive shell, before the exec (TW-291, TW-021); the exec needs a terminal,
+            # no tmux, no opt-out and aibox-tmux: a pty here, and an aibox-tmux that prints what the exec would hand to the session.
+            fake = h.root / "fake-bin"
+            write(fake / "aibox-tmux", '#!/bin/sh\necho "YCH=${YAZI_CONFIG_HOME-UNSET}"\n', 0o755)
+            env = h.env({"TERM": "xterm", "YAZI_CONFIG_HOME": None, "TMUX": None, "AIBOX_TMUX_AUTOSTART": None, "PATH": f"{fake}:{os.environ.get('PATH', '/usr/bin:/bin')}"})
+            out = pty_output(["bash", "--noprofile", "--norc", "-i", "-c", f". {prof}; echo \"YCH=${{YAZI_CONFIG_HOME-UNSET}} (the hook did not exec)\""], env)
+            got = next((ln[4:].split(" (the hook")[0].strip() for ln in out.splitlines() if ln.strip().startswith("YCH=")), None)
             want = case["value"].replace("$XDG_CONFIG_HOME", str(cfg)) if case["exported"] else "UNSET"
-            t.eq(got, want, "YAZI_CONFIG_HOME equals the golden of the case", reqs=["TW-291", "TW-021"], actual=(cp.stdout + cp.stderr)[-300:])
-            # an existing value is neither set nor unset where the native directory counts
+            t.eq(got, want, "YAZI_CONFIG_HOME equals the golden of the case", reqs=["TW-291", "TW-021"], actual=out[-300:])
+            # TW-291 and TW-021 (R-YAZI-HOOK): the export belongs to every interactive shell; the exec is the only part with conditions. The golden
+            # holds with the opt-out, inside tmux and where aibox-tmux is missing; an existing value is neither set nor unset where the native directory counts.
+            for label, extra, with_fake in (("with AIBOX_TMUX_AUTOSTART=0", {"AIBOX_TMUX_AUTOSTART": "0"}, True), ("inside tmux", {"TMUX": "/tmp/x,1,0"}, True),
+                                            ("without aibox-tmux", {}, False)):
+                bare = h.env({"TERM": "xterm", "YAZI_CONFIG_HOME": None, "TMUX": None, "AIBOX_TMUX_AUTOSTART": None, **extra,
+                              "PATH": f"{fake}:{os.environ.get('PATH', '/usr/bin:/bin')}" if with_fake else "/usr/bin:/bin"})
+                cp3 = subprocess.run(["bash", "--noprofile", "--norc", "-i", "-c", f". {prof}; echo \"YCH=${{YAZI_CONFIG_HOME-UNSET}}\""], env=bare, capture_output=True, text=True, timeout=20, stdin=subprocess.DEVNULL)
+                t.eq(next((ln[4:].strip() for ln in cp3.stdout.splitlines() if ln.startswith("YCH=")), None), want, f"YAZI_CONFIG_HOME equals the golden {label}", reqs=["TW-291", "TW-021"], actual=cp3.stdout[-200:] + cp3.stderr[-200:])
             if not case["exported"]:
                 env2 = h.env({"AIBOX_TMUX_AUTOSTART": "0", "TERM": "xterm", "YAZI_CONFIG_HOME": "/keep"})
                 cp2 = subprocess.run(["bash", "-ic", f". {prof}; echo \"YCH=${{YAZI_CONFIG_HOME-UNSET}}\""], env=env2, capture_output=True, text=True, timeout=20, stdin=subprocess.DEVNULL)

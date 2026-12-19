@@ -88,12 +88,46 @@ class Client:
             pass
 
 
+STUB_SIGNATURE = "# aibox-acceptance-stub: a no-op plugin script of the offline suite"
+_LOCK = None
+
+
+def _hold_stub_lock() -> None:
+    """The stub paths below /usr/local/share/aibox are one place for every journey process of the machine: journeys that load the
+    generation into a live server run one after the other (flock), or one journey would remove the stubs of another and tmux would
+    answer 127 (R-PLUGIN-OFFLINE, READINGS.md; the parallel gate runs the journeys as separate processes)."""
+    global _LOCK
+    if _LOCK is None:
+        import fcntl
+        _LOCK = open("/tmp/aibox-acceptance-plugin-stubs.lock", "a+")
+        fcntl.flock(_LOCK, fcntl.LOCK_EX)
+
+
+def _release_stub_lock() -> None:
+    global _LOCK
+    if _LOCK is not None:
+        _LOCK.close()  # closing releases the flock
+        _LOCK = None
+
+
+def real_plugins_installed() -> bool:
+    """A plugin script that the Feature installed (not a stub of this suite)."""
+    for f in Path("/usr/local/share/aibox").glob("*/terminal/tmux/plugins/*/*.tmux"):
+        try:
+            if STUB_SIGNATURE not in f.read_text():
+                return True
+        except OSError:
+            pass
+    return False
+
+
 def stub_plugins(t: T, h: Home, marker: Path | None = None) -> list[Path]:
     """R-PLUGIN-OFFLINE (READINGS.md): the generated tmux.conf runs the plugin scripts below
     /usr/local/share/aibox/<featureVersion>/terminal/tmux/plugins with run-shell, and TW-195 loads it with source-file, which
     reports a missing script as an error. The offline gate has no installed Feature, so the journey that loads a generation
     into a live server puts no-op scripts there and removes them (and the directories it made) at the end."""
     made: list[Path] = []
+    _hold_stub_lock()
     conf = (h.generation_dir() / "tmux" / "tmux.conf").read_text()
     for m in re.finditer(r"(/usr/local/share/aibox/[^\s\"'\\]+\.tmux)", conf):
         f = Path(m.group(1))
@@ -104,7 +138,7 @@ def stub_plugins(t: T, h: Home, marker: Path | None = None) -> list[Path]:
             top = top.parent
         try:
             f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text("#!/bin/sh\n" + (f"echo ran >> {marker}\n" if marker else "exit 0\n"))
+            f.write_text("#!/bin/sh\n" + STUB_SIGNATURE + "\n" + (f'echo "ran ${{ACCEPT_STUB_ROLE:-unmarked}}" >> {marker}\n' if marker else "exit 0\n"))
             f.chmod(0o755)
         except OSError as e:
             t.note(f"no stub plugin could be written ({e}); the live reload cannot be exercised here")
@@ -122,6 +156,7 @@ def remove_stubs() -> None:
     for p in STUBS:
         shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)
     STUBS.clear()
+    _release_stub_lock()
 
 
 def sock(h: Home) -> str:
@@ -179,6 +214,21 @@ def kill_server(h: Home) -> None:
     remove_stubs()
 
 
+def settle_runs(runs: Path, at_least: int) -> None:
+    """R-PLUGIN-SETTLE (READINGS.md): tmux starts the `run-shell` of a plugin asynchronously, so under load a script of one reload can write after the
+    next step began. Wait until at least `at_least` lines are there and no line has been added for 0.8 s (at most 20 s), so that the
+    count of a step is that step's and no other."""
+    end = time.monotonic() + 20
+    last, since = -1, time.monotonic()
+    while time.monotonic() < end:
+        n = len(runs.read_text().splitlines()) if runs.exists() else 0
+        if n != last:
+            last, since = n, time.monotonic()
+        elif n >= at_least and time.monotonic() - since >= 0.8:
+            return
+        time.sleep(0.1)
+
+
 def compare_plan(t: T, h: Home, layout: str) -> None:
     plan = plan_of(h, layout)
     rows = panes(h)
@@ -191,7 +241,15 @@ def compare_plan(t: T, h: Home, layout: str) -> None:
         t.eq(len(mine), len(w["panes"]), f"window {w['name']} has {len(w['panes'])} panes", reqs="TW-051")
         t.check(all(r["path"] == str(h.project) or r["path"].startswith(str(h.project)) for r in mine), "every pane starts in the project root", reqs="TW-036", actual=[r["path"] for r in mine])
         t.eq(sorted(r["p"] for r in mine), list(range(1, len(w["panes"]) + 1)), "panes are numbered from 1", reqs="TW-036")
-        t.eq([r["role"] for r in sorted(mine, key=lambda r: r["p"])], [p["role"] for p in w["panes"]], f"window {w['name']}: every pane has the pane option @aibox_role equal to its plan role", reqs=["TW-051"])
+        # R-PANE-ORDER (READINGS.md): tmux numbers panes in layout order, where a pane that `splits` creates stands directly after (right, below) or
+        # before (left, above) the pane it was split from, not in the order of `panes`.
+        order = [p["id"] for p in w["panes"][:1]]
+        for sp in w.get("splits") or []:
+            at = order.index(sp["from"])
+            order.insert(at + 1 if sp["placement"] in ("right", "below") else at, sp["pane"])
+        order += [p["id"] for p in w["panes"] if p["id"] not in order]
+        roles = {p["id"]: p["role"] for p in w["panes"]}
+        t.eq([r["role"] for r in sorted(mine, key=lambda r: r["p"])], [roles[i] for i in order], f"window {w['name']}: every pane has the pane option @aibox_role equal to its plan role", reqs=["TW-051"])
     t.eq(sorted({r["w"] for r in rows}), [w["index"] for w in plan["windows"]], "the windows are those of the plan, numbered from 1", reqs="TW-036")
     active = [r for r in rows if r["wact"]]
     t.check(bool(active) and active[0]["wname"] == plan["focusWindow"], "the selected window is the focus window", reqs="TW-051", actual=active[:1])
@@ -233,8 +291,7 @@ def j13(t: T) -> None:
                     # /usr/local/share/aibox/<featureVersion>/terminal/tmux/plugins and the generated tmux.conf loads them from
                     # there; the offline gate has none, so their keys are compared where the Feature is installed (the host
                     # journeys J-TW-24 and J-TW-25) and noted here.
-                    installed = list(Path("/usr/local/share/aibox").glob("*/terminal/tmux/plugins/*/*.tmux"))
-                    if not installed:
+                    if not real_plugins_installed():
                         t.note("the plugin-owned keys are not compared offline: no plugin is installed at /usr/local/share/aibox (R-PLUGIN-OFFLINE)")
                         plug = {"plugins": []}
                     for p in plug["plugins"]:
@@ -556,7 +613,8 @@ def j15(t: T) -> None:
         conf_a = h.generation_dir() / "tmux" / "tmux.conf"
         runs = h.root / "plugin-runs"
         stubs = stub_plugins(t, h, runs)
-        subprocess.run([tmx, "-S", sock(h), "-f", str(conf_a), "new-session", "-d", "-s", "demo", "-x", "100", "-y", "30", "-c", str(h.project), "sleep 600"], env=h.env(), capture_output=True)
+        h.extra_env["ACCEPT_STUB_ROLE"] = "validation"  # the private validation server of `aibox refresh` inherits this environment (R-PLUGIN-SETTLE)
+        subprocess.run([tmx, "-S", sock(h), "-f", str(conf_a), "new-session", "-d", "-s", "demo", "-x", "100", "-y", "30", "-c", str(h.project), "sleep 600"], env=h.env({"ACCEPT_STUB_ROLE": "live"}), capture_output=True)
         subprocess.run([tmx, "-S", sock(h), "split-window", "-t", "demo", "sleep 600"], env=h.env(), capture_output=True)
         subprocess.run([tmx, "-S", sock(h), "split-window", "-t", "demo", "sleep 600"], env=h.env(), capture_output=True)
         try:
@@ -572,24 +630,29 @@ def j15(t: T) -> None:
             for label, ws in steps:
                 with t.case(label):
                     h.definition(aibox_def(ws))
-                    time.sleep(0.3)
+                    settle_runs(runs, 0)
                     runs.write_text("")
                     r, rid = h.refresh()
                     doc = r.json() if r.stdout else {}
                     t.check(r.exit == 0 and doc.get("outcome") in ("succeeded", "no_change"), "refresh succeeds", reqs="TW-195", result=r)
-                    time.sleep(0.5)
                     nplug = len(re.findall(r"/plugins/[^\s\"'\\]+\.tmux", (h.generation_dir() / "tmux" / "tmux.conf").read_text()))
+                    settle_runs(runs, nplug)
                     if doc.get("outcome") == "succeeded":
                         # R-PLUGIN-GUARD (READINGS.md): each plugin script runs once, in the live server; the validation server (guarded
                         # by @aibox_validating) must not run it, which would make the count double.
-                        t.eq(len(runs.read_text().splitlines()), nplug, "plugin code ran once per plugin, in the live server only, not in the validation", reqs="TW-195")
+                        # R-PLUGIN-SETTLE (READINGS.md): a stub writes the role of the server that ran it (ACCEPT_STUB_ROLE of the server's environment: `live` for the
+                        # server of the journey, `fresh` for the comparison server of a step, none for the validation server that aibox starts): exactly one line
+                        # of the live server per plugin and no line of any server without a role
+                        ran = runs.read_text().splitlines()
+                        t.check(ran.count("ran live") == nplug and "ran validation" not in ran, "plugin code ran once per plugin, in the live server only, not in the validation", reqs="TW-195",
+                                expected=nplug, actual={"ran": ran})
                     t.eq(sorted(x["pid"] for x in panes(h)), pids, "the panes keep their process IDs", reqs="TW-195")
                     conf = h.generation_dir() / "tmux" / "tmux.conf"
                     ev = evaluator.evaluate(conf.read_text())
                     live = owned_state(h, ev)
                     h2 = standard_home(t, tmux="real")
                     s2 = str(h2.root / "fresh.sock")
-                    subprocess.run([tmx, "-S", s2, "-f", str(conf), "new-session", "-d", "-s", "fresh", "sleep 60"], env=h2.env(), capture_output=True)
+                    subprocess.run([tmx, "-S", s2, "-f", str(conf), "new-session", "-d", "-s", "fresh", "sleep 60"], env=h2.env({"ACCEPT_STUB_ROLE": "fresh"}), capture_output=True)
                     fresh = {}
                     gl = subprocess.run([tmx, "-S", s2, "show-options", "-g"], env=h2.env(), capture_output=True, text=True).stdout
                     for ln in gl.splitlines():
@@ -626,7 +689,7 @@ def j15(t: T) -> None:
                 t.eq(h.current_id(), before_gen, "and current is unchanged", reqs="TW-195")
                 t.eq(sorted(p.name for p in (h.config / "aibox" / "generated").iterdir()), gens_before, "and no generation directory is left", reqs="TW-195")
                 t.eq(tm(h, "show-hooks", "-g", "pane-died"), hooks_before, "and the live server is unchanged", reqs="TW-195")
-                t.eq(runs.read_text(), "", "and no plugin code ran", reqs="TW-195")
+                t.eq([ln for ln in runs.read_text().splitlines() if ln in ("ran live", "ran validation")], [], "and no plugin code ran", reqs="TW-195")
                 h.seam_env = {}
         finally:
             kill_server(h)

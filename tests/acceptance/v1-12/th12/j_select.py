@@ -8,6 +8,7 @@ from pathlib import Path
 
 from tw11 import mcp
 from tw11.core import T, canon, tree_files
+from tw11.refresh_lib import input_digest
 
 from .lib import FEAT, THEME, ThemeHome, ThTools, journey, refusal, theme_def, th
 
@@ -62,7 +63,9 @@ def j04(t: T) -> None:
         for bad, key in (("ayu-dark", "theme"), ("catppuccin-mocha", "theme"), ("nope", "theme")):
             h.apply_input({"theme": bad})
             r, doc, _ = refresh(h)
-            t.check(refusal(doc, r)[0], f"theme {bad} is refused with invalid_input", reqs=["TH-026", "TH-020"], result=r)
+            ok, msg = refusal(doc, r)
+            t.check(ok, f"theme {bad} is refused with invalid_input", reqs=["TH-026", "TH-020"], result=r)
+            t.check(f"workspace.{key}" in msg and "gruvbox" in msg, f"the message for {bad} names the key and the available values", reqs="TH-020", actual=msg)
         h.apply_input({"theme": "gruvbox", "prompt": "pastel-powerline"})
         r, doc, _ = refresh(h)
         t.check(refusal(doc, r)[0], "prompt pastel-powerline is refused", reqs="TH-053", result=r)
@@ -227,11 +230,11 @@ def j16(t: T) -> None:
             t.check(not gens, "no generation exists", reqs=["TH-069"], actual=gens[:3])
             cl = mcp.Client([h.exe("aibox"), "mcp", "serve", "--context", "local"], h.env(), str(h.project))
             try:
-                reply = cl.call("refresh_workspace", {"requestId": h.rid("m"), "projectRoot": str(h.project), "scope": "tmux"})
+                reply = cl.call("refresh_workspace", {"requestId": h.rid("m"), "projectRoot": str(h.project), "scope": "tmux", "expectedInputDigest": input_digest(h) or "sha256:" + "0" * 64})
             finally:
                 cl.close()
             res = mcp.structured(reply) if "result" in reply else None
-            ok2 = bool(res and (res.get("error") or {}).get("code") == "invalid_input") or bool(reply.get("error"))
+            ok2 = bool(res and (res.get("error") or {}).get("code") == "invalid_input") or (reply.get("error") or {}).get("data", {}).get("code") == "invalid_input"
             t.check(ok2, "the MCP server refuses as well", reqs=["TH-020", "TH-069"], actual=str(reply)[:300])
             if msg:
-                t.check(any(k in msg for k in ("theme", "mode", "variant", "prompt", "emphasis", "theme_switch", "emphasis_overrides", "prefix", "themes", "overrides")), "the message names a key", reqs="TH-020", actual=msg)
+                t.check(any(k in msg for k in ("theme", "mode", "variant", "prompt", "emphasis", "theme_switch", "emphasis_overrides", "prefix", "themes", "overrides", *body)), "the message names a key", reqs="TH-020", actual=msg)

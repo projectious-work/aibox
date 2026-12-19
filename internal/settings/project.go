@@ -1,7 +1,6 @@
 package settings
 
 import (
-	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -67,7 +66,7 @@ func ReadProject(root string) *ProjectLayer {
 			value, ok = convertText(key, member.value.text)
 		}
 		if !ok {
-			layer.result.rejection = reject(InvalidValue, Project, path, key.Name, fmt.Sprintf("%s has a value that is not allowed", key.Name))
+			layer.result.rejection = reject(InvalidValue, Project, path, key.Name, notAllowed(key))
 			return layer
 		}
 		assignment := Assignment{Key: key.Name, Layer: Project, Source: path, Value: value}

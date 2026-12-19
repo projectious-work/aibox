@@ -83,9 +83,6 @@ def compare_result(t: T, doc: dict | None, name: str, h: Home, rid: str, *, rest
     # list it describe a run with a server, which these scenarios do not start, so the warning is set aside there.
     if "reload_skipped_no_server" not in (want.get("warnings") or []):
         got["warnings"] = [w for w in got.get("warnings", []) if w != "reload_skipped_no_server"]
-    # R-EVIDENCE (READINGS.md, SD-06): refresh-reload-failed.json has `evidence: []` although the same journey requires the
-    # failed record of TW-232, and refresh-partial.json names it; a result names the record it saved, so the evidence of
-    # the failed reload is the record and the fixture is read without it.
     # R-EFFECTS (READINGS.md, SD-07): refresh-partial.json lists the effects that matter to a reader (select, restore, the
     # unknown restore); the record of TW-232 holds every step, so the fixture is read as a subsequence of the effects.
     for key in ("completedEffects", "unknownEffects"):
@@ -94,8 +91,6 @@ def compare_result(t: T, doc: dict | None, name: str, h: Home, rid: str, *, rest
             it = iter(got[key])
             if all(any(e == w for w in it) for e in want[key]):
                 got[key] = list(want[key])
-    if name == "refresh-reload-failed" and got.get("evidence") == ["operation-record:<ID>"]:
-        got["evidence"] = []
     t.eq(got, want, f"{name}: the result equals the fixture after normalization", reqs=list(reqs))
     t.eq(t.c.validate("local-operation-result", doc), [], f"{name}: valid against local-operation-result.schema.json", reqs=list(reqs))
 

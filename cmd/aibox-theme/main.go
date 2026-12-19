@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -302,9 +303,9 @@ func status(p process) map[string]any {
 			selection = nil
 		}
 	}
-	_, sockErr := os.Stat(d.socket())
+	serverUp := serverListens(d.socket())
 	existing := nativeKinds(d.config)
-	live := theme.ComputeLiveness(theme.LiveState{FeatureSelected: m.state != "absent", MarkerState: m.state, TmuxServer: sockErr == nil,
+	live := theme.ComputeLiveness(theme.LiveState{FeatureSelected: m.state != "absent", MarkerState: m.state, TmuxServer: serverUp,
 		NativeOverrides: nativeNames(existing)})
 	if m.state == "compatible" && selection == nil {
 		live = theme.ComputeLiveness(theme.LiveState{FeatureSelected: false, MarkerState: "compatible"})
@@ -313,11 +314,15 @@ func status(p process) map[string]any {
 	surfaces := map[string]any{}
 	for _, s := range theme.Surfaces {
 		o := over[s]
-		row := map[string]any{"state": live.Surfaces[s]["state"], "source": o.Source, "rule": o.Rule, "path": o.Path, "symlink": o.Symlink}
+		st := live.Surfaces[s]["state"]
+		if st == "" {
+			st = "unavailable" // no marker: liveness names no surface; the status stays valid against its schema
+		}
+		row := map[string]any{"state": st, "source": o.Source, "rule": o.Rule, "path": o.Path, "symlink": o.Symlink}
 		if o.Reason != "" {
 			row["reason"] = o.Reason
 		}
-		if live.Surfaces[s]["state"] == "unavailable" || live.Surfaces[s]["state"] == "rebuild" {
+		if st == "unavailable" || st == "rebuild" {
 			// the generated source applies to a surface that is not rendered
 			row["source"], row["rule"], row["symlink"] = "generated", nil, false
 			delete(row, "reason")
@@ -337,6 +342,21 @@ func status(p process) map[string]any {
 		out["choiceIgnored"] = true
 	}
 	return out
+}
+
+// serverListens reports whether a process accepts connections on the Unix socket of the workspace tmux server. The file alone proves
+// nothing (a killed server leaves it behind): the socket is connected and closed at once, no byte is sent and no process is
+// started (TH-071; a local socket is not a network connection).
+func serverListens(path string) bool {
+	if fi, err := os.Lstat(path); err != nil || fi.Mode()&os.ModeSocket == 0 {
+		return false
+	}
+	c, err := net.DialTimeout("unix", path, time.Second)
+	if err != nil {
+		return false
+	}
+	_ = c.Close()
+	return true
 }
 
 func nativeNames(existing map[string]string) []string {
@@ -395,7 +415,7 @@ func cmdStatus(p process, rest []string) int {
 	}
 	fmt.Fprintf(p.stdout, "rebuildRequired: %v\n", st["rebuildRequired"])
 	if ignored {
-		fmt.Fprintln(p.stdout, "choice file: ignored (it does not validate and is kept)")
+		fmt.Fprintln(p.stdout, "choice file: invalid (choice_invalid), ignored and kept (it does not validate)")
 	}
 	surfaces := st["surfaces"].(map[string]any)
 	for _, s := range theme.Surfaces {
@@ -483,18 +503,40 @@ func (p process) tmuxArgs(args ...string) []string {
 	return append([]string{p.bin("tmux"), "-u", "-S", p.dirs().socket()}, args...)
 }
 
+// tell shows a message on the client that pressed the key (TH-091). display-message expands formats, so `#` is doubled:
+// a path or a line of output that holds `#(...)` is shown, never run.
 func (p process) tell(client, message string) {
 	args := []string{"display-message"}
 	if client != "" {
 		args = append(args, "-c", client)
 	}
-	_, _ = p.run(p.tmuxArgs(append(args, message)...), "")
+	_, _ = p.run(p.tmuxArgs(append(args, strings.ReplaceAll(message, "#", "##"))...), "")
+}
+
+// reasonOf is the text of an error of the aibox child that the client sees: the line that starts with `aibox: ` (the reason
+// the CLI prints), not the log lines in front of it. Where there is none, a fixed text says only that the refresh failed.
+func reasonOf(err error) string {
+	for _, line := range strings.Split(err.Error(), "\n") {
+		if reason, ok := strings.CutPrefix(strings.TrimSpace(line), "aibox: "); ok && reason != "" {
+			if len(reason) > 200 {
+				reason = reason[:200]
+			}
+			return reason
+		}
+	}
+	return "see the log"
 }
 
 func writeChoice(d dirs, c theme.Choice) error {
 	dir := filepath.Dir(d.choiceFile())
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
+	}
+	// overrides.choiceFile: the directory is 0700, also where an earlier writer (or a umask) made it wider.
+	if fi, err := os.Lstat(dir); err == nil && fi.IsDir() && fi.Mode().Perm()&0o077 != 0 {
+		if err := os.Chmod(dir, 0o700); err != nil {
+			return err
+		}
 	}
 	if li, err := os.Lstat(d.choiceFile()); err == nil && li.Mode()&os.ModeSymlink != 0 {
 		return errors.New("the choice file is a symbolic link")
@@ -589,7 +631,7 @@ func cmdChoose(p process, rest []string) int {
 		outcome = "theme " + id
 	}
 	if err := p.refresh(); err != nil {
-		p.tell(client, "aibox-theme: refresh failed: "+err.Error())
+		p.tell(client, "aibox-theme: refresh failed: "+reasonOf(err))
 		return failure(p, "refresh failed: %v", err)
 	}
 	p.tell(client, "aibox-theme: "+outcome)

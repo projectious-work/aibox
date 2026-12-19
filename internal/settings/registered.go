@@ -1,5 +1,6 @@
-// Code derived from spec/settings-and-logging/v1/fixtures/registered-environment.json.
-// The drift test in registered_test.go fails when the two differ.
+// Code derived from spec/settings-and-logging/v2/fixtures/registered-environment.json
+// (settings-and-logging@v2 registers AIBOX_THEME_ and AIBOX_FZF_BASE, CFG-045).
+// The drift test in drift_test.go fails when the two differ.
 
 package settings
 
@@ -24,6 +25,7 @@ var registeredEnvironment = []string{
 	"AIBOX_E2E_VISUAL_FULL_MATRIX",
 	"AIBOX_ERROR_COLOR",
 	"AIBOX_ERROR_SGR",
+	"AIBOX_FZF_BASE",
 	"AIBOX_GID",
 	"AIBOX_GLOW_STYLE",
 	"AIBOX_HOST_ROOT",
@@ -55,6 +57,7 @@ var registeredEnvironment = []string{
 	"AIBOX_SIGNAL_MANAGED_MARKER",
 	"AIBOX_STATUS_INTERVAL",
 	"AIBOX_STATUS_STYLE",
+	"AIBOX_THEME_",
 	"AIBOX_THEME_CONFIRM_RESTART_TUIS",
 	"AIBOX_TMUX_",
 	"AIBOX_TMUX_ACCENT",

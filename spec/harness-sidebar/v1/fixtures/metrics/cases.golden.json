@@ -1,0 +1,360 @@
+{
+  "ctx-available": {
+    "status": "available",
+    "value": {
+      "usedTokens": 12345,
+      "windowTokens": 200000,
+      "usedPercent": 6
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:53:00Z",
+    "ageSeconds": 20,
+    "stale": false,
+    "reason": null
+  },
+  "ctx-rounding": {
+    "status": "available",
+    "value": {
+      "usedTokens": 999,
+      "windowTokens": 1000000,
+      "usedPercent": 0
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:53:00Z",
+    "ageSeconds": 20,
+    "stale": false,
+    "reason": null
+  },
+  "ctx-full": {
+    "status": "available",
+    "value": {
+      "usedTokens": 250000,
+      "windowTokens": 200000,
+      "usedPercent": 100
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:53:00Z",
+    "ageSeconds": 20,
+    "stale": false,
+    "reason": null
+  },
+  "ctx-window-zero": {
+    "status": "unavailable",
+    "reason": "invalid_record",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-negative": {
+    "status": "unavailable",
+    "reason": "invalid_record",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-stale": {
+    "status": "available",
+    "value": {
+      "usedTokens": 12345,
+      "windowTokens": 200000,
+      "usedPercent": 6
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:48:19Z",
+    "ageSeconds": 301,
+    "stale": true,
+    "reason": null
+  },
+  "ctx-at-stale-threshold": {
+    "status": "available",
+    "value": {
+      "usedTokens": 12345,
+      "windowTokens": 200000,
+      "usedPercent": 6
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:48:20Z",
+    "ageSeconds": 300,
+    "stale": false,
+    "reason": null
+  },
+  "ctx-at-expiry": {
+    "status": "available",
+    "value": {
+      "usedTokens": 12345,
+      "windowTokens": 200000,
+      "usedPercent": 6
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-29T23:53:20Z",
+    "ageSeconds": 3600,
+    "stale": true,
+    "reason": null
+  },
+  "ctx-expired": {
+    "status": "unavailable",
+    "reason": "expired",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-skew": {
+    "status": "unavailable",
+    "reason": "clock_skew",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-future-within-skew": {
+    "status": "available",
+    "value": {
+      "usedTokens": 12345,
+      "windowTokens": 200000,
+      "usedPercent": 6
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:53:25Z",
+    "ageSeconds": 0,
+    "stale": false,
+    "reason": null
+  },
+  "ctx-other-pane": {
+    "status": "unavailable",
+    "reason": "not_configured",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-other-server": {
+    "status": "unavailable",
+    "reason": "not_configured",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-missing": {
+    "status": "unavailable",
+    "reason": "not_configured",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-not-provided": {
+    "status": "unavailable",
+    "reason": "not_provided",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-invalid-schema": {
+    "status": "unavailable",
+    "reason": "invalid_record",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-wrong-scope": {
+    "status": "unavailable",
+    "reason": "invalid_record",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-unqualified": {
+    "status": "unavailable",
+    "reason": "source_not_qualified",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-no-source-codex": {
+    "status": "unavailable",
+    "reason": "no_source",
+    "source": null,
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "use-no-source-claude": {
+    "status": "unavailable",
+    "reason": "no_source",
+    "source": null,
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-version-other-minor": {
+    "status": "unavailable",
+    "reason": "version_not_qualified",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-version-other-patch-ok": {
+    "status": "available",
+    "value": {
+      "usedTokens": 12345,
+      "windowTokens": 200000,
+      "usedPercent": 6
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:53:00Z",
+    "ageSeconds": 20,
+    "stale": false,
+    "reason": null
+  },
+  "ctx-version-null": {
+    "status": "unavailable",
+    "reason": "version_not_qualified",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "ctx-unverified-metric-only": {
+    "status": "unavailable",
+    "reason": "source_not_qualified",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "5h-verified-while-ctx-unverified": {
+    "status": "available",
+    "value": {
+      "usedPercent": 42,
+      "resetsAt": "2026-11-30T03:03:20Z",
+      "resetsInSeconds": 7800
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:53:00Z",
+    "ageSeconds": 20,
+    "stale": false,
+    "reason": null
+  },
+  "use-no-source-aider": {
+    "status": "unavailable",
+    "reason": "no_source",
+    "source": null,
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "5h-available": {
+    "status": "available",
+    "value": {
+      "usedPercent": 42,
+      "resetsAt": "2026-11-30T03:03:20Z",
+      "resetsInSeconds": 7800
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:53:00Z",
+    "ageSeconds": 20,
+    "stale": false,
+    "reason": null
+  },
+  "5h-rounds-down": {
+    "status": "available",
+    "value": {
+      "usedPercent": 99,
+      "resetsAt": "2026-11-30T00:55:00Z",
+      "resetsInSeconds": 100
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:53:00Z",
+    "ageSeconds": 20,
+    "stale": false,
+    "reason": null
+  },
+  "5h-full": {
+    "status": "available",
+    "value": {
+      "usedPercent": 100,
+      "resetsAt": "2026-11-30T00:55:00Z",
+      "resetsInSeconds": 100
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:53:00Z",
+    "ageSeconds": 20,
+    "stale": false,
+    "reason": null
+  },
+  "5h-window-reset": {
+    "status": "unavailable",
+    "reason": "window_reset",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "5h-about-to-reset": {
+    "status": "available",
+    "value": {
+      "usedPercent": 99,
+      "resetsAt": "2026-11-30T00:53:21Z",
+      "resetsInSeconds": 1
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:53:00Z",
+    "ageSeconds": 20,
+    "stale": false,
+    "reason": null
+  },
+  "5h-over-100": {
+    "status": "unavailable",
+    "reason": "invalid_record",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "5h-only-weekly-present": {
+    "status": "unavailable",
+    "reason": "not_provided",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "5h-not-provided": {
+    "status": "unavailable",
+    "reason": "not_provided",
+    "source": "claude-statusline",
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  },
+  "wk-available-stale": {
+    "status": "available",
+    "value": {
+      "usedPercent": 7,
+      "resetsAt": "2026-12-04T16:00:00Z",
+      "resetsInSeconds": 400000
+    },
+    "source": "claude-statusline",
+    "observedAt": "2026-11-30T00:38:20Z",
+    "ageSeconds": 900,
+    "stale": true,
+    "reason": null
+  },
+  "wk-no-source-gemini": {
+    "status": "unavailable",
+    "reason": "no_source",
+    "source": null,
+    "observedAt": null,
+    "ageSeconds": null,
+    "stale": false
+  }
+}

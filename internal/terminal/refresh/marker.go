@@ -73,7 +73,7 @@ func itemMatches(item MarkerItem, observed string) bool {
 	if observed == want {
 		return true
 	}
-	if item.Kind == "executable" && !strings.HasPrefix(item.Name, "aibox") && item.Name != "tmux" {
+	if isProgram(item) && !strings.HasPrefix(item.Name, "aibox") && item.Name != "tmux" {
 		for _, token := range strings.Fields(observed) {
 			if token == want || token == "v"+want || "v"+token == want {
 				return true
@@ -91,7 +91,7 @@ func observeInstalled(ctx context.Context, runner Runner, item MarkerItem, asset
 			return "", errors.New("tmux is not installed by dpkg")
 		}
 		return out.Stdout, nil
-	case item.Kind == "plugin":
+	case item.Kind == "plugin" || item.Kind == "git-archive":
 		if !safeName(item.Name) {
 			return "", errors.New("invalid plugin name")
 		}
@@ -104,7 +104,7 @@ func observeInstalled(ctx context.Context, runner Runner, item MarkerItem, asset
 			return "", err
 		}
 		return string(data), nil
-	case item.Kind == "executable":
+	case isProgram(item):
 		if !safeName(item.Name) {
 			return "", errors.New("invalid executable name")
 		}
@@ -117,10 +117,30 @@ func observeInstalled(ctx context.Context, runner Runner, item MarkerItem, asset
 			return "", errors.New("the executable does not report its version")
 		}
 		return strings.TrimSpace(strings.SplitN(out.Stdout, "\n", 2)[0]), nil
+	case isData(item):
+		// A file of the package that install.sh checked against SHA256SUMS (aibox-attention.entries.json); TW-020 compares no value for it.
+		if !safeName(item.Name) {
+			return "", errors.New("invalid data item name")
+		}
+		if info, err := os.Stat(filepath.Join(seam.AssetPath(assetRoot), "harness", item.Name)); err != nil || !info.Mode().IsRegular() {
+			return "", errors.New("the data file is not installed")
+		}
+		return item.Value, nil
 	}
 	return "", errors.New("unknown item kind")
 }
 
+// isProgram reports the items that are a program whose `--version` is read. The kinds of a marker are not one vocabulary: the marker that
+// install.sh writes says `executable` (aibox) and `release-archive` (Yazi, lnav), the V1-11 tests and delivery.items say `executable`, and
+// feature-marker.schema.json allows `built` for what the Feature builds; a `built` item with a program name is read like an executable.
+func isProgram(item MarkerItem) bool {
+	return item.Kind == "executable" || item.Kind == "release-archive" || (item.Kind == "built" && !isData(item))
+}
+
+// isData reports the item that is a file of the package, checked by install.sh against SHA256SUMS (the attention entries).
+func isData(item MarkerItem) bool {
+	return item.Kind == "data" || (item.Kind == "built" && strings.HasSuffix(item.Name, ".json"))
+}
 func safeName(name string) bool {
 	return name != "" && !strings.ContainsAny(name, "/\x00") && name != "." && name != ".." && !bytes.ContainsRune([]byte(name), 0)
 }

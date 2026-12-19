@@ -13,7 +13,7 @@ from tw11 import evaluator, mcp, seams
 from tw11.core import T, canon, run, sha256_bytes, write
 from tw11.j_generation import load_manifest
 from tw11.j_refresh import warnings_of
-from tw11.refresh_lib import compare_result, mcp_client, norm
+from tw11.refresh_lib import compare_result, input_digest, mcp_client, norm
 
 from .lib import THEME, ThemeHome, expect_files, journey, th, theme_def
 from . import ref
@@ -93,10 +93,8 @@ def j07(t: T) -> None:
     with t.case("digests of the 82 variants"):
         digests = c.fixture("render/digests.json")["rows"]
         for row in digests:
-            v = c.variant(row["id"])
-            inp = {"theme": v["family"], "mode": v["mode"], "emphasis": row["emphasis"], "signals": {"italic": True}}
-            if v["variant"]:
-                inp["variant"] = v["variant"]
+            # READINGS TH-R15: the digests are those of the choice file naming the variant (scripts/spec/build-theme-goldens.py 4b).
+            inp = {"choice": row["id"], "emphasis": row["emphasis"], "signals": {"italic": True}}
             h.apply_input(inp)
             r, doc, _ = h.refresh_json("--scope", "tmux")
             with t.case(f"{row['id']} at {row['emphasis']}"):
@@ -188,8 +186,8 @@ def j08(t: T) -> None:
                 repo.mkdir()
                 subprocess.run(["git", "init", "-q", str(repo)], capture_output=True)
                 env = {"PATH": "/usr/bin:/bin", "HOME": str(work), "STARSHIP_CONFIG": str(cfg), "STARSHIP_LOG": "warn", "TERM": "xterm-256color"}
-                r = run([sp, "config"], env=env, cwd=repo, timeout=30)
-                t.check(r.exit == 0 and not re.search(r"Unknown config key|unknown|WARN|ERROR", r.err, re.I), "starship config reports no unknown key or warning", reqs=["TH-051", "TH-120"], result=r)
+                r = run([sp, "print-config"], env=env, cwd=repo, timeout=30)
+                t.check(r.exit == 0 and not re.search(r"Unknown config key|unknown|WARN|ERROR", r.err, re.I), "starship print-config reports no unknown key or warning", reqs=["TH-051", "TH-120"], result=r)
                 r = run([sp, "explain"], env=env, cwd=repo, timeout=30)
                 t.check(r.exit == 0 and not re.search(r"WARN|ERROR", r.err), "starship explain runs without a warning", reqs=["TH-051", "TH-120"], result=r)
 
@@ -204,7 +202,7 @@ def j10(t: T) -> None:
             h.apply_input({"theme": "gruvbox", "mode": "dark", "signals": {"italic": True}})
             r1, d1, rid = h.refresh_json("--scope", scope)
             t.check(r1.exit == 0 and d1 and d1["outcome"] == "succeeded", "the first refresh succeeds", reqs="TH-060", result=r1)
-            compare_result(t, d1, "refresh-theme-succeeded", h, "refresh-12", restart=None, reqs=["TH-060", "TH-064"])
+            compare_result(t, d1, "refresh-theme-succeeded", h, rid, restart=None, reqs=["TH-060", "TH-064"])
             t.check("theme_deferred" not in warnings_of(d1), "no theme_deferred where the theme part was rendered", reqs="TH-062")
             m = load_manifest(h) or {}
             paths = {f["path"] for f in m.get("files", [])}
@@ -218,9 +216,15 @@ def j10(t: T) -> None:
             t.eq(((d2 or {}).get("data") or {}).get("changedFiles"), [], "changedFiles is empty", reqs="TH-064")
             t.eq(h.current_id(), before, "the generation is the same", reqs="TH-061")
     with t.case("two machines"):
+        # READINGS TH-R23: the intent digest, hence the generation ID, covers the project (its name and the pane paths of the plans, TW-012),
+        # so "equal inputs" are two machines with fresh state and the same project path.
         ids = []
+        project = None
         for _ in range(2):
             h = ThemeHome(t)
+            if project is not None:
+                h.project = project
+            project = h.project
             h.apply_input({"theme": "nord", "mode": "dark", "signals": {"italic": True}})
             h.refresh_json("--scope", "tmux")
             ids.append((h.current_id(), {p: sha256_bytes(b) for p, b in h.theme_files().items()}))
@@ -296,10 +300,13 @@ def j15(t: T) -> None:
                     cl = mcp_client(h)
                     try:
                         rid = h.rid("m")
-                        reply = cl.call("refresh_workspace", {"requestId": rid, "projectRoot": str(h.project), "scope": scope})
+                        reply = cl.call("refresh_workspace", {"requestId": rid, "projectRoot": str(h.project), "scope": scope, "expectedInputDigest": input_digest(h) or "sha256:" + "0" * 64})
                         doc = mcp.structured(reply)
+                        shown = str(reply)[:400]
                     finally:
                         cl.close()
+                if via == "mcp" and not doc:
+                    t.check(False, "mcp: refresh_workspace answers a structured result", reqs="TH-068", actual=shown)
                 t.eq(c.tw_validate("local-operation-result", doc or {}), [], f"{via}: the result validates against local-operation-result.schema.json of terminal-workspace", reqs="TH-068")
                 outs.append((h, doc, rid))
             (h1, d1, r1), (h2, d2, r2) = outs
@@ -307,6 +314,9 @@ def j15(t: T) -> None:
                 n1, n2 = norm(d1, h1, r1), norm(d2, h2, r2)
                 for n in (n1, n2):
                     n.pop("requestId", None); n.get("actors", {}).pop("initiator", None); n.pop("evidence", None)
+                    # changedFiles is sorted by the real generation ID; the placeholder <GEN> can reorder it, so the comparison is of the sets
+                    if isinstance((n.get("data") or {}).get("changedFiles"), list):
+                        n["data"]["changedFiles"] = sorted(n["data"]["changedFiles"])
                 t.eq(n1, n2, "the results are equal in every member except actors.initiator and requestId", reqs=["TH-068", "TH-061"])
             f = [{p: sha256_bytes(b) for p, b in hh.theme_files().items()} for hh in (h1, h2)]
             t.check(bool(f[0]) and f[0] == f[1], "the theme parts of both runs are byte-equal", reqs=["TH-023", "TH-061"])

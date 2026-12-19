@@ -15,7 +15,7 @@
 # offline gate builds with a test pins file and lists the unverified entries of pins.json in the
 # evidence; --require-verified-pins (the release gate) fails on any of them.
 # The V1-12 acceptance suite (tests/acceptance/v1-12) runs when it exists; the host journeys
-# J-TW-24 to J-TW-26 (scripts/verify-v1-12-host.py) and J-TH-30 to J-TH-36 run separately on a disposable host.
+# J-TW-24 to J-TW-26 (scripts/verify-v1-11-host.py) and J-TH-30 to J-TH-36 (scripts/verify-v1-12-host.py) run separately on a disposable host.
 set -euo pipefail
 
 acceptance_summary=""
@@ -50,10 +50,17 @@ for contract in workspace-theme/v1 terminal-workspace/v3 operator-interface/v3; 
     exit 1
   fi
 done
+# settings-and-logging@v2 (CFG-045, registered by V1-12) has no tag: the commit that last changed it is its contract commit.
+(cd spec/settings-and-logging/v2 && sha256sum --quiet -c FREEZE.sha256)
+if [[ -n "$(git diff --name-only 9b052b60a9ec7a79266f9fcc20b3ba944dd3c5c5 HEAD -- spec/settings-and-logging/v2)" ]]; then
+  printf 'spec/settings-and-logging/v2 differs from its contract commit.\n' >&2
+  exit 1
+fi
 contract_commit="$(git rev-parse "spec/terminal-workspace/v3^{commit}")"
 theme_commit="$(git rev-parse "spec/workspace-theme/v1^{commit}")"
 oi_commit="$(git rev-parse "spec/operator-interface/v3^{commit}")"
 
+python3 scripts/check-starship-pin.py
 unformatted="$(gofmt -l cmd internal)"
 if [[ -n "$unformatted" ]]; then
   printf 'gofmt lists files:\n%s\n' "$unformatted" >&2
@@ -128,6 +135,13 @@ uv run --script scripts/spec/validate-contracts.py
 uv run --script scripts/spec/check-theme-fixtures.py
 python3 scripts/spec/build-theme-docs.py --check
 node scripts/spec/render-devcontainer-examples.mjs --check
+
+# The acceptance harnesses and the host gates test themselves before they judge a product (minor 8 of the V1-12 verification):
+# the unit tests of both suites and the --selftest of both host scripts (no Docker: fake engine, a correct and a broken stand-in).
+(cd tests/acceptance/v1-11 && python3 -I -m unittest discover -s unit -t .) > "$evidence_dir/harness-unit-v1-11.txt" 2>&1 || { cat "$evidence_dir/harness-unit-v1-11.txt" >&2; exit 1; }
+(cd tests/acceptance/v1-12 && python3 -I -m unittest discover -s unit -t .) > "$evidence_dir/harness-unit-v1-12.txt" 2>&1 || { cat "$evidence_dir/harness-unit-v1-12.txt" >&2; exit 1; }
+python3 -I scripts/verify-v1-11-host.py --selftest > "$evidence_dir/host-selftest-v1-11.txt" 2>&1 || { cat "$evidence_dir/host-selftest-v1-11.txt" >&2; exit 1; }
+python3 -I scripts/verify-v1-12-host.py --selftest > "$evidence_dir/host-selftest-v1-12.txt" 2>&1 || { cat "$evidence_dir/host-selftest-v1-12.txt" >&2; exit 1; }
 
 # Features: sources match the catalog, the component tests (the publish test builds the binaries), the
 # static checks of workspace/terminal and its staged package with the digests of the reproducible build.
@@ -224,10 +238,16 @@ if [[ -x tests/acceptance/v1-12/run.sh ]]; then
   done
   CGO_ENABLED=0 go build -trimpath -tags thtest -o "$seam_dir/aibox-theme" ./cmd/aibox-theme
   CGO_ENABLED=0 go build -trimpath -o "$seam_dir/aibox-harness" ./cmd/aibox-harness
-  tests/acceptance/v1-12/run.sh --aibox "$seam_dir/aibox" --aibox-tmux "$seam_dir/aibox-tmux" \
+  # Both suites of this gate (V1-12: J-TH-*, V1-11: J-TW-*) run journey by journey, ACCEPTANCE_JOBS at a time (default 4 of the
+  # shared cores), each journey with a limit of ACCEPTANCE_JOURNEY_TIMEOUT seconds of monotonic time (default 900) that fails
+  # with the journey's name. The aggregate is $evidence_dir/acceptance/summary.json.
+  python3 -I scripts/run-acceptance-parallel.py --evidence "$evidence_dir/acceptance" \
+    --suite tests/acceptance/v1-11 --suite tests/acceptance/v1-12 -- \
+    --aibox "$seam_dir/aibox" --aibox-tmux "$seam_dir/aibox-tmux" \
     --aibox-agent-signal "$seam_dir/aibox-agent-signal" --aibox-status "$seam_dir/aibox-status" \
     --aibox-harness "$seam_dir/aibox-harness" --aibox-theme "$seam_dir/aibox-theme" --aibox-release "$evidence_dir/aibox" \
-    --repo "$repo_root" --evidence "$evidence_dir/acceptance" > "$evidence_dir/acceptance.txt"
+    --repo "$repo_root" > "$evidence_dir/acceptance.txt" || { cat "$evidence_dir/acceptance.txt" >&2; printf 'acceptance failed; evidence: %s/acceptance\n' "$evidence_dir" >&2; exit 1; }
+  : "${acceptance_summary:=$evidence_dir/acceptance/summary.json}"
   rm -rf "$seam_dir"
 fi
 
@@ -255,7 +275,7 @@ const pages = Number((text('hugo-build.txt').match(/Pages\s*\│?\s*(\d+)/) || [
 const demo = JSON.parse(text('refresh-customized.json'));
 const unverified = (text('terminal-feature-check.txt').match(/\((\d+) unverified: ([^)]*)\)/) || []);
 const evidence = {
-  phase: 'V1-12', verification: 'offline', specs: ['workspace-theme@v1', 'terminal-workspace@v3', 'operator-interface@v3'], contractCommit, workspaceThemeCommit: themeCommit, operatorInterfaceCommit: oiCommit,
+  phase: 'V1-12', verification: 'offline', specs: ['workspace-theme@v1', 'terminal-workspace@v3', 'operator-interface@v3', 'settings-and-logging@v2'], contractCommit, workspaceThemeCommit: themeCommit, operatorInterfaceCommit: oiCommit,
   sourceCommit, startedAt, finishedAt, actor: process.env.AIBOX_VERIFY_ACTOR || 'local-verifier',
   host: {platform: process.platform, arch: process.arch, kernel: os.release()},
   go: {binary: 'aibox', static: true, binaryDigest: digest('aibox'), darwinArm64Digest: digest('aibox-darwin-arm64')},
@@ -269,13 +289,14 @@ const evidence = {
     result: 'refresh-customized.json', resultDigest: digest('refresh-customized.json')},
   tmux: {required: '3.5a', status: tmuxBlocked === '1' ? 'blocked' : 'present'},
   documentation: {command: './scripts/build-docs.sh', pages, result: 'passed', check: 'scripts/spec/check-terminal-docs.py, scripts/spec/check-theme-docs.py'},
-  acceptance: {runner: 'tests/acceptance/v1-12/run.sh', status: acceptanceStatus, summary: acceptancePath || null},
-  checks: ['FREEZE.sha256 and no change to spec/terminal-workspace/v3 and spec/operator-interface/v3 since their tags', 'gofmt -l', 'go vet ./...',
+  acceptance: {runner: 'scripts/run-acceptance-parallel.py (tests/acceptance/v1-11 and tests/acceptance/v1-12 run.sh)', status: acceptanceStatus, summary: acceptancePath || null},
+  checks: ['FREEZE.sha256 and no change to spec/terminal-workspace/v3 and spec/operator-interface/v3 since their tags, and to spec/settings-and-logging/v2 since its contract commit', 'gofmt -l', 'go vet ./...',
     'go test ./...', 'go test -race ./...', 'go mod verify', 'dependency families of the helpers', 'static Linux build and macOS arm64 cross build',
     'reproducible builds of the five executables for amd64 and arm64', 'no test seam in the shipped helpers',
     'specification, example and contract checks', 'Feature sources, component tests with a test pins file, SHA256SUMS of workspace/terminal',
-    'roadmap demo outside a container', 'v1 Hugo build and terminal documentation check', 'V1-10 gate (with V1-06 and V1-07)', 'git diff --check', 'no v0 source change'],
-  notRun: ['host journeys J-TW-24 to J-TW-26 (Ghostty, a generic terminal, a real harness; scripts/verify-v1-12-host.py)',
+    'roadmap demo outside a container', 'harness unit tests of the V1-11 and V1-12 suites and the --selftest of both host scripts', 'v1 Hugo build and terminal documentation check', 'V1-10 gate (with V1-06 and V1-07)', 'git diff --check', 'no v0 source change'],
+  notRun: ['host journeys J-TW-24 to J-TW-26 (Ghostty, a generic terminal, a real harness; scripts/verify-v1-11-host.py)',
+    'host journeys J-TH-30 to J-TH-36 (Docker, real terminals, a human; scripts/verify-v1-12-host.py)',
     ...(tmuxBlocked === '1' ? ['offline-tmux journeys J-TW-13 to J-TW-15 and J-TH-21 to J-TH-23 (tmux 3.5a is missing in the gate image)'] : [])],
   failed: [], skipped: tmuxBlocked === '1' ? ['J-TW-13', 'J-TW-14', 'J-TW-15', 'J-TH-21', 'J-TH-22', 'J-TH-23'] : [],
   artifacts: readdirSync(directory).filter(name => !['evidence.json', 'hugo', 'stage'].includes(name)),
