@@ -1,5 +1,5 @@
 // Package mcpserver exposes the guarded MCP surface of aibox over stdio: the
-// knowledge, local and operator contexts of operator-interface@v3.
+// knowledge, local and operator contexts of operator-interface@v4.
 package mcpserver
 
 import (

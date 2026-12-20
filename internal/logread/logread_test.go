@@ -12,7 +12,7 @@ import (
 	"github.com/projectious-work/aibox/internal/redact"
 )
 
-const logsDir = "../../spec/operator-interface/v3/fixtures/logs"
+const logsDir = "../../spec/operator-interface/v4/fixtures/logs"
 
 type windowCase struct {
 	ID               string   `json:"id"`
