@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c30-operator-records-unreadable",
+  "description": "The record store cannot be read and the container has no record of its creation: unavailable, never passed.",
+  "context": "operator",
+  "project": "projects/ok",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false,
+    "operator": {
+      "devcontainerCli": "pinned",
+      "engine": "up",
+      "endpoint": "same",
+      "environments": 1,
+      "drift": false,
+      "interrupted": [],
+      "records": "unreadable",
+      "creationRecord": false
+    }
+  }
+}

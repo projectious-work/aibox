@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c17-explicit-checks-incomplete",
+  "description": "Explicit checks, one of them unavailable outside the container.",
+  "context": "local",
+  "project": "projects/ok",
+  "request": {
+    "offline": true,
+    "checks": [
+      "project.definition",
+      "workspace.markers"
+    ]
+  },
+  "facts": {
+    "inContainer": false
+  }
+}

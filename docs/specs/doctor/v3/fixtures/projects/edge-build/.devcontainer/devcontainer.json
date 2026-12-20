@@ -1,0 +1,10 @@
+// Fixture definition (JSON with comments).
+{
+  "name": "edge-build",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "../.."
+  },
+  "dockerFile": "Missing.Dockerfile",
+  "context": "."
+}

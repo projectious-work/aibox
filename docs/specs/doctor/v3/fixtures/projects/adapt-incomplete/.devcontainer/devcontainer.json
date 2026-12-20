@@ -1,0 +1,10 @@
+// Fixture definition (JSON with comments).
+{
+  "image": "mcr.microsoft.com/devcontainers/base:debian",
+  "name": "adapt-incomplete",
+  "features": {
+    "./features/no-enum": {},
+    "./features/no-target": {},
+    "./features/default-differs": {}
+  }
+}

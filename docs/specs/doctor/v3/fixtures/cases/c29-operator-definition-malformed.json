@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c29-operator-definition-malformed",
+  "description": "The operator checks where the definition cannot be loaded: the environment checks are skipped, not passed.",
+  "context": "operator",
+  "project": "projects/malformed",
+  "request": {
+    "offline": true
+  },
+  "facts": {
+    "inContainer": false,
+    "operator": {
+      "devcontainerCli": "pinned",
+      "engine": "up",
+      "endpoint": "same",
+      "environments": 2,
+      "drift": false,
+      "interrupted": []
+    }
+  }
+}

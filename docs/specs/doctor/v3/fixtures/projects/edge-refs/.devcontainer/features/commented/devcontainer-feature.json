@@ -1,0 +1,6 @@
+// A manifest with comments, as the Dev Container CLI reads it.
+{
+  "id": "commented", /* the directory name */
+  "version": "1.0.0",
+  "name": "commented",
+}

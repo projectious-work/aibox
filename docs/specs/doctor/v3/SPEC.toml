@@ -1,0 +1,12 @@
+# Frozen 2026-12-21 by the integration owner under the owner's delegated approval of 2026-12-04; the owner may veto. doctor@v3 after the independent
+# verification round 1 of V1-16 (reviews/v116-verify-r1.md). Complete copy of version 2 with the changes listed in CHANGES.md; version 2 stays frozen and is
+# superseded in full. The decisions are decisions of the integration owner, not answers of the owner; they are listed in overview.md (Decisions).
+slug = "doctor"
+kind = "feature"
+version = 3
+supersedes = "doctor@v2"
+basis = ["architecture@v1"]
+status = "frozen"
+roadmap = ["V1-16"]
+issues = []
+decisions = []

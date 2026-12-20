@@ -1,0 +1,4017 @@
+{
+  "catalogVersion": 1,
+  "status": "draft",
+  "precedence": "The schemas under schemas/ prevail over this file; this file prevails over requirements.md, journeys.md and the fixtures; overview.md is not normative; the chapters of the v1 product description and the v0 sources are provenance. A difference is a specification defect fixed in doctor@v3.",
+  "baseline": {
+    "built_on": [
+      "operation-core@v1",
+      "operator-interface@v4",
+      "environment-lifecycle@v2",
+      "harness-state@v2",
+      "workspace-customization@v1",
+      "settings-and-logging@v1",
+      "tool-catalog@v1",
+      "docs-matrix@v1",
+      "processkit-integration@v1",
+      "terminal-workspace@v2",
+      "workspace-theme@v1",
+      "workspace-preview@v1",
+      "credential-transfer@v2",
+      "audio-bridge@v1",
+      "native-starters@v1"
+    ],
+    "relation": "No frozen specification is edited. operator-interface@v4 (docs/specs/operator-interface/v4) is frozen (it was co-frozen with doctor@v1 and guidance@v1) and is built on by this version: it registers the command doctor and the tools check_workspace and check_environment, adopts the guide catalog of guidance@v2 and supersedes the exit rule of operation-core@v1 for the two tools (OI v4 CHANGES.md lists every delta). Everything else is built on as it stands.",
+    "gaps": [
+      {
+        "id": "G1",
+        "frozen": "operator-interface@v3",
+        "gap": "registry.absent lists check_environment and check_workspace; OI-006 forbids registering them and their help text; OI-003 and OI-333 compare the registries of every context with fixtures; notIncluded names doctor as absent; store.shipped and store.reserved fix the guide and template set.",
+        "proposal": "Resolved by operator-interface@v4 (frozen). Its delta list is in docs/specs/operator-interface/v4/CHANGES.md: it registers check_workspace (local) and check_environment (operator) with the annotations of `mcp.tools`, adds the command doctor, removes the check_* entries from registry.absent and notIncluded, adopts the catalog of guidance@v2 as store.shipped, keeps sidebar, review, migration, latex and previews reserved, exempts the one retained content-product guide from the section rule, adds the schema check-result to store.shipped.schemas, adds the doctor log events and parity cases, and updates OI-001, OI-003, OI-004, OI-006, OI-011, OI-054, OI-061, OI-062, OI-063, OI-067, OI-303, OI-321 and OI-333. Every error code, schema, request branch, settings key and policy member is unchanged."
+      },
+      {
+        "id": "G2",
+        "frozen": "operation-core@v1",
+        "gap": "The payload of check_workspace and check_environment is closed: a finding has no member for a reason, a guide topic or a layer.",
+        "proposal": "None needed for V1-16: the reason is the bracketed prefix of message, the layer is the prefix of source, the guide is the URI that ends remediation, and the key is the fragment of path (all closed by schemas/check-result.schema.json). A later operation-core version may add optional members; doctor@v3 would then keep these forms as the human projection."
+      },
+      {
+        "id": "G3",
+        "frozen": "operation-core@v1; docs/product/v1/17",
+        "gap": "Chapter 17 says doctor reports a credential as missing, not_authorized or unknown; the closed status enum has passed, failed, skipped, unavailable and not_authorized.",
+        "proposal": "Mapped without change: missing is status failed with reason missing; a source that exists and cannot be read by the user is status failed with reason unreadable (the user can fix it, so it is a fault and not a doctor authority limit); unknown is status unavailable (DR-076). No version change."
+      },
+      {
+        "id": "G4",
+        "frozen": "settings-and-logging@v1",
+        "gap": "settings.commands.inScope lists inspect, mcp serve, version and help, and the flag table lists --effective-config, --settings-file and --env-file for those commands only.",
+        "proposal": "operator-interface@v4 adds the command doctor, as operator-interface@v1 to v3 added their commands; settings-and-logging@v1 is unchanged. --online is an operation input like --effective-config, and the common flags --settings-file and --env-file of OI v3 commonFlags apply to doctor."
+      },
+      {
+        "id": "G5",
+        "frozen": "workspace-customization@v1",
+        "gap": "None: diagnostics.memory_mib_warn, oom_kill_warn and process_count_warn exist; diagnostics.processkit_mcp_python_warn belongs to a third-party content product and doctor does not interpret it (processkit-integration@v1).",
+        "proposal": "No change. The key stays valid and unread."
+      },
+      {
+        "id": "G6",
+        "frozen": "docs-matrix@v1",
+        "gap": "Q16 (resource version versus archive version) is left to V1-23.",
+        "proposal": "See guidance@v2 baseline.gaps GG5; doctor@v3 claims no archive version."
+      },
+      {
+        "id": "G7",
+        "frozen": "harness-state@v2",
+        "gap": "data.harnessState.findings is produced by inspect; doctor needs the same facts.",
+        "proposal": "Doctor calls the same use case (DR-029); no change."
+      },
+      {
+        "id": "G8",
+        "frozen": "operation-core@v1 interfaces.json exitCodes",
+        "gap": "The first rule of exitCodes.order is `outcome succeeded or no_change: 0`; doctor returns the outcome succeeded and the exit codes 2, 3, 4 or 6 by the findings (chapter 18). Chapter 18 also says that MCP returns domain failures with isError true; doctor treats failed findings as data and not as a domain failure.",
+        "proposal": "operator-interface@v4 supersedes the first rule of exitCodes.order for the tools check_workspace and check_environment only, by `exit` of this file (baseline.supersededDeclarations of OI v4). The result envelope, the outcomes and every error code are unchanged. See overview.md#q1."
+      },
+      {
+        "id": "G9",
+        "frozen": "settings-and-logging@v1 CFG-006, CFG-003",
+        "gap": "The frozen settings resolution fails fast: a defective layer fails the whole command before the operation starts. A diagnostic that depends on that resolution could never report a defective setting.",
+        "proposal": "operator-interface@v4 states for doctor only a diagnostic resolution (DR-062): a rejected setting of a file, of an environment file, of the environment or of the project layer does not abort the run; it is reported by settings.resolve and the key takes its built-in default for the rest of the run; usage errors of the command line, the selection of --settings-file and --env-file and the home directory (no_home) still fail the command before doctor runs. Every reason and the failure order are those of settings-and-logging@v1."
+      }
+    ],
+    "supersededDeclarations": [
+      {
+        "frozen": "operation-core@v1 interfaces.json exitCodes.order, first rule",
+        "for": [
+          "check_workspace",
+          "check_environment"
+        ],
+        "by": "exit",
+        "carriedIn": "operator-interface@v4 baseline.supersededDeclarations"
+      },
+      {
+        "frozen": "settings-and-logging@v1 CFG-006 (fail before the operation starts)",
+        "for": [
+          "doctor"
+        ],
+        "by": "findings.settings (DR-062)",
+        "carriedIn": "operator-interface@v4 baseline.supersededDeclarations"
+      }
+    ]
+  },
+  "scope": {
+    "delivered": [
+      "the command `doctor` (CLI)",
+      "the tool `check_workspace` (MCP, context local)",
+      "the tool `check_environment` (MCP, context operator)",
+      "the closed finding registry `registry.checks` with severities, statuses, reasons and remediation texts",
+      "effective-configuration provenance in findings (`provenance`)",
+      "the read-only guarantee (`readOnly`)",
+      "the exit derivation (`exit`)",
+      "the example `examples/doctor-fault` and the demo (`demo`)",
+      "the public reference pages (`docs`)"
+    ],
+    "deferred": [
+      "guides, templates and the Adapt a Feature recipe (guidance@v2)",
+      "automatic repair, installation, migration or any write (never: doctor is read-only)",
+      "migration findings (V1-20)",
+      "the host-hook snapshot and in-container denial proofs (V1-21)",
+      "qualification beyond linux/amd64 with Docker (V1-22)",
+      "a sidebar or review finding (V1-17, V1-18)",
+      "probing audio devices, which `aibox-audio check` owns (audio-bridge@v1)",
+      "any finding about a third-party content product (processkit-integration@v1)"
+    ]
+  },
+  "operations": [
+    {
+      "operation": "check_workspace",
+      "cli": "doctor --context local",
+      "mcp": "check_workspace",
+      "useCase": "CheckWorkspace",
+      "class": "read",
+      "contexts": [
+        "local"
+      ],
+      "approval": {
+        "cli": "none",
+        "mcp": "none"
+      }
+    },
+    {
+      "operation": "check_environment",
+      "cli": "doctor --context operator",
+      "mcp": "check_environment",
+      "useCase": "CheckEnvironment",
+      "class": "read",
+      "contexts": [
+        "operator"
+      ],
+      "approval": {
+        "cli": "policy operations entry check_environment; no grant",
+        "mcp": "policy operations entry check_environment; no grant"
+      }
+    }
+  ],
+  "cli": {
+    "command": "doctor",
+    "style": "A, Unix utility, Git-style subcommands, as operator-interface@v4 cli.style",
+    "contextDefault": "local",
+    "contexts": [
+      "local",
+      "operator"
+    ],
+    "flags": [
+      "--context local|operator",
+      "--check CODE (repeatable, at most 64, maps to `checks`)",
+      "--online (sets offline false; default from the setting diagnostics.offline, which is true)",
+      "--expected-input-digest DIGEST (optional; a mismatch is input_changed, exit 2)"
+    ],
+    "selectors": [
+      "--project",
+      "--config",
+      "--runtime-context (operator only)",
+      "--policy (operator only)",
+      "--request-id"
+    ],
+    "commonFlags": "operator-interface@v4 cli.commonFlags, unchanged",
+    "positional": "none; a positional argument is usage_error, exit 2",
+    "examples": [
+      "aibox doctor --context local --project examples/minimal --format json",
+      "aibox doctor --context local --project examples/doctor-fault --format json",
+      "aibox doctor --context operator --policy /etc/aibox/operator-policy.json --project examples/minimal --format json"
+    ],
+    "forbidden": [
+      "--fix",
+      "--repair",
+      "--apply",
+      "--yes",
+      "--integrity",
+      "a target argument (project, audio, security)",
+      "any option that writes"
+    ]
+  },
+  "mcp": {
+    "tools": {
+      "check_workspace": {
+        "contexts": [
+          "local"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "input": "operation-core@v1 operation-request.schema.json branch check_workspace, closed",
+        "output": "operation-result envelope, data valid against schemas/check-result.schema.json",
+        "description": "Run the read-only checks of one project in this workspace and return their findings with remediation; findings are data, the call changes nothing."
+      },
+      "check_environment": {
+        "contexts": [
+          "operator"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "input": "operation-core@v1 operation-request.schema.json branch check_environment, closed",
+        "output": "as check_workspace",
+        "description": "Run the read-only checks of one project and its environment through the operator context and return their findings; findings are data, the call changes nothing."
+      }
+    },
+    "absentIn": {
+      "knowledge": [
+        "check_workspace",
+        "check_environment"
+      ],
+      "local": [
+        "check_environment"
+      ],
+      "operator": [
+        "check_workspace"
+      ]
+    },
+    "isError": "false when the outcome is succeeded, which includes a run with failed findings (Q1); true for any other outcome (OPC-123)",
+    "descriptionRule": "the description of each tool is the text of the registry golden of operator-interface@v4 (at most 300 characters, names no client, says read-only and that findings are data)"
+  },
+  "request": {
+    "checks": "each element is a code of registry.checks that runs in the context; a code that does not exist or does not run in the context is invalid_input before any read; duplicates are invalid_input; at most 64",
+    "offline": "absent means the effective value of diagnostics.offline (default true); false asks for the registry reads of feature.lock-current in the operator context only",
+    "expectedInputDigest": "optional on a read; if given and not equal to the digest of the current input set, outcome refused, error input_changed, exit 2, and no finding",
+    "maxBytes": 1048576
+  },
+  "result": {
+    "envelope": "aibox.operation-result/v1 (operation-core@v1); data is {findings, complete}",
+    "outcome": {
+      "succeeded": "the diagnosis ran to the end, whatever the findings. Failed findings are data and not a domain failure in the sense of chapter 18 (G8, Q1)",
+      "failed": "invalid_input (unknown check, duplicate, over 64, bad path), usage errors, internal_error",
+      "refused": "input_changed; not_authorized when the operator policy does not list check_environment",
+      "timed_out": "operation_timeout",
+      "cancelled": "operation_cancelled"
+    },
+    "inputDigest": "equal to the inputDigest that inspect_workspace gives for the same project root and configuration path (operation-core@v1 and harness-state@v2); the digest of nothing mutable",
+    "target": "scope local or operator, workspaceRoot canonical; runtimeContext for operator",
+    "changedResources": "always []",
+    "warnings": "only log_sink_degraded",
+    "evidence": "always []; no operation record is written",
+    "schema": "schemas/check-result.schema.json (data); the envelope is operation-core@v1 operation-result.schema.json",
+    "human": "a projection of the same envelope: failed errors first, then failed warnings, failed info, unavailable, not_authorized, skipped, and a count of passed findings; each failed finding prints code, message and remediation; the exit class and the counts close the output"
+  },
+  "findings": {
+    "members": [
+      "code",
+      "severity",
+      "status",
+      "message",
+      "source",
+      "path",
+      "observedAt",
+      "remediation"
+    ],
+    "statuses": {
+      "passed": "the check ran and found no problem",
+      "failed": "the check ran and found a problem (any severity)",
+      "skipped": "the check was not run for a stated reason",
+      "unavailable": "the check could not determine the fact",
+      "not_authorized": "the context or the policy forbids the probe"
+    },
+    "messageGrammar": "passed: the fixed text `[ok] The check found no problem.`; every other status: `[<reason>] <sentence>` where reason is a key of the check's `reasons` (status failed, unavailable or not_authorized of that check) or of `reasons.generic` (skipped, unavailable, not_authorized); the sentence is the registry template with {d} replaced by the subject; settings.shadowed is the one check that adds text to a passed message: ` Key: <key>. Winner: <layer>; shadowed: <layer>, <layer>.` (one passed finding per shadowed key, because an override that the user intended is not a fault)",
+    "genericReasons": {
+      "passed": "[ok] The check found no problem.",
+      "skipped": {
+        "not_applicable": "This check does not apply to the project.",
+        "not_configured": "No threshold is configured.",
+        "offline": "The online check is off.",
+        "prerequisite_failed": "A prerequisite check failed.",
+        "delegated": "The audio helper owns this check."
+      },
+      "unavailable": {
+        "not_in_container": "The check needs the workspace container.",
+        "probe_failed": "The probe failed.",
+        "not_visible": "The host path is not visible from here.",
+        "truncated": "More subjects failed than the result keeps."
+      },
+      "not_authorized": {
+        "network_not_allowed": "The context does not allow network reads."
+      }
+    },
+    "subject": "the subject of a finding is a project-controlled name (a Feature reference, a key, a path) echoed only if it matches ^[A-Za-z0-9._/:@~,-]{1,200}$ and otherwise replaced by `<invalid>`; a value is never echoed (DR-013)",
+    "source": "layer:<layer> with layer one of built_in, system, user, project, env_file, environment, invocation, native_override (settings-and-logging@v1 layers; doctor reports native_override never in this version), or probe:<kind> with kind one of fs, lock, registry, marker, engine, records",
+    "path": "absent, or a project-relative path (inside the project root) or an absolute path with the home prefix as ~ (outside it); for a configuration value the path is `<source of the layer entry>#<key>` where the source form is that of settings-and-logging@v1 effectiveConfig.source (a file path, an environment variable name, a flag name); a path that holds a control character (U+0000 to U+001F, U+007F to U+009F) or a bidirectional control character (U+200B to U+200F, U+202A to U+202E, U+2060 to U+2064, U+2066 to U+2069, U+FEFF) is replaced as a whole by `<invalid>`",
+    "observedAt": "one clock reading per run, RFC 3339 UTC with seconds, equal in every finding of the run",
+    "order": "by position of the code in registry.checks, then by path (byte order), then by message (byte order)",
+    "perSubject": "a check with several failing subjects returns one failed finding per subject; a check with no failing subject returns exactly one finding (passed, skipped, unavailable or not_authorized); at most 16 failed findings per code (limits.perCode)",
+    "maxFindings": 765
+  },
+  "registry": {
+    "schema": "schemas/finding-registry.schema.json",
+    "golden": "fixtures/registry.golden.json",
+    "count": 45,
+    "needs": {
+      "project": "reads the project definition and files it names",
+      "process": "reads the effective settings only",
+      "container": "reads the workspace container (markers, cgroup, install markers); local context only; outside a container the finding is unavailable not_in_container",
+      "network": "reads a registry; only with offline false",
+      "host": "operator context only: engine, policy, records, credential sources"
+    },
+    "contexts": "local runs the checks whose scopes contain local; operator runs those whose scopes contain operator; a check that does not run in the context is absent from the result",
+    "exitRule": "`exit` is the class of a failed finding of severity error; warning is 6 when failed; info never fails the command; a reason may override (exit.byReason)",
+    "checks": [
+      {
+        "code": "project.definition",
+        "severity": "error",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 2,
+        "guide": "doctor",
+        "reasons": {
+          "missing": {
+            "status": "failed",
+            "message": "[missing] The definition file {d} does not exist."
+          },
+          "unreadable": {
+            "status": "failed",
+            "message": "[unreadable] The definition file {d} cannot be read."
+          },
+          "malformed": {
+            "status": "failed",
+            "message": "[malformed] The definition file {d} is not valid JSON with comments."
+          },
+          "not_object": {
+            "status": "failed",
+            "message": "[not_object] The definition file {d} does not hold one object."
+          }
+        },
+        "remediation": "Create or repair the Dev Container definition so that it is one valid JSON-with-comments object. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "project.build-inputs",
+        "severity": "error",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 2,
+        "guide": "doctor",
+        "reasons": {
+          "missing_dockerfile": {
+            "status": "failed",
+            "message": "[missing_dockerfile] The Dockerfile {d} does not exist."
+          },
+          "missing_compose": {
+            "status": "failed",
+            "message": "[missing_compose] The Compose file {d} does not exist."
+          },
+          "missing_context": {
+            "status": "failed",
+            "message": "[missing_context] The build context {d} does not exist or leaves the project."
+          }
+        },
+        "remediation": "Add the Dockerfile or Compose file that the definition names, or remove the reference. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "project.legacy-v0",
+        "severity": "info",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": null,
+        "guide": "doctor",
+        "reasons": {
+          "present": {
+            "status": "failed",
+            "message": "[present] The v0 file {d} is present and is not read by aibox v1."
+          }
+        },
+        "remediation": "Keep the old v0 files in place; aibox v1 does not read them and does not change them. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "settings.resolve",
+        "severity": "error",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "process",
+        "exit": 2,
+        "guide": "doctor",
+        "reasons": {
+          "malformed": {
+            "status": "failed",
+            "message": "[malformed] The settings cannot be resolved: malformed at {d}."
+          },
+          "unreadable": {
+            "status": "failed",
+            "message": "[unreadable] The settings cannot be resolved: unreadable at {d}."
+          },
+          "missing_selected_file": {
+            "status": "failed",
+            "message": "[missing_selected_file] The settings cannot be resolved: missing_selected_file at {d}."
+          },
+          "not_regular_file": {
+            "status": "failed",
+            "message": "[not_regular_file] The settings cannot be resolved: not_regular_file at {d}."
+          },
+          "duplicate_key": {
+            "status": "failed",
+            "message": "[duplicate_key] The settings cannot be resolved: duplicate_key at {d}."
+          },
+          "unknown_key": {
+            "status": "failed",
+            "message": "[unknown_key] The settings cannot be resolved: unknown_key at {d}."
+          },
+          "unsupported_version": {
+            "status": "failed",
+            "message": "[unsupported_version] The settings cannot be resolved: unsupported_version at {d}."
+          },
+          "null_value": {
+            "status": "failed",
+            "message": "[null_value] The settings cannot be resolved: null_value at {d}."
+          },
+          "invalid_value": {
+            "status": "failed",
+            "message": "[invalid_value] The settings cannot be resolved: invalid_value at {d}."
+          },
+          "unauthorized_source": {
+            "status": "failed",
+            "message": "[unauthorized_source] The settings cannot be resolved: unauthorized_source at {d}."
+          },
+          "unknown_environment_name": {
+            "status": "failed",
+            "message": "[unknown_environment_name] The settings cannot be resolved: unknown_environment_name at {d}."
+          },
+          "relative_env_file": {
+            "status": "failed",
+            "message": "[relative_env_file] The settings cannot be resolved: relative_env_file at {d}."
+          },
+          "path_escape": {
+            "status": "failed",
+            "message": "[path_escape] The settings cannot be resolved: path_escape at {d}."
+          },
+          "no_home": {
+            "status": "failed",
+            "message": "[no_home] The settings cannot be resolved: no_home at {d}."
+          },
+          "usage_error": {
+            "status": "failed",
+            "message": "[usage_error] The settings cannot be resolved: usage_error at {d}."
+          }
+        },
+        "remediation": "Correct the named setting in the layer that the finding names, then run doctor again. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "settings.shadowed",
+        "severity": "info",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "process",
+        "exit": null,
+        "guide": "doctor",
+        "reasons": {},
+        "remediation": "No action is needed; remove the lower-layer value if it misleads you. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "customization.schema",
+        "severity": "error",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 2,
+        "guide": "doctor",
+        "reasons": {
+          "invalid": {
+            "status": "failed",
+            "message": "[invalid] customizations.aibox does not match the schema at {d}."
+          }
+        },
+        "remediation": "Edit customizations.aibox so that it matches the published schema; remove the named member or fix its value. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "feature.reference",
+        "severity": "error",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 2,
+        "guide": "features",
+        "reasons": {
+          "invalid_reference": {
+            "status": "failed",
+            "message": "[invalid_reference] The Feature reference {d} is not valid."
+          },
+          "local_missing": {
+            "status": "failed",
+            "message": "[local_missing] The local Feature {d} does not exist."
+          },
+          "local_escape": {
+            "status": "failed",
+            "message": "[local_escape] The local Feature {d} leaves the .devcontainer directory."
+          }
+        },
+        "remediation": "Write each Feature reference as a registry reference or as a ./ path below the .devcontainer directory, and create the named directory. Read the guide aibox://guides/v1/features for the steps."
+      },
+      {
+        "code": "feature.manifest",
+        "severity": "error",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 2,
+        "guide": "features",
+        "reasons": {
+          "manifest_missing": {
+            "status": "failed",
+            "message": "[manifest_missing] The local Feature {d} has no devcontainer-feature.json."
+          },
+          "manifest_invalid": {
+            "status": "failed",
+            "message": "[manifest_invalid] The manifest of {d} is not valid."
+          },
+          "id_mismatch": {
+            "status": "failed",
+            "message": "[id_mismatch] The id in the manifest of {d} differs from its directory name."
+          },
+          "default_outside_enum": {
+            "status": "failed",
+            "message": "[default_outside_enum] An option default of {d} is outside its enum."
+          }
+        },
+        "remediation": "Give the project-local Feature a valid devcontainer-feature.json whose id equals its directory name and whose option defaults are in their enums. Read the guide aibox://guides/v1/features for the steps."
+      },
+      {
+        "code": "feature.options",
+        "severity": "error",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 2,
+        "guide": "tools",
+        "reasons": {
+          "unknown_option": {
+            "status": "failed",
+            "message": "[unknown_option] The Feature {d} does not declare an option that the definition sets."
+          },
+          "wrong_type": {
+            "status": "failed",
+            "message": "[wrong_type] An option of {d} has the wrong type."
+          },
+          "value_outside_enum": {
+            "status": "failed",
+            "message": "[value_outside_enum] An option of {d} is outside its enum."
+          }
+        },
+        "remediation": "Set only the options that the Feature declares, with a value of the declared type and one of the declared enum values. Read the guide aibox://guides/v1/tools for the steps."
+      },
+      {
+        "code": "feature.dependencies",
+        "severity": "error",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 2,
+        "guide": "adapt-feature",
+        "reasons": {
+          "invalid_reference": {
+            "status": "failed",
+            "message": "[invalid_reference] A dependsOn entry of {d} is not a valid reference."
+          },
+          "local_missing": {
+            "status": "failed",
+            "message": "[local_missing] A local dependency of {d} does not exist."
+          },
+          "cycle": {
+            "status": "failed",
+            "message": "[cycle] The local dependencies of {d} form a cycle."
+          }
+        },
+        "remediation": "Point each dependsOn entry at a registry reference or at a ./ Feature that exists, and remove cycles. Read the guide aibox://guides/v1/adapt-feature for the steps."
+      },
+      {
+        "code": "feature.adaptation",
+        "severity": "error",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 2,
+        "guide": "adapt-feature",
+        "reasons": {
+          "catalog_enum_mismatch": {
+            "status": "failed",
+            "message": "[catalog_enum_mismatch] The versions in lib/catalog.sh and in the manifest of {d} differ, or the manifest has no version enum."
+          },
+          "default_not_listed": {
+            "status": "failed",
+            "message": "[default_not_listed] The default version of {d} is not in its version list or differs from the default of lib/catalog.sh."
+          },
+          "digest_missing": {
+            "status": "failed",
+            "message": "[digest_missing] A version of {d} has no pinned digest for an architecture, or lib/catalog.sh names no target."
+          },
+          "digest_malformed": {
+            "status": "failed",
+            "message": "[digest_malformed] A pinned digest of {d} is not 64 hexadecimal digits or is the all-zero placeholder."
+          }
+        },
+        "remediation": "Make the version list in lib/catalog.sh, the enum in devcontainer-feature.json and the pinned digests in install.sh agree for every version and architecture. Read the guide aibox://guides/v1/adapt-feature for the steps."
+      },
+      {
+        "code": "feature.ownership",
+        "severity": "info",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": null,
+        "guide": "adapt-feature",
+        "reasons": {
+          "generated_header": {
+            "status": "failed",
+            "message": "[generated_header] The copy {d} still carries a generated-file header."
+          }
+        },
+        "remediation": "Replace the generated-file header of your copy with a note that you own the file now. Read the guide aibox://guides/v1/adapt-feature for the steps."
+      },
+      {
+        "code": "feature.lock",
+        "severity": "warning",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 6,
+        "guide": "features",
+        "reasons": {
+          "lock_missing": {
+            "status": "failed",
+            "message": "[lock_missing] There is no lock file for the registry Features."
+          },
+          "lock_malformed": {
+            "status": "failed",
+            "message": "[lock_malformed] The lock file {d} is not valid."
+          },
+          "entry_missing": {
+            "status": "failed",
+            "message": "[entry_missing] The lock file has no entry for {d}."
+          },
+          "entry_stale": {
+            "status": "failed",
+            "message": "[entry_stale] The lock file has an entry for {d} that no Feature selects."
+          },
+          "digest_mismatch": {
+            "status": "failed",
+            "message": "[digest_mismatch] The lock entry of {d} differs from the pinned digest."
+          }
+        },
+        "remediation": "Create or refresh the Feature lock file with the pinned Dev Container CLI, review it, and commit it. Read the guide aibox://guides/v1/features for the steps."
+      },
+      {
+        "code": "feature.lock-current",
+        "severity": "warning",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "network",
+        "exit": 6,
+        "guide": "features",
+        "reasons": {
+          "digest_changed": {
+            "status": "failed",
+            "message": "[digest_changed] The registry digest of {d} differs from the lock file."
+          },
+          "registry_unreachable": {
+            "status": "unavailable",
+            "message": "[registry_unreachable] The registry of {d} did not answer."
+          },
+          "registry_auth_required": {
+            "status": "unavailable",
+            "message": "[registry_auth_required] The registry of {d} needs authentication, which doctor never uses."
+          }
+        },
+        "remediation": "Review the changed registry digest and refresh the Feature lock file if you accept it. Read the guide aibox://guides/v1/features for the steps."
+      },
+      {
+        "code": "assets.mount-sources",
+        "severity": "warning",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 6,
+        "guide": "doctor",
+        "reasons": {
+          "source_missing": {
+            "status": "failed",
+            "message": "[source_missing] The mount source {d} does not exist."
+          }
+        },
+        "remediation": "Create the missing source path of the mount, or remove the mount from the definition. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "audio.delegated",
+        "severity": "info",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": null,
+        "guide": "audio",
+        "reasons": {
+          "delegated": {
+            "status": "failed",
+            "message": "[delegated] The audio Feature {d} is selected; audio checks belong to the audio helper."
+          }
+        },
+        "remediation": "Run the audio checks of the audio helper inside the workspace; doctor reads no audio device. Read the guide aibox://guides/v1/audio for the steps."
+      },
+      {
+        "code": "harness.launch_config_invalid",
+        "severity": "warning",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 6,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports launch_config_invalid."
+          }
+        },
+        "remediation": "The harnesses section does not match its schema and was ignored. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.harness_invalid_id",
+        "severity": "warning",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 6,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports harness_invalid_id."
+          }
+        },
+        "remediation": "An identifier in the harness order or launch list is not valid. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.harness_not_in_catalog",
+        "severity": "warning",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 6,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports harness_not_in_catalog."
+          }
+        },
+        "remediation": "A harness identifier is valid but is not in the catalog. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.launch_requested_not_installed",
+        "severity": "warning",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 6,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports launch_requested_not_installed."
+          }
+        },
+        "remediation": "A requested harness has no selected Feature. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.installed_not_launched",
+        "severity": "info",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": null,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports installed_not_launched."
+          }
+        },
+        "remediation": "A harness Feature is selected but not requested. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.order_entry_disabled",
+        "severity": "info",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": null,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports order_entry_disabled."
+          }
+        },
+        "remediation": "A harness is in the order with enabled false. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.host_only_no_pane",
+        "severity": "info",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": null,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports host_only_no_pane."
+          }
+        },
+        "remediation": "A host-only harness never has a pane. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.version_unsupported",
+        "severity": "warning",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 6,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports version_unsupported."
+          }
+        },
+        "remediation": "The harness version option is not the pinned version. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.home_user_unknown",
+        "severity": "info",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": null,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports home_user_unknown."
+          }
+        },
+        "remediation": "The definition names no valid remote or container user. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.home_not_persistent",
+        "severity": "warning",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 6,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports home_not_persistent."
+          }
+        },
+        "remediation": "No mount persists the home directory. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.home_not_inspected",
+        "severity": "info",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": null,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports home_not_inspected."
+          }
+        },
+        "remediation": "The home mount cannot be read from a Compose definition. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.home_read_only",
+        "severity": "warning",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 6,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports home_read_only."
+          }
+        },
+        "remediation": "The home mount is read-only. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.sensitive_request_present",
+        "severity": "warning",
+        "scopes": [
+          "local",
+          "operator"
+        ],
+        "needs": "project",
+        "exit": 6,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports sensitive_request_present."
+          }
+        },
+        "remediation": "The definition asks for sensitive delivery. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.binary_missing",
+        "severity": "warning",
+        "scopes": [
+          "local"
+        ],
+        "needs": "container",
+        "exit": 6,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports binary_missing."
+          }
+        },
+        "remediation": "A selected harness executable is absent. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.binary_not_executable",
+        "severity": "warning",
+        "scopes": [
+          "local"
+        ],
+        "needs": "container",
+        "exit": 6,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports binary_not_executable."
+          }
+        },
+        "remediation": "A harness executable is not an executable regular file. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.binary_version_mismatch",
+        "severity": "warning",
+        "scopes": [
+          "local"
+        ],
+        "needs": "container",
+        "exit": 6,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports binary_version_mismatch."
+          }
+        },
+        "remediation": "A harness reports a version other than its pin. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.home_copy_present",
+        "severity": "info",
+        "scopes": [
+          "local"
+        ],
+        "needs": "container",
+        "exit": null,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports home_copy_present."
+          }
+        },
+        "remediation": "A file named like a harness executable exists in the home bin directory. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "harness.runtime_endpoint_visible",
+        "severity": "warning",
+        "scopes": [
+          "local"
+        ],
+        "needs": "container",
+        "exit": 6,
+        "guide": "harnesses",
+        "reasons": {
+          "reported": {
+            "status": "failed",
+            "message": "[reported] The harness state reports runtime_endpoint_visible."
+          }
+        },
+        "remediation": "A container runtime endpoint is visible inside the workspace. See the harness guide for the exact edit. Read the guide aibox://guides/v1/harnesses for the steps."
+      },
+      {
+        "code": "workspace.markers",
+        "severity": "warning",
+        "scopes": [
+          "local"
+        ],
+        "needs": "container",
+        "exit": 6,
+        "guide": "tmux-header",
+        "reasons": {
+          "marker_missing": {
+            "status": "failed",
+            "message": "[marker_missing] The marker of the Feature {d} is missing."
+          },
+          "marker_incompatible": {
+            "status": "failed",
+            "message": "[marker_incompatible] The marker of the Feature {d} names an incompatible version."
+          }
+        },
+        "remediation": "Rebuild the workspace so that the Feature markers appear, then run doctor again. Read the guide aibox://guides/v1/tmux-header for the steps."
+      },
+      {
+        "code": "workspace.refresh-pending",
+        "severity": "warning",
+        "scopes": [
+          "local"
+        ],
+        "needs": "container",
+        "exit": 6,
+        "guide": "tmux-header",
+        "reasons": {
+          "not_rendered": {
+            "status": "failed",
+            "message": "[not_rendered] The managed files have not been rendered."
+          }
+        },
+        "remediation": "Run `aibox refresh` inside the workspace to render the managed files. Read the guide aibox://guides/v1/tmux-header for the steps."
+      },
+      {
+        "code": "feature.installed",
+        "severity": "warning",
+        "scopes": [
+          "local"
+        ],
+        "needs": "container",
+        "exit": 6,
+        "guide": "tools",
+        "reasons": {
+          "not_installed": {
+            "status": "failed",
+            "message": "[not_installed] The selected Feature {d} has no install marker."
+          }
+        },
+        "remediation": "Rebuild the workspace so that the selected Feature is installed. Read the guide aibox://guides/v1/tools for the steps."
+      },
+      {
+        "code": "diagnostics.resource-pressure",
+        "severity": "warning",
+        "scopes": [
+          "local"
+        ],
+        "needs": "container",
+        "exit": 6,
+        "guide": "doctor",
+        "reasons": {
+          "threshold_exceeded": {
+            "status": "failed",
+            "message": "[threshold_exceeded] A resource threshold is exceeded: {d}."
+          }
+        },
+        "remediation": "Stop the processes that use the named resource, or raise the threshold in customizations.aibox.diagnostics. Read the guide aibox://guides/v1/doctor for the steps."
+      },
+      {
+        "code": "runtime.devcontainer-cli",
+        "severity": "error",
+        "scopes": [
+          "operator"
+        ],
+        "needs": "host",
+        "exit": 4,
+        "guide": "lifecycle",
+        "reasons": {
+          "missing": {
+            "status": "failed",
+            "message": "[missing] The Dev Container CLI launcher is missing."
+          },
+          "version_mismatch": {
+            "status": "failed",
+            "message": "[version_mismatch] The Dev Container CLI is not the pinned version."
+          }
+        },
+        "remediation": "Install the pinned Dev Container CLI launcher that the operator policy names. Read the guide aibox://guides/v1/lifecycle for the steps."
+      },
+      {
+        "code": "runtime.engine",
+        "severity": "error",
+        "scopes": [
+          "operator"
+        ],
+        "needs": "host",
+        "exit": 4,
+        "guide": "lifecycle",
+        "reasons": {
+          "engine_unreachable": {
+            "status": "failed",
+            "message": "[engine_unreachable] The container engine does not answer."
+          }
+        },
+        "remediation": "Start the container engine that the operator policy names, or correct the policy. Read the guide aibox://guides/v1/lifecycle for the steps."
+      },
+      {
+        "code": "runtime.endpoint",
+        "severity": "error",
+        "scopes": [
+          "operator"
+        ],
+        "needs": "host",
+        "exit": 3,
+        "guide": "authority",
+        "reasons": {
+          "fingerprint_changed": {
+            "status": "failed",
+            "message": "[fingerprint_changed] The engine endpoint differs from the policy fingerprint."
+          }
+        },
+        "remediation": "Ask the operator to review the engine endpoint and update the policy fingerprint. Read the guide aibox://guides/v1/authority for the steps."
+      },
+      {
+        "code": "environment.state",
+        "severity": "error",
+        "scopes": [
+          "operator"
+        ],
+        "needs": "host",
+        "exit": 2,
+        "guide": "lifecycle",
+        "reasons": {
+          "ambiguous": {
+            "status": "failed",
+            "message": "[ambiguous] More than one environment matches the project."
+          }
+        },
+        "remediation": "Inspect the environment and remove the duplicate; aibox acts on one exact environment only. Read the guide aibox://guides/v1/lifecycle for the steps."
+      },
+      {
+        "code": "environment.drift",
+        "severity": "warning",
+        "scopes": [
+          "operator"
+        ],
+        "needs": "host",
+        "exit": 6,
+        "guide": "lifecycle",
+        "reasons": {
+          "input_changed": {
+            "status": "failed",
+            "message": "[input_changed] The environment was built from other inputs than the current definition."
+          }
+        },
+        "remediation": "Rebuild the environment so that it matches the current definition. Read the guide aibox://guides/v1/lifecycle for the steps."
+      },
+      {
+        "code": "operation.records",
+        "severity": "warning",
+        "scopes": [
+          "operator"
+        ],
+        "needs": "host",
+        "exit": 6,
+        "guide": "lifecycle",
+        "reasons": {
+          "interrupted": {
+            "status": "failed",
+            "message": "[interrupted] An interrupted operation {d} is recorded."
+          }
+        },
+        "remediation": "Inspect the interrupted operation and follow its recorded next action. Read the guide aibox://guides/v1/lifecycle for the steps."
+      },
+      {
+        "code": "credential.source",
+        "severity": "warning",
+        "scopes": [
+          "operator"
+        ],
+        "needs": "host",
+        "exit": 6,
+        "guide": "authority",
+        "reasons": {
+          "missing": {
+            "status": "failed",
+            "message": "[missing] The credential source {d} does not exist."
+          },
+          "unreadable": {
+            "status": "failed",
+            "message": "[unreadable] The credential source {d} exists but this user cannot read it."
+          },
+          "unknown": {
+            "status": "unavailable",
+            "message": "[unknown] The credential source {d} cannot be seen from here."
+          }
+        },
+        "remediation": "Create the missing credential source or fix its permissions; doctor never reads or validates the secret. Read the guide aibox://guides/v1/authority for the steps."
+      }
+    ]
+  },
+  "exit": {
+    "table": {
+      "0": "no finding with status failed and severity error or warning; incomplete runs of explicit selections excluded below",
+      "2": "a failed error of class 2",
+      "3": "a failed error of class 3",
+      "4": "a failed error of class 4",
+      "5": "a failed error of class 5 (none in V1)",
+      "6": "a failed warning, or an explicit selection (`--check`) whose result is incomplete",
+      "124": "timeout",
+      "130": "interrupted"
+    },
+    "precedence": [
+      3,
+      2,
+      4,
+      5,
+      6
+    ],
+    "byReason": [
+      {
+        "code": "settings.resolve",
+        "reason": "unauthorized_source",
+        "exit": 3
+      }
+    ],
+    "informational": "failed info findings, skipped, and (without an explicit selection) unavailable or not_authorized findings never change the exit",
+    "cases": "fixtures/exit/cases.json with its golden",
+    "adapterOnly": "the exit code is a CLI projection of the findings that replaces the first rule of operation-core@v1 exitCodes.order for these two tools (G8); MCP returns the envelope with isError false (Q1)"
+  },
+  "provenance": {
+    "layers": [
+      "built_in",
+      "system",
+      "user",
+      "project",
+      "env_file",
+      "environment",
+      "invocation",
+      "native_override"
+    ],
+    "rule": "For a finding about a configuration key, `source` equals `layer:<layer>` where <layer> is the layer of the entry of that key in data.configuration of inspect_workspace with effectiveConfig for the same request, and the key of `path` equals the key of that entry; where the key is unset the layer is built_in.",
+    "shadowed": "settings.shadowed lists, per key whose entry has a non-empty `overridden`, the winning layer (source) and the shadowed layers in precedence order from highest to lowest, never a value",
+    "resolveFailure": "Diagnostic resolution (G9): settings.resolve names the layer that rejected a value, the key and a reason of the 15 settings-and-logging@v1 rejectionReasons, reported in the order of its failureOrder (only the first defect, as CFG-008). The run does not abort: the key takes its built-in default for the rest of the run, settings.shadowed is skipped (prerequisite_failed) and every check that does not need the failed value runs. Failures of the command line (usage_error), of the selection of --settings-file and --env-file and of the home directory (no_home) are not findings: they fail the command before doctor runs, as for every command.",
+    "thresholds": "customizations.aibox.diagnostics.* are read from the project layer only; the finding names `layer:project` and the key; with no threshold set the check is skipped not_configured; a threshold 0 means off",
+    "personalOverride": "a value set by an environment variable or a flag shadows the project value and is reported as such; the personal override file of workspace-theme@v1 is not a layer of settings-and-logging@v1 and is not reported by doctor",
+    "consistencyCheck": "Cases c13, c14 and c27 carry `facts.settings.inputs` (real settings files, environment variables and flags) and the oracle `effectiveConfig` that `aibox inspect --effective-config` shall give for the same inputs; a test builds the inputs in a temporary home, runs both commands and compares the layer and the key of each finding with the inspect entry (DR-060).",
+    "pathForm": "The `path` of a settings finding is `<source>#<key>`. The source is that of settings-and-logging@v1 effectiveConfig.source (built-in, an absolute file path with the home prefix written as ~, an environment variable name, a flag name), except that the source of the project layer is written relative to the canonical project root (for example .devcontainer/devcontainer.json). A native definition entry keeps its project-relative form already."
+  },
+  "readOnly": {
+    "guarantee": "A run changes no file, directory, symbolic link, permission, environment, process, container, image, volume, network or registry; it runs no hook, no lifecycle command and no installer; it writes no operation record. The only permitted write is a log event to the sinks of settings-and-logging@v1 (a configured log file or standard error) and the result to standard output.",
+    "proof": "sha256 over the sorted relative paths, types, modes and bytes of the project, of the home directory and of the state directory before and after a run is equal, with exactly the files of the resolved logging.file rotation set excluded (or logging.file pointed outside the hashed trees); the calls.log of the fakes holds only the probes below; unexpected.log is empty; a credential source that is a FIFO without a writer does not block the run",
+    "probes": {
+      "local": {
+        "files": [
+          "the definition file and the files it names (build inputs, Feature directories, the lock file, mount sources inside the project root)",
+          "the settings files and environment files of settings-and-logging@v1",
+          "the Feature markers /usr/local/share/aibox/{terminal,theme,preview}/feature.json",
+          "the install markers /var/lib/aibox-features/<id>",
+          "the generation `$XDG_CONFIG_HOME/aibox/generated/current` (the link, resolved) and its `manifest.json` (terminal-workspace@v2 TW-010)",
+          "/sys/fs/cgroup/memory.current, memory.events (oom_kill) and pids.current"
+        ],
+        "children": [],
+        "ownContainer": "feature.installed is judged only where the canonical project root equals the workspace folder of this container: the member `workspaceFolder` of the definition if it is an absolute path, otherwise `/workspaces/<basename of the project root>`, below the probe root of the test seam; and only for a Feature whose record is defined: a registry Feature of the aibox catalog (marker /var/lib/aibox-features/<id>) and a project-local Feature that holds lib/aibox-feature.sh (marker /var/lib/aibox-features/local/<id>); every other reference, and every project that is not the workspace of this container, is `skipped` `not_applicable`"
+      },
+      "operator": {
+        "children": [
+          [
+            "<devcontainer>",
+            "--version"
+          ],
+          [
+            "<runtime>",
+            "info",
+            "--format",
+            "{{.ID}}"
+          ],
+          [
+            "<runtime>",
+            "context",
+            "inspect",
+            "--format",
+            "{{.Endpoints.docker.Host}}"
+          ],
+          [
+            "<runtime>",
+            "ps",
+            "-a",
+            "--no-trunc",
+            "--filter",
+            "label=devcontainer.local_folder=<root>",
+            "--format",
+            "{{.ID}}"
+          ],
+          [
+            "<runtime>",
+            "inspect",
+            "--type",
+            "container",
+            "<id>"
+          ],
+          [
+            "<runtime>",
+            "image",
+            "inspect",
+            "<reference>"
+          ]
+        ],
+        "source": "environment-lifecycle@v2 delegation.runtime.argv (the readOnly members engineId, endpoint, discover, inspectContainer, imageInspect) and delegation.devcontainer.argv.version, with the child environment of environment-lifecycle@v2 `environment.child`",
+        "stat": "credential sources are examined with stat and access(2) only; their content is never opened",
+        "credentialSources": {
+          "set": "The host-side source of every entry of the `mounts` member of the definition that credential-transfer@v2 `inspection.credentialDelivery` classifies as kind bind_mount or agent_socket_mount with class sensitive and sourceForm absolute_path or home_relative, in definition order, at most 64 (the 65th and later are not examined and the finding of the check carries no truncation: they are named in `limits.credentialSources`). A source of form variable_reference or workspace_relative is not examined and gives `unknown`; the `path` of that finding is the source of the mount exactly as written in the definition, a variable reference not expanded (its message names the subject by the rule `findings.subject`, which gives `<invalid>` for a reference), and the findings of the check are in the order of `findings.order` by that path.",
+          "calls": [
+            "lstat(path)",
+            "stat(path)",
+            "access(path, R_OK)"
+          ],
+          "states": {
+            "present": "stat succeeds, access(R_OK) succeeds (a regular file, a socket, a directory or a FIFO)",
+            "missing": "lstat fails with ENOENT or ENOTDIR, or the path is a symbolic link whose target does not exist",
+            "unreadable": "stat succeeds and access(R_OK) fails",
+            "unknown": "the path cannot be resolved from this context or stat fails for another reason"
+          },
+          "never": [
+            "open",
+            "read",
+            "connect",
+            "readlink content beyond the symbolic link resolution of the path",
+            "execution"
+          ],
+          "proof": "a source that is a FIFO without a writer: stat and access return at once, open(2) for reading would block until the timeout; the run finishes in less than one second"
+        }
+      },
+      "online": {
+        "when": "only with offline false in the context operator (feature.lock-current)",
+        "mechanism": "in-process, no child process: for each Feature reference of the definition that is an OCI reference with a tag or a digest and that has a usable entry in the lock file (at most 64), one anonymous HTTPS GET of the manifest at https://<registry host of the reference>/v2/<repository>/manifests/<reference> with the header Accept for the OCI image manifest and index media types; the digest is the Docker-Content-Digest header (the form sha256:<64 hexadecimal digits>) or the SHA-256 of the body; an answer 200 whose digest header is malformed or whose body is not a manifest is `registry_unreachable`",
+        "credentials": "none of the user: the Docker credential store, ~/.docker/config.json and every credential helper are never opened and no credential of the user is ever sent. The only Authorization header of a run is the Bearer token of the anonymous token flow below; no Referer header is sent",
+        "host": "only the registry host named by the reference (and, for the token flow, the same host); a redirect to another host, to a non-HTTPS URL, to a URL with userinfo, or more than 2 redirects is `registry_unreachable`; no `Authorization` or `Referer` header is carried over a redirect",
+        "transport": "https only; TLS 1.2 or later with verification by the system roots; HTTPS_PROXY and NO_PROXY of the process environment are honoured; no other environment variable is read",
+        "bounds": {
+          "perReferenceSeconds": 5,
+          "manifestBytes": 65536,
+          "totalSeconds": "limits.timeoutSeconds"
+        },
+        "reasons": {
+          "digest_changed": "failed: the digest differs from the digest in the member `resolved` of the lock entry (the part after `@`); the member `integrity` is not compared",
+          "registry_unreachable": "unavailable: DNS, connect, TLS, timeout, size, redirect, an answer with a malformed digest or a body that is not a manifest, a token answer that is not allowed, or any status other than 200, 401, 403",
+          "registry_auth_required": "unavailable: status 401 or 403 that the token flow does not resolve (no Bearer challenge, a realm that is not allowed, a second 401 or 403)"
+        },
+        "proof": "a registry fake over HTTPS that records every request and its headers: only the declared host, no Authorization header except the Bearer token after a token request, no Referer, a redirect case (to another host, to http, with userinfo, more than 2), a slow case, a large body case, a ghcr-like token flow, a realm on another host, a realm with http, an endless or huge token answer, a second 401, and a token that must appear in no log or output; the local context never contacts it",
+        "tokenFlow": {
+          "when": "online allowed (the operator context with offline false), after a 401 answer to the manifest request whose WWW-Authenticate header has the scheme Bearer",
+          "limit": "exactly one anonymous token request for each registry host in a run, then exactly one retry of the manifest request with that token",
+          "realm": "an https URL on the same host (and port) as the registry host, without userinfo and without fragment; it is requested without following any redirect; a realm on another host, with another scheme, with userinfo, or a redirect from it gives `registry_auth_required`",
+          "request": "GET <realm>?service=<service of the challenge>&scope=repository:<repository>:pull, no Authorization header, no cookie; only the scope pull and only for the repository of the reference that was asked for",
+          "answer": "at most 16384 bytes and 5 seconds; a JSON object with the string member `token` or `access_token` of at most 8192 bytes; an answer that is longer, endless, slow or not of that form gives `registry_unreachable`",
+          "token": "kept in memory for this run and for that registry host only; sent only as `Authorization: Bearer <token>` on the one retry; never printed, logged (the redaction of settings-and-logging@v1 applies), stored or sent to another host",
+          "second401": "a 401 or 403 after the retry, or a 401 without a Bearer challenge, gives `registry_auth_required`"
+        },
+        "lockRule": "a reference is requested only where the lock file has a usable entry for it (the member `resolved` of the form <reference>@sha256:<64 hexadecimal digits>); otherwise the finding of that reference is `skipped` `prerequisite_failed`, and a reference without a tag or a digest is `skipped` `not_applicable`; no request is made for either"
+      }
+    },
+    "forbidden": [
+      "any argv outside the table",
+      "any hook (initializeCommand and the like)",
+      "a write, rename, unlink, chmod, mkdir or truncate",
+      "opening a credential source for reading",
+      "a network read while offline is true",
+      "executing a file of the project",
+      "`--fix` and any automatic repair"
+    ],
+    "untrusted": "The project and everything in it is untrusted input: it is parsed, never executed; a subject is echoed under findings.subject; values (including credential-looking values) are never echoed; every output and log passes the redaction of settings-and-logging@v1",
+    "recordStore": "operation.records reads the record store of the policy principal without the lock of operation-core, creates no lock file and creates the state directory in no case"
+  },
+  "limits": {
+    "timeoutSeconds": 30,
+    "timeoutNote": "the check class default of chapter 18; a reachable engine that does not answer within the probe bound is a finding, not a hang",
+    "probeTimeoutSeconds": 5,
+    "result": "at most 765 findings (16 failed findings plus one truncation finding for each of the 45 codes), each message and each path at most 512 characters, each remediation at most 512 characters, so that the data is far below 1 MiB",
+    "projectFiles": "at most 256 files read per run and at most 1 MiB each; beyond that, and for a file that cannot be read, every check that needs the file is unavailable `probe_failed` (feature.dependencies, feature.ownership, feature.adaptation and the others alike)",
+    "features": "at most 64 Feature references examined; a larger definition is a finding of feature.reference",
+    "perCode": "At most 16 failed findings of one code are returned. Further failing subjects of the code are dropped and one more finding of that code with the status unavailable and the reason `truncated` follows the kept ones, which sets complete to false (DR-053).",
+    "credentialSources": "64 sources are examined; a definition with more is examined for the first 64 in definition order",
+    "probeTimeoutNote": "each probe (a child process, a registry request, a token request, a read of the record store) has its own context of 5 seconds; a probe that reaches it is `unavailable` with the reason `probe_failed`; the findings of the other checks are returned; where less than 5 seconds of timeoutSeconds remain, the probes that have not started are `unavailable` `probe_failed`; operation_timeout and exit 124 happen only where no probe is the cause",
+    "nestingDepth": "at most 10000 levels of arrays and objects in any JSON-with-comments document that the executable parses (the definition, a Feature manifest, the lock file, a settings file, the settings of inspect_workspace); one shared check precedes every parse; a deeper document is the invalid or unreadable outcome of its file, never a crash",
+    "work": "the work of a run grows at most linearly with the number of references, dependencies, files and mounts (the search for dependency cycles visits each Feature once); a run does no work for a request after its answer or its cancellation"
+  },
+  "parity": {
+    "compare": "operator-interface@v4 parity.compare, with data.findings and data.complete as members of data",
+    "ignored": "operator-interface@v4 parity.ignored (actors.initiator, requestId, data.observedAt is absent here: observedAt of each finding is equal because the fakes fix the clock)",
+    "cases": [
+      "p39-doctor-local-healthy (exit 0, outcome succeeded)",
+      "p40-doctor-local-fault (exit 2, isError false)",
+      "p41-doctor-local-unknown-check (invalid_input)",
+      "p42-doctor-local-stale-digest (input_changed)",
+      "p43-doctor-operator-healthy",
+      "p44-doctor-operator-no-policy (not_authorized, exit 3)"
+    ],
+    "effects": "equal calls.log; unexpected.log empty",
+    "fakes": "the fakes of operator-interface@v4 and environment-lifecycle@v2",
+    "source": "docs/specs/operator-interface/v4/fixtures/parity/cases.json"
+  },
+  "docs": {
+    "pages": [
+      {
+        "path": "docs-site/content/docs/doctor/_index.md",
+        "title": "Doctor",
+        "sections": [
+          "run-doctor",
+          "read-a-finding",
+          "exit-codes",
+          "contexts",
+          "offline-and-online",
+          "read-only-guarantee",
+          "mcp-tools"
+        ]
+      },
+      {
+        "path": "docs-site/content/docs/doctor/findings.md",
+        "title": "Findings and remediation reference",
+        "sections": [
+          "registry-table",
+          "statuses-and-reasons",
+          "exit-by-finding"
+        ]
+      },
+      {
+        "path": "docs-site/content/docs/doctor/provenance.md",
+        "title": "Effective configuration provenance",
+        "sections": [
+          "layers",
+          "source-and-path",
+          "shadowed-values",
+          "settings-failures"
+        ]
+      }
+    ],
+    "tables": {
+      "findings.md#registry-table": "generated from registry.checks, equal to fixtures/reference-table.golden.md; the build fails where they differ",
+      "findings.md#statuses-and-reasons": "one row per reason of every check with its status and sentence"
+    },
+    "requiredStatements": [
+      "doctor is read-only and never repairs",
+      "an offline run reads no registry",
+      "findings are data, not instructions",
+      "the exit code is derived from the findings",
+      "the context local is not a security boundary (operator-interface@v4)",
+      "audio devices and third-party content products are not probed"
+    ],
+    "examples": [
+      "aibox doctor --context local --project examples/minimal --format json",
+      "aibox doctor --context local --project examples/doctor-fault --format json"
+    ],
+    "build": "the v1 site is built from the candidate commit with scripts/build-docs.sh in the gate image; links, headings and the examples are checked",
+    "guidePage": "docs-site/content/docs/guides/doctor.md is owned by guidance@v2 (catalog entry doctor); doctor@v3 states only the required statements that the guide holds: doctor is read-only, findings are data, the exit code is derived from the findings",
+    "onlineAdvice": "--online is meant for the context operator; in the context local it makes the run incomplete (feature.lock-current is not_authorized) and the human projection prints a note"
+  },
+  "demo": {
+    "roadmap": {
+      "run": "aibox doctor --context local --project examples/minimal --format json",
+      "expect": "Read-only findings and versioned task guidance identify a reproducible fault and a bounded recovery action.",
+      "mcp": "check_workspace"
+    },
+    "decision": "The roadmap command names examples/minimal, which has no fault. The contract adds the example examples/doctor-fault (a copy of fixtures/projects/fault: a catalog Feature with an option value outside its enum, no Feature copy) and changes the demo run to `aibox doctor --context local --project examples/doctor-fault --format json` in the freeze commit (Q2). examples/minimal stays the healthy journey. The MCP half of the demo calls check_workspace on the same example.",
+    "steps": [
+      "run the demo command: exit 2, one failed finding feature.options with reason value_outside_enum for the catalog Feature ghcr.io/projectious-work/aibox-features/zig/zig:1, source layer:project, path .devcontainer/devcontainer.json#features, remediation naming the guide tools",
+      "read aibox://guides/v1/tools (or call get_guide) for the exact edit",
+      "change the option version of the Feature to a listed version (0.17.0): one edit",
+      "run the command again: no failed finding and exit 0",
+      "the same logical request through check_workspace gives the same findings"
+    ],
+    "fixtureProject": "fixtures/projects/fault",
+    "example": "examples/doctor-fault",
+    "evidence": "fixtures/cases/c06-demo-fault.json and its golden",
+    "freezeCommitRoadmapEntry": {
+      "phase": "V1-16",
+      "run": "aibox doctor --context local --project examples/doctor-fault --format json",
+      "expect": "Read-only findings and versioned task guidance identify a reproducible fault and a bounded recovery action.",
+      "mcp": {
+        "tool": "check_workspace",
+        "expect": "The same logical request through the MCP client yields equivalent structured results, errors, effects and safety boundaries as the CLI demo."
+      },
+      "note": "The freeze commit replaces the roadmap.yaml demo entry of V1-16 with this one and adds the specs [operator-interface@v4, doctor@v3, guidance@v2]; roadmap.yaml is not changed before then. Owner answer to Q2: A, 2026-12-15."
+    }
+  },
+  "targets": {
+    "offline": "gate image localhost/aibox-docs-build:go1.27.0 (linux), no container engine, no network",
+    "hostQualified": "linux/amd64 with Docker on a disposable host that a human confirmed (environment-lifecycle@v2 D20, D21)",
+    "untested": [
+      "macOS",
+      "linux/arm64",
+      "Podman",
+      "remote daemons",
+      "Windows"
+    ]
+  },
+  "hostEvidence": {
+    "schema": "schemas/host-evidence.schema.json",
+    "example": "fixtures/evidence/host-evidence.example.json",
+    "content": "booleans, counts, digests and fixed identifiers only; no finding text, no path of the host, no secret"
+  },
+  "fixtures": {
+    "index": "fixtures/INDEX.json",
+    "cases": "fixtures/cases/*.json, schema schemas/doctor-case.schema.json",
+    "projects": "fixtures/projects/<name>/ (trees the cases read)",
+    "goldens": "fixtures/results/<case>.golden.json, fixtures/registry.golden.json, fixtures/remediation.golden.json, fixtures/reference-table.golden.md, fixtures/exit/cases.golden.json",
+    "invalid": "fixtures/invalid/finding-*.json: each rejected by schemas/check-result.schema.json",
+    "checker": "scripts/spec/check-doctor-fixtures.py check|goldens, reference model scripts/spec/doctor_reference.py"
+  },
+  "v0Inventory": {
+    "sources": [
+      "cli/src/doctor.rs",
+      "cli/src/audit.rs",
+      "cli/src/integrity.rs",
+      "cli/src/audio.rs",
+      "cli/src/cli.rs",
+      "cli/src/main.rs"
+    ],
+    "command": "aibox doctor [project|audio|security] [--integrity] [-o|--output|--format] (cli/src/cli.rs DoctorTarget; main.rs dispatch)",
+    "behaviour": [
+      "always exit 0 for the legacy report, whatever the counts",
+      "exit non-zero only for --integrity with a status other than Healthy or NotInstalled",
+      "writes .aibox/migration/{schema-current.md,schema-target.md,diff.md,prompt.md} when the context schema version differs (generate_migration_artifacts)",
+      "prints `Diagnostics complete: N warning(s), M error(s)`"
+    ],
+    "checks": [
+      {
+        "id": "check_addon_profile_metadata",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 796,
+            "level": "ok",
+            "text": "Addon profile metadata is complete"
+          },
+          {
+            "line": 799,
+            "level": "warn",
+            "text": "<non-literal>"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "draft schema of a third-party product; no v1 equivalent"
+      },
+      {
+        "id": "check_aibox_toml_schema",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 299,
+            "level": "ok",
+            "text": "aibox.toml schema: no unknown keys"
+          },
+          {
+            "line": 303,
+            "level": "error",
+            "text": "aibox.toml schema mismatch: {mismatch}.  Ask the project agent to update aibox.toml for this aibox release."
+          },
+          {
+            "line": 311,
+            "level": "error",
+            "text": "aibox.toml schema check failed: {}"
+          },
+          {
+            "line": 316,
+            "level": "warn",
+            "text": "aibox.toml schema check skipped; could not read {}: {}"
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "customization.schema"
+        ],
+        "requirements": [
+          "DR-071"
+        ],
+        "reason": "v0 compared aibox.toml with a schema; v1 validates customizations.aibox against the workspace-customization schema"
+      },
+      {
+        "id": "check_claude_code_runtime_drift",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 949,
+            "level": "info",
+            "text": "Checking Claude Code runtime drift..."
+          },
+          {
+            "line": 953,
+            "level": "warn",
+            "text": "claude: .mcp.json is missing; run `aibox apply` to register MCP servers"
+          },
+          {
+            "line": 971,
+            "level": "warn",
+            "text": "claude: {}/.local/bin/claude is missing; run `aibox apply` to seed the stable /usr/local/bin/claude shim"
+          },
+          {
+            "line": 977,
+            "level": "warn",
+            "text": "claude: {}/.local/bin/claude points at a stale native home install; run `aibox apply` to replace it with the stable /usr/local/bin/claude shim"
+          },
+          {
+            "line": 983,
+            "level": "ok",
+            "text": "claude: home-bin shim is present"
+          },
+          {
+            "line": 992,
+            "level": "warn",
+            "text": "claude: {} still records native install metadata but the mounted home-bin shim is missing; run `aibox apply`"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "vendor-specific harness shim of v0; v1 harness launch and state are harness-state@v2, mirrored by harness.* findings"
+      },
+      {
+        "id": "check_claude_settings_for_stale_processkit_servers",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1025,
+            "level": "warn",
+            "text": "claude: could not parse {}; run `aibox apply` after repairing the JSON"
+          },
+          {
+            "line": 1045,
+            "level": "ok",
+            "text": "claude: {label} match processkit-gateway MCP topology"
+          },
+          {
+            "line": 1052,
+            "level": "warn",
+            "text": "claude: {} contains {stale_count} stale separate processkit MCP entr{} while .mcp.json is collapsed to processkit-gateway; run `aibox apply` to reconcile Claude MCP auth state"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "third-party content product configuration of a vendor harness; not an aibox concern in v1"
+      },
+      {
+        "id": "check_cli_version_file",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1984,
+            "level": "warn",
+            "text": "Host CLI is out of step with aibox.lock (lock={}, cli={}).  Run `aibox apply` to regenerate runtime files at the current version —  this is the most common cause of 'why am I still seeing the old bug'."
+          },
+          {
+            "line": 1992,
+            "level": "ok",
+            "text": "CLI version skew within patch range (lock={}, cli={}); apply on next change."
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-092"
+        ],
+        "reason": "v1 has no CLI version lock; the Dev Container lock file is checked by feature.lock"
+      },
+      {
+        "id": "check_codex_command_surfaces",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1199,
+            "level": "warn",
+            "text": "codex: no pk-* Codex Skills found under .agents/skills/ —  run 'aibox apply' to scaffold $pk-* and /skills entries"
+          },
+          {
+            "line": 1205,
+            "level": "ok",
+            "text": "codex: pk-* Codex Skills present under .agents/skills/"
+          },
+          {
+            "line": 1220,
+            "level": "warn",
+            "text": "codex: no pk-* custom-prompt aliases found under  .aibox-home/.codex/prompts/ — run 'aibox apply' to scaffold  /prompts:pk-* entries"
+          },
+          {
+            "line": 1227,
+            "level": "ok",
+            "text": "codex: pk-* prompt aliases present under .aibox-home/.codex/prompts/  (invoke as /prompts:pk-*)"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "third-party command surfaces of a vendor harness; not an aibox concern in v1"
+      },
+      {
+        "id": "check_codex_hidden_apps_mcp_state",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 936,
+            "level": "info",
+            "text": "Codex hidden app-tool cache detected at cache/codex_apps_tools.  Some Codex versions eagerly start a hidden `codex_apps` MCP server for subagents;  if subagents hang on MCP startup, avoid delegation or clear that Codex app cache  until the upstream Codex behavior is fixed."
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "informational note about the cache of a vendor harness; no v1 equivalent"
+      },
+      {
+        "id": "check_codex_sandbox_environment",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1239,
+            "level": "info",
+            "text": "Checking Codex sandbox environment..."
+          },
+          {
+            "line": 1240,
+            "level": "ok",
+            "text": "codex: runtime bubblewrap probe skipped by host doctor  (container-local sandbox health belongs in pk-doctor)"
+          },
+          {
+            "line": 1252,
+            "level": "warn",
+            "text": "codex: generated compose service is missing init=true; run `aibox apply` and recreate the container so sandbox helper zombies are reaped"
+          },
+          {
+            "line": 1258,
+            "level": "warn",
+            "text": "<non-literal>"
+          },
+          {
+            "line": 1262,
+            "level": "ok",
+            "text": "codex: {} uses seccomp=unconfined as a project-local sandbox fallback"
+          },
+          {
+            "line": 1269,
+            "level": "warn",
+            "text": "codex: seccomp=unconfined is in use but  `[security].acknowledge_seccomp_unconfined` is not set to `true`  in aibox.toml. Add `[security]\\\\nacknowledge_seccomp_unconfined = true`  to suppress this warning and confirm intentional opt-in."
+          },
+          {
+            "line": 1281,
+            "level": "warn",
+            "text": "codex: could not inspect compose sandbox posture in {}: {}"
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "harness.sensitive_request_present"
+        ],
+        "requirements": [
+          "DR-029"
+        ],
+        "reason": "v0 inspected a generated compose posture (seccomp, init); v1 refuses privileged settings in the lifecycle (environment-lifecycle@v2 LC-074) and mirrors sensitive requests from harness-state@v2"
+      },
+      {
+        "id": "check_command_registrations",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 659,
+            "level": "ok",
+            "text": "No context/skills/ found (expected in new projects)"
+          },
+          {
+            "line": 764,
+            "level": "warn",
+            "text": "{harness}: command file missing: {}/{} exists but {} is not registered"
+          },
+          {
+            "line": 775,
+            "level": "ok",
+            "text": "[{harness}] all installed skill commands are registered in {target_dir}/"
+          },
+          {
+            "line": 779,
+            "level": "warn",
+            "text": "[{harness}] {missing_count} command file(s) missing — run 'aibox apply' to register them"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "third-party content product command files; not an aibox concern in v1"
+      },
+      {
+        "id": "check_container_home_mount_writability",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1650,
+            "level": "info",
+            "text": "Container home write-probe skipped by host doctor; mount declarations are checked through runtime inspect and write probes belong in pk-doctor"
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "harness.home_read_only"
+        ],
+        "requirements": [
+          "DR-029"
+        ],
+        "reason": "informational note that the write probe was skipped; v1 mirrors the static finding of harness-state@v2 and never writes"
+      },
+      {
+        "id": "check_container_image_version",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1919,
+            "level": "ok",
+            "text": "Container image version: {} (matches resolved config)"
+          },
+          {
+            "line": 1924,
+            "level": "warn",
+            "text": "Container image version mismatch: container={} config={} —  run `aibox apply` to rebuild"
+          },
+          {
+            "line": 1937,
+            "level": "ok",
+            "text": "Container image version: no label (pre-v0.13 image, rebuild recommended)"
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "environment.drift"
+        ],
+        "requirements": [
+          "DR-078"
+        ],
+        "reason": "v0 compared the image label with the configuration; v1 compares the inputs of the environment with the current definition in the operator context"
+      },
+      {
+        "id": "check_context_structure",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1775,
+            "level": "ok",
+            "text": "{} exists"
+          },
+          {
+            "line": 1777,
+            "level": "warn",
+            "text": "{} missing"
+          },
+          {
+            "line": 1787,
+            "level": "ok",
+            "text": "context/ exists (processkit content validated by pk-doctor)"
+          },
+          {
+            "line": 1789,
+            "level": "warn",
+            "text": "context/ missing -- run 'aibox apply' to install processkit content"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "third-party context perimeter; aibox v1 creates no context directory"
+      },
+      {
+        "id": "check_devcontainer_files",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1756,
+            "level": "warn",
+            "text": "{} missing -- run 'aibox apply'"
+          },
+          {
+            "line": 1763,
+            "level": "ok",
+            "text": ".devcontainer/ files present"
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "project.definition",
+          "project.build-inputs"
+        ],
+        "requirements": [
+          "DR-070"
+        ],
+        "reason": "v0 required the three generated files; v1 requires the native definition and the build inputs that it names"
+      },
+      {
+        "id": "check_host_container_runtime",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 39,
+            "level": "ok",
+            "text": "Container runtime: {} detected"
+          },
+          {
+            "line": 41,
+            "level": "warn",
+            "text": "No container runtime found (podman or docker needed for build/start/stop/attach)"
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "runtime.engine"
+        ],
+        "requirements": [
+          "DR-078"
+        ],
+        "reason": "v0 warned on the host when neither podman nor docker was found; v1 checks the engine that the operator policy names and fails with class 4 in the operator context only"
+      },
+      {
+        "id": "check_image_provenance_policy",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1167,
+            "level": "ok",
+            "text": "Image provenance policy is compatible"
+          },
+          {
+            "line": 1170,
+            "level": "warn",
+            "text": "<non-literal>"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "draft schema of a third-party product; image digests are pinned by native references and checked by feature.lock"
+      },
+      {
+        "id": "check_legacy_multiplexer_artifacts",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1450,
+            "level": "ok",
+            "text": "No legacy multiplexer artifacts under host root"
+          },
+          {
+            "line": 1458,
+            "level": "error",
+            "text": "Legacy multiplexer artifacts present: {list}. Run `aibox apply` from  a v0.25.6+ host CLI; if the warning persists, remove the listed  paths manually."
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "project.legacy-v0"
+        ],
+        "requirements": [
+          "DR-070"
+        ],
+        "reason": "v0 failed on surviving legacy multiplexer files; v1 reports old v0 project files as information because aibox v1 neither reads nor changes them"
+      },
+      {
+        "id": "check_legacy_powerline_mode_alias",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 345,
+            "level": "warn",
+            "text": "[LINT-POWERLINE-ALIAS] customization.tmux.status.mode = \"powerline\" is a  deprecated alias for \"extended\". Update aibox.toml to use mode = \"extended\"  to suppress this warning."
+          },
+          {
+            "line": 352,
+            "level": "ok",
+            "text": "tmux status mode: no deprecated alias"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-092"
+        ],
+        "reason": "v1 has no aliases: the closed customization schema rejects an unknown value (customization.schema)"
+      },
+      {
+        "id": "check_lnav_installed",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1295,
+            "level": "info",
+            "text": "lnav runtime dependency check skipped by host doctor  (container-local PATH probes belong in pk-doctor)"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-092"
+        ],
+        "reason": "informational note that a container-local tool probe was skipped on the host; v1 reports container facts as unavailable with reason not_in_container and probes no optional tool"
+      },
+      {
+        "id": "check_mount_sources",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1621,
+            "level": "ok",
+            "text": "{}/{} exists ({})"
+          },
+          {
+            "line": 1626,
+            "level": "warn",
+            "text": "{}/{} missing — run 'aibox apply' to create it"
+          },
+          {
+            "line": 1638,
+            "level": "ok",
+            "text": "{}/.asoundrc exists"
+          },
+          {
+            "line": 1640,
+            "level": "warn",
+            "text": "{}/.asoundrc missing — run 'aibox apply' to create it"
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "assets.mount-sources"
+        ],
+        "requirements": [
+          "DR-075"
+        ],
+        "reason": "v0 checked provider and audio directories of .aibox-home; v1 checks the sources of the mounts that the definition declares"
+      },
+      {
+        "id": "check_powerkit_plugin_tree",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1344,
+            "level": "ok",
+            "text": "PowerKit plugin tree present"
+          },
+          {
+            "line": 1346,
+            "level": "ok",
+            "text": "PowerKit host plugin mirror not required; generated tmux config loads the image-owned plugin path"
+          },
+          {
+            "line": 1350,
+            "level": "warn",
+            "text": "PowerKit host plugin mirror missing at {} and generated tmux config does not reference the image-owned plugin path. Run `aibox apply` to regenerate tmux config."
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "workspace.markers"
+        ],
+        "requirements": [
+          "DR-077"
+        ],
+        "reason": "v0 looked for a host plugin mirror; v1 pins the plugins in the Feature and reports a missing or incompatible marker"
+      },
+      {
+        "id": "check_powerkit_status_plugins",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1388,
+            "level": "info",
+            "text": "PowerKit status plugin script check skipped by host doctor; generated tmux config loads image-owned scripts"
+          },
+          {
+            "line": 1417,
+            "level": "ok",
+            "text": "PowerKit status plugin scripts: all required scripts present"
+          },
+          {
+            "line": 1420,
+            "level": "warn",
+            "text": "[LINT-POWERKIT-STATUS-PLUGINS] Required PowerKit plugin script  missing: {name}.sh (expected under {}).  Run `aibox apply` to regenerate the host plugin mirror or use  the image-owned PowerKit path."
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "workspace.markers"
+        ],
+        "requirements": [
+          "DR-077"
+        ],
+        "reason": "v0 looked for six plugin scripts; v1 verifies the pinned assets at install and by marker"
+      },
+      {
+        "id": "check_processkit_mcp_gateway",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 815,
+            "level": "ok",
+            "text": "processkit MCP gateway disabled; separate MCP servers selected"
+          },
+          {
+            "line": 819,
+            "level": "warn",
+            "text": "processkit aggregate MCP mode requested, but  context/skills/processkit/aggregate-mcp/mcp/mcp-config.aggregate.json is missing;  run `aibox apply` after upgrading processkit or enabling the aggregate-mcp skill"
+          },
+          {
+            "line": 828,
+            "level": "ok",
+            "text": "processkit aggregate MCP mode: single aggregate server replaces per-skill servers"
+          },
+          {
+            "line": 833,
+            "level": "ok",
+            "text": "processkit MCP gateway not installed; auto mode will use separate servers"
+          },
+          {
+            "line": 837,
+            "level": "ok",
+            "text": "processkit gateway not installed; auto mode will use single-process  MCP fallback"
+          },
+          {
+            "line": 843,
+            "level": "warn",
+            "text": "processkit MCP gateway mode requested, but  context/skills/processkit/processkit-gateway/mcp/server.py is missing;  run `aibox apply` after upgrading processkit"
+          },
+          {
+            "line": 855,
+            "level": "ok",
+            "text": "processkit MCP gateway is installed"
+          },
+          {
+            "line": 863,
+            "level": "ok",
+            "text": "processkit gateway daemon startup is present in devcontainer.json"
+          },
+          {
+            "line": 866,
+            "level": "warn",
+            "text": "[mcp.gateway] selects the processkit gateway daemon, but devcontainer.json  does not start processkit-gateway; run `aibox apply`"
+          },
+          {
+            "line": 873,
+            "level": "warn",
+            "text": "[mcp.gateway] selects the processkit gateway daemon, but .devcontainer/devcontainer.json  is missing; run `aibox apply`"
+          },
+          {
+            "line": 881,
+            "level": "ok",
+            "text": "processkit gateway auto mode uses stdio-proxy-owned daemon startup  (processkit v0.25.4+)"
+          },
+          {
+            "line": 893,
+            "level": "warn",
+            "text": "Codex is enabled but .codex/config.toml does not register  processkit-gateway or processkit-aggregate-mcp; run `aibox apply`"
+          },
+          {
+            "line": 900,
+            "level": "warn",
+            "text": "Codex MCP config points at a host-side processkit script path;  run `aibox apply` with aibox 0.23.7+ so Codex uses  {}/context/skills/... inside the container"
+          },
+          {
+            "line": 909,
+            "level": "ok",
+            "text": "Codex MCP config uses single-process processkit MCP fallback  (reduced startup latency)"
+          },
+          {
+            "line": 916,
+            "level": "ok",
+            "text": "Codex MCP config points at processkit-gateway"
+          },
+          {
+            "line": 920,
+            "level": "warn",
+            "text": "Codex is enabled but .codex/config.toml is missing; run `aibox apply`"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "third-party content product MCP topology; not an aibox concern in v1"
+      },
+      {
+        "id": "check_processkit_semantic_capability",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1142,
+            "level": "info",
+            "text": "processkit semantic search runtime probe skipped by host doctor;  sqlite-vec availability belongs in pk-doctor"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "informational note about a third-party content product; no v1 equivalent"
+      },
+      {
+        "id": "check_processkit_template_membership",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 486,
+            "level": "ok",
+            "text": "No current processkit template provenance found"
+          },
+          {
+            "line": 490,
+            "level": "warn",
+            "text": "Could not read current processkit template provenance: {e}"
+          },
+          {
+            "line": 501,
+            "level": "ok",
+            "text": "Installed processkit skills match the current template"
+          },
+          {
+            "line": 504,
+            "level": "warn",
+            "text": "stale processkit skill: {} is absent from the current processkit template; remove the skill directory and rerun `aibox apply`"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "third-party content product; aibox installs and checks none (processkit-integration@v1 PK-150); a content Feature owns its own health check"
+      },
+      {
+        "id": "check_provider_backend_metadata",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1154,
+            "level": "ok",
+            "text": "Provider backend metadata is compatible"
+          },
+          {
+            "line": 1157,
+            "level": "warn",
+            "text": "<non-literal>"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "draft schema of a third-party product; no v1 equivalent"
+      },
+      {
+        "id": "check_root_subdirs",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1737,
+            "level": "ok",
+            "text": "{}/{} exists"
+          },
+          {
+            "line": 1739,
+            "level": "warn",
+            "text": "{}/{} missing"
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "harness.home_not_persistent",
+          "project.legacy-v0"
+        ],
+        "requirements": [
+          "DR-029",
+          "DR-070"
+        ],
+        "reason": "v0 checked five subdirectories of .aibox-home; v1 creates none and mirrors only whether the home is persistent"
+      },
+      {
+        "id": "check_runtime_home_mount_modes",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1668,
+            "level": "warn",
+            "text": "Runtime mount-mode check skipped: could not inspect container mounts: {err}"
+          },
+          {
+            "line": 1710,
+            "level": "ok",
+            "text": "Runtime .aibox-home mounts: {checked} mounted runtime path(s) are read-write"
+          },
+          {
+            "line": 1715,
+            "level": "error",
+            "text": "Runtime .aibox-home mounts are stale or not writable: {}.  Recreate the container from the generated compose files; Yazi, Codex, Bash/Starship,  PowerKit, tmux status, and Rust cache persistence require writable managed runtime-home mounts."
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "harness.home_read_only"
+        ],
+        "requirements": [
+          "DR-029"
+        ],
+        "reason": "v0 inspected the running container; v1 mirrors the static finding of harness-state@v2"
+      },
+      {
+        "id": "check_runtime_resource_pressure",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 467,
+            "level": "ok",
+            "text": "Runtime resource pressure: skipped by host doctor  (container-local cgroup/procfs probes belong in pk-doctor)"
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "diagnostics.resource-pressure"
+        ],
+        "requirements": [
+          "DR-063",
+          "DR-077"
+        ],
+        "reason": "v0 skipped the probe on the host and left it to a third-party tool; v1 reads the cgroup inside the workspace against the thresholds of customizations.aibox.diagnostics"
+      },
+      {
+        "id": "check_runtime_startup_hygiene",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1476,
+            "level": "warn",
+            "text": "Stale tmux runtime socket at {} (not a UNIX socket).  Remove the file or run `aibox down && aibox up`."
+          },
+          {
+            "line": 1493,
+            "level": "warn",
+            "text": "Yazi terminal-response cache pollution under {}.  Remove the directory and run `aibox apply`."
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-092"
+        ],
+        "reason": "stale tmux socket and Yazi cache pollution of v0 files; the v1 Features own their runtime state"
+      },
+      {
+        "id": "check_runtime_theme_template_drift",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 357,
+            "level": "info",
+            "text": "Checking runtime theme templates..."
+          },
+          {
+            "line": 367,
+            "level": "warn",
+            "text": "Runtime theme/template drift: {} differs from the aibox {} reference.  Ask the project agent to review local edits, then run `aibox apply` or  the appropriate migration."
+          },
+          {
+            "line": 377,
+            "level": "warn",
+            "text": "Runtime theme/template drift: {} is missing from {}.  Run `aibox apply` to regenerate standard runtime theme files."
+          },
+          {
+            "line": 386,
+            "level": "warn",
+            "text": "Runtime theme/template drift check skipped for {}: {}"
+          },
+          {
+            "line": 398,
+            "level": "warn",
+            "text": "Runtime theme/template drift: .config/lazygit/config.yml exists but  git-ui.lazygit is disabled. Run `aibox apply` to remove stale lazygit  runtime config."
+          },
+          {
+            "line": 410,
+            "level": "warn",
+            "text": "Runtime theme/template drift: .config/git/aibox-github.inc exists but  integrations.github.credential_helper does not enable it. Run `aibox apply`  to remove the managed GitHub credential helper."
+          },
+          {
+            "line": 420,
+            "level": "ok",
+            "text": "Runtime theme files match the current aibox reference"
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "workspace.markers",
+          "workspace.refresh-pending"
+        ],
+        "requirements": [
+          "DR-077"
+        ],
+        "reason": "v0 compared user-editable runtime files with the generated baseline; v1 user files are native overrides that aibox does not compare; doctor reports only a missing marker or an unrendered generation"
+      },
+      {
+        "id": "check_schema_version",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1800,
+            "level": "ok",
+            "text": "Context schema: current {}, target {} (up to date)"
+          },
+          {
+            "line": 1805,
+            "level": "warn",
+            "text": "Context schema: current {}, target {} (migration needed)"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-010",
+          "DR-092"
+        ],
+        "reason": "v0 wrote migration artifacts under .aibox/migration while diagnosing; v1 doctor writes nothing; migration is roadmap V1-20"
+      },
+      {
+        "id": "check_tmux_conf_drift_signature",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1318,
+            "level": "error",
+            "text": "Corrupted v0.25.3 tmux.conf detected at {} (status off + off_RIGHT signature).  Run `aibox apply` from a v0.25.6+ host CLI to overwrite with current generated content."
+          },
+          {
+            "line": 1325,
+            "level": "ok",
+            "text": "tmux.conf: no v0.25.3 corruption signature"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-092"
+        ],
+        "reason": "v1 renders the tmux configuration from the Feature on every refresh; the v0.25.3 corruption cannot occur"
+      },
+      {
+        "id": "cmd_doctor",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 73,
+            "level": "info",
+            "text": "Running diagnostics..."
+          },
+          {
+            "line": 78,
+            "level": "ok",
+            "text": "Config: valid (v{}, {}, {:?})"
+          },
+          {
+            "line": 85,
+            "level": "error",
+            "text": "Config: {}"
+          },
+          {
+            "line": 87,
+            "level": "info",
+            "text": "Checking aibox.toml schema..."
+          },
+          {
+            "line": 107,
+            "level": "info",
+            "text": "Checking aibox.toml schema..."
+          },
+          {
+            "line": 122,
+            "level": "ok",
+            "text": "{} directory exists"
+          },
+          {
+            "line": 140,
+            "level": "warn",
+            "text": ".root/ is the legacy name — consider renaming to .aibox-home/  (mv .root .aibox-home)"
+          },
+          {
+            "line": 147,
+            "level": "warn",
+            "text": "{} directory not found -- run 'aibox init' or 'aibox up' to create it"
+          },
+          {
+            "line": 160,
+            "level": "info",
+            "text": "Checking log viewer (lnav)..."
+          },
+          {
+            "line": 164,
+            "level": "info",
+            "text": "Checking tmux.conf drift signature..."
+          },
+          {
+            "line": 168,
+            "level": "info",
+            "text": "Checking PowerKit plugin tree..."
+          },
+          {
+            "line": 176,
+            "level": "info",
+            "text": "Checking PowerKit status plugin scripts..."
+          },
+          {
+            "line": 182,
+            "level": "info",
+            "text": "Checking for legacy multiplexer artifacts..."
+          },
+          {
+            "line": 186,
+            "level": "info",
+            "text": "Checking context structure ({:?})..."
+          },
+          {
+            "line": 193,
+            "level": "info",
+            "text": "Checking .gitignore..."
+          },
+          {
+            "line": 196,
+            "level": "ok",
+            "text": ".gitignore has all required entries"
+          },
+          {
+            "line": 199,
+            "level": "warn",
+            "text": "<non-literal>"
+          },
+          {
+            "line": 205,
+            "level": "info",
+            "text": "Validating [skills] overrides..."
+          },
+          {
+            "line": 209,
+            "level": "ok",
+            "text": "[skills] overrides reference known skills"
+          },
+          {
+            "line": 213,
+            "level": "warn",
+            "text": "<non-literal>"
+          },
+          {
+            "line": 218,
+            "level": "warn",
+            "text": "[skills] override validation failed: {}"
+          },
+          {
+            "line": 226,
+            "level": "info",
+            "text": "Checking processkit template membership..."
+          },
+          {
+            "line": 233,
+            "level": "info",
+            "text": "Checking command file registrations..."
+          },
+          {
+            "line": 237,
+            "level": "info",
+            "text": "Checking processkit MCP gateway..."
+          },
+          {
+            "line": 249,
+            "level": "info",
+            "text": "Checking addon profile metadata..."
+          },
+          {
+            "line": 254,
+            "level": "info",
+            "text": "Checking provider backend metadata..."
+          },
+          {
+            "line": 259,
+            "level": "info",
+            "text": "Checking image provenance policy..."
+          },
+          {
+            "line": 266,
+            "level": "info",
+            "text": "Schema version check"
+          },
+          {
+            "line": 279,
+            "level": "info",
+            "text": "Checking runtime resource pressure..."
+          },
+          {
+            "line": 284,
+            "level": "info",
+            "text": "Checking runtime startup hygiene..."
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "project.definition",
+          "customization.schema"
+        ],
+        "requirements": [
+          "DR-040",
+          "DR-070",
+          "DR-071"
+        ],
+        "reason": "v0 printed 'Config: valid (...)' or the parse error and always exited 0; v1 reads the native definition, reports findings and derives the exit class"
+      },
+      {
+        "id": "generate_migration_artifacts",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 1829,
+            "level": "ok",
+            "text": "Generated .aibox/migration/schema-current.md"
+          },
+          {
+            "line": 1835,
+            "level": "ok",
+            "text": "Generated .aibox/migration/schema-target.md"
+          },
+          {
+            "line": 1856,
+            "level": "ok",
+            "text": "Generated .aibox/migration/diff.md"
+          },
+          {
+            "line": 1891,
+            "level": "ok",
+            "text": "Generated .aibox/migration/migration-prompt.md"
+          },
+          {
+            "line": 1893,
+            "level": "info",
+            "text": "Migration artifacts written to {}"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-010"
+        ],
+        "reason": "mutation inside a diagnostic; forbidden by the read-only guarantee"
+      },
+      {
+        "id": "print_summary",
+        "source": "cli/src/doctor.rs",
+        "messages": [
+          {
+            "line": 2001,
+            "level": "info",
+            "text": "Diagnostics complete: {} warning(s), {} error(s)"
+          }
+        ],
+        "disposition": "changed",
+        "codes": [],
+        "requirements": [
+          "DR-040",
+          "DR-050"
+        ],
+        "reason": "counts move into the human projection; the exit code carries the result"
+      },
+      {
+        "id": "pass",
+        "source": "cli/src/audio.rs",
+        "messages": [
+          {
+            "line": 31,
+            "level": "ok",
+            "text": "<non-literal>"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-092"
+        ],
+        "reason": "output helper of the v0 audio check"
+      },
+      {
+        "id": "warn",
+        "source": "cli/src/audio.rs",
+        "messages": [
+          {
+            "line": 35,
+            "level": "warn",
+            "text": "<non-literal>"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-092"
+        ],
+        "reason": "output helper of the v0 audio check"
+      },
+      {
+        "id": "fail",
+        "source": "cli/src/audio.rs",
+        "messages": [
+          {
+            "line": 39,
+            "level": "error",
+            "text": "<non-literal>"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-092"
+        ],
+        "reason": "output helper of the v0 audio check"
+      },
+      {
+        "id": "cmd_audio_check",
+        "source": "cli/src/audio.rs",
+        "messages": [
+          {
+            "line": 68,
+            "level": "info",
+            "text": "Platform: {}"
+          },
+          {
+            "line": 71,
+            "level": "info",
+            "text": "Checking PulseAudio installation..."
+          },
+          {
+            "line": 75,
+            "level": "info",
+            "text": "Checking PulseAudio daemon..."
+          },
+          {
+            "line": 79,
+            "level": "info",
+            "text": "Checking TCP module (port {port})..."
+          },
+          {
+            "line": 88,
+            "level": "info",
+            "text": "Checking TCP module persistence..."
+          },
+          {
+            "line": 92,
+            "level": "info",
+            "text": "Checking port {port}..."
+          },
+          {
+            "line": 97,
+            "level": "info",
+            "text": "Checking macOS auto-start..."
+          },
+          {
+            "line": 103,
+            "level": "info",
+            "text": "Testing connectivity..."
+          },
+          {
+            "line": 110,
+            "level": "ok",
+            "text": "Audio ready ({} checks passed)"
+          },
+          {
+            "line": 112,
+            "level": "warn",
+            "text": "{} passed, {} warnings — audio should work, review warnings above"
+          },
+          {
+            "line": 117,
+            "level": "error",
+            "text": "{} passed, {} warnings, {} failed — audio not ready"
+          }
+        ],
+        "disposition": "changed",
+        "codes": [
+          "audio.delegated"
+        ],
+        "requirements": [
+          "DR-079"
+        ],
+        "reason": "doctor audio is replaced by `aibox-audio check` of audio-bridge@v1 (AU-052, AU-084); doctor names the helper and probes no audio device"
+      },
+      {
+        "id": "cmd_audio_setup",
+        "source": "cli/src/audio.rs",
+        "messages": [
+          {
+            "line": 132,
+            "level": "info",
+            "text": "Automated setup is currently macOS-only."
+          },
+          {
+            "line": 133,
+            "level": "info",
+            "text": "On Linux, install pulseaudio and add to your PA config:"
+          },
+          {
+            "line": 134,
+            "level": "info",
+            "text": "  load-module module-native-protocol-tcp port={port} auth-ip-acl=127.0.0.1;172.16.0.0/12;10.0.0.0/8;192.168.0.0/16"
+          },
+          {
+            "line": 142,
+            "level": "info",
+            "text": "Installing PulseAudio via Homebrew..."
+          },
+          {
+            "line": 149,
+            "level": "ok",
+            "text": "PulseAudio installed"
+          },
+          {
+            "line": 151,
+            "level": "ok",
+            "text": "PulseAudio already installed"
+          },
+          {
+            "line": 164,
+            "level": "ok",
+            "text": "TCP module already configured in PA config"
+          },
+          {
+            "line": 176,
+            "level": "info",
+            "text": "Copied system PA config to {pa_conf}"
+          },
+          {
+            "line": 188,
+            "level": "info",
+            "text": "Verifying setup..."
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-010"
+        ],
+        "reason": "mutating host setup inside the doctor tree; v1 doctor writes nothing and the guide `audio` states the steps"
+      },
+      {
+        "id": "check_pulseaudio_installed",
+        "source": "cli/src/audio.rs",
+        "messages": [
+          {
+            "line": 209,
+            "level": "info",
+            "text": "  Install: brew install pulseaudio"
+          },
+          {
+            "line": 211,
+            "level": "info",
+            "text": "  Install: apt install pulseaudio (Debian/Ubuntu)"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-079"
+        ],
+        "reason": "host audio probe; owned by the audio helper"
+      },
+      {
+        "id": "check_pulseaudio_running",
+        "source": "cli/src/audio.rs",
+        "messages": [
+          {
+            "line": 245,
+            "level": "info",
+            "text": "  Start: pulseaudio --start"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-079"
+        ],
+        "reason": "host audio probe; owned by the audio helper"
+      },
+      {
+        "id": "check_tcp_module",
+        "source": "cli/src/audio.rs",
+        "messages": [
+          {
+            "line": 263,
+            "level": "info",
+            "text": "  {line}"
+          },
+          {
+            "line": 271,
+            "level": "info",
+            "text": "  Load: pactl load-module module-native-protocol-tcp port={port} auth-ip-acl=127.0.0.1;172.16.0.0/12;10.0.0.0/8;192.168.0.0/16"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-079"
+        ],
+        "reason": "host audio probe; owned by the audio helper"
+      },
+      {
+        "id": "check_tcp_persistence",
+        "source": "cli/src/audio.rs",
+        "messages": [
+          {
+            "line": 312,
+            "level": "info",
+            "text": "  Run: aibox apply audio"
+          },
+          {
+            "line": 316,
+            "level": "info",
+            "text": "  Run: aibox apply audio"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-079"
+        ],
+        "reason": "host audio probe; owned by the audio helper"
+      },
+      {
+        "id": "check_macos_launchd",
+        "source": "cli/src/audio.rs",
+        "messages": [
+          {
+            "line": 358,
+            "level": "info",
+            "text": "  Consider: aibox apply audio (for KeepAlive support)"
+          },
+          {
+            "line": 364,
+            "level": "info",
+            "text": "  Fix: aibox apply audio"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-079"
+        ],
+        "reason": "host audio probe; owned by the audio helper"
+      },
+      {
+        "id": "check_connectivity",
+        "source": "cli/src/audio.rs",
+        "messages": [
+          {
+            "line": 383,
+            "level": "info",
+            "text": "  Check auth settings (auth-anonymous=1 or auth-ip-acl)"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-079"
+        ],
+        "reason": "host audio probe; owned by the audio helper"
+      },
+      {
+        "id": "append_tcp_to_config",
+        "source": "cli/src/audio.rs",
+        "messages": [
+          {
+            "line": 425,
+            "level": "ok",
+            "text": "Added TCP module config to {path}"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-010"
+        ],
+        "reason": "mutation of a host file; v1 doctor writes nothing"
+      },
+      {
+        "id": "setup_launchd_plist",
+        "source": "cli/src/audio.rs",
+        "messages": [
+          {
+            "line": 470,
+            "level": "info",
+            "text": "Unloaded brew services agent to avoid conflicts"
+          },
+          {
+            "line": 483,
+            "level": "ok",
+            "text": "Launch agent created: {}"
+          },
+          {
+            "line": 484,
+            "level": "ok",
+            "text": "PulseAudio will auto-start on login and restart if it crashes"
+          },
+          {
+            "line": 486,
+            "level": "warn",
+            "text": "Failed to load launch agent — load manually:"
+          },
+          {
+            "line": 487,
+            "level": "info",
+            "text": "  launchctl load {}"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-010"
+        ],
+        "reason": "mutation of a host file; v1 doctor writes nothing"
+      },
+      {
+        "id": "check_cargo_audit",
+        "source": "cli/src/audit.rs",
+        "messages": [
+          {
+            "line": 20,
+            "level": "warn",
+            "text": "cargo-audit not installed. Install: cargo install cargo-audit --locked"
+          },
+          {
+            "line": 24,
+            "level": "info",
+            "text": "Running cargo audit..."
+          },
+          {
+            "line": 27,
+            "level": "ok",
+            "text": "No known vulnerabilities in Rust dependencies"
+          },
+          {
+            "line": 29,
+            "level": "warn",
+            "text": "Vulnerabilities found — review cargo audit output above"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "the v0 `aibox audit` command has no v1 equivalent"
+      },
+      {
+        "id": "check_pip_audit",
+        "source": "cli/src/audit.rs",
+        "messages": [
+          {
+            "line": 44,
+            "level": "warn",
+            "text": "pip-audit not installed. Install: pip install pip-audit"
+          },
+          {
+            "line": 48,
+            "level": "info",
+            "text": "Running pip-audit..."
+          },
+          {
+            "line": 55,
+            "level": "ok",
+            "text": "No known vulnerabilities in Python dependencies"
+          },
+          {
+            "line": 57,
+            "level": "warn",
+            "text": "Vulnerabilities found — review pip-audit output above"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "the v0 `aibox audit` command has no v1 equivalent"
+      },
+      {
+        "id": "check_trivy",
+        "source": "cli/src/audit.rs",
+        "messages": [
+          {
+            "line": 70,
+            "level": "warn",
+            "text": "trivy not installed. See: https://trivy.dev/latest/getting-started/installation/"
+          },
+          {
+            "line": 81,
+            "level": "info",
+            "text": "Running trivy image scan on {}..."
+          },
+          {
+            "line": 89,
+            "level": "ok",
+            "text": "No HIGH/CRITICAL vulnerabilities in container image"
+          },
+          {
+            "line": 91,
+            "level": "warn",
+            "text": "Vulnerabilities found — review trivy output above"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "the v0 `aibox audit` command has no v1 equivalent"
+      },
+      {
+        "id": "cmd_audit",
+        "source": "cli/src/audit.rs",
+        "messages": [
+          {
+            "line": 98,
+            "level": "info",
+            "text": "Running security audit..."
+          },
+          {
+            "line": 106,
+            "level": "info",
+            "text": "Security audit complete"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "the v0 `aibox audit` command has no v1 equivalent"
+      },
+      {
+        "id": "doctor_check_audit_tools",
+        "source": "cli/src/audit.rs",
+        "messages": [
+          {
+            "line": 112,
+            "level": "info",
+            "text": "Security audit tools..."
+          },
+          {
+            "line": 125,
+            "level": "ok",
+            "text": "cargo-audit available"
+          },
+          {
+            "line": 127,
+            "level": "warn",
+            "text": "cargo-audit not installed (optional: cargo install cargo-audit --locked)"
+          },
+          {
+            "line": 131,
+            "level": "ok",
+            "text": "pip-audit available"
+          },
+          {
+            "line": 133,
+            "level": "warn",
+            "text": "pip-audit not installed (optional: pip install pip-audit)"
+          },
+          {
+            "line": 137,
+            "level": "ok",
+            "text": "trivy available"
+          },
+          {
+            "line": 139,
+            "level": "warn",
+            "text": "trivy not installed (optional: https://trivy.dev)"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "optional tools are tool-catalog Features; doctor probes no optional tool"
+      },
+      {
+        "id": "print_status_human",
+        "source": "cli/src/integrity.rs",
+        "messages": [
+          {
+            "line": 660,
+            "level": "ok",
+            "text": "processkit install integrity: Healthy ({})"
+          },
+          {
+            "line": 663,
+            "level": "info",
+            "text": "processkit install integrity: NotInstalled (no aibox.lock or version=unset)"
+          },
+          {
+            "line": 668,
+            "level": "error",
+            "text": "processkit install integrity: MismatchedVersion\\n   claimed (aibox.lock):                {}\\n   observed (live provenance / mirror): {}\\n   Run `aibox apply` to self-heal."
+          },
+          {
+            "line": 677,
+            "level": "error",
+            "text": "processkit install integrity: MissingTemplateMirror\\n   expected: context/templates/processkit/{}/PROVENANCE.toml\\n   Run `aibox apply` to self-heal."
+          },
+          {
+            "line": 685,
+            "level": "error",
+            "text": "processkit install integrity: MissingProvenance\\n   expected: context/.processkit-provenance.toml (version {})\\n   Run `aibox apply` to self-heal."
+          },
+          {
+            "line": 709,
+            "level": "error",
+            "text": "<non-literal>"
+          }
+        ],
+        "disposition": "dropped",
+        "codes": [],
+        "requirements": [
+          "DR-093"
+        ],
+        "reason": "integrity of a third-party content product (--integrity); aibox v1 holds no such install"
+      },
+      {
+        "id": "doctor_command",
+        "source": "cli/src/cli.rs",
+        "messages": [],
+        "disposition": "changed",
+        "codes": [],
+        "requirements": [
+          "DR-002",
+          "DR-040"
+        ],
+        "reason": "v0: aibox doctor [project|audio|security] [--integrity] [--format|-o|--output]; it always exited 0 except --integrity; v1: aibox doctor --context local|operator with the exit classes of chapter 18; no target argument, no --integrity"
+      }
+    ],
+    "pinnedCommit": "7d5b9310d4448785498742d53f30759afda61573",
+    "counts": {
+      "doctor": 140,
+      "audio": 39,
+      "audit": 21,
+      "integrity": 6
+    },
+    "countRule": "every `output::<level>(` call outside the test module of the four files, counted by the checker from the pinned commit; every check_* function of cli/src/doctor.rs has an entry"
+  },
+  "v0Disposition": [
+    {
+      "id": "check_addon_profile_metadata",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "draft schema of a third-party product; no v1 equivalent"
+    },
+    {
+      "id": "check_aibox_toml_schema",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "customization.schema"
+      ],
+      "requirements": [
+        "DR-071"
+      ],
+      "reason": "v0 compared aibox.toml with a schema; v1 validates customizations.aibox against the workspace-customization schema"
+    },
+    {
+      "id": "check_claude_code_runtime_drift",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "vendor-specific harness shim of v0; v1 harness launch and state are harness-state@v2, mirrored by harness.* findings"
+    },
+    {
+      "id": "check_claude_settings_for_stale_processkit_servers",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "third-party content product configuration of a vendor harness; not an aibox concern in v1"
+    },
+    {
+      "id": "check_cli_version_file",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-092"
+      ],
+      "reason": "v1 has no CLI version lock; the Dev Container lock file is checked by feature.lock"
+    },
+    {
+      "id": "check_codex_command_surfaces",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "third-party command surfaces of a vendor harness; not an aibox concern in v1"
+    },
+    {
+      "id": "check_codex_hidden_apps_mcp_state",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "informational note about the cache of a vendor harness; no v1 equivalent"
+    },
+    {
+      "id": "check_codex_sandbox_environment",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "harness.sensitive_request_present"
+      ],
+      "requirements": [
+        "DR-029"
+      ],
+      "reason": "v0 inspected a generated compose posture (seccomp, init); v1 refuses privileged settings in the lifecycle (environment-lifecycle@v2 LC-074) and mirrors sensitive requests from harness-state@v2"
+    },
+    {
+      "id": "check_command_registrations",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "third-party content product command files; not an aibox concern in v1"
+    },
+    {
+      "id": "check_container_home_mount_writability",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "harness.home_read_only"
+      ],
+      "requirements": [
+        "DR-029"
+      ],
+      "reason": "informational note that the write probe was skipped; v1 mirrors the static finding of harness-state@v2 and never writes"
+    },
+    {
+      "id": "check_container_image_version",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "environment.drift"
+      ],
+      "requirements": [
+        "DR-078"
+      ],
+      "reason": "v0 compared the image label with the configuration; v1 compares the inputs of the environment with the current definition in the operator context"
+    },
+    {
+      "id": "check_context_structure",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "third-party context perimeter; aibox v1 creates no context directory"
+    },
+    {
+      "id": "check_devcontainer_files",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "project.definition",
+        "project.build-inputs"
+      ],
+      "requirements": [
+        "DR-070"
+      ],
+      "reason": "v0 required the three generated files; v1 requires the native definition and the build inputs that it names"
+    },
+    {
+      "id": "check_host_container_runtime",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "runtime.engine"
+      ],
+      "requirements": [
+        "DR-078"
+      ],
+      "reason": "v0 warned on the host when neither podman nor docker was found; v1 checks the engine that the operator policy names and fails with class 4 in the operator context only"
+    },
+    {
+      "id": "check_image_provenance_policy",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "draft schema of a third-party product; image digests are pinned by native references and checked by feature.lock"
+    },
+    {
+      "id": "check_legacy_multiplexer_artifacts",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "project.legacy-v0"
+      ],
+      "requirements": [
+        "DR-070"
+      ],
+      "reason": "v0 failed on surviving legacy multiplexer files; v1 reports old v0 project files as information because aibox v1 neither reads nor changes them"
+    },
+    {
+      "id": "check_legacy_powerline_mode_alias",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-092"
+      ],
+      "reason": "v1 has no aliases: the closed customization schema rejects an unknown value (customization.schema)"
+    },
+    {
+      "id": "check_lnav_installed",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-092"
+      ],
+      "reason": "informational note that a container-local tool probe was skipped on the host; v1 reports container facts as unavailable with reason not_in_container and probes no optional tool"
+    },
+    {
+      "id": "check_mount_sources",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "assets.mount-sources"
+      ],
+      "requirements": [
+        "DR-075"
+      ],
+      "reason": "v0 checked provider and audio directories of .aibox-home; v1 checks the sources of the mounts that the definition declares"
+    },
+    {
+      "id": "check_powerkit_plugin_tree",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "workspace.markers"
+      ],
+      "requirements": [
+        "DR-077"
+      ],
+      "reason": "v0 looked for a host plugin mirror; v1 pins the plugins in the Feature and reports a missing or incompatible marker"
+    },
+    {
+      "id": "check_powerkit_status_plugins",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "workspace.markers"
+      ],
+      "requirements": [
+        "DR-077"
+      ],
+      "reason": "v0 looked for six plugin scripts; v1 verifies the pinned assets at install and by marker"
+    },
+    {
+      "id": "check_processkit_mcp_gateway",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "third-party content product MCP topology; not an aibox concern in v1"
+    },
+    {
+      "id": "check_processkit_semantic_capability",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "informational note about a third-party content product; no v1 equivalent"
+    },
+    {
+      "id": "check_processkit_template_membership",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "third-party content product; aibox installs and checks none (processkit-integration@v1 PK-150); a content Feature owns its own health check"
+    },
+    {
+      "id": "check_provider_backend_metadata",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "draft schema of a third-party product; no v1 equivalent"
+    },
+    {
+      "id": "check_root_subdirs",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "harness.home_not_persistent",
+        "project.legacy-v0"
+      ],
+      "requirements": [
+        "DR-029",
+        "DR-070"
+      ],
+      "reason": "v0 checked five subdirectories of .aibox-home; v1 creates none and mirrors only whether the home is persistent"
+    },
+    {
+      "id": "check_runtime_home_mount_modes",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "harness.home_read_only"
+      ],
+      "requirements": [
+        "DR-029"
+      ],
+      "reason": "v0 inspected the running container; v1 mirrors the static finding of harness-state@v2"
+    },
+    {
+      "id": "check_runtime_resource_pressure",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "diagnostics.resource-pressure"
+      ],
+      "requirements": [
+        "DR-063",
+        "DR-077"
+      ],
+      "reason": "v0 skipped the probe on the host and left it to a third-party tool; v1 reads the cgroup inside the workspace against the thresholds of customizations.aibox.diagnostics"
+    },
+    {
+      "id": "check_runtime_startup_hygiene",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-092"
+      ],
+      "reason": "stale tmux socket and Yazi cache pollution of v0 files; the v1 Features own their runtime state"
+    },
+    {
+      "id": "check_runtime_theme_template_drift",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "workspace.markers",
+        "workspace.refresh-pending"
+      ],
+      "requirements": [
+        "DR-077"
+      ],
+      "reason": "v0 compared user-editable runtime files with the generated baseline; v1 user files are native overrides that aibox does not compare; doctor reports only a missing marker or an unrendered generation"
+    },
+    {
+      "id": "check_schema_version",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-010",
+        "DR-092"
+      ],
+      "reason": "v0 wrote migration artifacts under .aibox/migration while diagnosing; v1 doctor writes nothing; migration is roadmap V1-20"
+    },
+    {
+      "id": "check_tmux_conf_drift_signature",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-092"
+      ],
+      "reason": "v1 renders the tmux configuration from the Feature on every refresh; the v0.25.3 corruption cannot occur"
+    },
+    {
+      "id": "cmd_doctor",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [
+        "project.definition",
+        "customization.schema"
+      ],
+      "requirements": [
+        "DR-040",
+        "DR-070",
+        "DR-071"
+      ],
+      "reason": "v0 printed 'Config: valid (...)' or the parse error and always exited 0; v1 reads the native definition, reports findings and derives the exit class"
+    },
+    {
+      "id": "generate_migration_artifacts",
+      "source": "cli/src/doctor.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-010"
+      ],
+      "reason": "mutation inside a diagnostic; forbidden by the read-only guarantee"
+    },
+    {
+      "id": "print_summary",
+      "source": "cli/src/doctor.rs",
+      "disposition": "changed",
+      "codes": [],
+      "requirements": [
+        "DR-040",
+        "DR-050"
+      ],
+      "reason": "counts move into the human projection; the exit code carries the result"
+    },
+    {
+      "id": "pass",
+      "source": "cli/src/audio.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-092"
+      ],
+      "reason": "output helper of the v0 audio check"
+    },
+    {
+      "id": "warn",
+      "source": "cli/src/audio.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-092"
+      ],
+      "reason": "output helper of the v0 audio check"
+    },
+    {
+      "id": "fail",
+      "source": "cli/src/audio.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-092"
+      ],
+      "reason": "output helper of the v0 audio check"
+    },
+    {
+      "id": "cmd_audio_check",
+      "source": "cli/src/audio.rs",
+      "disposition": "changed",
+      "codes": [
+        "audio.delegated"
+      ],
+      "requirements": [
+        "DR-079"
+      ],
+      "reason": "doctor audio is replaced by `aibox-audio check` of audio-bridge@v1 (AU-052, AU-084); doctor names the helper and probes no audio device"
+    },
+    {
+      "id": "cmd_audio_setup",
+      "source": "cli/src/audio.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-010"
+      ],
+      "reason": "mutating host setup inside the doctor tree; v1 doctor writes nothing and the guide `audio` states the steps"
+    },
+    {
+      "id": "check_pulseaudio_installed",
+      "source": "cli/src/audio.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-079"
+      ],
+      "reason": "host audio probe; owned by the audio helper"
+    },
+    {
+      "id": "check_pulseaudio_running",
+      "source": "cli/src/audio.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-079"
+      ],
+      "reason": "host audio probe; owned by the audio helper"
+    },
+    {
+      "id": "check_tcp_module",
+      "source": "cli/src/audio.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-079"
+      ],
+      "reason": "host audio probe; owned by the audio helper"
+    },
+    {
+      "id": "check_tcp_persistence",
+      "source": "cli/src/audio.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-079"
+      ],
+      "reason": "host audio probe; owned by the audio helper"
+    },
+    {
+      "id": "check_macos_launchd",
+      "source": "cli/src/audio.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-079"
+      ],
+      "reason": "host audio probe; owned by the audio helper"
+    },
+    {
+      "id": "check_connectivity",
+      "source": "cli/src/audio.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-079"
+      ],
+      "reason": "host audio probe; owned by the audio helper"
+    },
+    {
+      "id": "append_tcp_to_config",
+      "source": "cli/src/audio.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-010"
+      ],
+      "reason": "mutation of a host file; v1 doctor writes nothing"
+    },
+    {
+      "id": "setup_launchd_plist",
+      "source": "cli/src/audio.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-010"
+      ],
+      "reason": "mutation of a host file; v1 doctor writes nothing"
+    },
+    {
+      "id": "check_cargo_audit",
+      "source": "cli/src/audit.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "the v0 `aibox audit` command has no v1 equivalent"
+    },
+    {
+      "id": "check_pip_audit",
+      "source": "cli/src/audit.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "the v0 `aibox audit` command has no v1 equivalent"
+    },
+    {
+      "id": "check_trivy",
+      "source": "cli/src/audit.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "the v0 `aibox audit` command has no v1 equivalent"
+    },
+    {
+      "id": "cmd_audit",
+      "source": "cli/src/audit.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "the v0 `aibox audit` command has no v1 equivalent"
+    },
+    {
+      "id": "doctor_check_audit_tools",
+      "source": "cli/src/audit.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "optional tools are tool-catalog Features; doctor probes no optional tool"
+    },
+    {
+      "id": "print_status_human",
+      "source": "cli/src/integrity.rs",
+      "disposition": "dropped",
+      "codes": [],
+      "requirements": [
+        "DR-093"
+      ],
+      "reason": "integrity of a third-party content product (--integrity); aibox v1 holds no such install"
+    },
+    {
+      "id": "doctor_command",
+      "source": "cli/src/cli.rs",
+      "disposition": "changed",
+      "codes": [],
+      "requirements": [
+        "DR-002",
+        "DR-040"
+      ],
+      "reason": "v0: aibox doctor [project|audio|security] [--integrity] [--format|-o|--output]; it always exited 0 except --integrity; v1: aibox doctor --context local|operator with the exit classes of chapter 18; no target argument, no --integrity"
+    }
+  ],
+  "ownerQuestions": {
+    "where": "overview.md#owner-questions (questions, options and the decision taken, each with its marker)",
+    "markers": [
+      "Q1",
+      "Q2",
+      "Q6"
+    ],
+    "decisions": [
+      "D-credential: credential.source is in the specification (decision, chapter 17 requires it)",
+      "D-generic: the Adapt a Feature recipe is generic (guidance@v2)"
+    ]
+  },
+  "unverifiedPremises": [
+    {
+      "id": "U1",
+      "text": "A workspace container with cgroup v2 exposes /sys/fs/cgroup/memory.current, memory.events (a line oom_kill N) and pids.current to the unprivileged user.",
+      "effect": "diagnostics.resource-pressure is unavailable probe_failed where it does not; J-DR-31 proves it."
+    },
+    {
+      "id": "U2",
+      "text": "The pinned Dev Container CLI writes .devcontainer/devcontainer-lock.json with a `features` object keyed by the Feature reference with members version, resolved and integrity.",
+      "effect": "feature.lock reasons; J-DR-30 proves it."
+    },
+    {
+      "id": "U3",
+      "text": "A project-local Feature is a directory below .devcontainer referenced as ./name, and its id equals the directory name.",
+      "effect": "feature.reference and feature.manifest; J-GD-31 of guidance@v2 proves it."
+    },
+    {
+      "id": "U4",
+      "text": "The pinned Dev Container CLI resolves a ./ key of dependsOn of a project-local Feature.",
+      "effect": "feature.dependencies accepts it; if false the check stays conservative and the guide says to use a registry reference."
+    }
+  ],
+  "testSeams": {
+    "buildTag": "drtest",
+    "release": "release and candidate builds are made without the tag drtest; the release gate runs the untagged-build refusal check of J-DR-03 on the candidate binary",
+    "rule": "read only in a drtest build; the settings layer of the release binary refuses every unknown AIBOX_TEST_ name with unknown_environment_name (settings-and-logging@v1; terminal-workspace@v2 TW-004). The tests track runs every case of fixtures/cases against such a build and against nothing else.",
+    "environment": {
+      "AIBOX_TEST_DR_ROOT": "a root directory that stands in for the absolute probe paths of the local context: <root>/usr/local/share/aibox/{terminal,theme,preview}/feature.json, <root>/var/lib/aibox-features/<id>, <root>/sys/fs/cgroup/{memory.current,memory.events,pids.current}; the container is detected as present if and only if <root>/.dockerenv exists",
+      "AIBOX_TEST_DR_NOW": "the clock of observedAt (an RFC 3339 time)",
+      "AIBOX_TEST_DR_REGISTRY_HOST": "a host:port that replaces the registry host of every OCI reference for the online check, with a test certificate authority in AIBOX_TEST_DR_CA_FILE",
+      "AIBOX_TEST_DR_CA_FILE": "a PEM file of the test authority"
+    },
+    "operatorFacts": "The operator facts come from the fakes of environment-lifecycle@v2 and operator-interface@v4 on PATH (the fake devcontainer and the fake runtime executable with a scenario file) and from real files: the record store of the policy principal and the credential sources in the temporary home. No environment variable injects an operator fact.",
+    "realize": {
+      "inContainer": "create <root>/.dockerenv",
+      "markers": "<root>/usr/local/share/aibox/<feature>/feature.json with the member compatible mapped to a compatible or incompatible featureVersion of the Feature; null means absent",
+      "generationCurrent": "terminal-workspace@v2 TW-010 and TW-011: current = the link `$XDG_CONFIG_HOME/aibox/generated/current` (default `$HOME/.config`) selects a directory `generated/<12 hex digits>/` that holds a `manifest.json`; stale = the link or the manifest is absent",
+      "installedFeatures": "a file <root>/var/lib/aibox-features/<id> for each id",
+      "cgroup": "memory.current = memoryMiB * 1048576, memory.events with a line `oom_kill <oomKills>`, pids.current = processes; null: the files are absent; a member that is null: the file is absent (oomKills: the memory.events file has no oom_kill line)",
+      "harnessFindings": "for each code of the list, the input that gives that code by the `meaning` of the code in harness-state@v2 `findings`: launch_requested_not_installed = a container harness is requested in the definition and its Feature is not selected; installed_not_launched = its Feature is selected and it is not requested; home_not_persistent = a harness is selected and no mount targets its home path; binary_missing = a harness is selected and its executable is absent from <root>; runtime_endpoint_visible = DOCKER_HOST or CONTAINER_HOST is set in the environment of the run (the probe codes only where the container is detected); every code of the group that the list does not name is absent",
+      "registry": "the registry fake: changed = another digest than the lock, unreachable = connection refused, auth_required = status 401 without a challenge, same = the lock digest; token_same and token_changed = a 401 with a Bearer challenge whose realm is on the fake host, a token answer, then the lock digest or another; token_huge = a token answer above 16 KiB; token_endless = a token answer that never ends; garbage = status 200 with a malformed digest header and an HTML body; redirect_userinfo = a redirect to a URL with userinfo; foreign_realm and http_realm = a challenge whose realm is on another host or has the scheme http; second_401 = a 401 after the retry with the token",
+      "settings.inputs": "real files: userSettings at <home>/.config/aibox/settings.json, systemSettings at the system path, environment, envFile and flags as given; the oracle effectiveConfig is what inspect --effective-config gives for the same inputs",
+      "operator.devcontainerCli": "pinned = the fake prints the pinned version, missing = no executable, other = another version, crashed = the fake exits with status 1 without a version",
+      "operator.engine": "up or down = the fake runtime answers or exits 1",
+      "operator.endpoint": "same or changed = the fake endpoint equals or differs from the policy fingerprint; unreadable = `docker context inspect` of the fake exits with status 1",
+      "operator.environments": "the number of containers the fake discover returns for the project label; unreadable = the listing of the fake exits with status 1 although the engine answered",
+      "operator.drift": "a record in the record store of the policy principal for a `start_environment` or `build_environment` of this environment whose `inputDigest` differs from the input digest of the current definition (the record that environment-lifecycle@v2 reads as the creation input of the container the fake discover returns)",
+      "operator.interrupted": "a record in a non-terminal state (`executing`, a state of operation-record.schema.json of operation-core@v1) of a mutating operation of this environment for each id in the record store, without a live holder",
+      "operator.credentialSources": "present: a regular file with mode 0600; present_fifo: a FIFO without a writer; missing: no path; unreadable: a regular file with mode 0000 owned by the user (the case runs as an unprivileged user, because access(R_OK) succeeds for root on mode 0000: the binary journeys are run by the tests track harness, which the gate invokes as `setpriv --reuid=65534 --regid=65534 --clear-groups` inside the gate container with a temporary home owned by uid 65534 (the offline fixture checkers of verify-v1-16.sh do not run the binary and need no wrapper); a developer run as a non-root user needs no wrapper); unknown: a source of the form variable_reference",
+      "ownContainer": "true or absent: <root>/workspaces/<basename of the project root> is a link to the project root; false: there is no such link (the project is another one than the workspace of the container)",
+      "operator.creationRecord": "false: the record store holds no record that created the container the fake discover returns",
+      "operator.records": "unreadable: the record store directory has mode 0000 (a case run as an unprivileged user)"
+    },
+    "noSeamFor": "the output channels, the redaction and the exit code: they are observed as they are"
+  },
+  "verification": {
+    "runner": "scripts/verify-v1-16.sh",
+    "checkers": [
+      "scripts/spec/check-doctor-fixtures.py",
+      "scripts/spec/check-guidance-fixtures.py"
+    ],
+    "dependency": "uv with the pinned package jsonschema 4.23.0 (a uv script header); neither the developer container nor the gate image carries jsonschema, so the offline run needs a warm uv cache or an installed uv wheel cache, and the runner says so when uv is missing",
+    "registration": "the two checkers are standalone, as check-harness-fixtures.py, check-preview-fixtures.py, check-audio-fixtures.py, the content-product fixture checker and check-theme-fixtures.py are; the contract checks of operator-interface@v4 are registered in scripts/spec/validate-contracts.py"
+  },
+  "testing": {
+    "logEvents": "operator-interface@v4 logging.events: doctor.check (debug) and doctor.finished (info); the events reused from operator-interface@v4 and environment-lifecycle@v2 apply (operation.started, operation.validated, operation.authorized, operation.refused, operation.cancelled, operation.timed_out, operation.finished, child.started, child.finished)",
+    "redaction": "every event passes the redaction of settings-and-logging@v1; a finding subject is a code, a Feature reference or a path and never a value"
+  }
+}

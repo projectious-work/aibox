@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "aibox.doctor-case/v1",
+  "id": "c28-online-lock-unusable",
+  "description": "The online check where the lock file is missing: nothing is compared, so no reference is passed.",
+  "context": "operator",
+  "project": "projects/lock-missing",
+  "request": {
+    "offline": false
+  },
+  "facts": {
+    "inContainer": false,
+    "operator": {
+      "devcontainerCli": "pinned",
+      "engine": "up",
+      "endpoint": "same",
+      "environments": 1,
+      "drift": false,
+      "interrupted": []
+    }
+  }
+}
