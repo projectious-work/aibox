@@ -813,6 +813,11 @@ pub static COMPAT_TABLE: &[CompatEntry] = &[
         processkit_version: "v0.28.8",
         note: "Patch release: hovering or opening an untrusted directory starts no program in Yazi and tmux, the tab title keeps its dot while Claude's background work runs, and the curated tools are updated.",
     },
+    CompatEntry {
+        aibox_version: "0.35.8",
+        processkit_version: "v0.28.8",
+        note: "Patch release: the images ship fzf 0.75.0, because fzf 0.76.0 contains a library with a known, fixable vulnerability. Brings the changes of 0.35.7 to the published images.",
+    },
 ];
 
 /// Find the minimum compatible processkit version for the given aibox version.
