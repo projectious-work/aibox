@@ -512,7 +512,7 @@ class PvHost(v11.Host):
         proj = SPEC / "fixtures/project"
         self.copy_in(proj / "docs", "/tmp/proj-docs")
         cfg = json.loads((SPEC / "fixtures/latex/valid/two-documents.json").read_text())
-        self.sh(J, "setup", "mkdir -p /tmp/p && cp -r /tmp/proj-docs/. /tmp/p/ && mkdir -p /tmp/p/.devcontainer")
+        self.sh(J, "setup", "mkdir -p /tmp/p/docs /tmp/p/.devcontainer && cp -r /tmp/proj-docs/. /tmp/p/docs/")
         for engine in ("pdflatex", "lualatex"):
             doc = json.loads(json.dumps(cfg)); doc["engine"] = engine
             self.sh(J, "cfg", f"printf %s {shlex.quote(json.dumps({'customizations': {'aibox': {'latex': doc}}}))} > /tmp/p/.devcontainer/devcontainer.json")
@@ -551,6 +551,7 @@ class PvHost(v11.Host):
         self.sh(J, "watch_start", "cd /tmp/p && (aibox-tex watch overview >/tmp/watch.log 2>&1 & echo $! > /tmp/watch.pid)")
         v11.pause(8)
         for content in ("% good 1", "\\undefinedcontrolsequenceX", "% good 2"):
+            self.sh(J, "unbad", "cd /tmp/p && sed -i '/undefinedcontrolsequenceX/d' docs/overview.tex; true")  # the bad line of the earlier save is taken out first
             self.sh(J, "save", f"cd /tmp/p && sed -i 's/^\\\\end{{document}}/{content.replace(chr(92), chr(92) * 2)}\\n\\\\end{{document}}/' docs/overview.tex; true")
             v11.pause(8)
         rc, n = self.sh(J, "builds_logged", "grep -c ': built' /tmp/watch.log")
@@ -559,7 +560,7 @@ class PvHost(v11.Host):
         self.check(J, "watchReportedTheBadSave", f.strip().isdigit() and int(f.strip()) >= 1, f)
         rc, h2 = self.sh(J, "hash2", f"cd /tmp/p && sha256sum {shlex.quote(pdf)} | cut -d' ' -f1")
         self.check(J, "watchKeepsAPdf", re.fullmatch(r"[0-9a-f]{64}", h2 or "") is not None, h2)
-        rc, o = self.sh(J, "sigint", "kill -INT $(cat /tmp/watch.pid); sleep 3; kill -0 $(cat /tmp/watch.pid) 2>/dev/null && echo ALIVE || echo STOPPED")
+        rc, o = self.sh(J, "sigint", "live() { ps -eo stat=,comm= | awk '$2==\"aibox-tex\" && $1 !~ /^Z/' | wc -l; }; n0=$(live); kill -INT $(cat /tmp/watch.pid); for i in 1 2 3 4 5 6 7 8 9 10 11 12; do [ \"$(live)\" = 0 ] && break; sleep 1; done; [ \"$(live)\" = 0 ] && echo STOPPED || { echo ALIVE before=$n0; ps -eo pid,ppid,stat,comm,args | grep -i tex; tail -3 /tmp/watch.log; }")
         self.check(J, "watchStopsOnSigint", "STOPPED" in o, o)
         # shell escape: aibox-tex passes -no-shell-escape, so the document that calls \write18 is refused by the product itself (a run of pdflatex by hand
         # would prove nothing about aibox-tex); with `-shell-escape` in the options the command runs and the build reports shell_escape_enabled
