@@ -73,7 +73,7 @@ Normative. `interfaces.json` prevails over this file. Journeys come in two kinds
 
 - **Kind:** offline.
 - **Covers:** OI-009, OI-010, OI-011, OI-015, OI-016, OI-036, OI-216, OI-331, OI-336.
-- **Steps:** Run the cases p01 to p04, p10 to p12, p31 and p45 of `fixtures/parity/cases.json` through the built CLI and through the Go SDK client with equal policy and fakes. Compare as `parity.compare` (raw, `parity.equalRaw`). Record an operation with the CLI and read it with the MCP `inspect_operation`; run the grammar case g31.
+- **Steps:** Run the cases p01 to p04, p10 to p12, p31, p45 and p51 of `fixtures/parity/cases.json` through the built CLI and through the Go SDK client with equal policy and fakes. Compare as `parity.compare` (raw, `parity.equalRaw`). Record an operation with the CLI and read it with the MCP `inspect_operation`; run the grammar case g31.
 - **Expected:** Each pair equals in every compared member, `isError` equals (exit code not 0), `structuredContent` equals the JSON text of `content[0]`, and the MCP result equals the fixture where one is named. The record of the CLI call is readable through MCP; the local `inspect_operation` over the local store is covered by J-OI-37 and p35 and p36; `operation status --context local` for an unknown ID gives `unknown_operation` (g31).
 
 ### J-OI-10: Mutation parity
@@ -87,7 +87,7 @@ Normative. `interfaces.json` prevails over this file. Journeys come in two kinds
 
 - **Kind:** offline.
 - **Covers:** OI-011, OI-013, OI-014, OI-016, OI-033, OI-034, OI-042, OI-344.
-- **Steps:** Run p02, p05, p07 to p09, p19, p21, p32, p46, p48, p50, the MCP-only case p20 (an expired grant: the CLI is authorized by the invocation and ignores grants), the transcript t22 and the grammar cases g25, g30 and g40: no policy, an operation not in the policy, no grant, an expired grant, a wrong root, a stale digest, a schema violation, a swapped container.
+- **Steps:** Run p02, p05, p07 to p09, p19, p21, p32, p46, p48, p50, p51, the MCP-only case p20 (an expired grant: the CLI is authorized by the invocation and ignores grants), the transcript t22 and the grammar cases g25, g30 and g40: no policy, an operation not in the policy, no grant, an expired grant, a wrong root, a stale digest, a schema violation, a swapped container.
 - **Expected:** Each refusal has the code, outcome and exit of its case in both transports (a closed-schema violation is -32602 with `invalid_input` over MCP and exit 2 with an `invalid_request` result over the CLI). `calls.log` holds no child call for a refusal that precedes the probe, no record exists for `not_authorized`, and no container changed.
 
 ### J-OI-12: read_logs: the aibox source

@@ -290,7 +290,7 @@ def run(root=root, v2=False):
                 resolved += 1
     assert resolved >= 11, resolved
     adapter_only = [c for c in cases if c.get("adapterOnly")]
-    assert [c["id"] for c in adapter_only] == ["p20-up-expired-grant-mcp-only"]
+    assert [c["id"] for c in adapter_only] == ["p20-up-expired-grant-mcp-only"] + (["p51-migrate-preview-other-root-mcp-only"] if ver == "v5" else [])
     # ---- transcripts: claimed versions
     claimed = iface["protocol"]["claimed"]; assert claimed == ["2025-06-18", "2025-11-25"]
     for v in claimed:

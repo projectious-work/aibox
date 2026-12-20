@@ -2144,5 +2144,33 @@
       "effects": "none",
       "errorCode": "plan_not_found"
     }
+  },
+  {
+    "id": "p51-migrate-preview-other-root-mcp-only",
+    "journeys": [
+      "J-OI-09",
+      "J-OI-11"
+    ],
+    "operation": "migrate_preview",
+    "context": "operator",
+    "policy": "valid",
+    "scenario": "none",
+    "mcp": {
+      "tool": "migrate_preview",
+      "arguments": {
+        "requestId": "<ID>",
+        "projectRoot": "<V0_ROOT>",
+        "sourceRoot": "<ROOT>"
+      }
+    },
+    "adapterOnly": "mcp",
+    "expect": {
+      "outcome": "failed",
+      "exit": 2,
+      "isError": true,
+      "effects": "none",
+      "errorCode": "invalid_input"
+    },
+    "note": "MG-029: sourceRoot or destinationRoot that is not the canonical projectRoot is invalid_input; the CLI has no such flag"
   }
 ]

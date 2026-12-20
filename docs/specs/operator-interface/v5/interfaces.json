@@ -53,6 +53,15 @@
           "mcp serve, where only the layer user is rejected (OI-346); the failures of CFG-054, of the command line, of the selection of --settings-file and --env-file and of no_home still fail the start"
         ],
         "by": "operator-interface@v5 OI-346"
+      },
+      {
+        "frozen": "v0-migration@v1 interfaces.json cli.flags `--format` (text|json)",
+        "for": [
+          "migrate preview",
+          "migrate apply",
+          "migrate rollback"
+        ],
+        "by": "operator-interface@v5: the common flag --format human|json|yaml holds for the migrate commands"
       }
     ],
     "supersedesVersion": "operator-interface@v2 (frozen), in full: this version is a complete copy; requirement and journey IDs are stable; the changes are listed in CHANGES.md"
@@ -271,7 +280,7 @@
         "cli": "none (read only; writes nothing, MG-003)",
         "mcp": "none (read only; no grant)"
       },
-      "note": "read-only; plan, findings and results are owned by v0-migration@v1"
+      "note": "read-only; plan, findings and results are owned by v0-migration@v1; the CLI and the MCP adapter always fill sourceRoot and destinationRoot of the operation-core request with the canonical projectRoot before it is validated (operation-core@v1 stays unchanged, whose closed request requires both); an MCP input that carries one of them with another value is invalid_input (MG-029)"
     },
     {
       "operation": "migrate_apply",
@@ -1334,7 +1343,7 @@
     "fixture": "fixtures/parity/cases.json",
     "schema": "schemas/parity-case.schema.json",
     "cancellation": "for a cancelled case the CLI receives SIGINT or SIGTERM and the MCP client sends notifications/cancelled at the same step of the same scenario: the CLI envelope, the operation record and the effects are compared; the MCP reply, where one arrives, is compared too, and its absence is allowed",
-    "coverage": "every operation of `operations` has at least one succeeded or no_change case and one failed, refused, cancelled or timed_out case, except rebuild_environment, for which environment-lifecycle@v2 has no scenario that ends succeeded and which is covered by its refused and failed cases until a later version adds one; start_environment and read_logs also have one cancelled and one timed_out case; the three migrate operations are covered by p45 to p50 (the migration is in place, MG-029, and starts no child process, MG-003, so `calls.log` is empty in both transports)",
+    "coverage": "every operation of `operations` has at least one succeeded or no_change case and one failed, refused, cancelled or timed_out case, except rebuild_environment, for which environment-lifecycle@v2 has no scenario that ends succeeded and which is covered by its refused and failed cases until a later version adds one; start_environment and read_logs also have one cancelled and one timed_out case; the three migrate operations are covered by p45 to p51 (the migration is in place, MG-029, and starts no child process, MG-003, so `calls.log` is empty in both transports)",
     "equalRaw": "Between the two transports the values are compared raw, with no normalization: inputDigest, target.workspaceRoot, target.runtimeContext, target.resourceId, container IDs, paths and error.message must be byte-equal, because both transports run on the same temporary root with the same fakes. `results.normalization` of environment-lifecycle@v2 applies only where a result is compared with a fixture file. Exception: `error.message` is not compared where the refusal is the approval step (the CLI by the confirmation rule of LC-082, MCP by the grant rule of LC-084: not_authorized of p19, and approval_expired); the code, category, retryable and nextAction are compared. The case says so with `compareMessage` false. For a mutating pair, the fake state, the operation-record directory and the lock directory are reset to the start state of the scenario between the CLI run and the MCP run; the root path stays the same",
     "scenarios": {
       "lc": "a scenario of environment-lifecycle@v2 fixtures/scenarios",
@@ -2044,7 +2053,7 @@
       "mapping": "--no-cache is noCache; --yes with the confirmation is acknowledgeDisruption true; --frozen-lockfile is frozenLockfile; --resource-id is resourceId; --expected-input-digest is expectedInputDigest; --runtime-context is runtimeContext; --config is configPath; --project is projectRoot after canonicalization",
       "usageErrors": "settings-and-logging@v1 CFG-056 applies: an unknown flag, a repeated non-repeatable flag, a flag not listed for the command and any positional argument other than the one listed are usage_error (exit 2)",
       "logsResourceId": "`logs --source runtime` requires --resource-id; its absence is an invalid_request result with invalid_input and exit 2 (there is no discovery for logs)",
-      "migrate": "--yes on migrate apply and migrate rollback requires --plan-id and --digest and otherwise fails with usage_error before the operation starts; --source, --destination, --plan-out, --force, --no-backup, --delete-source, --skip-validation and any positional argument are not offered (usage_error); --format is the common flag of this table",
+      "migrate": "--yes on migrate apply and migrate rollback requires --plan-id and --digest and otherwise fails with usage_error before the operation starts; --source, --destination, --plan-out, --force, --no-backup, --delete-source, --skip-validation and any positional argument are not offered (usage_error); --format is the common flag of this table; --decisions is offered by migrate preview and migrate apply only (apply recomputes the plan, whose digest binds the decisions file, MG-065)",
       "migrationDecisions": "--migration-decisions of mcp serve requires an absolute path and the context operator, otherwise usage_error (exit 2); whether the file lies outside the project root, is at most 64 KiB and is valid is decided for each call by v0-migration@v1 MG-065 (blocker decisions_invalid)"
     },
     "help": "-h and --help on any command print help to standard output, ignore every other argument and exit 0; help opens with examples; `aibox help [COMMAND]` is the same; --version and `version` print the version",
