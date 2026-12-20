@@ -27,7 +27,7 @@ maintainer documentation here. Planned material remains separate from
 instructions for released software. The phase graph is in the [canonical v1
 roadmap](https://github.com/projectious-work/aibox/blob/main/roadmap.yaml).
 
-For the current released aibox product, see the [v0.x documentation](https://projectious-work.github.io/aibox/).
+For the current released aibox product, open the Releases menu and choose "Current: v0.x".
 
 [Settings](settings.md) explains where the executable reads its process
 settings and how to see which value won; [logging and redaction](logging.md)

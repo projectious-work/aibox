@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/projectious-work/aibox/blob/main/spec/workspace-review/v2/schemas/generation-manifest.schema.json",
+  "title": "review generation manifest (workspace-review@v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generationId",
+    "inputDigest",
+    "files"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aibox.review-manifest/v1"
+    },
+    "generationId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{12}$"
+    },
+    "inputDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "files": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "owner",
+          "mode",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "enum": [
+              "gh-dash.yml",
+              "gitconfig",
+              "lazygit.yml"
+            ]
+          },
+          "owner": {
+            "const": "aibox"
+          },
+          "mode": {
+            "const": "0644"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}

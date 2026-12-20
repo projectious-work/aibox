@@ -1,0 +1,322 @@
+{
+  "spec": "workspace-review@v2",
+  "commit": "0009d3e5db1a501c403739db1809cf7f07517ded",
+  "started": "2026-12-20T09:11:50Z",
+  "journeys": [
+    {
+      "journey": "J-RV-01",
+      "covers": [
+        "RV-001",
+        "RV-008",
+        "RV-110",
+        "RV-111",
+        "RV-120",
+        "RV-124"
+      ],
+      "outcome": "passed",
+      "checksPassed": 222,
+      "checksFailed": 0,
+      "durationSeconds": 3.535
+    },
+    {
+      "journey": "J-RV-02",
+      "covers": [
+        "RV-010",
+        "RV-013",
+        "RV-017",
+        "RV-020",
+        "RV-022",
+        "RV-127"
+      ],
+      "outcome": "passed",
+      "checksPassed": 182,
+      "checksFailed": 0,
+      "durationSeconds": 3.607
+    },
+    {
+      "journey": "J-RV-03",
+      "covers": [
+        "RV-014",
+        "RV-015",
+        "RV-016",
+        "RV-017",
+        "RV-021",
+        "RV-129"
+      ],
+      "outcome": "passed",
+      "checksPassed": 65,
+      "checksFailed": 0,
+      "durationSeconds": 3.365
+    },
+    {
+      "journey": "J-RV-04",
+      "covers": [
+        "RV-007",
+        "RV-011",
+        "RV-012",
+        "RV-021",
+        "RV-022",
+        "RV-023",
+        "RV-024",
+        "RV-025",
+        "RV-128",
+        "RV-129"
+      ],
+      "outcome": "passed",
+      "checksPassed": 455,
+      "checksFailed": 0,
+      "durationSeconds": 8.476
+    },
+    {
+      "journey": "J-RV-05",
+      "covers": [
+        "RV-006",
+        "RV-010",
+        "RV-018",
+        "RV-083",
+        "RV-120"
+      ],
+      "outcome": "passed",
+      "checksPassed": 88,
+      "checksFailed": 0,
+      "durationSeconds": 2.48
+    },
+    {
+      "journey": "J-RV-06",
+      "covers": [
+        "RV-019",
+        "RV-023",
+        "RV-025",
+        "RV-053",
+        "RV-054",
+        "RV-127",
+        "RV-130",
+        "RV-131"
+      ],
+      "outcome": "passed",
+      "checksPassed": 492,
+      "checksFailed": 0,
+      "durationSeconds": 41.618
+    },
+    {
+      "journey": "J-RV-07",
+      "covers": [
+        "RV-040"
+      ],
+      "outcome": "passed",
+      "checksPassed": 1274,
+      "checksFailed": 0,
+      "durationSeconds": 0.613
+    },
+    {
+      "journey": "J-RV-08",
+      "covers": [
+        "RV-001",
+        "RV-006",
+        "RV-041",
+        "RV-047",
+        "RV-057"
+      ],
+      "outcome": "passed",
+      "checksPassed": 54,
+      "checksFailed": 0,
+      "durationSeconds": 0.869
+    },
+    {
+      "journey": "J-RV-09",
+      "covers": [
+        "RV-022",
+        "RV-042",
+        "RV-043",
+        "RV-044",
+        "RV-052",
+        "RV-054",
+        "RV-064",
+        "RV-120",
+        "RV-123"
+      ],
+      "outcome": "passed",
+      "checksPassed": 159,
+      "checksFailed": 0,
+      "durationSeconds": 1.638
+    },
+    {
+      "journey": "J-RV-10",
+      "covers": [
+        "RV-005",
+        "RV-045",
+        "RV-046",
+        "RV-051",
+        "RV-064",
+        "RV-077",
+        "RV-090",
+        "RV-091",
+        "RV-092",
+        "RV-094"
+      ],
+      "outcome": "passed",
+      "checksPassed": 1432,
+      "checksFailed": 0,
+      "durationSeconds": 10.066
+    },
+    {
+      "journey": "J-RV-11",
+      "covers": [
+        "RV-050",
+        "RV-052",
+        "RV-053",
+        "RV-065"
+      ],
+      "outcome": "passed",
+      "checksPassed": 68,
+      "checksFailed": 0,
+      "durationSeconds": 1.073
+    },
+    {
+      "journey": "J-RV-12",
+      "covers": [
+        "RV-009",
+        "RV-010",
+        "RV-053",
+        "RV-057",
+        "RV-060",
+        "RV-061",
+        "RV-062",
+        "RV-063",
+        "RV-064",
+        "RV-065"
+      ],
+      "outcome": "passed",
+      "checksPassed": 345,
+      "checksFailed": 0,
+      "durationSeconds": 2.422
+    },
+    {
+      "journey": "J-RV-13",
+      "covers": [
+        "RV-033",
+        "RV-047",
+        "RV-048",
+        "RV-049",
+        "RV-056",
+        "RV-070",
+        "RV-071",
+        "RV-072",
+        "RV-073",
+        "RV-074",
+        "RV-075",
+        "RV-076",
+        "RV-079",
+        "RV-081",
+        "RV-111"
+      ],
+      "outcome": "passed",
+      "checksPassed": 284,
+      "checksFailed": 0,
+      "durationSeconds": 30.284
+    },
+    {
+      "journey": "J-RV-14",
+      "covers": [
+        "RV-013",
+        "RV-024",
+        "RV-055",
+        "RV-131",
+        "RV-070",
+        "RV-077",
+        "RV-078",
+        "RV-080",
+        "RV-082",
+        "RV-083",
+        "RV-084",
+        "RV-085",
+        "RV-086",
+        "RV-087",
+        "RV-088",
+        "RV-126"
+      ],
+      "outcome": "passed",
+      "checksPassed": 130,
+      "checksFailed": 0,
+      "durationSeconds": 12.133
+    },
+    {
+      "journey": "J-RV-15",
+      "covers": [
+        "RV-002",
+        "RV-003",
+        "RV-004",
+        "RV-005",
+        "RV-008",
+        "RV-009",
+        "RV-063",
+        "RV-079",
+        "RV-082",
+        "RV-087",
+        "RV-095",
+        "RV-123"
+      ],
+      "outcome": "passed",
+      "checksPassed": 78,
+      "checksFailed": 0,
+      "durationSeconds": 1.053
+    },
+    {
+      "journey": "J-RV-16",
+      "covers": [
+        "RV-030",
+        "RV-031",
+        "RV-032",
+        "RV-033",
+        "RV-055"
+      ],
+      "outcome": "passed",
+      "checksPassed": 49,
+      "checksFailed": 0,
+      "durationSeconds": 0.271
+    },
+    {
+      "journey": "J-RV-17",
+      "covers": [
+        "RV-032",
+        "RV-042",
+        "RV-046",
+        "RV-056",
+        "RV-077",
+        "RV-100",
+        "RV-101",
+        "RV-102",
+        "RV-103"
+      ],
+      "outcome": "passed",
+      "checksPassed": 118,
+      "checksFailed": 0,
+      "durationSeconds": 4.193
+    }
+  ],
+  "partial": false,
+  "products": {
+    "aibox_review": {
+      "name": "aibox-review",
+      "sha256": "8db79e5361775b7294d8b6380eccfab00ec1ecdcd2afbc16a093579503920287"
+    },
+    "aibox_review_release": {
+      "name": "aibox-review.native",
+      "sha256": "cd132c36c48d297a55d25afd789d713b22ee86e4155cf23995a448260f8ce1e2"
+    }
+  },
+  "frozenInputs": {
+    "missing": [],
+    "changed": []
+  },
+  "readings": {
+    "terminal-workspace": "spec/terminal-workspace/v3 is read where the contract names v2 (READINGS RV-R1)"
+  },
+  "counts": {
+    "passed": 17,
+    "failed": 0,
+    "not_run": 0,
+    "total": 17
+  },
+  "finished": "2026-12-20T09:12:35Z"
+}

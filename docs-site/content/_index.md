@@ -29,7 +29,7 @@ including the [canonical phase roadmap](https://github.com/projectious-work/aibo
 
 The stable documentation root continues to describe the current v0.x product.
 This `/v1.x/` site is a preview line and does not replace the stable site.
-For the current released product, use the [v0.x documentation](https://projectious-work.github.io/aibox/).
+For the current released product, open the Releases menu and choose "Current: v0.x".
 
 ## Contributing
 

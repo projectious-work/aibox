@@ -10,6 +10,8 @@
 // documentation page docs/workspace/themes explains; a change needs `aibox refresh` (docs/workspace/live-versus-rebuild).
 // Harness sidebar (Feature workspace/sidebar, harness-sidebar@v1): the Feature and workspace.sidebar.enabled below turn it on;
 // the page docs/workspace/sidebar/ explains the keys, the metrics and the one step you take to see them.
+// Review (Feature workspace/review, workspace-review@v2): docs/workspace/review/ explains the local diff, lazygit and the optional
+// pull-request browser. The keys workspace.review.enabled and workspace.review.githubTui are inert in this version: they change no behaviour.
 {
 
   // --- Definition and identity ---
@@ -45,7 +47,7 @@
 
   // --- Tools, environment and connectivity ---
   // Install selected, pinned Features; their own manifests define valid option keys. Valid: map of selected Feature IDs to their declared option objects.
-  "features": {"ghcr.io/devcontainers/features/hugo@sha256:15465c956810aa164c9644b6df5ca36f6cac3e7a86b7dcc474a1fb830b21c509":{"version":"0.165.0","extended":true},"ghcr.io/projectious-work/aibox-features/workspace/runtime:1":{},"ghcr.io/projectious-work/aibox-features/workspace/terminal:1":{},"ghcr.io/projectious-work/aibox-features/workspace/theme:1":{},"ghcr.io/projectious-work/aibox-features/workspace/sidebar:1":{}},
+  "features": {"ghcr.io/devcontainers/features/hugo@sha256:15465c956810aa164c9644b6df5ca36f6cac3e7a86b7dcc474a1fb830b21c509":{"version":"0.165.0","extended":true},"ghcr.io/projectious-work/aibox-features/workspace/runtime:1":{},"ghcr.io/projectious-work/aibox-features/workspace/terminal:1":{},"ghcr.io/projectious-work/aibox-features/workspace/theme:1":{},"ghcr.io/projectious-work/aibox-features/workspace/sidebar:1":{},"ghcr.io/projectious-work/aibox-features/workspace/review:1":{},"ghcr.io/projectious-work/aibox-features/git-ui/lazygit:1":{},"ghcr.io/projectious-work/aibox-features/git-ui/gh:1":{}},
   // Set non-secret variables for all container processes; rebuild after changes. Valid: object with named entries.
   // "containerEnv": {"EXAMPLE":"value"},
   // Set non-secret variables for connected tools and their child processes. Valid: object with named entries.
@@ -120,15 +122,6 @@
         // Override semantic emphasis by named UI element. Valid: object with named entries.
         // Override one named semantic element. Valid: string emphasis choice supported by the renderer.
         // "emphasis_overrides": {"selected_element":"standard"},
-
-        // Configure the optional local diff and PR-review workflow. Valid: object.
-        // "review": {
-          // Enable local review shortcuts. Valid: true | false.
-          // "enabled": false,
-          // Choose the optional GitHub PR viewer or web fallback. Valid: "gh-dash" | "web".
-          // "githubTui": "gh-dash",
-        // },
-
         // Choose the initial workspace pane layout. Valid: "dev" | "focus" | "cowork" | "ai".
         "layout": "dev",
         // Choose light, dark or automatic color mode. Valid: "auto" | "light" | "dark".
@@ -404,6 +397,14 @@
           // "showUnknown": false,
           // Show the optional harness sidebar. Valid: true | false.
           "enabled": true
+        },
+
+        // Configure the optional local diff and PR-review workflow. Valid: object.
+        "review": {
+          // Enable local review shortcuts. Valid: true | false.
+          "enabled": true,
+          // Choose the optional GitHub PR viewer or web fallback. Valid: "gh-dash" | "web".
+          "githubTui": "gh-dash"
         }
       }
     }

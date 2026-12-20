@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "aibox.review-web/v1",
+  "kind": "pr",
+  "url": "http://github.com/o/r/pull/7",
+  "host": "github.com",
+  "owner": "o",
+  "repo": "r",
+  "remoteHadCredentials": true
+}

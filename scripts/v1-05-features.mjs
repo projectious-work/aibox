@@ -39,6 +39,9 @@ const themeTool = {name: 'aibox-theme', docsUrl: 'docs-site/content/docs/workspa
 // The tool of workspace/sidebar (harness-sidebar@v1 delivery.feature): the helper aibox-sidebar; the Feature also installs
 // the pins, the tmux snippet and a marker.
 const sidebarTool = {name: 'aibox-sidebar', docsUrl: 'docs-site/content/docs/workspace/sidebar/_index.md'};
+// The tool of workspace/review (workspace-review@v2 delivery.feature): the helper aibox-review; the Feature also installs
+// delta, gh-dash, one include of /etc/gitconfig, the profile hook and a marker.
+const reviewTool = {name: 'aibox-review', docsUrl: 'docs-site/content/docs/workspace/review/_index.md'};
 const ownedFeatureSources = [
   {path: join(repoRoot, 'spec/harness-state/v2/interfaces.json'), extension: 'harness-state@v2',
     rows: (json) => Object.keys(json.ownedFeatures).filter((name) => name !== 'note').map((key) => json.ownedFeatures[key])},
@@ -50,6 +53,8 @@ const ownedFeatureSources = [
     rows: (json) => [{...json.delivery.feature, tool: themeTool, requires: [], optionalAfter: json.delivery.feature.installsAfter}]},
   {path: join(repoRoot, 'spec/harness-sidebar/v1/interfaces.json'), extension: 'harness-sidebar@v1',
     rows: (json) => [{...json.delivery.feature, tool: sidebarTool, requires: [], optionalAfter: json.delivery.feature.installsAfter}]},
+  {path: join(repoRoot, 'spec/workspace-review/v2/interfaces.json'), extension: 'workspace-review@v2',
+    rows: (json) => [{...json.delivery.feature, tool: reviewTool, requires: [], optionalAfter: json.delivery.feature.installsAfter}]},
 ];
 const repositoryBlob = 'https://github.com/projectious-work/aibox/blob/main/';
 const libraryPath = join(repoRoot, 'features/lib/aibox-feature.sh');
@@ -448,6 +453,7 @@ export const shippedFeatures = new Map([
     covered: ['harness', 'profile.d', 'tmux/powerkit-plugins', 'pins.json']}],
   ['workspace/theme', {binaries: ['aibox-theme'], covered: ['profile.d', 'init', 'pins.json']}],
   ['workspace/sidebar', {binaries: ['aibox-sidebar'], covered: ['snippet', 'pins.json']}],
+  ['workspace/review', {binaries: ['aibox-review'], covered: ['profile.d', 'pins.json']}],
 ]);
 const runtimeArchitectures = ['amd64', 'arm64'];
 

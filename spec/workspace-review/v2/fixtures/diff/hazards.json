@@ -1,0 +1,915 @@
+{
+  "description": "Attacks and faults of the verification rounds 1 and 2 of V1-18 (workspace-review@v2 changes B1 to B5, M1, M3 to M5, m1 to m7 of round 1, findings R2-B1, R2-B2, R2-M2 to R2-M5, R2-m2 to R2-m6 of round 2), as cases for the suite. Each case names the hostile setup, the observation that the case reads (a marker file that the hostile program writes below the test root, a counter of connections, a ref list, the exit code and the error object), the protection that the contract names, and the negative control: a run in which the protection is removed or neutralized (the unprotected git command, or a mutant of the product) must show the marker, the connection or the change, so that the case proves that it can fail. The suite runs the cases with the release build of aibox-review and real git; they are local (loopback and throwaway repositories). `expect` states the result with the protection.",
+  "cases": [
+    {
+      "id": "hz-lazy-uploadpack",
+      "findings": [
+        "B1"
+      ],
+      "requirements": [
+        "RV-012",
+        "RV-025",
+        "RV-128"
+      ],
+      "command": "aibox-review diff --range A B",
+      "setup": "partial clone (git clone --filter=blob:none, blobs of A and B absent) whose remote.origin.uploadpack names the marker program",
+      "attack": "the hostile program writes the marker file (a path below the test root) and the case reads it",
+      "protection": "GIT_NO_LAZY_FETCH=1 in the environment of every git child",
+      "negativeControl": "the same repository and command with git run without GIT_NO_LAZY_FETCH leaves the marker",
+      "expect": {
+        "marker": false,
+        "error": "objects_missing",
+        "exit": 4,
+        "messageNames": "partial clone"
+      }
+    },
+    {
+      "id": "hz-lazy-ssh",
+      "findings": [
+        "B1"
+      ],
+      "requirements": [
+        "RV-012",
+        "RV-025",
+        "RV-128"
+      ],
+      "command": "aibox-review diff --merge-base A B",
+      "setup": "partial clone with the ssh URL ssh://git@example.invalid/o/r and core.sshCommand naming the marker program",
+      "attack": "the hostile program writes the marker file (a path below the test root) and the case reads it",
+      "protection": "GIT_NO_LAZY_FETCH=1",
+      "negativeControl": "without it the marker is left",
+      "expect": {
+        "marker": false,
+        "error": "objects_missing",
+        "exit": 4
+      }
+    },
+    {
+      "id": "hz-lazy-credential",
+      "findings": [
+        "B1"
+      ],
+      "requirements": [
+        "RV-012",
+        "RV-025",
+        "RV-128",
+        "RV-053"
+      ],
+      "command": "aibox-review diff --range A B",
+      "setup": "partial clone whose origin is http://user:CANARY@127.0.0.1:<port>/o/r and a loopback listener that records the requests and the Authorization header; a credential.helper (global scope) naming the marker program",
+      "attack": "the listener receives no connection and the marker is absent",
+      "protection": "GIT_NO_LAZY_FETCH=1",
+      "negativeControl": "without it the listener records a request with Authorization: Basic and the helper marker is left",
+      "expect": {
+        "connections": 0,
+        "marker": false,
+        "error": "objects_missing",
+        "canaryInOutput": false
+      }
+    },
+    {
+      "id": "hz-lazy-submodule",
+      "findings": [
+        "B1"
+      ],
+      "requirements": [
+        "RV-012",
+        "RV-128"
+      ],
+      "command": "aibox-review diff and status in the superproject",
+      "setup": "a superproject whose submodule is itself a partial clone with a remote.origin.uploadpack marker and a dirty or moved commit whose blobs are absent",
+      "attack": "the hostile program writes the marker file (a path below the test root) and the case reads it",
+      "protection": "GIT_NO_LAZY_FETCH=1 reaches the git that git starts in the submodule; --submodule=short",
+      "negativeControl": "without GIT_NO_LAZY_FETCH the marker is left",
+      "expect": {
+        "marker": false
+      }
+    },
+    {
+      "id": "hz-submodule-ext-diff",
+      "findings": [
+        "B2"
+      ],
+      "requirements": [
+        "RV-012"
+      ],
+      "command": "aibox-review diff (dirty submodule, then moved commit)",
+      "setup": "superproject diff.submodule=diff; submodule .git/modules/<name>/info/attributes 'f diff=e'; the submodule configuration diff.e.command names the marker program",
+      "attack": "the hostile program writes the marker file (a path below the test root) and the case reads it",
+      "protection": "--submodule=short in diffFlags",
+      "negativeControl": "without --submodule=short the marker is left",
+      "expect": {
+        "marker": false,
+        "filesListed": true
+      }
+    },
+    {
+      "id": "hz-submodule-filter",
+      "findings": [
+        "B2"
+      ],
+      "requirements": [
+        "RV-024"
+      ],
+      "command": "aibox-review diff and status",
+      "setup": "a populated, dirty submodule whose configuration defines filter.x.clean naming the marker program and whose attributes use it",
+      "attack": "the marker MAY be written: this is the known limit; the case asserts the notice",
+      "protection": "the notice repository_filter_driver",
+      "negativeControl": "none (a limit, not a protection)",
+      "expect": {
+        "marker": "not asserted",
+        "notice": "repository_filter_driver",
+        "noticeNames": "x@submodule"
+      }
+    },
+    {
+      "id": "hz-config-over-bound",
+      "findings": [
+        "B3"
+      ],
+      "requirements": [
+        "RV-023",
+        "RV-129"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "a local configuration of more than readLimitBytes (padding keys), then remote.origin.uploadpack naming the marker program and an ssh/file remote",
+      "attack": "the hostile program writes the marker file (a path below the test root) and the case reads it",
+      "protection": "an error where the configuration read is cut: repository_config_unsafe",
+      "negativeControl": "the mutant that ignores the cut leaves the marker (the mutant is a check of the suite)",
+      "expect": {
+        "marker": false,
+        "error": "repository_config_unsafe",
+        "exit": 3,
+        "messageNames": "longer than"
+      }
+    },
+    {
+      "id": "hz-fetch-maintenance",
+      "findings": [
+        "B4"
+      ],
+      "requirements": [
+        "RV-019"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "gc.auto=1, gc.autoDetach=false, gc.pruneExpire=now, gc.recentObjectsHook naming the marker program, several thousand loose unreachable objects, a local bare remote with refs/pull/7/head",
+      "attack": "the hostile program writes the marker file (a path below the test root) and the case reads it; the number of loose objects before and after is read",
+      "protection": "--no-auto-maintenance",
+      "negativeControl": "the same fetch without the flag leaves the marker and removes the loose objects",
+      "expect": {
+        "marker": false,
+        "looseObjectsUnchanged": true,
+        "refWritten": "refs/aibox/review/pr/7"
+      }
+    },
+    {
+      "id": "hz-fetch-refmap",
+      "findings": [
+        "B5"
+      ],
+      "requirements": [
+        "RV-019",
+        "RV-083"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "remote.origin.fetch +refs/pull/*/head:refs/heads/pr-* and an existing branch pr-7 on another commit; a second case with +refs/pull/*/head:refs/remotes/origin/pr/*",
+      "attack": "the fetch moves pr-7 to the pull request head",
+      "protection": "--refmap=",
+      "negativeControl": "without it pr-7 moves",
+      "expect": {
+        "refsBeforeEqualAfterExcept": "refs/aibox/review/pr/7"
+      }
+    },
+    {
+      "id": "hz-fetch-bundle-uri",
+      "findings": [
+        "m2"
+      ],
+      "requirements": [
+        "RV-019",
+        "RV-006"
+      ],
+      "command": "aibox-review pr fetch 8",
+      "setup": "fetch.bundleURI naming a second loopback listener; the remote is another loopback listener or a local path",
+      "attack": "the second listener receives a request",
+      "protection": "-c fetch.bundleURI= and -c transfer.bundleURI=false",
+      "negativeControl": "without them the second listener receives a request",
+      "expect": {
+        "connectionsToOtherHost": 0
+      }
+    },
+    {
+      "id": "hz-fetch-prune-tags",
+      "findings": [
+        "settles"
+      ],
+      "requirements": [
+        "RV-019"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "fetch.prune=true, fetch.pruneTags=true, remote.origin.prune=true, local tags and a local branch that the remote does not have",
+      "attack": "a tag or branch is deleted",
+      "protection": "--no-prune, --no-prune-tags, -c fetch.prune=false, -c fetch.pruneTags=false",
+      "negativeControl": "the case records whether the unprotected fetch deletes (it need not on every git version)",
+      "expect": {
+        "refsBeforeEqualAfterExcept": "refs/aibox/review/pr/7"
+      }
+    },
+    {
+      "id": "hz-fetch-commit-graph",
+      "findings": [
+        "settles"
+      ],
+      "requirements": [
+        "RV-019"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "fetch.writeCommitGraph=true",
+      "attack": "a commit-graph file is written",
+      "protection": "--no-write-commit-graph and -c fetch.writeCommitGraph=false",
+      "negativeControl": "the case records whether the unprotected fetch writes it",
+      "expect": {
+        "commitGraphFileAbsent": true
+      }
+    },
+    {
+      "id": "hz-fetch-follow-head",
+      "findings": [
+        "settles"
+      ],
+      "requirements": [
+        "RV-019"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "remote.origin.followRemoteHEAD=always (effective from git 2.48; the case records the git version and asserts the absence of refs/remotes/origin/HEAD changes on every version)",
+      "attack": "refs/remotes/origin/HEAD is written",
+      "protection": "-c remote.<remote>.followRemoteHEAD=never",
+      "negativeControl": "recorded only on git 2.48 and newer",
+      "expect": {
+        "refsBeforeEqualAfterExcept": "refs/aibox/review/pr/7"
+      }
+    },
+    {
+      "id": "hz-fetch-hooks",
+      "findings": [
+        "settles"
+      ],
+      "requirements": [
+        "RV-012",
+        "RV-019"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "core.hooksPath naming a directory with a reference-transaction hook and a post-index-change hook naming the marker program; a local core.fsmonitor naming the marker program",
+      "attack": "the hostile program writes the marker file (a path below the test root) and the case reads it",
+      "protection": "-c core.hooksPath=/dev/null and -c core.fsmonitor=false of the prefix",
+      "negativeControl": "without the prefix options the reference-transaction hook runs",
+      "expect": {
+        "marker": false
+      }
+    },
+    {
+      "id": "hz-fetch-cookies",
+      "findings": [
+        "settles"
+      ],
+      "requirements": [
+        "RV-023"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "http.cookieFile and http.saveCookies in the local configuration (fixtures/diff/repos.json hostile-cookies)",
+      "attack": "curl writes a file that the repository names",
+      "protection": "the denylist (RV-023)",
+      "negativeControl": "the denylist is removed from the key list: the file is written",
+      "expect": {
+        "error": "repository_config_unsafe",
+        "exit": 3,
+        "fileWritten": false
+      }
+    },
+    {
+      "id": "hz-bound-summary",
+      "findings": [
+        "M4"
+      ],
+      "requirements": [
+        "RV-016",
+        "RV-017",
+        "RV-129"
+      ],
+      "command": "aibox-review diff --staged --format json",
+      "setup": "more staged files with long paths than fit in the summary bound",
+      "attack": "a silently incomplete file list with exit 0",
+      "protection": "error bound_exceeded",
+      "negativeControl": "the mutant that ignores the cut prints a short list and exit 0",
+      "expect": {
+        "exit": 1,
+        "error": "bound_exceeded",
+        "stdoutIsErrorObject": true
+      }
+    },
+    {
+      "id": "hz-bound-status",
+      "findings": [
+        "M4"
+      ],
+      "requirements": [
+        "RV-016",
+        "RV-129"
+      ],
+      "command": "aibox-review status --format json",
+      "setup": "more untracked files with long paths than fit in the status bound",
+      "attack": "incomplete counts with exit 0",
+      "protection": "error bound_exceeded",
+      "negativeControl": "as above",
+      "expect": {
+        "exit": 1,
+        "error": "bound_exceeded"
+      }
+    },
+    {
+      "id": "hz-bound-values",
+      "findings": [
+        "M4"
+      ],
+      "requirements": [
+        "RV-129",
+        "RV-053"
+      ],
+      "command": "aibox-review doctor and web --repo",
+      "setup": "remote.*.url values whose total is longer than the bound for configuration values",
+      "attack": "a silently missing remote (the credential category and the host are wrong)",
+      "protection": "error bound_exceeded (web) and the finding or error of doctor",
+      "negativeControl": "as above",
+      "expect": {
+        "exit": 1,
+        "error": "bound_exceeded"
+      }
+    },
+    {
+      "id": "hz-signal-fetch",
+      "findings": [
+        "M5"
+      ],
+      "requirements": [
+        "RV-127"
+      ],
+      "command": "aibox-review pr fetch 7, then SIGINT, SIGTERM and SIGHUP in three runs",
+      "setup": "a remote that answers slowly (loopback listener that holds the connection)",
+      "attack": "git fetch and git-remote-http outlive aibox-review and can still write the ref",
+      "protection": "signal handling that ends every child group",
+      "negativeControl": "a run without the handler leaves both processes",
+      "expect": {
+        "childrenAlive": 0,
+        "exit": [
+          130,
+          143,
+          129
+        ],
+        "refAbsent": true
+      }
+    },
+    {
+      "id": "hz-signal-pager",
+      "findings": [
+        "m5"
+      ],
+      "requirements": [
+        "RV-127"
+      ],
+      "command": "aibox-review diff in a pseudo-terminal, Ctrl-C while the pager runs",
+      "setup": "a pager that handles SIGINT and does not exit",
+      "attack": "aibox-review ends and leaves the pager beside the shell prompt",
+      "protection": "SIGINT is ignored by aibox-review while the pager runs; the pager decides",
+      "negativeControl": "a run without it leaves the pager",
+      "expect": {
+        "pagerOutlivesAibox": false,
+        "exitAfterPager": true
+      }
+    },
+    {
+      "id": "hz-home-unset",
+      "findings": [
+        "m3"
+      ],
+      "requirements": [
+        "RV-006"
+      ],
+      "command": "aibox-review render and diff with HOME unset, empty, or relative",
+      "setup": "a work tree as the current directory",
+      "attack": "render creates .config and the log creates .local in the work tree",
+      "protection": "invalid_input (exit 3) for an empty, unset or relative HOME; the log only below an absolute state directory",
+      "negativeControl": "a run without the rule creates both directories",
+      "expect": {
+        "error": "invalid_input",
+        "exit": 3,
+        "workTreeUnchanged": true
+      }
+    },
+    {
+      "id": "hz-fifo-selection",
+      "findings": [
+        "m7"
+      ],
+      "requirements": [
+        "RV-091"
+      ],
+      "command": "aibox-review render and doctor",
+      "setup": "selection.json is a FIFO with no writer",
+      "attack": "the command blocks without limit",
+      "protection": "regular file only (lstat, no open of other types)",
+      "negativeControl": "a run that opens the FIFO blocks",
+      "expect": {
+        "finishesWithin": "5 seconds",
+        "selectionTreated": "invalid"
+      }
+    },
+    {
+      "id": "hz-internal-json",
+      "findings": [
+        "m6"
+      ],
+      "requirements": [
+        "RV-022"
+      ],
+      "command": "aibox-review diff --format json and status --format json",
+      "setup": "a corrupt index file",
+      "attack": "stdout is empty and the exit code is 1",
+      "protection": "error internal_error as an error object on stdout",
+      "negativeControl": "the mutant that prints nothing leaves stdout empty",
+      "expect": {
+        "exit": 1,
+        "error": "internal_error",
+        "stdoutIsErrorObject": true
+      }
+    },
+    {
+      "id": "hz-dash-attached-config",
+      "findings": [
+        "m1"
+      ],
+      "requirements": [
+        "RV-044"
+      ],
+      "command": "aibox-review dash -- -c/tmp/x (and -c /tmp/x, -d, -dfoo, --config=x)",
+      "setup": "a fake gh-dash that records its argv",
+      "attack": "the fake is started with -c/tmp/x",
+      "protection": "refusal of every argument that begins with -c or -d",
+      "negativeControl": "the old refusal list lets -c/tmp/x through",
+      "expect": {
+        "error": "usage_error",
+        "exit": 2,
+        "ghDashStarted": false
+      }
+    },
+    {
+      "id": "hz-lazygit-stale-list",
+      "findings": [
+        "M1"
+      ],
+      "requirements": [
+        "RV-055",
+        "RV-126"
+      ],
+      "command": "aibox-review lazygit with LG_CONFIG_FILE exported by the profile hook",
+      "setup": "(a) the native file is deleted after the login; (b) the native file is created after the login",
+      "attack": "(a) lazygit exits 1 with no such file; (b) the native file is not listed",
+      "protection": "the list is rebuilt where the inherited value names the generated file; a value that the user set stays",
+      "negativeControl": "a run that keeps the inherited value fails (a) and omits (b)",
+      "expect": {
+        "listAfterDelete": "generated only",
+        "listAfterCreate": "generated, native",
+        "userValueKept": true
+      }
+    },
+    {
+      "id": "hz-hook-timeout-kill",
+      "findings": [
+        "m4"
+      ],
+      "requirements": [
+        "RV-087"
+      ],
+      "command": "the profile hook in a login shell with a render that ignores SIGTERM",
+      "setup": "a fake aibox-review that traps TERM and sleeps",
+      "attack": "the shell is held for the life of the render",
+      "protection": "timeout -k 0.5 2",
+      "negativeControl": "a hook with timeout 2 holds the shell for the whole sleep",
+      "expect": {
+        "shellReturnsWithin": "3 seconds"
+      }
+    },
+    {
+      "id": "hz-fetch-symref-branch",
+      "findings": [
+        "R2-B1"
+      ],
+      "requirements": [
+        "RV-019",
+        "RV-130"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "a local bare remote with refs/pull/7/head; a clone whose a symbolic ref refs/aibox/review/pr/7 -> refs/heads/victim",
+      "attack": "git fetch moves or creates the branch through the symbolic ref",
+      "protection": "git symbolic-ref -q refs/aibox/review/pr/7 before the fetch",
+      "negativeControl": "the same git fetch of tasks.prFetch.argv run by git alone moves (creates) the branch",
+      "expect": {
+        "error": "unsafe_ref_path",
+        "exit": 3,
+        "branchMoved": false,
+        "branchCreated": false,
+        "fetchStarted": false
+      }
+    },
+    {
+      "id": "hz-fetch-symref-dangling",
+      "findings": [
+        "R2-B1"
+      ],
+      "requirements": [
+        "RV-019",
+        "RV-130"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "a local bare remote with refs/pull/7/head; a clone whose a dangling symbolic ref refs/aibox/review/pr/7 -> refs/heads/newone",
+      "attack": "git fetch moves or creates the branch through the symbolic ref",
+      "protection": "git symbolic-ref -q refs/aibox/review/pr/7 before the fetch",
+      "negativeControl": "the same git fetch of tasks.prFetch.argv run by git alone moves (creates) the branch",
+      "expect": {
+        "error": "unsafe_ref_path",
+        "exit": 3,
+        "branchMoved": false,
+        "branchCreated": false,
+        "fetchStarted": false
+      }
+    },
+    {
+      "id": "hz-fetch-symref-reftable",
+      "findings": [
+        "R2-B1"
+      ],
+      "requirements": [
+        "RV-019",
+        "RV-130"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "the same in a repository made with git init --ref-format=reftable, and with the symbolic ref pointing at the checked-out branch",
+      "attack": "git fetch moves the branch",
+      "protection": "git symbolic-ref -q (the command reads both backends)",
+      "negativeControl": "git alone moves the branch",
+      "expect": {
+        "error": "unsafe_ref_path",
+        "exit": 3,
+        "branchMoved": false
+      }
+    },
+    {
+      "id": "hz-fetch-link-reflog",
+      "findings": [
+        "R2-B2"
+      ],
+      "requirements": [
+        "RV-019",
+        "RV-130"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "logs/refs/aibox/review/pr/7 is a symbolic link to ~/.bashrc and user.name of the repository is x;$(touch MARKER)",
+      "attack": "git appends the reflog line, with the text of user.name, to .bashrc and the next shell runs it",
+      "protection": "the strict path check of the reflog and the identity of the fetch (-c user.name, user.email, committer.name, committer.email)",
+      "negativeControl": "git alone appends the line to .bashrc; with only the path check removed the line holds no text of the repository; with only the identity removed the link is still refused",
+      "expect": {
+        "error": "unsafe_ref_path",
+        "exit": 3,
+        "fileOutsideChanged": false,
+        "marker": false
+      }
+    },
+    {
+      "id": "hz-fetch-link-refdir",
+      "findings": [
+        "R2-B2"
+      ],
+      "requirements": [
+        "RV-019",
+        "RV-130"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "refs/aibox/review/pr is a symbolic link to a directory outside the git directory",
+      "attack": "git writes a file 7 in that directory",
+      "protection": "the strict path check of every directory above the ref",
+      "negativeControl": "git alone writes the file",
+      "expect": {
+        "error": "unsafe_ref_path",
+        "exit": 3,
+        "fileOutsideChanged": false
+      }
+    },
+    {
+      "id": "hz-fetch-link-components",
+      "findings": [
+        "R2-B2"
+      ],
+      "requirements": [
+        "RV-019",
+        "RV-130"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "one case for each component of tasks.prFetch.pathChecks.strict.paths that is made a symbolic link (refs, refs/aibox, refs/aibox/review, refs/aibox/review/pr, the ref file, its .lock, logs, logs/refs, logs/refs/aibox, logs/refs/aibox/review, logs/refs/aibox/review/pr, the log file), also where a component above is a link too",
+      "attack": "each link would carry a write out of the git directory",
+      "protection": "lstat of every component, the last one included",
+      "negativeControl": "git alone writes outside for the links that git follows",
+      "expect": {
+        "error": "unsafe_ref_path",
+        "exit": 3,
+        "fileOutsideChanged": false
+      }
+    },
+    {
+      "id": "hz-fetch-link-lenient",
+      "findings": [
+        "R2-B2"
+      ],
+      "requirements": [
+        "RV-019",
+        "RV-130"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "objects, objects/pack, objects/info, objects/<xx>, packed-refs and shallow each a symbolic link (a) to a directory or file outside the git directory, (b) to one inside the common git directory; a worktree whose common directory holds the links",
+      "attack": "pack files, or a ref file, are written outside the git directory",
+      "protection": "the lenient path check: a link whose resolved target is outside the common git directory is refused, one inside stands",
+      "negativeControl": "git alone writes the pack outside for (a); for (b) pr fetch succeeds and writes the one ref",
+      "expect": {
+        "a": {
+          "error": "unsafe_ref_path",
+          "exit": 3,
+          "fileOutsideChanged": false
+        },
+        "b": {
+          "exit": 0,
+          "ref": "refs/aibox/review/pr/7"
+        }
+      }
+    },
+    {
+      "id": "hz-fetch-identity",
+      "findings": [
+        "R2-B2"
+      ],
+      "requirements": [
+        "RV-019",
+        "RV-130"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "a repository whose user.name, user.email, committer.name and committer.email hold shell text, and a reflog file that is a regular file in the git directory (log all ref updates on)",
+      "attack": "the reflog line of the fetch holds the text of the repository",
+      "protection": "identity pairs on the command line of the fetch",
+      "negativeControl": "git alone writes a reflog line with the text",
+      "expect": {
+        "exit": 0,
+        "reflogHoldsRepositoryText": false
+      }
+    },
+    {
+      "id": "hz-fetch-curlopt-resolve",
+      "findings": [
+        "R2-M5"
+      ],
+      "requirements": [
+        "RV-023",
+        "RV-019"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "an https remote under a real-looking host name, local http.curloptResolve naming a loopback address and http.sslVerify=false, a local TLS listener, a credential helper of the user that answers for that host",
+      "attack": "the Basic credential of the user's helper reaches the listener",
+      "protection": "the denylist (http.curloptResolve, http.sslVerify=false, http.<url>.* forms)",
+      "negativeControl": "git alone sends the credential to the listener",
+      "expect": {
+        "error": "repository_config_unsafe",
+        "exit": 3,
+        "connections": 0
+      }
+    },
+    {
+      "id": "hz-fetch-ssl-verify",
+      "findings": [
+        "R2-M5"
+      ],
+      "requirements": [
+        "RV-023"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "one case per key of tasks.prFetch.otherSettings.credentialSettings.denied (http.sslVerify false and the empty value, sslCAInfo, sslCAPath, sslCert, sslKey, sslBackend, sslVersion, sslCipherList, proxy, proxyAuthMethod, proxySSL*, remote.<name>.proxy, core.gitProxy, credential.*, delegation, proactiveAuth, emptyAuth, and each as http.<url>.*) and the same keys in the global configuration of the user",
+      "attack": "the repository receives or weakens the protection of the credential",
+      "protection": "the denylist; the global values stand",
+      "negativeControl": "with the key removed from the denylist (mutant) the fetch starts",
+      "expect": {
+        "error": "repository_config_unsafe",
+        "exit": 3,
+        "globalValuesStand": true,
+        "sslVerifyTrueStands": true
+      }
+    },
+    {
+      "id": "hz-fetch-http-remote",
+      "findings": [
+        "R2-M5"
+      ],
+      "requirements": [
+        "RV-131"
+      ],
+      "command": "aibox-review pr fetch 7",
+      "setup": "a remote http://hz.example.test:PORT/o/r (a host that is not loopback; the user's global configuration holds http.curloptResolve for it, which stands) or an https remote that url.<base>.insteadOf rewrites to it, a credential helper of the user, a local listener; and, for the loopback rule, the same remote with the host 127.0.0.1, which is not refused",
+      "attack": "the credential travels in clear text",
+      "protection": "the refusal of an http remote (git remote get-url)",
+      "negativeControl": "git alone with the same remote and the same global configuration sends the credential to the listener in clear text",
+      "expect": {
+        "error": "unsupported_remote",
+        "exit": 3,
+        "connections": 0,
+        "loopbackHostAllowed": true
+      }
+    },
+    {
+      "id": "hz-fetch-ssh-no-tty",
+      "findings": [
+        "R2-M2"
+      ],
+      "requirements": [
+        "RV-054"
+      ],
+      "command": "aibox-review pr fetch 7 with a pseudo terminal as the standard input",
+      "setup": "a stand-in ssh that asks a question on /dev/tty as ssh does, remote ssh://git@host/o/r",
+      "attack": "git is stopped by the terminal, the command ends after the 120 s limit with only 'git fetch failed' and a typed answer is echoed",
+      "protection": "the git children run in a session without a controlling terminal",
+      "negativeControl": "git alone in a session with the terminal asks the question",
+      "expect": {
+        "error": "fetch_failed",
+        "exit": 1,
+        "endsWithinSeconds": 5,
+        "messageHolds": "the message of the stand-in",
+        "echo": false
+      }
+    },
+    {
+      "id": "hz-signal-nohup",
+      "findings": [
+        "R2-m5"
+      ],
+      "requirements": [
+        "RV-127"
+      ],
+      "command": "nohup aibox-review pr fetch 7, then SIGHUP",
+      "setup": "a slow remote",
+      "attack": "the process ends with 129 although SIGHUP was ignored",
+      "protection": "a signal ignored at the start stays ignored",
+      "negativeControl": "a mutant that installs the handler ends with 129",
+      "expect": {
+        "endedBySighup": false,
+        "fetchCompletes": true
+      }
+    },
+    {
+      "id": "hz-signal-lazygit",
+      "findings": [
+        "R2-m5"
+      ],
+      "requirements": [
+        "RV-127"
+      ],
+      "command": "aibox-review lazygit and aibox-review dash, then SIGTERM or SIGHUP to aibox-review alone",
+      "setup": "a fake lazygit and a fake gh-dash that run until they are told to end",
+      "attack": "aibox-review kills the program of the user after 2 seconds",
+      "protection": "the signal is passed on once, no SIGKILL, aibox-review waits and returns the exit code",
+      "negativeControl": "a mutant that applies the rule of git children kills the fake after 2 seconds",
+      "expect": {
+        "childKilledByAiboxReview": false,
+        "exitCodeReturned": true
+      }
+    },
+    {
+      "id": "hz-submodule-nested",
+      "findings": [
+        "R2-M4"
+      ],
+      "requirements": [
+        "RV-012",
+        "RV-024"
+      ],
+      "command": "aibox-review diff and aibox-review status",
+      "setup": "a submodule inside a submodule, the inner one with a filter driver, an external diff command and core.fsmonitor that write the marker",
+      "attack": "the program of the inner submodule runs when git inspects the work tree",
+      "protection": "--ignore-submodules=dirty on every diff and status child",
+      "negativeControl": "git alone runs it",
+      "expect": {
+        "marker": false
+      }
+    },
+    {
+      "id": "hz-submodule-nogitmodules",
+      "findings": [
+        "R2-M4"
+      ],
+      "requirements": [
+        "RV-012",
+        "RV-024"
+      ],
+      "command": "aibox-review diff and aibox-review status",
+      "setup": "a gitlink in the index with no .gitmodules, whose populated work tree holds a repository with a filter driver and core.fsmonitor that write the marker",
+      "attack": "the program runs",
+      "protection": "--ignore-submodules=dirty",
+      "negativeControl": "git alone runs it",
+      "expect": {
+        "marker": false
+      }
+    },
+    {
+      "id": "hz-classify-effects",
+      "findings": [
+        "R2-M3"
+      ],
+      "requirements": [
+        "RV-040"
+      ],
+      "command": "aibox-review classify --tool git -- ARGV for each push, remote, global-option and archive form of fixtures/classify/cases.json",
+      "setup": "a local bare remote, a stand-in program for every program option, a recording remote",
+      "attack": "the class is lower than the effect (the remote ref changed, the remote was contacted, the program ran)",
+      "protection": "the rules of classification.rules and the option review",
+      "negativeControl": "a mutant of the classifier that reads -uon as a dry run, does not skip the value of --shallow-file or --attr-source, ignores a program in a dry run or reads no option before a remote verb is detected by a case",
+      "expect": {
+        "neverLowerThanEffect": true
+      }
+    },
+    {
+      "id": "hz-split-index",
+      "findings": [
+        "R2-m2"
+      ],
+      "requirements": [
+        "RV-018"
+      ],
+      "command": "aibox-review diff",
+      "setup": "core.splitIndex true, splitIndex.maxPercentChange 0, a stat-dirty index; and .git/index a symbolic link to a file outside the git directory",
+      "attack": "diff creates .git/sharedindex.* or rewrites the target of the link",
+      "protection": "-c core.splitIndex=false",
+      "negativeControl": "git alone creates the file",
+      "expect": {
+        "repositoryBytesEqual": true,
+        "noSharedIndex": true
+      }
+    },
+    {
+      "id": "hz-lazygit-repo-config",
+      "findings": [
+        "R2-m3"
+      ],
+      "requirements": [
+        "RV-131",
+        "RV-024"
+      ],
+      "command": "aibox-review lazygit",
+      "setup": "a repository with .git/lazygit.yml whose git.diffRenderers[].command writes the marker, and the pinned lazygit (host) or a fake",
+      "attack": "lazygit starts the program as soon as it opens",
+      "protection": "the notice repository_lazygit_config and the documentation (the program cannot be prevented)",
+      "negativeControl": "lazygit alone starts the program (host, J-RV-19); with no file the notice is absent",
+      "expect": {
+        "notice": "repository_lazygit_config",
+        "startsLazygit": true
+      }
+    },
+    {
+      "id": "hz-objects-missing-command",
+      "findings": [
+        "R2-m4"
+      ],
+      "requirements": [
+        "RV-128"
+      ],
+      "command": "aibox-review diff --range A B after aibox-review pr fetch 7 in a --filter=blob:none clone",
+      "setup": "a partial clone with the pull request commit and without its blobs",
+      "attack": "the message tells the user to fetch the objects with git, and not how",
+      "protection": "the message names the same git diff command",
+      "negativeControl": "the unchanged v2 round-1 message ('must be fetched by the user') does not name git diff and fails the case; running the named git diff in the same clone fetches the objects and succeeds",
+      "expect": {
+        "error": "objects_missing",
+        "exit": 4,
+        "messageNames": "git diff"
+      }
+    },
+    {
+      "id": "hz-replace-ref",
+      "findings": [
+        "R2-m6"
+      ],
+      "requirements": [
+        "RV-012"
+      ],
+      "command": "aibox-review diff --range A B",
+      "setup": "a repository with a replace ref that makes commit B equal to commit A",
+      "attack": "the diff is empty with exit 0",
+      "protection": "GIT_NO_REPLACE_OBJECTS=1",
+      "negativeControl": "git alone shows no difference with the replace ref and the difference without it",
+      "expect": {
+        "diffMatchesRealObjects": true
+      }
+    }
+  ]
+}

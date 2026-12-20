@@ -1,4 +1,4 @@
-"""Contract checks of workspace-review@v1 (V1-18): schemas, fixtures, goldens against the reference model, traceability, draft state.
+"""Contract checks of workspace-review@v1 and @v2 (V1-18): schemas, fixtures, goldens against the reference model, traceability, draft state.
 
 Registered in validate-contracts.py. The checks need git 2.47 or newer for the diff and status goldens.
 """
@@ -13,10 +13,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
 import workspace_review_reference as ref
-from spec_paths import REPO, SETTINGS_AND_LOGGING, TERMINAL_WORKSPACE_V2, WORKSPACE_THEME
-
-root = REPO / "spec/workspace-review/v1"
-BASE = "https://github.com/projectious-work/aibox/blob/main/spec/workspace-review/v1/schemas/"
+from spec_paths import REPO, SETTINGS_AND_LOGGING, TERMINAL_WORKSPACE_V2, WORKSPACE_THEME, WORKSPACE_REVIEW_V1 as ROOT_V1
 SCHEMAS = {"review-status", "diff-summary", "repo-status", "web-result", "review-error", "generation-manifest", "pins", "host-evidence", "log-event"}
 
 
@@ -77,7 +74,11 @@ def redacted_ok(ref):
     return True
 
 
-def run():
+def run(root_=ROOT_V1):
+    global root
+    root = root_
+    ver = root.name
+    BASE = f"https://github.com/projectious-work/aibox/blob/main/spec/workspace-review/{ver}/schemas/"
     iface = load("interfaces.json")
     idx = load("fixtures/INDEX.json")
     toml = (root / "SPEC.toml").read_text()
@@ -165,14 +166,14 @@ def run():
     ids = set()
     for c in inputs:
         d = root / "fixtures/render" / c["id"]
-        files_ = ref.render(c["input"])
+        files_ = ref.render(c["input"], 1 if ver == "v1" else 2)
         for name, text in files_.items():
             assert (d / name).read_text() == text, (c["id"], name)
         m = ref.manifest(c["input"], files_)
         assert load(d / "manifest.json") == m, c["id"]
         ok("generation-manifest", m, True, c["id"])
         ids.add(m["generationId"])
-        assert ref.render(c["input"]) == files_, "determinism"
+        assert ref.render(c["input"], 1 if ver == "v1" else 2) == files_, "determinism"
         # closed key sets (RV-047, RV-048, RV-049)
         gk = allowed_gitconfig_keys(files_["gitconfig"])
         assert gk <= set(iface["render"]["allowedKeys"]["gitconfig"]), (c["id"], sorted(gk - set(iface["render"]["allowedKeys"]["gitconfig"])))
@@ -194,8 +195,9 @@ def run():
             assert "gui:" not in files_["lazygit.yml"], c["id"]
         if c["input"]["delta"]:
             assert "delta --paging=never" in files_["lazygit.yml"] and "pager = delta" in files_["gitconfig"]
+            assert ("diffRenderers:" in files_["lazygit.yml"]) == (ver != "v1") and ("pagers:" in files_["lazygit.yml"]) == (ver == "v1"), c["id"]
         else:
-            assert "less -FRX" in files_["gitconfig"] and "pager:" not in files_["lazygit.yml"] and "delta" not in files_["gitconfig"]
+            assert "less -FRX" in files_["gitconfig"] and "pagers:" not in files_["lazygit.yml"] and "diffRenderers:" not in files_["lazygit.yml"] and "delta" not in files_["gitconfig"]
         cnt += 1
     assert len(ids) == len(inputs), "distinct inputs give distinct generation ids"
     assert iface["theme"]["syntaxTable"] == [{"family": f, "mode": m, "syntaxTheme": s} for (f, m), s in sorted(ref.SYNTAX_FAMILY.items())]
@@ -214,7 +216,7 @@ def run():
             assert flag == ("bold" in roles[level][role]), (t["id"], role)
     for c in load("fixtures/theme/invalid-inputs.json")["cases"]:
         try:
-            ref.render(c["input"])
+            ref.render(c["input"], 1 if ver == "v1" else 2)
         except ValueError as e:
             assert str(e).startswith("invalid_input"), c["id"]
         else:
@@ -244,7 +246,7 @@ def run():
     repos = load("fixtures/diff/repos.json")["repos"]
     cases = load("fixtures/diff/cases.json")
     if shutil.which("git"):
-        ver = subprocess.run(["git", "--version"], capture_output=True, text=True).stdout
+        gitver = subprocess.run(["git", "--version"], capture_output=True, text=True).stdout
         tmp = Path(tempfile.mkdtemp())
         try:
             built = {}
@@ -254,7 +256,7 @@ def run():
                 return built[name]
             for c in cases["diff"]:
                 got = ref.diff_summary(get(c["repo"]), c["selector"])
-                assert got == c["expect"], (c["id"], ver)
+                assert got == c["expect"], (c["id"], gitver)
                 doc = dict(schemaVersion="aibox.review-diff/v1", selector=c["selector"], pager="delta", truncated=c.get("expectTruncated", False), **got)
                 ok("diff-summary", doc, True, c["id"])
                 if "maxBytes" in c:
@@ -309,7 +311,31 @@ def run():
     # pr fetch uses the prefix of every git child (RV-012, RV-019); the profile hook sorts before the tmux one (RV-087); the pages agree
     gi = iface["tasks"]["gitInvocation"]
     pf = iface["tasks"]["prFetch"]["argv"]
-    assert pf[: len(gi["argvPrefix"])] == gi["argvPrefix"] and pf[len(gi["argvPrefix"]): len(gi["argvPrefix"]) + 2] == gi["prFetchExtra"], "pr fetch argv"
+    assert pf[: len(gi["argvPrefix"])] == gi["argvPrefix"] and pf[len(gi["argvPrefix"]): len(gi["argvPrefix"]) + len(gi["prFetchExtra"])] == gi["prFetchExtra"], "pr fetch argv"
+    if ver != "v1":
+        tail = pf[len(gi["argvPrefix"]) + len(gi["prFetchExtra"]):]
+        assert tail[0] == "fetch" and tail[-1] == "+refs/pull/<N>/head:refs/aibox/review/pr/<N>" and tail[-2] == "<remote>" and tail[-3] == "--", "pr fetch tail"
+        # B4, B5, m2: the flags that keep the fetch to one ref and no program
+        for flag in ("--no-tags", "--no-recurse-submodules", "--no-write-fetch-head", "--no-auto-maintenance", "--no-write-commit-graph", "--no-prune", "--no-prune-tags", "--refmap="):
+            assert flag in tail[:-3], flag
+        for item in ("transfer.bundleURI=false", "fetch.bundleURI=", "remote.<remote>.followRemoteHEAD=never"):
+            assert item in gi["prFetchExtra"], item
+        assert "--submodule=short" in gi["diffFlags"] and gi["diffFlags"][-1] == "--end-of-options", "B2"
+        assert "GIT_NO_LAZY_FETCH" in gi["environment"]["variables"], "B1"
+        hz = load("fixtures/diff/hazards.json")["cases"]
+        assert len({h["id"] for h in hz}) == len(hz), "unique hazard ids"
+        for h in hz:
+            assert h["negativeControl"] and h["protection"] and h["expect"] and set(h["requirements"]) and h["findings"], h["id"]
+            if "error" in h["expect"]:
+                assert h["expect"]["error"] in iface["errors"]["codes"], h["id"]
+        assert {"B1", "B2", "B3", "B4", "B5", "M1", "M4", "M5", "m1", "m2", "m3", "m4", "m5", "m6", "m7"} <= {f for h in hz for f in h["findings"]}, "every finding has a hazard"
+        assert {"R2-B1", "R2-B2", "R2-M2", "R2-M3", "R2-M4", "R2-M5", "R2-m2", "R2-m3", "R2-m4", "R2-m5", "R2-m6"} <= {f for h in hz for f in h["findings"]}, "every finding of round 2 has a hazard"
+        assert "unsafe_ref_path" in iface["errors"]["codes"] and "--ignore-submodules=dirty" in gi["diffFlags"] and gi["statusFlags"] == ["--ignore-submodules=dirty"], "round 2"
+        assert gi["argvPrefix"][-2:] == ["-c", "core.splitIndex=false"] and gi["environment"]["variables"]["GIT_NO_REPLACE_OBJECTS"], "round 2 prefix"
+        for item in ("user.name=aibox-review", "user.email=aibox-review@localhost", "committer.name=aibox-review", "committer.email=aibox-review@localhost"):
+            assert item in gi["prFetchExtra"], item
+        assert iface["tasks"]["prFetch"]["order"][-1] == "git fetch" and "tasks.prFetch.pathChecks" in " ".join(iface["tasks"]["prFetch"]["order"]), "pr fetch order"
+        cnt += len(hz)
     assert "GIT_SSH_COMMAND (decision D6)" in gi["environment"]["notPassed"]
     assert "/etc/profile.d/aibox-review.sh" < "/etc/profile.d/aibox-tmux.sh"
     assert iface["delivery"]["feature"]["profileHook"]["file"] == "/etc/profile.d/aibox-review.sh"
@@ -371,7 +397,7 @@ def run():
     for m in re.finditer(r"^### (J-RV-\d{2}):.*?\n- \*\*Covers:\*\* ([^\n]*)\.\n", jr, re.M | re.S):
         assert set(re.findall(r"RV-\d{3}", m.group(2))) <= set(req_ids), m.group(1)
     # every RV- or J-RV id mentioned anywhere exists
-    for name in ("requirements.md", "overview.md", "journeys.md", "interfaces.json", "fixtures/delivery/pins.draft.json", "SPEC.toml"):
+    for name in ("requirements.md", "overview.md", "journeys.md", "interfaces.json", "fixtures/delivery/pins.draft.json", "SPEC.toml") + (("fixtures/diff/hazards.json",) if ver != "v1" else ()):
         t = (root / name).read_text()
         for m in set(re.findall(r"\bRV-\d{3}\b", t)):
             assert m in req_ids, (name, m)
@@ -383,4 +409,4 @@ def run():
         assert f"Q{n}" in iface["ownerQuestions"]["questions"], n
     offline = [k for k, v in kinds.items() if v == "offline"]
     host = [k for k, v in kinds.items() if v == "host"]
-    print(f"Workspace-review@v1 contracts passed: {len(req_ids)} requirements, {len(jr_ids)} journeys ({len(offline)} offline, {len(host)} host), {len(sch)} schemas, {cnt} fixture checks, {len(inv)} v0 inventory rows.")
+    print(f"Workspace-review@{ver} contracts passed: {len(req_ids)} requirements, {len(jr_ids)} journeys ({len(offline)} offline, {len(host)} host), {len(sch)} schemas, {cnt} fixture checks, {len(inv)} v0 inventory rows.")

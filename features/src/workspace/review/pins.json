@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "aibox.review-pins/v1",
+  "items": [
+    {
+      "name": "delta",
+      "kind": "release-archive",
+      "source": "https://github.com/dandavison/delta/releases/download/<version>/delta-<version>-<x86_64-unknown-linux-musl|aarch64-unknown-linux-gnu>.tar.gz (producer release archive); the producer publishes no checksum file, the release asset digest of GitHub is the second source",
+      "version": "0.23.0",
+      "status": "unverified",
+      "check": "2026-12-19 (development, not the release host run of J-RV-19): both archives of release 0.23.0 were downloaded from the producer's GitHub release and hashed; each SHA-256 equals the digest that GitHub shows for the release asset; the amd64 binary printed `delta 0.23.0`. Newer releases 0.24.0 and 0.25.0 were less than 14 days old. Set status verified only after the release host run (RV-003): confirm the newest release again, run the arm64 binary on an arm64 host and record the evidence",
+      "sha256": {
+        "amd64": "1472cad04c27ef25e986a04bdec77f8eb0c2ba3b1a8c9c0a5ac5440e2a10c17a",
+        "arm64": "372f3247b8a53201f254a914afebf168e56428d2bb4a2066c6cdf917c6a2ba21"
+      }
+    },
+    {
+      "name": "gh-dash",
+      "kind": "release-archive",
+      "source": "https://github.com/dlvhdr/gh-dash/releases/download/v<version>/gh-dash_v<version>_linux-<amd64|arm64> (producer release assets; bare executables, not archives, so the kind release-archive of the schema names a release asset); checksums: checksums.txt of the same release",
+      "version": "4.27.0",
+      "status": "unverified",
+      "check": "2026-12-19 (development, not the release host run of J-RV-19): both assets of release v4.27.0 were downloaded from the producer's GitHub release; each SHA-256 equals the line of the producer's checksums.txt of that release; the amd64 binary printed module version v4.27.0. Release v4.28.0 was published the same day and not chosen. Set status verified only after the qualification of J-RV-19 (starts with the generated configuration without network, stays alive for 3 seconds, quits on q)",
+      "sha256": {
+        "amd64": "45f9765e1870e4b81c05b4ee7e87449a8222bf589b69f354484709377275ee5f",
+        "arm64": "06628ac22ef30e9e94237b86fad59c4b04ca9154183e54bfc7b9eea105f2eb05"
+      }
+    }
+  ]
+}

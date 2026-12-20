@@ -143,7 +143,9 @@ for example_name in ("minimal", "customized"):
         features = example.get("features", {})
         assert all(features.get(key) == value for key, value in native_features["selected"].items()), "customized: native Feature selection drift"
         extra = set(features) - set(native_features["selected"])
-        assert all(("aibox-features/workspace/runtime:" in k or "aibox-features/workspace/terminal:" in k or "aibox-features/workspace/theme:" in k or "aibox-features/workspace/sidebar:" in k) for k in extra), "customized: unexpected extra Feature"
+        assert all(("aibox-features/workspace/runtime:" in k or "aibox-features/workspace/terminal:" in k or "aibox-features/workspace/theme:" in k
+                    # workspace-review@v1 RV-095: the example also selects workspace/review, git-ui/lazygit and git-ui/gh.
+                    or "aibox-features/workspace/review:" in k or "aibox-features/git-ui/lazygit:" in k or "aibox-features/git-ui/gh:" in k or "aibox-features/workspace/sidebar:" in k) for k in extra), "customized: unexpected extra Feature"
     assert "aibox" not in example, f"{example_name}: misplaced aibox configuration"
     extension = example.get("customizations", {}).get("aibox")
     if example_name == "minimal":
@@ -656,5 +658,6 @@ import terminal_workspace_checks; terminal_workspace_checks.run()
 from spec_paths import TERMINAL_WORKSPACE_V2 as _tw2; terminal_workspace_checks.run(_tw2)
 from spec_paths import TERMINAL_WORKSPACE_V3 as _tw3; terminal_workspace_checks.run(_tw3)
 import workspace_review_checks; workspace_review_checks.run()
+from spec_paths import WORKSPACE_REVIEW_V2 as _wr2; workspace_review_checks.run(_wr2)
 print(f"Draft 2020-12 validation passed: {len(schemas)} schemas, {count} contract fixtures.")
 print(f"Native starter contracts passed: {template_checks} Template metadata and rendered example fixtures.")
