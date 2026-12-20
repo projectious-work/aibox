@@ -261,7 +261,7 @@ func TestLockEngineAndJournalRefusals(t *testing.T) {
 	// a real lock held by this process
 	real := e.service(e.state)
 	endpoint, _ := real.Endpoint(context.Background())
-	key, _ := lockKey(e.root, endpoint)
+	key := lockKeys(e.root, endpoint)[0]
 	os.MkdirAll(real.LockDir, 0o700)
 	lk, err := acquireForTest(real, key)
 	if err != nil {
@@ -765,4 +765,27 @@ func acquireForTest(s *Service, key operation.LockKey) (func(), error) {
 		return nil, err
 	}
 	return func() { _ = l.Release() }, nil
+}
+
+// The parity cases p48 and p50 of operator-interface@v5: a stale digest with the identifier of the plan, and a rollback of
+// an unknown plan with the digest of the plan.
+func TestStaleDigestAndUnknownPlanOfTheParityCases(t *testing.T) {
+	e := newEnv(t, "c01-minimal")
+	r := e.svc.Apply(context.Background(), ApplyRequest{Meta: e.req(), ProjectRoot: e.root, PlanID: e.planID, ExpectedInputDigest: "sha256:" + strings.Repeat("3", 64), Confirmed: true})
+	if r.Outcome != contract.Refused || codeOf(r) != "input_changed" || r.ExitCode() != 2 {
+		t.Errorf("p48: %s %v exit %d", r.Outcome, r.Error, r.ExitCode())
+	}
+	e.apply(e.svc, e.digest)
+	rb := e.svc.Rollback(context.Background(), RollbackRequest{Meta: e.req(), ProjectRoot: e.root, PlanID: "mg-" + strings.Repeat("0", 20), ExpectedInputDigest: e.digest, Confirmed: true})
+	if rb.Outcome != contract.Failed || codeOf(rb) != "plan_not_found" || rb.ExitCode() != 2 {
+		t.Errorf("p50: %s %v exit %d", rb.Outcome, rb.Error, rb.ExitCode())
+	}
+	un := e.svc.Apply(context.Background(), ApplyRequest{Meta: e.req(), ProjectRoot: e.root, PlanID: "mg-" + strings.Repeat("0", 20), ExpectedInputDigest: e.digest, Confirmed: true})
+	if un.Outcome != contract.Failed || codeOf(un) != "plan_not_found" {
+		t.Errorf("apply of an unknown plan: %s %v", un.Outcome, un.Error)
+	}
+	no := e.svc.Apply(context.Background(), ApplyRequest{Meta: e.req(), ProjectRoot: e.root, PlanID: e.planID, ExpectedInputDigest: e.digest})
+	if no.Outcome != contract.Refused || codeOf(no) != "not_authorized" {
+		t.Errorf("apply without the confirmation: %s %v", no.Outcome, no.Error)
+	}
 }

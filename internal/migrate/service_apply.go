@@ -68,10 +68,17 @@ func (s *Service) faults() Faults {
 	return NoFaults
 }
 
-// lockKey is the key of MG-082: canonical project root, the file aibox.toml of the project (a v0 project always has it, and
-// the migration neither replaces nor removes it, so the key is the same before and after), endpoint fingerprint.
-func lockKey(root, endpoint string) (operation.LockKey, error) {
-	return operation.LockKey{ProjectRoot: root, ConfigPath: filepath.Join(root, "aibox.toml"), Endpoint: endpoint}, nil
+// lockKeys are the keys of the environment lock (MG-082): the canonical project root, the file `.devcontainer/devcontainer.json`
+// and the endpoint fingerprint. The lock of operation-core needs a file that exists, and that file is the one that the
+// migration may create; the key therefore also holds `aibox.toml`, which a v0 project always has and the migration never
+// replaces, taken first (a fixed order), so that a project that has no definition yet is locked as well (reading R-4).
+func lockKeys(root, endpoint string) []operation.LockKey {
+	keys := []operation.LockKey{{ProjectRoot: root, ConfigPath: filepath.Join(root, "aibox.toml"), Endpoint: endpoint}}
+	dir, derr := os.Lstat(filepath.Join(root, ".devcontainer"))
+	if fi, err := os.Lstat(filepath.Join(root, ".devcontainer", "devcontainer.json")); derr == nil && dir.IsDir() && err == nil && fi.Mode().IsRegular() {
+		keys = append(keys, operation.LockKey{ProjectRoot: root, ConfigPath: filepath.Join(root, ".devcontainer", "devcontainer.json"), Endpoint: endpoint})
+	}
+	return keys
 }
 
 // lockedOp takes the identity of the engine and the exclusive environment lock (MG-082, MG-105). The result is non-nil
@@ -93,37 +100,43 @@ func (s *Service) lockedOp(ctx context.Context, meta Meta, op contract.Operation
 	if s.Seams.LockHeld {
 		return busy()
 	}
-	key, err := lockKey(root, endpoint)
-	if err != nil {
-		r := invalidInput(s, meta, op, "The project has neither a devcontainer.json nor an aibox.toml.")
-		return nil, &r
-	}
 	if err := os.MkdirAll(s.LockDir, 0o700); err != nil {
 		r := s.envelope(meta, op, contract.Failed, nil, envelopeOpts{err: errorOf("io_error", "internal", "The directory of the environment locks cannot be made.", "manual_recovery", false)})
 		return nil, &r
 	}
-	var lock *operation.Lock
-	if s.LockWait > 0 {
-		wctx, cancel := context.WithTimeout(ctx, s.LockWait)
-		defer cancel()
-		lock, err = operation.Acquire(wctx, s.LockDir, key)
-		if err != nil && ctx.Err() == nil && wctx.Err() != nil {
-			err = operation.ErrBusy
+	var held []*operation.Lock
+	releaseAll := func() {
+		for i := len(held) - 1; i >= 0; i-- {
+			_ = held[i].Release()
 		}
-	} else {
-		lock, err = operation.TryAcquire(ctx, s.LockDir, key)
 	}
-	switch {
-	case err == nil:
-		return func() { _ = lock.Release() }, nil
-	case errors.Is(err, operation.ErrBusy):
-		return busy()
-	case ctx.Err() != nil:
-		r := s.interrupted(meta, op, ctx.Err())
-		return nil, &r
+	for _, key := range lockKeys(root, endpoint) {
+		var lock *operation.Lock
+		if s.LockWait > 0 {
+			wctx, cancel := context.WithTimeout(ctx, s.LockWait)
+			lock, err = operation.Acquire(wctx, s.LockDir, key)
+			if err != nil && ctx.Err() == nil && wctx.Err() != nil {
+				err = operation.ErrBusy
+			}
+			cancel()
+		} else {
+			lock, err = operation.TryAcquire(ctx, s.LockDir, key)
+		}
+		if err != nil {
+			releaseAll()
+			switch {
+			case errors.Is(err, operation.ErrBusy):
+				return busy()
+			case ctx.Err() != nil:
+				r := s.interrupted(meta, op, ctx.Err())
+				return nil, &r
+			}
+			r := s.envelope(meta, op, contract.Failed, nil, envelopeOpts{err: errorOf("io_error", "internal", "The environment lock cannot be taken.", "manual_recovery", false)})
+			return nil, &r
+		}
+		held = append(held, lock)
 	}
-	r := s.envelope(meta, op, contract.Failed, nil, envelopeOpts{err: errorOf("io_error", "internal", "The environment lock cannot be taken.", "manual_recovery", false)})
-	return nil, &r
+	return releaseAll, nil
 }
 
 // recorder writes the operation record (MG-113): the states of operation-core@v1 and the non-secret members of the plan.
@@ -342,6 +355,11 @@ func (s *Service) applyLocked(ctx context.Context, req ApplyRequest, root string
 	rec.step("authorized", "revalidated")
 	pid := "mg-" + req.ExpectedInputDigest[7:27]
 	if req.PlanID != pid {
+		// the identifier is the head of the digest (MG-011): a digest of another plan is a stale input; a digest of the
+		// current plan that comes with another identifier names no plan
+		if req.ExpectedInputDigest != pl.Digest && JournalState(s.StateRoot, pid) == jNone {
+			return s.envelope(meta, op, contract.Refused, nil, envelopeOpts{err: errorOf("input_changed", "invalid_input", "The confirmed digest differs from the plan of the current sources.", "edit_configuration", false)}), nil, nil
+		}
 		return s.envelope(meta, op, contract.Failed, nil, envelopeOpts{err: errorOf("plan_not_found", "invalid_input", "No plan with that identifier is recorded for this project.", "inspect_operation", false)}), nil, nil
 	}
 	js := JournalState(s.StateRoot, pid)

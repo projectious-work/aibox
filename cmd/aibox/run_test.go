@@ -32,6 +32,8 @@ type harness struct {
 	stdoutTerminal      bool
 	// refresh replaces the terminal workspace port; nil keeps the build's own.
 	refresh refresh.Port
+	// engine replaces the identity query of the container engine of the migration.
+	engine func(context.Context) (string, error)
 }
 
 func newHarness(t *testing.T) *harness {
@@ -73,7 +75,7 @@ func (h *harness) run(args ...string) int {
 	}
 	return run(host{args: args, environ: h.environ, workDir: h.work, stdout: &h.stdout, stderr: &h.stderr,
 		stdoutTerminal: h.stdoutTerminal, files: settings.OSFileSystem{}, inspect: h.inspect, now: time.Now,
-		goos: "linux", serveMCP: mcpserver.Serve, refresh: h.refresh})
+		goos: "linux", serveMCP: mcpserver.Serve, refresh: h.refresh, migrateEngine: h.engine})
 }
 
 func (h *harness) view(extra ...string) []string {
@@ -200,7 +202,7 @@ func TestRejectionWithBootstrapDiagnostic(t *testing.T) {
 	if lines := strings.Split(strings.TrimSuffix(h.stderr.String(), "\n"), "\n"); len(lines) != 1 || bootstrapPattern.FindStringSubmatch(lines[0])[1] != "invalid_value" {
 		t.Fatalf("%q", h.stderr.String())
 	}
-	if code := h.run("migrate"); code != 2 || !strings.Contains(h.stderr.String(), "not available") {
+	if code := h.run("migrate"); code != 2 || !strings.Contains(h.stderr.String(), "usage_error") {
 		t.Fatalf("exit %d %q", code, h.stderr.String())
 	}
 }

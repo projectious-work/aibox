@@ -301,6 +301,11 @@ func registered(name string) bool {
 			return true
 		}
 	}
+	for _, entry := range migrationSeamEnvironment {
+		if name == entry {
+			return true
+		}
+	}
 	for _, entry := range registeredEnvironment {
 		if name == entry || strings.HasSuffix(entry, "_") && strings.HasPrefix(name, entry) {
 			return true

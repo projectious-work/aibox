@@ -37,6 +37,8 @@ const helpExamples = `Examples:
   aibox logs --context local --source aibox --tail 20 --project examples/minimal --log-file demo.log --format json
   aibox logs --context local --source session --tail 20 --project examples/customized --format json
   aibox refresh --project examples/customized --format json
+  aibox migrate preview --project ./old-project --format json
+  aibox migrate apply --project ./old-project --plan-id PLAN_ID --digest DIGEST --yes
   aibox status --project examples/minimal --format json
   aibox mcp serve --context knowledge
   aibox mcp serve --context local
