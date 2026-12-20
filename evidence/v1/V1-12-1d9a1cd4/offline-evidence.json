@@ -1,0 +1,167 @@
+{
+  "phase": "V1-12",
+  "verification": "offline",
+  "specs": [
+    "workspace-theme@v1",
+    "terminal-workspace@v3",
+    "operator-interface@v3",
+    "settings-and-logging@v2"
+  ],
+  "contractCommit": "669703449b2b60d4e57301172c2cea01ff1004d2",
+  "workspaceThemeCommit": "813ac312680dddb7d3ea19d7cc1a39e2e4652f15",
+  "operatorInterfaceCommit": "813ac312680dddb7d3ea19d7cc1a39e2e4652f15",
+  "sourceCommit": "1d9a1cd438f1078bbb7b200078d07072ff1dc25a",
+  "startedAt": "2026-12-20T09:02:05Z",
+  "finishedAt": "2026-12-20T09:11:06Z",
+  "actor": "claude-opus-5-5",
+  "host": {
+    "platform": "linux",
+    "arch": "arm64",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068"
+  },
+  "go": {
+    "binary": "aibox",
+    "static": true,
+    "binaryDigest": "sha256:68a3eded2e8bffc6fb0241444886d4c7912023a1cb20dca5df218d17e40cfc75",
+    "darwinArm64Digest": "sha256:e41e4cc45e9908965a09d3f305def70ae85547426ece66c09c6d2f4fb48e86b6"
+  },
+  "executables": {
+    "aibox": {
+      "reproducible": true,
+      "builds": 2,
+      "amd64Digest": "sha256:b65466021d9fd48012a0a69e7d2c23d67d5681864fecd2ae1a5ab9d4229f0d25",
+      "arm64Digest": "sha256:f9a2993f493dce0c62ff35744ac554a67efeba54e4b8796c979651d680a20f50"
+    },
+    "aibox-tmux": {
+      "reproducible": true,
+      "builds": 2,
+      "amd64Digest": "sha256:1b853eb02c06317e7f3262233edcdfb22630dbf49675c41ae6edc2bc7915a1e9",
+      "arm64Digest": "sha256:f6ae1c9b4bce02a845d196f7b730e8fc00b6ff0d1f9bc5e3934915ccb708594b"
+    },
+    "aibox-agent-signal": {
+      "reproducible": true,
+      "builds": 2,
+      "amd64Digest": "sha256:86c376861fa76a04cb47affdcc9af2db26b5db64d9cc4b1bbaa3c6e23d51d03e",
+      "arm64Digest": "sha256:fc1e3aaf12d39396dd96054a3811f4d277a6ff0f00b89aab3cc0a5c8b3e5ebcb"
+    },
+    "aibox-status": {
+      "reproducible": true,
+      "builds": 2,
+      "amd64Digest": "sha256:39bece49b9131af0b5e97593d5c73df082c94ab3862c319547f258ba4a0b0968",
+      "arm64Digest": "sha256:c0838bd6c43b0ef9b96afa751b71471bc288ab13a2fb9157427eafb49c936cd5"
+    },
+    "aibox-theme": {
+      "reproducible": true,
+      "builds": 2,
+      "amd64Digest": "sha256:f1698d59353619e7e8b3f0c90c737b490a08cdd96b620db923292db311e7f791",
+      "arm64Digest": "sha256:841666fd9f4b98463cb9656129df536cb629a375912a613cd93e516dfcdfbc79"
+    }
+  },
+  "feature": {
+    "id": "workspace/terminal",
+    "componentTests": "features/test/terminal.test.mjs",
+    "testPinsFile": true,
+    "packageSums": "verified",
+    "themeFeature": {
+      "id": "workspace/theme",
+      "componentTests": "features/test/theme.test.mjs",
+      "packageSums": "verified"
+    },
+    "unverifiedPins": [
+      "tmux",
+      "yazi",
+      "lnav",
+      "powerkit",
+      "vim-tmux-navigator",
+      "tmux-sensible",
+      "tmux-yank"
+    ],
+    "note": "third-party pins are verified at the Feature build (TW-022); the offline gate builds with a test pins file"
+  },
+  "demo": {
+    "command": "aibox refresh --project examples/customized --format json",
+    "outsideContainer": true,
+    "outcome": "refused",
+    "error": "unsupported_definition",
+    "result": "refresh-customized.json",
+    "resultDigest": "sha256:85867745e84f70a668447e60290897d6d7337795db4308cdc9baddf78474d1cf"
+  },
+  "tmux": {
+    "required": "3.5a",
+    "status": "present"
+  },
+  "documentation": {
+    "command": "./scripts/build-docs.sh",
+    "pages": 171,
+    "result": "passed",
+    "check": "scripts/spec/check-terminal-docs.py, scripts/spec/check-theme-docs.py"
+  },
+  "acceptance": {
+    "runner": "scripts/run-acceptance-parallel.py (tests/acceptance/v1-11 and tests/acceptance/v1-12 run.sh)",
+    "status": "ran",
+    "summary": "/var/tmp/aibox-v1-12-offline.5wPZ3g/acceptance/summary.json"
+  },
+  "checks": [
+    "FREEZE.sha256 and no change to spec/terminal-workspace/v3 and spec/operator-interface/v3 since their tags, and to spec/settings-and-logging/v2 since its contract commit",
+    "gofmt -l",
+    "go vet ./...",
+    "go test ./...",
+    "go test -race ./...",
+    "go mod verify",
+    "dependency families of the helpers",
+    "static Linux build and macOS arm64 cross build",
+    "reproducible builds of the five executables for amd64 and arm64",
+    "no test seam in the shipped helpers",
+    "specification, example and contract checks",
+    "Feature sources, component tests with a test pins file, SHA256SUMS of workspace/terminal",
+    "roadmap demo outside a container",
+    "harness unit tests of the V1-11 and V1-12 suites and the --selftest of both host scripts",
+    "v1 Hugo build and terminal documentation check",
+    "V1-10 gate (with V1-06 and V1-07)",
+    "git diff --check",
+    "no v0 source change"
+  ],
+  "notRun": [
+    "host journeys J-TW-24 to J-TW-26 (Ghostty, a generic terminal, a real harness; scripts/verify-v1-11-host.py)",
+    "host journeys J-TH-30 to J-TH-36 (Docker, real terminals, a human; scripts/verify-v1-12-host.py)"
+  ],
+  "failed": [],
+  "skipped": [],
+  "artifacts": [
+    "acceptance",
+    "acceptance.txt",
+    "aibox",
+    "aibox-agent-signal-deps.txt",
+    "aibox-agent-signal-linux-amd64",
+    "aibox-agent-signal-linux-arm64",
+    "aibox-agent-signal.native",
+    "aibox-darwin-arm64",
+    "aibox-harness-linux-amd64",
+    "aibox-harness-linux-arm64",
+    "aibox-linux-amd64",
+    "aibox-linux-arm64",
+    "aibox-status-deps.txt",
+    "aibox-status-linux-amd64",
+    "aibox-status-linux-arm64",
+    "aibox-status.native",
+    "aibox-theme-linux-amd64",
+    "aibox-theme-linux-arm64",
+    "aibox-theme.native",
+    "aibox-tmux-deps.txt",
+    "aibox-tmux-linux-amd64",
+    "aibox-tmux-linux-arm64",
+    "aibox-tmux.native",
+    "aibox.native",
+    "feature-tests.txt",
+    "harness-unit-v1-11.txt",
+    "harness-unit-v1-12.txt",
+    "host-selftest-v1-11.txt",
+    "host-selftest-v1-12.txt",
+    "hugo-build.txt",
+    "refresh-customized.json",
+    "refresh-customized.stderr",
+    "stage-theme",
+    "terminal-feature-check.txt",
+    "verify-v1-10.txt"
+  ]
+}
