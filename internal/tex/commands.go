@@ -165,18 +165,24 @@ func (r *Runner) Check(errorIDs map[string]bool) (Result, []string) {
 		res.Documents = append(res.Documents, r.docState(d))
 	}
 	exp := []string{}
+	unread := false // a Compose file that cannot be read gives no statement about the exposure (PV-238, M8)
 	for _, cf := range r.P.ComposeFiles() {
-		b, err := os.ReadFile(cf)
-		if err != nil {
-			continue
-		}
+		b, err := ReadRegular(cf, 4<<20)
 		var doc map[string]any
-		if yaml.Unmarshal(b, &doc) != nil {
+		services, _ := doc["services"].(map[string]any)
+		if err == nil {
+			err = yaml.Unmarshal(b, &doc)
+			services, _ = doc["services"].(map[string]any)
+		}
+		if err != nil || services == nil {
+			unread = true
+			ids["preview_service_absent"] = true
+			lines = append(lines, "compose file "+preview.SanitizePath(filepath.Base(cf))+": unreadable or without services; preview exposure not determined")
 			continue
 		}
 		rel, _ := filepath.Rel(r.P.Workspace, filepath.Dir(cf))
 		exp = append(exp, Exposure(doc, filepath.ToSlash(rel), *r.V.CacheDir)...)
-		if svc, ok := doc["services"].(map[string]any)[ServiceName].(map[string]any); ok {
+		if svc, ok := services[ServiceName].(map[string]any); ok {
 			for _, m := range mounts(svc) {
 				if m.typ == "bind" && !strings.HasPrefix(m.source, "/") {
 					ids["preview_lifecycle_approval"] = true
@@ -189,7 +195,7 @@ func (r *Runner) Check(errorIDs map[string]bool) (Result, []string) {
 			ids[e] = true
 		}
 	}
-	if len(exp) > 0 || len(r.P.ComposeFiles()) > 0 {
+	if !unread && (len(exp) > 0 || len(r.P.ComposeFiles()) > 0) {
 		lines = append(lines, ExposureLine(exp, errorIDs))
 	}
 	if fi, err := os.Stat(r.abs(*r.V.CacheDir)); err != nil || !fi.IsDir() {
@@ -211,7 +217,7 @@ func (r *Runner) Logs(name string, tail int) (string, bool) {
 	if !found {
 		return "", false
 	}
-	b, err := os.ReadFile(r.abs(*r.V.CacheDir + "/logs/" + name + ".build.log"))
+	b, err := ReadRegular(r.abs(*r.V.CacheDir+"/logs/"+name+".build.log"), 16<<20)
 	if err != nil || len(b) == 0 {
 		return "", true
 	}
@@ -246,7 +252,7 @@ func sameSig(a, b map[string][2]int64) bool {
 func (r *Runner) watchSet(d Document, p Plan) []string {
 	fls := ""
 	stem := strings.TrimSuffix(path.Base(*d.Source), ".tex")
-	if b, err := os.ReadFile(r.abs(p.Stage + "/" + stem + ".fls")); err == nil {
+	if b, err := ReadRegular(r.abs(p.Stage+"/"+stem+".fls"), 16<<20); err == nil {
 		fls = string(b)
 	}
 	return WatchSet(r.P.Workspace, *r.V.CacheDir, *d.Source, fls)
@@ -329,6 +335,11 @@ func (r *Runner) Watch(name string, emit func(Result)) int {
 				if mt := time.Unix(0, v[0]); mt.After(changed) {
 					changed = mt
 				}
+			}
+		}
+		for f := range pre { // a file deleted during the build is a change too (m3)
+			if _, ok := now[f]; !ok {
+				changed = time.Now()
 			}
 		}
 		if !changed.IsZero() && changed.After(time.Now()) {

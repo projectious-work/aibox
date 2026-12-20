@@ -2,12 +2,17 @@ package tex
 
 import (
 	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
+	"time"
 )
 
 // ErrOutsideCache marks a path that leaves the cache directory or crosses a symbolic link.
@@ -56,7 +61,14 @@ func EnsureDir(workspace, rel string, mode os.FileMode) (string, error) {
 		fi, err := os.Lstat(cur)
 		if os.IsNotExist(err) {
 			if err := os.Mkdir(cur, mode); err != nil {
-				return "", ErrCacheUnavailable
+				if !errors.Is(err, os.ErrExist) { // another process may have made it between the Lstat and the Mkdir (M1)
+					return "", ErrCacheUnavailable
+				}
+				fi, err = os.Lstat(cur)
+				if err != nil || !fi.IsDir() {
+					return "", ErrCacheUnavailable
+				}
+				continue
 			}
 			_ = os.Chmod(cur, mode)
 			continue
@@ -68,19 +80,89 @@ func EnsureDir(workspace, rel string, mode os.FileMode) (string, error) {
 	return p, nil
 }
 
-// WriteAtomic writes data to path through a temporary name in the same directory and renames it.
+// WriteAtomic writes data to path through an exclusively created temporary file with a random name in the same
+// directory and renames it over path (PV-236): a symbolic link that an attacker planted at a fixed temporary name
+// is never followed, and a link at path itself is replaced, not written through.
 func WriteAtomic(path string, data []byte, mode os.FileMode) error {
-	tmp := filepath.Join(filepath.Dir(path), "."+filepath.Base(path)+".tmp")
-	if err := os.WriteFile(tmp, data, mode); err != nil {
+	var f *os.File
+	var tmp string
+	for i := 0; i < 8; i++ {
+		var b [8]byte
+		if _, err := rand.Read(b[:]); err != nil {
+			return err
+		}
+		tmp = filepath.Join(filepath.Dir(path), "."+filepath.Base(path)+"."+hex.EncodeToString(b[:])+".tmp")
+		var err error
+		f, err = os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL|syscall.O_NOFOLLOW, mode)
+		if err == nil {
+			break
+		}
+		if !errors.Is(err, os.ErrExist) {
+			return err
+		}
+		f = nil
+	}
+	if f == nil {
+		return errors.New("no free temporary name")
+	}
+	if _, err := f.Write(data); err != nil {
+		f.Close()
+		_ = os.Remove(tmp)
 		return err
 	}
-	_ = os.Chmod(tmp, mode)
+	if err := f.Chmod(mode); err != nil {
+		f.Close()
+		_ = os.Remove(tmp)
+		return err
+	}
+	if err := f.Close(); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
 	if err := os.Rename(tmp, path); err != nil {
 		_ = os.Remove(tmp)
 		return err
 	}
 	return nil
 }
+
+// ErrNotRegular marks a path that is not a regular file or is larger than the bound.
+var ErrNotRegular = errors.New("not a regular file or too large")
+
+// OpenRegular opens path without following a symbolic link and without blocking on a FIFO, and returns it only
+// where it is a regular file (PV-236).
+func OpenRegular(path string) (*os.File, os.FileInfo, error) {
+	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return nil, nil, err
+	}
+	fi, err := f.Stat()
+	if err != nil || !fi.Mode().IsRegular() {
+		f.Close()
+		return nil, nil, ErrNotRegular
+	}
+	return f, fi, nil
+}
+
+// ReadRegular reads a regular file of at most max bytes (OpenRegular rules).
+func ReadRegular(path string, max int64) ([]byte, error) {
+	f, fi, err := OpenRegular(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	if fi.Size() > max {
+		return nil, ErrNotRegular
+	}
+	b, err := io.ReadAll(io.LimitReader(f, max+1))
+	if err != nil || int64(len(b)) > max {
+		return nil, ErrNotRegular
+	}
+	return b, nil
+}
+
+// maxPDFBytes bounds the stage PDF that is read for publication.
+const maxPDFBytes = 512 << 20
 
 // logBuffer keeps the first headMax and the last tailMax bytes of a stream (latex.files.logs.overflow).
 type logBuffer struct {
@@ -129,7 +211,7 @@ func (b *logBuffer) Bytes() []byte {
 
 // capFile reads a file and applies the log cap.
 func capFile(path string) ([]byte, error) {
-	f, err := os.Open(path)
+	f, _, err := OpenRegular(path)
 	if err != nil {
 		return nil, err
 	}
@@ -159,4 +241,24 @@ func lastLines(data []byte, n int) string {
 		lines = lines[len(lines)-n:]
 	}
 	return fmt.Sprintf("%s\n", strings.Join(lines, "\n"))
+}
+
+// LockDocument takes the lock of one document (an exclusive flock on <state>/<name>.lock) and returns its release;
+// two builds of one document are serialized (PV-236). It gives up where ctx ends.
+func LockDocument(ctx context.Context, path string) (release func(), err error) {
+	f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0o600)
+	if err != nil {
+		return nil, err
+	}
+	for {
+		if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err == nil {
+			return func() { _ = syscall.Flock(int(f.Fd()), syscall.LOCK_UN); f.Close() }, nil
+		}
+		select {
+		case <-ctx.Done():
+			f.Close()
+			return nil, ctx.Err()
+		case <-time.After(50 * time.Millisecond):
+		}
+	}
 }

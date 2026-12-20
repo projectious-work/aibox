@@ -29,6 +29,12 @@ type Validation struct {
 	} `json:"limits"`
 	ForbiddenOptions   []string `json:"forbiddenOptions"`
 	ForbiddenWithValue []string `json:"forbiddenWithValue"`
+	// AllowedOptions is the rule (PV-235, latex.validation.allowedOptions): an option that is not listed for the
+	// engine is refused; the two denylists are for the record.
+	AllowedOptions struct {
+		Latexmk  []string `json:"latexmk"`
+		Tectonic []string `json:"tectonic"`
+	} `json:"allowedOptions"`
 }
 
 // Contract is the LaTeX part of the embedded contract.
@@ -118,15 +124,20 @@ var optNameRe = regexp.MustCompile(`^[^= ]*`)
 
 func optName(o string) string { return optNameRe.FindString(optNorm(o)) }
 
-func (v Validation) optForbidden(o string) bool {
-	n := optName(o)
-	for _, f := range v.ForbiddenOptions {
-		if n == optNorm(f) {
-			return true
+// optAllowed reports whether option o is allowed for the engine: after turning a leading `--` into `-` (latexmk
+// names only) it equals a name of allowedOptions exactly.
+func (v Validation) optAllowed(engine, o string) bool {
+	if engine == "tectonic" {
+		for _, a := range v.AllowedOptions.Tectonic {
+			if o == a {
+				return true
+			}
 		}
+		return false
 	}
-	for _, f := range v.ForbiddenWithValue {
-		if n == f && (strings.Contains(o, "=") || strings.Contains(o, " ")) {
+	n := optNorm(o)
+	for _, a := range v.AllowedOptions.Latexmk {
+		if n == a {
 			return true
 		}
 	}
@@ -177,7 +188,13 @@ func (c *Contract) Validate(cfg any) Validated {
 		if len(list) > v.Limits.Options {
 			errs["options_too_many"] = true
 		}
-		for _, x := range list {
+		skip := false
+		for i, x := range list {
+			if skip {
+				skip = false
+				opts = append(opts, x.(string))
+				continue
+			}
 			o, isStr := x.(string)
 			if !isStr || o == "" || len(o) > v.Limits.OptionLength || strings.ContainsAny(o, "\x00\r\n") {
 				errs["option_invalid"] = true
@@ -187,7 +204,18 @@ func (c *Contract) Validate(cfg any) Validated {
 				continue
 			}
 			opts = append(opts, o)
-			if v.optForbidden(o) {
+			if engine == "tectonic" && o == "-Z" {
+				// two-element form: `-Z` followed by the value that completes an allowed `-Z <value>`
+				if i+1 < len(list) {
+					if nx, ok := list[i+1].(string); ok && v.optAllowed(engine, "-Z "+nx) {
+						skip = true
+						continue
+					}
+				}
+				errs["option_forbidden"] = true
+				continue
+			}
+			if !v.optAllowed(engine, o) {
 				errs["option_forbidden"] = true
 			}
 		}

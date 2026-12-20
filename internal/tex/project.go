@@ -56,7 +56,7 @@ func Locate(explicit, start, aiboxWorkspace string) (*Project, error) {
 	if def == "" {
 		return nil, ErrProjectNotFound
 	}
-	data, err := os.ReadFile(def)
+	data, err := ReadRegular(def, 1<<20)
 	if err != nil {
 		return nil, ErrProjectNotFound
 	}
@@ -69,7 +69,8 @@ func Locate(explicit, start, aiboxWorkspace string) (*Project, error) {
 		return nil, ErrProjectNotFound
 	}
 	ws := dir
-	if aiboxWorkspace != "" && filepath.IsAbs(aiboxWorkspace) {
+	// an explicit --project names the workspace itself: AIBOX_WORKSPACE never overrides it (PV-238, M7)
+	if explicit == "" && aiboxWorkspace != "" && filepath.IsAbs(aiboxWorkspace) {
 		ws = filepath.Clean(aiboxWorkspace)
 	}
 	return &Project{Dir: dir, Definition: def, Workspace: ws, Raw: raw}, nil

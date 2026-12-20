@@ -9,10 +9,10 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/projectious-work/aibox/internal/preview"
+	"github.com/projectious-work/aibox/internal/procctl"
 )
 
 // Runner executes builds for one project.
@@ -110,7 +110,7 @@ type attemp struct {
 }
 
 func (r *Runner) readState(name string) *state {
-	b, err := os.ReadFile(r.abs(*r.V.CacheDir + "/state/" + name + ".json"))
+	b, err := ReadRegular(r.abs(*r.V.CacheDir+"/state/"+name+".json"), 1<<20)
 	if err != nil {
 		return nil
 	}
@@ -154,12 +154,22 @@ func (r *Runner) BuildOne(ctx context.Context, name string) Outcome {
 	}
 	p := r.C.MakePlan(r.V, name, r.P.Workspace)
 	fail := Outcome{Status: "failed"}
+	if ctx.Err() != nil {
+		return fail
+	}
 	out := *doc.OutputDir
 	if _, err := EnsureDir(r.P.Workspace, out, 0o755); err != nil {
 		return fail
 	}
 	stageRel := p.Stage
 	stage := r.abs(stageRel)
+	// one build of a document at a time (PV-236)
+	release, lerr := LockDocument(ctx, r.abs(*r.V.CacheDir+"/state/"+name+".lock"))
+	if lerr != nil {
+		return fail
+	}
+	defer release()
+	// the stage belongs to the lock holder: clear and make it only now
 	_ = os.RemoveAll(stage)
 	if err := os.Mkdir(stage, 0o700); err != nil {
 		return fail
@@ -173,40 +183,18 @@ func (r *Runner) BuildOne(ctx context.Context, name string) Outcome {
 	cmd := exec.Command(bin, p.Argv[1:]...)
 	cmd.Dir, cmd.Env = r.P.Workspace, r.env(p)
 	cmd.Stdout, cmd.Stderr = &lb, &lb
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	status, code := "failed", -1
-	if err := cmd.Start(); err == nil {
-		done := make(chan error, 1)
-		go func() { done <- cmd.Wait() }()
-		kill := func(sig syscall.Signal) { _ = syscall.Kill(-cmd.Process.Pid, sig) }
-		timer := time.NewTimer(r.Timeout)
-		var werr error
-		select {
-		case werr = <-done:
-		case <-timer.C:
-			status = "timeout"
-			kill(syscall.SIGTERM)
-			select {
-			case werr = <-done:
-			case <-time.After(5 * time.Second):
-				kill(syscall.SIGKILL)
-				werr = <-done
-			}
-		case <-ctx.Done():
-			status = "interrupted"
-			kill(syscall.SIGTERM)
-			select {
-			case werr = <-done:
-			case <-time.After(5 * time.Second):
-				kill(syscall.SIGKILL)
-				werr = <-done
-			}
-		}
-		timer.Stop()
-		kill(syscall.SIGKILL)
-		if status == "failed" && werr == nil {
-			code = 0
-		} else if ee, ok := werr.(*exec.ExitError); ok {
+	o := procctl.RunLimited(cmd, procctl.Limit{Timeout: r.Timeout, KillAfter: 5 * time.Second, Ctx: ctx, Session: false, Pipes: time.Second})
+	switch {
+	case o.StartErr != nil:
+	case o.TimedOut:
+		status = "timeout"
+	case o.Interrupted:
+		status = "interrupted"
+	case o.Err == nil:
+		code = 0
+	default:
+		if ee, ok := o.Err.(*exec.ExitError); ok {
 			code = ee.ExitCode()
 		}
 	}
@@ -215,10 +203,10 @@ func (r *Runner) BuildOne(ctx context.Context, name string) Outcome {
 		_ = os.RemoveAll(stage)
 		return Outcome{Status: "failed"}
 	}
-	_ = os.WriteFile(r.abs(p.BuildLog), lb.Bytes(), 0o600)
+	_ = WriteAtomic(r.abs(p.BuildLog), lb.Bytes(), 0o600)
 	stem := strings.TrimSuffix(filepath.Base(p.StagePDF), ".pdf")
 	if b, err := capFile(filepath.Join(stage, stem+".log")); err == nil {
-		_ = os.WriteFile(r.abs(p.TexLog), b, 0o600)
+		_ = WriteAtomic(r.abs(p.TexLog), b, 0o600)
 	}
 	ended := r.Now()
 	st := r.readState(name)
@@ -227,17 +215,12 @@ func (r *Runner) BuildOne(ctx context.Context, name string) Outcome {
 	}
 	published := false
 	if status == "failed" && code == 0 {
-		if data, err := os.ReadFile(r.abs(p.StagePDF)); err == nil && isPDF(data) {
-			tmp := r.abs(out + "/." + name + ".pdf.tmp")
-			if os.WriteFile(tmp, data, 0o644) == nil {
-				_ = os.Chmod(tmp, 0o644)
-				if os.Rename(tmp, r.abs(p.PublishedPDF)) == nil {
-					published = true
-					sum := sha256.Sum256(data)
-					st.LastGood = &good{PDF: p.PublishedPDF[len(*r.V.CacheDir)+1:], SHA256: hex.EncodeToString(sum[:]), Bytes: len(data), BuiltAt: ended.UTC().Format(time.RFC3339)}
-				} else {
-					_ = os.Remove(tmp)
-				}
+		// a regular file, opened without following a link or blocking, of bounded size (PV-236)
+		if data, err := ReadRegular(r.abs(p.StagePDF), maxPDFBytes); err == nil && isPDF(data) {
+			if WriteAtomic(r.abs(p.PublishedPDF), data, 0o644) == nil {
+				published = true
+				sum := sha256.Sum256(data)
+				st.LastGood = &good{PDF: p.PublishedPDF[len(*r.V.CacheDir)+1:], SHA256: hex.EncodeToString(sum[:]), Bytes: len(data), BuiltAt: ended.UTC().Format(time.RFC3339)}
 			}
 		}
 	}
@@ -269,11 +252,13 @@ func (r *Runner) BuildOne(ctx context.Context, name string) Outcome {
 // Build is the build command (PV-122): it checks the toolchain once, then builds sequentially.
 func (r *Runner) Build(ctx context.Context, names []string) Result {
 	prepared := false
-	return r.C.Build(r.P.LatexConfig(), names, r.P.Workspace, Deps{
+	cacheBad := false
+	res := r.C.Build(r.P.LatexConfig(), names, r.P.Workspace, Deps{
 		Have: r.Have, LastGood: r.LastGood, SourceHere: r.SourceHere,
 		Run: func(p Plan, d Document) Outcome {
 			if !prepared {
 				if err := r.Prepare(); err != nil {
+					cacheBad = true
 					return Outcome{Status: "failed"}
 				}
 				prepared = true
@@ -281,4 +266,8 @@ func (r *Runner) Build(ctx context.Context, names []string) Result {
 			return r.BuildOne(ctx, d.Name)
 		},
 	})
+	if cacheBad {
+		res.Findings = sortFindings(append(res.Findings, Finding{"cache_unavailable"}))
+	}
+	return res
 }

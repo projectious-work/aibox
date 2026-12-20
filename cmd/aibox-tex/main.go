@@ -11,10 +11,12 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 
 	"github.com/projectious-work/aibox/internal/preview"
+	"github.com/projectious-work/aibox/internal/procctl"
 	"github.com/projectious-work/aibox/internal/tex"
 )
 
@@ -140,9 +142,26 @@ func run(argv []string) int {
 	}
 	r := tex.NewRunner(proj)
 	r.Timeout = time.Duration(o.timeout) * time.Second
-	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	// SIGTERM, SIGHUP and SIGINT stop the engine tree (PV-234); a build then exits 143, 129 or 130, a watch 0.
+	procctl.SetSubreaper()
+	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+	sigc := make(chan os.Signal, 1)
+	signal.Notify(sigc, syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP)
+	defer signal.Stop(sigc)
+	var gotSig atomic.Int32
+	go func() {
+		select {
+		case s := <-sigc:
+			gotSig.Store(int32(s.(syscall.Signal)))
+			cancel()
+		case <-ctx.Done():
+		}
+	}()
 	finish := func(res tex.Result) int {
+		if n := gotSig.Load(); n != 0 && cmd == "build" {
+			return 128 + int(n)
+		}
 		if o.json {
 			emit(res)
 		} else {
