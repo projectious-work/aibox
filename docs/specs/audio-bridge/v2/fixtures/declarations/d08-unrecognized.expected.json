@@ -1,0 +1,26 @@
+{
+  "entry": {
+    "client": {
+      "feature": "ghcr.io/projectious-work/aibox-features/audio/voice:1",
+      "helperFeature": "ghcr.io/projectious-work/aibox-features/audio/diagnostics:1"
+    },
+    "bridge": {
+      "route": "unrecognized",
+      "server": null,
+      "host": null,
+      "port": null,
+      "hostGatewayAlias": false,
+      "portForwardIgnored": null,
+      "socketMount": false,
+      "alsaConfig": false
+    },
+    "prerequisites": [
+      "bridge-declaration"
+    ],
+    "findings": [
+      "alsa_config_missing",
+      "audio_driver_unset",
+      "server_unrecognized"
+    ]
+  }
+}

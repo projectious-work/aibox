@@ -1,0 +1,32 @@
+{
+  "entry": {
+    "client": {
+      "feature": "ghcr.io/projectious-work/aibox-features/audio/voice:1",
+      "helperFeature": "ghcr.io/projectious-work/aibox-features/audio/diagnostics:1"
+    },
+    "bridge": {
+      "route": "tcp",
+      "server": "tcp:audio.example.org",
+      "host": "audio.example.org",
+      "port": 4713,
+      "hostGatewayAlias": false,
+      "portForwardIgnored": false,
+      "socketMount": false,
+      "alsaConfig": false
+    },
+    "prerequisites": [
+      "host-pulse-server",
+      "host-tcp-listener",
+      "host-acl-scoped",
+      "engine-reaches-host",
+      "host-audio-permission"
+    ],
+    "findings": [
+      "alsa_config_missing",
+      "audio_driver_unset",
+      "bridge_exposes_input",
+      "port_forward_not_ignored",
+      "server_remote"
+    ]
+  }
+}

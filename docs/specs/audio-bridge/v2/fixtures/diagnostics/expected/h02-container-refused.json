@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "aibox.audio-diagnostics/v1",
+  "scope": "host",
+  "route": "tcp",
+  "verdict": "incomplete",
+  "diagnosis": {
+    "class": "host_scope_refused",
+    "cause": null
+  },
+  "checks": [
+    {
+      "id": "pactl-present",
+      "status": "skipped",
+      "required": true,
+      "reason": "not_authorized"
+    },
+    {
+      "id": "server-running",
+      "status": "skipped",
+      "required": true,
+      "reason": "not_authorized"
+    },
+    {
+      "id": "tcp-module",
+      "status": "skipped",
+      "required": true,
+      "reason": "not_authorized"
+    },
+    {
+      "id": "tcp-exposure",
+      "status": "skipped",
+      "required": true,
+      "reason": "not_authorized"
+    },
+    {
+      "id": "tcp-listening",
+      "status": "skipped",
+      "required": true,
+      "reason": "not_authorized"
+    },
+    {
+      "id": "persistence",
+      "status": "skipped",
+      "required": false,
+      "reason": "not_authorized"
+    },
+    {
+      "id": "autostart",
+      "status": "skipped",
+      "required": false,
+      "reason": "not_authorized"
+    },
+    {
+      "id": "loopback-connect",
+      "status": "skipped",
+      "required": false,
+      "reason": "not_authorized"
+    }
+  ],
+  "summary": {
+    "pass": 0,
+    "warn": 0,
+    "fail": 0,
+    "skipped": 8
+  },
+  "optionalTests": {
+    "play": false,
+    "inputTest": false
+  }
+}

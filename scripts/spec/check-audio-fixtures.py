@@ -3,9 +3,9 @@
 # requires-python = ">=3.11"
 # dependencies = ["jsonschema[format]==4.23.0", "referencing==0.35.1"]
 # ///
-"""Check the contract of audio-bridge@v1 (J-AU-01): schemas, fixtures, goldens, plans and traceability.
+"""Check the contract of audio-bridge (J-AU-01): schemas, fixtures, goldens, plans and traceability.
 
-Usage: check-audio-fixtures.py
+Usage: check-audio-fixtures.py [v1|v2]   (default: both versions)
 
 * every schema is Draft 2020-12 with the $id of this version;
 * every fixture of fixtures/INDEX.json validates (valid) or is rejected (invalid);
@@ -17,13 +17,20 @@ Exits non-zero on any difference.
 """
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from spec_paths import AUDIO_BRIDGE as ROOT
+from spec_paths import AUDIO_BRIDGE, AUDIO_BRIDGE_V2
 import audio_bridge_reference as ref
+
+if len(sys.argv) < 2:
+    sys.exit(max(subprocess.run([sys.executable, __file__, v]).returncode for v in ("v1", "v2")))
+VERSION = sys.argv[1]
+ROOT = {"v1": AUDIO_BRIDGE, "v2": AUDIO_BRIDGE_V2}[VERSION]
+ID_PREFIX = {"v1": "spec/audio-bridge/v1", "v2": "docs/specs/audio-bridge/v2"}[VERSION]  # v1 was frozen before the directories moved
 
 problems: list[str] = []
 
@@ -40,7 +47,7 @@ schemas = {}
 for p in sorted((ROOT / "schemas").glob("*.schema.json")):
     s = json.loads(p.read_text())
     Draft202012Validator.check_schema(s)
-    want = f"https://github.com/projectious-work/aibox/blob/main/spec/audio-bridge/v1/schemas/{p.name}"
+    want = f"https://github.com/projectious-work/aibox/blob/main/{ID_PREFIX}/schemas/{p.name}"
     if s.get("$id") != want:
         fail(f"{p.name}: $id {s.get('$id')}")
     schemas[p.name.removesuffix(".schema.json")] = Draft202012Validator(s, format_checker=FormatChecker())
@@ -179,4 +186,4 @@ for item in iface["v0Disposition"]:
 if problems:
     print("\n".join(problems))
     sys.exit(1)
-print(f"audio-bridge@v1: {len(req_ids)} requirements, {len(journeys)} journeys, {len(on_disk)} fixtures ok")
+print(f"audio-bridge@{VERSION}: {len(req_ids)} requirements, {len(journeys)} journeys, {len(on_disk)} fixtures ok")
